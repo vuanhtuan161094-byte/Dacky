@@ -99,14 +99,45 @@ export function bagGroup(i){
  export function heroTitleBonus(h,now){const t=h.sourceTitle&&h.sourceTitle.until>now?HERO_TITLES.find(x=>x.id===h.sourceTitle.id):null;return Object.fromEntries(['attack','magic','defense'].map(k=>[k,t&&(t.kind===k||t.kind==='all')?t.bonus:0]));}
 
  export const BUZHOU_ROUTES=Object.freeze(['Tầm bảo','Chiêu hiền','Đoạt khí']);
- export function refreshV4Activities(s,now){
+export function refreshV4Activities(s,now,validTroopIds=null){
   const x=s.gameplay.v4??(s.gameplay.v4={}),day=Math.floor(now/86400000),week=Math.floor((day+3)/7);
-  if(x.war?.day!==day)x.war={day,gate:null,secured:[],score:0,claimed:false};
+ const validUnits=validTroopIds?(validTroopIds instanceof Set?validTroopIds:new Set(validTroopIds)):null;
+ if(x.war?.day!==day)x.war={day,gate:null,secured:[],score:0,claimed:false,recoveryBatches:[]};
+ else {
+  const w=x.war;
+  w.gate=Number.isInteger(w.gate)&&w.gate>=0&&w.gate<4?w.gate:null;
+  w.secured=[...new Set((Array.isArray(w.secured)?w.secured:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<12))];
+  w.score=int(w.score);w.claimed=w.claimed===true;
+  w.recoveryBatches=(Array.isArray(w.recoveryBatches)?w.recoveryBatches:[]).filter(b=>b&&typeof b.unitId==='string'&&b.unitId.length<=100&&(!validUnits||validUnits.has(b.unitId))&&Number.isSafeInteger(b.remaining)&&b.remaining>0&&Number.isSafeInteger(b.perTick)&&b.perTick>0&&Number.isFinite(b.nextAt)).slice(0,300).map(b=>({unitId:b.unitId,remaining:int(b.remaining),perTick:int(b.perTick),nextAt:Math.max(0,Math.floor(b.nextAt))}));
+ }
   if(x.stronghold?.week!==week)x.stronghold={week,registered:false,secured:[],claimed:false};
   if(x.buzhou?.day!==day)x.buzhou={day,entries:0,route:x.buzhou?.route||BUZHOU_ROUTES[0]};
   if(!BUZHOU_ROUTES.includes(x.buzhou.route))x.buzhou.route=BUZHOU_ROUTES[0];
+ recoverWarLosses(s,now,validUnits);
   return x;
  }
+export function warMatrixProfile(war){
+ const count=[...new Set((Array.isArray(war?.secured)?war.secured:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<12))].length;
+ const active=count>0;
+ return {controlledMatrixCount:count,active,troopAttackRatio:active?.20:0,troopDefenseRatio:active?.20:0,troopRecoveryPercent:active?3:0,recoveryIntervalMs:10000,stackingEvidence:'UNKNOWN',stackingPolicy:'SIMULATED_NONSTACKING'};
+}
+function recoverWarLosses(s,now,validUnits=null){
+ const war=s.gameplay?.v4?.war;
+ if(!war?.secured?.length||!Array.isArray(war.recoveryBatches)||!Number.isFinite(now))return 0;
+ let recovered=0;const pending=[];
+ for(const batch of war.recoveryBatches){
+  if(validUnits&&!validUnits.has(batch.unitId))continue;
+  if(batch.nextAt>now){pending.push(batch);continue;}
+  const intervals=Math.min(Math.floor((now-batch.nextAt)/10000)+1,Math.ceil(batch.remaining/batch.perTick));
+  const current=Math.max(0,Math.floor(Number(s.army?.[batch.unitId])||0));
+  const amount=Math.min(batch.remaining,batch.perTick*intervals,Math.max(0,9999999-current));
+  if(amount){s.army[batch.unitId]=current+amount;batch.remaining-=amount;recovered+=amount;}
+  batch.nextAt+=intervals*10000;
+  if(batch.remaining>0)pending.push(batch);
+ }
+ war.recoveryBatches=pending;
+ return recovered;
+}
  export function eventTargets(nodes,kind){return nodes.filter(n=>kind==='war'?n.kind==='Dã địa':n.kind==='Danh thành'&&!n.isBoss).slice(0,kind==='war'?12:27);}
  export function eventAvailable(s,kind,index,nodes){
   const x=s.gameplay.v4,n=eventTargets(nodes,kind)[index];if(!n||s.queues.march||!Number.isInteger(index))return false;
@@ -114,9 +145,22 @@ export function bagGroup(i){
   if(kind==='stronghold')return x.stronghold.registered&&!x.stronghold.secured.includes(index)&&!s.world.captures.includes(n.id);
   return false;
  }
- export function settleV4Event(s,q,battle){
-  const e=q.sourceEvent;if(!e||!battle.victory)return;
-  const x=s.gameplay.v4;
-  if(e.kind==='war'&&x.war.day===e.period&&!x.war.secured.includes(e.index)){x.war.secured.push(e.index);x.war.score+=500+Math.max(0,Math.floor(battle.losses?.[1]||0));}
-  if(e.kind==='stronghold'&&x.stronghold.week===e.period&&!x.stronghold.secured.includes(e.index))x.stronghold.secured.push(e.index);
+export function settleV4Event(s,q,battle,now=0){
+ const e=q.sourceEvent;if(!e)return;
+ const x=s.gameplay.v4;
+ if(e.kind==='war'&&x.war.day===e.period){
+  recoverWarLosses(s,now);
+  if(battle.victory&&!x.war.secured.includes(e.index)){
+   x.war.secured.push(e.index);x.war.score+=500+Math.max(0,Math.floor(battle.losses?.[1]||0));
+  }
+  const matrix=warMatrixProfile(x.war),dead=battle.settlement?.[0]?.dead||{},batches=[];
+  if(matrix.active)for(const [unitId,count] of Object.entries(dead)){
+   const lost=Math.min(int(count),int(q.troops?.[unitId]));if(!lost)continue;
+   const batch={unitId,remaining:lost,perTick:Math.max(1,Math.ceil((Number(q.troops?.[unitId])||0)*.03)),nextAt:Math.max(0,now)+10000};
+   x.war.recoveryBatches.push(batch);batches.push(batch);
+  }
+  const receipt=s.reports?.find(r=>r.combatBattleId===q.battleId);
+  if(receipt?.eventEffects){receipt.eventEffects.matrixAfterSettlement=matrix;receipt.eventEffects.recovery={queuedTroops:batches.reduce((n,b)=>n+b.remaining,0),intervalMs:10000,percentOfSortieTroopsPerInterval:3,evidence:'LIVE_UI_RATE_SIMULATED_BASE_AND_DEAD_TROOP_RETURN'};}
+ }
+ if(e.kind==='stronghold'&&battle.victory&&x.stronghold.week===e.period&&!x.stronghold.secured.includes(e.index))x.stronghold.secured.push(e.index);
  }

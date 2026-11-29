@@ -1,6 +1,15 @@
 # Dacky V1.0 progress
 
-Updated 2026-11-27 · Repository `vuanhtuan161094-byte/Dacky` · active branch `feature/dacky-product-completion`
+Updated 2026-11-29 · Repository `vuanhtuan161094-byte/Dacky` · active branch `integration/dacky-total-finalization`
+
+## Latest continuation — Loạn Chiến matrix integration and runtime capture
+
+- Connected the observed Ma Trận +20% troop attack/defense values to the shared army Combat Engine only for Loạn Chiến battles. The visible 3%/10s recovery rate is implemented as a bounded local policy returning dead dispatched troops; its base, casualty class and stacking remain unverified.
+- Chromium executed the actual game UI with an isolated advanced fixture: **95 interactions PASS / 0 FAIL**, zero page errors. Two Ma Trận battles verified the first capture and second-battle buff; report and replay were opened. Runtime images for 13 primary screens, six event tabs, four hero tabs, two landscape mobile screens and Loạn Chiến states, plus an H.264 browser replay clip, are in `research/live-client/evidence/runtime-v6/`.
+- Full `npm test`, Python source tests **10/10**, and Web/offline build passed. The local build required `NODE_USE_ENV_PROXY=1` for the public pinned art download. New exact-SHA CI, Android artifacts and Pages deployment must still be checked after this batch is pushed.
+- The game is **not complete**: 620 source-parity rows, 26 reference/material goods, 174 unjoined Tiên Sơn reward IDs, three legacy HOLD tables, Bất Chu doors 4–5, current-client A/B comparison and physical Android QA remain open. See `BLOCKERS.md` and `docs/TOTAL_FINALIZATION_V6.md`.
+
+Notes below record earlier checkpoints and their branch/CI/Pages links.
 
 ## Latest continuation — legal office progression and endgame evidence
 

@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "runDate": "2026-11-29",
+  "viewportDesktop": "1440x900",
+  "viewportMobileLandscape": "844x390",
+  "screenshots": 34,
+  "records": [
+    {
+      "file": "event-activities.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 457158,
+      "sha256": "003d51323dd0300e21d5ac61283f3740bd04430b4b23d045e1b62ce9c50373e0",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "event-collection.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 315669,
+      "sha256": "eeb746cf2d826b8393c37d3788a050687c55b5a9d019e5d7eff013e8145cf37d",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "event-honors.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 461884,
+      "sha256": "f1cebcd935d977086e617160e223eadc3d447e48518b73112519910323900d63",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "event-offers.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 484871,
+      "sha256": "d010a37daa1e89e8c88d44f2a5a34fddb836711d87e26e2476214effd213ebc5",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "event-ranking.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 445998,
+      "sha256": "a7c99db84514f74fd93e77f675adcf18c4a4a920dfa63f3e4897c60515d19156",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "event-war.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 551038,
+      "sha256": "a852f26cf22742d3c4ca96c3b6572e17f55c75f1cf7804b59c34aa6068450c7e",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "hero-formation.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 545101,
+      "sha256": "c86511db278ca0bb4ec02b09298d04410de23a8f84a80074f753e7e6559d0f20",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "hero-growth.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 514978,
+      "sha256": "4c33653ab1444d5b0e4269d47555a6ffbb3f3a16f16eb046b0cde42320a11125",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "hero-skills.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 523229,
+      "sha256": "b493ca2c4a1c166bca271bd9d6b6b3f6334a949ff9057e9bc54b6fc2934de347",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "hero-stats.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 504586,
+      "sha256": "4fec8360aec43cc4c1ca673e877c0b4b2f3a329bb0758d6ae38a141f0a0a2124",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "mobile-city-landscape.png",
+      "width": 844,
+      "height": 390,
+      "bytes": 363082,
+      "sha256": "940787801c15f23c4233514a574c3ff9b854bd38f88dd3b31b399edcce7ec13a",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "mobile-war-landscape.png",
+      "width": 844,
+      "height": 390,
+      "bytes": 166148,
+      "sha256": "75233c4eb5e6e0d4b895034e4879fba8d955476fb0c22e17a653fdfc8f81afb3",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-army.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 394699,
+      "sha256": "d637e5d66be1d7d31eae7cda4f00d1b4913e5f57221b380a631f198334810f88",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-city.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 1637070,
+      "sha256": "e574cdfad4af247041b551be78ecf13fca2499b8a3516c0de0cb43d0009a6506",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-events.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 457164,
+      "sha256": "51c8388a61e8a6c7e061da4083498e954bb77516a392c73118281e8f284f5de1",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-heroes.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 504668,
+      "sha256": "430e6de837eb11b85db965571a9c23e16da6be62905c534959c9836adaf80bd1",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-inventory.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 452628,
+      "sha256": "46112ecc1e37aa1a01e35347285435255f3fafcb33691ec93375b3167dd76369",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-library.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 186111,
+      "sha256": "30438750583e94d2140d96b903b7d79e8af15713ef4d3dc68042604361a98810",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-market.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 641290,
+      "sha256": "dbe42c3876e384bbcb5cbbd357434dcd4f4c42a6fcabb0d2a958e7114b61779c",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-pve.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 612861,
+      "sha256": "dfecf8ed2eda825e6c046a043232406751e91b3566960892dc6edaf473222ccf",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-quests.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 334357,
+      "sha256": "1faf46663a726464beedfaa74f2b1178c9c89500c399de61cc6ebd4c78c193c1",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-reports.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 258480,
+      "sha256": "92cbd6aca068e66599b9a25776e87ee7059220580b88829e87ca6d591f07ec6b",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-settings.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 183632,
+      "sha256": "e867dfc925dba81567201e03e78a14ab481db8cef3ab008fd8342d724e43e50c",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-tech.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 472360,
+      "sha256": "34d6f8c24f07b596fbc29388bade12d789087314bd7b6df02e074a8c9c8767db",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "screen-world.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 1051611,
+      "sha256": "53e076fee1ecfa23315be3e0b356032cad3826e49046cbed90dbddfa68b0b29d",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-gate-selected.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 527789,
+      "sha256": "dfd1bb5d9f58f62309917b5c9209cf5542c3f91092cee338d3a9e329e1f463bb",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-after-0.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 537201,
+      "sha256": "a071d5ca191860df113832fd7fb6590b77edc03bec8e07b08e2c94616f88a090",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-after-1.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 546798,
+      "sha256": "95abe16a7081a9a6cd58fba3a0326419e1b4611476276b66c6075c1e2ca925d4",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-before-0.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 527789,
+      "sha256": "dfd1bb5d9f58f62309917b5c9209cf5542c3f91092cee338d3a9e329e1f463bb",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-before-1.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 543764,
+      "sha256": "ef7d786742b4e6560d1551e6d2848ee8170e1f77887b572ede62e114340eee85",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-march.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 556612,
+      "sha256": "f309fa834f931ce30e67018e14593c624fbc298f505b1729ebcb777ecb4947ea",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-replay.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 1095671,
+      "sha256": "b568a401ccbf7b08aa02344fe28fc153572593be20060d71935f36e18a3e10b2",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-report-0.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 163091,
+      "sha256": "8ac6c0c56be2a7bf3c6502bb1f806d644c6fc323db97355b5cf6ced63eb080b8",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "war-matrix-report-1.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 169202,
+      "sha256": "bd223e12ae63a770dc9f395589453b8775d396505c658a3c44486ac0ebdcfe52",
+      "capture": "Chromium runtime; QA advanced save fixture"
+    },
+    {
+      "file": "accelerated-browser-battle-and-replay.mp4",
+      "bytes": 1122690,
+      "sha256": "52a040a136e8bd6ff68aeb6b17044b8dc3dfbe098f552281e1ad246bd43e478e",
+      "capture": "FFmpeg H.264 encode of real browser battle/replay UI screenshots; accelerated local simulation, not server gameplay"
+    },
+    {
+      "file": "playtest-results.json",
+      "bytes": 7976,
+      "sha256": "d486ee306ef830fbd53cfee9ba8aa8be9ec049931c52856a8ce800e81559ea4d",
+      "capture": "Interaction-level browser playthrough results; generated isolated QA fixture"
+    }
+  ]
+}

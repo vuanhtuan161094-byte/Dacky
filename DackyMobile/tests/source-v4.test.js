@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createNewGame,doAction,advance,migrateSave,foodUpkeepPerHour} from '../src/engine.js';
 import {HEROES,TROOPS,ITEMS,WORLD_NODES} from '../src/catalog.js';
-import {ARTIFACT_SLOTS,squadCapacity,sourcePlan,heroTitleBonus,HERO_TITLES,bagGroup,eventTargets,settleSourceSquads} from '../src/source-v4.js';
+import {ARTIFACT_SLOTS,squadCapacity,sourcePlan,heroTitleBonus,HERO_TITLES,bagGroup,eventTargets,settleSourceSquads,warMatrixProfile,settleV4Event} from '../src/source-v4.js';
 const now=Date.UTC(2026,10,28,9);
 test('V4 observed archer divisor and rounding',()=>{
  const heroes=[{id:'a',mobileBaseStats:[{label:'Thống suất',value:'881'}]},{id:'b',mobileBaseStats:[{label:'Thống suất',value:'4.408'}]}],t={id:'bow',name:'Cung Tiễn'};
@@ -53,4 +53,44 @@ test('V4 war/stronghold gates and Buzhou routes are real save actions',()=>{
  s=doAction(s,{type:'selectBuzhouRoute',route:'Chiêu hiền'},now);assert.equal(s.gameplay.v4.buzhou.route,'Chiêu hiền');
  assert.equal(eventTargets(WORLD_NODES,'war').length,12);assert.equal(eventTargets(WORLD_NODES,'stronghold').length,27);
  assert.equal(bagGroup({type:'vật phẩm',mobileGroup:'Châu báu'}),'gem');
+});
+
+test('Loạn Chiến matrix buff enters the shared army battle and is reported',()=>{
+ const run=matrixHeld=>{
+  let s=createNewGame('War matrix',now);s.levels.citadel=10;
+  if(matrixHeld){s=doAction(s,{type:'selectWarGate',gate:0},now);s.gameplay.v4.war.secured=[9];}
+  const target=eventTargets(WORLD_NODES,'war')[0],unit=Object.keys(s.army).find(id=>s.army[id]>0),enemyUnit=target.enemy.formation[0].unitId;
+  s.army[unit]=1000;s.gameplay.strategic.npc[target.id]={morale:80,loyalty:100,troops:{[enemyUnit]:100},effects:[]};
+  const count=100;
+  s=doAction(s,{type:'march',nodeId:target.id,troopId:unit,count,...(matrixHeld?{sourceEvent:{kind:'war',index:0}}:{}),combatMode:'auto'},now);
+  return advance(s,s.queues.march.finishAt+1).state.reports[0];
+ };
+ const without=run(false),withMatrix=run(true);
+ assert.equal(without.eventEffects,null);
+ assert.equal(withMatrix.eventEffects.matrix.active,true);
+ assert.equal(withMatrix.eventEffects.matrix.troopAttackRatio,.20);
+ assert.equal(withMatrix.eventEffects.matrix.troopDefenseRatio,.20);
+ assert.ok(withMatrix.rounds[0].ownDamage>without.rounds[0].ownDamage);
+ assert.ok(withMatrix.rounds[0].enemyDamage<without.rounds[0].enemyDamage);
+});
+
+test('Loạn Chiến recovery returns only dead troops at the observed interval and preserves save bounds',()=>{
+ let s=createNewGame('War recovery',now);const unit=Object.keys(s.army)[0],day=Math.floor(now/86400000);
+ s.gameplay.v4.war.secured=[0];s.army[unit]=90;s.wounded[unit]=3;
+ s.reports.unshift({combatBattleId:'war-recovery',eventEffects:{kind:'war'}});
+ const q={battleId:'war-recovery',sourceEvent:{kind:'war',index:1,period:day},troops:{[unit]:100}};
+ const battle={victory:false,settlement:[{dead:{[unit]:7}}],losses:[0,0]};
+ settleV4Event(s,q,battle,now);
+ assert.equal(s.gameplay.v4.war.recoveryBatches[0].remaining,7);
+ assert.equal(s.gameplay.v4.war.recoveryBatches[0].perTick,3);
+ s=migrateSave(s,now+10000);assert.equal(s.army[unit],93);assert.equal(s.wounded[unit],3);assert.equal(s.gameplay.v4.war.recoveryBatches[0].remaining,4);
+ s=migrateSave(s,now+30000);assert.equal(s.army[unit],97);assert.equal(s.gameplay.v4.war.recoveryBatches.length,0);
+});
+
+test('Loạn Chiến matrix profile uses a non-stacking local policy and filters invalid recovery troops',()=>{
+ assert.deepEqual(warMatrixProfile({secured:[]}),{controlledMatrixCount:0,active:false,troopAttackRatio:0,troopDefenseRatio:0,troopRecoveryPercent:0,recoveryIntervalMs:10000,stackingEvidence:'UNKNOWN',stackingPolicy:'SIMULATED_NONSTACKING'});
+ const profile=warMatrixProfile({secured:[0,1,1,12,-1]});
+ assert.equal(profile.controlledMatrixCount,2);assert.equal(profile.troopAttackRatio,.20);assert.equal(profile.troopDefenseRatio,.20);
+ let s=createNewGame('War corrupt batch',now);s.gameplay.v4.war.secured=[0];s.gameplay.v4.war.recoveryBatches=[{unitId:'not-a-troop',remaining:100,perTick:10,nextAt:now}];
+ s=migrateSave(s,now+10000);assert.equal(s.army['not-a-troop'],undefined);assert.equal(s.gameplay.v4.war.recoveryBatches.length,0);
 });

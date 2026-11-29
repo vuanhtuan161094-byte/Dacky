@@ -6,3 +6,5 @@ Canonical narrative: ../SCREEN_INDEX.md. Gap classification: ../GAMEPLAY_GAP_MAT
 
 V2 normalized observations: `live-events-v2.json`, `battle-observations.json`, `tower-observation-v2.json`, `strongpoint-observation-v2.json`, `progression-dashboard-v2.json`, and `outer-city-observation-v2.json`. Module inventory and deep source notes: `client-modules.json` and ../CLIENT_MODULE_ANALYSIS.md.
 V3 observations: `live-events-v3.json`, `inventory-observation-v3.json`, `hero-equipment-observation-v3.json`, `title-system-observation-v3.json`, `buff-observations-v3.json`, `npc-trial-observation-v3.json`, `asset-inventory-v3.json`, and `acquired-assets-v3.json`. Battle observations remain in `battle-observations.json` and `combat.json`.
+
+V6 implementation audit: `loanchien-matrix-runtime-v6.json` links the V3 live matrix buff to the integrated offline Loạn Chiến combat and recovery behavior; non-stacking and recovery base remain labeled local policies.

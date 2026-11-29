@@ -1,6 +1,12 @@
 # Current product blockers — Dacky ONE GAME
 
-Active branch: `feature/dacky-product-completion`. The verified gameplay code checkpoint is `f467fb1e4d5bb993f7ddc2540580d712fc62b5fd`; exact-head CI [46051325757](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46051325757) passed. Pages is enabled on `deploy/dacky-one-game-v1`; deployment checkpoint `da6d482` passed Pages run [46052117151](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46052117151).
+Active branch: `integration/dacky-total-finalization`. The checkpoint and Pages links in the audit rows below are historical. Pages is enabled on `deploy/dacky-one-game-v1`.
+
+## V6 verification delta
+
+- Held Loạn Chiến Ma Trận now provides +20% troop attack and defense to the shared NPC battle path. A two-battle Chromium interaction captured the first matrix and checked the following battle, report and replay. Recovery's observed 3%/10s rate is bounded and labeled simulated where its base/stacking semantics are not known.
+- New runtime evidence captures 13 main screens, six event tabs, four hero tabs and two landscape mobile states. This does not replace the missing live-client A/B comparison or physical Android QA.
+- Local Node regression, Python source tests (10/10), offline/Web build and browser playthrough passed. Exact-SHA CI and Pages refresh are pending the push. This environment has JDK 21 but no Android SDK.
 
 | Area | Verified state | Remaining blocker |
 | --- | --- | --- |

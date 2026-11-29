@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-29",
+  "system": "Loạn Chiến · Ma Trận",
+  "source": {
+    "type": "LIVE_UI",
+    "observation": "database/live-events-v3.json",
+    "verified": {
+      "gateCount": 4,
+      "matrixCount": 12,
+      "troopAttackPercent": 20,
+      "troopDefensePercent": 20,
+      "troopRecoveryPercent": 3,
+      "recoveryIntervalSeconds": 10
+    },
+    "unknown": [
+      "Whether buffs stack per controlled matrix.",
+      "The base population and rounding for the recovery percentage.",
+      "Whether the live recovery returns dead, wounded or another troop state.",
+      "The authoritative event timezone and exact server settlement flow."
+    ]
+  },
+  "implementation": {
+    "status": "PARTIAL",
+    "runtimeFiles": [
+      "../../../src/source-v4.js",
+      "../../../src/combat/product-v13.js",
+      "../../../src/engine.js",
+      "../../../src/ui.js"
+    ],
+    "combat": {
+      "scope": "Only marches carrying sourceEvent.kind=war use this effect.",
+      "activation": "At least one of the 12 matrices is secured in the current war day.",
+      "troopAttackRatio": 0.2,
+      "troopDefenseRatio": 0.2,
+      "stackingPolicy": "SIMULATED_NONSTACKING",
+      "evidence": "LIVE_UI effect values; local offline application rule."
+    },
+    "recovery": {
+      "sourceRatePercent": 3,
+      "intervalMilliseconds": 10000,
+      "recoveredPopulation": "Only dead troops from a war battle are eligible; recovered troops return to reserve.",
+      "localBase": "Ceil(3% of the number of that troop type dispatched in that sortie) per interval, capped at the sortie's dead count.",
+      "persistence": "Pending recovery batches survive save/load and are filtered against known troop IDs.",
+      "evidence": "LIVE_UI rate and interval; SIMULATED_LOCAL_POLICY for base, rounding and dead-troop return."
+    },
+    "battleReceipt": "The report records the matrix count and modifier active at dispatch, count after settlement, pending recovery, and evidence label.",
+    "screen": "The event screen shows held matrices, active buff, unresolved stacking policy and pending recovery."
+  },
+  "verification": {
+    "focusedTestFile": "DackyMobile/tests/source-v4.test.js",
+    "verifiedBehaviors": [
+      "Matrix attack and defense modifiers change damage in the shared army battle runtime.",
+      "A loss is queued for recovery only while a matrix is controlled.",
+      "Recovery returns no more than the recorded dead count over 10-second intervals.",
+      "Recovery batches are save-migrated and unknown troop IDs are rejected."
+    ]
+  },
+  "remaining": [
+    "Server registration and schedule/timezone.",
+    "Online multi-server battles, server modifiers, throne scoring, ranking and exact reward settlement.",
+    "Source verification of matrix stacking and exact recovery base/state."
+  ]
+}

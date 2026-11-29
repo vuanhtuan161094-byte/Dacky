@@ -4,7 +4,7 @@ Trạng thái mô tả Dacky so với hành vi gốc có bằng chứng. UNKNOWN
 
 | Hệ thống | Quy tắc gốc được xác minh | Trạng thái Dacky | Đối chiếu hành vi |
 |---|---|---|---|
-| Loạn Chiến theo lịch | LIVE_UI V3: quân vương cấp 10, đăng ký trễ tối đa 30 phút, 4 cổng, 12 Ma Trận hồi quân 3%/10 giây và công/thủ +20%, điểm chiến trường và thưởng theo hạng. Lịch 29/11/2026; không tham gia. | MISSING | Dacky có PvE offline và báo cáo cục bộ; thiếu đăng ký máy chủ, chiến trường đồng bộ, luật điểm/mùa và thưởng event. |
+| Loạn Chiến theo lịch | LIVE_UI V3: quân vương cấp 10, đăng ký trễ tối đa 30 phút, 4 cổng, 12 Ma Trận hồi quân 3%/10 giây và công/thủ +20%, điểm chiến trường và thưởng theo hạng. Lịch 29/11/2026; không tham gia. | PARTIAL | Dacky có 4 cổng/12 Ma Trận NPC, điểm, lựa chọn cổng theo ngày. V6 nối +20% công/thủ vào trận cùng Combat Engine khi đang giữ Ma Trận; hồi quân tử trận 3%/10s dùng local base policy, không cộng dồn. Chưa có đăng ký/mùa/múi giờ, PvP server, modifiers S2–S4, ngai vàng, ranking và reward table xác minh. Xem [audit V6](database/loanchien-matrix-runtime-v6.json). |
 | Quà Lớn Nạp Đầu | LIVE_UI: ba gói 20K/50K/100K, lộ trình nhận quà ba ngày; không giao dịch. | MISSING | Không có ví thanh toán hay lộ trình giao gói theo ngày trong gameplay Dacky. |
 | Sale 11.11 | LIVE_UI: bốn gói thần tướng Việt, giảm 60–75%, tối đa một lần mua/gói. | MISSING | Không có cửa hàng sự kiện có gói theo mùa trong gameplay Dacky. |
 | Black Friday | LIVE_UI: nạp 1 tặng 1 +100%, ba bậc ví; phần tặng thêm không tính mốc nạp sự kiện khác. | MISSING | Không có ví VNĐ hoặc quy tắc nạp/mốc giao nhau trong gameplay Dacky. |

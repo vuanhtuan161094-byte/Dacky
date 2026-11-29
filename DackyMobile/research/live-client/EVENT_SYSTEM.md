@@ -72,6 +72,14 @@ Dacky có nút Lương bổng ngày và Tuần tra trong src/ui.js, còn engine 
 
 Adapter trong src/gameplay-p15.js ánh xạ một vật phẩm đổi quà Mobile và đánh dấu lượng đổi SIMULATED; giao diện src/ui.js cũng ghi rõ tỷ lệ đổi chưa có dữ liệu nguồn. Xem [item-gap.json](item-gap.json).
 
+## Loạn Chiến Ma Trận — lô triển khai V6
+
+Mã Loạn Chiến offline trong `src/source-v4.js` đã có 4 cổng, 12 mục tiêu, chiếm Ma Trận và tính điểm. Lô này nối buff Ma Trận vào đúng Combat Engine dùng cho hành quân thường: khi có ít nhất một Ma Trận đang giữ, mỗi trận Loạn Chiến có +20% công quân và +20% thủ quân; chiến báo lưu số Ma Trận, hiệu lực lúc giao chiến và trạng thái sau trận. Không áp hiệu lực sang trận ngoài event.
+
+Nguồn live ghi tốc độ hồi quân 3% mỗi 10 giây nhưng không làm rõ cơ sở tính, stacking hoặc nhóm thương vong được hồi. Offline adapter dùng một buff không cộng dồn khi giữ từ một Ma Trận trở lên; sau trận nó hồi quân đã phân loại tử trận về quân dự bị, theo 3% số quân điều động mỗi 10 giây và chặn ở đúng số tử trận của từng loại. Cơ sở 3% và việc hồi quân tử trận là **SIMULATED_LOCAL_POLICY**, còn giá trị +20%/+20% và chu kỳ 10 giây lấy từ LIVE_UI. Dữ liệu so sánh chi tiết: [loanchien-matrix-runtime-v6.json](database/loanchien-matrix-runtime-v6.json).
+
+Panel sự kiện hiện buff, số quân chờ hồi và trạng thái stacking chưa xác minh; chiến báo ghi hiệu ứng đã dùng. PvP liên máy chủ, lịch 01:00–15:00/múi giờ, hệ số máy chủ, ngai vàng, rank và phần thưởng event chưa được tái hiện như cơ chế đồng bộ gốc. Loạn Chiến vẫn **PARTIAL**, không phải COMPLETE.
+
 ## Không xác minh
 
 Chưa claim sự kiện, lượt quay, hòm thư hay quà xếp hạng; chưa nạp/mua hoặc đăng ký hoạt động tranh hạng. Điều kiện eligibility, reset theo timezone máy chủ, ID item chưa hiện trong tooltip, quy tắc cộng buff cùng loại/khác loại và hiệu lực mùa khác vẫn UNKNOWN.

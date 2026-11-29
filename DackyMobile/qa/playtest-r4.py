@@ -5,6 +5,9 @@ fixture=json.loads((out/'advanced.json').read_text())
 KEY='dacky-mobile-save-v1'
 T=datetime.datetime(2026,11,28,9,tzinfo=datetime.timezone.utc)
 records=[]
+def launch_chromium(pw):
+    executable=next((x for x in ['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'] if pathlib.Path(x).exists()),None)
+    return pw.chromium.launch(executable_path=executable,args=['--no-sandbox'])
 def rec(name,status,detail=''):
     records.append(dict(name=name,status=status,detail=str(detail)[:1200]))
     print('PLAYTEST',status,name,str(detail)[:300],flush=True)
@@ -129,6 +132,21 @@ def replay(p):
     p.locator('[data-replay-close]').click()
 def event_tab(p,key):
     nav(p,'events');tab(p,'data-event-tab',key)
+def capture_ui_reference(p):
+    folder=out/'screenshots';folder.mkdir(exist_ok=True)
+    for view in ['city','heroes','inventory','army','world','pve','tech','library','quests','events','market','reports','settings']:
+        nav(p,view)
+        p.screenshot(path=str(folder/('screen-'+view+'.png')))
+    for key in ['activities','collection','offers','ranking','honors','war']:
+        event_tab(p,key)
+        p.screenshot(path=str(folder/('event-'+key+'.png')))
+    for key in ['stats','growth','skills','formation']:
+        hero_tab(p,key)
+        p.screenshot(path=str(folder/('hero-'+key+'.png')))
+    p.set_viewport_size({'width':844,'height':390})
+    nav(p,'city');p.screenshot(path=str(folder/'mobile-city-landscape.png'))
+    event_tab(p,'war');p.screenshot(path=str(folder/'mobile-war-landscape.png'))
+    p.set_viewport_size({'width':1440,'height':900})
 def gift(p):
     nav(p,'pve')
     tracked(p,'dailyReward')
@@ -194,7 +212,7 @@ def pve(p,id):
     finish(p,'march',lambda s:s['stats']['battles']==n+1 and not s['queues']['march'])
 def run():
  with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    browser=launch_chromium(pw)
     ctx,p,err=boot(browser)
     for name,fn in [
       ('new save',lambda:assert_save(p)),('daily reward',lambda:gift(p)),('city upgrade + accelerated queue',lambda:city_upgrade(p)),('training + accelerated queue',lambda:train(p)),('technology + accelerated queue',lambda:research(p)),('equip starter item',lambda:equip(p)),('hero training',lambda:(hero_tab(p,'growth'),tracked(p,'trainHero'))),('trade',lambda:trade(p)),('new game campaign battle',lambda:battle(p)),('battle replay',lambda:replay(p)),('daily spin',lambda:(event_tab(p,'activities'),action(p,'spinPrize',lambda s:s['gameplay']['liveProduct']['spins']==1))),('daily reset',lambda:(jump(p,86400000),gift(p))),('save/export/reload',lambda:settings(p))]:
@@ -251,7 +269,7 @@ def run_p2():
     meta=json.loads((out/'p2-meta.json').read_text())
     f2=json.loads((out/'advanced-p2.json').read_text())
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        browser=launch_chromium(pw)
         ctx,p,err=boot(browser,f2)
         seen=set()
         def scan():
@@ -428,8 +446,9 @@ def run_p2():
 
 def run_v4():
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        browser=launch_chromium(pw)
         ctx,p,err=boot(browser,True)
+        case(p,'V4 complete primary, event and hero UI capture',lambda:capture_ui_reference(p))
         def hero():return state(p)['heroes'][0]
         def source_unit():return next(k for k,v in state(p)['army'].items() if v>30)
         def assign(n):
@@ -452,6 +471,39 @@ def run_v4():
             assert p.locator('.v4-war-grid article').count()==39
             action(p,'selectWarGate',lambda s:s['gameplay']['v4']['war']['gate']==0,'[data-gate="0"]')
             action(p,'registerStronghold',lambda s:s['gameplay']['v4']['stronghold']['registered'])
+            p.screenshot(path=str(out/'war-gate-selected.png'))
+        def war_matrix_battles():
+            if not hero().get('sourceSquad') or not any(hero()['sourceSquad'].values()):assign(18)
+            if not hero()['assigned']:action(p,'assignHero',lambda s:s['heroes'][0]['assigned'])
+            for index,expected_active in [(0,False),(1,True)]:
+                event_tab(p,'war')
+                before=len(state(p)['reports'])
+                selector='[data-action="marchSourceEvent"][data-event-kind="war"][data-event-index="'+str(index)+'"]:not([disabled])'
+                p.locator(selector).wait_for(timeout=5000)
+                p.screenshot(path=str(out/('war-matrix-before-%d.png'%index)))
+                p.locator(selector).click(timeout=5000)
+                wait_state(p,lambda s:bool(s['queues']['march']))
+                q=state(p)['queues']['march'];assert q.get('sourceEvent',{}).get('kind')=='war',q
+                if index==0:p.screenshot(path=str(out/'war-matrix-march.png'))
+                jump(p,max(0,q['finishAt']-p.evaluate('Date.now()')))
+                result=wait_pred(p,lambda s:len(s['reports'])>before and s['reports'][0].get('eventEffects',{}).get('kind')=='war',9000)['reports'][0]
+                assert bool(result['eventEffects']['matrix']['active']) is expected_active,result['eventEffects']
+                assert result['eventEffects']['matrix']['troopAttackRatio']==(.2 if expected_active else 0)
+                nav(p,'events');tab(p,'data-event-tab','war')
+                p.screenshot(path=str(out/('war-matrix-after-%d.png'%index)))
+                nav(p,'reports')
+                assert p.locator('.report-event-effect').count()>0
+                p.screenshot(path=str(out/('war-matrix-report-%d.png'%index)))
+                if index==1:
+                    action(p,'battleReplay')
+                    p.locator('.fidelity-arena').filter(visible=True).wait_for(timeout=5000)
+                    p.screenshot(path=str(out/'war-matrix-replay.png'))
+                    capture_real_battle(p,16)
+                    if p.locator('[data-replay-next]:not([disabled])').count():p.locator('[data-replay-next]').click()
+                    capture_real_battle(p,16)
+                    if p.locator('[data-replay-speed]').count():p.locator('[data-replay-speed]').click()
+                    capture_real_battle(p,8)
+                    p.locator('[data-replay-close]').click()
         def route():
             nav(p,'pve');action(p,'selectBuzhouRoute',lambda s:s['gameplay']['v4']['buzhou']['route']=='Chiêu hiền','[data-route="Chiêu hiền"]')
         for name,fn in [
@@ -459,7 +511,8 @@ def run_v4():
             ('eight inventory categories',lambda:(nav(p,'inventory'),assert_bag(p))),
             ('assign actual reserve',lambda:assign(8)),('return actual reserve',lambda:assign(0)),
             ('assign for march',lambda:assign(18)),('owned squad combat settlement',owned_march),
-            ('hero title timed claim',title),('war atlas registration',war),('Buzhou route',route)
+            ('hero title timed claim',title),('war atlas registration',war),('Buzhou route',route),
+            ('Loạn Chiến Matrix NPC battle and replay',war_matrix_battles)
         ]:case(p,'V4 '+name,fn)
         rec('V4 browser errors','PASS' if not err else 'FAIL',err)
         ctx.close();browser.close()

@@ -1,0 +1,477 @@
+[
+  {
+    "name": "new save",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "daily reward",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "city upgrade + accelerated queue",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "training + accelerated queue",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "technology + accelerated queue",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "equip starter item",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "hero training",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "trade",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "new game campaign battle",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "battle replay",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "daily spin",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "daily reset",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "save/export/reload",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "new save browser errors",
+    "status": "PASS",
+    "detail": "[]"
+  },
+  {
+    "name": "advanced title claim",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "VIP daily reward",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "foreground gift",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "weekly mission",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "monthly mission",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "collection claim",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "festival exchange",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "travel timer",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "starter event",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "Hoan Hi event",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "ascension / deification / divine growth",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "combat skill learn / upgrade / advanced",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "matrix unlock",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "squad weighting",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "replenishment toggle",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "garrison / recall",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "guild daily",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "heal wounded",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "official promotion",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "manual squad combat + settlement",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "manual replay",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "tower duel",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "Buzhou gate 1",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "legacy quest claim",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "source library search",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "advanced browser errors",
+    "status": "PASS",
+    "detail": "[]"
+  },
+  {
+    "name": "single HTML offline real action",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "offline browser errors",
+    "status": "PASS",
+    "detail": "[]"
+  },
+  {
+    "name": "P2 recruit and payment",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 refresh recruitment",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 allocate potential",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 repair and lock after repair",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 enhance equipment",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 star stone consumption",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 compatible gem socket",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 forge then sell",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 buy consumable",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 buy artifact",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 exchange item for troop",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 use flag voucher",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 build and demolish extra plot",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 set tax and labor",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 bless",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 sacrifice",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 settlePopulation",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 disciplineLabor",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 relieveLabor",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 collectLaborTaxes",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 worldChat",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 scout report",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 NPC diplomacy",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 strategic spell and pouch cost",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 guild upgrade",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 guild donate",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 upgrade captured city",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 redeem vouchers",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 tax policy",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 prize pool choice",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 spin milestone",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 dice travel",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 festival pray",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 war reward",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 rank milestone",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 starter reward choice",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 rebirth, root and level reset",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 import exported save",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 mountain battle",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 final boss battle",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "P2 browser errors",
+    "status": "PASS",
+    "detail": "[]"
+  },
+  {
+    "name": "V4 complete primary, event and hero UI capture",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 four artifact slots",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 eight inventory categories",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 assign actual reserve",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 return actual reserve",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 assign for march",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 owned squad combat settlement",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 hero title timed claim",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 war atlas registration",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 Buzhou route",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 Loạn Chiến Matrix NPC battle and replay",
+    "status": "PASS",
+    "detail": ""
+  },
+  {
+    "name": "V4 browser errors",
+    "status": "PASS",
+    "detail": "[]"
+  }
+]

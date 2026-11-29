@@ -1,8 +1,15 @@
 # Dacky product completion ledger
 
-Updated 2026-11-27 · active branch `feature/dacky-product-completion` · latest code continuation adds legal official-rank progression to the endgame policy and improves its in-game promotion status.
+Updated 2026-11-29 · active branch `integration/dacky-total-finalization`. Older CI, branch and release references below are historical checkpoints.
 
-## Latest continuation — office gates, grouped item audit, and endgame policy
+## Latest continuation — Loạn Chiến matrix effects and runtime evidence
+
+- The observed +20% army attack and +20% army defense for held Ma Trận now affect the integrated army Combat Engine in Loạn Chiến battles. Reports record battle-time matrix state, post-settlement capture and bounded recovery batches. The observed 3%/10s recovery rate is implemented as a simulated local policy that returns dispatched dead troops; base and stacking are unverified.
+- A Chromium playthrough used the ordinary UI and an isolated advanced fixture. It fought and settled two Loạn Chiến NPC battles, verified no matrix buff before the first capture and the matrix buff on the following battle, then opened the report and replay. The run passed **95/95 interactions** with zero page errors. The matching H.264 clip and 34 screenshots are in `research/live-client/evidence/runtime-v6/`.
+- Full Node regression, Python source tests **10/10**, and Web/offline build passed locally. Exact-SHA CI, APK/AAB artifact generation and Pages deployment remain to be confirmed after push. Android SDK is absent from this environment, so Android packaging depends on CI.
+- Full-game release blockers remain: 620 `PARTIAL_RUNTIME` source-parity records, 26 reference/material goods, 174 Tiên Sơn reward IDs without a Mobile join, three legacy HOLD tables, unverified Bất Chu doors 4–5, no current-client A/B visual comparison and no physical Android QA. This increment is not a full-game completion claim.
+
+## Historical continuation — office gates, grouped item audit, and endgame policy
 
 - The clean-save endgame policy now uses the real `officialPromote` action, fame requirement, and gold cost. The previous policy never promoted officials, so it stopped at level-20 building and technology gates despite available legal progression. A focused runtime regression confirms rank 17 opens the source level-21 academy and barracks requirements; the city management drawer now shows next-rank fame/gold and disables promotion until affordable. Browser UI smoke passed for both locked and ready states.
 - Clean-save simulation through days 1/7/30/90/180/270/360 had **zero failed actions**. Rank 19 was reached by day 90; the campaign and Bất Chu doors 1–3 were clear by day 270. At day 360, five troop types had been trained, 86,812 troops had been trained cumulatively, 12 heroes were recruited, research totaled 180 levels, and 45,599 troops were ready. Door 4 had cleared 202,691/3,450,000 source soldiers; 3,247,309 remained. Door 5 was not reached. This remains an endgame HOLD, not a completion route. Evidence: [`endgame-route-ranked-360.json`](qa/product-completion/endgame-route-ranked-360.json).
