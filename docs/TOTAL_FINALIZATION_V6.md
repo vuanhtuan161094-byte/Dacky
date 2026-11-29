@@ -14,8 +14,8 @@ Branch: `integration/dacky-total-finalization`. V6 continues the same Dacky game
 
 - Browser playthrough: 95 PASS / 0 FAIL; zero page errors. The local replay clip and 34 screenshots are in [runtime-v6 evidence](../research/live-client/evidence/runtime-v6/README.md).
 - Python source tests: 10/10 PASS. The corrected exact-head workflow [46226935178](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46226935178) passed verification, public Web/offline packaging, Android public-payload checks, APK and AAB builds.
-- An earlier run had 71 `v4-internal` files in its APK because Android consumed the internal review build. Those unsafe APK/AAB artifacts were deleted. The current APK/AAB contain no `assets/v4-internal/` tree or `combat-product.html`.
-- Pages deploy [46227538877](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46227538877) passed. Live `build.json` reports source `5cdbbb13d10170782c1f8c2115c0eaa2fa617c52` / CI `46226935178`; the site root and `/offline.html` return HTTP 200, and `assets/v4-internal/` returns 404. The offline HTML is 93,527,986 bytes, above GitHub's 50 MB recommendation but below its 100 MB hard limit.
+- An earlier run had 71 `v4-internal` files in its APK because Android consumed the internal review build. Those unsafe APK/AAB files and internal Web/runtime artifacts from the V6 release-check runs were deleted. The workflow no longer uploads the internal build or its test recording; the public Web candidate and Android packages exclude `assets/v4-internal/` and `combat-product.html`.
+- The Pages site root and `/offline.html` return HTTP 200, and `assets/v4-internal/` returns 404. The live `build.json` exposes the deployed source SHA and CI run. The offline HTML is 93,527,986 bytes, above GitHub's 50 MB recommendation but below its 100 MB hard limit.
 
 ## Open release blockers
 
