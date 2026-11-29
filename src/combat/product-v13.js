@@ -1,3 +1,6 @@
+import {ARTIFACT_SLOTS,heroTitleBonus,warMatrixProfile} from '../source-v4.js';
+import {titleBonus} from '../completion-r4.js';
+import { collectionBonus } from '../live-product-p2.js';
 import { experienceForLevel } from '../simulated-world.js';
 import { getPveEncounter, PVE_TROOPS } from '../pve-campaign.js';
 // Product-facing pure adapter. Caller owns persistence and dispatch, never runs legacy settlement in parallel.
@@ -6,6 +9,8 @@ import { createCombatRuntime } from './runtime-v7.js';
 import { createSourceDuelHero } from './hero-progression.js';
 import { buzhouPlan,cityEffects,npcEffects,equipmentSets,itemBuff,pendingBattleBuff,itemUseRule,sourceGearGemRule } from '../gameplay-p15.js';
 import { canEquip } from './army-artifacts.js';
+import { distributeSquads, validateSquadAllocation,distributeWeightedSquads } from './squad-ownership.js';
+import { matrixStats,isHoanHi,dropBonusForHeroes,LOCAL_GROWTH,skillBattlePolicy } from '../live-source-p1.js';
 // Three source artifacts omit an energy cost and two use a conversion effect.
 // The runtime applies a bounded, explicit fallback policy instead of silently
 // leaving those five records inert. Source effect operations remain intact.
@@ -29,7 +34,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  function gearBonus(save,slot){const id=save.equipment?.[slot],item=byItem.get(id);if(!item||(save.combatDurability?.[id]??100)<=0)return 0;const key=slot==='weapon'?['công','dũng']:['phòng','thể'];const sourced=(item.mobileStats??[]).filter(r=>key.some(k=>String(r[0]).toLowerCase().includes(k))).reduce((n,r)=>n+(Number(String(r[1]).replace(/[^0-9.]/g,''))||0),0),base=clamp(Math.max(Number(item.bonus)||0,sourced),0,300),upgrade=save.gearEnhancements?.[id];return clamp(base*(1+(upgrade?.rank||0)*.04+(upgrade?.stars||0)*.025+(upgrade?.gems?.length||0)*.03),0,300);}
  function duelStats(p,save,state=null,tower=false){
   const now=state?.lastTickAt??0,flat=key=>state?itemBuff(state,key,now):0;
-  const stats=createSourceDuelHero({...p,root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:p.physical+flat('heroFlatPhysical'),arcane:p.arcane+flat('heroFlatArcane'),strategy:p.strategy+flat('heroFlatStrategy')},{level:save.level}).stats;
+  const matrix=matrixStats(save,ITEMS),retained=save.ascended?save.ascensionRetained??{}:{};
+  const stats=createSourceDuelHero({...p,...(save.ascended?{baseLevel:1}:{}),root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:(retained.physical??p.physical)+flat('heroFlatPhysical')+matrix.physical,arcane:(retained.arcane??p.arcane)+flat('heroFlatArcane')+matrix.arcane,strategy:(retained.strategy??p.strategy)+flat('heroFlatStrategy')+matrix.strategy},{level:save.level}).stats;
   if(state){
    const partyGems=new Set(state.heroes.filter(hero=>hero.assigned).flatMap(hero=>Object.values(hero.equipment??{}).filter(id=>id&&(hero.combatDurability?.[id]??100)>0).flatMap(id=>hero.gearEnhancements?.[id]?.gems??[]).map(gemId=>String(byItem.get(gemId)?.mobileSourceId??''))));
    if(partyGems.has('7671'))stats.attack=Math.round((stats.attack+100)*1.08);
@@ -46,8 +52,10 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   // scale. Apply a capped, state-local combat-stat bridge; never alter the shared
   // Combat Engine's source artifact operations.
   if(artifactStars){const scale=1+artifactStars*.02;for(const key of ['attack','magic','defense','resistance'])stats[key]=Math.round(stats[key]*scale);}
-  const weapon=gearBonus(save,'weapon')+gearBonus(save,'relic')+gearBonus(save,'relic2'),armor=['armor','helmet','belt','boots','gloves','mount'].reduce((n,k)=>n+gearBonus(save,k),0),mastery=1+clamp(Number(save.skillLevel)||1,1,10)*.025+clamp(Number(save.affinity)||0,0,100)*.001,activeSets=equipmentSets(save).reduce((n,s)=>n+s.active.length,0),matrix=1+Math.min(.35,(save.matrices?.length??0)*.015)+Math.min(.20,activeSets*.03);
-  const out={...stats,attack:Math.round((stats.attack+weapon+(save.potential?.attack??0))*mastery*matrix),magic:Math.round((stats.magic+weapon*.4+(save.potential?.magic??0))*mastery*matrix),defense:Math.round((stats.defense+armor+(save.potential?.defense??0))*matrix),resistance:stats.resistance+Math.round(armor*.6)};
+  const weapon=gearBonus(save,'weapon')+gearBonus(save,'relic')+gearBonus(save,'relic2'),armor=['armor','helmet','belt','boots','gloves','mount'].reduce((n,k)=>n+gearBonus(save,k),0),mastery=1+clamp(Number(save.skillLevel)||1,1,10)*.025+clamp(Number(save.affinity)||0,0,100)*.001,activeSets=equipmentSets(save).filter(s=>!isHoanHi(s.name)).reduce((n,s)=>n+s.active.length,0),setScale=1+Math.min(.20,activeSets*.03);
+  const out={...stats,attack:Math.round((stats.attack+weapon+(save.potential?.attack??0))*mastery*setScale),magic:Math.round((stats.magic+weapon*.4+(save.potential?.magic??0))*mastery*setScale),defense:Math.round((stats.defense+armor+(save.potential?.defense??0))*setScale),resistance:stats.resistance+Math.round(armor*.6)};
+  if(state){const c=collectionBonus(state),t=titleBonus(state),ht=heroTitleBonus(save,state.lastTickAt??0);out.attack+=c.attack+t.attack+ht.attack;out.magic+=c.magic+t.magic+ht.magic;out.defense+=c.defense+t.defense+ht.defense;}
+  if(save.deified){const scale=1+.03*(save.divineLevel||1);for(const k of ['attack','magic','defense','resistance','maxHp','maxMana'])out[k]=Math.round(out[k]*scale);}
   const book=tower&&itemUseRule(bySourceItem.get(String(save.towerBookSourceId||'')))?.towerEffects;
   for(const [key,ratio] of Object.entries(book?.stats||{}))if(Number.isFinite(out[key])&&Number.isFinite(ratio))out[key]=Math.round(out[key]*(1+ratio));
   // Keep the source percentage visible after the runtime's integer stat
@@ -64,9 +72,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  }
  function commander(save,state){
   const p=profileFor(save),level=integer(save.level,'hero level',1),stats=duelStats(p,save,state);
-  const gear=byItem.get(save.equipment?.artifact),aid=gear?.mobileSourceId==null?null:String(gear.mobileSourceId),artifact=rt.index.artifacts[aid];
-  const ids=artifact&&(save.combatDurability?.[gear.id]??100)>0&&canEquip(artifact,p,{level}).ok?[aid]:[];
-  return {heroId:p.id,instanceId:save.id,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(gearBonus(save,'armor')*.001,0,.3),evidence:p.evidence};
+  const ids=[...new Set(ARTIFACT_SLOTS.flatMap(slot=>{const gear=byItem.get(save.equipment?.[slot]),aid=gear?.mobileSourceId==null?null:String(gear.mobileSourceId),artifact=rt.index.artifacts[aid];return artifact&&(save.combatDurability?.[gear.id]??100)>0&&canEquip(artifact,p,{level}).ok?[aid]:[];}))];
+  return {heroId:p.id,instanceId:save.id,activeMatrix:save.activeMatrix??null,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(gearBonus(save,'armor')*.001,0,.3),activeCombatSkill:skillBattlePolicy(save).name,activeCombatSkillLevel:skillBattlePolicy(save).level,troopRecoverySuppression:save.activeCombatSkill==='Truy kích'&&save.combatSkills?.['Truy kích']?.advanced&&save.combatSkills['Truy kích'].level>=17?.30:0,evidence:p.evidence};
  }
  function recover(state,now){if(!Number.isFinite(now))throw Error('INVALID_TIME');const s=copy(state);for(const h of s.heroes){const last=h.combatUpdatedAt;if(!Number.isFinite(last)||now<=last)continue;const c=commander(h,s),ticks=Math.floor((now-last)/60000);if(ticks<=0)continue;h.combatMana=Math.min(c.maxMana,c.mana+Math.ceil(c.maxMana*.05)*ticks);h.combatVitality=Math.min(c.maxVitality,c.vitality+Math.ceil(c.maxVitality*.05)*ticks);h.combatUpdatedAt=last+ticks*60000;}return s;}
  function enemyCommander(n, requestedLevel, name, bossLoadout=null){
@@ -92,12 +99,22 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const [a,...reserves]=party.map(h=>commander(h,state));
   if(a.vitality===0&&!reserves.some(x=>x.vitality>0))throw Error('EXHAUSTED');
   const n=Number(node.id.split(/[-:]/).at(-1))||1,enemy=enemyCommander(n,node.commanderLevel,node.enemy.commander??node.enemy.formation?.[0]?.commander,node.bossLoadout),battleBuff=key=>pendingBattleBuff(state,key);
+  const eventMatrix=q.sourceEvent?.kind==='war'?warMatrixProfile(state.gameplay?.v4?.war):null;
   a.commandAttack=clamp(a.commandAttack*(1+battleBuff('artifactPower')),0,1);
   enemy.commandAttack=clamp(enemy.commandAttack*(1-battleBuff('enemyArtifactPowerReduction')),0,1);
   if(battleBuff('enemyArtifactBlock'))enemy.equippedArtifactIds=[];
   const rate=(id,fallback)=>{const row=TECHNOLOGIES.find(x=>x.id===id)?.mobileLevelCosts?.find(x=>Number(x.level)===1),m=String(row?.effect??'').match(/([+-]?\\d+(?:[.,]\\d+)?)\\s*%/);return m?Number(m[1].replace(',','.'))/100:fallback;};
   const research=(id,fallback)=>clamp((state.technologies?.[id]??0)*rate(id,fallback),0,1);
   const ownMagic=cityEffects(state,state.lastTickAt??0),enemyMagic=npcEffects(state,node.id,state.lastTickAt??0),enemyStacks=[...e].map(([id,count])=>({id,count})),ownPower=formationAttackPower(rt.troops,stacks),enemyPower=formationAttackPower(rt.troops,enemyStacks),armyGems=party.flatMap(hero=>Object.values(hero.equipment??{}).filter(id=>id&&(hero.combatDurability?.[id]??100)>0).flatMap(id=>hero.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(byItem.get(id)))).filter(gem=>gem?.kind==='armyCombatGem');
+  let ownSquads,enemySquads,enemyReserves=[];
+  if(q.squadMode===true){
+   ownSquads=q.squadAllocation?validateSquadAllocation(stacks,q.squadAllocation,party.length):q.squadCap?distributeWeightedSquads(stacks,[a,...reserves],party.map(h=>h.squadWeight||50),q.squadCap):distributeSquads(stacks,[a,...reserves]);
+   const named=new Map();if(!override)for(const r of formation){const name=r.commander;if(!name)continue;const g=named.get(name)||new Map();g.set(r.unitId,(g.get(r.unitId)||0)+r.count);named.set(name,g);}
+   if(named.size>0&&named.size<=5&&formation.every(r=>r.commander)){
+    const entries=[...named];enemySquads=entries.map(([,g])=>[...g].map(([id,count])=>({id,count})));
+    enemyReserves=entries.slice(1).map(([name],i)=>({...enemyCommander(n*10+i+1,node.commanderLevel,name),instanceId:'npc:'+n+':'+(i+1)}));
+   }else enemySquads=[enemyStacks];
+  }
   // Army core has no per-stack colored-socket events. Keep troop-class effects
   // in this product adapter; first-round effects use a simulated six-round mean.
   let armyGemAttack=0,armyGemDefense=0;for(const gem of armyGems){const sourceShare=ownPower?formationAttackPower(rt.troops,stacks,gem.sourceClass)/ownPower:0;if(!sourceShare)continue;if(gem.effect==='firstRoundGuard')armyGemDefense+=gem.ratio*sourceShare/6;else if(gem.effect==='firstRoundAttack')armyGemAttack+=gem.ratio*sourceShare/6;else {const targetShare=gem.targetClass&&enemyPower?formationAttackPower(rt.troops,enemyStacks,gem.targetClass)/enemyPower:gem.targetClass?0:1;armyGemAttack+=gem.ratio*sourceShare*targetShare;}}
@@ -105,7 +122,15 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const cityWallHp = 8 + (node.mobileWallLevel ?? node.level ?? 1) * (1 + node.chapter / 2) + node.power * .025;
   const siege=node.kind==='Thành trì NPC'?{hp:Math.max(1,node.wallLevel*60),armor:12}:node.kind==='Danh thành'?{hp:Math.max(1,Math.round(cityWallHp)),armor:4+node.chapter}:null;
   const attritionAttack=Math.min(.35,battleBuff('enemyTroopLoss')*3);
-  return {node,input:{battleId:q.battleId??'march:'+q.nodeId+':'+q.startAt+':'+q.seed,seed:q.seed,sides:[{...a,reserves,stance:'auto',commanderMode:'adaptive',stacks,armyAttack:research('tech-10',.012)+(ownMagic.attack??0)+battleBuff('attack')+attritionAttack+armyGemAttack,armyDefense:research('tech-11',.004)+(ownMagic.defense??0)+(ownMagic.wallDefense??0)+battleBuff('defense')+armyGemDefense,armyLife:research('tech-12',.02),armyMorale:clamp((state.morale??80)/500,0,.2)},{...enemy,stance:'auto',armyAttack:(state.world.treaties.includes(node.id)?-.12:0)+(enemyMagic.attack??0)-battleBuff('enemyAttackReduction'),armyDefense:(enemyMagic.defense??0)-battleBuff('enemyDefenseReduction'),stacks:enemyStacks}],siege,policy:{...PRODUCT_POLICY}}};
+  const matrixAttack=eventMatrix?.troopAttackRatio??0,matrixDefense=eventMatrix?.troopDefenseRatio??0;
+  const eventEffects=q.sourceEvent?.kind==='war'?{kind:'war',index:q.sourceEvent.index,matrix:eventMatrix,evidence:'LIVE_UI_VALUES_WITH_SIMULATED_NONSTACKING_POLICY'}:null;
+  return {node,input:{
+   battleId:q.battleId??'march:'+q.nodeId+':'+q.startAt+':'+q.seed,seed:q.seed,
+   sides:[
+    {...a,reserves,stance:'auto',commanderMode:q.sourceOwned?'deplete':'adaptive',stacks,...(ownSquads?{squadStacks:ownSquads}:{}),armyAttack:research('tech-10',.012)+(ownMagic.attack??0)+battleBuff('attack')+attritionAttack+armyGemAttack+matrixAttack,armyDefense:research('tech-11',.004)+(ownMagic.defense??0)+(ownMagic.wallDefense??0)+battleBuff('defense')+armyGemDefense+matrixDefense,armyLife:research('tech-12',.02),armyMorale:clamp((state.morale??80)/500,0,.2)},
+    {...enemy,stance:'auto',armyAttack:(state.world.treaties.includes(node.id)?-.12:0)+(enemyMagic.attack??0)-battleBuff('enemyAttackReduction'),armyDefense:(enemyMagic.defense??0)-battleBuff('enemyDefenseReduction'),stacks:enemyStacks,...(enemySquads?{reserves:enemyReserves,squadStacks:enemySquads}: {})}
+   ],siege,policy:{...PRODUCT_POLICY},...(eventEffects?{eventEffects}:{})
+  }};
  }
  function credit(s,reward){const cap=storageCapacity(s);if(!Number.isFinite(cap)||cap<0)throw Error('INVALID_CAPACITY');const granted={};for(const [k,v] of Object.entries(reward)){if(!Object.hasOwn(s.resources,k)||!Number.isFinite(v)||v<0)continue;const before=s.resources[k];s.resources[k]=Math.min(k==='jade'?99999:cap,before+v);granted[k]=s.resources[k]-before}return granted;}
  function report(s,entry,now){s.reports.unshift({id:s.nextReportId++,at:now,...entry});s.reports=s.reports.slice(0,100);}
@@ -119,7 +144,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const consumedBattleBuffs=(state.gameplay?.nextBattleBuffs??[]).map(({sourceId,key,ratio,evidence,simulated})=>({sourceId,key,ratio,evidence,simulated}));
   const s=copy(state);s.queues.march=null;if(s.gameplay)s.gameplay.nextBattleBuffs=[];const settlement=battle.settlement[0];
   for(const [id,n] of Object.entries(q.troops)){const left=settlement.remaining[id],w=settlement.wounded[id],d=settlement.dead[id];if(left+w+d!==n)throw Error('CASUALTY_MISMATCH');s.army[id]=(s.army[id]??0)+left;s.wounded[id]=(s.wounded[id]??0)+w;}
-  for(const c of battle.commanders?.[0]??[]){const h=s.heroes.find(x=>x.id===c.instanceId);if(!h)throw Error('COMMANDER_MISSING');h.combatMana=c.mana;h.combatVitality=c.vitality;h.combatUpdatedAt=now;h.affinity=clamp((h.affinity??0)+(battle.victory?2:1),0,100);}
+  for(const c of battle.commanders?.[0]??[]){const h=s.heroes.find(x=>x.id===c.instanceId);if(!h)throw Error('COMMANDER_MISSING');h.combatMana=c.mana;h.combatVitality=c.vitality;h.combatUpdatedAt=now;h.affinity=clamp((h.affinity??0)+(battle.victory?2:1),0,100);h.combatSkillPoints=(h.combatSkillPoints||0)+(battle.victory?LOCAL_GROWTH.skillBattleWin:LOCAL_GROWTH.skillBattleLoss);}
   // Unmapped durability/loyalty must be acknowledged by caller; cannot silently discard.
   const unresolved=battle.settlementIntents.filter(e=>e.targetSide===0);for(const intent of unresolved){const h=s.heroes.find(x=>x.id===battle.commanders?.[0]?.find(c=>c.heroId===intent.heroId)?.instanceId);if(!h)throw Error('INTENT_HERO_MISSING');if(intent.kind==='loyalty')h.combatLoyalty=clamp((h.combatLoyalty??100)+intent.amount,0,100);else if(intent.kind==='durability'){h.combatDurability={...(h.combatDurability??{})};for(const [slot,id] of Object.entries(h.equipment??{}))if(id)h.combatDurability[id]=clamp((h.combatDurability[id]??100)+intent.amount,0,100);}else throw Error('UNMAPPED_SETTLEMENT_INTENT');}
   let loot={},capturedHero=null;s.stats.battles++;
@@ -139,8 +164,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
      if (hero) xp(hero, Math.floor((30 + node.level * 5) * (1 + itemBuff(s, 'heroXp', now))));
    }
   }
-  let itemDrop=null;const rng=seeded(q.seed^0x9e3779b9);if(battle.victory&&rng()<.3){const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&i.tier<=Math.min(5,1+Math.floor(node.chapter/2)));const item=pool[Math.floor(rng()*pool.length)];if(item&&s.items.length<500){s.items.push(item.id);itemDrop=item.id;}}
-  s.morale=clamp(s.morale+(battle.victory?2:-5),0,100);receipt(s,input.battleId);report(s,{type:'army',target:node.name,targetKind:node.kind,victory:battle.victory,rounds:battle.rounds.map(r=>({...r,ownDamage:r.incoming[1],enemyDamage:r.incoming[0],ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='artifactCast').map(e=>e.name)})),ownPower:Object.values(q.troops).reduce((n,v)=>n+v,0),enemyPower:input.sides[1].stacks.reduce((n,t)=>n+t.count,0),enemyCommander:input.sides[1].name||rt.index.heroes[input.sides[1].heroId].name,enemyFormation:input.sides[1].stacks.map(t=>({unitId:t.id,count:t.count})),bossLoadout:node.bossLoadout??null,enemyEquipmentSourceIds:input.sides[1].equipmentSourceIds??[],enemyCommandBonuses:{attack:input.sides[1].commandAttack??0,defense:input.sides[1].commandDefense??0},enemyLoadoutEvidence:input.sides[1].loadoutEvidence??'SIMULATED',battleCommands:q.battleCommands??commands??[],battleItems:consumedBattleBuffs,events:battle.events,dead:settlement.dead,wounded:settlement.wounded,loot,itemDrop,capturedHero,troopsSent:{...q.troops},combatBattleId:input.battleId,evidence:'SIMULATED'},now);note(s,node.name+(battle.victory?' · Thắng trận':' · Rút lui'));return {state:s,battle,loot};
+  let itemDrop=null;const rng=seeded(q.seed^0x9e3779b9);const dropBonus=dropBonusForHeroes(s.heroes.filter(h=>(battle.commanders?.[0]??[]).some(c=>c.instanceId===h.id)),equipmentSets,node.kind);if(battle.victory&&rng()<Math.min(1,.3*(1+dropBonus))){const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&i.tier<=Math.min(5,1+Math.floor(node.chapter/2)));const item=pool[Math.floor(rng()*pool.length)];if(item&&s.items.length<500){s.items.push(item.id);itemDrop=item.id;}}
+  s.morale=clamp(s.morale+(battle.victory?2:-5),0,100);receipt(s,input.battleId);report(s,{type:'army',target:node.name,targetKind:node.kind,victory:battle.victory,rounds:battle.rounds.map(r=>({...r,ownDamage:r.incoming[1],enemyDamage:r.incoming[0],ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='artifactCast').map(e=>e.name)})),ownPower:Object.values(q.troops).reduce((n,v)=>n+v,0),enemyPower:input.sides[1].stacks.reduce((n,t)=>n+t.count,0),enemyCommander:input.sides[1].name||rt.index.heroes[input.sides[1].heroId].name,enemyFormation:input.sides[1].stacks.map(t=>({unitId:t.id,count:t.count})),bossLoadout:node.bossLoadout??null,enemyEquipmentSourceIds:input.sides[1].equipmentSourceIds??[],enemyCommandBonuses:{attack:input.sides[1].commandAttack??0,defense:input.sides[1].commandDefense??0},enemyLoadoutEvidence:input.sides[1].loadoutEvidence??'SIMULATED',battleCommands:q.battleCommands??commands??[],battleItems:consumedBattleBuffs,eventEffects:input.eventEffects??null,events:battle.events,dead:settlement.dead,wounded:settlement.wounded,loot,itemDrop,capturedHero,troopsSent:{...q.troops},combatBattleId:input.battleId,evidence:'SIMULATED'},now);note(s,node.name+(battle.victory?' · Thắng trận':' · Rút lui'));return {state:s,battle,loot};
  }
  function quoteDuel(state,mode,mountainId){
   if(!['mountain','tower','buzhou'].includes(mode))throw Error('UNKNOWN_MODE');
@@ -170,7 +195,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    rounds.push(...r.rounds.map(x=>({...x,commanderId:h.id})));events.push(...r.events.map((x,j)=>({...x,commanderId:h.id,seq:events.length+j+1})));h.affinity=clamp((h.affinity??0)+1,0,100);
    if(enemy.hp<=0||r.winner===0){victory=true;break;}
   }
-  s.stats.duels++;let loot={};if(victory){if(mode==='tower')s.world.towerFloor=q.floor;else if(mode==='buzhou')s.world.buzhouFloor=q.floor;else {s.world.mountainWins.push(q.mountainId);if(s.gameplay)s.gameplay.mountainRank=Math.max(s.gameplay.mountainRank??0,q.floor);}loot=credit(s,q.reward);for(const h of party)xp(h,Math.floor((45+q.floor*8)*(1+itemBuff(s,'heroXp',now))));if((mode==='tower'&&q.floor%3===0)||(mode==='buzhou'&&q.floor===BUZHOU_FLOORS)||(mode==='mountain'&&q.floor%7===0)){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.tier<=10),item=pool[(q.floor+Math.floor(now))%pool.length];if(item&&!s.items.includes(item.id)&&s.items.length<500)s.items.push(item.id);}s.fame+=5+q.floor;}
+  s.stats.duels++;let loot={};if(victory){if(mode==='tower')s.world.towerFloor=q.floor;else if(mode==='buzhou')s.world.buzhouFloor=q.floor;else {s.world.mountainWins.push(q.mountainId);if(s.gameplay)s.gameplay.mountainRank=Math.max(s.gameplay.mountainRank??0,q.floor);}loot=credit(s,q.reward);for(const h of party){xp(h,Math.floor((45+q.floor*8)*(1+itemBuff(s,'heroXp',now))));h.combatSkillPoints=(h.combatSkillPoints||0)+LOCAL_GROWTH.skillBattleWin;}if((mode==='tower'&&q.floor%3===0)||(mode==='buzhou'&&q.floor===BUZHOU_FLOORS)||(mode==='mountain'&&q.floor%7===0)){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.tier<=10),item=pool[(q.floor+Math.floor(now))%pool.length];if(item&&!s.items.includes(item.id)&&s.items.length<500)s.items.push(item.id);}s.fame+=5+q.floor;}
   receipt(s,battleId);report(s,{type:'duel',mode,target:q.target,victory,rounds:rounds.map((r,i)=>({...r,round:i+1,ownDamage:r.events.filter(e=>e.type==='damage'&&e.side===0).reduce((n,e)=>n+e.amount,0),enemyDamage:r.events.filter(e=>e.type==='damage'&&e.side===1).reduce((n,e)=>n+e.amount,0),ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='cast').map(e=>e.name)})),dead:{},wounded:{},loot,combatBattleId:battleId,evidence:'SIMULATED'},now);note(s,q.target+(victory?' · Chiến thắng':' · Thất bại'));return {state:s,battle:{victory,rounds,events},loot,quote:q};
  }
  return {runtime:rt,commander,recover,marchInput,finishMarch,quoteDuel,runDuel};

@@ -1,9 +1,14 @@
+import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
+import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
+import { refreshProduct,productAction,PRODUCT_ACTIONS,collectionBonus } from './live-product-p2.js';
 import { experienceForLevel, recruitmentPromotion, worldOffer } from './simulated-world.js';
 import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot, resolvePveLootAward } from './pve-campaign.js';
 import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
-import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot } from './gameplay-p15.js';
+import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets } from './gameplay-p15.js';
 import { createProductCombat } from './combat/product-v13.js';
+import { sourceGrowth } from './combat/hero-progression.js';
+import { matrixRule,ascensionQuote,normalizeLiveHero,normalizeLiveEvents,COMBAT_SKILLS,LIVE_EVENTS,claimLiveEvent,dropBonusForHeroes,LOCAL_GROWTH,growthQuote,skillQuote,matrixStats,isHoanHi,ascensionItem,matrixCatalog,MATRIX_TIERS } from './live-source-p1.js';
 
 export const SAVE_VERSION = 4;
 const HERO_LEVEL_CAP = 150;
@@ -168,6 +173,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
   };
   normalizeCityPlots(state);
   normalizeGameplay(state);
+  state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES);normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
   return state;
 }
 
@@ -212,6 +218,7 @@ export function migrateSave(input, now = Date.now()) {
       armor: ITEMS.some(i=>i.id===gear.armor&&i.type==='giáp')?gear.armor:null,
       artifact: ITEMS.some(i=>i.id===gear.artifact&&i.type==='pháp bảo')?gear.artifact:null
     };
+    for(const slot of ARTIFACT_SLOTS.slice(1))if(gear[slot]&&ITEMS.some(i=>i.id===gear[slot]&&i.type==='pháp bảo'))h.equipment[slot]=gear[slot];
     const towerBook=ITEMS.find(item=>String(item.mobileSourceId)===String(h.towerBookSourceId||'')&&itemUseRule(item)?.kind==='towerBook');
     h.towerBookSourceId=towerBook?String(towerBook.mobileSourceId):null;
     for(const slot of ['helmet','belt','boots','gloves','relic','relic2','mount'])if(gear[slot]&&ITEMS.some(i=>i.id===gear[slot]&&equipmentSlot(i)===slot))h.equipment[slot]=gear[slot];
@@ -332,6 +339,7 @@ export function migrateSave(input, now = Date.now()) {
   s.combatReceipts=Array.isArray(s.combatReceipts)?[...new Set(s.combatReceipts.filter(x=>typeof x==='string'&&x.length<=200))]:[];
   s.combatSequence=Math.max(0,Math.floor(Number(s.combatSequence)||0));
   for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);h.potential=Object.fromEntries(['attack','magic','defense'].map(k=>[k,clamp(Math.floor(Number(h.potential?.[k])||0),0,350)]));h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).slice(0,200).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE'}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
+  s.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(s);refreshProduct(s,now,ITEMS);refreshR4(s,now,TROOPS);normalizeSourceSquads(s,TROOPS,HEROES);normalizeHeroTitles(s,now);refreshV4Activities(s,now,TROOPS.map(t=>t.id));
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   if (sourceVersion < 3) s.settings.combatV13 = true;
   for(const key of Object.keys(DEFAULT_SETTINGS))if(typeof s.settings[key]!=='boolean')s.settings[key]=DEFAULT_SETTINGS[key];
@@ -371,7 +379,7 @@ export function storageCapacity(state) {
 // factor; treating it as literal food per troop per day made endgame armies
 // impossible to sustain under the documented farm/storage caps.
 export function foodUpkeepPerHour(state) {
-  return Object.entries(state.army||{}).reduce((sum,[id,count])=>{
+  return [state.army||{},...state.heroes.map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{})].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
     const troop=TROOPS.find(row=>row.id===id),sourceRate=Number(troop?.mobileUpkeep);
     const daily=Number.isFinite(sourceRate)&&sourceRate>0?sourceRate*MOBILE_UPKEEP_RUNTIME_SCALE:2;
     return sum+Math.max(0,Number(count)||0)*daily/24;
@@ -446,8 +454,8 @@ export function heroPower(hero, state) {
     return sum+base*(1+(upgrade?.rank||0)*0.08+(upgrade?.gems?.length||0)*0.06+(upgrade?.stars||0)*0.025);
   }, 0);
   const affinity=1+clamp(Number(hero.affinity)||0,0,100)*0.0015;
-  const quality=HERO_QUALITY_MULTIPLIERS[def.quality]||1;
-  return Math.round((heroBaseRating(def) + gear) * quality * (1 + hero.level * 0.14) * (1 + hero.skillLevel * 0.035) * affinity);
+  const quality=HERO_QUALITY_MULTIPLIERS[def.quality]||1,c=collectionBonus(state),t=titleBonus(state),ht=heroTitleBonus(hero,state.lastTickAt??0);
+  return Math.round((heroBaseRating(def) + gear + c.attack+c.magic+c.defense+t.attack+t.magic+t.defense+ht.attack+ht.magic+ht.defense + matrixStats(hero,ITEMS).physical*3 + (hero.divineLevel||0)*12) * quality * (1 + hero.level * 0.14) * (1 + hero.skillLevel * 0.035) * affinity);
 }
 
 function awardHeroXp(hero, amount) {
@@ -848,6 +856,7 @@ function finishProductMarch(state,now,commands=null){
   const node=q?.nodeId?getPveEncounter(q.nodeId):null;
   const priorClear=!!state.world.pveWins?.[node?.id];
   const result=combat().finishMarch(state,{now,commands});
+  settleSourceSquads(result.state,q,result.battle,TROOPS,HEROES);settleV4Event(result.state,q,result.battle,now);
   let finalEncounterClear=!!result.battle.victory;
   if(node?.buzhouFloor>=4&&q?.pveAssault){
     const assault=q.pveAssault,remaining={...assault.remainingBefore};
@@ -859,7 +868,9 @@ function finishProductMarch(state,now,commands=null){
       if(priorClear)result.state.world.pveWins[node.id]=true;else delete result.state.world.pveWins[node.id];
       delete result.state.world.pveLastClearDay?.[node.id];
       result.state.world.buzhouFloor=state.world.buzhouFloor||0;
-      result.state.resources={...state.resources};
+      result.state.resources={...state.resources};result.loot={};
+      // A partial sortie awards battle XP but not a full-clear item or resource reward.
+      if(report?.itemDrop&&result.state.items.at(-1)===report.itemDrop)result.state.items.pop();
       if(report){report.loot={};report.itemDrop=null;report.assault={evidence:'SIMULATED_MULTI_SORTIE_SOURCE_ROSTER',total:assault.total,cleared:assault.total-left,remaining:left,sortieVictory:true};}
       note(result.state,`Bất Chu Sơn · đã phá ${Math.round((assault.total-left)/assault.total*100)}% đội hình nguồn; tập hợp lại trước đợt tiếp theo.`);
     }else if(finalEncounterClear){
@@ -879,13 +890,21 @@ function finishProductMarch(state,now,commands=null){
       report.itemDrop=null;
       report.genericItemDropSuppressed='SOURCE_FLOOR_RULE';
     }
-    const drop=rollPveLoot(node,q.seed);
+    const party=result.state.heroes.filter(h=>(q.commanderIds??result.state.heroes.filter(x=>x.assigned).map(x=>x.id)).includes(h.id));
+    const drop=rollPveLoot(node,q.seed,dropBonusForHeroes(party,equipmentSets,node.kind));
     if(drop){
       const award=resolvePveLootAward(drop,node,{inventoryCount:result.state.items.length,inventoryCapacity:500});
       if(award?.kind==='item')for(let i=0;i<award.granted;i++)result.state.items.push(award.item.id);
       if(award?.fallbackResources)credit(result.state,award.fallbackResources);
       if(report)report.sourceLoot={...drop,itemId:award?.item?.id??null,itemJoinEvidence:award?.join?.itemJoinEvidence??'UNLINKED_SIMULATED_FALLBACK',granted:award?.granted??0,skippedReason:award?.reason??null,fallbackResources:award?.fallbackResources??null,fallbackEvidence:award?.fallbackEvidence??null};
     }
+  }
+  if(q?.sourceRoute&&node?.buzhouFloor&&finalEncounterClear&&result.battle.victory){
+    const t=result.state,route=q.sourceRoute,party=t.heroes.filter(h=>q.commanderIds.includes(h.id));
+    if(route==='Tầm bảo'){for(const h of party)awardHeroXp(h,50000*node.buzhouFloor);}
+    else if(route==='Chiêu hiền'){const hero=HEROES.filter(h=>h.mobileSourceId&&!t.heroes.some(x=>x.id===h.id))[(q.seed>>>0)%Math.max(1,HEROES.filter(h=>h.mobileSourceId&&!t.heroes.some(x=>x.id===h.id)).length)];if(hero&&t.heroes.length<Math.min(60,3+(t.levels.manor||0)*2)){t.heroes.push({id:hero.id,level:1,xp:0,assigned:false,equipment:{},skillLevel:1,affinity:0});t.stats.heroesRecruited++;}}
+    else {const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&i.tier===Math.min(5,node.buzhouFloor));if(pool.length&&t.items.length<500)t.items.push(pool[(q.seed>>>0)%pool.length].id);}
+    if(t.reports[0])t.reports[0].sourceRoute={name:route,evidence:'SIMULATED_LOCAL_REWARD'};
   }
   return result;
 }
@@ -911,7 +930,7 @@ export function inspectManualBattle(state) {
   if(!q||q.combatMode!=='manual'||!q.combatV13||!q.arrivedAt)return null;
   const input=combat().marchInput(state,q).input,session=combat().runtime.session(input);
   for(const command of q.battleCommands??[])session.step(command);
-  return session.snapshot();
+  return {...session.snapshot(),initialSides:input.sides};
 }
 
 function completeQueue(state, key, now, extraConstructionId=null) {
@@ -1345,24 +1364,77 @@ export function advance(state, now = Date.now()) {
 
 export function doAction(state, action, now = Date.now()) {
   let s = advance(state, now).state;
+  if(R4_ACTIONS.includes(action.type)){r4Action(s,action,now,{troops:TROOPS,credit:r=>credit(s,r),debit:r=>debit(s,r)});trackAction(s,action);return migrateSave(s,now);}
+  if(PRODUCT_ACTIONS.includes(action.type)){
+    productAction(s,action,now,{items:ITEMS,debit:cost=>debit(s,cost),grant:reward=>{
+      const {token,treasure,...resources}=reward;credit(s,resources);
+      if(token)s.gameplay.liveProduct.tokens+=token;
+      if(treasure){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourceId);if(!pool.length||s.items.length>=500)throw Error('Túi đồ đầy hoặc chưa có bảo vật');s.items.push(pool[(Math.floor(now/86400000)+s.gameplay.liveProduct.totalSpins)%pool.length].id);}
+    },grantChoice:(kind,id)=>{
+      if(kind==='hero'){const d=HEROES.find(x=>x.id===id&&x.mobileSourceId);if(!d||s.heroes.some(h=>h.id===id)||s.heroes.length>=Math.min(60,3+(s.levels.manor||0)*2))throw Error('Thần tiên không hợp lệ, đã sở hữu hoặc phủ đầy');s.heroes.push({id,level:clamp(combat().runtime.index.heroes[String(d.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
+      else {const d=ITEMS.find(x=>x.id===id&&x.type==='pháp bảo'&&x.mobileSourceId);if(!d||s.items.length>=500)throw Error('Bảo vật không hợp lệ hoặc túi đồ đầy');s.items.push(id);}
+    }});
+    note(s,'Đã cập nhật hoạt động sự kiện.');return migrateSave(s,now);
+  }
   switch (action.type) {
-    case 'rebirthHero': {
-      if(!s.settings.combatV13||s.queues.march)throw Error('Chưa sẵn sàng chuyển sinh');
-      const h=s.heroes.find(x=>x.id===action.heroId);
-      if(!h||h.assigned||h.level<60||(h.rebirths??0)>=5)throw Error('Cần cấp 60, nghỉ đội hình, tối đa 5 lần chuyển sinh');
-      const def=HEROES.find(x=>x.id===h.id),profile=def&&combat().runtime.index.heroes[String(def.mobileSourceId)];
-      if(!profile)throw Error('Thiếu hồ sơ nguồn thần tiên.');
-      const root=Number(profile.root||0)+(h.rootBonus||0)+(h.sourceRootBonus||0)+Object.values(h.mobileRootBonuses||{}).reduce((sum,value)=>sum+(Number(value)||0),0);
-      const order=ITEMS.find(item=>String(item.mobileSourceId)==='8746'),orderIndex=order?s.items.indexOf(order.id):-1,requiresOrder=root<45;
-      if(requiresOrder&&orderIndex<0)throw Error('Căn cốt dưới 45 cần Lệnh Phong Thần (8746) · SIMULATED; vật phẩm chưa bị tiêu hao.');
-      const rebirthCost=8_000+3_000*(h.rebirths||0);
-      debit(s,{gold:rebirthCost});
-      if(requiresOrder)s.items.splice(orderIndex,1);
-      h.rebirths=(h.rebirths??0)+1;h.rootBonus=(h.rootBonus??0)+1;h.level=clamp(profile.baseLevel??1,1,HERO_LEVEL_CAP);h.xp=0;h.skillLevel=1;delete h.combatMana;delete h.combatVitality;
-      note(s,'Chuyển sinh thành công'+(requiresOrder?' · đã dùng Lệnh Phong Thần cho căn cốt dưới 45':'')+' · công thức tăng trưởng SIMULATED.');break;
+    case 'ascendHero': {
+      const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
+      if(!q.available)throw Error('Phi thăng cần cấp 80, Lệnh Phi Thăng, 100.000 vàng và tướng rảnh.');
+      const def=HEROES.find(x=>x.id===h.id),p=def&&combat().runtime.index.heroes[String(def.mobileSourceId)];
+      const profile=p??{baseLevel:1,root:0,physical:def.attack||1,arcane:def.wisdom||1,strategy:def.wisdom||1,vitality:Math.max(1,def.defense*15),spirit:Math.max(1,def.wisdom*10),occupation:def.mobileOccupation||'Giáp sĩ'};
+      const v=sourceGrowth(profile,h.level).values,key=profile.occupation==='Giáp sĩ'?'physical':profile.occupation==='Đạo sĩ'?'arcane':'strategy';
+      debit(s,{gold:q.gold});s.items.splice(s.items.indexOf(q.itemId),1);
+      h.ascended=true;h.ascensionRetained={[key]:Math.floor(v[key]/2)};h.level=1;h.xp=0;delete h.combatMana;delete h.combatVitality;
+      note(s,'Phi thăng · cấp 1; giữ nửa chỉ số theo nghề (ánh xạ chỉ số mô phỏng).');break;
+    }
+    case 'deifyHero':case 'rebirthHero':case 'trainDivine': {
+      const h=s.heroes.find(x=>x.id===action.heroId),kind=action.type==='deifyHero'?'deify':action.type==='rebirthHero'?'rebirth':'divine',q=growthQuote(s,h,kind);
+      if(!q.available)throw Error(kind==='rebirth'?'Cần Phi thăng, cấp 59, lò luyện, tướng rảnh và đủ vàng.':kind==='deify'?'Cần Phi thăng, tướng rảnh và đủ vàng.':'Cần Phong thần, tướng rảnh, chưa đạt tối đa và đủ vàng.');
+      debit(s,{gold:q.gold});
+      if(kind==='deify'){h.deified=true;h.divineLevel=1;}
+      else if(kind==='divine'){h.divineLevel++;}
+      else{h.rebirths=(h.rebirths||0)+1;h.rootBonus=Math.min(5,(h.rootBonus||0)+1);h.level=1;h.xp=0;delete h.combatMana;delete h.combatVitality;}
+      note(s,kind==='deify'?'Phong thần thành công':kind==='divine'?'Phép thần thông cấp '+h.divineLevel:'Chuyển sinh thành công · căn cốt +1');break;
+    }
+    case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill': {
+      const h=s.heroes.find(x=>x.id===action.heroId),name=action.skill;
+      if(!h||h.assigned||s.queues.march||!COMBAT_SKILLS.includes(name))throw Error('Chọn Chiến Kỹ và thần tiên rảnh.');
+      normalizeLiveHero(h);const row=h.combatSkills[name];
+      if(action.type==='selectCombatSkill'){if(!row)throw Error('Chưa học Chiến Kỹ');h.activeCombatSkill=name;break;}
+      const kind=action.type==='learnCombatSkill'?'learn':action.type==='advanceCombatSkill'?'advanced':'upgrade',q=skillQuote(h,name,kind);
+      if(!q.available)throw Error('Không đủ điểm hoặc chưa đạt điều kiện Chiến Kỹ.');
+      h.combatSkillPoints-=q.points;
+      if(kind==='learn'){h.combatSkills[name]={level:1,advanced:false};if(!h.activeCombatSkill)h.activeCombatSkill=name;}
+      else if(kind==='advanced')row.advanced=true;
+      else row.level++;
+      note(s,'Đã cập nhật Chiến Kỹ '+name);break;
+    }
+    case 'claimLiveEvent': {
+      const def=LIVE_EVENTS.find(e=>e.id===action.eventId);if(!def)throw Error('Sự kiện không tồn tại');
+      claimLiveEvent(s,def,now,rewards=>{
+        const grants=[];
+        if(def.special==='ascension'){const order=ascensionItem(ITEMS);if(order)grants.push(order.id);}
+        else if(def.special==='matrix'){
+          const pool=matrixCatalog(ITEMS);
+          if(!pool.length)throw Error('Chưa có Ảo Hóa trong catalog');
+          const owned=new Set(s.heroes.flatMap(h=>h.matrices||[]));
+          const remaining=pool.filter(i=>!owned.has(i.id)&&!s.items.includes(i.id));
+          grants.push((remaining.length?remaining:pool)[Math.floor(now/86400000)%(remaining.length||pool.length)].id);
+        }else if(def.special==='hoan_hi'){
+          const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&isHoanHi(i.name));
+          const slots=new Map();for(const i of pool.filter(i=>!i.localSet))if(!slots.has(equipmentSlot(i)))slots.set(equipmentSlot(i),i);for(const i of pool.filter(i=>i.localSet))if(!slots.has(equipmentSlot(i)))slots.set(equipmentSlot(i),i);
+          const wanted=['helmet','weapon','armor','gloves','belt','boots'];if(wanted.some(k=>!slots.has(k)))throw Error('Thiếu vị trí bộ Hoan Hỉ');grants.push(...wanted.map(k=>slots.get(k).id));
+        }
+        for(const row of rewards||[]){if(row.itemId){if(!ITEMS.some(i=>i.id===row.itemId)||!Number.isSafeInteger(row.count)||row.count<1)throw Error('Phần thưởng không hợp lệ');for(let n=0;n<row.count;n++)grants.push(row.itemId);}}
+        if(s.items.length+grants.length>500)throw Error('Túi đồ đã đầy');
+        debit(s,def.cost||{});for(const row of rewards||[])if(row.resource)credit(s,{[row.resource]:row.count});
+        s.items.push(...grants);
+        if(def.streak){const ev=normalizeLiveEvents(s),day=Math.floor(now/86400000),old=ev.progress[def.id]||{},streak=old.lastDay===day-1?(old.streak||0)%8+1:1;ev.progress[def.id]={lastDay:day,streak};if(streak===7||streak===8){if(s.gameplay.liveProduct.choice)throw Error('Hãy mở rương lựa chọn hiện có trước');s.gameplay.liveProduct.choice=streak===7?'hero':'treasure';}}
+      });note(s,'Đã tham gia '+def.name);break;
     }
     case 'allocatePotential': {const h=s.heroes.find(x=>x.id===action.heroId),stat=action.stat;if(!h||s.queues.march||!['attack','magic','defense'].includes(stat))throw Error('Không thể phân bổ');h.potential={...(h.potential??{})};const used=Object.values(h.potential).reduce((n,v)=>n+v,0),gifted=(h.mobilePotentialBonuses||[]).reduce((n,row)=>n+row.points,0);if(used>=h.level*2+(h.rebirths??0)*10+gifted)throw Error('Hết điểm tiềm năng');h.potential[stat]=(h.potential[stat]??0)+1;break;}
     case 'repairGear': {const h=s.heroes.find(x=>x.id===action.heroId);if(!h||s.queues.march)throw Error('Thần tiên đang bận');const ids=Object.values(h.equipment??{}).filter(Boolean),loss=ids.reduce((n,id)=>n+100-(h.combatDurability?.[id]??100),0);if(!loss)throw Error('Trang bị không cần sửa');debit(s,{gold:Math.ceil(loss*5),iron:Math.ceil(loss/2)});h.combatDurability=Object.fromEntries(ids.map(id=>[id,100]));break;}
+    case 'exchangeFestivalItem': {const item=ITEMS.find(x=>String(x.mobileSourceId)==='6440'),index=item?s.items.indexOf(item.id):-1;if(index<0)throw Error('Cần Bánh Trôi Nguyên Tiêu');s.items.splice(index,1);s.gameplay.liveProduct.tokens+=3;note(s,'Đổi Bánh Trôi lấy 3 tín vật Miếu Hội');break;}
     case 'switchMatrix': {const h=s.heroes.find(x=>x.id===action.heroId);if(!h?.matrices?.includes(action.itemId)||s.queues.march)throw Error('Ma trận chưa mở');h.activeMatrix=action.itemId;break;}
     case 'claimSourceQuest': {credit(s,claimSourceQuest(s,action.questId,productionPerHour));note(s,'Đã nhận thưởng nhiệm vụ legacy (mô phỏng).');break;}
     case 'redeemQuestVouchers': {const max=Math.floor(Math.max(0,Number(s.gameplay.questVouchers)||0)/1000);if(max<1)throw Error('Cần 1.000 thẻ quà nhiệm vụ để đổi 1 linh ngọc.');const count=Math.min(max,Math.max(1,Math.floor(Number(action.count)||1)));s.gameplay.questVouchers-=count*1000;credit(s,{jade:count});note(s,`Đã đổi ${count*1000} thẻ quà nhiệm vụ thành ${count} linh ngọc (tỷ lệ mô phỏng).`);break;}
@@ -1516,7 +1588,9 @@ export function doAction(state, action, now = Date.now()) {
         const occupation=HEROES.find(def=>def.id===hero.id)?.mobileOccupation;
         if(!occupation||occupation!==item.mobileOccupation)throw new Error(`Trang bị này dành cho nghề ${item.mobileOccupation}; nghề thần tiên hiện tại ${occupation||'UNKNOWN'}.`);
       }
-      const slot = s.settings.combatV13?equipmentSlot(item):item.type === 'vũ khí' ? 'weapon' : item.type === 'giáp' ? 'armor' : 'artifact';
+      const baseSlot = s.settings.combatV13?equipmentSlot(item):item.type === 'vũ khí' ? 'weapon' : item.type === 'giáp' ? 'armor' : 'artifact';
+      const slot=baseSlot==='artifact'&&s.settings.combatV13?(ARTIFACT_SLOTS.includes(action.slot)?action.slot:ARTIFACT_SLOTS.find(k=>!hero.equipment[k])||'artifact'):baseSlot;
+      if(baseSlot==='artifact'&&Object.values(hero.equipment).includes(item.id)&&hero.equipment[slot]!==item.id)throw Error('Pháp bảo này đã trang bị cho thần tiên.');
       if (hero.equipment[slot]) s.items.push(hero.equipment[slot]);
       hero.equipment[slot] = item.id;
       s.items.splice(itemIndex, 1);
@@ -1533,7 +1607,7 @@ export function doAction(state, action, now = Date.now()) {
       const cost = { food: 65 * hero.level, gold: 85 * hero.level };
       debit(s, cost);
       const levels=hero.level<HERO_LEVEL_CAP?awardHeroXp(hero,Math.floor((80+hero.level*16)*(1+itemBuff(s,'heroXp',now)))):0;
-      awardHeroAffinity(hero,3);
+      awardHeroAffinity(hero,3);hero.combatSkillPoints=(hero.combatSkillPoints||0)+LOCAL_GROWTH.skillTraining;
       note(s, `${HEROES.find(def => def.id === hero.id)?.name} đã tu luyện${levels?` và tăng ${levels} cấp`:''} · cấp ${hero.level} · linh căn ${hero.affinity}/100${levels&&hero.level%4===0?` · kỹ năng ${hero.skillLevel}`:''}.`);
       break;
     }
@@ -1850,7 +1924,7 @@ export function doAction(state, action, now = Date.now()) {
         const resource=candidates[(hash>>>0)%candidates.length],roll=effect.minimum+((hash>>>8)%(effect.maximum-effect.minimum+1)),amount=Math.min(roll,storageCapacity(s)-s.resources[resource]);
         credit(s,{[resource]:amount});s.items.splice(itemIndex,1);note(s,`Mở ${item.name}: nhận ${formatNumber(amount)} ${RESOURCE_INFO[resource].short} · loại và số lượng SIMULATED trong giới hạn nguồn.`);break;
       }
-      if(effect?.kind==='matrix'){const h=s.heroes.find(x=>x.id===action.heroId)||s.heroes.find(x=>x.assigned);if(!h||s.queues.march)throw Error('Chọn thần tiên đang nghỉ');h.matrices=[...new Set(h.matrices??[])];if(h.matrices.includes(item.id))throw Error('Ma trận đã mở');h.matrices.push(item.id);h.activeMatrix=item.id;s.items.splice(itemIndex,1);note(s,'Đã mở Ma trận '+item.name);break;}
+      if(effect?.kind==='matrix'){const h=s.heroes.find(x=>x.id===action.heroId)||s.heroes.find(x=>x.assigned);if(!h||s.queues.march)throw Error('Chọn thần tiên đang nghỉ');h.matrices=[...new Set(h.matrices??[])];if(h.matrices.includes(item.id))throw Error('Ma trận đã mở');const rule=matrixRule(item),tier=MATRIX_TIERS.find(t=>t.name===rule?.tier);if(!tier)throw Error('Không phải Ảo Hóa Ma Trận');if((matrixStats(h,ITEMS).counts[tier.name]||0)>=tier.count)throw Error('Đã đủ Ma Trận phẩm chất này');h.matrices.push(item.id);h.activeMatrix=item.id;s.items.splice(itemIndex,1);note(s,'Đã mở Ma trận '+item.name);break;}
       if(!effect)throw new Error('Hiệu ứng của vật phẩm nguồn chưa được mô hình hóa; xem hồ sơ Mobile để biết dữ kiện đã xác minh.');
       if(effect.kind==='simulatedChest'){
         const tier=clamp(Number(item.tier)||1,1,10),amount=250*tier;
@@ -1906,8 +1980,13 @@ export function doAction(state, action, now = Date.now()) {
       if (lock) throw new Error(lock);
       if (node.isBoss && !s.world.campaignComplete && (s.stats.victories < 20 || s.stats.citiesCaptured < 7)) throw new Error('Cần ít nhất 20 trận thắng và 7 danh thành để mở chiến dịch cuối tại Triều Ca.');
       if(node.chapter>unlockedChapter(s))throw new Error(`Cần chiến thắng tại dã địa hoặc Tiên Sơn ở chương ${unlockedChapter(s)} để mở chương ${node.chapter}.`);
+      let sourceEvent=null;if(action.sourceEvent){const {kind,index}=action.sourceEvent;if(!eventAvailable(s,kind,index,WORLD_NODES)||eventTargets(WORLD_NODES,kind)[index]?.id!==node.id)throw Error('Mục tiêu sự kiện không hợp lệ');sourceEvent={kind,index,period:kind==='war'?s.gameplay.v4.war.day:s.gameplay.v4.stronghold.week};}
+      const plan=action.sourceOwned===true?sourcePlan(s):null;
+      let sourceRoute=null;if(plan&&node.buzhouFloor){const b=s.gameplay.v4.buzhou;if(b.entries>=6)throw Error('Hết sáu lượt Bất Chu Sơn hôm nay');if(b.entries>0)debit(s,{jade:20});b.entries++;sourceRoute=b.route;}
+      if(plan){if(!s.settings.combatV13||!plan.ids.length)throw Error('Cần phối binh và đưa thần tiên vào đội hình');releaseForMarch(s,plan);}
       const troops = {};
-      if(action.troops&&typeof action.troops==='object'){
+      if(plan)Object.assign(troops,plan.total);
+      else if(action.troops&&typeof action.troops==='object'){
         for(const [id,amount] of Object.entries(action.troops)){
           if(!TROOPS.some(t=>t.id===id)||!s.army[id])continue;
           const count=Math.min(s.army[id],clamp(Math.floor(Number(amount)||0),0,9_999_999));
@@ -1918,9 +1997,11 @@ export function doAction(state, action, now = Date.now()) {
         const troopId = action.troopId || Object.keys(s.army).find(id => s.army[id] > 0);
         if (troopId && s.army[troopId]) troops[troopId]=Math.min(requested,s.army[troopId]);
       }
+      if(!plan&&action.replenish===true){const desired={};for(const h of s.heroes.filter(h=>h.assigned&&s.gameplay.r4.replenish[h.id]))for(const [id,n] of Object.entries(s.gameplay.r4.lastSquads?.[h.id]||{}))desired[id]=(desired[id]||0)+n;for(const [id,n] of Object.entries(desired)){const room=marchTroopCapacity(s)-Object.values(troops).reduce((a,b)=>a+b,0);const extra=Math.min(Math.max(0,n-(troops[id]||0)),Math.max(0,(s.army[id]||0)-(troops[id]||0)),Math.max(0,room));if(extra>0)troops[id]=(troops[id]||0)+extra;}}
+
       const count=Object.values(troops).reduce((sum,n)=>sum+n,0);
       if(!count)throw new Error('Chưa có binh sĩ sẵn sàng hành quân.');
-      const leadLimit=marchTroopCapacity(s);
+      const leadLimit=plan?count:marchTroopCapacity(s);
       if(count>leadLimit)throw new Error(`Đội quân vượt giới hạn lĩnh binh ${leadLimit.toLocaleString('vi-VN')}; nâng Lĩnh binh thuật hoặc phân công thêm thần tiên.`);
       let pveAssault=null;
       if(s.settings.combatV13){
@@ -1933,7 +2014,7 @@ export function doAction(state, action, now = Date.now()) {
           const wave=Object.fromEntries(progress.wave.map(row=>[row.unitId,row.count]));pveAssault={remainingBefore:{...prior.remaining},wave,total:prior.total};
           const npc=s.gameplay.strategic.npc[node.id]||{morale:80,loyalty:100,troops:{},effects:[]};npc.troops=wave;s.gameplay.strategic.npc[node.id]=npc;
         }
-        combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1});
+        combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(plan?{commanderIds:plan.ids,squadMode:true,squadAllocation:plan.stacks}:{})});
       }
       for(const [id,n] of Object.entries(troops)){s.army[id]-=n;if(!s.army[id])delete s.army[id];}
       const averageSpeed=Object.entries(troops).reduce((sum,[id,n])=>sum+(TROOPS.find(t=>t.id===id)?.speed||0)*n,0)/count;
@@ -1943,9 +2024,9 @@ export function doAction(state, action, now = Date.now()) {
         + (s.technologies['tech-16'] || 0) * technologyRate('tech-16',0.02)
         + (s.levels.watch || 0) * 0.015;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
-      if(action.combatMode!==undefined&&!['auto','manual'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
-      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + Math.max(2000, (7 + node.chapter * 1.7) * 1000 / marchSpeed), seed:seed>>>0,...(pveAssault?{pveAssault}:{}) };
-      if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=action.combatMode==='manual'?'manual':'auto';s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=s.heroes.filter(h=>h.assigned).slice(0,3).map(h=>h.id);}
+      if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
+      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + Math.max(2000, (7 + node.chapter * 1.7) * 1000 / marchSpeed), seed:seed>>>0,...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
+      if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=!!plan||['squad','squad-auto'].includes(action.combatMode);s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=plan?plan.ids:s.heroes.filter(h=>h.assigned).slice(0,s.queues.march.squadMode?5:3).map(h=>h.id);if(plan){s.queues.march.sourceOwned=true;s.queues.march.squadAllocation=plan.stacks;}if(s.queues.march.squadMode){s.queues.march.squadCap=Math.ceil(leadLimit/s.queues.march.commanderIds.length);const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads=Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]));}}
       note(s, `Đội quân rời thành hướng ${node.name}.`);
       break;
     }
@@ -2099,12 +2180,21 @@ export function doAction(state, action, now = Date.now()) {
       note(s, `Đã nhận thưởng nhiệm vụ: ${q.title}.`);
       break;
     }
+    case 'selectBuzhouRoute':if(s.queues.march||!BUZHOU_ROUTES.includes(action.route))throw Error('Không thể đổi lối tu luyện');s.gameplay.v4.buzhou.route=action.route;break;
+    case 'selectWarGate':{const w=s.gameplay.v4.war,g=Number(action.gate);if(!Number.isInteger(g)||g<0||g>3||w.gate!==null||s.levels.citadel<10)throw Error('Cần thành cấp 10 và chưa chọn cổng');w.gate=g;break;}
+    case 'registerStronghold':if(!s.world.guildLevel||s.gameplay.v4.stronghold.registered)throw Error('Cần minh hội và chưa đăng ký');s.gameplay.v4.stronghold.registered=true;break;
+    case 'claimSourceWar':{const w=s.gameplay.v4.war;if(w.claimed||!w.secured.length)throw Error('Chưa có chiến công');credit(s,{jade:Math.min(20,w.secured.length*3)});w.claimed=true;break;}
+    case 'claimStronghold':{const w=s.gameplay.v4.stronghold;if(w.claimed||!w.secured.length)throw Error('Chưa có cứ điểm');credit(s,{jade:Math.min(30,w.secured.length*3)});w.claimed=true;break;}
+    case 'claimHeroTitle':claimHeroTitle(s,s.heroes.find(h=>h.id===action.heroId),action.titleId,now);break;
+    case 'setSourceTroops':setSourceTroops(s,action.heroId,action.troopId,Number(action.count),TROOPS,HEROES);break;
+    case 'unequipArtifact': {if(s.queues.march)throw Error('Đang hành quân');const h=s.heroes.find(x=>x.id===action.heroId),slot=action.slot;if(!h||!ARTIFACT_SLOTS.includes(slot)||!h.equipment[slot]||s.items.length>=500)throw Error('Không thể tháo pháp bảo');s.items.push(h.equipment[slot]);h.equipment[slot]=null;break;}
+    case 'setSquadWeight': {const h=s.heroes.find(x=>x.id===action.heroId),w=Number(action.weight);if(!h||s.queues.march||!Number.isInteger(w)||w<1||w>100)throw Error('Tỷ lệ phối binh cần từ 1–100, tướng rảnh');h.squadWeight=w;break;}
     case 'assignHero': {
       if(s.queues.march?.combatV13)throw new Error('Đội hình đang hành quân.');
       const h = s.heroes.find(x => x.id === action.heroId);
       if (!h) throw new Error('Không tìm thấy thần tiên.');
       const assigned = s.heroes.filter(x => x.assigned).length;
-      if (!h.assigned && assigned >= Math.min(3, 1 + Math.floor((s.levels.citadel || 0) / 4))) throw new Error('Tử Vi Thành chưa mở thêm vị trí đội hình.');
+      if (!h.assigned && assigned >= Math.min(s.settings.combatV13?5:3, 1 + Math.floor((s.levels.citadel || 0) / 4))) throw new Error('Tử Vi Thành chưa mở thêm vị trí đội hình.');
       h.assigned = !h.assigned;
       note(s, `${HEROES.find(x => x.id === h.id)?.name} ${h.assigned ? 'đã vào đội hình' : 'đã nghỉ tại Tiên Gia Phủ'}.`);
       break;
