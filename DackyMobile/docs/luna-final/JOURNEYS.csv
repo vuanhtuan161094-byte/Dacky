@@ -1,0 +1,11 @@
+id,action,authority,proof,negative,status
+J01,New game and city upgrade,engine doAction advance,actual cost and queue,insufficient resources no debit,VERIFY_LIVE
+J02,Recruit and equip hero,canonical catalog and action,owned hero and gear after reload,unowned gear denied,VERIFY_LIVE
+J03,Train and assign mixed squads,squad ownership and cap,ready assigned dispatched conservation,overcap rejected,VERIFY_LIVE
+J04,March and fight NPC,product combat engine,live battle and replay matching,duplicate settlement rejected,VERIFY_LIVE
+J05,Use artifact and matrix,army artifacts and source rules,real round event and state delta,ineligible artifact denied,VERIFY_LIVE
+J06,Immortal duel and progression,duel engine and hero growth,skill cost and reward,not army settlement,VERIFY_LIVE
+J07,Quest research official promotion,engine and source requirements,legal unlocking and receipt,locked reward denied,VERIFY_LIVE
+J08,Buzhou and Tiên Sơn,endgame and loot adapters,doors and reward IDs evidence,unknown source stays labelled,VERIFY_LIVE
+J09,Save reload and offline advance,store migrateSave and advance,same campaign continuity,no duplicate queue completion,VERIFY_LIVE
+J10,Web PWA offline APK,public release pipeline,exact SHA public artifacts and offline smoke,no internal assets,VERIFY_LIVE

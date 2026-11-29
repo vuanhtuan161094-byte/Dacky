@@ -1,0 +1,11 @@
+{
+  "task": null,
+  "model": "Luna Max",
+  "baseline_sha": null,
+  "elapsed_seconds": null,
+  "usage_delta": null,
+  "usage_unit": null,
+  "rework_rounds": null,
+  "acceptance": null,
+  "notes": "Compare two isolated identical task/base/model/environment runs; use dacky_inspect benchmark. Unknown usage remains null. Actual quality and acceptance over commit counts."
+}
