@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -14,9 +14,13 @@ await mkdir(dist, { recursive: true });
 // The browser game uses the bundled catalog in src/catalog.js. Keep the
 // optional source/provenance export out of product builds; `npm run data:export`
 // remains available for an explicit local inspection artifact.
-for (const name of ['index.html','styles.css','manifest.webmanifest','sw.js','src','assets','docs']) {
+for (const name of ['index.html','styles.css','manifest.webmanifest','sw.js','src','assets']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
+const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];
+await rm(path.join(dist,'docs'),{recursive:true,force:true});
+await mkdir(path.join(dist,'docs'),{recursive:true});
+for (const name of publicDocs) await cp(path.join(root,'docs',name),path.join(dist,'docs',name));
 
 const modules = new Map();
 function cleanId(file) { return '/' + path.relative(root, file).split(path.sep).join('/'); }

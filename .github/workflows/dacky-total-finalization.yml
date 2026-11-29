@@ -68,7 +68,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-v5-public-web-candidate
+          name: dacky-v7-public-web-candidate
           path: DackyMobile/dist
       - name: Enforce public-only Android payload
         run: |
@@ -81,12 +81,12 @@ jobs:
         working-directory: DackyMobile/android
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-r4-debug-apk
+          name: dacky-v7-debug-apk
           path: DackyMobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-r4-debug-aab
+          name: dacky-v7-debug-aab
           path: DackyMobile/android/app/build/outputs/bundle/debug/app-debug.aab
           if-no-files-found: error
 
@@ -104,7 +104,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install Pillow playwright
+      - run: python -m pip install Pillow playwright imageio-ffmpeg
       - name: Build approved public asset variant from same SHA
         run: npm run build
       - name: Test single-file launch offline and create release manifest
@@ -115,6 +115,7 @@ jobs:
           d=pathlib.Path('dist')
           assert not (d/'assets/v4-internal').exists(), 'Internal research assets must not ship publicly'
           assert not (d/'combat-product.html').exists(), 'Preview must not ship publicly'
+          assert sorted(p.name for p in (d/'docs').iterdir())==['BUILD_GUIDE.md','PLAY_GUIDE.md'], 'Only player or build guides may ship publicly'
           with sync_playwright() as p:
               browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
               context=browser.new_context(offline=True,viewport={'width':844,'height':390})
@@ -127,8 +128,86 @@ jobs:
           manifest={'sourceCommit':os.environ['GITHUB_SHA'],'ci':int(os.environ['GITHUB_RUN_ID']),'branch':os.environ['GITHUB_REF_NAME'],'scope':'PUBLIC_CANDIDATE','offlineBytes':(d/'offline.html').stat().st_size}
           (d/'build.json').write_text(json.dumps(manifest,indent=2));print(manifest)
           PY
+      - name: Capture public gameplay flow, screenshots and landscape screens
+        env:
+          DACKY_CHROMIUM_PATH: /usr/bin/google-chrome
+          DACKY_REVIEW_URL: http://127.0.0.1:4173
+          DACKY_SCREENSHOT_DIR: qa/product-finalization-release
+          DACKY_VIDEO_PATH: qa/product-finalization-release/real-gameplay.mp4
+          DACKY_RECORD_GAMEPLAY: '1'
+        run: |
+          npm run serve > /tmp/dacky-public-review.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          DACKY_FFMPEG_PATH="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" node qa/browser-smoke.mjs
+          DACKY_RECORD_GAMEPLAY=0 DACKY_LANDSCAPE_ONLY=1 node qa/browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-v5-public-web-candidate
+          name: dacky-v7-public-runtime-evidence
+          path: DackyMobile/qa/product-finalization-release/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-v7-public-web-candidate
           path: DackyMobile/dist/
           if-no-files-found: error
+
+  publish-canonical:
+    needs: [public-web-candidate]
+    if: github.ref == 'refs/heads/integration/dacky-total-finalization'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: dacky-canonical-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: deploy/dacky-one-game-v1
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: dacky-v7-public-web-candidate
+          path: ${{ runner.temp }}/dacky-public-web
+      - name: Verify and publish the same-SHA public candidate
+        id: publish
+        env:
+          PUBLIC_WEB_DIR: ${{ runner.temp }}/dacky-public-web
+        run: |
+          git fetch origin deploy/dacky-one-game-v1
+          git reset --hard FETCH_HEAD
+          python3 - <<'PY'
+          import json, os, pathlib, shutil
+          public=pathlib.Path(os.environ['PUBLIC_WEB_DIR'])
+          root=pathlib.Path.cwd()
+          manifest=json.loads((public/'build.json').read_text())
+          assert manifest.get('sourceCommit')==os.environ['GITHUB_SHA'], manifest
+          assert manifest.get('scope')=='PUBLIC_CANDIDATE', manifest
+          assert (public/'index.html').is_file() and (public/'offline.html').is_file()
+          assert not (public/'assets/v4-internal').exists()
+          assert not (public/'combat-product.html').exists()
+          protected={'.git','.nojekyll','CNAME','review'}
+          for child in list(root.iterdir()):
+              if child.name in protected: continue
+              if child.is_dir(): shutil.rmtree(child)
+              else: child.unlink()
+          for child in public.iterdir():
+              if child.name=='review': continue
+              target=root/child.name
+              if child.is_dir(): shutil.copytree(child,target)
+              else: shutil.copy2(child,target)
+          deployed=json.loads((root/'build.json').read_text())
+          assert deployed['sourceCommit']==os.environ['GITHUB_SHA']
+          PY
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'Canonical Pages already has this candidate.'
+          else
+            git commit -m "deploy: Dacky public ${GITHUB_SHA:0:8}"
+            git push origin HEAD:deploy/dacky-one-game-v1
+          fi
+          echo 'url=https://vuanhtuan161094-byte.github.io/Dacky/' >> "$GITHUB_OUTPUT"

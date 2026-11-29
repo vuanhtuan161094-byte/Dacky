@@ -66,6 +66,9 @@ try {
   if(!fileOnly) {
     await until('document.readyState==="complete"&&document.querySelector("#scene").innerText.includes("Khai mở cơ đồ")');
     await until('navigator.serviceWorker.ready.then(x=>x.active&&x.active.state==="activated")');
+    const effectHelperCached=await value('(async function(){for(const name of await caches.keys()){var cache=await caches.open(name);if(await cache.match(new URL("./src/mobile-effect-rate.js",location.href).href))return true}return false})()');
+    if(!effectHelperCached)throw new Error('Offline shell did not precache the shared Mobile effect parser.');
+    console.log('PASS PWA caches the shared Mobile effect parser.');
     await call('Page.reload',{ignoreCache:true});
     await pause(800);
     const serviceWorkerState=await value('(async function(){var r=await navigator.serviceWorker.getRegistrations();return {url:location.href,controller:!!navigator.serviceWorker.controller,registrations:r.map(function(x){return {scope:x.scope,active:x.active&&x.active.state,waiting:x.waiting&&x.waiting.state}}),caches:await caches.keys()}})()');

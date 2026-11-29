@@ -12,6 +12,14 @@ test('march adapter uses already debited troops, atomic settlement and save relo
  assert.throws(()=>service.finishMarch(r.state,{now:2000}),/NO_PENDING/);
  const loaded=migrateSave(JSON.parse(JSON.stringify(r.state)),2000);assert.ok(loaded.combatReceipts.includes('m1'));
 });
+test('army report records opponent casualties from the settled battle state',()=>{
+ const s=createNewGame('test',1000),id=Object.keys(s.army)[0];
+ s.queues.march={nodeId:'node-001',troops:{[id]:18},startAt:1000,finishAt:2000,seed:17,battleId:'m-city-report'};
+ const r=service.finishMarch(s,{now:2000});
+ const opponent=r.battle.settlement[1],expected=Object.fromEntries(Object.keys(opponent.dead).map(troop=>[troop,opponent.dead[troop]+opponent.wounded[troop]]).filter(([,count])=>count>0));
+ assert.ok(Object.keys(expected).length>0);
+ assert.deepEqual(r.state.reports[0].enemyCasualties,expected);
+});
 test('all map formations resolve and every mountain and tower boundary quotes',()=>{
  const s=createNewGame('test',1000),id=Object.keys(s.army)[0];
  for(const n of WORLD_NODES){const q={nodeId:n.id,troops:{[id]:18},startAt:0,seed:17};assert.ok(service.marchInput(s,q).input.sides[1].stacks.length);}

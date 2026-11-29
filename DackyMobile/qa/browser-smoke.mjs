@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, mkdir, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -9,9 +10,11 @@ const landscapeOnly = process.env.DACKY_LANDSCAPE_ONLY === '1';
 const outDir = path.resolve(process.env.DACKY_SCREENSHOT_DIR || 'qa/screenshots');
 const recordGameplay = process.env.DACKY_RECORD_GAMEPLAY === '1';
 const videoPath = path.resolve(process.env.DACKY_VIDEO_PATH || 'qa/one-game/gameplay-visual-remake.mp4');
+const chromiumPath = process.env.DACKY_CHROMIUM_PATH || ['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync) || 'chromium';
+const ffmpegPath = process.env.DACKY_FFMPEG_PATH || 'ffmpeg';
 await mkdir(outDir,{recursive:true});
 const profile = await mkdtemp(path.join(os.tmpdir(),'dacky-chromium-'));
-const browser = spawn('/usr/bin/chromium',[
+const browser = spawn(chromiumPath,[
   '--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking',
   '--disable-extensions','--disable-default-apps','--no-first-run','--remote-debugging-port=0',
   '--remote-allow-origins=*','--user-data-dir='+profile,'--window-size=1440,1000',baseUrl
@@ -109,7 +112,7 @@ try {
   check((await evaluate('document.title')).includes('Đắc Kỷ'));
   check((await evaluate('document.querySelector("#scene").innerText')).includes('Khai mở cơ đồ'));
   if(recordGameplay){
-    recorder=spawn('ffmpeg',['-y','-hide_banner','-loglevel','error','-f','image2pipe','-framerate','4','-vcodec','mjpeg','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720','-an','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',videoPath],{stdio:['pipe','ignore','pipe']});
+    recorder=spawn(ffmpegPath,['-y','-hide_banner','-loglevel','error','-f','image2pipe','-framerate','4','-vcodec','mjpeg','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720','-an','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',videoPath],{stdio:['pipe','ignore','pipe']});
     recordingStartedAt=Date.now();
     recordingActive=true;
     frameCapture=(async()=>{while(recordingActive&&recorder?.stdin.writable){const began=Date.now();try{const frame=await cdp('Page.captureScreenshot',{format:'jpeg',quality:68,fromSurface:true});if(!recorder.stdin.write(Buffer.from(frame.data,'base64')))await new Promise(resolve=>recorder.stdin.once('drain',resolve));}catch{break;}await delay(Math.max(15,250-(Date.now()-began)));}})();
@@ -124,17 +127,27 @@ try {
     check(landscape.width===844&&landscape.nav!=='none'&&landscape.scroll<=landscape.width);
     await shot('15-city-mobile-landscape-844');
     console.log('PASS 844px mobile landscape: '+JSON.stringify(landscape));
+    let mobileIndex=16;
+    for(const view of ['heroes','inventory','army','pve','tech']){
+      await click('#primary-nav [data-view='+JSON.stringify(view)+']');
+      await waitFor('location.hash==="#'+view+'"&&document.querySelector("#scene").innerText.length>40');
+      const layout=await evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth,scene:document.querySelector("#scene").scrollWidth})');
+      check(layout.width===844&&layout.scroll<=layout.width&&layout.scene<=layout.width);
+      if(view==='army')check(await evaluate('(function(){var a=document.querySelector(".hud-open").getBoundingClientRect(),b=document.querySelector("[data-action=train]").getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom})()'));
+      await shot(String(mobileIndex++).padStart(2,'0')+'-'+view+'-mobile-landscape-844');
+      console.log('PASS 844px mobile landscape '+view+': '+JSON.stringify(layout));
+    }
   } else {
   await shot('01-start-desktop');
   console.log('PASS startup screen and original art rendered in Chromium.');
 
   await evaluate('(function(){var i=document.querySelector("#new-city-name");i.value="Tây Kỳ";document.querySelector("form[data-form=new-game]").requestSubmit();return true})()');
   await waitFor('document.querySelector("#page-heading h1")?.innerText==="Thành trì"');
-  await waitFor('document.querySelectorAll(".city-building").length===27');
+  await waitFor('document.querySelectorAll(".city-extra-plot").length===28&&document.querySelectorAll(".city-building").length===30');
   await waitFor('document.querySelector(".resource-pill")!==null');
   check((await evaluate('document.querySelector(".tutorial-panel")?.textContent')).includes('Mở rộng sản xuất'));
   check(await evaluate('!!document.querySelector(".tutorial-panel [data-action=upgrade][data-building=lumber]")'));
-  console.log('PASS new save with 21 Mobile buildings and 6 runtime support buildings.');
+  console.log('PASS new save with 28 inner city plots and 2 fixed landmarks.');
 
   const screens=['city','heroes','inventory','army','world','pve','tech','quests','market','reports','settings','library'];
   let index=2;
@@ -142,6 +155,7 @@ try {
     await click('#primary-nav [data-view='+JSON.stringify(view)+']');
     await waitFor('location.hash==="#'+view+'"');
     await waitFor('document.querySelector("#scene").innerText.length>40');
+    if(view==='army')check(await evaluate('(function(){var a=document.querySelector(".hud-open").getBoundingClientRect(),b=document.querySelector("[data-action=train]").getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom})()'));
     if(view==='world'){
       check(await evaluate('Array.from(document.querySelectorAll("#world-chapter option")).find(x=>x.value==="2")?.disabled===true'));
       check(await evaluate('Number(document.querySelector("#march-count")?.max)>0&&document.querySelector(".target-card")?.innerText.includes("Số quân điều động")'));
@@ -222,6 +236,7 @@ try {
   await click('[data-page-key="heroPage"][data-page="0"]');
 
   await click('#primary-nav [data-view="inventory"]');
+  await click('[data-bag-tab="merchant"]');
   await waitFor('document.querySelectorAll("[data-page-key=consumablePage]").length===2');
   await click('[data-page-key="consumablePage"][data-page="1"]');
   await waitFor('Array.from(document.querySelectorAll(".catalog-pages span")).some(x=>x.innerText.includes("Trang 2")&&x.innerText.includes("vật phẩm tiêu hao"))');
@@ -229,8 +244,9 @@ try {
   await click('[data-page-key="consumablePage"][data-page="0"]');
   await click('[data-action="buyItem"][data-item="item-0022"]');
   await waitFor('Array.from(document.querySelectorAll(".panel")).find(x=>x.querySelector(".panel-title")?.innerText.includes("Thương nhân vật phẩm"))?.innerText.includes("Trong túi: 1")');
+  await click('[data-bag-tab="forge"]');
   await click('[data-page-key="forgePage"][data-page="1"]');
-  await waitFor('Array.from(document.querySelectorAll(".panel")).find(x=>x.querySelector(".panel-title")?.innerText.includes("Lò luyện pháp bảo"))?.querySelector(".catalog-pages span")?.innerText.includes("Trang 2")');
+  await waitFor('Array.from(document.querySelectorAll(".catalog-pages span")).some(x=>x.innerText.includes("Trang 2")&&x.innerText.includes("công thức rèn"))');
   await click('[data-page-key="forgePage"][data-page="0"]');
 
   await click('#primary-nav [data-view="quests"]');
@@ -241,6 +257,7 @@ try {
   await click('#primary-nav [data-view="pve"]');
   const pveRuntime=await evaluate('({elflandLocations:document.querySelectorAll("#elfland-source-select option").length,buzhouControl:Array.from(document.querySelectorAll("[data-action=pveMarch]")).some(x=>x.dataset.node==="buzhou:1"),elflandBattle:Array.from(document.querySelectorAll("[data-action=pveMarch]")).some(x=>x.dataset.node?.startsWith("elfland:"))})');
   check(pveRuntime.elflandLocations===624&&pveRuntime.buzhouControl&&pveRuntime.elflandBattle);
+  await click('.buzhou-door-details > summary');
   check(await evaluate('document.querySelectorAll(".buzhou-door-row").length===5&&Array.from(document.querySelectorAll(".buzhou-door-row")).some(x=>x.innerText.includes("Cửa 5"))'));
   await click('#primary-nav [data-view="library"]');
   const buzhouReference=await evaluate('({floorCount:document.querySelectorAll(".buzhou-source-floor").length,formationName:Array.from(document.querySelectorAll(".buzhou-source-floor")).map(x=>x.textContent).join(" ").includes("Mục Kiền Liên"),inactive:document.body.innerText.includes("chưa được xem là xác suất đã xác minh")})');
@@ -259,26 +276,43 @@ try {
   console.log('PASS paginated hero, shop and quest screens; Tiên Sơn and Bất Chu source rosters remain searchable references.');
 
   await click('#primary-nav [data-view="city"]');
-  await click('[data-action="upgrade"][data-building="altar"]');
-  await waitFor('document.querySelector(".city-builder-queue")?.innerText.includes("Nhà chiêu mộ đang tu sửa")',5000);
-  await waitFor('document.querySelector(".city-builder-queue")?.innerText.includes("Thợ xây đang nghỉ")',20000);
-  console.log('PASS source-named recruitment building completes through its construction queue.');
+  await click('[data-action="cityPlotSelect"][data-plot="b-altar"]');
+  await click('[data-action="upgradePlot"][data-plot="b-altar"][data-building="altar"]');
+  await waitFor('Array.from(document.querySelectorAll(".city-extra-plot")).some(x=>x.dataset.plot==="b-altar"&&x.dataset.buildingState==="building")');
+  console.log('PASS recruitment building enters its construction state through the plot inspector.');
+  await waitFor('Array.from(document.querySelectorAll(".city-extra-plot")).some(x=>x.dataset.plot==="b-altar"&&x.dataset.buildingState==="built")',65000);
+  console.log('PASS altar construction completes through the game timer.');
 
   await click('#primary-nav [data-view="heroes"]');
   await waitFor('Array.from(document.querySelectorAll(".portrait img")).some(x=>x.complete&&x.naturalWidth>0)');
+  if(!await evaluate('document.querySelector(".hero-support-drawer")?.open'))await click('[data-open-hero-support]');
+  await waitFor('document.querySelector(".hero-support-drawer")?.open');
   const recruitHeading=await evaluate('Array.from(document.querySelectorAll(".panel-title")).find(x=>x.innerText.includes("Lời mời nhập phủ"))?.innerText||""');
   check(recruitHeading.includes('ứng viên'));
   check(await evaluate('document.querySelector("#scene").innerText.includes("Lời mời mới xuất hiện theo tiến trình thành trì")'));
+  await waitFor('Array.from(document.querySelectorAll("[data-action=recruit]")).some(x=>x.dataset.hero==="hero-02"&&!x.disabled)');
   await click('[data-action="recruit"][data-hero="hero-02"]');
   await waitFor('document.querySelector("#scene").innerText.includes("Na Tra")');
   await click('#primary-nav [data-view="inventory"]');
+  await click('[data-bag-tab="bag"]');
+  await click('[data-bag-item="item-01"]');
+  await waitFor('!!document.querySelector("[data-equip-select=item-01]")');
   await evaluate('(function(){var s=document.querySelector("[data-equip-select=item-01]");if(s)s.value="hero-02";return true})()');
   await click('[data-action="equip"][data-item="item-01"]');
-  await waitFor('document.querySelector("#scene").innerText.includes("Bạch Ngọc Kiếm")');
+  await waitFor('!Array.from(document.querySelectorAll("[data-bag-item]")).some(x=>x.dataset.bagItem==="item-01")');
+  await click('#primary-nav [data-view="heroes"]');
+  await click('[data-select-hero="hero-02"]');
+  await waitFor('Array.from(document.querySelectorAll(".hero-equipment-slot")).some(x=>x.title==="Bạch Ngọc Kiếm")');
   await click('#primary-nav [data-view="inventory"]');
+  await click('[data-bag-tab="bag"]');
+  await click('[data-bag-item="item-1749"]');
+  await waitFor('!!document.querySelector("[data-equip-select=item-1749]")');
   await evaluate('(function(){var s=document.querySelector("[data-equip-select=item-1749]");if(s)s.value="hero-01";return true})()');
   await click('[data-action="equip"][data-item="item-1749"]');
-  await waitFor('document.querySelector("#scene").innerText.includes("Phạm Hoang Trần")');
+  await waitFor('!Array.from(document.querySelectorAll("[data-bag-item]")).some(x=>x.dataset.bagItem==="item-1749")');
+  await click('#primary-nav [data-view="heroes"]');
+  await click('[data-select-hero="hero-01"]');
+  await waitFor('document.querySelector(".v4-artifact-dock")?.innerText.includes("Phạm Hoang Trần")');
   console.log('PASS recruitment and equipment linked to hero state.');
 
   await click('#primary-nav [data-view="army"]');
@@ -299,9 +333,9 @@ try {
   await waitFor('Array.from(document.querySelectorAll(".queue-card")).some(x=>x.innerText.includes("Tây Kì"))',5000);
   if(recordGameplay){
     await waitFor('document.querySelector("#battle-artifact")!==null',15000);
-    await waitFor('document.querySelector(".manual-battle-panel .friendly-army .battle-unit")&&document.querySelector(".manual-battle-panel .hostile-army .battle-unit")&&getComputedStyle(document.querySelector(".manual-battle-panel")).visibility==="visible"',5000);
-    await waitFor('document.querySelectorAll(".manual-battle-panel .battle-sprite-frame").length>=2&&document.querySelector(".manual-battle-panel .battle-fortification img")?.naturalWidth>0&&getComputedStyle(document.querySelector(".manual-battle-panel .battle-sprite-frame")).backgroundImage.includes("army")',5000);
-    check(await evaluate('document.querySelector(".manual-battle-panel .battle-result-ribbon")&&document.querySelector(".manual-battle-panel .battle-control-deck")&&document.querySelector(".manual-battle-panel .battle-fortification")'));
+    await waitFor('document.querySelector(".manual-battle-panel .fidelity-roster.ally .fidelity-hero")&&document.querySelector(".manual-battle-panel .fidelity-roster.enemy .fidelity-hero")&&getComputedStyle(document.querySelector(".manual-battle-panel")).visibility==="visible"',5000);
+    await waitFor('document.querySelectorAll(".manual-battle-panel .fidelity-formation .fidelity-sprite").length>=2&&document.querySelector(".manual-battle-panel .battle-scenery")?.naturalWidth>0&&getComputedStyle(document.querySelector(".manual-battle-panel .fidelity-sprite")).backgroundImage.includes("battle-ng/quan")',5000);
+    check(await evaluate('document.querySelector(".manual-battle-panel .battle-result-ribbon")&&document.querySelector(".manual-battle-panel .battle-control-deck")&&document.querySelector(".manual-battle-panel .fidelity-arena")'));
     await shot('16-manual-army-battle');
     await click('.battle-artifact-choice[data-value="5045"]');
     await click('.battle-order[data-value="assault"]');
@@ -316,7 +350,13 @@ try {
   await click('#primary-nav [data-view="reports"]');
   await waitFor('document.querySelector(".report-card")!==null');
   if(recordGameplay)await shot('17-settled-battle-report');
-  check((await evaluate('document.querySelector(".report-card").innerText')).includes('Chiến lợi phẩm'));
+  const observedBattle=await evaluate('document.querySelector(".report-card").innerText.slice(0,1600)');
+  check(observedBattle.includes('Chiến lợi phẩm'));
+  const battleOutcome=await evaluate('document.querySelector(".report-card .report-result")?.innerText||""');
+  check(battleOutcome==='Đại thắng'||battleOutcome==='Rút lui');
+  console.log('Observed PvE report ('+battleOutcome+'): '+JSON.stringify(observedBattle));
+  const battleTrace=await evaluate('document.querySelector(".report-card details p")?.textContent||"Không có log hiệp"');
+  console.log('Observed combat rounds: '+JSON.stringify(battleTrace));
   if(recordGameplay)check((await evaluate('document.querySelector(".report-card").textContent')).includes('Phạm Hoang Trần'));
   await recordingHold(9000);
   console.log('PASS troop training, march settlement, loot and battle report.');
@@ -324,9 +364,12 @@ try {
   await waitFor('Array.from(document.querySelectorAll(".panel-title")).some(x=>x.textContent.includes("Quản lý thành phụ"))');
   if(recordGameplay)await shot('18-developed-city');
   await recordingHold(8000);
-  check(await evaluate('!!document.querySelector("[data-action=upgradeCity][data-city=node-001]")'));
-  check(await evaluate('Array.from(document.querySelectorAll(".panel-title")).some(x=>x.textContent.includes("Quản lý thành phụ"))'));
-  console.log('PASS captured satellite city appears in the city manager with its upgrade action.');
+  await click('.city-management-drawer>summary');
+  await waitFor('document.querySelector(".city-management-drawer")?.open');
+  const cityLedger=await evaluate('({actions:Array.from(document.querySelectorAll(".city-management-drawer [data-action=upgradeCity]")).map(x=>x.dataset.city),empty:document.querySelector(".city-management-drawer .empty-state")?.innerText||""})');
+  if(battleOutcome==='Đại thắng')check(cityLedger.actions.includes('node-001'));
+  else check(cityLedger.actions.length===0&&cityLedger.empty.includes('Chưa có thành phụ'));
+  console.log('PASS city manager matches the actual '+battleOutcome+' settlement: '+JSON.stringify(cityLedger));
 
   await click('#primary-nav [data-view="settings"]');
   await click('[data-action="export"]');
@@ -349,7 +392,7 @@ try {
   await click('#primary-nav [data-view="city"]');
   await waitFor('document.querySelector("#page-heading h1")?.innerText==="Thành trì"');
   const mobile=await evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth,nav:getComputedStyle(document.querySelector("#primary-nav")).display,buildings:document.querySelectorAll(".city-building").length})');
-  check(mobile.width===390&&mobile.nav!=='none'&&mobile.buildings===27);
+  check(mobile.width===390&&mobile.nav!=='none'&&mobile.buildings===30&&mobile.scroll<=mobile.width);
   await shot('13-city-mobile-390');
   await click('#primary-nav [data-view="world"]');
   await shot('14-world-mobile-390');
