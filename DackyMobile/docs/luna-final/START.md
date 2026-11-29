@@ -18,3 +18,6 @@ From repository root:
     python tools/luna/final/dacky_inspect.py web DackyMobile/dist
     python tools/luna/final/dacky_visual.py compare before.png after.png --output /tmp/review.png
 Python 3.9+; Pillow only for visual commands, no automatic installation. Output bounded, read-only except explicit new comparison PNG. Source scan is lexical and working tree may differ from HEAD; not an AST, full graph or visual classifier. Big generated data excluded from generic symbol/knowledge scan; lookup reads matching catalogs locally, returns bounded snippets. No raw private source, credentials or research evidence release. Run selftest locally before use. No measured usage gain yet.
+
+## Deep research supplement (read first for product closure)
+DEEP_AUDIT.md reconciles old gap docs with actual code; SCREEN_CONTRACTS.md provides per-screen actual actions and battle composition; REFERENCE_RESEARCH.md records inspected upstream examples. DEEP_HANDOFF.md supersedes earlier prompt wording. `python tools/luna/final/dacky_audit.py --selftest` and `python tools/luna/final/dacky_audit.py --query march` for bounded action trace. See tools/luna/final/QA_DEEP_AUDIT.md for verified limits.

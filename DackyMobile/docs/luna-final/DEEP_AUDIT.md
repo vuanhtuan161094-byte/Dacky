@@ -1,0 +1,27 @@
+# Deep product audit — Dacky FINAL
+Audit source snapshot 4e99a0c5 (product parent a9dc142b); not full checkout execution. Read current HEAD before action. Existing source research dates 28–29 Nov; old gap status may be stale. Latest product CI at a9dc142b: total finalization 46235713201 and accelerated playtest 46235713235 success. New kit commit run 46250838581 was in progress at first read. Evidence README in qa/product-finalization documents fresh Chromium save, desktop 1440x900, handset 390x844 and landscape capture, actual manual combat/replay clip; images themselves not visually reviewed in this audit. Do not infer 1280x720 physical Android or aesthetics.
+## Reconciliation: avoid duplicate implementation
+| Domain | Actual code / focused test | Next gap, not blanket rebuild |
+|---|---|---|
+| Phi thăng | live-source-p1 ascensionQuote; engine ascendHero, retained half selected stat, lvl1; live-source-p1.test.js | verify real item/eligibility/retention and source-specific vocation; local fallback explicitly labelled |
+| Phong thần, Chuyển sinh | engine deifyHero/rebirthHero/trainDivine, growthQuote | source progression costs and formulas still partial; verify actual click and save, not reintroduce old generic rebirth |
+| Ma Trận | matrixStats, 12+12+13 tiers, +2/+4/+8 each, product-v13 commander profile; 176 each test | verify identities, quality mapping, activation, visual selection, item ownership; local tier joins remain labelled |
+| Hoan Hỉ | hoanHiBonus, dropBonusForHeroes, product-v13 item roll; thresholds test | verify exact applicable encounters and reward paths; don't add attack bonus or stack tiers |
+| Chiến Kỹ | six COMBAT_SKILLS, skillQuote/skillBattlePolicy, engine learn/advance/upgrade/select | source conditions and individual effects still partial; test event outcomes and local policy label |
+| Phối binh | source-v4 leadership/populationCost/squadUsage/availableSquadCapacity/setSourceTroops/releaseForMarch/settleSourceSquads; source-v4.test.js | observed archer 881/2 ->440; other leadership/pop costs and refill details may be simulated; verify dispatch/replenish and exact ownership |
+| Combat | product-v13 -> runtime-v7 -> army-battle / squad-ownership, battleCommand; separate duel | one authoritative event stream; verify active/reserve, real artifact conditions, mixed stack casualties, replay, manual/auto consistency |
+| Events | live-source-p1, live-product-p2, completion-r4, source-v4, engine | existing local attendance/collection/pools/events; reconcile each source rule, no real-money or online PvP implementation unless separately scoped |
+| Loạn Chiến | warMatrixProfile and settleV4Event, +20% attack/defense, local bounded recovery | 3%/10s source rate but casualty base/stacking unknown; do not call exact parity |
+| Equipment | source-v4 artifact slots, engine gear actions and protection-item tests | verify eight main slots, horse and four relic slots visually and statefully; source type/eligibility and individual item effects |
+| City/economy | engine city plot, actual construction/training queues, research and resource caps | preserve free planning, legal promotion and cost/time; verify actual HUD and inspector, no free grant shortcuts |
+| Endgame | pve-campaign + check-one-game-progression; legal 360-day result doors 1–3 clear; door 4 incomplete | diagnose policy vs true progression bottleneck, test door4/5, no source NPC nerf or artificial rewards |
+| Source coverage | DATA_COVERAGE / BLOCKERS | 620 partial, 26 reference/material, 174 unjoined Tiên Sơn reward IDs, 3 HOLD tables are last recorded counts; verify current data. No relabel to VERIFIED based on hook alone |
+| Save/offline | store IndexedDB + localStorage, engine SAVE_VERSION=4 and 8h cap | reload, duplicate action receipts, time boundaries and PWA offline; no separate save authority |
+| UI and release | main.js dispatch, ui.js screen renderer, styles.css, build.mjs | screenshot-led polish not CSS override accumulation, public-only package + exact SHA, physical Android HOLD |
+## UI trace inspection
+80 unique literal data-action or button('...') names; 74 direct static engine/dispatcher leads; other six: battleSpeed, view-, view-market, view-pve, view-quests, view-world. main.js speed selector and startsWith('view-') resolve these special routes. Counts are lexical, not proof of behavior. Run dacky_audit.py to get lines; follow actual payload into perform -> doAction, quote, settlement, render, store. Dynamic actions are not exhaustively enumerated.
+## Highest value next production packet
+1. UI & combat experience: use current fresh runtime screenshot/clip vs permitted reference (city, roster, formation, battle, replay, inventory, world); prioritize navigation and battle readability, not another blanket reskin.
+2. Mechanic reconciliation: above gaps, actual user-facing effect/receipt, verify source, no repeated whole-catalog reads.
+3. Endgame: instrument legal strategy policy, compare bottleneck in production, command capacity, wounded recovery, research, gear, official rank, assault progress. Existing policy uses hardcoded readiness thresholds for Buzhou and attempted-target filters; first distinguish policy limitations from runtime defect. Record only actual progress. Never change balance merely to make a simulation pass.
+4. Closure: one fresh-save actual legal browser journey plus relevant advanced isolated fixtures, offline relaunch, exact-SHA public Web/APK. Physical-device pending separately.
