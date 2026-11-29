@@ -13,8 +13,8 @@ Branch: `integration/dacky-total-finalization`. V6 continues the same Dacky game
 ## Evidence and checks
 
 - Browser playthrough: 95 PASS / 0 FAIL; zero page errors. The local replay clip and 34 screenshots are in [runtime-v6 evidence](../research/live-client/evidence/runtime-v6/README.md).
-- Python source tests: 10/10 PASS. Full Node suite passed before the final source checkpoint; exact release CI must be checked after push.
-- Web/offline build passed with `NODE_USE_ENV_PROXY=1 npm run build`; a final exact-SHA build and Android APK/AAB remain to be confirmed through the integration workflow.
+- Python source tests: 10/10 PASS. Web/offline verification passed in exact-head CI [46226178228](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46226178228).
+- Artifact inspection found 71 `v4-internal` files in that run's APK because Android consumed the internal review build; do not distribute that run's APK/AAB. The workflow is corrected so Android consumes the exact-SHA public candidate and checks that internal files and combat preview are absent. A new exact-SHA Android package run and Pages update are pending.
 
 ## Open release blockers
 

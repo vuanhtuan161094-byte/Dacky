@@ -54,7 +54,7 @@ jobs:
           path: DackyMobile/dist/
 
   android:
-    needs: verify
+    needs: [verify, public-web-candidate]
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -78,9 +78,15 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-integration-web
+          name: dacky-v5-public-web-candidate
           path: DackyMobile/dist
-      - run: rm -f dist/combat-product.html && npx cap sync android
+      - name: Enforce public-only Android payload
+        run: |
+          test ! -e dist/assets/v4-internal
+          test ! -e dist/combat-product.html
+          npx cap sync android
+          test ! -e android/app/src/main/assets/public/assets/v4-internal
+          test ! -e android/app/src/main/assets/public/combat-product.html
       - run: ./gradlew --no-daemon assembleDebug bundleDebug
         working-directory: DackyMobile/android
       - uses: actions/upload-artifact@v4
@@ -95,7 +101,7 @@ jobs:
           if-no-files-found: error
 
   public-web-candidate:
-    needs: [verify, android]
+    needs: verify
     runs-on: ubuntu-latest
     defaults:
       run:

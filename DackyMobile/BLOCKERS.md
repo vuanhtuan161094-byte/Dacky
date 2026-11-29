@@ -6,7 +6,7 @@ Active branch: `integration/dacky-total-finalization`. The checkpoint and Pages 
 
 - Held Loạn Chiến Ma Trận now provides +20% troop attack and defense to the shared NPC battle path. A two-battle Chromium interaction captured the first matrix and checked the following battle, report and replay. Recovery's observed 3%/10s rate is bounded and labeled simulated where its base/stacking semantics are not known.
 - New runtime evidence captures 13 main screens, six event tabs, four hero tabs and two landscape mobile states. This does not replace the missing live-client A/B comparison or physical Android QA.
-- Local Node regression, Python source tests (10/10), offline/Web build and browser playthrough passed. Exact-SHA CI and Pages refresh are pending the push. This environment has JDK 21 but no Android SDK.
+- Local Node regression, Python source tests (10/10), offline/Web build and browser playthrough passed. Exact-head workflow 46226178228 passed Web verification but its APK contained 71 internal research-variant assets; do not distribute that run's APK/AAB. The workflow now builds Android from the same public candidate as the website and asserts that internal files are absent. A new exact-SHA run and Pages refresh are pending. This environment has JDK 21 but no Android SDK.
 
 | Area | Verified state | Remaining blocker |
 | --- | --- | --- |
