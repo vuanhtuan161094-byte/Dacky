@@ -43,16 +43,6 @@ jobs:
       - name: Record exact build provenance and size
         run: |
           node -e "const f=require('fs');const d={sourceCommit:process.env.GITHUB_SHA,ci:Number(process.env.GITHUB_RUN_ID),branch:process.env.GITHUB_REF_NAME,scope:'INTERNAL_RESEARCH_REVIEW',offlineBytes:f.statSync('dist/offline.html').size};f.writeFileSync('dist/build.json',JSON.stringify(d,null,2));console.log(JSON.stringify(d))"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: dacky-integration-runtime
-          path: DackyMobile/qa/total-finalization/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dacky-integration-web
-          path: DackyMobile/dist/
-
   android:
     needs: [verify, public-web-candidate]
     runs-on: ubuntu-24.04
