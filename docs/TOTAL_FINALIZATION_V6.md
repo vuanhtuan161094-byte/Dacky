@@ -13,14 +13,14 @@ Branch: `integration/dacky-total-finalization`. V6 continues the same Dacky game
 ## Evidence and checks
 
 - Browser playthrough: 95 PASS / 0 FAIL; zero page errors. The local replay clip and 34 screenshots are in [runtime-v6 evidence](../research/live-client/evidence/runtime-v6/README.md).
-- Python source tests: 10/10 PASS. Web/offline verification passed in exact-head CI [46226178228](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46226178228).
-- Artifact inspection found 71 `v4-internal` files in that run's APK because Android consumed the internal review build; do not distribute that run's APK/AAB. The workflow is corrected so Android consumes the exact-SHA public candidate and checks that internal files and combat preview are absent. A new exact-SHA Android package run and Pages update are pending.
+- Python source tests: 10/10 PASS. The corrected exact-head workflow [46226935178](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46226935178) passed verification, public Web/offline packaging, Android public-payload checks, APK and AAB builds.
+- An earlier run had 71 `v4-internal` files in its APK because Android consumed the internal review build. Those unsafe APK/AAB artifacts were deleted. The current APK/AAB contain no `assets/v4-internal/` tree or `combat-product.html`.
+- Pages deploy [46227538877](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46227538877) passed. Live `build.json` reports source `5cdbbb13d10170782c1f8c2115c0eaa2fa617c52` / CI `46226935178`; the site root and `/offline.html` return HTTP 200, and `assets/v4-internal/` returns 404. The offline HTML is 93,527,986 bytes, above GitHub's 50 MB recommendation but below its 100 MB hard limit.
 
 ## Open release blockers
 
 - 620 source-parity records remain `PARTIAL_RUNTIME`; 26 reference/material goods, 174 unmatched Tiên Sơn reward IDs and 3 legacy tables remain unresolved or simulated.
 - Bất Chu Sơn doors 4–5 do not have a verified complete clean-save route. No source NPC strength was reduced.
-- Current-client A/B visual comparison and physical Android device/emulator QA have not been completed. Captures are useful runtime evidence, not proof of visual parity.
-- GitHub Pages must be advanced from the exact successful public candidate after the CI run. The one-file offline build is approximately 88 MB and exceeds GitHub's 50 MB recommendation.
+- Current-client A/B visual comparison and physical Android device/emulator QA have not been completed. Captures are useful runtime evidence, not proof of visual parity. CI packaging passed, but device QA remains open.
 
 V6 is an implementation increment. It does not meet the project's full-game Definition of Done.
