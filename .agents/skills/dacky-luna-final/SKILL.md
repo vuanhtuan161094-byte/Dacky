@@ -13,3 +13,6 @@ Read AGENTS.md and DackyMobile/docs/luna-final/START.md. Latest owner scope and 
 
 ## Deep audit priority
 Read DackyMobile/docs/luna-final/DEEP_AUDIT.md for current-versus-stale source gaps before planning. Use SCREEN_CONTRACTS.md for visual batches and REFERENCE_RESEARCH.md for targeted methods; do not import frameworks automatically. Use tools/luna/final/dacky_audit.py --query ACTION to trace UI/dispatcher/engine line leads; actual action and save/replay evidence still required. Follow DEEP_HANDOFF.md as the single handoff. Investigate endgame policy before changing balance.
+
+## FINAL product execution (latest handoff)
+Use DackyMobile/docs/luna-final/FINAL_EXECUTION.md as the single handoff. Read COMBAT_ENGINE_REVIEW.md for concrete reproduction and scoped hypotheses, ENDGAME_DIAGNOSTICS.md for legal progression bottlenecks, VISUAL_AUDIT_RUNTIME.md for eight visually inspected runtime screenshots. These supplement earlier research, not new permissions. Run dacky_progress.py --selftest and use it to summarize existing progression JSON when relevant. Do not read every guide or rerun all historical simulations. Prioritize actual defects and product quality.

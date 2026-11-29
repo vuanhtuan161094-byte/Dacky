@@ -21,3 +21,6 @@ Python 3.9+; Pillow only for visual commands, no automatic installation. Output 
 
 ## Deep research supplement (read first for product closure)
 DEEP_AUDIT.md reconciles old gap docs with actual code; SCREEN_CONTRACTS.md provides per-screen actual actions and battle composition; REFERENCE_RESEARCH.md records inspected upstream examples. DEEP_HANDOFF.md supersedes earlier prompt wording. `python tools/luna/final/dacky_audit.py --selftest` and `python tools/luna/final/dacky_audit.py --query march` for bounded action trace. See tools/luna/final/QA_DEEP_AUDIT.md for verified limits.
+
+## FINAL product execution (latest handoff)
+Use DackyMobile/docs/luna-final/FINAL_EXECUTION.md as the single handoff. Read COMBAT_ENGINE_REVIEW.md for concrete reproduction and scoped hypotheses, ENDGAME_DIAGNOSTICS.md for legal progression bottlenecks, VISUAL_AUDIT_RUNTIME.md for eight visually inspected runtime screenshots. These supplement earlier research, not new permissions. Run dacky_progress.py --selftest and use it to summarize existing progression JSON when relevant. Do not read every guide or rerun all historical simulations. Prioritize actual defects and product quality.
