@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pillow playwright
+      - run: pip install pillow playwright imageio-ffmpeg
       - run: DACKY_SOURCE_V3_INTERNAL=1 npm run build
       - run: node qa/playtest-fixtures.mjs
       - name: Real UI playthrough with fast-forward clock
@@ -32,6 +32,12 @@ jobs:
           npm run serve >/tmp/dacky-playtest-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           python qa/playtest-r4.py
+      - name: Encode real gameplay and replay evidence
+        if: always()
+        run: |
+          if [ -f qa/playtest/actual-battle-frames/frame-0000.png ]; then
+            "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" -hide_banner -loglevel error -y -framerate 8 -i qa/playtest/actual-battle-frames/frame-%04d.png -c:v libx264 -pix_fmt yuv420p qa/playtest/actual-gameplay-battle.mp4
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

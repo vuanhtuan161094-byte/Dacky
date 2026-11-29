@@ -127,7 +127,8 @@ export function getEndgameBattles() {
 }
 
 const formationCounts=formation=>formation.reduce((out,row)=>{out[row.unitId]=(out[row.unitId]||0)+Math.max(0,Number(row.count)||0);return out;},{});
-const countArmy=state=>Object.values(state?.army||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+// Reserve and owned troops are disjoint. Only assigned squads are available to march.
+const countArmy=state=>[state?.army||{},...(state?.heroes||[]).filter(h=>h.assigned).map(h=>h.sourceSquad||{})].flatMap(rows=>Object.values(rows)).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
 function proportionalWave(remaining,budget){
   const rows=Object.entries(remaining).filter(([,count])=>count>0),total=rows.reduce((sum,[,count])=>sum+count,0),target=Math.min(total,Math.max(0,Math.floor(budget)));
   if(!target||!total)return [];

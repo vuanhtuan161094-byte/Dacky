@@ -13,3 +13,7 @@ Base: cedfddf51d1be0c172074e03a4b541231857a82d. Source of truth: integration/dac
 - Validate hero progression and PvE endgame, keep existing prices/timers/NPC strength. No 360/720-day simulations.
 - Complete visual overhaul across every screen, compare actual battle/replay, physical Android QA, release candidate exact-SHA review and Pages deployment. APK/AAB remain debug.
 - No claim of full V5 or V1.0 until these gates pass. Public Web and internal review are asset variants of one source tree, not separate games.
+
+## PvE / real interaction follow-up
+- Bất Chu readiness now counts disjoint reserve + assigned owned squads; idle squads remain excluded. Source roster sizes unchanged. Prevent leaked generic item drops on partial siege victories while preserving per-battle XP.
+- Real accelerated browser playtest opens the collapsed legacy controls, records frames from a real manual battle and report replay, and encodes an MP4 as a separate runtime artifact. Do not treat preview combat as full product proof.

@@ -93,6 +93,12 @@ def equip(p):
     nav(p,'inventory');click(p,'[data-bag-item="item-01"]')
     old=state(p)['stats']['itemsEquipped']
     action(p,'equip',lambda s:s['stats']['itemsEquipped']>old)
+def capture_real_battle(p,frames=8):
+    folder=out/'actual-battle-frames';folder.mkdir(exist_ok=True)
+    for _ in range(frames):
+        n=len(list(folder.glob('frame-*.png')))
+        p.screenshot(path=str(folder/('frame-%04d.png'%n)))
+        p.wait_for_timeout(110)
 def battle(p,mode='squad-auto'):
     nav(p,'world')
     click(p,'[data-action="selectNode"][data-node="node-001"]')
@@ -104,16 +110,21 @@ def battle(p,mode='squad-auto'):
     if mode=='squad':
         jump(p,q['finishAt']-p.evaluate('Date.now()'))
         wait_state(p,lambda s:bool((s['queues']['march'] or {}).get('arrivedAt')))
+        capture_real_battle(p)
         action(p,'battleCommand',lambda s:s['stats']['battles']>old or bool((s['queues']['march'] or {}).get('battleCommands')))
+        capture_real_battle(p)
         if state(p)['queues']['march']:
             action(p,'battleAuto',lambda s:s['stats']['battles']==old+1)
+        capture_real_battle(p,4)
     else:finish(p,'march',lambda s:s['stats']['battles']==old+1 and not s['queues']['march'])
     assert state(p)['stats']['battles']==old+1
 def replay(p):
     nav(p,'reports')
     action(p,'battleReplay')
     assert p.locator('.fidelity-arena').filter(visible=True).count()>0 or p.locator('dialog[open]').count()>0
+    capture_real_battle(p,4)
     if p.locator('[data-replay-next]:not([disabled])').count():p.locator('[data-replay-next]').click()
+    capture_real_battle(p,4)
     p.locator('[data-replay-speed]').click()
     p.locator('[data-replay-close]').click()
 def event_tab(p,key):
@@ -205,7 +216,7 @@ def run():
       ('ascension / deification / divine growth',lambda:growth(p)),
       ('combat skill learn / upgrade / advanced',lambda:skills(p)),
       ('matrix unlock',lambda:matrix(p)),
-      ('squad weighting',lambda:(hero_tab(p,'formation'),p.locator('[data-squad-weight]').fill('72'),tracked(p,'setSquadWeight'))),
+      ('squad weighting',lambda:(hero_tab(p,'formation'),p.locator('.v5-legacy-formation summary').click(),p.locator('[data-squad-weight]').fill('72'),tracked(p,'setSquadWeight'))),
       ('replenishment toggle',lambda:tracked(p,'setReplenish')),
       ('garrison / recall',lambda:garrison(p)),
       ('guild daily',lambda:(nav(p,'world'),tracked(p,'claimGuildMission'))),

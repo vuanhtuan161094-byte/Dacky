@@ -868,7 +868,9 @@ function finishProductMarch(state,now,commands=null){
       if(priorClear)result.state.world.pveWins[node.id]=true;else delete result.state.world.pveWins[node.id];
       delete result.state.world.pveLastClearDay?.[node.id];
       result.state.world.buzhouFloor=state.world.buzhouFloor||0;
-      result.state.resources={...state.resources};
+      result.state.resources={...state.resources};result.loot={};
+      // A partial sortie awards battle XP but not a full-clear item or resource reward.
+      if(report?.itemDrop&&result.state.items.at(-1)===report.itemDrop)result.state.items.pop();
       if(report){report.loot={};report.itemDrop=null;report.assault={evidence:'SIMULATED_MULTI_SORTIE_SOURCE_ROSTER',total:assault.total,cleared:assault.total-left,remaining:left,sortieVictory:true};}
       note(result.state,`Bất Chu Sơn · đã phá ${Math.round((assault.total-left)/assault.total*100)}% đội hình nguồn; tập hợp lại trước đợt tiếp theo.`);
     }else if(finalEncounterClear){

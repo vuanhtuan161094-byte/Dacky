@@ -74,13 +74,14 @@ test('Bất Chu siege entry thresholds do not block a resumed, source-sized assa
 test('Bất Chu door 4 resolves a real source-sized wave, clamps edited save progress and defers full-clear rewards',()=>{
   let state=createNewGame('Vây Cửa Tư',start);state.world.storyStage=24;state.world.buzhouFloor=3;state.world.pveWins={'buzhou:1':true,'buzhou:2':true,'buzhou:3':true};state.army['troop-14']=100_000;
   state.gameplay={endgameAssaults:{'buzhou:4':{total:1,remaining:{'legacy-npc-1000':0,'legacy-npc-999999':0}}}};
+  const itemsBefore=[...state.items];
   const queued=doAction(state,{type:'march',nodeId:'buzhou:4',troops:{'troop-14':100_000}},start);
   assert.equal(queued.queues.march.pveAssault.total,3_450_000);
   assert.equal(Object.values(queued.queues.march.pveAssault.remainingBefore).reduce((sum,count)=>sum+count,0),3_450_000);
   assert.equal(queued.queues.march.pveAssault.total,3_450_000);assert.equal(Object.values(queued.queues.march.pveAssault.wave).reduce((sum,count)=>sum+count,0),100_000);
   state=advance(migrateSave(JSON.parse(JSON.stringify(queued)),start),queued.queues.march.finishAt+1).state;
   assert.equal(state.reports[0].victory,true);assert.equal(state.reports[0].assault.evidence,'SIMULATED_MULTI_SORTIE_SOURCE_ROSTER');assert.equal(state.reports[0].assault.cleared,100_000);assert.equal(state.reports[0].assault.remaining,3_350_000);
-  assert.equal(state.world.pveWins['buzhou:4'],undefined);assert.equal(state.world.buzhouFloor,3);assert.deepEqual(state.reports[0].loot,{});assert.equal(state.combatReceipts.length,1);
+  assert.equal(state.world.pveWins['buzhou:4'],undefined);assert.equal(state.world.buzhouFloor,3);assert.deepEqual(state.reports[0].loot,{});assert.deepEqual(state.items,itemsBefore);assert.equal(state.combatReceipts.length,1);
   state=advance(state,queued.queues.march.finishAt+2).state;assert.equal(state.combatReceipts.length,1);assert.equal(state.reports[0].assault.remaining,3_350_000);
 });
 
@@ -130,4 +131,12 @@ test('daily reward is limited by day across repeated save imports', () => {
   const loaded = migrateSave(JSON.parse(JSON.stringify(save)), start);
   assert.throws(() => doAction(loaded, {type:'dailyReward'}, start), /đã hoàn thành/);
   assert.doesNotThrow(() => doAction(loaded, {type:'dailyReward'}, start + 86400000));
+});
+
+
+test('V5 Bất Chu readiness includes assigned fixed troops, excludes idle owned squads and preserves source roster',()=>{
+ const s=createNewGame('V5 readiness',start),door=getEndgameBattles().find(row=>row.id==='buzhou:4'),id=Object.keys(s.army)[0];
+ s.world.pveWins={'buzhou:3':true};s.army={[id]:10000};s.heroes[0].assigned=true;s.heroes[0].sourceSquad={[id]:15000};
+ assert.equal(pveLock(s,door,8),'');assert.equal(pveAssaultProgress(s,door,100000).sortieSize,25000);assert.equal(pveAssaultProgress(s,door).total,3450000);
+ s.heroes[0].assigned=false;assert.match(pveLock(s,door,8),/10\.000/);assert.equal(pveAssaultProgress(s,door,100000).sortieSize,10000);
 });
