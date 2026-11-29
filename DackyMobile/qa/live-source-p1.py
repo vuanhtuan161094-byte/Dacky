@@ -16,6 +16,9 @@ with sync_playwright() as p:
             assert page.locator('[data-live-hero-panel="'+key+'"]:not([hidden])').count()>0
             assert page.locator('[data-live-hero-tab="'+key+'"]').get_attribute('aria-pressed')=='true'
             page.evaluate('document.fonts.ready')
+            if key=='formation':
+                assert page.locator('.v5-command-summary progress').count()>0
+                assert page.locator('.v5-legacy-formation:not([open])').count()>0
             page.screenshot(path=str(out/(label+'-hero-'+key+'.png')))
         page.locator('#primary-nav [data-view="events"]').click()
         assert page.locator('.p2-event-card').count()>=4
@@ -102,8 +105,8 @@ with sync_playwright() as p:
 # Visual evidence small enough for text-only CI inspection (actual runtime, not a mockup).
 from PIL import Image, ImageOps, ImageDraw
 import base64, io
-names=['desktop-honors.png','desktop-war-v4.png','desktop-hero-formation.png','desktop-hero-stats.png','desktop-inventory.png','mobile-landscape-hero-formation.png','battle.png','battle-round-00.png']
-sheet=Image.new('RGB',(1000,4*300),'#1c2622');draw=ImageDraw.Draw(sheet)
+names=['desktop-honors.png','desktop-war-v4.png','desktop-hero-formation.png','desktop-hero-stats.png','desktop-inventory.png','mobile-landscape-hero-formation.png','battle.png','battle-round-00.png','desktop-city.png','desktop-world.png','mobile-landscape-inventory.png','mobile-landscape-city.png']
+sheet=Image.new('RGB',(1000,((len(names)+1)//2)*300),'#1c2622');draw=ImageDraw.Draw(sheet)
 for i,name in enumerate(names):
     file=out/name
     if not file.exists():continue

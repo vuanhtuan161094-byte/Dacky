@@ -61,7 +61,7 @@ const dataUrl = async name => {
 };
 const inlineImages = await Promise.all(['art01-city-ground.svg','art01-outer-ground.svg','crest.svg','city-panorama.jpg','heroes-atlas.svg','portraits/jiang-zia.webp','portraits/na-tra.webp','buildings/tuvithanh.webp','mobile-source/assets/map-ng/thanh/map008.webp','mobile-source/assets/map-ng/thanh/map00401.webp'].map(async name=>[name,await dataUrl(name)]));
 const imageUrls = Object.fromEntries(inlineImages);
-css = css.replace(/url\(['"]?\.\/assets\/([^)'"\s]+)['"]?\)/g, (_,name) => `url('${imageUrls[name] || ''}')`);
+// Resolve CSS asset URLs only after the full source map is available.
 for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${name}`,url);
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json'].map(async file=>JSON.parse(await readFile(path.join(root,'assets',file),'utf8'))));
@@ -76,7 +76,10 @@ for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
   const dataUrl = `data:${mime};base64,${(await readFile(path.join(root,asset.path))).toString('base64')}`;
   sourceAssetUrls.set(`./${asset.path}`,dataUrl);
 }
-for (const [name,url] of sourceAssetUrls) css = css.replaceAll(name,url);
+// Preserve every relative CSS image; the old early replacement erased non-inline URLs.
+const cssAssets=new Map([...inlineImages.map(([name,url])=>['./assets/'+name,url]),...sourceAssetUrls]);
+for(const match of css.matchAll(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g)){const url=match[1];if(cssAssets.has(url))continue;try{cssAssets.set(url,await dataUrl(url.slice('./assets/'.length)));}catch(err){if(err.code!=='ENOENT')throw err;console.warn('Unresolved optional CSS asset:',url);cssAssets.set(url,'');}}
+css=css.replace(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g,(_,url)=>`url('${cssAssets.get(url)||''}')`);
 const embeddedSourceAssetMap = JSON.stringify(Object.fromEntries(sourceAssetUrls));
 html = html.replace('<link rel="manifest" href="./manifest.webmanifest">','');
 html = html.replace('<link rel="stylesheet" href="./styles.css">',`<style>\n${css}\n</style>`);

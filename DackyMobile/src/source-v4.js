@@ -17,9 +17,16 @@ export function populationCost(t){
  return {value:/ky binh|cong thanh/.test(label)?3:1,evidence:'SIMULATED_LOCAL_POLICY'};
 }
 export function squadCapacity(h,t,heroes){return Math.floor(leadership(h,heroes).value/populationCost(t).value);}
-export function normalizeSourceSquads(s,troops){
+export function squadUsage(h,troops){return Object.entries(h?.sourceSquad||{}).reduce((sum,[id,n])=>sum+int(n)*populationCost(troops.find(t=>t.id===id)).value,0);}
+export function availableSquadCapacity(h,t,troops,heroes){const pop=populationCost(t).value;const other=squadUsage(h,troops)-int(h?.sourceSquad?.[t.id])*pop;return Math.max(0,Math.floor((leadership(h,heroes).value-other)/pop));}
+export function normalizeSourceSquads(s,troops,heroes){
  const valid=new Set(troops.map(t=>t.id));
- for(const h of s.heroes){h.sourceSquad=Object.fromEntries(Object.entries(h.sourceSquad||{}).filter(([id,n])=>valid.has(id)&&int(n)>0).map(([id,n])=>[id,int(n)]));}
+ for(const h of s.heroes){h.sourceSquad=Object.fromEntries(Object.entries(h.sourceSquad||{}).filter(([id,n])=>valid.has(id)&&int(n)>0).map(([id,n])=>[id,int(n)]));
+  // A level reset can reduce a locally simulated command limit. Return overflow, never delete it.
+  if(!heroes||s.queues?.march)continue;
+  let remaining=leadership(h,heroes).value;
+  for(const [id,count] of Object.entries(h.sourceSquad)){const pop=populationCost(troops.find(t=>t.id===id)).value;const keep=Math.min(count,Math.floor(remaining/pop));remaining-=keep*pop;if(keep)h.sourceSquad[id]=keep;else delete h.sourceSquad[id];if(count>keep)s.army[id]=(s.army[id]||0)+count-keep;}
+ }
 }
 export function sourceParty(s){
  return s.heroes.filter(h=>h.assigned&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,5);
@@ -33,9 +40,8 @@ export function setSourceTroops(s,heroId,troopId,count,troops,heroes){
  if(s.queues.march)throw Error('Không phối binh trong lúc hành quân');
  const h=s.heroes.find(h=>h.id===heroId),t=troops.find(t=>t.id===troopId);
  if(!h||!t||!Number.isSafeInteger(count)||count<0)throw Error('Phối binh không hợp lệ');
- const old=h.sourceSquad?.[troopId]||0,pool=(s.army[troopId]||0)+old,command=leadership(h,heroes).value;
- const occupied=Object.entries(h.sourceSquad||{}).filter(([id])=>id!==troopId).reduce((n,[id,q])=>n+q*populationCost(troops.find(t=>t.id===id)).value,0);
- const cap=Math.max(0,Math.floor((command-occupied)/populationCost(t).value));
+ const old=h.sourceSquad?.[troopId]||0,pool=(s.army[troopId]||0)+old;
+ const cap=availableSquadCapacity(h,t,troops,heroes);
  if(count>pool||count>cap)throw Error('Vượt quân dự bị hoặc thống suất '+cap);
  h.sourceSquad={...h.sourceSquad};if(count)h.sourceSquad[troopId]=count;else delete h.sourceSquad[troopId];
  s.army[troopId]=pool-count;

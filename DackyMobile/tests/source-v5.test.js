@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {squadUsage,availableSquadCapacity,normalizeSourceSquads,setSourceTroops} from '../src/source-v4.js';
+const defs=[{id:'h',mobileBaseStats:[{label:'Thống suất',value:'100'}]}],troops=[{id:'a',name:'Cung Tiễn',populationCost:2},{id:'b',name:'Đao Thuẫn',populationCost:1}];
+test('V5 mixed troop allocation reports the actual remaining command capacity',()=>{const h={id:'h',level:1,sourceSquad:{a:20,b:30}},s={heroes:[h],army:{a:100,b:100},queues:{}};assert.equal(squadUsage(h,troops),70);assert.equal(availableSquadCapacity(h,troops[0],troops,defs),35);assert.equal(availableSquadCapacity(h,troops[1],troops,defs),60);assert.throws(()=>setSourceTroops(s,'h','a',36,troops,defs));setSourceTroops(s,'h','a',35,troops,defs);assert.equal(squadUsage(h,troops),100);assert.equal(s.army.a,85);});
+test('V5 migration returns over-cap soldiers to reserve and is idempotent',()=>{const h={id:'h',level:1,sourceSquad:{a:40,b:40}},s={heroes:[h],army:{a:3,b:4},queues:{}};normalizeSourceSquads(s,troops,defs);assert.deepEqual(h.sourceSquad,{a:40,b:20});assert.equal(s.army.b,24);normalizeSourceSquads(s,troops,defs);assert.equal(s.army.b,24);assert.equal(squadUsage(h,troops),100);});
+test('V5 migration never moves troops during an active march',()=>{const h={id:'h',level:1,sourceSquad:{a:60}},s={heroes:[h],army:{a:3},queues:{march:{}}};normalizeSourceSquads(s,troops,defs);assert.equal(h.sourceSquad.a,60);assert.equal(s.army.a,3);});

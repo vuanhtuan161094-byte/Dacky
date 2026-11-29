@@ -25,6 +25,7 @@ jobs:
       - run: python -m pip install Pillow playwright imageio-ffmpeg
       - run: node --test tests/combat-squad-d2.test.js
       - run: npm test
+      - run: npm run test:source
       - run: DACKY_SOURCE_V3_INTERNAL=1 DACKY_COMBAT_PREVIEW=1 npm run build
       - name: Verify actual D2 presentation and capture
         run: |
@@ -39,6 +40,9 @@ jobs:
           python qa/live-source-p1.py
           "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" -hide_banner -loglevel error -y -framerate 8 -i qa/total-finalization/battle-frames/frame-%04d.png -c:v libx264 -pix_fmt yuv420p qa/total-finalization/battle-runtime.mp4
           rm -rf qa/total-finalization/battle-frames
+      - name: Record exact build provenance and size
+        run: |
+          node -e "const f=require('fs');const d={sourceCommit:process.env.GITHUB_SHA,ci:Number(process.env.GITHUB_RUN_ID),branch:process.env.GITHUB_REF_NAME,scope:'INTERNAL_RESEARCH_REVIEW',offlineBytes:f.statSync('dist/offline.html').size};f.writeFileSync('dist/build.json',JSON.stringify(d,null,2));console.log(JSON.stringify(d))"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -88,4 +92,47 @@ jobs:
         with:
           name: dacky-r4-debug-aab
           path: DackyMobile/android/app/build/outputs/bundle/debug/app-debug.aab
+          if-no-files-found: error
+
+  public-web-candidate:
+    needs: [verify, android]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow playwright
+      - name: Build approved public asset variant from same SHA
+        run: npm run build
+      - name: Test single-file launch offline and create release manifest
+        run: |
+          python - <<'PY'
+          import pathlib,json,os
+          from playwright.sync_api import sync_playwright
+          d=pathlib.Path('dist')
+          assert not (d/'assets/v4-internal').exists(), 'Internal research assets must not ship publicly'
+          assert not (d/'combat-product.html').exists(), 'Preview must not ship publicly'
+          with sync_playwright() as p:
+              browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+              context=browser.new_context(offline=True,viewport={'width':844,'height':390})
+              page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto((d/'offline.html').resolve().as_uri(),wait_until='domcontentloaded',timeout=90000)
+              page.locator('[data-form="new-game"] button').click(timeout=60000)
+              assert page.locator('#primary-nav').is_visible()
+              assert not errors,errors
+              browser.close()
+          manifest={'sourceCommit':os.environ['GITHUB_SHA'],'ci':int(os.environ['GITHUB_RUN_ID']),'branch':os.environ['GITHUB_REF_NAME'],'scope':'PUBLIC_CANDIDATE','offlineBytes':(d/'offline.html').stat().st_size}
+          (d/'build.json').write_text(json.dumps(manifest,indent=2));print(manifest)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-v5-public-web-candidate
+          path: DackyMobile/dist/
           if-no-files-found: error
