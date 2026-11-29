@@ -1,4 +1,6 @@
 node_modules/
+.cache/
+qa/playtest/
 dist/
 android/.gradle/
 android/app/build/
