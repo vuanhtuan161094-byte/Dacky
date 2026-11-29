@@ -167,7 +167,16 @@ document.body.addEventListener('click', async event => {
   if(heroSupportSummary)uiState.heroSupportOpen=!heroSupportSummary.parentElement.open;
   const worldPaneChoice=event.target.closest('[data-world-pane-choice]');if(worldPaneChoice){uiState.worldPane=worldPaneChoice.dataset.worldPaneChoice;renderCurrent();return;}
   const bagTabChoice=event.target.closest('[data-bag-tab]');if(bagTabChoice){uiState.bagTab=bagTabChoice.dataset.bagTab;renderCurrent();return;}
-  const bagFilterChoice=event.target.closest('[data-bag-filter]');if(bagFilterChoice){uiState.bagFilter=bagFilterChoice.dataset.bagFilter;uiState.bagPage=0;uiState.bagSelected=null;renderCurrent();return;}
+  const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
+  if(heroGearSlotChoice){
+    const slot=heroGearSlotChoice.dataset.heroGearSlot;
+    uiState.bagTab='bag';uiState.bagSlot=slot;uiState.bagFilter=slot==='artifact'?'artifact':'gear';uiState.bagPage=0;uiState.bagSelected=null;
+    uiState.equipHeroId=heroGearSlotChoice.dataset.hero||uiState.selectedHeroId||game?.heroes?.[0]?.id;
+    uiState.equipArtifactSlot=heroGearSlotChoice.dataset.artifactSlot||null;
+    setView('inventory');return;
+  }
+  const clearBagSlot=event.target.closest('[data-clear-bag-slot]');if(clearBagSlot){uiState.bagSlot=null;uiState.bagFilter='all';uiState.bagPage=0;uiState.bagSelected=null;uiState.equipArtifactSlot=null;renderCurrent();return;}
+  const bagFilterChoice=event.target.closest('[data-bag-filter]');if(bagFilterChoice){uiState.bagFilter=bagFilterChoice.dataset.bagFilter;uiState.bagSlot=null;uiState.equipArtifactSlot=null;uiState.bagPage=0;uiState.bagSelected=null;renderCurrent();return;}
   const bagItemChoice=event.target.closest('[data-bag-item]');if(bagItemChoice){uiState.bagSelected=bagItemChoice.dataset.bagItem;renderCurrent();return;}
   const eventTabChoice=event.target.closest('[data-event-tab]');
   if(eventTabChoice){uiState.eventTab=eventTabChoice.dataset.eventTab;renderCurrent();return;}

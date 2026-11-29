@@ -7,6 +7,7 @@ import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUN
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets } from './gameplay-p15.js';
 import { createProductCombat } from './combat/product-v13.js';
+import { mobileEffectRate } from './mobile-effect-rate.js';
 import { sourceGrowth } from './combat/hero-progression.js';
 import { matrixRule,ascensionQuote,normalizeLiveHero,normalizeLiveEvents,COMBAT_SKILLS,LIVE_EVENTS,claimLiveEvent,dropBonusForHeroes,LOCAL_GROWTH,growthQuote,skillQuote,matrixStats,isHoanHi,ascensionItem,matrixCatalog,MATRIX_TIERS } from './live-source-p1.js';
 
@@ -577,8 +578,7 @@ function progressionCost(catalogLevels, baseCost, level) {
 
 function technologyRate(technologyId, fallback = 0.012) {
   const firstLevel=TECHNOLOGIES.find(row=>row.id===technologyId)?.mobileLevelCosts?.find(row=>Number(row.level)===1);
-  const match=String(firstLevel?.effect||'').match(/([+-]?\d+(?:[.,]\d+)?)\s*%/);
-  return match?Number(match[1].replace(',','.'))/100:fallback;
+  return mobileEffectRate(firstLevel?.effect,fallback);
 }
 
 function evaluateBuildingRequirements(state, text) {
