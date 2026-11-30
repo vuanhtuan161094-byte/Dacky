@@ -2176,6 +2176,17 @@ body.b9-mode #scene{padding:0}
 body.reduce-motion .b16-barracks *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.b16-barracks *{animation:none!important;transition:none!important}}
 
+/* MAP02 — artwork-backed staggered ground, foot-aligned depth sorted objects. */
+.map02-ground{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.r3-world .map02-active .map-node{z-index:var(--map-depth,3);transform:translate(-50%,-76%);min-width:0;max-width:120px;gap:0}
+.r3-world .map02-active .map-node>img{width:clamp(62px,6.8vw,105px);height:clamp(46px,5.1vw,79px);filter:drop-shadow(0 5px 3px #222b20a8)}
+.r3-world .map02-active .map-node-name{max-width:115px;background:#18271fdb;border-color:#bdac79;color:#fff3d2;padding:3px 6px;font:600 11px/1.1 Georgia,serif;box-shadow:0 2px 4px #1118;border-radius:2px}
+.r3-world .map02-active .map-node.selected,.r3-world .map02-active .map-node:hover{z-index:2000;transform:translate(-50%,-76%)}
+.r3-world .map02-active .map-node.selected>img,.r3-world .map02-active .map-node:hover>img{transform:scale(1.08);filter:drop-shadow(0 5px 4px #132219) drop-shadow(0 0 5px #f9d477)}
+.r3-world .map02-active .map-node.selected .map-node-name{background:#42321f;border-color:#ffe1a0}
+.r3-world .world-map:has(.map02-active) .r3-map-legend,.r3-world .world-map:has(.map02-active) .world-map-pan-hint{z-index:2100}
+.r3-world .map02-active .world-map-nameplate{z-index:2100;top:5%;background:#263326d9}
+
 </style>
   <title>Đắc Kỷ · Mưu Định Phong Thần</title>
 </head>
@@ -7244,6 +7255,31 @@ async function eraseLocalSave() {
 Object.assign(__exports,{"loadGame":loadGame,"saveGame":saveGame,"exportSave":exportSave,"importSaveFile":importSaveFile,"eraseLocalSave":eraseLocalSave});
 
 return __exports;
+},"/src/map02-renderer.js":function(__require,__exports){
+// MAP02: presentation only. World node coordinates and action IDs remain canonical.
+const MAP02_TILES = [];
+function map02Terrain(tiles, url, chapter) {
+  if (!tiles.length) return '';
+  const W=1440,H=800,TW=144,TH=72,STEP=36;
+  const ground=tiles.filter(t=>t.role==='ground');
+  if(!ground.length)return '';
+  const selected=ground.filter(t=>t.season===ground[(chapter-1)%ground.length].season);
+  const pool=selected.length?selected:ground;
+  const defs=pool.map((t,i)=>'<image id="map02-t'+i+'" href="'+url(t.path)+'" width="'+TW+'" height="'+TH+'" preserveAspectRatio="none"/>').join('');
+  const cells=[];
+  for(let r=-2;r<=Math.ceil(H/STEP)+1;r++){
+    for(let c=-2;c<=Math.ceil(W/TW)+1;c++){
+      const x=c*TW+(r%2===0?0:TW/2),y=r*STEP;
+      const h=((Math.imul(c+128,73856093)^Math.imul(r+128,19349663)^chapter)>>>0);
+      cells.push('<use href="#map02-t'+(h%pool.length)+'" x="'+x+'" y="'+y+'"/>');
+    }
+  }
+  return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs>'+defs+'</defs>'+cells.join('')+'</svg>';
+}
+
+Object.assign(__exports,{"MAP02_TILES":MAP02_TILES,"map02Terrain":map02Terrain});
+
+return __exports;
 },"/src/source-v4-visual.js":function(__require,__exports){
 // Build replaces this manifest using the verified V3 research assets. No network at runtime.
 const V4_FX={};
@@ -7288,6 +7324,7 @@ Object.assign(__exports,{"BATTLE_TROOP_FRAMES":BATTLE_TROOP_FRAMES,"BATTLE_COMMA
 
 return __exports;
 },"/src/ui.js":function(__require,__exports){
+const { MAP02_TILES,map02Terrain } = __require("/src/map02-renderer.js");
 const { v4Effect } = __require("/src/source-v4-visual.js");
 const { ARTIFACT_SLOTS,leadership,populationCost,squadCapacity,squadUsage,availableSquadCapacity,sourcePlan,BAG_GROUPS,bagGroup,HERO_TITLES,titleProgress,BUZHOU_ROUTES,eventTargets,eventAvailable,warMatrixProfile } = __require("/src/source-v4.js");
 const { TITLES, ONLINE_MINUTES,WEEKLY,vipLevel,vipScore,VIP_THRESHOLDS,objectiveCount } = __require("/src/completion-r4.js");
@@ -7724,7 +7761,7 @@ function worldScreen(state, uiState) {
       : scouted
         ? `<section class="recon-intel"><b>Chủ soái: ${esc(selected.enemy.commander)}</b><span>Đấu pháp: ${esc(selected.enemy.tactic.name)}</span><span>Ngũ hành: ${ELEMENT_NAMES[selected.enemy.element]||'Trung tính'}</span><span>${selected.enemy.formation.map(row=>`${esc(TROOPS.find(t=>t.id===row.unitId)?.name||row.unitId)} ${fmt(row.count)}`).join(' · ')}</span></section>`
         : '<div class="tiny muted recon-hint">Trinh sát để nhận thông tin theo loại địa điểm; trữ lượng dã địa được ước tính.</div>';
-  const pins = nodes.map(n=>`<button class="map-node ${n.isBoss?'boss':n.kind==='Danh thành'?'':n.kind==='Dã địa'?'field':'mountain'} ${state.world.captures.includes(n.id)?'captured':''} ${selected.id===n.id?'selected':''}" style="left:${n.x}%;top:${n.y}%" data-action="selectNode" data-node="${n.id}" title="${esc(n.name)} · ${esc(n.mobileCityId||n.id)}${n.mobileCoordinates?` · ${esc(n.mobileCoordinates.join(', '))}`:''} · lực lượng ${fmt(n.power)}">${n.mobileImage?`<img src="${esc(assetUrl(n.mobileImage))}" alt="" loading="lazy" decoding="async">`:`<span class="map-location-seal">${n.isBoss?'王':n.kind==='Dã địa'?'野':n.kind==='Tiên sơn'?'仙':'塔'}</span>`}<small class="map-node-name">${esc(n.name)}</small></button>`).join('');
+  const pins = nodes.map(n=>`<button class="map-node ${n.isBoss?'boss':n.kind==='Danh thành'?'':n.kind==='Dã địa'?'field':'mountain'} ${state.world.captures.includes(n.id)?'captured':''} ${selected.id===n.id?'selected':''}" style="left:${n.x}%;top:${n.y}%;--map-depth:${Math.round(n.y*10)+10}" data-action="selectNode" data-node="${n.id}" title="${esc(n.name)} · ${esc(n.mobileCityId||n.id)}${n.mobileCoordinates?` · ${esc(n.mobileCoordinates.join(', '))}`:''} · lực lượng ${fmt(n.power)}">${n.mobileImage?`<img src="${esc(assetUrl(n.mobileImage))}" alt="" loading="lazy" decoding="async">`:`<span class="map-location-seal">${n.isBoss?'王':n.kind==='Dã địa'?'野':n.kind==='Tiên sơn'?'仙':'塔'}</span>`}<small class="map-node-name">${esc(n.name)}</small></button>`).join('');
   const chapterNames=['Tây Kỳ','Thanh Khâu','Vân Mộng','Cửu Lê','Lạc Thủy','Bắc Minh','Phong Lăng','Quy Khư'];
   const mapTransform=`translate(calc(-50% + ${Number(uiState.mapPanX)||0}px),calc(-50% + ${Number(uiState.mapPanY)||0}px)) scale(${Math.max(.82,Math.min(2,Number(uiState.mapZoom)||1))})`;
   const armyOptions = Object.entries(state.army).filter(([,n])=>n>0).map(([id,count])=>`<option value="${id}">${esc(TROOPS.find(t=>t.id===id)?.name||id)} · ${fmt(count)} quân</option>`).join('');
@@ -7739,7 +7776,7 @@ function worldScreen(state, uiState) {
     ?`<section class="recon-intel"><b>Quân ta tại ${esc(activeMarchNode?.name??activeMarch.nodeId)} · ${fmt(Object.values(activeMarch.troops??{}).reduce((sum,count)=>sum+count,0))} quân</b><span>${esc(activeMarchTroops||'Đội hình đang được quyết toán.')}</span><small>${activeMarch.combatMode==='manual'&&Date.now()>=activeMarch.finishAt?'Đã tới chiến trường · điều khiển từng hiệp ở bảng phía trên.':'Đang hành quân · không thể điều thêm quân cho tới khi trận quyết toán.'}</small></section>`
     :`<div class="field-row"><div class="field"><label for="march-unit">Đạo quân</label><select id="march-unit" class="input">${armyOptions || '<option>Chưa có quân</option>'}</select></div><div class="field"><label for="march-count">Số quân điều động · tối đa ${fmt(marchMaximum)}</label><input id="march-count" class="input" type="number" min="1" max="${marchMaximum}" value="${Math.min(18,marchMaximum)||1}" inputmode="numeric"></div></div><div class="tiny muted">Năng lực chỉ huy ${fmt(leadCapacity)} · số thần tiên trong đội ${fmt(state.heroes.filter(hero=>hero.assigned).length)}.</div><div class="field-row" style="margin-top:8px">${button('scout',scouted?'Trinh sát lại':'Trinh sát',state.resources.gold<scoutCost,'button ghost','data-node="'+selected.id+'"')}${button('march',selected.isBoss&&state.world.campaignComplete?'Tái chiến Triều Ca':'Hành quân',!armyCount(state)||!marchMaximum||Boolean(bossLocked),'button','data-node="'+selected.id+'"')}${button('marchOwned','Xuất chinh quân đã phối',!sourcePlan(state).ids.length||!!state.queues.march||Boolean(bossLocked),'button small','data-node="'+selected.id+'"')}</div><div class="tiny muted" style="margin-top:7px">Trinh sát ${Math.round((scoutQuote?.chance||0)*100)}% · ${scoutQuote?.technologyId?TECHNOLOGIES.find(row=>row.id===scoutQuote.technologyId)?.name:''} · phí ${fmt(scoutCost)} vàng.${selected.isBoss&&bossLocked?` Tiến trình mở khóa: ${Math.min(20,state.stats.victories)} / 20 thắng · ${Math.min(7,state.stats.citiesCaptured)} / 7 thành.`:''} Thời gian ước tính ${formatDuration(Math.max(2000,(7+selected.chapter*1.7)*1000))}</div>`;
   const target = `<article class="target-card"><span class="target-kind">${selected.kind} · Hồi ${selected.chapter} · cấp ${selected.level}</span><div class="r3-target-title">${selected.mobileImage?`<img src="${esc(assetUrl(selected.mobileImage))}" alt="">`:``}<h2 class="target-name">${esc(selected.name)}</h2></div><p class="tiny muted">${selected.isBoss ? state.world.campaignComplete ? 'Trụ Vương đã bại trận. Triều Ca vẫn mở để tái chiến và chinh phục endgame.' : 'Đại Boss chiến dịch. Cần 20 trận thắng và 7 danh thành; thắng trận này sẽ mở kết cục Phong Thần.' : selected.mobileCityId?'Danh thành có tường thành, quan trấn thủ và quân phòng vệ. Trận thắng mở rộng đường hành quân.':'Đội phòng vệ tăng dần theo vùng. Thắng trận sẽ mở chặng kế tiếp và nhận chiến lợi phẩm.'}</p><div class="target-stats"><div class="target-stat"><small>Lực lượng đối thủ</small><b>${fmt(selected.power)}</b></div><div class="target-stat"><small>Chiến lợi phẩm ước tính</small><b>${costText(selected.loot)}</b></div></div>${enemyIntel}${marchControls}</article>`;
-  return `<div class="world-layout r3-world" data-world-pane="${uiState.worldPane==='target'?'target':'map'}"><nav class="r3-mobile-map-tabs"><button data-world-pane-choice="map" class="${uiState.worldPane!=='target'?'active':''}">Bản đồ</button><button data-world-pane-choice="target" class="${uiState.worldPane==='target'?'active':''}">Mục tiêu · ${esc(selected.name)}</button></nav><section class="panel world-screen-panel">${subheading('Bản đồ thiên hạ','Danh thành · Tiên Sơn · dã địa · Boss')}<div class="panel-body"><div class="world-map-toolbar"><label for="world-chapter">${chapterNames[chapter-1]} · chương ${chapter}</label><select id="world-chapter" class="input" data-change="chapter">${Array.from({length:8},(_,i)=>`<option value="${i+1}" ${chapter===i+1?'selected':''} ${i+1>unlocked?'disabled':''}>Chương ${i+1} · ${chapterNames[i]}${i+1>unlocked?' · chưa mở':''}</option>`).join('')}</select><span>Chặng ${fmt(state.world.storyStage)} · ${state.world.captures.length} thành · mở tới chương ${unlocked}</span><div class="world-zoom-controls">${button('mapZoomOut','−',false,'button ghost small','aria-label="Thu nhỏ bản đồ"')}${button('mapReset','Tập trung',false,'button ghost small')}${button('mapZoomIn','+',false,'button ghost small','aria-label="Phóng to bản đồ"')}</div></div><div class="world-map" data-world-map><div class="world-map-content" style="transform:${mapTransform}"><img class="world-map-art" src="${esc(assetUrl('./assets/visual/flash/worldmap/allmap-bg.webp'))}" alt="Bản đồ địa hình thiên hạ" loading="eager" fetchpriority="high">${pins}<span class="world-map-nameplate">${chapterNames[chapter-1]}</span></div><div class="r3-map-legend"><span>Danh thành</span><span class="field">Dã địa</span><span class="mountain">Tiên Sơn</span><span class="boss">Boss</span></div><div class="world-map-pan-hint">Kéo bản đồ · cuộn để thu phóng</div></div><div class="tiny muted" style="margin-top:8px">Danh thành, Tiên Sơn và dã địa đặt theo tọa độ Mobile; thắng trận sẽ mở chặng tiếp theo.</div></div></section><aside class="map-side">${target}${queuePanel(state,Date.now())}<section class="panel">${subheading('Giao ước thiên hạ')}<div class="panel-body"><div class="hint">Thương nhân, bang hội và các thế lực trong thiên hạ đang chờ sứ giả của ngươi.</div><div class="field-row" style="margin-top:9px">${button('view-market','Giao thương',false,'button small')}${button('view-quests','Chính tuyến',false,'button ghost small')}</div></div></section></aside></div>`;
+  return `<div class="world-layout r3-world" data-world-pane="${uiState.worldPane==='target'?'target':'map'}"><nav class="r3-mobile-map-tabs"><button data-world-pane-choice="map" class="${uiState.worldPane!=='target'?'active':''}">Bản đồ</button><button data-world-pane-choice="target" class="${uiState.worldPane==='target'?'active':''}">Mục tiêu · ${esc(selected.name)}</button></nav><section class="panel world-screen-panel">${subheading('Bản đồ thiên hạ','Danh thành · Tiên Sơn · dã địa · Boss')}<div class="panel-body"><div class="world-map-toolbar"><label for="world-chapter">${chapterNames[chapter-1]} · chương ${chapter}</label><select id="world-chapter" class="input" data-change="chapter">${Array.from({length:8},(_,i)=>`<option value="${i+1}" ${chapter===i+1?'selected':''} ${i+1>unlocked?'disabled':''}>Chương ${i+1} · ${chapterNames[i]}${i+1>unlocked?' · chưa mở':''}</option>`).join('')}</select><span>Chặng ${fmt(state.world.storyStage)} · ${state.world.captures.length} thành · mở tới chương ${unlocked}</span><div class="world-zoom-controls">${button('mapZoomOut','−',false,'button ghost small','aria-label="Thu nhỏ bản đồ"')}${button('mapReset','Tập trung',false,'button ghost small')}${button('mapZoomIn','+',false,'button ghost small','aria-label="Phóng to bản đồ"')}</div></div><div class="world-map" data-world-map><div class="world-map-content ${MAP02_TILES.length?'map02-active':''}" style="transform:${mapTransform}">${map02Terrain(MAP02_TILES,path=>esc(assetUrl(path)),chapter)||`<img class="world-map-art" src="${esc(assetUrl('./assets/visual/flash/worldmap/allmap-bg.webp'))}" alt="Bản đồ địa hình thiên hạ" loading="eager" fetchpriority="high">`}${pins}<span class="world-map-nameplate">${chapterNames[chapter-1]}</span></div><div class="r3-map-legend"><span>Danh thành</span><span class="field">Dã địa</span><span class="mountain">Tiên Sơn</span><span class="boss">Boss</span></div><div class="world-map-pan-hint">Kéo bản đồ · cuộn để thu phóng</div></div><div class="tiny muted" style="margin-top:8px">Danh thành, Tiên Sơn và dã địa đặt theo tọa độ Mobile; thắng trận sẽ mở chặng tiếp theo.</div></div></section><aside class="map-side">${target}${queuePanel(state,Date.now())}<section class="panel">${subheading('Giao ước thiên hạ')}<div class="panel-body"><div class="hint">Thương nhân, bang hội và các thế lực trong thiên hạ đang chờ sứ giả của ngươi.</div><div class="field-row" style="margin-top:9px">${button('view-market','Giao thương',false,'button small')}${button('view-quests','Chính tuyến',false,'button ghost small')}</div></div></section></aside></div>`;
 }
 
 function buzhouSourceReferencePanel(currentFloor) {
