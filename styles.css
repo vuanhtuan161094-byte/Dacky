@@ -1993,3 +1993,32 @@ body.b9-mode #scene{padding:0}
  .b10-camp .b9-require,.b10-camp .b11-limit{line-height:1.15;font-size:9px;margin:1px 0}
  .b10-camp .b9-primary{height:25px!important;min-height:25px!important;align-self:stretch;justify-self:center}
 }
+
+/* B13: use the approved concept's actual artwork (no baked UI or labels).
+ * All navigation, unit identity, costs and orders remain live DOM controls. */
+.b9-screen.b10-camp{grid-template-columns:minmax(0,39%) minmax(0,61%);background:#2c221a}
+.b10-camp .b9-camp{padding:clamp(9px,1vw,20px);background:#392a20;isolation:isolate}
+.b10-camp .b13-camp-illustration{position:absolute;inset:0;z-index:-2;background-image:url('./assets/dacky-barracks-concept-art.webp');background-size:cover;background-position:50% 38%;pointer-events:none}
+.b10-camp .b9-camp::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#20150fb0 0%,#20150f38 37%,transparent 68%),linear-gradient(0deg,#20150fd0,transparent 28%,transparent 80%,#20150f80)}
+.b10-camp .b9-tabs{width:47%;gap:clamp(4px,.55vw,10px)}
+.b10-camp .b9-tabs button{min-height:clamp(35px,3.1vw,56px);font-size:clamp(13px,1.1vw,20px);padding:8px 12px}
+.b10-camp .b9-camp-title{font-size:clamp(24px,2.5vw,46px)}
+.b10-camp .b9-status{font-size:clamp(11px,.9vw,16px)}
+.b10-camp .b9-body{grid-template-rows:minmax(0,29%) minmax(0,1fr);padding:clamp(7px,.8vw,16px);gap:clamp(6px,.6vw,12px);background:linear-gradient(135deg,#382b21,#211b17)}
+.b10-camp .b9-art{background:radial-gradient(ellipse,#6b6653,#302b25);overflow:hidden}
+.b10-camp .b9-art img{height:100%;width:auto;max-width:100%;object-fit:contain;image-rendering:auto}
+.b10-camp .b9-troop-text b{font-size:clamp(12px,1.05vw,20px)}
+.b10-camp .b9-troop-text strong{font-size:clamp(10px,.8vw,15px)}
+.b10-camp .b9-detail{padding:clamp(10px,1.1vw,24px);gap:clamp(6px,.8vw,15px)}
+.b10-camp .b9-detail:has([data-action="train"]){display:grid;grid-template-rows:minmax(0,1fr) auto auto auto}
+.b10-camp .b9-unit-head h2{font-size:clamp(20px,2vw,36px)}
+.b10-camp .b9-unit-head small,.b10-camp .b9-unit-head span{font-size:clamp(12px,.9vw,17px)}
+.b10-camp .b9-stats span{font-size:clamp(12px,1vw,18px);padding:clamp(4px,.45vw,9px) 0}
+.b10-camp .b9-stats b{font-size:clamp(16px,1.2vw,22px)}
+.b10-camp .b9-form label{font-size:clamp(12px,.95vw,18px)}
+.b10-camp .b9-form .input{height:clamp(33px,2.5vw,46px);font-size:clamp(13px,.95vw,18px)}
+.b10-camp .b9-quantity button{font-size:clamp(13px,1vw,19px)}
+.b10-camp .b9-cost{font-size:clamp(13px,1vw,19px);gap:clamp(4px,.4vw,8px) 10px}
+.b10-camp .b9-require,.b10-camp .b11-limit{font-size:clamp(11px,.85vw,16px)}
+.b10-camp .b9-primary{justify-self:center;min-height:clamp(38px,3vw,56px);font-size:clamp(17px,1.35vw,25px)}
+.b10-camp .b10-queue-mode{grid-template-rows:minmax(0,1fr) minmax(0,38%)}
