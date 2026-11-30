@@ -10,3 +10,6 @@
 
 ## Luna FINAL — single entry for production tasks
 Use `.agents/skills/dacky-luna-final/SKILL.md` and `DackyMobile/docs/luna-final/START.md`. Active production branch is `integration/dacky-total-finalization` unless owner explicitly selects another. Existing policy, rights/provenance and scoped permissions remain binding. Do not load full history or large catalogs; read latest relevant checkpoint and bounded source IDs. Do not merge or launch additional agents automatically. The FINAL kit is an execution aid, not authorization for new gameplay or release changes.
+
+## Shared game production toolchain — owner update 2026-11-30
+Read [.agents/skills/game-production-toolchain/SKILL.md](.agents/skills/game-production-toolchain/SKILL.md) and [tool commands](tools/game-production/README.md) before relevant art, UI, map, sprite, VFX or Web tasks. Use actual tools in the existing game. Install relevant profiles only. Preserve game authority, branch ownership, save and release rules. Tool smoke is not game QA.
