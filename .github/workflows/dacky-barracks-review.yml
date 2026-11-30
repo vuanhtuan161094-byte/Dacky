@@ -2,7 +2,7 @@ name: Dacky Barracks — fast Web review
 on:
   push:
     branches: [integration/dacky-total-finalization]
-    paths: ['.github/workflows/dacky-barracks-review.yml','DackyMobile/qa/barracks-review.py']
+    paths: ['.github/workflows/dacky-barracks-review.yml','DackyMobile/qa/barracks-review.py','DackyMobile/tests/engine.test.js']
   workflow_dispatch:
 permissions:
   contents: read

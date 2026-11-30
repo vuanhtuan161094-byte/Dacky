@@ -1006,7 +1006,8 @@ test('Barracks quote equals actual training cost, duration and site; maximum is 
  assert.ok(q.ready);assert.ok(q.maxCount>=2);
  const next=doAction(s,{type:'train',troopId:troop.id,count:2},now);
  assert.deepEqual(next.queues.training.cost,q.cost);
- assert.equal(next.queues.training.finishAt-now,q.durationMs);
+ // Compare the stored absolute deadline; subtracting a large epoch timestamp loses sub-millisecond precision.
+ assert.equal(next.queues.training.finishAt,now+q.durationMs);
  assert.equal(quoteTrainingOrder(next,troop.id,1,'primary').maxCount,0);
  const poor=structuredClone(s);for(const k of Object.keys(poor.resources))poor.resources[k]=0;
  assert.equal(quoteTrainingOrder(poor,troop.id,1).maxCount,0);
