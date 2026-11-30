@@ -2,7 +2,7 @@ import {addForegroundTime} from './completion-r4.js';
 import { cityPlotZone, cityPrimarySite, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
 import { QUESTS, HEROES } from './catalog.js';
 import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
-import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -165,6 +165,9 @@ document.body.addEventListener('click', async event => {
   if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;}
   const heroSupportSummary=event.target.closest('.hero-support-drawer > summary');
   if(heroSupportSummary)uiState.heroSupportOpen=!heroSupportSummary.parentElement.open;
+  const armyTab=event.target.closest('[data-army-tab]');if(armyTab){uiState.armyTab=armyTab.dataset.armyTab;uiState.armyPage=0;renderCurrent();return;}
+  const armyUnit=event.target.closest('[data-army-unit]');if(armyUnit){uiState.armySelected=armyUnit.dataset.armyUnit;renderCurrent();return;}
+  const armyPage=event.target.closest('[data-army-page]');if(armyPage){uiState.armyPage=Math.max(0,Number(armyPage.dataset.armyPage)||0);renderCurrent();return;}
   const worldPaneChoice=event.target.closest('[data-world-pane-choice]');if(worldPaneChoice){uiState.worldPane=worldPaneChoice.dataset.worldPaneChoice;renderCurrent();return;}
   const bagTabChoice=event.target.closest('[data-bag-tab]');if(bagTabChoice){uiState.bagTab=bagTabChoice.dataset.bagTab;renderCurrent();return;}
   const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
@@ -417,9 +420,13 @@ document.body.addEventListener('submit', async event => {
   }
 });
 
+function refreshArmyQuote(){if(!game)return;const id=document.querySelector('#train-unit')?.value,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);}
+document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();});
 document.body.addEventListener('change', async event => {
   const target=event.target;
-  if (target.id==='combat-mode') {
+  if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}
+  else if(target.id==='train-unit'){uiState.armySelected=target.value;renderCurrent();}
+  else if (target.id==='combat-mode') {
     uiState.combatMode=['auto','manual','squad','squad-auto'].includes(target.value)?target.value:'squad-auto';
   } else if (target.matches('[data-source-category]')) {
     uiState.sourceCategory=target.value;
