@@ -1,5 +1,5 @@
 import {addForegroundTime} from './completion-r4.js';
-import { cityPlotZone, cityPrimarySite, quoteTraining, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
+import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
 import { QUESTS, HEROES } from './catalog.js';
 import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
 import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
@@ -165,6 +165,7 @@ document.body.addEventListener('click', async event => {
   if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;}
   const heroSupportSummary=event.target.closest('.hero-support-drawer > summary');
   if(heroSupportSummary)uiState.heroSupportOpen=!heroSupportSummary.parentElement.open;
+  const countButton=event.target.closest('[data-army-count]');if(countButton){const input=document.querySelector('#train-count'),id=document.querySelector('#train-unit')?.value,site=document.querySelector('#train-barracks')?.value;if(input&&id&&game){const q=quoteTrainingOrder(game,id,1,site||null),next=countButton.dataset.armyCount==='max'?(q?.maxCount||0):(Number(input.value)||0)+(countButton.dataset.armyCount==='plus'?1:-1);input.value=String(Math.max(0,Math.min(500,next)));refreshArmyQuote();}return;}
   const armyTab=event.target.closest('[data-army-tab]');if(armyTab){uiState.armyTab=armyTab.dataset.armyTab;uiState.armyPage=0;renderCurrent();return;}
   const armyUnit=event.target.closest('[data-army-unit]');if(armyUnit){uiState.armySelected=armyUnit.dataset.armyUnit;renderCurrent();return;}
   const armyPage=event.target.closest('[data-army-page]');if(armyPage){uiState.armyPage=Math.max(0,Number(armyPage.dataset.armyPage)||0);renderCurrent();return;}
@@ -246,7 +247,7 @@ document.body.addEventListener('click', async event => {
     case 'setTaxPolicy': return perform('setTaxPolicy',{policy:button.dataset.policy});
     case 'redeemQuestVouchers': return perform('redeemQuestVouchers',{count:button.dataset.count||1});
     case 'setCosmetic': return perform('setCosmetic',{slot:button.dataset.slot,itemId:document.querySelector('[data-cosmetic="'+button.dataset.slot+'"]')?.value||null});
-    case 'train': return perform('train',{troopId:document.querySelector('#train-unit')?.value||button.dataset.troop,count:document.querySelector('#train-count')?.value||button.dataset.count,barracksId:document.querySelector('#train-barracks')?.value||undefined});
+    case 'train': {const count=document.querySelector('#train-count')?.value||button.dataset.count;if(!Number.isInteger(Number(count))||Number(count)<1||Number(count)>500){showToast('Số lượng luyện quân phải từ 1 đến 500.','warning');return;}return perform('train',{troopId:document.querySelector('#train-unit')?.value||button.dataset.troop,count,barracksId:document.querySelector('#train-barracks')?.value||undefined});}
     case 'trainHero': return perform('trainHero',{heroId:button.dataset.hero});
     case 'recruit': return perform('recruit',{heroId:button.dataset.hero});
     case 'assignHero': return perform('assignHero',{heroId:button.dataset.hero});
@@ -420,7 +421,7 @@ document.body.addEventListener('submit', async event => {
   }
 });
 
-function refreshArmyQuote(){if(!game)return;const id=document.querySelector('#train-unit')?.value,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTraining(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]');if(btn)btn.disabled=!trainingAvailable(game)||!q||q.locked;}
+function refreshArmyQuote(){if(!game)return;const id=document.querySelector('#train-unit')?.value,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTrainingOrder(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]'),max=document.querySelector('[data-army-count="max"]');if(btn)btn.disabled=!q?.ready||Number(count)<1||Number(count)>500;if(max)max.disabled=!q?.maxCount;}
 document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();});
 document.body.addEventListener('change', async event => {
   const target=event.target;
