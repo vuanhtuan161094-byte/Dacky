@@ -1,0 +1,21 @@
+name: Dacky MAP02 source presentation
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - DackyMobile/scripts/map02-source.py
+      - .github/workflows/dacky-map02-source.yml
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/map02-source.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map02-source
+          path: DackyMobile/qa/map02-source/
