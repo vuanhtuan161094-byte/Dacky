@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "8cd6d23ec62948d38dc2ba30de8bcf5582ca0d04",
-  "ci": 46262548423,
+  "sourceCommit": "27c7cb830186d269ea3ba4318c8a66821665a559",
+  "ci": 46339037389,
   "branch": "integration/dacky-total-finalization",
   "scope": "PUBLIC_CANDIDATE",
-  "offlineBytes": 94282786
+  "offlineBytes": 90885665
 }
