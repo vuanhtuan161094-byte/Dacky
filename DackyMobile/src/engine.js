@@ -701,6 +701,27 @@ export function quoteTraining(state, troopId, count = 1,siteId=null) {
     locked:requirements.locked };
 }
 
+/* One authoritative training order quote shared by the barracks and settlement.
+ * Existing training cost, cap, site selection and speed formulas are unchanged. */
+export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSite=null, now=state.lastTickAt??0) {
+  const troop=TROOPS.find(t=>t.id===troopId);
+  if(!troop)return null;
+  const count=clamp(Math.floor(Number(requestedCount)||1),1,500);
+  const sites=trainingSites(state),free=sites.filter(b=>!trainingQueue(state,b.id));
+  const eligible=free.filter(b=>!quoteTraining(state,troopId,count,b.id).locked);
+  const site=requestedSite?sites.find(b=>b.id===requestedSite):eligible[0]||free[0];
+  const q=quoteTraining(state,troopId,count,site?.id||null);
+  const blocked=Boolean(state.settings?.combatV13&&cityEffects(state,now).blockTraining);
+  const busy=!site||Boolean(trainingQueue(state,site.id));
+  const affordable=canAfford(state,q.cost);
+  const speed=site?1+(state.technologies['tech-09']||0)*technologyRate('tech-09',0.02)+((state.levels.training||0)+extraBuildingLevels(state,'training'))*0.025+site.level*0.008+extraBuildingLevels(state,'workshop')*.015:1;
+  const durationMs=Math.max(4000,q.seconds*1000/speed);
+  const unit=quoteTraining(state,troopId,1,site?.id||null);
+  const maxCount=busy||q.locked||blocked||!troop.mobileSourceId?0:Math.max(0,Math.min(500,...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v))));
+  const reason=!troop.mobileSourceId?'Binh chủng chỉ có trong danh mục':busy?'Chưa có doanh trại rảnh':q.locked?'Cần '+q.unmetRequirements.join(' · '):blocked?'Đang bị cấm luyện quân':!affordable?'Không đủ tài nguyên':'';
+  return {...q,siteId:site?.id||null,siteLevel:site?.level||0,durationMs,maxCount,ready:!reason,reason};
+}
+
 function evaluateResearchRequirements(state, requirementText='') {
   const requirements=String(requirementText||'').split(/\s*[·,]\s*/).map(value=>value.trim()).filter(Boolean);
   const unmet=[],unknown=[],simulated=[];
@@ -1521,19 +1542,11 @@ export function doAction(state, action, now = Date.now()) {
       const count = clamp(Math.floor(Number(action.count) || 1), 1, 500);
       if (!t) throw new Error('Không tìm thấy binh chủng.');
       if (!t.mobileSourceId) throw new Error('Chỉ hồ sơ binh chủng Mobile có nguồn mới được huấn luyện mới.');
-      const requested=action.barracksId||null,sites=trainingSites(s),eligible=sites.filter(b=>!trainingQueue(s,b.id)&&!quoteTraining(s,t.id,count,b.id).locked);
-      const site=requested?sites.find(b=>b.id===requested):eligible[0]||sites.find(b=>!trainingQueue(s,b.id));
-      if(!site||trainingQueue(s,site.id))throw Error('Doanh trại đang huấn luyện một đạo quân hoặc chưa có binh doanh.');
-      const quote = quoteTraining(s, t.id, count,site.id);
-      if (quote.locked) {
-        throw new Error(`Chưa đủ điều kiện huấn luyện: ${quote.unmetRequirements.join(', ')}.`);
-      }
-      const cost = quote.cost;
-      if (s.settings.combatV13 && cityEffects(s, now).blockTraining) throw new Error('Đang bị cấm luyện quân.');
-      debit(s, cost);
-      const speed = 1 + (s.technologies['tech-09'] || 0) * technologyRate('tech-09',0.02) + ((s.levels.training || 0)+extraBuildingLevels(s,'training')) * 0.025 + site.level * 0.008 + extraBuildingLevels(s,'workshop')*.015;
-      const job = { troopId: t.id, count, cost, startAt: now, finishAt: now + Math.max(4000, quote.seconds * 1000 / speed) };
-      if(site.id==='primary')s.queues.training=job;else (s.queues.extraTraining??={})[site.id]=job;
+      const quote=quoteTrainingOrder(s,t.id,count,action.barracksId||null,now);
+      if(!quote.ready)throw new Error(quote.reason);
+      debit(s,quote.cost);
+      const job={troopId:t.id,count,cost:quote.cost,startAt:now,finishAt:now+quote.durationMs};
+      if(quote.siteId==='primary')s.queues.training=job;else (s.queues.extraTraining??={})[quote.siteId]=job;
       note(s, `Bắt đầu huấn luyện ${count} ${t.name}.`);
       break;
     }
