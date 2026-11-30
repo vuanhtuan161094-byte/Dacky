@@ -337,10 +337,13 @@ try {
   console.log('PASS recruitment and equipment linked to hero state.');
 
   await click('#primary-nav [data-view="army"]');
-  const troopRecruitment=await evaluate('({options:document.querySelectorAll("#train-unit option").length,internalLabels:Array.from(document.querySelectorAll("#train-unit option")).filter(x=>/VERIFIED|SIMULATED|UNKNOWN|Mobile \d+/.test(x.textContent)).length})');
-  check(troopRecruitment.options===25&&troopRecruitment.internalLabels===0);
-  const trainingTroopName=await evaluate('(function(){var s=document.querySelector("#train-unit"),o=Array.from(s.options).find(x=>x.textContent.startsWith("Trường Kích Binh"));if(!o)return "";s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}));return o.textContent.split(" · ")[0]})()');
-  check(trainingTroopName.length>0);
+  const troopRecruitment=await evaluate('({total:Number(document.querySelector(".b16-family-filter [data-army-family=all] small")?.textContent||0),visible:document.querySelectorAll(".b15-family-list [data-army-unit]").length,internalLabels:Array.from(document.querySelectorAll(".b15-family-list [data-army-unit]")).filter(x=>/VERIFIED|SIMULATED|UNKNOWN|Mobile \d+/.test(x.textContent)).length})');
+  check(troopRecruitment.total===25&&troopRecruitment.visible===4&&troopRecruitment.internalLabels===0);
+  const trainingTroop=await evaluate('(function(){var c=Array.from(document.querySelectorAll(".b15-family-list [data-army-unit]")).find(x=>x.innerText.includes("Trường Kích Binh"));return c?{id:c.dataset.armyUnit,name:c.querySelector(".b9-troop-text b")?.textContent||""}:null})()');
+  check(trainingTroop?.id&&trainingTroop.name.length>0);
+  await click('[data-army-unit="'+trainingTroop.id+'"]');
+  check(await evaluate('document.querySelector(".b15-family-list [data-army-unit][aria-pressed=true]")?.dataset.armyUnit==='+JSON.stringify(trainingTroop.id)+'&&document.querySelector("[data-action=train]")?.dataset.troop==='+JSON.stringify(trainingTroop.id)));
+  const trainingTroopName=trainingTroop.name;
   await evaluate('(function(){var n=document.querySelector("#train-count");n.value="1";n.dispatchEvent(new Event("input",{bubbles:true}));return true})()');
   await click('[data-action="train"]');
   await click('[data-army-tab="queue"]');
