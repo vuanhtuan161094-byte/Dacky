@@ -23,7 +23,7 @@ def wait_state(p,pred):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     errors=[]
-    for name,w,h in [('desktop',1280,720),('desktop-fullhd',1920,1080)]:
+    for name,w,h in [('desktop',1280,720),('desktop-wide',1920,879),('desktop-fullhd',1920,1080)]:
         c=browser.new_context(viewport={'width':w,'height':h},service_workers='block')
         p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)))
         p.clock.install()
@@ -36,6 +36,13 @@ with sync_playwright() as pw:
         scene=p.locator('#scene').bounding_box()
         assert rect and scene and rect['height']>0 and rect['y']+rect['height']<=min(h,scene['y']+scene['height'])+1,(name,rect,scene)
         assert p.locator('.b9-primary[data-action="train"]').is_enabled(),name
+        assert p.locator('#train-unit option').count()==25,name
+        assert p.locator('.b15-family-list [data-army-unit]').count()>=4,name
+        assert p.locator('.b9-stats span').count()>=5,name
+        inspect=p.locator('.b9-inspect').bounding_box()
+        for stat in p.locator('.b9-stats span').all():
+            box=stat.bounding_box()
+            assert box and box['y']+box['height']<=inspect['y']+inspect['height']+1,(name,'clipped stat',box,inspect)
         if name=='desktop':
             s=wait_state(p,lambda s:bool(s['profile']['name']))
             old=s['stats']['troopsTrained']
