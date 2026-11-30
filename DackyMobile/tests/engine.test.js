@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeQuest, advance, armyPower, createNewGame as createProductionGame, doAction, foodUpkeepPerHour, heroBaseRating, heroPower, marchTroopCapacity, migrateSave, productionPerHour, questProgress, quoteArtifactPurchase, quoteBuilding, quoteGearEnhancement, quoteGearGemSocket, quoteItemSale, quoteResearch, quoteScouting, quoteTraining, SAVE_VERSION, storageCapacity, unlockedChapter, MOBILE_UPKEEP_RUNTIME_SCALE } from '../src/engine.js';
+import { activeQuest, advance, armyPower, createNewGame as createProductionGame, doAction, foodUpkeepPerHour, heroBaseRating, heroPower, marchTroopCapacity, migrateSave, productionPerHour, questProgress, quoteArtifactPurchase, quoteBuilding, quoteGearEnhancement, quoteGearGemSocket, quoteItemSale, quoteResearch, quoteScouting, quoteTraining, quoteTrainingOrder, SAVE_VERSION, storageCapacity, unlockedChapter, MOBILE_UPKEEP_RUNTIME_SCALE } from '../src/engine.js';
 import { HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, LEGACY_REFERENCE_COUNTS, QUESTS, TECHNOLOGIES, TROOPS, TOWER_FLOORS, WORLD_NODES } from '../src/catalog.js';
 import { LEGACY_TROOP_REQUIREMENT_SOURCE } from '../src/legacy-troop-requirement-catalog.js';
 
@@ -995,4 +995,20 @@ test('gear enhancement and gem sockets consume resources/items and change combat
   assert.equal(state.heroes[0].gearEnhancements[gear.id].rank,1);assert.ok(heroPower(state.heroes[0],state)>before);
   assert.ok(quoteGearGemSocket(state,hero.id,gear.id,gem.id)?.available);state=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id},now+2);
   assert.deepEqual(state.heroes[0].gearEnhancements[gear.id].gems,[gem.id]);assert.equal(state.items.includes(gem.id),false);assert.ok(heroPower(state.heroes[0],state)>before);
+});
+
+test('Barracks quote equals actual training cost, duration and site; maximum is zero when unavailable',()=>{
+ const now=1_800_000_000_000;
+ const s=createProductionGame('Binh doanh',now);
+ const troop=TROOPS.find(t=>t.mobileSourceId&&quoteTrainingOrder(s,t.id,1).ready);
+ assert.ok(troop);
+ const q=quoteTrainingOrder(s,troop.id,2);
+ assert.ok(q.ready);assert.ok(q.maxCount>=2);
+ const next=doAction(s,{type:'train',troopId:troop.id,count:2},now);
+ assert.deepEqual(next.queues.training.cost,q.cost);
+ assert.equal(next.queues.training.finishAt-now,q.durationMs);
+ assert.equal(quoteTrainingOrder(next,troop.id,1,'primary').maxCount,0);
+ const poor=structuredClone(s);for(const k of Object.keys(poor.resources))poor.resources[k]=0;
+ assert.equal(quoteTrainingOrder(poor,troop.id,1).maxCount,0);
+ assert.equal(quoteTrainingOrder(poor,troop.id,1).ready,false);
 });

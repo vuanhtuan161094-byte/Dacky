@@ -718,7 +718,7 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const durationMs=Math.max(4000,q.seconds*1000/speed);
   const unit=quoteTraining(state,troopId,1,site?.id||null);
   const maxCount=busy||q.locked||blocked||!troop.mobileSourceId?0:Math.max(0,Math.min(500,...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v))));
-  const reason=!troop.mobileSourceId?'Binh chủng chỉ có trong danh mục':busy?'Chưa có doanh trại rảnh':q.locked?'Cần '+q.unmetRequirements.join(' · '):blocked?'Đang bị cấm luyện quân':!affordable?'Không đủ tài nguyên':'';
+  const reason=!troop.mobileSourceId?'Binh chủng chỉ có trong danh mục':busy?'Doanh trại đang huấn luyện hoặc chưa có binh doanh':q.locked?'Chưa đủ điều kiện huấn luyện: '+q.unmetRequirements.join(' · '):blocked?'Đang bị cấm luyện quân':!affordable?'Tài nguyên chưa đủ':'';
   return {...q,siteId:site?.id||null,siteLevel:site?.level||0,durationMs,maxCount,ready:!reason,reason};
 }
 
