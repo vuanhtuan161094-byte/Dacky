@@ -8,6 +8,7 @@ const baseUrl = process.env.DACKY_REVIEW_URL || 'http://127.0.0.1:4173/';
 const baseOrigin = new URL(baseUrl).origin;
 const landscapeOnly = process.env.DACKY_LANDSCAPE_ONLY === '1';
 const portraitOnly = process.env.DACKY_PORTRAIT_ONLY === '1';
+const desktopOnly=process.env.DACKY_DESKTOP_ONLY==='1';
 const outDir = path.resolve(process.env.DACKY_SCREENSHOT_DIR || 'qa/screenshots');
 const recordGameplay = process.env.DACKY_RECORD_GAMEPLAY === '1';
 const videoFps = Math.min(15,Math.max(4,Number(process.env.DACKY_VIDEO_FPS)||8));
@@ -340,7 +341,7 @@ try {
   check(troopRecruitment.options===25&&troopRecruitment.internalLabels===0);
   const trainingTroopName=await evaluate('(function(){var s=document.querySelector("#train-unit"),o=Array.from(s.options).find(x=>x.textContent.startsWith("Trường Kích Binh"));if(!o)return "";s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}));return o.textContent.split(" · ")[0]})()');
   check(trainingTroopName.length>0);
-  await evaluate('(function(){document.querySelector("#train-count").value="1";return true})()');
+  await evaluate('(function(){var n=document.querySelector("#train-count");n.value="1";n.dispatchEvent(new Event("input",{bubbles:true}));return true})()');
   await click('[data-action="train"]');
   await click('[data-army-tab="queue"]');
   const trainingQueue=`Array.from(document.querySelectorAll(".queue-card")).some(x=>x.innerText.includes(${JSON.stringify(trainingTroopName)}))`;
@@ -422,6 +423,7 @@ try {
     }
   }
 
+  if(!desktopOnly){
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await click('#primary-nav [data-view="city"]');
   await waitFor('document.querySelector("#page-heading h1")?.innerText==="Thành trì"');
@@ -445,6 +447,8 @@ try {
   check(landscape.width===844&&landscape.height===390&&landscape.nav!=='none'&&landscape.scroll<=landscape.width);
   await shot('15-city-mobile-landscape-844');
   console.log('PASS 844x390 Android-landscape layout: '+JSON.stringify(landscape));
+  }
+
   }
 
   if(errors.length)throw new Error('Browser console/runtime errors: '+errors.join(' | '));

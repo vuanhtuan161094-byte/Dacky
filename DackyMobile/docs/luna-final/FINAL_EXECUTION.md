@@ -1,3 +1,6 @@
+## Owner scope override — 2026-11-30: WEB DESKTOP ONLY
+Current owner instruction supersedes all older mobile/Android deliverables: one canonical desktop Web game (1280×720 and 1920×1080), no APK/AAB, no Capacitor/Gradle build, no mobile viewport acceptance during current development. Keep historical Android source and artifacts intact; do not create another game. Finish each screen with actual gameplay and visual evidence before advancing. Do not merge main.
+
 # Dacky FINAL product execution — single handoff
 Read AGENTS, PRODUCTION_POLICY, current scoped task, .agents/skills/dacky-luna-final/SKILL.md, this file. Do not load all docs. Baseline 266dd9b7; check live HEAD and latest ledger. Supersedes older handoff prompt wording, not owner rules or current writer scope.
 ## Execution order

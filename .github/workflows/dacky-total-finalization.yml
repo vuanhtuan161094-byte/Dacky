@@ -44,53 +44,6 @@ jobs:
       - name: Record exact build provenance and size
         run: |
           node -e "const f=require('fs');const d={sourceCommit:process.env.GITHUB_SHA,ci:Number(process.env.GITHUB_RUN_ID),branch:process.env.GITHUB_REF_NAME,scope:'INTERNAL_RESEARCH_REVIEW',offlineBytes:f.statSync('dist/offline.html').size};f.writeFileSync('dist/build.json',JSON.stringify(d,null,2));console.log(JSON.stringify(d))"
-  android:
-    needs: [verify, public-web-candidate]
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: DackyMobile
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: DackyMobile/package-lock.json
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: ''
-      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-      - uses: gradle/actions/setup-gradle@v4
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: dacky-final-public-web-candidate
-          path: DackyMobile/dist
-      - name: Enforce public-only Android payload
-        run: |
-          test ! -e dist/assets/v4-internal
-          test ! -e dist/combat-product.html
-          npx cap sync android
-          test ! -e android/app/src/main/assets/public/assets/v4-internal
-          test ! -e android/app/src/main/assets/public/combat-product.html
-      - run: ./gradlew --no-daemon assembleDebug bundleDebug
-        working-directory: DackyMobile/android
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dacky-final-debug-apk
-          path: DackyMobile/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dacky-final-debug-aab
-          path: DackyMobile/android/app/build/outputs/bundle/debug/app-debug.aab
-          if-no-files-found: error
-
   public-web-candidate:
     needs: verify
     runs-on: ubuntu-latest
@@ -119,7 +72,7 @@ jobs:
           assert sorted(p.name for p in (d/'docs').iterdir())==['BUILD_GUIDE.md','PLAY_GUIDE.md'], 'Only player or build guides may ship publicly'
           with sync_playwright() as p:
               browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-              context=browser.new_context(offline=True,viewport={'width':844,'height':390})
+              context=browser.new_context(offline=True,viewport={'width':1280,'height':720})
               page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
               page.goto((d/'offline.html').resolve().as_uri(),wait_until='domcontentloaded',timeout=90000)
               page.locator('[data-form="new-game"] button').click(timeout=60000)
@@ -135,12 +88,12 @@ jobs:
           DACKY_REVIEW_URL: http://127.0.0.1:4173
           DACKY_SCREENSHOT_DIR: qa/product-finalization-release
           DACKY_VIDEO_PATH: qa/product-finalization-release/real-gameplay.mp4
-          DACKY_RECORD_GAMEPLAY: '1'
+          DACKY_RECORD_GAMEPLAY: '0'
+          DACKY_DESKTOP_ONLY: '1'
         run: |
           npm run serve > /tmp/dacky-public-review.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           DACKY_FFMPEG_PATH="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" node qa/browser-smoke.mjs
-          DACKY_RECORD_GAMEPLAY=0 DACKY_LANDSCAPE_ONLY=1 node qa/browser-smoke.mjs
       - name: Barracks visual review thumbnails
         run: |
           python - <<'PY'

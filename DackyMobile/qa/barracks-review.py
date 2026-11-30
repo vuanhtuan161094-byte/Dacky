@@ -23,7 +23,7 @@ def wait_state(p,pred):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     errors=[]
-    for name,w,h in [('desktop',1280,720),('landscape',844,390),('portrait',390,844)]:
+    for name,w,h in [('desktop',1280,720),('desktop-fullhd',1920,1080)]:
         c=browser.new_context(viewport={'width':w,'height':h},service_workers='block')
         p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)))
         p.clock.install()
