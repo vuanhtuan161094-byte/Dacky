@@ -24,6 +24,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright imageio-ffmpeg
+      - run: python -m playwright install ffmpeg
       - run: node --test tests/combat-squad-d2.test.js
       - run: npm test
       - run: npm run test:source
@@ -59,6 +60,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright imageio-ffmpeg
+      - run: python -m playwright install ffmpeg
       - name: Build approved public asset variant from same SHA
         run: npm run build
       - name: Test single-file launch offline and create release manifest
