@@ -1,59 +1,49 @@
-"""Acquire public map terrain referenced by the source client, without executing JS.
-Run only for the MAP02 review build. Owner-attested artwork permission; no login/API.
-"""
+"""Slice public map atlas by its published metadata. No client execution or account data."""
 from pathlib import Path
-import hashlib, json, re, urllib.request, urllib.parse, io
+import hashlib,json,urllib.request,urllib.parse,io
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 ORIGIN="https://dackytruvuong.com"
-def get(url, limit):
+BASE=ORIGIN+"/assets/map-ng/"
+def get(url,limit=20_000_000):
     req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 (Dacky MAP02 public art review)"})
-    with urllib.request.urlopen(req,timeout=15) as res:
-        if urllib.parse.urlparse(res.geturl()).netloc!="dackytruvuong.com":raise ValueError("external redirect")
-        data=res.read(limit+1)
+    with urllib.request.urlopen(req,timeout=20) as r:
+        if urllib.parse.urlparse(r.geturl()).netloc!="dackytruvuong.com":raise ValueError("external redirect")
+        data=r.read(limit+1)
         if len(data)>limit:raise ValueError("asset too large")
         return data
-source=get(ORIGIN+"/mods/map-ng.js",2_000_000).decode("utf-8","replace")
-# Only explicit static image references and literal directory+filename combinations.
-ext=r"(?:webp|png|jpg|jpeg)"
-paths=set(re.findall(r"(?:/)?assets/map-ng/[A-Za-z0-9_./-]+\."+ext,source,re.I))
-dirs=set(re.findall(r"(?:/)?assets/map-ng/[A-Za-z0-9_./-]*/",source,re.I))
-names=set(re.findall(r"['\"]([A-Za-z0-9_-]+\."+ext+r")['\"]",source,re.I))
-for d in sorted(dirs):
-    if re.search(r"thanh|city|npc|icon|hero|troop",d,re.I):continue
-    for name in sorted(names):
-        if len(paths)>=100:break
-        paths.add(d+name)
-# Ground must have a translucent diamond footprint. Reject opaque backgrounds,
-# sprites with tall silhouettes, and tiny UI icons; don't pretend these are tiles.
-def ground_score(im):
-    w,h=im.size
-    if w<48 or h<20 or not 1.55<=w/h<=2.8:return 0
-    a=im.convert("RGBA").getchannel("A")
-    samples=[a.getpixel((round((w-1)*x),round((h-1)*y))) for x,y in [(0.05,0.05),(.95,.05),(.05,.95),(.95,.95),(.5,.5),(.25,.5),(.75,.5)]]
-    if max(samples[:4])>40 or min(samples[4:])<180:return 0
-    return 1
+meta=None
+for url in [BASE+"map-ng.json",ORIGIN+"/map-ng.json"]:
+    try:
+        raw=get(url,2_000_000);m=json.loads(raw)
+        if all(k in m["tam"] for k in ["ground","surface","forest"]):
+            meta=m;meta_url=url;meta_sha=hashlib.sha256(raw).hexdigest();break
+    except Exception as e:print("metadata candidate",url,str(e),flush=True)
+if meta is None:raise SystemExit("MAP02: atlas metadata unavailable")
 out=ROOT/"assets/map02";out.mkdir(parents=True,exist_ok=True)
 tiles=[];manifest=[]
-for path in sorted(paths)[:100]:
-    if re.search(r"/(?:thanh|city|npc|icon|hero|troop)/",path,re.I):continue
-    url=ORIGIN+"/"+path.lstrip("/")
-    try:
-        raw=get(url,2_000_000)
-        im=Image.open(io.BytesIO(raw));im.load()
-        if not ground_score(im):continue
-        sha=hashlib.sha256(raw).hexdigest();name="tile-"+sha[:12]+".webp"
-        if any(t["path"].endswith(name) for t in tiles):continue
-        im.convert("RGBA").save(out/name,"WEBP",lossless=True)
-        season=next((s for s in ["spring","summer","autumn","winter","xuan","ha","thu","dong","snow"] if re.search(r"(?:^|[/_-])"+s+r"(?:[/_.-]|$)",path,re.I)),"default")
-        tiles.append({"role":"ground","path":"./assets/map02/"+name,"season":season})
-        manifest.append({"source":url,"sha256":sha,"path":"assets/map02/"+name,"size":list(im.size),"rights":"OWNER_ATTESTED"})
-    except Exception as e:print("skip",url,type(e).__name__,flush=True)
-    if len(tiles)>=24:break
-(out/"manifest.json").write_text(json.dumps({"assets":manifest,"source_module":ORIGIN+"/mods/map-ng.js","source_sha256":hashlib.sha256(source.encode()).hexdigest()},indent=2),encoding="utf-8")
-print("MAP02 candidates",len(paths),"verified diamond assets",len(tiles),flush=True)
-if not tiles:raise SystemExit("MAP02: no verified diamond source tile; do not promote old background as new map")
+for season in range(4):
+    for role,indices in [("ground",range(6)),("surface",range(8)),("forest",range(12))]:
+        spec=meta["tam"][role];w,h,cols=(int(spec[k]) for k in ("tw","th","cols"))
+        url=BASE+f"mua{season}/{role}.webp"
+        raw=get(url);im=Image.open(io.BytesIO(raw)).convert("RGBA");sha=hashlib.sha256(raw).hexdigest()
+        print("atlas",season,role,im.size,(w,h,cols),flush=True)
+        for i in indices:
+            x,y=(i%cols)*w,(i//cols)*h
+            if x+w>im.width or y+h>im.height:raise ValueError(f"atlas bounds {role}/{i}")
+            tile=im.crop((x,y,x+w,y+h))
+            if not tile.getbbox():continue
+            name=f"s{season}-{role}-{i}.webp"
+            tile.save(out/name,"WEBP",lossless=True)
+            tiles.append(dict(role=role,season=str(season),index=i,path="./assets/map02/"+name,width=w,height=h))
+            manifest.append(dict(source=url,source_sha256=sha,path="assets/map02/"+name,crop=[x,y,w,h],rights="OWNER_ATTESTED"))
+for season in range(4):
+    assert sum(t["role"]=="ground" and t["season"]==str(season) for t in tiles)>=4
+(out/"manifest.json").write_text(json.dumps(dict(assets=manifest,metadata=meta_url,metadata_sha256=meta_sha),indent=2))
 module=ROOT/"src/map02-renderer.js"
-s=module.read_text(encoding="utf-8")
-s=re.sub(r"export const MAP02_TILES = .*?;",lambda _: "export const MAP02_TILES = "+json.dumps(tiles,separators=(",",":"))+";",s,count=1)
-module.write_text(s,encoding="utf-8")
+s=module.read_text()
+import re
+s,n=re.subn(r"export const MAP02_TILES = .*?;",lambda _: "export const MAP02_TILES = "+json.dumps(tiles,separators=(",",":"))+";",s,count=1)
+assert n==1
+module.write_text(s)
+print("MAP02 atlas slices",len(tiles),flush=True)
