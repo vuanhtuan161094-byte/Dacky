@@ -140,6 +140,15 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           DACKY_FFMPEG_PATH="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" node qa/browser-smoke.mjs
           DACKY_RECORD_GAMEPLAY=0 DACKY_LANDSCAPE_ONLY=1 node qa/browser-smoke.mjs
+      - name: Barracks visual review thumbnails
+        run: |
+          python - <<'PY'
+          import pathlib,base64,io
+          from PIL import Image
+          for p in pathlib.Path('qa/product-finalization-release').glob('*army*.png'):
+              im=Image.open(p).convert('RGB');im.thumbnail((800,450));buf=io.BytesIO();im.save(buf,'JPEG',quality=62)
+              print('BARRACKS_REVIEW_'+p.stem+'='+base64.b64encode(buf.getvalue()).decode())
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: dacky-final-runtime-evidence

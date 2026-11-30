@@ -165,6 +165,7 @@ document.body.addEventListener('click', async event => {
   if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;}
   const heroSupportSummary=event.target.closest('.hero-support-drawer > summary');
   if(heroSupportSummary)uiState.heroSupportOpen=!heroSupportSummary.parentElement.open;
+  const countButton=event.target.closest('[data-army-count]');if(countButton){const input=document.querySelector('#train-count'),id=document.querySelector('#train-unit')?.value,site=document.querySelector('#train-barracks')?.value;if(input&&id&&game){const q=quoteTraining(game,id,1,site||null),max=q&&!q.locked?Math.max(1,Math.min(500,...Object.entries(q.cost).filter(([,n])=>n>0).map(([k,n])=>Math.floor((game.resources[k]||0)/n)))):1;const next=countButton.dataset.armyCount==='max'?max:(Number(input.value)||1)+(countButton.dataset.armyCount==='plus'?1:-1);input.value=String(Math.max(1,Math.min(500,next)));refreshArmyQuote();}return;}
   const armyTab=event.target.closest('[data-army-tab]');if(armyTab){uiState.armyTab=armyTab.dataset.armyTab;uiState.armyPage=0;renderCurrent();return;}
   const armyUnit=event.target.closest('[data-army-unit]');if(armyUnit){uiState.armySelected=armyUnit.dataset.armyUnit;renderCurrent();return;}
   const armyPage=event.target.closest('[data-army-page]');if(armyPage){uiState.armyPage=Math.max(0,Number(armyPage.dataset.armyPage)||0);renderCurrent();return;}
