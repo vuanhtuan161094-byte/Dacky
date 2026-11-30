@@ -1,0 +1,25 @@
+name: Dacky MAP01 source inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - 'DackyMobile/scripts/map01-audit.mjs'
+      - '.github/workflows/dacky-map01-audit.yml'
+jobs:
+  map01:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/map01-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dacky-map01-source-inventory
+          path: DackyMobile/qa/map01-audit/
