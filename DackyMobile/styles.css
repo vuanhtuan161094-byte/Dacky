@@ -1975,3 +1975,21 @@ body.b9-mode #scene{padding:0}
 .b10-camp .b9-quantity button:disabled{opacity:.4;cursor:default}
 @media(max-height:480px) and (orientation:landscape){.b10-camp .b9-detail{gap:2px;padding:4px 6px}.b10-camp .b9-unit-art{width:40px;height:40px}.b10-camp .b9-cost{font-size:10px;gap:1px 4px}.b11-limit{font-size:9px}.b10-camp .b9-inspect{min-height:49px}.b10-camp .b9-camp-art{inset:37% 1% 19% 39%}.b10-camp .b9-camp-art .b11-camp-caption{display:none}.b10-camp .b9-require{font-size:9px;margin-top:1px}.b10-camp .b9-primary{min-height:25px}}
 @media(max-width:650px) and (orientation:portrait){.b10-camp .b9-unit-art{width:48px;height:48px}.b10-camp .b9-cost{font-size:10px}.b11-limit{font-size:10px}}
+
+/* B12: reserve real space for the order button at short landscape heights. */
+@media(max-height:480px) and (orientation:landscape){
+ .b10-camp .b9-body:not(.b10-queue-mode){grid-template-rows:minmax(0,27%) minmax(0,1fr)}
+ .b10-camp .b9-detail{gap:2px;padding:3px 6px}
+ .b10-camp .b9-detail:has([data-action="train"]){display:grid;grid-template-rows:minmax(0,1fr) auto auto 25px}
+ .b10-camp .b9-inspect{min-height:0;overflow:hidden}
+ .b10-camp .b9-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 5px}
+ .b10-camp .b9-stats span{font-size:9px;white-space:nowrap;padding:1px 0}
+ .b10-camp .b9-form{padding-top:1px}
+ .b10-camp .b9-form .input{min-height:0!important;height:23px!important;padding:1px 4px!important}
+ .b10-camp .b9-form label{line-height:1.1}
+ .b10-camp #b9-quote{min-height:0}
+ .b10-camp .b9-cost{grid-template-columns:repeat(5,minmax(0,1fr));gap:1px 5px;font-size:9px;line-height:1.15}
+ .b10-camp .b9-cost span{white-space:nowrap}
+ .b10-camp .b9-require,.b10-camp .b11-limit{line-height:1.15;font-size:9px;margin:1px 0}
+ .b10-camp .b9-primary{height:25px!important;min-height:25px!important;align-self:stretch;justify-self:center}
+}
