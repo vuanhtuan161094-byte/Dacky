@@ -2061,3 +2061,45 @@ body.b9-mode #scene{padding:0}
 .b14-premium .b9-primary:disabled{opacity:.45;box-shadow:none}
 .b14-premium .b10-queue-mode{grid-template-rows:minmax(0,1fr) minmax(0,38%)}
 @media(min-width:900px) and (max-height:760px){.b14-premium .b9-detail{gap:5px;padding:7px 9px}.b14-premium .b9-unit-data{gap:4px}.b14-premium .b9-stats span{padding:2px 0}.b14-premium .b9-form .input{height:33px}.b14-premium .b9-primary{min-height:39px}.b14-premium .b9-require,.b14-premium .b11-limit{font-size:11px}.b14-premium .b9-cost{gap:2px 8px}}
+
+/* B15 — fix the actual 1920x879 screenshot: no cropped stats or rectangular portrait.
+   The five source-driven class cards are selectors; the exact 25 units remain selectable. */
+.b15-finish .b14-commander{inset:0 0 0 21%;background-image:url('./assets/dacky-barracks-concept-art.webp');background-position:right center;background-size:auto 100%;background-repeat:no-repeat;mask-image:linear-gradient(90deg,transparent 0%,#000 23%,#000 94%,transparent 100%)}
+.b15-finish .b9-camp::after{background:linear-gradient(90deg,#21160d90,transparent 50%),linear-gradient(0deg,#21160dd0,transparent 18%,transparent 92%,#21160d60)}
+.b15-finish .b9-body:not(.b10-queue-mode){grid-template-rows:minmax(0,24%) minmax(0,1fr)}
+.b15-finish .b15-family-list{grid-template-rows:minmax(0,1fr)}
+.b15-finish .b15-family-list .b9-grid{display:flex;gap:7px;min-height:0}
+.b15-finish .b15-family-list .b9-troop{flex:1 1 0;min-width:0;min-height:0}
+.b15-finish .b9-art{height:auto;flex:1 1 0;min-height:0;overflow:hidden}
+.b15-finish .b9-art>.b14-family-art{object-position:50% 0%;height:100%;min-height:0}
+.b15-finish .b9-troop-text b{font-size:clamp(13px,1.15vw,21px)}
+.b15-finish .b9-inspect{grid-template-columns:minmax(0,46%) minmax(0,54%);grid-template-rows:minmax(0,1fr);overflow:visible;min-height:0}
+.b15-finish .b14-detail-art{position:relative;min-width:0;min-height:0;overflow:hidden;background:#2d231c}
+.b15-finish .b14-detail-art>.b14-family-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;mask-image:linear-gradient(90deg,#000 84%,transparent 100%)}
+.b15-finish .b14-unit-data{min-height:0;min-width:0;justify-content:center;gap:4px;padding:4px 8px}
+.b15-finish .b9-unit-head{flex:none;min-height:0;line-height:1.15}
+.b15-finish .b9-unit-head h2{font-size:clamp(18px,1.65vw,31px);margin:2px 0;line-height:1.08}
+.b15-finish .b9-unit-head small,.b15-finish .b9-unit-head span{font-size:clamp(11px,.85vw,15px)}
+.b15-finish .b9-stats{flex:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+.b15-finish .b9-stats span{padding:2px 0;line-height:1.2;font-size:clamp(11px,.85vw,16px)}
+.b15-finish .b9-stats b{font-size:clamp(13px,1vw,19px)}
+.b15-finish .b9-detail:has([data-action="train"]){grid-template-rows:minmax(130px,1fr) auto auto auto;gap:6px;padding:9px}
+.b15-finish .b9-form{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 8px}
+.b15-finish .b15-unit-select{grid-row:1;grid-column:1}
+.b15-finish .b9-form>label:first-child{grid-row:2;grid-column:1}
+.b15-finish .b9-form>label:nth-child(2){grid-row:2;grid-column:2}
+.b15-finish .b9-form .input{height:32px!important;min-height:0!important;padding:4px 7px!important;font-size:clamp(12px,.9vw,16px)}
+.b15-finish .b9-form label{font-size:clamp(11px,.85vw,15px);line-height:1.1;gap:2px}
+.b15-finish .b9-cost{font-size:clamp(12px,.9vw,17px);gap:2px 9px}
+.b15-finish .b9-require,.b15-finish .b11-limit{font-size:clamp(10px,.75vw,14px);line-height:1.1;margin-top:2px}
+.b15-finish .b9-primary{min-height:36px;margin-top:0!important;align-self:center;font-size:clamp(17px,1.4vw,25px)}
+@media(min-width:900px) and (max-height:790px){
+ .b15-finish .b9-body:not(.b10-queue-mode){grid-template-rows:minmax(0,21%) minmax(0,1fr)}
+ .b15-finish .b9-detail:has([data-action="train"]){grid-template-rows:minmax(115px,1fr) auto auto 35px;gap:4px;padding:6px 8px}
+ .b15-finish .b9-unit-head h2{font-size:19px}
+ .b15-finish .b9-stats span{font-size:11px;padding:1px 0}
+ .b15-finish .b9-stats b{font-size:13px}
+ .b15-finish .b9-form .input{height:26px!important}
+ .b15-finish .b9-cost{font-size:11px;line-height:1.1}
+ .b15-finish .b9-primary{min-height:35px;height:35px}
+}
