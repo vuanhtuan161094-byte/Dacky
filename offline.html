@@ -7256,25 +7256,34 @@ Object.assign(__exports,{"loadGame":loadGame,"saveGame":saveGame,"exportSave":ex
 
 return __exports;
 },"/src/map02-renderer.js":function(__require,__exports){
-// MAP02: presentation only. World node coordinates and action IDs remain canonical.
+// MAP02: presentation only. Canonical node coordinates and actions are unchanged.
 const MAP02_TILES = [];
-function map02Terrain(tiles, url, chapter) {
-  if (!tiles.length) return '';
-  const W=1440,H=800,TW=144,TH=72,STEP=36;
-  const ground=tiles.filter(t=>t.role==='ground');
+function map02Terrain(tiles,url,chapter){
+  if(!tiles.length)return '';
+  const W=1440,H=864,TW=120,TH=72,STEP=36;
+  const season=String((Math.floor((Date.now()+7*3600000)/86400000)%4+4)%4);
+  const pool=tiles.filter(t=>t.season===season);
+  const ground=pool.filter(t=>t.role==='ground'),surface=pool.filter(t=>t.role==='surface'),forest=pool.filter(t=>t.role==='forest');
   if(!ground.length)return '';
-  const selected=ground.filter(t=>t.season===ground[(chapter-1)%ground.length].season);
-  const pool=selected.length?selected:ground;
-  const defs=pool.map((t,i)=>'<image id="map02-t'+i+'" href="'+url(t.path)+'" width="'+TW+'" height="'+TH+'" preserveAspectRatio="none"/>').join('');
-  const cells=[];
-  for(let r=-2;r<=Math.ceil(H/STEP)+1;r++){
-    for(let c=-2;c<=Math.ceil(W/TW)+1;c++){
-      const x=c*TW+(r%2===0?0:TW/2),y=r*STEP;
-      const h=((Math.imul(c+128,73856093)^Math.imul(r+128,19349663)^chapter)>>>0);
-      cells.push('<use href="#map02-t'+(h%pool.length)+'" x="'+x+'" y="'+y+'"/>');
+  const hash=(x,y,s)=>{let n=Math.imul(x+500,374761393)^Math.imul(y+500,668265263)^Math.imul(s,1274126177);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296};
+  const size=t=>[TW*t.width/ground[0].width,TW*t.height/ground[0].width];
+  const defs=pool.map(t=>{let [w,h]=t.role==='ground'?[TW+1,TH+1]:size(t);return '<image id="map02-'+t.role+'-'+t.index+'" href="'+url(t.path)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>'}).join('');
+  const use=(t,x,y)=>'<use href="#map02-'+t.role+'-'+t.index+'" x="'+x+'" y="'+y+'"/>';
+  const base=[],detail=[],trees=[];
+  for(let r=-3;r<=Math.ceil(H/STEP)+2;r++)for(let c=-3;c<=Math.ceil(W/TW)+2;c++){
+    const x=c*TW+((r&1)?TW/2:0),y=r*STEP;
+    const a=hash(c,r,chapter+11),b=hash(c,r,chapter+23),zone=hash(Math.floor(c/3),Math.floor(r/5),chapter+51);
+    const g=ground[Math.floor(a*ground.length)];base.push(use(g,x-.5,y-.5));
+    if(surface.length&&b<.46){
+      const t=surface[Math.floor((zone*.7+a*.3)*surface.length)];const [w,h]=size(t);
+      detail.push(use(t,x+TW/2-w/2,y+TH/2-h/2));
+    }
+    if(forest.length&&zone>.56&&a<.35){
+      const t=forest[Math.floor(b*forest.length)];const [w,h]=size(t);
+      trees.push(use(t,x+TW/2-w/2,y+TH*.84-h));
     }
   }
-  return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs>'+defs+'</defs>'+cells.join('')+'</svg>';
+  return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs>'+defs+'</defs><rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g>'+trees.join('')+'</g></svg>';
 }
 
 Object.assign(__exports,{"MAP02_TILES":MAP02_TILES,"map02Terrain":map02Terrain});
