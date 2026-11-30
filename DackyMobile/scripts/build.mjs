@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,11 +59,16 @@ await loadModule(entry);
 let bundle = `(()=>{const __factories={${[...modules].map(([id,body])=>`${JSON.stringify(id)}:${body}`).join(',')}};const __cache={};function __require(id){if(__cache[id])return __cache[id];const out=__cache[id]={};if(!__factories[id])throw Error('Module missing: '+id);return __factories[id](__require,out)}__require(${JSON.stringify(cleanId(entry))})})();`;
 let html = await readFile(path.join(root,'index.html'),'utf8');
 let css = await readFile(path.join(root,'styles.css'),'utf8');
-const dataUrl = async name => {
-  const ext = path.extname(name).toLowerCase();
-  const mime = ext === '.jpg' ? 'image/jpeg' : ext === '.webp' ? 'image/webp' : ext === '.png' ? 'image/png' : ext === '.mp3' ? 'audio/mpeg' : 'image/svg+xml';
-  return `data:${mime};base64,${(await readFile(path.join(root,'assets',name))).toString('base64')}`;
+const dataUrlCache=new Map();
+const dataUrlFile=async file=>{
+  const ext=path.extname(file).toLowerCase();
+  const mime=({'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.avif':'image/avif','.mp3':'audio/mpeg'})[ext]||'application/octet-stream';
+  const bytes=await readFile(file),key=mime+':'+createHash('sha256').update(bytes).digest('hex');
+  // Reuse byte-identical catalog art in the offline page's path lookup table.
+  if(!dataUrlCache.has(key))dataUrlCache.set(key,`data:${mime};base64,${bytes.toString('base64')}`);
+  return dataUrlCache.get(key);
 };
+const dataUrl=name=>dataUrlFile(path.join(root,'assets',name));
 const inlineImages = await Promise.all(['art01-city-ground.svg','art01-outer-ground.svg','crest.svg','city-panorama.jpg','heroes-atlas.svg','portraits/jiang-zia.webp','portraits/na-tra.webp','buildings/tuvithanh.webp','mobile-source/assets/map-ng/thanh/map008.webp','mobile-source/assets/map-ng/thanh/map00401.webp'].map(async name=>[name,await dataUrl(name)]));
 const imageUrls = Object.fromEntries(inlineImages);
 // Resolve CSS asset URLs only after the full source map is available.
@@ -75,16 +81,17 @@ if(process.env.DACKY_SOURCE_V3_INTERNAL==='1'){const m=JSON.parse(await readFile
 const art09=JSON.parse(await readFile(path.join(root,'assets/art09-buildings/manifest.json'),'utf8'));
 for(const id of Object.keys(art09)){const name='art09-buildings/'+id+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
-  const ext = path.extname(asset.path).toLowerCase();
-  const mime = ({'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.avif':'image/avif','.mp3':'audio/mpeg'})[ext] || 'application/octet-stream';
-  const dataUrl = `data:${mime};base64,${(await readFile(path.join(root,asset.path))).toString('base64')}`;
-  sourceAssetUrls.set(`./${asset.path}`,dataUrl);
+  const inline=await dataUrlFile(path.join(root,asset.path));
+  sourceAssetUrls.set(`./${asset.path}`,inline);
 }
 // Preserve every relative CSS image; the old early replacement erased non-inline URLs.
 const cssAssets=new Map([...inlineImages.map(([name,url])=>['./assets/'+name,url]),...sourceAssetUrls]);
 for(const match of css.matchAll(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g)){const url=match[1];if(cssAssets.has(url))continue;try{cssAssets.set(url,await dataUrl(url.slice('./assets/'.length)));}catch(err){if(err.code!=='ENOENT')throw err;console.warn('Unresolved optional CSS asset:',url);cssAssets.set(url,'');}}
 css=css.replace(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g,(_,url)=>`url('${cssAssets.get(url)||''}')`);
-const embeddedSourceAssetMap = JSON.stringify(Object.fromEntries(sourceAssetUrls));
+const assetData=[],assetDataIndex=new Map(),assetIndexes={};
+for(const [assetPath,url] of sourceAssetUrls){let index=assetDataIndex.get(url);if(index===undefined){index=assetData.length;assetData.push(url);assetDataIndex.set(url,index);}assetIndexes[assetPath]=index;}
+const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData});
+const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];return lookup})()`;
 html = html.replace('<link rel="manifest" href="./manifest.webmanifest">','');
 html = html.replace('<link rel="stylesheet" href="./styles.css">',`<style>\n${css}\n</style>`);
 html = html.replace('<script type="module" src="./src/main.js"></script>',`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>\n<script>\n${bundle}\n</script>`);

@@ -8,7 +8,7 @@ let game = null;
 let activeView = 'city';
 let dirty = false;
 let busy = false;
-const uiState = { chapter: 1, nodeId: 'node-001', combatMode: 'squad-auto', cityOverview:true };
+const uiState = { chapter: 1, nodeId: 'node-001', combatMode: 'squad-auto', cityOverview:window.innerWidth>900 };
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE='dacky-hud-v1:'+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
 let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;

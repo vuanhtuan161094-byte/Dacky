@@ -68,7 +68,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-v7-public-web-candidate
+          name: dacky-final-public-web-candidate
           path: DackyMobile/dist
       - name: Enforce public-only Android payload
         run: |
@@ -81,12 +81,12 @@ jobs:
         working-directory: DackyMobile/android
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-v7-debug-apk
+          name: dacky-final-debug-apk
           path: DackyMobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-v7-debug-aab
+          name: dacky-final-debug-aab
           path: DackyMobile/android/app/build/outputs/bundle/debug/app-debug.aab
           if-no-files-found: error
 
@@ -142,12 +142,12 @@ jobs:
           DACKY_RECORD_GAMEPLAY=0 DACKY_LANDSCAPE_ONLY=1 node qa/browser-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-v7-public-runtime-evidence
+          name: dacky-final-runtime-evidence
           path: DackyMobile/qa/product-finalization-release/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: dacky-v7-public-web-candidate
+          name: dacky-final-public-web-candidate
           path: DackyMobile/dist/
           if-no-files-found: error
 
@@ -168,7 +168,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          name: dacky-v7-public-web-candidate
+          name: dacky-final-public-web-candidate
           path: ${{ runner.temp }}/dacky-public-web
       - name: Verify and publish the same-SHA public candidate
         id: publish

@@ -7,8 +7,10 @@ import os from 'node:os';
 const baseUrl = process.env.DACKY_REVIEW_URL || 'http://127.0.0.1:4173/';
 const baseOrigin = new URL(baseUrl).origin;
 const landscapeOnly = process.env.DACKY_LANDSCAPE_ONLY === '1';
+const portraitOnly = process.env.DACKY_PORTRAIT_ONLY === '1';
 const outDir = path.resolve(process.env.DACKY_SCREENSHOT_DIR || 'qa/screenshots');
 const recordGameplay = process.env.DACKY_RECORD_GAMEPLAY === '1';
+const videoFps = Math.min(15,Math.max(4,Number(process.env.DACKY_VIDEO_FPS)||8));
 const videoPath = path.resolve(process.env.DACKY_VIDEO_PATH || 'qa/one-game/gameplay-visual-remake.mp4');
 const chromiumPath = process.env.DACKY_CHROMIUM_PATH || ['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync) || 'chromium';
 const ffmpegPath = process.env.DACKY_FFMPEG_PATH || 'ffmpeg';
@@ -17,7 +19,7 @@ const profile = await mkdtemp(path.join(os.tmpdir(),'dacky-chromium-'));
 const browser = spawn(chromiumPath,[
   '--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking',
   '--disable-extensions','--disable-default-apps','--no-first-run','--remote-debugging-port=0',
-  '--remote-allow-origins=*','--user-data-dir='+profile,'--window-size=1440,1000',baseUrl
+  '--remote-allow-origins=*','--user-data-dir='+profile,'--window-size=1280,720',baseUrl
 ],{stdio:'ignore'});
 let socket;
 let recorder;
@@ -104,6 +106,7 @@ try {
   });
   await cdp('Page.enable');
   await cdp('Runtime.enable');
+  await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
   await cdp('Log.enable');
   await cdp('Network.enable');
   await cdp('Page.setLifecycleEventsEnabled',{enabled:true});
@@ -112,19 +115,32 @@ try {
   check((await evaluate('document.title')).includes('Đắc Kỷ'));
   check((await evaluate('document.querySelector("#scene").innerText')).includes('Khai mở cơ đồ'));
   if(recordGameplay){
-    recorder=spawn(ffmpegPath,['-y','-hide_banner','-loglevel','error','-f','image2pipe','-framerate','4','-vcodec','mjpeg','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720','-an','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',videoPath],{stdio:['pipe','ignore','pipe']});
+    recorder=spawn(ffmpegPath,['-y','-hide_banner','-loglevel','error','-f','image2pipe','-framerate',String(videoFps),'-vcodec','mjpeg','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720','-an','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',videoPath],{stdio:['pipe','ignore','pipe']});
     recordingStartedAt=Date.now();
     recordingActive=true;
-    frameCapture=(async()=>{while(recordingActive&&recorder?.stdin.writable){const began=Date.now();try{const frame=await cdp('Page.captureScreenshot',{format:'jpeg',quality:68,fromSurface:true});if(!recorder.stdin.write(Buffer.from(frame.data,'base64')))await new Promise(resolve=>recorder.stdin.once('drain',resolve));}catch{break;}await delay(Math.max(15,250-(Date.now()-began)));}})();
+    frameCapture=(async()=>{while(recordingActive&&recorder?.stdin.writable){const began=Date.now();try{const frame=await cdp('Page.captureScreenshot',{format:'jpeg',quality:68,fromSurface:true});if(!recorder.stdin.write(Buffer.from(frame.data,'base64')))await new Promise(resolve=>recorder.stdin.once('drain',resolve));}catch{break;}await delay(Math.max(15,1000/videoFps-(Date.now()-began)));}})();
   }
   const recordingHold=ms=>recordGameplay?delay(ms):Promise.resolve();
-  if(landscapeOnly){
+  if(portraitOnly){
+    await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await evaluate('(function(){var i=document.querySelector("#new-city-name");i.value="Tây Kỳ";document.querySelector("form[data-form=new-game]").requestSubmit();return true})()');
     await waitFor('document.querySelector("#page-heading h1")?.innerText==="Thành trì"');
+    await waitFor('document.querySelectorAll("#toast-stack .toast").length===0',7000);
+    if(await evaluate('document.querySelector(".art01-camera")?.classList.contains("art01-overview")'))await click('[data-action="cityZoom"]');
+    const layout=await evaluate('(function(){var c=document.querySelector(".art01-camera"),w=document.querySelector(".art01-world"),r=x=>{var a=document.querySelector(x).getBoundingClientRect();return {top:a.top,bottom:a.bottom,height:a.height}};return {width:innerWidth,height:innerHeight,scroll:document.documentElement.scrollWidth,nav:getComputedStyle(document.querySelector("#primary-nav")).display,buildings:document.querySelectorAll(".city-building").length,camera:c.clientHeight,world:w.getBoundingClientRect().height,overview:c.classList.contains("art01-overview"),topbar:r(".topbar"),status:r(".status-row"),game:r(".game-layout"),stage:r(".main-stage"),scene:r("#scene"),dock:r("#primary-nav")}})()');
+    console.log('PORTRAIT city camera: '+JSON.stringify(layout));
+    check(layout.width===390&&layout.nav!=="none"&&layout.scroll<=layout.width&&layout.buildings===30);
+    if(!layout.overview)check(Math.abs(layout.camera-layout.world)<=2);
+    await shot('13-city-mobile-390');
+    console.log('PASS 390px portrait city camera: '+JSON.stringify(layout));
+  } else if(landscapeOnly){
     await cdp('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
-    await delay(180);
-    const landscape=await evaluate('({width:innerWidth,height:innerHeight,scroll:document.documentElement.scrollWidth,nav:getComputedStyle(document.querySelector("#primary-nav")).display})');
-    check(landscape.width===844&&landscape.nav!=='none'&&landscape.scroll<=landscape.width);
+    await evaluate('(function(){var i=document.querySelector("#new-city-name");i.value="Tây Kỳ";document.querySelector("form[data-form=new-game]").requestSubmit();return true})()');
+    await waitFor('document.querySelector("#page-heading h1")?.innerText==="Thành trì"');
+    await waitFor('document.querySelectorAll("#toast-stack .toast").length===0',7000);
+    await delay(100);
+    const landscape=await evaluate('({width:innerWidth,height:innerHeight,scroll:document.documentElement.scrollWidth,nav:getComputedStyle(document.querySelector("#primary-nav")).display,navItems:document.querySelectorAll("#primary-nav .nav-item").length,navOverflows:document.querySelector("#primary-nav").scrollWidth>document.querySelector("#primary-nav").clientWidth})');
+    check(landscape.width===844&&landscape.nav!=="none"&&landscape.scroll<=landscape.width&&landscape.navItems===13&&!landscape.navOverflows);
     await shot('15-city-mobile-landscape-844');
     console.log('PASS 844px mobile landscape: '+JSON.stringify(landscape));
     let mobileIndex=16;
@@ -133,7 +149,10 @@ try {
       await waitFor('location.hash==="#'+view+'"&&document.querySelector("#scene").innerText.length>40');
       const layout=await evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth,scene:document.querySelector("#scene").scrollWidth})');
       check(layout.width===844&&layout.scroll<=layout.width&&layout.scene<=layout.width);
-      if(view==='army')check(await evaluate('(function(){var a=document.querySelector(".hud-open").getBoundingClientRect(),b=document.querySelector("[data-action=train]").getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom})()'));
+      if(view==='heroes')check(await evaluate('(function(){var s=document.querySelector("#scene").getBoundingClientRect(),p=document.querySelector(".p4-hero-portrait").getBoundingClientRect(),t=document.querySelector(".live-hero-tabs").getBoundingClientRect(),a=document.querySelector(".hero-stats").getBoundingClientRect(),b=document.querySelector(".hero-footer .button")?.getBoundingClientRect();return p.width>=130&&p.height>=120&&t.width>0&&a.width>0&&a.top>=s.top&&a.bottom<=s.bottom&&b&&b.bottom<=s.bottom})()'));
+      if(view==='inventory')check(await evaluate('(function(){var f=document.querySelector(".r3-bag-filters"),a=document.querySelector(".r3-bag-detail .inventory-item .button"),s=document.querySelector("#scene").getBoundingClientRect(),r=a?.getBoundingClientRect();return f&&f.getBoundingClientRect().height<=42&&r&&r.width>0&&r.bottom<=s.bottom})()'));
+      if(view==='army')check(await evaluate('(function(){var s=document.querySelector("#scene").getBoundingClientRect(),b=document.querySelector("[data-action=train]")?.getBoundingClientRect();return b&&b.width>0&&b.bottom<=s.bottom})()'));
+      if(view==='tech'){const research=await evaluate('(function(){var s=document.querySelector("#scene").getBoundingClientRect(),c=document.querySelector(".tech-card [data-action=research]")?.getBoundingClientRect();return {sceneTop:s.top,sceneBottom:s.bottom,actionTop:c?.top,actionBottom:c?.bottom,actionWidth:c?.width}})()');check(research.actionWidth>0&&research.actionTop>=research.sceneTop&&research.actionBottom<=research.sceneBottom);}
       await shot(String(mobileIndex++).padStart(2,'0')+'-'+view+'-mobile-landscape-844');
       console.log('PASS 844px mobile landscape '+view+': '+JSON.stringify(layout));
     }
@@ -143,6 +162,7 @@ try {
 
   await evaluate('(function(){var i=document.querySelector("#new-city-name");i.value="Tây Kỳ";document.querySelector("form[data-form=new-game]").requestSubmit();return true})()');
   await waitFor('document.querySelector("#page-heading h1")?.innerText==="Thành trì"');
+  await waitFor('document.querySelectorAll("#toast-stack .toast").length===0',7000);
   await waitFor('document.querySelectorAll(".city-extra-plot").length===28&&document.querySelectorAll(".city-building").length===30');
   await waitFor('document.querySelector(".resource-pill")!==null');
   check((await evaluate('document.querySelector(".tutorial-panel")?.textContent')).includes('Mở rộng sản xuất'));
@@ -336,7 +356,7 @@ try {
     await waitFor('document.querySelector(".manual-battle-panel .fidelity-roster.ally .fidelity-hero")&&document.querySelector(".manual-battle-panel .fidelity-roster.enemy .fidelity-hero")&&getComputedStyle(document.querySelector(".manual-battle-panel")).visibility==="visible"',5000);
     await waitFor('document.querySelectorAll(".manual-battle-panel .fidelity-formation .fidelity-sprite").length>=2&&document.querySelector(".manual-battle-panel .battle-scenery")?.naturalWidth>0&&getComputedStyle(document.querySelector(".manual-battle-panel .fidelity-sprite")).backgroundImage.includes("battle-ng/quan")',5000);
     check(await evaluate('document.querySelector(".manual-battle-panel .battle-result-ribbon")&&document.querySelector(".manual-battle-panel .battle-control-deck")&&document.querySelector(".manual-battle-panel .fidelity-arena")'));
-    await shot('16-manual-army-battle');
+    await shot('combat-01-manual-command');
     await click('.battle-artifact-choice[data-value="5045"]');
     await click('.battle-order[data-value="assault"]');
     const artifactCommand=await evaluate('document.querySelector("#battle-artifact")?.selectedOptions[0]?.textContent||""');
@@ -349,7 +369,7 @@ try {
   await waitFor('!Array.from(document.querySelectorAll(".queue-card")).some(x=>x.innerText.includes("Tây Kì"))',15000);
   await click('#primary-nav [data-view="reports"]');
   await waitFor('document.querySelector(".report-card")!==null');
-  if(recordGameplay)await shot('17-settled-battle-report');
+  if(recordGameplay)await shot('combat-02-settled-report');
   const observedBattle=await evaluate('document.querySelector(".report-card").innerText.slice(0,1600)');
   check(observedBattle.includes('Chiến lợi phẩm'));
   const battleOutcome=await evaluate('document.querySelector(".report-card .report-result")?.innerText||""');
@@ -358,11 +378,24 @@ try {
   const battleTrace=await evaluate('document.querySelector(".report-card details p")?.textContent||"Không có log hiệp"');
   console.log('Observed combat rounds: '+JSON.stringify(battleTrace));
   if(recordGameplay)check((await evaluate('document.querySelector(".report-card").textContent')).includes('Phạm Hoang Trần'));
+  if(recordGameplay){
+    check(await evaluate('!!document.querySelector(".report-card [data-action=battleReplay]")'));
+    await click('.report-card [data-action=battleReplay]');
+    await waitFor('document.querySelector(".replay-theater .fidelity-arena")&&document.querySelector(".replay-theater .battle-header-tools")?.innerText.includes("Hiệp 1/")');
+    await shot('combat-03-replay-round-1');
+    await recordingHold(1600);
+    const replayHasNext=await evaluate('!!document.querySelector(".replay-theater [data-replay-next]:not(:disabled)")');
+    if(replayHasNext){await click('.replay-theater [data-replay-next]');await recordingHold(1800);}
+    await click('.replay-theater [data-replay-play]');
+    await recordingHold(3200);
+    await click('.replay-theater [data-replay-close]');
+    await waitFor('!document.querySelector(".replay-theater")');
+  }
   await recordingHold(9000);
   console.log('PASS troop training, march settlement, loot and battle report.');
   await click('#primary-nav [data-view="city"]');
   await waitFor('Array.from(document.querySelectorAll(".panel-title")).some(x=>x.textContent.includes("Quản lý thành phụ"))');
-  if(recordGameplay)await shot('18-developed-city');
+  if(recordGameplay)await shot('product-01-developed-city');
   await recordingHold(8000);
   await click('.city-management-drawer>summary');
   await waitFor('document.querySelector(".city-management-drawer")?.open');
@@ -391,8 +424,16 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await click('#primary-nav [data-view="city"]');
   await waitFor('document.querySelector("#page-heading h1")?.innerText==="Thành trì"');
+  if(await evaluate('document.querySelector(".art01-camera")?.classList.contains("art01-overview")'))await click('[data-action="cityZoom"]');
+  await delay(120);
+  await waitFor('document.documentElement.scrollWidth<=innerWidth',5000);
   const mobile=await evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth,nav:getComputedStyle(document.querySelector("#primary-nav")).display,buildings:document.querySelectorAll(".city-building").length})');
+  if(mobile.scroll>mobile.width)console.log('Portrait overflow elements: '+JSON.stringify(await evaluate('(function(){return Array.from(document.querySelectorAll("body *")).map(e=>{var r=e.getBoundingClientRect();return {tag:e.tagName,id:e.id,cls:typeof e.className==="string"?e.className:"",left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scroll:e.scrollWidth,client:e.clientWidth,overflow:getComputedStyle(e).overflowX}}).filter(e=>e.right>innerWidth+1||e.left< -1).sort((a,b)=>b.right-a.right).slice(0,16)})()')));
   check(mobile.width===390&&mobile.nav!=='none'&&mobile.buildings===30&&mobile.scroll<=mobile.width);
+  const portraitCity=await evaluate('(function(){var c=document.querySelector(".art01-camera"),w=document.querySelector(".art01-world");return {camera:c.clientHeight,world:w.getBoundingClientRect().height,overview:c.classList.contains("art01-overview")}})()');
+  console.log('PORTRAIT city camera: '+JSON.stringify(portraitCity));
+  if(!portraitCity.overview)check(Math.abs(portraitCity.camera-portraitCity.world)<=2);
+  console.log('PASS 390px portrait city camera fills its available height: '+JSON.stringify(portraitCity));
   await shot('13-city-mobile-390');
   await click('#primary-nav [data-view="world"]');
   await shot('14-world-mobile-390');
