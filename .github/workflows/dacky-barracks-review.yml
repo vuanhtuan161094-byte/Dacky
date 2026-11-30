@@ -1,0 +1,43 @@
+name: Dacky Barracks — fast Web review
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths: ['.github/workflows/dacky-barracks-review.yml','DackyMobile/qa/barracks-review.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dacky-barracks-fast-review
+  cancel-in-progress: false
+jobs:
+  barracks-web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python -m pip install Pillow playwright
+      - name: Focused training regression and public Web build
+        run: |
+          node --test --test-name-pattern='Barracks quote' tests/engine.test.js
+          npm run build
+      - name: Real barracks interaction and viewport captures
+        run: |
+          npm run serve >/tmp/dacky-barracks.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          python qa/barracks-review.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dacky-barracks-runtime
+          path: DackyMobile/qa/barracks-review/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: dacky-barracks-web
+          path: DackyMobile/dist/
