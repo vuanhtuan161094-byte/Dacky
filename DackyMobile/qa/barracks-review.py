@@ -37,9 +37,12 @@ with sync_playwright() as pw:
         assert rect and scene and rect['height']>0 and rect['y']+rect['height']<=min(h,scene['y']+scene['height'])+1,(name,rect,scene)
         assert p.locator('.b9-primary[data-action="train"]').is_enabled(),name
         assert p.locator('#train-unit option').count()==25,name
-        assert p.locator('.b15-family-list [data-army-unit]').count()>=4,name
+        assert p.locator('.b15-family-list [data-army-unit]').count()==p.locator('#train-unit optgroup').count()==3,name
         assert p.locator('.b9-stats span').count()>=5,name
         inspect=p.locator('.b9-inspect').bounding_box()
+        art=p.locator('.b14-detail-art').bounding_box()
+        assert art and art['height']>=110 and art['width']>=100,(name,'collapsed artwork',art)
+        assert p.locator('.b14-detail-art img.b14-family-art').evaluate('(img)=>img.complete&&img.naturalWidth>0'),name
         for stat in p.locator('.b9-stats span').all():
             box=stat.bounding_box()
             assert box and box['y']+box['height']<=inspect['y']+inspect['height']+1,(name,'clipped stat',box,inspect)
@@ -60,5 +63,5 @@ with sync_playwright() as pw:
     browser.close()
     assert not errors,errors
 manifest={'sourceCommit':os.environ.get('GITHUB_SHA'),'scope':'BARRACKS_REVIEW_ONLY','ci':os.environ.get('GITHUB_RUN_ID')}
-pathlib.Path('dist/build.json').write_text(json.dumps(manifest))
+if not pathlib.Path('dist/build.json').exists(): pathlib.Path('dist/build.json').write_text(json.dumps(manifest))
 print('BARRACKS_INTERACTION_PASS',flush=True)

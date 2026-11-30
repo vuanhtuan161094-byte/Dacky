@@ -93,6 +93,7 @@ jobs:
         run: |
           npm run serve > /tmp/dacky-public-review.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          python qa/barracks-review.py
           DACKY_FFMPEG_PATH="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" node qa/browser-smoke.mjs
       - name: Barracks visual review thumbnails
         run: |
