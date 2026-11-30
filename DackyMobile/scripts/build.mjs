@@ -76,6 +76,8 @@ for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${na
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json'].map(async file=>JSON.parse(await readFile(path.join(root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
+// MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
+try { const m=JSON.parse(await readFile(path.join(root,'assets/map02/manifest.json'),'utf8')); for(const asset of m.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path))); } catch(err) {if(err.code!=='ENOENT')throw err;}
 sourceAssetUrls.set('./assets/r3/hog-open-field.webp',await dataUrl('r3/hog-open-field.webp'));
 for(const family of ['camp','commander','infantry','archer','cavalry','siege','elephant']){const name='dacky-b14-'+family+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 if(process.env.DACKY_SOURCE_V3_INTERNAL==='1'){const m=JSON.parse(await readFile(path.join(root,'assets/v4-internal/manifest.json'),'utf8'));for(const a of m.assets)sourceAssetUrls.set('./'+a.path,await dataUrl(a.path.replace(/^assets\//,'')));}
