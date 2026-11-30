@@ -2165,3 +2165,14 @@ body.b9-mode #scene{padding:0}
 .b16-barracks .b9-primary:active:not(:disabled){transform:scale(.985)}
 body.reduce-motion .b16-barracks *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.b16-barracks *{animation:none!important;transition:none!important}}
+
+/* MAP02 — artwork-backed staggered ground, foot-aligned depth sorted objects. */
+.map02-ground{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+.r3-world .map02-active .map-node{z-index:var(--map-depth,3);transform:translate(-50%,-76%);min-width:0;max-width:120px;gap:0}
+.r3-world .map02-active .map-node>img{width:clamp(62px,6.8vw,105px);height:clamp(46px,5.1vw,79px);filter:drop-shadow(0 5px 3px #222b20a8)}
+.r3-world .map02-active .map-node-name{max-width:115px;background:#18271fdb;border-color:#bdac79;color:#fff3d2;padding:3px 6px;font:600 11px/1.1 Georgia,serif;box-shadow:0 2px 4px #1118;border-radius:2px}
+.r3-world .map02-active .map-node.selected,.r3-world .map02-active .map-node:hover{z-index:2000;transform:translate(-50%,-76%)}
+.r3-world .map02-active .map-node.selected>img,.r3-world .map02-active .map-node:hover>img{transform:scale(1.08);filter:drop-shadow(0 5px 4px #132219) drop-shadow(0 0 5px #f9d477)}
+.r3-world .map02-active .map-node.selected .map-node-name{background:#42321f;border-color:#ffe1a0}
+.r3-world .world-map:has(.map02-active) .r3-map-legend,.r3-world .world-map:has(.map02-active) .world-map-pan-hint{z-index:2100}
+.r3-world .map02-active .world-map-nameplate{z-index:2100;top:5%;background:#263326d9}
