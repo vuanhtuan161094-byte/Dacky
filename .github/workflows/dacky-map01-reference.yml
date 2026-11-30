@@ -1,0 +1,23 @@
+name: Dacky MAP01 original visual evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - 'DackyMobile/scripts/map01-original-reference.py'
+      - '.github/workflows/dacky-map01-reference.yml'
+jobs:
+  original-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - run: python DackyMobile/scripts/map01-original-reference.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-world-reference
+          path: DackyMobile/qa/map01-reference/
