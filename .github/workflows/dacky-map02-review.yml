@@ -1,0 +1,51 @@
+name: Dacky MAP02 runtime review
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - '.github/workflows/dacky-map02-review.yml'
+      - 'DackyMobile/src/map02-renderer.js'
+      - 'DackyMobile/scripts/prepare-map02.py'
+      - 'DackyMobile/qa/map02-runtime.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dacky-map02-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  map02:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-art01.txt pillow playwright
+      - run: npm ci
+      - name: Acquire verified source map assets
+        run: python scripts/prepare-map02.py
+      - name: Build Web and offline
+        run: npm run build
+      - name: Capture game runtime
+        run: |
+          python -m http.server 4173 --directory dist >/tmp/map02-http.log 2>&1 &
+          CHROME_BIN="$(command -v google-chrome)" python qa/map02-runtime.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dacky-map02-runtime
+          path: |
+            DackyMobile/qa/map02-runtime/
+            DackyMobile/assets/map02/manifest.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-map02-web
+          path: DackyMobile/dist/offline.html
