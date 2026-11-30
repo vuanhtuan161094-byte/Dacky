@@ -2103,3 +2103,39 @@ body.b9-mode #scene{padding:0}
  .b15-finish .b9-cost{font-size:11px;line-height:1.1}
  .b15-finish .b9-primary{min-height:35px;height:35px}
 }
+
+/* B16 desktop barracks: allocate space by actual viewport, not by the portrait's
+   intrinsic size. Explicitly stretch both inspector children. No clipped stats. */
+.b16-barracks .b9-body:not(.b10-queue-mode){grid-template-rows:clamp(78px,13vh,142px) minmax(0,1fr);gap:9px}
+.b16-barracks .b15-family-list .b9-grid{gap:8px}
+.b16-barracks .b15-family-list .b9-troop{display:grid;grid-template-columns:minmax(0,53%) minmax(0,47%);grid-template-rows:minmax(0,1fr);align-items:stretch;background:linear-gradient(115deg,#4e392a,#251b16);gap:0}
+.b16-barracks .b15-family-list .b9-art{width:100%;height:100%;min-height:0;position:relative}
+.b16-barracks .b15-family-list .b9-art>.b14-family-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 24%}
+.b16-barracks .b15-family-list .b9-troop-text{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px;gap:5px;background:transparent}
+.b16-barracks .b15-family-list .b9-troop-text b{font-size:clamp(14px,1.35vw,25px);color:#f5d79c}
+.b16-barracks .b15-family-list .b9-troop-text strong{font-weight:400;color:#cbb492;font-size:clamp(10px,.8vw,15px)}
+.b16-barracks .b9-detail:has([data-action="train"]){display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:clamp(5px,.9vh,10px);padding:clamp(8px,1.1vh,15px);min-height:0}
+.b16-barracks .b9-inspect{align-items:stretch;align-content:stretch;min-height:0;grid-template-columns:minmax(0,44%) minmax(0,56%);grid-template-rows:minmax(0,1fr);overflow:hidden;border:1px solid #8c6a43;background:linear-gradient(120deg,#392b22,#281f19)}
+.b16-barracks .b14-detail-art{align-self:stretch;min-height:0;height:100%;background:url('./assets/dacky-b14-camp.webp') center/cover;overflow:hidden}
+.b16-barracks .b14-detail-art>.b14-family-art{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;mask-image:none;background:#2b2019a0}
+.b16-barracks .b14-detail-art .b14-source-icon{width:34px;height:34px;bottom:7px;right:7px}
+.b16-barracks .b14-unit-data{align-self:stretch;min-height:0;justify-content:center;padding:6px clamp(7px,1vw,18px);gap:clamp(4px,.7vh,9px);overflow:hidden}
+.b16-barracks .b9-unit-head h2{font-size:clamp(18px,min(1.75vw,3.3vh),32px);line-height:1.12;margin:3px 0;color:#ffdf9c}
+.b16-barracks .b9-unit-head small,.b16-barracks .b9-unit-head span{font-size:clamp(10px,1.5vh,15px)}
+.b16-barracks .b9-stats{grid-template-columns:1fr 1fr;gap:2px 10px}
+.b16-barracks .b9-stats span{font-size:clamp(11px,1.6vh,16px);padding:clamp(1px,.45vh,5px) 0;line-height:1.1}
+.b16-barracks .b9-stats b{font-size:clamp(13px,1.9vh,20px)}
+.b16-barracks .b9-form{grid-template-columns:minmax(0,1.1fr) minmax(0,.95fr) minmax(0,1.45fr);gap:7px;border-top:1px solid #80603e;padding-top:5px}
+.b16-barracks .b15-unit-select{grid-column:1;grid-row:1}
+.b16-barracks .b9-form>label:first-child{grid-column:2;grid-row:1}
+.b16-barracks .b9-form>label:nth-child(2){grid-column:3;grid-row:1}
+.b16-barracks .b9-form label{font-size:clamp(11px,1.6vh,16px)}
+.b16-barracks .b9-form .input{height:clamp(29px,4.2vh,44px)!important;font-size:clamp(12px,1.55vh,16px)}
+.b16-barracks .b9-quantity button{padding:0 clamp(4px,.5vw,10px)}
+.b16-barracks .b9-cost{font-size:clamp(12px,1.7vh,17px);gap:3px 10px}
+.b16-barracks .b9-primary{width:46%;height:clamp(35px,5vh,52px);min-height:0;font-size:clamp(17px,2.4vh,25px);background:linear-gradient(115deg,#b8843b,#ffe5a1 40%,#e5b85e 75%,#b17b31)}
+.b16-barracks .b9-camp-title{font-size:clamp(24px,4.2vh,45px)}
+.b16-barracks .b9-tabs{width:39%}
+.b16-barracks .b9-tabs button{min-height:clamp(38px,6.2vh,66px);font-size:clamp(15px,2.5vh,24px)}
+.b16-barracks .b14-commander{inset:0 0 0 15%;background-position:right center;background-size:auto 100%}
+@media(min-width:900px) and (max-height:760px){.b16-barracks .b9-body:not(.b10-queue-mode){grid-template-rows:84px minmax(0,1fr)}.b16-barracks .b9-detail:has([data-action="train"]){padding:6px;gap:5px}.b16-barracks .b9-stats span{padding:1px 0}.b16-barracks .b9-form{padding-top:3px}.b16-barracks .b9-require,.b16-barracks .b11-limit{font-size:10px}}
