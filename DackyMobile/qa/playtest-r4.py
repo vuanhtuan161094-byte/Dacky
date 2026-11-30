@@ -78,7 +78,7 @@ def city_upgrade(p):
     action(p,'upgrade',lambda s:bool(s['queues']['construction']), '[data-building="citadel"]')
     finish(p,'construction',lambda s:s['levels']['citadel']>old and not s['queues']['construction'])
 def train(p):
-    nav(p,'army');p.locator('#train-count').fill('2')
+    nav(p,'army');p.locator('[data-army-tab="train"]').click();p.locator('#train-count').fill('2')
     old=state(p)['stats']['troopsTrained']
     action(p,'train',lambda s:bool(s['queues']['training']))
     finish(p,'training',lambda s:s['stats']['troopsTrained']>=old+2)
@@ -238,7 +238,7 @@ def run():
       ('replenishment toggle',lambda:tracked(p,'setReplenish')),
       ('garrison / recall',lambda:garrison(p)),
       ('guild daily',lambda:(nav(p,'world'),tracked(p,'claimGuildMission'))),
-      ('heal wounded',lambda:(nav(p,'army'),tracked(p,'heal'))),
+      ('heal wounded',lambda:(nav(p,'army'),p.locator('[data-army-tab="queue"]').click(),tracked(p,'heal'))),
       ('official promotion',lambda:official(p)),
       ('manual squad combat + settlement',lambda:battle(p,'squad')),
       ('manual replay',lambda:replay(p)),

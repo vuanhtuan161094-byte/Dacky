@@ -342,6 +342,7 @@ try {
   check(trainingTroopName.length>0);
   await evaluate('(function(){document.querySelector("#train-count").value="1";return true})()');
   await click('[data-action="train"]');
+  await click('[data-army-tab="queue"]');
   const trainingQueue=`Array.from(document.querySelectorAll(".queue-card")).some(x=>x.innerText.includes(${JSON.stringify(trainingTroopName)}))`;
   await delay(350);
   await waitFor(trainingQueue,5000);

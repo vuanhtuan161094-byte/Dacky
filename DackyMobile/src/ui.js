@@ -313,7 +313,7 @@ function armyScreen(state, now, uiState={}) {
   const list=tab==='roster'?owned:tab==='catalog'?TROOPS:recruits, pageSize=6;
   const page=Math.min(Math.max(0,Math.ceil(list.length/pageSize)-1),Math.max(0,Number(uiState.armyPage)||0));
   const image=t=>t.mobileImage?'<img src="'+esc(assetUrl(t.mobileImage))+'" alt="">':'<span>'+esc(t.glyph||'兵')+'</span>';
-  const cards=list.slice(page*pageSize,(page+1)*pageSize).map(t=>{const q=quoteTraining(state,t.id,1),locked=q.locked;return '<button type="button" class="b9-troop '+(selected.id===t.id?'chosen':'')+'" data-army-unit="'+esc(t.id)+'" title="'+esc(t.name)+'"><span class="b9-art">'+image(t)+'</span><span class="b9-troop-text"><b>'+esc(t.name)+'</b><small>'+esc(t.role)+' · B'+t.tier+'</small><strong>'+fmt(state.army[t.id]||0)+' quân</strong></span>'+(locked?'<span class="b9-lock" aria-label="Chưa đủ điều kiện">◆</span>':'')+'</button>';}).join('');
+  const cards=list.slice(page*pageSize,(page+1)*pageSize).map(t=>{const q=quoteTraining(state,t.id,1),locked=q.locked;return '<button type="button" class="b9-troop '+((uiState.armySelected||selected.id)===t.id?'chosen':'')+'" data-army-unit="'+esc(t.id)+'" title="'+esc(t.name)+'"><span class="b9-art">'+image(t)+'</span><span class="b9-troop-text"><b>'+esc(t.name)+'</b><small>'+esc(t.role)+' · B'+t.tier+'</small><strong>'+fmt(state.army[t.id]||0)+' quân</strong></span>'+(locked?'<span class="b9-lock" aria-label="Chưa đủ điều kiện">◆</span>':'')+'</button>';}).join('');
   const pages='<div class="b9-pages"><button type="button" data-army-page="'+(page-1)+'" '+(page===0?'disabled':'')+'>‹</button><span>'+ (page+1)+' / '+Math.max(1,Math.ceil(list.length/pageSize))+'</span><button type="button" data-army-page="'+(page+1)+'" '+(page+1>=Math.ceil(list.length/pageSize)?'disabled':'')+'>›</button></div>';
   const wounded=Object.values(state.wounded).reduce((sum,n)=>sum+n,0);
   const queuePage=Math.min(Math.max(0,Math.ceil(sites.length/4)-1),Math.max(0,Number(uiState.armyPage)||0));
@@ -331,7 +331,7 @@ export function armyTrainingQuote(state,id,count,site){
   const q=quoteTraining(state,id,count,site||null);if(!q)return '';
   const cost=Object.entries(q.cost).map(([key,n])=>'<span class="'+((state.resources[key]||0)<n?'short':'')+'">'+esc(({food:'Lương',timber:'Gỗ',stone:'Đá',iron:'Sắt',gold:'Đồng',jade:'Linh ngọc'})[key]||key)+' <b>'+fmt(n)+'</b></span>').join('');
   const missing=q.unmetRequirements?.join(' · ');
-  return '<div class="b9-cost">'+cost+'<span>Thời gian <b>'+formatDuration(q.seconds)+'</b></span></div><div class="b9-require" title="'+esc([missing,...(q.unknownRequirements||[])].filter(Boolean).join(' · '))+'">'+(q.locked?'Chưa đủ: '+esc(missing||'Điều kiện huấn luyện'):'Điều kiện: đạt')+'</div>';
+  return '<div class="b9-cost">'+cost+'<span>Thời gian gốc <b>'+formatDuration(q.seconds*1000)+'</b></span></div><div class="b9-require" title="'+esc([missing,...(q.unknownRequirements||[])].filter(Boolean).join(' · '))+'">'+(q.locked?'Chưa đủ: '+esc(missing||'Điều kiện huấn luyện'):'Điều kiện: đạt')+'</div>';
 }
 
 function inventoryScreen(state, _now, uiState={}) {

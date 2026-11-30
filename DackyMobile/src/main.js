@@ -1,5 +1,5 @@
 import {addForegroundTime} from './completion-r4.js';
-import { cityPlotZone, cityPrimarySite, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
+import { cityPlotZone, cityPrimarySite, quoteTraining, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
 import { QUESTS, HEROES } from './catalog.js';
 import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
 import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
@@ -420,7 +420,7 @@ document.body.addEventListener('submit', async event => {
   }
 });
 
-function refreshArmyQuote(){if(!game)return;const id=document.querySelector('#train-unit')?.value,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);}
+function refreshArmyQuote(){if(!game)return;const id=document.querySelector('#train-unit')?.value,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTraining(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]');if(btn)btn.disabled=!trainingAvailable(game)||!q||q.locked;}
 document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();});
 document.body.addEventListener('change', async event => {
   const target=event.target;
