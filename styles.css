@@ -2274,3 +2274,13 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-management-body{min-height:0;overflow:auto;padding:8px;flex:1}
 .map02-management-body .panel{margin-top:0!important}
 @media(max-height:480px){.r3-world.map02-r4 .map-side:has(.map02-land-info){max-height:calc(100% - 68px);bottom:4px}.map02-management{inset:34px 4px 4px}.map02-r4 .map02-minimap svg{height:38px}}
+
+/* R5.2: show actual interactive cell boundaries, hover and ownership. */
+.map02-cell-grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.map02-r4 [data-detail="overview"] .map02-cell-grid{display:none}
+.map02-hover-cell,.map02-r4 .map02-picked{position:absolute;width:120px;height:72px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#f5de96a0;pointer-events:none;z-index:3001}
+.map02-hover-cell:after,.map02-r4 .map02-picked:after{content:"";position:absolute;inset:3px 5px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#49391a50}
+.map02-hover-cell{background:#ffefb37a;z-index:2998}.map02-hover-cell[hidden]{display:none}
+.map02-r4 .map02-owned-cell{background:#75db66d0;z-index:4}.map02-r4 .map02-owned-cell:after{background:#1c6d3260}
+.map02-r4 .map02-land-info .tiny{color:#413b29}.map02-r4 .map02-land-head{color:#3f5a2d}
+.map02-r4 .map-side .target-kind{font-size:10px;letter-spacing:.035em}
