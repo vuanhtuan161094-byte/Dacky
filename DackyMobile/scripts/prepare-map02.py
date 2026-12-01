@@ -46,7 +46,7 @@ for role in ("flat","forest","hill","mount","bog","lake","wonderland"):
         name="object-"+role+".webp";im.save(out/name,"WEBP",lossless=True)
         tiles.append(dict(role="object-"+role,season="all",index=0,path="./assets/map02/"+name,width=im.width,height=im.height))
         manifest.append(dict(source=url,source_sha256=hashlib.sha256(raw).hexdigest(),path="assets/map02/"+name,crop=[0,0,im.width,im.height],rights="OWNER_ATTESTED"))
-    except Exception as e:print("optional object",role,str(e),flush=True)
+    except Exception as e:raise RuntimeError("Missing required original map object: "+role) from e
 for season in range(4):
     assert sum(t["role"]=="ground" and t["season"]==str(season) for t in tiles)>=4
 (out/"manifest.json").write_text(json.dumps(dict(assets=manifest,metadata=meta_url,metadata_sha256=meta_sha),indent=2))

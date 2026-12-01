@@ -1,7 +1,7 @@
 import {addForegroundTime} from './completion-r4.js';
 import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
 import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
-import {TERRITORY_HOME,territoryAt,territorySite} from './territory-r5.js';
+import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
@@ -223,7 +223,9 @@ document.body.addEventListener('click', async event => {
     case 'territoryScout':case 'territoryAbandon':return perform(action,{nodeId:button.dataset.node});
     case 'territoryGarrison':case 'territoryRecall':return perform(action,{nodeId:button.dataset.node,troopId:document.querySelector('#territory-unit')?.value,count:Number(document.querySelector('#territory-count')?.value)||0});
     case 'territoryRaid':case 'territoryCapture':return perform('march',{nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',troopId:document.querySelector('#territory-unit')?.value||document.querySelector('#march-unit')?.value,count:Number(document.querySelector('#territory-count')?.value||document.querySelector('#march-count')?.value)||0,combatMode:'auto'});
-    case 'mapGrid':uiState.mapGrid=uiState.mapGrid===false;renderCurrent();return;
+    case 'mapGrid':uiState.mapGrid=uiState.mapGrid!==true;renderCurrent();return;
+    case 'mapLandKind':uiState.mapLandKind=button.dataset.kind;uiState.mapLandLevel='';renderCurrent();return;
+    case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row)?.id:null);if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageSociety':uiState.mapManagement='society';renderCurrent();return;
     case 'mapManageMagic':uiState.mapManagement='magic';renderCurrent();return;
     case 'mapManageClose':uiState.mapManagement=null;renderCurrent();return;
@@ -398,7 +400,7 @@ document.body.addEventListener('keydown',event=>{
 function applyWorldCamera(viewport){
  if(!viewport)return;
  const W=MAP02_WORLD.width,H=MAP02_WORLD.height,vw=viewport.clientWidth,vh=viewport.clientHeight;if(!vw||!vh)return;
- const z=Math.max(Math.min(vw/W,vh/H),Math.min(1.8,Number(uiState.mapZoom)||.85));uiState.mapZoom=z;
+ const z=Math.max(Math.min(vw/W,vh/H),Math.min(1.8,Number(uiState.mapZoom)||1.05));uiState.mapZoom=z;
  const hx=vw/(2*z),hy=vh/(2*z),clamp=(v,h,m)=>h>=m/2?m/2:Math.min(m-h,Math.max(h,v));
  uiState.mapCenterX=clamp(Number(uiState.mapCenterX)||W/2,hx,W);uiState.mapCenterY=clamp(Number(uiState.mapCenterY)||H/2,hy,H);
  const content=viewport.querySelector('.world-map-content');
@@ -460,6 +462,7 @@ document.body.addEventListener('change', async event => {
     uiState.sourceCategory=target.value;
     uiState.sourcePage=0;
     renderCurrent();
+  } else if (target.matches('[data-map-land-level]')) {uiState.mapLandLevel=target.value;
   } else if (target.matches('[data-map-filter]')) {uiState.mapFilter=target.value;renderCurrent();
   } else if (target.matches('[data-map-search]')||target.matches('[data-change="chapter"]')) {const n=target.matches('[data-map-search]')?map02Nodes.find(n=>n.id===target.value):map02Nodes.find(n=>n.chapter===Number(target.value));if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();
   } else if (target.matches('[data-change="elflandSource"]')) {

@@ -19,7 +19,20 @@ with sync_playwright() as p:
     nodes=page.locator('.map02-active [data-action="selectNode"]')
     assert nodes.count()==120
     assert page.evaluate("new Set([...document.querySelectorAll('.map-node')].map(n=>n.dataset.col+','+n.dataset.row)).size")==120
+    assert page.locator('.map02-cell-level').count()==2471
+    for kind in ('flat','veld','forest','hill','mount','lake','bog'):
+        assert page.locator('.map02-cell-level[data-terrain="'+kind+'"]').count()>0
     page.screenshot(path=str(out/"01-world.png"))
+    page.locator('[data-action="mapLandKind"][data-kind="mount"]').click()
+    page.locator('#map-land-level').select_option('3')
+    page.locator('[data-action="mapFindLand"]').click()
+    assert 'Mỏ đá' in page.locator('.map02-empty-info').inner_text()
+    assert 'Cấp 3' in page.locator('.map02-empty-info').inner_text()
+    page.screenshot(path=str(out/"12-mine-level3.png"))
+    page.locator('[data-action="mapLandKind"][data-kind="lake"]').click()
+    page.locator('[data-action="mapFindLand"]').click()
+    assert 'Hồ nước' in page.locator('.map02-empty-info').inner_text()
+    page.screenshot(path=str(out/"13-lake.png"))
     page.locator('[data-map-search]').select_option('node-002')
     ready(page)
     assert page.locator('.map-node.selected').get_attribute('data-node')=='node-002'
