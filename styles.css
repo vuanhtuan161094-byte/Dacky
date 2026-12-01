@@ -2237,3 +2237,19 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-r4 .map02-minimap{top:8px;right:8px;width:148px;z-index:3400}.map02-r4 .map02-minimap svg{height:88px;cursor:crosshair;background:#526749}.map02-r4 .map02-minimap .button{min-height:21px;padding:2px;font-size:10px}
 .map02-r4 .r3-map-legend,.map02-r4 .world-map-pan-hint{z-index:3400}.map02-r4 .world-map-pan-hint{right:9px}.map02-locked-note{font-size:10px;color:#8d4f25}
 @media(max-width:800px),(max-height:480px){.map02-r4 .world-map-toolbar{gap:3px;min-height:30px;padding:2px}.map02-r4 .world-map-toolbar .input{min-width:75px;max-width:120px;font-size:9px;min-height:23px}.map02-r4 .world-zoom-controls .button{font-size:8px;min-height:22px;padding:3px}.map02-r4 .map02-minimap{width:80px}.map02-r4 .map02-minimap svg{height:46px}.map02-r4 .r3-mobile-map-tabs{position:absolute;top:34px;left:3px;z-index:3600;width:130px;display:flex}.map02-r4 .r3-mobile-map-tabs button{font-size:9px;min-height:22px}.r3-world.map02-r4[data-world-pane="map"] .map-side{display:none}.r3-world.map02-r4[data-world-pane="target"] .world-screen-panel{display:flex}.r3-world.map02-r4[data-world-pane="target"] .map-side{display:grid;bottom:8px;max-height:calc(100% - 65px);width:240px}.map02-r4[data-inspector="closed"] .map-side{display:none!important}}
+
+/* R5 territory controls and ownership overlay. */
+.map02-owned-cell{position:absolute;width:120px;height:72px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#79b94a63;pointer-events:none;z-index:4}
+.map02-owned-cell:after{content:"";position:absolute;inset:5px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#4f783b55}
+.map02-home{position:absolute;width:112px;height:92px;transform:translate(-50%,-76%);z-index:2999;border:0;background:none;cursor:pointer;padding:0}
+.map02-home img{width:102px;height:72px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #182c20)}
+.map02-home span{display:block;background:#496a30;color:#fff0c8;border:1px solid #b8c38c;font-size:12px}
+.map02-land-info{padding:5px 4px;border-top:1px solid #baa477;font-size:11px;display:grid;gap:4px}
+.map02-land-head{display:flex;justify-content:space-between;color:#4e663a;font-size:10px;gap:5px}
+.map02-land-army{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:4px}.map02-land-army .input{min-width:0;min-height:24px;font-size:10px}
+.map02-land-actions{display:flex;flex-wrap:wrap;gap:4px}.map02-land-actions .button{min-height:25px;padding:4px 6px;font-size:10px;flex:1}
+.map02-r4 .map-side:has(.map02-land-info){width:286px;max-height:calc(100% - 58px)}
+.map02-r4 .map-side:has(.map02-land-info) .target-card>.tiny{display:none}
+.map02-r4 .map-side:has(.map02-land-info) .target-card .recon-hint{display:none}
+.map02-r4 .map-side:has(.map02-land-info) .target-card .target-stats{margin:3px 0}
+.map02-r4 .map-side:has(.map02-land-info) .target-card .field-row{margin-top:2px!important}
