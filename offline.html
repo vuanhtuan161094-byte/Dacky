@@ -2449,6 +2449,99 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-ledger-empty p{margin:6px 0 14px;font-size:13px}
 .map02-defense-log{border-top:1px solid #ac976b;padding:7px 4px}
 
+/* R8.2 — Dacky bronze/lacquer design tokens, derived from approved B16 barracks.
+   Scope to these two scenes; combat stays owned by the combat branch. */
+.b16-barracks,.map02-r4{
+ --dk-panel:linear-gradient(145deg,#443126,#251b16);
+ --dk-inset:linear-gradient(120deg,#392b22,#281f19);
+ --dk-bronze:#9d7d54;--dk-rule:#80603e;--dk-title:#ffdf9c;
+ --dk-text:#f1d6a0;--dk-muted:#d1b990;
+ --dk-action:linear-gradient(115deg,#b8843b,#ffe5a1 40%,#e5b85e 75%,#b17b31);
+ --dk-heading:Georgia,"Times New Roman",serif;
+}
+.b16-barracks .b9-inspect{background:var(--dk-inset)}
+.b16-barracks .b9-primary{background:var(--dk-action)}
+.b16-barracks .b9-unit-head h2{color:var(--dk-title)}
+.r3-world.map02-r4{border-color:var(--dk-bronze);border-radius:3px;background:#35271f}
+body.hud-ready:has(.map02-r4) #page-heading{display:none}
+body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
+.r3-world.map02-r4 .world-map-toolbar,.map02-r4 .map02-terrain-dock,.map02-r4 .map02-minimap{
+ background:var(--dk-panel);border-color:var(--dk-bronze);color:var(--dk-text);border-radius:3px
+}
+.map02-r4 .world-map-toolbar{min-height:40px;gap:5px;padding:4px 8px}
+.map02-r4 .map02-map-title{padding-right:9px}
+.map02-r4 .map02-map-title b{font:700 italic 21px/1 var(--dk-heading);color:var(--dk-title);letter-spacing:0}
+.map02-r4 .map02-map-title small{color:var(--dk-muted)}
+.map02-r4 .world-map-toolbar .input,.map02-r4 .map-side .input,.map02-r4 .map02-management .input,.map02-r4 .map02-level-search .input{
+ background:#261b15;color:var(--dk-text);border:1px solid var(--dk-bronze);border-radius:2px
+}
+.map02-r4 .button,.map02-r4 .map02-management .button,.map02-r4 .map-side .button{
+ background:var(--dk-inset);border:1px solid var(--dk-bronze);color:var(--dk-text);
+ border-radius:2px;font-weight:600;box-shadow:inset 0 0 0 1px #60462d48
+}
+.map02-r4 .button:hover:not(:disabled),.map02-r4 .map02-type:hover{border-color:#ffe6a9;filter:brightness(1.12)}
+.map02-r4 .button:focus-visible,.map02-r4 .map02-type:focus-visible,.map02-r4 .input:focus-visible{outline:2px solid #ffe6a9;outline-offset:1px}
+.map02-r4 .button:disabled{opacity:.48}
+.map02-r4 .map-side .button:not(.ghost),.map02-r4 [data-action="mapFindLand"],.map02-r4 [data-action="mapOverview"],.map02-r4 [data-action="mapOpen"],.map02-r4 [data-action="mapLandFocus"]{
+ background:var(--dk-action);color:#342113;border:1px solid #e5c788;text-shadow:none;font-weight:700
+}
+.r3-world.map02-r4 .map-side,.r3-world.map02-r4 .map-side:has(.map02-land-info){
+ background:var(--dk-panel);border:1px solid var(--dk-bronze);border-radius:3px;color:var(--dk-text);
+ box-shadow:inset 0 0 0 2px #211713,0 5px 15px #20150fb3;top:47px;bottom:auto;
+ width:300px;max-height:calc(100% - 58px);padding:8px;gap:4px;
+}
+.map02-r4 .map02-inspector-heading{padding:1px 22px 5px 2px;border-bottom:1px solid var(--dk-rule);color:var(--dk-title);font:700 14px/1.1 var(--dk-heading)}
+.map02-r4 .map02-inspector-close{background:#241911;color:var(--dk-title);border:1px solid var(--dk-bronze);border-radius:2px;right:7px;top:6px}
+.map02-r4 .map-side .target-card{color:var(--dk-text);padding:4px 2px}
+.map02-r4 .map-side .target-card .target-kind,.map02-r4 .map-side .tiny,.map02-r4 .map-side .muted,.map02-r4 .map-side .field label,.map02-r4 .map-side .field-row label{color:var(--dk-muted);font-size:11px}
+.map02-r4 .map-side .target-name,.map02-r4 .map02-terrain-title h2,.map02-r4 .map02-shrine-card .map02-terrain-title h2{font:700 22px/1.12 var(--dk-heading);color:var(--dk-title)}
+.map02-r4 .map02-terrain-title{min-height:49px;gap:8px;padding:4px 0}
+.map02-r4 .map02-terrain-title img{width:79px;height:53px;object-fit:contain;filter:drop-shadow(0 2px 2px #100b07b0)}
+.map02-r4 .map02-shrine-card .map02-terrain-title img{width:84px;height:78px}
+.map02-r4 .map02-empty-preview{flex:none;width:64px;height:48px;border-radius:3px}
+.map02-r4 .map-side .target-stats,.map02-r4 .map-side .recon-intel,.map02-r4 .map-side .map02-land-info{
+ background:#2319128c;border:1px solid var(--dk-rule);border-radius:2px;color:var(--dk-text);padding:5px
+}
+.map02-r4 .map-side .target-stat b,.map02-r4 .map-side .target-stat small,.map02-r4 .map-side .recon-intel b,.map02-r4 .map-side .recon-intel span{color:var(--dk-text)}
+.map02-r4 .map-side .map02-land-head{color:#b9db98;border-bottom:1px solid var(--dk-rule);padding-bottom:4px;letter-spacing:.03em}
+.map02-r4 .map-side .map02-land-head span{color:var(--dk-muted)}
+.map02-r4 .map02-field-label{display:grid;grid-template-columns:1fr 70px;font-size:10px;color:var(--dk-muted);gap:4px;padding:4px 0 2px}
+.map02-r4 .map02-land-army{grid-template-columns:minmax(0,1fr) 70px;gap:4px}
+.map02-r4 .map02-land-actions{gap:4px;margin-top:4px}
+.map02-r4 .map-side .map02-land-actions .button{min-height:29px;white-space:normal;line-height:1.1}
+.map02-r4 .map-side .map02-land-info .tiny,.map02-r4 .map02-shrine-progress,.map02-r4 .map02-shrine-card .map02-shrine-description{color:var(--dk-text)}
+.map02-r4 .map02-shrine-progress progress{accent-color:#d9b474}
+.map02-r4 .map-side .map02-march-mini{background:#2c2018;color:var(--dk-text);border:1px solid var(--dk-rule)}
+.map02-r4 .map02-terrain-dock{gap:8px;padding:5px 8px}
+.map02-r4 .map02-type{border:1px solid transparent;border-radius:2px;padding:3px 4px;color:var(--dk-text)}
+.map02-r4 .map02-type.active{background:linear-gradient(145deg,#61442a,#302118);border-color:#ffe6a9;box-shadow:inset 0 0 0 1px #b98337,0 0 7px #ffce6f66}
+.map02-r4 .map02-type-art{background:var(--dk-inset);border-color:var(--dk-bronze);border-radius:3px;width:46px;height:36px}
+.map02-r4 .map02-type-art img{width:43px;height:32px}
+.map02-r4 .map02-type b{font:700 11px/1.1 var(--dk-heading);color:var(--dk-text)}
+.map02-r4 .map02-mini-legend{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px 1px;color:var(--dk-muted);font-size:9px}
+.map02-mini-legend span{display:flex;align-items:center;gap:3px}
+.map02-mini-legend i{width:7px;height:7px;background:#f3d987;border-radius:1px;border:1px solid #e2c79a}
+.map02-mini-legend i.city{background:#b48c66}.map02-mini-legend i.shrine{background:#d3b9e3}.map02-mini-legend i.threat{background:#b54b3b}
+.map02-r4 .world-map:has(.map02-active[data-detail="overview"]){background:radial-gradient(ellipse at center,#476e70,#263e40 78%)}
+.map02-active[data-detail="overview"] .map02-ground{opacity:0}
+.map02-strategy-layer{filter:drop-shadow(0 2px 5px #182d2c99)}
+.map02-r4 .map02-management,.map02-r4 .map02-management:has(.map02-land-ledger){
+ background:var(--dk-panel);color:var(--dk-text);border:1px solid var(--dk-bronze);border-radius:3px;box-shadow:inset 0 0 0 2px #251b16,0 6px 18px #120c09b3
+}
+.map02-r4 .map02-management>header,.map02-r4 .map02-management:has(.map02-land-ledger)>header{background:var(--dk-inset);color:var(--dk-title);border-color:var(--dk-bronze);font:700 18px/1.1 var(--dk-heading)}
+.map02-r4 .map02-management>nav{background:#302219;border-color:var(--dk-rule)}
+.map02-r4 .map02-management .panel,.map02-r4 .map02-management .hint,.map02-r4 .map02-management .r4-garrison{background:var(--dk-inset);color:var(--dk-text);border-color:var(--dk-rule)}
+.map02-r4 .map02-management .panel-title,.map02-r4 .map02-management .panel-title b,.map02-r4 .map02-management h4{color:var(--dk-title)}
+.map02-r4 .map02-management .tiny,.map02-r4 .map02-management .muted,.map02-r4 .map02-management small{color:var(--dk-muted)}
+.map02-r4 .map02-land-ledger,.map02-r4 .map02-ledger-empty,.map02-r4 .map02-defense-log{color:var(--dk-text)}
+.map02-r4 .map02-land-summary{background:var(--dk-inset);border:1px solid var(--dk-bronze);color:var(--dk-title)}
+.map02-r4 .map02-land-row{background:#251a14;border-color:var(--dk-rule)}
+.map02-r4 .map02-land-row:nth-child(even){background:#473326}
+.map02-r4 .map02-ledger-empty b{font:700 20px var(--dk-heading);color:var(--dk-title)}
+.map02-r4 .map02-defense-log{border-color:var(--dk-rule)}
+@media(max-width:1000px){.map02-r4 .map02-minimap{width:110px}.map02-r4 .map02-mini-legend{font-size:8px}.map02-r4 .map02-type-art{width:34px;height:29px}.map02-r4 .map02-type-art img{width:34px;height:25px}.map02-r4 .map02-type b{font-size:9px}.map02-r4 .map02-type{padding:2px}}
+@media(max-height:480px){.map02-r4 .map02-mini-legend{display:none}.map02-r4 .map02-minimap{width:80px}.map02-r4 .world-map-toolbar{min-height:28px;padding:2px}.map02-r4 .map02-map-title b{font-size:15px}.r3-world.map02-r4[data-world-pane="target"] .map-side{top:33px;width:240px;max-height:calc(100% - 38px)}}
+
 </style>
   <title>Đắc Kỷ · Mưu Định Phong Thần</title>
 </head>
@@ -8333,12 +8426,12 @@ function worldScreen(state, uiState) {
   const garrisonEntries=Object.entries(landView.garrison);
   const landTroops=[...new Set([...Object.keys(state.army).filter(id=>state.army[id]>0),...garrisonEntries.map(([id])=>id)])];
   const landOptions=landTroops.map(id=>'<option value="'+esc(id)+'">'+esc(TROOPS.find(t=>t.id===id)?.name||id)+' · Kho '+fmt(state.army[id]||0)+' / Đồn '+fmt(landView.garrison[id]||0)+'</option>').join('');
-  const landForm='<div class="map02-land-army"><select id="territory-unit" class="input" aria-label="Binh chủng">'+landOptions+'</select><input id="territory-count" class="input" aria-label="Số quân" type="number" min="1" value="'+Math.min(18,marchMaximum||1)+'"></div>';
+  const landForm='<div class="map02-land-form"><div class="map02-field-label"><span>Binh chủng</span><span>Quân số</span></div><div class="map02-land-army"><select id="territory-unit" class="input" aria-label="Binh chủng">'+landOptions+'</select><input id="territory-count" class="input" aria-label="Số quân" type="number" min="1" value="'+Math.min(18,marchMaximum||1)+'"></div></div>';
   const landControls=land.specialMountain?'':land.capital?button('view-city','Vào nội thành',false,'button small'):land.isBoss?'':landView.owned?
      '<div class="tiny">Đồn trú: '+fmt(garrisonEntries.reduce((n,[,v])=>n+v,0))+' quân · +'+fmt(landView.production)+' '+esc(RESOURCE_INFO[landView.resource]?.name||landView.resource)+'/giờ</div>'+landForm+'<div class="map02-land-actions">'+button('territoryGarrison','Đóng / tăng viện',!armyCount(state)||landBusy,'button small',landAttrs)+button('territoryRecall','Thu quân',!garrisonEntries.length||landBusy,'button small',landAttrs)+button('territoryAbandon','Bỏ đất',land.kind==='Danh thành'||landBusy,'button ghost small',landAttrs)+'</div>':
      '<div class="tiny">Phòng thủ '+(landView.scouted?fmt(land.enemy.formation.reduce((n,t)=>n+t.count,0))+' quân':'Chưa trinh sát')+' · Trữ lượng '+(landView.scouted?fmt(landView.stock)+' '+esc(RESOURCE_INFO[landView.resource]?.name||landView.resource):'Chưa rõ')+'</div>'+(picked?landForm:'')+'<div class="map02-land-actions">'+(picked?button('territoryScout','Trinh sát',landLocked||landBusy||state.resources.gold<3+landView.level,'button ghost small',landAttrs):'')+button('territoryRaid','Cướp',landLocked||landBusy||!armyCount(state)||landView.raidReadyAt>Date.now()||!landView.stock,'button small',landAttrs)+(land.kind==='Danh thành'&&!picked?'':button('territoryCapture','Chiếm',landLocked||landBusy||!armyCount(state)||(land.kind!=='Danh thành'&&landCap),'button small',landAttrs))+'</div><small class="tiny">Hành quân theo khoảng cách · '+fmt(territoryDistance(land))+' ô</small>';
-  const landInfo='<section class="map02-land-info" data-territory-id="'+esc(land.id)+'"><div class="map02-land-head"><b>'+esc(landView.owned?'LÃNH THỔ CỦA TA':'LÃNH THỔ NPC')+'</b><span>'+territoryCount(state)+'/'+territoryCapacity(state)+' đất</span></div>'+landControls+'</section>';
-  const emptyInfo=picked?'<article class="target-card map02-empty-info"><span class="target-kind">Ô '+picked.col+', '+picked.row+' · Cấp '+landView.level+'</span><div class="map02-terrain-title">'+(land.capital?'':('<img src="'+esc(assetUrl(MAP02_TILES.find(t=>t.role==='object-'+(pickedKind==='water'?'lake':pickedKind))?.path||'./assets/map02/object-flat.webp'))+'" alt="">'))+'<h2>'+esc(land.capital?state.profile.name:MAP02_KIND_NAMES[pickedKind]||land.name)+'</h2></div>'+landInfo+'</article>':'';
+  const landInfo='<section class="map02-land-info" data-territory-id="'+esc(land.id)+'"><div class="map02-land-head"><b>'+esc(land.capital?'KINH ĐÔ':landView.owned?'LÃNH THỔ CỦA TA':'LÃNH THỔ NPC')+'</b><span>'+territoryCount(state)+'/'+territoryCapacity(state)+' đất</span></div>'+landControls+'</section>';
+  const emptyInfo=picked?'<article class="target-card map02-empty-info"><span class="target-kind">Ô '+picked.col+', '+picked.row+' · Cấp '+landView.level+'</span><div class="map02-terrain-title">'+(land.capital?'<img src="'+esc(assetUrl('./assets/mobile-source/assets/map-ng/thanh/map005.webp'))+'" alt="">':pickedKind==='veld'?'<span class="map02-type-art empty map02-empty-preview"></span>':('<img src="'+esc(assetUrl(MAP02_TILES.find(t=>t.role==='object-'+(pickedKind==='water'?'lake':pickedKind))?.path||'./assets/map02/object-flat.webp'))+'" alt="">'))+'<h2>'+esc(land.capital?state.profile.name:MAP02_KIND_NAMES[pickedKind]||land.name)+'</h2></div>'+landInfo+'</article>':'';
   const shrineArt=MAP02_TILES.find(t=>t.role==='object-wonderland')?.path;
   const shrineImage=n=>{const variants=['linh','dai','dao','dong'].map(k=>MAP02_TILES.find(t=>t.role==='object-elfland-'+k)).filter(Boolean);return variants.length?variants[n.legacySourceId%variants.length].path:shrineArt;};
   const shrinePins=shrines.map(n=>'<button class="map02-shrine map02-anchored map02-shrine-site'+(pickedSite?.id===n.id?' selected':'')+'" data-action="mapShrineSelect" data-node="'+esc(n.id)+'" data-source-id="'+n.legacySourceId+'" data-level="'+n.level+'" style="--shrine-color:'+(['#d6d1b9','#a5d4b1','#93b9ef','#cba3ea','#f0cf82','#f5b983','#ea8b9a','#f9ddad'][Math.max(0,Math.min(7,n.level-1))])+';left:'+n.mapX+'px;top:'+n.mapY+'px;--map-depth:'+Math.round(n.mapY)+'" title="'+esc(n.name+' · cấp '+n.level)+'"><span class="map02-node-foot"></span><img src="'+esc(assetUrl(shrineImage(n)))+'" alt=""><i class="map02-node-level">'+n.level+'</i><small class="map-node-name">'+esc(n.name)+'</small></button>').join('');
@@ -8363,7 +8456,7 @@ function worldScreen(state, uiState) {
   // A geographic overview uses low-frequency terrain regions and actual river cells.
   const overviewPalette={flat:[139,155,100],veld:[166,170,118],forest:[67,109,75],hill:[149,120,80],mount:[143,139,120],lake:[93,137,147],water:[66,116,133],bog:[100,125,98],wonderland:[136,127,147],city:[151,142,108]};
   const pos=n=>[n.mapX/MAP02_WORLD.width*100,n.mapY/MAP02_WORLD.height*100];
-  const river=[],terrainRegions=[],ownership=[];
+  const river=[],terrainRegions=[],ownership=[],relief=[];
   for(let row=0;row<MAP02_WORLD.rows;row++){
    const riverCells=[];
    for(let col=0;col<MAP02_WORLD.cols;col++){
@@ -8373,18 +8466,24 @@ function worldScreen(state, uiState) {
    if(riverCells.length){const [x,y]=pos(riverCells[0]);river.push([x,y]);}
   }
   for(let ry=0;ry<12;ry++)for(let rx=0;rx<12;rx++){
-   const sums=[0,0,0];let count=0;
+   const sums=[0,0,0],kinds={};let count=0;
    for(let y=ry*6;y<ry*6+6;y++)for(let x=rx*3;x<rx*3+3;x++){
     const n=territoryAt(x,y,state),rgb=overviewPalette[n.mapTerrain]||overviewPalette.flat;
     if(n.mapTerrain==='water'||n.mapTerrain==='city'||n.mapTerrain==='wonderland')continue;
-    rgb.forEach((v,i)=>sums[i]+=v);count++;
+    rgb.forEach((v,i)=>sums[i]+=v);count++;if(['forest','mount','hill','lake','bog'].includes(n.mapTerrain))(kinds[n.mapTerrain]??=[]).push(n);
    }
    const fill='rgb('+sums.map(v=>Math.round(v/Math.max(1,count))).join(',')+')';
    terrainRegions.push('<ellipse cx="'+((rx+.5)*100/12)+'" cy="'+((ry+.5)*100/12)+'" rx="7.5" ry="7.5" fill="'+fill+'"/>');
+   if((rx+ry)%3===0){const group=Object.entries(kinds).sort((a,b)=>b[1].length-a[1].length)[0];if(group?.[1]?.length){const n=group[1][Math.floor(group[1].length/2)];relief.push({kind:group[0],p:pos(n)});}}
   }
   // Smooth coastal outline extends outside the playable rectangle. All selectable cells stay inside.
   const coast='M -4 -1 Q 0 -5 9 -4 T 26 -4 T 43 -3 T 60 -4 T 78 -3 T 95 -4 Q 105 -4 104 5 T 104 25 T 103 45 T 105 65 T 104 85 Q 106 104 98 104 T 78 103 T 58 105 T 38 103 T 18 104 Q -4 106 -4 96 T -5 76 T -3 56 T -5 36 T -4 16 Z';
-  const riverPath=river.length?'M '+river.map(p=>p.map(x=>x.toFixed(2)).join(' ')).join(' L '):'';
+  const smoothRiver=river.filter((_,i)=>i%3===0||i===river.length-1);
+  const point=p=>p.map(x=>x.toFixed(2)).join(' ');
+  const riverPath=smoothRiver.length?'M '+point(smoothRiver[0])+smoothRiver.slice(1).map((p,i)=>{const prev=smoothRiver[i],mid=[(prev[0]+p[0])/2,(prev[1]+p[1])/2];return ' Q '+point(prev)+' '+point(mid);}).join('')+' L '+point(smoothRiver.at(-1)):'';
+  const reliefKinds=['forest','mount','hill','lake','bog'];
+  const reliefDefs=reliefKinds.map(k=>{const t=MAP02_TILES.find(t=>t.role==='object-'+k);return t?'<image id="map02-relief-'+k+'" href="'+esc(assetUrl(t.path))+'" width="4.2" height="4.2" preserveAspectRatio="none"/>':'';}).join('');
+  const reliefArt=relief.map(({kind,p})=>'<use href="#map02-relief-'+kind+'" x="'+(p[0]-2.1)+'" y="'+(p[1]-2.1)+'"/>').join('');
   const strategicBody=id=>'<defs><clipPath id="'+id+'-coast"><path d="'+coast+'"/></clipPath><filter id="'+id+'-soft" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path d="'+coast+'" fill="#859665" stroke="#b3b591" stroke-width="1.2"/><g clip-path="url(#'+id+'-coast)"><g filter="url(#'+id+'-soft)">'+terrainRegions.join('')+'</g><path d="'+riverPath+'" fill="none" stroke="#c0c7a0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="'+riverPath+'" fill="none" stroke="#537f89" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g>'+ownership.join('');
   const primaryNodes=nodes.filter(n=>n.kind==='Danh thành'||n.isBoss);
   const markerArt=(n,r)=>{const [x,y]=pos(n),owned=ownIds.has(n.id);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(owned?'#f3d987':n.specialMountain?'#d3b9e3':n.chapter>unlocked?'#877b65':'#d3b080')+'" stroke="#3e3a2d" stroke-width=".18"/>';};
@@ -8392,9 +8491,11 @@ function worldScreen(state, uiState) {
   const [hx,hy]=pos({mapX:home.mapX,mapY:home.mapY}),focus=land||selected,[fx,fy]=pos(focus);
   const capitalSymbol='<path d="M '+hx+' '+(hy-1.6)+' l 1.5 .8 0 1.6 -3 0 0 -1.6 Z" fill="#f8e1a3" stroke="#413c29" stroke-width=".25"/>';
   const focusSymbol='<circle cx="'+fx+'" cy="'+fy+'" r="1.7" stroke="#fff0bd" stroke-width=".5" fill="none"/>';
-  const strategy='<svg class="map02-strategy-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+strategicBody('map02-over')+primaryNodes.map(n=>markerArt(n,.65)).join('')+shrines.map(n=>markerArt(n,.48)).join('')+capitalSymbol+regionLabels+focusSymbol+'</svg>';
-  const minimap='<div class="map02-minimap" aria-label="Bản đồ nhỏ"><svg viewBox="0 0 100 100" preserveAspectRatio="none" data-map-minimap aria-label="Bấm để chuyển camera"><rect width="100" height="100" fill="#355d60"/>'+strategicBody('map02-mini')+primaryNodes.map(n=>markerArt(n,.7)).join('')+shrines.map(n=>markerArt(n,.5)).join('')+capitalSymbol+focusSymbol+'<rect class="map02-mini-frame" x="0" y="0" width="20" height="20" fill="none" stroke="#fff3c5" stroke-width="1.25"/></svg>'+button('mapOverview','Toàn cảnh',false,'button small')+'</div>';
-  return `<div class="world-layout r3-world map02-r4" data-world-pane="${uiState.worldPane==='target'?'target':'map'}" data-inspector="${uiState.mapInspector===false?'closed':'open'}"><nav class="r3-mobile-map-tabs"><button data-world-pane-choice="map">Địa đồ</button><button data-world-pane-choice="target">Mục tiêu</button></nav><section class="panel world-screen-panel"><div class="panel-body"><div class="world-map-toolbar"><div class="map02-map-title"><b>THIÊN HẠ</b><small data-map-coord>Ô ${selected.mapCol}, ${selected.mapRow}</small></div><select id="world-chapter" class="input" data-change="chapter" aria-label="Đi vùng">${chapterNames.map((name,i)=>`<option value="${i+1}" ${selected.chapter===i+1?'selected':''} ${i+1>unlocked?'disabled':''}>${name}${i+1>unlocked?' · chưa mở':''}</option>`).join('')}</select><select class="input" data-map-filter aria-label="Loại mục tiêu">${[['all','Tất cả'],['Danh thành','Danh thành'],['Dã địa','Dã địa'],['Tiên sơn','Tiên Sơn'],['Boss chiến dịch','Boss']].map(([id,name])=>`<option value="${id}" ${filter===id?'selected':''}>${name}</option>`).join('')}</select><select class="input" data-map-search aria-label="Tìm mục tiêu"><option value="">Tìm địa điểm…</option>${choices.map(n=>`<option value="${n.id}">${esc(n.name)}${n.chapter>unlocked?' · chưa mở':''}</option>`).join('')}</select><div class="world-zoom-controls">${button('mapGrid',uiState.mapGrid!==true?'Hiện lưới':'Ẩn lưới',false,'button ghost small','aria-label="Bật tắt lưới ô đất"')}${button('mapManageLand','Lãnh thổ',false,'button ghost small')}${button('mapManageSociety','Quân tình',false,'button ghost small')}${button('mapZoomOut','−',false,'button ghost small','aria-label="Thu nhỏ bản đồ"')}${button('mapReset','Về mục tiêu',false,'button ghost small')}${button('mapZoomIn','+',false,'button ghost small','aria-label="Phóng to bản đồ"')}</div></div><div class="world-map" data-world-map><div class="world-map-content ${MAP02_TILES.length?'map02-active':''}" style="width:${MAP02_WORLD.width}px;height:${MAP02_WORLD.height}px">${map02Terrain(MAP02_TILES,path=>esc(assetUrl(path)),chapter,nodes,(col,row)=>territoryAt(col,row,state))||''}${strategy}${grid}${route}${ownMarkers}${pins}${shrinePins}${capitalMarker}${marker}${hover}</div>${minimap}${terrainPicker}${threatBadge}<div class="world-map-pan-hint">Kéo địa đồ · cuộn thu phóng · bấm ô đất</div></div></div></section><aside class="map-side"><button class="map02-inspector-close" data-action="mapClose" aria-label="Đóng thông tin">×</button>${land.specialMountain?shrineInfo:picked?emptyInfo:target}${!picked&&!land.isBoss?landInfo:''}${regionLocked&&!picked?'<div class="map02-locked-note">Vùng chưa mở · xem địa hình, chưa thể xuất chinh.</div>':''}${activeMarch?'<div class="map02-march-mini queue-card"><b>Đang hành quân</b><span>'+esc(activeMarchNode?.name||activeMarch.nodeId)+'</span></div>':''}</aside>${uiState.mapInspector===false?button('mapOpen','Thông tin mục tiêu',false,'button map02-open-inspector'):''}</div>`;
+  const threatSymbol=threatSite?(()=>{const [x,y]=pos(threatSite);return '<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#b54b3b" stroke="#ffe2a3" stroke-width=".4"/>';})():'';
+  const mapLegend='<div class="map02-mini-legend"><span><i class="own"></i>Đất ta</span><span><i class="city"></i>Danh thành</span><span><i class="shrine"></i>Tiên Sơn</span>'+(threatSite?'<span><i class="threat"></i>Quân địch</span>':'')+'</div>';
+  const strategy='<svg class="map02-strategy-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+'<defs>'+reliefDefs+'</defs>'+strategicBody('map02-over')+'<g class="map02-relief" opacity=".76">'+reliefArt+'</g>'+primaryNodes.map(n=>markerArt(n,.65)).join('')+shrines.map(n=>markerArt(n,.48)).join('')+capitalSymbol+regionLabels+focusSymbol+threatSymbol+'</svg>';
+  const minimap='<div class="map02-minimap" aria-label="Bản đồ nhỏ"><svg viewBox="0 0 100 100" preserveAspectRatio="none" data-map-minimap aria-label="Bấm để chuyển camera"><rect width="100" height="100" fill="#355d60"/>'+strategicBody('map02-mini')+primaryNodes.map(n=>markerArt(n,.7)).join('')+shrines.map(n=>markerArt(n,.5)).join('')+capitalSymbol+focusSymbol+threatSymbol+'<rect class="map02-mini-frame" x="0" y="0" width="20" height="20" fill="none" stroke="#fff3c5" stroke-width="1.25"/></svg>'+mapLegend+button('mapOverview','Toàn cảnh',false,'button small')+'</div>';
+  return `<div class="world-layout r3-world map02-r4" data-world-pane="${uiState.worldPane==='target'?'target':'map'}" data-inspector="${uiState.mapInspector===false?'closed':'open'}"><nav class="r3-mobile-map-tabs"><button data-world-pane-choice="map">Địa đồ</button><button data-world-pane-choice="target">Mục tiêu</button></nav><section class="panel world-screen-panel"><div class="panel-body"><div class="world-map-toolbar"><div class="map02-map-title"><b>Thiên hạ</b><small data-map-coord>Ô ${selected.mapCol}, ${selected.mapRow}</small></div><select id="world-chapter" class="input" data-change="chapter" aria-label="Đi vùng">${chapterNames.map((name,i)=>`<option value="${i+1}" ${selected.chapter===i+1?'selected':''} ${i+1>unlocked?'disabled':''}>${name}${i+1>unlocked?' · chưa mở':''}</option>`).join('')}</select><select class="input" data-map-filter aria-label="Loại mục tiêu">${[['all','Tất cả'],['Danh thành','Danh thành'],['Dã địa','Dã địa'],['Tiên sơn','Tiên Sơn'],['Boss chiến dịch','Boss']].map(([id,name])=>`<option value="${id}" ${filter===id?'selected':''}>${name}</option>`).join('')}</select><select class="input" data-map-search aria-label="Tìm mục tiêu"><option value="">Tìm địa điểm…</option>${choices.map(n=>`<option value="${n.id}">${esc(n.name)}${n.chapter>unlocked?' · chưa mở':''}</option>`).join('')}</select><div class="world-zoom-controls">${button('mapGrid',uiState.mapGrid!==true?'Hiện lưới':'Ẩn lưới',false,'button ghost small','aria-label="Bật tắt lưới ô đất"')}${button('mapManageLand','Lãnh thổ '+territoryCount(state)+'/'+territoryCapacity(state),false,'button ghost small')}${button('mapManageSociety','Quân tình',false,'button ghost small')}${button('mapZoomOut','−',false,'button ghost small','aria-label="Thu nhỏ bản đồ"')}${button('mapReset','Về mục tiêu',false,'button ghost small')}${button('mapZoomIn','+',false,'button ghost small','aria-label="Phóng to bản đồ"')}</div></div><div class="world-map" data-world-map><div class="world-map-content ${MAP02_TILES.length?'map02-active':''}" style="width:${MAP02_WORLD.width}px;height:${MAP02_WORLD.height}px">${map02Terrain(MAP02_TILES,path=>esc(assetUrl(path)),chapter,nodes,(col,row)=>territoryAt(col,row,state))||''}${strategy}${grid}${route}${ownMarkers}${pins}${shrinePins}${capitalMarker}${marker}${hover}</div>${minimap}${terrainPicker}${threatBadge}<div class="world-map-pan-hint">Kéo địa đồ · cuộn thu phóng · bấm ô đất</div></div></div></section><aside class="map-side"><div class="map02-inspector-heading">Quân cơ địa đồ</div><button class="map02-inspector-close" data-action="mapClose" aria-label="Đóng thông tin">×</button>${land.specialMountain?shrineInfo:picked?emptyInfo:target}${!picked&&!land.isBoss?landInfo:''}${regionLocked&&!picked?'<div class="map02-locked-note">Vùng chưa mở · xem địa hình, chưa thể xuất chinh.</div>':''}${activeMarch?'<div class="map02-march-mini queue-card"><b>Đang hành quân</b><span>'+esc(activeMarchNode?.name||activeMarch.nodeId)+'</span></div>':''}</aside>${uiState.mapInspector===false?button('mapOpen','Thông tin mục tiêu',false,'button map02-open-inspector'):''}</div>`;
 
 }
 
@@ -9113,7 +9214,7 @@ document.body.addEventListener('click', async event => {
       return;
     }
     case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
-    case 'territoryHome':uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;renderCurrent();return;
+    case 'territoryHome':uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;renderCurrent();return;
     case 'territoryScout':case 'territoryAbandon':return perform(action,{nodeId:button.dataset.node});
     case 'territoryGarrison':case 'territoryRecall':return perform(action,{nodeId:button.dataset.node,troopId:document.querySelector('#territory-unit')?.value,count:Number(document.querySelector('#territory-count')?.value)||0});
     case 'territoryRaid':case 'territoryCapture':return perform('march',{nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',troopId:document.querySelector('#territory-unit')?.value||document.querySelector('#march-unit')?.value,count:Number(document.querySelector('#territory-count')?.value||document.querySelector('#march-count')?.value)||0,combatMode:'auto'});

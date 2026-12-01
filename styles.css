@@ -2438,3 +2438,96 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-ledger-empty b{font-size:17px}
 .map02-ledger-empty p{margin:6px 0 14px;font-size:13px}
 .map02-defense-log{border-top:1px solid #ac976b;padding:7px 4px}
+
+/* R8.2 — Dacky bronze/lacquer design tokens, derived from approved B16 barracks.
+   Scope to these two scenes; combat stays owned by the combat branch. */
+.b16-barracks,.map02-r4{
+ --dk-panel:linear-gradient(145deg,#443126,#251b16);
+ --dk-inset:linear-gradient(120deg,#392b22,#281f19);
+ --dk-bronze:#9d7d54;--dk-rule:#80603e;--dk-title:#ffdf9c;
+ --dk-text:#f1d6a0;--dk-muted:#d1b990;
+ --dk-action:linear-gradient(115deg,#b8843b,#ffe5a1 40%,#e5b85e 75%,#b17b31);
+ --dk-heading:Georgia,"Times New Roman",serif;
+}
+.b16-barracks .b9-inspect{background:var(--dk-inset)}
+.b16-barracks .b9-primary{background:var(--dk-action)}
+.b16-barracks .b9-unit-head h2{color:var(--dk-title)}
+.r3-world.map02-r4{border-color:var(--dk-bronze);border-radius:3px;background:#35271f}
+body.hud-ready:has(.map02-r4) #page-heading{display:none}
+body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
+.r3-world.map02-r4 .world-map-toolbar,.map02-r4 .map02-terrain-dock,.map02-r4 .map02-minimap{
+ background:var(--dk-panel);border-color:var(--dk-bronze);color:var(--dk-text);border-radius:3px
+}
+.map02-r4 .world-map-toolbar{min-height:40px;gap:5px;padding:4px 8px}
+.map02-r4 .map02-map-title{padding-right:9px}
+.map02-r4 .map02-map-title b{font:700 italic 21px/1 var(--dk-heading);color:var(--dk-title);letter-spacing:0}
+.map02-r4 .map02-map-title small{color:var(--dk-muted)}
+.map02-r4 .world-map-toolbar .input,.map02-r4 .map-side .input,.map02-r4 .map02-management .input,.map02-r4 .map02-level-search .input{
+ background:#261b15;color:var(--dk-text);border:1px solid var(--dk-bronze);border-radius:2px
+}
+.map02-r4 .button,.map02-r4 .map02-management .button,.map02-r4 .map-side .button{
+ background:var(--dk-inset);border:1px solid var(--dk-bronze);color:var(--dk-text);
+ border-radius:2px;font-weight:600;box-shadow:inset 0 0 0 1px #60462d48
+}
+.map02-r4 .button:hover:not(:disabled),.map02-r4 .map02-type:hover{border-color:#ffe6a9;filter:brightness(1.12)}
+.map02-r4 .button:focus-visible,.map02-r4 .map02-type:focus-visible,.map02-r4 .input:focus-visible{outline:2px solid #ffe6a9;outline-offset:1px}
+.map02-r4 .button:disabled{opacity:.48}
+.map02-r4 .map-side .button:not(.ghost),.map02-r4 [data-action="mapFindLand"],.map02-r4 [data-action="mapOverview"],.map02-r4 [data-action="mapOpen"],.map02-r4 [data-action="mapLandFocus"]{
+ background:var(--dk-action);color:#342113;border:1px solid #e5c788;text-shadow:none;font-weight:700
+}
+.r3-world.map02-r4 .map-side,.r3-world.map02-r4 .map-side:has(.map02-land-info){
+ background:var(--dk-panel);border:1px solid var(--dk-bronze);border-radius:3px;color:var(--dk-text);
+ box-shadow:inset 0 0 0 2px #211713,0 5px 15px #20150fb3;top:47px;bottom:auto;
+ width:300px;max-height:calc(100% - 58px);padding:8px;gap:4px;
+}
+.map02-r4 .map02-inspector-heading{padding:1px 22px 5px 2px;border-bottom:1px solid var(--dk-rule);color:var(--dk-title);font:700 14px/1.1 var(--dk-heading)}
+.map02-r4 .map02-inspector-close{background:#241911;color:var(--dk-title);border:1px solid var(--dk-bronze);border-radius:2px;right:7px;top:6px}
+.map02-r4 .map-side .target-card{color:var(--dk-text);padding:4px 2px}
+.map02-r4 .map-side .target-card .target-kind,.map02-r4 .map-side .tiny,.map02-r4 .map-side .muted,.map02-r4 .map-side .field label,.map02-r4 .map-side .field-row label{color:var(--dk-muted);font-size:11px}
+.map02-r4 .map-side .target-name,.map02-r4 .map02-terrain-title h2,.map02-r4 .map02-shrine-card .map02-terrain-title h2{font:700 22px/1.12 var(--dk-heading);color:var(--dk-title)}
+.map02-r4 .map02-terrain-title{min-height:49px;gap:8px;padding:4px 0}
+.map02-r4 .map02-terrain-title img{width:79px;height:53px;object-fit:contain;filter:drop-shadow(0 2px 2px #100b07b0)}
+.map02-r4 .map02-shrine-card .map02-terrain-title img{width:84px;height:78px}
+.map02-r4 .map02-empty-preview{flex:none;width:64px;height:48px;border-radius:3px}
+.map02-r4 .map-side .target-stats,.map02-r4 .map-side .recon-intel,.map02-r4 .map-side .map02-land-info{
+ background:#2319128c;border:1px solid var(--dk-rule);border-radius:2px;color:var(--dk-text);padding:5px
+}
+.map02-r4 .map-side .target-stat b,.map02-r4 .map-side .target-stat small,.map02-r4 .map-side .recon-intel b,.map02-r4 .map-side .recon-intel span{color:var(--dk-text)}
+.map02-r4 .map-side .map02-land-head{color:#b9db98;border-bottom:1px solid var(--dk-rule);padding-bottom:4px;letter-spacing:.03em}
+.map02-r4 .map-side .map02-land-head span{color:var(--dk-muted)}
+.map02-r4 .map02-field-label{display:grid;grid-template-columns:1fr 70px;font-size:10px;color:var(--dk-muted);gap:4px;padding:4px 0 2px}
+.map02-r4 .map02-land-army{grid-template-columns:minmax(0,1fr) 70px;gap:4px}
+.map02-r4 .map02-land-actions{gap:4px;margin-top:4px}
+.map02-r4 .map-side .map02-land-actions .button{min-height:29px;white-space:normal;line-height:1.1}
+.map02-r4 .map-side .map02-land-info .tiny,.map02-r4 .map02-shrine-progress,.map02-r4 .map02-shrine-card .map02-shrine-description{color:var(--dk-text)}
+.map02-r4 .map02-shrine-progress progress{accent-color:#d9b474}
+.map02-r4 .map-side .map02-march-mini{background:#2c2018;color:var(--dk-text);border:1px solid var(--dk-rule)}
+.map02-r4 .map02-terrain-dock{gap:8px;padding:5px 8px}
+.map02-r4 .map02-type{border:1px solid transparent;border-radius:2px;padding:3px 4px;color:var(--dk-text)}
+.map02-r4 .map02-type.active{background:linear-gradient(145deg,#61442a,#302118);border-color:#ffe6a9;box-shadow:inset 0 0 0 1px #b98337,0 0 7px #ffce6f66}
+.map02-r4 .map02-type-art{background:var(--dk-inset);border-color:var(--dk-bronze);border-radius:3px;width:46px;height:36px}
+.map02-r4 .map02-type-art img{width:43px;height:32px}
+.map02-r4 .map02-type b{font:700 11px/1.1 var(--dk-heading);color:var(--dk-text)}
+.map02-r4 .map02-mini-legend{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px 1px;color:var(--dk-muted);font-size:9px}
+.map02-mini-legend span{display:flex;align-items:center;gap:3px}
+.map02-mini-legend i{width:7px;height:7px;background:#f3d987;border-radius:1px;border:1px solid #e2c79a}
+.map02-mini-legend i.city{background:#b48c66}.map02-mini-legend i.shrine{background:#d3b9e3}.map02-mini-legend i.threat{background:#b54b3b}
+.map02-r4 .world-map:has(.map02-active[data-detail="overview"]){background:radial-gradient(ellipse at center,#476e70,#263e40 78%)}
+.map02-active[data-detail="overview"] .map02-ground{opacity:0}
+.map02-strategy-layer{filter:drop-shadow(0 2px 5px #182d2c99)}
+.map02-r4 .map02-management,.map02-r4 .map02-management:has(.map02-land-ledger){
+ background:var(--dk-panel);color:var(--dk-text);border:1px solid var(--dk-bronze);border-radius:3px;box-shadow:inset 0 0 0 2px #251b16,0 6px 18px #120c09b3
+}
+.map02-r4 .map02-management>header,.map02-r4 .map02-management:has(.map02-land-ledger)>header{background:var(--dk-inset);color:var(--dk-title);border-color:var(--dk-bronze);font:700 18px/1.1 var(--dk-heading)}
+.map02-r4 .map02-management>nav{background:#302219;border-color:var(--dk-rule)}
+.map02-r4 .map02-management .panel,.map02-r4 .map02-management .hint,.map02-r4 .map02-management .r4-garrison{background:var(--dk-inset);color:var(--dk-text);border-color:var(--dk-rule)}
+.map02-r4 .map02-management .panel-title,.map02-r4 .map02-management .panel-title b,.map02-r4 .map02-management h4{color:var(--dk-title)}
+.map02-r4 .map02-management .tiny,.map02-r4 .map02-management .muted,.map02-r4 .map02-management small{color:var(--dk-muted)}
+.map02-r4 .map02-land-ledger,.map02-r4 .map02-ledger-empty,.map02-r4 .map02-defense-log{color:var(--dk-text)}
+.map02-r4 .map02-land-summary{background:var(--dk-inset);border:1px solid var(--dk-bronze);color:var(--dk-title)}
+.map02-r4 .map02-land-row{background:#251a14;border-color:var(--dk-rule)}
+.map02-r4 .map02-land-row:nth-child(even){background:#473326}
+.map02-r4 .map02-ledger-empty b{font:700 20px var(--dk-heading);color:var(--dk-title)}
+.map02-r4 .map02-defense-log{border-color:var(--dk-rule)}
+@media(max-width:1000px){.map02-r4 .map02-minimap{width:110px}.map02-r4 .map02-mini-legend{font-size:8px}.map02-r4 .map02-type-art{width:34px;height:29px}.map02-r4 .map02-type-art img{width:34px;height:25px}.map02-r4 .map02-type b{font-size:9px}.map02-r4 .map02-type{padding:2px}}
+@media(max-height:480px){.map02-r4 .map02-mini-legend{display:none}.map02-r4 .map02-minimap{width:80px}.map02-r4 .world-map-toolbar{min-height:28px;padding:2px}.map02-r4 .map02-map-title b{font-size:15px}.r3-world.map02-r4[data-world-pane="target"] .map-side{top:33px;width:240px;max-height:calc(100% - 38px)}}
