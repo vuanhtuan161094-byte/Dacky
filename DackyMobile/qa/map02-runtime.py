@@ -42,6 +42,9 @@ with sync_playwright() as p:
     # Verify the actual structure footprint centre, not just the node coordinates.
     anchor=page.evaluate("""()=>{const n=document.querySelector('.map-node.selected'),f=n.querySelector('.map02-node-foot'),i=n.querySelector('img'),content=n.closest('.world-map-content'),cr=content.getBoundingClientRect(),fr=f.getBoundingClientRect(),ir=i.getBoundingClientRect(),z=cr.width/4320;return {dx:Math.abs((fr.left+fr.width/2-cr.left)/z-Number(n.dataset.mapX)),dy:Math.abs((fr.top+fr.height/2-cr.top)/z-Number(n.dataset.mapY)),w:fr.width/z,h:fr.height/z,base:(ir.bottom-fr.top)/z}}""")
     assert anchor["dx"]<1 and anchor["dy"]<1 and abs(anchor["w"]-120)<1 and abs(anchor["h"]-72)<1 and 36<=anchor["base"]<=60,anchor
+    # Shared bronze palette is read from the live map, not a static mockup.
+    assert page.locator('.map02-r4').evaluate("(el)=>getComputedStyle(el).getPropertyValue('--dk-title').trim()")=='#ffdf9c'
+    assert page.locator('.map-side [data-action="march"]').is_visible()
     page.screenshot(path=str(out/"02-selected.png"))
     page.locator('[data-action="mapClose"]').click()
     page.locator('.map-node[data-node="node-002"]').click()
@@ -80,6 +83,8 @@ with sync_playwright() as p:
     assert page.locator('.map02-strategy-layer').is_visible()
     assert page.locator('.map02-strategy-layer ellipse').count()==144
     assert page.locator('.map02-strategy-layer text').count()==8
+    assert page.locator('.map02-relief use').count()>0
+    assert page.locator('.map02-mini-legend').is_visible()
     page.screenshot(path=str(out/"16-edge-overview.png"))
     page.locator('[data-action="mapManageLand"]').first.click()
     assert page.locator('.map02-land-ledger').is_visible()
@@ -140,6 +145,9 @@ with sync_playwright() as p:
     cp.locator('.map02-route').wait_for()
     cp.locator('[data-owned-cell="'+land_id+'"]').wait_for(state="attached",timeout=90000)
     assert 'LÃNH THỔ CỦA TA' in cp.locator('.map02-empty-info').inner_text()
+    panel=cp.locator('.map-side').bounding_box()
+    action=cp.locator('.map02-empty-info [data-action="territoryGarrison"]').bounding_box()
+    assert panel and action and action['y']+action['height']<=panel['y']+panel['height']+1,(panel,action)
     cp.screenshot(path=str(out/"10-territory-captured.png"))
     cp.locator('#territory-count').fill("10")
     cp.locator('[data-action="territoryGarrison"]').click()
