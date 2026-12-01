@@ -77,7 +77,12 @@ with sync_playwright() as p:
     ready(page)
     page.locator('[data-action="mapClose"]').click()
     page.locator('[data-action="mapOverview"]').click()
+    assert page.locator('.map02-strategy-layer').is_visible()
     page.screenshot(path=str(out/"16-edge-overview.png"))
+    page.locator('[data-action="mapManageLand"]').first.click()
+    assert page.locator('.map02-land-ledger').is_visible()
+    page.screenshot(path=str(out/"17-territory-ledger.png"))
+    page.locator('[data-action="mapManageClose"]').click()
     page.locator('[data-map-search]').select_option('node-014')
     ready(page)
     # Real pointer interaction on an unoccupied terrain cell.

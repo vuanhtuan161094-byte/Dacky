@@ -47,6 +47,25 @@ for role in ("flat","forest","hill","mount","bog","lake","wonderland"):
         tiles.append(dict(role="object-"+role,season="all",index=0,path="./assets/map02/"+name,width=im.width,height=im.height))
         manifest.append(dict(source=url,source_sha256=hashlib.sha256(raw).hexdigest(),path="assets/map02/"+name,crop=[0,0,im.width,im.height],rights="OWNER_ATTESTED"))
     except Exception as e:raise RuntimeError("Missing required original map object: "+role) from e
+# Optional source shrine variants and representative infantry marching frames.
+for variant in ("linh","dai","dao","dong"):
+    role="elfland-"+variant;url=ORIGIN+"/flash/worldmap/"+role+".png"
+    try:
+        raw=get(url);im=Image.open(io.BytesIO(raw)).convert("RGBA")
+        if not im.getbbox():continue
+        name="object-"+role+".webp";im.save(out/name,"WEBP",lossless=True)
+        tiles.append(dict(role="object-"+role,season="all",index=0,path="./assets/map02/"+name,width=im.width,height=im.height))
+        manifest.append(dict(source=url,source_sha256=hashlib.sha256(raw).hexdigest(),path="assets/map02/"+name,crop=[0,0,im.width,im.height],rights="OWNER_ATTESTED"))
+    except Exception as e:print("optional shrine",role,str(e),flush=True)
+path=ROOT/"assets/visual/assets/battle-ng/quan/army00-run.png"
+if path.exists():
+    raw=path.read_bytes();im=Image.open(io.BytesIO(raw)).convert("RGBA")
+    if im.width%8==0:
+        w=im.width//8
+        for i in range(8):
+            frame=im.crop((i*w,0,(i+1)*w,im.height));name="march-army00-"+str(i)+".webp";frame.save(out/name,"WEBP",lossless=True)
+            tiles.append(dict(role="march-army00",season="all",index=i,path="./assets/map02/"+name,width=w,height=im.height))
+            manifest.append(dict(source=str(path.relative_to(ROOT)),source_sha256=hashlib.sha256(raw).hexdigest(),path="assets/map02/"+name,crop=[i*w,0,w,im.height],rights="OWNER_ATTESTED"))
 for season in range(4):
     assert sum(t["role"]=="ground" and t["season"]==str(season) for t in tiles)>=4
 (out/"manifest.json").write_text(json.dumps(dict(assets=manifest,metadata=meta_url,metadata_sha256=meta_sha),indent=2))

@@ -229,6 +229,9 @@ document.body.addEventListener('click', async event => {
     case 'mapGrid':uiState.mapGrid=uiState.mapGrid!==true;renderCurrent();return;
     case 'mapLandKind':uiState.mapLandKind=button.dataset.kind;uiState.mapLandLevel='';renderCurrent();return;
     case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game);if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
+    case 'mapManageLand':uiState.mapManagement='land';uiState.mapLandPage=0;renderCurrent();return;
+    case 'mapLandPage':uiState.mapLandPage=Math.max(0,Number(button.dataset.page)||0);renderCurrent();return;
+    case 'mapLandFocus':{const n=territorySite(button.dataset.node,game);if(!n)return;uiState.mapManagement=null;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageSociety':uiState.mapManagement='society';renderCurrent();return;
     case 'mapManageMagic':uiState.mapManagement='magic';renderCurrent();return;
     case 'mapManageClose':uiState.mapManagement=null;renderCurrent();return;

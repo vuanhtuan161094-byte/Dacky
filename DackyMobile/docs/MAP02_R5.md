@@ -8,3 +8,7 @@
 
 ## R6.1 terrain renewal
 Ordinary NPC cells receive deterministic random terrain and level each 24-hour period. First new save starts at generation 1; old saves retain legacy generation 0 until the next renewal. Capital, named city, campaign/event and immortal mountain targets remain anchored. Persisted snapshots protect owned and active-march cells, including guards, terrain and level. The cadence is a local default, not a live-server claim. River geography is fixed. Ordinary abandoned/scouted/raided cells may regenerate at the next renewal; no owned land is deleted.
+
+## R8 world presentation and NPC pressure
+- NPC attacks: local policy, one warning every 6 hours if ordinary territory is owned, 10 minutes to prepare. Defenders use existing V13 army runtime, no new damage formula; attack can take unguarded land. Existing city garrison and regular march flows stay intact. No multiplayer or NPC capital siege; reinforcement still uses existing direct transfer. Captured land can be lost, not reset without a resolved attack.
+- Owned land uses outline, strategic overview and minimap use actual terrain/ownership, ledger is paged. Shrine variants fetched only from known static source paths; fallback remains the original wonderland sprite. Map march is a representative infantry sprite, not yet per-troop animation. No combat renderer edits.
