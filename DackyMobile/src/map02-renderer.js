@@ -73,7 +73,7 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
   const g=kind==='water'?(ground.find(t=>t.index===6)||grass[0]):grass[Math.floor(a*grass.length)];
   base.push(use(g,p.x-TW/2-.5,p.y-TH/2-.5));
   if(kind!=='water'&&surface.length&&b<.20){const t=surface[Math.floor(hash(Math.floor(col/3),Math.floor(r/5),51)*surface.length)];const [w,h]=size(t);detail.push(use(t,p.x-w/2,p.y-h/2,'opacity=".35"'));}
-  if(!site||site.capital||site.specialMountain||occupied.has(col+','+r))continue;
+  if(!site||site.capital||site.landmarkReserved||site.specialMountain||occupied.has(col+','+r))continue;
   const t=art.get(kind==='water'?'lake':kind);
   if(t&&kind!=='veld')objects.push(use(t,p.x-TW/2,p.y-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"'));
   const n=site.level??0;

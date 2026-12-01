@@ -21,7 +21,8 @@ with sync_playwright() as p:
     assert page.evaluate("new Set([...document.querySelectorAll('.map-node')].map(n=>n.dataset.col+','+n.dataset.row)).size")==120
     shrine_count=page.locator('.map02-shrine').count()
     assert shrine_count>=24
-    assert page.locator('.map02-cell-level').count()+shrine_count==2471
+    assert page.locator('.map02-cell-level').count()+shrine_count+page.locator('.map02-campus-cell').count()==2471
+    assert page.locator('.map02-campus-cell[data-node="capital"]').count()>=1
     assert page.locator('.map02-edge-zone').count()==1
     for kind in ('flat','veld','forest','hill','mount','lake','bog'):
         assert page.locator('.map02-cell-level[data-terrain="'+kind+'"]').count()>0
@@ -68,6 +69,10 @@ with sync_playwright() as p:
     assert 'city-map005.webp' in capital.locator('img').get_attribute('src')
     assert page.locator('.map02-city-site[data-city-tier="town"]').count()>0
     page.screenshot(path=str(out/"14-capital-grounded.png"))
+    page.locator('[data-action="mapClose"]').click()
+    page.locator('.map02-campus-cell[data-node="capital"]').first.click()
+    assert 'KINH ĐÔ' in page.locator('.map02-empty-info').inner_text()
+    page.screenshot(path=str(out/"19-capital-campus.png"))
     page.locator('[data-action="mapOverview"]').click();page.wait_for_timeout(200)
     page.screenshot(path=str(out/"04-overview.png"))
     page.locator('[data-map-search]').select_option('node-014');ready(page)

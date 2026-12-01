@@ -43,6 +43,28 @@ function initShrines(s){
  }
  s.world.territoryShrines=placed;
 }
+// Fixed landmark footprint: reserve unoccupied adjacent tiles only. Existing claims,
+ // scouts, active marches and all named anchors always take precedence.
+function initLandmarkCells(s){
+ if(s.world.landmarkCells&&typeof s.world.landmarkCells==='object')return;
+ const used=new Set([...named.map(n=>keyOf(n.mapCol,n.mapRow)),keyOf(homeCell.col,homeCell.row),...Object.keys(s.world.territoryShrines||{}),...Object.keys(s.world.territory||{}),s.queues?.march?.nodeId]),reserved={};
+ const landmarks=[territoryAt(homeCell.col,homeCell.row,s),...named.filter(n=>n.mapTerrain==='city').sort((a,b)=>Number(b.isBoss)-Number(a.isBoss)||b.level-a.level),...territoryShrines(s).filter(n=>n.level>=4)];
+ for(const n of landmarks){
+  const goal=n.capital||n.isBoss?6:n.specialMountain?3:4,chosen=[n];
+  while(chosen.length<goal){
+   const candidates=[];
+   for(let row=Math.max(0,n.mapRow-3);row<=Math.min(rows-1,n.mapRow+3);row++)for(let col=Math.max(0,n.mapCol-2);col<=Math.min(cols-1,n.mapCol+2);col++){
+    const id=keyOf(col,row),p=map02CellCenter(col,row);
+    if(used.has(id)||map02CellKind(col,row,named)==='water')continue;
+    if(!chosen.some(x=>Math.abs(p.x-x.mapX)===60&&Math.abs(p.y-x.mapY)===36))continue;
+    candidates.push({id,mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,d:Math.hypot((p.x-n.mapX)/60,(p.y-n.mapY)/36)});
+   }
+   candidates.sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));
+   if(!candidates.length)break;const p=candidates[0];chosen.push(p);used.add(p.id);reserved[p.id]=n.id;
+  }
+ }
+ s.world.landmarkCells=reserved;
+}
 export function territoryAt(col,row,state=null){
  if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=cols||row<0||row>=rows)return null;
  if(col===homeCell.col&&row===homeCell.row)return {...TERRITORY_HOME,mapCol:col,mapRow:row,mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y,name:'Thành chính',kind:'Thành chính',mapTerrain:'city',level:1,chapter:1,capital:true};
@@ -51,6 +73,8 @@ export function territoryAt(col,row,state=null){
  if(cacheGeneration!==generation){cache.clear();cacheGeneration=generation;}
  const mountain=mountainBySource.get(Number(state?.world?.territoryShrines?.[id]));
  if(mountain){const p=map02CellCenter(col,row);return {id,name:mountain.name,kind:'Tiên Sơn',mapTerrain:'wonderland',level:mountain.legacyLevel,chapter:mountain.chapter||1,mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,specialMountain:true,legacySourceId:mountain.legacySourceId,floorCount:mountain.legacyFloorCount,loot:{},power:mountain.power,enemy:{formation:[]},territoryGenerated:true};}
+ const landmarkId=state?.world?.landmarkCells?.[id];
+ if(landmarkId&&!state.world.territory?.[id]&&state.queues?.march?.nodeId!==id){const p=map02CellCenter(col,row);return {id,landmarkId,landmarkReserved:true,name:'Khuôn viên công trình',kind:'Khuôn viên',mapTerrain:'flat',level:0,chapter:1,mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,loot:{}};}
  const saved=state?.world?.territory?.[id],frozen=saved&&[...ordinary,'water'].includes(saved.terrain)&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<=10&&positive(saved.guardCount,1000)>0;
  if(!frozen&&cache.has(id))return cache.get(id);
  if(!baseCache.has(id))baseCache.set(id,map02CellKind(col,row,named));
@@ -66,7 +90,7 @@ export function territoryFind(kind,level,cx,cy,exclude=null,state=null){
  let best=null,dist=Infinity;
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const n=territoryAt(col,row,state);
-  if(!n||n.capital||n.id===exclude||n.mapTerrain!==kind||level!==null&&n.level!==level||kind==='wonderland'&&Object.keys(state?.world?.territoryShrines||{}).length&&!n.specialMountain)continue;
+  if(!n||n.capital||n.landmarkReserved||n.id===exclude||n.mapTerrain!==kind||level!==null&&n.level!==level||kind==='wonderland'&&Object.keys(state?.world?.territoryShrines||{}).length&&!n.specialMountain)continue;
   const d=Math.hypot(n.mapX-cx,n.mapY-cy);if(d<dist){dist=d;best=n;}
  }
  return best;
@@ -91,6 +115,7 @@ export function normalizeTerritory(s,now,fresh=false){
  s.world??={};
  s.world.territory??={};
  initShrines(s);
+ initLandmarkCells(s);
  const epoch=positive(s.world.territoryEpoch,10000000);
  s.world.territoryEpoch=fresh?1:epoch;
  const rawNext=Number(s.world.territoryRefreshAt),next=Number.isFinite(rawNext)&&rawNext>0?Math.min(rawNext,now+TERRITORY_REFRESH_MS):now+TERRITORY_REFRESH_MS;
@@ -98,7 +123,7 @@ export function normalizeTerritory(s,now,fresh=false){
  const result={},active=s.queues?.march?.territoryOrder?s.queues.march.nodeId:null;
  const records={...s.world.territory};if(active&&!records[active])records[active]={};
  for(const [id,r] of Object.entries(records)){
-  const site=territorySite(id,s);if(!site||site.capital||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
+  const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
   const owned=!!r.owned||!!s.world.captures?.includes(id);
   if(elapsed&&site.territoryGenerated&&!owned&&id!==active)continue;
   const max=territoryView(s,site,now).stockMax;
@@ -113,7 +138,7 @@ export function normalizeTerritory(s,now,fresh=false){
 export function territoryProduction(s){const out={};for(const [id,r] of Object.entries(s.world?.territory||{})){if(!r.owned)continue;const site=territorySite(id,s);if(!site)continue;const v=territoryView(s,site);out[v.resource]=(out[v.resource]||0)+v.production;}return out;}
 export function territoryDistance(site){return Math.hypot((site.mapX-TERRITORY_HOME.x)/120,(site.mapY-TERRITORY_HOME.y)/72);}
 export function validateTerritoryOrder(s,id,mode,now,unlocked){
- const site=territorySite(id,s);if(!site||site.capital||site.specialMountain||site.isBoss)throw Error('Mục tiêu có quy tắc riêng hoặc không hợp lệ.');
+ const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss)throw Error('Mục tiêu có quy tắc riêng hoặc không hợp lệ.');
  if(!['raid','capture'].includes(mode))throw Error('Mệnh lệnh lãnh thổ không hợp lệ.');
  if(site.chapter>unlocked)throw Error('Khu vực chiến dịch chưa mở.');
  const v=territoryView(s,site,now);if(v.owned)throw Error('Đây là lãnh thổ của bạn.');
@@ -123,7 +148,7 @@ export function validateTerritoryOrder(s,id,mode,now,unlocked){
 }
 export function territoryCombatNode(s,q){
  if(!q?.territoryOrder)return null;
- const site=territorySite(q.nodeId,s);if(!site||site.capital||site.specialMountain||site.isBoss)throw Error('INVALID_TERRITORY_TARGET');
+ const site=territorySite(q.nodeId,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss)throw Error('INVALID_TERRITORY_TARGET');
  const v=territoryView(s,site,q.startAt);
  return {...site,loot:q.territoryOrder==='raid'?{[v.resource]:v.stock}:{},isBoss:false};
 }
@@ -136,7 +161,7 @@ export function settleTerritory(s,q,node,victory,now){
  s.world.territory[node.id]=r;
 }
 export function territoryLocalAction(s,a,now,unlocked,debit){
- const site=territorySite(a.nodeId,s);if(!site||site.capital||site.specialMountain||site.isBoss)throw Error('Ô đất không hợp lệ.');
+ const site=territorySite(a.nodeId,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss)throw Error('Ô đất không hợp lệ.');
  if(site.chapter>unlocked)throw Error('Khu vực chưa mở.');
  const v=territoryView(s,site,now),r=s.world.territory[site.id]||{owned:false,scouted:false,garrison:{}};
  if(s.queues.march?.nodeId===site.id)throw Error('Đang có quân hành quân tới ô này.');

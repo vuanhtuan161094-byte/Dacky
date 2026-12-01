@@ -2584,3 +2584,13 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 .map02-r4 .map02-terrain-dock .map02-type-art{width:48px;height:36px}
 .map02-r4 .map02-terrain-dock .map02-type b{font-size:11px}
 @media(max-width:1000px){.map02-r4 .map02-terrain-dock .map02-type{min-width:36px}.map02-r4 .map02-terrain-dock .map02-type-art{width:33px;height:29px}.map02-r4 .map02-terrain-dock .map02-type b{font-size:9px}}
+
+/* R8.4 landmark campuses occupy real reserved adjacent cells, with one canonical anchor. */
+.map02-campus-cell{position:absolute;width:120px;height:72px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;background:radial-gradient(ellipse,#b8a77955,#776e4230 70%,transparent);z-index:2;cursor:pointer;padding:0}
+.map02-campus-cell:hover{background:#d8c58b66}
+.map02-active[data-detail="overview"] .map02-campus-cell{display:none}
+.r3-world.map02-r4 .map02-active .map02-city-site>img,.r3-world.map02-r4 .map02-active .map02-city-site.selected>img,.r3-world.map02-r4 .map02-active .map02-city-site:hover>img{width:calc(112px * var(--landmark-scale,1));height:calc(84px * var(--landmark-scale,1));bottom:16px}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="fortress"]>img{width:calc(120px * var(--landmark-scale,1));height:calc(95px * var(--landmark-scale,1))}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"]>img,.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="imperial"]>img{width:calc(120px * var(--landmark-scale,1));height:calc(110px * var(--landmark-scale,1))}
+.r3-world.map02-r4 .map02-active .map02-shrine>img{width:calc(106px * var(--landmark-scale,1));height:calc(108px * var(--landmark-scale,1))}
+.r3-world.map02-r4 .map02-active .map02-city-site .map-node-name{max-width:210px;font-size:14px}
