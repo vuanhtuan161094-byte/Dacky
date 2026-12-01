@@ -231,6 +231,7 @@ document.body.addEventListener('click', async event => {
     case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game);if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageLand':uiState.mapManagement='land';uiState.mapLandPage=0;renderCurrent();return;
     case 'mapLandPage':uiState.mapLandPage=Math.max(0,Number(button.dataset.page)||0);renderCurrent();return;
+    case 'mapLandmarkFocus':{const n=territorySite(button.dataset.node,game);if(!n)return;uiState.mapManagement=null;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;if(n.capital||n.specialMountain){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapLandFocus':{const n=territorySite(button.dataset.node,game);if(!n)return;uiState.mapManagement=null;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageSociety':uiState.mapManagement='society';renderCurrent();return;
     case 'mapManageMagic':uiState.mapManagement='magic';renderCurrent();return;
@@ -430,7 +431,7 @@ document.body.addEventListener('pointermove',event=>{
 const endWorldDrag=event=>{
  if(!worldDrag||event.pointerId!==worldDrag.pointerId)return;const d=worldDrag;worldDrag=null;d.viewport.classList.remove('is-panning');if(event.type==='pointercancel'||d.moved)return;
  const rect=d.viewport.getBoundingClientRect(),z=uiState.mapZoom||.85,cell=map02PickCell(uiState.mapCenterX+(event.clientX-rect.left-rect.width/2)/z,uiState.mapCenterY+(event.clientY-rect.top-rect.height/2)/z);if(!cell)return;
- const n=map02Nodes.find(n=>n.mapCol===cell.col&&n.mapRow===cell.row);if(n){uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}else uiState.mapTile=cell;uiState.mapInspector=true;renderCurrent();
+ const reserved=territoryAt(cell.col,cell.row,game);if(reserved?.landmarkReserved){const a=territorySite(reserved.landmarkId,game);if(a){if(a.capital||a.specialMountain){uiState.mapTile={col:a.mapCol,row:a.mapRow,x:a.mapX,y:a.mapY};}else{uiState.nodeId=a.id;uiState.chapter=a.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();}return;}const n=map02Nodes.find(n=>n.mapCol===cell.col&&n.mapRow===cell.row);if(n){uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}else uiState.mapTile=cell;uiState.mapInspector=true;renderCurrent();
 };
 document.body.addEventListener('pointerup',endWorldDrag);document.body.addEventListener('pointercancel',endWorldDrag);
 document.body.addEventListener('wheel',event=>{
