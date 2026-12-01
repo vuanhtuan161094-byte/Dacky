@@ -1,12 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {territoryAt,territorySite,territoryView,territoryCapacity,territoryCount,TERRITORY_HOME,settleTerritory,territoryProduction,validateTerritoryOrder,TERRITORY_REFRESH_MS} from '../src/territory-r5.js';
+import {territoryAt,territorySite,territoryView,territoryCapacity,territoryCount,TERRITORY_HOME,settleTerritory,territoryProduction,validateTerritoryOrder,TERRITORY_REFRESH_MS,territoryShrines} from '../src/territory-r5.js';
 import {createNewGame,doAction,advance,migrateSave,productionPerHour} from '../src/engine.js';
 const T=1700000000000;
 test('all 2592 cells resolve uniquely; old IDs preserved',()=>{
  const ids=new Set();for(let y=0;y<72;y++)for(let x=0;x<36;x++){const n=territoryAt(x,y);assert(n);assert(!ids.has(n.id));ids.add(n.id);assert.equal(territorySite(n.id).id,n.id);}
  assert.equal(ids.size,2592);assert.equal(territoryAt(-1,0),null);assert.equal(territorySite('land-999-999'),null);assert.equal(territorySite('capital').capital,true);
 });
-const nearby=(state)=>{for(let d=1;d<8;d++)for(const [x,y] of [[TERRITORY_HOME.col+d,TERRITORY_HOME.row],[TERRITORY_HOME.col,TERRITORY_HOME.row+d]]){const n=territoryAt(x,y,state);if(n?.territoryGenerated)return n;}throw Error('no site');};
+const nearby=(state)=>{for(let d=1;d<8;d++)for(const [x,y] of [[TERRITORY_HOME.col+d,TERRITORY_HOME.row],[TERRITORY_HOME.col,TERRITORY_HOME.row+d]]){const n=territoryAt(x,y,state);if(n?.territoryGenerated&&!n.specialMountain)return n;}throw Error('no site');};
 test('scout, real V13 capture and raid march migrate without changing campaign IDs',()=>{
  let s=createNewGame('R5',T);const n=nearby(s),troopId=Object.keys(s.army)[0];s.army[troopId]=30000;
  s=doAction(s,{type:'territoryScout',nodeId:n.id},T+10);assert(territoryView(s,n).scouted);
@@ -21,14 +21,14 @@ test('scout, real V13 capture and raid march migrate without changing campaign I
  assert.equal(s.reports[0].territoryOrder,'raid');assert.equal(s.reports[0].victory,true);assert(!territoryView(s,n).owned);assert.equal(territoryView(s,n).stock,0);assert.throws(()=>validateTerritoryOrder(s,n.id,'raid',s.lastTickAt,1));
 });
 test('capacity, ownership and abandon invariant',()=>{
- const s=createNewGame('cap',T);let sites=[];for(let y=0;y<72&&sites.length<territoryCapacity(s)+1;y++)for(let x=0;x<36&&sites.length<territoryCapacity(s)+1;x++){const n=territoryAt(x,y,s);if(n.territoryGenerated)sites.push(n);}
+ const s=createNewGame('cap',T);let sites=[];for(let y=0;y<72&&sites.length<territoryCapacity(s)+1;y++)for(let x=0;x<36&&sites.length<territoryCapacity(s)+1;x++){const n=territoryAt(x,y,s);if(n.territoryGenerated&&!n.specialMountain)sites.push(n);}
  for(const n of sites.slice(0,-1))settleTerritory(s,{territoryOrder:'capture'},n,true,T);
  assert.equal(territoryCount(s),territoryCapacity(s));assert.throws(()=>validateTerritoryOrder(s,sites.at(-1).id,'capture',T,1));assert.throws(()=>validateTerritoryOrder(s,sites[0].id,'raid',T,1));
 });
 
 test('daily renewal changes unowned terrain but preserves occupied and marching sites across save migration',()=>{
  let s=createNewGame('Renewal',T),sites=[];
- for(let y=0;y<72&&sites.length<25;y++)for(let x=0;x<36&&sites.length<25;x++){const n=territoryAt(x,y,s);if(n.territoryGenerated)sites.push(n);}
+ for(let y=0;y<72&&sites.length<25;y++)for(let x=0;x<36&&sites.length<25;x++){const n=territoryAt(x,y,s);if(n.territoryGenerated&&!n.specialMountain)sites.push(n);}
  const owned=sites[0],target=sites[1],before=sites.slice(2).map(n=>[n.id,n.mapTerrain,n.level]);
  settleTerritory(s,{territoryOrder:'capture'},owned,true,T);
  const troopId=Object.keys(s.army)[0];s.army[troopId]=30000;
@@ -43,3 +43,5 @@ test('daily renewal changes unowned terrain but preserves occupied and marching 
  assert.equal(saved.world.territoryRefreshAt,refresh+TERRITORY_REFRESH_MS);
  assert.deepEqual(migrateSave(saved,refresh+2).world.territory,saved.world.territory);
 });
+
+test('source-backed shrine anchors persist across renewal and cannot be captured as ordinary land',()=>{const s=createNewGame('Shrines',T),sites=territoryShrines(s);assert(sites.length>=24);assert.equal(new Set(sites.map(n=>n.legacySourceId)).size,sites.length);const next=migrateSave(s,s.world.territoryRefreshAt+1);assert.deepEqual(territoryShrines(next).map(n=>[n.id,n.legacySourceId,n.level]),sites.map(n=>[n.id,n.legacySourceId,n.level]));assert.throws(()=>validateTerritoryOrder(next,sites[0].id,'capture',next.lastTickAt,8));});

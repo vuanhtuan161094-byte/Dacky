@@ -19,7 +19,10 @@ with sync_playwright() as p:
     nodes=page.locator('.map02-active [data-action="selectNode"]')
     assert nodes.count()==120
     assert page.evaluate("new Set([...document.querySelectorAll('.map-node')].map(n=>n.dataset.col+','+n.dataset.row)).size")==120
-    assert page.locator('.map02-cell-level').count()==2471
+    shrine_count=page.locator('.map02-shrine').count()
+    assert shrine_count>=24
+    assert page.locator('.map02-cell-level').count()+shrine_count==2471
+    assert page.locator('.map02-edge-zone').count()==1
     for kind in ('flat','veld','forest','hill','mount','lake','bog'):
         assert page.locator('.map02-cell-level[data-terrain="'+kind+'"]').count()>0
     page.screenshot(path=str(out/"01-world.png"))
@@ -62,6 +65,21 @@ with sync_playwright() as p:
     page.locator('[data-map-search]').select_option('node-014');ready(page)
     assert 'Trinh sát tiên pháp' in page.locator('.target-card').inner_text()
     page.screenshot(path=str(out/"05-tien-son.png"))
+    page.locator('[data-action="mapLandKind"][data-kind="wonderland"]').click()
+    page.locator('[data-action="mapFindLand"]').click()
+    assert page.locator('.map02-shrine-card').is_visible()
+    assert page.locator('.map02-shrine.selected').count()==1
+    page.screenshot(path=str(out/"15-tien-son-source.png"))
+    source_id=page.locator('.map02-shrine.selected').get_attribute('data-source-id')
+    page.locator('[data-action="mapShrineOpen"]').click()
+    assert page.locator('#elfland-source-select').input_value()==source_id
+    page.locator('#primary-nav [data-view="world"]').click()
+    ready(page)
+    page.locator('[data-action="mapClose"]').click()
+    page.locator('[data-action="mapOverview"]').click()
+    page.screenshot(path=str(out/"16-edge-overview.png"))
+    page.locator('[data-map-search]').select_option('node-014')
+    ready(page)
     # Real pointer interaction on an unoccupied terrain cell.
     page.locator('[data-action="mapClose"]').click()
     rect=page.locator('[data-world-map]').bounding_box()

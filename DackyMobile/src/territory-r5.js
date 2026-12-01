@@ -1,5 +1,5 @@
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
-import {WORLD_NODES,TROOPS} from './catalog.js';
+import {WORLD_NODES,TROOPS,IMMORTAL_MOUNTAINS} from './catalog.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02CellCenter,map02CellKind} from './map02-renderer.js';
 const {cols,rows}=MAP02_WORLD;
 const named=map02Layout(WORLD_NODES),namedById=new Map(named.map(n=>[n.id,n])),namedByCell=new Map(named.map(n=>[n.mapCol+','+n.mapRow,n]));
@@ -19,12 +19,38 @@ const unit=n=>mix(n)/4294967296;
 const snapshot=n=>({terrain:n.mapTerrain,level:n.level,guardCount:n.enemy.formation[0].count});
 const positive=(n,max=9999999)=>Math.min(max,Math.max(0,Math.floor(Number(n)||0)));
 const seed=(x,y)=>((Math.imul(x+17,73856093)^Math.imul(y+29,19349663))>>>0);
+const mountainBySource=new Map(IMMORTAL_MOUNTAINS.map(m=>[m.legacySourceId,m]));
+export function territoryShrines(state){return Object.keys(state?.world?.territoryShrines||{}).map(id=>territorySite(id,state)).filter(n=>n?.specialMountain);}
+function initShrines(s){
+ if(s.world.territoryShrines&&typeof s.world.territoryShrines==='object')return;
+ const placed={},used=new Set(),records=s.world.territory||{},active=s.queues?.march?.nodeId;
+ const pool=IMMORTAL_MOUNTAINS.filter(m=>m.legacyLevel>=1&&m.legacyLevel<=8).sort((a,b)=>a.legacySourceId-b.legacySourceId);
+ const tiers=[...new Set(pool.map(m=>m.legacyLevel))].sort((a,b)=>a-b);
+ // Fixed distribution per save: avoid every existing territory record and marching target.
+ // 6x6 geographic zones, each gets one source-backed shrine.
+ for(let iy=0;iy<6;iy++)for(let ix=0;ix<6;ix++){
+  const index=iy*6+ix,tx=ix*6+2+(index%2),ty=iy*12+5+(index%3),candidates=[];
+  for(let row=Math.max(1,ty-5);row<=Math.min(rows-2,ty+5);row++)for(let col=Math.max(1,tx-2);col<=Math.min(cols-2,tx+2);col++){
+   const id=keyOf(col,row),p=map02CellCenter(col,row);
+   if(records[id]||id===active||namedByCell.has(col+','+row)||col===homeCell.col&&row===homeCell.row||placed[id]||map02CellKind(col,row,named)==='water')continue;
+   if(named.some(n=>Math.abs(n.mapX-p.x)<120&&Math.abs(n.mapY-p.y)<75))continue;
+   candidates.push({id,d:Math.hypot(col-tx,(row-ty)/2)});
+  }
+  candidates.sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));
+  if(!candidates.length)continue;
+  const tier=tiers[index%tiers.length],options=pool.filter(m=>m.legacyLevel===tier&&!used.has(m.legacySourceId)),m=options[(index*11)%options.length]||pool.find(m=>!used.has(m.legacySourceId));
+  if(!m)continue;placed[candidates[0].id]=m.legacySourceId;used.add(m.legacySourceId);
+ }
+ s.world.territoryShrines=placed;
+}
 export function territoryAt(col,row,state=null){
  if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=cols||row<0||row>=rows)return null;
  if(col===homeCell.col&&row===homeCell.row)return {...TERRITORY_HOME,mapCol:col,mapRow:row,mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y,name:'Thành chính',kind:'Thành chính',mapTerrain:'city',level:1,chapter:1,capital:true};
  const known=namedByCell.get(col+','+row);if(known)return known;
  const id=keyOf(col,row),epoch=positive(state?.world?.territoryEpoch,10000000),worldSeed=epoch?Number(state?.profile?.createdAt||0)>>>0:0,generation=epoch+':'+worldSeed;
  if(cacheGeneration!==generation){cache.clear();cacheGeneration=generation;}
+ const mountain=mountainBySource.get(Number(state?.world?.territoryShrines?.[id]));
+ if(mountain){const p=map02CellCenter(col,row);return {id,name:mountain.name,kind:'Tiên Sơn',mapTerrain:'wonderland',level:mountain.legacyLevel,chapter:mountain.chapter||1,mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,specialMountain:true,legacySourceId:mountain.legacySourceId,floorCount:mountain.legacyFloorCount,loot:{},power:mountain.power,enemy:{formation:[]},territoryGenerated:true};}
  const saved=state?.world?.territory?.[id],frozen=saved&&[...ordinary,'water'].includes(saved.terrain)&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<=10&&positive(saved.guardCount,1000)>0;
  if(!frozen&&cache.has(id))return cache.get(id);
  if(!baseCache.has(id))baseCache.set(id,map02CellKind(col,row,named));
@@ -40,7 +66,7 @@ export function territoryFind(kind,level,cx,cy,exclude=null,state=null){
  let best=null,dist=Infinity;
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const n=territoryAt(col,row,state);
-  if(!n||n.capital||n.id===exclude||n.mapTerrain!==kind||level!==null&&n.level!==level)continue;
+  if(!n||n.capital||n.id===exclude||n.mapTerrain!==kind||level!==null&&n.level!==level||kind==='wonderland'&&Object.keys(state?.world?.territoryShrines||{}).length&&!n.specialMountain)continue;
   const d=Math.hypot(n.mapX-cx,n.mapY-cy);if(d<dist){dist=d;best=n;}
  }
  return best;
@@ -64,6 +90,7 @@ export function territoryView(s,site,now=s.lastTickAt||Date.now()){
 export function normalizeTerritory(s,now,fresh=false){
  s.world??={};
  s.world.territory??={};
+ initShrines(s);
  const epoch=positive(s.world.territoryEpoch,10000000);
  s.world.territoryEpoch=fresh?1:epoch;
  const rawNext=Number(s.world.territoryRefreshAt),next=Number.isFinite(rawNext)&&rawNext>0?Math.min(rawNext,now+TERRITORY_REFRESH_MS):now+TERRITORY_REFRESH_MS;
@@ -71,7 +98,7 @@ export function normalizeTerritory(s,now,fresh=false){
  const result={},active=s.queues?.march?.territoryOrder?s.queues.march.nodeId:null;
  const records={...s.world.territory};if(active&&!records[active])records[active]={};
  for(const [id,r] of Object.entries(records)){
-  const site=territorySite(id,s);if(!site||site.capital||site.isBoss||!r||typeof r!=='object')continue;
+  const site=territorySite(id,s);if(!site||site.capital||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
   const owned=!!r.owned||!!s.world.captures?.includes(id);
   if(elapsed&&site.territoryGenerated&&!owned&&id!==active)continue;
   const max=territoryView(s,site,now).stockMax;
@@ -85,7 +112,7 @@ export function normalizeTerritory(s,now,fresh=false){
 export function territoryProduction(s){const out={};for(const [id,r] of Object.entries(s.world?.territory||{})){if(!r.owned)continue;const site=territorySite(id,s);if(!site)continue;const v=territoryView(s,site);out[v.resource]=(out[v.resource]||0)+v.production;}return out;}
 export function territoryDistance(site){return Math.hypot((site.mapX-TERRITORY_HOME.x)/120,(site.mapY-TERRITORY_HOME.y)/72);}
 export function validateTerritoryOrder(s,id,mode,now,unlocked){
- const site=territorySite(id,s);if(!site||site.capital||site.isBoss)throw Error('Mục tiêu có quy tắc riêng hoặc không hợp lệ.');
+ const site=territorySite(id,s);if(!site||site.capital||site.specialMountain||site.isBoss)throw Error('Mục tiêu có quy tắc riêng hoặc không hợp lệ.');
  if(!['raid','capture'].includes(mode))throw Error('Mệnh lệnh lãnh thổ không hợp lệ.');
  if(site.chapter>unlocked)throw Error('Khu vực chiến dịch chưa mở.');
  const v=territoryView(s,site,now);if(v.owned)throw Error('Đây là lãnh thổ của bạn.');
@@ -95,7 +122,7 @@ export function validateTerritoryOrder(s,id,mode,now,unlocked){
 }
 export function territoryCombatNode(s,q){
  if(!q?.territoryOrder)return null;
- const site=territorySite(q.nodeId,s);if(!site||site.capital||site.isBoss)throw Error('INVALID_TERRITORY_TARGET');
+ const site=territorySite(q.nodeId,s);if(!site||site.capital||site.specialMountain||site.isBoss)throw Error('INVALID_TERRITORY_TARGET');
  const v=territoryView(s,site,q.startAt);
  return {...site,loot:q.territoryOrder==='raid'?{[v.resource]:v.stock}:{},isBoss:false};
 }
@@ -108,7 +135,7 @@ export function settleTerritory(s,q,node,victory,now){
  s.world.territory[node.id]=r;
 }
 export function territoryLocalAction(s,a,now,unlocked,debit){
- const site=territorySite(a.nodeId,s);if(!site||site.capital||site.isBoss)throw Error('Ô đất không hợp lệ.');
+ const site=territorySite(a.nodeId,s);if(!site||site.capital||site.specialMountain||site.isBoss)throw Error('Ô đất không hợp lệ.');
  if(site.chapter>unlocked)throw Error('Khu vực chưa mở.');
  const v=territoryView(s,site,now),r=s.world.territory[site.id]||{owned:false,scouted:false,garrison:{}};
  if(s.queues.march?.nodeId===site.id)throw Error('Đang có quân hành quân tới ô này.');

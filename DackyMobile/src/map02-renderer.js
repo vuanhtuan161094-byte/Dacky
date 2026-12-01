@@ -58,6 +58,9 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
  const key=t=>'map02-'+t.role+'-'+t.index;
  const defs=pool.map(t=>{const [w,h]=size(t);return '<image id="'+key(t)+'" href="'+url(t.path)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>'}).join('');
  const use=(t,x,y,attrs='')=>t?'<use href="#'+key(t)+'" x="'+x+'" y="'+y+'" '+attrs+'/>':'';
+ const sea=ground.find(t=>t.index===6)||grass[0],land=grass[0];
+ const edgeDefs='<pattern id="map02-sea-pattern" patternUnits="userSpaceOnUse" width="120" height="72"><use href="#'+key(sea)+'" x="0" y="0"/><use href="#'+key(sea)+'" x="-60" y="36"/><use href="#'+key(sea)+'" x="60" y="36"/></pattern><pattern id="map02-edge-pattern" patternUnits="userSpaceOnUse" width="120" height="72"><use href="#'+key(land)+'" x="0" y="0"/><use href="#'+key(land)+'" x="-60" y="36"/><use href="#'+key(land)+'" x="60" y="36"/></pattern><linearGradient id="map02-fade-x" x1="0" x2="1"><stop offset="0" stop-color="black"/><stop offset=".08" stop-color="white"/><stop offset=".92" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><linearGradient id="map02-fade-y" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="black"/><stop offset=".12" stop-color="white"/><stop offset=".88" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="map02-edge-x" maskUnits="userSpaceOnUse" x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'"><rect x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'" fill="url(#map02-fade-x)"/></mask><mask id="map02-edge-y" maskUnits="userSpaceOnUse" x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'"><rect x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'" fill="url(#map02-fade-y)"/></mask>';
+ const edge='<g class="map02-edge-zone"><rect x="-6000" y="-5000" width="'+(W+12000)+'" height="'+(H+10000)+'" fill="#35594d"/><rect x="-6000" y="-5000" width="'+(W+12000)+'" height="'+(H+10000)+'" fill="url(#map02-sea-pattern)" opacity=".82"/><g mask="url(#map02-edge-y)"><rect x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'" fill="url(#map02-edge-pattern)" mask="url(#map02-edge-x)"/></g></g>';
  const base=[],detail=[],objects=[],labels=[],occupied=new Set(nodes.map(n=>n.mapCol+','+n.mapRow)),art=new Map(pool.filter(t=>t.role.startsWith('object-')).map(t=>[t.role.slice(7),t]));
  const levelColor=n=>n===0?'#f0eee3':n<=3?'#a9d887':n<=7?'#ffdb76':'#ffab64';
  for(let r=-1;r<=ROWS;r++)for(let col=-1;col<=COLS;col++){
@@ -65,11 +68,11 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
   const g=kind==='water'?(ground.find(t=>t.index===6)||grass[0]):grass[Math.floor(a*grass.length)];
   base.push(use(g,p.x-TW/2-.5,p.y-TH/2-.5));
   if(kind!=='water'&&surface.length&&b<.20){const t=surface[Math.floor(hash(Math.floor(col/3),Math.floor(r/5),51)*surface.length)];const [w,h]=size(t);detail.push(use(t,p.x-w/2,p.y-h/2,'opacity=".35"'));}
-  if(!site||site.capital||occupied.has(col+','+r))continue;
+  if(!site||site.capital||site.specialMountain||occupied.has(col+','+r))continue;
   const t=art.get(kind==='water'?'lake':kind);
   if(t&&kind!=='veld')objects.push(use(t,p.x-TW/2,p.y-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"'));
   const n=site.level??0;
   labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="16" font-weight="800">'+n+'</text>');
  }
- return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs><rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
+ return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+edge+'<rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
 }

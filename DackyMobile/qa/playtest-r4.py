@@ -157,6 +157,7 @@ def online(p):
     action(p,'claimOnlineGift',lambda s:'5' in s['gameplay']['r4']['onlineClaims'],'[data-minutes="5"]')
 def garrison(p):
     nav(p,'world');c=next(x for x in state(p)['cities'] if not x['isCapital'])['id']
+    action(p,'mapManageSociety')
     unit=p.locator('[data-garrison-unit="'+c+'"]').input_value()
     before=state(p)['army'][unit]
     p.locator('[data-garrison-count="'+c+'"]').fill('7')
@@ -164,6 +165,7 @@ def garrison(p):
     assert state(p)['army'][unit]==before-7
     action(p,'recallGarrison',lambda s:not s['gameplay']['r4']['garrisons'].get(c),'[data-city="'+c+'"]')
     assert state(p)['army'][unit]==before
+    action(p,'mapManageClose')
 def growth(p):
     hero_tab(p,'growth')
     action(p,'ascendHero',lambda s:s['heroes'][0]['ascended'])
@@ -237,7 +239,7 @@ def run():
       ('squad weighting',lambda:(hero_tab(p,'formation'),p.locator('.v5-legacy-formation summary').click(),p.locator('[data-squad-weight]').fill('72'),tracked(p,'setSquadWeight'))),
       ('replenishment toggle',lambda:tracked(p,'setReplenish')),
       ('garrison / recall',lambda:garrison(p)),
-      ('guild daily',lambda:(nav(p,'world'),tracked(p,'claimGuildMission'))),
+      ('guild daily',lambda:(nav(p,'world'),action(p,'mapManageSociety'),tracked(p,'claimGuildMission'),action(p,'mapManageClose'))),
       ('heal wounded',lambda:(nav(p,'army'),p.locator('[data-army-tab="queue"]').click(),tracked(p,'heal'))),
       ('official promotion',lambda:official(p)),
       ('manual squad combat + settlement',lambda:battle(p,'squad')),
@@ -377,11 +379,14 @@ def run_p2():
             assert state(p)['reports'][0]['type']=='scout' or state(p)['reports'][-1]['type']=='scout'
         def diplomacy():
             nav(p,'world');click(p,'[data-action="selectNode"][data-node="'+meta['uncaptured']+'"]')
+            action(p,'mapManageSociety')
             n=len(state(p)['reports']);action(p,'diplomacy',lambda s:len(s['reports'])>n)
+            action(p,'mapManageClose')
         def strategic():
-            nav(p,'world');p.locator('#spell-target').select_option(meta['uncaptured'])
+            nav(p,'world');action(p,'mapManageSociety');action(p,'mapManageMagic');p.locator('#spell-target').select_option(meta['uncaptured'])
             old=state(p)['items'].count('mobile-good-4912')
             action(p,'strategicCast',lambda s:s['items'].count('mobile-good-4912')<old)
+            action(p,'mapManageClose')
         def city_level():
             nav(p,'city');c=meta['city'];lv=next(x['level'] for x in state(p)['cities'] if x['id']==c)
             drawer=p.locator('.city-management-drawer')
@@ -427,7 +432,7 @@ def run_p2():
           ('build and demolish extra plot',plot),('set tax and labor',city_admin),
           *[(a,lambda a=a:city_action(a)) for a in ['bless','sacrifice','settlePopulation','disciplineLabor','relieveLabor','collectLaborTaxes','worldChat']],
           ('scout report',scout),('NPC diplomacy',diplomacy),('strategic spell and pouch cost',strategic),
-          ('guild upgrade',lambda:(nav(p,'world'),tracked(p,'guild'))),('guild donate',lambda:(p.locator('#guild-donate').fill('100'),tracked(p,'guildDonate'))),
+          ('guild upgrade',lambda:(nav(p,'world'),action(p,'mapManageSociety'),tracked(p,'guild'),action(p,'mapManageClose'))),('guild donate',lambda:(action(p,'mapManageSociety'),action(p,'mapManageMagic'),p.locator('#guild-donate').fill('100'),tracked(p,'guildDonate'),action(p,'mapManageClose'))),
           ('upgrade captured city',city_level),('redeem vouchers',lambda:(nav(p,'market'),tracked(p,'redeemQuestVouchers'))),
           ('tax policy',lambda:tracked(p,'setTaxPolicy','[data-policy="relief"]')),
           ('prize pool choice',select_pool),('spin milestone',lambda:action(p,'claimSpinMilestone',lambda s:5 in s['gameplay']['liveProduct']['spinClaims'],'[data-milestone="5"]')),
