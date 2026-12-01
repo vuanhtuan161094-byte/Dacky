@@ -130,25 +130,34 @@ def replay(p):
     capture_real_battle(p,4)
     p.locator('[data-replay-speed]').click()
     p.locator('[data-replay-close]').click()
-# Compare exactly the same real battle report, same round, same viewport.
+# Real replay smoke test + explicitly synthetic two-sided review fixtures.
 density_out=pathlib.Path('qa/density-review');density_out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser=launch_chromium(pw)
     ctx,p,err=boot(browser,True)
     p.set_viewport_size({'width':1920,'height':1080})
     battle(p,'squad-auto')
-    report=state(p)['reports'][0]
+    nav(p,'reports');action(p,'battleReplay')
+    p.locator('.fidelity-field').wait_for(state='visible')
+    p.screenshot(path=str(density_out/'actual-battle.png'))
+    p.locator('[data-replay-close]').click()
     counts=[]
-    for cap in [5,32,64,96]:
-        p.evaluate("(n)=>sessionStorage.setItem('dacky-density-review',String(n))",cap)
-        nav(p,'reports');action(p,'battleReplay')
+    for cap in [32,64,96,128]:
+        p.evaluate("""async (cap)=>{
+          sessionStorage.setItem('dacky-density-review',String(cap));
+          const {showBattleReplay}=await import('/src/ui.js');
+          const {TROOPS}=await import('/src/catalog.js');
+          const troop=TROOPS.find(t=>t.id==='troop-14')||TROOPS[0];
+          const sides=['Quân ta','Quân địch'].map(heroName=>({heroName,totalTroops:5000,stacks:[{id:troop.id,count:5000}]}));
+          showBattleReplay({target:'Thử nghiệm mỹ thuật — hai phe đủ quân',rounds:[{sides,events:[]}]},false);
+        }""",cap)
         p.locator('.fidelity-field').wait_for(state='visible')
-        p.wait_for_timeout(450)
-        p.evaluate("()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img')].map(i=>i.decode().catch(()=>{})))")
-        p.screenshot(path=str(density_out/('density-%02d.png'%cap)))
-        counts.append({'cap':cap,'ally':p.locator('.fidelity-line.ally .fidelity-ranks i').count(),'enemy':p.locator('.fidelity-line.enemy .fidelity-ranks i').count(),'report':report['id']})
+        p.evaluate("()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img')].map(i=>i.decode()))")
+        p.screenshot(path=str(density_out/('dense-%03d.png'%cap)))
+        row={'cap':cap,'ally':p.locator('.fidelity-line.ally .fidelity-ranks i').count(),'enemy':p.locator('.fidelity-line.enemy .fidelity-ranks i').count()}
+        assert row['ally']==cap and row['enemy']==cap,row
+        counts.append(row)
         p.locator('[data-replay-close]').click()
     (density_out/'counts.json').write_text(json.dumps(counts,indent=2))
     assert not err,err
-    assert counts[-1]['ally']>counts[0]['ally'],counts
     browser.close()

@@ -2578,3 +2578,23 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .fidelity-field:not([data-crowd="5"]) .fidelity-line.enemy .fidelity-formation.r4-attack .fidelity-ranks i{animation-name:mass-lunge-enemy}
 @keyframes mass-lunge{0%,100%{transform:translate(-50%,-85%)}45%{transform:translate(calc(-50% + 12px),-85%)}} @keyframes mass-lunge-enemy{0%,100%{transform:translate(-50%,-85%)}45%{transform:translate(calc(-50% - 12px),-85%)}}
 .fidelity-field:not([data-crowd="5"]) .fidelity-formation.r4-hit .fidelity-ranks i{animation:none}
+
+/* R9 compact front-anchored formations */
+.fidelity-arena{container-type:inline-size}
+.battlefield-landscape.fidelity-field .fidelity-line{top:34%;bottom:12%;width:49%;gap:0;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);align-items:stretch}
+.battlefield-landscape.fidelity-field .fidelity-line.ally{left:0}
+.battlefield-landscape.fidelity-field .fidelity-line.enemy{right:0}
+.battlefield-landscape.fidelity-field .fidelity-line:has(>.fidelity-formation:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.battlefield-landscape.fidelity-field .fidelity-line.ally:has(>.fidelity-formation:nth-child(3)){direction:rtl}
+.battlefield-landscape.fidelity-field .fidelity-line .fidelity-formation{direction:ltr;min-height:0;height:100%;overflow:visible}
+.battlefield-landscape.fidelity-field .fidelity-line .fidelity-ranks,.battlefield-landscape.fidelity-field .fidelity-line .fidelity-formation:only-child .fidelity-ranks{inset:3% 0 3%;transform:none;perspective:none}
+.battlefield-landscape.fidelity-field .fidelity-line .fidelity-ranks i{left:calc(100% - min(var(--rank-distance),var(--rank-distance-pct)));top:var(--rank-y);width:min(var(--rank-width),7cqw);height:min(var(--rank-height),8.4cqw);transform:translate(-50%,-88%) scale(var(--rank-scale));filter:drop-shadow(0 2px 1px #12150cbb);animation:none}
+.battlefield-landscape.fidelity-field .fidelity-line.enemy .fidelity-ranks i{left:min(var(--rank-distance),var(--rank-distance-pct))}
+.battlefield-landscape.fidelity-field .fidelity-formation[data-unit-master*="siege.webp"] .fidelity-ranks i{width:min(var(--rank-width),12cqw);height:min(var(--rank-height),10cqw)}
+.battlefield-landscape.fidelity-field .fidelity-formation-plaque{position:absolute;bottom:0;left:50%;transform:translateX(-50%);opacity:.9;max-width:90%;pointer-events:none}
+.battlefield-landscape.fidelity-field .r5-battle-axis{display:none}
+.battlefield-landscape.fidelity-field .fidelity-line .fidelity-formation.r4-attack .fidelity-ranks i{animation:close-ranks-charge .85s ease-in-out var(--rank-delay) both}
+.battlefield-landscape.fidelity-field .fidelity-line.enemy .fidelity-formation.r4-attack .fidelity-ranks i{animation-name:close-ranks-charge-enemy}
+@keyframes close-ranks-charge{0%,100%{translate:0 0}45%{translate:14px 0}65%{translate:8px 0}}
+@keyframes close-ranks-charge-enemy{0%,100%{translate:0 0}45%{translate:-14px 0}65%{translate:-8px 0}}
+@media(prefers-reduced-motion:reduce){.battlefield-landscape.fidelity-field .fidelity-line .fidelity-ranks i{animation:none!important}}
