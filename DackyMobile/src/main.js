@@ -1,6 +1,8 @@
 import {addForegroundTime} from './completion-r4.js';
 import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
-import { QUESTS, HEROES } from './catalog.js';
+import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
+import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
+const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
 import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
@@ -127,6 +129,7 @@ function startGame(name) {
   activeView = 'city';
   uiState.chapter = 1;
   uiState.nodeId = 'node-001';
+  uiState.mapCenterX=null;uiState.mapCenterY=null;uiState.mapZoom=.85;uiState.mapTile=null;uiState.mapInspector=true;
   dirty = true;
   document.body.classList.remove('startup-mode');
   history.replaceState(null,'','#city');
@@ -214,14 +217,14 @@ document.body.addEventListener('click', async event => {
       if(['heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
       return;
     }
-    case 'selectNode':
-      uiState.nodeId = button.dataset.node;
-      renderCurrent();
-      return;
-    case 'mapZoomIn': uiState.mapZoom=Math.min(2,(Number(uiState.mapZoom)||1)+.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
-    case 'mapZoomOut': uiState.mapZoom=Math.max(1,(Number(uiState.mapZoom)||1)-.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
-    case 'mapOverview':
-    case 'mapReset': uiState.mapZoom=1;uiState.mapPanX=0;uiState.mapPanY=0;applyWorldCamera(document.querySelector('[data-world-map]'));return;
+    case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
+    case 'mapClose':uiState.mapInspector=false;renderCurrent();return;
+    case 'mapOpen':uiState.mapInspector=true;renderCurrent();return;
+    case 'mapReturnTarget':uiState.mapTile=null;renderCurrent();return;
+    case 'mapZoomIn': uiState.mapZoom=Math.min(1.8,(Number(uiState.mapZoom)||.85)+.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
+    case 'mapZoomOut': uiState.mapZoom=Math.max(.1,(Number(uiState.mapZoom)||.85)-.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
+    case 'mapOverview':{const v=document.querySelector('[data-world-map]');if(v){uiState.mapZoom=Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height);uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;applyWorldCamera(v);}return;}
+    case 'mapReset':{const n=map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
     case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCurrent();return;}
     case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCurrent();return;
     case 'cityZone': {const zone=button.dataset.zone==='outer'?'outer':'inner';if(uiState.cityZone===zone)return;uiState.cityZone=zone;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();return;}
@@ -384,37 +387,38 @@ document.body.addEventListener('keydown',event=>{
  if(uiState.cityBuildingId||uiState.cityPlotId||uiState.cityDirectoryOpen){uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;renderCurrent();}
 });
 function applyWorldCamera(viewport){
-  if(!viewport)return;
-  const z=Math.max(1,Math.min(2,Number(uiState.mapZoom)||1));uiState.mapZoom=z;
-  const mx=viewport.clientWidth*(z-1)/2,my=viewport.clientHeight*(z-1)/2;
-  uiState.mapPanX=Math.max(-mx,Math.min(mx,Number(uiState.mapPanX)||0));
-  uiState.mapPanY=Math.max(-my,Math.min(my,Number(uiState.mapPanY)||0));
-  const content=viewport.querySelector('.world-map-content');
-  if(content)content.style.transform=`translate(calc(-50% + ${uiState.mapPanX}px),calc(-50% + ${uiState.mapPanY}px)) scale(${z})`;
-  const frame=viewport.querySelector('.map02-mini-frame');
-  if(frame){frame.setAttribute('x',String((50-50/z)-100*uiState.mapPanX/(viewport.clientWidth*z||1)));frame.setAttribute('y',String((50-50/z)-100*uiState.mapPanY/(viewport.clientHeight*z||1)));frame.setAttribute('width',String(100/z));frame.setAttribute('height',String(100/z));}
+ if(!viewport)return;
+ const W=MAP02_WORLD.width,H=MAP02_WORLD.height,vw=viewport.clientWidth,vh=viewport.clientHeight;if(!vw||!vh)return;
+ const z=Math.max(Math.min(vw/W,vh/H),Math.min(1.8,Number(uiState.mapZoom)||.85));uiState.mapZoom=z;
+ const hx=vw/(2*z),hy=vh/(2*z),clamp=(v,h,m)=>h>=m/2?m/2:Math.min(m-h,Math.max(h,v));
+ uiState.mapCenterX=clamp(Number(uiState.mapCenterX)||W/2,hx,W);uiState.mapCenterY=clamp(Number(uiState.mapCenterY)||H/2,hy,H);
+ const content=viewport.querySelector('.world-map-content');
+ if(content){content.style.transform='translate('+(-uiState.mapCenterX*z)+'px,'+(-uiState.mapCenterY*z)+'px) scale('+z+')';content.dataset.detail=z<.4?'overview':'local';}
+ const f=viewport.querySelector('.map02-mini-frame');if(f){f.setAttribute('x',String(Math.max(0,(uiState.mapCenterX-hx)/W*100)));f.setAttribute('y',String(Math.max(0,(uiState.mapCenterY-hy)/H*100)));f.setAttribute('width',String(Math.min(100,2*hx/W*100)));f.setAttribute('height',String(Math.min(100,2*hy/H*100)));}
+ const cell=map02PickCell(uiState.mapCenterX,uiState.mapCenterY),label=document.querySelector('[data-map-coord]');if(cell&&label)label.textContent='Ô '+cell.col+', '+cell.row;
 }
 let worldDrag=null;
 document.body.addEventListener('pointerdown',event=>{
-  const viewport=event.target.closest('[data-world-map]');
-  if(!viewport||event.target.closest('button,select,input'))return;
-  worldDrag={pointerId:event.pointerId,viewport,x:event.clientX,y:event.clientY,panX:Number(uiState.mapPanX)||0,panY:Number(uiState.mapPanY)||0};
-  viewport.classList.add('is-panning');
-  try{viewport.setPointerCapture(event.pointerId);}catch{}
+ const mini=event.target.closest('[data-map-minimap]');
+ if(mini){const r=mini.getBoundingClientRect();uiState.mapCenterX=(event.clientX-r.left)/r.width*MAP02_WORLD.width;uiState.mapCenterY=(event.clientY-r.top)/r.height*MAP02_WORLD.height;applyWorldCamera(mini.closest('[data-world-map]'));return;}
+ const viewport=event.target.closest('[data-world-map]');if(!viewport||event.target.closest('button,select,input,.map02-minimap'))return;
+ worldDrag={pointerId:event.pointerId,viewport,x:event.clientX,y:event.clientY,cx:uiState.mapCenterX,cy:uiState.mapCenterY,moved:false};try{viewport.setPointerCapture(event.pointerId);}catch{}
 });
 document.body.addEventListener('pointermove',event=>{
-  if(!worldDrag||event.pointerId!==worldDrag.pointerId)return;
-  uiState.mapPanX=worldDrag.panX+event.clientX-worldDrag.x;uiState.mapPanY=worldDrag.panY+event.clientY-worldDrag.y;
-  applyWorldCamera(worldDrag.viewport);
+ if(!worldDrag||event.pointerId!==worldDrag.pointerId)return;const d=worldDrag,dx=event.clientX-d.x,dy=event.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<5)return;
+ d.moved=true;d.viewport.classList.add('is-panning');uiState.mapCenterX=d.cx-dx/uiState.mapZoom;uiState.mapCenterY=d.cy-dy/uiState.mapZoom;applyWorldCamera(d.viewport);
 });
-const endWorldDrag=event=>{if(worldDrag&&event.pointerId===worldDrag.pointerId){worldDrag.viewport.classList.remove('is-panning');worldDrag=null;}};
-document.body.addEventListener('pointerup',endWorldDrag);
-document.body.addEventListener('pointercancel',endWorldDrag);
+const endWorldDrag=event=>{
+ if(!worldDrag||event.pointerId!==worldDrag.pointerId)return;const d=worldDrag;worldDrag=null;d.viewport.classList.remove('is-panning');if(event.type==='pointercancel'||d.moved)return;
+ const rect=d.viewport.getBoundingClientRect(),z=uiState.mapZoom||.85,cell=map02PickCell(uiState.mapCenterX+(event.clientX-rect.left-rect.width/2)/z,uiState.mapCenterY+(event.clientY-rect.top-rect.height/2)/z);if(!cell)return;
+ const n=map02Nodes.find(n=>n.mapCol===cell.col&&n.mapRow===cell.row);if(n){uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}else uiState.mapTile=cell;uiState.mapInspector=true;renderCurrent();
+};
+document.body.addEventListener('pointerup',endWorldDrag);document.body.addEventListener('pointercancel',endWorldDrag);
 document.body.addEventListener('wheel',event=>{
-  const viewport=event.target.closest('[data-world-map]');if(!viewport)return;
-  event.preventDefault();uiState.mapZoom=Math.max(1,Math.min(2,(Number(uiState.mapZoom)||1)+(event.deltaY<0?.08:-.08)));
-  applyWorldCamera(viewport);
+ const v=event.target.closest('[data-world-map]');if(!v)return;event.preventDefault();const z=uiState.mapZoom||.85,r=v.getBoundingClientRect(),dx=event.clientX-r.left-r.width/2,dy=event.clientY-r.top-r.height/2;
+ const next=Math.max(Math.min(r.width/MAP02_WORLD.width,r.height/MAP02_WORLD.height),Math.min(1.8,z*(event.deltaY<0?1.12:1/1.12)));uiState.mapCenterX+=dx/z-dx/next;uiState.mapCenterY+=dy/z-dy/next;uiState.mapZoom=next;applyWorldCamera(v);
 },{passive:false});
+window.addEventListener('resize',()=>applyWorldCamera(document.querySelector('[data-world-map]')));
 
 document.body.addEventListener('submit', async event => {
   const form=event.target;
@@ -445,10 +449,8 @@ document.body.addEventListener('change', async event => {
     uiState.sourceCategory=target.value;
     uiState.sourcePage=0;
     renderCurrent();
-  } else if (target.matches('[data-change="chapter"]')) {
-    uiState.chapter=Number(target.value)||1;
-    uiState.nodeId=null;
-    renderCurrent();
+  } else if (target.matches('[data-map-filter]')) {uiState.mapFilter=target.value;renderCurrent();
+  } else if (target.matches('[data-map-search]')||target.matches('[data-change="chapter"]')) {const n=target.matches('[data-map-search]')?map02Nodes.find(n=>n.id===target.value):map02Nodes.find(n=>n.chapter===Number(target.value));if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();
   } else if (target.matches('[data-change="elflandSource"]')) {
     uiState.elflandSourceID=Number(target.value)||0;
     renderCurrent();

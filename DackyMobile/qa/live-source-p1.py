@@ -46,7 +46,7 @@ with sync_playwright() as p:
             if view=='world':
                 page.locator('.map02-ground').wait_for()
                 assert page.evaluate("(async()=>{const tiles=[...document.querySelectorAll('.map02-ground defs image')];if(!tiles.length)return false;return (await Promise.all(tiles.map(t=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src=t.getAttribute('href')})))).every(Boolean)})()")
-                page.locator('.map-node').last.click()
+                page.locator('[data-map-search]').select_option('node-014')
                 assert page.locator('.map-node.selected').count()==1
                 if label=='mobile-landscape':
                     page.locator('[data-world-pane-choice="target"]').click()
