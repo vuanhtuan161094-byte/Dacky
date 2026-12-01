@@ -2351,3 +2351,71 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .r3-world.map02-r4 .map02-active[data-detail="overview"] .map02-anchored .map-node-name,
 .r3-world.map02-r4 .map02-active[data-detail="overview"] .map02-anchored .map02-node-level{display:none}
 .r3-world.map02-r4 .map02-active[data-detail="overview"] .map02-anchored.selected .map-node-name{display:block}
+
+/* R7: coastal edge blending, dedicated source-backed shrines and compact HUD. */
+.r3-world.map02-r4 .world-map{background:#35594d;overflow:hidden}
+.r3-world.map02-r4 .map02-ground{overflow:visible}
+.map02-edge-zone{pointer-events:none}
+.r3-world.map02-r4 .map02-active .map02-shrine{color:#f9e9c2;cursor:pointer}
+.r3-world.map02-r4 .map02-active .map02-shrine>img,
+.r3-world.map02-r4 .map02-active .map02-shrine-site>img{width:106px;height:108px;bottom:20px;filter:drop-shadow(1px 3px 2px #252e23a8)}
+.r3-world.map02-r4 .map02-active .map02-shrine .map02-node-foot{background:#66756848}
+.r3-world.map02-r4 .map02-active .map02-shrine .map02-node-level{color:#efe3ff;text-shadow:1px 1px 2px #251b37,-1px -1px 1px #251b37;background:#554067c9;border:1px solid #d9c0e7;border-radius:50%;width:20px;height:20px;line-height:18px;text-align:center;right:11px;bottom:19px}
+.r3-world.map02-r4 .map02-active .map02-shrine .map-node-name{background:#302b42de;border-color:#c0a3d3;color:#f0ddff}
+.r3-world.map02-r4 .map02-active .map02-shrine:not(.selected):not(:hover) .map-node-name{display:none}
+.r3-world.map02-r4 .map02-active .map02-shrine.selected .map-node-name{display:block}
+.r3-world.map02-r4 .map02-active[data-detail="overview"] .map02-shrine>img{width:120px;height:120px;filter:none}
+.map02-r4 .map02-minimap{left:9px;right:auto;top:8px;width:136px}
+.r3-world.map02-r4 .map-side,.r3-world.map02-r4 .map-side:has(.map02-land-info){top:48px;bottom:auto;right:10px;max-height:calc(100% - 58px);width:290px;padding:7px;border:1px solid #a38b60;background:#eee3c8;overflow:hidden}
+.map02-r4 .map-side .target-card{padding:4px 4px 2px}
+.map02-r4 .map-side .target-name{font-size:18px;line-height:1.12;margin:3px 0}
+.map02-r4 .map-side .target-stats{gap:3px;margin:3px 0}
+.map02-r4 .map-side .target-stat{padding:4px 5px}
+.map02-r4 .map-side .field-row{gap:4px;margin:3px 0!important}
+.map02-r4 .map-side .input{min-height:25px;font-size:11px}
+.map02-r4 .map-side .button{min-height:26px;padding:4px 7px;font-size:11px}
+.map02-r4 .map-side .recon-intel{padding:4px;gap:2px;font-size:10px;line-height:1.12}
+.map02-r4 .map-side .map02-land-info{margin:0;padding:5px 3px;gap:4px}
+.map02-r4 .map-side .map02-land-head{font-size:10px}
+.map02-r4 .map-side .map02-march-mini{display:flex;justify-content:space-between;gap:5px;padding:5px 4px;background:#b9a66b44;font-size:10px}
+.map02-r4 .map02-terrain-dock{bottom:9px;background:linear-gradient(180deg,#2b3128f2,#1b211de8);border-color:#ad9a72;gap:10px;padding:6px 10px}
+.map02-r4 .map02-type-art{width:44px;height:44px}
+.map02-r4 .map02-type b{font-size:10px;line-height:1.15}
+.map02-r4 .map02-level-search .button{background:linear-gradient(#bb9858,#735323);color:#fff1cc}
+.map02-shrine-card .map02-terrain-title img{width:82px;height:86px}
+.map02-shrine-card .map02-terrain-title h2{font-size:19px;line-height:1.2;color:#514467}
+.map02-shrine-progress{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:12px;padding:6px 0;color:#514467}
+.map02-shrine-progress progress{grid-column:1/-1;width:100%;height:8px;accent-color:#8b70a2}
+.map02-shrine-card .map02-shrine-description{display:block!important;font-size:12px;margin:5px 0 8px;color:#63593f}
+.map02-shrine-card>[data-action="mapShrineOpen"]{width:100%;background:linear-gradient(#746180,#473754);color:#f7eaff;border:1px solid #b7a0c3}
+@media(max-width:1000px){.map02-r4 .map02-minimap{width:105px}.map02-r4 .map02-type-art{width:33px;height:33px}.map02-r4 .map02-type b{font-size:8px}.map02-r4 .map02-terrain-dock{gap:4px;padding:4px}}
+
+/* R8 map polish: bronze/dark lacquer UI, keep ground sprites unobscured. */
+.map02-r4 .map02-owned-cell,.map02-r4 .map02-picked,.map02-r4 .map02-hover-cell{background:transparent;clip-path:none}
+.map02-r4 .map02-owned-cell:after,.map02-r4 .map02-picked:after,.map02-r4 .map02-hover-cell:after{inset:0;background:none;clip-path:none;transform:none}
+.map02-r4 .map02-owned-cell:before,.map02-r4 .map02-picked:before,.map02-r4 .map02-hover-cell:before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 5%,5% 50%,50% 95%,95% 50%,50% 5%);background:#a7e68b;filter:drop-shadow(0 1px 1px #263528)}
+.map02-r4 .map02-picked:before{background:#ffdf88}.map02-r4 .map02-hover-cell:before{background:#fff1bc}
+.map02-r4 .map02-owned-cell{z-index:5}
+.map02-strategy-layer{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.map02-active[data-detail="overview"] .map02-strategy-layer{display:block}
+.map02-active[data-detail="overview"] .map02-resource-objects,.map02-active[data-detail="overview"] .map02-resource-levels{display:none}
+.r3-world.map02-r4 .map02-active[data-detail="overview"] .map-node.field{opacity:.22}
+.r3-world.map02-r4 .map02-active .map02-shrine .map02-node-level{border-color:var(--shrine-color,#d6c8e9);color:var(--shrine-color,#d6c8e9);background:#342f28ee}
+.r3-world.map02-r4 .world-map-toolbar,.map02-r4 .map02-terrain-dock,.map02-r4 .map02-minimap{background:linear-gradient(180deg,#423426,#26221d);border-color:#a78a54;color:#f3e2ba}
+.r3-world.map02-r4 .map-side,.r3-world.map02-r4 .map-side:has(.map02-land-info){background:linear-gradient(145deg,#f0e2c3,#d9c39a);border:2px solid #8c7045;color:#35291d;box-shadow:0 4px 14px #171b18a0;top:48px;width:285px;max-height:calc(100% - 122px);padding:6px}
+.map02-r4 .map-side .target-card .target-kind{color:#70512a;font-weight:700}
+.map02-r4 .map-side .target-stats{background:#91794b17;border-bottom:1px solid #947d4c75}
+.map02-r4 .map-side .target-stat{background:none}
+.map02-r4 .map-side .button:not(.ghost){background:linear-gradient(#9d7841,#644923);border-color:#9f7e49;color:#fff1d1}
+.map02-r4 .map-side .input{background:#f6e8cc;color:#35291d;border-color:#a99163}
+.map02-r4 .map-side .map02-land-info .tiny{color:#35291d}
+.map02-r4 .map02-march-mini.queue-card{min-height:0;margin:0;padding:4px 6px;box-shadow:none}
+.map02-threat{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3400;padding:6px 12px;background:#602f25e8;color:#ffe2b2;border:1px solid #e4ac70;border-radius:3px;font-weight:600;font-size:12px}
+.map02-land-ledger{display:grid;gap:6px;color:#3a3022}
+.map02-land-summary{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px;background:#483b2a;color:#f3e0b2;border:1px solid #ae9262}
+.map02-land-row{display:grid;grid-template-columns:1.5fr 1fr 1fr .8fr 90px;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #b5a174}
+.map02-land-row span{font-size:12px}
+.map02-ledger-nav,.map02-alert-row{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:5px}
+.map02-alert-row{background:#733c2d;color:#ffdfb6}.map02-peace{margin:4px 0;font-size:12px}
+.map02-defense-log{font-size:11px;color:#634c31}
+.map02-management:has(.map02-land-ledger) .map02-management-body{overflow:hidden}

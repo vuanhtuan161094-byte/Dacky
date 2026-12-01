@@ -2387,6 +2387,150 @@
         180
       ],
       "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/elfland-linh.png",
+      "source_sha256": "845d49d90610969b0e6785b8b6e0b7c814d54a178e533a23481cf220733bdc67",
+      "path": "assets/map02/object-elfland-linh.webp",
+      "crop": [
+        0,
+        0,
+        222,
+        140
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/elfland-dai.png",
+      "source_sha256": "f26f13048fad2bbd234c6bfda41680871d27a1882ce676cce0b5bdddfd6705c3",
+      "path": "assets/map02/object-elfland-dai.webp",
+      "crop": [
+        0,
+        0,
+        222,
+        140
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/elfland-dao.png",
+      "source_sha256": "89a198f853f841898362a5ca5d48a295e14689191b713e956ce28a5980723f67",
+      "path": "assets/map02/object-elfland-dao.webp",
+      "crop": [
+        0,
+        0,
+        222,
+        140
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/elfland-dong.png",
+      "source_sha256": "e09047c6468651f86ddc8bc1fe35d3b6cb2323a9f4d0f258026a7e8f5d7763cd",
+      "path": "assets/map02/object-elfland-dong.webp",
+      "crop": [
+        0,
+        0,
+        222,
+        140
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-0.webp",
+      "crop": [
+        0,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-1.webp",
+      "crop": [
+        64,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-2.webp",
+      "crop": [
+        128,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-3.webp",
+      "crop": [
+        192,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-4.webp",
+      "crop": [
+        256,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-5.webp",
+      "crop": [
+        320,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-6.webp",
+      "crop": [
+        384,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "assets/visual/assets/battle-ng/quan/army00-run.png",
+      "source_sha256": "7f564fb9ddef5e21a1adae8b44788786fb864ed6e33a088276cff48f92a73019",
+      "path": "assets/map02/march-army00-7.webp",
+      "crop": [
+        448,
+        0,
+        64,
+        39
+      ],
+      "rights": "OWNER_ATTESTED"
     }
   ],
   "metadata": "https://dackytruvuong.com/assets/map-ng/map-ng.json",
