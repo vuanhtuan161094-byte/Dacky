@@ -2419,3 +2419,22 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-alert-row{background:#733c2d;color:#ffdfb6}.map02-peace{margin:4px 0;font-size:12px}
 .map02-defense-log{font-size:11px;color:#634c31}
 .map02-management:has(.map02-land-ledger) .map02-management-body{overflow:hidden}
+
+/* R8.1 geographic strategy overview and readable management. */
+.map02-strategy-layer{overflow:visible;z-index:3;filter:drop-shadow(0 0 7px #243d3b88)}
+.map02-active[data-detail="overview"] .map02-anchored{opacity:0!important}
+.map02-active[data-detail="overview"] .map02-anchored:hover,.map02-active[data-detail="overview"] .map02-anchored.selected{opacity:1!important}
+.map02-active[data-detail="overview"] .map02-resource-objects,.map02-active[data-detail="overview"] .map02-resource-levels{display:none}
+.map02-r4 .map02-minimap{width:148px}
+.map02-r4 .map02-minimap svg{height:83px;background:#355d60}
+.map02-r4 .map02-minimap .button{width:100%;min-height:22px}
+.map02-r4 .map02-management:has(.map02-land-ledger){inset:48px 8% 16px;background:linear-gradient(145deg,#eaddbd,#d9c398);border:2px solid #927447}
+.map02-r4 .map02-management:has(.map02-land-ledger)>header{background:linear-gradient(#4d3c29,#2d251b);color:#f4dfb5;border-bottom:1px solid #a58a56}
+.map02-land-ledger{gap:8px}
+.map02-land-summary{border-radius:3px;padding:10px}
+.map02-land-row{padding:7px;background:#f4e7c855}
+.map02-land-row:nth-child(even){background:#ae946528}
+.map02-ledger-empty{text-align:center;padding:30px 8px;color:#604c30}
+.map02-ledger-empty b{font-size:17px}
+.map02-ledger-empty p{margin:6px 0 14px;font-size:13px}
+.map02-defense-log{border-top:1px solid #ac976b;padding:7px 4px}
