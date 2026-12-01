@@ -36,6 +36,9 @@ with sync_playwright() as p:
     page.locator('[data-map-search]').select_option('node-002')
     ready(page)
     assert page.locator('.map-node.selected').get_attribute('data-node')=='node-002'
+    # Verify the actual structure footprint centre, not just the node coordinates.
+    anchor=page.evaluate("""()=>{const n=document.querySelector('.map-node.selected'),f=n.querySelector('.map02-node-foot'),i=n.querySelector('img'),content=n.closest('.world-map-content'),cr=content.getBoundingClientRect(),fr=f.getBoundingClientRect(),ir=i.getBoundingClientRect(),z=cr.width/4320;return {dx:Math.abs((fr.left+fr.width/2-cr.left)/z-Number(n.dataset.mapX)),dy:Math.abs((fr.top+fr.height/2-cr.top)/z-Number(n.dataset.mapY)),w:fr.width/z,h:fr.height/z,base:(ir.bottom-fr.top)/z}}""")
+    assert anchor["dx"]<1 and anchor["dy"]<1 and abs(anchor["w"]-120)<1 and abs(anchor["h"]-72)<1 and 36<=anchor["base"]<=60,anchor
     page.screenshot(path=str(out/"02-selected.png"))
     page.locator('[data-action="mapClose"]').click()
     page.locator('.map-node[data-node="node-002"]').click()
@@ -47,6 +50,13 @@ with sync_playwright() as p:
     page.locator('[data-action="mapManageClose"]').click()
     assert page.locator('.map02-management').count()==0
     page.screenshot(path=str(out/"03-zoom.png"))
+    # Capital uses the identical diamond anchor and is clickable.
+    assert page.locator('.map02-home .map02-node-foot').count()==1
+    page.locator('[data-action="mapClose"]').click()
+    page.locator('.map02-home').click()
+    assert 'Thành chính' in page.locator('.map02-empty-info').inner_text() or 'Vào nội thành' in page.locator('.map02-empty-info').inner_text()
+    page.locator('[data-action="mapReset"]').click()
+    page.screenshot(path=str(out/"14-capital-grounded.png"))
     page.locator('[data-action="mapOverview"]').click();page.wait_for_timeout(200)
     page.screenshot(path=str(out/"04-overview.png"))
     page.locator('[data-map-search]').select_option('node-014');ready(page)
