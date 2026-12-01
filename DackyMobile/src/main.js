@@ -1,6 +1,7 @@
 import {addForegroundTime} from './completion-r4.js';
 import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
 import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
+import {TERRITORY_HOME,territoryAt,territorySite} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
@@ -218,13 +219,17 @@ document.body.addEventListener('click', async event => {
       return;
     }
     case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
+    case 'territoryHome':uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;renderCurrent();return;
+    case 'territoryScout':case 'territoryAbandon':return perform(action,{nodeId:button.dataset.node});
+    case 'territoryGarrison':case 'territoryRecall':return perform(action,{nodeId:button.dataset.node,troopId:document.querySelector('#territory-unit')?.value,count:Number(document.querySelector('#territory-count')?.value)||0});
+    case 'territoryRaid':case 'territoryCapture':return perform('march',{nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',troopId:document.querySelector('#territory-unit')?.value,count:Number(document.querySelector('#territory-count')?.value)||0,combatMode:'auto'});
     case 'mapClose':uiState.mapInspector=false;renderCurrent();return;
     case 'mapOpen':uiState.mapInspector=true;renderCurrent();return;
     case 'mapReturnTarget':uiState.mapTile=null;renderCurrent();return;
     case 'mapZoomIn': uiState.mapZoom=Math.min(1.8,(Number(uiState.mapZoom)||.85)+.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
     case 'mapZoomOut': uiState.mapZoom=Math.max(.1,(Number(uiState.mapZoom)||.85)-.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
     case 'mapOverview':{const v=document.querySelector('[data-world-map]');if(v){uiState.mapZoom=Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height);uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;applyWorldCamera(v);}return;}
-    case 'mapReset':{const n=map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
+    case 'mapReset':{const n=(uiState.mapTile&&territoryAt(uiState.mapTile.col,uiState.mapTile.row))||map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
     case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCurrent();return;}
     case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCurrent();return;
     case 'cityZone': {const zone=button.dataset.zone==='outer'?'outer':'inner';if(uiState.cityZone===zone)return;uiState.cityZone=zone;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();return;}

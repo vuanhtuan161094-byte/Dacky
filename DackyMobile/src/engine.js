@@ -1,3 +1,4 @@
+import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction} from './territory-r5.js';
 import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
 import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
 import { refreshProduct,productAction,PRODUCT_ACTIONS,collectionBonus } from './live-product-p2.js';
@@ -173,6 +174,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
     nextReportId: 1
   };
   normalizeCityPlots(state);
+  normalizeTerritory(state,now);
   normalizeGameplay(state);
   state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES);normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
   return state;
@@ -255,7 +257,7 @@ export function migrateSave(input, now = Date.now()) {
     construction: construction&&(BUILDINGS.some(b=>b.id===construction.buildingId)||WORLD_NODES.some(n=>n.id===construction.cityId))?{...construction,level:clamp(Number(construction.level)||1,1,construction.cityId?10:30)}:null,
     training: training&&TROOPS.some(t=>t.id===training.troopId)?{...training,count:clamp(Number(training.count)||1,1,500)}:null,
     research: research&&TECHNOLOGIES.some(t=>t.id===research.techId)?{...research,level:clamp(Number(research.level)||1,1,30)}:null,
-    march: march&&(WORLD_NODES.some(n=>n.id===march.nodeId)||(march.combatV13===true&&getPveEncounter(march.nodeId)))&&march.troops&&typeof march.troops==='object'?{
+    march: march&&(WORLD_NODES.some(n=>n.id===march.nodeId)||(march.combatV13===true&&(getPveEncounter(march.nodeId)||(['raid','capture'].includes(march.territoryOrder)&&territorySite(march.nodeId)&&!territorySite(march.nodeId).capital&&!territorySite(march.nodeId).isBoss))))&&march.troops&&typeof march.troops==='object'?{
       ...march,troops:Object.fromEntries(Object.entries(march.troops).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number(n)>0).map(([id,n])=>[id,clamp(Number(n),0,9_999_999)])),seed:Number(march.seed)||1,
       combatMode:march.combatMode==='manual'?'manual':'auto',arrivedAt:Number.isFinite(march.arrivedAt)?clamp(march.arrivedAt,0,now+30*24*60*60*1000):null,
       battleCommands:Array.isArray(march.battleCommands)?march.battleCommands.slice(0,12).filter(x=>x&&typeof x==='object').map(x=>({...x})):[]
@@ -289,6 +291,7 @@ export function migrateSave(input, now = Date.now()) {
   s.world.mountainWins=Array.isArray(s.world.mountainWins)?[...new Set(s.world.mountainWins.filter(id=>mountainIds.has(id)))]:[];
   const validNodeIds=new Set(WORLD_NODES.map(n=>n.id));
   for(const key of ['captures','scouted','treaties'])s.world[key]=Array.isArray(s.world[key])?s.world[key].filter(id=>validNodeIds.has(id)): [];
+  normalizeTerritory(s,now);
   const oldScoutKinds=s.world.scoutedKinds&&typeof s.world.scoutedKinds==='object'?s.world.scoutedKinds:{};
   s.world.scoutedKinds=Object.fromEntries(s.world.scouted.map(id=>[id,['resources','immortals','army'].includes(oldScoutKinds[id])?oldScoutKinds[id]:'army']));
   const oldChapterProgress=s.world.chapterProgress&&typeof s.world.chapterProgress==='object'?s.world.chapterProgress:{};
@@ -366,6 +369,7 @@ export function productionPerHour(state) {
     gold: (10 + lv.market * 25 + satelliteLevels*8 + Math.floor(state.population * (0.035 + lv.citadel * 0.002)) * bonus('gold')) * TAX_POLICIES[state.taxPolicy||'balanced'].income,
     jade: 0.12 + lv.altar * 0.12 + lv.manor * 0.025
   };
+  const land=territoryProduction(state);for(const [k,v] of Object.entries(land))if(Object.hasOwn(out,k))out[k]+=v;
   return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v*multiplier*(1+(state.settings?.combatV13?itemBuff(state,k,state.lastTickAt??0):0))]));
 }
 
@@ -380,7 +384,7 @@ export function storageCapacity(state) {
 // factor; treating it as literal food per troop per day made endgame armies
 // impossible to sustain under the documented farm/storage caps.
 export function foodUpkeepPerHour(state) {
-  return [state.army||{},...state.heroes.map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{})].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
+  return [state.army||{},...state.heroes.map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{}),...Object.values(state.world?.territory||{}).map(r=>r.garrison||{})].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
     const troop=TROOPS.find(row=>row.id===id),sourceRate=Number(troop?.mobileUpkeep);
     const daily=Number.isFinite(sourceRate)&&sourceRate>0?sourceRate*MOBILE_UPKEEP_RUNTIME_SCALE:2;
     return sum+Math.max(0,Number(count)||0)*daily/24;
@@ -1398,6 +1402,9 @@ export function doAction(state, action, now = Date.now()) {
     note(s,'Đã cập nhật hoạt động sự kiện.');return migrateSave(s,now);
   }
   switch (action.type) {
+    case 'territoryScout':case 'territoryGarrison':case 'territoryRecall':case 'territoryAbandon': {
+      const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));note(s,site.name+' · đã cập nhật lãnh thổ.');break;
+    }
     case 'ascendHero': {
       const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
       if(!q.available)throw Error('Phi thăng cần cấp 80, Lệnh Phi Thăng, 100.000 vàng và tướng rảnh.');
@@ -1987,7 +1994,9 @@ export function doAction(state, action, now = Date.now()) {
     }
     case 'march': {
       if (s.queues.march) throw new Error('Đội quân đang ở ngoài thành.');
-      const node = WORLD_NODES.find(n => n.id === action.nodeId) ?? (s.settings.combatV13 && getPveEncounter(action.nodeId));
+      const order=action.territoryOrder;
+      if(order&&!s.settings.combatV13)throw Error('Lãnh thổ sử dụng Combat V13.');
+      const node = order?validateTerritoryOrder(s,action.nodeId,order,now,unlockedChapter(s)):(WORLD_NODES.find(n => n.id === action.nodeId) ?? (s.settings.combatV13 && getPveEncounter(action.nodeId)));
       if (!node) throw new Error('Không tìm thấy mục tiêu trên bản đồ.');
       const lock = node.pveEncounter ? pveLock(s, node, unlockedChapter(s)) : '';
       if (lock) throw new Error(lock);
@@ -2027,7 +2036,7 @@ export function doAction(state, action, now = Date.now()) {
           const wave=Object.fromEntries(progress.wave.map(row=>[row.unitId,row.count]));pveAssault={remainingBefore:{...prior.remaining},wave,total:prior.total};
           const npc=s.gameplay.strategic.npc[node.id]||{morale:80,loyalty:100,troops:{},effects:[]};npc.troops=wave;s.gameplay.strategic.npc[node.id]=npc;
         }
-        combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(plan?{commanderIds:plan.ids,squadMode:true,squadAllocation:plan.stacks}:{})});
+        combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(order?{territoryOrder:order}:{}),...(plan?{commanderIds:plan.ids,squadMode:true,squadAllocation:plan.stacks}:{})});
       }
       for(const [id,n] of Object.entries(troops)){s.army[id]-=n;if(!s.army[id])delete s.army[id];}
       const averageSpeed=Object.entries(troops).reduce((sum,[id,n])=>sum+(TROOPS.find(t=>t.id===id)?.speed||0)*n,0)/count;
@@ -2038,7 +2047,7 @@ export function doAction(state, action, now = Date.now()) {
         + (s.levels.watch || 0) * 0.015;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
-      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + Math.max(2000, (7 + node.chapter * 1.7) * 1000 / marchSpeed), seed:seed>>>0,...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
+      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed), seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
       if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=!!plan||['squad','squad-auto'].includes(action.combatMode);s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=plan?plan.ids:s.heroes.filter(h=>h.assigned).slice(0,s.queues.march.squadMode?5:3).map(h=>h.id);if(plan){s.queues.march.sourceOwned=true;s.queues.march.squadAllocation=plan.stacks;}if(s.queues.march.squadMode){s.queues.march.squadCap=Math.ceil(leadLimit/s.queues.march.commanderIds.length);const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads=Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]));}}
       note(s, `Đội quân rời thành hướng ${node.name}.`);
       break;
