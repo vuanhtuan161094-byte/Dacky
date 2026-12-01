@@ -2356,6 +2356,126 @@
       "bytes": 1411587,
       "sha256": "089f2f8fa343dfe68136c033650a2bc7ddbc52f69ee3331b112f334244883794",
       "kind": "current-client-audio"
+    },
+    {
+      "path": "assets/visual/assets/combat-units/spear.webp",
+      "bytes": 162756,
+      "sha256": "fa9c8026de1f4dd290a2ee73ad3b1d782207a94959bcae54b1c9f09f89671fd5",
+      "kind": "generated-combat-character-master",
+      "identity": "spear",
+      "source": "OpenAI ImageGen output; original: exec-58a52193-f091-42bd-8905-e3caa7502856.png",
+      "source_sha256": "2504e8a3c263163901c3e8718b736f7a292255ec79cf1f25abfbd7004b019490",
+      "source_dimensions": [
+        1199,
+        1312
+      ],
+      "dimensions": [
+        768,
+        829
+      ],
+      "alpha": "RGBA source with full transparency; transparent bounds trimmed",
+      "usage": "Original generated master; role presentation only; not represented as original Dacky source art.",
+      "animation": "Single static master; motion uses authored CSS transform only, not claimed frame animation."
+    },
+    {
+      "path": "assets/visual/assets/combat-units/shield.webp",
+      "bytes": 172730,
+      "sha256": "84613499b76c5714d63613a7bcccb5f36e9f598490cfc6e326c2e3e2e1127698",
+      "kind": "generated-combat-character-master",
+      "identity": "shield",
+      "source": "OpenAI ImageGen output; original: exec-467f28a9-034f-44c7-a330-dec83d470a26.png",
+      "source_sha256": "144e9f86d75b782f1a4642a40e98702be8be27041419ce137a447f941d6c3628",
+      "source_dimensions": [
+        1199,
+        1312
+      ],
+      "dimensions": [
+        742,
+        840
+      ],
+      "alpha": "RGBA source with full transparency; transparent bounds trimmed",
+      "usage": "Original generated master; role presentation only; not represented as original Dacky source art.",
+      "animation": "Single static master; motion uses authored CSS transform only, not claimed frame animation."
+    },
+    {
+      "path": "assets/visual/assets/combat-units/archer.webp",
+      "bytes": 191400,
+      "sha256": "d4d178b86b6b999c42b9d61fa9dfb34b31d97eaa05d934e1231cdd7db94f2914",
+      "kind": "generated-combat-character-master",
+      "identity": "archer",
+      "source": "OpenAI ImageGen output; original: exec-ed89c5b0-e883-4df4-8227-95075998b328.png",
+      "source_sha256": "a5271fee23b9f80c65a1a27be8766dae2d3945390a3c827b52f8caeaca841a57",
+      "source_dimensions": [
+        1199,
+        1312
+      ],
+      "dimensions": [
+        767,
+        840
+      ],
+      "alpha": "RGBA source with full transparency; transparent bounds trimmed",
+      "usage": "Original generated master; role presentation only; not represented as original Dacky source art.",
+      "animation": "Single static master; motion uses authored CSS transform only, not claimed frame animation."
+    },
+    {
+      "path": "assets/visual/assets/combat-units/cavalry.webp",
+      "bytes": 207370,
+      "sha256": "93b52777c0ffa819edf3bfbb955330e174537247e30c382d5e3f9e14ecd50572",
+      "kind": "generated-combat-character-master",
+      "identity": "cavalry",
+      "source": "OpenAI ImageGen output; original: exec-5f81834b-0848-4cfe-9bb3-1c66f03860e2.png",
+      "source_sha256": "2e87b7cb88001ae3ff92dca746035d84197ab24e3eea4af29ff5356d9b9d8abf",
+      "source_dimensions": [
+        1199,
+        1312
+      ],
+      "dimensions": [
+        765,
+        840
+      ],
+      "alpha": "RGBA source with full transparency; transparent bounds trimmed",
+      "usage": "Original generated master; role presentation only; not represented as original Dacky source art.",
+      "animation": "Single static master; motion uses authored CSS transform only, not claimed frame animation."
+    },
+    {
+      "path": "assets/visual/assets/combat-units/mystic.webp",
+      "bytes": 222836,
+      "sha256": "74d781182b0ed35f36c4becd5b8dc082dd8d2e39c0f70e113550f73da6fe2a25",
+      "kind": "generated-combat-character-master",
+      "identity": "mystic",
+      "source": "OpenAI ImageGen output; original: exec-3669a5c3-db44-4477-9657-ab730d61e943.png",
+      "source_sha256": "ac954a7aea9c3eab619b87aac30ef4cf29e678f0066f41b02036592759f65490",
+      "source_dimensions": [
+        1199,
+        1312
+      ],
+      "dimensions": [
+        750,
+        840
+      ],
+      "alpha": "RGBA source with full transparency; transparent bounds trimmed",
+      "usage": "Original generated master; role presentation only; not represented as original Dacky source art.",
+      "animation": "Single static master; motion uses authored CSS transform only, not claimed frame animation."
+    },
+    {
+      "path": "assets/visual/assets/combat-units/siege.webp",
+      "bytes": 264974,
+      "sha256": "4923c5600fcde364fdf1b043c4ea26a56e6215ef0eb9bfd7cad7540ee270784f",
+      "kind": "generated-combat-character-master",
+      "identity": "siege",
+      "source": "OpenAI ImageGen output; original: exec-1aa516b8-a58f-4fc7-8156-1e2921036899.png",
+      "source_sha256": "6d6480a1c55fa27679aaf34a77c4eef702f487978a77930b1a4f65bf55bd7312",
+      "source_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        959,
+        640
+      ],
+      "alpha": "RGBA with transparent background; soft fringe retained, alpha below 9 trimmed for bounds",
+      "usage": "Generated siege ballista and operator presentation; not original Dacky source art.",
+      "animation": "Single static master; CSS transforms only; no frame animation claimed."
     }
   ]
 }

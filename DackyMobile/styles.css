@@ -1267,6 +1267,121 @@ body.hud-ready:not(.startup-mode) .resource-pill:nth-child(6) .resource-glyph{ba
 @media(max-width:850px){.battlefield-landscape.fidelity-field{grid-template-columns:minmax(88px,19%) minmax(0,1fr) minmax(88px,19%)}.fidelity-roster{padding:5px}.fidelity-hero{flex-direction:column;align-items:start;padding:5px 0}.fidelity-hero img{width:34px;height:42px}.fidelity-side-title{font-size:10px;letter-spacing:0;padding:5px}.fidelity-roster li,.fidelity-hero b{font-size:9px}.fidelity-line{top:28%;width:46%}.fidelity-ranks{transform:scale(.66);transform-origin:left top}.fidelity-formation>span{font-size:8px}.fidelity-key,.fidelity-battle-note{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.fidelity-sprite{animation:none!important}}
 
+/* R5 battlefield art direction. Shared by live commands and replay rounds. */
+body.battle-mode .battle-theater{grid-template-rows:clamp(60px,7vh,76px) minmax(0,1fr) 56px minmax(198px,26vh);background:#111214}
+body.battle-mode .battle-header{padding:8px clamp(16px,3vw,42px);background:linear-gradient(90deg,#151719,#29271f 48%,#171719);border-color:#bd9d60}
+body.battle-mode .battle-header small{font-size:10px;letter-spacing:.2em;color:#d6b86e}
+body.battle-mode .battle-header h2{font-size:clamp(18px,1.6vw,26px);color:#f5e4bd}
+body.battle-mode .battle-header-tools{font-size:12px;gap:12px}
+body.battle-mode .battle-speed-button{min-height:35px;padding:6px 13px;border-color:#ad9058;background:linear-gradient(#39342b,#1e201e);color:#f5dda1;transition:.18s}
+body.battle-mode .battle-speed-button:hover{transform:translateY(-2px);border-color:#f1d78c;box-shadow:0 0 18px #d9b86144}
+body.battle-mode .battle-result-ribbon{padding:8px clamp(16px,3vw,38px);border-color:#765c35;background:linear-gradient(90deg,#171a1a,#29271f,#171719)}
+body.battle-mode .battle-result-ribbon>b{font-size:clamp(12px,1vw,15px);color:#f3e5ca}
+body.battle-mode .battle-result-ribbon>small{font-size:11px;color:#c6b99a}
+body.battle-mode .battle-control-deck{grid-template-columns:minmax(180px,.9fr) minmax(250px,1.2fr) minmax(240px,1.05fr) minmax(185px,.78fr);gap:10px;padding:10px clamp(12px,2vw,28px);border-color:#9e7e48;background:linear-gradient(180deg,#26241f,#141518)}
+body.battle-mode .battle-control-group{padding:6px 8px;border-color:#7b6843}
+body.battle-mode .battle-control-group>label{margin-bottom:7px;color:#d8bc7e;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+body.battle-mode .battle-choice-row{gap:6px;padding:2px 1px 5px}
+body.battle-mode .battle-order,body.battle-mode .battle-commander-choice,body.battle-mode .battle-artifact-choice{min-height:62px;padding:5px 6px;border-color:#6d624b;border-radius:3px;background:linear-gradient(145deg,#3a362e,#222323);transition:transform .16s,border-color .16s,box-shadow .16s}
+body.battle-mode .battle-order:hover,body.battle-mode .battle-commander-choice:hover,body.battle-mode .battle-artifact-choice:hover{transform:translateY(-3px);border-color:#e4c877;box-shadow:0 7px 18px #0008}
+body.battle-mode .battle-order:active,body.battle-mode .battle-commander-choice:active,body.battle-mode .battle-artifact-choice:active{transform:translateY(1px) scale(.97)}
+body.battle-mode .battle-order.active,body.battle-mode .battle-commander-choice.active,body.battle-mode .battle-artifact-choice.active{border-color:#f4d687;background:linear-gradient(145deg,#72572e,#3e3426);box-shadow:0 0 0 1px #e7c77966,0 0 18px #e3b85d66}
+body.battle-mode .battle-order b{font-size:20px;text-shadow:0 0 10px #f3cd76}
+body.battle-mode .battle-order small,body.battle-mode .battle-commander-choice small,body.battle-mode .battle-artifact-choice small{max-width:86px;font-size:9px}
+body.battle-mode .battle-commander-choice img,body.battle-mode .battle-artifact-choice img{width:40px;height:40px;border-color:#b99a5c}
+body.battle-mode .battle-command-actions button{min-height:45px;border-radius:3px;font-size:12px;transition:transform .16s,filter .16s,box-shadow .16s}
+body.battle-mode .battle-command-actions button:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 7px 18px #0008}
+.battlefield-landscape.fidelity-field{grid-template-columns:minmax(205px,18.5%) minmax(0,1fr) minmax(205px,18.5%);background:#151614}
+.fidelity-roster{display:flex;flex-direction:column;padding:clamp(10px,1.3vw,20px);color:#f4ead4;background:linear-gradient(145deg,#202b29f5,#131919f4 54%,#161513f7);border-color:#aa8e5b;box-shadow:inset -14px 0 26px #0004;scrollbar-color:#947c50 #181a19}
+.fidelity-roster.enemy{background:linear-gradient(215deg,#352523f5,#201a19f4 54%,#181513f7);border:0;border-left:1px solid #a16c52;box-shadow:inset 14px 0 26px #0004}
+.fidelity-side-title{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:0 0 11px;border-color:#b59a694d;color:#f6d88f;font-size:12px;letter-spacing:.16em}
+.fidelity-side-title i{color:#baad91;font:700 8px sans-serif;letter-spacing:.1em;white-space:nowrap}
+.fidelity-hero{display:grid;grid-template-columns:clamp(54px,5vw,78px) minmax(0,1fr);align-items:center;gap:11px;padding:15px 0 13px}
+.fidelity-hero-portrait{position:relative;aspect-ratio:.82;overflow:hidden;border:1px solid #c4a86e;background:radial-gradient(ellipse at 50% 26%,#9f80504d,#131715);box-shadow:0 8px 18px #0008,inset 0 0 0 3px #171915}
+.fidelity-hero-portrait:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 56%,#0e1110ba);pointer-events:none}
+.fidelity-hero-portrait img{width:100%;height:100%;object-fit:cover;object-position:top center;filter:saturate(.91) contrast(1.03)}
+.fidelity-monogram{display:grid;width:100%;height:100%;place-items:center;color:#e7cc8f;font:32px Georgia,serif}
+.fidelity-hero-summary{display:grid;gap:5px;min-width:0}
+.fidelity-hero-summary>b{font:700 clamp(14px,1vw,18px)/1.16 Georgia,serif;color:#f6e7c6;overflow-wrap:anywhere}
+.fidelity-hero-summary>small{color:#c5b89c;font-size:10px;line-height:1.35}
+.fidelity-hero-summary>strong{color:#efcf83;font-size:22px;font-variant-numeric:tabular-nums;line-height:1}
+.fidelity-hero-summary>strong small{color:#b6a77f;font-size:9px;letter-spacing:.1em}
+.fidelity-mana{color:#9fc7d0!important}
+.fidelity-list-title{padding:10px 0 6px;border-color:#b59a6940;color:#d8c28f;font-size:10px;font-weight:750;letter-spacing:.12em}
+.fidelity-roster ul{gap:3px}
+.fidelity-roster li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 1px;border-color:#b9a57922;color:#e4d9c3;font-size:10px;line-height:1.2}
+.fidelity-roster li>img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}
+.fidelity-roster li b{color:#f0d08a}
+.fidelity-roster li .fidelity-roster-glyph{display:grid;width:28px;height:28px;place-items:center;border:1px solid #a48954;color:#e3c57e;font:17px Georgia,serif}
+.fidelity-roster .fidelity-roster-empty{display:block;padding:10px 0;color:#bfb39a;font-size:10px}
+.fidelity-loss{justify-content:space-between;gap:8px;margin-top:5px;padding:8px;background:#632f26a6;color:#ffd2b5;border-left:2px solid #e2885f}
+.fidelity-loss b{font-size:14px;font-variant-numeric:tabular-nums}
+.fidelity-squad-list{display:grid;gap:3px;margin-top:6px}
+.fidelity-arena{background:#18201e}
+.fidelity-arena>.battle-scenery{position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 54%;filter:saturate(.92) contrast(1.06) brightness(.78)}
+.fidelity-arena:after{z-index:0;background:linear-gradient(180deg,#111a1b65 0%,transparent 30%,#181a13a8 100%),linear-gradient(90deg,#121a19a8,transparent 23%,transparent 77%,#1717199c);box-shadow:inset 0 0 70px #080b0bc9}
+.r5-atmosphere{position:absolute;z-index:1;inset:0;background:radial-gradient(ellipse at 50% 47%,#f6dc9b25,transparent 42%),linear-gradient(180deg,#16212832,transparent 34%,#4b412022);pointer-events:none}
+.r5-ground-plane{position:absolute;z-index:1;inset:51% 0 0;background:linear-gradient(180deg,transparent,#483f2e33 32%,#201e17a3 100%);pointer-events:none}
+.fidelity-battle-note,.fidelity-key{display:grid;justify-items:center;gap:3px;padding:7px 16px;border:1px solid #d6bd835c;background:linear-gradient(90deg,#171814b8,#211e19e8,#171814b8);color:#fff0ca;box-shadow:0 5px 18px #0008}
+.fidelity-battle-note{top:14px}
+.fidelity-battle-note>span,.fidelity-key>span{color:#dbbf78;font-size:8px;font-weight:800;letter-spacing:.2em}
+.fidelity-battle-note>b,.fidelity-key>b{font-size:10px;font-weight:550}
+.fidelity-key{bottom:9px}
+.fidelity-line{z-index:3;top:36%;bottom:6%;width:46%}
+.fidelity-line.ally{left:2%}.fidelity-line.enemy{right:2%}
+.fidelity-formation{min-height:100px}
+.fidelity-ranks{left:0;right:0;bottom:22%;perspective:700px}
+.fidelity-ranks i{transform:translate(-50%,-50%) scale(calc(1 - var(--rank-depth)*.035));filter:drop-shadow(0 8px 4px #12120eb3)}
+.fidelity-sprite{image-rendering:pixelated}
+.fidelity-formation-plaque{position:relative;z-index:8;display:grid;grid-template-columns:31px minmax(0,1fr);align-items:center;gap:6px;max-width:96%;min-width:0;margin-top:auto;padding:5px 7px;border:1px solid #dfc77f88;background:linear-gradient(90deg,#171a15e8,#28251ce8);color:#fff0c7;box-shadow:0 5px 14px #0008}
+.fidelity-formation-plaque img{width:29px;height:29px;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
+.fidelity-formation-plaque>span{display:grid;gap:2px;min-width:0;text-align:left}
+.fidelity-formation-plaque>span>b{overflow:hidden;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.fidelity-formation-plaque>span>small{color:#d5c594;font-size:8px;font-variant-numeric:tabular-nums}
+.fidelity-formation-glyph{display:grid;width:28px;height:28px;place-items:center;border:1px solid #c0a25b;color:#f3d486;font:18px Georgia,serif}
+.r5-battle-axis{position:absolute;z-index:2;top:60%;left:50%;display:flex;align-items:center;gap:9px;width:68%;transform:translate(-50%,-50%);opacity:.7;pointer-events:none}
+.r5-battle-axis>i{height:1px;flex:1;background:linear-gradient(90deg,transparent,#e4cc8b99,transparent)}
+.r5-battle-axis>span{display:grid;width:27px;height:27px;place-items:center;border:1px solid #ddc88a88;border-radius:50%;background:#181a16b8;color:#f0d58e;font-size:13px}
+.r5-commanders{position:absolute;z-index:7;inset:14% 0 auto;height:135px;pointer-events:none}
+.r5-commander-spot{position:absolute;top:0;width:clamp(118px,11vw,170px);display:grid;justify-items:center}
+.r5-commander-spot.ally{left:20%}.r5-commander-spot.enemy{right:20%}
+.r5-field-commander{position:relative;display:grid;justify-items:center;gap:4px;filter:drop-shadow(0 6px 7px #0009)}
+.r5-commander-seal{position:relative;width:clamp(68px,7vw,102px);height:clamp(68px,7vw,102px);padding:5px;border:2px solid #e4c77b;border-radius:50%;background:linear-gradient(145deg,#e2c578,#604a29 22%,#191917 60%,#d0a959);box-shadow:0 0 0 2px #1c1b17,0 0 22px #e1bc6555;overflow:hidden}
+.r5-commander-seal:before{content:'';position:absolute;z-index:2;inset:4px;border:1px solid #f4dfa28a;border-radius:50%;pointer-events:none}
+.r5-commander-art{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center;filter:saturate(.9) contrast(1.04)}
+.r5-commander-monogram{display:grid;width:100%;height:100%;place-items:center;border-radius:50%;background:radial-gradient(circle,#53452b,#181916);color:#f1d38a;font:30px Georgia,serif}
+.r5-commander-seal>i{position:absolute;z-index:3;inset:-15%;border:1px solid #ffe7a25c;border-radius:50%;transform:rotate(-24deg) scaleY(.66)}
+.r5-field-commander>b{max-width:165px;padding:4px 9px;border:1px solid #d6bd805e;background:#181914dc;color:#fff0ca;font:700 12px Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r5-field-commander>small{padding:3px 7px;background:#191a17c4;color:#dfc985;font-size:8px;letter-spacing:.14em}
+.r5-field-commander.enemy .r5-commander-seal{border-color:#c98868;box-shadow:0 0 0 2px #251815,0 0 22px #df79574d}
+.r5-field-commander.enemy>b{border-color:#ae765a;color:#f4d3c0}
+.r5-field-commander.has-matrix .r5-commander-seal{box-shadow:0 0 0 2px #1c1b17,0 0 28px #e5c86fbc}
+.r5-field-commander.is-attacking .r5-commander-seal{animation:r5-commander-strike calc(.8s / var(--battle-speed,1)) ease-in-out both}
+.r5-field-commander.is-hit .r5-commander-seal{animation:r5-commander-hit .55s ease-out both}
+.r5-field-commander.is-entering .r5-commander-seal{animation:r5-commander-enter .85s cubic-bezier(.2,.8,.2,1) both}
+@keyframes r5-commander-strike{0%,100%{translate:0 0;filter:brightness(1)}36%{translate:0 -10px;filter:brightness(1.35)}60%{translate:0 3px;filter:brightness(1.08)}}
+@keyframes r5-commander-hit{0%,100%{translate:0 0}35%{translate:-6px 2px;filter:sepia(.7) saturate(1.8)}}
+@keyframes r5-commander-enter{0%{opacity:0;scale:.55;translate:0 18px}70%{opacity:1;scale:1.08;translate:0 -3px}100%{scale:1;translate:0 0}}
+.fidelity-wall{z-index:4;right:4%;top:29%;width:23%;height:30%;filter:drop-shadow(0 12px 10px #080909b5)}
+.fidelity-wall img{filter:drop-shadow(0 5px 4px #171812b3)}
+.fidelity-wall small{display:grid;gap:2px;padding:5px 10px;border:1px solid #a98d54;background:#171916e8;color:#f1e0bb;text-align:center;font-size:9px}
+.fidelity-wall small span{color:#d5b96e;font-size:8px;letter-spacing:.14em}
+.fidelity-wall.is-breached{animation:wall-shake calc(.55s / var(--battle-speed,1)) ease-in-out}
+.fidelity-static .r5-field-commander .r5-commander-seal{animation:none}
+.r5-cast-banner{position:absolute;z-index:13;top:25%;left:50%;display:flex;align-items:center;gap:12px;max-width:66%;padding:9px 17px;border:1px solid #f3d67a;background:linear-gradient(90deg,#211b13e8,#5c4825ed,#211b13e8);color:#fff1bf;box-shadow:0 0 32px #fac76183;pointer-events:none;transform:translateX(-50%);animation:r4-banner 1.8s ease-out both}
+.r5-cast-banner.enemy{border-color:#d69372;background:linear-gradient(90deg,#2a1818ed,#71382ced,#2a1818ed);box-shadow:0 0 32px #ec775d70}
+.r5-cast-banner>img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 7px #ffe37a)}
+.r5-cast-banner>span{display:grid;gap:3px;text-align:center}
+.r5-cast-banner small{color:#e3c978;font-size:8px;font-weight:800;letter-spacing:.2em}
+.r5-cast-banner b{font:700 15px Georgia,serif}
+.r3-impact{z-index:9!important;filter:drop-shadow(0 0 18px #ffd26d)}
+.r3-impact.enemy-impact{filter:hue-rotate(305deg) saturate(1.18) drop-shadow(0 0 20px #f07c5f)}
+.r3-damage{top:48%;font-size:clamp(22px,2.4vw,40px);text-shadow:0 2px 2px #32120d,2px 0 #982e21,-2px 0 #982e21,0 0 18px #ffb36a}
+@media(max-width:1200px){.battlefield-landscape.fidelity-field{grid-template-columns:minmax(172px,20%) minmax(0,1fr) minmax(172px,20%)}.fidelity-line{top:39%;width:48%}.r5-commander-spot.ally{left:16%}.r5-commander-spot.enemy{right:16%}}
+@media(max-height:800px){body.battle-mode .battle-theater{grid-template-rows:54px minmax(0,1fr) 48px minmax(170px,26vh)}body.battle-mode .battle-control-deck{gap:7px;padding:7px 12px}body.battle-mode .battle-control-group{padding:4px 6px}body.battle-mode .battle-control-group>label{margin-bottom:4px}body.battle-mode .battle-order,body.battle-mode .battle-commander-choice,body.battle-mode .battle-artifact-choice{min-height:49px;padding:3px 5px}.fidelity-roster{padding:9px}.fidelity-hero{padding:9px 0}.r5-commanders{inset:11% 0 auto}.fidelity-line{top:35%}}
+@media(max-width:950px){.battlefield-landscape.fidelity-field{grid-template-columns:minmax(140px,22%) minmax(0,1fr) minmax(140px,22%)}.fidelity-roster{padding:7px}.fidelity-hero{grid-template-columns:44px minmax(0,1fr);gap:6px;padding:8px 0}.fidelity-hero-summary>b{font-size:12px}.fidelity-hero-summary>strong{font-size:17px}.fidelity-roster li{grid-template-columns:24px minmax(0,1fr) auto;font-size:9px}.fidelity-roster li>img{width:23px;height:23px}.fidelity-line{top:39%;width:49%}.fidelity-formation-plaque{grid-template-columns:24px minmax(0,1fr);gap:4px;padding:3px 4px}.fidelity-formation-plaque img{width:23px;height:23px}.fidelity-formation-plaque>span>b,.fidelity-formation-plaque>span>small{font-size:8px}.r5-commander-spot.ally{left:13%}.r5-commander-spot.enemy{right:13%}.r5-cast-banner{top:27%}}
+@media(prefers-reduced-motion:reduce){.fidelity-formation.r4-attack .fidelity-ranks i,.fidelity-formation.r4-hit .fidelity-ranks i,.fidelity-wall.is-breached,.r5-cast-banner,.r3-impact,.r3-damage,.r5-field-commander .r5-commander-seal{animation:none!important}}
+
 .fidelity-squad-card{display:grid;gap:3px;padding:7px;margin:5px 0;background:#101d19a8;border-left:3px solid #7b8270;border-bottom:1px solid #a5966d40;font-size:10px}
 .fidelity-squad-card b{font-size:12px;color:#f5deaa}
 .fidelity-squad-card small{font-size:10px;color:#c5c4ac;overflow-wrap:anywhere}
@@ -2145,6 +2260,67 @@ body.b9-mode #scene{padding:0}
 .b16-barracks .b9-stats{grid-template-columns:1fr 1fr;gap:2px 10px}
 .b16-barracks .b9-stats span{font-size:clamp(11px,1.6vh,16px);padding:clamp(1px,.45vh,5px) 0;line-height:1.1}
 .b16-barracks .b9-stats b{font-size:clamp(13px,1.9vh,20px)}
+
+/* Premium combat role masters: one consistent identity in roster, formation,
+   march and the battlefield. The masters are static; CSS motion is presentational. */
+.b16-barracks .b15-family-list .b9-art{isolation:isolate;background:linear-gradient(180deg,#52412c,#201b17)}
+.b16-barracks .b15-family-list .b9-art>.b14-family-backdrop,.b16-barracks .b14-detail-art>.b14-family-backdrop{position:absolute;inset:0;display:block;background-size:cover;background-position:center 32%;opacity:.28;filter:blur(1.5px) saturate(.65);mask-image:linear-gradient(180deg,#000 0%,#000b 62%,transparent)}
+.b16-barracks .b15-family-list .b9-art>.battle-unit-master{position:relative;z-index:1;display:block;width:100%;height:100%;padding:3px 4px 0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 5px #090907c9);animation:b16-unit-breathe 4.4s ease-in-out infinite}
+.b16-barracks .b14-detail-art>.battle-unit-master{position:absolute;z-index:1;inset:0;display:block;width:100%;height:100%;padding:2px 3% 0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 11px 8px #090907d9);animation:b16-unit-breathe 4.4s ease-in-out infinite}
+.b16-barracks .b14-detail-art>.b14-family-backdrop{opacity:.24;filter:blur(2px) saturate(.58)}
+.b16-barracks .b15-family-list .b9-troop[data-troop-locked="true"] .battle-unit-master{filter:grayscale(.5) brightness(.66)}
+@keyframes b16-unit-breathe{0%,100%{translate:0 0;filter:drop-shadow(0 7px 5px #090907c9)}50%{translate:0 -2px;filter:drop-shadow(0 10px 7px #090907c9) brightness(1.045)}}
+.v4-troop-art{position:relative;isolation:isolate;background:linear-gradient(160deg,#6c5a3a,#292319);border-color:#c4a766}
+.v4-troop-art>.troop-master{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 13%;filter:drop-shadow(0 2px 4px #15110c)}
+.v4-troop-art>img[src*="siege.webp"],.march-support-art>img[src*="siege.webp"]{object-fit:contain;object-position:center}
+.v4-troop-art>.troop-source-icon,.fidelity-roster-art>.troop-source-icon,.formation-plaque-art>.troop-source-icon{position:absolute;z-index:2;right:-2px;bottom:-2px;width:16px;height:16px;object-fit:contain;border:1px solid #d9bd76;border-radius:3px;background:#241b15;filter:none;box-shadow:0 2px 5px #000b}
+.march-support-row{display:grid;grid-template-columns:34px minmax(0,1fr) 72px;align-items:center;gap:7px;padding:4px 5px;border-bottom:1px solid #a78e6040}
+.march-support-row>b{min-width:0;overflow:hidden;color:#d9caa8;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.march-support-art{position:relative;display:block;width:32px;height:36px;overflow:hidden;border:1px solid #8e7549;background:linear-gradient(#7c694a,#242018)}
+.march-support-art>img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.battlefield-landscape.fidelity-field .fidelity-ranks{top:3%;bottom:17%;left:0;right:0;perspective:700px}
+.battlefield-landscape.fidelity-field .fidelity-ranks i{width:clamp(58px,4.6vw,90px);height:var(--rank-height,108px);filter:drop-shadow(0 7px 5px #10100dbb)}
+.battlefield-landscape.fidelity-field .fidelity-formation[data-unit-master*="siege.webp"] .fidelity-ranks i{width:clamp(88px,7vw,132px);height:var(--rank-height,90px)}
+.battlefield-landscape.fidelity-field .fidelity-ranks i>.troop-master{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #100e0bb0);transform-origin:50% 95%;animation:battle-master-idle 3.6s ease-in-out var(--rank-delay,0ms) infinite}
+.battlefield-landscape.fidelity-field .fidelity-line.enemy .fidelity-ranks i>.troop-master{transform:scaleX(-1)}
+.battlefield-landscape.fidelity-field .fidelity-line.enemy .fidelity-formation.r4-attack .fidelity-ranks i>.troop-master{transform:scaleX(-1)}
+.battlefield-landscape.fidelity-field .fidelity-formation.r4-attack .fidelity-ranks i>.troop-master{animation-duration:1.2s}
+.battlefield-landscape.fidelity-field .fidelity-formation.r4-hit .fidelity-ranks i>.troop-master{animation-duration:.7s;filter:brightness(.78) saturate(.72) drop-shadow(0 3px 2px #100e0bb0)}
+@keyframes battle-master-idle{0%,100%{translate:0 0;scale:1}50%{translate:0 -1.5px;scale:1.012}}
+.battlefield-landscape.fidelity-field.fidelity-static .fidelity-ranks i>.troop-master{animation:none}
+.formation-plaque-art,.fidelity-roster-art{position:relative;display:grid;place-items:center;width:31px;height:31px;overflow:hidden;background:linear-gradient(155deg,#665337,#241e18);border:1px solid #d0b56c}
+.formation-plaque-art>.troop-master,.fidelity-roster-art>.troop-master{display:block;width:100%;height:100%;object-fit:cover;object-position:center 10%;filter:drop-shadow(0 1px 2px #000c)}
+.fidelity-roster-art{width:28px;height:32px;border:1px solid #b4995d}
+.fidelity-roster-art>.troop-source-icon{width:13px;height:13px}
+.formation-plaque-art>.troop-source-icon{width:13px;height:13px}
+.fidelity-wall{z-index:2;top:32%;right:1.5%;width:11%;height:16%;opacity:.86;filter:drop-shadow(0 10px 9px #080909c7)}
+.battlefield-landscape.fidelity-field .fidelity-line{top:36%;bottom:6%}
+.battlefield-landscape.fidelity-field .fidelity-line .fidelity-formation{min-height:104px}
+.battlefield-landscape.fidelity-field .fidelity-formation[data-unit-master*="siege.webp"] .fidelity-ranks i{width:clamp(102px,8vw,150px);height:var(--rank-height,96px)}
+.battle-vfx-sheet.r5-vfx-native{background-repeat:no-repeat;background-size:100% 100%!important;transform-origin:center;animation-name:r5-native-vfx;animation-duration:calc(var(--sprite-duration,600ms) + 400ms);animation-timing-function:cubic-bezier(.18,.72,.22,1);animation-delay:var(--r4-vfx-delay,0ms);animation-fill-mode:both;filter:drop-shadow(0 0 14px #ffe39b99)}
+.battle-vfx-sheet.r5-vfx-native.enemy-impact{filter:hue-rotate(312deg) saturate(1.3) drop-shadow(0 0 18px #f1846499)}
+.battle-vfx-sheet.r5-vfx-native[data-effect-kind="artifact"]{filter:drop-shadow(0 0 26px #77caffbd) saturate(1.15)}
+@keyframes r5-native-vfx{0%{opacity:0;scale:.42;rotate:-13deg}12%{opacity:1;scale:1.12;rotate:2deg}62%{opacity:.95;scale:1;rotate:0}100%{opacity:0;scale:1.18;rotate:5deg}}
+.fidelity-static .battle-vfx-sheet.r5-vfx-native{animation:none}
+.combat-report-card{overflow:hidden;border-color:#c8a765;box-shadow:0 10px 28px #080b0a88;background:linear-gradient(135deg,#262a31,#1e2427)}
+.combat-report-cover{position:relative;isolation:isolate;display:flex;min-height:clamp(138px,19vh,210px);flex-direction:column;justify-content:space-between;gap:12px;padding:clamp(14px,2.3vw,30px);overflow:hidden;background:linear-gradient(100deg,#131b1beF 0%,#191e1bbd 47%,#171b1b55),var(--combat-report-scene) center 54%/cover;color:#f5e5c0}
+.combat-report-cover:after{position:absolute;z-index:-1;right:-24px;bottom:-76px;color:#f4d17c1c;content:"戰";font:220px/1 Georgia,serif;transform:rotate(-12deg)}
+.combat-report-kicker{color:#e6c879;font-size:10px;font-weight:800;letter-spacing:.23em}
+.combat-report-title{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.combat-report-title>b{font:clamp(23px,2.1vw,34px)/1.1 Georgia,serif;text-shadow:0 3px 12px #000c}
+.combat-report-title .report-result{font-size:15px;padding:5px 10px}
+.combat-report-meta{display:flex;flex-wrap:wrap;gap:7px}
+.combat-report-meta>span{padding:5px 8px;border:1px solid #dbc27d60;background:#131712aa;color:#ead9af;font-size:10px;font-weight:700;letter-spacing:.08em}
+.combat-report-card .report-body{padding:clamp(12px,1.7vw,22px);color:#d4c8ad;font-size:12px;line-height:1.65}
+.combat-report-card .report-body>p{margin:7px 0;padding:5px 8px;border-left:2px solid #b6914c66;background:#ffffff06}
+.combat-report-card .report-body>button{margin:0 0 12px;min-height:38px;padding-inline:16px;border-color:#d6b96b;background:linear-gradient(#9e773c,#62451e);color:#fff1c8;box-shadow:0 4px 10px #07080666}
+.combat-report-card .report-tactics{margin:0 0 12px}
+.combat-report-card .report-tactics .tag{padding:4px 8px;border-color:#b4945a99;background:#292a26;color:#e3d1aa;font-size:10px}
+.combat-report-card details{margin-top:12px;padding:8px 10px;border:1px solid #a98b5540;background:#161b1b80;color:#d9cba9}
+.combat-report-card details>summary{cursor:pointer;color:#efcf83;font-weight:700}
+.combat-report-card details p{margin:8px 0 2px;font-size:11px;line-height:1.8}
+@media(max-width:1200px){.battlefield-landscape.fidelity-field .fidelity-ranks i{width:clamp(54px,4.8vw,76px)}.battlefield-landscape.fidelity-field .fidelity-line{top:39%}.b16-barracks .b14-detail-art>.battle-unit-master{padding-inline:0}}
+@media(prefers-reduced-motion:reduce){.b16-barracks .battle-unit-master,.battlefield-landscape.fidelity-field .fidelity-ranks i>.troop-master{animation:none!important}}
 .b16-barracks .b9-form{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:7px;border-top:1px solid #80603e;padding-top:5px}
 .b16-barracks .b9-form>label:first-child{grid-column:1;grid-row:1}
 .b16-barracks .b9-form>label:nth-child(2){grid-column:2;grid-row:1}

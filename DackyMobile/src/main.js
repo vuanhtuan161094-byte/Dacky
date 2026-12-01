@@ -203,10 +203,11 @@ document.body.addEventListener('click', async event => {
     const controls={stance:'#battle-stance',switch:'#battle-switch',artifact:'#battle-artifact'};
     const field=root?.querySelector(controls[kind]);if(field)field.value=value;
     root?.querySelectorAll(`[data-battle-choice="${kind}"]`).forEach(node=>{const selected=node===battleChoice;node.classList.toggle('active',selected);node.setAttribute('aria-pressed',String(selected));});
+    playChime();
     return;
   }
   const speedButton=event.target.closest('[data-action="battleSpeed"]');
-  if(speedButton){uiState.battleSpeed=uiState.battleSpeed===1?2:1;const stage=speedButton.closest('.battle-theater');stage?.style.setProperty('--battle-speed',uiState.battleSpeed);stage?.querySelectorAll('[data-anim-ms]').forEach(node=>{node.style.animationDuration=`${Number(node.dataset.animMs)/uiState.battleSpeed}ms`;});speedButton.textContent=`${uiState.battleSpeed}× tốc độ`;return;}
+  if(speedButton){uiState.battleSpeed=uiState.battleSpeed===1?2:1;const stage=speedButton.closest('.battle-theater');stage?.style.setProperty('--battle-speed',uiState.battleSpeed);stage?.querySelectorAll('[data-anim-ms]').forEach(node=>{node.style.animationDuration=`${Number(node.dataset.animMs)/uiState.battleSpeed}ms`;});speedButton.textContent=`${uiState.battleSpeed}× tốc độ`;playChime();return;}
   const viewButton = event.target.closest('[data-view]');
   if (viewButton) { setView(viewButton.dataset.view); return; }
   const button = event.target.closest('[data-action]');
@@ -297,7 +298,7 @@ document.body.addEventListener('click', async event => {
     case 'dailyReward': case 'fieldEvent': case 'refreshRecruitment': return perform(action, {});
     case 'battleReplay': {
       const report = game.reports.find(row => String(row.id) === button.dataset.report);
-      if (report) showBattleReplay(report, game.settings.effects && !game.settings.reducedMotion);
+      if (report) { playChime(); showBattleReplay(report, game.settings.effects && !game.settings.reducedMotion, playChime); }
       return;
     }
     case 'pveMarch': {
