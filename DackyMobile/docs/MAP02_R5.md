@@ -15,3 +15,6 @@ Ordinary NPC cells receive deterministic random terrain and level each 24-hour p
 
 ## R8.2 — bronze/lacquer visual unification
 Design tokens derived from B16 barracks (`#443126`, `#251b16`, `#9d7d54`, `#ffdf9c`, gold action gradient, Georgia headings) are shared by B16 and MAP02. Existing barracks visual values are unchanged; map toolbar, inspector, search dock, legend and management use those tokens. Overview smooths the existing river path and samples real terrain source sprites from actual map cells; no new gameplay geography. Overview hides repeating coastal tile layer; local map retains source terrain. Empty-cell preview no longer incorrectly uses the flat land sprite. Focus capital moves the camera; management and combat engines untouched. QA adds live palette, terrain legend, and action geometry checks.
+
+## R8.3 city hierarchy
+Alpha-trim four source city images during the existing asset pipeline, with modest color/contrast correction. City art stays inside its original footprint, visual height varies by rank, capital uses a distinct own-side flag and nameplate, NPC towns use red flags. Preserve source city identity and coordinates. This is enhancement of existing architecture, not newly rendered architecture. QA checks source normalized asset and capital/town hierarchy.

@@ -47,6 +47,21 @@ for role in ("flat","forest","hill","mount","bog","lake","wonderland"):
         tiles.append(dict(role="object-"+role,season="all",index=0,path="./assets/map02/"+name,width=im.width,height=im.height))
         manifest.append(dict(source=url,source_sha256=hashlib.sha256(raw).hexdigest(),path="assets/map02/"+name,crop=[0,0,im.width,im.height],rights="OWNER_ATTESTED"))
     except Exception as e:raise RuntimeError("Missing required original map object: "+role) from e
+# Normalize real city silhouettes; alpha crop and conservative contrast correction.
+from PIL import ImageEnhance, ImageFilter
+for name in ("map00401","map005","map008","map00901"):
+    path=ROOT/"assets/mobile-source/assets/map-ng/thanh"/(name+".webp")
+    raw=path.read_bytes();im=Image.open(io.BytesIO(raw)).convert("RGBA")
+    box=im.getchannel("A").point(lambda v:255 if v>16 else 0).getbbox()
+    if not box:raise ValueError("empty city asset "+name)
+    im=im.crop(box);alpha=im.getchannel("A")
+    rgb=ImageEnhance.Color(im.convert("RGB")).enhance(1.12)
+    rgb=ImageEnhance.Contrast(rgb).enhance(1.07)
+    rgb=rgb.filter(ImageFilter.UnsharpMask(radius=1,percent=45,threshold=3))
+    im=rgb.convert("RGBA");im.putalpha(alpha)
+    name_out="city-"+name+".webp";im.save(out/name_out,"WEBP",lossless=True)
+    tiles.append(dict(role="city-"+name,season="all",index=0,path="./assets/map02/"+name_out,width=im.width,height=im.height))
+    manifest.append(dict(source=str(path.relative_to(ROOT)),source_sha256=hashlib.sha256(raw).hexdigest(),path="assets/map02/"+name_out,crop=list(box),rights="OWNER_ATTESTED",processing="alpha crop, restrained color/contrast and sharpening"))
 # Optional source shrine variants and representative infantry marching frames.
 for variant in ("linh","dai","dao","dong"):
     role="elfland-"+variant;url=ORIGIN+"/flash/worldmap/"+role+".png"

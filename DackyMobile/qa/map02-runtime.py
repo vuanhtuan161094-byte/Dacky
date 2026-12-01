@@ -62,6 +62,11 @@ with sync_playwright() as p:
     page.locator('.map02-home').click()
     assert 'Thành chính' in page.locator('.map02-empty-info').inner_text() or 'Vào nội thành' in page.locator('.map02-empty-info').inner_text()
     page.locator('[data-action="mapReset"]').click()
+    capital=page.locator('.map02-home')
+    assert capital.get_attribute('data-city-tier')=='capital'
+    assert capital.locator('.map02-city-standard').count()==1
+    assert 'city-map005.webp' in capital.locator('img').get_attribute('src')
+    assert page.locator('.map02-city-site[data-city-tier="town"]').count()>0
     page.screenshot(path=str(out/"14-capital-grounded.png"))
     page.locator('[data-action="mapOverview"]').click();page.wait_for_timeout(200)
     page.screenshot(path=str(out/"04-overview.png"))

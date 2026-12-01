@@ -44,7 +44,12 @@ export function map02CellKind(col,row,nodes=[]){
  return v<.10?'veld':v<.38?'flat':v<.59?'forest':v<.72?'mount':v<.85?'lake':v<.96?'hill':'bog';
 }
 export const MAP02_KIND_NAMES=Object.freeze({flat:'Đất hoang',veld:'Đất trống',forest:'Rừng rậm',hill:'Mỏ đồng',mount:'Mỏ đá',lake:'Hồ nước',water:'Sông nước',bog:'Đầm lầy',wonderland:'Tiên Sơn',city:'Danh thành'});
+export function map02CityArt(tiles,path='./assets/mobile-source/assets/map-ng/thanh/map005.webp'){
+ const id=String(path).match(/(map\d+)\.webp$/)?.[1];
+ return tiles.find(t=>t.role==='city-'+id)?.path||path;
+}
 export function map02NodeArt(tiles,node){
+ if(node.mapTerrain==='city')return map02CityArt(tiles,node.mobileImage);
  if(node.mobileImage)return node.mobileImage;
  if(node.mapTerrain==='city')return './assets/mobile-source/assets/map-ng/thanh/map005.webp';
  return tiles.find(t=>t.role==='object-'+node.mapTerrain)?.path||tiles.find(t=>t.season===map02Season()&&t.role==='forest'&&t.index===0)?.path||'';

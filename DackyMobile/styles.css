@@ -2531,3 +2531,56 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 .map02-r4 .map02-defense-log{border-color:var(--dk-rule)}
 @media(max-width:1000px){.map02-r4 .map02-minimap{width:110px}.map02-r4 .map02-mini-legend{font-size:8px}.map02-r4 .map02-type-art{width:34px;height:29px}.map02-r4 .map02-type-art img{width:34px;height:25px}.map02-r4 .map02-type b{font-size:9px}.map02-r4 .map02-type{padding:2px}}
 @media(max-height:480px){.map02-r4 .map02-mini-legend{display:none}.map02-r4 .map02-minimap{width:80px}.map02-r4 .world-map-toolbar{min-height:28px;padding:2px}.map02-r4 .map02-map-title b{font-size:15px}.r3-world.map02-r4[data-world-pane="target"] .map-side{top:33px;width:240px;max-height:calc(100% - 38px)}}
+
+/* R8.3 — city landmark hierarchy. Source architecture retained; no tile relocation. */
+.r3-world.map02-r4 .map02-active .map02-city-site .map02-node-foot{
+ background:radial-gradient(ellipse at center,#3b392444 0%,#4d483044 53%,#4d483000 75%);
+}
+.r3-world.map02-r4 .map02-active .map02-city-site .map02-node-foot::after{
+ inset:5px 8px;background:linear-gradient(135deg,#b7a57c22,#534a302d);
+}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-allegiance="own"] .map02-node-foot{
+ background:radial-gradient(ellipse at center,#79965266,#3f613a44 60%,transparent 76%);
+}
+.r3-world.map02-r4 .map02-active .map02-city-site.selected .map02-node-foot,.r3-world.map02-r4 .map02-active .map02-city-site:hover .map02-node-foot{
+ background:linear-gradient(135deg,#bca06d70,#8f793b50);
+}
+.r3-world.map02-r4 .map02-active .map02-city-site>img,
+.r3-world.map02-r4 .map02-active .map02-city-site.selected>img,
+.r3-world.map02-r4 .map02-active .map02-city-site:hover>img{
+ width:112px;height:84px;bottom:16px;object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(1px 3px 1px #2732239c);
+}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="fortress"]>img{width:120px;height:95px}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"]>img,
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="imperial"]>img{
+ width:120px;height:110px;bottom:16px;filter:drop-shadow(2px 4px 2px #222e1e9c)
+}
+.r3-world.map02-r4 .map02-active .map02-city-site.region-locked{filter:none;opacity:.90}
+.r3-world.map02-r4 .map02-active .map02-city-site .map-node-name{
+ bottom:-3px;max-width:146px;padding:3px 7px;
+ background:linear-gradient(#453425,#241b15);border:1px solid #b69a66;
+ border-radius:2px;font:700 12px/1.05 Georgia,serif;color:#f4e1b0;
+ box-shadow:0 2px 3px #27211870;text-shadow:0 1px #241911;white-space:nowrap;
+}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map-node-name{
+ background:linear-gradient(#315448,#20382f);border-color:#e3c88b;color:#ffe7b0;font-size:13px;
+}
+.r3-world.map02-r4 .map02-active .map02-city-site .map02-node-level{
+ right:7px;bottom:16px;padding:2px 4px;min-width:18px;text-align:center;
+ background:#2d2419e8;border:1px solid #bba371;border-radius:3px;
+ color:#ffe4ac;font:700 12px/1.1 Georgia,serif;text-shadow:none;
+}
+.map02-city-standard{position:absolute;left:14px;bottom:36px;width:2px;height:34px;background:#967547;z-index:2;pointer-events:none;box-shadow:1px 1px #32271a}
+.map02-city-standard i{position:absolute;left:2px;top:1px;width:15px;height:17px;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%);background:linear-gradient(90deg,#6b2923,#b95439);border-top:1px solid #f3c389;border-left:1px solid #bca56c}
+.map02-city-site[data-city-allegiance="own"] .map02-city-standard i{background:linear-gradient(90deg,#284e61,#50869a)}
+.map02-city-site[data-city-tier="capital"] .map02-city-standard{left:10px;height:42px;bottom:34px}
+.map02-city-site[data-city-tier="capital"] .map02-city-standard i{width:20px;height:23px}
+.map02-r4 .map-side .r3-target-title img{width:83px;height:65px;object-fit:contain;filter:drop-shadow(1px 2px 2px #150e0b)}
+.map02-r4 .map-side .field-row .field label,.map02-r4 .map-side label[for="combat-mode"]{color:#d1b990}
+.map02-r4 .map-side .target-stat b{font-size:12px}
+.map02-r4 .map02-terrain-dock{border:1px solid #ae9060;box-shadow:0 4px 14px #21171099,inset 0 0 0 2px #2a1e17}
+.map02-r4 .map02-terrain-dock .map02-type{min-width:53px}
+.map02-r4 .map02-terrain-dock .map02-type-art{width:48px;height:36px}
+.map02-r4 .map02-terrain-dock .map02-type b{font-size:11px}
+@media(max-width:1000px){.map02-r4 .map02-terrain-dock .map02-type{min-width:36px}.map02-r4 .map02-terrain-dock .map02-type-art{width:33px;height:29px}.map02-r4 .map02-terrain-dock .map02-type b{font-size:9px}}
