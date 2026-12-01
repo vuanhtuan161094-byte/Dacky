@@ -4,7 +4,7 @@ import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02CellCenter,map02CellKind} 
 const {cols,rows}=MAP02_WORLD;
 const named=map02Layout(WORLD_NODES),namedById=new Map(named.map(n=>[n.id,n])),namedByCell=new Map(named.map(n=>[n.mapCol+','+n.mapRow,n]));
 const first=namedById.get('node-001')||named[0];
-const homeCell=[{col:first.mapCol,row:first.mapRow+1},{col:first.mapCol+1,row:first.mapRow},{col:0,row:0}].find(p=>p.col>=0&&p.col<cols&&p.row>=0&&p.row<rows&&!namedByCell.has(p.col+','+p.row));
+const homeCell=[{col:first.mapCol,row:first.mapRow+3},{col:first.mapCol,row:first.mapRow-3},{col:first.mapCol+1,row:first.mapRow+3},{col:first.mapCol-1,row:first.mapRow-3},{col:0,row:0}].find(p=>p.col>=0&&p.col<cols&&p.row>=0&&p.row<rows&&!namedByCell.has(p.col+','+p.row)&&named.every(n=>Math.abs(n.mapX-map02CellCenter(p.col,p.row).x)>=120||Math.abs(n.mapY-map02CellCenter(p.col,p.row).y)>=100))||{col:0,row:0};
 export const TERRITORY_HOME=Object.freeze({...homeCell,...map02CellCenter(homeCell.col,homeCell.row),id:'capital'});
 const basic=TROOPS.find(t=>t.mobileSourceId==='1000')||TROOPS.find(t=>t.mobileSourceId)||TROOPS[0];
 const template=WORLD_NODES.find(n=>n.kind==='Dã địa'&&n.chapter===1)||WORLD_NODES[0];

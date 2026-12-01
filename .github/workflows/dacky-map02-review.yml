@@ -33,6 +33,8 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-art01.txt pillow playwright
       - run: npm ci
+      - name: Territory gameplay and save invariants
+        run: node --test tests/territory-r5.test.js
       - name: Build Web and offline
         run: npm run build
       - name: Capture game runtime
