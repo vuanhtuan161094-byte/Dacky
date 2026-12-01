@@ -5,3 +5,6 @@
 - Garrison/recall transfer reserve troops atomically; food upkeep includes them. Abandon returns the garrison, does not delete troops. Named city abandonment remains city-management scope.
 - Values and offline NPC ownership are simulated. No claim of server parity or autonomous hostile AI. Garrison transfers are immediate; real enemy-initiated attacks and online multiplayer not implemented. Copper maps to existing iron resource; no economy currency introduced.
 - Web only; no Android build or main merge.
+
+## R6.1 terrain renewal
+Ordinary NPC cells receive deterministic random terrain and level each 24-hour period. First new save starts at generation 1; old saves retain legacy generation 0 until the next renewal. Capital, named city, campaign/event and immortal mountain targets remain anchored. Persisted snapshots protect owned and active-march cells, including guards, terrain and level. The cadence is a local default, not a live-server claim. River geography is fixed. Ordinary abandoned/scouted/raided cells may regenerate at the next renewal; no owned land is deleted.

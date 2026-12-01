@@ -1,4 +1,4 @@
-const CACHE = 'dacky-mobile-shell-v6-map02-r6';
+const CACHE = 'dacky-mobile-shell-v6-map02-r61';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest', './src/catalog.js', './src/mobile-source-catalog.js', './src/legacy-quest-catalog.js', './src/legacy-buzhou-catalog.js', './src/legacy-troop-time-catalog.js', './src/legacy-troop-requirement-catalog.js', './src/mobile-effect-rate.js', './src/engine.js',
   './src/source-v4.js', './src/source-v4-visual.js', './src/completion-r4.js', './src/live-source-p1.js', './src/live-product-p2.js', './src/combat/squad-ownership.js', './assets/r3/hog-open-field.webp', './src/store.js', './src/ui.js', './src/map02-renderer.js', './src/territory-r5.js', './src/main.js', './src/visual-art-catalog.js', './src/source-adapter.js', './src/approved-source-data.js', './src/legacy-city-garrison-catalog.js', './src/legacy-elfland-catalog.js',

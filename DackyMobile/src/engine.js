@@ -174,7 +174,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
     nextReportId: 1
   };
   normalizeCityPlots(state);
-  normalizeTerritory(state,now);
+  normalizeTerritory(state,now,true);
   normalizeGameplay(state);
   state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES);normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
   return state;
