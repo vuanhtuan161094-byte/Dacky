@@ -1,0 +1,24 @@
+name: MAP02 original client evidence
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths: ['.github/workflows/dacky-map02-reference.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            DackyMobile/research/live-client/evidence/v3
+            DackyMobile/research/live-client/evidence/v2
+          sparse-checkout-cone-mode: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-client-map
+          path: |
+            DackyMobile/research/live-client/evidence/v3/world-search-*.png
+            DackyMobile/research/live-client/evidence/v2/outside-city-v2.png
+          if-no-files-found: error
