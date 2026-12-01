@@ -2300,3 +2300,54 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-r4 .map-side{bottom:85px}.r3-world.map02-r4 .map-side:has(.map02-land-info){bottom:85px;max-height:calc(100% - 220px)}
 .map02-r4 .world-map-pan-hint{display:none}.map02-terrain-title{display:flex;align-items:center;gap:7px}.map02-terrain-title img{width:68px;height:42px;object-fit:contain}.map02-terrain-title h2{font-size:18px;margin:3px 0}
 @media(max-width:950px){.map02-type{min-width:40px;font-size:8px}.map02-type-art{width:32px;height:32px}.map02-type-art img{width:34px;height:24px}.map02-r4 .map02-terrain-dock{gap:3px;padding:3px;bottom:5px}.map02-type-icons{gap:1px}}
+
+/* MAP02-R6.2: anchor each structure to its actual 120x72 world cell.
+   The cell is centred on mapX/mapY; the base remains fixed on hover and zoom. */
+.r3-world.map02-r4 .map02-active .map02-anchored,
+.r3-world.map02-r4 .map02-active .map02-anchored.selected,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover{
+ position:absolute;display:block;width:120px;height:72px;min-width:0;max-width:none;
+ transform:translate(-50%,-50%);padding:0;border:0;border-radius:0;background:none;
+ box-shadow:none;overflow:visible;z-index:var(--map-depth,3);
+}
+.r3-world.map02-r4 .map02-active .map02-anchored.selected,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover{z-index:3000}
+.r3-world.map02-r4 .map02-active .map02-anchored .map02-node-foot{
+ position:absolute;inset:0;transform:none;width:120px;height:72px;border:0;border-radius:0;
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+ background:#3b402838;pointer-events:none;z-index:0;
+}
+.r3-world.map02-r4 .map02-active .map02-city-site .map02-node-foot{
+ background:linear-gradient(150deg,#c0ad7d85,#79734b85);
+}
+.r3-world.map02-r4 .map02-active .map02-anchored .map02-node-foot::after{
+ content:"";position:absolute;inset:3px 5px;
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#51462c38;
+}
+.r3-world.map02-r4 .map02-active .map02-city-site.captured .map02-node-foot{background:#80b95caa}
+.r3-world.map02-r4 .map02-active .map02-anchored.selected .map02-node-foot,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover .map02-node-foot{background:#eed18bd9}
+.r3-world.map02-r4 .map02-active .map02-anchored.selected .map02-node-foot::after,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover .map02-node-foot::after{background:#78653aa6}
+.r3-world.map02-r4 .map02-active .map02-anchored>img,
+.r3-world.map02-r4 .map02-active .map02-anchored.selected>img,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover>img{
+ position:absolute;left:50%;bottom:23px;width:92px;height:68px;
+ transform:translateX(-50%);object-fit:contain;object-position:center bottom;
+ pointer-events:none;filter:drop-shadow(1px 2px 1px #2e36285e);z-index:1;
+}
+.r3-world.map02-r4 .map02-active .map02-anchored.field>img{width:94px;height:58px;bottom:16px}
+.r3-world.map02-r4 .map02-active .map02-anchored.map02-shrine-site>img{width:88px;height:85px;bottom:23px}
+.r3-world.map02-r4 .map02-active .map02-anchored .map-node-name{
+ position:absolute;left:50%;bottom:4px;transform:translateX(-50%);max-width:112px;
+ font:600 10px/1.05 "Segoe UI",sans-serif;padding:2px 4px;z-index:2;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+}
+.r3-world.map02-r4 .map02-active .map02-anchored .map02-node-level{
+ position:absolute;right:17px;bottom:23px;z-index:2;font:800 14px Arial,sans-serif;
+ color:#ffe09a;text-shadow:1px 1px 2px #221e13,-1px -1px 1px #221e13;
+}
+.r3-world.map02-r4 .map02-active .map02-home .map-node-name{background:#42602c;color:#fff2d0;border-color:#b0cb82}
+.r3-world.map02-r4 .map02-active[data-detail="overview"] .map02-anchored .map-node-name,
+.r3-world.map02-r4 .map02-active[data-detail="overview"] .map02-anchored .map02-node-level{display:none}
+.r3-world.map02-r4 .map02-active[data-detail="overview"] .map02-anchored.selected .map-node-name{display:block}
