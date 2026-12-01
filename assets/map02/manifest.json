@@ -2389,6 +2389,58 @@
       "rights": "OWNER_ATTESTED"
     },
     {
+      "source": "assets/mobile-source/assets/map-ng/thanh/map00401.webp",
+      "source_sha256": "6606778b93b554a7ac46a1bfd5c340db26196b2fd52a2f45e5e0647fcc6c83b9",
+      "path": "assets/map02/city-map00401.webp",
+      "crop": [
+        0,
+        2,
+        559,
+        328
+      ],
+      "rights": "OWNER_ATTESTED",
+      "processing": "alpha crop, restrained color/contrast and sharpening"
+    },
+    {
+      "source": "assets/mobile-source/assets/map-ng/thanh/map005.webp",
+      "source_sha256": "1200c33b88f3e00f6efd43d843b6f29130a143c55af761968b3098dc4d76a92c",
+      "path": "assets/map02/city-map005.webp",
+      "crop": [
+        0,
+        1,
+        526,
+        330
+      ],
+      "rights": "OWNER_ATTESTED",
+      "processing": "alpha crop, restrained color/contrast and sharpening"
+    },
+    {
+      "source": "assets/mobile-source/assets/map-ng/thanh/map008.webp",
+      "source_sha256": "965b6661d7e63914085e2a47cbcec93bab1bab1f5fa928416b3e5415b2f5d107",
+      "path": "assets/map02/city-map008.webp",
+      "crop": [
+        0,
+        5,
+        775,
+        483
+      ],
+      "rights": "OWNER_ATTESTED",
+      "processing": "alpha crop, restrained color/contrast and sharpening"
+    },
+    {
+      "source": "assets/mobile-source/assets/map-ng/thanh/map00901.webp",
+      "source_sha256": "970189a91ddf5bdadf21859eb406d1bcdfe14f213a695bf105e01cd8986c51a9",
+      "path": "assets/map02/city-map00901.webp",
+      "crop": [
+        6,
+        2,
+        1000,
+        610
+      ],
+      "rights": "OWNER_ATTESTED",
+      "processing": "alpha crop, restrained color/contrast and sharpening"
+    },
+    {
       "source": "https://dackytruvuong.com/flash/worldmap/elfland-linh.png",
       "source_sha256": "845d49d90610969b0e6785b8b6e0b7c814d54a178e533a23481cf220733bdc67",
       "path": "assets/map02/object-elfland-linh.webp",
