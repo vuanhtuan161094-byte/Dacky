@@ -73,6 +73,270 @@
       "rights": "OWNER_ATTESTED"
     },
     {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-6.webp",
+      "crop": [
+        256,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-7.webp",
+      "crop": [
+        384,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-8.webp",
+      "crop": [
+        0,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-9.webp",
+      "crop": [
+        128,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-10.webp",
+      "crop": [
+        256,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-11.webp",
+      "crop": [
+        384,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-12.webp",
+      "crop": [
+        0,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-13.webp",
+      "crop": [
+        128,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-14.webp",
+      "crop": [
+        256,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-15.webp",
+      "crop": [
+        384,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-16.webp",
+      "crop": [
+        0,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-17.webp",
+      "crop": [
+        128,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-18.webp",
+      "crop": [
+        256,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-19.webp",
+      "crop": [
+        384,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-20.webp",
+      "crop": [
+        0,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-21.webp",
+      "crop": [
+        128,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-22.webp",
+      "crop": [
+        256,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-23.webp",
+      "crop": [
+        384,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-24.webp",
+      "crop": [
+        0,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-25.webp",
+      "crop": [
+        128,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-26.webp",
+      "crop": [
+        256,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua0/ground.webp",
+      "source_sha256": "60fca031e1dec16265cebae54022daa7c7ec91c6ca65cdd123f75754e442aaf1",
+      "path": "assets/map02/s0-ground-27.webp",
+      "crop": [
+        384,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
       "source": "https://dackytruvuong.com/assets/map-ng/mua0/surface.webp",
       "source_sha256": "4d44e9503106f9467dc4eda25f565fb37160d9eaf811a4efeeea2e107f770835",
       "path": "assets/map02/s0-surface-0.webp",
@@ -379,6 +643,270 @@
       "crop": [
         128,
         73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-6.webp",
+      "crop": [
+        256,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-7.webp",
+      "crop": [
+        384,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-8.webp",
+      "crop": [
+        0,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-9.webp",
+      "crop": [
+        128,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-10.webp",
+      "crop": [
+        256,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-11.webp",
+      "crop": [
+        384,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-12.webp",
+      "crop": [
+        0,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-13.webp",
+      "crop": [
+        128,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-14.webp",
+      "crop": [
+        256,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-15.webp",
+      "crop": [
+        384,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-16.webp",
+      "crop": [
+        0,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-17.webp",
+      "crop": [
+        128,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-18.webp",
+      "crop": [
+        256,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-19.webp",
+      "crop": [
+        384,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-20.webp",
+      "crop": [
+        0,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-21.webp",
+      "crop": [
+        128,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-22.webp",
+      "crop": [
+        256,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-23.webp",
+      "crop": [
+        384,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-24.webp",
+      "crop": [
+        0,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-25.webp",
+      "crop": [
+        128,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-26.webp",
+      "crop": [
+        256,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua1/ground.webp",
+      "source_sha256": "d9601a9d36831f0c71eae246e782e1af2acb6c09e580b2260851a0a0ee3e6e05",
+      "path": "assets/map02/s1-ground-27.webp",
+      "crop": [
+        384,
+        438,
         128,
         73
       ],
@@ -697,6 +1225,270 @@
       "rights": "OWNER_ATTESTED"
     },
     {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-6.webp",
+      "crop": [
+        256,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-7.webp",
+      "crop": [
+        384,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-8.webp",
+      "crop": [
+        0,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-9.webp",
+      "crop": [
+        128,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-10.webp",
+      "crop": [
+        256,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-11.webp",
+      "crop": [
+        384,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-12.webp",
+      "crop": [
+        0,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-13.webp",
+      "crop": [
+        128,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-14.webp",
+      "crop": [
+        256,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-15.webp",
+      "crop": [
+        384,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-16.webp",
+      "crop": [
+        0,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-17.webp",
+      "crop": [
+        128,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-18.webp",
+      "crop": [
+        256,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-19.webp",
+      "crop": [
+        384,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-20.webp",
+      "crop": [
+        0,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-21.webp",
+      "crop": [
+        128,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-22.webp",
+      "crop": [
+        256,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-23.webp",
+      "crop": [
+        384,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-24.webp",
+      "crop": [
+        0,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-25.webp",
+      "crop": [
+        128,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-26.webp",
+      "crop": [
+        256,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua2/ground.webp",
+      "source_sha256": "279dbfeb60467fc514a91c31bd1bb3e710ad48f98176179e4130bc0d596f4768",
+      "path": "assets/map02/s2-ground-27.webp",
+      "crop": [
+        384,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
       "source": "https://dackytruvuong.com/assets/map-ng/mua2/surface.webp",
       "source_sha256": "7c8c777b3736f53bbd6ab0d8386a13b159fbd76f9d9649274d0c3266901714bd",
       "path": "assets/map02/s2-surface-0.webp",
@@ -1009,6 +1801,270 @@
       "rights": "OWNER_ATTESTED"
     },
     {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-6.webp",
+      "crop": [
+        256,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-7.webp",
+      "crop": [
+        384,
+        73,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-8.webp",
+      "crop": [
+        0,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-9.webp",
+      "crop": [
+        128,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-10.webp",
+      "crop": [
+        256,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-11.webp",
+      "crop": [
+        384,
+        146,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-12.webp",
+      "crop": [
+        0,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-13.webp",
+      "crop": [
+        128,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-14.webp",
+      "crop": [
+        256,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-15.webp",
+      "crop": [
+        384,
+        219,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-16.webp",
+      "crop": [
+        0,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-17.webp",
+      "crop": [
+        128,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-18.webp",
+      "crop": [
+        256,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-19.webp",
+      "crop": [
+        384,
+        292,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-20.webp",
+      "crop": [
+        0,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-21.webp",
+      "crop": [
+        128,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-22.webp",
+      "crop": [
+        256,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-23.webp",
+      "crop": [
+        384,
+        365,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-24.webp",
+      "crop": [
+        0,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-25.webp",
+      "crop": [
+        128,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-26.webp",
+      "crop": [
+        256,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/assets/map-ng/mua3/ground.webp",
+      "source_sha256": "54a92614ef29139dfb8d33832ecefb37641b01d81d5543a94159b4abc79bc495",
+      "path": "assets/map02/s3-ground-27.webp",
+      "crop": [
+        384,
+        438,
+        128,
+        73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
       "source": "https://dackytruvuong.com/assets/map-ng/mua3/surface.webp",
       "source_sha256": "ca9b5ffe667c7c2ae7942721fc80582e273e6a629a2ceebf8840f83200aa1b91",
       "path": "assets/map02/s3-surface-0.webp",
@@ -1245,6 +2301,90 @@
         365,
         128,
         73
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/flat.png",
+      "source_sha256": "dd15f2602ea37d261e3a52a204b31bf03d5981f43f9e56349ef02be550aadba2",
+      "path": "assets/map02/object-flat.webp",
+      "crop": [
+        0,
+        0,
+        240,
+        144
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/forest.png",
+      "source_sha256": "52f58621cd3d50e13c21f3de0c6206e30e2aa175ecaff71287f7755a31f833fe",
+      "path": "assets/map02/object-forest.webp",
+      "crop": [
+        0,
+        0,
+        240,
+        144
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/hill.png",
+      "source_sha256": "a188943f66fa425872ecfc1d98e3cd802156de522414fba60bc015a9243f7cda",
+      "path": "assets/map02/object-hill.webp",
+      "crop": [
+        0,
+        0,
+        240,
+        144
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/mount.png",
+      "source_sha256": "878b8081f61318ebeb7256edf14edb85a3b5c8f7d30bbe63c2c1d6204d4bf97a",
+      "path": "assets/map02/object-mount.webp",
+      "crop": [
+        0,
+        0,
+        240,
+        144
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/bog.png",
+      "source_sha256": "eaf85fdc6e1f871f258ed8e0f070fc930e6921c5ba9b223407df335a5888102a",
+      "path": "assets/map02/object-bog.webp",
+      "crop": [
+        0,
+        0,
+        240,
+        144
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/lake.png",
+      "source_sha256": "97a3bf1e303404f7c3b1bd41891cfa12f107842bddd9406d5f105ce3f41d516a",
+      "path": "assets/map02/object-lake.webp",
+      "crop": [
+        0,
+        0,
+        240,
+        144
+      ],
+      "rights": "OWNER_ATTESTED"
+    },
+    {
+      "source": "https://dackytruvuong.com/flash/worldmap/wonderland.png",
+      "source_sha256": "ad5dbddc1ce47873eb4413548d6dcd73a7f73f2ca1dc0d3b18affee8d1096443",
+      "path": "assets/map02/object-wonderland.webp",
+      "crop": [
+        0,
+        0,
+        300,
+        180
       ],
       "rights": "OWNER_ATTESTED"
     }
