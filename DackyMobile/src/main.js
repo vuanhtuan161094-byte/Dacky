@@ -95,7 +95,7 @@ function setView(view, updateHash=true) {
 }
 
 function renderCurrent() {
-  if (game) { applyHud();renderScreen(game, activeView, uiState);applyHud();syncBattleMusic(); }
+  if (game) { applyHud();renderScreen(game, activeView, uiState);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic(); }
   else {renderStartup();applyHud();}
 }
 
@@ -220,6 +220,7 @@ document.body.addEventListener('click', async event => {
       return;
     case 'mapZoomIn': uiState.mapZoom=Math.min(2,(Number(uiState.mapZoom)||1)+.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
     case 'mapZoomOut': uiState.mapZoom=Math.max(1,(Number(uiState.mapZoom)||1)-.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
+    case 'mapOverview':
     case 'mapReset': uiState.mapZoom=1;uiState.mapPanX=0;uiState.mapPanY=0;applyWorldCamera(document.querySelector('[data-world-map]'));return;
     case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCurrent();return;}
     case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCurrent();return;

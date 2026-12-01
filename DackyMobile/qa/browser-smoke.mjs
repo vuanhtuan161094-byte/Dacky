@@ -180,7 +180,7 @@ try {
     if(view==='world'){
       check(await evaluate('Array.from(document.querySelectorAll("#world-chapter option")).find(x=>x.value==="2")?.disabled===true'));
       check(await evaluate('Number(document.querySelector("#march-count")?.max)>0&&document.querySelector(".target-card")?.innerText.includes("Số quân điều động")'));
-      await waitFor('document.querySelector(".world-map-art")?.complete&&document.querySelector(".world-map-art")?.naturalWidth>0');
+      await waitFor("(async()=>{const tiles=[...document.querySelectorAll('.map02-ground defs image')];if(!tiles.length)return false;return (await Promise.all(tiles.map(t=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src=t.getAttribute('href')})))).every(Boolean)})()",15000);
       check(await evaluate('document.querySelectorAll(".map-node").length>0&&document.querySelector("[data-action=mapZoomIn]")&&document.querySelector("[data-world-map]")'));
       check(await evaluate('document.querySelector(".map-side")?.innerText.match(/provenance|snapshot legacy|VERIFIED_MOBILE|VERIFIED_LEGACY|ID binh chủng/i)===null'));
       await click('.map-node[data-node="node-011"]');

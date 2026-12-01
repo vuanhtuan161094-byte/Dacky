@@ -44,8 +44,8 @@ with sync_playwright() as p:
             page.locator('#primary-nav [data-view="'+view+'"]').click()
             page.evaluate('document.fonts.ready')
             if view=='world':
-                page.locator('.world-map-art').evaluate('(img) => img.decode()')
-                assert page.locator('.world-map-art').evaluate('(img) => img.naturalWidth')>0
+                page.locator('.map02-ground').wait_for()
+                assert page.evaluate("(async()=>{const tiles=[...document.querySelectorAll('.map02-ground defs image')];if(!tiles.length)return false;return (await Promise.all(tiles.map(t=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src=t.getAttribute('href')})))).every(Boolean)})()")
                 page.locator('.map-node').last.click()
                 assert page.locator('.map-node.selected').count()==1
                 if label=='mobile-landscape':
