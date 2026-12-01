@@ -78,6 +78,8 @@ with sync_playwright() as p:
     page.locator('[data-action="mapClose"]').click()
     page.locator('[data-action="mapOverview"]').click()
     assert page.locator('.map02-strategy-layer').is_visible()
+    assert page.locator('.map02-strategy-layer ellipse').count()==144
+    assert page.locator('.map02-strategy-layer text').count()==8
     page.screenshot(path=str(out/"16-edge-overview.png"))
     page.locator('[data-action="mapManageLand"]').first.click()
     assert page.locator('.map02-land-ledger').is_visible()
@@ -143,6 +145,12 @@ with sync_playwright() as p:
     cp.locator('[data-action="territoryGarrison"]').click()
     cp.wait_for_function("document.querySelector('.map02-empty-info')?.innerText.includes('Đồn trú: 10 quân')")
     cp.screenshot(path=str(out/"11-territory-garrison.png"))
+    cp.locator('[data-action="mapManageLand"]').first.click()
+    assert cp.locator('.map02-land-row').count()==1
+    assert '10 quân' in cp.locator('.map02-land-row').inner_text()
+    cp.screenshot(path=str(out/"18-owned-territory-ledger.png"))
+    cp.locator('.map02-land-row [data-action="mapLandFocus"]').click()
+    assert cp.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id')==land_id
     cp.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.territory[id]?.owned===true",arg=land_id)
     cp.reload(wait_until="domcontentloaded");cp.locator('#primary-nav [data-view="world"]').click();ready(cp)
     assert cp.locator('[data-owned-cell="'+land_id+'"]').count()==1

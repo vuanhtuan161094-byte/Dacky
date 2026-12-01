@@ -234,7 +234,7 @@ document.body.addEventListener('click', async event => {
     case 'mapLandFocus':{const n=territorySite(button.dataset.node,game);if(!n)return;uiState.mapManagement=null;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageSociety':uiState.mapManagement='society';renderCurrent();return;
     case 'mapManageMagic':uiState.mapManagement='magic';renderCurrent();return;
-    case 'mapManageClose':uiState.mapManagement=null;renderCurrent();return;
+    case 'mapLandBack':case 'mapManageClose':uiState.mapManagement=null;renderCurrent();return;
     case 'mapClose':uiState.mapInspector=false;renderCurrent();return;
     case 'mapOpen':uiState.mapInspector=true;renderCurrent();return;
     case 'mapReturnTarget':uiState.mapTile=null;renderCurrent();return;
