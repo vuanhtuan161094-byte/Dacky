@@ -7,6 +7,10 @@ on:
       - 'DackyMobile/src/map02-renderer.js'
       - 'DackyMobile/scripts/prepare-map02.py'
       - 'DackyMobile/qa/map02-runtime.py'
+      - 'DackyMobile/scripts/build.mjs'
+      - 'DackyMobile/src/ui.js'
+      - 'DackyMobile/src/main.js'
+      - 'DackyMobile/styles.css'
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,13 +33,12 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-art01.txt pillow playwright
       - run: npm ci
-      - name: Acquire verified source map assets
-        run: python scripts/prepare-map02.py
       - name: Build Web and offline
         run: npm run build
       - name: Capture game runtime
         run: |
           python -m http.server 4173 --directory dist >/tmp/map02-http.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           CHROME_BIN="$(command -v google-chrome)" python qa/map02-runtime.py
       - uses: actions/upload-artifact@v4
         if: always()

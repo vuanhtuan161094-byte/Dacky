@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// The same approved MAP02 atlas must be present in every shipped build.
+execFileSync('python3',[path.join(root,'scripts/prepare-map02.py')],{cwd:root,stdio:'inherit'});
 execFileSync('python3', [path.join(root,'scripts/install-art13.py'),path.join(root,'assets/art01-city-ground.svg')],{cwd:root,stdio:'inherit'});
 execFileSync(process.execPath,[path.join(root,'scripts/import-r3-field.mjs')],{cwd:root,stdio:'inherit'});
 if(process.env.DACKY_SOURCE_V3_INTERNAL==='1')execFileSync('python3',[path.join(root,'scripts/import-v4-visual.py')],{cwd:root,stdio:'inherit'});

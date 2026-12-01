@@ -1,6 +1,6 @@
 // MAP02: presentation only. Canonical node coordinates and actions are unchanged.
 export const MAP02_TILES = [];
-export function map02Terrain(tiles,url,chapter){
+export function map02Terrain(tiles,url,chapter,nodes=[]){
   if(!tiles.length)return '';
   const W=1440,H=864,TW=120,TH=72,STEP=36;
   const season=String((Math.floor((Date.now()+7*3600000)/86400000)%4+4)%4);
@@ -12,6 +12,7 @@ export function map02Terrain(tiles,url,chapter){
   const defs=pool.map(t=>{let [w,h]=t.role==='ground'?[TW+1,TH+1]:size(t);return '<image id="map02-'+t.role+'-'+t.index+'" href="'+url(t.path)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>'}).join('');
   const use=(t,x,y)=>'<use href="#map02-'+t.role+'-'+t.index+'" x="'+x+'" y="'+y+'"/>';
   const base=[],detail=[],trees=[];
+  const nearNode=(x,y)=>nodes.some(n=>Math.hypot((n.x/100*W-x)/TW,(n.y/100*H-y)/TH)<1.15);
   for(let r=-3;r<=Math.ceil(H/STEP)+2;r++)for(let c=-3;c<=Math.ceil(W/TW)+2;c++){
     const x=c*TW+((r&1)?TW/2:0),y=r*STEP;
     const a=hash(c,r,chapter+11),b=hash(c,r,chapter+23),zone=hash(Math.floor(c/3),Math.floor(r/5),chapter+51);
@@ -20,7 +21,7 @@ export function map02Terrain(tiles,url,chapter){
       const t=surface[Math.floor((zone*.7+a*.3)*surface.length)];const [w,h]=size(t);
       detail.push(use(t,x+TW/2-w/2,y+TH/2-h/2));
     }
-    if(forest.length&&zone>.56&&a<.35){
+    if(forest.length&&zone>.56&&a<.35&&!nearNode(x+TW/2,y+TH/2)){
       const t=forest[Math.floor(b*forest.length)];const [w,h]=size(t);
       trees.push(use(t,x+TW/2-w/2,y+TH*.84-h));
     }
