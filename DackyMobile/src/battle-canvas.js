@@ -18,37 +18,38 @@ export function allocateFigures(stacks,cap){
  return out;
 }
 function noise(k){return ((Math.imul(k+17,2654435761)>>>0)%1009)/1009-.5;}
+// R12: small ranks with perspective, role-dependent depth and a readable front.
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,center=W*.5;
- const top=H*.27,bottom=H*.88,fieldHeight=bottom-top,units=[],labels=[];
+ const top=H*.29,bottom=H*.86,fieldHeight=bottom-top,units=[],labels=[];
  for(let side=0;side<2;side++){
   const stacks=model.sides[side].filter(s=>s.n>0),direction=side===0?-1:1;
-  const melee=stacks.filter(s=>s.role!=='ranged'&&s.role!=='siege'),rear=stacks.filter(s=>s.role==='ranged'||s.role==='siege');
-  const sides=melee.length?[melee,rear]:[rear,[]];
-  const siegeOffset=model.wall&&side===1?Math.min(115,W*.08):0;
-  for(let line=0;line<2;line++){
-   const groups=sides[line];if(!groups.length)continue;
-   const mass=groups.reduce((n,s)=>n+s.n,0);let cursor=0;
-   const occupied=clamp(mass*8.5,155,fieldHeight),baseY=(top+bottom-occupied)/2;
-   for(let group=0;group<groups.length;group++){
-    const s=groups[group],span=occupied*s.n/mass,cy=baseY+cursor+span/2;cursor+=span;
-    const cav=s.role==='cavalry',siege=s.role==='siege';
-    const targetHeight=siege?78:cav?91:76,stepY=cav?43:36;
-    const maxRows=Math.max(1,Math.floor(span/stepY));
-    const rows=Math.max(1,Math.min(maxRows,Math.ceil(Math.sqrt(s.n*1.6))));
-    const cols=Math.ceil(s.n/rows);
-    const spacingX=clamp((line?W*.19:W*.31)/Math.max(1,cols-1),cav?29:26,cav?60:49);
-    const actualStep=Math.min(stepY,span/Math.max(1,rows));
-    const front=30+siegeOffset+(line?Math.min(W*.28,Math.max(190,(Math.max(...melee.map(m=>m.n),0)/Math.max(1,Math.floor(fieldHeight/31)))*38+55)):0);
-    for(let k=0;k<s.n;k++){
-     const r=k%rows,col=Math.floor(k/rows),d=r-(rows-1)/2;
-     const key=k+group*143+side*911+line*301;
-     const y=cy+d*actualStep+noise(key)*4;
-     const z=clamp((y-top)/Math.max(1,fieldHeight),0,1);
-     const x=center+direction*(front+col*spacingX+Math.abs(d)*2.1+(r%2)*spacingX*.35+noise(key+7)*4);
-     units.push({side,s,x:clamp(x,35,W-35),y,scale:targetHeight/(s.idle.visibleHeight||s.idle.height)*(.86+z*.25),front:col===0,line,key});
-    }
-    labels.push({side,s,x:clamp(center+direction*(front+(cols-1)*spacingX*.5),85,W-85),y:cy+Math.max(19,(rows-1)*actualStep/2)+18});
+  const total=stacks.reduce((n,s)=>n+s.n,0);
+  const density=clamp(Math.sqrt(64/Math.max(32,total)),.72,1.16);
+  const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
+  const sorted=[...stacks].sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1));
+  const gap=model.wall&&side===1?Math.min(105,W*.075):0;
+  let offset=0;
+  for(let group=0;group<sorted.length;group++){
+   const s=sorted[group],cav=s.role==='cavalry',siege=s.role==='siege',ranged=s.role==='ranged';
+   const span=sorted.length===1?fieldHeight*.84:fieldHeight*.92*s.n/total;
+   const cy=sorted.length===1?(top+bottom)/2:top+fieldHeight*.04+offset+span/2;
+   offset+=span;
+   const targetHeight=(siege?65:cav?70:60)*density;
+   const rows=Math.min(s.n,Math.max(1,Math.min(Math.ceil(Math.sqrt(s.n*1.9)),Math.floor(span/(targetHeight*.48)))));
+   const cols=Math.ceil(s.n/rows);
+   const stepY=Math.min(targetHeight*.57,span/Math.max(1,rows));
+   const front=(ranged||siege?W*.19:cav&&sorted.length>1?W*.105:W*.045)+gap;
+   const available=Math.max(34,W*.46-front);
+   const stepX=Math.min(targetHeight*(cav ? .82 : .72),available/Math.max(1,cols));
+   for(let k=0;k<s.n;k++){
+    const r=k%rows,col=Math.floor(k/rows),d=r-(rows-1)/2;
+    const key=k+group*143+side*911;
+    const y=cy+d*stepY+noise(key)*stepY*.22+col*stepY*.055;
+    const z=clamp((y-top)/Math.max(1,fieldHeight),0,1);
+    const arc=Math.abs(d)*stepX*.26;
+    const x=center+direction*(front+col*stepX+arc+(r%2)*stepX*.34+noise(key+7)*stepX*.22);
+    units.push({side,s,x:clamp(x,35,W-35),y,scale:targetHeight/(s.idle.visibleHeight||s.idle.height)*(.76+z*.40),front:col===0,line:ranged||siege?1:0,key});
    }
   }
  }
@@ -68,8 +69,8 @@ function paint(canvas,ctx,model,images,scene,elapsed){
   const {s,side,key}=u,dir=side===0?1:-1,attacks=model.losses[1-side]>0,hit=model.losses[side]>0;
   const front=u.front&&u.line===0;
   let frame=s.idle,move=0,flash=false;
-  if(active&&front){if(t<330&&(attacks||hit)){frame=s.run;move=dir*(-25*(1-advance));}
-   else if(t<900&&attacks){frame=s.attack;move=dir*5*Math.sin(clamp((t-330)/570,0,1)*Math.PI);}
+  if(active&&front){if(t<330&&(attacks||hit)){frame=s.run;move=dir*(-20*(1-advance));}
+   else if(t<900&&attacks){frame=s.attack;move=dir*18*Math.sin(clamp((t-330)/570,0,1)*Math.PI);}
    else if(t>=560&&t<1000&&hit){frame=s.hit;flash=true;}}
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
