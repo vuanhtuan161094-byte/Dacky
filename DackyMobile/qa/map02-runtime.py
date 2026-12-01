@@ -61,7 +61,47 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     assert page.locator('.map02-route').count()==1
     page.screenshot(path=str(out/"09-territory-march.png"))
-    report={"sourceTiles":page.locator(".map02-ground defs image").count(),"cells":page.locator(".map02-ground use").count(),"nodes":nodes.count(),"errors":errors}
+    # Separate documented QA save, seeded only before play, to obtain deterministic V13 victory.
+    capctx=browser.new_context(viewport={"width":1280,"height":720},device_scale_factor=1)
+    cp=capctx.new_page();cp.on("pageerror",lambda e:errors.append(str(e)))
+    open_map(cp,"http://127.0.0.1:4173/")
+    cp.wait_for_function("localStorage.getItem('dacky-mobile-save-v1')!==null")
+    fixture=json.loads(cp.evaluate("localStorage.getItem('dacky-mobile-save-v1')"))
+    troop=next(iter(fixture["army"]));fixture["army"][troop]=30000
+    fixture["profile"]["name"]="Nghiệm thu R5.2"
+    cp.locator('#primary-nav [data-view="settings"]').click()
+    cp.locator('#import-file').set_input_files({"name":"territory-qa.json","mimeType":"application/json","buffer":json.dumps({"format":"dacky-mobile-save","version":1,"save":fixture}).encode()})
+    cp.locator('[data-dialog-confirm]').click()
+    cp.locator('#primary-nav [data-view="world"]').click();ready(cp)
+    cp.locator('[data-action="mapClose"]').click()
+    box=cp.locator('[data-world-map]').bounding_box()
+    found=False
+    for dy in (-70,0,70,105,-105):
+        for dx in (-150,-90,-30,30,90,150):
+            x=box['x']+box['width']/2+dx;y=box['y']+box['height']/2+dy
+            if not cp.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);return !!e?.closest('[data-world-map]')&&!e.closest('button,.map02-minimap,.map-side')}",[x,y]):continue
+            cp.mouse.click(x,y)
+            if cp.locator('.map02-empty-info [data-territory-id]').count() and cp.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id').startswith('land-'):
+                found=True;break
+            if cp.locator('[data-action="mapClose"]').is_visible():cp.locator('[data-action="mapClose"]').click()
+        if found:break
+    assert found,'No interactive terrain for capture'
+    land_id=cp.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id')
+    cp.locator('#territory-count').fill("10000")
+    cp.locator('.map02-empty-info [data-action="territoryCapture"]').click()
+    cp.locator('.map02-route').wait_for()
+    cp.locator('[data-owned-cell="'+land_id+'"]').wait_for(state="attached",timeout=90000)
+    assert 'LÃNH THỔ CỦA TA' in cp.locator('.map02-empty-info').inner_text()
+    cp.screenshot(path=str(out/"10-territory-captured.png"))
+    cp.locator('#territory-count').fill("10")
+    cp.locator('[data-action="territoryGarrison"]').click()
+    cp.wait_for_function("document.querySelector('.map02-empty-info')?.innerText.includes('Đồn trú: 10 quân')")
+    cp.screenshot(path=str(out/"11-territory-garrison.png"))
+    cp.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.territory[id]?.owned===true",arg=land_id)
+    cp.reload(wait_until="domcontentloaded");cp.locator('#primary-nav [data-view="world"]').click();ready(cp)
+    assert cp.locator('[data-owned-cell="'+land_id+'"]').count()==1
+    capctx.close()
+    report={"sourceTiles":page.locator(".map02-ground defs image").count(),"cells":page.locator(".map02-ground use").count(),"nodes":nodes.count(),"errors":errors,"captureUI":True,"garrisonUI":True,"captureReload":True,"captureFixture":"30000 reserve troops; player issued capture via real UI","capturedCell":land_id}
     (out/"audit.json").write_text(json.dumps(report,indent=2))
     assert report["sourceTiles"]>0 and report["cells"]>0 and not errors,report
     offline=browser.new_context(offline=True,viewport={'width':1280,'height':720})
