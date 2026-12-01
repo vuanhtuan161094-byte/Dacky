@@ -2620,3 +2620,10 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .fidelity-field .fidelity-battle-note{opacity:.86}
 .fidelity-field .fidelity-key{display:none}
 @media(max-height:600px){.replay-theater.battle-theater{grid-template-rows:42px minmax(0,1fr) 25px 44px}.replay-theater .replay-controls .button{height:30px;min-height:30px}}
+
+/* R9.2: keep field ground visible; tone only the blue-side art, not the terrain. */
+.battlefield-landscape.fidelity-field .fidelity-arena>.battle-scenery{object-position:50% 48%;filter:saturate(.80) contrast(1.04) brightness(.94)}
+.battlefield-landscape.fidelity-field .fidelity-arena:after{background:linear-gradient(180deg,#26302218,transparent 28%,transparent 78%,#24241a50);box-shadow:inset 0 0 50px #232d1938}
+.battlefield-landscape.fidelity-field .fidelity-line{top:19%;bottom:6%}
+.battlefield-landscape.fidelity-field .fidelity-line.ally .fidelity-ranks i>.troop-master{filter:hue-rotate(160deg) saturate(.77) brightness(1.06) drop-shadow(0 2px 1px #1e2c3080)}
+.battlefield-landscape.fidelity-field .fidelity-line .fidelity-ranks i{filter:drop-shadow(1px 3px 1px #29331b75)}

@@ -153,6 +153,9 @@ with sync_playwright() as pw:
           showBattleReplay({target:'Thử nghiệm mỹ thuật — hai phe đủ quân',rounds:[{sides,events:[]}]},false);
         }""",cap)
         p.locator('.fidelity-field').wait_for(state='visible')
+        scene=p.locator('.fidelity-arena .battle-scenery')
+        assert 'hog-open-field.webp' in scene.get_attribute('src'),scene.get_attribute('src')
+        scene.evaluate("(i)=>i.decode()")
         p.evaluate("()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img')].map(i=>i.decode()))")
         p.screenshot(path=str(density_out/('dense-%03d.png'%cap)))
         row={'cap':cap,'ally':p.locator('.fidelity-line.ally .fidelity-ranks i').count(),'enemy':p.locator('.fidelity-line.enemy .fidelity-ranks i').count()}
