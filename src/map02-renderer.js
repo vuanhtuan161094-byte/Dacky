@@ -33,43 +33,43 @@ export function map02PickCell(x,y){
  }
  return best&&best.d<=1.05?best:null;
 }
+// Terrain classes follow source Terrain.as. Layout is still a deterministic local world, not the server's actual map.
 export function map02CellKind(col,row,nodes=[]){
  const occupied=nodes.find(n=>n.mapCol===col&&n.mapRow===row);
  if(occupied)return occupied.mapTerrain;
- const p=map02CellCenter(col,row);
- if(nodes.some(n=>Math.abs(n.mapX-p.x)<TW*.85&&Math.abs(n.mapY-p.y)<TH*.9))return 'flat';
  const river=18+4*Math.sin(row*.105)+2*Math.sin(row*.23);
- if(Math.abs(col-river)<.82)return 'water';
- const broad=Math.sin(col*.24+row*.09)*.55+Math.cos(row*.18-col*.11)*.45;
- if(broad>.55&&hash(col,row,17)>.22)return 'forest';
- if(broad<-.72&&hash(col,row,23)>.68)return 'mount';
- if(broad<-.4&&hash(col,row,37)>.86)return 'hill';
- if(hash(col,row,81)>.989)return 'lake';
- return 'flat';
+ if(Math.abs(col-river)<.55)return 'water';
+ const a=hash(col,row,193),cluster=Math.sin(col*.37+row*.14)*.045+Math.cos(row*.28-col*.21)*.045;
+ const v=Math.min(.999,Math.max(0,a+cluster));
+ return v<.10?'veld':v<.38?'flat':v<.59?'forest':v<.72?'mount':v<.85?'lake':v<.96?'hill':'bog';
 }
-export const MAP02_KIND_NAMES=Object.freeze({flat:'Đồng bằng',forest:'Rừng rậm',hill:'Mỏ Đồng',mount:'Mỏ Đá',lake:'Hồ nước',water:'Sông nước',wonderland:'Tiên Sơn',city:'Danh thành'});
+export const MAP02_KIND_NAMES=Object.freeze({flat:'Đất hoang',veld:'Đất trống',forest:'Rừng rậm',hill:'Mỏ đồng',mount:'Mỏ đá',lake:'Hồ nước',water:'Sông nước',bog:'Đầm lầy',wonderland:'Tiên Sơn',city:'Danh thành'});
 export function map02NodeArt(tiles,node){
  if(node.mobileImage)return node.mobileImage;
  if(node.mapTerrain==='city')return './assets/mobile-source/assets/map-ng/thanh/map005.webp';
  return tiles.find(t=>t.role==='object-'+node.mapTerrain)?.path||tiles.find(t=>t.season===map02Season()&&t.role==='forest'&&t.index===0)?.path||'';
 }
-export function map02Terrain(tiles,url,chapter,nodes=[]){
+// Ground and objects are separate. Each resource sprite and level use the same site as hit-testing.
+export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
  if(!tiles.length)return '';
- const season=map02Season(),pool=tiles.filter(t=>t.season===season||t.season==='all'),ground=pool.filter(t=>t.role==='ground'),grass=ground.filter(t=>t.index<6),surface=pool.filter(t=>t.role==='surface'),forest=pool.filter(t=>t.role==='forest');
+ const W=MAP02_WORLD.width,H=MAP02_WORLD.height,season=map02Season(),pool=tiles.filter(t=>t.season===season||t.season==='all'),ground=pool.filter(t=>t.role==='ground'),grass=ground.filter(t=>t.index<6),surface=pool.filter(t=>t.role==='surface');
  if(!grass.length)return '';
- const size=t=>t.role==='ground'?[TW+1,TH+1]:t.role.startsWith('object-')?[Math.min(118,t.width*.5),Math.min(118,t.width*.5)*t.height/t.width]:[TW*t.width/128,TW*t.height/128];
+ const size=t=>t.role==='ground'?[TW+1,TH+1]:t.role.startsWith('object-')?[TW,TH]:[TW*t.width/128,TW*t.height/128];
  const key=t=>'map02-'+t.role+'-'+t.index;
  const defs=pool.map(t=>{const [w,h]=size(t);return '<image id="'+key(t)+'" href="'+url(t.path)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>'}).join('');
- const use=(t,x,y)=>t?'<use href="#'+key(t)+'" x="'+x+'" y="'+y+'"/>':'';
- const base=[],detail=[],objects=[],occupied=new Set(nodes.map(n=>n.mapCol+','+n.mapRow));
+ const use=(t,x,y,attrs='')=>t?'<use href="#'+key(t)+'" x="'+x+'" y="'+y+'" '+attrs+'/>':'';
+ const base=[],detail=[],objects=[],labels=[],occupied=new Set(nodes.map(n=>n.mapCol+','+n.mapRow)),art=new Map(pool.filter(t=>t.role.startsWith('object-')).map(t=>[t.role.slice(7),t]));
+ const levelColor=n=>n===0?'#f0eee3':n<=3?'#a9d887':n<=7?'#ffdb76':'#ffab64';
  for(let r=-1;r<=ROWS;r++)for(let col=-1;col<=COLS;col++){
-  const p=map02CellCenter(col,r),a=hash(col,r,11),b=hash(col,r,23),kind=map02CellKind(col,r,nodes);
+  const p=map02CellCenter(col,r),a=hash(col,r,11),b=hash(col,r,23),site=getSite?.(col,r),kind=site?.mapTerrain||map02CellKind(col,r,nodes);
   const g=kind==='water'?(ground.find(t=>t.index===6)||grass[0]):grass[Math.floor(a*grass.length)];
   base.push(use(g,p.x-TW/2-.5,p.y-TH/2-.5));
-  if(kind!=='water'&&surface.length&&b<.46){const t=surface[Math.floor(hash(Math.floor(col/3),Math.floor(r/5),51)*surface.length)];const [w,h]=size(t);detail.push(use(t,p.x-w/2,p.y-h/2));}
-  if(occupied.has(col+','+r))continue;
-  let t=kind==='forest'?forest[Math.floor(a*forest.length)]:['hill','mount','lake'].includes(kind)?pool.find(t=>t.role==='object-'+kind):null;
-  if(t){const [w,h]=size(t);objects.push(use(t,p.x-w/2,p.y+TH*.3-h));}
+  if(kind!=='water'&&surface.length&&b<.20){const t=surface[Math.floor(hash(Math.floor(col/3),Math.floor(r/5),51)*surface.length)];const [w,h]=size(t);detail.push(use(t,p.x-w/2,p.y-h/2,'opacity=".35"'));}
+  if(!site||site.capital||occupied.has(col+','+r))continue;
+  const t=art.get(kind==='water'?'lake':kind);
+  if(t&&kind!=='veld')objects.push(use(t,p.x-TW/2,p.y-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"'));
+  const n=site.level??0;
+  labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="16" font-weight="800">'+n+'</text>');
  }
- return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs><rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g>'+objects.join('')+'</g></svg>';
+ return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs><rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
 }

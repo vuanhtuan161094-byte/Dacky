@@ -2284,3 +2284,19 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-r4 .map02-owned-cell{background:#75db66d0;z-index:4}.map02-r4 .map02-owned-cell:after{background:#1c6d3260}
 .map02-r4 .map02-land-info .tiny{color:#413b29}.map02-r4 .map02-land-head{color:#3f5a2d}
 .map02-r4 .map-side .target-kind{font-size:10px;letter-spacing:.035em}
+
+/* R6 original-style per-cell sprites and levels. The map is the interface. */
+.map02-ground .map02-cell-level{font-family:Arial,sans-serif;pointer-events:none;text-shadow:none;stroke-linejoin:round}
+.map02-r4 [data-detail="overview"] .map02-resource-levels{display:none}
+.map02-r4 .map02-node-level{background:none;border:0;font:bold 16px Arial,sans-serif;color:#ffda75;text-shadow:1px 1px 2px #17180f,-1px -1px 1px #17180f;right:3px;bottom:19px}
+.map02-r4 .map02-terrain-dock{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;z-index:3401;padding:5px 8px;border:1px solid #a69570;border-radius:6px;background:#18221eea;box-shadow:0 4px 12px #18231a8c;max-width:calc(100% - 12px)}
+.map02-type-icons{display:flex;gap:4px;align-items:flex-start}
+.map02-type{display:grid;justify-items:center;gap:2px;padding:1px 3px;background:none;border:0;color:#eee1bc;cursor:pointer;min-width:53px;font-size:9px;white-space:nowrap}
+.map02-type-art{width:42px;height:42px;border-radius:50%;border:1px solid #a99772;background:radial-gradient(#746142,#262821);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.map02-type-art img{width:43px;height:31px;object-fit:contain;pointer-events:none}
+.map02-type-art.empty:before{content:"";width:29px;height:17px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#8a9263;border:1px solid #d2c59b}
+.map02-type.active .map02-type-art,.map02-type:hover .map02-type-art{border:2px solid #f5cb72;box-shadow:0 0 6px #f4dba5a0}
+.map02-level-search{display:grid;grid-template-columns:auto auto;gap:3px;color:#eee1bc;font-size:10px;align-items:center}.map02-level-search .input{width:64px;min-height:23px;font-size:11px}.map02-level-search .button{grid-column:1/-1;min-height:23px}
+.map02-r4 .map-side{bottom:85px}.r3-world.map02-r4 .map-side:has(.map02-land-info){bottom:85px;max-height:calc(100% - 220px)}
+.map02-r4 .world-map-pan-hint{display:none}.map02-terrain-title{display:flex;align-items:center;gap:7px}.map02-terrain-title img{width:68px;height:42px;object-fit:contain}.map02-terrain-title h2{font-size:18px;margin:3px 0}
+@media(max-width:950px){.map02-type{min-width:40px;font-size:8px}.map02-type-art{width:32px;height:32px}.map02-type-art img{width:34px;height:24px}.map02-r4 .map02-terrain-dock{gap:3px;padding:3px;bottom:5px}.map02-type-icons{gap:1px}}
