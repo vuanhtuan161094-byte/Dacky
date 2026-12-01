@@ -2594,3 +2594,11 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 .r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"]>img,.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="imperial"]>img{width:calc(120px * var(--landmark-scale,1));height:calc(110px * var(--landmark-scale,1))}
 .r3-world.map02-r4 .map02-active .map02-shrine>img{width:calc(106px * var(--landmark-scale,1));height:calc(108px * var(--landmark-scale,1))}
 .r3-world.map02-r4 .map02-active .map02-city-site .map-node-name{max-width:210px;font-size:14px}
+
+/* R8.4.1: separate capital silhouette and labels from neighboring landmarks. */
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"]>img{bottom:-4px}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map-node-name{bottom:-23px}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map02-node-level{bottom:-5px}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map02-city-standard{bottom:14px}
+.r3-world.map02-r4 .map02-active .map02-city-site:not([data-city-tier="capital"]) .map-node-name{bottom:-8px}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map02-node-foot{background:radial-gradient(ellipse at center,#79965244,#3f613a22 60%,transparent 76%)}

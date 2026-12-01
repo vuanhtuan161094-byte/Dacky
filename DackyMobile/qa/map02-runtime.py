@@ -70,7 +70,11 @@ with sync_playwright() as p:
     assert page.locator('.map02-city-site[data-city-tier="town"]').count()>0
     page.screenshot(path=str(out/"14-capital-grounded.png"))
     page.locator('[data-action="mapClose"]').click()
-    page.locator('.map02-campus-cell[data-node="capital"]').first.click()
+    # A campus cell is a diamond, not its rectangular bounding box; choose a
+    # genuinely exposed point (the adjacent capital button may cover its corner).
+    point=page.evaluate("""()=>{for(const el of document.querySelectorAll('.map02-campus-cell[data-node="capital"]')){const r=el.getBoundingClientRect();for(const dy of [.5,.32,.68])for(const dx of [.5,.3,.7]){const x=r.left+r.width*dx,y=r.top+r.height*dy;if(document.elementFromPoint(x,y)===el)return {x,y};}}return null}""")
+    assert point,'No exposed capital campus cell'
+    page.mouse.click(point['x'],point['y'])
     assert 'KINH ĐÔ' in page.locator('.map02-empty-info').inner_text()
     page.screenshot(path=str(out/"19-capital-campus.png"))
     page.locator('[data-action="mapOverview"]').click();page.wait_for_timeout(200)
