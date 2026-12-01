@@ -2253,3 +2253,24 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-r4 .map-side:has(.map02-land-info) .target-card .recon-hint{display:none}
 .map02-r4 .map-side:has(.map02-land-info) .target-card .target-stats{margin:3px 0}
 .map02-r4 .map-side:has(.map02-land-info) .target-card .field-row{margin-top:2px!important}
+
+/* R5.1: keep the target inspector clear of camera toolbar and minimap. */
+.r3-world.map02-r4 .map-side:has(.map02-land-info){bottom:30px;max-height:calc(100% - 185px);width:286px;background:#efe4cb;color:#493a24;align-content:start}
+.r3-world.map02-r4 .map-side:has(.map02-land-info) .target-card{padding:4px 3px 2px}
+.map02-r4 .map-side .target-card .field-row label,.map02-r4 .map-side .tiny,.map02-r4 .map-side .field label{color:#5e4d32}
+.map02-r4 .map-side .target-card .field-row{margin:2px 0!important;gap:3px}
+.map02-r4 .map-side .target-card .target-stats{margin:3px 0}
+.map02-r4 .map-side .target-card .r3-target-title{margin:2px 0}
+.map02-r4 .map-side .target-card .r3-target-title img{width:36px;height:29px}
+.map02-r4 .map-side .target-card #combat-mode{min-height:22px;font-size:10px}
+.map02-r4 .map-side .target-card label[for="combat-mode"]{font-size:10px}
+.map02-r4 .map-side .map02-land-info{gap:3px}
+.map02-r4 .world-map-toolbar{position:relative;z-index:4001}
+.map02-r4 .map02-minimap{top:6px;right:8px;z-index:3400}
+.map02-r4 .map02-minimap svg{height:62px}
+.map02-management{position:absolute;inset:44px 10px 10px 10px;z-index:5000;background:#efe4cb;color:#493a24;border:1px solid #ad9363;border-radius:5px;display:flex;flex-direction:column;box-shadow:0 4px 16px #182519a0}
+.map02-management>header{padding:7px 10px;background:#384938;color:#f5dfb1;display:flex;align-items:center;justify-content:space-between}
+.map02-management>nav{padding:5px 10px;display:flex;gap:5px;border-bottom:1px solid #bca879}
+.map02-management-body{min-height:0;overflow:auto;padding:8px;flex:1}
+.map02-management-body .panel{margin-top:0!important}
+@media(max-height:480px){.r3-world.map02-r4 .map-side:has(.map02-land-info){max-height:calc(100% - 68px);bottom:4px}.map02-management{inset:34px 4px 4px}.map02-r4 .map02-minimap svg{height:38px}}

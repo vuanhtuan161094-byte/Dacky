@@ -28,6 +28,11 @@ with sync_playwright() as p:
     page.locator('.map-node[data-node="node-002"]').click()
     assert page.locator('.map-node.selected').get_attribute('data-node')=='node-002'
     page.locator('[data-action="mapZoomIn"]').click();page.wait_for_timeout(200)
+    assert page.locator('.map02-minimap [data-action="mapOverview"]').is_visible()
+    page.locator('[data-action="mapManageSociety"]').click()
+    assert page.locator('.map02-management').is_visible()
+    page.locator('[data-action="mapManageClose"]').click()
+    assert page.locator('.map02-management').count()==0
     page.screenshot(path=str(out/"03-zoom.png"))
     page.locator('[data-action="mapOverview"]').click();page.wait_for_timeout(200)
     page.screenshot(path=str(out/"04-overview.png"))
