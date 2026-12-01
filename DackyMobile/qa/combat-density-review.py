@@ -130,53 +130,57 @@ def replay(p):
     capture_real_battle(p,4)
     p.locator('[data-replay-speed]').click()
     p.locator('[data-replay-close]').click()
-# Real replay smoke test + explicitly synthetic two-sided review fixtures.
+# R10: actual game replay plus explicitly synthetic balanced visual fixtures.
 density_out=pathlib.Path('qa/density-review');density_out.mkdir(exist_ok=True)
+def ready(p):
+    canvas=p.locator('.r10-battle-canvas')
+    p.wait_for_function("()=>document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'||!!document.querySelector('.r10-battle-canvas')?.dataset.error")
+    assert not canvas.get_attribute('data-error'),canvas.get_attribute('data-error')
+    assert int(canvas.get_attribute('data-drawn'))==int(canvas.get_attribute('data-ally'))+int(canvas.get_attribute('data-enemy'))
+    return canvas
+def open_fixture(p,cap,mixed=False,active=False):
+    p.evaluate("""async ({cap,mixed,active})=>{
+      sessionStorage.setItem('dacky-density-review',String(cap));
+      const {showBattleReplay}=await import('/src/ui.js');
+      const {TROOPS,HEROES}=await import('/src/catalog.js');
+      const {battleTroopFrame}=await import('/src/visual-art-catalog.js');
+      const roles=mixed?[...new Map(TROOPS.map(t=>[battleTroopFrame(t).family,t])).values()].slice(0,3):[TROOPS.find(t=>t.id==='troop-14')||TROOPS[0]];
+      const heroes=HEROES.filter(h=>h.mobileImage);
+      const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:roles.map((t,k)=>({id:t.id,count:mixed?(k===0?2500:1250):5000}))}));
+      showBattleReplay({target:'Thử nghiệm trình diễn Canvas R10',rounds:[{sides,events:active?[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]:[]}]},active);
+    }""",{'cap':cap,'mixed':mixed,'active':active})
+    return ready(p)
 with sync_playwright() as pw:
     browser=launch_chromium(pw)
     ctx,p,err=boot(browser,True)
     p.set_viewport_size({'width':1920,'height':1080})
     battle(p,'squad-auto')
-    nav(p,'reports');action(p,'battleReplay')
-    p.locator('.fidelity-field').wait_for(state='visible')
-    p.evaluate("""()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img,.fidelity-ranks .fidelity-sprite')].map(i=>{if(i.tagName==='IMG')return i.decode();let url=getComputedStyle(i).backgroundImage;let img=new Image();img.src=url.slice(5,-2);return img.decode()}))""")
+    nav(p,'reports');action(p,'battleReplay');ready(p)
     p.screenshot(path=str(density_out/'actual-battle.png'))
     p.locator('[data-replay-close]').click()
     counts=[]
     for cap in [32,64,96,128]:
-        p.evaluate("""async (cap)=>{
-          sessionStorage.setItem('dacky-density-review',String(cap));
-          const {showBattleReplay}=await import('/src/ui.js');
-          const {TROOPS,HEROES}=await import('/src/catalog.js');
-          const troop=TROOPS.find(t=>t.id==='troop-14')||TROOPS[0];
-          const heroes=HEROES.filter(h=>h.mobileImage);const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:[{id:troop.id,count:5000}]}));
-          showBattleReplay({target:'Thử nghiệm mỹ thuật — hai phe đủ quân',rounds:[{sides,events:[]}]},false);
-        }""",cap)
-        p.locator('.fidelity-field').wait_for(state='visible')
-        scene=p.locator('.fidelity-arena .battle-scenery')
-        assert 'hog-open-field.webp' in scene.get_attribute('src'),scene.get_attribute('src')
-        scene.evaluate("(i)=>i.decode()")
-        p.evaluate("""()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img,.fidelity-ranks .fidelity-sprite')].map(i=>{if(i.tagName==='IMG')return i.decode();let url=getComputedStyle(i).backgroundImage;let img=new Image();img.src=url.slice(5,-2);return img.decode()}))""")
-        p.screenshot(path=str(density_out/('dense-%03d.png'%cap)))
-        row={'cap':cap,'ally':p.locator('.fidelity-line.ally .fidelity-ranks i').count(),'enemy':p.locator('.fidelity-line.enemy .fidelity-ranks i').count()}
+        canvas=open_fixture(p,cap)
+        row={'cap':cap,'ally':int(canvas.get_attribute('data-ally')),'enemy':int(canvas.get_attribute('data-enemy')),'drawn':int(canvas.get_attribute('data-drawn'))}
         assert row['ally']==cap and row['enemy']==cap,row
-        assert p.locator('.fidelity-ranks .fidelity-sprite').count()>=2*cap
+        assert p.locator('.fidelity-ranks i').count()==0
+        p.screenshot(path=str(density_out/('dense-%03d.png'%cap)))
         counts.append(row)
         p.locator('[data-replay-close]').click()
-    # Three distinct troop roles, actual source frames and an active attack event.
-    p.evaluate("""async ()=>{
-      sessionStorage.setItem('dacky-density-review','64');
-      const {showBattleReplay}=await import('/src/ui.js');
-      const {TROOPS,HEROES}=await import('/src/catalog.js');
-      const {battleTroopFrame}=await import('/src/visual-art-catalog.js');
-      const roles=[...new Map(TROOPS.map(t=>[battleTroopFrame(t).family,t])).values()].slice(0,3);
-      const heroes=HEROES.filter(h=>h.mobileImage);
-      const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:roles.map((t,k)=>({id:t.id,count:k===0?2500:1250}))}));
-      showBattleReplay({target:'Thử nghiệm phối binh — giao tranh',rounds:[{sides,events:[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]}]},true);
-    }""")
-    p.locator('.fidelity-field').wait_for(state='visible')
-    p.evaluate("""()=>Promise.all([...document.querySelectorAll('.fidelity-ranks .fidelity-sprite')].map(i=>{let img=new Image();img.src=getComputedStyle(i).backgroundImage.slice(5,-2);return img.decode()}))""")
+    open_fixture(p,64,True,True)
     p.screenshot(path=str(density_out/'mixed-combat.png'))
+    # Canvas captures at native 1x presentation speed, synthetic battle data.
+    frames=density_out/'frames';frames.mkdir(exist_ok=True)
+    for k in range(24):
+        p.screenshot(path=str(frames/('frame-%03d.png'%k)))
+        p.wait_for_timeout(65)
+    import subprocess,shutil
+    if shutil.which('ffmpeg'):
+        subprocess.run(['ffmpeg','-y','-framerate','10','-i',str(frames/'frame-%03d.png'),'-c:v','libx264','-pix_fmt','yuv420p',str(density_out/'mixed-combat.mp4')],check=True,capture_output=True)
+    p.locator('[data-replay-close]').click()
+    p.set_viewport_size({'width':1280,'height':720})
+    open_fixture(p,64,True,False)
+    p.screenshot(path=str(density_out/'mixed-1280x720.png'))
     p.locator('[data-replay-close]').click()
     (density_out/'counts.json').write_text(json.dumps(counts,indent=2))
     assert not err,err
