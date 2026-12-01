@@ -507,10 +507,10 @@ let lastHud=0, lastSave=0,lastForeground=Date.now();
 setInterval(()=>{
   if (!game) return;
   const before=JSON.stringify(game.queues),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
-  const oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;
+  const oldThreat=game.world?.territoryThreat?.nodeId,oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;
   const result=advance(game,now); game=result.state;
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
-  if(periodChanged||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events')){renderCurrent();dirty=true;persist(true).catch(()=>{});}
+  if(periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events')){renderCurrent();dirty=true;persist(true).catch(()=>{});}
   if(document.visibilityState==='visible'&&seconds>0&&seconds<=5){const prior=game.gameplay.r4.onlineSeconds;addForegroundTime(game,seconds);dirty=true;if(activeView==='events'&&uiState.eventTab==='honors'&&Math.floor(prior/60)!==Math.floor(game.gameplay.r4.onlineSeconds/60))renderCurrent();}
   const queueChanged=JSON.stringify(game.queues)!==before;
   updateClock(game,Date.now());
