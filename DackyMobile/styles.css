@@ -2565,3 +2565,16 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-shrine-card .map02-shrine-description{display:block!important;font-size:12px;margin:5px 0 8px;color:#63593f}
 .map02-shrine-card>[data-action="mapShrineOpen"]{width:100%;background:linear-gradient(#746180,#473754);color:#f7eaff;border:1px solid #b7a0c3}
 @media(max-width:1000px){.map02-r4 .map02-minimap{width:105px}.map02-r4 .map02-type-art{width:33px;height:33px}.map02-r4 .map02-type b{font-size:8px}.map02-r4 .map02-terrain-dock{gap:4px;padding:4px}}
+
+/* Isolated R2 density comparison, same engine/replay and source masters. */
+.battlefield-landscape.fidelity-field:not([data-crowd="5"]){grid-template-columns:minmax(140px,13%) minmax(0,1fr) minmax(140px,13%)}
+.fidelity-field:not([data-crowd="5"]) .fidelity-line{top:31%;bottom:10%;width:47%;gap:2px}
+.fidelity-field:not([data-crowd="5"]) .fidelity-line.ally{left:2%}.fidelity-field:not([data-crowd="5"]) .fidelity-line.enemy{right:2%}
+.fidelity-field:not([data-crowd="5"]) .fidelity-line .fidelity-formation{min-height:0;height:100%}
+.fidelity-field:not([data-crowd="5"]) .fidelity-line .fidelity-ranks,.fidelity-field:not([data-crowd="5"]) .fidelity-line .fidelity-formation:only-child .fidelity-ranks{inset:0 1% 15%;transform:none}
+.battlefield-landscape.fidelity-field:not([data-crowd="5"]) .fidelity-ranks i{width:var(--rank-width);height:var(--rank-height);transform:translate(-50%,-85%);filter:drop-shadow(0 2px 1px #16150db0)}
+.fidelity-field:not([data-crowd="5"]) .fidelity-ranks i>.troop-master{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.fidelity-field:not([data-crowd="5"]) .fidelity-formation.r4-attack .fidelity-ranks i{animation:mass-lunge .75s ease-in-out var(--rank-delay) both}
+.fidelity-field:not([data-crowd="5"]) .fidelity-line.enemy .fidelity-formation.r4-attack .fidelity-ranks i{animation-name:mass-lunge-enemy}
+@keyframes mass-lunge{0%,100%{transform:translate(-50%,-85%)}45%{transform:translate(calc(-50% + 12px),-85%)}} @keyframes mass-lunge-enemy{0%,100%{transform:translate(-50%,-85%)}45%{transform:translate(calc(-50% - 12px),-85%)}}
+.fidelity-field:not([data-crowd="5"]) .fidelity-formation.r4-hit .fidelity-ranks i{animation:none}
