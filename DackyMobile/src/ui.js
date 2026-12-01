@@ -1,3 +1,4 @@
+import {r11TroopFrame} from './troop-art-r11.js';
 import {allocateFigures,battleCanvasMarkup} from './battle-canvas.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryView,territoryCapacity,territoryCount,territoryDistance,territoryShrines} from './territory-r5.js';
 import {MAP02_TILES,MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02Terrain,map02NodeArt,map02CellKind} from './map02-renderer.js';
@@ -859,13 +860,16 @@ function fidelityBattlefield({sides,events=[],wall=null,effects=true,enemyLabel=
   return `<aside class="fidelity-roster ${i?'enemy':'ally'}"><div class="fidelity-side-title"><span>${i?'QUÂN ĐỊCH':'QUÂN TA'}</span><i>${row?.squads?`${row.squads.length} TIỂU ĐỘI`:'LỰC LƯỢNG'}</i></div><div class="fidelity-hero"><div class="fidelity-hero-portrait">${portrait}</div><div class="fidelity-hero-summary"><b>${esc(name)}</b><small>${row?.activeMatrix?'Ma Trận đang vận hành':hero?.quality?`Thần tiên · ${esc(hero.quality)}`:'Chỉ huy chiến trường'}</small><strong>${fmt(number(total))}<small> QUÂN</small></strong>${row?.mana!=null?`<small class="fidelity-mana">Pháp lực ${fmt(number(row.mana))}</small>`:''}</div></div><details class="r10-roster-details"><summary>Chi tiết quân đội</summary><div class="fidelity-list-title">${row?.squads?'BINH CHỦNG ĐANG GIAO CHIẾN':'BIÊN CHẾ QUÂN'}</div><ul>${list}</ul>${losses[i]?`<div class="fidelity-loss"><span>TỔN THẤT TRONG HIỆP</span><b>−${fmt(losses[i])}</b></div>`:''}${spare?`<div class="fidelity-squad-list">${spare}</div>`:''}</details></aside>`;
  };
  const density=Number(sessionStorage.getItem('dacky-density-review')||64),crowd=[5,32,64,96,128].includes(density)?density:64;
- const canvasSides=sides.map(row=>{
+ const canvasSides=sides.map((row,side)=>{
   const stacks=(counts(row)||[]).map(t=>({troop:troopFor(t.id||t.unitId),count:Math.floor(number(t.count))})).filter(t=>t.troop&&t.count>0);
   const allocation=allocateFigures(stacks,crowd);
   return stacks.map(({troop,count},k)=>{
    const idle=battleTroopFrame(troop,'stand'),master=battleTroopMaster(troop);
    const role=master.includes('/siege.')?'siege':master.includes('/archer.')?'ranged':master.includes('/cavalry.')?'cavalry':'melee';
-   return {name:troop.name,count,n:allocation[k],role,idle,run:battleTroopFrame(troop,'run'),attack:battleTroopFrame(troop,'attack'),hit:battleTroopFrame(troop,'injured1')};
+   const artRole=master.includes('/shield.')?'shield':role;
+   const useR11=role!=='siege'&&!master.includes('/mystic.')&&sessionStorage.getItem('dacky-troop-art')!=='source';
+   const frame=state=>useR11?r11TroopFrame(artRole,state,side):battleTroopFrame(troop,state);
+   return {name:troop.name,count,n:allocation[k],role,idle:frame('stand'),run:frame('run'),attack:frame('attack'),hit:frame('injured1')};
   });
  });
  const canvas=battleCanvasMarkup({sides:canvasSides,losses,wall,active,effects},assetUrl);

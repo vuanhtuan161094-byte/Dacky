@@ -1,0 +1,3 @@
+# R11 troop art review
+
+Original SVG miniatures rendered as raster atlases by Chromium. Infantry, cavalry, shield and archer have separate silhouettes and faction-specific material gradients. Eight authored poses per state (stand/run/attack/hit, plus dead atlas available but not wired to casualty playback); existing source frames remain for siege and mystic troops. No combat or save changes. No new network dependency; SVG data URIs work in offline build. R10 Canvas uses per-frame foot anchor and high-quality downsampling. Source art remains accessible via sessionStorage dacky-troop-art=source for comparison. Visual acceptance pending runtime review; no main merge.

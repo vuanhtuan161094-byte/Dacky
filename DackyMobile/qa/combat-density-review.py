@@ -143,11 +143,13 @@ def open_fixture(p,cap,mixed=False,active=False):
       sessionStorage.setItem('dacky-density-review',String(cap));
       const {showBattleReplay}=await import('/src/ui.js');
       const {TROOPS,HEROES}=await import('/src/catalog.js');
-      const {battleTroopFrame}=await import('/src/visual-art-catalog.js');
-      const roles=mixed?[...new Map(TROOPS.map(t=>[battleTroopFrame(t).family,t])).values()].slice(0,3):[TROOPS.find(t=>t.id==='troop-14')||TROOPS[0]];
+      const {battleTroopMaster}=await import('/src/visual-art-catalog.js');
+      const roleTypes=['spear','cavalry','archer','shield'];
+      const selected=roleTypes.map(role=>TROOPS.find(t=>battleTroopMaster(t).includes('/'+role+'.'))).filter(Boolean);
+      const roles=mixed?selected:[selected[1]||selected[0]];
       const heroes=HEROES.filter(h=>h.mobileImage);
-      const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:roles.map((t,k)=>({id:t.id,count:mixed?(k===0?2500:1250):5000}))}));
-      showBattleReplay({target:'Thử nghiệm trình diễn Canvas R10',rounds:[{sides,events:active?[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]:[]}]},active);
+      const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:roles.map((t,k)=>({id:t.id,count:mixed?1250:5000}))}));
+      showBattleReplay({target:'Thử nghiệm bộ lính R11',rounds:[{sides,events:active?[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]:[]}]},active);
     }""",{'cap':cap,'mixed':mixed,'active':active})
     return ready(p)
 with sync_playwright() as pw:
@@ -163,12 +165,17 @@ with sync_playwright() as pw:
         canvas=open_fixture(p,cap)
         row={'cap':cap,'ally':int(canvas.get_attribute('data-ally')),'enemy':int(canvas.get_attribute('data-enemy')),'drawn':int(canvas.get_attribute('data-drawn'))}
         assert row['ally']==cap and row['enemy']==cap,row
+        assert int(canvas.get_attribute('data-r11'))==2*cap
         assert p.locator('.fidelity-ranks i').count()==0
         p.screenshot(path=str(density_out/('dense-%03d.png'%cap)))
         counts.append(row)
         p.locator('[data-replay-close]').click()
-    open_fixture(p,64,True,True)
+    mixed_canvas=open_fixture(p,64,True,True)
+    assert int(mixed_canvas.get_attribute('data-r11'))==128
     p.screenshot(path=str(density_out/'mixed-combat.png'))
+    p.evaluate("""async ()=>{const {r11TroopFrame}=await import('/src/troop-art-r11.js');const el=document.createElement('canvas');el.width=960;el.height=390;el.id='r11-atlas-preview';el.style.cssText='position:fixed;inset:0;z-index:1000;background:#63775b';document.body.append(el);const g=el.getContext('2d');g.fillStyle='#63775b';g.fillRect(0,0,960,390);let roles=['melee','cavalry','ranged','shield'];for(let i=0;i<roles.length;i++){for(let side=0;side<2;side++){let f=r11TroopFrame(roles[i],'stand',side),img=new Image();img.src=f.path;await img.decode();g.drawImage(img,0,0,f.width,f.height,i*240+24,side*190,192,192);}}}""")
+    p.locator('#r11-atlas-preview').screenshot(path=str(density_out/'r11-troop-art.png'))
+    p.evaluate("()=>document.querySelector('#r11-atlas-preview').remove()")
     # Canvas captures at native 1x presentation speed, synthetic battle data.
     frames=density_out/'frames';frames.mkdir(exist_ok=True)
     for k in range(24):

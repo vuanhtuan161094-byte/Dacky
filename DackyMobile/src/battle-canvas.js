@@ -33,11 +33,11 @@ function layout(model,w,h){
    for(let group=0;group<groups.length;group++){
     const s=groups[group],span=occupied*s.n/mass,cy=baseY+cursor+span/2;cursor+=span;
     const cav=s.role==='cavalry',siege=s.role==='siege';
-    const targetHeight=siege?78:cav?71:66,stepY=cav?37:31;
+    const targetHeight=siege?78:cav?91:76,stepY=cav?43:36;
     const maxRows=Math.max(1,Math.floor(span/stepY));
     const rows=Math.max(1,Math.min(maxRows,Math.ceil(Math.sqrt(s.n*1.6))));
     const cols=Math.ceil(s.n/rows);
-    const spacingX=clamp((line?W*.19:W*.27)/Math.max(1,cols),cav?37:30,cav?52:43);
+    const spacingX=clamp((line?W*.19:W*.31)/Math.max(1,cols-1),cav?29:26,cav?60:49);
     const actualStep=Math.min(stepY,span/Math.max(1,rows));
     const front=30+siegeOffset+(line?Math.min(W*.28,Math.max(190,(Math.max(...melee.map(m=>m.n),0)/Math.max(1,Math.floor(fieldHeight/31)))*38+55)):0);
     for(let k=0;k<s.n;k++){
@@ -46,7 +46,7 @@ function layout(model,w,h){
      const y=cy+d*actualStep+noise(key)*4;
      const z=clamp((y-top)/Math.max(1,fieldHeight),0,1);
      const x=center+direction*(front+col*spacingX+Math.abs(d)*2.1+(r%2)*spacingX*.35+noise(key+7)*4);
-     units.push({side,s,x:clamp(x,35,W-35),y,scale:targetHeight/s.idle.height*(.86+z*.25),front:col===0,line,key});
+     units.push({side,s,x:clamp(x,35,W-35),y,scale:targetHeight/(s.idle.visibleHeight||s.idle.height)*(.86+z*.25),front:col===0,line,key});
     }
     labels.push({side,s,x:clamp(center+direction*(front+(cols-1)*spacingX*.5),85,W-85),y:cy+Math.max(19,(rows-1)*actualStep/2)+18});
    }
@@ -81,16 +81,10 @@ function paint(canvas,ctx,model,images,scene,elapsed){
   // Small faction marks do not recolor the original soldier artwork.
   ctx.strokeStyle=side===0?'rgba(118,188,237,.85)':'rgba(235,111,79,.88)';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(17,sw*.23),3.6,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
   ctx.save();ctx.translate(x,y);if(side===1)ctx.scale(-1,1);if(flash)ctx.globalAlpha=.78;
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(image,index*fw,0,fw,fh,-sw/2,-sh,sw,sh);ctx.restore();
+  ctx.imageSmoothingEnabled=frame.art==='r11';ctx.imageSmoothingQuality='high';
+  ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*u.scale,-(frame.anchorY??fh)*u.scale,sw,sh);ctx.restore();
  }
- for(const l of labels){
-  const title=l.s.name+' · '+Math.round(l.s.count).toLocaleString('vi-VN');
-  ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  const width=ctx.measureText(title).width+16;
-  ctx.fillStyle=l.side===0?'rgba(18,44,58,.86)':'rgba(74,34,27,.86)';ctx.beginPath();ctx.roundRect(l.x-width/2,Math.min(H-23,l.y)-9,width,19,4);ctx.fill();
-  ctx.fillStyle='#f1e9d4';ctx.fillText(title,l.x,Math.min(H-23,l.y));
- }
+ // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;
 }
 export function battleCanvasMarkup(model,assetUrl){
@@ -115,5 +109,5 @@ export function battleCanvasMarkup(model,assetUrl){
    requestAnimationFrame(tick);
   }).catch(error=>{canvas.dataset.error=String(error);console.error(error);});
  });
- return '<canvas id="'+id+'" class="r10-battle-canvas" data-ready="0" data-ally="'+model.sides[0].reduce((n,s)=>n+s.n,0)+'" data-enemy="'+model.sides[1].reduce((n,s)=>n+s.n,0)+'" aria-label="Trình diễn chiến đấu, số hình đại diện cho quân số"></canvas>';
+ return '<canvas id="'+id+'" class="r10-battle-canvas" data-ready="0" data-r11="'+model.sides.flat().filter(s=>s.idle.art==='r11').reduce((n,s)=>n+s.n,0)+'" data-ally="'+model.sides[0].reduce((n,s)=>n+s.n,0)+'" data-enemy="'+model.sides[1].reduce((n,s)=>n+s.n,0)+'" aria-label="Trình diễn chiến đấu, số hình đại diện cho quân số"></canvas>';
 }
