@@ -139,6 +139,7 @@ with sync_playwright() as pw:
     battle(p,'squad-auto')
     nav(p,'reports');action(p,'battleReplay')
     p.locator('.fidelity-field').wait_for(state='visible')
+    p.evaluate("()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img')].map(i=>i.decode()))")
     p.screenshot(path=str(density_out/'actual-battle.png'))
     p.locator('[data-replay-close]').click()
     counts=[]
@@ -146,9 +147,9 @@ with sync_playwright() as pw:
         p.evaluate("""async (cap)=>{
           sessionStorage.setItem('dacky-density-review',String(cap));
           const {showBattleReplay}=await import('/src/ui.js');
-          const {TROOPS}=await import('/src/catalog.js');
+          const {TROOPS,HEROES}=await import('/src/catalog.js');
           const troop=TROOPS.find(t=>t.id==='troop-14')||TROOPS[0];
-          const sides=['Quân ta','Quân địch'].map(heroName=>({heroName,totalTroops:5000,stacks:[{id:troop.id,count:5000}]}));
+          const heroes=HEROES.filter(h=>h.mobileImage);const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:[{id:troop.id,count:5000}]}));
           showBattleReplay({target:'Thử nghiệm mỹ thuật — hai phe đủ quân',rounds:[{sides,events:[]}]},false);
         }""",cap)
         p.locator('.fidelity-field').wait_for(state='visible')
