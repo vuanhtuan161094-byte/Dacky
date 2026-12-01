@@ -2627,3 +2627,17 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .battlefield-landscape.fidelity-field .fidelity-line{top:19%;bottom:6%}
 .battlefield-landscape.fidelity-field .fidelity-line.ally .fidelity-ranks i>.troop-master{filter:hue-rotate(160deg) saturate(.77) brightness(1.06) drop-shadow(0 2px 1px #1e2c3080)}
 .battlefield-landscape.fidelity-field .fidelity-line .fidelity-ranks i{filter:drop-shadow(1px 3px 1px #29331b75)}
+
+/* R9.3: use original frame-by-frame battle art in the field, high-res masters in roster. */
+.fidelity-field .fidelity-formation[data-rank-art="source"] .fidelity-ranks i{animation:none!important;filter:drop-shadow(1px 2px 1px #24301980)}
+.fidelity-field .fidelity-formation[data-rank-art="source"] .fidelity-ranks i:before{left:28%;right:28%;height:8%;bottom:7%;opacity:.75}
+.fidelity-field .rank-source-idle,.fidelity-field .rank-source-action{position:absolute;left:50%;bottom:4%;width:max-content;height:max-content;transform:translateX(-50%);pointer-events:none}
+.fidelity-field .rank-source-idle .fidelity-sprite,.fidelity-field .rank-source-action .fidelity-sprite{image-rendering:pixelated;animation-delay:calc(-1 * var(--rank-delay,0ms));filter:drop-shadow(0 1px 1px #17201155)}
+.fidelity-field .fidelity-line.ally .rank-source-idle,.fidelity-field .fidelity-line.ally .rank-source-action{filter:hue-rotate(155deg) saturate(.8)}
+.fidelity-field .fidelity-ranks i:has(.rank-source-action) .rank-source-idle{animation:rank-idle-return .95s both}
+.fidelity-field .rank-source-action{animation:rank-action-window .95s both}
+@keyframes rank-idle-return{0%,75%{opacity:0}90%,100%{opacity:1}}
+@keyframes rank-action-window{0%,75%{opacity:1}90%,100%{opacity:0}}
+.fidelity-field .rank-source-action .fidelity-sprite{animation-iteration-count:1;animation-delay:0ms;animation-fill-mode:forwards}
+.fidelity-static .rank-source-idle .fidelity-sprite{animation:none}
+@media(prefers-reduced-motion:reduce){.fidelity-field .rank-source-idle,.fidelity-field .rank-source-action{animation:none!important}.fidelity-field .rank-source-action{display:none}}

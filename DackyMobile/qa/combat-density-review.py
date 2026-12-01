@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     battle(p,'squad-auto')
     nav(p,'reports');action(p,'battleReplay')
     p.locator('.fidelity-field').wait_for(state='visible')
-    p.evaluate("()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img')].map(i=>i.decode()))")
+    p.evaluate("""()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img,.fidelity-ranks .fidelity-sprite')].map(i=>{if(i.tagName==='IMG')return i.decode();let url=getComputedStyle(i).backgroundImage;let img=new Image();img.src=url.slice(5,-2);return img.decode()}))""")
     p.screenshot(path=str(density_out/'actual-battle.png'))
     p.locator('[data-replay-close]').click()
     counts=[]
@@ -156,12 +156,28 @@ with sync_playwright() as pw:
         scene=p.locator('.fidelity-arena .battle-scenery')
         assert 'hog-open-field.webp' in scene.get_attribute('src'),scene.get_attribute('src')
         scene.evaluate("(i)=>i.decode()")
-        p.evaluate("()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img')].map(i=>i.decode()))")
+        p.evaluate("""()=>Promise.all([...document.querySelectorAll('.fidelity-ranks img,.fidelity-ranks .fidelity-sprite')].map(i=>{if(i.tagName==='IMG')return i.decode();let url=getComputedStyle(i).backgroundImage;let img=new Image();img.src=url.slice(5,-2);return img.decode()}))""")
         p.screenshot(path=str(density_out/('dense-%03d.png'%cap)))
         row={'cap':cap,'ally':p.locator('.fidelity-line.ally .fidelity-ranks i').count(),'enemy':p.locator('.fidelity-line.enemy .fidelity-ranks i').count()}
         assert row['ally']==cap and row['enemy']==cap,row
+        assert p.locator('.fidelity-ranks .fidelity-sprite').count()>=2*cap
         counts.append(row)
         p.locator('[data-replay-close]').click()
+    # Three distinct troop roles, actual source frames and an active attack event.
+    p.evaluate("""async ()=>{
+      sessionStorage.setItem('dacky-density-review','64');
+      const {showBattleReplay}=await import('/src/ui.js');
+      const {TROOPS,HEROES}=await import('/src/catalog.js');
+      const {battleTroopFrame}=await import('/src/visual-art-catalog.js');
+      const roles=[...new Map(TROOPS.map(t=>[battleTroopFrame(t).family,t])).values()].slice(0,3);
+      const heroes=HEROES.filter(h=>h.mobileImage);
+      const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:roles.map((t,k)=>({id:t.id,count:k===0?2500:1250}))}));
+      showBattleReplay({target:'Thử nghiệm phối binh — giao tranh',rounds:[{sides,events:[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]}]},true);
+    }""")
+    p.locator('.fidelity-field').wait_for(state='visible')
+    p.evaluate("""()=>Promise.all([...document.querySelectorAll('.fidelity-ranks .fidelity-sprite')].map(i=>{let img=new Image();img.src=getComputedStyle(i).backgroundImage.slice(5,-2);return img.decode()}))""")
+    p.screenshot(path=str(density_out/'mixed-combat.png'))
+    p.locator('[data-replay-close]').click()
     (density_out/'counts.json').write_text(json.dumps(counts,indent=2))
     assert not err,err
     browser.close()
