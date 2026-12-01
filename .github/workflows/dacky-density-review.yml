@@ -28,6 +28,7 @@ jobs:
         run: node --check src/ui.js
       - name: Build Web and offline
         run: npm run build
+      - run: node qa/playtest-fixtures.mjs
       - name: Capture game runtime
         run: |
           python -m http.server 4173 --directory dist >/tmp/map02-http.log 2>&1 &
