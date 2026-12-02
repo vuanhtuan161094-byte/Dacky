@@ -1,3 +1,4 @@
+import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity} from './hero-rules-d01.js';
 import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick} from './territory-r5.js';
 import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
 import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
@@ -13,7 +14,7 @@ import { sourceGrowth } from './combat/hero-progression.js';
 import { matrixRule,ascensionQuote,normalizeLiveHero,normalizeLiveEvents,COMBAT_SKILLS,LIVE_EVENTS,claimLiveEvent,dropBonusForHeroes,LOCAL_GROWTH,growthQuote,skillQuote,matrixStats,isHoanHi,ascensionItem,matrixCatalog,MATRIX_TIERS } from './live-source-p1.js';
 
 export const SAVE_VERSION = 4;
-const HERO_LEVEL_CAP = 150;
+const HERO_LEVEL_CAP = HERO_RULES.levelCap;
 export const MOBILE_UPKEEP_RUNTIME_SCALE = 0.25;
 export const OFFLINE_CAP_SECONDS = 8 * 60 * 60;
 const RESOURCE_KEYS = Object.keys(RESOURCE_INFO);
@@ -209,7 +210,7 @@ export function migrateSave(input, now = Date.now()) {
   s.heroes = (Array.isArray(s.heroes) ? s.heroes : []).filter(h => {
     if (!h || typeof h !== 'object' || !HEROES.some(def => def.id === h.id) || knownHeroes.has(h.id)) return false;
     knownHeroes.add(h.id); return true;
-  }).slice(0,60).map(h => {
+  }).slice(0,HERO_RULES.ownedCap).map(h => {
     h.level = clamp(Number(h.level) || 1,1,HERO_LEVEL_CAP);
     h.xp = clamp(Number(h.xp) || 0,0,10_000_000);
     h.skillLevel = clamp(Number(h.skillLevel) || 1,1,10);
@@ -342,7 +343,7 @@ export function migrateSave(input, now = Date.now()) {
   }
   s.combatReceipts=Array.isArray(s.combatReceipts)?[...new Set(s.combatReceipts.filter(x=>typeof x==='string'&&x.length<=200))]:[];
   s.combatSequence=Math.max(0,Math.floor(Number(s.combatSequence)||0));
-  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);h.potential=Object.fromEntries(['attack','magic','defense'].map(k=>[k,clamp(Math.floor(Number(h.potential?.[k])||0),0,350)]));h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).slice(0,200).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE'}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
+  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);normalizeHeroProgress(h);h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).slice(0,200).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE'}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
   s.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(s);refreshProduct(s,now,ITEMS);refreshR4(s,now,TROOPS);normalizeSourceSquads(s,TROOPS,HEROES);normalizeHeroTitles(s,now);refreshV4Activities(s,now,TROOPS.map(t=>t.id));
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   if (sourceVersion < 3) s.settings.combatV13 = true;
@@ -472,6 +473,7 @@ function awardHeroXp(hero, amount) {
     if(hero.xp<need)break;
     hero.xp-=need;
     hero.level++;
+    recordHeroLevel(hero);
     levels++;
     if(hero.level%4===0)hero.skillLevel=Math.min(10,hero.skillLevel+1);
   }
@@ -927,7 +929,7 @@ function finishProductMarch(state,now,commands=null){
   if(q?.sourceRoute&&node?.buzhouFloor&&finalEncounterClear&&result.battle.victory){
     const t=result.state,route=q.sourceRoute,party=t.heroes.filter(h=>q.commanderIds.includes(h.id));
     if(route==='Tầm bảo'){for(const h of party)awardHeroXp(h,50000*node.buzhouFloor);}
-    else if(route==='Chiêu hiền'){const hero=HEROES.filter(h=>h.mobileSourceId&&!t.heroes.some(x=>x.id===h.id))[(q.seed>>>0)%Math.max(1,HEROES.filter(h=>h.mobileSourceId&&!t.heroes.some(x=>x.id===h.id)).length)];if(hero&&t.heroes.length<Math.min(60,3+(t.levels.manor||0)*2)){t.heroes.push({id:hero.id,level:1,xp:0,assigned:false,equipment:{},skillLevel:1,affinity:0});t.stats.heroesRecruited++;}}
+    else if(route==='Chiêu hiền'){const hero=HEROES.filter(h=>h.mobileSourceId&&!t.heroes.some(x=>x.id===h.id))[(q.seed>>>0)%Math.max(1,HEROES.filter(h=>h.mobileSourceId&&!t.heroes.some(x=>x.id===h.id)).length)];if(hero&&t.heroes.length<rosterCapacity(t)){t.heroes.push({id:hero.id,level:1,xp:0,assigned:false,equipment:{},skillLevel:1,affinity:0});t.stats.heroesRecruited++;}}
     else {const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&i.tier===Math.min(5,node.buzhouFloor));if(pool.length&&t.items.length<500)t.items.push(pool[(q.seed>>>0)%pool.length].id);}
     if(t.reports[0])t.reports[0].sourceRoute={name:route,evidence:'SIMULATED_LOCAL_REWARD'};
   }
@@ -1397,7 +1399,7 @@ export function doAction(state, action, now = Date.now()) {
       if(token)s.gameplay.liveProduct.tokens+=token;
       if(treasure){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourceId);if(!pool.length||s.items.length>=500)throw Error('Túi đồ đầy hoặc chưa có bảo vật');s.items.push(pool[(Math.floor(now/86400000)+s.gameplay.liveProduct.totalSpins)%pool.length].id);}
     },grantChoice:(kind,id)=>{
-      if(kind==='hero'){const d=HEROES.find(x=>x.id===id&&x.mobileSourceId);if(!d||s.heroes.some(h=>h.id===id)||s.heroes.length>=Math.min(60,3+(s.levels.manor||0)*2))throw Error('Thần tiên không hợp lệ, đã sở hữu hoặc phủ đầy');s.heroes.push({id,level:clamp(combat().runtime.index.heroes[String(d.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
+      if(kind==='hero'){const d=HEROES.find(x=>x.id===id&&x.mobileSourceId);if(!d)throw Error('Thần tiên không hợp lệ');const existing=s.heroes.find(h=>h.id===id);if(existing){normalizeHeroProgress(existing);existing.shards+=10;return;}if(s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ đầy');s.heroes.push({id,level:clamp(combat().runtime.index.heroes[String(d.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
       else {const d=ITEMS.find(x=>x.id===id&&x.type==='pháp bảo'&&x.mobileSourceId);if(!d||s.items.length>=500)throw Error('Bảo vật không hợp lệ hoặc túi đồ đầy');s.items.push(id);}
     }});
     note(s,'Đã cập nhật hoạt động sự kiện.');return migrateSave(s,now);
@@ -1408,13 +1410,11 @@ export function doAction(state, action, now = Date.now()) {
     }
     case 'ascendHero': {
       const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
-      if(!q.available)throw Error('Phi thăng cần cấp 80, Lệnh Phi Thăng, 100.000 vàng và tướng rảnh.');
-      const def=HEROES.find(x=>x.id===h.id),p=def&&combat().runtime.index.heroes[String(def.mobileSourceId)];
-      const profile=p??{baseLevel:1,root:0,physical:def.attack||1,arcane:def.wisdom||1,strategy:def.wisdom||1,vitality:Math.max(1,def.defense*15),spirit:Math.max(1,def.wisdom*10),occupation:def.mobileOccupation||'Giáp sĩ'};
-      const v=sourceGrowth(profile,h.level).values,key=profile.occupation==='Giáp sĩ'?'physical':profile.occupation==='Đạo sĩ'?'arcane':'strategy';
+      if(!q.available)throw Error(q.requiredLevel===null?'Đã phi thăng tối đa 5 lần.':'Phi thăng cần cấp '+q.requiredLevel+', Lệnh Phi Thăng, '+q.gold+' đồng và thần tiên rảnh.');
+      normalizeHeroProgress(h);recordHeroLevel(h);
       debit(s,{gold:q.gold});s.items.splice(s.items.indexOf(q.itemId),1);
-      h.ascended=true;h.ascensionRetained={[key]:Math.floor(v[key]/2)};h.level=1;h.xp=0;delete h.combatMana;delete h.combatVitality;
-      note(s,'Phi thăng · cấp 1; giữ nửa chỉ số theo nghề (ánh xạ chỉ số mô phỏng).');break;
+      h.ascensionCount=q.count+1;h.ascended=true;h.level=1;h.xp=0;
+      note(s,'Phi thăng lần '+h.ascensionCount+' · cấp 1 · tăng trưởng +'+(h.ascensionCount*10)+'%');break;
     }
     case 'deifyHero':case 'rebirthHero':case 'trainDivine': {
       const h=s.heroes.find(x=>x.id===action.heroId),kind=action.type==='deifyHero'?'deify':action.type==='rebirthHero'?'rebirth':'divine',q=growthQuote(s,h,kind);
@@ -1422,7 +1422,7 @@ export function doAction(state, action, now = Date.now()) {
       debit(s,{gold:q.gold});
       if(kind==='deify'){h.deified=true;h.divineLevel=1;}
       else if(kind==='divine'){h.divineLevel++;}
-      else{h.rebirths=(h.rebirths||0)+1;h.rootBonus=Math.min(5,(h.rootBonus||0)+1);h.level=1;h.xp=0;delete h.combatMana;delete h.combatVitality;}
+      else{recordHeroLevel(h);h.rebirths=(h.rebirths||0)+1;h.rootBonus=Math.min(5,(h.rootBonus||0)+1);h.level=1;h.xp=0;}
       note(s,kind==='deify'?'Phong thần thành công':kind==='divine'?'Phép thần thông cấp '+h.divineLevel:'Chuyển sinh thành công · căn cốt +1');break;
     }
     case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill': {
@@ -1461,7 +1461,19 @@ export function doAction(state, action, now = Date.now()) {
         if(def.streak){const ev=normalizeLiveEvents(s),day=Math.floor(now/86400000),old=ev.progress[def.id]||{},streak=old.lastDay===day-1?(old.streak||0)%8+1:1;ev.progress[def.id]={lastDay:day,streak};if(streak===7||streak===8){if(s.gameplay.liveProduct.choice)throw Error('Hãy mở rương lựa chọn hiện có trước');s.gameplay.liveProduct.choice=streak===7?'hero':'treasure';}}
       });note(s,'Đã tham gia '+def.name);break;
     }
-    case 'allocatePotential': {const h=s.heroes.find(x=>x.id===action.heroId),stat=action.stat;if(!h||s.queues.march||!['attack','magic','defense'].includes(stat))throw Error('Không thể phân bổ');h.potential={...(h.potential??{})};const used=Object.values(h.potential).reduce((n,v)=>n+v,0),gifted=(h.mobilePotentialBonuses||[]).reduce((n,row)=>n+row.points,0);if(used>=h.level*2+(h.rebirths??0)*10+gifted)throw Error('Hết điểm tiềm năng');h.potential[stat]=(h.potential[stat]??0)+1;break;}
+    case 'allocatePotential': {
+      const h=s.heroes.find(x=>x.id===action.heroId),stat=action.stat;
+      if(!h||s.queues.march||!BASE_ATTRIBUTES.includes(stat))throw Error('Không thể phân bổ');
+      normalizeHeroProgress(h);
+      if(!potentialAvailable(h))throw Error('Hết điểm tiềm năng');
+      const count=Math.min(potentialAvailable(h),Math.max(1,Math.floor(Number(action.count)||1)));
+      h.potential[stat]+=count;break;
+    }
+    case 'upgradeTalent': {
+      const h=s.heroes.find(x=>x.id===action.heroId);if(!h||s.queues.march)throw Error('Thần tiên đang bận');
+      normalizeHeroProgress(h);const cost=talentCost(h);if(cost===null||h.shards<cost)throw Error('Đã đạt tối đa hoặc thiếu mảnh thần tiên');
+      h.shards-=cost;h.talentRank++;note(s,'Thiên phú tăng cấp '+h.talentRank);break;
+    }
     case 'repairGear': {const h=s.heroes.find(x=>x.id===action.heroId);if(!h||s.queues.march)throw Error('Thần tiên đang bận');const ids=Object.values(h.equipment??{}).filter(Boolean),loss=ids.reduce((n,id)=>n+100-(h.combatDurability?.[id]??100),0);if(!loss)throw Error('Trang bị không cần sửa');debit(s,{gold:Math.ceil(loss*5),iron:Math.ceil(loss/2)});h.combatDurability=Object.fromEntries(ids.map(id=>[id,100]));break;}
     case 'exchangeFestivalItem': {const item=ITEMS.find(x=>String(x.mobileSourceId)==='6440'),index=item?s.items.indexOf(item.id):-1;if(index<0)throw Error('Cần Bánh Trôi Nguyên Tiêu');s.items.splice(index,1);s.gameplay.liveProduct.tokens+=3;note(s,'Đổi Bánh Trôi lấy 3 tín vật Miếu Hội');break;}
     case 'switchMatrix': {const h=s.heroes.find(x=>x.id===action.heroId);if(!h?.matrices?.includes(action.itemId)||s.queues.march)throw Error('Ma trận chưa mở');h.activeMatrix=action.itemId;break;}
@@ -1585,14 +1597,16 @@ export function doAction(state, action, now = Date.now()) {
     }
     case 'recruit': {
       if ((s.levels.altar || 0) < 1 || (s.levels.manor || 0) < 1) throw new Error('Cần Phong Thần Đàn và Tiên Gia Phủ cấp 1.');
-      if (s.heroes.length >= Math.min(60, 3 + s.levels.manor * 2)) throw new Error('Tiên Gia Phủ chưa đủ chỗ an trí thêm thần tiên.');
       const def = HEROES.find(h => h.id === action.heroId);
-      if (!def || !def.mobileSourceId || s.heroes.some(h => h.id === def.id)) throw new Error('Chỉ hồ sơ thần tiên Mobile có nguồn mới được chiêu mộ.');
+      if (!def || !def.mobileSourceId) throw new Error('Chỉ hồ sơ thần tiên Mobile có nguồn mới được chiêu mộ.');
+      const existing=s.heroes.find(h=>h.id===def.id);
+      if(!existing&&s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ chưa đủ chỗ an trí thêm thần tiên.');
       const featured = HEROES.filter(row => row.mobileSourceId).slice(4);
       const promoted = s.settings.combatV13 && featured[recruitmentPromotion(s, now) % featured.length]?.id === def.id;
       const discount=s.settings.combatV13?Math.min(.25,(s.levels.hostel||0)*.01)+(promoted ? .1 : 0):0;
       debit(s, { gold: Math.ceil((220 + def.wisdom * 2)*(1-discount)), jade: def.quality === 'Thiên' ? 2 : 1 });
-      s.heroes.push({ id: def.id, level: s.settings.combatV13?clamp(combat().runtime.index.heroes[String(def.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP):1, xp: 0, assigned: s.heroes.filter(h => h.assigned).length < 3, equipment: { weapon: null, armor: null, artifact: null }, skillLevel: 1, affinity: 0 });
+      if(existing){normalizeHeroProgress(existing);existing.shards+=10;note(s,def.name+' · nhận 10 mảnh');break;}
+      s.heroes.push({ id: def.id, level: s.settings.combatV13?clamp(combat().runtime.index.heroes[String(def.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP):1, xp: 0, assigned: s.heroes.filter(h => h.assigned).length < (s.settings.combatV13?deploymentCapacity(s):Math.min(3,deploymentCapacity(s))), equipment: { weapon: null, armor: null, artifact: null }, skillLevel: 1, affinity: 0 });
       s.stats.heroesRecruited++;
       note(s, `${def.name} đã nhận lời tương trợ.`);
       break;
@@ -1877,7 +1891,7 @@ export function doAction(state, action, now = Date.now()) {
         if(effect.kind==='heroPotentialReset'&&!Object.values(hero.potential||{}).some(value=>value>0))throw Error('Chưa có tiềm năng đã phân bổ để đặt lại.');
         const required=effect.itemsPerTenLevels?Math.max(1,Math.ceil(hero.level/10)):1,owned=s.items.filter(id=>id===item.id).length;
         if(owned<required)throw Error(`Cần ${required} ${item.name} theo cấp thần tiên ${hero.level}; vật phẩm chưa bị tiêu hao.`);
-        if(effect.kind==='heroPotentialReset'||effect.kind==='heroLevelStepReset'&&effect.clear==='potential')hero.potential={attack:0,magic:0,defense:0};
+        if(effect.kind==='heroPotentialReset'||effect.kind==='heroLevelStepReset'&&effect.clear==='potential')hero.potential=Object.fromEntries([...BASE_ATTRIBUTES,'attack','magic','defense'].map(k=>[k,0]));
         if(effect.kind==='heroFullReset'){
           let totalXp=Math.max(0,Number(hero.xp)||0);for(let level=1;level<hero.level;level++)totalXp+=experienceForLevel(level);
           hero.level=1;hero.xp=totalXp;hero.skillLevel=1;delete hero.combatMana;delete hero.combatVitality;hero.combatUpdatedAt=now;
@@ -2041,7 +2055,7 @@ export function doAction(state, action, now = Date.now()) {
       }
       for(const [id,n] of Object.entries(troops)){s.army[id]-=n;if(!s.army[id])delete s.army[id];}
       const averageSpeed=Object.entries(troops).reduce((sum,[id,n])=>sum+(TROOPS.find(t=>t.id===id)?.speed||0)*n,0)/count;
-      const mountGemSpeed=s.heroes.filter(h=>h.assigned).slice(0,3).reduce((sum,h)=>sum+Object.entries(h.equipment||{}).filter(([slot,id])=>slot==='mount'&&id&&(h.combatDurability?.[id]??100)>0).flatMap(([,id])=>h.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(ITEMS.find(item=>item.id===id))).filter(gem=>gem?.kind==='mountSpeedGem').reduce((n,gem)=>n+gem.ratio,0),0);
+      const mountGemSpeed=s.heroes.filter(h=>h.assigned).slice(0,s.settings.combatV13?deploymentCapacity(s):3).reduce((sum,h)=>sum+Object.entries(h.equipment||{}).filter(([slot,id])=>slot==='mount'&&id&&(h.combatDurability?.[id]??100)>0).flatMap(([,id])=>h.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(ITEMS.find(item=>item.id===id))).filter(gem=>gem?.kind==='mountSpeedGem').reduce((n,gem)=>n+gem.ratio,0),0);
       const marchSpeed = 1 + (s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0) + Math.min(.75,mountGemSpeed) + averageSpeed*.012
         + (s.technologies['tech-07'] || 0) * technologyRate('tech-07',0.02)
         + (s.technologies['tech-16'] || 0) * technologyRate('tech-16',0.02)
@@ -2049,7 +2063,7 @@ export function doAction(state, action, now = Date.now()) {
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
       s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed), seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
-      if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=!!plan||['squad','squad-auto'].includes(action.combatMode);s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=plan?plan.ids:s.heroes.filter(h=>h.assigned).slice(0,s.queues.march.squadMode?5:3).map(h=>h.id);if(plan){s.queues.march.sourceOwned=true;s.queues.march.squadAllocation=plan.stacks;}if(s.queues.march.squadMode){s.queues.march.squadCap=Math.ceil(leadLimit/s.queues.march.commanderIds.length);const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads=Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]));}}
+      if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=!!plan||['squad','squad-auto'].includes(action.combatMode);s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=plan?plan.ids:s.heroes.filter(h=>h.assigned).slice(0,deploymentCapacity(s)).map(h=>h.id);if(plan){s.queues.march.sourceOwned=true;s.queues.march.squadAllocation=plan.stacks;}if(s.queues.march.squadMode){s.queues.march.squadCap=Math.ceil(leadLimit/s.queues.march.commanderIds.length);const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads=Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]));}}
       note(s, `Đội quân rời thành hướng ${node.name}.`);
       break;
     }
@@ -2217,7 +2231,7 @@ export function doAction(state, action, now = Date.now()) {
       const h = s.heroes.find(x => x.id === action.heroId);
       if (!h) throw new Error('Không tìm thấy thần tiên.');
       const assigned = s.heroes.filter(x => x.assigned).length;
-      if (!h.assigned && assigned >= Math.min(s.settings.combatV13?5:3, 1 + Math.floor((s.levels.citadel || 0) / 4))) throw new Error('Tử Vi Thành chưa mở thêm vị trí đội hình.');
+      if (!h.assigned && assigned >= (s.settings.combatV13?deploymentCapacity(s):Math.min(3,deploymentCapacity(s)))) throw new Error('Tử Vi Thành chưa mở thêm vị trí đội hình.');
       h.assigned = !h.assigned;
       note(s, `${HEROES.find(x => x.id === h.id)?.name} ${h.assigned ? 'đã vào đội hình' : 'đã nghỉ tại Tiên Gia Phủ'}.`);
       break;
