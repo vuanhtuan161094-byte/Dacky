@@ -131,6 +131,11 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     totalAttack*=attack;totalDefense*=defense;
     if(attack!==1||defense!==1)log('combatSkill',i,{name,level:lv,attack,defense,evidence:'SIMULATED_LOCAL_POLICY'});
    }
+   const divine=Math.min(20,Number(a.divineLevel)||0);
+   if(divine>=5&&round===1){totalDefense*=a.occupation==='Giáp sĩ'?.88:.92;log('divineSkill',i,{name:'Hộ Thần',level:5,evidence:'SIMULATED_LOCAL_POLICY'});}
+   if(divine>=10&&round===1){totalAttack*=a.occupation==='Đạo sĩ'?1.12:1.08;log('divineSkill',i,{name:'Thần Uy',level:10,evidence:'SIMULATED_LOCAL_POLICY'});}
+   if(divine>=15&&round===3){const restored=Math.min(a.maxMana-a.mana,Math.floor(a.maxMana*(a.occupation==='Đạo sĩ'?.08:.05)));a.mana+=restored;prep.sides[i].mana=a.mana;log('divineSkill',i,{name:'Hồi Nguyên',level:15,mana:restored,evidence:'SIMULATED_LOCAL_POLICY'});}
+   if(divine>=20&&own<base*.35){totalAttack*=a.occupation==='Giáp sĩ'?1.12:1.08;log('divineSkill',i,{name:'Phong Thần Quyết',level:20,evidence:'SIMULATED_LOCAL_POLICY'});}
    incoming[1-i]=Math.floor(incoming[1-i]*Math.min(1.8,totalAttack));incoming[i]=Math.floor(incoming[i]*Math.max(.25,totalDefense));
   }
   if(wall?.hp>0){const damage=prep.sides[0].flags.skipAttack||!army[0].vitality?0:hitWall(wall,army[0].stacks,troops,stances[0]);wall.hp-=damage;incoming[1]=0;log('wallHit',0,{amount:damage,hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);}
