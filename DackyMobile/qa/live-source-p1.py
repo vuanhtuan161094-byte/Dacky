@@ -133,3 +133,18 @@ sheet.save(out/'review-sheet.jpg',quality=75)
 # Smaller preview for inline inspection from workflow logs.
 thumb=sheet.copy();thumb.thumbnail((760,920));buf=io.BytesIO();thumb.save(buf,format='JPEG',quality=40)
 print('DACKY_REVIEW_JPEG_BASE64='+base64.b64encode(buf.getvalue()).decode())
+
+# Dedicated hero sheet, with actual full-size screenshots retained in the artifact.
+hero_names=['desktop-hero-'+key+'.png' for key in ('stats','growth','gear','skills','matrix','formation','titles','recruit')]
+hero_sheet=Image.new('RGB',(1440,4*465),'#211c18')
+hero_draw=ImageDraw.Draw(hero_sheet)
+for i,name in enumerate(hero_names):
+    im=Image.open(out/name).convert('RGB');im.thumbnail((710,440))
+    x=(i%2)*720;y=(i//2)*465
+    hero_sheet.paste(im,(x+(720-im.width)//2,y+20))
+    hero_draw.text((x+8,y+4),name,fill='white')
+hero_sheet.save(out/'hero-review-sheet.jpg',quality=88)
+for key in ('stats','recruit','formation'):
+    im=Image.open(out/('desktop-hero-'+key+'.png')).convert('RGB');im.thumbnail((960,600))
+    buf=io.BytesIO();im.save(buf,format='JPEG',quality=65)
+    print('HERO_REVIEW_'+key+'='+base64.b64encode(buf.getvalue()).decode())
