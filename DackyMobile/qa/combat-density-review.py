@@ -144,12 +144,16 @@ def open_fixture(p,cap,mixed=False,active=False):
       const {showBattleReplay}=await import('/src/ui.js');
       const {TROOPS,HEROES}=await import('/src/catalog.js');
       const {battleTroopMaster}=await import('/src/visual-art-catalog.js');
-      const roleTypes=['spear','cavalry'];
+      const roleTypes=mixed?['spear','cavalry','shield','archer','mystic','siege']:['spear','cavalry'];
       const selected=roleTypes.map(role=>TROOPS.find(t=>battleTroopMaster(t).includes('/'+role+'.'))).filter(Boolean);
       const roles=mixed?selected:[selected[1]||selected[0]];
+      if(!roles.length)throw Error('No catalog troop for review');
+      const coverage=roleTypes.map(role=>({role,troop:TROOPS.find(t=>battleTroopMaster(t).includes('/'+role+'.'))?.id||null}));
+      window.__dackyReviewCoverage=coverage;
+      if(mixed){await Promise.all(roleTypes.map(async role=>{const image=new Image();image.src='/assets/visual/assets/combat-units/'+role+'.webp';await image.decode();if(!image.naturalWidth||!image.naturalHeight)throw Error('Invalid role asset '+role);}));}
       const heroes=HEROES.filter(h=>h.mobileImage);
-      const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:roles.map((t,k)=>({id:t.id,count:mixed?1250:5000}))}));
-      showBattleReplay({target:'Thử nghiệm bộ lính HD R12.3 FINAL',rounds:[{sides,events:active?[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]:[]}]},active);
+      const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:mixed?roles.length*1250:5000,stacks:roles.map((t,k)=>({id:t.id,count:mixed?1250:5000}))}));
+      showBattleReplay({target:'Thử nghiệm bộ lính HD R12.3 FINAL',rounds:[{sides,wall:mixed?{hp:800,maxHp:1000}:undefined,events:active?[{type:'artifactCast',side:0,name:'Pháp bảo thử nghiệm'},{type:'wallHit',side:1,actual:200},{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]:[]}]},active);
     }""",{'cap':cap,'mixed':mixed,'active':active})
     return ready(p)
 with sync_playwright() as pw:
@@ -182,6 +186,11 @@ with sync_playwright() as pw:
     mixed_canvas=open_fixture(p,27,True,True)
     assert int(mixed_canvas.get_attribute('data-r123'))==54
     assert mixed_canvas.get_attribute('data-companies')=='9,9,9|9,9,9'
+    coverage=p.evaluate("window.__dackyReviewCoverage")
+    (density_out/'role-coverage.json').write_text(json.dumps(coverage,indent=2))
+    assert p.locator('.fidelity-wall').is_visible()
+    assert p.locator('[data-effect-kind="artifact"]').count()>0
+    assert p.locator('[data-effect-kind="critical"]').count()>0
     p.screenshot(path=str(density_out/'mixed-combat.png'))
     p.evaluate("""async ()=>{const {hdTroopFrame}=await import('/src/troop-art-r121.js');const el=document.createElement('canvas');el.width=960;el.height=540;el.id='r121-atlas-preview';el.style.cssText='position:fixed;inset:0;z-index:1000;background:#63775b';document.body.append(el);const g=el.getContext('2d');g.fillStyle='#63775b';g.fillRect(0,0,960,540);const roles=['spear','cavalry'],states=['stand','run','attack'];for(let r=0;r<2;r++)for(let k=0;k<3;k++){let f=hdTroopFrame('./assets/visual/assets/combat-units/'+roles[r]+'.webp',states[k],1),img=new Image();img.src=f.wholeImage?f.path.replace(/^\\.\\//,'/'):f.path;await img.decode();if(f.wholeImage){const ratio=Math.min(290/img.naturalWidth,242/img.naturalHeight);g.drawImage(img,k*320+(320-img.naturalWidth*ratio)/2,r*270+256-img.naturalHeight*ratio,img.naturalWidth*ratio,img.naturalHeight*ratio);}else{if(img.naturalWidth!==f.width*f.atlasFrames||img.naturalHeight!==f.height)throw Error('Bad atlas dimensions');g.drawImage(img,(f.indices[k===2?Math.floor(f.frames/2):0])*f.width,0,f.width,f.height,k*320,r*270,320,256);}}}""")
     p.locator('#r121-atlas-preview').screenshot(path=str(density_out/'r121-troop-art.png'))
@@ -195,7 +204,7 @@ with sync_playwright() as pw:
     if shutil.which('ffmpeg'):
         subprocess.run(['ffmpeg','-y','-framerate','10','-i',str(frames/'frame-%03d.png'),'-c:v','libx264','-pix_fmt','yuv420p',str(density_out/'mixed-combat.mp4')],check=True,capture_output=True)
     p.locator('[data-replay-close]').click()
-    # Mixed role review uses exactly two new HD troop families, not vector fallback.
+    # Mixed role review uses all available catalog families; role coverage is recorded separately.
     p.set_viewport_size({'width':1280,'height':720})
     open_fixture(p,27,True,False)
     p.screenshot(path=str(density_out/'mixed-1280x720.png'))
