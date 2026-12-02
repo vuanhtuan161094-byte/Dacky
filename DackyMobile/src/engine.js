@@ -2000,7 +2000,7 @@ export function doAction(state, action, now = Date.now()) {
     case 'battleCommand': {
       const q=s.queues.march;
       if(Number(action.round)!==(q?.battleCommands?.length??0)+1)throw new Error('Mệnh lệnh đã cũ; hãy xem lại hiệp hiện tại.');
-      stepManualBattle(s,now,{stance:action.stance,artifactId:action.artifactId,switchTo:action.switchTo||undefined,challenge:action.challenge===true});
+      stepManualBattle(s,now,{stance:action.stance,...(action.artifactId!==undefined?{artifactId:action.artifactId}:{}),...(action.artifactId2!==undefined?{artifactId2:action.artifactId2}:{}),switchTo:action.switchTo||undefined,challenge:action.challenge===true});
       break;
     }
     case 'battleAuto': {
