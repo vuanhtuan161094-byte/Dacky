@@ -1,3 +1,4 @@
+import {HERO_RULES,heroIdentity,ascensionCount,recordHeroLevel,rosterCapacity,deploymentCapacity} from '../hero-rules-d01.js';
 import {territoryCombatNode,settleTerritory} from '../territory-r5.js';
 import {ARTIFACT_SLOTS,heroTitleBonus,warMatrixProfile} from '../source-v4.js';
 import {titleBonus} from '../completion-r4.js';
@@ -36,8 +37,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  function gearBonus(save,slot){const id=save.equipment?.[slot],item=byItem.get(id);if(!item||(save.combatDurability?.[id]??100)<=0)return 0;const key=slot==='weapon'?['công','dũng']:['phòng','thể'];const sourced=(item.mobileStats??[]).filter(r=>key.some(k=>String(r[0]).toLowerCase().includes(k))).reduce((n,r)=>n+(Number(String(r[1]).replace(/[^0-9.]/g,''))||0),0),base=clamp(Math.max(Number(item.bonus)||0,sourced),0,300),upgrade=save.gearEnhancements?.[id];return clamp(base*(1+(upgrade?.rank||0)*.04+(upgrade?.stars||0)*.025+(upgrade?.gems?.length||0)*.03),0,300);}
  function duelStats(p,save,state=null,tower=false){
   const now=state?.lastTickAt??0,flat=key=>state?itemBuff(state,key,now):0;
-  const matrix=matrixStats(save,ITEMS),retained=save.ascended?save.ascensionRetained??{}:{};
-  const stats=createSourceDuelHero({...p,...(save.ascended?{baseLevel:1}:{}),root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:(retained.physical??p.physical)+flat('heroFlatPhysical')+matrix.physical,arcane:(retained.arcane??p.arcane)+flat('heroFlatArcane')+matrix.arcane,strategy:(retained.strategy??p.strategy)+flat('heroFlatStrategy')+matrix.strategy},{level:save.level}).stats;
+  const matrix=matrixStats(save,ITEMS),retained=save.ascended?save.ascensionRetained??{}:{},identity=heroIdentity(p,byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality),potential=save.potential??{};
+  const stats=createSourceDuelHero({...p,...(save.ascended?{baseLevel:1}:{}),growthCoefficient:identity.coefficient,ascensionCount:ascensionCount(save),root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:Math.max(retained.physical??0,p.physical)+flat('heroFlatPhysical')+matrix.physical+(potential.physical??0),arcane:Math.max(retained.arcane??0,p.arcane)+flat('heroFlatArcane')+matrix.arcane+(potential.arcane??0),strategy:Math.max(retained.strategy??0,p.strategy)+flat('heroFlatStrategy')+matrix.strategy+(potential.strategy??0),vitality:p.vitality+(potential.vitality??0),spirit:p.spirit+(potential.spirit??0)},{level:save.level}).stats;
   if(state){
    const partyGems=new Set(state.heroes.filter(hero=>hero.assigned).flatMap(hero=>Object.values(hero.equipment??{}).filter(id=>id&&(hero.combatDurability?.[id]??100)>0).flatMap(id=>hero.gearEnhancements?.[id]?.gems??[]).map(gemId=>String(byItem.get(gemId)?.mobileSourceId??''))));
    if(partyGems.has('7671'))stats.attack=Math.round((stats.attack+100)*1.08);
@@ -70,12 +71,14 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    if(expectedExtra)out.attack*=1+Math.min(.5,expectedExtra);
    if(dodge){const reduction=Math.min(.35,dodge);for(const key of ['defense','resistance'])out[key]=(100+out[key])/(1-reduction)-100;}
   }
+  const t=identity.talent;out[t.stat]=Math.round(out[t.stat]*(1+t.perRank*clamp(save.talentRank??1,1,5)));
+  for(const k of ['maxHp','maxMana'])out[k]=Math.max(k==='maxHp'?1:0,Math.round(out[k]));
   return out;
  }
  function commander(save,state){
   const p=profileFor(save),level=integer(save.level,'hero level',1),stats=duelStats(p,save,state);
   const ids=[...new Set(ARTIFACT_SLOTS.flatMap(slot=>{const gear=byItem.get(save.equipment?.[slot]),aid=gear?.mobileSourceId==null?null:String(gear.mobileSourceId),artifact=rt.index.artifacts[aid];return artifact&&(save.combatDurability?.[gear.id]??100)>0&&canEquip(artifact,p,{level}).ok?[aid]:[];}))];
-  return {heroId:p.id,instanceId:save.id,activeMatrix:save.activeMatrix??null,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(stats.defense*.0005,0,.3),activeCombatSkill:skillBattlePolicy(save).name,activeCombatSkillLevel:skillBattlePolicy(save).level,troopRecoverySuppression:save.activeCombatSkill==='Truy kích'&&save.combatSkills?.['Truy kích']?.advanced&&save.combatSkills['Truy kích'].level>=17?.30:0,evidence:p.evidence};
+  return {heroId:p.id,instanceId:save.id,activeMatrix:save.activeMatrix??null,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(stats.defense*.0005,0,.3),finalStats:stats,combatSkills:save.combatSkills??{},activeCombatSkill:skillBattlePolicy(save).name,activeCombatSkillLevel:skillBattlePolicy(save).level,troopRecoverySuppression:save.combatSkills?.['Truy kích']?.advanced&&save.combatSkills['Truy kích'].level>=17?.30:0,evidence:p.evidence};
  }
  function recover(state,now){if(!Number.isFinite(now))throw Error('INVALID_TIME');const s=copy(state);for(const h of s.heroes){const last=h.combatUpdatedAt;if(!Number.isFinite(last)||now<=last)continue;const c=commander(h,s),ticks=Math.floor((now-last)/60000);if(ticks<=0)continue;h.combatMana=Math.min(c.maxMana,c.mana+Math.ceil(c.maxMana*.05)*ticks);h.combatVitality=Math.min(c.maxVitality,c.vitality+Math.ceil(c.maxVitality*.05)*ticks);h.combatUpdatedAt=last+ticks*60000;}return s;}
  function enemyCommander(n, requestedLevel, name, bossLoadout=null){
@@ -89,7 +92,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const defenseGear=gear.reduce((sum,{row,item})=>sum+Math.max(stat(item,/thủ|phòng|defen/),stat(item,/thể/))*(1+Math.max(0,row.forgeLevel||0)*.05),0);
   return {heroId:p.id,instanceId:'npc:'+n,name:name||p.name,level,mana:stats.maxMana,maxMana:stats.maxMana,vitality:stats.maxHp,maxVitality:stats.maxHp,equippedArtifactIds:spells,ownedArtifactIds:spells,commandAttack:clamp((stats.attack+attackGear+stats.magic*.3)*PRODUCT_POLICY.heroCommandScale,0,1),commandDefense:clamp((stats.defense+defenseGear)*.0005,0,.3),equipmentSourceIds:gear.map(x=>x.item.mobileSourceId),loadoutEvidence:bossLoadout?'MIXED':'SIMULATED'};
  }
- function assigned(state){const out=state.heroes.filter(h=>h.assigned).slice(0,3);if(!out.length)throw Error('No assigned commander');return out}
+ function assigned(state){const out=state.heroes.filter(h=>h.assigned).slice(0,deploymentCapacity(state));if(!out.length)throw Error('No assigned commander');return out}
  function ensureNew(state,id){if(typeof id!=='string'||!id)throw Error('Missing battle ID');if((state.combatReceipts??[]).includes(id))throw Error('ALREADY_SETTLED');}
  function marchInput(state,q){
   const node=territoryCombatNode(state,q)??WORLD_NODES.find(n=>n.id===q.nodeId)??getPveEncounter(q.nodeId);if(!node)throw Error('UNKNOWN_NODE');
@@ -137,7 +140,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  function credit(s,reward){const cap=storageCapacity(s);if(!Number.isFinite(cap)||cap<0)throw Error('INVALID_CAPACITY');const granted={};for(const [k,v] of Object.entries(reward)){if(!Object.hasOwn(s.resources,k)||!Number.isFinite(v)||v<0)continue;const before=s.resources[k];s.resources[k]=Math.min(k==='jade'?99999:cap,before+v);granted[k]=s.resources[k]-before}return granted;}
  function report(s,entry,now){s.reports.unshift({id:s.nextReportId++,at:now,...entry});s.reports=s.reports.slice(0,100);}
  function note(s,message){s.notifications=[message,...(s.notifications??[])].slice(0,12);}
- function xp(h,amount){if(h.level>=150)return;h.xp=(h.xp??0)+amount;while(h.level<150&&h.xp>=experienceForLevel(h.level)){h.xp-=experienceForLevel(h.level);h.level++;if(h.level%4===0)h.skillLevel=Math.min(10,(h.skillLevel??1)+1)}if(h.level>=150)h.xp=0;}
+ function xp(h,amount){if(h.level>=HERO_RULES.levelCap)return;h.xp=(h.xp??0)+amount;while(h.level<HERO_RULES.levelCap&&h.xp>=experienceForLevel(h.level)){h.xp-=experienceForLevel(h.level);h.level++;recordHeroLevel(h);if(h.level%4===0)h.skillLevel=Math.min(10,(h.skillLevel??1)+1)}if(h.level>=HERO_RULES.levelCap)h.xp=0;}
  function receipt(s,id){s.combatReceipts=[...(s.combatReceipts??[]),id];}
  function finishMarch(state,{now,commands=null}={}){
   const q=state.queues?.march;if(!q)throw Error('NO_PENDING_MARCH');if(!Number.isFinite(now)||now<q.finishAt)throw Error('MARCH_NOT_ARRIVED');
@@ -151,7 +154,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const unresolved=battle.settlementIntents.filter(e=>e.targetSide===0);for(const intent of unresolved){const h=s.heroes.find(x=>x.id===battle.commanders?.[0]?.find(c=>c.heroId===intent.heroId)?.instanceId);if(!h)throw Error('INTENT_HERO_MISSING');if(intent.kind==='loyalty')h.combatLoyalty=clamp((h.combatLoyalty??100)+intent.amount,0,100);else if(intent.kind==='durability'){h.combatDurability={...(h.combatDurability??{})};for(const [slot,id] of Object.entries(h.equipment??{}))if(id)h.combatDurability[id]=clamp((h.combatDurability[id]??100)+intent.amount,0,100);}else throw Error('UNMAPPED_SETTLEMENT_INTENT');}
   let loot={},capturedHero=null;s.stats.battles++;
   if(battle.victory){s.stats.victories++;s.fame+=10+node.chapter*3;const chapter=s.world.chapterProgress[String(node.chapter)]??={wins:0,fieldWins:0,citiesCaptured:0};if(!node.pveEncounter&&(!q.territoryOrder||q.territoryOrder==='capture'&&!node.territoryGenerated))chapter.wins++;
-   const captureChance=clamp(itemBuff(s,'captureChance',now),0,.25),enemyHero=HEROES.find(row=>String(row.mobileSourceId)===String(input.sides[1].heroId)),heroLimit=Math.min(60,3+(s.levels.manor||0)*2);
+   const captureChance=clamp(itemBuff(s,'captureChance',now),0,.25),enemyHero=HEROES.find(row=>String(row.mobileSourceId)===String(input.sides[1].heroId)),heroLimit=rosterCapacity(s);
    if(captureChance&&enemyHero&&!s.heroes.some(row=>row.id===enemyHero.id)&&s.heroes.length<heroLimit&&seeded((q.seed^0x85ebca6b)>>>0)()<captureChance){const profile=rt.index.heroes[String(enemyHero.mobileSourceId)];capturedHero=enemyHero.id;s.heroes.push({id:enemyHero.id,level:clamp(profile?.baseLevel??1,1,100),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;s.gameplay.actions.recruit=(s.gameplay.actions.recruit??0)+1;note(s,`Bắt giữ được thần tiên ${enemyHero.name} · tỷ lệ 5% theo lệnh bài; cơ chế bắt giữ có ngưỡng SIMULATED.`);}
    const reward={...node.loot};
    if(q.territoryOrder&&(q.territoryOrder==='raid'||node.territoryGenerated)){
@@ -204,5 +207,5 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   s.stats.duels++;let loot={};if(victory){if(mode==='tower')s.world.towerFloor=q.floor;else if(mode==='buzhou')s.world.buzhouFloor=q.floor;else {s.world.mountainWins.push(q.mountainId);if(s.gameplay)s.gameplay.mountainRank=Math.max(s.gameplay.mountainRank??0,q.floor);}loot=credit(s,q.reward);for(const h of party){xp(h,Math.floor((45+q.floor*8)*(1+itemBuff(s,'heroXp',now))));h.combatSkillPoints=(h.combatSkillPoints||0)+LOCAL_GROWTH.skillBattleWin;}if((mode==='tower'&&q.floor%3===0)||(mode==='buzhou'&&q.floor===BUZHOU_FLOORS)||(mode==='mountain'&&q.floor%7===0)){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.tier<=10),item=pool[(q.floor+Math.floor(now))%pool.length];if(item&&!s.items.includes(item.id)&&s.items.length<500)s.items.push(item.id);}s.fame+=5+q.floor;}
   receipt(s,battleId);report(s,{type:'duel',mode,target:q.target,victory,rounds:rounds.map((r,i)=>({...r,round:i+1,ownDamage:r.events.filter(e=>e.type==='damage'&&e.side===0).reduce((n,e)=>n+e.amount,0),enemyDamage:r.events.filter(e=>e.type==='damage'&&e.side===1).reduce((n,e)=>n+e.amount,0),ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='cast').map(e=>e.name)})),dead:{},wounded:{},loot,combatBattleId:battleId,evidence:'SIMULATED'},now);note(s,q.target+(victory?' · Chiến thắng':' · Thất bại'));return {state:s,battle:{victory,rounds,events},loot,quote:q};
  }
- return {runtime:rt,commander,recover,marchInput,finishMarch,quoteDuel,runDuel};
+ return {runtime:rt,commander,recover,marchInput,finishMarch,quoteDuel,runDuel,heroStats:(save,state)=>duelStats(profileFor(save),save,state),heroIdentity:(save)=>heroIdentity(profileFor(save),byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality)};
 }
