@@ -253,8 +253,9 @@ try {
   await waitFor('document.querySelectorAll("[data-page-key=heroPage]").length===2');
   await click('[data-page-key="heroPage"][data-page="1"]');
   await waitFor('document.querySelector(".catalog-pages span")?.innerText.includes("Trang 2")');
-  check((await evaluate('Array.from(document.querySelectorAll(".panel")).find(x=>x.querySelector(".panel-title")?.innerText.includes("Lời mời nhập phủ"))?.querySelectorAll(".inventory-item").length'))===24);
+  check((await evaluate('document.querySelectorAll(".hero-recruit-grid .hero-recruit-card").length'))===8);
   await click('[data-page-key="heroPage"][data-page="0"]');
+  await click('.hero-support-drawer > summary');
 
   await click('#primary-nav [data-view="inventory"]');
   await click('[data-bag-tab="merchant"]');
