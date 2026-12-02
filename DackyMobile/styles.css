@@ -2730,3 +2730,31 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 
 .p4-paper-mode .hero-premium-view .live-matrix-card small{display:block;font-size:9px;color:#bda783}.hero-premium-view .hero-formation-overview,.hero-premium-view .v5-legacy-formation{position:relative;color:#e1c79b;font-size:11px}.hero-premium-view .hero-formation-overview[open]>.hero-formation-strip{position:absolute;bottom:100%;left:0;right:0;display:grid;gap:3px;padding:5px;z-index:15;background:#392e23;border:1px solid #ac8b54}.hero-premium-view .hero-formation-strip .formation-slot{padding:4px;background:#4b3928;color:#ead0a0}.hero-premium-view .hero-skill-panel summary,.hero-premium-view .hero-artifact-affinity summary{font-size:11px;color:#f1d19a;cursor:pointer}.hero-premium-view .hero-source-reference .hero-source-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.hero-premium-view .hero-source-reference .hero-source-stats small{font-size:9px}.hero-premium-view .hero-source-reference .hero-source-stats b{font-size:12px}.p4-paper-mode .hero-premium-view .live-stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.hero-premium-view .hero-potential-row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}.hero-premium-view .hero-recruit-window[open]>.hero-recruit-grid{align-content:stretch}.hero-premium-view .hero-skill-panel:not([open])>span,.hero-premium-view .hero-skill-panel:not([open])>small,.hero-premium-view .hero-artifact-affinity:not([open])>span{display:none!important}
 @media(max-height:500px) and (orientation:landscape){.hero-premium-view .hero-source-reference{display:none}.hero-premium-view .hero-skill-panel summary,.hero-premium-view .hero-artifact-affinity summary,.hero-premium-view .hero-formation-overview,.hero-premium-view .v5-legacy-formation{font-size:8px}.hero-premium-view .live-stage-grid{gap:2px}.hero-premium-view .live-matrix-card img{height:21px;width:21px}.hero-premium-view .live-matrix-card small{font-size:7px}.hero-premium-view .hero-stat-context{padding:1px}.hero-premium-view .v4-troop-row{min-height:24px!important}.hero-premium-view .hero-title-grid article{padding:2px}.hero-premium-view .hero-source-reference{display:block}}
+
+/* Hero review polish: align troop controls and right-pane density with the lacquer dossier. */
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row{background:linear-gradient(100deg,#493a2a,#34281f);border:1px solid #8c7048;border-radius:4px;color:#ecd9b3;gap:6px}
+.p4-paper-mode .hero-premium-view .v4-troop-copy>b{color:#f5dba6}.p4-paper-mode .hero-premium-view .v4-troop-copy>small{color:#cbb794}
+.p4-paper-mode .hero-premium-view .input{background:#231b15;border:1px solid #a28351;color:#f5ddb1;border-radius:3px}
+.p4-paper-mode .hero-premium-view .v5-command-summary b{color:#f7d48f}.p4-paper-mode .hero-premium-view .v5-command-summary small{color:#cdb791}
+.p4-paper-mode .hero-premium-view .hero-potential-row{background:#3b2e23;border:1px solid #725738;padding:5px;border-radius:3px;color:#efcf96}
+.p4-paper-mode .hero-premium-view .v4-artifact-dock article .artifact-slot-empty .empty-gear-reference{max-width:100%;max-height:100%}
+.p4-paper-mode .hero-premium-view .hero-source-reference summary,.p4-paper-mode .hero-premium-view .hero-formation-overview summary,.p4-paper-mode .hero-premium-view .v5-legacy-formation summary{color:#e6c996}
+.p4-paper-mode .hero-premium-view .hero-recruit-card:hover{border-color:#efd08a;box-shadow:inset 0 0 0 1px #a9854d}
+@media(min-height:650px) and (min-width:900px){
+.p4-paper-mode .hero-premium-view .hero-dossier>.hero-card-info{padding:14px;gap:10px}
+.p4-paper-mode .hero-premium-view [data-live-hero-panel]:not([hidden]){gap:9px}
+.p4-paper-mode .hero-premium-view .hero-stat b{font-size:24px}.p4-paper-mode .hero-premium-view .hero-stat small{font-size:12px}
+.p4-paper-mode .hero-premium-view .hero-stat{padding:10px 5px}
+.p4-paper-mode .hero-premium-view .hero-source-reference .hero-source-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.p4-paper-mode .hero-premium-view .hero-source-reference .hero-source-stats>span{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px}
+.p4-paper-mode .hero-premium-view .hero-source-reference .hero-source-stats small{font-size:11px}.p4-paper-mode .hero-premium-view .hero-source-reference .hero-source-stats b{font-size:13px}
+.p4-paper-mode .hero-premium-view .live-growth{padding:10px}.p4-paper-mode .hero-premium-view .live-growth h4{font-size:16px;margin-bottom:5px}
+.p4-paper-mode .hero-premium-view .live-growth small{font-size:12px}
+.p4-paper-mode .hero-premium-view .button.small{font-size:12px;min-height:30px;padding:4px 8px}
+.p4-paper-mode .hero-premium-view .v4-artifact-dock article{padding:6px}
+.p4-paper-mode .hero-premium-view .v4-artifact-dock article img,.p4-paper-mode .hero-premium-view .v4-artifact-dock .artifact-slot-empty{width:45px;height:45px}
+.p4-paper-mode .hero-premium-view .v4-artifact-dock article b{font-size:12px}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption b{font-size:16px}.p4-paper-mode .hero-premium-view .hero-recruit-caption small{font-size:12px}
+.p4-paper-mode .hero-premium-view .hero-roster-choice b{font-size:14px}.p4-paper-mode .hero-premium-view .hero-roster-choice small{font-size:11px}
+.p4-paper-mode .hero-premium-view .live-matrix-card b,.p4-paper-mode .hero-premium-view .live-skill-grid b,.p4-paper-mode .hero-premium-view .hero-title-grid b{font-size:13px}
+}
