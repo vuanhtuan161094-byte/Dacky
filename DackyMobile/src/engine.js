@@ -1,4 +1,4 @@
-import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity} from './hero-rules-d01.js';
+import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
 import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick} from './territory-r5.js';
 import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
 import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
@@ -451,6 +451,7 @@ function mobileEquipmentRating(item) {
     +mobileItemStat(item,'Vũ lực')*0.3+mobileItemStat(item,'Đạo pháp')*0.3+mobileItemStat(item,'Mưu lược')*0.15;
 }
 
+export function heroCombatDetails(hero,state){return {stats:combat().heroStats(hero,state),identity:combat().heroIdentity(hero),commander:combat().commander(hero,state)};}
 export function heroPower(hero, state) {
   const def = HEROES.find(h => h.id === hero.id);
   if (!def) return 0;
@@ -1601,10 +1602,9 @@ export function doAction(state, action, now = Date.now()) {
       if (!def || !def.mobileSourceId) throw new Error('Chỉ hồ sơ thần tiên Mobile có nguồn mới được chiêu mộ.');
       const existing=s.heroes.find(h=>h.id===def.id);
       if(!existing&&s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ chưa đủ chỗ an trí thêm thần tiên.');
-      const featured = HEROES.filter(row => row.mobileSourceId).slice(4);
-      const promoted = s.settings.combatV13 && featured[recruitmentPromotion(s, now) % featured.length]?.id === def.id;
-      const discount=s.settings.combatV13?Math.min(.25,(s.levels.hostel||0)*.01)+(promoted ? .1 : 0):0;
-      debit(s, { gold: Math.ceil((220 + def.wisdom * 2)*(1-discount)), jade: def.quality === 'Thiên' ? 2 : 1 });
+      const quote=recruitmentQuote(s,def,HEROES,now);
+      if(!quote.available)throw Error('Chưa đủ điều kiện chiêu mộ hoặc thần tiên chưa ghé Dịch Quán.');
+      debit(s,{gold:quote.gold,jade:quote.jade});
       if(existing){normalizeHeroProgress(existing);existing.shards+=10;note(s,def.name+' · nhận 10 mảnh');break;}
       s.heroes.push({ id: def.id, level: s.settings.combatV13?clamp(combat().runtime.index.heroes[String(def.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP):1, xp: 0, assigned: s.heroes.filter(h => h.assigned).length < (s.settings.combatV13?deploymentCapacity(s):Math.min(3,deploymentCapacity(s))), equipment: { weapon: null, armor: null, artifact: null }, skillLevel: 1, affinity: 0 });
       s.stats.heroesRecruited++;
