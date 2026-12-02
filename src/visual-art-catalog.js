@@ -5,15 +5,53 @@ export const BATTLE_COMMANDER_FRAMES = {"hero_01":{"stand":{"path":"./assets/vis
 export const BATTLE_WEAPON_FAMILIES = {"0":["army00","army01","army04","army05"],"1":["army02","army03"],"2":["army20","army21","army22","army23","army24","army25"],"3":["army10","army11","army12","army13","army14","army15"]};
 export const BATTLE_EFFECT_FRAMES = {"normal":{"path":"./assets/visual/assets/battle-fx/bang235.webp","width":362,"height":432,"frames":21,"durationMs":2100},"critical":{"path":"./assets/visual/assets/battle-fx/fire225.webp","width":154,"height":130,"frames":8,"durationMs":443},"skill":{"path":"./assets/visual/assets/battle-fx/fire272.webp","width":78,"height":70,"frames":6,"durationMs":856},"magic":{"path":"./assets/visual/assets/battle-fx/bang717r.webp","width":510,"height":512,"frames":24,"durationMs":1999},"artifact":{"path":"./assets/visual/assets/battle-fx/bang717r.webp","width":510,"height":512,"frames":24,"durationMs":1999}};
 
-const familyIndex = troop => {
+// Generated high-resolution role masters used consistently across barracks,
+// formation, march support and the battlefield. These are presentation art,
+// not source-client unit assignments.
+export const BATTLE_TROOP_MASTER_ART = Object.freeze({
+  spear: './assets/visual/assets/combat-units/spear.webp',
+  shield: './assets/visual/assets/combat-units/shield.webp',
+  archer: './assets/visual/assets/combat-units/archer.webp',
+  cavalry: './assets/visual/assets/combat-units/cavalry.webp',
+  siege: './assets/visual/assets/combat-units/siege.webp',
+  mystic: './assets/visual/assets/combat-units/mystic.webp'
+});
+
+export function battleTroopMaster(troop) {
+  const label = `${troop?.name || ''} ${troop?.role || ''} ${troop?.mobileClass || ''} ${troop?.mobileOccupation || ''}`.toLowerCase();
+  const key = /kỵ|cavalry/.test(label) ? 'cavalry'
+    : /xạ|cung|archer|trinh sát/.test(label) ? 'archer'
+    : /công thành|siege|ballista/.test(label) ? 'siege'
+    : /đạo binh|đạo sĩ|pháp sư|mystic|thuật sĩ/.test(label) ? 'mystic'
+    : /thuẫn|khiên|shield/.test(label) ? 'shield'
+    : 'spear';
+  return BATTLE_TROOP_MASTER_ART[key];
+}
+
+// The current client catalog exposes weapon-family groups, not a per-unit
+// sprite assignment. Use the first verified frame for that weapon family;
+// do not cycle unrelated art by a source ID or tier number.
+const BATTLE_DEFAULT_FAMILY_BY_WEAPON = Object.freeze({
+  '0': BATTLE_WEAPON_FAMILIES['0']?.[0] || 'army00',
+  '1': BATTLE_WEAPON_FAMILIES['1']?.[0] || 'army02',
+  '2': BATTLE_WEAPON_FAMILIES['2']?.[0] || 'army20',
+  '3': BATTLE_WEAPON_FAMILIES['3']?.[0] || 'army10'
+});
+
+function weaponFamilyKey(troop) {
   const raw = troop?.mobileSourceId ?? troop?.sourceId ?? troop?.id ?? '';
-  const numeric = Number(String(raw).match(/\d{4,}/)?.[0]);
+  const numeric = String(raw).match(/(?:^|\D)(\d{4})(?:\D|$)/)?.[1];
+  const sourceType = numeric?.at(-1);
+  if (sourceType && BATTLE_DEFAULT_FAMILY_BY_WEAPON[sourceType]) return sourceType;
   const role = String(troop?.role || '').toLowerCase();
-  const category = Number.isFinite(numeric) && [0, 1, 2, 3].includes(numeric % 10) ? String(numeric % 10) : role.includes('xạ') ? '2' : role.includes('kỵ') ? '3' : '0';
-  const candidates = BATTLE_WEAPON_FAMILIES[category] || BATTLE_WEAPON_FAMILIES['0'];
-  const tier = Number.isFinite(numeric) ? Math.floor((numeric - 1000) / 10) : 0;
-  return candidates[Math.abs(tier) % candidates.length];
-};
+  if (role.includes('xạ') || role.includes('cung') || role.includes('trinh sát')) return '2';
+  if (role.includes('kỵ')) return '3';
+  return role.includes('đao') || role.includes('kiếm') ? '1' : '0';
+}
+
+function familyIndex(troop) {
+  return BATTLE_DEFAULT_FAMILY_BY_WEAPON[weaponFamilyKey(troop)] || 'army00';
+}
 
 export function battleTroopFrame(troop, state = 'stand') {
   const family = familyIndex(troop);
@@ -22,8 +60,12 @@ export function battleTroopFrame(troop, state = 'stand') {
 }
 
 export function battleCommanderFrame(id, state = 'stand') {
-  const numeric = Number(String(id || '').match(/\d+/)?.[0]) || 1;
-  const family = 'hero_' + String(((numeric - 1) % 6) + 1).padStart(2, '0');
-  const frames = BATTLE_COMMANDER_FRAMES[family] || BATTLE_COMMANDER_FRAMES.hero_01;
+  const family = BATTLE_COMMANDER_SPRITE_BY_SOURCE[String(id || '')];
+  if (!family) return null;
+  const frames = BATTLE_COMMANDER_FRAMES[family];
   return { family, ...(frames[state] || frames.stand) };
 }
+
+// Empty until the source publishes a verified hero-to-frame mapping. The
+// renderer uses each hero's exact portrait in the meantime.
+export const BATTLE_COMMANDER_SPRITE_BY_SOURCE = Object.freeze({});

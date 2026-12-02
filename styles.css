@@ -2602,3 +2602,70 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 .r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map02-city-standard{bottom:14px}
 .r3-world.map02-r4 .map02-active .map02-city-site:not([data-city-tier="capital"]) .map-node-name{bottom:-8px}
 .r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map02-node-foot{background:radial-gradient(ellipse at center,#79965244,#3f613a22 60%,transparent 76%)}
+
+/* MAP02 R9 — clean strategic world. Preserve all canonical hit targets. */
+.r3-world.map02-r4 .map02-active[data-show-levels="no"] .map02-resource-levels{opacity:0;pointer-events:none}
+.r3-world.map02-r4 .map02-active[data-show-levels="yes"] .map02-resource-levels{opacity:.92;pointer-events:none}
+.r3-world.map02-r4 .map02-active .map02-resource-objects{pointer-events:none}
+.r3-world.map02-r4 .map02-active .map02-campus-cell{background:radial-gradient(ellipse,#8b85572b,#77704412 68%,transparent)}
+.r3-world.map02-r4 .map02-active .map02-campus-cell:hover{background:#d6c48b66}
+.r3-world.map02-r4 .map02-active .map02-anchored:not(.map02-city-site):not(.selected):not(:hover) .map-node-name{display:none}
+.r3-world.map02-r4 .map02-active[data-show-levels="no"] .map02-anchored:not(.map02-city-site):not(.selected):not(:hover) .map02-node-level{display:none}
+.r3-world.map02-r4 .map02-active .map02-anchored .map-node-name{max-width:180px}
+.r3-world.map02-r4 .map02-active .map02-city-site .map-node-name{
+ left:calc(50% + var(--label-x,0px));bottom:calc(-13px - var(--label-y,0px));
+ opacity:var(--label-visible,1);font-size:13px;line-height:1.12;padding:3px 8px;
+ background:linear-gradient(#4e3929ee,#2a2119ee);border-color:#b49a68;
+}
+.r3-world.map02-r4 .map02-active .map02-city-site.selected .map-node-name,
+.r3-world.map02-r4 .map02-active .map02-city-site:hover .map-node-name{opacity:1}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map-node-name{
+ bottom:calc(-23px - var(--label-y,0px));background:linear-gradient(#34564a,#213a31);
+ border-color:#e2c68d;font-size:14px
+}
+.r3-world.map02-r4 .map02-active .map02-city-site .map02-node-level{right:1px;bottom:9px;font-size:11px}
+.r3-world.map02-r4 .map02-active .map02-anchored.selected .map02-node-foot,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover .map02-node-foot{background:#d9bd7450}
+.r3-world.map02-r4 .map02-active .map02-anchored.selected .map02-node-foot::after,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover .map02-node-foot::after{background:#76653a30}
+.map02-r4 .map02-terrain-dock{gap:4px;padding:4px 6px}
+.map02-r4 .map02-terrain-dock .map02-type-art{width:40px;height:30px}
+.map02-r4 .map02-terrain-dock .map02-type-art img{max-width:38px;max-height:27px}
+.map02-r4 .map02-terrain-dock .map02-type{min-width:48px}
+
+/* R10: a single full-width canvas stage; compact corners retain all roster details. */
+.battlefield-landscape.fidelity-field.r10-canvas-field{display:block;position:relative;min-height:0;overflow:hidden;background:#536747}
+.r10-canvas-field .fidelity-arena{position:absolute;inset:0;container-type:normal}
+.r10-canvas-field .r10-battle-canvas{position:absolute;inset:0;z-index:3;width:100%;height:100%;display:block;pointer-events:none}
+.battlefield-landscape.fidelity-field.r10-canvas-field .fidelity-arena>.battle-scenery{object-fit:cover;object-position:50% 48%;filter:saturate(.88) contrast(1.04) brightness(.96)}
+.r10-canvas-field .fidelity-roster{position:absolute;top:12px;z-index:12;width:clamp(150px,19%,260px);padding:7px 9px;background:linear-gradient(135deg,#243a43ed,#172521ed);border:1px solid #ac9c71;box-shadow:0 3px 13px #1116;border-radius:5px;overflow:visible;max-height:none;gap:0}
+.r10-canvas-field .fidelity-roster.ally{left:14px;border-top:2px solid #83b7d7}
+.r10-canvas-field .fidelity-roster.enemy{right:14px;border-top:2px solid #ce8d6b;background:linear-gradient(135deg,#56382fed,#2b211ded)}
+.r10-canvas-field .fidelity-side-title{padding:0 0 3px;font-size:9px;letter-spacing:.08em}
+.r10-canvas-field .fidelity-side-title i{font-size:8px}
+.r10-canvas-field .fidelity-hero{padding:3px 0;gap:8px;grid-template-columns:42px minmax(0,1fr)}
+.r10-canvas-field .fidelity-hero-portrait{width:42px;height:48px;aspect-ratio:auto}
+.r10-canvas-field .fidelity-hero-summary{gap:1px}
+.r10-canvas-field .fidelity-hero-summary>b{font-size:13px}
+.r10-canvas-field .fidelity-hero-summary>strong{font-size:19px;line-height:1.05}
+.r10-canvas-field .fidelity-hero-summary>small{font-size:9px}
+.r10-canvas-field .r10-roster-details{font-size:10px;position:relative}
+.r10-canvas-field .r10-roster-details>summary{padding:4px 0 1px;cursor:pointer;color:#d8c99c}
+.r10-canvas-field .r10-roster-details[open]{max-height:48vh;overflow:auto}
+.r10-canvas-field .fidelity-battle-note{top:15px;max-width:48%;font-size:10px;background:#293328bf;padding:7px 12px}
+.r10-canvas-field .r3-damage.ally{left:43%;top:51%}.r10-canvas-field .r3-damage.enemy{left:57%;top:51%}
+.r10-canvas-field .r5-cast-banner{top:17%;z-index:6}
+.r10-canvas-field .fidelity-wall{z-index:2;top:25%;right:5%;width:13%;height:30%}
+.r10-canvas-field .r5-vfx-native{z-index:5}
+.r10-canvas-field .fidelity-key{display:none}
+@media(max-height:650px){.r10-canvas-field .fidelity-roster{top:5px;padding:4px 6px}.r10-canvas-field .fidelity-hero{grid-template-columns:30px 1fr}.r10-canvas-field .fidelity-hero-portrait{width:30px;height:36px}.r10-canvas-field .fidelity-hero-summary>small{display:none}.r10-canvas-field .fidelity-battle-note{top:5px}}
+
+/* R10 integration: combat scoped only; world map remains independent. */
+.r10-canvas-field .r5-ground-plane,.r10-canvas-field .r5-battle-axis{display:none}
+.replay-theater.battle-theater{grid-template-rows:54px minmax(0,1fr) 34px 58px}
+.replay-theater .replay-controls{align-items:center;justify-content:center;background:linear-gradient(180deg,#272922,#181e1c);border-top:1px solid #9b8950}
+.replay-theater .replay-controls .button{min-height:36px;padding:5px 18px}
+.map02-owned-cell .map02-garrison-flag{position:absolute;left:57%;top:10%;display:flex;align-items:center;gap:3px;background:#263d30e8;border:1px solid #b2c08a;border-radius:3px;padding:2px 4px;color:#f5e6b9;font:700 11px Arial,sans-serif;pointer-events:none}
+.map02-garrison-flag i{width:11px;height:12px;background:#97bf80;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)}
+.map02-active[data-detail="overview"] .map02-garrison-flag{display:none}
+.map02-route{pointer-events:none;z-index:2900}
