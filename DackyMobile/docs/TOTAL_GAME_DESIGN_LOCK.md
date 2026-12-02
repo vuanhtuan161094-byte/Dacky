@@ -77,6 +77,17 @@ OPEN: 25 troop profiles (unlock, stats, counter, speed, cost/upkeep); troop owne
 06A: each immortal commands at most ONE distinct troop type per squad (one positive-count stack); empty squads are allowed in preparation, not as fighting squads. Up to six deployed immortals can each command a separate homogeneous squad; multiple immortals may command the same troop type. No mixed stacks within one commander's squad. This supersedes existing equal/weighted mixed-stack allocation behavior for future implementation. Preserve total troop ownership and Save v4; legacy mixed squads need explicit lossless migration/reallocation with no silent troop deletion, no bypass of capacity, and no in-flight battle corruption. Exact migration and capacity rules pending D02-04.
 Status: owner-approved design only; no gameplay edits. D02-02 (stats, traits, counters) next. D01-07 runtime acceptance remains open.
 
+### LOCKED D02-02 (owner approval 2026-12-02)
+01B: rebalance all troop base stats for the current game, retaining original Mobile values and per-field provenance separately. Preserve D02-01 tactical identities and low-tier utility. Exact new values pending a balance specification; do not claim source parity for local values.
+02B: preserve the entire Mobile counter table for all 25 source troops, including named exceptions and modifiers above +100%; do not flatten or cap the source values. Exact damage-phase application and precedence for overlapping rules pending D03; avoid duplicate application.
+03B: speed affects both march time and action order within a combat round; no extra attacks merely from speed. Exact action sequencing and speed aggregation pending D03/D02-05.
+04C: each immortal has a fixed troop-family specialty focused on one of attack, defense, life, speed or carry, with a 5–15% bonus. Exact hero mapping and growth curve pending; occupation is guidance only. Respect D01 commander attack/defense caps, no double counting.
+05B: specialty has five ranks; gains experience from commanding its matching troop family in qualifying battles. Exact XP curve, anti-farming, and rank thresholds pending D02-07.
+06B: one distinct tactical trait per troop family, not per individual troop. Exact effects pending D02-07/D03; avoid duplicating source counters.
+07A: troops have no independent levels, ranks or veteran progression; strength increases via technology, commander and explicit effects only.
+08A: faction differences are limited to troop stats and source counter rules, no added faction synergy or faction-wide counter layer.
+Status: owner-approved design only. D02-03 training, acquisition, and unlock conditions next. No gameplay change, no new save version. D01-07 runtime acceptance remains open.
+
 ## D03 — combat
 OPEN: canonical V13 route, legacy save compatibility, active/reserve ordering, action order, duel/army/artifact boundaries, siege, victory/settlement, replay. No replacement engine.
 ## D04 — equipment/items
