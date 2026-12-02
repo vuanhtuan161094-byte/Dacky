@@ -69,8 +69,25 @@ function pageNavigation(page,total,pageSize,key,label){
   return `<nav class="catalog-pages" aria-label="Trang ${esc(label)}">${button('catalogPage','‹ Trước',page<=0,'button ghost small',previousAttrs)}<span>Trang ${page+1} / ${pages} · ${fmt(total)} ${esc(label)}</span>${button('catalogPage','Tiếp ›',page>=pages-1,'button ghost small',nextAttrs)}</nav>`;
 }
 
+// Existing authored game art, not generic dashboard line icons.
+const NAV_ART=Object.freeze({
+  city:'./assets/art09-buildings/citadel.webp',
+  heroes:HEROES.find(h=>h.id==='hero-01')?.mobileImage||'./assets/art09-buildings/manor.webp',
+  inventory:'./assets/mobile-source/assets/items/n_item_6214.jpg',
+  army:'./assets/dacky-b14-infantry.webp',
+  world:'./assets/art09-buildings/watch.webp',
+  pve:'./assets/art09-buildings/altar.webp',
+  tech:'./assets/art09-buildings/academy.webp',
+  library:'./assets/art09-buildings/government.webp',
+  quests:'./assets/art09-buildings/embassy.webp',
+  events:'./assets/art09-buildings/hostel.webp',
+  market:'./assets/art09-buildings/market.webp',
+  reports:'./assets/art09-buildings/training.webp',
+  settings:'./assets/art09-buildings/workshop.webp'
+});
+const NAV_GROUP={city:'domain',heroes:'domain',inventory:'domain',army:'domain',world:'campaign',pve:'campaign',tech:'campaign',library:'service',quests:'service',events:'service',market:'service',reports:'service',settings:'service'};
 function navMarkup(active) {
-  return NAV.map(([id,glyph,label], i) => `<button class="nav-item ${id === active ? 'active' : ''}" data-view="${id}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-glyph">${glyph}</span><span class="nav-label">${label}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
+  return NAV.map(([id,glyph,label,description]) => `<button type="button" class="nav-item nav-illustrated ${id === active ? 'active' : ''}" data-nav-group="${NAV_GROUP[id]}" data-view="${id}" title="${esc(label+' · '+description)}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-art"><img src="${esc(assetUrl(NAV_ART[id]))}" alt="" decoding="async"></span><span class="nav-label">${esc(label)}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
 }
 
 export function renderShell(state, activeView) {

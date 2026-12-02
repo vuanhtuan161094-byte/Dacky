@@ -2882,6 +2882,78 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
  .p4-paper-mode .hero-premium-view .hero-recruit-rank{top:3px;right:3px;font-size:8px;padding:2px 4px}
 }
 
+/* Shared Phong Than shell — authored illustration navigation, lacquer-and-bronze
+   surfaces consistent with B16. No new game states or hidden destinations. */
+body.hud-ready:not(.startup-mode):not(.battle-mode) .topbar{
+ height:clamp(48px,6.6vh,66px);gap:clamp(7px,1.15vw,18px);padding:5px 12px;
+ background:linear-gradient(100deg,#513726,#2b211a 28%,#291f18 76%,#493322);
+ border-bottom:1px solid #c39c5e;box-shadow:inset 0 -3px #2a1e16,inset 0 -4px #7c5836
+}
+body.hud-ready:not(.startup-mode) .brand-copy strong{font:700 clamp(17px,1.65vw,26px)/1.1 Georgia,serif;color:#ffe2a1;text-shadow:0 1px 2px #170c06;letter-spacing:.05em}
+body.hud-ready:not(.startup-mode) .brand-copy small{font-size:8px;color:#d9b97e;letter-spacing:.05em}
+body.hud-ready:not(.startup-mode) .realm-name{border-left:1px solid #a17a46;padding-left:10px;color:#f6daa1}
+body.hud-ready:not(.startup-mode) .realm-seal{display:grid;place-items:center;background:linear-gradient(#8f693a,#4a3321);border:1px solid #e2bd76;color:#fbe6b5;box-shadow:inset 0 0 0 2px #624626;font:700 17px Georgia,serif}
+body.hud-ready:not(.startup-mode) .resource-strip{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+body.hud-ready:not(.startup-mode) .resource-pill{background:linear-gradient(#493427,#2c2018);border:1px solid #957047;border-radius:3px;box-shadow:inset 0 0 0 1px #36251a;min-width:clamp(46px,5.3vw,86px);padding:4px 6px}
+body.hud-ready:not(.startup-mode) .resource-value{color:#fff0bd;font-size:clamp(12px,1.12vw,17px);font-weight:700;font-variant-numeric:tabular-nums}
+body.hud-ready:not(.startup-mode) .resource-name{color:#dbc49a;font-size:10px}
+body.hud-ready:not(.startup-mode) .status-row{background:#211912;border-bottom:1px solid #795b39;color:#c6ad87}
+body.hud-ready:not(.startup-mode) .hud-controller .hud-open,body.hud-ready:not(.startup-mode) .hud-controller .hud-restore{background:linear-gradient(#5d4430,#39281d);border-color:#ad8851;color:#f8dc9d}
+body.hud-ready:not(.startup-mode) .hud-menu{background:linear-gradient(#493425,#2a1f17);border-color:#be975a}
+body.hud-ready:not(.startup-mode) .hud-menu button{background:linear-gradient(#513b2a,#302219);border-color:#927047;color:#f5d7a0}
+body.hud-ready:not(.startup-mode) .settings-shortcut{font-size:0;display:grid;place-items:center;border:1px solid #a47d49;background:linear-gradient(#5f442c,#332218);color:#f4d69c}
+body.hud-ready:not(.startup-mode) .settings-shortcut::before{content:"⚙";font:20px system-ui;color:#e7c68a}
+body.hud-ready:not(.startup-mode):not(.battle-mode) .page-heading{min-height:29px;height:29px;margin-bottom:3px;border-bottom:1px solid #765534;background:linear-gradient(90deg,#483123,#2d2118 55%,transparent);padding:2px 8px}
+body.hud-ready:not(.startup-mode) .page-heading h1{font:700 clamp(15px,1.6vw,23px)/1.2 Georgia,"Times New Roman",serif;color:#ffe1a4;letter-spacing:.01em}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock{display:grid!important;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;height:clamp(62px,8.8vh,83px);padding:4px 6px;align-items:stretch;overflow:hidden;background:linear-gradient(#4e3828,#261b14);border-top:2px solid #c49b5d;box-shadow:inset 0 1px #f7d9a544,0 -2px 9px #180f0a8a}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated{position:relative;min-width:0;width:100%;max-width:none;height:100%;min-height:0;padding:2px 1px 3px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 17px;align-content:stretch;justify-items:center;gap:1px;background:linear-gradient(135deg,#5a402c,#342319 75%);border:1px solid #977044;border-radius:3px;box-shadow:inset 0 0 0 1px #281b13;color:#eed5a3}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated[data-view="world"],body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated[data-view="library"]{border-left:2px solid #ddbd7c}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-art{width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#b58a4a37,transparent 70%);position:relative}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-art img{max-height:100%;height:100%;width:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 2px 2px #120b05)}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated[data-view="heroes"] .nav-art img,body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated[data-view="inventory"] .nav-art img{width:auto;max-width:85%;object-fit:contain;border:1px solid #ba9257;border-radius:2px}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-label{max-width:100%;width:100%;color:#f0d6a6;font:700 clamp(10px,.92vw,14px)/1.15 Georgia,"Times New Roman",serif;white-space:nowrap;text-align:center;text-overflow:ellipsis;overflow:hidden}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated.active{border-color:#ffe4a0;box-shadow:inset 0 0 0 1px #805020,0 0 8px #e4b46077;background:linear-gradient(140deg,#d09c4f,#ffe6a1 48%,#b17b31);color:#372216}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated.active .nav-label{color:#382315}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated:hover:not(.active){border-color:#f6d294;background:linear-gradient(#715033,#412b1d)}
+body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-counter{right:3px;top:3px;background:#8b3022;border:1px solid #f1c47d;color:#fff0c8;min-width:14px;height:14px;padding:0 2px;font-size:10px;z-index:2}
+body.hud-hide-nav #primary-nav.game-dock{display:none!important}
+@media(max-height:500px) and (orientation:landscape){
+ body.hud-ready:not(.startup-mode):not(.battle-mode) .topbar{height:36px;padding:2px 5px;gap:5px}
+ body.hud-ready:not(.startup-mode) .resource-pill{min-width:37px;padding:2px}
+ body.hud-ready:not(.startup-mode) .resource-value{font-size:10px}
+ body.hud-ready:not(.startup-mode) .resource-name{display:none}
+ body.hud-ready:not(.startup-mode):not(.battle-mode) .page-heading{height:19px;min-height:19px;padding:1px 4px;margin-bottom:1px}
+ body.hud-ready:not(.startup-mode) .page-heading h1{font-size:11px}
+ body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock{height:43px;padding:2px 3px;gap:2px}
+ body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated{grid-template-rows:minmax(0,1fr) 10px;padding:1px;gap:0}
+ body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-label{font-size:7px}
+}
+@media(max-width:680px) and (orientation:portrait){
+ body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:104px}
+ body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated{grid-template-rows:minmax(0,1fr) 11px}
+ body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-label{font-size:8px}
+}
+/* Recruitment: preserve the original vertical source portrait, no face cropping.
+   Art and details occupy distinct regions, not overlapping text on the face. */
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card{display:grid;grid-template-columns:48% minmax(0,1fr);grid-template-rows:minmax(0,1fr);position:relative;gap:0;padding:4px;background:linear-gradient(135deg,#61422b,#2b1d15 68%);box-shadow:inset 0 0 0 2px #362317,inset 0 0 0 3px #90663a}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-art{position:relative;inset:auto;grid-row:1;grid-column:1;height:100%;width:100%;object-fit:contain;object-position:center center;background:radial-gradient(ellipse,#91663b,#38251a 75%);border:1px solid #9e7445;box-sizing:border-box}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card::after{display:none}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-caption{position:relative;inset:auto;grid-row:1;grid-column:2;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-content:stretch;align-items:center;justify-items:start;gap:4px;padding:24px 6px 5px 8px;background:linear-gradient(90deg,#342317,#50352144);border-top:0;border-left:1px solid #a77b48;min-width:0}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>b{grid-column:1;grid-row:1;white-space:normal;overflow:visible;font:700 clamp(14px,1.15vw,19px)/1.13 Georgia,serif;color:#ffe4a6}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>small{grid-column:1;grid-row:2;white-space:normal;line-height:1.2;font-size:clamp(10px,.83vw,13px)}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>.hero-recruit-cost{grid-column:1;grid-row:3;white-space:normal;color:#f4d5a0}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>.button{grid-column:1;grid-row:5;width:100%;font-size:clamp(11px,.9vw,14px);min-height:29px;border-radius:2px}
+.p4-paper-mode .hero-premium-view .hero-recruit-rank{top:8px;right:8px;font-size:11px}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>.button:disabled{opacity:.78;color:#e4ca95}
+@media(max-height:500px) and (orientation:landscape){
+ .p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card{padding:2px}
+ .p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-caption{padding:16px 3px 2px;gap:1px}
+ .p4-paper-mode .hero-premium-view .hero-recruit-caption>b{font-size:9px}
+ .p4-paper-mode .hero-premium-view .hero-recruit-caption>small{font-size:7px}
+ .p4-paper-mode .hero-premium-view .hero-recruit-caption>.button{font-size:8px;min-height:16px}
+ .p4-paper-mode .hero-premium-view .hero-recruit-rank{top:4px;right:4px;font-size:8px}
+}
+
 </style>
   <title>Đắc Kỷ · Mưu Định Phong Thần</title>
 </head>
@@ -8596,8 +8668,25 @@ function pageNavigation(page,total,pageSize,key,label){
   return `<nav class="catalog-pages" aria-label="Trang ${esc(label)}">${button('catalogPage','‹ Trước',page<=0,'button ghost small',previousAttrs)}<span>Trang ${page+1} / ${pages} · ${fmt(total)} ${esc(label)}</span>${button('catalogPage','Tiếp ›',page>=pages-1,'button ghost small',nextAttrs)}</nav>`;
 }
 
+// Existing authored game art, not generic dashboard line icons.
+const NAV_ART=Object.freeze({
+  city:'./assets/art09-buildings/citadel.webp',
+  heroes:HEROES.find(h=>h.id==='hero-01')?.mobileImage||'./assets/art09-buildings/manor.webp',
+  inventory:'./assets/mobile-source/assets/items/n_item_6214.jpg',
+  army:'./assets/dacky-b14-infantry.webp',
+  world:'./assets/art09-buildings/watch.webp',
+  pve:'./assets/art09-buildings/altar.webp',
+  tech:'./assets/art09-buildings/academy.webp',
+  library:'./assets/art09-buildings/government.webp',
+  quests:'./assets/art09-buildings/embassy.webp',
+  events:'./assets/art09-buildings/hostel.webp',
+  market:'./assets/art09-buildings/market.webp',
+  reports:'./assets/art09-buildings/training.webp',
+  settings:'./assets/art09-buildings/workshop.webp'
+});
+const NAV_GROUP={city:'domain',heroes:'domain',inventory:'domain',army:'domain',world:'campaign',pve:'campaign',tech:'campaign',library:'service',quests:'service',events:'service',market:'service',reports:'service',settings:'service'};
 function navMarkup(active) {
-  return NAV.map(([id,glyph,label], i) => `<button class="nav-item ${id === active ? 'active' : ''}" data-view="${id}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-glyph">${glyph}</span><span class="nav-label">${label}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
+  return NAV.map(([id,glyph,label,description]) => `<button type="button" class="nav-item nav-illustrated ${id === active ? 'active' : ''}" data-nav-group="${NAV_GROUP[id]}" data-view="${id}" title="${esc(label+' · '+description)}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-art"><img src="${esc(assetUrl(NAV_ART[id]))}" alt="" decoding="async"></span><span class="nav-label">${esc(label)}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
 }
 
 function renderShell(state, activeView) {
