@@ -82,7 +82,11 @@ with sync_playwright() as p:
             frame+=1
             battle.wait_for_timeout(110)
     capture_round(8)
-    assert battle.locator('.r3-field-commander').count()==2
+    battle.wait_for_function("()=>document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'||!!document.querySelector('.r10-battle-canvas')?.dataset.error")
+    canvas=battle.locator('.r10-battle-canvas')
+    assert not canvas.get_attribute('data-error')
+    assert int(canvas.get_attribute('data-drawn'))==int(canvas.get_attribute('data-ally'))+int(canvas.get_attribute('data-enemy'))
+    assert battle.locator('.fidelity-roster').count()==2
     battle.locator('.fidelity-arena .battle-scenery').evaluate('(img) => img.decode()')
     assert battle.locator('.fidelity-arena .battle-scenery').evaluate('(img) => img.naturalWidth')==1176
     for _ in range(8):
