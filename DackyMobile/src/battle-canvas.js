@@ -19,37 +19,37 @@ export function allocateFigures(stacks,cap){
 }
 function noise(k){return ((Math.imul(k+17,2654435761)>>>0)%1009)/1009-.5;}
 // R12: small ranks with perspective, role-dependent depth and a readable front.
+// R12.2: compact distinct companies, not maximum crowd density.
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,center=W*.5;
- const top=H*.27,bottom=H*.88,fieldHeight=bottom-top,units=[],labels=[];
+ const top=H*.32,bottom=H*.88,fieldHeight=bottom-top,units=[],labels=[];
  for(let side=0;side<2;side++){
   const stacks=model.sides[side].filter(s=>s.n>0),direction=side===0?-1:1;
-  const total=stacks.reduce((n,s)=>n+s.n,0);
-  const density=clamp(Math.pow(64/Math.max(24,total),.32),.76,1.22);
   const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
   const sorted=[...stacks].sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1));
-  const gap=model.wall&&side===1?Math.min(105,W*.075):0;
-  let offset=0;
+  const wallGap=model.wall&&side===1?Math.min(100,W*.07):0;
+  const bands=Math.min(sorted.length,3), gap=sorted.length>1?14:0;
+  const bandHeight=(fieldHeight-gap*Math.max(0,bands-1))/Math.max(1,bands);
   for(let group=0;group<sorted.length;group++){
-   const s=sorted[group],cav=s.role==='cavalry',siege=s.role==='siege',ranged=s.role==='ranged';
-   const span=sorted.length===1?fieldHeight*.84:fieldHeight*.92*s.n/total;
-   const cy=sorted.length===1?(top+bottom)/2:top+fieldHeight*.04+offset+span/2;
-   offset+=span;
-   const targetHeight=(siege?82:cav?92:76)*density;
-   const rows=Math.min(s.n,Math.max(1,Math.min(Math.ceil(Math.sqrt(s.n*1.9)),Math.floor(span/(targetHeight*(cav?.55:.49))))));
+   const s=sorted[group],cav=s.role==='cavalry',siege=s.role==='siege',rear=s.role==='ranged'||siege;
+   const band=group%bands,depthGroup=Math.floor(group/bands);
+   const cy=top+band*(bandHeight+gap)+bandHeight/2;
+   const targetHeight=(siege?84:cav?94:82)*(sorted.length>3?.88:1);
+   const rows=Math.max(1,Math.min(s.n,sorted.length===1?4:3,Math.floor(bandHeight/42)+1));
    const cols=Math.ceil(s.n/rows);
-   const stepY=Math.min(targetHeight*(cav?.61:.55),span/Math.max(1,rows));
-   const front=(ranged||siege?W*.19:cav&&sorted.length>1?W*.092:W*.028)+gap;
-   const available=Math.max(34,W*.46-front);
-   const stepX=Math.min(targetHeight*(cav ? .94 : .74),available/Math.max(1,cols));
-   for(let k=0;k<s.n;k++){
-    const r=k%rows,col=Math.floor(k/rows),d=r-(rows-1)/2;
-    const key=k+group*143+side*911;
-    const y=cy+d*stepY+noise(key)*stepY*.31+col*stepY*.055;
-    const z=clamp((y-top)/Math.max(1,fieldHeight),0,1);
-    const arc=Math.abs(d)*stepX*.26;
-    const x=center+direction*(front+col*stepX+arc+(r%2)*stepX*.34+noise(key+7)*stepX*.30);
-    units.push({side,s,x:clamp(x,35,W-35),y,scale:targetHeight/(s.idle.visibleHeight||s.idle.height)*(.76+z*.40),front:col===0,line:ranged||siege?1:0,key});
+   const stepY=Math.min(cav?53:47,bandHeight/Math.max(1,rows));
+   const front=(rear?W*.19:cav&&sorted.length>1?W*.075:W*.047)+wallGap+depthGroup*W*.21;
+   const available=Math.max(24,W*.44-front);
+   const stepX=Math.min(cav?108:84,available/Math.max(1,cols-1));
+   for(let col=0,k=0;col<cols;col++){
+    const inCol=Math.min(rows,s.n-k);
+    for(let r=0;r<inCol;r++,k++){
+     const d=r-(inCol-1)/2,key=k+group*143+side*911;
+     const y=cy+d*stepY+col*stepY*.09+noise(key)*3;
+     const z=clamp((y-top)/Math.max(1,fieldHeight),0,1);
+     const x=center+direction*(front+col*stepX+Math.abs(d)*6+(r%2)*8+noise(key+7)*3);
+     units.push({side,s,x:clamp(x,45,W-45),y,scale:targetHeight/(s.idle.visibleHeight||s.idle.height)*(.89+z*.17),front:col===0,line:rear?1:0,key});
+    }
    }
   }
  }
@@ -113,5 +113,5 @@ export function battleCanvasMarkup(model,assetUrl){
    requestAnimationFrame(tick);
   }).catch(error=>{canvas.dataset.error=String(error);console.error(error);});
  });
- return '<canvas id="'+id+'" class="r10-battle-canvas" data-ready="0" data-r121="'+model.sides.flat().filter(s=>s.idle.art==='r121').reduce((n,s)=>n+s.n,0)+'" data-ally="'+model.sides[0].reduce((n,s)=>n+s.n,0)+'" data-enemy="'+model.sides[1].reduce((n,s)=>n+s.n,0)+'" aria-label="Trình diễn chiến đấu, số hình đại diện cho quân số"></canvas>';
+ return '<canvas id="'+id+'" class="r10-battle-canvas" data-ready="0" data-r122="'+model.sides.flat().filter(s=>s.idle.art==='r122').reduce((n,s)=>n+s.n,0)+'" data-ally="'+model.sides[0].reduce((n,s)=>n+s.n,0)+'" data-enemy="'+model.sides[1].reduce((n,s)=>n+s.n,0)+'" aria-label="Trình diễn chiến đấu, số hình đại diện cho quân số"></canvas>';
 }

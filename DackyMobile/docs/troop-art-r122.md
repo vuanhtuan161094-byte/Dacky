@@ -1,0 +1,3 @@
+# R12.2 — clean matte and small formations
+
+Review scope: remove large residual mauve studio matte and baked floor shadow, discard overlapping source cels, and reduce default representation to 16 figures per side (review 8/12/16/24). These are display proxies, not a change to real army counts or combat rules. Infantry 4 idle / 8 run / 5 attack cels; cavalry 4 idle / 8 run / 6 attack. Some original clipped weapons and imperfect edge masks remain possible. Source is R12.1 extracted AI art, not Blender. Compact role bands, staggered rows, consistent foot anchor, wider cavalry spacing. No main merge. Other troop types still use static HD masters.

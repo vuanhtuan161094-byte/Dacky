@@ -149,7 +149,7 @@ def open_fixture(p,cap,mixed=False,active=False):
       const roles=mixed?selected:[selected[1]||selected[0]];
       const heroes=HEROES.filter(h=>h.mobileImage);
       const sides=['Quân ta','Quân địch'].map((heroName,i)=>({heroId:heroes[i]?.id,heroName,totalTroops:5000,stacks:roles.map((t,k)=>({id:t.id,count:mixed?1250:5000}))}));
-      showBattleReplay({target:'Thử nghiệm bộ lính HD R12.1',rounds:[{sides,events:active?[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]:[]}]},active);
+      showBattleReplay({target:'Thử nghiệm bộ lính HD R12.2',rounds:[{sides,events:active?[{type:'strikeLoss',side:1,actual:24},{type:'strikeLoss',side:0,actual:17}]:[]}]},active);
     }""",{'cap':cap,'mixed':mixed,'active':active})
     return ready(p)
 with sync_playwright() as pw:
@@ -169,19 +169,19 @@ with sync_playwright() as pw:
         subprocess.run(['ffmpeg','-y','-framerate','10','-i',str(actual_frames/'frame-%03d.png'),'-c:v','libx264','-pix_fmt','yuv420p',str(density_out/'actual-battle.mp4')],check=True,capture_output=True)
     p.locator('[data-replay-close]').click()
     counts=[]
-    for cap in [32,64,96,128]:
+    for cap in [8,12,16,24]:
         canvas=open_fixture(p,cap)
         row={'cap':cap,'ally':int(canvas.get_attribute('data-ally')),'enemy':int(canvas.get_attribute('data-enemy')),'drawn':int(canvas.get_attribute('data-drawn'))}
         assert row['ally']==cap and row['enemy']==cap,row
-        assert int(canvas.get_attribute('data-r121'))==2*cap
+        assert int(canvas.get_attribute('data-r122'))==2*cap
         assert p.locator('.fidelity-ranks i').count()==0
         p.screenshot(path=str(density_out/('dense-%03d.png'%cap)))
         counts.append(row)
         p.locator('[data-replay-close]').click()
-    mixed_canvas=open_fixture(p,64,True,True)
-    assert int(mixed_canvas.get_attribute('data-r121'))==128
+    mixed_canvas=open_fixture(p,16,True,True)
+    assert int(mixed_canvas.get_attribute('data-r122'))==32
     p.screenshot(path=str(density_out/'mixed-combat.png'))
-    p.evaluate("""async ()=>{const {hdTroopFrame}=await import('/src/troop-art-r121.js');const el=document.createElement('canvas');el.width=960;el.height=540;el.id='r121-atlas-preview';el.style.cssText='position:fixed;inset:0;z-index:1000;background:#63775b';document.body.append(el);const g=el.getContext('2d');g.fillStyle='#63775b';g.fillRect(0,0,960,540);const roles=['spear','cavalry'],states=['stand','run','attack'];for(let r=0;r<2;r++)for(let k=0;k<3;k++){let f=hdTroopFrame('/'+roles[r]+'.webp',states[k],1),img=new Image();img.src=f.path;await img.decode();if(img.naturalWidth!==f.width*f.frames||img.naturalHeight!==f.height)throw Error('Bad atlas dimensions');g.drawImage(img,(k===2?5:0)*f.width,0,f.width,f.height,k*320,r*270,320,256);}}""")
+    p.evaluate("""async ()=>{const {hdTroopFrame}=await import('/src/troop-art-r121.js');const el=document.createElement('canvas');el.width=960;el.height=540;el.id='r121-atlas-preview';el.style.cssText='position:fixed;inset:0;z-index:1000;background:#63775b';document.body.append(el);const g=el.getContext('2d');g.fillStyle='#63775b';g.fillRect(0,0,960,540);const roles=['spear','cavalry'],states=['stand','run','attack'];for(let r=0;r<2;r++)for(let k=0;k<3;k++){let f=hdTroopFrame('/'+roles[r]+'.webp',states[k],1),img=new Image();img.src=f.path;await img.decode();if(img.naturalWidth!==f.width*f.frames||img.naturalHeight!==f.height)throw Error('Bad atlas dimensions');g.drawImage(img,(k===2?Math.floor(f.frames/2):0)*f.width,0,f.width,f.height,k*320,r*270,320,256);}}""")
     p.locator('#r121-atlas-preview').screenshot(path=str(density_out/'r121-troop-art.png'))
     p.evaluate("()=>document.querySelector('#r121-atlas-preview').remove()")
     # Canvas captures at native 1x presentation speed, synthetic battle data.
@@ -195,7 +195,7 @@ with sync_playwright() as pw:
     p.locator('[data-replay-close]').click()
     # Mixed role review uses exactly two new HD troop families, not vector fallback.
     p.set_viewport_size({'width':1280,'height':720})
-    open_fixture(p,64,True,False)
+    open_fixture(p,16,True,False)
     p.screenshot(path=str(density_out/'mixed-1280x720.png'))
     p.locator('[data-replay-close]').click()
     (density_out/'counts.json').write_text(json.dumps(counts,indent=2))
