@@ -23,6 +23,12 @@ with sync_playwright() as p:
         page.locator('[data-open-hero-support]').click()
         assert page.locator('.hero-recruit-window[open]').is_visible()
         assert 0 < page.locator('.hero-recruit-card').count() <= 8
+        # Layout acceptance: image-led vertical cards must fill the dedicated window.
+        geometry=page.evaluate("""()=>{const grid=document.querySelector('.hero-recruit-grid'),card=grid.querySelector('.hero-recruit-card'),img=card.querySelector('img'),window=document.querySelector('.hero-recruit-window');const g=grid.getBoundingClientRect(),c=card.getBoundingClientRect(),a=img.getBoundingClientRect(),w=window.getBoundingClientRect();return {gridHeight:g.height,windowHeight:w.height,cardWidth:c.width,artWidth:a.width,artHeight:a.height,cardHeight:c.height,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length}}""")
+        assert geometry['columns']==4,geometry
+        assert geometry['gridHeight']>geometry['windowHeight']*.45,geometry
+        assert geometry['artWidth']>geometry['cardWidth']*.85,geometry
+        assert geometry['artHeight']>0,geometry
         page.screenshot(path=str(out/(label+'-hero-recruit.png')))
         page.locator('#hero-recruit-query').fill('khong-co-ten-kiem-thu')
         page.locator('[data-hero-recruit-search]').click()
