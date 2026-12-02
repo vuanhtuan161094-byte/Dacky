@@ -88,6 +88,21 @@ Status: owner-approved design only; no gameplay edits. D02-02 (stats, traits, co
 08A: faction differences are limited to troop stats and source counter rules, no added faction synergy or faction-wide counter layer.
 Status: owner-approved design only. D02-03 training, acquisition, and unlock conditions next. No gameplay change, no new save version. D01-07 runtime acceptance remains open.
 
+### LOCKED D02-03 (owner approval 2026-12-02)
+01B: rebalance all unlock requirements for the current game; preserve Legacy evidence separately. Exact gates pending balance specification.
+02C: unlock each of Man, Yao and Xian factions through quests OR control of corresponding territory, then train normally. Exact gates and persistence of unlock after territory loss pending specification; do not silently equate with Cấm Vệ ownership rule.
+03C: Heaven and Yin-Yang units unlock via special achievements; training consumes ordinary resources plus rare materials. Exact achievements, material IDs and quantities pending.
+04C: Cấm Vệ Quân training requires ownership of an appropriate named city; losing the city removes eligibility for new training orders. Existing troops and already-started training must not be silently deleted; exact treatment of queued/unstarted work pending.
+05C: barracks may be built freely subject to available plots and construction requirements, no independent hard building count.
+06C: shared training queue automatically schedules work across all eligible barracks. Eligibility is evaluated per facility; prevent double reservation, production or refunds.
+07C: no fixed gameplay troop quantity cap per order; constrain by resources, population and training capacity. Validate safe integer arithmetic and quote/submit consistency; no arbitrary 500-unit limit.
+08B: rebalance base training times; higher-level barracks produce faster. Exact rate/rounding and modifiers pending.
+09B: each troop consumes population according to individual weight; reserve population when placing an order. Keep reserved, completed and canceled quantities consistent.
+10C: preserve source resource-cost composition and adjust coefficients by troop group. No unrelated economy rebalance; rare material costs per 03C remain to specify.
+11B: cancellation retains completed troops and refunds 100% of costs for troops not yet started, releasing their reserved population. In-progress unit handling and scheduling granularity must be specified without creating duplication or exploits.
+12B: training continues offline subject to existing 8-hour offline progression cap.
+Status: owner-approved design only; no gameplay changes. D02-04 command capacity and homogeneous squad allocation next. Existing Save v4 preserved, D01-07 acceptance still open.
+
 ## D03 — combat
 OPEN: canonical V13 route, legacy save compatibility, active/reserve ordering, action order, duel/army/artifact boundaries, siege, victory/settlement, replay. No replacement engine.
 ## D04 — equipment/items
