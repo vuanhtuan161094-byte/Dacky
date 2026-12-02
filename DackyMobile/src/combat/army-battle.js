@@ -93,7 +93,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]||!u.vitality||!u.troops||u.flags.spellSuppressed||u.flags.dispelSpells)continue;
     const available=(u.equippedArtifactIds||[]).filter(id=>String(id)!==String(first));
     if(Object.hasOwn(c,'artifactId2'))u.artifactId=available.includes(String(c.artifactId2))?String(c.artifactId2):null;
-    else if(!Object.hasOwn(c,'artifactId'))u.artifactId=chooseArmyArtifact(index,{...u,equippedArtifactIds:available},second[1-i],cfg);
+    else if(c.artifactId!==null)u.artifactId=chooseArmyArtifact(index,{...u,equippedArtifactIds:available},second[1-i],cfg);
    }
    if(second.some(u=>u.artifactId)){
     const next=resolveArtifactRound({index,sides:second,round,policy:cfg});
