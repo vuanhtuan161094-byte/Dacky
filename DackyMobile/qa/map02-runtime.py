@@ -138,7 +138,7 @@ with sync_playwright() as p:
     count=sum(march['troops'].values())
     assert count>0 and march['finishAt']>march['startAt'],march
     assert page.locator('.map02-route image').count()==3
-    route_count=page.locator('.map02-route text').inner_text()
+    route_count=page.locator('.map02-route text').text_content()
     assert int(''.join(c for c in route_count if c.isdigit()))==count,(route_count,count)
     page.screenshot(path=str(out/"09-territory-march.png"))
     page.wait_for_function("(id)=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return !s.queues.march&&s.nextReportId>id}",arg=raid_before,timeout=120000)
