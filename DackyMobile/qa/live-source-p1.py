@@ -28,7 +28,8 @@ with sync_playwright() as p:
         assert geometry['columns']==4,geometry
         assert geometry['gridHeight']>geometry['windowHeight']*.45,geometry
         assert geometry['artWidth']>geometry['cardWidth']*.85,geometry
-        assert geometry['artHeight']>0,geometry
+        assert geometry['artHeight']>=geometry['cardHeight']*.95,geometry
+        assert page.locator('.hero-recruit-art').first.evaluate('(img)=>getComputedStyle(img).objectFit')=='cover'
         page.screenshot(path=str(out/(label+'-hero-recruit.png')))
         page.locator('#hero-recruit-query').fill('khong-co-ten-kiem-thu')
         page.locator('[data-hero-recruit-search]').click()
