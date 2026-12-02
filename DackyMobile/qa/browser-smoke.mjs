@@ -309,12 +309,12 @@ try {
   await waitFor('Array.from(document.querySelectorAll(".portrait img")).some(x=>x.complete&&x.naturalWidth>0)');
   if(!await evaluate('document.querySelector(".hero-support-drawer")?.open'))await click('[data-open-hero-support]');
   await waitFor('document.querySelector(".hero-support-drawer")?.open');
-  const recruitHeading=await evaluate('Array.from(document.querySelectorAll(".panel-title")).find(x=>x.innerText.includes("Lời mời nhập phủ"))?.innerText||""');
-  check(recruitHeading.includes('ứng viên'));
-  check(await evaluate('document.querySelector("#scene").innerText.includes("Lời mời mới xuất hiện theo tiến trình thành trì")'));
+  check(await evaluate('document.querySelector(".hero-recruit-window .hero-premium-header")?.innerText.includes("ứng viên")'));
+  check(await evaluate('!!document.querySelector("#hero-recruit-query")&&!!document.querySelector("#hero-recruit-quality")'));
   await waitFor('Array.from(document.querySelectorAll("[data-action=recruit]")).some(x=>x.dataset.hero==="hero-02"&&!x.disabled)');
   await click('[data-action="recruit"][data-hero="hero-02"]');
-  await waitFor('document.querySelector("#scene").innerText.includes("Na Tra")');
+  await click('.hero-support-drawer > summary');
+  await waitFor('!!document.querySelector("[data-select-hero=hero-02]")');
   await click('#primary-nav [data-view="inventory"]');
   await click('[data-bag-tab="bag"]');
   await click('[data-bag-item="item-01"]');
