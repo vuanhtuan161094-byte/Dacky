@@ -13,6 +13,8 @@ export function createBattleSession(runtime,input){
   if(finished)throw Error('Battle already finished');
   const c=clone(command);if(c.stance!==undefined&&!SESSION_STANCES.includes(c.stance))throw Error('Invalid stance');
   if(c.artifactId!==undefined&&c.artifactId!==null&&typeof c.artifactId!=='string')throw Error('Invalid artifact');
+  if(c.artifactId2!==undefined&&c.artifactId2!==null&&typeof c.artifactId2!=='string')throw Error('Invalid second artifact');
+  if(c.artifactId&&c.artifactId===c.artifactId2)throw Error('Duplicate artifact cast');
   if(c.switchTo!==undefined&&typeof c.switchTo!=='string')throw Error('Invalid commander');
   if(c.challenge!==undefined&&typeof c.challenge!=='boolean')throw Error('Invalid challenge');
   const next=[...commands,c],sides=clone(base.sides),a=sides[0];
