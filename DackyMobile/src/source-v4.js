@@ -29,7 +29,7 @@ export function normalizeSourceSquads(s,troops,heroes){
  }
 }
 export function sourceParty(s){
- return s.heroes.filter(h=>h.assigned&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,5);
+ return s.heroes.filter(h=>h.assigned&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,6);
 }
 export function sourcePlan(s){
  const party=sourceParty(s),stacks=party.map(h=>Object.entries(h.sourceSquad).map(([id,count])=>({id,count}))),total={};
