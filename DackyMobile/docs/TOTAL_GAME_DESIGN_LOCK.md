@@ -137,6 +137,34 @@ Status: owner-approved design only. D02-05 logistics, marching and garrison next
 16C: simultaneous army slots unlocked through city level AND leadership technology, cap six. Candidate gates (city/tech) 1/0,5/5,10/10,15/20,20/35,30/50 were illustrative and not separately voted. Specify attainable gates and whether stationary armies/convoys occupy slots.
 Status: owner-approved design only. D02-06 casualties, wounded and recovery next. Save v4, ONE GAME, Web only; no gameplay edits, no merge main, no Codex Cloud. D01-07 acceptance remains open.
 
+### LOCKED D02-06 (owner approval 2026-12-02)
+01B: split net combat losses into dead and wounded.
+02B: wounded rate depends on outcome, attacker/defender and battle type.
+03C: settle at battle end after actual losses and resurrection.
+04C: total defeat increases death rate substantially but still permits wounded; exact modifier pending.
+05A: NPCs have no persistent troop losses; in-battle losses still resolve normally.
+06B: base wounded rate victory 80%, defeat 50%.
+07B: defender adds 10 percentage points.
+08C: siege modifiers depend on fortifications, siege tools and damage type; exact values pending D03.
+09C: retreat losses depend on speed, pursuit and army condition; exact rules pending D03.
+10B: wounded rate capped at 95%.
+11B: dedicated infirmary building; verify source identity or mark local design.
+12B: freely build infirmaries subject to plots and construction requirements.
+13B: capacity uses troop population weights.
+14C: overflow enters waiting area with rescue deadline.
+15B: overflow rescue deadline 24 hours.
+16B: treatment costs 30% of new training resource cost.
+17B: treatment takes 30% of base training time.
+18B: shared treatment queue automatically schedules across eligible infirmaries.
+19C: manual priority; default earliest deadline then arrival order.
+20C: treatment progresses offline without time cap; other existing offline caps unchanged.
+21B: field wounded accompany army until delivered to treatment location.
+22A: wounded do not affect marching; no wounded speed or cargo penalty.
+23C: timed wounded transport between cities.
+24B: wounded retain population occupancy until death or discharge.
+25C: choose destination after recovery, default local reserve; eligible automatic replenishment allowed.
+W01–W12 supplementary rules proposed previously, not separately approved; conservation, idempotent settlement and Save v4 compatibility remain existing invariants. Exact overflow clock semantics, treatment cancellation, rare material cost treatment, field rescue and captured infirmary handling remain specification items. D02-07 next. Design only; no gameplay edits.
+ 
 ## D03 — combat
 OPEN: canonical V13 route, legacy save compatibility, active/reserve ordering, action order, duel/army/artifact boundaries, siege, victory/settlement, replay. No replacement engine.
 ## D04 — equipment/items
