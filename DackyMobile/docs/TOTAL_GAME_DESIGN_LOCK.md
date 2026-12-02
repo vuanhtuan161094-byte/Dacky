@@ -68,6 +68,15 @@ IMPLEMENTATION CANDIDATE, not browser/CI acceptance.
 - Blockers: local Git checkout unavailable (DNS github.com), connector-based full engine import exceeded tool-call limit; no current browser screenshots/video/offline HTML and no exact-head CI status yet. Need full npm test (old assertions may require approved rule reconciliation), full Save v4 round-trip with in-flight march, source-owned six-squad gameplay, natural new-game recruit/ascend/shard routes and visual acceptance. Old three-hero legacy paths, power-score rating, earned event variants and manual UI usability still require end-to-end reconciliation; do not close D01-07 until verified.
 ## D02 — army
 OPEN: 25 troop profiles (unlock, stats, counter, speed, cost/upkeep); troop ownership, per-commander capacity, training, garrison, casualties and recovery. Preserve existing source facts; distinguish simulated values.
+### LOCKED D02-01 (owner approval 2026-12-02)
+01C: 25 Mobile troop profiles are the core player roster; add special Legacy troops only after verifying their source identity and eligibility. Distinguish player-trainable, NPC-only and special unlocks; do not treat 39 simulated seed rows as approved player units.
+02C: preserve source classification; add secondary tactical roles with explicit local-design provenance.
+03B: each troop type has strengths and weaknesses; low-tier troops remain useful (cost, upkeep, speed, tactical matchups). No automatic obsolescence.
+04C: special units may unlock through technology, named cities, events and quests; exact gates pending later D02 decisions.
+05C: each immortal has a fixed individual troop specialty; occupation is a guideline, not a hard restriction. Specialty magnitude, mapping and stacking pending D02-02/04; D01 attack and defense caps remain authoritative.
+06A: each immortal commands at most ONE distinct troop type per squad (one positive-count stack); empty squads are allowed in preparation, not as fighting squads. Up to six deployed immortals can each command a separate homogeneous squad; multiple immortals may command the same troop type. No mixed stacks within one commander's squad. This supersedes existing equal/weighted mixed-stack allocation behavior for future implementation. Preserve total troop ownership and Save v4; legacy mixed squads need explicit lossless migration/reallocation with no silent troop deletion, no bypass of capacity, and no in-flight battle corruption. Exact migration and capacity rules pending D02-04.
+Status: owner-approved design only; no gameplay edits. D02-02 (stats, traits, counters) next. D01-07 runtime acceptance remains open.
+
 ## D03 — combat
 OPEN: canonical V13 route, legacy save compatibility, active/reserve ordering, action order, duel/army/artifact boundaries, siege, victory/settlement, replay. No replacement engine.
 ## D04 — equipment/items
