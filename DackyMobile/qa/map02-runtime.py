@@ -130,10 +130,20 @@ with sync_playwright() as p:
     page.locator('.map02-empty-info [data-action="territoryScout"]').click()
     assert 'Chưa trinh sát' not in page.locator('.map02-empty-info').inner_text()
     page.screenshot(path=str(out/"08-territory-scout.png"))
+    raid_before=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).nextReportId")
     page.locator('.map02-empty-info [data-action="territoryRaid"]').click()
-    page.wait_for_timeout(300)
-    assert page.locator('.map02-route').count()==1
+    page.locator('.map02-route').wait_for()
+    page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march?.territoryOrder==='raid'")
+    march=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
+    count=sum(march['troops'].values())
+    assert count>0 and march['finishAt']>march['startAt'],march
+    assert page.locator('.map02-route image').count()==3
+    route_count=page.locator('.map02-route text').inner_text()
+    assert int(''.join(c for c in route_count if c.isdigit()))==count,(route_count,count)
     page.screenshot(path=str(out/"09-territory-march.png"))
+    page.wait_for_function("(id)=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return !s.queues.march&&s.nextReportId>id}",arg=raid_before,timeout=120000)
+    page.locator('#primary-nav [data-view="reports"]').click()
+    page.screenshot(path=str(out/"21-raid-report.png"))
     # Separate documented QA save, seeded only before play, to obtain deterministic V13 victory.
     capctx=browser.new_context(viewport={"width":1280,"height":720},device_scale_factor=1)
     cp=capctx.new_page();cp.on("pageerror",lambda e:errors.append(str(e)))
@@ -160,10 +170,12 @@ with sync_playwright() as p:
         if found:break
     assert found,'No interactive terrain for capture'
     land_id=cp.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id')
+    capture_before=cp.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).nextReportId")
     cp.locator('#territory-count').fill("10000")
     cp.locator('.map02-empty-info [data-action="territoryCapture"]').click()
     cp.locator('.map02-route').wait_for()
     cp.locator('[data-owned-cell="'+land_id+'"]').wait_for(state="attached",timeout=90000)
+    cp.wait_for_function("(id)=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return !s.queues.march&&s.nextReportId>id}",arg=capture_before,timeout=15000)
     assert 'LÃNH THỔ CỦA TA' in cp.locator('.map02-empty-info').inner_text()
     panel=cp.locator('.map-side').bounding_box()
     action=cp.locator('.map02-empty-info [data-action="territoryGarrison"]').bounding_box()
@@ -184,7 +196,7 @@ with sync_playwright() as p:
     cp.reload(wait_until="domcontentloaded");cp.locator('#primary-nav [data-view="world"]').click();ready(cp)
     assert cp.locator('[data-owned-cell="'+land_id+'"]').count()==1
     capctx.close()
-    report={"sourceTiles":page.locator(".map02-ground defs image").count(),"cells":page.locator(".map02-ground use").count(),"nodes":nodes.count(),"errors":errors,"captureUI":True,"garrisonUI":True,"captureReload":True,"captureFixture":"30000 reserve troops; player issued capture via real UI","capturedCell":land_id}
+    report={"sourceTiles":page.locator(".map02-ground defs image").count(),"cells":page.locator(".map02-ground use").count(),"nodes":nodes.count(),"errors":errors,"raidReport":True,"marchCount":count,"captureReport":True,"captureUI":True,"garrisonUI":True,"captureReload":True,"captureFixture":"30000 reserve troops; player issued capture via real UI","capturedCell":land_id}
     (out/"audit.json").write_text(json.dumps(report,indent=2))
     assert report["sourceTiles"]>0 and report["cells"]>0 and not errors,report
     offline=browser.new_context(offline=True,viewport={'width':1280,'height':720})
