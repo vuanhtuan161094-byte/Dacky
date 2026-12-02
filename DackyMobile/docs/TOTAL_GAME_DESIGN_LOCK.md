@@ -118,6 +118,25 @@ Status: owner-approved design only; no gameplay changes. D02-04 command capacity
 12B: hard cap 300,000 command points per hero after all modifiers, before dividing by troop weight.
 Status: owner-approved design only. D02-05 logistics, marching and garrison next. No gameplay edits. D01-07 acceptance remains open.
 
+### LOCKED D02-05 (owner approval 2026-12-02)
+01B: all combat-ready troops consume food, including unassigned reserve, assigned idle troops, marching armies and garrisons. Count every unit exactly once; wounded treatment consumption is separate.
+02B: upkeep multiplier in city 1, marching 1.5, stationed outside city 2. Exact base rate and time unit need balance specification; do not assert original Mobile time unit.
+03B: food shortage reduces morale, movement speed and combat effectiveness; no troop deaths or desertion caused by hunger. Define bounded penalties and recovery; distinguish city stock and army carried supplies.
+04C: player selects carried food before dispatch, default quote covers expected round trip plus reserve. Deduct once from origin stock, account for remaining supplies and cargo capacity.
+05C: supply convoys from cities and resupply from secondary cities and eligible supplying territories. No resource duplication or instantaneous remote transfers; exact eligibility and logistics gates pending.
+06B: army movement speed determined by slowest nonempty squad after relevant valid effects; no empty squad speed penalty.
+07B: Marching and Transport technologies each extend to level 50, additive +2% per level, cap +100%; levels 31–50 local design, source cap 30. Keep separate effects and define extension costs.
+08C: travel time based on actual route distance, movement speed, terrain and route; authoritative map path and ETA consistent with quote and runtime.
+09C: loot/cargo capacity based on surviving troops' aggregate carry, minus carried supplies, plus authorized modifiers. Define units, overload and resource priority without creating extra loot.
+10C: per-army configurable resource priority order for raiding, bounded by real target stock and cargo capacity.
+11C: physical loot credited only upon delivery to an eligible capital or secondary city; quest/reward receipts separate. In-transit loot remains owned cargo, settlement idempotent.
+12C: ordinary troops may garrison without heroes; optional hero commanders improve defense. Each commanded squad remains one troop type; no double assignment.
+13C: garrison capacity depends on territory level, type, defensive buildings and hero command points; exact formulas and weights pending.
+14C: instant transfers within the same city, timed movement between locations. Source/destination ownership and troop conservation enforced.
+15C: after capture choose return, station, or continue to another target; no teleportation, preserve surviving roster, supplies and cargo.
+16C: simultaneous army slots unlocked through city level AND leadership technology, cap six. Candidate gates (city/tech) 1/0,5/5,10/10,15/20,20/35,30/50 were illustrative and not separately voted. Specify attainable gates and whether stationary armies/convoys occupy slots.
+Status: owner-approved design only. D02-06 casualties, wounded and recovery next. Save v4, ONE GAME, Web only; no gameplay edits, no merge main, no Codex Cloud. D01-07 acceptance remains open.
+
 ## D03 — combat
 OPEN: canonical V13 route, legacy save compatibility, active/reserve ordering, action order, duel/army/artifact boundaries, siege, victory/settlement, replay. No replacement engine.
 ## D04 — equipment/items
