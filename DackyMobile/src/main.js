@@ -314,8 +314,8 @@ document.body.addEventListener('click', async event => {
       return perform('march',{nodeId:button.dataset.node,troops,replenish:true,combatMode:document.querySelector('#combat-mode')?.value||'auto'});
     }
     case 'battleCommand': {
-      const artifact=document.querySelector('#battle-artifact')?.value||'auto',switchTo=document.querySelector('#battle-switch')?.value||'';
-      return perform('battleCommand',{round:Number(button.dataset.round),stance:document.querySelector('#battle-stance')?.value||'auto',artifactId:artifact==='auto'?undefined:artifact==='none'?null:artifact,switchTo:switchTo||undefined,challenge:Boolean(document.querySelector('#battle-challenge')?.checked)});
+      const artifact=document.querySelector('#battle-artifact')?.value||'auto',artifact2=document.querySelector('#battle-artifact2')?.value||'auto',switchTo=document.querySelector('#battle-switch')?.value||'';
+      return perform('battleCommand',{round:Number(button.dataset.round),stance:document.querySelector('#battle-stance')?.value||'auto',artifactId:artifact==='auto'?undefined:artifact==='none'?null:artifact,artifactId2:artifact2==='auto'?undefined:artifact2==='none'?null:artifact2,switchTo:switchTo||undefined,challenge:Boolean(document.querySelector('#battle-challenge')?.checked)});
     }
     case 'battleAuto': return perform('battleAuto',{});
     case 'march': {
@@ -333,8 +333,8 @@ document.body.addEventListener('click', async event => {
     case 'diplomacy': return perform('diplomacy',{nodeId:button.dataset.node||uiState.nodeId});
     case 'duel': return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});
     case 'claimSourceQuest':return perform(action,{questId:button.dataset.quest});
-    case 'allocatePotential':return perform(action,{heroId:button.dataset.hero,stat:button.dataset.stat});
-    case 'repairGear':case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':return perform(action,{heroId:button.dataset.hero});
+    case 'allocatePotential':return perform(action,{heroId:button.dataset.hero,stat:button.dataset.stat,count:Number(button.dataset.count)||1});
+    case 'upgradeTalent':case 'repairGear':case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':return perform(action,{heroId:button.dataset.hero});
     case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill':return perform(action,{heroId:button.dataset.hero,skill:button.dataset.skill});
     case 'switchMatrix':return perform(action,{heroId:button.dataset.hero,itemId:button.dataset.item});
     case 'useMatrix':return perform('useItem',{heroId:button.dataset.hero,itemId:button.dataset.item});
