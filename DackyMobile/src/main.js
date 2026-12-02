@@ -194,7 +194,7 @@ document.body.addEventListener('click', async event => {
   const heroTabChoice=event.target.closest('[data-live-hero-tab]');
   if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;renderCurrent();return;}
   const heroChoice=event.target.closest('[data-select-hero]');
-  if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroTitlePage'])uiState[key]=0;renderCurrent();return;}
+  if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
   if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
@@ -217,7 +217,7 @@ document.body.addEventListener('click', async event => {
   switch(action) {
     case 'catalogPage': {
       const key=button.dataset.pageKey;
-      if(['heroRosterPage','heroGearPage','heroMatrixPage','heroTitlePage','heroTroopPage','heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
+      if(['heroRosterPage','heroGearPage','heroMatrixPage','heroSkillPage','heroTitlePage','heroTroopPage','heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
       return;
     }
     case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
