@@ -1,4 +1,4 @@
-name: Dacky combat crowd comparison
+name: Dacky total integration acceptance
 on:
   push:
     branches: [review/dacky-combat-density-r2, integration/dacky-total-finalization]
@@ -9,8 +9,9 @@ concurrency:
   group: dacky-density-review-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  map02:
+  integrated-web:
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: DackyMobile
@@ -24,20 +25,59 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-art01.txt pillow playwright
       - run: npm ci
-      - name: Territory gameplay and save invariants
-        run: node --check src/ui.js
-      - name: Build Web and offline
-        run: npm run build
-      - run: node qa/playtest-fixtures.mjs
-      - name: Capture game runtime
+      - name: Build canonical Web and single-file offline
+        id: build
         run: |
-          python -m http.server 4173 --directory dist >/tmp/map02-http.log 2>&1 &
+          node --check src/ui.js
+          node --check src/map02-renderer.js
+          node --check src/battle-canvas.js
+          python -m py_compile qa/map02-runtime.py qa/combat-density-review.py
+          npm run build
+          test -s dist/offline.html
+          sha256sum dist/offline.html > dist/offline.sha256
+      - name: Gameplay invariants
+        run: npm test
+      - name: Integrated runtime — MAP02 and Combat
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          mkdir -p qa/integration-acceptance
+          export CHROME_BIN="$(command -v google-chrome)"
+          command -v ffmpeg
+          node qa/playtest-fixtures.mjs
+          python -m http.server 4173 --directory dist >qa/integration-acceptance/http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          CHROME_BIN="$(command -v google-chrome)" python qa/combat-density-review.py
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          set +e
+          python qa/map02-runtime.py 2>&1 | tee qa/integration-acceptance/map02.log
+          map_status=${PIPESTATUS[0]}
+          python qa/combat-density-review.py 2>&1 | tee qa/integration-acceptance/combat.log
+          combat_status=${PIPESTATUS[0]}
+          set -e
+          printf 'revision=%s\nmap02=%s\ncombat=%s\n' "$GITHUB_SHA" "$map_status" "$combat_status" | tee qa/integration-acceptance/result.txt
+          test "$map_status" -eq 0
+          test "$combat_status" -eq 0
+          test -s qa/map02-runtime/06-offline-world.png
+          test -s qa/map02-runtime/audit.json
+          test -s qa/density-review/actual-battle.mp4
+          test -s qa/density-review/mixed-combat.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: dacky-density-runtime
           path: |
+            DackyMobile/qa/map02-runtime/
             DackyMobile/qa/density-review/
+            DackyMobile/qa/integration-acceptance/
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        with:
+          name: dacky-one-game-offline
+          path: |
+            DackyMobile/dist/offline.html
+            DackyMobile/dist/offline.sha256
+          compression-level: 0
+          if-no-files-found: error
