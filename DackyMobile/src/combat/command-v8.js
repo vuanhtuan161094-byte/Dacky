@@ -47,6 +47,7 @@ export function hitWall(wall,stacks,dict,stance){
  return Math.min(wall.hp,Math.max(0,Math.floor(attack*(stance==='siege'?1.35:1)/(12+wall.armor))));
 }
 export function applyCommanderFatigue(commander,loss,initial){
- const damage=Math.min(commander.vitality,Math.floor(commander.maxVitality*clamp(loss/Math.max(1,initial),0,1)*.7));
+ const referenceHp=200+10*Math.max(1,Math.floor(Number(commander.level)||1));
+ const damage=Math.min(commander.vitality,Math.floor(referenceHp*clamp(loss/Math.max(1,initial),0,1)*.7));
  return {...commander,vitality:commander.vitality-damage,damage};
 }
