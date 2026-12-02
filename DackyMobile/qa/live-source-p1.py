@@ -11,7 +11,7 @@ with sync_playwright() as p:
         page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=60000)
         page.locator('[data-form="new-game"] button').click(timeout=60000)
         page.locator('#primary-nav [data-view="heroes"]').click()
-        for key in ('stats','growth','skills','formation'):
+        for key in ('stats','growth','gear','skills','matrix','formation','titles'):
             page.locator('[data-live-hero-tab="'+key+'"]').click()
             assert page.locator('[data-live-hero-panel="'+key+'"]:not([hidden])').count()>0
             assert page.locator('[data-live-hero-tab="'+key+'"]').get_attribute('aria-pressed')=='true'
@@ -20,6 +20,18 @@ with sync_playwright() as p:
                 assert page.locator('.v5-command-summary progress').count()>0
                 assert page.locator('.v5-legacy-formation:not([open])').count()>0
             page.screenshot(path=str(out/(label+'-hero-'+key+'.png')))
+        page.locator('[data-open-hero-support]').click()
+        assert page.locator('.hero-recruit-window[open]').is_visible()
+        assert 0 < page.locator('.hero-recruit-card').count() <= 8
+        page.screenshot(path=str(out/(label+'-hero-recruit.png')))
+        page.locator('#hero-recruit-query').fill('khong-co-ten-kiem-thu')
+        page.locator('[data-hero-recruit-search]').click()
+        assert page.locator('.hero-recruit-card').count()==0
+        page.locator('#hero-recruit-query').fill('')
+        page.locator('[data-hero-recruit-search]').click()
+        assert page.locator('.hero-recruit-card').count()>0
+        page.locator('.hero-support-drawer > summary').click()
+        assert page.locator('.hero-bottom-tabs').is_visible()
         page.locator('#primary-nav [data-view="events"]').click()
         assert page.locator('.p2-event-card').count()>=4
         page.screenshot(path=str(out/(label+'-events-before.png')))
