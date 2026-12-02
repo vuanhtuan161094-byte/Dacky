@@ -1,18 +1,17 @@
 import {spearAtlases} from './spear-atlases-r122.js';
-import {cavalryAtlases} from './cavalry-atlases-r122.js';
-// R12.1: separated, alpha-matted, individually aligned AI-painted source cels.
-// No SVG/vector fallback. Stand/run/attack are separate painted poses;
-// hit reuses idle with renderer impact feedback (no dedicated hit art yet).
+// R12.3: preserve the best inspected infantry cels; retire damaged horse cels.
+// Cavalry and other roles use the intact repository HD master, with Canvas
+// advance/recoil/attack motion. Do not pretend that a still is a gallop atlas.
 const cache=new Map();
 export function hdTroopFrame(master,state,side){
- const role=master.includes('/spear.')?'spear':master.includes('/cavalry.')?'cavalry':null;
- const action=state==='injured1'?'stand':state;
- if(!role)return {path:master,width:1,height:1,visibleHeight:1,frames:1,durationMs:1000,wholeImage:true,art:'master-hd'};
- const key=role+'-'+action+'-'+side;
+ const spear=master.includes('/spear.'), action=state==='injured1'?'stand':state;
+ if(!spear)return {path:master,width:1,height:1,visibleHeight:1,frames:1,durationMs:850,wholeImage:true,art:'master-hd',state};
+ const key='spear-'+action+'-'+side;
  if(cache.has(key))return cache.get(key);
- const atlases=role==='spear'?spearAtlases:cavalryAtlases;
- const data=atlases[key];
- if(!data)throw Error('R12.2 atlas missing: '+key);
- const f={path:'data:image/webp;base64,'+data,width:320,height:256,frames:action==='stand'?4:action==='attack'?(role==='spear'?5:6):8,anchorX:160,anchorY:230,visibleHeight:role==='spear'?190:195,durationMs:action==='attack'?850:action==='run'?650:1050,art:'r122',role};
+ const data=spearAtlases[key];
+ if(!data)throw Error('R12.3 atlas missing: '+key);
+ // Curated frame indices; skip damaged thrust and edge-clipped poses.
+ const indices=action==='stand'?[0,1,2,3]:action==='run'?[0,1,2,3,4,5,6,7]:[0,1,2,4];
+ const f={path:'data:image/webp;base64,'+data,width:320,height:256,frames:indices.length,atlasFrames:action==='stand'?4:action==='attack'?5:8,indices,anchorX:160,anchorY:230,visibleHeight:190,durationMs:action==='attack'?850:action==='run'?650:1050,art:'r123',role:'spear'};
  cache.set(key,f);return f;
 }

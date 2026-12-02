@@ -20,36 +20,34 @@ export function allocateFigures(stacks,cap){
 function noise(k){return ((Math.imul(k+17,2654435761)>>>0)%1009)/1009-.5;}
 // R12: small ranks with perspective, role-dependent depth and a readable front.
 // R12.2: compact distinct companies, not maximum crowd density.
+// FINAL R12.3: exactly three visual companies of at most nine figures.
+export function visualCompanies(stacks){
+ const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
+ const ordered=[...stacks].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1));
+ const figures=ordered.flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,27);
+ return Array.from({length:Math.ceil(figures.length/9)},(_,i)=>figures.slice(i*9,i*9+9));
+}
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,center=W*.5;
- const top=H*.32,bottom=H*.88,fieldHeight=bottom-top,units=[],labels=[];
+ const top=H*.31,bottom=H*.91,fieldHeight=bottom-top,units=[],labels=[];
  for(let side=0;side<2;side++){
-  const stacks=model.sides[side].filter(s=>s.n>0),direction=side===0?-1:1;
-  const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
-  const sorted=[...stacks].sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1));
-  const wallGap=model.wall&&side===1?Math.min(100,W*.07):0;
-  const bands=Math.min(sorted.length,3), gap=sorted.length>1?14:0;
-  const bandHeight=(fieldHeight-gap*Math.max(0,bands-1))/Math.max(1,bands);
-  for(let group=0;group<sorted.length;group++){
-   const s=sorted[group],cav=s.role==='cavalry',siege=s.role==='siege',rear=s.role==='ranged'||siege;
-   const band=group%bands,depthGroup=Math.floor(group/bands);
-   const cy=top+band*(bandHeight+gap)+bandHeight/2;
-   const targetHeight=(siege?84:cav?94:82)*(sorted.length>3?.88:1);
-   const rows=Math.max(1,Math.min(s.n,sorted.length===1?4:3,Math.floor(bandHeight/42)+1));
-   const cols=Math.ceil(s.n/rows);
-   const stepY=Math.min(cav?53:47,bandHeight/Math.max(1,rows));
-   const front=(rear?W*.19:cav&&sorted.length>1?W*.075:W*.047)+wallGap+depthGroup*W*.21;
-   const available=Math.max(24,W*.44-front);
-   const stepX=Math.min(cav?108:84,available/Math.max(1,cols-1));
-   for(let col=0,k=0;col<cols;col++){
-    const inCol=Math.min(rows,s.n-k);
-    for(let r=0;r<inCol;r++,k++){
-     const d=r-(inCol-1)/2,key=k+group*143+side*911;
-     const y=cy+d*stepY+col*stepY*.09+noise(key)*3;
-     const z=clamp((y-top)/Math.max(1,fieldHeight),0,1);
-     const x=center+direction*(front+col*stepX+Math.abs(d)*6+(r%2)*8+noise(key+7)*3);
-     units.push({side,s,x:clamp(x,45,W-45),y,scale:targetHeight/(s.idle.visibleHeight||s.idle.height)*(.89+z*.17),front:col===0,line:rear?1:0,key});
-    }
+  const groups=visualCompanies(model.sides[side]),direction=side===0?-1:1;
+  const gap=model.wall&&side===1?Math.min(90,W*.07):0;
+  const band=fieldHeight/Math.max(3,groups.length);
+  for(let group=0;group<groups.length;group++){
+   const company=groups[group],cy=top+band*(group+.5);
+   const rear=company.every(s=>s.role==='ranged'||s.role==='siege');
+   const cav=company.some(s=>s.role==='cavalry');
+   const stepX=Math.min(cav?103:88,W*.078),stepY=Math.min(40,band*.34);
+   const front=W*.105+(rear?W*.075:0)+gap;
+   for(let k=0;k<company.length;k++){
+    const s=company[k],col=Math.floor(k/3),row=k%3,key=k+group*143+side*911;
+    const rows=Math.min(3,company.length-col*3),d=row-(rows-1)/2;
+    const y=cy+d*stepY+col*3;
+    const x=center+direction*(front+col*stepX+Math.abs(d)*5+(row%2)*9+noise(key)*2);
+    const height=s.role==='cavalry'?86:s.role==='siege'?83:69;
+    const z=clamp((y-top)/fieldHeight,0,1);
+    units.push({side,s,x:clamp(x,45,W-45),y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.90+z*.14),front:col===0,line:rear?1:0,key,company:group});
    }
   }
  }
@@ -78,13 +76,17 @@ function paint(canvas,ctx,model,images,scene,elapsed){
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
   let index=model.effects?Math.floor(((t+(key%13)*43)%period)*n/period):0;
   if(frame!==s.idle&&frame!==s.run)index=clamp(Math.floor(Math.max(0,t-420)*n/period),0,n-1);
+  if(frame.indices)index=frame.indices[index%frame.indices.length];
   const fw=frame.wholeImage?image.naturalWidth:frame.width,fh=frame.wholeImage?image.naturalHeight:frame.height;
   const drawScale=frame.wholeImage?u.scale/fh:u.scale,sw=fw*drawScale,sh=fh*drawScale;
-  const x=u.x+move,y=u.y;
+  const stable=frame.wholeImage,phase=active&&frame===s.run?Math.sin(t/65+key)*1.4:0;
+  const x=u.x+move,y=u.y+phase;
   ctx.fillStyle='rgba(26,34,20,.25)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(26,sw*.18),4.1,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
   if(frame.art==='master-hd'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
   ctx.save();ctx.translate(x,y);if(side===1)ctx.scale(-1,1);if(flash)ctx.globalAlpha=.78;
+  if(stable&&active&&frame===s.attack)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
+  if(stable&&side===0)ctx.filter='hue-rotate(155deg) saturate(.77)';
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();
  }
@@ -113,5 +115,5 @@ export function battleCanvasMarkup(model,assetUrl){
    requestAnimationFrame(tick);
   }).catch(error=>{canvas.dataset.error=String(error);console.error(error);});
  });
- return '<canvas id="'+id+'" class="r10-battle-canvas" data-ready="0" data-r122="'+model.sides.flat().filter(s=>s.idle.art==='r122').reduce((n,s)=>n+s.n,0)+'" data-ally="'+model.sides[0].reduce((n,s)=>n+s.n,0)+'" data-enemy="'+model.sides[1].reduce((n,s)=>n+s.n,0)+'" aria-label="Trình diễn chiến đấu, số hình đại diện cho quân số"></canvas>';
+ return '<canvas id="'+id+'" class="r10-battle-canvas" data-ready="0" data-r123="'+model.sides.flat().filter(s=>s.idle.art==='r123'||s.idle.art==='master-hd').reduce((n,s)=>n+s.n,0)+'" data-companies="'+model.sides.map(side=>visualCompanies(side).map(c=>c.length).join(',')).join('|')+'" data-ally="'+model.sides[0].reduce((n,s)=>n+s.n,0)+'" data-enemy="'+model.sides[1].reduce((n,s)=>n+s.n,0)+'" aria-label="Trình diễn chiến đấu, số hình đại diện cho quân số"></canvas>';
 }

@@ -859,13 +859,13 @@ function fidelityBattlefield({sides,events=[],wall=null,effects=true,enemyLabel=
   const spare=squadList??(i===0?reserves.filter(h=>h.id!==row?.heroId).map(h=>`<span class="fidelity-reserve">${esc(h.name||h.id)} · dự bị</span>`).join(''):'');
   return `<aside class="fidelity-roster ${i?'enemy':'ally'}"><div class="fidelity-side-title"><span>${i?'QUÂN ĐỊCH':'QUÂN TA'}</span><i>${row?.squads?`${row.squads.length} TIỂU ĐỘI`:'LỰC LƯỢNG'}</i></div><div class="fidelity-hero"><div class="fidelity-hero-portrait">${portrait}</div><div class="fidelity-hero-summary"><b>${esc(name)}</b><small>${row?.activeMatrix?'Ma Trận đang vận hành':hero?.quality?`Thần tiên · ${esc(hero.quality)}`:'Chỉ huy chiến trường'}</small><strong>${fmt(number(total))}<small> QUÂN</small></strong>${row?.mana!=null?`<small class="fidelity-mana">Pháp lực ${fmt(number(row.mana))}</small>`:''}</div></div><details class="r10-roster-details"><summary>Chi tiết quân đội</summary><div class="fidelity-list-title">${row?.squads?'BINH CHỦNG ĐANG GIAO CHIẾN':'BIÊN CHẾ QUÂN'}</div><ul>${list}</ul>${losses[i]?`<div class="fidelity-loss"><span>TỔN THẤT TRONG HIỆP</span><b>−${fmt(losses[i])}</b></div>`:''}${spare?`<div class="fidelity-squad-list">${spare}</div>`:''}</details></aside>`;
  };
- const density=Number(sessionStorage.getItem('dacky-density-review')||16),crowd=[8,12,16,24].includes(density)?density:16;
+ const crowd=27; // 3 visual companies x 9 figures, per active commander.
  const canvasSides=sides.map((row,side)=>{
   const stacks=(counts(row)||[]).map(t=>({troop:troopFor(t.id||t.unitId),count:Math.floor(number(t.count))})).filter(t=>t.troop&&t.count>0);
   const allocation=allocateFigures(stacks,crowd);
   return stacks.map(({troop,count},k)=>{
    const master=battleTroopMaster(troop);
-   const role=master.includes('/siege.')?'siege':master.includes('/archer.')?'ranged':master.includes('/cavalry.')?'cavalry':'melee';
+   const role=master.includes('/siege.')?'siege':master.includes('/archer.')?'ranged':master.includes('/cavalry.')?'cavalry':master.includes('/shield.')?'shield':'melee';
    const frame=state=>hdTroopFrame(master,state,side);
    return {name:troop.name,count,n:allocation[k],role,idle:frame('stand'),run:frame('run'),attack:frame('attack'),hit:frame('injured1')};
   });

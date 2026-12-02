@@ -1,0 +1,3 @@
+# R12.3 FINAL combat presentation
+
+User-approved presentation budget: 3 visual companies x 9 representatives = 27 per active commander, subject to actual available units. Visual companies do not alter combat squads, army counts or save rules. Mixed roles assigned in order; groups can contain multiple roles. Removed defective cavalry atlas from runtime; intact HD master now uses Canvas advance, recoil and attack motion (not a true frame-by-frame gallop). Infantry uses curated R12.2 atlas. Other roles retain HD masters. CI captures 27v27 plus real battle and mixed runtime. No main merge. Final visual acceptance requires inspection of output.
