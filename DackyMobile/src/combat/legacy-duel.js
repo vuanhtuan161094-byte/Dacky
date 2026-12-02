@@ -49,11 +49,14 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
    if(o.kind==='reactionChance')reactions[o.reaction]+=o.ratio;
    if(o.kind==='revive')revive=o;
   }
-  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,revive,revived:false,skip:0,guard:0};
+  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,divineLevel:Math.min(20,Number(a.divineLevel)||0),occupation:a.occupation,revive,revived:false,skip:0,guard:0};
  });
  const hit=(i,j,n,magic=false,react=true)=>{
   const a=f[i],b=f[j];if(a.hp<=0||b.hp<=0)return 0;
   let d=n*100/(100+b.stats[magic?'resistance':'defense']);
+  if(b.divineLevel>=5&&round===1)d*=b.occupation==='Giáp sĩ'?.88:.92;
+  if(a.divineLevel>=10&&round===1)d*=a.occupation==='Đạo sĩ'?1.12:1.08;
+  if(a.divineLevel>=20&&a.hp<a.stats.maxHp*.35)d*=a.occupation==='Giáp sĩ'?1.12:1.08;
   if(b.guard>0){d*=1-b.guard;b.guard=0;log('guard',j)}
   let counter=0;
   // Probabilities use normalized weights; source intervals are retained but trigger model is simulated.
@@ -71,6 +74,7 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
  const heal=(i,n)=>{const a=f[i],v=Math.min(a.stats.maxHp-a.hp,Math.max(0,n));a.hp+=v;log('heal',i,{amount:v})};
  for(round=1;round<=maxRounds&&f.every(a=>a.hp>0);round++){
   const start=events.length;
+  for(let i=0;i<2;i++){const a=f[i];if(round===1&&a.divineLevel>=5)log('divineSkill',i,{name:'Hộ Thần',level:5});if(round===1&&a.divineLevel>=10)log('divineSkill',i,{name:'Thần Uy',level:10});if(round===3&&a.divineLevel>=15){const restored=Math.min(a.stats.maxMana-a.mana,Math.floor(a.stats.maxMana*(a.occupation==='Đạo sĩ'?.08:.05)));a.mana+=restored;log('divineSkill',i,{name:'Hồi Nguyên',level:15,mana:restored});}if(a.divineLevel>=20&&a.hp<a.stats.maxHp*.35)log('divineSkill',i,{name:'Phong Thần Quyết',level:20});}
   const order=[0,1].sort((a,b)=>f[b].stats.speed-f[a].stats.speed||a-b);
   for(const i of order){const a=f[i],j=1-i,b=f[j];if(a.hp<=0||b.hp<=0)continue;
    if(a.skip){a.skip--;log('skip',i);continue}
