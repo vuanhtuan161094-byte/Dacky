@@ -2769,6 +2769,46 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 .p4-paper-mode .hero-premium-view .live-matrix-card b,.p4-paper-mode .hero-premium-view .live-skill-grid b,.p4-paper-mode .hero-premium-view .hero-title-grid b{font-size:13px}
 }
 
+/* HERO: B16 barracks presentation contract. Explicitly reset legacy horizontal
+   recruitment card grid; use an independent fixed-height content stage inside details. */
+.p4-paper-mode .hero-premium-view{--hp-bg:#241b15;--hp-panel:#30251d;--hp-line:#a4814f;--hp-gold:#ffdf9c;--hp-muted:#d1b990;background:linear-gradient(135deg,#4d3828,#241b15 45%,#302218);gap:6px;padding:5px}
+.p4-paper-mode .hero-premium-view .hero-premium-header,.p4-paper-mode .hero-premium-view .hero-roster-panel>header{background:linear-gradient(110deg,#6d4b2e,#36251c);border:1px solid #a4814f;box-shadow:inset 0 0 0 1px #4c3526;color:#ffdf9c}
+.p4-paper-mode .hero-premium-view .hero-roster-panel,.p4-paper-mode .hero-premium-view .p4-hero-portrait,.p4-paper-mode .hero-premium-view .hero-dossier>.hero-card-info{border:1px solid #ac8952;box-shadow:inset 0 0 0 3px #271c14,inset 0 0 0 4px #755333;background:linear-gradient(135deg,#493426,#30241c 46%,#271d17)}
+.p4-paper-mode .hero-premium-view .hero-dossier>.hero-card-info{background:linear-gradient(130deg,#3c2d23,#291f19)}
+.p4-paper-mode .hero-premium-view .p4-hero-portrait{background:radial-gradient(ellipse at 50% 40%,#826448,#423125 62%,#281d17)}
+.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait{border:1px solid #947044;border-radius:2px;background:#291f19}
+.p4-paper-mode .hero-premium-view .hero-equipment-slot{box-shadow:inset 0 0 0 1px #5d412a;background:linear-gradient(145deg,#4c3828,#251b15)}
+.p4-paper-mode .hero-premium-view .hero-equipment-slot.equipped{border-color:#f5ce7f;box-shadow:inset 0 0 0 1px #8d663a,0 0 8px #dca54b44}
+.p4-paper-mode .hero-premium-view .hero-roster-choice.active,.p4-paper-mode .hero-premium-view .live-hero-tab.active,.p4-paper-mode .hero-premium-view .hero-dossier .hero-footer .button:not(.ghost){background:linear-gradient(115deg,#b8843b,#ffe5a1 40%,#e5b85e 75%,#b17b31);color:#291b10;border-color:#ffe3a0;box-shadow:inset 0 0 0 1px #9e713a,0 0 7px #e1ae5544}
+.p4-paper-mode .hero-premium-view .hero-roster-choice.active b,.p4-paper-mode .hero-premium-view .hero-roster-choice.active small{color:#382517}
+.p4-paper-mode .hero-premium-view .hero-stat,.p4-paper-mode .hero-premium-view .v4-artifact-dock,.p4-paper-mode .hero-premium-view .live-growth{background:linear-gradient(120deg,#423126,#30231b);border-color:#987348}
+.p4-paper-mode .hero-premium-view .hero-source-reference .hero-source-stats>span{background:#37291f;border-color:#745333}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row{grid-template-columns:46px minmax(0,1fr) 64px auto;align-content:center}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row>.v4-troop-art{grid-column:1;grid-row:1;width:40px;height:40px}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row>.v4-troop-copy{grid-column:2;grid-row:1;min-width:0}
+.p4-paper-mode .hero-premium-view.hero-recruit-view>.hero-recruit-window[open]{position:relative;display:block;min-height:0;height:100%;overflow:hidden;padding:0;background:linear-gradient(135deg,#4d3828,#251b14);border:1px solid #b18b53;box-shadow:inset 0 0 0 3px #32241b}
+.p4-paper-mode .hero-premium-view.hero-recruit-view>.hero-recruit-window>summary{position:absolute;inset:5px auto auto 6px;height:30px;z-index:2;padding:6px 12px;border:1px solid #aa8550;border-radius:2px;background:linear-gradient(#5e432c,#38271d);color:#f5d99e;font-size:13px}
+.p4-paper-mode .hero-premium-view .hero-recruit-content{position:absolute;inset:42px 7px 7px;display:grid;grid-template-rows:44px 36px minmax(0,1fr) 34px;gap:6px;min-height:0;overflow:hidden}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>.hero-recruit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;align-items:stretch;gap:8px;min-height:0;height:100%;overflow:hidden}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch;align-items:stretch;gap:0;width:100%;height:100%;min-height:0;max-height:none;padding:4px;border:1px solid #ab824b;border-radius:3px;background:radial-gradient(ellipse at 50% 35%,#76563a,#35261c 65%);box-shadow:inset 0 0 0 2px #523923}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-art{grid-column:1;grid-row:1;width:100%;height:100%;min-width:0;min-height:0;max-height:none;object-fit:contain;object-position:center center;border:0;align-self:stretch;justify-self:stretch}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-caption{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:2px;min-width:0;padding:5px;background:linear-gradient(#513925,#281c15);border-top:1px solid #a67e48}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption b{font:700 clamp(12px,1.15vw,19px) Georgia,serif;color:#ffdfa1}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption small{color:#d7bf93;font-size:clamp(9px,.8vw,13px)}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>.button:not(:disabled){background:linear-gradient(115deg,#b8843b,#ffe5a1 40%,#e5b85e 75%,#b17b31);color:#302013;border-color:#ffe1a2}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>footer{display:flex;gap:8px;align-items:center;min-height:0}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>footer>.catalog-pages{position:static;flex:1;margin:0;background:#30231a;border:1px solid #795a37}
+@media(max-height:500px) and (orientation:landscape){
+.p4-paper-mode .hero-premium-view.hero-recruit-view>.hero-recruit-window>summary{inset:2px auto auto 3px;height:20px;padding:2px 6px;font-size:9px}
+.p4-paper-mode .hero-premium-view .hero-recruit-content{inset:25px 3px 3px;grid-template-rows:24px 23px minmax(0,1fr) 23px;gap:3px}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>.hero-recruit-grid{grid-template-rows:minmax(0,1fr);gap:3px}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card{padding:2px}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-caption{padding:2px;gap:1px}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption b{font-size:10px}.p4-paper-mode .hero-premium-view .hero-recruit-caption small{font-size:8px}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row{grid-template-columns:24px minmax(0,1fr) 40px auto;gap:3px}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row>.v4-troop-art{width:22px;height:22px}
+}
+
 </style>
   <title>Đắc Kỷ · Mưu Định Phong Thần</title>
 </head>
@@ -8719,7 +8759,7 @@ function heroScreen(state, _now, uiState={}) {
   const recruitPage=Math.min(recruitPageCount-1,Math.max(0,Number(uiState.heroPage)||0));
   const recruitCap=Math.min(60,3+(state.levels.manor||0)*2);
   const canRecruit=(state.levels.altar||0)>=1&&(state.levels.manor||0)>=1&&state.heroes.length<recruitCap;
-  const recruit=unowned.slice(recruitPage*recruitPageSize,(recruitPage+1)*recruitPageSize).map(h=>`<article class="hero-recruit-card" title="${esc(h.mobileDescription||h.name)}">${h.mobileImage?`<img class="hero-recruit-art" src="${esc(assetUrl(h.mobileImage))}" alt="${esc(h.name)}">`:''}<div class="hero-recruit-caption"><b>${esc(h.name)}</b><small>${esc(h.mobileOccupation||h.role)} · ${esc(h.mobileQuality??h.quality)}</small><small>${fmt(220+h.wisdom*2)} đồng · ${h.quality==='Thiên'?2:1} ngọc</small>${button('recruit','Chiêu mộ',!canRecruit||state.resources.gold<220+h.wisdom*2||state.resources.jade<(h.quality==='Thiên'?2:1),'button small',`data-hero="${h.id}"`)}</div></article>`).join('');
+  const recruit=unowned.slice(recruitPage*recruitPageSize,(recruitPage+1)*recruitPageSize).map(h=>`<article class="hero-recruit-card" title="${esc(h.mobileDescription||h.name)}">${h.mobileImage?`<img class="hero-recruit-art" src="${esc(assetUrl(h.mobileImage))}" alt="${esc(h.name)}">`:''}<div class="hero-recruit-caption"><b>${esc(h.name)}</b><small>${esc(h.mobileOccupation||h.role)} · ${esc(({1:"Phàm",2:"Địa",3:"Thiên",4:"Thánh",5:"Thần"})[String(h.mobileQuality??h.quality)]||h.mobileQuality||h.quality)}</small><small>${fmt(220+h.wisdom*2)} đồng · ${h.quality==='Thiên'?2:1} ngọc</small>${button('recruit','Chiêu mộ',!canRecruit||state.resources.gold<220+h.wisdom*2||state.resources.jade<(h.quality==='Thiên'?2:1),'button small',`data-hero="${h.id}"`)}</div></article>`).join('');
   const recruitPager=pageNavigation(recruitPage,unowned.length,recruitPageSize,'heroPage','thần tiên');
   const qualityOptions=qualities.map(q=>`<option value="${esc(q)}" ${q===quality?'selected':''}>${esc(({1:'Phàm',2:'Địa',3:'Thiên',4:'Thánh',5:'Thần'})[q]||q)}</option>`).join('');
   const featured = HEROES.filter(row => row.mobileSourceId).slice(4);
@@ -8728,7 +8768,7 @@ function heroScreen(state, _now, uiState={}) {
     ? panel('Khách ghé Dịch quán', `<p><b>${esc(candidate.name)}</b> · giảm thêm 10% tiền chiêu mộ hôm nay.</p>
       ${button('refreshRecruitment', 'Làm mới · 50 đồng', state.resources.gold < 50 ||
         state.gameplay?.recruitmentRefresh === Math.floor(_now / 86400000), 'button small')}`) : '';
-  if(uiState.heroSupportOpen)return `<section class="hero-command-view hero-premium-view hero-recruit-view"><details open class="hero-support-drawer hero-recruit-window"><summary>‹ Trở về Thần Tiên</summary><header class="hero-premium-header"><div><small>TIÊN GIA PHỦ</small><b>Chiêu mộ thần tiên</b></div><span>${owned.length}/${recruitCap} · ${fmt(allUnowned.length)} ứng viên</span></header><div class="hero-recruit-filters"><input class="input" id="hero-recruit-query" placeholder="Tên, phe phái, nghề…" value="${esc(query)}"/><select class="input" id="hero-recruit-quality"><option value="all">Tất cả phẩm chất</option>${qualityOptions}</select><button type="button" class="button small" data-hero-recruit-search>Tìm</button></div><div class="hero-recruit-grid">${recruit||'<div class="hero-empty-note">Không tìm thấy thần tiên.</div>'}</div><footer>${recruitPager}${refresh?`<details class="hero-guest"><summary>Khách Dịch quán</summary>${refresh}</details>`:''}</footer></details></section>`;
+  if(uiState.heroSupportOpen)return `<section class="hero-command-view hero-premium-view hero-recruit-view"><details open class="hero-support-drawer hero-recruit-window"><summary>‹ Trở về Thần Tiên</summary><div class="hero-recruit-content"><header class="hero-premium-header"><div><small>TIÊN GIA PHỦ</small><b>Chiêu mộ thần tiên</b></div><span>${owned.length}/${recruitCap} · ${fmt(allUnowned.length)} ứng viên${canRecruit?"":(owned.length>=recruitCap?" · Đầy phủ":" · Cần Phong Thần Đàn và Tiên Gia Phủ")}</span></header><div class="hero-recruit-filters"><input class="input" id="hero-recruit-query" placeholder="Tên, phe phái, nghề…" value="${esc(query)}"/><select class="input" id="hero-recruit-quality"><option value="all">Tất cả phẩm chất</option>${qualityOptions}</select><button type="button" class="button small" data-hero-recruit-search>Tìm</button></div><div class="hero-recruit-grid">${recruit||'<div class="hero-empty-note">Không tìm thấy thần tiên.</div>'}</div><footer>${recruitPager}${refresh?`<details class="hero-guest"><summary>Khách Dịch quán</summary>${refresh}</details>`:''}</footer></div></details></section>`;
   return `<section class="hero-command-view hero-premium-view"><header class="hero-premium-header"><div><small>PHONG THẦN · ĐỘI HÌNH</small><b>Thần tiên</b></div><span>${fmt(owned.filter(row=>row.save.assigned).length)}/${squadLimit} vị trí hành quân</span><button type="button" class="button small" data-open-hero-support>Chiêu mộ · ${fmt(allUnowned.length)}</button></header><div class="hero-roster-window"><aside class="hero-roster-panel"><header><b>Thần tiên của ta</b><small>${owned.length}/${recruitCap}</small></header><div class="hero-roster-list">${rosterButtons||'<div class="hero-roster-empty">Chưa có thần tiên</div>'}</div>${rosterPage.nav}</aside><section class="hero-detailed-stage"><div class="hero-portrait-stage">${selectedCard}</div></section></div><nav class="live-hero-tabs hero-bottom-tabs" aria-label="Hồ sơ thần tướng">${tabs}</nav></section>`;
 }
 

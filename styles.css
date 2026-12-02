@@ -2758,3 +2758,43 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 .p4-paper-mode .hero-premium-view .hero-roster-choice b{font-size:14px}.p4-paper-mode .hero-premium-view .hero-roster-choice small{font-size:11px}
 .p4-paper-mode .hero-premium-view .live-matrix-card b,.p4-paper-mode .hero-premium-view .live-skill-grid b,.p4-paper-mode .hero-premium-view .hero-title-grid b{font-size:13px}
 }
+
+/* HERO: B16 barracks presentation contract. Explicitly reset legacy horizontal
+   recruitment card grid; use an independent fixed-height content stage inside details. */
+.p4-paper-mode .hero-premium-view{--hp-bg:#241b15;--hp-panel:#30251d;--hp-line:#a4814f;--hp-gold:#ffdf9c;--hp-muted:#d1b990;background:linear-gradient(135deg,#4d3828,#241b15 45%,#302218);gap:6px;padding:5px}
+.p4-paper-mode .hero-premium-view .hero-premium-header,.p4-paper-mode .hero-premium-view .hero-roster-panel>header{background:linear-gradient(110deg,#6d4b2e,#36251c);border:1px solid #a4814f;box-shadow:inset 0 0 0 1px #4c3526;color:#ffdf9c}
+.p4-paper-mode .hero-premium-view .hero-roster-panel,.p4-paper-mode .hero-premium-view .p4-hero-portrait,.p4-paper-mode .hero-premium-view .hero-dossier>.hero-card-info{border:1px solid #ac8952;box-shadow:inset 0 0 0 3px #271c14,inset 0 0 0 4px #755333;background:linear-gradient(135deg,#493426,#30241c 46%,#271d17)}
+.p4-paper-mode .hero-premium-view .hero-dossier>.hero-card-info{background:linear-gradient(130deg,#3c2d23,#291f19)}
+.p4-paper-mode .hero-premium-view .p4-hero-portrait{background:radial-gradient(ellipse at 50% 40%,#826448,#423125 62%,#281d17)}
+.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait{border:1px solid #947044;border-radius:2px;background:#291f19}
+.p4-paper-mode .hero-premium-view .hero-equipment-slot{box-shadow:inset 0 0 0 1px #5d412a;background:linear-gradient(145deg,#4c3828,#251b15)}
+.p4-paper-mode .hero-premium-view .hero-equipment-slot.equipped{border-color:#f5ce7f;box-shadow:inset 0 0 0 1px #8d663a,0 0 8px #dca54b44}
+.p4-paper-mode .hero-premium-view .hero-roster-choice.active,.p4-paper-mode .hero-premium-view .live-hero-tab.active,.p4-paper-mode .hero-premium-view .hero-dossier .hero-footer .button:not(.ghost){background:linear-gradient(115deg,#b8843b,#ffe5a1 40%,#e5b85e 75%,#b17b31);color:#291b10;border-color:#ffe3a0;box-shadow:inset 0 0 0 1px #9e713a,0 0 7px #e1ae5544}
+.p4-paper-mode .hero-premium-view .hero-roster-choice.active b,.p4-paper-mode .hero-premium-view .hero-roster-choice.active small{color:#382517}
+.p4-paper-mode .hero-premium-view .hero-stat,.p4-paper-mode .hero-premium-view .v4-artifact-dock,.p4-paper-mode .hero-premium-view .live-growth{background:linear-gradient(120deg,#423126,#30231b);border-color:#987348}
+.p4-paper-mode .hero-premium-view .hero-source-reference .hero-source-stats>span{background:#37291f;border-color:#745333}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row{grid-template-columns:46px minmax(0,1fr) 64px auto;align-content:center}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row>.v4-troop-art{grid-column:1;grid-row:1;width:40px;height:40px}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row>.v4-troop-copy{grid-column:2;grid-row:1;min-width:0}
+.p4-paper-mode .hero-premium-view.hero-recruit-view>.hero-recruit-window[open]{position:relative;display:block;min-height:0;height:100%;overflow:hidden;padding:0;background:linear-gradient(135deg,#4d3828,#251b14);border:1px solid #b18b53;box-shadow:inset 0 0 0 3px #32241b}
+.p4-paper-mode .hero-premium-view.hero-recruit-view>.hero-recruit-window>summary{position:absolute;inset:5px auto auto 6px;height:30px;z-index:2;padding:6px 12px;border:1px solid #aa8550;border-radius:2px;background:linear-gradient(#5e432c,#38271d);color:#f5d99e;font-size:13px}
+.p4-paper-mode .hero-premium-view .hero-recruit-content{position:absolute;inset:42px 7px 7px;display:grid;grid-template-rows:44px 36px minmax(0,1fr) 34px;gap:6px;min-height:0;overflow:hidden}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>.hero-recruit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;align-items:stretch;gap:8px;min-height:0;height:100%;overflow:hidden}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch;align-items:stretch;gap:0;width:100%;height:100%;min-height:0;max-height:none;padding:4px;border:1px solid #ab824b;border-radius:3px;background:radial-gradient(ellipse at 50% 35%,#76563a,#35261c 65%);box-shadow:inset 0 0 0 2px #523923}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-art{grid-column:1;grid-row:1;width:100%;height:100%;min-width:0;min-height:0;max-height:none;object-fit:contain;object-position:center center;border:0;align-self:stretch;justify-self:stretch}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-caption{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:2px;min-width:0;padding:5px;background:linear-gradient(#513925,#281c15);border-top:1px solid #a67e48}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption b{font:700 clamp(12px,1.15vw,19px) Georgia,serif;color:#ffdfa1}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption small{color:#d7bf93;font-size:clamp(9px,.8vw,13px)}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>.button:not(:disabled){background:linear-gradient(115deg,#b8843b,#ffe5a1 40%,#e5b85e 75%,#b17b31);color:#302013;border-color:#ffe1a2}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>footer{display:flex;gap:8px;align-items:center;min-height:0}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>footer>.catalog-pages{position:static;flex:1;margin:0;background:#30231a;border:1px solid #795a37}
+@media(max-height:500px) and (orientation:landscape){
+.p4-paper-mode .hero-premium-view.hero-recruit-view>.hero-recruit-window>summary{inset:2px auto auto 3px;height:20px;padding:2px 6px;font-size:9px}
+.p4-paper-mode .hero-premium-view .hero-recruit-content{inset:25px 3px 3px;grid-template-rows:24px 23px minmax(0,1fr) 23px;gap:3px}
+.p4-paper-mode .hero-premium-view .hero-recruit-content>.hero-recruit-grid{grid-template-rows:minmax(0,1fr);gap:3px}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card{padding:2px}
+.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card>.hero-recruit-caption{padding:2px;gap:1px}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption b{font-size:10px}.p4-paper-mode .hero-premium-view .hero-recruit-caption small{font-size:8px}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row{grid-template-columns:24px minmax(0,1fr) 40px auto;gap:3px}
+.p4-paper-mode .hero-premium-view .v4-troops>.v4-troop-row>.v4-troop-art{width:22px;height:22px}
+}
