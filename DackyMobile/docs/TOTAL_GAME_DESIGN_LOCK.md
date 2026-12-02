@@ -55,6 +55,12 @@ LOCKED D01-06 (owner approval 2026-12-02):
 6B divine level cap 20, +3% per level additive personal stats as approved, plus special skills at divine milestones. Exact milestone levels/effects are implementation design decisions, not individually voted; propose 5/10/15/20, bounded reusable effects tied to profession, no duplicate global buff.
 D01-04 operational recruitment candidates not separately voted: common Pham/Dia direct; Thien/Thanh/Than rotating Hostel plus deterministic earned route; 8 distinct offers/day and one paid refresh/day at existing 50 gold; deterministic day/save/refresh; owned offers convert to shards; one shared quote and receipt. Maintain existing economic baseline, document any local simulation details.
 All D01-01 through D01-06 owner choices recorded. D01-07 implementation and exact-SHA acceptance open. Existing Save v4 must migrate losslessly; no main merge, no Codex Cloud.
+## D01-07 — integration checkpoint 2026-12-02
+PARTIAL IMPLEMENTATION, not runtime PASS:
+- ba4c2bc: player commander defense now derives from final defense at .0005, capped .30; NPC defense uses base derived defense plus existing gear adapter, NPC attack adds .3 magic contribution. PvE duel requires enemy HP zero rather than percentage timeout win. NPC gear bridge remains simulated.
+- 1b81185: level-based commander fatigue uses approved formula, capped by remaining HP.
+- 00fad7d: focused fatigue regression tests added to existing npm test glob; not executed in this environment.
+Remaining: all other approved growth, ascension, potential, roster/deployment, recruitment/shard, talents, divine milestone, all-skills/level50, two-artifact phase changes; six-way march/duel/assignment normalization, exact final stats in embedded duels, recovery timing, UI, existing regression expectations and exact-SHA runtime. Do not claim all D01 rules implemented. No save version bump.
 ## D02 — army
 OPEN: 25 troop profiles (unlock, stats, counter, speed, cost/upkeep); troop ownership, per-commander capacity, training, garrison, casualties and recovery. Preserve existing source facts; distinguish simulated values.
 ## D03 — combat
