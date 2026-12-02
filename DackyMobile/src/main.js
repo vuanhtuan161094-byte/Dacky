@@ -89,6 +89,7 @@ async function persist(force=false) {
 
 function setView(view, updateHash=true) {
   if (!validViews.has(view)) return;
+  if(view!==activeView&&view==='heroes'){uiState.heroSupportOpen=false;}
   activeView = view;
   if(view!=='world')uiState.mapManagement=null;
   document.body.classList.remove('startup-mode');
