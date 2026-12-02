@@ -70,24 +70,25 @@ function pageNavigation(page,total,pageSize,key,label){
 }
 
 // Existing authored game art, not generic dashboard line icons.
+const navItemArt=(pattern,fallback)=>ITEMS.find(i=>i.mobileImage&&pattern.test(i.name||''))?.mobileImage||fallback;
 const NAV_ART=Object.freeze({
   city:'./assets/art09-buildings/citadel.webp',
   heroes:HEROES.find(h=>h.id==='hero-01')?.mobileImage||'./assets/art09-buildings/manor.webp',
   inventory:'./assets/mobile-source/assets/items/n_item_6214.jpg',
-  army:'./assets/dacky-b14-infantry.webp',
+  army:'./assets/mobile-source/assets/barback/icon-soldier-1010.png',
   world:'./assets/art09-buildings/watch.webp',
   pve:'./assets/art09-buildings/altar.webp',
-  tech:'./assets/art09-buildings/academy.webp',
-  library:'./assets/art09-buildings/government.webp',
-  quests:'./assets/art09-buildings/embassy.webp',
-  events:'./assets/art09-buildings/hostel.webp',
+  tech:'./assets/mobile-source/assets/tech/n_tech_31.jpg',
+  library:navItemArt(/binh pháp|bí kíp|kinh thư/i,'./assets/art09-buildings/government.webp'),
+  quests:navItemArt(/chiếu chỉ|quân lệnh|lệnh bài/i,'./assets/art09-buildings/embassy.webp'),
+  events:navItemArt(/rương|hộp quà/i,'./assets/art09-buildings/hostel.webp'),
   market:'./assets/art09-buildings/market.webp',
-  reports:'./assets/art09-buildings/training.webp',
+  reports:navItemArt(/chiến báo|quân lệnh|thư tín/i,'./assets/art09-buildings/training.webp'),
   settings:'./assets/art09-buildings/workshop.webp'
 });
 const NAV_GROUP={city:'domain',heroes:'domain',inventory:'domain',army:'domain',world:'campaign',pve:'campaign',tech:'campaign',library:'service',quests:'service',events:'service',market:'service',reports:'service',settings:'service'};
 function navMarkup(active) {
-  return NAV.map(([id,glyph,label,description]) => `<button type="button" class="nav-item nav-illustrated ${id === active ? 'active' : ''}" data-nav-group="${NAV_GROUP[id]}" data-view="${id}" title="${esc(label+' · '+description)}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-art"><img src="${esc(assetUrl(NAV_ART[id]))}" alt="" decoding="async"></span><span class="nav-label">${esc(label)}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
+  return NAV.map(([id,glyph,label,description]) => `<button type="button" class="nav-item nav-illustrated ${id === active ? 'active' : ''}" data-nav-group="${NAV_GROUP[id]}" data-view="${id}" title="${esc(description?label+' · '+description:label)}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-art"><img src="${esc(assetUrl(NAV_ART[id]))}" alt="" decoding="async"></span><span class="nav-label">${esc(label)}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
 }
 
 export function renderShell(state, activeView) {
@@ -916,6 +917,7 @@ export function renderScreen(state, activeView, uiState = {}) {
   document.body.classList.toggle('art01-city-mode',activeView==='city'&&!liveBattle);
   document.body.classList.toggle('battle-mode',liveBattle);
   document.body.classList.toggle('b9-mode',activeView==='army'&&!liveBattle);
+  document.body.classList.toggle('hero-view-mode',activeView==='heroes'&&!liveBattle);
   document.body.classList.toggle('r3-focus-mode',['world','inventory'].includes(activeView)&&!liveBattle);
   document.body.classList.toggle('p4-paper-mode',['heroes','events','inventory','army','world','pve','tech','quests','market','reports','settings','library'].includes(activeView)&&!liveBattle);
   document.querySelector('#scene').innerHTML = liveBattle ? battle : battle+screen(state, activeView === 'world' ? uiState : Date.now(), uiState)+(['city','world'].includes(activeView)?'':renderGameplayExpansion(state,activeView,uiState)+(activeView==='quests'?liveEventPanel(state):''));

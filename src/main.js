@@ -158,7 +158,8 @@ async function initialize() {
     renderCurrent();
   } else renderStartup();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').then(reg=>{
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+      reg.update().catch(()=>{});
       if (reg.waiting) showToast('Có bản game mới sẵn sàng sau khi tải lại.');
     }).catch(error=>console.info('PWA offline cache chưa đăng ký:',error.message));
   }

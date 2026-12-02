@@ -1,4 +1,4 @@
-const CACHE = 'dacky-mobile-shell-v6-map02-r841';
+const CACHE = 'dacky-mobile-shell-release-e4dc807f4c91';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest', './src/catalog.js', './src/mobile-source-catalog.js', './src/legacy-quest-catalog.js', './src/legacy-buzhou-catalog.js', './src/legacy-troop-time-catalog.js', './src/legacy-troop-requirement-catalog.js', './src/mobile-effect-rate.js', './src/engine.js',
   './src/source-v4.js', './src/source-v4-visual.js', './src/completion-r4.js', './src/live-source-p1.js', './src/live-product-p2.js', './src/combat/squad-ownership.js', './assets/r3/hog-open-field.webp', './src/store.js', './src/ui.js', './src/map02-renderer.js', './src/territory-r5.js', './src/main.js', './src/visual-art-catalog.js', './src/source-adapter.js', './src/approved-source-data.js', './src/legacy-city-garrison-catalog.js', './src/legacy-elfland-catalog.js',
@@ -11,7 +11,7 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
-    await cache.addAll(SHELL);
+    await cache.addAll(SHELL.map(url=>new Request(url,{cache:'reload'})));
     const manifest=await cache.match('./assets/visual-art-manifest.json');
     const assets=(await manifest.json()).assets.map(asset=>'./'+asset.path);
     for(let i=0;i<assets.length;i+=24)await cache.addAll(assets.slice(i,i+24));
@@ -34,12 +34,18 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request, { ignoreVary: true });
-    if (cached) return cached;
+    const url=new URL(request.url);
+    const scope=new URL(self.registration.scope);
+    const relative=url.pathname.slice(scope.pathname.length);
+    const freshShell=request.mode==='navigate'||relative===''||relative==='index.html'||relative==='build.json'||relative==='styles.css'||relative.startsWith('src/');
+    // Online players must get current code; retain cached files only as offline fallback.
+    if (cached&&!freshShell) return cached;
     try {
-      const response = await fetch(request);
+      const response = await fetch(request,freshShell?{cache:'no-cache'}:undefined);
       if (response.ok) cache.put(request, response.clone());
       return response;
     } catch {
+      if (cached) return cached;
       if (request.mode === 'navigate') {
         return await cache.match(new URL('./index.html', self.location.href).href) || Response.error();
       }
