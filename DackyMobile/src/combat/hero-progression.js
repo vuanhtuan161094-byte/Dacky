@@ -7,7 +7,7 @@ export function sourceRecruitmentDefaults(profile){
 export function sourceGrowth(profile,requestedLevel){
  if(!profile||!Number.isInteger(requestedLevel)||requestedLevel<1||requestedLevel>1000)throw Error('Invalid progression');
  for(const k of ['physical','arcane','strategy','vitality','spirit','baseLevel','root'])if(!Number.isFinite(profile[k])||profile[k]<0)throw Error('Missing source stat '+k);
- const delta=Math.max(0,requestedLevel-profile.baseLevel),factor=1+profile.root/100;
+ const delta=Math.max(0,requestedLevel-profile.baseLevel),factor=(1+profile.root/100)*(profile.growthCoefficient??1)*(1+.10*(profile.ascensionCount??0));
  const rates=profile.occupation==='Giáp sĩ'?[3,1,1,9,4]:profile.occupation==='Đạo sĩ'?[1,3,1,5,8]:[1,1,3,7,6];
  const keys=['physical','arcane','strategy','vitality','spirit'];
  return {requestedLevel,sourceBaseLevel:profile.baseLevel,levelBelowSourceBase:requestedLevel<profile.baseLevel,values:Object.fromEntries(keys.map((k,i)=>[k,Math.round(profile[k]+delta*rates[i]*factor)])),evidence:'MIXED',growthEvidence:'SIMULATED'};
