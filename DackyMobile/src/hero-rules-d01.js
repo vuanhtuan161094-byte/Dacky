@@ -30,3 +30,16 @@ export function heroIdentity(profile,grade=profile?.quality){
  return {coefficient,talent:{id:'talent:'+id,name:(profile?.name||id)+' · '+({attack:'Vũ uy',maxHp:'Kiên thể',defense:'Hộ trận',magic:'Đạo uy',maxMana:'Tụ linh',resistance:'Tĩnh tâm'})[stat],stat,perRank:.02},evidence:'SIMULATED_LOCAL_POLICY'};
 }
 export function recordHeroLevel(h){h.highestLevel=Math.min(300,Math.max(int(h.highestLevel),int(h.level)));return h}
+
+export function recruitmentOffers(state,heroes,now){
+ const day=Math.floor(now/86400000),refresh=state.gameplay?.recruitmentRefresh===day?1:0,seed=String(state.profile?.createdAt??0)+':'+day+':'+refresh;
+ return heroes.filter(h=>h.mobileSourceId&&gradeNumber(h.mobileQuality??h.quality)>=3).map(h=>({id:h.id,score:hash(seed+':'+h.mobileSourceId)})).sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id)).slice(0,8).map(h=>h.id);
+}
+export function recruitmentQuote(state,hero,heroes,now){
+ const grade=gradeNumber(hero?.mobileQuality??hero?.quality),owned=state.heroes.some(h=>h.id===hero?.id),offered=recruitmentOffers(state,heroes,now).includes(hero?.id),tutorial=hero?.id==='hero-02'&&!state.stats?.heroesRecruited;
+ const direct=grade<=2||tutorial,route=direct?'direct':'hostel';
+ const discount=Math.min(.25,(state.levels.hostel||0)*.01)+(offered?.10:0);
+ const gold=Math.ceil((220+(Number(hero?.wisdom)||0)*2)*(1-discount)),jade=grade>=3?2:1;
+ const unlocked=!!hero?.mobileSourceId&&state.levels.altar>=1&&state.levels.manor>=1&&(direct||offered&&state.levels.hostel>=1);
+ return {grade,owned,offered,route,gold,jade,unlocked,available:unlocked&&(owned||state.heroes.length<rosterCapacity(state))&&state.resources.gold>=gold&&state.resources.jade>=jade};
+}
