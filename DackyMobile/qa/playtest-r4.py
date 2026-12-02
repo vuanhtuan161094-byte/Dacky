@@ -179,10 +179,13 @@ def skills(p):
     action(p,'upgradeCombatSkill',lambda s:any(x['level']>1 for x in s['heroes'][0]['combatSkills'].values()))
     action(p,'advanceCombatSkill',lambda s:any(x['advanced'] for x in s['heroes'][0]['combatSkills'].values()))
 def matrix(p):
-    hero_tab(p,'skills')
+    hero_tab(p,'matrix')
     old=len(state(p)['heroes'][0]['matrices'])
-    for d in p.locator('.live-growth details').all():
-        if d.locator('[data-action="useMatrix"]:not([disabled])').count():d.locator('summary').click();break
+    for _ in range(20):
+        if p.locator('[data-live-hero-panel="matrix"] [data-action="useMatrix"]:not([disabled])').count():break
+        nxt=p.locator('[data-live-hero-panel="matrix"] [data-page-key="heroMatrixPage"]').last
+        if nxt.is_disabled():break
+        nxt.click()
     action(p,'useMatrix',lambda s:len(s['heroes'][0]['matrices'])>old)
     assert state(p)['heroes'][0]['activeMatrix']
 def settings(p):
@@ -298,30 +301,31 @@ def run_p2():
         def refresh():
             nav(p,'heroes')
             if not p.locator('.hero-support-drawer').get_attribute('open') and not p.locator('.hero-support-drawer').evaluate('(x)=>x.open'):click(p,'[data-open-hero-support]')
+            if p.locator('.hero-guest > summary').count() and not p.locator('.hero-guest').evaluate('(x)=>x.open'):p.locator('.hero-guest > summary').click()
             tracked(p,'refreshRecruitment')
         def potential():
             hero_tab(p,'growth')
             before=hero().get('potential',{}).get('attack',0)
             action(p,'allocatePotential',lambda s:s['heroes'][0]['potential']['attack']==before+1,'[data-stat="attack"]')
         def repair():
-            hero_tab(p,'stats')
+            hero_tab(p,'gear')
             old=state(p)['resources']['gold']
             action(p,'repairGear',lambda s:s['heroes'][0]['combatDurability']['item-01']==100)
             assert state(p)['resources']['gold']<old
             assert p.locator('[data-action="repairGear"]').first.is_disabled()
         def enhance():
-            hero_tab(p,'stats')
+            hero_tab(p,'gear')
             old=state(p)['resources']['gold']
             tracked(p,'enhanceGear','[data-item="item-01"]')
             assert state(p)['resources']['gold']<old
             assert 'item-01' in hero()['gearEnhancements']
         def star():
-            hero_tab(p,'stats')
+            hero_tab(p,'gear')
             old=state(p)['items'].count('mobile-good-95601')
             action(p,'starUpGear',lambda s:s['heroes'][0]['gearEnhancements']['item-01']['stars']==1,'[data-item="item-01"]')
             assert state(p)['items'].count('mobile-good-95601')==old-1
         def socket():
-            hero_tab(p,'stats')
+            hero_tab(p,'gear')
             select=p.locator('[data-gem-select="'+hero()['id']+':item-01"]')
             select.select_option(meta['gem'])
             old=state(p)['items'].count(meta['gem'])
