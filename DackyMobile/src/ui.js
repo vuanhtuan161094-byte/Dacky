@@ -1,4 +1,4 @@
-import {r11TroopFrame} from './troop-art-r11.js';
+import {hdTroopFrame} from './troop-art-r121.js';
 import {allocateFigures,battleCanvasMarkup} from './battle-canvas.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryView,territoryCapacity,territoryCount,territoryDistance,territoryShrines} from './territory-r5.js';
 import {MAP02_TILES,MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02Terrain,map02NodeArt,map02CellKind} from './map02-renderer.js';
@@ -864,11 +864,9 @@ function fidelityBattlefield({sides,events=[],wall=null,effects=true,enemyLabel=
   const stacks=(counts(row)||[]).map(t=>({troop:troopFor(t.id||t.unitId),count:Math.floor(number(t.count))})).filter(t=>t.troop&&t.count>0);
   const allocation=allocateFigures(stacks,crowd);
   return stacks.map(({troop,count},k)=>{
-   const idle=battleTroopFrame(troop,'stand'),master=battleTroopMaster(troop);
+   const master=battleTroopMaster(troop);
    const role=master.includes('/siege.')?'siege':master.includes('/archer.')?'ranged':master.includes('/cavalry.')?'cavalry':'melee';
-   const artRole=master.includes('/shield.')?'shield':role;
-   const useR11=role!=='siege'&&!master.includes('/mystic.')&&sessionStorage.getItem('dacky-troop-art')!=='source';
-   const frame=state=>useR11?r11TroopFrame(artRole,state,side):battleTroopFrame(troop,state);
+   const frame=state=>hdTroopFrame(master,state,side);
    return {name:troop.name,count,n:allocation[k],role,idle:frame('stand'),run:frame('run'),attack:frame('attack'),hit:frame('injured1')};
   });
  });
@@ -970,7 +968,7 @@ export function showBattleReplay(report, effects, onInteract=()=>{}) {
     root.querySelector('[data-replay-close]').onclick=()=>{onInteract();stop();root.innerHTML='';};
     root.querySelector('[data-replay-back]').onclick=()=>{onInteract();stop();index--;draw();};
     root.querySelector('[data-replay-next]').onclick=()=>{onInteract();if(index<rounds.length-1){index++;draw();}else stop();};
-    root.querySelector('[data-replay-play]').onclick=()=>{onInteract();if(playing){stop();draw();return;}playing=true;draw();timer=setInterval(()=>{if(index>=rounds.length-1){stop();draw();return;}index++;draw();},Math.max(350,1100/speed));};
+    root.querySelector('[data-replay-play]').onclick=()=>{onInteract();if(playing){stop();draw();return;}playing=true;draw();timer=setInterval(()=>{if(index>=rounds.length-1){stop();draw();return;}index++;draw();},Math.max(400,1550/speed));};
     root.querySelector('[data-replay-speed]').onclick=()=>{onInteract();speed=speed===1?2:speed===2?4:1;const stage=root.querySelector('.battle-theater');stage.style.setProperty('--battle-speed',speed);root.querySelector('[data-replay-speed]').textContent=`${speed}× tốc độ`;if(playing){stop();root.querySelector('[data-replay-play]').click();}};
   }
   draw();
