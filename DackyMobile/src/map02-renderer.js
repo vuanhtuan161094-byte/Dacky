@@ -70,7 +70,7 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
  const levelColor=n=>n===0?'#f0eee3':n<=3?'#a9d887':n<=7?'#ffdb76':'#ffab64';
  for(let r=-1;r<=ROWS;r++)for(let col=-1;col<=COLS;col++){
   const p=map02CellCenter(col,r),a=hash(col,r,11),b=hash(col,r,23),site=getSite?.(col,r),kind=site?.mapTerrain||map02CellKind(col,r,nodes);
-  const patch=(Math.sin(col*.29+row*.08)+Math.cos(row*.19-col*.12)+2)/4;
+  const patch=(Math.sin(col*.29+r*.08)+Math.cos(r*.19-col*.12)+2)/4;
   const tint=Math.min(grass.length-1,Math.floor((patch*.78+a*.22)*grass.length));
   const g=kind==='water'?(ground.find(t=>t.index===6)||grass[0]):grass[tint];
   base.push(use(g,p.x-TW/2-1,p.y-TH/2-1));

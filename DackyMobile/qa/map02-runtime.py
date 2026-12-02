@@ -14,7 +14,7 @@ def open_map(page,url):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get("CHROME_BIN","/usr/bin/google-chrome"),args=["--no-sandbox"])
     page=browser.new_page(viewport={"width":1280,"height":720},device_scale_factor=1)
-    errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+    errors=[];page.on("pageerror",lambda e:(errors.append(str(e)),print("PAGE ERROR:",e,flush=True)))
     open_map(page,"http://127.0.0.1:4173/")
     nodes=page.locator('.map02-active [data-action="selectNode"]')
     assert nodes.count()==120
@@ -172,6 +172,7 @@ with sync_playwright() as p:
     cp.locator('#territory-count').fill("10")
     cp.locator('[data-action="territoryGarrison"]').click()
     cp.wait_for_function("document.querySelector('.map02-empty-info')?.innerText.includes('Đồn trú: 10 quân')")
+    assert cp.locator('[data-owned-cell="'+land_id+'"] .map02-garrison-flag').count()==1
     cp.screenshot(path=str(out/"11-territory-garrison.png"))
     cp.locator('[data-action="mapManageLand"]').first.click()
     assert cp.locator('.map02-land-row').count()==1

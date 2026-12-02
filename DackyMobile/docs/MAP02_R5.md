@@ -21,3 +21,6 @@ Alpha-trim four source city images during the existing asset pipeline, with mode
 
 ## R9 — readable world map
 Smooth ground texture patches and 2px overlap; terrain, named anchors, reserved campus cells and persistent ownership unchanged. Default map hides ordinary cell level labels; grid mode reveals all levels and diamonds. City labels are assigned priority slots to reduce collisions; all names remain accessible on hover/selection and in the inspector. Existing terrain resource sprites retained. Capital/shrine ledger focus routes to correct cell. Web runtime review, no combat changes or main merge. Visual review pending actual capture.
+
+## R10 / R11 integration candidate
+R9 fixed undefined row in terrain tint loop. March marker uses dominant actual troop family, real travel clock and displayed troop count; owned cells with garrison show count badge. No new ownership or combat rules. R12.3 Canvas transplanted into shared battle function, exact reviewed renderer and required art copied by Git blob SHA; preserve all newer MAP02 functions and save state. Cavalry remains intact HD still with Canvas motion, infantry curated atlas. CI runs map and combat on same integration revision. No main merge. Acceptance pending runtime evidence.
