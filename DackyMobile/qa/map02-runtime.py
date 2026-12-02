@@ -196,6 +196,7 @@ with sync_playwright() as p:
     cp.reload(wait_until="domcontentloaded");cp.locator('#primary-nav [data-view="world"]').click();ready(cp)
     assert cp.locator('[data-owned-cell="'+land_id+'"]').count()==1
     capctx.close()
+    page.locator('#primary-nav [data-view="world"]').click();ready(page)
     report={"sourceTiles":page.locator(".map02-ground defs image").count(),"cells":page.locator(".map02-ground use").count(),"nodes":nodes.count(),"errors":errors,"raidReport":True,"marchCount":count,"captureReport":True,"captureUI":True,"garrisonUI":True,"captureReload":True,"captureFixture":"30000 reserve troops; player issued capture via real UI","capturedCell":land_id}
     (out/"audit.json").write_text(json.dumps(report,indent=2))
     assert report["sourceTiles"]>0 and report["cells"]>0 and not errors,report
