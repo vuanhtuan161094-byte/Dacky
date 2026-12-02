@@ -300,7 +300,7 @@ def run_p2():
             assert s['resources']['gold']<gold and s['resources']['jade']<jade
         def refresh():
             nav(p,'heroes')
-            if not p.locator('.hero-support-drawer').get_attribute('open') and not p.locator('.hero-support-drawer').evaluate('(x)=>x.open'):click(p,'[data-open-hero-support]')
+            if not p.locator('.hero-support-drawer[open]').count():click(p,'[data-open-hero-support]')
             if p.locator('.hero-guest > summary').count() and not p.locator('.hero-guest').evaluate('(x)=>x.open'):p.locator('.hero-guest > summary').click()
             tracked(p,'refreshRecruitment')
         def potential():
