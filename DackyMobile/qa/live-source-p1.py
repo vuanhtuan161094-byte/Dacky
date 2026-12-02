@@ -10,6 +10,9 @@ with sync_playwright() as p:
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=60000)
         page.locator('[data-form="new-game"] button').click(timeout=60000)
+        assert page.locator('#primary-nav .nav-illustrated').count()==13
+        assert page.locator('#primary-nav .nav-art img').evaluate_all("(imgs)=>Promise.all(imgs.map(i=>i.decode().then(()=>i.naturalWidth>0,()=>false))).then(a=>a.every(Boolean))")
+        assert page.locator('#primary-nav').evaluate("(nav)=>nav.scrollWidth<=nav.clientWidth+2")
         page.locator('#primary-nav [data-view="heroes"]').click()
         for key in ('stats','growth','gear','skills','matrix','formation','titles'):
             page.locator('[data-live-hero-tab="'+key+'"]').click()
@@ -27,9 +30,9 @@ with sync_playwright() as p:
         geometry=page.evaluate("""()=>{const grid=document.querySelector('.hero-recruit-grid'),card=grid.querySelector('.hero-recruit-card'),img=card.querySelector('img'),window=document.querySelector('.hero-recruit-window');const g=grid.getBoundingClientRect(),c=card.getBoundingClientRect(),a=img.getBoundingClientRect(),w=window.getBoundingClientRect();return {gridHeight:g.height,windowHeight:w.height,cardWidth:c.width,artWidth:a.width,artHeight:a.height,cardHeight:c.height,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length}}""")
         assert geometry['columns']==4,geometry
         assert geometry['gridHeight']>geometry['windowHeight']*.45,geometry
-        assert geometry['artWidth']>geometry['cardWidth']*.85,geometry
-        assert geometry['artHeight']>=geometry['cardHeight']*.95,geometry
-        assert page.locator('.hero-recruit-art').first.evaluate('(img)=>getComputedStyle(img).objectFit')=='cover'
+        assert geometry['cardWidth']*.38<geometry['artWidth']<geometry['cardWidth']*.60,geometry
+        assert geometry['artHeight']>=geometry['cardHeight']*.85,geometry
+        assert page.locator('.hero-recruit-art').first.evaluate('(img)=>getComputedStyle(img).objectFit')=='contain'
         page.screenshot(path=str(out/(label+'-hero-recruit.png')))
         page.locator('#hero-recruit-query').fill('khong-co-ten-kiem-thu')
         page.locator('[data-hero-recruit-search]').click()
