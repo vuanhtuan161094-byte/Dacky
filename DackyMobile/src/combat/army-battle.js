@@ -83,7 +83,24 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    const c=commands[i];inputs[i].artifactId=Object.hasOwn(c,'artifactId')?c.artifactId:chooseArmyArtifact(index,inputs[i],inputs[1-i],cfg);
    if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i])inputs[i].artifactId=null;
   }
-  const prep=resolveArtifactRound({index,sides:inputs,round,policy:cfg});
+  let prep=resolveArtifactRound({index,sides:inputs,round,policy:cfg});
+  // D01: two simultaneous cast slots, resolved in order. Cancellation is slot-local.
+  // Only a distinct equipped artifact may use slot two; actual remaining mana is used.
+  if(cfg.artifactCastsPerRound===2){
+   const second=inputs.map((input,i)=>({...input,...prep.sides[i],artifactId:null}));
+   for(let i=0;i<2;i++){
+    const c=commands[i],u=second[i],first=inputs[i].artifactId;
+    if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]||!u.vitality||!u.troops||u.flags.spellSuppressed||u.flags.dispelSpells)continue;
+    const available=(u.equippedArtifactIds||[]).filter(id=>String(id)!==String(first));
+    if(Object.hasOwn(c,'artifactId2'))u.artifactId=available.includes(String(c.artifactId2))?String(c.artifactId2):null;
+    else if(!Object.hasOwn(c,'artifactId'))u.artifactId=chooseArmyArtifact(index,{...u,equippedArtifactIds:available},second[1-i],cfg);
+   }
+   if(second.some(u=>u.artifactId)){
+    const next=resolveArtifactRound({index,sides:second,round,policy:cfg});
+    const combined=next.sides.map((u,i)=>{const p=prep.sides[i],flags={...p.flags,...u.flags};for(const k of Object.keys(p.flags))if(typeof p.flags[k]==='boolean')flags[k]=p.flags[k]||u.flags[k];flags.sealedPassives=[...new Set([...p.flags.sealedPassives,...u.flags.sealedPassives])];return {...u,modifiers:Object.fromEntries(['attack','defense'].map(k=>[k,clamp(p.modifiers[k]+u.modifiers[k],cfg.modifierMin??-.95,cfg.modifierMax??3)])),flags};});
+    prep={...next,sides:combined,events:[...prep.events.map(e=>({...e,castSlot:1})),...next.events.map(e=>({...e,castSlot:2}))].map((e,j)=>({...e,seq:j+1}))};
+   }
+  }
   army=army.map((s,i)=>({...s,...prep.sides[i],stacks:allocateTroopDelta(s.stacks,prep.sides[i].troops-sum(s.stacks))}));
   if(cfg.enableTacticsV10){
    const challenger=commands.findIndex((c,i)=>c.challenge&&!challengeUsed[i]);
