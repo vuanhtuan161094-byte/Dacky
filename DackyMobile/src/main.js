@@ -170,7 +170,7 @@ document.body.addEventListener('click', async event => {
   if(cityDragSuppress&&event.target.closest('.art01-camera')){event.preventDefault();return;}
   if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;}
   const heroSupportSummary=event.target.closest('.hero-support-drawer > summary');
-  if(heroSupportSummary)uiState.heroSupportOpen=!heroSupportSummary.parentElement.open;
+  if(heroSupportSummary){event.preventDefault();uiState.heroSupportOpen=false;renderCurrent();return;}
   const countButton=event.target.closest('[data-army-count]');if(countButton){const input=document.querySelector('#train-count'),id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,site=document.querySelector('#train-barracks')?.value;if(input&&id&&game){const q=quoteTrainingOrder(game,id,1,site||null),next=countButton.dataset.armyCount==='max'?(q?.maxCount||0):(Number(input.value)||0)+(countButton.dataset.armyCount==='plus'?1:-1);input.value=String(Math.max(0,Math.min(500,next)));refreshArmyQuote();playChime();}return;}
   const armyTab=event.target.closest('[data-army-tab]');if(armyTab){uiState.armyTab=armyTab.dataset.armyTab;uiState.armyPage=0;if(uiState.armyTab==='train'){uiState.armyFamily='all';uiState.armySelected=null;}playChime();renderCurrent();return;}
   const armyFamily=event.target.closest('[data-army-family]');if(armyFamily){uiState.armyFamily=armyFamily.dataset.armyFamily;uiState.armyPage=0;uiState.armySelected=armyFamily.dataset.armyFirstUnit||null;playChime();renderCurrent();document.querySelector('[data-army-unit][aria-pressed="true"]')?.focus({preventScroll:true});return;}
@@ -194,9 +194,10 @@ document.body.addEventListener('click', async event => {
   const heroTabChoice=event.target.closest('[data-live-hero-tab]');
   if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;renderCurrent();return;}
   const heroChoice=event.target.closest('[data-select-hero]');
-  if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;renderCurrent();return;}
+  if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroTitlePage'])uiState[key]=0;renderCurrent();return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
-  if(recruitPane){uiState.heroSupportOpen=true;const pane=document.querySelector('.hero-support-drawer');if(pane){pane.open=true;pane.scrollIntoView({behavior:'smooth',block:'start'});}return;}
+  if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
+  if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
   const battleChoice=event.target.closest('[data-battle-choice]');
   if(battleChoice){
     const root=battleChoice.closest('.battle-theater'),kind=battleChoice.dataset.battleChoice,value=battleChoice.dataset.value;
@@ -216,7 +217,7 @@ document.body.addEventListener('click', async event => {
   switch(action) {
     case 'catalogPage': {
       const key=button.dataset.pageKey;
-      if(['heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
+      if(['heroRosterPage','heroGearPage','heroMatrixPage','heroTitlePage','heroTroopPage','heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
       return;
     }
     case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
@@ -280,7 +281,7 @@ document.body.addEventListener('click', async event => {
     case 'selectWarGate':return perform(action,{gate:Number(button.dataset.gate)});
     case 'registerStronghold':case 'claimSourceWar':case 'claimStronghold':return perform(action,{});
     case 'marchSourceEvent':{const plan=game.heroes.some(h=>h.assigned&&Object.values(h.sourceSquad||{}).some(n=>n>0));const unit=Object.keys(game.army).find(k=>game.army[k]>0);return perform('march',{nodeId:button.dataset.node,sourceEvent:{kind:button.dataset.eventKind,index:Number(button.dataset.eventIndex)},sourceOwned:plan,troopId:unit,count:Math.min(1000,game.army[unit]||0),combatMode:'squad-auto'});}
-    case 'claimHeroTitle':return perform(action,{heroId:document.querySelector('[data-v4-title-hero]')?.value,titleId:button.dataset.title});
+    case 'claimHeroTitle':return perform(action,{heroId:button.dataset.hero||document.querySelector('[data-v4-title-hero]')?.value,titleId:button.dataset.title});
     case 'unequipArtifact':return perform(action,{heroId:button.dataset.hero,slot:button.dataset.slot});
     case 'setSourceTroops':return perform(action,{heroId:button.dataset.hero,troopId:button.dataset.troop,count:Number(document.querySelector('[data-source-troop="'+button.dataset.hero+':'+button.dataset.troop+'"]')?.value)});
     case 'marchOwned':return perform('march',{nodeId:button.dataset.node,sourceOwned:true,combatMode:document.querySelector('#combat-mode')?.value==='squad'?'squad':'squad-auto'});
