@@ -26,7 +26,13 @@ with sync_playwright() as p:
     assert page.locator('.map02-edge-zone').count()==1
     for kind in ('flat','veld','forest','hill','mount','lake','bog'):
         assert page.locator('.map02-cell-level[data-terrain="'+kind+'"]').count()>0
+    assert page.locator(".map02-active").get_attribute("data-show-levels")=="no"
     page.screenshot(path=str(out/"01-world.png"))
+    page.locator('[data-action="mapGrid"]').click()
+    assert page.locator(".map02-active").get_attribute("data-show-levels")=="yes"
+    page.screenshot(path=str(out/"20-grid-levels.png"))
+    page.locator('[data-action="mapGrid"]').click()
+    assert page.locator(".map02-active").get_attribute("data-show-levels")=="no"
     page.locator('[data-action="mapLandKind"][data-kind="mount"]').click()
     page.locator('#map-land-level').select_option('3')
     page.locator('[data-action="mapFindLand"]').click()

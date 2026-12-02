@@ -18,3 +18,6 @@ Design tokens derived from B16 barracks (`#443126`, `#251b16`, `#9d7d54`, `#ffdf
 
 ## R8.3 city hierarchy
 Alpha-trim four source city images during the existing asset pipeline, with modest color/contrast correction. City art stays inside its original footprint, visual height varies by rank, capital uses a distinct own-side flag and nameplate, NPC towns use red flags. Preserve source city identity and coordinates. This is enhancement of existing architecture, not newly rendered architecture. QA checks source normalized asset and capital/town hierarchy.
+
+## R9 — readable world map
+Smooth ground texture patches and 2px overlap; terrain, named anchors, reserved campus cells and persistent ownership unchanged. Default map hides ordinary cell level labels; grid mode reveals all levels and diamonds. City labels are assigned priority slots to reduce collisions; all names remain accessible on hover/selection and in the inspector. Existing terrain resource sprites retained. Capital/shrine ledger focus routes to correct cell. Web runtime review, no combat changes or main merge. Visual review pending actual capture.

@@ -59,7 +59,7 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
  if(!tiles.length)return '';
  const W=MAP02_WORLD.width,H=MAP02_WORLD.height,season=map02Season(),pool=tiles.filter(t=>t.season===season||t.season==='all'),ground=pool.filter(t=>t.role==='ground'),grass=ground.filter(t=>t.index<6),surface=pool.filter(t=>t.role==='surface');
  if(!grass.length)return '';
- const size=t=>t.role==='ground'?[TW+1,TH+1]:t.role.startsWith('object-')?[TW,TH]:[TW*t.width/128,TW*t.height/128];
+ const size=t=>t.role==='ground'?[TW+2,TH+2]:t.role.startsWith('object-')?[TW,TH]:[TW*t.width/128,TW*t.height/128];
  const key=t=>'map02-'+t.role+'-'+t.index;
  const defs=pool.map(t=>{const [w,h]=size(t);return '<image id="'+key(t)+'" href="'+url(t.path)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>'}).join('');
  const use=(t,x,y,attrs='')=>t?'<use href="#'+key(t)+'" x="'+x+'" y="'+y+'" '+attrs+'/>':'';
@@ -70,14 +70,16 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
  const levelColor=n=>n===0?'#f0eee3':n<=3?'#a9d887':n<=7?'#ffdb76':'#ffab64';
  for(let r=-1;r<=ROWS;r++)for(let col=-1;col<=COLS;col++){
   const p=map02CellCenter(col,r),a=hash(col,r,11),b=hash(col,r,23),site=getSite?.(col,r),kind=site?.mapTerrain||map02CellKind(col,r,nodes);
-  const g=kind==='water'?(ground.find(t=>t.index===6)||grass[0]):grass[Math.floor(a*grass.length)];
-  base.push(use(g,p.x-TW/2-.5,p.y-TH/2-.5));
-  if(kind!=='water'&&surface.length&&b<.20){const t=surface[Math.floor(hash(Math.floor(col/3),Math.floor(r/5),51)*surface.length)];const [w,h]=size(t);detail.push(use(t,p.x-w/2,p.y-h/2,'opacity=".35"'));}
+  const patch=(Math.sin(col*.29+row*.08)+Math.cos(row*.19-col*.12)+2)/4;
+  const tint=Math.min(grass.length-1,Math.floor((patch*.78+a*.22)*grass.length));
+  const g=kind==='water'?(ground.find(t=>t.index===6)||grass[0]):grass[tint];
+  base.push(use(g,p.x-TW/2-1,p.y-TH/2-1));
+  if(kind!=='water'&&surface.length&&b<.12){const t=surface[Math.floor(hash(Math.floor(col/3),Math.floor(r/5),51)*surface.length)];const [w,h]=size(t);detail.push(use(t,p.x-w/2,p.y-h/2,'opacity=".35"'));}
   if(!site||site.capital||site.landmarkReserved||site.specialMountain||occupied.has(col+','+r))continue;
   const t=art.get(kind==='water'?'lake':kind);
   if(t&&kind!=='veld')objects.push(use(t,p.x-TW/2,p.y-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"'));
   const n=site.level??0;
-  labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="16" font-weight="800">'+n+'</text>');
+  labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="13" font-weight="700">'+n+'</text>');
  }
  return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+edge+'<rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
 }

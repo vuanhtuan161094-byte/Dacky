@@ -2602,3 +2602,33 @@ body.hud-ready:has(.map02-r4) #scene{min-height:0;overflow:hidden}
 .r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map02-city-standard{bottom:14px}
 .r3-world.map02-r4 .map02-active .map02-city-site:not([data-city-tier="capital"]) .map-node-name{bottom:-8px}
 .r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map02-node-foot{background:radial-gradient(ellipse at center,#79965244,#3f613a22 60%,transparent 76%)}
+
+/* MAP02 R9 — clean strategic world. Preserve all canonical hit targets. */
+.r3-world.map02-r4 .map02-active[data-show-levels="no"] .map02-resource-levels{opacity:0;pointer-events:none}
+.r3-world.map02-r4 .map02-active[data-show-levels="yes"] .map02-resource-levels{opacity:.92;pointer-events:none}
+.r3-world.map02-r4 .map02-active .map02-resource-objects{pointer-events:none}
+.r3-world.map02-r4 .map02-active .map02-campus-cell{background:radial-gradient(ellipse,#8b85572b,#77704412 68%,transparent)}
+.r3-world.map02-r4 .map02-active .map02-campus-cell:hover{background:#d6c48b66}
+.r3-world.map02-r4 .map02-active .map02-anchored:not(.map02-city-site):not(.selected):not(:hover) .map-node-name{display:none}
+.r3-world.map02-r4 .map02-active[data-show-levels="no"] .map02-anchored:not(.map02-city-site):not(.selected):not(:hover) .map02-node-level{display:none}
+.r3-world.map02-r4 .map02-active .map02-anchored .map-node-name{max-width:180px}
+.r3-world.map02-r4 .map02-active .map02-city-site .map-node-name{
+ left:calc(50% + var(--label-x,0px));bottom:calc(-13px - var(--label-y,0px));
+ opacity:var(--label-visible,1);font-size:13px;line-height:1.12;padding:3px 8px;
+ background:linear-gradient(#4e3929ee,#2a2119ee);border-color:#b49a68;
+}
+.r3-world.map02-r4 .map02-active .map02-city-site.selected .map-node-name,
+.r3-world.map02-r4 .map02-active .map02-city-site:hover .map-node-name{opacity:1}
+.r3-world.map02-r4 .map02-active .map02-city-site[data-city-tier="capital"] .map-node-name{
+ bottom:calc(-23px - var(--label-y,0px));background:linear-gradient(#34564a,#213a31);
+ border-color:#e2c68d;font-size:14px
+}
+.r3-world.map02-r4 .map02-active .map02-city-site .map02-node-level{right:1px;bottom:9px;font-size:11px}
+.r3-world.map02-r4 .map02-active .map02-anchored.selected .map02-node-foot,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover .map02-node-foot{background:#d9bd7450}
+.r3-world.map02-r4 .map02-active .map02-anchored.selected .map02-node-foot::after,
+.r3-world.map02-r4 .map02-active .map02-anchored:hover .map02-node-foot::after{background:#76653a30}
+.map02-r4 .map02-terrain-dock{gap:4px;padding:4px 6px}
+.map02-r4 .map02-terrain-dock .map02-type-art{width:40px;height:30px}
+.map02-r4 .map02-terrain-dock .map02-type-art img{max-width:38px;max-height:27px}
+.map02-r4 .map02-terrain-dock .map02-type{min-width:48px}
