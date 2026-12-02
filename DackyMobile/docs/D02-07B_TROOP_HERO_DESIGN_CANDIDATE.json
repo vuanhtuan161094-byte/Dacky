@@ -1,0 +1,6215 @@
+{
+  "status": "DESIGN_CANDIDATE_NOT_RUNTIME",
+  "source": "5d78c226cb",
+  "notes": [
+    "Special definition candidate: Heavenly, Yin-Yang and Imperial Guard only; combat HP/attack/defense constrained to 150–200% ordinary baseline; speed/carry retained. Food 130% ordinary candidate. Costs pending economic baseline. Hero assignments are provisional, not individually verified."
+  ],
+  "troops": [
+    {
+      "id": "1001",
+      "name": "Đao Thuẫn Binh",
+      "family": "Đao thuẫn",
+      "section": "Đao thuẫn · Thường",
+      "population": 2,
+      "source": {
+        "Máu": 25,
+        "Công": 12,
+        "Thủ": 15,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 2
+      },
+      "proposed": {
+        "Máu": 25,
+        "Công": 12,
+        "Thủ": 15,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 2
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+52%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+21%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−15%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1000",
+      "name": "Trường Kích Binh",
+      "family": "Trường kích",
+      "section": "Trường kích · Thường",
+      "population": 1,
+      "source": {
+        "Máu": 15,
+        "Công": 10,
+        "Thủ": 5,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "proposed": {
+        "Máu": 15,
+        "Công": 10,
+        "Thủ": 5,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "sourceCounters": [
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "+27%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−17%"
+        ],
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "−18%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1002",
+      "name": "Cung Tiễn Binh",
+      "family": "Cung tiễn",
+      "section": "Cung tiễn · Thường",
+      "population": 2,
+      "source": {
+        "Máu": 10,
+        "Công": 35,
+        "Thủ": 5,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 2
+      },
+      "proposed": {
+        "Máu": 10,
+        "Công": 35,
+        "Thủ": 5,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 2
+      },
+      "sourceCounters": [
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+22%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−34%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−56%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1003",
+      "name": "Kỵ Binh",
+      "family": "Kỵ binh",
+      "section": "Kỵ binh · Thường",
+      "population": 5,
+      "source": {
+        "Máu": 35,
+        "Công": 30,
+        "Thủ": 25,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 35,
+        "Công": 30,
+        "Thủ": 25,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 3
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+126%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "+18%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "−22%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1011",
+      "name": "Yêu Tộc Đao Thuẫn Binh",
+      "family": "Đao thuẫn",
+      "section": "Đao thuẫn · Yêu tộc",
+      "population": 2,
+      "source": {
+        "Máu": 27,
+        "Công": 14,
+        "Thủ": 20,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 27,
+        "Công": 14,
+        "Thủ": 20,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+52%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+21%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−15%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1051",
+      "name": "Âm Dương Đao",
+      "family": "Đao thuẫn",
+      "section": "Đao thuẫn · Yêu tộc",
+      "population": 2,
+      "source": {
+        "Máu": 75,
+        "Công": 32,
+        "Thủ": 100,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 50,
+        "Công": 24,
+        "Thủ": 30,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 2.6
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+52%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+21%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−15%"
+        ],
+        [
+          "Âm Dương Cung",
+          "−27%"
+        ],
+        [
+          "Âm Dương Kỵ",
+          "−27%"
+        ],
+        [
+          "Âm Dương Thương",
+          "−40%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1010",
+      "name": "Yêu Tộc Trường Kích Binh",
+      "family": "Trường kích",
+      "section": "Trường kích · Yêu tộc",
+      "population": 1,
+      "source": {
+        "Máu": 17,
+        "Công": 10,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "proposed": {
+        "Máu": 17,
+        "Công": 10,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "sourceCounters": [
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "+27%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−17%"
+        ],
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "−18%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1050",
+      "name": "Âm Dương Thương",
+      "family": "Trường kích",
+      "section": "Trường kích · Yêu tộc",
+      "population": 1,
+      "source": {
+        "Máu": 40,
+        "Công": 30,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "proposed": {
+        "Máu": 30,
+        "Công": 20,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1.3
+      },
+      "sourceCounters": [
+        [
+          "Thiên Đình Đao, Âm Dương Đao",
+          "+67%"
+        ],
+        [
+          "Thiên Đình Cung",
+          "+67%"
+        ],
+        [
+          "Thiên Đình Kỵ",
+          "+67%"
+        ],
+        [
+          "Cấm Vệ Quân",
+          "+22%"
+        ],
+        [
+          "Tiên Tộc Đao Thuẫn Binh",
+          "+12%"
+        ],
+        [
+          "Tiên Tộc Cung Tiễn Binh",
+          "+12%"
+        ],
+        [
+          "Tiên Tộc Kỵ Binh",
+          "−21%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1012",
+      "name": "Yêu Tộc Cung Tiễn Binh",
+      "family": "Cung tiễn",
+      "section": "Cung tiễn · Yêu tộc",
+      "population": 2,
+      "source": {
+        "Máu": 12,
+        "Công": 35,
+        "Thủ": 8,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 12,
+        "Công": 35,
+        "Thủ": 8,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "sourceCounters": [
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+22%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−34%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−56%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1052",
+      "name": "Âm Dương Cung",
+      "family": "Cung tiễn",
+      "section": "Cung tiễn · Yêu tộc",
+      "population": 2,
+      "source": {
+        "Máu": 30,
+        "Công": 70,
+        "Thủ": 10,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 20,
+        "Công": 70,
+        "Thủ": 10,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 2.6
+      },
+      "sourceCounters": [
+        [
+          "Thiên Đình Đao, Âm Dương Đao",
+          "+37%"
+        ],
+        [
+          "Thiên Đình Thương",
+          "+37%"
+        ],
+        [
+          "Thiên Đình Kỵ",
+          "+24%"
+        ],
+        [
+          "Tiên Tộc Đao Thuẫn Binh",
+          "+12%"
+        ],
+        [
+          "Tiên Tộc Trường Kích Binh",
+          "+12%"
+        ],
+        [
+          "Cấm Vệ Quân",
+          "−10%"
+        ],
+        [
+          "Tiên Tộc Kỵ Binh",
+          "−68%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1013",
+      "name": "Yêu Tộc Kỵ Binh",
+      "family": "Kỵ binh",
+      "section": "Kỵ binh · Yêu tộc",
+      "population": 5,
+      "source": {
+        "Máu": 37,
+        "Công": 33,
+        "Thủ": 32,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "proposed": {
+        "Máu": 37,
+        "Công": 33,
+        "Thủ": 32,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+126%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "+18%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "−22%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1053",
+      "name": "Âm Dương Kỵ",
+      "family": "Kỵ binh",
+      "section": "Kỵ binh · Yêu tộc",
+      "population": 5,
+      "source": {
+        "Máu": 90,
+        "Công": 72,
+        "Thủ": 50,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "proposed": {
+        "Máu": 70,
+        "Công": 60,
+        "Thủ": 50,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 3.9
+      },
+      "sourceCounters": [
+        [
+          "Thiên Đình Đao, Âm Dương Đao",
+          "+37%"
+        ],
+        [
+          "Thiên Đình Thương",
+          "+37%"
+        ],
+        [
+          "Thiên Đình Cung",
+          "+37%"
+        ],
+        [
+          "Tiên Tộc Đao Thuẫn Binh",
+          "+12%"
+        ],
+        [
+          "Tiên Tộc Trường Kích Binh",
+          "+12%"
+        ],
+        [
+          "Tiên Tộc Cung Tiễn Binh",
+          "+12%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1063",
+      "name": "Cấm Vệ Quân",
+      "family": "Kỵ binh",
+      "section": "Kỵ binh · Yêu tộc",
+      "population": 5,
+      "source": {
+        "Máu": 63,
+        "Công": 36,
+        "Thủ": 66,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "proposed": {
+        "Máu": 63,
+        "Công": 45,
+        "Thủ": 50,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 3.9
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+126%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "+18%"
+        ],
+        [
+          "Âm Dương Cung",
+          "+11%"
+        ],
+        [
+          "Âm Dương Thương",
+          "−18%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "−22%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1031",
+      "name": "Tiên Tộc Đao Thuẫn Binh",
+      "family": "Đao thuẫn",
+      "section": "Đao thuẫn · Tiên tộc",
+      "population": 2,
+      "source": {
+        "Máu": 27,
+        "Công": 14,
+        "Thủ": 20,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 27,
+        "Công": 14,
+        "Thủ": 20,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+52%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+21%"
+        ],
+        [
+          "Âm Dương Thương",
+          "−11%"
+        ],
+        [
+          "Âm Dương Cung",
+          "−11%"
+        ],
+        [
+          "Âm Dương Kỵ",
+          "−11%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−15%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1030",
+      "name": "Tiên Tộc Trường Kích Binh",
+      "family": "Trường kích",
+      "section": "Trường kích · Tiên tộc",
+      "population": 1,
+      "source": {
+        "Máu": 17,
+        "Công": 12,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "proposed": {
+        "Máu": 17,
+        "Công": 12,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "sourceCounters": [
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "+27%"
+        ],
+        [
+          "Âm Dương Cung",
+          "−11%"
+        ],
+        [
+          "Âm Dương Kỵ",
+          "−11%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−17%"
+        ],
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "−18%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1032",
+      "name": "Tiên Tộc Cung Tiễn Binh",
+      "family": "Cung tiễn",
+      "section": "Cung tiễn · Tiên tộc",
+      "population": 2,
+      "source": {
+        "Máu": 15,
+        "Công": 40,
+        "Thủ": 8,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 15,
+        "Công": 40,
+        "Thủ": 8,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "sourceCounters": [
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+22%"
+        ],
+        [
+          "Âm Dương Thương",
+          "−11%"
+        ],
+        [
+          "Âm Dương Kỵ",
+          "−11%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−34%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−56%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1033",
+      "name": "Tiên Tộc Kỵ Binh",
+      "family": "Kỵ binh",
+      "section": "Kỵ binh · Tiên tộc",
+      "population": 5,
+      "source": {
+        "Máu": 37,
+        "Công": 36,
+        "Thủ": 32,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "proposed": {
+        "Máu": 37,
+        "Công": 36,
+        "Thủ": 32,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "sourceCounters": [
+        [
+          "Âm Dương Cung",
+          "+216%"
+        ],
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+126%"
+        ],
+        [
+          "Âm Dương Thương",
+          "+26%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "+18%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "−22%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1021",
+      "name": "Man Tộc Đao Thuẫn Binh",
+      "family": "Đao thuẫn",
+      "section": "Đao thuẫn · Man tộc",
+      "population": 2,
+      "source": {
+        "Máu": 27,
+        "Công": 14,
+        "Thủ": 15,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 27,
+        "Công": 14,
+        "Thủ": 15,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+52%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+21%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−15%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1020",
+      "name": "Man Tộc Trường Kích Binh",
+      "family": "Trường kích",
+      "section": "Trường kích · Man tộc",
+      "population": 1,
+      "source": {
+        "Máu": 17,
+        "Công": 12,
+        "Thủ": 5,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "proposed": {
+        "Máu": 17,
+        "Công": 12,
+        "Thủ": 5,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "sourceCounters": [
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "+27%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−17%"
+        ],
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "−18%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1022",
+      "name": "Man Tộc Cung Tiễn Binh",
+      "family": "Cung tiễn",
+      "section": "Cung tiễn · Man tộc",
+      "population": 2,
+      "source": {
+        "Máu": 12,
+        "Công": 38,
+        "Thủ": 5,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 12,
+        "Công": 38,
+        "Thủ": 5,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "sourceCounters": [
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+22%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−34%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−56%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1023",
+      "name": "Man Tộc Kỵ Binh",
+      "family": "Kỵ binh",
+      "section": "Kỵ binh · Man tộc",
+      "population": 5,
+      "source": {
+        "Máu": 37,
+        "Công": 33,
+        "Thủ": 25,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "proposed": {
+        "Máu": 37,
+        "Công": 33,
+        "Thủ": 25,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+126%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "+18%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "−22%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1041",
+      "name": "Thiên Đình Đao",
+      "family": "Đao thuẫn",
+      "section": "Đao thuẫn · Thiên đình",
+      "population": 2,
+      "source": {
+        "Máu": 75,
+        "Công": 16,
+        "Thủ": 100,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 50,
+        "Công": 18,
+        "Thủ": 30,
+        "Tốc": 70,
+        "Tải": 30,
+        "Lương": 2.6
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+52%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+21%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−15%"
+        ],
+        [
+          "Âm Dương Cung",
+          "−27%"
+        ],
+        [
+          "Âm Dương Kỵ",
+          "−27%"
+        ],
+        [
+          "Âm Dương Thương",
+          "−40%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1040",
+      "name": "Thiên Đình Thương",
+      "family": "Trường kích",
+      "section": "Trường kích · Thiên đình",
+      "population": 1,
+      "source": {
+        "Máu": 40,
+        "Công": 15,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1
+      },
+      "proposed": {
+        "Máu": 30,
+        "Công": 15,
+        "Thủ": 8,
+        "Tốc": 100,
+        "Tải": 120,
+        "Lương": 1.3
+      },
+      "sourceCounters": [
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "+27%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−17%"
+        ],
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "−18%"
+        ],
+        [
+          "Âm Dương Cung",
+          "−27%"
+        ],
+        [
+          "Âm Dương Kỵ",
+          "−27%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1042",
+      "name": "Thiên Đình Cung",
+      "family": "Cung tiễn",
+      "section": "Cung tiễn · Thiên đình",
+      "population": 2,
+      "source": {
+        "Máu": 30,
+        "Công": 65,
+        "Thủ": 8,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 3
+      },
+      "proposed": {
+        "Máu": 20,
+        "Công": 65,
+        "Thủ": 8,
+        "Tốc": 90,
+        "Tải": 40,
+        "Lương": 2.6
+      },
+      "sourceCounters": [
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "+22%"
+        ],
+        [
+          "Âm Dương Kỵ",
+          "−27%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "−34%"
+        ],
+        [
+          "Âm Dương Thương",
+          "−40%"
+        ],
+        [
+          "Kỵ binh (trừ Âm Dương Kỵ)",
+          "−56%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    },
+    {
+      "id": "1043",
+      "name": "Thiên Đình Kỵ",
+      "family": "Kỵ binh",
+      "section": "Kỵ binh · Thiên đình",
+      "population": 5,
+      "source": {
+        "Máu": 90,
+        "Công": 36,
+        "Thủ": 100,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 5
+      },
+      "proposed": {
+        "Máu": 70,
+        "Công": 45,
+        "Thủ": 50,
+        "Tốc": 130,
+        "Tải": 80,
+        "Lương": 3.9
+      },
+      "sourceCounters": [
+        [
+          "Cung tiễn (trừ Âm Dương Cung)",
+          "+126%"
+        ],
+        [
+          "Đao thuẫn (mọi loại)",
+          "+18%"
+        ],
+        [
+          "Âm Dương Cung",
+          "−20%"
+        ],
+        [
+          "Trường kích (trừ Âm Dương Thương)",
+          "−22%"
+        ],
+        [
+          "Âm Dương Thương",
+          "−40%"
+        ]
+      ],
+      "trainingCostStatus": "PENDING_ECONOMY_RESOURCE_BASELINE"
+    }
+  ],
+  "heroes": [
+    {
+      "id": "le-son-lao-mau",
+      "name": "Lê Sơn Lão Mẫu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nam-cuc-tien-ong",
+      "name": "Nam Cực Tiên Ông",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thien-bong-nguyen-soai",
+      "name": "Thiên Bồng Nguyên Soái",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bien-dai-tien",
+      "name": "Biện Đại Tiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dien-tieu-tien",
+      "name": "Điền Tiểu Tiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-thuong-tien",
+      "name": "Lý Thượng Tiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-thuong-lao-quan",
+      "name": "Thái Thượng Lão Quân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-tieu-tien",
+      "name": "Thái Tiểu Tiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tien-dai-tien",
+      "name": "Tiền Đại Tiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ba-trieu",
+      "name": "Bà Triệu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ba-trung",
+      "name": "Bà Trưng",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-giam",
+      "name": "Bách Giám",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cau-mang",
+      "name": "Câu Mang",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chuc-cuu-am",
+      "name": "Chúc Cửu Âm",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chuc-dung",
+      "name": "Chúc Dung",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chung-quy",
+      "name": "Chung Quỳ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cong-cong",
+      "name": "Cộng Công",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cuong-luong",
+      "name": "Cường Lương",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "duong-tien",
+      "name": "Dương Tiễn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "de-giang",
+      "name": "Đế Giang",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hap-tu",
+      "name": "Hấp Tư",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hau-tho",
+      "name": "Hậu Thổ",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-xuan-huong",
+      "name": "Hồ Xuân Hương",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "huyen-minh",
+      "name": "Huyền Minh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hung-dao-vuong",
+      "name": "Hưng Đạo Vương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khong-tuyen",
+      "name": "Khổng Tuyên",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khuong-tu-nha",
+      "name": "Khương Tử Nha",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "long-khanh",
+      "name": "Long Khanh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "lu-nhac",
+      "name": "Lữ Nhạc",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "na-tra",
+      "name": "Na Tra",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nhuc-thu",
+      "name": "Nhục Thu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thanh-giong",
+      "name": "Thánh Gióng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Kỵ binh"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "than-cong-bao",
+      "name": "Thân Công Báo",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thien-hao",
+      "name": "Thiên Hạo",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trieu-cong-minh",
+      "name": "Triệu Công Minh",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "van-tieu-tien-tu",
+      "name": "Vân Tiêu Tiên Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vien-hong",
+      "name": "Viên Hồng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "xa-ty-thi",
+      "name": "Xa Tỷ Thi",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "con-bang",
+      "name": "Côn Bằng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "de-tuan",
+      "name": "Đế Tuấn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-nhat",
+      "name": "Thái Nhất",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bien-thanh-vuong-tat",
+      "name": "Biện Thành Vương Tất",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "binh-dang-vuong-luc",
+      "name": "Bình Đẳng Vương Lục",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chuyen-luan-vuong-tiet",
+      "name": "Chuyển Luân Vương Tiết",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cu-luu-ton",
+      "name": "Cụ Lưu Tôn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "diem-la-thien-tu-bao",
+      "name": "Diêm La Thiên Tử Bao",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dao-hanh-thien-ton",
+      "name": "Đạo Hạnh Thiên Tôn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "do-thi-vuong-hoang",
+      "name": "Đô Thị Vương Hoàng",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hao-dinh-tieu-do",
+      "name": "Hạo Đình Tiêu Độ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-long-chan-nhan",
+      "name": "Hoàng Long Chân Nhân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "linh-bao-dai-phap-su",
+      "name": "Linh Bảo Đại Pháp Sư",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "long-cat-cong-chua",
+      "name": "Long Cát Công Chúa",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngoc-dinh-chan-nhan",
+      "name": "Ngọc Đỉnh Chân Nhân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngu-quan-vuong-lu",
+      "name": "Ngũ Quan Vương Lữ",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nguyen-tai-khong-thang",
+      "name": "Nguyên Tái Khổng Thăng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "pho-hien-chan-nhan",
+      "name": "Phổ Hiền Chân Nhân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "quang-thanh-tu",
+      "name": "Quảng Thành Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "so-giang-vuong-lich",
+      "name": "Sở Giang Vương Lịch",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tan-quang-vuong-tuong",
+      "name": "Tần Quảng Vương Tưởng",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-at-chan-nhan",
+      "name": "Thái Ất Chân Nhân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-hoang-hoang-tang",
+      "name": "Thái Hoàng Hoàng Tăng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-son-vuong-dong",
+      "name": "Thái Sơn Vương Đổng",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thanh-hu-dao-duc-chan-quan",
+      "name": "Thanh Hư Đạo Đức Chân Quân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tong-de-vuong-du",
+      "name": "Tống Đế Vương Dư",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-hang-dao-nhan",
+      "name": "Từ Hàng Đạo Nhân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "van-thu-quang-phap-thien-ton",
+      "name": "Văn Thù Quảng Pháp Thiên Tôn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vi-ho",
+      "name": "Vi Hộ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vo-dang-thanh-mau",
+      "name": "Vô Đang Thánh Mẫu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vu-duc-tien",
+      "name": "Vũ Dực Tiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "xa-loi-phat",
+      "name": "Xá Lợi Phất",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "xich-minh-hoa-duong",
+      "name": "Xích Minh Hòa Dương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "xich-tinh-tu",
+      "name": "Xích Tinh Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "banh-to-tho",
+      "name": "Bành Tổ Thọ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-minh-tong-phieu",
+      "name": "Diệu Minh Tông Phiêu",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dai-minh-ngoc-hoan",
+      "name": "Đại Minh Ngọc Hoàn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dat-ky",
+      "name": "Đát Kỷ",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dang-cuu-cong",
+      "name": "Đặng Cửu Công",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dia-linh-thanh-mau",
+      "name": "Địa Linh Thánh Mẫu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hien-dinh-cuc-phong",
+      "name": "Hiển Định Cực Phong",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-thien-hoa",
+      "name": "Hoàng Thiên Hóa",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "huyen-minh-cung-hoa",
+      "name": "Huyền Minh Cung Hoa",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "huyen-thai-binh-duc",
+      "name": "Huyền Thai Bình Dục",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngo-long",
+      "name": "Ngô Long",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phong-canh-nguyen",
+      "name": "Phòng Cảnh Nguyên",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-an-hoang-nhai",
+      "name": "Thái An Hoàng Nhai",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-to-tu-lac",
+      "name": "Thái Tố Tú Lạc",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-van-han-sung",
+      "name": "Thái Văn Hàn Sủng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thanh-minh-ha-dong",
+      "name": "Thanh Minh Hà Đồng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuy-hoang-hieu-mang",
+      "name": "Thủy Hoàng Hiếu Mang",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuong-hao",
+      "name": "Thường Hạo",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truc-lac-hoang-gia",
+      "name": "Trúc Lạc Hoàng Già",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "uyen-thong-vien-dong",
+      "name": "Uyên Thông Viên Động",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-bien",
+      "name": "Vương Biến",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-ban",
+      "name": "Diêu Bân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dang-thien-ngoc",
+      "name": "Đặng Thiền Ngọc",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-thien-tuong",
+      "name": "Hoàng Thiên Tường",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hu-minh-linh-dieu",
+      "name": "Hư Minh Linh Diệu",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hu-vo-ngoc-hanh",
+      "name": "Hư Vô Ngọc Hành",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-quang-thanh-mau",
+      "name": "Kim Quang Thánh Mẫu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "long-bien-pham-do",
+      "name": "Long Biến Phạm Độ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-le-hai",
+      "name": "Ma Lễ Hải",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-le-hong",
+      "name": "Ma Lễ Hồng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-le-thanh",
+      "name": "Ma Lễ Thanh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-le-tho",
+      "name": "Ma Lễ Thọ",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nguyen-minh-van-cu",
+      "name": "Nguyên Minh Văn Cử",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nu-mi",
+      "name": "Nữ Mị",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phap-gioi",
+      "name": "Pháp Giới",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phong-ba",
+      "name": "Phong Bá",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tat-dung",
+      "name": "Tát Dũng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-cuc-binh-duc",
+      "name": "Thái Cực Bình Dục",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-cuc-mong-e",
+      "name": "Thái Cực Mông Ế",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-hoan-cuc-dieu",
+      "name": "Thái Hoán Cực Diêu",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-hoang-ong-trong",
+      "name": "Thái Hoàng Ông Trọng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-hu-vo-thuong",
+      "name": "Thái Hư Vô Thượng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-thich-ngoc-long",
+      "name": "Thái Thích Ngọc Long",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "that-dieu-ma-di",
+      "name": "Thất Diệu Ma Di",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thien-minh-cung-khanh",
+      "name": "Thiên Minh Cung Khánh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuyet-minh-doan-tinh",
+      "name": "Thuyết Minh Đoan Tĩnh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuong-diep-vien-lac",
+      "name": "Thượng Điệp Viên Lạc",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ton-luong",
+      "name": "Tôn Lương",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vo-cuc-uan-the",
+      "name": "Vô Cực Uẩn Thệ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vo-tu-giang-du",
+      "name": "Vô Tư Giang Du",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "a-na-luat",
+      "name": "A Na Luật",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "a-nan-da",
+      "name": "A Nan Đà",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bien-thi",
+      "name": "Biến Thị",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ca-chien-dien",
+      "name": "Ca Chiên Diên",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-nhan",
+      "name": "Diệu Nhãn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-than",
+      "name": "Diệu Thán",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dai-ca-diep",
+      "name": "Đại Ca Diếp",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dong-toan",
+      "name": "Đổng Toàn",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "han-bien",
+      "name": "Hàn Biến",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "han-thang",
+      "name": "Hàn Thăng",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoa-linh-thanh-mau",
+      "name": "Hỏa Linh Thánh Mẫu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-phi-ho",
+      "name": "Hoàng Phi Hổ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-tra",
+      "name": "Kim Tra",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "la-hau-la",
+      "name": "La Hầu La",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "loi-am",
+      "name": "Lôi Âm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "luu-phu",
+      "name": "Lưu Phủ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-duc",
+      "name": "Lý Đức",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-dieu",
+      "name": "Ma Diệu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "moc-tra",
+      "name": "Mộc Tra",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "muc-kien-lien",
+      "name": "Mục Kiền Liên",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "my-am",
+      "name": "Mỹ Âm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngao-nhuan",
+      "name": "Ngao Nhuận",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nhan-am",
+      "name": "Nhân Âm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "pham-am",
+      "name": "Phạm Âm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "pham-huong",
+      "name": "Phạm Hưởng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phat-no",
+      "name": "Phật Nô",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phu-lau-na",
+      "name": "Phú Lâu Na",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "quang-muc",
+      "name": "Quảng Mục",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "quynh-tieu-tien-tu",
+      "name": "Quỳnh Tiêu Tiên Tử",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "sung-hac-ho",
+      "name": "Sùng Hắc Hổ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "su-tu",
+      "name": "Sư Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "than-dieu",
+      "name": "Thán Diệu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "than-my",
+      "name": "Thán Mỹ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thien-co",
+      "name": "Thiên Cổ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-ky",
+      "name": "Trần Kỳ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "triet-thi",
+      "name": "Triệt Thị",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "triet-thinh",
+      "name": "Triệt Thính",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trinh-luan",
+      "name": "Trịnh Luân",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-thieu",
+      "name": "Trương Thiệu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-bo-de",
+      "name": "Tu Bồ Đề",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tung-duc",
+      "name": "Tụng Đức",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ung-long",
+      "name": "Ứng Long",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "uu-ba-ly",
+      "name": "Ưu Ba Ly",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vien-giac",
+      "name": "Viên Giác",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vu-cat",
+      "name": "Vũ Cát",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vu-su",
+      "name": "Vũ Sư",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ba-ap-khao",
+      "name": "Bá Ấp Khảo",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-le",
+      "name": "Bách Lễ",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bang-hong",
+      "name": "Bàng Hồng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cao-ke-nang",
+      "name": "Cao Kế Năng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cat-lap",
+      "name": "Cát Lập",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "du-hoa-long",
+      "name": "Dư Hóa Long",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "du-khanh",
+      "name": "Dư Khánh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dai-le",
+      "name": "Đái Lễ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-canh",
+      "name": "Hoàng Canh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-dai-thang",
+      "name": "Kim Đại Thăng",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-to",
+      "name": "Kim Tố",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "long-thanh",
+      "name": "Long Thành",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tat-cuong",
+      "name": "Tát Cường",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tan-hoan",
+      "name": "Tần Hoàn",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thoi-anh",
+      "name": "Thôi Anh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tuong-hung",
+      "name": "Tưởng Hùng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "van-sinh",
+      "name": "Văn Sính",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cao-chan",
+      "name": "Cao Chấn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cao-giac",
+      "name": "Cao Giác",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cao-lan-anh",
+      "name": "Cao Lan Anh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cao-the-can",
+      "name": "Cao Thể Càn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "co-tong",
+      "name": "Cố Tông",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "co-thuc-khon",
+      "name": "Cơ Thúc Khôn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "du-tri",
+      "name": "Dư Tri",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "duong-sam",
+      "name": "Dương Sâm",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dong-trung",
+      "name": "Đổng Trung",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khao-cach",
+      "name": "Khảo Cách",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "lo-tu-duc",
+      "name": "Lỗ Tu Đức",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "luu-hoan",
+      "name": "Lưu Hoàn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-hung-ba",
+      "name": "Lý Hưng Bá",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-toai",
+      "name": "Lý Toại",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngao-kham",
+      "name": "Ngao Khâm",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngao-quang",
+      "name": "Ngao Quang",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngao-thuan",
+      "name": "Ngao Thuận",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "quach-than",
+      "name": "Quách Thần",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "quan-ban",
+      "name": "Quan Bân",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tho-hanh-ton",
+      "name": "Thổ Hành Tôn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "triet-dia-phu-nhan",
+      "name": "Triệt Địa Phu Nhân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trieu-giang",
+      "name": "Triệu Giang",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-ma",
+      "name": "Vương Ma",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cach-cao",
+      "name": "Cách Cao",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chu-chieu",
+      "name": "Chu Chiêu",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cung-thien",
+      "name": "Cung Thiến",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dong-trinh",
+      "name": "Đồng Trinh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ham-chi-tien",
+      "name": "Hạm Chi Tiên",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-o",
+      "name": "Hoàng Ô",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "lam-ho",
+      "name": "Lam Hổ",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngo-tu-ngoc",
+      "name": "Ngô Tứ Ngọc",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phuong-quy",
+      "name": "Phương Quý",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tat-kien",
+      "name": "Tát Kiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tong-loc",
+      "name": "Tống Lộc",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-ky",
+      "name": "Trương Kỳ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-giao",
+      "name": "Vương Giao",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bich-tieu-tien-tu",
+      "name": "Bích Tiêu Tiên Tử",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cao-minh",
+      "name": "Cao Minh",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cau-chuong",
+      "name": "Cẩu Chương",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khong-thien-trieu",
+      "name": "Khổng Thiên Triệu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khuong-ngoc",
+      "name": "Khuông Ngọc",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "luu-hanh",
+      "name": "Lưu Hành",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "on-luong",
+      "name": "Ôn Lương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Kỵ binh"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phan-hoan",
+      "name": "Phàn Hoán",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "quach-ti",
+      "name": "Quách Tị",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tang-thanh-dao",
+      "name": "Tang Thành Đạo",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tat-hoan",
+      "name": "Tất Hoàn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thach-co-nuong-nuong",
+      "name": "Thạch Cơ Nương Nương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-cong",
+      "name": "Thái Công",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-van-tien-tu",
+      "name": "Thái Vân Tiên Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-nguyen",
+      "name": "Trần Nguyên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-cat",
+      "name": "Từ Cát",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-binh",
+      "name": "Vương Bình",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "an-pha-bai",
+      "name": "Ân Phá Bại",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-huu-hoan",
+      "name": "Bách Hữu Hoạn",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bich-thuy-du",
+      "name": "Bích Thủy Du",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cang-kim-long",
+      "name": "Cang Kim Long",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chan-nhan-thien-dinh",
+      "name": "Chân Nhân Thiên Đình",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chan-thuy-dan",
+      "name": "Chẩn Thủy Dẫn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chu-ky-2",
+      "name": "Chu Ký",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chuy-hoa-hau",
+      "name": "Chủy Hỏa Hầu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "co-cong-minh",
+      "name": "Cơ Công Minh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "co-thuc-duc",
+      "name": "Cơ Thúc Đức",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "co-thuy-bao",
+      "name": "Cơ Thủy Báo",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-trung",
+      "name": "Diêu Trung",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "duc-hoa-xa",
+      "name": "Dực Hỏa Xà",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dao-si-thien-dinh",
+      "name": "Đạo Sĩ Thiên Đình",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dau-kim-nguu",
+      "name": "Đẩu Kim Ngưu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dau-moc-giai",
+      "name": "Đẩu Mộc Giải",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "de-tho-lac",
+      "name": "Đê Thổ Lạc",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "giac-moc-giao",
+      "name": "Giác Mộc Giao",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "giap-si-thien-dinh",
+      "name": "Giáp Sĩ Thiên Đình",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hac-moc-lan",
+      "name": "Hắc Mộc Lan",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Trường kích"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-thang",
+      "name": "Hồ Thăng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-ve-thien-dinh",
+      "name": "Hộ Vệ Thiên Đình",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hu-nhat-thu",
+      "name": "Hư Nhật Thử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khue-moc-lang",
+      "name": "Khuê Mộc Lang",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khuong-van-hoan",
+      "name": "Khương Văn Hoán",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Kỵ binh",
+        "Cung tiễn"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kieu-khon",
+      "name": "Kiều Khôn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "lau-kim-cau",
+      "name": "Lâu Kim Cẩu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "lieu-tho-chuong",
+      "name": "Liễu Thổ Chương",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-thien",
+      "name": "Mã Thiện",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Kỵ binh"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-trung",
+      "name": "Mã Trung",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "mai-ba",
+      "name": "Mai Bá",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "mao-nhat-ke",
+      "name": "Mão Nhật Kê",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngao-binh",
+      "name": "Ngao Bính",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngo-khiem",
+      "name": "Ngô Khiêm",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nguy-bi",
+      "name": "Ngụy Bí",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nguy-nguyet-yen",
+      "name": "Nguy Nguyệt Yến",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ninh-tam-ich",
+      "name": "Ninh Tam Ích",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nu-tho-buc",
+      "name": "Nữ Thổ Bức",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phong-nhat-tho",
+      "name": "Phòng Nhật Thố",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phuong-cat",
+      "name": "Phương Cát",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "quy-kim-duong",
+      "name": "Quỷ Kim Dương",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "sam-thuy-vien",
+      "name": "Sâm Thủy Viên",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tam-nguyet-ho",
+      "name": "Tâm Nguyệt Hồ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tat-nguyet-o",
+      "name": "Tất Nguyệt Ô",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tham-tieu",
+      "name": "Thẩm Tiêu",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "that-hoa-tru",
+      "name": "Thất Hỏa Trư",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuy-quan",
+      "name": "Thủy Quan",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuong-sinh-tinh-quan",
+      "name": "Thượng Sinh Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tiet-phong",
+      "name": "Tiết Phong",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tieu-dien",
+      "name": "Tiêu Điện",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tinh-moc-han",
+      "name": "Tỉnh Mộc Hãn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tinh-nhat-ma",
+      "name": "Tinh Nhật Mã",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ton-bao",
+      "name": "Tôn Bảo",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trac-cong",
+      "name": "Trác Công",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-ngo",
+      "name": "Trần Ngô",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trien-tu-giang",
+      "name": "Triển Tử Giang",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trieu-dien",
+      "name": "Triều Điền",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trieu-thien-quan",
+      "name": "Triệu Thiên Quân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-linh-nguyet",
+      "name": "Trương Linh Nguyệt",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-nguyet-loc",
+      "name": "Trương Nguyệt Lộc",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-nhi-dinh-quang-tien",
+      "name": "Trường Nhĩ Định Quang Tiên",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-son",
+      "name": "Trương Sơn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-thanh",
+      "name": "Tu Thành",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-khon",
+      "name": "Từ Khôn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-loc-tinh-quan",
+      "name": "Tư Lộc Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-menh-tinh-quan",
+      "name": "Tư Mệnh Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "uong-tuong",
+      "name": "Uông Tường",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vi-hoa-ho",
+      "name": "Vĩ Hỏa Hổ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vi-tho-tri",
+      "name": "Vị Thổ Trĩ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-ho",
+      "name": "Vương Hổ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "au-duong-thuan",
+      "name": "Âu Dương Thuần",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-ho-tinh-quan",
+      "name": "Bạch Hổ Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bao-long",
+      "name": "Bão Long",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bien-kim-long",
+      "name": "Biện Kim Long",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chi-ton-ngoc",
+      "name": "Chí Tôn Ngọc",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cong-ton-dac",
+      "name": "Công Tôn Đạc",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cuu-mo",
+      "name": "Cưu Mỗ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-kim-tu",
+      "name": "Diêu Kim Tú",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dau-vinh",
+      "name": "Đậu Vinh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "doan-thanh",
+      "name": "Đoàn Thanh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "do-nguyen-tien",
+      "name": "Đỗ Nguyên Tiển",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dong-thien-quan",
+      "name": "Đổng Thiên Quân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-binh-khanh",
+      "name": "Hoàng Bính Khánh",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-thien-bang",
+      "name": "Hồ Thiên Bằng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-van-truong",
+      "name": "Hỗ Văn Trường",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ich-toan-tinh-quan",
+      "name": "Ích Toán Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khong-thanh",
+      "name": "Khổng Thành",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khuong-van-le",
+      "name": "Khương Văn Lễ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-quang-tien",
+      "name": "Kim Quang Tiên",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "linh-bao-phap-su",
+      "name": "Linh Bảo Pháp Sư",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "loi-bang",
+      "name": "Lôi Bằng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "loi-khai",
+      "name": "Lôi Khai",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-xuong",
+      "name": "Lý Xương",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "minh-van-chuong",
+      "name": "Minh Văn Chương",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "moc-thien-la",
+      "name": "Mộc Thiên La",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngac-sung-vu",
+      "name": "Ngạc Sùng Vũ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phuong-nghia-chan",
+      "name": "Phương Nghĩa Chân",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thach-thuc-thong",
+      "name": "Thạch Thục Thông",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "than-le",
+      "name": "Thân Lễ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thoi-cu-khanh",
+      "name": "Thôi Cự Khanh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tien-bao",
+      "name": "Tiền Bảo",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-canh",
+      "name": "Trần Canh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-ke-chan",
+      "name": "Trần Kế Chân",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-quy-trinh",
+      "name": "Trần Quý Trinh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trieu-khai",
+      "name": "Triệu Khải",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trinh-xuan",
+      "name": "Trịnh Xuân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-thien-quan",
+      "name": "Trương Thiên Quân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-tiet",
+      "name": "Trương Tiết",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-cai",
+      "name": "Từ Cái",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ba-di",
+      "name": "Bá Di",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ba-dat",
+      "name": "Bá Đạt",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cau-thu-tien",
+      "name": "Cầu Thủ Tiên",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cu-mon-tinh-quan",
+      "name": "Cự Môn Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "diep-trung",
+      "name": "Diệp Trung",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "du-thanh",
+      "name": "Dư Thành",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dia-quan",
+      "name": "Địa Quan",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-canh-nguyen",
+      "name": "Hoàng Cảnh Nguyên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoang-nguyen-te",
+      "name": "Hoàng Nguyên Tế",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hoac-chi-nguyen",
+      "name": "Hoắc Chi Nguyên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-loi",
+      "name": "Hồ Lôi",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-thai",
+      "name": "Kim Thái",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "lo-chi",
+      "name": "Lỗ Chi",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "loc-ton-tinh-quan",
+      "name": "Lộc Tồn Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-can",
+      "name": "Lý Cấn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ma-phuong",
+      "name": "Mã Phương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn"
+      ],
+      "basis": "biography keyword candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "manh-phi-khanh",
+      "name": "Mạnh Phi Khanh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "pha-quan-tinh-quan",
+      "name": "Phá Quân Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phuong-thanh",
+      "name": "Phương Thanh",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "sung-hau-ho",
+      "name": "Sùng Hầu Hổ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tham-khiem",
+      "name": "Thẩm Khiêm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thieu-cong",
+      "name": "Thiệu Công",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuc-te",
+      "name": "Thúc Tề",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tieu-ngan",
+      "name": "Tiêu Ngân",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "to-lam",
+      "name": "Tổ Lâm",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ton-tuong",
+      "name": "Tôn Tường",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trieu-thang",
+      "name": "Triệu Thăng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trong-dot",
+      "name": "Trọng Đột",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tuyet-linh-lung",
+      "name": "Tuyết Linh Lung",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-ma-khanh",
+      "name": "Tư Mã Khanh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-phuong",
+      "name": "Từ Phương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-trung",
+      "name": "Từ Trung",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ve-ngoc-khanh",
+      "name": "Vệ Ngọc Khanh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vien-thien-quan",
+      "name": "Viên Thiên Quân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vu-vinh",
+      "name": "Vũ Vinh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-van-khanh",
+      "name": "Vương Văn Khanh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ba-quat",
+      "name": "Bá Quát",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-hien-trung",
+      "name": "Bách Hiển Trung",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-van-thai",
+      "name": "Bạch Văn Thái",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "canh-nhan",
+      "name": "Cảnh Nhan",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cam-xao-van",
+      "name": "Cầm Xảo Vân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chu-canh",
+      "name": "Chu Canh",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chu-ky",
+      "name": "Chu Kỷ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "co-thuc-thang",
+      "name": "Cơ Thúc Thăng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-thu-luong",
+      "name": "Diêu Thứ Lương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "gia-thanh",
+      "name": "Giả Thành",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ha-tuong",
+      "name": "Hạ Tường",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "han-doc-long",
+      "name": "Hàn Độc Long",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "khuong-trung",
+      "name": "Khương Trung",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-co-tien",
+      "name": "Kim Cô Tiên",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-thanh",
+      "name": "Kim Thành",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "liem-trinh-tinh-quan",
+      "name": "Liêm Trinh Tinh Quân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "long-tu-ho",
+      "name": "Long Tu Hổ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "mao-cong-toai",
+      "name": "Mao Công Toại",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngac-thuan",
+      "name": "Ngạc Thuận",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phuong-bat",
+      "name": "Phương Bật",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tan-phi",
+      "name": "Tần Phi",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thai-van-dong-tu",
+      "name": "Thái Vân Đồng Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuy-hoa-dong-nhi",
+      "name": "Thủy Hỏa Đồng Nhi",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thuong-le",
+      "name": "Thường Lễ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ton-diem-hong",
+      "name": "Tôn Diễm Hồng",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ton-hop",
+      "name": "Tôn Hợp",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tong-di-nhan",
+      "name": "Tống Dị Nhân",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-canh-2",
+      "name": "Trần Canh",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tran-cuu-cong",
+      "name": "Trần Cửu Công",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "trong-hot",
+      "name": "Trọng Hốt",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "truong-phuong",
+      "name": "Trương Phượng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tu-hanh",
+      "name": "Từ Hành",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vien-dinh-tuong",
+      "name": "Viên Đỉnh Tương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-ta",
+      "name": "Vương Tá",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "xa-khon",
+      "name": "Xa Khôn",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "xich-van-dong-tu",
+      "name": "Xích Vân Đồng Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ba-cam",
+      "name": "Bá Cầm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chu-thang",
+      "name": "Chu Thăng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cuu-dau-tri-ke-tinh",
+      "name": "Cửu Đầu Trĩ Kê Tinh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dieu-thieu-ty",
+      "name": "Diêu Thiếu Ty",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "du-hue",
+      "name": "Dư Huệ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "du-tien",
+      "name": "Dư Tiên",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "hinh-tam-loan",
+      "name": "Hình Tam Loan",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-bach-nhan",
+      "name": "Hô Bách Nhan",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-nam-dao",
+      "name": "Kim Nam Đạo",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "lam-thien",
+      "name": "Lâm Thiện",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-binh",
+      "name": "Lý Bình",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-duoc",
+      "name": "Lý Dược",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "mai-duc",
+      "name": "Mai Đức",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "minh-nguyet-dong-tu",
+      "name": "Minh Nguyệt Đồng Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "mon-dao-chinh",
+      "name": "Môn Đạo Chính",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nam-cung-quat",
+      "name": "Nam Cung Quát",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "nhat-khi-tien-ma-nguyen",
+      "name": "Nhất Khí Tiên Mã Nguyên",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phuong-tuong",
+      "name": "Phương Tướng",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tan-nghi-sinh",
+      "name": "Tán Nghi Sinh",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "te-cong",
+      "name": "Tề Công",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thien-quan",
+      "name": "Thiên Quan",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "thu-ly",
+      "name": "Thu Ly",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ti-ba-tinh",
+      "name": "Tì Bà Tinh",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tiet-ac-ho",
+      "name": "Tiết Ác Hổ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuong-bao",
+      "name": "Vương Báo",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ac-lai",
+      "name": "Ác Lai",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "an-thanh-tu",
+      "name": "Ân Thành Tú",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-hac-dong-tu",
+      "name": "Bạch Hạc Đồng Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "bach-tuoc-dong-tu",
+      "name": "Bạch Tước Đồng Tử",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chan-nhan-nha-chu",
+      "name": "Chân Nhân Nhà Chu",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chan-nhan-nha-thuong",
+      "name": "Chân Nhân Nhà Thương",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "chan-nhan-yeu-toc",
+      "name": "Chân Nhân Yêu Tộc",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "cuu-le",
+      "name": "Cửu Lê",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dao-si-nha-chu",
+      "name": "Đạo Sĩ Nhà Chu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dao-si-nha-thuong",
+      "name": "Đạo Sĩ Nhà Thương",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "dao-si-yeu-toc",
+      "name": "Đạo Sĩ Yêu Tộc",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "giap-si-nha-chu",
+      "name": "Giáp Sĩ Nhà Chu",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "giap-si-nha-thuong",
+      "name": "Giáp Sĩ Nhà Thương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "giap-si-yeu-toc",
+      "name": "Giáp Sĩ Yêu Tộc",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ha-chieu",
+      "name": "Hạ Chiêu",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ho-ve-yeu-toc",
+      "name": "Hộ Vệ Yêu Tộc",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-giac-dong-tu",
+      "name": "Kim Giác Đồng Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-ha-dong-nhi",
+      "name": "Kim Hà Đồng Nhi",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "kim-tuoc-dong-tu",
+      "name": "Kim Tước Đồng Tử",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "linh-tuoc-dong-tu",
+      "name": "Linh Tước Đồng Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "loi-chan-tu",
+      "name": "Lôi Chấn Tử",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-cam",
+      "name": "Lý Cẩm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-hoang-chan-nhan",
+      "name": "Man Hoang Chân Nhân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-hoang-dao-si",
+      "name": "Man Hoang Đạo Sĩ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-hoang-giap-si",
+      "name": "Man Hoang Giáp Sĩ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-toc-chan-nhan",
+      "name": "Man Tộc Chân Nhân",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-toc-dao-si",
+      "name": "Man Tộc Đạo Sĩ",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-toc-giap-si",
+      "name": "Man Tộc Giáp Sĩ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-toc-ho-ve",
+      "name": "Man Tộc Hộ Vệ",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "man-toc-tuong-quan",
+      "name": "Man Tộc Tướng Quân",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ngan-giac-dong-tu",
+      "name": "Ngân Giác Đồng Tử",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phi-liem",
+      "name": "Phi Liêm",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "phi-trong",
+      "name": "Phí Trọng",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tieu-tai-than",
+      "name": "Tiểu Tài Thần",
+      "job": "Chân nhân",
+      "proposedFamilies": [
+        "Trường kích",
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tuong-quan-nha-chu",
+      "name": "Tướng Quân Nhà Chu",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "tuong-quan-nha-thuong",
+      "name": "Tướng Quân Nhà Thương",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "vuu-hon",
+      "name": "Vưu Hồn",
+      "job": "Đạo sĩ",
+      "proposedFamilies": [
+        "Cung tiễn"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    },
+    {
+      "id": "ly-tinh",
+      "name": "Lý Tịnh",
+      "job": "Giáp sĩ",
+      "proposedFamilies": [
+        "Đao thuẫn",
+        "Trường kích"
+      ],
+      "basis": "profession fallback candidate",
+      "review": "PENDING_INDIVIDUAL_REVIEW"
+    }
+  ]
+}
