@@ -92,7 +92,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const defenseGear=gear.reduce((sum,{row,item})=>sum+Math.max(stat(item,/thủ|phòng|defen/),stat(item,/thể/))*(1+Math.max(0,row.forgeLevel||0)*.05),0);
   return {heroId:p.id,instanceId:'npc:'+n,name:name||p.name,level,mana:stats.maxMana,maxMana:stats.maxMana,vitality:stats.maxHp,maxVitality:stats.maxHp,equippedArtifactIds:spells,ownedArtifactIds:spells,commandAttack:clamp((stats.attack+attackGear+stats.magic*.3)*PRODUCT_POLICY.heroCommandScale,0,1),commandDefense:clamp((stats.defense+defenseGear)*.0005,0,.3),equipmentSourceIds:gear.map(x=>x.item.mobileSourceId),loadoutEvidence:bossLoadout?'MIXED':'SIMULATED'};
  }
- function assigned(state){const out=state.heroes.filter(h=>h.assigned).slice(0,deploymentCapacity(state));if(!out.length)throw Error('No assigned commander');return out}
+ function assigned(state){const out=state.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(state));if(!out.length)throw Error('No assigned commander');return out}
  function ensureNew(state,id){if(typeof id!=='string'||!id)throw Error('Missing battle ID');if((state.combatReceipts??[]).includes(id))throw Error('ALREADY_SETTLED');}
  function marchInput(state,q){
   const node=territoryCombatNode(state,q)??WORLD_NODES.find(n=>n.id===q.nodeId)??getPveEncounter(q.nodeId);if(!node)throw Error('UNKNOWN_NODE');
