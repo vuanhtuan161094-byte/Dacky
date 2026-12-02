@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements-art01.txt pillow playwright
+      - run: pip install -r requirements-art01.txt pillow playwright imageio-ffmpeg
       - run: npm ci
       - name: Build canonical Web and single-file offline
         id: build
@@ -43,7 +43,10 @@ jobs:
           set -euo pipefail
           mkdir -p qa/integration-acceptance
           export CHROME_BIN="$(command -v google-chrome)"
-          command -v ffmpeg
+          mkdir -p "$RUNNER_TEMP/dacky-bin"
+          ln -sf "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$RUNNER_TEMP/dacky-bin/ffmpeg"
+          export PATH="$RUNNER_TEMP/dacky-bin:$PATH"
+          ffmpeg -version | head -n 1
           node qa/playtest-fixtures.mjs
           python -m http.server 4173 --directory dist >qa/integration-acceptance/http.log 2>&1 &
           server=$!
