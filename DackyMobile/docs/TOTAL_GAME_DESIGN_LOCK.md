@@ -103,6 +103,21 @@ Status: owner-approved design only. D02-03 training, acquisition, and unlock con
 12B: training continues offline subject to existing 8-hour offline progression cap.
 Status: owner-approved design only; no gameplay changes. D02-04 command capacity and homogeneous squad allocation next. Existing Save v4 preserved, D01-07 acceptance still open.
 
+### LOCKED D02-04 (owner approval 2026-12-02)
+01C: one canonical command-point capacity based on current hero level, final strategy (Mưu lược) and leadership technology. Candidate base 500+150*level+10*strategy, not separately voted coefficients; balance specification pending.
+02B: divide command points by verified source troop population weights (1/2/2/5 for the four ordinary families; use individual source values). Do not silently use unit count as command points.
+03B: leadership technology (Lĩnh binh thuật) extends to level 50, +2% per level additive, maximum +100%; levels 31–50 are local design, source ends at 30. Define costs and prerequisites for extension.
+04C: ascension +10% per completion, rebirth +5% per completion, additive linear within the progression bonus (max +75% with five each). Candidate final formula floor(base*(1+0.02*tech)*(1+0.10*ascensions+0.05*rebirths)), with other authorized effects and final cap; multiplication between categories is a proposed implementation detail.
+05A: recompute after level reset, return excess troops losslessly to reserve. Do not alter in-flight snapshots.
+06B: all owned heroes may have assigned troops; each army deploys at most six distinct heroes, respecting existing D01 city-level deployment unlocks. No hero or troop can be reserved in multiple armies or garrisons.
+07A: free troop-family/type change for idle heroes; automatically return old troops to their actual reserve, with atomic validation and no duplication. No change while marching; garrison/combat locks to be specified.
+08C: per-hero automatic replenishment toggle retaining selected troop type and target count, bounded by available reserve and current capacity.
+09C: up to six simultaneous armies, unlocked progressively by city level and technology. Exact gates pending. Existing single-march state requires compatible multi-march migration within Save v4; no duplicated commanders or troops.
+10C: manual and automatic allocation based on specialty, reserve availability and tactical priorities, always one troop type per hero and capacity-valid.
+11C: up to ten formation templates; store references, target counts and order, not reserved heroes or troops. Validate on use.
+12B: hard cap 300,000 command points per hero after all modifiers, before dividing by troop weight.
+Status: owner-approved design only. D02-05 logistics, marching and garrison next. No gameplay edits. D01-07 acceptance remains open.
+
 ## D03 — combat
 OPEN: canonical V13 route, legacy save compatibility, active/reserve ordering, action order, duel/army/artifact boundaries, siege, victory/settlement, replay. No replacement engine.
 ## D04 — equipment/items
