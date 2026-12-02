@@ -61,6 +61,11 @@ await loadModule(entry);
 let bundle = `(()=>{const __factories={${[...modules].map(([id,body])=>`${JSON.stringify(id)}:${body}`).join(',')}};const __cache={};function __require(id){if(__cache[id])return __cache[id];const out=__cache[id]={};if(!__factories[id])throw Error('Module missing: '+id);return __factories[id](__require,out)}__require(${JSON.stringify(cleanId(entry))})})();`;
 let html = await readFile(path.join(root,'index.html'),'utf8');
 let css = await readFile(path.join(root,'styles.css'),'utf8');
+const worker=await readFile(path.join(root,'sw.js'),'utf8');
+const revision=(process.env.GITHUB_SHA||createHash('sha256').update(bundle).update(css).update(worker).update(html).digest('hex')).slice(0,12);
+html=html.replaceAll('__DACKY_BUILD_REV__',revision);
+await writeFile(path.join(dist,'index.html'),html);
+await writeFile(path.join(dist,'sw.js'),worker.replace('dacky-mobile-shell-release-local','dacky-mobile-shell-release-'+revision));
 const dataUrlCache=new Map();
 const dataUrlFile=async file=>{
   const ext=path.extname(file).toLowerCase();
