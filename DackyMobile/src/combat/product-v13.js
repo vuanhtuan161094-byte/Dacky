@@ -193,7 +193,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   let enemy={id:'npc',stats:enemyStats,hp:enemyStats.maxHp,mana:enemyStats.maxMana},rounds=[],events=[],victory=false;
   for(let i=0;i<party.length;i++){const h=party[i],c=commander(h,s);if(!c.vitality)continue;const p=rt.index.heroes[c.heroId],stats=duelStats(p,h,s,mode==='tower'),towerBook=mode==='tower'?itemUseRule(bySourceItem.get(String(h.towerBookSourceId||'')))?.towerEffects:null;
    const leechGems=Object.values(h.equipment??{}).filter(id=>id&&(h.combatDurability?.[id]??100)>0).flatMap(id=>h.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(byItem.get(id))).filter(gem=>gem?.kind==='heroCombatGem'&&gem.trait==='lifeSteal');
-   const hpRatio=c.maxVitality?c.vitality/c.maxVitality:0,duelInput={fighters:[{id:h.id,stats,hp:Math.min(stats.maxHp,Math.round(stats.maxHp*hpRatio)),mana:c.mana},enemy],seed:(Number(seed)+i*7919)>>>0,maxRounds:12,enableManaBurst:true};
+   const hpRatio=c.maxVitality?c.vitality/c.maxVitality:0,duelInput={fighters:[{id:h.id,stats,hp:Math.min(stats.maxHp,Math.round(stats.maxHp*hpRatio)),mana:c.mana,divineLevel:c.divineLevel,occupation:c.occupation},enemy],seed:(Number(seed)+i*7919)>>>0,maxRounds:12,enableManaBurst:true};
    // The legacy fallback can loop on a zero-cost mana-drain cast. An equipped
    // leech gem uses the normal-hit policy so its described trigger can occur.
    if(leechGems.length)duelInput.activeSkillIds=[2,4,5,6,7,8,9,10,93];
