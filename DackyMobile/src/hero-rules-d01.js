@@ -11,7 +11,7 @@ export const talentCost=h=>[10,20,40,80][Math.max(1,int(h?.talentRank,5))-1]??nu
 export function normalizeHeroProgress(h){
  h.ascensionCount=ascensionCount(h);h.ascended=h.ascensionCount>0;
  h.highestLevel=Math.min(300,Math.max(1,int(h.highestLevel),int(h.level),h.ascensionCount?HERO_RULES.ascensionGates[h.ascensionCount-1]:1,h.rebirths?59:1));
- h.talentRank=Math.max(1,int(h.talentRank,5));h.shards=int(h.shards);
+ h.talentRank=Math.max(1,int(h.talentRank,5));h.shards=int(h.shards);h.specialtyXp=Math.max(0,Math.min(7500,Number(h.specialtyXp)||0));
  h.potential=Object.fromEntries([...legacy,...BASE_ATTRIBUTES].map(k=>[k,int(h.potential?.[k],100000)]));
  return h;
 }

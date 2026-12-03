@@ -1,3 +1,4 @@
+import {specialtyProfile,awardSpecialty} from './specialty-d02.js';
 import { d04Gear } from '../d04-runtime.js';
 import { D04_ENHANCEMENT,D04_STARS } from '../d04-runtime-data.js';
 import { d08Hero,towerRow } from '../d08-content-runtime.js';
@@ -19,7 +20,7 @@ import { matrixStats,isHoanHi,dropBonusForHeroes,LOCAL_GROWTH,skillBattlePolicy 
 import { mobileEffectRate } from '../mobile-effect-rate.js';
 // Three missing source costs use only the exact owner-locked D04 ID overrides.
 // Unlisted missing costs remain blocked; conversion remains the existing local policy.
-export const PRODUCT_POLICY=Object.freeze({maxRounds:50,damageScale:.24,heroCommandScale:.0005,enableTacticsV8:true,enableTacticsV10:true,enableBalanceV12:true,artifactCastsPerRound:2,unknownManaCost:null,artifactManaOverrides:Object.freeze({'8825':200,'8827':150,'8838':150}),recoverFromInitialDeployment:true,stopCastsOnElimination:true,defenderWinsTimeout:true,enableSimulatedConversion:true,unknownManaEvidence:'D04_OWNER_LOCK_LOCAL_COST',conversionEvidence:'SIMULATED'});
+export const PRODUCT_POLICY=Object.freeze({maxRounds:50,damageScale:.24,heroCommandScale:.0005,enableTacticsV8:true,enableTacticsV10:true,enableBalanceV12:true,artifactCastsPerRound:2,unknownManaCost:null,artifactManaOverrides:Object.freeze({'8825':200,'8827':150,'8838':150}),recoverFromInitialDeployment:true,stopCastsOnElimination:true,defenderWinsTimeout:true,nativeHp:true,exactD02:true,enableSimulatedConversion:true,unknownManaEvidence:'D04_OWNER_LOCK_LOCAL_COST',conversionEvidence:'SIMULATED'});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const copy=x=>structuredClone(x);
 const integer=(n,k,min=0)=>{if(!Number.isSafeInteger(n)||n<min)throw Error('Invalid '+k);return n};
@@ -96,7 +97,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  function commander(save,state){
   const p=profileFor(save),level=integer(save.level,'hero level',1),stats=duelStats(p,save,state);
   const ids=[...new Set(ARTIFACT_SLOTS.flatMap(slot=>{const gear=byItem.get(save.equipment?.[slot]),aid=gear?.mobileSourceId==null?null:String(gear.mobileSourceId),artifact=rt.index.artifacts[aid];return artifact&&(save.combatDurability?.[gear.id]??100)>0&&canEquip(artifact,p,{level}).ok?[aid]:[];}))];
-  return {heroId:p.id,instanceId:save.id,activeMatrix:save.activeMatrix??null,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(stats.defense*.0005,0,.3),finalStats:stats,divineLevel:save.deified?Math.min(20,save.divineLevel||1):0,occupation:p.occupation,combatSkills:save.combatSkills??{},activeCombatSkill:skillBattlePolicy(save).name,activeCombatSkillLevel:skillBattlePolicy(save).level,troopRecoverySuppression:save.combatSkills?.['Truy kích']?.advanced&&save.combatSkills['Truy kích'].level>=17?.30:0,evidence:p.evidence};
+  return {heroId:p.id,instanceId:save.id,activeMatrix:save.activeMatrix??null,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(stats.defense*.0005,0,.3),finalStats:stats,specialty:specialtyProfile(p,save),divineLevel:save.deified?Math.min(20,save.divineLevel||1):0,occupation:p.occupation,combatSkills:save.combatSkills??{},activeCombatSkill:skillBattlePolicy(save).name,activeCombatSkillLevel:skillBattlePolicy(save).level,troopRecoverySuppression:save.combatSkills?.['Truy kích']?.advanced&&save.combatSkills['Truy kích'].level>=17?.30:0,evidence:p.evidence};
  }
  function recover(state,now){if(!Number.isFinite(now))throw Error('INVALID_TIME');const s=copy(state);for(const h of s.heroes){const last=h.combatUpdatedAt;if(!Number.isFinite(last)||now<=last)continue;const c=commander(h,s),ticks=Math.floor((now-last)/60000);if(ticks<=0)continue;h.combatMana=Math.min(c.maxMana,c.mana+Math.ceil(c.maxMana*.05)*ticks);h.combatVitality=Math.min(c.maxVitality,c.vitality+Math.ceil(c.maxVitality*.05)*ticks);h.combatUpdatedAt=last+ticks*60000;}return s;}
  function enemyCommander(n, requestedLevel, name, bossLoadout=null){
@@ -108,7 +109,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   // labeled local adapter because the legacy equipment formula is unknown.
   const attackGear=gear.reduce((sum,{row,item})=>sum+Math.max(stat(item,/công|đánh|attack/),stat(item,/pháp/))*(1+Math.max(0,row.forgeLevel||0)*.05),0);
   const defenseGear=gear.reduce((sum,{row,item})=>sum+Math.max(stat(item,/thủ|phòng|defen/),stat(item,/thể/))*(1+Math.max(0,row.forgeLevel||0)*.05),0);
-  return {heroId:p.id,instanceId:'npc:'+n,name:name||p.name,level,mana:stats.maxMana,maxMana:stats.maxMana,vitality:stats.maxHp,maxVitality:stats.maxHp,equippedArtifactIds:spells,ownedArtifactIds:spells,commandAttack:clamp((stats.attack+attackGear+stats.magic*.3)*PRODUCT_POLICY.heroCommandScale,0,1),commandDefense:clamp((stats.defense+defenseGear)*.0005,0,.3),equipmentSourceIds:gear.map(x=>x.item.mobileSourceId),loadoutEvidence:bossLoadout?'MIXED':'SIMULATED'};
+  return {heroId:p.id,instanceId:'npc:'+n,name:name||p.name,level,mana:stats.maxMana,maxMana:stats.maxMana,vitality:stats.maxHp,maxVitality:stats.maxHp,equippedArtifactIds:spells,ownedArtifactIds:spells,commandAttack:clamp((stats.attack+attackGear+stats.magic*.3)*PRODUCT_POLICY.heroCommandScale,0,1),commandDefense:clamp((stats.defense+defenseGear)*.0005,0,.3),specialty:specialtyProfile(p),finalStats:{...stats,attack:stats.attack+attackGear,defense:stats.defense+defenseGear},equipmentSourceIds:gear.map(x=>x.item.mobileSourceId),loadoutEvidence:bossLoadout?'MIXED':'SIMULATED'};
  }
  function assigned(state){const out=state.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(state));if(!out.length)throw Error('No assigned commander');return out}
  function ensureNew(state,id){if(typeof id!=='string'||!id)throw Error('Missing battle ID');if((state.combatReceipts??[]).includes(id))throw Error('ALREADY_SETTLED');}
@@ -167,7 +168,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const consumedBattleBuffs=(state.gameplay?.nextBattleBuffs??[]).map(({sourceId,key,ratio,evidence,simulated})=>({sourceId,key,ratio,evidence,simulated}));
   const s=copy(state);s.queues.march=null;if(s.gameplay)s.gameplay.nextBattleBuffs=[];const settlement=battle.settlement[0];
   for(const [id,n] of Object.entries(q.troops)){const left=settlement.remaining[id],w=settlement.wounded[id],d=settlement.dead[id];if(left+w+d!==n)throw Error('CASUALTY_MISMATCH');s.army[id]=(s.army[id]??0)+left;s.wounded[id]=(s.wounded[id]??0)+w;}
-  for(const c of battle.commanders?.[0]??[]){const h=s.heroes.find(x=>x.id===c.instanceId);if(!h)throw Error('COMMANDER_MISSING');h.combatMana=c.mana;h.combatVitality=c.vitality;h.combatUpdatedAt=now;h.affinity=clamp((h.affinity??0)+(battle.victory?2:1),0,100);h.combatSkillPoints=(h.combatSkillPoints||0)+(battle.victory?LOCAL_GROWTH.skillBattleWin:LOCAL_GROWTH.skillBattleLoss);}
+  for(const c of battle.commanders?.[0]??[]){const h=s.heroes.find(x=>x.id===c.instanceId);if(!h)throw Error('COMMANDER_MISSING');h.combatMana=c.mana;h.combatVitality=c.vitality;h.combatUpdatedAt=now;const engaged=battle.rounds.some(r=>r.sides?.[0]?.instanceId===h.id&&r.sides[0].stacks.some(t=>t.count>0)||r.events.some(e=>e.sideSquadId===h.id));if(engaged){h.affinity=clamp((h.affinity??0)+(battle.victory?2:1),0,100);h.combatSkillPoints=(h.combatSkillPoints||0)+(battle.victory?LOCAL_GROWTH.skillBattleWin:LOCAL_GROWTH.skillBattleLoss);awardSpecialty(h,c,node,battle.rounds,battle.victory,now,rt.troops);}}
   // Unmapped durability/loyalty must be acknowledged by caller; cannot silently discard.
   const unresolved=battle.settlementIntents.filter(e=>e.targetSide===0);for(const intent of unresolved){const h=s.heroes.find(x=>x.id===battle.commanders?.[0]?.find(c=>c.heroId===intent.heroId)?.instanceId);if(!h)throw Error('INTENT_HERO_MISSING');if(intent.kind==='loyalty')h.combatLoyalty=clamp((h.combatLoyalty??100)+intent.amount,0,100);else if(intent.kind==='durability'){h.combatDurability={...(h.combatDurability??{})};for(const [slot,id] of Object.entries(h.equipment??{}))if(id)h.combatDurability[id]=clamp((h.combatDurability[id]??100)+intent.amount,0,100);}else throw Error('UNMAPPED_SETTLEMENT_INTENT');}
   let loot={},capturedHero=null;s.stats.battles++;
@@ -187,7 +188,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    loot=credit(s,reward);
    for (const commander of battle.commanders?.[0] ?? []) {
      const hero = s.heroes.find(row => row.id === commander.instanceId);
-     if (hero) xp(hero, Math.floor((30 + node.level * 5) * (1 + itemBuff(s, 'heroXp', now))));
+     if (hero && battle.rounds.some(r=>r.sides?.[0]?.instanceId===hero.id||r.events.some(e=>e.sideSquadId===hero.id))) xp(hero, Math.floor((30 + node.level * 5) * (1 + itemBuff(s, 'heroXp', now))));
    }
   }
   const itemDrop=null; // D06/D04: no unbound random gear grant.

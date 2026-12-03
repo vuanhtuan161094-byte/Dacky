@@ -1,3 +1,5 @@
+import {specialtyMultiplier} from './specialty-d02.js';
+import {d08Troop} from '../d08-runtime.js';
 import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
 import { tacticalProfile, specialPassiveModifiers } from './tactics-v6.js';
 import { prepareCommanders, commanderSnapshot, commanderChoice, chooseStance, TACTICAL_STANCES, createWall, hitWall, applyCommanderFatigue } from './command-v8.js';
@@ -52,7 +54,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const advanced=squadMode||cfg.enableTacticsV10===true||cfg.enableTacticsV8===true||Boolean(siege)||sides.some(s=>s.reserves?.length||s.switchPlan||s.stance);
  const rosters=advanced?sides.map(s=>prepareCommanders(s,index)):null,active=[0,0],wall=createWall(siege);
  const groups=squadMode?sides.map((s,i)=>validateSquadAllocation(s.stacks,s.squadStacks,rosters[i].length).map(g=>g.length?normalizeArmyStacks(g,troops):[])):null;
- const viable=(i,j)=>rosters[i][j].vitality>0&&sum(groups[i][j])>0;
+ const viable=(i,j)=>(cfg.nativeHp||rosters[i][j].vitality>0)&&sum(groups[i][j])>0;
  const selectSquad=(i,j)=>{const c=rosters[i][j];army[i]={...army[i],legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,switchLocked:false,...c,stacks:groups[i][j]};active[i]=j;};
  if(squadMode)for(let i=0;i<2;i++){const j=rosters[i].findIndex((_,k)=>viable(i,k));selectSquad(i,j<0?0:j);}
  const allStacks=i=>squadMode?aggregateSquadStacks(groups[i]):army[i].stacks;
@@ -61,27 +63,32 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const passiveNames=sides.map(s=>s.legacyPassiveName??null);
  const initial=army.map((s,i)=>total(i)),random=rngFor(seed),rounds=[],events=[];
  const summary=s=>({...s,troops:sum(s.stacks),initialTroops:s.stacks.reduce((n,t)=>n+t.initialCount,0)});
+ const nativeRound=()=>cfg.nativeHp&&army.every(s=>s.stacks.filter(t=>t.count>0).length<=1);
+ const multiplier=(side,t)=>cfg.exactD02?specialtyMultiplier(side,troops[t.id]):1;
+ const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'};return (cfg.exactD02?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];};
+ const speed=side=>Math.min(...side.stacks.filter(t=>t.count>0).map(t=>baseStat(t,'speed')*multiplier(side,t)));
  const power=(side,other,mods,tactical,passive,enemyPassive,stances=['balanced','balanced'])=>{
   const own=side.stacks,enemy=other.stacks,total=sum(own),enemyTotal=sum(enemy);
-  const avgDef=enemy.reduce((n,t)=>n+t.defense*t.count,0)/Math.max(1,enemyTotal),avgLife=enemy.reduce((n,t)=>n+t.life*t.count,0)/Math.max(1,enemyTotal);
-  const hero=index.heroes[side.heroId],command=1+clamp(side.commandAttack??(hero?.physical??0)*cfg.heroCommandScale,0,1);
-  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+clamp(other.commandDefense??0,0,.3)+clamp(other.armyDefense??0,0,1))*TACTICAL_STANCES[stances[1]].defense),attack=own.reduce((n,t)=>n+t.attack*t.count,0)*Math.max(.05,1+mods[0].attack+passive.attack)*command*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+clamp(side.armyMorale??0,0,.2))*Math.max(.05,1+tactical.counter+tactical.formation)*TACTICAL_STANCES[stances[0]].attack;
+  const avgDef=enemy.reduce((n,t)=>n+baseStat(t,'defense')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal),avgLife=enemy.reduce((n,t)=>n+baseStat(t,'life')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal);
+  const hero=index.heroes[side.heroId],command=1+clamp(cfg.nativeHp&&!side.vitality?0:side.commandAttack??(hero?.physical??0)*cfg.heroCommandScale,0,1);
+  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+clamp(cfg.nativeHp&&!other.vitality?0:other.commandDefense??0,0,.3)+clamp(other.armyDefense??0,0,1))*TACTICAL_STANCES[stances[1]].defense),attack=own.reduce((n,t)=>n+baseStat(t,'attack')*multiplier(side,t)*t.count,0)*Math.max(.05,1+mods[0].attack+passive.attack)*command*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+clamp(side.armyMorale??0,0,.2))*Math.max(.05,1+tactical.counter+tactical.formation)*TACTICAL_STANCES[stances[0]].attack;
+  if(nativeRound())return total&&enemyTotal?Math.max(1,attack*100/(100+defense)*cfg.damageScale*(.9+random()*.2)):0;
   return total&&enemyTotal?Math.min(enemyTotal,Math.max(cfg.enableBalanceV12&&attack>0?1:0,Math.floor(attack/(Math.max(1,avgLife*(1+clamp(other.armyLife??0,0,1)))+defense)*cfg.damageScale*(.9+random()*.2)))):0;
  };
  for(let round=1;round<=cfg.maxRounds&&(squadMode?rosters.every((r,i)=>r.some((_,j)=>viable(i,j))):army.every(s=>sum(s.stacks)>0));round++){
-  const roundEvents=[],log=(type,side,data={})=>roundEvents.push({round,type,side,...data});
+  const switched=[false,false],roundEvents=[],log=(type,side,data={})=>roundEvents.push({round,type,side,...data});
   if(advanced)for(let i=0;i<2;i++){
    const s=army[i],candidateRoster=squadMode?rosters[i].map((c,j)=>viable(i,j)?c:{...c,vitality:0}):rosters[i];
    const forced=squadMode&&!viable(i,active[i])?candidateRoster.findIndex(c=>c.vitality>0):-1;
    const c=forced>=0?{next:forced,reason:'SQUAD_DEFEATED'}:commanderChoice({side:s,roster:candidateRoster,active:active[i],round,index,enemy:army[1-i],plan:sides[i].switchPlan,mode:sides[i].commanderMode??'ordered'});
-   if(c.next!==active[i]){const old=rosters[i][active[i]];active[i]=c.next;const next=rosters[i][active[i]];if(squadMode)selectSquad(i,c.next);else army[i]={...s,legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,...next};log('commanderSwitch',i,{from:old.heroId,to:next.heroId,instanceId:next.instanceId,reason:c.reason,...(squadMode?{fromSquadId:old.instanceId,toSquadId:next.instanceId}:{})});}
+   if(c.next!==active[i]){if(cfg.nativeHp&&forced<0)switched[i]=true;const old=rosters[i][active[i]];active[i]=c.next;const next=rosters[i][active[i]];if(squadMode)selectSquad(i,c.next);else army[i]={...s,legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,...next};log('commanderSwitch',i,{from:old.heroId,to:next.heroId,instanceId:next.instanceId,reason:c.reason,...(squadMode?{fromSquadId:old.instanceId,toSquadId:next.instanceId}:{})});}
    else if(sides[i].switchPlan?.[round]!==undefined&&c.reason!=='MANUAL')log('switchRejected',i,{reason:c.reason});
   }
   const before=army.map(s=>sum(s.stacks));
   const commands=sides.map(s=>s.roundCommands?.[round]??{});
   const inputs=army.map(summary);for(let i=0;i<2;i++){
    const c=commands[i];inputs[i].artifactId=Object.hasOwn(c,'artifactId')?c.artifactId:chooseArmyArtifact(index,inputs[i],inputs[1-i],cfg);
-   if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i])inputs[i].artifactId=null;
+   if(switched[i]||cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i])inputs[i].artifactId=null;
   }
   let prep=resolveArtifactRound({index,sides:inputs,round,policy:cfg});
   // D01: two simultaneous cast slots, resolved in order. Cancellation is slot-local.
@@ -90,7 +97,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    const second=inputs.map((input,i)=>({...input,...prep.sides[i],artifactId:null}));
    for(let i=0;i<2;i++){
     const c=commands[i],u=second[i],first=inputs[i].artifactId;
-    if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]||!u.vitality||!u.troops||(cfg.stopCastsOnElimination&&!second[1-i].troops)||u.flags.spellSuppressed||u.flags.dispelSpells)continue;
+    if(switched[i]||cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]||!u.vitality||!u.troops||(cfg.stopCastsOnElimination&&!second[1-i].troops)||u.flags.spellSuppressed||u.flags.dispelSpells)continue;
     const available=(u.equippedArtifactIds||[]).filter(id=>String(id)!==String(first));
     if(Object.hasOwn(c,'artifactId2'))u.artifactId=available.includes(String(c.artifactId2))?String(c.artifactId2):null;
     else if(c.artifactId!==null)u.artifactId=chooseArmyArtifact(index,{...u,equippedArtifactIds:available},second[1-i],cfg);
@@ -112,7 +119,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     }
    }
   }
-  const tactical=army.map((s,i)=>tacticalProfile(s.stacks,army[1-i].stacks,troops));
+  const tactical=army.map((s,i)=>tacticalProfile(s.stacks,army[1-i].stacks,troops,{exactD02:cfg.exactD02}));
   const passives=army.map((s,i)=>specialPassiveModifiers({name:advanced?rosters[i][active[i]].legacyPassiveName:passiveNames[i],stacks:s.stacks,dict:troops,enabled:cfg.enableSimulatedLegacyPassives===true}));
   const stances=army.map((s,i)=>advanced?chooseStance({requested:commands[i].stance??sides[i].stance??'auto',own:sum(s.stacks),enemy:sum(army[1-i].stacks),tactical:tactical[i],wall,side:i}):'balanced');
   if(advanced)for(let i=0;i<2;i++)log('stance',i,{stance:stances[i]});
@@ -138,10 +145,41 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    if(divine>=20&&own<base*.35){totalAttack*=a.occupation==='Giáp sĩ'?1.12:1.08;log('divineSkill',i,{name:'Phong Thần Quyết',level:20,evidence:'SIMULATED_LOCAL_POLICY'});}
    incoming[1-i]=Math.floor(incoming[1-i]*Math.min(1.8,totalAttack));incoming[i]=Math.floor(incoming[i]*Math.max(.25,totalDefense));
   }
-  if(wall?.hp>0){const damage=prep.sides[0].flags.skipAttack||!army[0].vitality?0:hitWall(wall,army[0].stacks,troops,stances[0]);wall.hp-=damage;incoming[1]=0;log('wallHit',0,{amount:damage,hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);}
-  if(advanced)for(let i=0;i<2;i++)if(!army[i].vitality){incoming[1-i]=0;log('commanderExhausted',i);}
-  const settled=resolveArtifactStrikes(prep,incoming);
-  army=army.map((s,i)=>({...s,...settled.sides[i],stacks:allocateTroopDelta(s.stacks,settled.sides[i].troops-sum(s.stacks))}));
+  if(wall?.hp>0){const damage=switched[0]||prep.sides[0].flags.skipAttack||!army[0].vitality&&!cfg.nativeHp?0:hitWall(wall,army[0].stacks,troops,stances[0]);wall.hp-=damage;incoming[1]=0;log('wallHit',0,{amount:damage,hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);}
+  if(advanced)for(let i=0;i<2;i++)if(!army[i].vitality){if(!cfg.nativeHp)incoming[1-i]=0;log('commanderExhausted',i);}
+  let settled;
+  if(nativeRound()){
+   const counts=army.map(a=>sum(a.stacks)),speeds=army.map(speed);
+   const order=speeds[0]===speeds[1]?(random()<.5?[0,1]:[1,0]):speeds[0]>speeds[1]?[0,1]:[1,0];
+   log('initiative',order[0],{order,speeds});
+   const ordinaryEvents=[],actual=[0,0];let phase=prep;
+   for(const i of order){
+    const j=1-i,a=army[i],b=army[j],t=b.stacks.find(t=>t.count>0);
+    if(switched[i]||!sum(a.stacks)||!t||phase.sides[i].flags.skipAttack||phase.sides[j].flags.blockAttack||incoming[j]<=0)continue;
+    const family=d08Troop(troops[a.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
+    const targetFamily=d08Troop(troops[t.id]?.mobileSourceId)?.family;
+    const trait=(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1);
+    const life=Math.max(1,baseStat(t,'life')*multiplier(b,t)*(1+clamp(b.armyLife??0,0,1)));
+    const prior=clamp(Number(t.partialDamage)||0,0,1-1e-9)*life;
+    const requested=Math.max(1,incoming[j]*sum(a.stacks)/Math.max(1,counts[i])*trait);
+    const amount=Math.min(t.count*life-prior,requested);
+    const casualties=Math.min(t.count,Math.floor((prior+amount)/life+1e-9));
+    const strike=[0,0];strike[j]=casualties;
+    const next=resolveArtifactStrikes({...phase,events:[],phase:'ARTIFACT_RESOLVED'},strike);
+    const lost=t.count-next.sides[j].troops;
+    actual[j]+=Math.max(0,lost);actual[i]+=Math.max(0,sum(a.stacks)-next.sides[i].troops);
+    const fraction=next.sides[j].troops>0?clamp((prior+amount-lost*life)/life,0,1-1e-9):0;
+    ordinaryEvents.push({round,type:'hpDamage',side:i,targetSide:j,amount:Math.min(amount,Math.max(0,(lost+1)*life-prior)),casualties:Math.max(0,lost),partialDamage:fraction,unitHp:life});
+    ordinaryEvents.push(...next.events.filter(e=>e.type!=='strikeLoss'||e.actual>0));
+    army=army.map((u,k)=>({...u,...next.sides[k],stacks:allocateTroopDelta(u.stacks,next.sides[k].troops-sum(u.stacks)).map(x=>x.id===t.id&&k===j?{...x,partialDamage:fraction}:x.count===0?{...x,partialDamage:0}:x)}));
+    phase=next;
+   }
+   incoming[0]=actual[0];incoming[1]=actual[1];
+   settled={...phase,events:[...prep.events,...ordinaryEvents]};
+  }else{
+   settled=resolveArtifactStrikes(prep,incoming);
+   army=army.map((s,i)=>({...s,...settled.sides[i],stacks:allocateTroopDelta(s.stacks,settled.sides[i].troops-sum(s.stacks))}));
+  }
   const lossBeforeRecovery=army.map((a,i)=>Math.max(0,before[i]-sum(a.stacks)));
   for(let i=0;i<2;i++){const a=army[i],base=a.stacks.reduce((n,t)=>n+t.initialCount,0),n=sum(a.stacks),key=a.instanceId??i;if(!a.vitality)continue;
    const name=n>0?'Ban phúc':'Trùng sinh',lv=skillLevel(a,name);if(!lv)continue;
@@ -157,7 +195,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
   if(squadMode)for(let i=0;i<2;i++)groups[i][active[i]]=army[i].stacks;
   const prior=roundEvents.filter(e=>['commanderSwitch','switchRejected'].includes(e.type)),after=roundEvents.filter(e=>!prior.includes(e));
   const ev=[...prior,...settled.events.filter(e=>e.type!=='strikeLoss'),...after.filter(e=>e.type!=='commanderFatigue'),...settled.events.filter(e=>e.type==='strikeLoss'),...after.filter(e=>e.type==='commanderFatigue')].map((e,j)=>({...e,seq:events.length+j+1,...(squadMode&&(e.side===0||e.side===1)?{sideSquadId:rosters[e.side][active[e.side]].instanceId,opposingSquadId:rosters[1-e.side][active[1-e.side]].instanceId}:{})}));events.push(...ev);
-  rounds.push({round,incoming,tactical,passives,stances,wall:wall?{...wall}:null,events:ev,sides:army.map(s=>({heroId:s.heroId,activeMatrix:s.activeMatrix??null,instanceId:advanced?rosters[army.indexOf(s)][active[army.indexOf(s)]].instanceId:s.instanceId,troops:sum(s.stacks),mana:s.mana,vitality:s.vitality,stacks:s.stacks.map(t=>({id:t.id,count:t.count})),switchLocked:s.switchLocked,...(squadMode?{squads:squadView(groups[army.indexOf(s)],rosters[army.indexOf(s)],active[army.indexOf(s)]),activeSquadId:rosters[army.indexOf(s)][active[army.indexOf(s)]].instanceId,totalTroops:total(army.indexOf(s))}:{})}))});
+  rounds.push({round,incoming,tactical,passives,stances,wall:wall?{...wall}:null,events:ev,sides:army.map(s=>({heroId:s.heroId,activeMatrix:s.activeMatrix??null,instanceId:advanced?rosters[army.indexOf(s)][active[army.indexOf(s)]].instanceId:s.instanceId,troops:sum(s.stacks),mana:s.mana,vitality:s.vitality,stacks:s.stacks.map(t=>({id:t.id,count:t.count,partialDamage:t.partialDamage??0})),switchLocked:s.switchLocked,...(squadMode?{squads:squadView(groups[army.indexOf(s)],rosters[army.indexOf(s)],active[army.indexOf(s)]),activeSquadId:rosters[army.indexOf(s)][active[army.indexOf(s)]].instanceId,totalTroops:total(army.indexOf(s))}:{})}))});
  }
  const ratios=army.map((s,i)=>total(i)/Math.max(1,initial[i]));
  const ready=squadMode?rosters.map((r,i)=>r.some((_,j)=>viable(i,j))):null;
