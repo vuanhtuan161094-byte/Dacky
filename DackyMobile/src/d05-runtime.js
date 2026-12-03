@@ -1,6 +1,7 @@
 import { d08Level,d08Effect } from './d08-runtime.js';
 import {cityUpkeep} from './d06-city-services.js';
-import {TROOPS} from './catalog.js';
+import {TROOPS,TECHNOLOGIES,ITEMS,BUILDINGS} from './catalog.js';
+import {d08Requirements} from './d08-runtime.js';
 export function capitalPopulationCapacity(s){return 180+d08Effect(s,'housing','populationCapacity')+d08Effect(s,'citadel','populationCapacity');}
 export function capitalStorage(s,key='gold'){
  if(key==='jade')return 99999;
@@ -26,15 +27,41 @@ export function d05TradeQuote(s,from,to,amount,now){
 
 export const cityResourceKeys=['food','timber','stone','iron','gold','jade'];
 export function satelliteStock(city){return Object.fromEntries(cityResourceKeys.map(k=>[k,Math.max(0,Number(city.resources?.[k])||0)]));}
-export function satelliteCapacity(city,key){return key==='jade'?99999:(d08Level('building','citadel',city.level)?.effects?.baseResourceStorage||0);}
-export function satelliteProduction(city,s){
- const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12};
- const level=Math.max(1,Math.min(30,Math.floor(Number(city.level)||1)));
- const morale=Math.max(0,Math.min(100,Number(city.morale??82)));
- const taxRate=Math.max(0,Math.min(50,Number(city.taxRate??20)));
- const factor=level*(.6+.4*morale/100);
- const tax=Math.floor(Math.max(0,Number(city.population)||0)*.12*(taxRate/20)*(.5+morale/200));
- return {...Object.fromEntries(Object.entries(base).map(([k,v])=>[k,v*factor])),gold:base.gold*factor+tax};
+// Local economy uses completed D08 rows; no implicit buildings from captured NPCs.
+export const satelliteBuildingIds=['government','housing','market','granary','storehouse','altar','grove','mine','farm','foundryfield','lumber','quarry','foundry','caravan','stable','embassy'];
+export function normalizeSatelliteBuildings(raw){
+ return Object.fromEntries(satelliteBuildingIds.map(id=>[id,Math.max(0,Math.min(BUILDINGS.find(b=>b.id===id)?.maxLevel||30,Math.floor(Number(raw?.[id])||0)))]).filter(([,lv])=>lv>0));
 }
-export function advanceSatellites(s,hours){for(const city of s.cities||[]){if(city.isCapital||!s.world.captures.includes(city.nodeId))continue;const rates=satelliteProduction(city,s);for(const k of cityResourceKeys){const old=city.resources[k];city.resources[k]=Math.min(Math.max(old,satelliteCapacity(city,k)),Math.max(0,old+(rates[k]-(k==='food'?cityUpkeep(s,TROOPS,city.id):0))*hours));}const cap=180+(d08Level('building','citadel',city.level)?.effects?.populationCapacity||0);city.population=Math.min(Math.max(city.population,cap),city.population+(1+city.population*.002)*(.6+.4*city.morale/100)*Math.max(0,1-city.population/cap)*hours);city.morale=Math.min(100,Math.max(0,city.morale+(.12-.006*city.taxRate)*hours));}}
+function satelliteView(city,s){
+ return {...s,levels:{...normalizeSatelliteBuildings(city.buildings),citadel:city.level,clinic:city.clinicLevel||0},cityPlots:{},population:city.population,morale:city.morale,resources:city.resources,gameplay:{...s.gameplay,laborRate:city.laborRate??100,taxRate:city.taxRate??20}};
+}
+export function satelliteBuildingQuote(s,cityId,id){
+ const city=s.cities?.find(c=>c.id===cityId&&!c.isCapital);
+ if(!city||!satelliteBuildingIds.includes(id))return null;
+ const view=satelliteView(city,s),current=view.levels[id]||0,level=current+1,row=d08Level('building',id,level);
+ const req=row?d08Requirements(view,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
+ const owned=s.world.captures.includes(city.nodeId),cost=row?.cost||{};
+ const pending=[s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.cityId===cityId);
+ const locked=!owned||!row||req.status==='LOCKED';
+ return {level,cost,seconds:row?.seconds||0,maxed:!row,locked,unmetRequirements:req.unmet,requiredItems:req.requiredItems,available:!locked&&!pending&&Object.entries(cost).every(([k,v])=>(city.resources[k]||0)>=v)};
+}
+export function satelliteCapacity(city,key){
+ if(key==='jade')return 99999;
+ const levels={...city.buildings,citadel:city.level},view={levels,cityPlots:{}};
+ return d08Effect(view,'citadel','baseResourceStorage')+(key==='food'?d08Effect(view,'granary','foodStorage'):d08Effect(view,'storehouse','eachMaterialStorage'));
+}
+export function satelliteProduction(city,s){
+ const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=capitalIndustry(view);
+ const bonus=effect=>1+TECHNOLOGIES.filter(t=>t.effect===effect).reduce((n,t)=>n+(d08Level('technology',t.id,s.technologies[t.id]||0)?.effects?.effectPct||0)/100,0);
+ const tax=Math.floor(Math.max(0,city.population)*.12*(effectiveTax(view)/20)*(.5+city.morale/200)*bonus('gold')*(1+d08Effect(view,'government','taxAdministrationPct')/100));
+ return Object.fromEntries(cityResourceKeys.map(k=>[k,base[k]+industry[k]*bonus(k)+(k==='gold'?tax:0)]));
+}
+export function advanceSatellites(s,hours){for(const city of s.cities||[]){
+ if(city.isCapital||!s.world.captures.includes(city.nodeId))continue;
+ const rates=satelliteProduction(city,s),view=satelliteView(city,s);
+ for(const k of cityResourceKeys){const old=city.resources[k];city.resources[k]=Math.min(Math.max(old,satelliteCapacity(city,k)),Math.max(0,old+(rates[k]-(k==='food'?cityUpkeep(s,TROOPS,city.id):0))*hours));}
+ const cap=capitalPopulationCapacity(view),growth=(1+city.population*.002+d08Effect(view,'housing','growthPerHour'))*(.6+.4*city.morale/100)*Math.max(0,1-city.population/cap);
+ city.population=Math.min(Math.max(city.population,cap),city.population+growth*hours);
+ city.morale=Math.min(100,Math.max(0,city.morale+(.12-.006*city.taxRate)*hours));
+}}
 export function effectiveTax(s){const r=s.gameplay?.taxRate;return Number.isFinite(r)?Math.min(50,Math.max(0,r)):({relief:10,balanced:20,heavy:35}[s.taxPolicy]??20);}

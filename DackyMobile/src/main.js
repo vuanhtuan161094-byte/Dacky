@@ -276,6 +276,8 @@ document.body.addEventListener('click', async event => {
     case 'upgradePlot': return perform('upgradePlot',{plotId:button.dataset.plot,buildingId:button.dataset.building});
     case 'upgrade': return perform('upgrade',{buildingId:button.dataset.building});
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
+    case 'upgradeSatelliteBuilding':return perform(action,{cityId:button.dataset.city,buildingId:button.dataset.building});
+    case 'setSatelliteEconomy':return perform(action,{cityId:button.dataset.city,kind:button.dataset.kind,rate:Number(button.dataset.rate)});
     case 'setTaxPolicy': return perform('setTaxPolicy',{policy:button.dataset.policy});
     case 'redeemQuestVouchers': return perform('redeemQuestVouchers',{count:button.dataset.count||1});
     case 'setCosmetic': return perform('setCosmetic',{slot:button.dataset.slot,itemId:document.querySelector('[data-cosmetic="'+button.dataset.slot+'"]')?.value||null});
