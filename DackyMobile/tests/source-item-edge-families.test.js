@@ -160,14 +160,16 @@ test('Xe Chỉ Nam stores a one-trade simulated throughput bonus and consumes it
   state.items.push(item.id);
   let next=doAction(state,{type:'useItem',itemId:item.id},now);
   assert.equal(next.gameplay.tradeVouchers,1);
-  const ordinary=createNewGame('Giao dịch thường',now);
+  const ordinary=createNewGame('Giao dịch thường',now);ordinary.levels.market=1;next.levels.market=1;
   ordinary.resources.food=5000;ordinary.resources.timber=0;
   next.resources.food=5000;next.resources.timber=0;
-  const normal=doAction(ordinary,{type:'trade',from:'food',to:'timber',amount:3000},now);
-  const expedited=doAction(next,{type:'trade',from:'food',to:'timber',amount:3000},now);
-  assert.ok(expedited.resources.timber>normal.resources.timber);
-  assert.equal(expedited.gameplay.tradeVouchers,0);
-  assert.match(expedited.notifications[0],/thông lượng 10% SIMULATED/);
+  const normal=doAction(ordinary,{type:'trade',from:'food',to:'timber',amount:2000},now);
+  const base=doAction(next,{type:'trade',from:'food',to:'timber',amount:2000},now);
+  assert.equal(base.resources.timber,normal.resources.timber);assert.equal(base.gameplay.tradeVouchers,1);
+  assert.throws(()=>doAction(normal,{type:'trade',from:'food',to:'timber',amount:200},now),/hạn mức/);
+  const expedited=doAction(base,{type:'trade',from:'food',to:'timber',amount:200},now);
+  assert.ok(expedited.resources.timber>base.resources.timber);assert.equal(expedited.gameplay.tradeVouchers,0);
+  assert.throws(()=>doAction(expedited,{type:'trade',from:'food',to:'timber',amount:1},now),/hạn mức/);
 });
 
 test('Tiên Sơn loot preserves distinct namespaces without unsupported semantic join',()=>{

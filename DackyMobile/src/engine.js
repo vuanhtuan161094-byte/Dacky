@@ -1,3 +1,4 @@
+import {governanceEffect,setGovernance,synergy,buildingPolicyCost} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
@@ -381,13 +382,13 @@ export function migrateSave(input, now = Date.now()) {
 
 export function productionPerHour(state){
  const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},industry=capitalIndustry(state);
- const bonus=effect=>1+TECHNOLOGIES.filter(t=>t.effect===effect).reduce((n,t)=>n+(d08Level('technology',t.id,state.technologies[t.id]||0)?.effects?.effectPct||0)/100,0);
- const tax=Math.floor(state.population*.12*(effectiveTax(state)/20)*(.5+state.morale/200)*bonus('gold')*(1+d08Effect(state,'government','taxAdministrationPct')/100));
+ const bonus=effect=>1+(d08Level('technology',({food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'})[effect],state.technologies[({food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'})[effect]]||0)?.effects?.effectPct||0)/100;
+ const tax=Math.floor(state.population*.12*(effectiveTax(state)/20)*(.5+state.morale/200)*bonus('gold')*(1+d08Effect(state,'government','taxAdministrationPct')/100)*(1+governanceEffect(state,'taxIncome')));
  const land=territoryProduction(state),out={};
  for(const key of RESOURCE_KEYS){
-  const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,cityEffects(state,state.lastTickAt??0).production??0)):0;
+  const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,(cityEffects(state,state.lastTickAt??0).production??0)+governanceEffect(state,key))):0;
   const buff=state.settings?.combatV13?Math.max(-.8,Math.min(.25,itemBuff(state,'production',state.lastTickAt??0)+itemBuff(state,key,state.lastTickAt??0))):0;
-  out[key]=Math.max(0,base[key]+industry[key]*bonus(key)*(1+policy)*(1+buff)+(key==='gold'?tax:0)+(land[key]||0));
+  out[key]=Math.max(0,base[key]+industry[key]*(key==='gold'?1:bonus(key))*(1+policy)*(1+buff)+(key==='gold'?tax:0)+(land[key]||0));
  }
  return out;
 }
@@ -637,14 +638,14 @@ export function quoteBuilding(state, buildingId, currentLevel=undefined) {
  const row=d08Level('building',b.id,level),maxed=!row||level>b.maxLevel;
  const req=row?d08Requirements(state,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
  const landLocked=currentLevel===undefined&&level===1&&b.id!=='citadel'&&b.id!=='wall'&&!cityPrimarySite(state,b.id);
- return {level,cost:row?{...row.cost}:{},seconds:row?.seconds||0,maxed,locked:maxed||req.status==='LOCKED'||landLocked,cityLocked:false,landLocked,maxLevelEvidence:'D08_FINAL',sourceMaxLevel:b.sourceMaxLevel??null,costEvidence:'D08_FINAL',requirementText:[...req.unmet,...req.requiredItems.map(x=>'Bản Vẽ Xây Dựng × '+x.count)].join(' · '),requirementStatus:req.status,unmetRequirements:req.unmet,unknownRequirements:[],requiredItems:req.requiredItems};
+ return {level,cost:row?buildingPolicyCost(state,row.cost):{},seconds:row?.seconds||0,maxed,locked:maxed||req.status==='LOCKED'||landLocked,cityLocked:false,landLocked,maxLevelEvidence:'D08_FINAL',sourceMaxLevel:b.sourceMaxLevel??null,costEvidence:'D08_FINAL',requirementText:[...req.unmet,...req.requiredItems.map(x=>'Bản Vẽ Xây Dựng × '+x.count)].join(' · '),requirementStatus:req.status,unmetRequirements:req.unmet,unknownRequirements:[],requiredItems:req.requiredItems};
 }
 
 export function quoteCityUpgrade(state, cityId) {
   const city=(state.cities||[]).find(row=>row.id===cityId&&!row.isCapital);
   if(!city)return null;
   const level=city.level+1;
-  const row=d08Level('building','citadel',level);const cost=row?.cost||{};
+  const row=d08Level('building','citadel',level);const cost=buildingPolicyCost(state,row?.cost||{},false);
   const req=row?d08Requirements({...state,levels:{citadel:city.level},cityPlots:{},population:city.population},row,city.level,ITEMS):{status:'LOCKED',requiredItems:[],unmet:[]};
   const locked=!state.world.captures.includes(city.nodeId)||state.levels.citadel<level||req.status==='LOCKED';
   return {level,cost,seconds:row?.seconds||0,maxed:!row,locked,requiredItems:req.requiredItems,unmetRequirements:req.unmet,available:!locked&&Object.entries(cost).every(([k,v])=>(city.resources?.[k]||0)>=v)};
@@ -743,7 +744,7 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const blocked=Boolean(state.settings?.combatV13&&cityEffects(state,now).blockTraining);
   const busy=!site||Boolean(trainingQueue(state,site.id));
   const affordable=canAfford(state,q.cost);
-  const speed=site?(1+.1*(site.level-1))*(1+(state.technologies['tech-09']||0)*technologyRate('tech-09',.02))*(1+d08Effect(state,'training','trainingSpeedPct')/100):1;
+  const speed=site?(1+(d08Level('building','barracks',site.level)?.effects?.trainingSpeedPct||0)/100)*(1+(d08Level('technology','tech-09',state.technologies['tech-09']||0)?.effects?.effectPct||0)/100)*(1+d08Effect(state,'training','trainingSpeedPct')/100)*(1+governanceEffect(state,'trainingSpeed')+synergy(state,'barracks','training')):1;
   const durationMs=Math.max(4000,q.seconds*1000/speed);
   const unit=quoteTraining(state,troopId,q.batchSize||1,site?.id||null);
   const limit=Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1))*(q.batchSize||1),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v)*(q.batchSize||1)),q.rareQty?Math.floor(state.items.filter(x=>x===q.rareItemId).length/(q.rareQty/Math.ceil(count/q.batchSize)))*q.batchSize:500));
@@ -782,7 +783,7 @@ export function quoteResearch(state, techId) {
  const t=TECHNOLOGIES.find(x=>x.id===techId);if(!t)return null;
  const current=state.technologies[t.id]||0,level=current+1,row=d08Level('technology',t.id,level);
  const req=row?d08Requirements(state,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
- return {level,cost:row?{...row.cost}:{},seconds:row?.seconds||0,maxed:!row||level>t.maxLevel,costEvidence:'D08_FINAL',requirementText:req.unmet.join(' · '),requirementStatus:req.status,requirementSatisfied:req.status==='SATISFIED',unmetRequirements:req.unmet,unknownRequirements:[],simulatedRequirements:[],requiredItems:req.requiredItems};
+ return {level,cost:row?{...row.cost,gold:Math.ceil((row.cost.gold||0)*(1+governanceEffect(state,'researchGoldCost')))}:{},seconds:row?.seconds||0,maxed:!row||level>t.maxLevel,costEvidence:'D08_FINAL',requirementText:req.unmet.join(' · '),requirementStatus:req.status,requirementSatisfied:req.status==='SATISFIED',unmetRequirements:req.unmet,unknownRequirements:[],simulatedRequirements:[],requiredItems:req.requiredItems};
 }
 
 function canAfford(state, cost) { return Object.entries(cost).every(([key, amount]) => (state.resources[key] || 0) >= amount); }
@@ -1405,12 +1406,12 @@ export function advance(state, now = Date.now()) {
   if (elapsed > 0) {
     const perHour = productionPerHour(next);
     for (const key of RESOURCE_KEYS) {
-      const upkeepPerHour = key === 'food' ? foodUpkeepPerHour(next) : 0;
+      const upkeepPerHour = key === 'food' ? foodUpkeepPerHour(next)*(1+governanceEffect(next,'foodUpkeep')) : 0;
       const cap=Math.max(next.resources[key],storageCapacity(next,key));
       next.resources[key] = clamp(next.resources[key] + (perHour[key] - upkeepPerHour) * elapsed / 3600, 0, cap);
     }
     const hours=elapsed/3600;
-    const popCap=capitalPopulationCapacity(next),growth=(1+next.population*.002+d08Effect(next,'housing','growthPerHour'))*(.6+.4*next.morale/100)*Math.max(0,1-next.population/Math.max(1,popCap));
+    const popCap=capitalPopulationCapacity(next),growth=(1+next.population*.002+d08Effect(next,'housing','growthPerHour'))*(.6+.4*next.morale/100)*Math.max(0,1-next.population/Math.max(1,popCap))*(1+governanceEffect(next,'populationGrowth'));
     next.population=Math.min(Math.max(next.population,popCap),next.population+growth*hours);
     next.morale=clamp(next.morale+hours*(.12-.006*effectiveTax(next)),0,100);
     advanceSatellites(next,hours);
@@ -1615,7 +1616,7 @@ function doActionCore(state, action, now) {
       if(s.settings.combatV13){const buffs=(s.gameplay.itemBuffs??[]).filter(b=>b.key==='buildCost'&&b.expiresAt>now&&nextLevel<=b.levelCap);const rate=Math.max(0,...buffs.map(b=>b.ratio));cost=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,Math.ceil(v*(1-rate))]));}
       debit(s, cost);
       for(const item of quote.requiredItems)for(let i=0;i<item.count;i++){const idx=s.items.indexOf(item.id);if(idx<0)throw Error('Thiếu vật phẩm điều kiện '+item.sourceId);s.items.splice(idx,1);}
-      const techSpeed = 1 + (d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100;
+      const techSpeed = (1 + (d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed'));
       setConstructionQueue(s,queueSlot,{ buildingId: b.id, ...(plotId?{plotId,primary:quote.primary}:nextLevel===1&&b.id!=='citadel'&&b.id!=='wall'?{primarySite:cityPrimarySite(s,b.id)}:{}), level: nextLevel, cost, startAt: now, finishAt: now + quote.seconds * 1000 / techSpeed });
       note(s, `Thợ xây bắt đầu nâng ${b.name} lên cấp ${nextLevel}${queueSlot.id?` · hàng đợi ${queueSlot.id}`:''}.`);
       break;
@@ -1625,6 +1626,7 @@ function doActionCore(state, action, now) {
     case 'dispatchConvoy': {const id=dispatchConvoy(s,action,now,TROOPS);note(s,'Đã xuất đoàn vận tải '+id);break;}
     case 'upgradeSatelliteClinic': {const q=localClinicQuote(s,action.cityId),slot=constructionQueueSlot(s,now),c=s.cities.find(x=>x.id===action.cityId);if(!q?.available||!slot||allConstructionQueues(s).some(({queue:j})=>j.cityId===c.id))throw Error('Chưa đủ điều kiện xây Hồi Xuân Đường thành phụ');for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;setConstructionQueue(s,slot,{cityId:c.id,satelliteClinic:true,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000});break;}
     case 'cancelSatelliteTreatment': {cancelCityTreatment(s,action.cityId,action.batchId,now);break;}
+    case 'setNationalPolicy':case 'setCapitalRole': {setGovernance(s,action.type==='setNationalPolicy'?'nationalPolicy':'capitalRole',String(action.policyId),now);break;}
     case 'setSatelliteEconomy': {
       const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));
       if(!city)throw Error('Không sở hữu thành phụ');
@@ -1638,7 +1640,7 @@ function doActionCore(state, action, now) {
       if(!city||!q?.available||!slot)throw Error('Thành phụ thiếu điều kiện hoặc hàng đợi xây dựng');
       for(const [k,v] of Object.entries(q.cost))city.resources[k]-=v;
       for(const it of q.requiredItems)for(let i=0;i<it.count;i++){const n=s.items.indexOf(it.id);if(n<0)throw Error('Thiếu vật phẩm '+it.sourceId);s.items.splice(n,1);}
-      const speed=1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100;
+      const speed=(1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed',false));
       setConstructionQueue(s,slot,{cityId:city.id,satelliteBuilding:action.buildingId,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000/speed});
       break;
     }
@@ -1653,7 +1655,7 @@ function doActionCore(state, action, now) {
       if(quote.locked)throw new Error('Cần sở hữu thành phụ và Tử Vi Thành cấp '+quote.level);
       if(!quote.available)throw Error('Kho thành phụ thiếu nguyên liệu');for(const [k,v] of Object.entries(quote.cost))city.resources[k]-=v;
       for(const it of quote.requiredItems)for(let i=0;i<it.count;i++){const n=s.items.indexOf(it.id);if(n<0)throw Error('Thiếu vật phẩm '+it.sourceId);s.items.splice(n,1);}
-      const speed=1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100;
+      const speed=(1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed',false));
       setConstructionQueue(s,queueSlot,{cityId:city.id,level:quote.level,cost:quote.cost,startAt:now,finishAt:now+quote.seconds*1000/speed});
       note(s,`Bắt đầu nâng ${city.name} lên thành phụ cấp ${quote.level}.`);
       break;
@@ -1835,7 +1837,7 @@ function doActionCore(state, action, now) {
       debit(s,quote.cost);
       if(workshopBlueprint){
         const day=Math.floor(now/86400000),old=s.d08Runtime.blueprintCraft,used=old?.day===day?old.used:0;
-        const speed=1+d08Effect(s,'workshop','craftSpeedPct')/100;
+        const speed=1+d08Effect(s,'workshop','craftSpeedPct')/100+synergy(s,'foundry','workshop');
         s.d08Runtime.blueprintCraft={day,used:used+count,job:{count,itemId:item.id,startAt:now,finishAt:now+quote.seconds*1000/speed}};
         note(s,'Đã đặt chế tạo '+count+' Bản Vẽ Xây Dựng; nhận khi hoàn thành.');break;
       }
@@ -2111,7 +2113,7 @@ function doActionCore(state, action, now) {
       if(quote.maxed)throw Error('Khoa kỹ đã tối đa theo D08');
       const cost=quote.cost;
       debit(s, cost);
-      const speed = 1 + d08Effect(s,'academy','researchSpeedPct')/100;
+      const speed = (1 + d08Effect(s,'academy','researchSpeedPct')/100)*(1+governanceEffect(s,'researchSpeed'));
       s.queues.research = { techId: t.id, level, cost, startAt: now, finishAt: now + quote.seconds * 1000 / speed };
       note(s, `Học viện bắt đầu nghiên cứu ${t.name}.`);
       break;
@@ -2259,7 +2261,7 @@ function doActionCore(state, action, now) {
       if(!RESOURCE_KEYS.includes(from)||!RESOURCE_KEYS.includes(to)||from===to||!Number.isSafeInteger(amount)||amount<1||amount>100000)throw Error('Chọn tài nguyên và số lượng hợp lệ');
       const cityId=action.cityId||'capital',city=cityId==='capital'?null:s.cities.find(c=>!c.isCapital&&c.id===cityId&&s.world.captures.includes(c.nodeId));
       if(cityId!=='capital'&&!city)throw Error('Không sở hữu thành giao dịch');
-      const stock=city?city.resources:s.resources,view=city?{...s,levels:city.buildings||{},cityPlots:{}}:s;
+      const stock=city?city.resources:s.resources,view=city?{...s,levels:city.buildings||{},cityPlots:{},d08Runtime:{...s.d08Runtime,capitalRole:null}}:s;
       if(stock[from]<amount)throw Error('Không đủ hàng hóa');
       const quote=d05TradeQuote(view,from,to,amount,now),r=s.d08Runtime??={};
       const trade=city?(r.cityTrade??={})[cityId]:r.trade;

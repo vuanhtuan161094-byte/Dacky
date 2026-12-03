@@ -151,18 +151,18 @@ test('verified legacy troop costs and mapped prerequisites drive Mobile training
 
   const state=createNewGame('Triều Ca',now);
   const quote=quoteTraining(state,starter.id,2);
-  assert.deepEqual(quote.cost,{gold:20,food:150,timber:150,stone:0,iron:100});
-  assert.equal(quote.costEvidence,'VERIFIED_LEGACY');
+  assert.deepEqual(quote.cost,{gold:16,food:60,timber:50,stone:0,iron:30});
+  assert.equal(quote.costEvidence,'D08_FINAL');
   const trained=doAction(state,{type:'train',troopId:starter.id,count:2},now+1);
   assert.deepEqual(trained.queues.training.cost,quote.cost);
-  assert.ok(Math.abs(trained.resources.gold-(950-20))<0.001);
-  assert.ok(Math.abs(trained.resources.food-(1600-150))<0.001);
+  assert.ok(Math.abs(trained.resources.gold-(950-16))<0.001);
+  assert.ok(Math.abs(trained.resources.food-(1600-60))<0.001);
 
   const tierTwo=TROOPS.find(troop=>troop.mobileSourceId==='1001');
   let locked=createNewGame('Triều Ca',now);
   assert.equal(quoteTraining(locked,tierTwo.id,1).locked,true);
-  assert.ok(quoteTraining(locked,tierTwo.id,1).unmetRequirements.includes('Trại lính cấp 5'));
-  assert.ok(quoteTraining(locked,tierTwo.id,1).unmetRequirements.includes('Chinh binh thuật cấp 1'));
+  assert.ok(quoteTraining(locked,tierTwo.id,1).unmetRequirements.includes('barracks cấp 5'));
+  assert.ok(quoteTraining(locked,tierTwo.id,1).unmetRequirements.includes('tech-09 cấp 1'));
   locked.levels.citadel=0;
   locked.levels.barracks=5;
   locked.technologies['tech-09']=1;
@@ -175,7 +175,7 @@ test('verified legacy troop costs and mapped prerequisites drive Mobile training
   partial.technologies['tech-09']=5;
   const partialQuote=quoteTraining(partial,workshopUnit.id,1);
   assert.equal(partialQuote.locked,true,'legacy WorkShop maps to the Mobile Xưởng chế tạo gate');
-  assert.ok(partialQuote.unmetRequirements.some(value=>value.startsWith('Xưởng chế tạo cấp 1')));
+  assert.ok(partialQuote.unmetRequirements.some(value=>value.startsWith('workshop cấp 1')));
   partial.levels.workshop=1;
   assert.equal(quoteTraining(partial,workshopUnit.id,1).locked,false,'the cross-version building alias opens the source troop route');
   assert.equal(workshopUnit.trainingCostEvidence,'VERIFIED_LEGACY');
@@ -243,7 +243,7 @@ test('tax policy balances gold income, morale and population growth', () => {
 test('completed academy research changes the linked economy', () => {
   const now=1_800_000_000_000;
   let state=createNewGame('Triều Ca',now);
-  state.levels.academy=1;
+  state.levels.academy=1;state.levels.government=1;state.population=1000;
   const goldBefore=productionPerHour(state).gold;
   state=doAction(state,{type:'research',techId:'tech-05'},now+1);
   const finish=state.queues.research.finishAt;
@@ -257,7 +257,7 @@ test('completed academy research changes the linked economy', () => {
   noTaxBase.technologies['tech-05']=20;
   assert.equal(productionPerHour(noTaxBase).gold,marketIncome,'tax research must not increase market income');
   for(const [techId,resource] of [['tech-01','food'],['tech-02','timber'],['tech-03','stone'],['tech-04','iron']]){
-    const isolated=createNewGame('Triều Ca',now);
+    const isolated=createNewGame('Triều Ca',now);isolated.levels[({food:'farm',timber:'grove',stone:'mine',iron:'foundryfield'})[resource]]=1;
     const before=productionPerHour(isolated)[resource];
     isolated.technologies[techId]=1;
     assert.ok(productionPerHour(isolated)[resource]>before,`${techId} must improve ${resource}`);
@@ -345,7 +345,7 @@ test('all mapped research follows Mobile meanings and preserves unknown runtime 
   const heal=(level)=>{
     const state=structuredClone(base);
     state.resources.food=5000;state.resources.gold=5000;
-    state.wounded={'troop-01':100};state.technologies['tech-14']=level;
+    state.wounded={'troop-01':100};state.levels.clinic=1;state.technologies['tech-14']=level;
     const before=state.resources.food;
     const result=doAction(state,{type:'heal'},now+1);
     return before-result.resources.food;

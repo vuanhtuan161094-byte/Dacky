@@ -1,3 +1,4 @@
+import {governanceEffect} from './d05-governance.js';
 import {d06Route,d06Terrain} from './d06-world.js';
 import {territorySite,TERRITORY_HOME} from './territory-r5.js';
 import {d08Troop,d08Level} from './d08-runtime.js';
@@ -34,8 +35,9 @@ export function convoyQuote(s,action,troops){
  if(amount>available-reserved)throw Error('Kho xuất thiếu hàng hoặc thương binh đang chờ');
  const site=field?territorySite(field.nodeId,s):supply||citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
  const bonus=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;
- const seconds=Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus))),food=Math.ceil(count*upkeep*.25/24*1.5*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
- return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate:count*upkeep*.25/24*1.5};
+ const foodRate=count*upkeep*.25/24*1.5*(1+governanceEffect(s,'convoyCost',false));
+ const seconds=Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus))),food=Math.ceil(foodRate*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
+ return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate};
 }
 export function dispatchConvoy(s,a,now,troops){
  const q=convoyQuote(s,a,troops),r=ledger(s);r.convoySerial=(r.convoySerial||0)+1;const id='convoy:'+r.convoySerial,fromHome=!q.recoveryId;

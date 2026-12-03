@@ -20,7 +20,7 @@ test('Mobile imperial decree activates sourced production and warehouse buff fam
   assert.equal(next.gameplay.itemBuffs.find(buff=>buff.key==='storageCapacity').ratio,1);
   assert.equal(next.gameplay.itemBuffs[0].evidence,'VERIFIED_MOBILE');
   assert.equal(next.gameplay.itemBuffs[0].stackingEvidence,'SIMULATED');
-  for(const resource of ['food','timber','stone','iron','gold','jade'])assert.ok(Math.abs(productionPerHour(next)[resource]-baselineProduction[resource]*1.25)<1e-8,`${resource} production buff`);
+  const base={food:18,timber:10,stone:8,iron:5,jade:.12};for(const resource of Object.keys(base))assert.ok(Math.abs(productionPerHour(next)[resource]-(base[resource]+(baselineProduction[resource]-base[resource])*1.25))<1e-8,`${resource} industry buff`);assert.equal(productionPerHour(next).gold,baselineProduction.gold,'fixed base and tax are not industrial production');
   assert.equal(storageCapacity(next),baselineCapacity*2);
   const reloaded=migrateSave(JSON.parse(JSON.stringify(next)),now+1);
   assert.equal(reloaded.gameplay.itemBuffs.find(buff=>buff.key==='production').sourceTable,'vat-pham');
@@ -121,7 +121,7 @@ test('VIP production packages add concurrent build queues and verified purchase 
     assert.equal(constructionQueueCapacity(activated,now),5,sourceId);
     assert.equal(activated.gameplay.itemBuffs.find(buff=>buff.key==='constructionQueueCapacity').sourceId,sourceId);
   }
-  const production=withItem('8950'),active=doAction(production.state,{type:'useItem',itemId:production.item.id},now);
+  const production=withItem('8950');for(const k of ['food','timber','stone','iron','gold'])production.state.resources[k]=1000000;const active=doAction(production.state,{type:'useItem',itemId:production.item.id},now);
   const candidates=BUILDINGS.filter(row=>!quoteBuilding(active,row.id).locked&&!quoteBuilding(active,row.id).maxed);
   assert.ok(candidates.length>=2);
   let queued=doAction(active,{type:'upgrade',buildingId:candidates[0].id},now);
@@ -398,13 +398,14 @@ test('idle cultivation medicine and merchant contract affect shared XP and trade
   const boosted=doAction(idle.state,{type:'useItem',itemId:idle.item.id},now);
   assert.equal(itemBuff(boosted,'heroXp',now),.25);assert.ok(!boosted.items.includes(idle.item.id));
   const contract=withItem('4905'),baseline=createNewGame('Giao dịch cơ sở',now);
-  for(const state of [contract.state,baseline]){state.resources.food=5000;state.resources.timber=0;}
+  for(const state of [contract.state,baseline]){state.levels.market=1;state.resources.food=5000;state.resources.timber=0;}
   const active=doAction(contract.state,{type:'useItem',itemId:contract.item.id},now);
   assert.equal(itemBuff(active,'tradeThroughput',now),.05);
-  const normal=doAction(baseline,{type:'trade',from:'food',to:'timber',amount:3000},now);
-  const increased=doAction(active,{type:'trade',from:'food',to:'timber',amount:3000},now);
-  assert.ok(increased.resources.timber>normal.resources.timber);
-  assert.match(increased.notifications[0],/SIMULATED/);
+  const normal=doAction(baseline,{type:'trade',from:'food',to:'timber',amount:2000},now);
+  const increased=doAction(active,{type:'trade',from:'food',to:'timber',amount:2000},now);
+  assert.equal(increased.resources.timber,normal.resources.timber);
+  assert.throws(()=>doAction(normal,{type:'trade',from:'food',to:'timber',amount:100},now),/hạn mức/);
+  assert.ok(doAction(increased,{type:'trade',from:'food',to:'timber',amount:100},now).resources.timber>increased.resources.timber);
   assert.equal(itemBuff(migrateSave(JSON.parse(JSON.stringify(active)),now+1),'tradeThroughput',now+1),.05);
 });
 

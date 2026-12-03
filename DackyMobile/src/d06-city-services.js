@@ -1,3 +1,4 @@
+import {buildingPolicyCost,governanceEffect} from './d05-governance.js';
 import {d08Level,d08Troop} from './d08-runtime.js';
 import {tickTreatment,cancelTreatment} from './d06-treatment.js';
 import {TROOPS} from './catalog.js';
@@ -8,7 +9,8 @@ export function localClinicQuote(s,id){
  const c=ownedCity(s,id);if(!c||c.isCapital)return null;
  const level=(c.clinicLevel||0)+1,row=d08Level('building','clinic',level);
  const gates=!!row&&row.dependencies.every(k=>{const [kind,b,lv]=k.split(':');return kind==='building'&&(b==='citadel'?c.level:b==='clinic'?c.clinicLevel||0:0)>=Number(lv);})&&!row.external?.length;
- return {level,cost:row?.cost||{},seconds:row?.seconds||0,available:gates&&Object.entries(row.cost).every(([k,v])=>(c.resources[k]||0)>=v)};
+ const cost=buildingPolicyCost(s,row?.cost||{},false);
+ return {level,cost,seconds:(row?.seconds||0)/(1+governanceEffect(s,'constructionSpeed',false)),available:gates&&Object.entries(cost).every(([k,v])=>(c.resources[k]||0)>=v)};
 }
 function localView(s,c,now){
  const r=s.d08Runtime??={};r.satelliteWounds??={};r.satelliteTreatment??={};
