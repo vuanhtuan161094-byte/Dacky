@@ -1,5 +1,6 @@
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
+import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
 import {dispatchConvoy,settleConvoys} from './d06-logistics.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax} from './d05-runtime.js';
@@ -1371,6 +1372,7 @@ function settleMarch(state, q, now) {
 export function advance(state, now = Date.now()) {
   const next = migrateSave(state, now);
   now=Math.max(now,next.lastTickAt);
+  registerWounds(next,TROOPS,next.lastTickAt);
   const rawElapsed = Math.max(0, (now - next.lastTickAt) / 1000);
   const elapsed = Math.min(rawElapsed, OFFLINE_CAP_SECONDS);
   if (elapsed > 0) {
@@ -1381,19 +1383,6 @@ export function advance(state, now = Date.now()) {
       next.resources[key] = clamp(next.resources[key] + (perHour[key] - upkeepPerHour) * elapsed / 3600, 0, cap);
     }
     const hours=elapsed/3600;
-    // The hospital provides gradual, resource-paid recovery while the game is
-    // away. This adapter is simulated; manual healing remains available.
-    const clinicLevel=Math.max(0,Number(next.levels.clinic)||0),woundedTotal=Object.values(next.wounded||{}).reduce((sum,count)=>sum+count,0);
-    if(clinicLevel>0&&woundedTotal>0){
-      const capacity=Math.floor(hours*(15+clinicLevel*40)),netFood=Math.max(0,perHour.food-foodUpkeepPerHour(next)),foodBudget=Math.min(next.resources.food,Math.floor(netFood*hours*.35)),goldBudget=Math.min(next.resources.gold,Math.floor(perHour.gold*hours*.2));
-      const foodFactor=Math.max(.35,1-Math.min(.45,clinicLevel*.015)),goldFactor=Math.max(.45,1-Math.min(.35,clinicLevel*.01));
-      const affordable=Math.min(capacity,woundedTotal,Math.floor((foodBudget+1-Number.EPSILON)/(8*foodFactor)),Math.floor((goldBudget+1-Number.EPSILON)/(2*goldFactor)));
-      if(affordable>0){
-        const foodCost=Math.max(1,Math.floor(affordable*8*foodFactor)),goldCost=Math.max(1,Math.floor(affordable*2*goldFactor));next.resources.food-=foodCost;next.resources.gold-=goldCost;
-        let remaining=affordable;for(const [id,count] of Object.entries(next.wounded)){const healed=Math.min(count,remaining);next.wounded[id]-=healed;next.army[id]=(next.army[id]||0)+healed;remaining-=healed;if(!remaining)break;}
-        next.wounded=Object.fromEntries(Object.entries(next.wounded).filter(([,count])=>count>0));
-      }
-    }
     const popCap=capitalPopulationCapacity(next),growth=(1+next.population*.002+d08Effect(next,'housing','growthPerHour'))*(.6+.4*next.morale/100)*Math.max(0,1-next.population/Math.max(1,popCap));
     next.population=Math.min(Math.max(next.population,popCap),next.population+growth*hours);
     next.morale=clamp(next.morale+hours*(.12-.006*effectiveTax(next)),0,100);
@@ -1408,10 +1397,13 @@ export function advance(state, now = Date.now()) {
   for(const [id,q] of Object.entries(next.queues.extraTraining||{}))if(q.finishAt<=now){delete next.queues.extraTraining[id];next.army[q.troopId]=(next.army[q.troopId]||0)+q.count;next.stats.troopsTrained+=q.count;recordD07(next,'trainingCompleted',{unitId:String(TROOPS.find(t=>t.id===q.troopId)?.mobileSourceId||''),count:q.count});note(next,'Binh doanh '+id.toUpperCase()+' hoàn thành '+q.count+' quân.');}
   if(next.queues.extraTraining&&!Object.keys(next.queues.extraTraining).length)delete next.queues.extraTraining;
   completeQueue(next, 'research', now);
+  const arrival=next.queues.march?.phase==='RETURNING'&&next.queues.march.finishAt<=now?next.queues.march.finishAt:now;
   completeQueue(next, 'march', now);
+  registerWounds(next,TROOPS,arrival);
   settleConvoys(next,now,storageCapacity);
   settleReturnCargo(next,storageCapacity);
   if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,({sent,enemy,seed,battleId})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[side(Object.entries(sent).map(([id,count])=>({id,count}))),side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});});if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
+  tickTreatment(next,TROOPS,now);
   if(next.settings.combatV13&&!next.queues.march)Object.assign(next,combat().recover(next,now));
   updateTutorial(next);
   return { state: next, elapsedSeconds: elapsed, offlineCapped: rawElapsed > OFFLINE_CAP_SECONDS };
@@ -2180,23 +2172,11 @@ function doActionCore(state, action, now) {
       break;
     }
     case 'heal': {
-      const injured = Object.values(s.wounded).reduce((n, x) => n + x, 0);
-      if (!injured) throw new Error('Không có quân bị thương cần hồi phục.');
-      const count = Math.min(injured, clamp(Math.floor(Number(action.count) || injured), 1, injured));
-      const cost = { food: Math.max(1,Math.floor(count * 8 * Math.max(0.35,1-Math.min(0.45,(s.levels.clinic||0)*0.015)))), gold: Math.max(1,Math.floor(count * 2 * Math.max(0.45,1-Math.min(0.35,(s.levels.clinic||0)*0.01)))) };
-      debit(s, cost);
-      let remaining = count;
-      for (const [id, n] of Object.entries(s.wounded)) {
-        const healed = Math.min(n, remaining);
-        s.wounded[id] -= healed;
-        s.army[id] = (s.army[id] || 0) + healed;
-        remaining -= healed;
-        if (!remaining) break;
-      }
-      s.wounded = Object.fromEntries(Object.entries(s.wounded).filter(([, n]) => n > 0));
-      note(s, `Hồi phục ${count} quân sĩ tại Hồi Xuân Đường.`);
-      break;
+      const q=tickTreatment(s,TROOPS,now,{maxCount:Math.max(1,Math.floor(Number(action.count)||9999999))});
+      if(!q.admitted)throw Error('Chưa thể tiếp nhận: kiểm tra Hồi Xuân Đường, sức chứa và tài nguyên.');
+      note(s,'Hồi Xuân Đường · '+q.admitted+' quân đang điều trị.');break;
     }
+    case 'cancelTreatment': {cancelTreatment(s,String(action.batchId),now);note(s,'Đã hủy đợt điều trị; hoàn lại phần tài nguyên chưa sử dụng.');break;}
     case 'trade': {
       const from=action.from,to=action.to,amount=Math.floor(Number(action.amount));
       if(!RESOURCE_KEYS.includes(from)||!RESOURCE_KEYS.includes(to)||from===to||!Number.isSafeInteger(amount)||amount<1||amount>100000)throw Error('Chọn tài nguyên và số lượng hợp lệ');

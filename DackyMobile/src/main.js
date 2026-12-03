@@ -378,6 +378,7 @@ document.body.addEventListener('click', async event => {
       return;
     }
     case 'heal': return perform('heal',{});
+    case 'cancelTreatment': return perform(action,{batchId:button.dataset.batch});
     case 'export': {
       const blob=exportSave(game), url=URL.createObjectURL(blob), anchor=document.createElement('a');
       anchor.href=url; anchor.download=`dacky-save-${fmtFileDate()}.json`; anchor.click();
