@@ -46,3 +46,6 @@ export function mountMarchBonus(hero,items,gearLookup){
  const gem=gemEffects(hero,items).filter(e=>e.itemId===id&&e.target==='mount_march_bonus').reduce((m,e)=>Math.max(m,e.value/100),0);
  return row.local.mountMarchBasePct/100*(1+.02*rank+.03*stars)*(1+gem);
 }
+
+// D04 adds percentage points, not a permanent defense modifier. Block applies to active matching shield stacks in round one.
+export function shieldGemChance(effects,family,round){return family==='Đao thuẫn'&&round===1?Math.min(1,effects.filter(e=>e.target==='shield_block_probability').reduce((n,e)=>n+e.value/100,0)):0;}

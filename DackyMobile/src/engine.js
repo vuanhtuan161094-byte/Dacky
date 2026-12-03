@@ -9,6 +9,7 @@ import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,e
 import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
 import {mountMarchBonus} from './combat/gem-d04.js';
+import {socketQuote,removalQuote} from './d04-sockets.js';
 import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry} from './d08-content-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
@@ -249,7 +250,7 @@ export function migrateSave(input, now = Date.now()) {
       .filter(([itemId,value])=>Object.values(h.equipment).includes(itemId)&&value&&typeof value==='object')
       .map(([itemId,value])=>{
         const gems=(Array.isArray(value.gems)?value.gems:[]).filter(id=>ITEMS.some(item=>item.id===id&&(item.mobileGroup==='Châu báu'||SOURCE_RED_GEMS.has(String(item.mobileSourceId))||sourceGearGemRule(item))));
-        return [itemId,{rank:clamp(Math.floor(Number(value.rank)||0),0,20),stars:clamp(Math.floor(Number(value.stars)||0),0,15),gems:[...new Set(gems)].slice(0,3),pity:Object.fromEntries(Object.entries(value.pity||{}).filter(([k,v])=>Number(k)>=1&&Number(k)<=20&&Number.isSafeInteger(v)&&v>=0&&v<=8))}];
+        return [itemId,{rank:clamp(Math.floor(Number(value.rank)||0),0,20),stars:clamp(Math.floor(Number(value.stars)||0),0,15),gems:gems.slice(0,3),pity:Object.fromEntries(Object.entries(value.pity||{}).filter(([k,v])=>Number(k)>=1&&Number(k)<=20&&Number.isSafeInteger(v)&&v>=0&&v<=8))}];
       }));
     return h;
   });
@@ -842,13 +843,19 @@ export function quoteGearEnhancement(state,heroId,itemId){
  return {rank,nextRank:need.target,cost,material,failureChance:need.failureChance,guarantee:need.guarantee,failures:need.failures,available:!state.queues.march&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
 }
 
-export function quoteGearGemSocket(state,heroId,itemId,gemId){
-  const hero=state.heroes.find(row=>row.id===heroId),gear=ITEMS.find(row=>row.id===itemId),gem=ITEMS.find(row=>row.id===gemId);
-  if(!hero||!gear||!Object.values(hero.equipment||{}).includes(itemId)||!gem||!(gem.mobileGroup==='Châu báu'||SOURCE_RED_GEMS.has(String(gem.mobileSourceId))||sourceGearGemRule(gem))||!state.items.includes(gemId))return null;
-  const gemRule=sourceGearGemRule(gem),gearSlot=Object.entries(hero.equipment||{}).find(([,id])=>id===itemId)?.[0];
-  if(gemRule?.requiredSlot&&gearSlot!==gemRule.requiredSlot)return {gems:hero.gearEnhancements?.[itemId]?.gems?.length??0,maxed:false,cost:{},available:false,evidence:'VERIFIED_MOBILE_SLOT_REQUIREMENT',requiredSlot:gemRule.requiredSlot};
-  const gems=hero.gearEnhancements?.[itemId]?.gems||[];
-  return {gems:gems.length,maxed:gems.length>=2,cost:{},failureChance:.03,available:(state.levels.foundry||0)>=1&&gems.length<2,evidence:'SIMULATED_GEM_SOCKET'};
+export function quoteGearGemSocket(state,heroId,itemId,gemId,replace=false){
+ const hero=state.heroes.find(h=>h.id===heroId),gear=ITEMS.find(i=>i.id===itemId),gem=ITEMS.find(i=>i.id===gemId);
+ if(!hero||!gear||!gem||!Object.values(hero.equipment||{}).includes(itemId)||!state.items.includes(gemId))return null;
+ const q=socketQuote(hero,gear,d04Gear(gear.mobileSourceId),gem,ITEMS,replace);
+ const rule=sourceGearGemRule(gem),slot=Object.entries(hero.equipment||{}).find(([,id])=>id===itemId)?.[0];
+ if(rule?.requiredSlot&&slot!==rule.requiredSlot)return {...q,available:false,evidence:'VERIFIED_MOBILE_SLOT_REQUIREMENT',requiredSlot:rule.requiredSlot};
+ return {...q,available:q.available&&!state.queues.march&&highestBuildingLevel(state,'foundry')>=1&&canAfford(state,q.cost)};
+}
+export function quoteGearGemRemoval(state,heroId,itemId,gemId){
+ const h=state.heroes.find(x=>x.id===heroId),i=ITEMS.find(x=>x.id===itemId);
+ if(!h||!i||!Object.values(h.equipment||{}).includes(itemId))return null;
+ const q=removalQuote(h,i,d04Gear(i.mobileSourceId),gemId);
+ return q?{...q,available:!state.queues.march&&highestBuildingLevel(state,'foundry')>=1&&state.items.length<500&&canAfford(state,q.cost)}:null;
 }
 
 export function quoteGearStar(state,heroId,itemId){
@@ -1751,11 +1758,13 @@ function doActionCore(state, action, now) {
       for(const x of q.outputs)for(let i=0;i<x.qty;i++)s.items.push(x.item.id);note(s,'Đã hợp ngọc '+q.outputs.map(x=>x.item.name).join(', '));break;
     }
 
+    case 'removeGearGem': {const q=quoteGearGemRemoval(s,action.heroId,action.itemId,action.gemId);if(!q?.available)throw Error('Không đủ điều kiện tháo ngọc D04');const h=s.heroes.find(x=>x.id===action.heroId);debit(s,q.cost);s.items.push(h.gearEnhancements[action.itemId].gems.splice(q.index,1)[0]);note(s,'Đã tháo ngọc, trả về túi');break;}
     case 'socketGearGem': {
-      const quote=quoteGearGemSocket(s,action.heroId,action.itemId,action.gemId);
-      if(!quote||quote.maxed)throw Error('Trang bị hoặc ngọc không hợp lệ; mỗi món có tối đa hai lỗ ngọc.');
+      const quote=quoteGearGemSocket(s,action.heroId,action.itemId,action.gemId,action.replace===true);
+      if(!quote||quote.maxed)throw Error('Trang bị hoặc ngọc không hợp lệ; tháo ngọc trước khi khảm.');
       if(s.queues.march)throw Error('Không khảm ngọc khi đang hành quân.');
-      if(!quote.available)throw Error(quote.evidence==='VERIFIED_MOBILE_SLOT_REQUIREMENT'?`Ngọc này chỉ khảm vào ô ${quote.requiredSlot}; chưa tiêu hao vật phẩm.`:(s.levels.foundry||0)<1?'Cần Huyền Thiết Lò cấp 1 để khảm ngọc.':'Không còn lỗ ngọc.');
+      if(!quote.available)throw Error(quote.evidence==='VERIFIED_MOBILE_SLOT_REQUIREMENT'?`Ngọc này chỉ khảm vào ô ${quote.requiredSlot}; chưa tiêu hao vật phẩm.`:'Không đủ điều kiện khe ngọc D04: '+(quote.reason||'cấp lò hoặc Vàng'));
+      if(quote.oldGem){const h=s.heroes.find(x=>x.id===action.heroId);debit(s,quote.cost);s.items.splice(s.items.indexOf(action.gemId),1);h.gearEnhancements[action.itemId].gems[quote.index]=action.gemId;s.items.push(quote.oldGem);note(s,'Đã thay ngọc, trả lại ngọc cũ');break;}
       const protection=selectedGearProtection(s,action.protectionItemId,'socket'),failed=action.protectionItemId&&protection?.rule.failure==='guarantee'?false:actionRoll(s,'socketGearGem',`${action.heroId}|${action.itemId}|${action.gemId}`)<quote.failureChance;
       if(action.protectionItemId&&protection?.rule.failure==='guarantee')s.items.splice(s.items.indexOf(protection.item.id),1);
       const hero=s.heroes.find(row=>row.id===action.heroId),index=s.items.indexOf(action.gemId);

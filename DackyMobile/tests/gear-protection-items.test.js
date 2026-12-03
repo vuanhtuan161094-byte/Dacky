@@ -7,7 +7,7 @@ import { gearProtectionRule, itemUseRule } from '../src/gameplay-p15.js';
 const now=1_800_000_000_000;
 const sourceItem=id=>ITEMS.find(item=>String(item.mobileSourceId)===String(id));
 const equipment=ITEMS.find(item=>item.mobileSourceId&&item.type==='vũ khí');
-const gem=ITEMS.find(item=>item.mobileGroup==='Châu báu');
+const gem=sourceItem('7650');
 
 function deterministicRoll(createdAt,name,type,suffix,counter=0){
   let hash=2166136261;
@@ -21,7 +21,7 @@ function seedForFailure(name,type,suffix,chance){
 }
 
 function gearState({name='Bảo hộ',rank=0,items=[],seed=1}={}){
-  const state=createNewGame(name,now),hero=state.heroes[0];state.profile.createdAt=seed;hero.equipment.weapon=equipment.id;hero.gearEnhancements={[equipment.id]:{rank,stars:0,gems:[]}};state.levels.foundry=1;
+  const state=createNewGame(name,now),hero=state.heroes[0];state.profile.createdAt=seed;hero.level=150;hero.equipment.weapon=equipment.id;hero.gearEnhancements={[equipment.id]:{rank,stars:0,gems:[]}};state.levels.foundry=1;
   state.resources={...state.resources,gold:5_000_000,iron:5_000_000,stone:5_000_000};state.items.push(...items);return state;
 }
 

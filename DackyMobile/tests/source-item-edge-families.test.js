@@ -208,7 +208,7 @@ test('all unlinked Tiên Sơn loot IDs settle through a bounded, provenance-mark
 test('source red-slot gems socket through the hero UI adapter and affect army or commander combat',()=>{
   const combat=createProductCombat({storageCapacity}),gear=ITEMS.find(item=>item.type==='vũ khí'&&item.mobileSourceId),node=WORLD_NODES.find(row=>row.kind==='Dã địa'),troop=TROOPS.find(row=>row.mobileSourceId);
   assert.ok(gear&&node&&troop);
-  const prepare=id=>{const state=createNewGame('Thử thần ngọc',now),hero=state.heroes[0],gem=sourceItem(id);state.levels.foundry=1;hero.assigned=true;hero.equipment.weapon=gear.id;state.items.push(gear.id,gem.id);return {state,hero,gem};};
+  const prepare=id=>{const state=createNewGame('Thử thần ngọc',now),hero=state.heroes[0],gem=sourceItem(id);state.levels.foundry=1;hero.assigned=true;hero.level=150;hero.equipment.weapon=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.items.push(gear.id,gem.id);return {state,hero,gem};};
   const commander=prepare('7671'),before=combat.commander(commander.hero,commander.state).commandAttack;
   assert.ok(quoteGearGemSocket(commander.state,commander.hero.id,gear.id,commander.gem.id)?.available);
   const enhanced=doAction(commander.state,{type:'socketGearGem',heroId:commander.hero.id,itemId:gear.id,gemId:commander.gem.id},now);
@@ -234,7 +234,7 @@ test('all four red Mobile gems expose their verified stat or army effect and req
   const combat=createProductCombat({storageCapacity}),gear=sourceItem('7232');
   const damage=(battle,side,target)=>battle.events.filter(event=>event.type==='damage'&&event.side===side&&event.target===target).reduce((sum,event)=>sum+event.amount,0);
   for(const [id,channel] of [['7671','attack'],['7672','defense'],['7673','magic']]){
-    const state=createNewGame('Thử ngọc đỏ',now),hero=state.heroes[0],gem=sourceItem(id);state.levels.foundry=1;hero.assigned=true;hero.equipment.helmet=gear.id;state.items.push(gear.id,gem.id);
+    const state=createNewGame('Thử ngọc đỏ',now),hero=state.heroes[0],gem=sourceItem(id);state.levels.foundry=1;hero.assigned=true;hero.level=150;hero.equipment.helmet=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.items.push(gear.id,gem.id);
     const before=combat.runDuel(state,{battleId:'red-before-'+id,mode:'tower',seed:711,now});
     const afterState=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id},now),after=combat.runDuel(afterState,{battleId:'red-after-'+id,mode:'tower',seed:711,now});
     assert.ok(combat.heroStats(afterState.heroes[0],afterState)[channel]>combat.heroStats(hero,state)[channel],`${id} increases the actual ${channel} input; damage may use another channel`);
@@ -255,7 +255,7 @@ test('12 Mobile stat-gem materials socket, modify their described hero attribute
   const cases=[['7650','defense',.03],['7651','defense',.09],['7652','defense',.20],['7662','resistance',.03],['7663','resistance',.09],['7664','resistance',.20],['7665','attack',.03],['7666','attack',.09],['7667','attack',.20],['7668','magic',.03],['7669','magic',.09],['7670','magic',.20]];
   for(const [sourceId,stat,ratio] of cases){
     const state=createNewGame('Thử ngọc chỉ số',now),hero=state.heroes[0],gem=sourceItem(sourceId);
-    state.levels.foundry=1;hero.assigned=true;hero.equipment.helmet=gear.id;state.items.push(gear.id,gem.id);
+    state.levels.foundry=1;hero.assigned=true;hero.level=150;hero.equipment.helmet=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.items.push(gear.id,gem.id);
     const baseline=combat.runDuel(state,{battleId:`gem-baseline-${sourceId}`,mode:'tower',seed:615,now}),rule=sourceGearGemRule(gem);
     assert.equal(rule?.kind,'heroStatGem',sourceId);assert.equal(rule.stat,stat);assert.equal(rule.ratio,ratio);
     assert.ok(quoteGearGemSocket(state,hero.id,gear.id,gem.id)?.available,`${sourceId} can be socketed through the normal forge path`);
@@ -271,7 +271,7 @@ test('12 Mobile stat-gem materials socket, modify their described hero attribute
 test('nine Mobile duel-trait gems change real expected attack or incoming damage and survive migration',()=>{
   const combat=createProductCombat({storageCapacity}),gear=sourceItem('7232'),cases=[['7653','followUpAttack',.01],['7654','followUpAttack',.03],['7655','followUpAttack',.05],['7656','counterAttack',.01],['7657','counterAttack',.03],['7658','counterAttack',.05],['7659','dodge',.01],['7660','dodge',.03],['7661','dodge',.05]];
   for(const [sourceId,trait,chance] of cases){
-    const state=createNewGame('Thử ngọc đấu pháp',now),hero=state.heroes[0],gem=sourceItem(sourceId);state.levels.foundry=1;hero.assigned=true;hero.equipment.helmet=gear.id;state.items.push(gear.id,gem.id);
+    const state=createNewGame('Thử ngọc đấu pháp',now),hero=state.heroes[0],gem=sourceItem(sourceId);state.levels.foundry=1;hero.assigned=true;hero.level=150;hero.equipment.helmet=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.items.push(gear.id,gem.id);
     const baseline=combat.runDuel(state,{battleId:`trait-baseline-${sourceId}`,mode:'tower',seed:616,now}),rule=sourceGearGemRule(gem);
     assert.equal(rule?.kind,'heroCombatGem',sourceId);assert.equal(rule.trait,trait);assert.equal(rule.chance,chance);
     const enhanced=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id},now),after=combat.runDuel(enhanced,{battleId:`trait-enhanced-${sourceId}`,mode:'tower',seed:616,now});
@@ -287,7 +287,7 @@ test('23 Mobile troop counter, critical and first-round gems affect composition-
   for(const sourceId of cases){
     const state=createNewGame('Thử ngọc binh chủng',now),hero=state.heroes[0],gem=sourceItem(sourceId),rule=sourceGearGemRule(gem),ownTroop=TROOPS.find(row=>String(row.mobileSourceId)===sourceByClass[rule.sourceClass]),targetTroop=TROOPS.find(row=>troopClass(row)===rule.targetClass)||TROOPS.find(row=>String(row.mobileSourceId)==='1001');
     assert.equal(rule?.kind,'armyCombatGem',String(sourceId));assert.ok(ownTroop&&targetTroop,`${sourceId} resolves the sourced troop classes`);
-    state.levels.foundry=1;hero.assigned=true;hero.equipment.helmet=gear.id;state.items.push(gear.id,gem.id,safeguard.id);state.gameplay.strategic.npc[node.id]={morale:80,loyalty:100,troops:{[targetTroop.id]:100},effects:[]};
+    state.levels.foundry=1;hero.assigned=true;hero.level=150;hero.equipment.helmet=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.items.push(gear.id,gem.id,safeguard.id);state.gameplay.strategic.npc[node.id]={morale:80,loyalty:100,troops:{[targetTroop.id]:100},effects:[]};
     const base=combat.marchInput(state,{nodeId:node.id,troops:{[ownTroop.id]:100},startAt:now,seed:812}).input,socketed=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id,protectionItemId:safeguard.id},now),after=combat.marchInput(socketed,{nodeId:node.id,troops:{[ownTroop.id]:100},startAt:now,seed:812}).input;
     assert.ok(after.sides[0].gemEffects.some(e=>e.id===String(sourceId)),`${sourceId} reaches active commander typed inputs`);assert.equal(after.sides[0].armyAttack,base.sides[0].armyAttack);assert.equal(after.sides[0].armyDefense,base.sides[0].armyDefense);
     assert.ok(!socketed.items.includes(gem.id),`${sourceId} is consumed once on a successful socket`);
@@ -297,15 +297,15 @@ test('23 Mobile troop counter, critical and first-round gems affect composition-
 test('equipment stat and life-steal gem families alter duel inputs, healing and inventory state',()=>{
   const combat=createProductCombat({storageCapacity}),gear=sourceItem('7232');
   for(const sourceId of [7639,7641,7647]){
-    const state=createNewGame('Thử ngọc trang bị',now),hero=state.heroes[0],gem=sourceItem(sourceId);hero.assigned=true;hero.level=150;hero.equipment.helmet=gear.id;state.levels.foundry=1;state.items.push(gear.id,gem.id);
+    const state=createNewGame('Thử ngọc trang bị',now),hero=state.heroes[0],gem=sourceItem(sourceId);hero.assigned=true;hero.level=150;hero.level=150;hero.equipment.helmet=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.levels.foundry=1;state.items.push(gear.id,gem.id);
     const before=combat.commander(hero,state).commandAttack,after=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id},now),command=combat.commander(after.heroes[0],after).commandAttack;
     assert.ok(command>before,`${sourceId} increases the commander input`);assert.ok(!after.items.includes(gem.id));
   }
   const healedBySource={};
   for(const sourceId of [7674,7675]){
-    const state=createNewGame('Thử hút máu',now),hero=state.heroes[0],gem=sourceItem(sourceId),safeguard=sourceItem('4714');hero.assigned=true;hero.equipment.helmet=gear.id;state.levels.foundry=1;state.items.push(gear.id,gem.id,safeguard.id);
+    const state=createNewGame('Thử hút máu',now),hero=state.heroes[0],gem=sourceItem(sourceId),safeguard=sourceItem('4714');hero.assigned=true;hero.level=150;hero.equipment.helmet=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.levels.foundry=1;state.items.push(gear.id,gem.id,safeguard.id);
     const socketed=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id,protectionItemId:safeguard.id},now),maxHp=combat.commander(socketed.heroes[0],socketed).maxVitality;
-    socketed.heroes[0].combatVitality=Math.floor(maxHp*.5);
+    socketed.heroes[0].combatVitality=Math.floor(maxHp*.5);socketed.heroes[0].combatMana=0;
     const result=combat.runDuel(socketed,{battleId:'leech-family:'+sourceId,mode:'tower',seed:1,now}),event=result.battle.events.find(row=>row.type==='lifeSteal'&&row.amount>0);
     assert.ok(event,`${sourceId} normal hits produce a real duel healing event`);assert.ok(result.state.reports[0].rounds.flatMap(round=>round.events??[]).some(row=>row.type==='lifeSteal'&&row.amount>0),'the one-time battle report preserves the actual healing');healedBySource[sourceId]=event.amount;
   }
@@ -314,7 +314,7 @@ test('equipment stat and life-steal gem families alter duel inputs, healing and 
 
 test('blue mount-speed gems only socket to a mount and shorten actual march time',()=>{
   const mount=sourceItem('7513'),gem=sourceItem('7643'),node=WORLD_NODES.find(row=>row.kind==='Dã địa'&&row.chapter===1);
-  const state=createNewGame('Thử ngọc tọa kỵ',now),hero=state.heroes[0];hero.assigned=true;hero.level=150;hero.equipment.mount=mount.id;hero.equipment.helmet=sourceItem('7232').id;state.levels.foundry=1;state.items.push(mount.id,gem.id);
+  const state=createNewGame('Thử ngọc tọa kỵ',now),hero=state.heroes[0];hero.assigned=true;hero.level=150;hero.equipment.mount=mount.id;hero.gearEnhancements={[mount.id]:{rank:10,stars:0,gems:[]}};hero.equipment.helmet=sourceItem('7232').id;state.levels.foundry=1;state.items.push(mount.id,gem.id);
   assert.equal(quoteGearGemSocket(state,hero.id,hero.equipment.helmet,gem.id).available,false);
   assert.throws(()=>doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:hero.equipment.helmet,gemId:gem.id},now),/chỉ khảm vào ô mount/);
   assert.ok(state.items.includes(gem.id),'an invalid socket keeps the material');

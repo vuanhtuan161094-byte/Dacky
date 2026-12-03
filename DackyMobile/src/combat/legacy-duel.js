@@ -59,12 +59,12 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
   if(a.divineLevel>=20&&a.hp<a.stats.maxHp*.35)d*=a.occupation==='Giáp sĩ'?1.12:1.08;
   if(b.guard>0){d*=1-b.guard;b.guard=0;log('guard',j)}
   let counter=0;
-  // Probabilities use normalized weights; source intervals are retained but trigger model is simulated.
-  if(react){const entries=Object.entries(b.reactions).filter(([k])=>k!=='double').map(([k,v])=>[k,Math.max(0,v)]);let roll=rng()*entries.reduce((n,[,v])=>n+v,0);let choice=entries.find(([,v])=>(roll-=v)<0)?.[0];
+  // D03: absolute chances, one defensive reaction at most; unused probability is no reaction.
+  if(react){let roll=rng();const entries=['dodge','guardCounter','guard','counter'].map(k=>[k,clamp(b.reactions[k],0,1)]);const choice=entries.find(([,v])=>(roll-=v)<0)?.[0];
    if(choice==='dodge'){d=0;log('dodge',j)}
    if(choice==='guard'){d*=.65;log('guard',j)}
    if(choice==='counter')counter=.5;
-   if(choice==='guardCounter'){d*=.5;counter=.5}
+   if(choice==='guardCounter'){d*=.5;counter=.5;log('guard',j)}
   }
   const actual=Math.min(b.hp,Math.max(0,d));b.hp-=actual;log('damage',i,{target:j,amount:actual});
   if(b.hp<=0&&b.revive&&!b.revived){b.revived=true;if(rng()<b.revive.chance){b.hp=Math.max(1,b.stats.maxHp*b.revive.hpRatio);log('revive',j,{hp:b.hp})}}
@@ -79,7 +79,7 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
   const order=[0,1].sort((a,b)=>f[b].stats.speed-f[a].stats.speed||a-b);
   for(const i of order){const a=f[i],j=1-i,b=f[j];if(a.hp<=0||b.hp<=0)continue;
    if(a.skip){a.skip--;log('skip',i);continue}
-   const available=[...new Set(enableManaBurst?[...activeSkillIds,1]:activeSkillIds)].map(compileLegacyDuel).filter(s=>s?.kind===1&&s.status==='MAPPED'&&s.mana<=a.mana&&(s.id!==1||(enableManaBurst&&a.mana>=Math.max(1,a.stats.maxMana*.6))));
+   const available=[...new Set(enableManaBurst?[...activeSkillIds,1]:activeSkillIds)].map(compileLegacyDuel).filter(s=>s?.kind===1&&s.status==='MAPPED'&&a.mana>0&&s.mana<=a.mana&&(s.id!==1||(enableManaBurst&&a.mana>=Math.max(1,a.stats.maxMana*.6))));
    const score=s=>s.id===1?(a.hp/a.stats.maxHp<.35?1.2:.1):s.ops.reduce((n,o)=>n+(o.kind==='heal'?(1-a.hp/a.stats.maxHp)*3:o.kind==='manaDrain'?(1-a.mana/Math.max(1,a.stats.maxMana))*2:o.kind==='nextGuard'?(1-a.hp/a.stats.maxHp)*1.5:o.kind==='nextSkip'?.7:o.ratio||.5),0)-s.mana/Math.max(1,a.stats.maxMana)*.2;
    const s=available.sort((a,b)=>score(b)-score(a)||a.id-b.id)[0];
    if(!a.spellSealed&&s&&score(s)>.25){const cost=s.id===1?Math.ceil(a.mana*.6):s.mana;a.mana-=cost;log('cast',i,{skillId:s.id,name:s.id===1?'Bộc phát pháp lực':s.name,mana:cost,evidence:'MIXED'});

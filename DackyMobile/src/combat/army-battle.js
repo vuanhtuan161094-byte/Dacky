@@ -1,7 +1,7 @@
 import {evolveCast,guardResolved} from './artifact-evolution.js';
 import {exclusiveCast,exclusiveQuote} from './artifact-exclusive.js';
 import {expandedArtifact} from './artifact-expanded.js';
-import {gemArmyMultiplier} from './gem-d04.js';
+import {gemArmyMultiplier,shieldGemChance} from './gem-d04.js';
 import {specialtyMultiplier} from './specialty-d02.js';
 import {d08Troop} from '../d08-runtime.js';
 import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
@@ -225,7 +225,8 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     for(const t of b.stacks){
      if(!t.count||remaining<=0){applied.push(t);continue;}
      const targetFamily=d08Troop(troops[t.id]?.mobileSourceId)?.family;
-     const trait=(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1);
+     const blockChance=shieldGemChance(b.gemEffects||[],targetFamily,round),blocked=blockChance>0&&random()<blockChance;if(blocked)log('gemBlock',j,{troopId:t.id,chance:blockChance,mitigation:.10,evidence:'LOCAL_EXISTING_SHIELD_MITIGATION'});
+     const trait=(blocked?.9:1)*(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1);
      const life=Math.max(1,baseStat(t,'life')*multiplier(b,t)*(1+clamp(b.armyLife??0,0,1)));
      const prior=clamp(Number(t.partialDamage)||0,0,1-1e-9)*life;
      const hitHp=Math.min(t.count*life-prior,remaining*trait,Math.max(0,(lossCap-casualties+1)*life-prior-1e-8));
