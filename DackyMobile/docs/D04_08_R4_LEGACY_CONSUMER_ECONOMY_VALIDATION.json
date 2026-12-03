@@ -1,0 +1,3008 @@
+{
+  "status": "R4_PARTIAL_VALIDATION_NOT_FINAL_PASS",
+  "baseRef": "b99aefb576a30608d55f0cddc2cc394becb13ccc",
+  "sourceFiles": [
+    "qa/one-game/gameplay-ledger-p31.json",
+    "src/catalog.js",
+    "src/pve-campaign.js",
+    "src/legacy-quest-catalog.js",
+    "src/mobile-source-catalog.js",
+    "docs/D04_08_ITEM_MASTER_ACCEPTANCE.json"
+  ],
+  "mountainSummary": {
+    "count": 190,
+    "joined": 16,
+    "unlinked": 174,
+    "mobile": 11,
+    "legacyBridge": 5,
+    "correctedR3Missing": [
+      "5116",
+      "5117",
+      "5118",
+      "5119"
+    ],
+    "verifiedOriginalIdentity": 0
+  },
+  "mountain": [
+    {
+      "id": "3100",
+      "join": null,
+      "sourceRows": 30,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3102",
+      "join": null,
+      "sourceRows": 30,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3103",
+      "join": null,
+      "sourceRows": 99,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3108",
+      "join": null,
+      "sourceRows": 10,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3023",
+      "join": null,
+      "sourceRows": 99,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3025",
+      "join": null,
+      "sourceRows": 40,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3029",
+      "join": null,
+      "sourceRows": 30,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3104",
+      "join": null,
+      "sourceRows": 79,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3109",
+      "join": null,
+      "sourceRows": 10,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3101",
+      "join": null,
+      "sourceRows": 69,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3105",
+      "join": null,
+      "sourceRows": 88,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3110",
+      "join": null,
+      "sourceRows": 10,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3030",
+      "join": null,
+      "sourceRows": 28,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3106",
+      "join": null,
+      "sourceRows": 59,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3111",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3026",
+      "join": null,
+      "sourceRows": 59,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3112",
+      "join": null,
+      "sourceRows": 51,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3107",
+      "join": null,
+      "sourceRows": 10,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3031",
+      "join": null,
+      "sourceRows": 29,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2004",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2002",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2005",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2006",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2007",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2008",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2011",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2029",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "578",
+      "join": null,
+      "sourceRows": 6,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "579",
+      "join": null,
+      "sourceRows": 12,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "580",
+      "join": null,
+      "sourceRows": 9,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1024",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1065",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1061",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1062",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1063",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1064",
+      "join": null,
+      "sourceRows": 22,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1066",
+      "join": null,
+      "sourceRows": 17,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1067",
+      "join": null,
+      "sourceRows": 17,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1068",
+      "join": null,
+      "sourceRows": 11,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2053",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2054",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2055",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2056",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3027",
+      "join": null,
+      "sourceRows": 41,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1084",
+      "join": null,
+      "sourceRows": 7,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1085",
+      "join": null,
+      "sourceRows": 12,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1086",
+      "join": null,
+      "sourceRows": 31,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1088",
+      "join": null,
+      "sourceRows": 34,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1089",
+      "join": null,
+      "sourceRows": 17,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1090",
+      "join": null,
+      "sourceRows": 12,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1087",
+      "join": null,
+      "sourceRows": 16,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1091",
+      "join": null,
+      "sourceRows": 21,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1092",
+      "join": null,
+      "sourceRows": 24,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1123",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1131",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1160",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1161",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1162",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3032",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "3033",
+      "join": null,
+      "sourceRows": 29,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1176",
+      "join": null,
+      "sourceRows": 14,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1177",
+      "join": null,
+      "sourceRows": 14,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1195",
+      "join": null,
+      "sourceRows": 10,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1196",
+      "join": null,
+      "sourceRows": 6,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1197",
+      "join": null,
+      "sourceRows": 6,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1199",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "2065",
+      "join": null,
+      "sourceRows": 22,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1231",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1232",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1233",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1237",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1270",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1271",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1272",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1276",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1280",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1281",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1283",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1296",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1331",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1332",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1333",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1346",
+      "join": null,
+      "sourceRows": 22,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1349",
+      "join": null,
+      "sourceRows": 22,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9131",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9132",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9133",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9134",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1358",
+      "join": null,
+      "sourceRows": 22,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1369",
+      "join": null,
+      "sourceRows": 32,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1370",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1372",
+      "join": null,
+      "sourceRows": 32,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1374",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1394",
+      "join": null,
+      "sourceRows": 6,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1396",
+      "join": null,
+      "sourceRows": 32,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1397",
+      "join": null,
+      "sourceRows": 32,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9003",
+      "join": {
+        "runtimeId": "mobile-good-9003",
+        "name": "Đai Lưng Bá Vương",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 25,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9010",
+      "join": null,
+      "sourceRows": 17,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9011",
+      "join": null,
+      "sourceRows": 17,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9012",
+      "join": null,
+      "sourceRows": 32,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9013",
+      "join": {
+        "runtimeId": "mobile-good-9013",
+        "name": "Thỏ Bạc",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 15,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9014",
+      "join": {
+        "runtimeId": "mobile-good-9014",
+        "name": "Thỏ Vàng",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 15,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9020",
+      "join": {
+        "runtimeId": "mobile-good-9020",
+        "name": "Túi Phù Bổ Binh",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 2,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9028",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9029",
+      "join": null,
+      "sourceRows": 37,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9062",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9057",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9063",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9056",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9055",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9064",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9054",
+      "join": null,
+      "sourceRows": 7,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9103",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9110",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9105",
+      "join": {
+        "runtimeId": "legacy-quest-good-9105",
+        "kind": "SIMULATED_LEGACY_GOOD_BRIDGE",
+        "questEvidence": [
+          {
+            "quest": "legacy-quest-97071",
+            "record": 22854,
+            "title": "Thánh Thú Chi Noãn 1 Cái",
+            "type": 2,
+            "count": 1
+          },
+          {
+            "quest": "legacy-quest-110032",
+            "record": 23257,
+            "title": "Thánh Thú Chi Noãn 1 Cái",
+            "type": 2,
+            "count": 1
+          },
+          {
+            "quest": "legacy-quest-110004",
+            "record": 23309,
+            "title": "Thánh Thú Chi Noãn 1 Cái",
+            "type": 2,
+            "count": 1
+          },
+          {
+            "quest": "legacy-quest-110056",
+            "record": 23446,
+            "title": "Thánh Thú Chi Noãn 5 Cái",
+            "type": 1,
+            "count": 5
+          }
+        ]
+      },
+      "sourceRows": 10,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9111",
+      "join": null,
+      "sourceRows": 10,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9106",
+      "join": {
+        "runtimeId": "legacy-quest-good-9106",
+        "kind": "SIMULATED_LEGACY_GOOD_BRIDGE",
+        "questEvidence": [
+          {
+            "quest": "legacy-quest-110015",
+            "record": 23224,
+            "title": "Thanh Long Thánh Thú Bảo Rương 1 Cái",
+            "type": 2,
+            "count": 1
+          }
+        ]
+      },
+      "sourceRows": 8,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9112",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9104",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9109",
+      "join": {
+        "runtimeId": "legacy-quest-good-9109",
+        "kind": "SIMULATED_LEGACY_GOOD_BRIDGE",
+        "questEvidence": [
+          {
+            "quest": "legacy-quest-110018",
+            "record": 23242,
+            "title": "Huyền Vũ Thánh Thú Bảo Rương 1 Cái",
+            "type": 2,
+            "count": 1
+          }
+        ]
+      },
+      "sourceRows": 4,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9101",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9107",
+      "join": {
+        "runtimeId": "legacy-quest-good-9107",
+        "kind": "SIMULATED_LEGACY_GOOD_BRIDGE",
+        "questEvidence": [
+          {
+            "quest": "legacy-quest-110016",
+            "record": 23230,
+            "title": "Bạch Hổ Thánh Thú Bảo Rương 1 Cái",
+            "type": 2,
+            "count": 1
+          }
+        ]
+      },
+      "sourceRows": 2,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9102",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9108",
+      "join": {
+        "runtimeId": "legacy-quest-good-9108",
+        "kind": "SIMULATED_LEGACY_GOOD_BRIDGE",
+        "questEvidence": [
+          {
+            "quest": "legacy-quest-110017",
+            "record": 23236,
+            "title": "Chu Tước Thánh Thú Bảo Rương 1 Cái",
+            "type": 2,
+            "count": 1
+          }
+        ]
+      },
+      "sourceRows": 2,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9125",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9126",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "6110",
+      "join": {
+        "runtimeId": "mobile-good-6110",
+        "name": "Rương Quyển Thần Bí 9",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 27,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "6111",
+      "join": {
+        "runtimeId": "mobile-good-6111",
+        "name": "Lệnh Binh Trường Kích",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 27,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1416",
+      "join": null,
+      "sourceRows": 13,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1421",
+      "join": null,
+      "sourceRows": 27,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "1422",
+      "join": null,
+      "sourceRows": 27,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "5116",
+      "join": {
+        "runtimeId": "item-1945",
+        "name": "Kiếm Trảm Tiên",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 14,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "5117",
+      "join": {
+        "runtimeId": "item-1949",
+        "name": "Áo Tiên Tử Thụ",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 16,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "5118",
+      "join": {
+        "runtimeId": "item-1953",
+        "name": "Lồng Ly Hỏa Cửu Long",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 10,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "5119",
+      "join": {
+        "runtimeId": "item-1957",
+        "name": "Kim Liên Thất Bảo",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 10,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "5155",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "6019",
+      "join": null,
+      "sourceRows": 27,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "6037",
+      "join": {
+        "runtimeId": "mobile-good-6037",
+        "name": "\"Ngọ\"",
+        "kind": "MOBILE_ID_NOT_SEMANTIC_IDENTITY"
+      },
+      "sourceRows": 27,
+      "settlement": "retain existing runtime adapter subject to legacy identity review",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9145",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11056",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "9156",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10003",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10004",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10005",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10006",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10014",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10015",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10012",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10013",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10016",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10017",
+      "join": null,
+      "sourceRows": 1,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10031",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10032",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10036",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10033",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10037",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10039",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "10038",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11001",
+      "join": null,
+      "sourceRows": 24,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11002",
+      "join": null,
+      "sourceRows": 24,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11003",
+      "join": null,
+      "sourceRows": 20,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11004",
+      "join": null,
+      "sourceRows": 8,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11005",
+      "join": null,
+      "sourceRows": 6,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11006",
+      "join": null,
+      "sourceRows": 6,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11007",
+      "join": null,
+      "sourceRows": 6,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11008",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11009",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11010",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11031",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11034",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11032",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11036",
+      "join": null,
+      "sourceRows": 3,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11037",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11038",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11052",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11053",
+      "join": null,
+      "sourceRows": 9,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11060",
+      "join": null,
+      "sourceRows": 9,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11054",
+      "join": null,
+      "sourceRows": 13,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11055",
+      "join": null,
+      "sourceRows": 2,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11061",
+      "join": null,
+      "sourceRows": 52,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11083",
+      "join": null,
+      "sourceRows": 12,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11085",
+      "join": null,
+      "sourceRows": 10,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11082",
+      "join": null,
+      "sourceRows": 12,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11084",
+      "join": null,
+      "sourceRows": 12,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11091",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11086",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11088",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11087",
+      "join": null,
+      "sourceRows": 5,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11090",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    },
+    {
+      "id": "11089",
+      "join": null,
+      "sourceRows": 4,
+      "settlement": "retain original namespace and receipt; no substitute currency",
+      "semanticIdentity": null
+    }
+  ],
+  "consumers": [
+    {
+      "id": "95822",
+      "name": "Ngũ Sắc Thạch",
+      "sourceDescription": "Đá năm màu Nữ Oa dùng vá trời, rơi từ trùm chương cuối của Ngũ Tiên Bí Cảnh. Cần để đúc Tiên khí lên bậc Thánh Khí trở lên.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.cast.sacredPlus",
+      "rule": "Exact material for sacred or later tier; final-chapter boss source; realm-only; no generic substitute",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95828",
+      "name": "Thần Thạch",
+      "sourceDescription": "Nguyên liệu đúc Tiên khí lên bậc Thái Sơ trở lên. Rơi từ trùm các chương cuối của Ngũ Tiên Bí Cảnh.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.cast.primordialPlus",
+      "rule": "Exact material for Thái Sơ or later; late chapter boss source; realm-only",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95827",
+      "name": "Hoàng Châu",
+      "sourceDescription": "Nguyên liệu đúc Tiên khí lên bậc Thánh Khí. Rơi ở Ngũ Tiên Bí Cảnh từ chương 7.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.cast.sacred",
+      "rule": "Exact material for Thánh Khí; chapter >=7; realm-only",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95829",
+      "name": "Bí Thuật Quyển",
+      "sourceDescription": "Quyển ghi một bí thuật của tiên gia. Dùng ở bảng Thần tiên bí cảnh để dạy một bí thuật bị động cho thần tiên; thay bí thuật thì quyển cũ mất. Chỉ có tác dụng trong bí cảnh.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.passiveBook",
+      "rule": "Consume one only on successful eligible slot assignment; replace previous effect without refund; realm-only; exact passive registry D07",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95830",
+      "name": "Tiên Tinh",
+      "sourceDescription": "Tinh hoa tiên khí kết tụ, nhận khi thắng đạo quân trong Ngũ Tiên Bí Cảnh. Dùng ở mục Tiên pháp của bí cảnh để tăng sao thần tiên: mỗi sao làm tiên pháp mạnh hơn và mở thêm tiên pháp bị động. Chỉ có tác dụng trong Ngũ Tiên Bí Cảnh.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.heroStar",
+      "rule": "Consume exact D07 tier quote only on eligible realm hero star increment; no global hero star effect; tier and passive gates D07",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4915",
+      "name": "Lệnh Minh Chủ",
+      "sourceDescription": "Dùng xong tăng thẳng giới hạn số thành viên của liên minh này lên 100.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "alliance.memberCap",
+      "rule": "Consume one by authorized leader only when cap <100; set cap 100; no effect or charge if already >=100; D06 simulated alliance gate",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95825",
+      "name": "Thiên Xu Thạch",
+      "sourceDescription": "Nguyên liệu đúc Tiên khí lên bậc Bảo Khí. Rơi ở Ngũ Tiên Bí Cảnh từ chương 3.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.cast.treasure",
+      "rule": "Exact material for Bảo Khí; chapter >=3; realm-only",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95826",
+      "name": "Diêu Quang Thạch",
+      "sourceDescription": "Nguyên liệu đúc Tiên khí lên bậc Tiên Khí. Rơi ở Ngũ Tiên Bí Cảnh từ chương 5.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.cast.immortal",
+      "rule": "Exact material for Tiên Khí; chapter >=5; realm-only",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4567",
+      "name": "Thuật Tùy Thân",
+      "sourceDescription": "Thử bài nghi tự lai tự thiên giới, chỉ nhu yếu cơ sở đích đạo pháp ký khả dùng\nNgẫu nhiên kích hoạt một hiệu ứng bài tiên",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "world.randomSpell",
+      "rule": "Consume one only after legal target and eligible spell pool validated; basic Dao Phap threshold 30 from local R3; pool of existing 18 non-self spells filtered by legal target; uniform local draw only among eligible, no recursion; no second item consumed; resulting spell cooldown applies; persist outcome; no cast if empty",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4720",
+      "name": "Phù Bảo Mệnh",
+      "sourceDescription": "Tiên khí dùng để luyện tiên, dù luyện tiên có thành công hay không cũng giữ được tu vi của thần tiên, chỉ cần một cái là đủ.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "hero.luyenTienProtectionOrExchange",
+      "rule": "Inherit locked R3 conditional protection or 1:1 exchange to 4719 only if no applicable approved loss risk; never both",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4950",
+      "name": "Phù Phong Thành",
+      "sourceDescription": "Khi đánh chiếm danh thành, nếu số suất phân thành không đủ, có thể tạm thời phong ấn giữ lại phân thành hiện có. Phong Thành Phù có thể kéo dài thời gian phong ấn thành trì thêm 7 ngày. Dùng liên tục sẽ được cộng dồn thời gian.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "world.citySeal",
+      "rule": "Consume one on owned currently sealed eligible named city; add exactly 7 days to max(now,expiry); no new slot, no new capture entitlement; preserve city and timer; D06",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95823",
+      "name": "Ứng Long Châu",
+      "sourceDescription": "Nguyên liệu đúc Tiên khí lên bậc Linh Khí. Rơi ở Ngũ Tiên Bí Cảnh.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.cast.spirit",
+      "rule": "Exact material for Linh Khí tier; realm-only",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95824",
+      "name": "Chúc Âm Châu",
+      "sourceDescription": "Nguyên liệu đúc Tiên khí lên bậc Pháp Khí. Rơi ở Ngũ Tiên Bí Cảnh.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.cast.magic",
+      "rule": "Exact material for Pháp Khí tier; realm-only",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4907",
+      "name": "Bài Miễn Chiến",
+      "sourceDescription": "Dùng xong vào trạng thái \"Miễn chiến\", tránh được đòn tấn công của người chơi khác lên mọi thành trì của mình, đồng thời bản thân cũng không thể xuất chinh đánh người khác. Kéo dài 12 giờ, hồi chiêu 6 giờ. Không có hiệu lực với địch đang trên đường xuất chinh. Dã ngoại không được miễn chiến bảo vệ.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "world.pvpTruce",
+      "rule": "Consume one to set 12h protection, 6h cooldown; block both incoming new hostile player-city attacks and outgoing player attacks; existing marches and wilderness unaffected; no NPC immunity; no use if no eligible player-equivalent system D06",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95821",
+      "name": "Linh Thạch",
+      "sourceDescription": "Đá linh khí của Ngũ Tiên Bí Cảnh, rơi khi thắng đạo quân hoặc khi phân giải Tiên khí. Dùng để cường hoá và đúc Tiên khí. Chỉ có tác dụng trong bí cảnh.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "secretRealm.forge",
+      "rule": "Only realm enhancement/casting; no cross-mode currency; salvage limited to paid realm inputs; exact tier cost table D07",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4406",
+      "name": "Bùa May Mắn",
+      "sourceDescription": "Phù văn do tiên nhân luyện chế, nghe nói có thể gặp nhiều chuyện may mắn hơn khi ở dã ngoại, tuy nhiên nghe đồn không phải lúc nào gặp được cũng là may mắn...",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "world.wildernessLuck",
+      "rule": "No quantified source chance or outcome table; preserve item; no one-click gain or generic random reward until D06 defines exact encounter table",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4805",
+      "name": "Phù Luyện Quân Yêu Tộc",
+      "sourceDescription": "Trong 72 giờ, Binh doanh ở thành khác phe chiêu được 4 binh chủng Yêu tộc. Dùng tiếp sẽ cộng dồn thời hạn.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "city.trainingPermit.yeu",
+      "rule": "Consume one; add 72h to max(now,cityPermitExpiry); selected owned foreign-faction barracks only; four eligible Yêu troop types; retain all normal training costs and requirements",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4806",
+      "name": "Phù Luyện Quân Man Tộc",
+      "sourceDescription": "Trong 72 giờ, Binh doanh ở thành khác phe chiêu được 4 binh chủng Man tộc. Dùng tiếp sẽ cộng dồn thời hạn.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "city.trainingPermit.man",
+      "rule": "Consume one; add 72h to max(now,cityPermitExpiry); selected owned foreign-faction barracks only; four eligible Man troop types; retain all normal training costs and requirements",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "4807",
+      "name": "Phù Luyện Quân Tiên Tộc",
+      "sourceDescription": "Trong 72 giờ, Binh doanh ở thành khác phe chiêu được 4 binh chủng Tiên tộc. Dùng tiếp sẽ cộng dồn thời hạn.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "city.trainingPermit.tien",
+      "rule": "Consume one; add 72h to max(now,cityPermitExpiry); selected owned foreign-faction barracks only; four eligible Tiên troop types; retain all normal training costs and requirements",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "6038",
+      "name": "Huy Hiệu Trống",
+      "sourceDescription": "Biểu tượng sự kiện Tết Đoan Ngọ, nhưng có được nó cũng chẳng dùng để làm gì.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "collection.noUse",
+      "rule": "Source explicitly no use; retain collectible, no consumption, no new exchange or effect",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "6073",
+      "name": "Lệnh Thái Sư",
+      "sourceDescription": "Lệnh bài được thiết kế riêng cho cuộc tranh bá của quần hùng thiên hạ; kể từ ngày thứ hai, trong 5 ngày, 20 người có số lần cướp phá thành trì chư hầu khác nhiều nhất sẽ nhận được rương báu bí ẩn của Văn thái sư làm phần thưởng.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "event.cityRaidRanking",
+      "rule": "Ranking marker, not automatic consumable; source day 2–6, top 20; exact event/reward binding D06; no fabricated offline ranking",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "6074",
+      "name": "Lệnh Thái Công",
+      "sourceDescription": "Lệnh bài được thiết kế riêng cho cuộc tranh đoạt dã ngoại của quần hùng thiên hạ; kể từ ngày thứ hai, trong 5 ngày, 20 người có số lần cướp phá dã ngoại nhiều nhất sẽ nhận được rương báu bí ẩn của Khương Thái Công làm phần thưởng.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "event.wildernessRaidRanking",
+      "rule": "Ranking marker, not automatic consumable; source day 2–6, top 20; exact event/reward binding D06",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "6256",
+      "name": "Cuộn Danh Tiên",
+      "sourceDescription": "Cuộn giấy bí ẩn, ghi chép thông tin liên quan tới các danh tiên bí ẩn.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "collection.immortalLore",
+      "rule": "Reference collectible; no source consumer specified; retain item, no forced exchange",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "6625",
+      "name": "Đoàn Viên Phong Thần",
+      "sourceDescription": "Vật phẩm không thể thiếu cho sự kiện Tết Trung Thu.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "event.midAutumn",
+      "rule": "Event-specific material; exact recipe and reward binding D06; no generic consumption",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "8004",
+      "name": "Lệnh Đại Tướng Quân",
+      "sourceDescription": "Lệnh bài lưu truyền từ thời cổ đại, tương truyền có công dụng điều binh khiển tướng, là vật phẩm bắt buộc để đăng ký chiến đấu cứ điểm.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "world.strongpointRegistration",
+      "rule": "Consume one on successful new eligible registration only (local quantity); idempotent registration; no charge on rejection; D06 registration rules",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    },
+    {
+      "id": "95001",
+      "name": "Huy Hiệu Tỷ Võ",
+      "sourceDescription": "Nhận trong Đại Hội Tỷ Võ, dùng để đổi đạo cụ ở Tiệm Tỷ Võ và đặt cược quán quân.",
+      "historicalStatus": "REFERENCE_OR_MATERIAL",
+      "consumer": "event.tournamentShop",
+      "rule": "Tournament-only earned currency; no direct gold/voucher conversion or fabricated bet; exact exchange catalog D06/D07",
+      "provenance": "SOURCE_DESCRIPTION_PLUS_EXPLICIT_LOCAL_DISPOSITION",
+      "runtimeActivation": false
+    }
+  ],
+  "passive": {
+    "artifact": "8906",
+    "key": "dacky.passive.nghich-thien-thuat",
+    "disposition": "existing named sealPassive operation is not proof of target passive; exact Mobile catalog contains name only in artifact description; keep no-cast/no-mana on unbound target",
+    "binding": null
+  },
+  "economy": {
+    "scope": "Static item dependency graph including chest outputs and keys plus explicit 27 recipes; SCC is risk detection not net profit proof. No gold-to-voucher edge in new design; existing runtime and unknown source acquisitions not fully modeled.",
+    "edgeCount": 3484,
+    "nodes": 1420,
+    "cycles": [
+      {
+        "ids": [
+          "6037",
+          "6036",
+          "6041",
+          "6039"
+        ],
+        "edges": [
+          {
+            "from": "6039",
+            "to": "6041",
+            "kind": "chest",
+            "id": "6039"
+          },
+          {
+            "from": "6041",
+            "to": "6036",
+            "kind": "chest",
+            "id": "6041"
+          },
+          {
+            "from": "6041",
+            "to": "6037",
+            "kind": "chest",
+            "id": "6041"
+          },
+          {
+            "from": "6036",
+            "to": "6039",
+            "kind": "recipe",
+            "id": "event-doanngo-6039"
+          },
+          {
+            "from": "6037",
+            "to": "6039",
+            "kind": "recipe",
+            "id": "event-doanngo-6039"
+          }
+        ]
+      }
+    ],
+    "recipes": [
+      {
+        "id": "gem-upgrade-7634-7635",
+        "inputs": [
+          {
+            "id": "7634",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7635",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7614-7618",
+        "inputs": [
+          {
+            "id": "7614",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7618",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7615-7619",
+        "inputs": [
+          {
+            "id": "7615",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7619",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7616-7620",
+        "inputs": [
+          {
+            "id": "7616",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7620",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7617-7621",
+        "inputs": [
+          {
+            "id": "7617",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7621",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7622-7626",
+        "inputs": [
+          {
+            "id": "7622",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7626",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7623-7627",
+        "inputs": [
+          {
+            "id": "7623",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7627",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7624-7628",
+        "inputs": [
+          {
+            "id": "7624",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7628",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7625-7629",
+        "inputs": [
+          {
+            "id": "7625",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7629",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7630-7631",
+        "inputs": [
+          {
+            "id": "7630",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7631",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7632-7633",
+        "inputs": [
+          {
+            "id": "7632",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7633",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7653-7654",
+        "inputs": [
+          {
+            "id": "7653",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7654",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7654-7655",
+        "inputs": [
+          {
+            "id": "7654",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7655",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7656-7657",
+        "inputs": [
+          {
+            "id": "7656",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7657",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7657-7658",
+        "inputs": [
+          {
+            "id": "7657",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7658",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7659-7660",
+        "inputs": [
+          {
+            "id": "7659",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7660",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "gem-upgrade-7660-7661",
+        "inputs": [
+          {
+            "id": "7660",
+            "qty": 3
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7661",
+            "qty": 1
+          }
+        ],
+        "fee": 100
+      },
+      {
+        "id": "d04-conflict-exchange-4710",
+        "inputs": [
+          {
+            "id": "4710",
+            "qty": 2
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4713",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "d04-conflict-exchange-4711",
+        "inputs": [
+          {
+            "id": "4711",
+            "qty": 1
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4713",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "d04-conflict-exchange-4714",
+        "inputs": [
+          {
+            "id": "4714",
+            "qty": 2
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7614",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "d04-conflict-exchange-4715",
+        "inputs": [
+          {
+            "id": "4715",
+            "qty": 2
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7615",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "d04-conflict-exchange-8723",
+        "inputs": [
+          {
+            "id": "8723",
+            "qty": 2
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4713",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "d04-conflict-exchange-95604",
+        "inputs": [
+          {
+            "id": "95604",
+            "qty": 1
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4704",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "d04-conflict-exchange-4720",
+        "inputs": [
+          {
+            "id": "4720",
+            "qty": 1
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4719",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "collection-maison-6082",
+        "inputs": [
+          {
+            "id": "6086",
+            "qty": 1
+          },
+          {
+            "id": "6087",
+            "qty": 1
+          },
+          {
+            "id": "6079",
+            "qty": 1
+          },
+          {
+            "id": "6078",
+            "qty": 1
+          },
+          {
+            "id": "6077",
+            "qty": 1
+          },
+          {
+            "id": "6076",
+            "qty": 1
+          },
+          {
+            "id": "6075",
+            "qty": 1
+          }
+        ],
+        "outputs": [
+          {
+            "id": "6082",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "collection-longcat-6567",
+        "inputs": [
+          {
+            "id": "6557",
+            "qty": 1
+          },
+          {
+            "id": "6558",
+            "qty": 1
+          },
+          {
+            "id": "6559",
+            "qty": 1
+          },
+          {
+            "id": "6560",
+            "qty": 1
+          },
+          {
+            "id": "6561",
+            "qty": 1
+          },
+          {
+            "id": "6562",
+            "qty": 1
+          },
+          {
+            "id": "6563",
+            "qty": 1
+          }
+        ],
+        "outputs": [
+          {
+            "id": "6567",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      },
+      {
+        "id": "event-doanngo-6039",
+        "inputs": [
+          {
+            "id": "6036",
+            "qty": 1
+          },
+          {
+            "id": "6037",
+            "qty": 1
+          },
+          {
+            "id": "6043",
+            "qty": 1
+          },
+          {
+            "id": "6044",
+            "qty": 1
+          }
+        ],
+        "outputs": [
+          {
+            "id": "6039",
+            "qty": 1
+          }
+        ],
+        "fee": 0
+      }
+    ],
+    "saleDelta": [
+      {
+        "id": "gem-upgrade-7634-7635",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7614-7618",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7615-7619",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7616-7620",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7617-7621",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7622-7626",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7623-7627",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7624-7628",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7625-7629",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7630-7631",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7632-7633",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7653-7654",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7654-7655",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7656-7657",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7657-7658",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7659-7660",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "gem-upgrade-7660-7661",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 100,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": -100
+      },
+      {
+        "id": "d04-conflict-exchange-4710",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "d04-conflict-exchange-4711",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "d04-conflict-exchange-4714",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "d04-conflict-exchange-4715",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "d04-conflict-exchange-8723",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "d04-conflict-exchange-95604",
+        "inputSale": 0,
+        "outputSale": 6000,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 6000
+      },
+      {
+        "id": "d04-conflict-exchange-4720",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "collection-maison-6082",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "collection-longcat-6567",
+        "inputSale": 0,
+        "outputSale": 0,
+        "fee": 0,
+        "allSaleValuesKnown": false,
+        "netKnownSaleGold": 0
+      },
+      {
+        "id": "event-doanngo-6039",
+        "inputSale": 4,
+        "outputSale": 1,
+        "fee": 0,
+        "allSaleValuesKnown": true,
+        "netKnownSaleGold": -3
+      }
+    ],
+    "questClaims": [
+      {
+        "id": "legacy-quest-50221",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 10,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17711,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 0",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 0
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-50224",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 15,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17727,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 2",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 2
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-50027",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 20,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17739,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 4",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 4
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-50030",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 25,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17751,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 5",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 5
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58033",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 30,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17763,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 6",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 6
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58036",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 35,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17775,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 7",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 7
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58039",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 40,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17787,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 8",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 8
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58042",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 50,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17799,
+            "title": "Cướp đoạt [Đất Hoang] Cấp 9",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 9
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58045",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 60,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17811,
+            "title": "Cướp đoạt 1 [Đất Hoang] Cấp 0",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "fieldRank",
+            "need": 10
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58048",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 70,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17823,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 3",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 3
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58051",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 80,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17835,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 4",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 4
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58054",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 90,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17847,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 5",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 5
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58057",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 100,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17859,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 6",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 6
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-50047",
+        "title": "Tặng phiếu ưu đãi",
+        "repeatable": true,
+        "vouchers": 100,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 17894,
+            "title": "祝各位玩家游戏愉快！",
+            "evidence": "SIMULATED_ZERO_CONDITION_ADAPTER",
+            "consume": false,
+            "kind": "action",
+            "id": "dailyReward",
+            "need": 1
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-50129",
+        "title": "Trác hiệt tư nguyên",
+        "repeatable": true,
+        "vouchers": 30,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 20257,
+            "title": "上线即可领取资源",
+            "evidence": "SIMULATED_TITLE_ADAPTER",
+            "consume": false,
+            "kind": "action",
+            "id": "dailyReward",
+            "need": 1
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58060",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 110,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 20846,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 7",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 7
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58063",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 120,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 20858,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 8",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 8
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58066",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 130,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 20870,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 9",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 9
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-58069",
+        "title": "Luyện binh thiên hạ",
+        "repeatable": true,
+        "vouchers": 150,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 20882,
+            "title": "Khiêu chiến [Tiên Sơn Phúc Địa] tầng 10",
+            "evidence": "MIXED",
+            "consume": false,
+            "kind": "mountainRank",
+            "need": 10
+          }
+        ]
+      },
+      {
+        "id": "legacy-quest-71035",
+        "title": "Tân niên thượng tuyến tống lễ",
+        "repeatable": true,
+        "vouchers": 20,
+        "consumingItemIds": [],
+        "objectives": [
+          {
+            "sourceId": 21398,
+            "title": "重复计时 26分",
+            "kind": "action",
+            "id": "dailyReward",
+            "need": 1,
+            "evidence": "SIMULATED_LEGACY_TIMER"
+          }
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "fresh",
+        "fieldRank": 0,
+        "mountainRank": 0,
+        "dailyReward": false,
+        "eligibleClaims": [
+          "legacy-quest-50221"
+        ],
+        "dailyVoucherUpperBound": 10,
+        "daysToBuyEachOf1122OnceLowerBound": 8640,
+        "note": "static rank scenario, not a natural playthrough; excludes actual quest prerequisite and hero/market gates"
+      },
+      {
+        "id": "daily",
+        "fieldRank": 0,
+        "mountainRank": 0,
+        "dailyReward": true,
+        "eligibleClaims": [
+          "legacy-quest-50221",
+          "legacy-quest-50047",
+          "legacy-quest-50129",
+          "legacy-quest-71035"
+        ],
+        "dailyVoucherUpperBound": 160,
+        "daysToBuyEachOf1122OnceLowerBound": 540,
+        "note": "static rank scenario, not a natural playthrough; excludes actual quest prerequisite and hero/market gates"
+      },
+      {
+        "id": "early",
+        "fieldRank": 4,
+        "mountainRank": 0,
+        "dailyReward": true,
+        "eligibleClaims": [
+          "legacy-quest-50221",
+          "legacy-quest-50224",
+          "legacy-quest-50027",
+          "legacy-quest-50047",
+          "legacy-quest-50129",
+          "legacy-quest-71035"
+        ],
+        "dailyVoucherUpperBound": 195,
+        "daysToBuyEachOf1122OnceLowerBound": 444,
+        "note": "static rank scenario, not a natural playthrough; excludes actual quest prerequisite and hero/market gates"
+      },
+      {
+        "id": "mid",
+        "fieldRank": 6,
+        "mountainRank": 3,
+        "dailyReward": true,
+        "eligibleClaims": [
+          "legacy-quest-50221",
+          "legacy-quest-50224",
+          "legacy-quest-50027",
+          "legacy-quest-50030",
+          "legacy-quest-58033",
+          "legacy-quest-58048",
+          "legacy-quest-50047",
+          "legacy-quest-50129",
+          "legacy-quest-71035"
+        ],
+        "dailyVoucherUpperBound": 320,
+        "daysToBuyEachOf1122OnceLowerBound": 270,
+        "note": "static rank scenario, not a natural playthrough; excludes actual quest prerequisite and hero/market gates"
+      },
+      {
+        "id": "late",
+        "fieldRank": 9,
+        "mountainRank": 6,
+        "dailyReward": true,
+        "eligibleClaims": [
+          "legacy-quest-50221",
+          "legacy-quest-50224",
+          "legacy-quest-50027",
+          "legacy-quest-50030",
+          "legacy-quest-58033",
+          "legacy-quest-58036",
+          "legacy-quest-58039",
+          "legacy-quest-58042",
+          "legacy-quest-58048",
+          "legacy-quest-58051",
+          "legacy-quest-58054",
+          "legacy-quest-58057",
+          "legacy-quest-50047",
+          "legacy-quest-50129",
+          "legacy-quest-71035"
+        ],
+        "dailyVoucherUpperBound": 715,
+        "daysToBuyEachOf1122OnceLowerBound": 121,
+        "note": "static rank scenario, not a natural playthrough; excludes actual quest prerequisite and hero/market gates"
+      },
+      {
+        "id": "all",
+        "fieldRank": 10,
+        "mountainRank": 10,
+        "dailyReward": true,
+        "eligibleClaims": [
+          "legacy-quest-50221",
+          "legacy-quest-50224",
+          "legacy-quest-50027",
+          "legacy-quest-50030",
+          "legacy-quest-58033",
+          "legacy-quest-58036",
+          "legacy-quest-58039",
+          "legacy-quest-58042",
+          "legacy-quest-58045",
+          "legacy-quest-58048",
+          "legacy-quest-58051",
+          "legacy-quest-58054",
+          "legacy-quest-58057",
+          "legacy-quest-50047",
+          "legacy-quest-50129",
+          "legacy-quest-58060",
+          "legacy-quest-58063",
+          "legacy-quest-58066",
+          "legacy-quest-58069",
+          "legacy-quest-71035"
+        ],
+        "dailyVoucherUpperBound": 1285,
+        "daysToBuyEachOf1122OnceLowerBound": 113,
+        "note": "static rank scenario, not a natural playthrough; excludes actual quest prerequisite and hero/market gates"
+      }
+    ],
+    "offerRestrictions": [
+      {
+        "id": "4406",
+        "offerId": "d04-earned-4406",
+        "rule": "suspend earned offer until functional consumer or explicit collectible opt-in; never spend unknowingly"
+      },
+      {
+        "id": "6256",
+        "offerId": "d04-earned-6256",
+        "rule": "suspend earned offer until functional consumer or explicit collectible opt-in; never spend unknowingly"
+      },
+      {
+        "id": "6625",
+        "offerId": "d04-earned-6625",
+        "rule": "suspend earned offer until functional consumer or explicit collectible opt-in; never spend unknowingly"
+      },
+      {
+        "id": "95001",
+        "offerId": "d04-earned-95001",
+        "rule": "suspend earned offer until functional consumer or explicit collectible opt-in; never spend unknowingly"
+      }
+    ],
+    "serviceSalvageInvariant": "Return floor(successfully invested count/3) only; no gold refund; no uninvested grant; per exact instance and receipt. Does not prove total net economy.",
+    "remaining": [
+      "source identities for unmatched mountain rewards",
+      "full currency/resource transaction ledger and quest repeat gates",
+      "D02 cargo calibration",
+      "D06/D07 exact event/realm tables",
+      "D01 canonical passive",
+      "natural progression tests"
+    ]
+  }
+}
