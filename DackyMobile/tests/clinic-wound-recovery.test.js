@@ -1,19 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, createNewGame } from '../src/engine.js';
-
-test('clinic gradually heals wounded troops from budgeted food and gold over elapsed time',()=>{
-  const state=createNewGame('Clinic test',1000);state.levels.clinic=1;state.army={};state.wounded={'troop-01':1000};
-  const baseline=structuredClone(state);baseline.wounded={};const at=1000+86400_000;
-  const reference=advance(baseline,at).state,result=advance(state,at).state;
-  const healed=1000-(result.wounded['troop-01']||0);
-  assert.ok(healed>0);assert.ok(healed<=1320);assert.equal(result.army['troop-01'],healed);
-  assert.equal((result.army['troop-01']||0)+(result.wounded['troop-01']||0),1000);
-  assert.ok(result.resources.food<reference.resources.food);assert.ok(result.resources.gold<reference.resources.gold);
+import {advance,createNewGame} from '../src/engine.js';
+import {TROOPS} from '../src/catalog.js';
+import {d08Troop} from '../src/d08-runtime.js';
+const at=1800000000000,unit=TROOPS.find(t=>String(t.mobileSourceId)==='1000'),row=d08Troop(unit.mobileSourceId);
+test('D02 clinic admits paid wounds, keeps them in the ledger until treatment finishes',()=>{
+ let s=createNewGame('Clinic test',at);s.levels.clinic=1;s.army={};s.wounded={[unit.id]:10};for(const key of Object.keys(row.cost))s.resources[key]=10000;
+ const before={...s.resources};s=advance(s,at).state;const batch=s.d08Runtime.treatment.batches.find(b=>b.status==='ADMITTED');assert.ok(batch);assert.equal(batch.count,10);assert.equal(s.army[unit.id]||0,0);
+ for(const [k,v] of Object.entries(row.cost))assert.equal(before[k]-s.resources[k],Math.ceil(v*10*.3),k);
+ s=advance(s,batch.finishAt-1).state;assert.equal(s.wounded[unit.id],10);s=advance(s,batch.finishAt).state;assert.equal(s.wounded[unit.id]||0,0);assert.equal(s.army[unit.id],10);s=advance(s,batch.finishAt+1).state;assert.equal(s.army[unit.id],10);
 });
-
-test('passive hospital recovery is disabled without a clinic and never creates troops',()=>{
-  const state=createNewGame('No clinic',1000);state.levels.clinic=0;state.army={};state.wounded={'troop-01':100};
-  const result=advance(state,1000+86400_000).state;
-  assert.equal(result.wounded['troop-01'],100);assert.equal(result.army['troop-01']||0,0);
+test('D02 without clinic overflow expires only after the original 24-hour deadline',()=>{
+ let s=createNewGame('No clinic',at);s.levels.clinic=0;s.army={};s.wounded={[unit.id]:100};s=advance(s,at).state;
+ const batch=s.d08Runtime.treatment.batches[0];assert.equal(batch.deadline,at+86400000);s=advance(s,batch.deadline-1).state;assert.equal(s.wounded[unit.id],100);assert.equal(s.army[unit.id]||0,0);
+ s=advance(s,batch.deadline).state;assert.equal(s.wounded[unit.id]||0,0);assert.equal(s.army[unit.id]||0,0);assert.equal(s.d08Runtime.treatment.dead,100);s=advance(s,batch.deadline+1).state;assert.equal(s.d08Runtime.treatment.dead,100);
 });

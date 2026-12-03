@@ -1,0 +1,2 @@
+# R10 exact treatment and territory regression fixtures
+Before this batch exact 9c6fcbdd had 263/286 passing; new title loss and timed moves passed. At title loss, settle already-paid completed local treatment before canceling uncompleted work. Replace obsolete passive clinic tests with paid admission and original overflow deadline checks; replace immediate ownership/remote unreachable terrain fixtures with real native capture, occupation, return, geographic cap and protection timing. No disabled tests. Remaining economy and progression regression separate.

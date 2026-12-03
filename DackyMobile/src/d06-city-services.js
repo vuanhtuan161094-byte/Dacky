@@ -1,5 +1,6 @@
 import {d08Level,d08Troop} from './d08-runtime.js';
 import {tickTreatment,cancelTreatment} from './d06-treatment.js';
+import {TROOPS} from './catalog.js';
 export const ownedCity=(s,id)=>(s.cities||[]).find(c=>c.id===id&&(c.isCapital||s.world.captures.includes(c.nodeId)));
 export const cityReserve=(s,id)=>id==='capital'?s.army:ownedCity(s,id)?.army;
 export const cityStock=(s,id)=>id==='capital'?s.resources:ownedCity(s,id)?.resources;
@@ -28,7 +29,9 @@ export function cityUpkeep(s,troops,id){
 export function revokeCity(s,id,at){
  const c=ownedCity(s,id);if(!c||c.isCapital)return false;
  const r=s.d08Runtime??={};r.namedCityHistory??={};r.namedCityHistory[id]??={firstAt:null};
- for(const b of (r.satelliteWounds?.[id]||[]).filter(b=>b.status==='ADMITTED'))cancelCityTreatment(s,id,b.id,at);
+ const v=localView(s,c,at);tickTreatment(v,TROOPS,at,{admit:false});
+ for(const b of v.d08Runtime.treatment.batches.filter(b=>b.status==='ADMITTED'))cancelTreatment(v,b.id,at);
+ persist(s,c,v);
  s.world.captures=s.world.captures.filter(x=>x!==id);c.lostAt=at;
  (r.cityLossLog??=[]).push({id,at,ownerVersion:s.world.territory?.[id]?.ownerVersion||0});
  // Existing resources, army, plots and wounds remain locked in this city record.
