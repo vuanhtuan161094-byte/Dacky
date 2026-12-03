@@ -1,0 +1,1907 @@
+{
+  "status": "R5_BUDGET_SENSITIVITY_DESIGN_ONLY",
+  "earlyPack": {
+    "id": "95605",
+    "quantity": 3,
+    "vouchers": 45,
+    "minHero": 35,
+    "eligibleNextStarMax": 3,
+    "perAccountDay": 1,
+    "sharedSKUQuota": "same material ID as existing pack; cannot buy both on same day",
+    "restricted": "instance-bound to exact owned eligible mount and next unachieved stars 1–3; no trade, sale, conversion, general stock or higher-tier use; unused units persist only for eligible bound mount; no refund; do not change R3 general offer level 50",
+    "provenance": "R5 local additional route; source has no required level in inventory; existing star and enhancement gates retained"
+  },
+  "allocation": "15% scenario earned vouchers for forge, 10% evolution; 25% scenario gold for forge; residual reserved, not actual city/army cost simulation",
+  "artifactModel": "4 assumed already-owned valid artifact instances; one distinct valid cast receipt per active day per instance assumed if at least one qualifying battle receipt; no real casts/replay tested; branch tiers sequential",
+  "artifactIds": [
+    "95901",
+    "95902",
+    "95904",
+    "95905"
+  ],
+  "scenarios": [
+    {
+      "name": "daily_allocated",
+      "active": 7,
+      "div": 1,
+      "goldFactor": 1,
+      "forgeVoucherPct": 15,
+      "goldPct": 25,
+      "artifactVoucherPct": 10,
+      "pity": false,
+      "checkpoints": [
+        {
+          "day": 30,
+          "completedSteps": 41,
+          "targetSteps": 45,
+          "completionPct": 91.1,
+          "earnedVouchers": 1350,
+          "forgeVoucherBudget": 202,
+          "forgeVouchersSpent": 108,
+          "evolutionVoucherBudget": 135,
+          "evolutionVouchersSpent": 130,
+          "unallocatedVouchers": 1013,
+          "scenarioGoldIncome": 540000,
+          "forgeGoldBudget": 135000,
+          "forgeGoldSpent": 132000,
+          "unallocatedGold": 405000,
+          "qualifyingReceipts": 90,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 3,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 3,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 5,
+              "stars": 0
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 30,
+              "tier": 1
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 30,
+              "tier": 1
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 30,
+              "tier": 1
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 30,
+              "tier": 0
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 1
+          },
+          "materialConsumed": {
+            "4712": 34,
+            "4713": 7
+          },
+          "stock": {
+            "4712": 6,
+            "4713": 13
+          },
+          "boundEarlyStock": {},
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 90,
+          "completedSteps": 117,
+          "targetSteps": 117,
+          "completionPct": 100,
+          "earnedVouchers": 11550,
+          "forgeVoucherBudget": 1732,
+          "forgeVouchersSpent": 423,
+          "evolutionVoucherBudget": 1155,
+          "evolutionVouchersSpent": 510,
+          "unallocatedVouchers": 8663,
+          "scenarioGoldIncome": 2640000,
+          "forgeGoldBudget": 660000,
+          "forgeGoldSpent": 543880,
+          "unallocatedGold": 1980000,
+          "qualifyingReceipts": 450,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7233",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7234",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7235",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "95234",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "95334",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "96002",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "96226",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "8509",
+              "enhancement": 10,
+              "stars": 3
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 90,
+              "tier": 2
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 90,
+              "tier": 2
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 90,
+              "tier": 2
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 90,
+              "tier": 2
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 3,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 117,
+            "95601": 24,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 3,
+            "95601": 6
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 180,
+          "completedSteps": 189,
+          "targetSteps": 189,
+          "completionPct": 100,
+          "earnedVouchers": 62400,
+          "forgeVoucherBudget": 9360,
+          "forgeVouchersSpent": 1317,
+          "evolutionVoucherBudget": 6240,
+          "evolutionVouchersSpent": 1140,
+          "unallocatedVouchers": 46800,
+          "scenarioGoldIncome": 8490000,
+          "forgeGoldBudget": 2122500,
+          "forgeGoldSpent": 1382060,
+          "unallocatedGold": 6367500,
+          "qualifyingReceipts": 1530,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7235",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "95234",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "95334",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "96002",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "96226",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "8509",
+              "enhancement": 15,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 180,
+              "tier": 3
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 180,
+              "tier": 3
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 180,
+              "tier": 3
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 180,
+              "tier": 3
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 20,
+            "95601": 3,
+            "95602": 5,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 381,
+            "95601": 24,
+            "95602": 48,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 19,
+            "95601": 6,
+            "95602": 2,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 365,
+          "completedSteps": 258,
+          "targetSteps": 258,
+          "completionPct": 100,
+          "earnedVouchers": 272375,
+          "forgeVoucherBudget": 40856,
+          "forgeVouchersSpent": 2721,
+          "evolutionVoucherBudget": 27237,
+          "evolutionVouchersSpent": 1140,
+          "unallocatedVouchers": 204282,
+          "scenarioGoldIncome": 26990000,
+          "forgeGoldBudget": 6747500,
+          "forgeGoldSpent": 2581100,
+          "unallocatedGold": 20242500,
+          "qualifyingReceipts": 4675,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "95234",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "95334",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "96002",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "96226",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "8509",
+              "enhancement": 20,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 365,
+              "tier": 3
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 365,
+              "tier": 3
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 365,
+              "tier": 3
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 365,
+              "tier": 3
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 39,
+            "95601": 3,
+            "95602": 5,
+            "95603": 8,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 769,
+            "95601": 24,
+            "95602": 48,
+            "95603": 72,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 11,
+            "95601": 6,
+            "95602": 2,
+            "95603": 8,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 2
+        }
+      ],
+      "invariantFailures": []
+    },
+    {
+      "name": "regular_allocated",
+      "active": 5,
+      "div": 1,
+      "goldFactor": 1,
+      "forgeVoucherPct": 15,
+      "goldPct": 25,
+      "artifactVoucherPct": 10,
+      "pity": false,
+      "checkpoints": [
+        {
+          "day": 30,
+          "completedSteps": 32,
+          "targetSteps": 45,
+          "completionPct": 71.1,
+          "earnedVouchers": 990,
+          "forgeVoucherBudget": 148,
+          "forgeVouchersSpent": 90,
+          "evolutionVoucherBudget": 99,
+          "evolutionVouchersSpent": 0,
+          "unallocatedVouchers": 743,
+          "scenarioGoldIncome": 396000,
+          "forgeGoldBudget": 99000,
+          "forgeGoldSpent": 96710,
+          "unallocatedGold": 297000,
+          "qualifyingReceipts": 66,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 0,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 0,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 3,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 5,
+              "stars": 0
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 22,
+              "tier": 0
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 22,
+              "tier": 0
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 22,
+              "tier": 0
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 22,
+              "tier": 0
+            }
+          ],
+          "purchases": {
+            "4712": 3,
+            "4713": 1
+          },
+          "materialConsumed": {
+            "4712": 27,
+            "4713": 5
+          },
+          "stock": {
+            "4712": 3,
+            "4713": 15
+          },
+          "boundEarlyStock": {},
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 90,
+          "completedSteps": 103,
+          "targetSteps": 117,
+          "completionPct": 88,
+          "earnedVouchers": 8300,
+          "forgeVoucherBudget": 1245,
+          "forgeVouchersSpent": 393,
+          "evolutionVoucherBudget": 830,
+          "evolutionVouchersSpent": 170,
+          "unallocatedVouchers": 6225,
+          "scenarioGoldIncome": 1901000,
+          "forgeGoldBudget": 475250,
+          "forgeGoldSpent": 472970,
+          "unallocatedGold": 1425750,
+          "qualifyingReceipts": 324,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7233",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7234",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7235",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "95234",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "95334",
+              "enhancement": 10,
+              "stars": 1
+            },
+            {
+              "id": "96002",
+              "enhancement": 7,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 7,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 10,
+              "stars": 3
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 65,
+              "tier": 1
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 65,
+              "tier": 1
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 65,
+              "tier": 1
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 65,
+              "tier": 1
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 2,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 103,
+            "95601": 16,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 17,
+            "95601": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 180,
+          "completedSteps": 189,
+          "targetSteps": 189,
+          "completionPct": 100,
+          "earnedVouchers": 45025,
+          "forgeVoucherBudget": 6753,
+          "forgeVouchersSpent": 1317,
+          "evolutionVoucherBudget": 4502,
+          "evolutionVouchersSpent": 510,
+          "unallocatedVouchers": 33770,
+          "scenarioGoldIncome": 6126000,
+          "forgeGoldBudget": 1531500,
+          "forgeGoldSpent": 1397560,
+          "unallocatedGold": 4594500,
+          "qualifyingReceipts": 1104,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7235",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "95234",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "95334",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "96002",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "96226",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "8509",
+              "enhancement": 15,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 130,
+              "tier": 2
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 130,
+              "tier": 2
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 130,
+              "tier": 2
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 130,
+              "tier": 2
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 20,
+            "95601": 3,
+            "95602": 5,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 383,
+            "95601": 24,
+            "95602": 48,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 17,
+            "95601": 6,
+            "95602": 2,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 3
+        },
+        {
+          "day": 365,
+          "completedSteps": 258,
+          "targetSteps": 258,
+          "completionPct": 100,
+          "earnedVouchers": 193710,
+          "forgeVoucherBudget": 29056,
+          "forgeVouchersSpent": 2721,
+          "evolutionVoucherBudget": 19371,
+          "evolutionVouchersSpent": 1140,
+          "unallocatedVouchers": 145283,
+          "scenarioGoldIncome": 19226000,
+          "forgeGoldBudget": 4806500,
+          "forgeGoldSpent": 2665490,
+          "unallocatedGold": 14419500,
+          "qualifyingReceipts": 3331,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "95234",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "95334",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "96002",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "96226",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "8509",
+              "enhancement": 20,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 261,
+              "tier": 3
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 261,
+              "tier": 3
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 261,
+              "tier": 3
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 261,
+              "tier": 3
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 39,
+            "95601": 3,
+            "95602": 5,
+            "95603": 8,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 775,
+            "95601": 24,
+            "95602": 48,
+            "95603": 72,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 5,
+            "95601": 6,
+            "95602": 2,
+            "95603": 8,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 3
+        }
+      ],
+      "invariantFailures": []
+    },
+    {
+      "name": "limited_allocated",
+      "active": 3,
+      "div": 2,
+      "goldFactor": 0.5,
+      "forgeVoucherPct": 15,
+      "goldPct": 25,
+      "artifactVoucherPct": 10,
+      "pity": false,
+      "checkpoints": [
+        {
+          "day": 30,
+          "completedSteps": 14,
+          "targetSteps": 45,
+          "completionPct": 31.1,
+          "earnedVouchers": 315,
+          "forgeVoucherBudget": 47,
+          "forgeVouchersSpent": 36,
+          "evolutionVoucherBudget": 31,
+          "evolutionVouchersSpent": 0,
+          "unallocatedVouchers": 237,
+          "scenarioGoldIncome": 126000,
+          "forgeGoldBudget": 31500,
+          "forgeGoldSpent": 28950,
+          "unallocatedGold": 94500,
+          "qualifyingReceipts": 21,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 3,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enhancement": 2,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enhancement": 1,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enhancement": 1,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 1,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 0,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 0,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 2,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 4,
+              "stars": 0
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 14,
+              "tier": 0
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 14,
+              "tier": 0
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 14,
+              "tier": 0
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 14,
+              "tier": 0
+            }
+          ],
+          "purchases": {
+            "4712": 2
+          },
+          "materialConsumed": {
+            "4712": 14
+          },
+          "stock": {
+            "4712": 6
+          },
+          "boundEarlyStock": {},
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 90,
+          "completedSteps": 49,
+          "targetSteps": 117,
+          "completionPct": 41.9,
+          "earnedVouchers": 2465,
+          "forgeVoucherBudget": 369,
+          "forgeVouchersSpent": 189,
+          "evolutionVoucherBudget": 246,
+          "evolutionVouchersSpent": 170,
+          "unallocatedVouchers": 1850,
+          "scenarioGoldIncome": 563500,
+          "forgeGoldBudget": 140875,
+          "forgeGoldSpent": 140800,
+          "unallocatedGold": 422625,
+          "qualifyingReceipts": 96,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 8,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enhancement": 7,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 2,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 2,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 10,
+              "stars": 3
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 39,
+              "tier": 1
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 39,
+              "tier": 1
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 39,
+              "tier": 1
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 39,
+              "tier": 1
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 2,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 32,
+            "4713": 26,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 8,
+            "4713": 14
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 180,
+          "completedSteps": 98,
+          "targetSteps": 189,
+          "completionPct": 51.9,
+          "earnedVouchers": 13460,
+          "forgeVoucherBudget": 2019,
+          "forgeVouchersSpent": 609,
+          "evolutionVoucherBudget": 1346,
+          "evolutionVouchersSpent": 170,
+          "unallocatedVouchers": 10095,
+          "scenarioGoldIncome": 1831000,
+          "forgeGoldBudget": 457750,
+          "forgeGoldSpent": 454190,
+          "unallocatedGold": 1373250,
+          "qualifyingReceipts": 330,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enhancement": 10,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 6,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 15,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 78,
+              "tier": 1
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 78,
+              "tier": 1
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 78,
+              "tier": 1
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 78,
+              "tier": 1
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 7,
+            "95601": 1,
+            "95602": 2,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 128,
+            "95601": 6,
+            "95602": 12,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 12,
+            "95601": 4,
+            "95602": 8,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 365,
+          "completedSteps": 169,
+          "targetSteps": 258,
+          "completionPct": 65.5,
+          "earnedVouchers": 58250,
+          "forgeVoucherBudget": 8737,
+          "forgeVouchersSpent": 1491,
+          "evolutionVoucherBudget": 5825,
+          "evolutionVouchersSpent": 510,
+          "unallocatedVouchers": 43688,
+          "scenarioGoldIncome": 5781000,
+          "forgeGoldBudget": 1445250,
+          "forgeGoldSpent": 1442370,
+          "unallocatedGold": 4335750,
+          "qualifyingReceipts": 1001,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enhancement": 20,
+              "stars": 1
+            },
+            {
+              "id": "95234",
+              "enhancement": 11,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 7,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 6,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 11,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 20,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 157,
+              "tier": 2
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 157,
+              "tier": 2
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 157,
+              "tier": 2
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 157,
+              "tier": 2
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 24,
+            "95601": 1,
+            "95602": 2,
+            "95603": 3,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 474,
+            "95601": 10,
+            "95602": 18,
+            "95603": 27,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 0,
+            "95602": 2,
+            "95603": 3,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 2
+        }
+      ],
+      "invariantFailures": []
+    },
+    {
+      "name": "pity_allocated",
+      "active": 5,
+      "div": 1,
+      "goldFactor": 1,
+      "forgeVoucherPct": 15,
+      "goldPct": 25,
+      "artifactVoucherPct": 10,
+      "pity": true,
+      "checkpoints": [
+        {
+          "day": 30,
+          "completedSteps": 32,
+          "targetSteps": 45,
+          "completionPct": 71.1,
+          "earnedVouchers": 990,
+          "forgeVoucherBudget": 148,
+          "forgeVouchersSpent": 90,
+          "evolutionVoucherBudget": 99,
+          "evolutionVouchersSpent": 0,
+          "unallocatedVouchers": 743,
+          "scenarioGoldIncome": 396000,
+          "forgeGoldBudget": 99000,
+          "forgeGoldSpent": 96710,
+          "unallocatedGold": 297000,
+          "qualifyingReceipts": 66,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 0,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 0,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 3,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 5,
+              "stars": 0
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 22,
+              "tier": 0
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 22,
+              "tier": 0
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 22,
+              "tier": 0
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 22,
+              "tier": 0
+            }
+          ],
+          "purchases": {
+            "4712": 3,
+            "4713": 1
+          },
+          "materialConsumed": {
+            "4712": 27,
+            "4713": 5
+          },
+          "stock": {
+            "4712": 3,
+            "4713": 15
+          },
+          "boundEarlyStock": {},
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 90,
+          "completedSteps": 75,
+          "targetSteps": 117,
+          "completionPct": 64.1,
+          "earnedVouchers": 8300,
+          "forgeVoucherBudget": 1245,
+          "forgeVouchersSpent": 435,
+          "evolutionVoucherBudget": 830,
+          "evolutionVouchersSpent": 170,
+          "unallocatedVouchers": 6225,
+          "scenarioGoldIncome": 1901000,
+          "forgeGoldBudget": 475250,
+          "forgeGoldSpent": 475070,
+          "unallocatedGold": 1425750,
+          "qualifyingReceipts": 324,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7233",
+              "enhancement": 10,
+              "stars": 3
+            },
+            {
+              "id": "7234",
+              "enhancement": 10,
+              "stars": 1
+            },
+            {
+              "id": "7235",
+              "enhancement": 6,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 6,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 10,
+              "stars": 3
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 65,
+              "tier": 1
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 65,
+              "tier": 1
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 65,
+              "tier": 1
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 65,
+              "tier": 1
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 8,
+            "95601": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 145,
+            "95601": 7,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 15,
+            "95601": 3
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 180,
+          "completedSteps": 123,
+          "targetSteps": 189,
+          "completionPct": 65.1,
+          "earnedVouchers": 45025,
+          "forgeVoucherBudget": 6753,
+          "forgeVouchersSpent": 1401,
+          "evolutionVoucherBudget": 4502,
+          "evolutionVouchersSpent": 510,
+          "unallocatedVouchers": 33770,
+          "scenarioGoldIncome": 6126000,
+          "forgeGoldBudget": 1531500,
+          "forgeGoldSpent": 1531260,
+          "unallocatedGold": 4594500,
+          "qualifyingReceipts": 1104,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enhancement": 15,
+              "stars": 6
+            },
+            {
+              "id": "7235",
+              "enhancement": 13,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enhancement": 10,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 5,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 4,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 7,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 15,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 130,
+              "tier": 2
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 130,
+              "tier": 2
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 130,
+              "tier": 2
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 130,
+              "tier": 2
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 29,
+            "95601": 1,
+            "95602": 2,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 563,
+            "95601": 9,
+            "95602": 18,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 17,
+            "95601": 1,
+            "95602": 2,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 365,
+          "completedSteps": 201,
+          "targetSteps": 258,
+          "completionPct": 77.9,
+          "earnedVouchers": 193710,
+          "forgeVoucherBudget": 29056,
+          "forgeVouchersSpent": 4155,
+          "evolutionVoucherBudget": 19371,
+          "evolutionVouchersSpent": 1140,
+          "unallocatedVouchers": 145283,
+          "scenarioGoldIncome": 19226000,
+          "forgeGoldBudget": 4806500,
+          "forgeGoldSpent": 4803190,
+          "unallocatedGold": 14419500,
+          "qualifyingReceipts": 3331,
+          "gear": [
+            {
+              "id": "7232",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enhancement": 20,
+              "stars": 9
+            },
+            {
+              "id": "95234",
+              "enhancement": 18,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enhancement": 16,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enhancement": 11,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enhancement": 14,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enhancement": 20,
+              "stars": 6
+            }
+          ],
+          "artifact": [
+            {
+              "id": "95901",
+              "branch": "insight",
+              "mastery": 261,
+              "tier": 3
+            },
+            {
+              "id": "95902",
+              "branch": "guard",
+              "mastery": 261,
+              "tier": 3
+            },
+            {
+              "id": "95904",
+              "branch": "insight",
+              "mastery": 261,
+              "tier": 3
+            },
+            {
+              "id": "95905",
+              "branch": "guard",
+              "mastery": 261,
+              "tier": 3
+            }
+          ],
+          "purchases": {
+            "4712": 4,
+            "4713": 93,
+            "95601": 2,
+            "95602": 3,
+            "95603": 4,
+            "95605": 1,
+            "early:8509": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 1856,
+            "95601": 12,
+            "95602": 24,
+            "95603": 36,
+            "95605": 6,
+            "early:8509": 3
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 4,
+            "95601": 8,
+            "95602": 6,
+            "95603": 4,
+            "95605": 4
+          },
+          "boundEarlyStock": {
+            "early:8509": 0
+          },
+          "maxDailyTransactions": 2
+        }
+      ],
+      "invariantFailures": []
+    }
+  ],
+  "checks": {
+    "scenarios": 4,
+    "checkpoints": 16,
+    "invariantFailures": 0,
+    "day90Mount": [
+      {
+        "name": "daily_allocated",
+        "star": 3
+      },
+      {
+        "name": "regular_allocated",
+        "star": 3
+      },
+      {
+        "name": "limited_allocated",
+        "star": 3
+      },
+      {
+        "name": "pity_allocated",
+        "star": 3
+      }
+    ]
+  },
+  "limitations": [
+    "Assumed ownership and progression gates, market and forge access; no natural gameplay",
+    "Gold input remains hypothetical, unallocated gold and vouchers are not proven sufficient for other systems",
+    "Source supply volumes, full consumer reachability, D03 tree balance, D01 passive and 174 legacy identities remain open",
+    "Early pack is an explicitly new local offer with bound inventory provenance; no runtime activation"
+  ]
+}
