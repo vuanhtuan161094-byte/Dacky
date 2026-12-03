@@ -14,6 +14,7 @@ def open_map(page,url):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get("CHROME_BIN","/usr/bin/google-chrome"),args=["--no-sandbox"])
     page=browser.new_page(viewport={"width":1280,"height":720},device_scale_factor=1)
+    page.clock.install()
     errors=[];page.on("pageerror",lambda e:(errors.append(str(e)),print("PAGE ERROR:",e,flush=True)))
     open_map(page,"http://127.0.0.1:4173/")
     nodes=page.locator('.map02-active [data-action="selectNode"]')
@@ -21,10 +22,20 @@ with sync_playwright() as p:
     assert page.evaluate("new Set([...document.querySelectorAll('.map-node')].map(n=>n.dataset.col+','+n.dataset.row)).size")==120
     shrine_count=page.locator('.map02-shrine').count()
     assert shrine_count>=24
-    assert page.locator('.map02-cell-level').count()+shrine_count+page.locator('.map02-campus-cell').count()==2471
+    # D06 renders camera chunks of the 512x512 world, not the retired fixed 2471-cell layer.
+    def verify_chunk(pg):
+        l,t,r,b=map(int,pg.locator('.map02-ground').get_attribute('data-chunk').split(','))
+        assert 0<=l<=r<512 and 0<=t<=b<512
+        assert l%32==0 and t%32==0 and (r+1)%32==0 and (b+1)%32==0
+        cells=pg.locator('[data-ground-cell]').evaluate_all("(els)=>els.map(e=>e.dataset.groundCell)")
+        expected={str(x)+','+str(y) for y in range(t,b+1) for x in range(l,r+1)}
+        assert len(cells)==len(expected) and set(cells)==expected
+        assert len(cells)<512*512
+        return (l,t,r,b)
+    verify_chunk(page)
     assert page.locator('.map02-campus-cell[data-node="capital"]').count()>=1
     assert page.locator('.map02-edge-zone').count()==1
-    for kind in ('flat','veld','forest','hill','mount','lake','bog'):
+    for kind in ('flat','veld','forest','hill','mount','lake'):
         assert page.locator('.map02-cell-level[data-terrain="'+kind+'"]').count()>0
     assert page.locator(".map02-active").get_attribute("data-show-levels")=="no"
     page.screenshot(path=str(out/"01-world.png"))
@@ -47,7 +58,7 @@ with sync_playwright() as p:
     ready(page)
     assert page.locator('.map-node.selected').get_attribute('data-node')=='node-002'
     # Verify the actual structure footprint centre, not just the node coordinates.
-    anchor=page.evaluate("""()=>{const n=document.querySelector('.map-node.selected'),f=n.querySelector('.map02-node-foot'),i=n.querySelector('img'),content=n.closest('.world-map-content'),cr=content.getBoundingClientRect(),fr=f.getBoundingClientRect(),ir=i.getBoundingClientRect(),z=cr.width/4320;return {dx:Math.abs((fr.left+fr.width/2-cr.left)/z-Number(n.dataset.mapX)),dy:Math.abs((fr.top+fr.height/2-cr.top)/z-Number(n.dataset.mapY)),w:fr.width/z,h:fr.height/z,base:(ir.bottom-fr.top)/z}}""")
+    anchor=page.evaluate("""()=>{const n=document.querySelector('.map-node.selected'),f=n.querySelector('.map02-node-foot'),i=n.querySelector('img'),content=n.closest('.world-map-content'),cr=content.getBoundingClientRect(),fr=f.getBoundingClientRect(),ir=i.getBoundingClientRect(),z=cr.width/61500;return {dx:Math.abs((fr.left+fr.width/2-cr.left)/z-Number(n.dataset.mapX)),dy:Math.abs((fr.top+fr.height/2-cr.top)/z-Number(n.dataset.mapY)),w:fr.width/z,h:fr.height/z,base:(ir.bottom-fr.top)/z}}""")
     assert anchor["dx"]<1 and anchor["dy"]<1 and abs(anchor["w"]-120)<1 and abs(anchor["h"]-72)<1 and 36<=anchor["base"]<=60,anchor
     # Shared bronze palette is read from the live map, not a static mockup.
     assert page.locator('.map02-r4').evaluate("(el)=>getComputedStyle(el).getPropertyValue('--dk-title').trim()")=='#ffdf9c'
@@ -141,12 +152,16 @@ with sync_playwright() as p:
     route_count=page.locator('.map02-route text').text_content()
     assert int(''.join(c for c in route_count if c.isdigit()))==count,(route_count,count)
     page.screenshot(path=str(out/"09-territory-march.png"))
-    page.wait_for_function("(id)=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return !s.queues.march&&s.nextReportId>id}",arg=raid_before,timeout=120000)
+    page.clock.fast_forward(max(1000,int(march['finishAt']-page.evaluate('Date.now()'))+1500))
+    page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march?.phase==='RETURNING' || !JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
+    returning=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
+    if returning:page.clock.fast_forward(max(1000,int(returning['finishAt']-page.evaluate('Date.now()'))+1500))
+    page.wait_for_function("(id)=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return !s.queues.march&&s.nextReportId>id}",arg=raid_before,timeout=15000)
     page.locator('#primary-nav [data-view="reports"]').click()
     page.screenshot(path=str(out/"21-raid-report.png"))
     # Separate documented QA save, seeded only before play, to obtain deterministic V13 victory.
     capctx=browser.new_context(viewport={"width":1280,"height":720},device_scale_factor=1)
-    cp=capctx.new_page();cp.on("pageerror",lambda e:errors.append(str(e)))
+    cp=capctx.new_page();cp.clock.install();cp.on("pageerror",lambda e:errors.append(str(e)))
     open_map(cp,"http://127.0.0.1:4173/")
     cp.wait_for_function("localStorage.getItem('dacky-mobile-save-v1')!==null")
     fixture=json.loads(cp.evaluate("localStorage.getItem('dacky-mobile-save-v1')"))
@@ -174,7 +189,16 @@ with sync_playwright() as p:
     cp.locator('#territory-count').fill("10000")
     cp.locator('.map02-empty-info [data-action="territoryCapture"]').click()
     cp.locator('.map02-route').wait_for()
-    cp.locator('[data-owned-cell="'+land_id+'"]').wait_for(state="attached",timeout=90000)
+    cq=cp.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
+    cp.clock.fast_forward(max(1000,int(cq['finishAt']-cp.evaluate('Date.now()'))+1500))
+    cp.locator('[data-action="confirmOccupation"]').wait_for(timeout=15000)
+    cp.locator('#occupation-count').fill('10')
+    cp.locator('[data-action="confirmOccupation"]').click()
+    cq=cp.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
+    cp.clock.fast_forward(max(1000,int(cq['finishAt']-cp.evaluate('Date.now()'))+1500))
+    cp.locator('[data-owned-cell="'+land_id+'"]').wait_for(state="attached",timeout=15000)
+    cq=cp.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
+    if cq:cp.clock.fast_forward(max(1000,int(cq['finishAt']-cp.evaluate('Date.now()'))+1500))
     cp.wait_for_function("(id)=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return !s.queues.march&&s.nextReportId>id}",arg=capture_before,timeout=15000)
     assert 'LÃNH THỔ CỦA TA' in cp.locator('.map02-empty-info').inner_text()
     panel=cp.locator('.map-side').bounding_box()

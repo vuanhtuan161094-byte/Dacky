@@ -33,6 +33,8 @@ export function normalizeD08State(s){
  const x=s.d08Runtime&&typeof s.d08Runtime==='object'?s.d08Runtime:{};
  x.receipts=x.receipts&&typeof x.receipts==='object'&&!Array.isArray(x.receipts)?x.receipts:{};
  x.salaryArrears=Math.max(0,Number.isFinite(x.salaryArrears)?x.salaryArrears:0);
+ const cleanTrade=v=>({day:Number.isSafeInteger(v?.day)?v.day:-1,used:Number.isSafeInteger(v?.used)&&v.used>=0?v.used:0,extended:v?.extended===true});
+ x.trade=cleanTrade(x.trade);x.cityTrade=Object.fromEntries(Object.entries(x.cityTrade||{}).filter(([id])=>s.cities?.some(c=>!c.isCapital&&c.id===id)).map(([id,v])=>[id,cleanTrade(v)]));
  const craft=x.blueprintCraft;
  if(craft&&typeof craft==='object'){
   const job=craft.job;

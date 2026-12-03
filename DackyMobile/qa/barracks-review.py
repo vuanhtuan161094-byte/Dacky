@@ -170,7 +170,15 @@ with sync_playwright() as pw:
             page.locator('[data-action="march"]').click()
             marched = wait_state(page, lambda saved: bool(saved['queues']['march']))
             page.clock.fast_forward(max(1000, int(marched['queues']['march']['finishAt'] - page.evaluate('Date.now()')) + 1500))
-            injured = wait_state(page, lambda saved: sum(saved['wounded'].values()) > 0 or not saved['queues']['march'], timeout=15)
+            def finish_return():
+                settled=wait_state(page,lambda saved:not saved['queues']['march'] or saved['queues']['march'].get('phase') in ('RETURNING','OCCUPYING'),timeout=15)
+                if settled['queues']['march'] and settled['queues']['march'].get('phase')=='OCCUPYING':
+                    page.locator('[data-action="cancelOccupation"]').click()
+                    settled=wait_state(page,lambda saved:saved['queues']['march'].get('phase')=='RETURNING')
+                if settled['queues']['march']:
+                    page.clock.fast_forward(max(1000,int(settled['queues']['march']['finishAt']-page.evaluate('Date.now()'))+1500))
+                return wait_state(page,lambda saved:not saved['queues']['march'],timeout=15)
+            injured = finish_return()
             attempts = 0
             while not sum(injured['wounded'].values()) and attempts < 2:
                 attempts += 1
@@ -183,7 +191,7 @@ with sync_playwright() as pw:
                 page.locator('[data-action="march"]').click()
                 march_state = wait_state(page, lambda saved: bool(saved['queues']['march']))
                 page.clock.fast_forward(max(1000, int(march_state['queues']['march']['finishAt'] - page.evaluate('Date.now()')) + 1500))
-                injured = wait_state(page, lambda saved: sum(saved['wounded'].values()) > 0 or not saved['queues']['march'], timeout=15)
+                injured = finish_return()
             assert sum(injured['wounded'].values()) > 0, (name, 'legal PvE trial produced no wounded troops for healing review')
             page.locator('#primary-nav [data-view="army"]').click()
             page.locator('[data-army-tab="queue"]').click()
@@ -192,6 +200,11 @@ with sync_playwright() as pw:
             capture(page, name + '-healing-ready')
             before_heal = state(page)
             heal_button.click()
+            for _ in range(20):
+                pending=wait_state(page,lambda saved: not sum(saved['wounded'].values()) or any(b['status']=='ADMITTED' for b in saved.get('d08Runtime',{}).get('treatment',{}).get('batches',[])))
+                if not sum(pending['wounded'].values()):break
+                due=min(b['finishAt'] for b in pending['d08Runtime']['treatment']['batches'] if b['status']=='ADMITTED')
+                page.clock.fast_forward(max(1000,int(due-page.evaluate('Date.now()'))+1500))
             healed = wait_state(page, lambda saved: sum(saved['wounded'].values()) == 0)
             assert sum(healed['army'].values()) > sum(before_heal['army'].values()), (name, 'healed troops not returned to reserve')
             page.wait_for_timeout(700)

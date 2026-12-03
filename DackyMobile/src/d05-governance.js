@@ -27,6 +27,7 @@ export function setGovernance(s,kind,id,now){
  if(!['nationalPolicy','capitalRole'].includes(kind)||!governanceQuote(s,kind,id,now).available)throw Error('Chưa đủ cấp hoặc chưa hết 7 ngày đổi chính sách');
  s.d08Runtime[kind]={id,at:now};
 }
+export function warningDuration(s,cityId,base){const c=s.cities?.find(c=>c.id===cityId&&!c.isCapital);const view=c?{levels:c.buildings||{},cityPlots:c.plots||{}}:s;return Math.round(base*(1+2*synergy(view,'wall','watch')));}
 export function synergy(s,a,b){const highest=id=>Math.max(s.levels?.[id]||0,...Object.values(s.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>p.level));return highest(a)>=5&&highest(b)>=5?.05:0;}
 export function buildingPolicyCost(s,cost,capital=true){const rate=governanceEffect(s,'constructionMaterialCost',capital);return Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,['food','timber','stone','iron'].includes(k)?Math.ceil(v*(1+rate)):v]));}
 

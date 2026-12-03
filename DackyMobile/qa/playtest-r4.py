@@ -88,7 +88,7 @@ def city_upgrade(p):
     loc=p.locator('[data-action="cityLocate"][data-building="farm"]').first
     loc.click(timeout=3500)
     old=state(p)['levels']['farm']
-    action(p,'upgrade',lambda s:bool(s['queues']['construction']), '[data-building="farm"]')
+    click(p,'[data-action="upgradePlot"][data-building="farm"]:not([disabled]), [data-action="upgrade"][data-building="farm"]:not([disabled])',lambda s:bool(s['queues']['construction']))
     finish(p,'construction',lambda s:s['levels']['farm']==old+1 and not s['queues']['construction'])
 def train(p):
     nav(p,'army');p.locator('[data-army-tab="train"]').click();p.locator('#train-count').fill('2')
@@ -217,7 +217,7 @@ def settings(p):
 def trade(p):
     if not state(p)['levels'].get('market'):
         nav(p,'city');click(p,'[data-action="cityDirectory"]');click(p,'[data-action="cityLocate"][data-building="market"]')
-        action(p,'upgrade',lambda s:bool(s['queues']['construction']),'[data-building="market"]')
+        click(p,'[data-action="upgradePlot"][data-building="market"]:not([disabled]), [data-action="upgrade"][data-building="market"]:not([disabled])',lambda s:bool(s['queues']['construction']))
         finish(p,'construction',lambda s:s['levels']['market']==1 and not s['queues']['construction'])
     nav(p,'market')
     p.locator('#trade-from').select_option('food');p.locator('#trade-to').select_option('gold');p.locator('#trade-amount').fill('10')

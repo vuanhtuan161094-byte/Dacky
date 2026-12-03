@@ -1,5 +1,6 @@
 import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
+import {warningDuration} from './d05-governance.js';
 import {d08Troop} from './d08-runtime.js';
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
 import {revokeCity} from './d06-city-services.js';
@@ -177,7 +178,7 @@ export function territoryOwnedSites(s){
 }
 function normalizeTerritoryThreat(s,now){
  const w=s.world,r=w.territoryThreat,site=r&&territorySite(r.nodeId,s);
- w.territoryThreat=(site?.territoryGenerated||site?.kind==='Danh thành'&&site.mobileCityId)&&!site.specialMountain&&w.territory[site.id]?.owned&&Number.isFinite(r.finishAt)&&Number.isFinite(r.startAt)&&r.finishAt>=r.startAt?{nodeId:site.id,startAt:Math.min(now,r.startAt),finishAt:Math.min(now+TERRITORY_NPC_WARNING,r.finishAt),seed:Number(r.seed)>>>0,...(Array.isArray(r.force)?{force:r.force}:{} )}:null;
+ w.territoryThreat=(site?.territoryGenerated||site?.kind==='Danh thành'&&site.mobileCityId)&&!site.specialMountain&&w.territory[site.id]?.owned&&Number.isFinite(r.finishAt)&&Number.isFinite(r.startAt)&&r.finishAt>=r.startAt?{nodeId:site.id,startAt:Math.min(now,r.startAt),finishAt:Math.min(now+warningDuration(s,site.kind==='Danh thành'?site.id:'capital',TERRITORY_NPC_WARNING),r.finishAt),seed:Number(r.seed)>>>0,...(Array.isArray(r.force)?{force:r.force}:{} )}:null;
  if(r&&!w.territoryThreat)releaseNpcForce(s,r);
  const n=Number(w.territoryNextThreatAt);
  w.territoryNextThreatAt=Number.isFinite(n)&&n>0?Math.min(n,now+TERRITORY_NPC_INTERVAL):now+TERRITORY_NPC_INTERVAL;
@@ -205,7 +206,7 @@ export function territoryThreatTick(s,now,resolveBattle,returnDefense){
  }
  if(!w.territoryThreat&&now>=w.territoryNextThreatAt&&now-s.profile.createdAt>=7*86400000&&!(w.territoryDefenseLog||[]).some(x=>now-x.at<86400000)){
   const candidates=territoryOwnedSites(s).filter(n=>(n.territoryGenerated||n.kind==='Danh thành'&&n.mobileCityId)&&!n.specialMountain&&n.mapTerrain!=='water'&&s.queues?.march?.nodeId!==n.id);
-  if(candidates.length){const n=candidates[mix(Math.floor(now/TERRITORY_NPC_INTERVAL))%candidates.length],q={nodeId:n.id,startAt:now,finishAt:now+TERRITORY_NPC_WARNING,seed:mix(seed(n.mapCol,n.mapRow)^Math.floor(now/1000))};if(threatAllowed(s,q,now)&&reserveNpcForce(s,q,n,now).length)w.territoryThreat=q;else releaseNpcForce(s,q);}
+  if(candidates.length){const n=candidates[mix(Math.floor(now/TERRITORY_NPC_INTERVAL))%candidates.length],q={nodeId:n.id,startAt:now,finishAt:now+warningDuration(s,n.kind==='Danh thành'?n.id:'capital',TERRITORY_NPC_WARNING),seed:mix(seed(n.mapCol,n.mapRow)^Math.floor(now/1000))};if(threatAllowed(s,q,now)&&reserveNpcForce(s,q,n,now).length)w.territoryThreat=q;else releaseNpcForce(s,q);}
   w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
  }
  return result;
