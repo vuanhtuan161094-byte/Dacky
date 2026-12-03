@@ -38,7 +38,7 @@ export function createBattleSession(runtime,input){
  return {snapshot,step,complete};
 }
 export function commanderDuel({index,sides,seed,round}){
- const f=sides.map((s,i)=>{const h=createSourceDuelHero(index.heroes[s.heroId],{level:s.level??index.heroes[s.heroId].baseLevel},{instanceId:'duel-'+i});const stats=s.finalStats??h.stats;return {id:h.id,stats,hp:Math.min(stats.maxHp,s.vitality),mana:Math.min(stats.maxMana,s.mana),passiveIds:s.legacyDuelPassiveIds??[],spellSealed:s.spellSealed,spellAbsorbed:s.spellAbsorbed,divineLevel:s.divineLevel,occupation:s.occupation};});
+ const f=sides.map((s,i)=>{const h=createSourceDuelHero(index.heroes[s.heroId],{level:s.level??index.heroes[s.heroId].baseLevel},{instanceId:'duel-'+i});const stats=s.finalStats??h.stats;return {id:h.id,stats,hp:Math.min(stats.maxHp,s.vitality),mana:Math.min(stats.maxMana,s.mana),passiveIds:s.legacyDuelPassiveIds??[],duelGemTraits:s.duelGemTraits,spellSealed:s.spellSealed,spellAbsorbed:s.spellAbsorbed,divineLevel:s.divineLevel,occupation:s.occupation};});
  const duel=resolveLegacyDuel({fighters:f,seed:(Number(seed)+round*7919)>>>0,maxRounds:3,enableManaBurst:true});
  const resources=duel.fighters.map((x,i)=>({vitality:Math.max(0,Math.min(sides[i].vitality,Math.ceil(x.hp))),mana:Math.max(0,Math.min(sides[i].mana,Math.floor(x.mana)))}));
  return {winner:duel.winner,resources,events:duel.events,rounds:duel.rounds,evidence:'SIMULATED'};

@@ -287,10 +287,10 @@ test('source growth gifts preserve hero restrictions, add allocatable potential 
   const potential=sourceItem('8957');grown.items.push(potential.id);
   const gifted=doAction(grown,{type:'useItem',itemId:potential.id,heroId:definition.id},now+1),points=gifted.heroes[0].mobilePotentialBonuses.reduce((n,row)=>n+row.points,0);
   assert.ok(points>=1&&points<=3);
-  let allocated=gifted;for(let i=0;i<points;i++)allocated=doAction(allocated,{type:'allocatePotential',heroId:definition.id,stat:'attack'},now+2+i);
-  assert.equal(allocated.heroes[0].potential.attack,80+points);
+  let allocated=gifted;for(let i=0;i<points;i++)allocated=doAction(allocated,{type:'allocatePotential',heroId:definition.id,stat:'physical'},now+2+i);
+  assert.equal(allocated.heroes[0].potential.physical,points);assert.equal(allocated.heroes[0].potential.attack,80);
   assert.ok(combat.commander(allocated.heroes[0],allocated).commandAttack>combat.commander(gifted.heroes[0],gifted).commandAttack,'gifted potential affects the combat profile after allocation');
-  assert.throws(()=>doAction(allocated,{type:'allocatePotential',heroId:definition.id,stat:'attack'},now+9),/Hết điểm tiềm năng/);
+  assert.throws(()=>doAction(allocated,{type:'allocatePotential',heroId:definition.id,stat:'physical'},now+9),/Hết điểm tiềm năng/);
   const reloaded=migrateSave(JSON.parse(JSON.stringify(gifted)),now+2);
   assert.deepEqual(reloaded.heroes[0].mobilePotentialBonuses,gifted.heroes[0].mobilePotentialBonuses);
 });
@@ -424,7 +424,7 @@ test('source hero recovery and respec items have bounded, consumable gameplay ef
   assert.equal(rested.heroes[0].combatVitality,createProductCombat({storageCapacity}).commander(mealState.heroes[0],mealState).maxVitality);
   const wash=sourceItem('4911'),washState=createNewGame('Triều Ca',now),washHero=washState.heroes[0];washHero.level=12;washHero.potential={attack:8,magic:4,defense:2};washState.items.push(wash.id,wash.id);
   const reset=doAction(washState,{type:'useItem',itemId:wash.id,heroId:washHero.id},now);
-  assert.deepEqual(reset.heroes[0].potential,{attack:0,magic:0,defense:0});assert.equal(reset.items.filter(id=>id===wash.id).length,0);
+  assert.ok(Object.values(reset.heroes[0].potential).every(n=>n===0));assert.deepEqual(Object.keys(reset.heroes[0].potential).sort(),['arcane','attack','defense','magic','physical','spirit','strategy','vitality']);assert.equal(reset.items.filter(id=>id===wash.id).length,0);
   const insufficient=structuredClone(washState);insufficient.items.pop();assert.throws(()=>doAction(insufficient,{type:'useItem',itemId:wash.id,heroId:washHero.id},now+1),/Cần 2/);
   const full=sourceItem('4920'),fullState=createNewGame('Triều Ca',now),fullHero=fullState.heroes[0];fullHero.level=21;fullHero.xp=45;fullState.items.push(full.id,full.id,full.id);
   const expectedXp=45+Array.from({length:20},(_,i)=>experienceForLevel(i+1)).reduce((a,b)=>a+b,0),rewound=doAction(fullState,{type:'useItem',itemId:full.id,heroId:fullHero.id},now);

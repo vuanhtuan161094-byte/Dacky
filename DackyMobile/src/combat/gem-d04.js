@@ -1,0 +1,40 @@
+import {GEM_ROWS} from './gem-d04-data.js';
+const rows=new Map(GEM_ROWS.map(r=>[r.id,r]));
+const personal={physicalAttack:'attack',physicalDefense:'defense',magicAttack:'magic',magicResistance:'resistance'};
+const attr={dungVu:'physical',daoPhap:'arcane',muuLuoc:'strategy'};
+export const gemRow=id=>rows.get(String(id));
+export function gemEffects(hero,items){
+ const byId=new Map(items.map(i=>[i.id,i])),seen=new Set(),out=[];
+ for(const id of Object.values(hero.equipment||{})){
+  if(!id||seen.has(id)||(hero.combatDurability?.[id]??100)<=0)continue;seen.add(id);
+  for(const gem of hero.gearEnhancements?.[id]?.gems||[]){
+   const r=gemRow(byId.get(gem)?.mobileSourceId);if(r)out.push({...r.effect,id:r.id,itemId:id});
+  }
+ }return out;
+}
+export function gemFlat(effects){
+ const flat={physical:0,arcane:0,strategy:0};
+ for(const e of effects)if(e.scope==='own_hero_only')for(const [k,v] of Object.entries(e.flat||{}))if(attr[k])flat[attr[k]]+=v;
+ return flat;
+}
+export function gemPercent(effects,stats){
+ const pct={};
+ for(const e of effects){if(e.scope==='own_hero_only')for(const [k,v] of Object.entries(e.percent||{})){const key=personal[k];if(key)pct[key]=(pct[key]||0)+v;}
+ else if(e.scope==='own_hero_duel'&&personal[e.target]){const key=personal[e.target];pct[key]=(pct[key]||0)+e.value;}}
+ for(const [k,v] of Object.entries(pct))stats[k]*=1+v/100;return stats;
+}
+export function gemItemBonus(effects,itemId,stat){const key=Object.keys(attr).find(k=>attr[k]===stat);return effects.filter(e=>e.itemId===itemId&&e.target==='equipped_item_base_stat'&&e.stats.includes(key)).reduce((n,e)=>n+e.value/100,0);}
+export function gemDuelTraits(effects){
+ const sum=key=>effects.filter(e=>e.target===key).reduce((n,e)=>n+e.value/100,0);
+ return {double:Math.min(1,sum('doubleStrikeChance')),counter:Math.min(1,sum('counterChance')),dodge:Math.min(1,sum('dodgeChance')),lifeSteal:Math.min(1,sum('normal_attack_lifesteal'))};
+}
+const family={'Trường kích':'spear','Cung tiễn':'archer','Đao thuẫn':'shield','Kỵ binh':'cavalry'};
+export function gemArmyMultiplier(effects,defenderEffects,attacker,defender,round,random,emit=()=>{}){
+ const a=family[attacker],b=family[defender];let proc=0,ratio=0,crit=0;
+ for(const e of effects){if(e.target==='army_damage_proc'&&random()<e.chance/100){proc+=e.bonusPct/100;emit(e.id,'damageProc');}
+ else if(e.target==='archer_attack'&&a==='archer'&&round===1)ratio+=e.value/100;
+ else if(e.target==='cavalry_attack'&&a==='cavalry')ratio+=e.value/100;
+ else if(e.attacker===a&&e.defender===b){if(e.target==='counter_damage')ratio+=e.value/100;if(e.target==='counter_crit_chance')crit+=e.value/100;}}
+ const critical=crit>0&&random()<Math.min(1,crit);if(critical)emit(null,'counterCrit');
+ return (1+Math.min(1,proc))*(1+ratio)*(critical?1.5:1);
+}

@@ -43,15 +43,15 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
   const stats={...a.stats};for(const k of ['attack','magic','defense','resistance','speed','maxHp','maxMana'])if(!Number.isFinite(stats[k])||stats[k]<0||k==='maxHp'&&stats[k]<1)throw Error('Invalid stat '+k);
   const passiveIds=[...new Set(a.passiveIds??[])],passives=passiveIds.map(compileLegacyDuel);
   if(passives.some(s=>!s||s.kind!==2))throw Error('Invalid passive');
-  const reactions={double:.2,guard:.2,counter:.2,guardCounter:.2,dodge:.2};
+  const reactions={double:Math.min(1,.2+(a.duelGemTraits?.double||0)),guard:.2,counter:Math.min(1,.2+(a.duelGemTraits?.counter||0)),guardCounter:.2,dodge:Math.min(1,.2+(a.duelGemTraits?.dodge||0))};
   let revive=null;for(const p of passives)for(const o of p.ops){
    if(o.kind==='statPassive')stats[o.stat]*=1+o.ratio;
    if(o.kind==='reactionChance')reactions[o.reaction]+=o.ratio;
    if(o.kind==='revive')revive=o;
   }
-  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,divineLevel:Math.min(20,Number(a.divineLevel)||0),occupation:a.occupation,revive,revived:false,skip:0,guard:0,spellSealed:!!a.spellSealed,spellAbsorbed:!!a.spellAbsorbed};
+  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,divineLevel:Math.min(20,Number(a.divineLevel)||0),occupation:a.occupation,revive,revived:false,skip:0,guard:0,spellSealed:!!a.spellSealed,spellAbsorbed:!!a.spellAbsorbed,lifeSteal:a.duelGemTraits?.lifeSteal||0};
  });
- const hit=(i,j,n,magic=false,react=true)=>{
+ const hit=(i,j,n,magic=false,react=true,normal=false)=>{
   const a=f[i],b=f[j];if(a.hp<=0||b.hp<=0)return 0;
   let d=n*100/(100+b.stats[magic?'resistance':'defense']);
   if(b.divineLevel>=5&&round===1)d*=b.occupation==='Giáp sĩ'?.88:.92;
@@ -68,6 +68,7 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
   }
   const actual=Math.min(b.hp,Math.max(0,d));b.hp-=actual;log('damage',i,{target:j,amount:actual});
   if(b.hp<=0&&b.revive&&!b.revived){b.revived=true;if(rng()<b.revive.chance){b.hp=Math.max(1,b.stats.maxHp*b.revive.hpRatio);log('revive',j,{hp:b.hp})}}
+  if(normal&&a.hp>0&&a.lifeSteal){const healed=Math.min(a.stats.maxHp-a.hp,Math.floor(actual*a.lifeSteal));if(healed>0){a.hp+=healed;log('lifeSteal',i,{amount:healed});}}
   if(counter&&b.hp>0&&a.hp>0){log('counter',j);hit(j,i,b.stats.attack*counter,false,false)}
   return actual;
  };
@@ -92,7 +93,7 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
      else if(o.kind==='nextGuard')a.guard=s.id===93?1:clamp(o.ratio,0,1);
      else if(o.kind==='damage')hit(i,j,a.stats.magic*o.ratio,true);
     }
-   }else{const double=rng()<clamp(a.reactions.double,0,1);if(double){log('double',i);hit(i,j,a.stats.attack*.7);hit(i,j,a.stats.attack*.7)}else hit(i,j,a.stats.attack)}
+   }else{const double=rng()<clamp(a.reactions.double,0,1);if(double){log('double',i);hit(i,j,a.stats.attack*.7,false,true,true);hit(i,j,a.stats.attack*.7,false,true,true)}else hit(i,j,a.stats.attack,false,true,true)}
   }
   rounds.push({round,events:events.slice(start),fighters:f.map(a=>({id:a.id,hp:a.hp,mana:a.mana}))});
  }

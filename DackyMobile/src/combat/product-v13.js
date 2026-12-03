@@ -1,6 +1,7 @@
 import {commanderEvolution,recordArtifactMastery} from './artifact-evolution.js';
 import {equippedCopy} from './artifact-copies.js';
 import {readManualBattle} from './manual-snapshot.js';
+import {gemEffects,gemFlat,gemPercent,gemItemBonus,gemDuelTraits,gemRow} from './gem-d04.js';
 import {d08Level,d08Troop} from '../d08-runtime.js';
 import {specialtyProfile,awardSpecialty,specialtyMultiplier} from './specialty-d02.js';
 import { d04Gear } from '../d04-runtime.js';
@@ -44,8 +45,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  function gearBonus(save,slot){const id=save.equipment?.[slot],item=byItem.get(id);if(!item||(save.combatDurability?.[id]??100)<=0)return 0;const key=slot==='weapon'?['công','dũng']:['phòng','thể'];const sourced=(item.mobileStats??[]).filter(r=>key.some(k=>String(r[0]).toLowerCase().includes(k))).reduce((n,r)=>n+(Number(String(r[1]).replace(/[^0-9.]/g,''))||0),0),base=clamp(Math.max(Number(item.bonus)||0,sourced),0,300),upgrade=save.gearEnhancements?.[id];return clamp(base*(1+(upgrade?.rank||0)*.02+(upgrade?.stars||0)*.03),0,300);}
  // D04 exact-ID base attributes; no slot-based estimate for an approved record.
  function exactGearStats(save){
-  const out={physical:0,arcane:0,vitality:0,attack:0,defense:0},seen=new Set();
-  const targets={'hero.dungVu.flat':'physical','hero.daoPhap.flat':'arcane','hero.theLuc.flat':'vitality','personal.physicalAttack.flat':'attack','personal.defense.flat':'defense'};
+  const out={physical:0,arcane:0,strategy:0,vitality:0,attack:0,defense:0},seen=new Set(),effects=gemEffects(save,ITEMS);
+  const targets={'hero.dungVu.flat':'physical','hero.daoPhap.flat':'arcane','hero.muuLuoc.flat':'strategy','hero.theLuc.flat':'vitality','personal.physicalAttack.flat':'attack','personal.defense.flat':'defense'};
   for(const id of Object.values(save.equipment??{})){
    if(!id||seen.has(id)||(save.combatDurability?.[id]??100)<=0)continue;
    seen.add(id);
@@ -54,19 +55,15 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    const up=save.gearEnhancements?.[id],local=row.local;
    // Mount enhancement/stars affect movement only, not personal attributes.
    const scale=row.slot==='Ngựa'?1:1+clamp(Math.floor(Number(up?.rank)||0),0,local.enhancementCap)*D04_ENHANCEMENT.baseStatBonusPerLevel+clamp(Math.floor(Number(up?.stars)||0),0,local.starCap)*D04_STARS.baseStatBonusPerStar;
-   for(const stat of row.sourceStats??[]){const key=targets[stat.target];if(key&&stat.unit==='flat'&&Number.isFinite(stat.value))out[key]+=stat.value*scale;}
+   for(const stat of row.sourceStats??[]){const key=targets[stat.target];if(key&&stat.unit==='flat'&&Number.isFinite(stat.value))out[key]+=stat.value*scale+stat.value*gemItemBonus(effects,id,key);}
   }
   return out;
  }
  function duelStats(p,save,state=null,tower=false){
   const now=state?.lastTickAt??0,flat=key=>state?itemBuff(state,key,now):0;
-  const gear=exactGearStats(save),matrix=matrixStats(save,ITEMS),retained=save.ascended?save.ascensionRetained??{}:{},identity=heroIdentity(p,byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality),potential=save.potential??{};
-  const stats=createSourceDuelHero({...p,...(save.ascended?{baseLevel:1}:{}),growthCoefficient:identity.coefficient,ascensionCount:ascensionCount(save),root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:Math.max(retained.physical??0,p.physical)+flat('heroFlatPhysical')+matrix.physical+(potential.physical??0)+gear.physical,arcane:Math.max(retained.arcane??0,p.arcane)+flat('heroFlatArcane')+matrix.arcane+(potential.arcane??0)+gear.arcane,strategy:Math.max(retained.strategy??0,p.strategy)+flat('heroFlatStrategy')+matrix.strategy+(potential.strategy??0),vitality:p.vitality+(potential.vitality??0)+gear.vitality,spirit:p.spirit+(potential.spirit??0)},{level:save.level}).stats;
+  const gear=exactGearStats(save),matrix=matrixStats(save,ITEMS),retained=save.ascended?save.ascensionRetained??{}:{},identity=heroIdentity(p,byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality),potential=save.potential??{},effects=gemEffects(save,ITEMS),gemBase=gemFlat(effects);
+  const stats=createSourceDuelHero({...p,...(save.ascended?{baseLevel:1}:{}),growthCoefficient:identity.coefficient,ascensionCount:ascensionCount(save),root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:Math.max(retained.physical??0,p.physical)+flat('heroFlatPhysical')+matrix.physical+(potential.physical??0)+gear.physical+gemBase.physical,arcane:Math.max(retained.arcane??0,p.arcane)+flat('heroFlatArcane')+matrix.arcane+(potential.arcane??0)+gear.arcane+gemBase.arcane,strategy:Math.max(retained.strategy??0,p.strategy)+flat('heroFlatStrategy')+matrix.strategy+(potential.strategy??0)+gear.strategy+gemBase.strategy,vitality:p.vitality+(potential.vitality??0)+gear.vitality,spirit:p.spirit+(potential.spirit??0)},{level:save.level}).stats;
   if(state){
-   const partyGems=new Set(state.heroes.filter(hero=>hero.assigned).flatMap(hero=>Object.values(hero.equipment??{}).filter(id=>id&&(hero.combatDurability?.[id]??100)>0).flatMap(id=>hero.gearEnhancements?.[id]?.gems??[]).map(gemId=>String(byItem.get(gemId)?.mobileSourceId??''))));
-   if(partyGems.has('7671'))stats.attack=Math.round((stats.attack+100)*1.08);
-   if(partyGems.has('7672'))stats.defense=Math.round((stats.defense+100)*1.10);
-   if(partyGems.has('7673'))stats.magic=Math.round((stats.magic+100)*1.08);
    const now=state.lastTickAt??0,bonus=key=>Math.max(itemBuff(state,key,now),itemBuff(state,'hero:'+save.id+':'+key,now));
    const physical=bonus('heroPhysical'),arcane=bonus('heroArcane'),strategy=bonus('heroStrategy'),vitality=bonus('heroVitality'),mana=bonus('heroMana');
    stats.attack=Math.round(stats.attack*(1+physical));stats.magic=Math.round(stats.magic*(1+arcane));
@@ -80,16 +77,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   if(save.deified){const scale=1+.03*(save.divineLevel||1);for(const k of ['attack','magic','defense','resistance','maxHp','maxMana'])out[k]=Math.round(out[k]*scale);}
   const book=tower&&itemUseRule(bySourceItem.get(String(save.towerBookSourceId||'')))?.towerEffects;
   for(const [key,ratio] of Object.entries(book?.stats||{}))if(Number.isFinite(out[key])&&Number.isFinite(ratio))out[key]=Math.round(out[key]*(1+ratio));
-  // Keep the source percentage visible after the runtime's integer stat
-  // rounding so small but valid gems also affect real duel and commander input.
-  if(state){
-   const gems=Object.values(save.equipment??{}).filter(id=>id&&(save.combatDurability?.[id]??100)>0).flatMap(id=>save.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(byItem.get(id))).filter(Boolean);
-   for(const gem of gems)if(gem.kind==='heroStatGem'&&Number.isFinite(out[gem.stat]))out[gem.stat]*=1+gem.ratio;
-   for(const gem of gems)if(gem.kind==='equipmentStatGem')for(const [key,ratio] of Object.entries(gem.stats??{}))if(Number.isFinite(out[key]))out[key]*=1+ratio;
-   const expectedExtra=gems.filter(gem=>gem.kind==='heroCombatGem'&&['followUpAttack','counterAttack'].includes(gem.trait)).reduce((sum,gem)=>sum+gem.chance,0),dodge=gems.filter(gem=>gem.kind==='heroCombatGem'&&gem.trait==='dodge').reduce((sum,gem)=>sum+gem.chance,0);
-   if(expectedExtra)out.attack*=1+Math.min(.5,expectedExtra);
-   if(dodge){const reduction=Math.min(.35,dodge);for(const key of ['defense','resistance'])out[key]=(100+out[key])/(1-reduction)-100;}
-  }
+  gemPercent(effects,out);
   const t=identity.talent;if(Number.isFinite(out[t.stat]))out[t.stat]=out[t.stat]*(1+t.perRank*clamp(save.talentRank??1,1,5));
   for(const k of ['maxHp','maxMana'])out[k]=Math.max(k==='maxHp'?1:0,Math.round(out[k]));
   return out;
@@ -97,7 +85,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  function commander(save,state){
   const p=profileFor(save),level=integer(save.level,'hero level',1),stats=duelStats(p,save,state);
   const ids=[...new Set(ARTIFACT_SLOTS.flatMap(slot=>{const gear=byItem.get(save.equipment?.[slot]),aid=gear?.mobileSourceId==null?null:String(gear.mobileSourceId),artifact=rt.index.artifacts[aid];return artifact&&canEquip(artifact,p,{level}).ok?[aid]:[];}))];
-  return {heroId:p.id,instanceId:save.id,activeMatrix:save.activeMatrix??null,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(stats.defense*.0005,0,.3),finalStats:stats,artifactEvolution:commanderEvolution(state,ids,ITEMS,rt.index,save),artifactCopyIds:Object.fromEntries(ids.map(id=>{const item=ITEMS.find(i=>i.type==='pháp bảo'&&String(i.mobileSourceId)===id&&Object.values(save.equipment||{}).includes(i.id));return [id,equippedCopy(state,save,item?.id)?.id??null];})),specialty:specialtyProfile(p,save),divineLevel:save.deified?Math.min(20,save.divineLevel||1):0,occupation:p.occupation,combatSkills:save.combatSkills??{},activeCombatSkill:skillBattlePolicy(save).name,activeCombatSkillLevel:skillBattlePolicy(save).level,troopRecoverySuppression:save.combatSkills?.['Truy kích']?.advanced&&save.combatSkills['Truy kích'].level>=17?.30:0,evidence:p.evidence};
+  return {heroId:p.id,instanceId:save.id,activeMatrix:save.activeMatrix??null,level,mana:clamp(Math.floor(save.combatMana??stats.maxMana),0,stats.maxMana),maxMana:stats.maxMana,vitality:clamp(Math.floor(save.combatVitality??stats.maxHp),0,stats.maxHp),maxVitality:stats.maxHp,equippedArtifactIds:ids,ownedArtifactIds:ids,commandAttack:clamp((stats.attack+stats.magic*.3)*.0005,0,1),commandDefense:clamp(stats.defense*.0005,0,.3),finalStats:stats,gemEffects:gemEffects(save,ITEMS),duelGemTraits:gemDuelTraits(gemEffects(save,ITEMS)),artifactEvolution:commanderEvolution(state,ids,ITEMS,rt.index,save),artifactCopyIds:Object.fromEntries(ids.map(id=>{const item=ITEMS.find(i=>i.type==='pháp bảo'&&String(i.mobileSourceId)===id&&Object.values(save.equipment||{}).includes(i.id));return [id,equippedCopy(state,save,item?.id)?.id??null];})),specialty:specialtyProfile(p,save),divineLevel:save.deified?Math.min(20,save.divineLevel||1):0,occupation:p.occupation,combatSkills:save.combatSkills??{},activeCombatSkill:skillBattlePolicy(save).name,activeCombatSkillLevel:skillBattlePolicy(save).level,troopRecoverySuppression:save.combatSkills?.['Truy kích']?.advanced&&save.combatSkills['Truy kích'].level>=17?.30:0,evidence:p.evidence};
  }
  function recover(state,now){if(!Number.isFinite(now))throw Error('INVALID_TIME');const s=copy(state);for(const h of s.heroes){const last=h.combatUpdatedAt;if(!Number.isFinite(last)||now<=last)continue;const c=commander(h,s),ticks=Math.floor((now-last)/60000);if(ticks<=0)continue;h.combatMana=Math.min(c.maxMana,c.mana+Math.ceil(c.maxMana*.05)*ticks);h.combatVitality=Math.min(c.maxVitality,c.vitality+Math.ceil(c.maxVitality*.05)*ticks);h.combatUpdatedAt=last+ticks*60000;}return s;}
  function enemyCommander(n, requestedLevel, name, bossLoadout=null){
@@ -142,7 +130,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   }
   // Army core has no per-stack colored-socket events. Keep troop-class effects
   // in this product adapter; first-round effects use a simulated six-round mean.
-  let armyGemAttack=0,armyGemDefense=0;for(const gem of armyGems){const sourceShare=ownPower?formationAttackPower(rt.troops,stacks,gem.sourceClass)/ownPower:0;if(!sourceShare)continue;if(gem.effect==='firstRoundGuard')armyGemDefense+=gem.ratio*sourceShare/6;else if(gem.effect==='firstRoundAttack')armyGemAttack+=gem.ratio*sourceShare/6;else {const targetShare=gem.targetClass&&enemyPower?formationAttackPower(rt.troops,enemyStacks,gem.targetClass)/enemyPower:gem.targetClass?0:1;armyGemAttack+=gem.ratio*sourceShare*targetShare;}}
+
   // The captured wall level is a difficulty input. HP is the local siege curve.
   const cityWallHp = 8 + (node.mobileWallLevel ?? node.level ?? 1) * (1 + node.chapter / 2) + node.power * .025;
   const wallLevel=Number(node.mobileWallLevel??node.wallLevel),wallRow=Number.isInteger(wallLevel)&&wallLevel>0?d08Level('building','wall',wallLevel):null;
@@ -153,7 +141,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   return {node,input:{
    battleId:q.battleId??'march:'+q.nodeId+':'+q.startAt+':'+q.seed,seed:q.seed,
    sides:[
-    {...a,reserves,retreatAllowed:!!q.route?.weightedEdges,stance:'auto',commanderMode:q.sourceOwned?'deplete':'adaptive',stacks,...(ownSquads?{squadStacks:ownSquads}:{}),armyAttack:research('tech-10',.012)+(ownMagic.attack??0)+battleBuff('attack')+attritionAttack+armyGemAttack+matrixAttack,armyDefense:research('tech-11',.004)+(ownMagic.defense??0)+(ownMagic.wallDefense??0)+battleBuff('defense')+armyGemDefense+matrixDefense,armyLife:research('tech-12',.02),armyMorale:clamp((state.morale??80)/500,0,.2),morale:clamp(state.morale??80,0,100)},
+    {...a,reserves,retreatAllowed:!!q.route?.weightedEdges,stance:'auto',commanderMode:q.sourceOwned?'deplete':'adaptive',stacks,...(ownSquads?{squadStacks:ownSquads}:{}),armyAttack:research('tech-10',.012)+(ownMagic.attack??0)+battleBuff('attack')+attritionAttack+matrixAttack,armyDefense:research('tech-11',.004)+(ownMagic.defense??0)+(ownMagic.wallDefense??0)+battleBuff('defense')+matrixDefense,armyLife:research('tech-12',.02),armyMorale:clamp((state.morale??80)/500,0,.2),morale:clamp(state.morale??80,0,100)},
     {...enemy,stance:'auto',armyAttack:(state.world.treaties.includes(node.id)?-.12:0)+(enemyMagic.attack??0)-battleBuff('enemyAttackReduction'),armyDefense:(enemyMagic.defense??0)-battleBuff('enemyDefenseReduction'),stacks:enemyStacks,...(enemySquads?{reserves:enemyReserves,squadStacks:enemySquads}: {})}
    ],siege,policy:{...PRODUCT_POLICY},...(eventEffects?{eventEffects}:{})
   }};
@@ -221,13 +209,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   if(q.towerRow){const row=q.towerRow,h=d08Hero(row[1]);if(!h)throw Error('NPC D07 không có ID');const p={id:h.id,name:h.name,occupation:h.sourceOccupation,baseLevel:h.sourceLevel,...h.sourceBase,growthCoefficient:h.coefficient,ascensionCount:row[3],exclusiveArtifactIds:[]};enemyStats=createSourceDuelHero(p,{level:Math.max(row[2],h.sourceLevel)}).stats;if(h.talent?.stat&&Object.hasOwn(enemyStats,h.talent.stat))enemyStats[h.talent.stat]=Math.round(enemyStats[h.talent.stat]*(1+h.talent.perRank*row[5]));}
   let enemy={id:'npc',stats:enemyStats,hp:enemyStats.maxHp,mana:enemyStats.maxMana,...(q.towerRow?{divineLevel:q.towerRow[4],occupation:d08Hero(q.towerRow[1]).sourceOccupation}:{})},rounds=[],events=[],victory=false;const participants=[];
   for(let i=0;i<party.length;i++){const h=party[i],c=commander(h,s);if(!c.vitality)continue;participants.push(h);const p=rt.index.heroes[c.heroId],stats=duelStats(p,h,s,mode==='tower'),towerBook=mode==='tower'?itemUseRule(bySourceItem.get(String(h.towerBookSourceId||'')))?.towerEffects:null;
-   const leechGems=Object.values(h.equipment??{}).filter(id=>id&&(h.combatDurability?.[id]??100)>0).flatMap(id=>h.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(byItem.get(id))).filter(gem=>gem?.kind==='heroCombatGem'&&gem.trait==='lifeSteal');
-   const hpRatio=c.maxVitality?c.vitality/c.maxVitality:0,duelInput={fighters:[{id:h.id,stats,hp:Math.min(stats.maxHp,Math.round(stats.maxHp*hpRatio)),mana:c.mana,divineLevel:c.divineLevel,occupation:c.occupation},enemy],seed:(Number(seed)+i*7919)>>>0,maxRounds:12,enableManaBurst:true};
-   // The legacy fallback can loop on a zero-cost mana-drain cast. An equipped
-   // leech gem uses the normal-hit policy so its described trigger can occur.
-   if(leechGems.length)duelInput.activeSkillIds=[2,4,5,6,7,8,9,10,93];
+   const hpRatio=c.maxVitality?c.vitality/c.maxVitality:0,duelInput={fighters:[{id:h.id,stats,hp:Math.min(stats.maxHp,Math.round(stats.maxHp*hpRatio)),mana:c.mana,divineLevel:c.divineLevel,occupation:c.occupation,duelGemTraits:c.duelGemTraits},enemy],seed:(Number(seed)+i*7919)>>>0,maxRounds:12,enableManaBurst:true};
    const r=rt.duel(duelInput);
-   if(leechGems.length){const ordinaryHits=r.rounds.reduce((sum,turn)=>{let castByHero=false,damage=0;for(const event of turn.events){if(event.side===0&&event.type==='cast')castByHero=true;else if(event.side===0&&event.type==='damage'&&!castByHero)damage+=event.amount??0;}return sum+damage;},0),ratio=Math.min(.32,leechGems.reduce((sum,gem)=>sum+gem.ratio,0)),healed=Math.min(stats.maxHp-r.fighters[0].hp,Math.floor(ordinaryHits*ratio));if(healed>0){r.fighters[0].hp+=healed;const event={type:'lifeSteal',side:0,amount:healed,sourceId:leechGems[0].sourceId,evidence:'VERIFIED_MOBILE_RATIO+SIMULATED_DUEL_DAMAGE_BRIDGE'};r.events.push(event);if(r.rounds.length){const turn=r.rounds.at(-1);turn.events.push(event);turn.fighters[0].hp=r.fighters[0].hp;}}}
    if(r.fighters[0].hp<=0&&towerBook?.reviveChance&&seeded((Number(seed)^Math.imul(i+1,0x9e3779b1))>>>0)()<towerBook.reviveChance){r.fighters[0].hp=Math.max(1,Math.floor(stats.maxHp*towerBook.reviveHp));r.events.push({type:'towerBookRevive',heroId:h.id,sourceId:h.towerBookSourceId,hp:r.fighters[0].hp,evidence:towerBook.runtimeEffect||'SIMULATED'});}
    h.combatVitality=Math.max(0,Math.ceil(r.fighters[0].hp));h.combatMana=Math.max(0,Math.floor(r.fighters[0].mana));h.combatUpdatedAt=now;enemy={...enemy,hp:r.fighters[1].hp,mana:r.fighters[1].mana};
    rounds.push(...r.rounds.map(x=>({...x,commanderId:h.id})));events.push(...r.events.map((x,j)=>({...x,commanderId:h.id,seq:events.length+j+1})));h.affinity=clamp((h.affinity??0)+1,0,100);

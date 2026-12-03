@@ -24,7 +24,7 @@ test('V4 fixed army launches through real combat and conserves troops across set
  s=doAction(s,{type:'march',nodeId:'node-001',sourceOwned:true,combatMode:'squad-auto'},now);
  assert.equal(s.queues.march.sourceOwned,true);assert.equal(s.queues.march.troops[unit],8);assert.equal(s.queues.march.squadAllocation[0][0].count,8);
  s=advance(s,s.queues.march.finishAt+1).state;
- assert.equal(s.queues.march,null);assert.equal(s.stats.battles,1);
+ assert.equal(s.queues.march.phase,'RETURNING');s=advance(s,s.queues.march.finishAt).state;assert.equal(s.queues.march,null);assert.equal(s.stats.battles,1);
  const d=s.reports[0].dead[unit]||0;assert.equal((s.army[unit]||0)+(s.heroes[0].sourceSquad[unit]||0)+(s.wounded[unit]||0)-w+d,before);
 });
 test('V4 post battle replenishment consumes actual reserves, never creates soldiers',()=>{
@@ -70,8 +70,8 @@ test('Loạn Chiến matrix buff enters the shared army battle and is reported',
  assert.equal(withMatrix.eventEffects.matrix.active,true);
  assert.equal(withMatrix.eventEffects.matrix.troopAttackRatio,.20);
  assert.equal(withMatrix.eventEffects.matrix.troopDefenseRatio,.20);
- assert.ok(withMatrix.rounds[0].ownDamage>without.rounds[0].ownDamage);
- assert.ok(withMatrix.rounds[0].enemyDamage<without.rounds[0].enemyDamage);
+ assert.ok(withMatrix.rounds[0].ownHpDamage>without.rounds[0].ownHpDamage);
+ assert.ok(withMatrix.rounds[0].enemyHpDamage<without.rounds[0].enemyHpDamage);
 });
 
 test('Loạn Chiến recovery returns only dead troops at the observed interval and preserves save bounds',()=>{

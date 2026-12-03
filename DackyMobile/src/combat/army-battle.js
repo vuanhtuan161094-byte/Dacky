@@ -1,6 +1,7 @@
 import {evolveCast,guardResolved} from './artifact-evolution.js';
 import {exclusiveCast,exclusiveQuote} from './artifact-exclusive.js';
 import {expandedArtifact} from './artifact-expanded.js';
+import {gemArmyMultiplier} from './gem-d04.js';
 import {specialtyMultiplier} from './specialty-d02.js';
 import {d08Troop} from '../d08-runtime.js';
 import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
@@ -212,9 +213,11 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     if(!sum(a.stacks)||!sum(b.stacks)||phase.sides[i].flags.skipAttack||phase.sides[j].flags.blockAttack)return;
     const tt=tacticalProfile(a.stacks,b.stacks,troops,{exactD02:cfg.exactD02});
     const mods=(k)=>({...phase.sides[k].modifiers,attack:Math.max(modifierGroups[k].attack[0],status(k).attack)+modifierGroups[k].attack[1]});
-    const requested=power(a,b,[mods(i),mods(j)],tt,passives[i],passives[j],[stances[i],stances[j]])*skillAttack[i]*skillDefense[j]*(1-Math.max(evolutionGuard[j],status(j).guard))*scale;
+    let requested=power(a,b,[mods(i),mods(j)],tt,passives[i],passives[j],[stances[i],stances[j]])*skillAttack[i]*skillDefense[j]*(1-Math.max(evolutionGuard[j],status(j).guard))*scale;
     if(requested<=0)return;
     const family=d08Troop(troops[a.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
+    const targetFamily=d08Troop(troops[b.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
+    requested*=gemArmyMultiplier(a.gemEffects||[],b.gemEffects||[],family,targetFamily,round,random,(id,kind)=>log('gemProc',i,{gemId:id,kind}));
     let remaining=requested,damage=0,casualties=0;const applied=[];
     // Legacy mixed squads preserve every troop ID. Resolve damage in saved stack
     // order within that squad, without spilling into any reserve squad.
