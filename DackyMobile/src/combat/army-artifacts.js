@@ -33,7 +33,7 @@ export function createArmyArtifactEngine(){
    if(troops>initialTroops||mana>maxMana||vitality>maxVitality||maxVitality<1)throw Error('Resource outside cap');
    const equipped=Array.isArray(s.equippedArtifactIds)?s.equippedArtifactIds.map(String):[];
    if(new Set(equipped).size!==equipped.length)throw Error('Duplicate equipped artifact');
-   return {side:i,heroId:hero.id,level:s.level??hero.baseLevel,troops,initialTroops,mana,maxMana,vitality,maxVitality,artifactId:s.artifactId==null?null:String(s.artifactId),equippedArtifactIds:equipped,ownedArtifactIds:s.ownedArtifactIds?.map(String),switchLocked:Boolean(s.switchLocked)&&troops>0,modifiers:{attack:0,defense:0},flags:{skipAttack:false,blockAttack:false,reflectLethal:false,floorOne:false,spellSuppressed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]}};
+   return {side:i,heroId:hero.id,level:s.level??hero.baseLevel,troops,initialTroops,mana,maxMana,vitality,maxVitality,artifactId:s.artifactId==null?null:String(s.artifactId),equippedArtifactIds:equipped,ownedArtifactIds:s.ownedArtifactIds?.map(String),switchLocked:Boolean(s.switchLocked)&&troops>0,modifiers:{attack:0,defense:0},flags:{skipAttack:false,blockAttack:false,reflectLethal:false,floorOne:false,spellSuppressed:false,spellAbsorbed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]}};
   });
   const initial=units.map(u=>({...u}));
   const plans=units.map((u,i)=>{
@@ -49,7 +49,7 @@ export function createArmyArtifactEngine(){
   // Simultaneous cancellation phase: both spells spend mana; mutually cancelling artifacts both lose their effects.
   const canceled=plans.map((p,i)=>Boolean(p&&plans[1-i]?.ops.some(o=>o.kind==='cancelArtifact')));
   for(let i=0;i<2;i++)if(canceled[i]){units[i].flags.artifactSuppressed=true;event('artifactCanceled',i,{artifactId:plans[i].id,by:plans[1-i].id})}
-  const troopDelta=[0,0],setVitality=[null,null];
+  const troopDelta=[0,0],setVitality=[null,null],recoverEnemyLoss=[false,false];
   for(let i=0;i<2;i++){
    const plan=plans[i],own=units[i],enemy=units[1-i];if(!plan||canceled[i])continue;
    for(const o of plan.ops){
@@ -64,10 +64,12 @@ export function createArmyArtifactEngine(){
      if(suppression)event('combatSkillRecoverySuppression',1-target.side,{targetSide:target.side,ratio:suppression,skill:'Truy kích',evidence:'LIVE_UI_RATIO_SIMULATED_ARTIFACT_RECOVERY_BRIDGE'});
      troopDelta[target.side]+=(o.kind==='troopLoss'?-amount:amount);event('troopEffect',i,{targetSide:target.side,requested:o.kind==='troopLoss'?-amount:amount,ratio:o.ratio,artifactId:plan.id});
     }else if(o.kind==='cancelArtifact')event('cancelArtifactIntent',i,{targetSide:enemy.side});
-    else if(o.kind==='cancelSpell'||o.kind==='silenceSpell'){enemy.flags.spellSuppressed=true;event(o.kind,i,{targetSide:enemy.side})}
+    else if(o.kind==='cancelSpell'||o.kind==='silenceSpell'){if(opts.nativeHp&&o.kind==='cancelSpell')enemy.flags.spellAbsorbed=true;else enemy.flags.spellSuppressed=true;event(o.kind,i,{targetSide:enemy.side})}
     else if(o.kind==='dispelSpells'){for(const u of units)u.flags.dispelSpells=true;event('dispelSpells',i,{targetSides:[0,1]})}
     else if(o.kind==='lockSwitch'){enemy.switchLocked=true;event('switchLock',i,{targetSide:enemy.side,until:'TROOPS_ZERO'})}
     else if(o.kind==='setVitalityBoth'){if(!opts.nativeHp||initial[0].vitality>0)setVitality[0]=o.value;if(!opts.nativeHp||initial[1].vitality>0)setVitality[1]=o.value;event('setVitality',i,{targetSides:[0,1],value:o.value})}
+    else if(opts.nativeHp&&['battleAttack','battleGuard','battleSeal'].includes(o.kind)){event(o.kind,i,{targetSide:o.kind==='battleSeal'?enemy.side:own.side,ratio:o.ratio??null,artifactId:plan.id});}
+    else if(opts.nativeHp&&o.kind==='recoverEnemyLoss'){recoverEnemyLoss[i]=true;}
     else if(o.kind==='sealPassive'){enemy.flags.sealedPassives.push(o.name);event('sealPassive',i,{targetSide:enemy.side,name:o.name})}
     else if(['skipAttack','blockAttack','reflectLethal','floorOne'].includes(o.kind)){if(!opts.nativeHp||o.kind!=='floorOne'||initial[i].troops>1){own.flags[o.kind]=true;event(o.kind,i)}}
     else if(o.kind==='durability'||o.kind==='loyalty'){event('settlementIntent',i,{targetSide:target.side,heroId:target.heroId,kind:o.kind,amount:o.amount,artifactId:plan.id,scope:o.kind==='durability'?'ALL_EQUIPPED_GEAR':'ACTIVE_HERO',requiresIdempotentSaveSettlement:true})}
@@ -79,6 +81,7 @@ export function createArmyArtifactEngine(){
    }
   }
   for(let i=0;i<2;i++){const u=units[i],before=u.troops;u.troops=clamp(before+troopDelta[i],opts.nativeHp&&before>0&&sides[i].priorFlags?.floorOne?1:0,u.initialTroops);if(troopDelta[i])event('troopDelta',i,{requested:troopDelta[i],actual:u.troops-before,remaining:u.troops});if(setVitality[i]!==null)u.vitality=clamp(setVitality[i],0,u.maxVitality);for(const k of ['attack','defense'])u.modifiers[k]=clamp(u.modifiers[k],opts.modifierMin,opts.modifierMax);if(!u.troops)u.switchLocked=false}
+  for(let i=0;i<2;i++)if(recoverEnemyLoss[i]&&units[i].troops>0){const n=Math.min(units[i].initialTroops-units[i].troops,Math.max(0,initial[1-i].troops-units[1-i].troops));units[i].troops+=n;event('absorbedRecovery',i,{amount:n,remaining:units[i].troops});}
   return {round,sides:units,events,evidence:'MIXED',policy:{...opts},phase:'ARTIFACT_RESOLVED'};
  }
  function resolveArtifactStrikes(prepared,losses){

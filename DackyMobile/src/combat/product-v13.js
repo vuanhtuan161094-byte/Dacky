@@ -72,11 +72,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    stats.defense=Math.round(stats.defense*(1+strategy*.3+vitality*.2));stats.resistance=Math.round(stats.resistance*(1+strategy*.3+mana*.2));
    stats.speed=Math.round(stats.speed*(1+strategy*.4));stats.maxHp=Math.round(stats.maxHp*(1+vitality));stats.maxMana=Math.round(stats.maxMana*(1+mana));
   }
-  const artifactItem=byItem.get(save.equipment?.artifact),artifactId=artifactItem?.mobileSourceId==null?null:String(artifactItem.mobileSourceId),artifactProfile=artifactId&&rt.index.artifacts[artifactId],artifactStars=artifactItem?.type==='pháp bảo'&&artifactProfile&&canEquip(artifactProfile,p,{level:save.level,ownedArtifactIds:[artifactId]}).ok?clamp(save.gearEnhancements?.[artifactItem.id]?.stars||0,0,15):0;
-  // Source text says artifact stars strengthen its battle effect, but gives no
-  // scale. Apply a capped, state-local combat-stat bridge; never alter the shared
-  // Combat Engine's source artifact operations.
-  if(artifactStars){const scale=1+artifactStars*.02;for(const key of ['attack','magic','defense','resistance'])stats[key]=Math.round(stats[key]*scale);}
+  // D04: ordinary artifact stars do not provide combat stats.
   const legacyGear=slot=>d04Gear(byItem.get(save.equipment?.[slot])?.mobileSourceId)?0:gearBonus(save,slot),weapon=legacyGear('weapon')+legacyGear('relic')+legacyGear('relic2'),armor=['armor','helmet','belt','boots','gloves','mount'].reduce((n,k)=>n+legacyGear(k),0),mastery=1+clamp(Number(save.skillLevel)||1,1,10)*.025+clamp(Number(save.affinity)||0,0,100)*.001,activeSets=equipmentSets(save).filter(s=>!isHoanHi(s.name)).reduce((n,s)=>n+s.active.length,0),setScale=1+Math.min(.20,activeSets*.03);
   const out={...stats,attack:Math.round((stats.attack+gear.attack+weapon+(save.potential?.attack??0))*mastery*setScale),magic:Math.round((stats.magic+weapon*.4+(save.potential?.magic??0))*mastery*setScale),defense:Math.round((stats.defense+gear.defense+armor+(save.potential?.defense??0))*setScale),resistance:stats.resistance+Math.round(armor*.6)};
   if(state){const c=collectionBonus(state),t=titleBonus(state),ht=heroTitleBonus(save,state.lastTickAt??0);out.attack+=c.attack+t.attack+ht.attack;out.magic+=c.magic+t.magic+ht.magic;out.defense+=c.defense+t.defense+ht.defense;}

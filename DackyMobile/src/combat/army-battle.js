@@ -1,5 +1,6 @@
 import {evolveCast,guardResolved} from './artifact-evolution.js';
 import {exclusiveCast,exclusiveQuote} from './artifact-exclusive.js';
+import {expandedArtifact} from './artifact-expanded.js';
 import {specialtyMultiplier} from './specialty-d02.js';
 import {d08Troop} from '../d08-runtime.js';
 import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
@@ -31,7 +32,7 @@ export function allocateTroopDelta(stacks,delta){
 }
 export function chooseArmyArtifact(index,side,enemy,policy=ARMY_POLICY){
  const hero=index.heroes[side.heroId];if(!hero||!side.troops||!enemy.troops)return null;
- const choices=(side.equippedArtifactIds||[]).map(String) .map(id=>index.artifacts[id]).map(a=>policy.nativeHp?exclusiveQuote(a,side.heroId):a).filter(a=>a?.status==='MAPPED'&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(artifactManaCost(a,policy)??Infinity)<=side.mana);
+ const choices=(side.equippedArtifactIds||[]).map(String) .map(id=>index.artifacts[id]).map(a=>policy.nativeHp?exclusiveQuote(a,side.heroId):a) .filter(a=>a?.status==='MAPPED'&&(!policy.nativeHp||a.id!=='8906')&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(artifactManaCost(a,policy)??Infinity)<=side.mana);
  const score=a=>a.ops.reduce((n,o)=>{
   if(o.condition==='enemyAtLeastTwiceOwn'&&enemy.troops<2*side.troops)return n;
   if(o.condition==='equippedCompanion'&&(side.heroId!==o.heroId||!side.equippedArtifactIds.includes(o.artifactId)||!canEquip(index.artifacts[o.artifactId],hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok))return n;
@@ -66,7 +67,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const initial=army.map((s,i)=>total(i)),random=rngFor(seed),rounds=[],events=[];
  const summary=s=>({...s,troops:sum(s.stacks),initialTroops:s.stacks.reduce((n,t)=>n+t.initialCount,0)});
  const nativeRound=()=>cfg.nativeHp===true;
- let retreated=null;const breachLoss=[{},{}],castMasteryUsed=new Set();
+ let retreated=null;const breachLoss=[{},{}],castMasteryUsed=new Set(),expandedUsed=new Set(),persistent=new Map();
+ const stateKey=i=>String(army[i].instanceId??army[i].heroId)+':'+i;
+ const status=i=>{const key=stateKey(i);if(!persistent.has(key))persistent.set(key,{attack:0,guard:0,seal:false});return persistent.get(key);};
  const multiplier=(side,t)=>cfg.exactD02?specialtyMultiplier(side,troops[t.id]):1;
  const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'};return (cfg.exactD02?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];};
  const speed=side=>{const v=side.stacks.filter(t=>t.count>0).map(t=>baseStat(t,'speed')*multiplier(side,t));return v.length?Math.min(...v):0;};
@@ -142,7 +145,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     totalAttack*=attack;totalDefense*=defense;
     if(attack!==1||defense!==1)log('combatSkill',i,{name,level:lv,attack,defense,evidence:'SIMULATED_LOCAL_POLICY'});
    }
-   const divine=Math.min(20,Number(a.divineLevel)||0);
+   const divine=nativeRound()&&status(i).seal?0:Math.min(20,Number(a.divineLevel)||0);
    if(divine>=5&&round===1){totalDefense*=a.occupation==='Giáp sĩ'?.88:.92;log('divineSkill',i,{name:'Hộ Thần',level:5,evidence:'SIMULATED_LOCAL_POLICY'});}
    if(divine>=10&&round===1){totalAttack*=a.occupation==='Đạo sĩ'?1.12:1.08;log('divineSkill',i,{name:'Thần Uy',level:10,evidence:'SIMULATED_LOCAL_POLICY'});}
    if(divine>=15&&round===3){const restored=Math.min(a.maxMana-a.mana,Math.floor(a.maxMana*(a.occupation==='Đạo sĩ'?.08:.05)));a.mana+=restored;prep.sides[i].mana=a.mana;log('divineSkill',i,{name:'Hồi Nguyên',level:15,mana:restored,evidence:'SIMULATED_LOCAL_POLICY'});}
@@ -166,8 +169,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     // D04 R3 8825: own negative / enemy positive dispellable effects only.
     for(const ev of next.events.filter(e=>e.type==='dispelSpells')){
      const i=ev.side,j=1-i;
+     status(i).seal=false;status(j).attack=0;status(j).guard=0;
      for(const k of ['attack','defense']){modifierGroups[i][k][1]=0;modifierGroups[j][k][0]=0;combined[i].modifiers[k]=modifierGroups[i][k][0];combined[j].modifiers[k]=modifierGroups[j][k][1];}
-     Object.assign(combined[i].flags,{spellSuppressed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]});
+     Object.assign(combined[i].flags,{spellSuppressed:false,spellAbsorbed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]});
      Object.assign(combined[j].flags,{blockAttack:false,reflectLethal:false,floorOne:false,dispelSpells:false});
      evolutionGuard[j]=0;
     }
@@ -179,14 +183,16 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    const cast=(i,id,slot)=>{
     const j=1-i;if(!id||!sum(army[i].stacks)||!sum(army[j].stacks)||!army[i].vitality)return false;
     const flags=phase.sides[i].flags;
-    if(flags.artifactSuppressed){log('artifactRejected',i,{artifactId:id,reason:'ROUND_SUPPRESSED',castSlot:slot});return false;}
+    if(flags.artifactSuppressed||status(i).seal||String(id)==='8906'){log('artifactRejected',i,{artifactId:id,reason:'ROUND_SUPPRESSED',castSlot:slot});return false;}
     const castInputs=army.map((u,k)=>({...summary(u),priorFlags:phase.sides[k].flags,artifactId:k===i?id:null}));
     const artifact=index.artifacts[String(id)],effect=army[i].artifactEvolution?.[String(id)],key=String(army[i].instanceId??army[i].heroId)+':'+id,first=!castMasteryUsed.has(key);
-    const evolved=exclusiveCast(artifact,evolveCast(artifact,effect,first),army[i].heroId),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
+    const normal=exclusiveCast(artifact,evolveCast(artifact,effect,first),army[i].heroId),evolved=expandedArtifact(normal,army[i].heroId,expandedUsed.has(key)),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
     const next=resolveArtifactRound({index:localIndex,sides:castInputs,round,policy:cfg});
     const actual=next.events.some(e=>e.type==='artifactCast'&&e.side===i);
-    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'?{artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null}:{}),...(ev.type==='artifactCast'&&actual&&effect&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{}),...(ev.type==='artifactCast'&&evolved?.exclusiveEvidence?{exclusiveEvidence:evolved.exclusiveEvidence}:{})});
+    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'?{artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null}:{}),...(ev.type==='artifactCast'&&actual&&effect&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{}),...(ev.type==='artifactCast'&&evolved?.exclusiveEvidence?{exclusiveEvidence:evolved.exclusiveEvidence}:{}),...(ev.type==='artifactCast'&&evolved?.expandedEvidence?{variant:'EXPANDED',expandedEvidence:evolved.expandedEvidence}:{})});
     if(actual){castMasteryUsed.add(key);if(guardResolved(effect,artifact,next.events,i,castInputs,next.sides)){evolutionGuard[i]=Math.max(evolutionGuard[i],effect.guardPct/100);log('artifactEvolutionGuard',i,{artifactId:id,ratio:evolutionGuard[i]});}}
+    if(actual&&evolved?.expandedEvidence)expandedUsed.add(key);
+    for(const ev of next.events){if(ev.type==='battleAttack')status(ev.side).attack=Math.max(status(ev.side).attack,ev.ratio);if(ev.type==='battleGuard')status(ev.side).guard=Math.max(status(ev.side).guard,ev.ratio);if(ev.type==='battleSeal')status(ev.targetSide).seal=true;}
     mergeCast(next);
     return actual;
    };
@@ -194,7 +200,8 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     const j=1-i,a=army[i],b=army[j];
     if(!sum(a.stacks)||!sum(b.stacks)||phase.sides[i].flags.skipAttack||phase.sides[j].flags.blockAttack)return;
     const tt=tacticalProfile(a.stacks,b.stacks,troops,{exactD02:cfg.exactD02});
-    const requested=power(a,b,[phase.sides[i].modifiers,phase.sides[j].modifiers],tt,passives[i],passives[j],[stances[i],stances[j]])*skillAttack[i]*skillDefense[j]*(1-evolutionGuard[j])*scale;
+    const mods=(k)=>({...phase.sides[k].modifiers,attack:Math.max(modifierGroups[k].attack[0],status(k).attack)+modifierGroups[k].attack[1]});
+    const requested=power(a,b,[mods(i),mods(j)],tt,passives[i],passives[j],[stances[i],stances[j]])*skillAttack[i]*skillDefense[j]*(1-Math.max(evolutionGuard[j],status(j).guard))*scale;
     if(requested<=0)return;
     const family=d08Troop(troops[a.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
     let remaining=requested,damage=0,casualties=0;const applied=[];
@@ -234,8 +241,8 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    if(retreated===null)for(const i of order){
     const j=1-i,c=commands[i];
     if(switched[i]||!sum(army[i].stacks)||!sum(army[j].stacks))continue;
-    if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]&&army.every(u=>u.vitality>0)&&!phase.sides[i].flags.spellSuppressed&&!phase.sides[i].flags.dispelSpells){
-     challengeUsed[i]=true;const d=commanderDuel({index,sides:army,seed,round});
+    if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]&&army.every(u=>u.vitality>0)){
+     challengeUsed[i]=true;const d=commanderDuel({index,sides:army.map((u,k)=>({...u,spellSealed:phase.sides[k].flags.spellSuppressed,spellAbsorbed:phase.sides[k].flags.spellAbsorbed,divineLevel:status(k).seal?0:u.divineLevel})),seed,round});
      for(let k=0;k<2;k++){Object.assign(army[k],d.resources[k]);Object.assign(phase.sides[k],d.resources[k]);}
      log('commanderDuel',i,{winner:d.winner,events:d.events,resources:d.resources,evidence:d.evidence});
     }else if(army[i].vitality){

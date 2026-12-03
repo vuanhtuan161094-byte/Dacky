@@ -49,7 +49,7 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
    if(o.kind==='reactionChance')reactions[o.reaction]+=o.ratio;
    if(o.kind==='revive')revive=o;
   }
-  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,divineLevel:Math.min(20,Number(a.divineLevel)||0),occupation:a.occupation,revive,revived:false,skip:0,guard:0};
+  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,divineLevel:Math.min(20,Number(a.divineLevel)||0),occupation:a.occupation,revive,revived:false,skip:0,guard:0,spellSealed:!!a.spellSealed,spellAbsorbed:!!a.spellAbsorbed};
  });
  const hit=(i,j,n,magic=false,react=true)=>{
   const a=f[i],b=f[j];if(a.hp<=0||b.hp<=0)return 0;
@@ -81,7 +81,8 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
    const available=[...new Set(enableManaBurst?[...activeSkillIds,1]:activeSkillIds)].map(compileLegacyDuel).filter(s=>s?.kind===1&&s.status==='MAPPED'&&s.mana<=a.mana&&(s.id!==1||(enableManaBurst&&a.mana>=Math.max(1,a.stats.maxMana*.6))));
    const score=s=>s.id===1?(a.hp/a.stats.maxHp<.35?1.2:.1):s.ops.reduce((n,o)=>n+(o.kind==='heal'?(1-a.hp/a.stats.maxHp)*3:o.kind==='manaDrain'?(1-a.mana/Math.max(1,a.stats.maxMana))*2:o.kind==='nextGuard'?(1-a.hp/a.stats.maxHp)*1.5:o.kind==='nextSkip'?.7:o.ratio||.5),0)-s.mana/Math.max(1,a.stats.maxMana)*.2;
    const s=available.sort((a,b)=>score(b)-score(a)||a.id-b.id)[0];
-   if(s&&score(s)>.25){const cost=s.id===1?Math.ceil(a.mana*.6):s.mana;a.mana-=cost;log('cast',i,{skillId:s.id,name:s.id===1?'Bộc phát pháp lực':s.name,mana:cost,evidence:'MIXED'});
+   if(!a.spellSealed&&s&&score(s)>.25){const cost=s.id===1?Math.ceil(a.mana*.6):s.mana;a.mana-=cost;log('cast',i,{skillId:s.id,name:s.id===1?'Bộc phát pháp lực':s.name,mana:cost,evidence:'MIXED'});
+    if(a.spellAbsorbed){a.spellAbsorbed=false;log('spellAbsorbed',i,{skillId:s.id});continue;}
     for(const o of s.ops){
      if(o.kind==='manaBurst')hit(i,j,cost*o.ratio,true);
      else if(o.kind==='heal')heal(i,a.stats.maxHp*o.ratio);
