@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createNewGame,doAction,advance,migrateSave,quoteEarnedItem} from '../src/engine.js';
+import {salaryRate,settleSalary,governorCity,localEffect} from '../src/d05-governance.js';
+const now=1800000000000;
+test('salary is account-wide, capped debt and paid only from actual gold',()=>{let s=createNewGame('Salary',now),rate=salaryRate(s);s.resources.gold=0;settleSalary(s,48);assert.equal(s.d08Runtime.salaryArrears,24*rate);s.resources.gold=rate;settleSalary(s,0);assert.equal(s.resources.gold,0);assert.ok(Math.abs(s.d08Runtime.salaryArrears-23*rate)<1e-9);assert.throws(()=>doAction(s,{type:'trainHero',heroId:s.heroes[0].id},now),/bổng lộc/);});
+test('governor is exclusive and cannot be assigned into combat',()=>{let s=createNewGame('Governor',now),id=s.heroes[0].id;assert.throws(()=>doAction(s,{type:'assignGovernor',cityId:'capital',heroId:id},now),/nghỉ/);s=doAction(s,{type:'assignHero',heroId:id},now);s=doAction(s,{type:'assignGovernor',cityId:'capital',heroId:id},now);assert.equal(governorCity(migrateSave(s,now),id),'capital');assert.throws(()=>doAction(s,{type:'assignHero',heroId:id},now),/quản thành/);s=doAction(s,{type:'assignGovernor',cityId:'capital'},now);assert.equal(governorCity(s,id),null);});
+test('earned supply requires an existing typed consumer and holds stay closed',()=>{const s=createNewGame('Supply',now);assert.equal(quoteEarnedItem(s,'4225')?.row.id,'4225');assert.equal(quoteEarnedItem(s,'4906'),null);});

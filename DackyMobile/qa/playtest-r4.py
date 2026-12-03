@@ -262,7 +262,7 @@ def run():
 def assert_save(p):
     assert state(p)['profile']['name'] and len(state(p)['heroes'])==1
 def official(p):
-    nav(p,'city');p.locator('.city-management-drawer summary').click()
+    nav(p,'city');p.locator('.city-management-drawer > summary').click()
     old=state(p)['gameplay']['official']
     action(p,'officialPromote',lambda s:s['gameplay']['official']>old)
 def library(p):
@@ -369,13 +369,13 @@ def run_p2():
         def city_admin():
             nav(p,'city')
             drawer=p.locator('.city-management-drawer')
-            if not drawer.evaluate('(x)=>x.open'):drawer.locator('summary').click()
+            if not drawer.evaluate('(x)=>x.open'):drawer.locator(':scope > summary').click()
             p.locator('#tax-rate').select_option('25');action(p,'setTaxRate',lambda s:s['gameplay']['taxRate']==25)
             p.locator('#labor-rate').select_option('75');action(p,'setLaborRate',lambda s:s['gameplay']['laborRate']==75)
         def city_action(a):
             nav(p,'city')
             drawer=p.locator('.city-management-drawer')
-            if not drawer.evaluate('(x)=>x.open'):drawer.locator('summary').click()
+            if not drawer.evaluate('(x)=>x.open'):drawer.locator(':scope > summary').click()
             tracked(p,a)
         def scout():
             nav(p,'world');click(p,'[data-action="selectNode"][data-node="'+meta['uncaptured']+'"]')
@@ -394,7 +394,7 @@ def run_p2():
         def city_level():
             nav(p,'city');c=meta['city'];lv=next(x['level'] for x in state(p)['cities'] if x['id']==c)
             drawer=p.locator('.city-management-drawer')
-            if not drawer.evaluate('(x)=>x.open'):drawer.locator('summary').click()
+            if not drawer.evaluate('(x)=>x.open'):drawer.locator(':scope > summary').click()
             action(p,'upgradeCity',lambda s:bool(s['queues']['construction']),'[data-city="'+c+'"]')
             finish(p,'construction',lambda s:next(x['level'] for x in s['cities'] if x['id']==c)>lv)
         def import_save():

@@ -29,3 +29,45 @@ export function setGovernance(s,kind,id,now){
 }
 export function synergy(s,a,b){const highest=id=>Math.max(s.levels?.[id]||0,...Object.values(s.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>p.level));return highest(a)>=5&&highest(b)>=5?.05:0;}
 export function buildingPolicyCost(s,cost,capital=true){const rate=governanceEffect(s,'constructionMaterialCost',capital);return Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,['food','timber','stone','iron'].includes(k)?Math.ceil(v*(1+rate)):v]));}
+
+export function cityRoleQuote(s,city,id,now=s.lastTickAt){
+ const old=city?.role;return {available:!!city&&!city.isCapital&&s.world.captures.includes(city.nodeId)&&city.level>=5&&Object.hasOwn(CAPITAL_ROLES,id)&&old?.id!==id&&(!old||now>=old.at+WEEK)};
+}
+export function localEffect(s,city,key){
+ const p=NATIONAL_POLICIES[s.d08Runtime?.nationalPolicy?.id],r=CAPITAL_ROLES[city?.role?.id];
+ return Math.max(-.25,Math.min(.25,((p?.[key]||0)+(r?.[key]||0))/100));
+}
+export function normalizedCityRole(role){return role&&Object.hasOwn(CAPITAL_ROLES,role.id)&&Number.isFinite(role.at)?{id:role.id,at:role.at}:null;}
+export function governorCity(s,heroId){return Object.entries(s.d08Runtime?.governors||{}).find(([,id])=>id===heroId)?.[0]||null;}
+export function governorEligible(s,h){
+ return !!h&&!h.assigned&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&!s.queues.march?.commanderIds?.includes(h.id)&&!governorCity(s,h.id);
+}
+export function governorBonus(s,cityId){
+ const h=s.heroes.find(h=>h.id===s.d08Runtime?.governors?.[cityId]);
+ // No D01 internal-government stat is verified in the current five-base-stat profile.
+ // Never substitute attack/strategy or invent a numerical rating.
+ return h&&!h.assigned&&!s.queues.march?.commanderIds?.includes(h.id)?0:0;
+}
+export function assignGovernor(s,cityId,heroId){
+ const c=s.cities.find(c=>c.id===cityId&&(c.isCapital||s.world.captures.includes(c.nodeId)));
+ if(!c||(c.isCapital?s.levels.government:c.buildings?.government||0)<1)throw Error('Cần Phủ Quan cấp 1 tại thành');
+ const r=s.d08Runtime.governors??={};
+ if(!heroId){delete r[cityId];return;}
+ const h=s.heroes.find(h=>h.id===heroId);if(!governorEligible(s,h))throw Error('Thần tiên phải nghỉ, không phối quân và chưa quản thành khác');
+ r[cityId]=heroId;
+}
+export function normalizeGovernors(s){
+ const out={},seen=new Set();
+ for(const [city,id] of Object.entries(s.d08Runtime?.governors||{})){
+ const c=s.cities.find(c=>c.id===city&&(c.isCapital||s.world.captures.includes(c.nodeId))),h=s.heroes.find(h=>h.id===id);
+ if(c&&h&&!h.assigned&&!seen.has(id)&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&!s.queues.march?.commanderIds?.includes(id)){out[city]=id;seen.add(id);}
+ }
+ s.d08Runtime.governors=out;
+}
+export const salaryRate=s=>s.heroes.reduce((n,h)=>n+2+.15*Math.max(1,Number(h.level)||1),0);
+export function settleSalary(s,hours){
+ const rate=salaryRate(s),old=Math.max(0,Number(s.d08Runtime.salaryArrears)||0),due=old+rate*Math.max(0,hours);
+ const paid=Math.min(Math.max(0,s.resources.gold),due);
+ s.resources.gold-=paid;s.d08Runtime.salaryArrears=Math.min(24*rate,Math.max(0,due-paid));
+ return paid;
+}

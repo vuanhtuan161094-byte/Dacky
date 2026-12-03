@@ -32,6 +32,7 @@ export function d08Requirements(state,row,current,items){
 export function normalizeD08State(s){
  const x=s.d08Runtime&&typeof s.d08Runtime==='object'?s.d08Runtime:{};
  x.receipts=x.receipts&&typeof x.receipts==='object'&&!Array.isArray(x.receipts)?x.receipts:{};
+ x.salaryArrears=Math.max(0,Number.isFinite(x.salaryArrears)?x.salaryArrears:0);
  const craft=x.blueprintCraft;
  if(craft&&typeof craft==='object'){
   const job=craft.job;

@@ -277,6 +277,9 @@ document.body.addEventListener('click', async event => {
     case 'upgrade': return perform('upgrade',{buildingId:button.dataset.building});
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
     case 'upgradeSatelliteBuilding':return perform(action,{cityId:button.dataset.city,buildingId:button.dataset.building,plotId:button.dataset.plot});
+    case 'paySalary':return perform(action,{});
+    case 'assignGovernor':return perform(action,{cityId:button.dataset.city,heroId:button.dataset.hero||null});
+    case 'setSatelliteRole':return perform(action,{cityId:button.dataset.city,policyId:button.dataset.policy});
     case 'setNationalPolicy':case 'setCapitalRole':return perform(action,{policyId:button.dataset.policy});
     case 'setSatelliteEconomy':return perform(action,{cityId:button.dataset.city,kind:button.dataset.kind,rate:Number(button.dataset.rate)});
     case 'setTaxPolicy': return perform('setTaxPolicy',{policy:button.dataset.policy});
