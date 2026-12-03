@@ -116,7 +116,7 @@ async function perform(action, data={}) {
   if (!game || busy) return;
   busy = true;
   try {
-    game = doAction(game, { type:action, ...data }, Date.now());
+    game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     renderCurrent();
     playChime();
