@@ -162,6 +162,14 @@ with sync_playwright() as pw:
             page.locator('[data-army-tab="roster"]').click()
             capture(page, name + '-roster-trained')
 
+            # Build a real clinic before producing wounds; new Save v4 has none.
+            page.locator('#primary-nav [data-view="city"]').click()
+            page.locator('[data-action="cityDirectory"]').click()
+            page.locator('[data-action="cityLocate"][data-building="clinic"]').click()
+            page.locator('[data-action="upgradePlot"][data-building="clinic"]:not([disabled]), [data-action="upgrade"][data-building="clinic"]:not([disabled])').first.click()
+            built=wait_state(page,lambda saved:bool(saved['queues']['construction']))
+            page.clock.fast_forward(max(1000,int(built['queues']['construction']['finishAt']-page.evaluate('Date.now()'))+1500))
+            wait_state(page,lambda saved:saved['levels'].get('clinic',0)>=1 or any(x['buildingId']=='clinic' and x['level']>=1 for x in saved.get('cityPlots',{}).values()))
             page.locator('#primary-nav [data-view="world"]').click()
             page.locator('[data-map-search]').select_option('node-015')
             selected_troop = page.locator('#march-unit').input_value()

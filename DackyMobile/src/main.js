@@ -541,13 +541,15 @@ document.addEventListener('visibilitychange',()=>{
 let lastHud=0, lastSave=0,lastForeground=Date.now();
 setInterval(()=>{
   if (!game) return;
-  const before=JSON.stringify(game.queues),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
+  const before=JSON.stringify(game.queues),oldTreatment=JSON.stringify(game.d08Runtime?.treatment),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
   const oldThreat=game.world?.territoryThreat?.nodeId,oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;
   const result=advance(game,now); game=result.state;
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
   if(periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events')){renderCurrent();dirty=true;persist(true).catch(()=>{});}
   if(document.visibilityState==='visible'&&seconds>0&&seconds<=5){const prior=game.gameplay.r4.onlineSeconds;addForegroundTime(game,seconds);dirty=true;if(activeView==='events'&&uiState.eventTab==='honors'&&Math.floor(prior/60)!==Math.floor(game.gameplay.r4.onlineSeconds/60))renderCurrent();}
   const queueChanged=JSON.stringify(game.queues)!==before;
+  const treatmentChanged=JSON.stringify(game.d08Runtime?.treatment)!==oldTreatment;
+  if(treatmentChanged&&!queueChanged){dirty=true;if(activeView==='army')renderCurrent();persist(true).catch(()=>{});}
   updateClock(game,Date.now());
   if (queueChanged) {
     dirty=true;
@@ -568,6 +570,8 @@ setInterval(()=>{
 if(globalThis.__DACKY_COMBAT_PREVIEW__&&new URLSearchParams(location.search).get('squadSmoke')==='1'){
  try{
   const t=Date.now()-60000;game=createNewGame('Tây Kỳ · D2 DEV',t);
+  // Preview-only fixture: D01 requires citadel level 4 for a second deployed hero.
+  game.levels.citadel=4;
   const second=HEROES.find(h=>h.id!==game.heroes[0].id&&h.mobileSourceId);
   if(!second)throw Error('Missing second hero');
   game.heroes.push({...structuredClone(game.heroes[0]),id:second.id});

@@ -240,7 +240,7 @@ def claim_event(p,id):
 def claim_d07(p):
     nav(p,'quests');s=state(p);before=s['resources']['gold']
     action(p,'claimD07Task',lambda s:bool(s['d08Runtime'].get('questClaims',{}).get('d07-c1-q1')),'[data-quest="d07-c1-q1"]')
-    assert state(p)['resources']['gold']>=before
+    assert state(p)['resources']['gold']>=before+100
     assert p.locator('[data-action="claimD07Task"][data-quest="d07-c1-q1"]').first.is_disabled()
     assert p.locator('[data-action="claimSourceQuest"]:not([disabled])').count()==0
 
@@ -256,13 +256,12 @@ def run():
     browser=launch_chromium(pw)
     ctx,p,err=boot(browser)
     for name,fn in [
-      ('new save',lambda:assert_save(p)),('daily reward',lambda:gift(p)),('city upgrade + accelerated queue',lambda:city_upgrade(p)),('training + accelerated queue',lambda:train(p)),('technology + accelerated queue',lambda:research(p)),('equip starter item',lambda:equip(p)),('hero training',lambda:(hero_tab(p,'growth'),tracked(p,'trainHero'))),('trade',lambda:trade(p)),('new game campaign battle',lambda:battle(p)),('battle replay',lambda:replay(p)),('daily spin',lambda:(event_tab(p,'activities'),action(p,'spinPrize',lambda s:s['gameplay']['liveProduct']['spins']==1))),('daily reset',lambda:(jump(p,86400000),gift(p))),('save/export/reload',lambda:settings(p))]:
+      ('new save',lambda:assert_save(p)),('D07 task claim and legacy archive',lambda:claim_d07(p)),('daily reward',lambda:gift(p)),('city upgrade + accelerated queue',lambda:city_upgrade(p)),('training + accelerated queue',lambda:train(p)),('technology + accelerated queue',lambda:research(p)),('equip starter item',lambda:equip(p)),('hero training',lambda:(hero_tab(p,'growth'),tracked(p,'trainHero'))),('trade',lambda:trade(p)),('new game campaign battle',lambda:battle(p)),('battle replay',lambda:replay(p)),('daily spin',lambda:(event_tab(p,'activities'),action(p,'spinPrize',lambda s:s['gameplay']['liveProduct']['spins']==1))),('daily reset',lambda:(jump(p,86400000),gift(p))),('save/export/reload',lambda:settings(p))]:
         case(p,name,fn)
     rec('new save browser errors','PASS' if not err else 'FAIL',err)
     ctx.close()
     ctx,p,err=boot(browser,True)
     for name,fn in [
-      ('D07 task claim and legacy archive',lambda:claim_d07(p)),
       ('advanced title claim',lambda:(event_tab(p,'honors'),tracked(p,'claimTitle','[data-title="builder"]'))),
       ('VIP daily reward',lambda:tracked(p,'claimVipGift')),
       ('foreground gift',lambda:online(p)),

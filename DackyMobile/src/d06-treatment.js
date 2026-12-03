@@ -23,7 +23,7 @@ export function registerWounds(s,troops,at){
 }
 export function treatmentSummary(s){
  const bs=s.d08Runtime?.treatment?.batches||[];
- return {waiting:sum(bs.filter(b=>b.status==='WAITING').map(b=>b.count)),admitted:sum(bs.filter(b=>b.status==='ADMITTED').map(b=>b.count)),nextAt:Math.min(Infinity,...bs.filter(b=>b.status==='ADMITTED').map(b=>b.finishAt)),batches:bs.filter(b=>b.status==='ADMITTED')};
+ return {capacity:sum(sites(s).map(p=>p.capacity)),waiting:sum(bs.filter(b=>b.status==='WAITING').map(b=>b.count)),admitted:sum(bs.filter(b=>b.status==='ADMITTED').map(b=>b.count)),nextAt:Math.min(Infinity,...bs.filter(b=>b.status==='ADMITTED').map(b=>b.finishAt)),batches:bs.filter(b=>b.status==='ADMITTED')};
 }
 function costFor(u,n){return Object.fromEntries(Object.entries(u.cost).map(([k,v])=>[k,Math.ceil(v*n*.3)]));}
 function affordable(s,u,n){let lo=0,hi=n;while(lo<hi){const m=Math.ceil((lo+hi)/2);if(Object.entries(costFor(u,m)).every(([k,v])=>(s.resources[k]||0)>=v))lo=m;else hi=m-1;}return lo;}

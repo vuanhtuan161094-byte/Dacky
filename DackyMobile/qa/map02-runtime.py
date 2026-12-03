@@ -126,7 +126,8 @@ with sync_playwright() as p:
     page.locator('[data-action="mapManageClose"]').click()
     page.locator('[data-map-search]').select_option('node-014')
     ready(page)
-    # Real pointer interaction on an unoccupied terrain cell.
+    # Real pointer interaction on a reachable early-game terrain cell.
+    page.locator('.world-zoom-controls [data-action="territoryHome"]').click()
     page.locator('[data-action="mapClose"]').click()
     rect=page.locator('[data-world-map]').bounding_box()
     found=False
@@ -135,7 +136,7 @@ with sync_playwright() as p:
             x=rect['x']+rect['width']/2+dx;y=rect['y']+rect['height']/2+dy
             if not page.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);return !!e?.closest('[data-world-map]')&&!e.closest('button,.map02-minimap,.map-side')}",[x,y]):continue
             page.mouse.click(x,y)
-            if page.locator('.map02-empty-info [data-territory-id]').count() and page.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id').startswith('land-'):
+            if page.locator('.map02-empty-info [data-territory-id]').count() and page.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id').startswith('land-') and page.locator('.map02-empty-info [data-action="territoryRaid"]:not([disabled])').count():
                 found=True;break
             if page.locator('[data-action="mapClose"]').is_visible():page.locator('[data-action="mapClose"]').click()
         if found:break
@@ -146,8 +147,8 @@ with sync_playwright() as p:
     page.screenshot(path=str(out/"08-territory-scout.png"))
     raid_before=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).nextReportId")
     page.locator('.map02-empty-info [data-action="territoryRaid"]').click()
-    page.locator('.map02-route').wait_for()
     page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march?.territoryOrder==='raid'")
+    page.locator('.map02-route').wait_for()
     march=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
     count=sum(march['troops'].values())
     assert count>0 and march['finishAt']>march['startAt'],march
@@ -174,6 +175,7 @@ with sync_playwright() as p:
     cp.locator('#import-file').set_input_files({"name":"territory-qa.json","mimeType":"application/json","buffer":json.dumps({"format":"dacky-mobile-save","version":1,"save":fixture}).encode()})
     cp.locator('[data-dialog-confirm]').click()
     cp.locator('#primary-nav [data-view="world"]').click();ready(cp)
+    cp.locator('.world-zoom-controls [data-action="territoryHome"]').click()
     cp.locator('[data-action="mapClose"]').click()
     box=cp.locator('[data-world-map]').bounding_box()
     found=False
@@ -182,7 +184,7 @@ with sync_playwright() as p:
             x=box['x']+box['width']/2+dx;y=box['y']+box['height']/2+dy
             if not cp.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);return !!e?.closest('[data-world-map]')&&!e.closest('button,.map02-minimap,.map-side')}",[x,y]):continue
             cp.mouse.click(x,y)
-            if cp.locator('.map02-empty-info [data-territory-id]').count() and cp.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id').startswith('land-'):
+            if cp.locator('.map02-empty-info [data-territory-id]').count() and cp.locator('.map02-empty-info [data-territory-id]').get_attribute('data-territory-id').startswith('land-') and cp.locator('.map02-empty-info [data-action="territoryCapture"]:not([disabled])').count():
                 found=True;break
             if cp.locator('[data-action="mapClose"]').is_visible():cp.locator('[data-action="mapClose"]').click()
         if found:break
