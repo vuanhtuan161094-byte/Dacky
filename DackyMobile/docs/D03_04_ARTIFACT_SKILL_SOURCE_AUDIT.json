@@ -1,0 +1,2828 @@
+{
+  "artifacts": [
+    {
+      "id": "95901",
+      "name": "Trống Đồng Mê Linh",
+      "mana": 200,
+      "sourceEffect": "Tăng 9% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 18% công kích phe ta",
+      "description": "Tăng 9% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 18% công kích phe ta\n\nDùng: Thi triển Trống Đồng Mê Linh – Voi Trận Xung Phong một lần mỗi trận: toàn quân ta tăng 18% tấn công và giảm 15% sát thương nhận vào đến hết trận, bầy voi xung trận làm toàn bộ phe địch mất 10% binh sĩ hiện tại.\nTiếng trống hiệu triệu sáu mươi lăm thành đứng lên theo Hai Bà.",
+      "exclusive": [
+        {
+          "t": "Bà Trưng",
+          "a": "/assets/hero-hd/0/3001.webp",
+          "m": 3,
+          "lk": "than-tien/ba-trung"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Cam",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "95902",
+      "name": "Trảm Kình Song Kiếm",
+      "mana": 250,
+      "sourceEffect": "Tăng 30% công kích phe ta, giảm 7% số lính địch",
+      "description": "Tăng 30% công kích phe ta, giảm 7% số lính địch\n\nDùng: Tăng 30% tấn công binh sĩ phe ta, giảm 7% số binh sĩ đối phương.\nĐôi kiếm của người con gái nguyện chém cá kình ở biển Đông.",
+      "exclusive": [
+        {
+          "t": "Bà Triệu",
+          "a": "/assets/hero-hd/0/3002.webp",
+          "m": 3,
+          "lk": "than-tien/ba-trieu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Cam",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "95903",
+      "name": "Binh Thư Yếu Lược",
+      "mana": 300,
+      "sourceEffect": "Vô hiệu pháp bảo đối phương, giảm 16% số lính địch",
+      "description": "Vô hiệu pháp bảo đối phương, giảm 16% số lính địch\n\nDùng: Thi triển Binh Thư Trấn Thiên – Vạn Pháp Phong Cấm một lần mỗi trận: toàn bộ quân địch mất 16% binh sĩ hiện tại, phe địch không dùng được pháp bảo và Phép thần thông đến hết trận.\nBộ binh pháp Hưng Đạo Vương soạn để dạy tướng sĩ phá giặc.",
+      "exclusive": [
+        {
+          "t": "Hưng Đạo Vương",
+          "a": "/assets/hero-hd/1/3004.webp",
+          "m": 3,
+          "lk": "than-tien/hung-dao-vuong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Cam",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 300,
+        "Bán được": "600.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "95904",
+      "name": "Tre Đằng Ngà",
+      "mana": 250,
+      "sourceEffect": "Tăng 20% công kích lính phe ta, giảm 7% toàn bộ lính địch",
+      "description": "Tăng 20% công kích lính phe ta, giảm 7% toàn bộ lính địch\n\nDùng: Tăng 20% tấn công binh sĩ, giảm 7% toàn bộ binh sĩ đối phương.\nGươm sắt gãy, tráng sĩ nhổ bụi tre bên đường quật tan quân giặc.",
+      "exclusive": [
+        {
+          "t": "Thánh Gióng",
+          "a": "/assets/hero-hd/1/3005.webp",
+          "m": 3,
+          "lk": "than-tien/thanh-giong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Cam",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "95905",
+      "name": "Bút Lưu Hương",
+      "mana": 200,
+      "sourceEffect": "Giảm 10% số lính địch, tăng 7% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Giảm 10% số lính địch, tăng 7% số lính phe ta (không vượt quá số mang theo lúc vào trận)\n\nDùng: Bút Dẫn Binh Hồn — hút 10% binh lực phe địch bổ sung vào phe ta, không vượt quá binh lực mang theo trước khi vào trận.\nNgòi bút viết nên Lưu Hương Ký, một nét thơ đủ khiến văn đàn lặng tiếng.",
+      "exclusive": [
+        {
+          "t": "Hồ Xuân Hương",
+          "a": "/assets/hero-hd/0/3003.webp",
+          "m": 3,
+          "lk": "than-tien/ho-xuan-huong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Cam",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5001",
+      "name": "Kim Càn Khôn",
+      "mana": 120,
+      "sourceEffect": "Giảm 10% số lính địch",
+      "description": "Giảm 10% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 120,
+        "Bán được": "6.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5002",
+      "name": "Gương Lạc Phách",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% công kích phe ta",
+      "description": "Tăng 10% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5003",
+      "name": "Phù Ấn Thái Cực",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% phòng thủ phe ta",
+      "description": "Tăng 10% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5004",
+      "name": "Hồ Lô Vàng",
+      "mana": 120,
+      "sourceEffect": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 120,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5005",
+      "name": "Ấn Liệt Ôn",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 60,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5006",
+      "name": "Thần Sa",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 60,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5007",
+      "name": "Bầu Vạn Nha",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% công kích phe ta",
+      "description": "Tăng 5% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5008",
+      "name": "Ấn Hình Thiên",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% phòng thủ địch",
+      "description": "Giảm 5% phòng thủ địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5009",
+      "name": "Gương Âm Dương",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% công kích địch",
+      "description": "Giảm 5% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5010",
+      "name": "Ấn Chiếu Thiên",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% phòng thủ phe ta",
+      "description": "Tăng 5% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5011",
+      "name": "Kiếm Hãm Tiên",
+      "mana": 120,
+      "sourceEffect": "Giảm 10% số lính địch",
+      "description": "Giảm 10% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 120,
+        "Bán được": "6.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5012",
+      "name": "Chùy Bạc Bát Lăng",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% công kích phe ta",
+      "description": "Tăng 10% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5013",
+      "name": "Cung Vàng Kích Bạc",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% phòng thủ phe ta",
+      "description": "Tăng 10% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5014",
+      "name": "Kiếm Phi Yên",
+      "mana": 120,
+      "sourceEffect": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 120,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5015",
+      "name": "Kiếm Cự Khuyết",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 60,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5016",
+      "name": "Kiếm Thái A",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 60,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5017",
+      "name": "Kiếm Âm Dương",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% công kích phe ta",
+      "description": "Tăng 5% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5018",
+      "name": "Kích Phương Thiên",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% phòng thủ địch",
+      "description": "Giảm 5% phòng thủ địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5019",
+      "name": "Hỏa Tiêm Thương",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% công kích địch",
+      "description": "Giảm 5% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5020",
+      "name": "Kiếm Thanh Vân",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% phòng thủ phe ta",
+      "description": "Tăng 5% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5021",
+      "name": "Hỗn Thiên Lăng",
+      "mana": 120,
+      "sourceEffect": "Giảm 10% số lính địch",
+      "description": "Giảm 10% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 120,
+        "Bán được": "6.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5022",
+      "name": "Phướn Lục Hồn",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% công kích phe ta",
+      "description": "Tăng 10% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5023",
+      "name": "Tam Bảo Ngọc Như Ý",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% phòng thủ phe ta",
+      "description": "Tăng 10% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5024",
+      "name": "Thủy Hỏa Phong",
+      "mana": 120,
+      "sourceEffect": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 120,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5025",
+      "name": "Bình Tứ Hải",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 60,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5026",
+      "name": "Tháp Tứ Tượng",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 60,
+        "Bán được": "3.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5027",
+      "name": "Trụ Lửa Thần Thông Thiên",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% công kích phe ta",
+      "description": "Tăng 5% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5028",
+      "name": "Hắc Sa Lạc Hồn",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% phòng thủ địch",
+      "description": "Giảm 5% phòng thủ địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5029",
+      "name": "Gậy Vàng",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% công kích địch",
+      "description": "Giảm 5% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5030",
+      "name": "Lọng Anh Lạc",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% phòng thủ phe ta",
+      "description": "Tăng 5% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 30,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5031",
+      "name": "Thần Chử Giá Trì",
+      "mana": 90,
+      "sourceEffect": "Giảm 10% công kích địch",
+      "description": "Giảm 10% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5032",
+      "name": "Kim Liên Thập Nhị Phẩm",
+      "mana": 90,
+      "sourceEffect": "Giảm 10% phòng thủ địch",
+      "description": "Giảm 10% phòng thủ địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 90,
+        "Bán được": "4.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5033",
+      "name": "Phù Ấn Hộ Tang",
+      "mana": 150,
+      "sourceEffect": "Tăng 7% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 7% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "6.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5034",
+      "name": "Dây Khổn Long",
+      "mana": 150,
+      "sourceEffect": "Tăng 12% công kích phe ta",
+      "description": "Tăng 12% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "7.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5035",
+      "name": "Trúc Lục Căn Thanh Tịnh",
+      "mana": 150,
+      "sourceEffect": "Tăng 12% phòng thủ phe ta",
+      "description": "Tăng 12% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "7.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5036",
+      "name": "Chuông Lạc Hồn",
+      "mana": 150,
+      "sourceEffect": "Giảm 12% công kích địch",
+      "description": "Giảm 12% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "7.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5037",
+      "name": "Bánh Xe Ngũ Long",
+      "mana": 150,
+      "sourceEffect": "Giảm 12% phòng thủ địch",
+      "description": "Giảm 12% phòng thủ địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "7.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5038",
+      "name": "Ôn Dịch Định Hình",
+      "mana": 210,
+      "sourceEffect": "Giảm 12% số lính địch",
+      "description": "Giảm 12% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 210,
+        "Bán được": "9.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5039",
+      "name": "Dây Phục Yêu",
+      "mana": 240,
+      "sourceEffect": "Tăng 10% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 10% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 240,
+        "Bán được": "9.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5040",
+      "name": "Đôi Cánh Phong Lôi",
+      "mana": 150,
+      "sourceEffect": "Tăng 18% phòng thủ phe ta",
+      "description": "Tăng 18% phòng thủ phe ta",
+      "exclusive": [
+        {
+          "t": "Lôi Chấn Tử",
+          "a": "/assets/hero-hd/1/115.webp",
+          "m": 2,
+          "lk": "than-tien/loi-chan-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "50.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5041",
+      "name": "Gậy Vàng Lôi Thần",
+      "mana": 150,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Lôi Chấn Tử",
+          "a": "/assets/hero-hd/1/115.webp",
+          "m": 2,
+          "lk": "than-tien/loi-chan-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "50.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5042",
+      "name": "Cung Hỏa Thần Chúc Dung",
+      "mana": 150,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 70,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "50.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5043",
+      "name": "Kiếm Diệt Sát Thiên Địa",
+      "mana": 150,
+      "sourceEffect": "Giảm 16% số lính địch",
+      "description": "Giảm 16% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 70,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "50.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5044",
+      "name": "Chử Diệt Thần",
+      "mana": 150,
+      "sourceEffect": "Tăng 15% công kích phe ta",
+      "description": "Tăng 15% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Giáp sĩ",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5045",
+      "name": "Phạm Hoang Trần",
+      "mana": 150,
+      "sourceEffect": "Tăng 15% công kích phe ta",
+      "description": "Tăng 15% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Đạo sĩ",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5046",
+      "name": "Kiếm Thần Tôn",
+      "mana": 150,
+      "sourceEffect": "Tăng 15% công kích phe ta",
+      "description": "Tăng 15% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Chân nhân",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5047",
+      "name": "Bánh Xe Phong Hỏa",
+      "mana": 150,
+      "sourceEffect": "Tăng 15% công kích phe ta",
+      "description": "Tăng 15% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Na Tra",
+          "a": "/assets/hero-hd/1/123.webp",
+          "m": 3,
+          "lk": "than-tien/na-tra"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5048",
+      "name": "Khiếu Thiên Khuyển",
+      "mana": 150,
+      "sourceEffect": "Tăng 15% công kích phe ta",
+      "description": "Tăng 15% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Dương Tiễn",
+          "a": "/assets/hero-hd/1/137.webp",
+          "m": 3,
+          "lk": "than-tien/duong-tien"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5049",
+      "name": "Thương Phi Lôi",
+      "mana": 150,
+      "sourceEffect": "Tăng 15% công kích phe ta",
+      "description": "Tăng 15% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Hoàng Phi Hổ",
+          "a": "/assets/hero-hd/1/109.webp",
+          "m": 3,
+          "lk": "than-tien/hoang-phi-ho"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5050",
+      "name": "Bảo Tháp Phục Yêu",
+      "mana": 180,
+      "sourceEffect": "Giảm 12% số lính địch",
+      "description": "Giảm 12% số lính địch",
+      "exclusive": [
+        {
+          "t": "Lý Tịnh",
+          "a": "/assets/hero-hd/1/116.webp",
+          "m": 1,
+          "lk": "than-tien/ly-tinh"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 180,
+        "Bán được": "150.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5051",
+      "name": "Bánh Xe Phong Hỏa",
+      "mana": 200,
+      "sourceEffect": "Khoá tướng hiện tại của đối phương không cho thay ra, đến khi binh lực về 0.",
+      "description": "Khoá tướng hiện tại của đối phương không cho thay ra, đến khi binh lực về 0.",
+      "exclusive": [
+        {
+          "t": "Na Tra",
+          "a": "/assets/hero-hd/1/123.webp",
+          "m": 3,
+          "lk": "than-tien/na-tra"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5052",
+      "name": "Phan Bàn Cổ",
+      "mana": 300,
+      "sourceEffect": "Nuốt hiệu quả pháp thuật của thần tiên địch và tăng 20% phòng thủ lính.",
+      "description": "Nuốt hiệu quả pháp thuật của thần tiên địch và tăng 20% phòng thủ lính.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5053",
+      "name": "Quạt Ngũ Hỏa Thất Cầm",
+      "mana": 300,
+      "sourceEffect": "Đốt tinh lực để tăng thể lực tướng hiện tại.",
+      "description": "Đốt tinh lực để tăng thể lực tướng hiện tại.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5054",
+      "name": "Phan Lục Hồn",
+      "mana": 300,
+      "sourceEffect": "Đốt thể lực để tăng tinh lực tướng hiện tại.",
+      "description": "Đốt thể lực để tăng tinh lực tướng hiện tại.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5055",
+      "name": "Kiếm Thiên Hình",
+      "mana": 300,
+      "sourceEffect": "Giảm 15% phòng thủ lính địch và trừ 1 điểm bền mọi trang bị của thần tiên địch.",
+      "description": "Giảm 15% phòng thủ lính địch và trừ 1 điểm bền mọi trang bị của thần tiên địch.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5056",
+      "name": "Phướn Phát Táo",
+      "mana": 300,
+      "sourceEffect": "Giảm 5 điểm trung thành của thần tiên địch hiện tại.",
+      "description": "Giảm 5 điểm trung thành của thần tiên địch hiện tại.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5057",
+      "name": "Bát Vu Tử Kim",
+      "mana": 500,
+      "sourceEffect": "Hiệp này không đánh; khi trúng đòn trả lại lượng tổn thất tương đương. Chỉ hiệu lực khi bị địch diệt gọn.",
+      "description": "Hiệp này không đánh; khi trúng đòn trả lại lượng tổn thất tương đương. Chỉ hiệu lực khi bị địch diệt gọn.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 500
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5058",
+      "name": "Đao Tam Tiêm Lưỡng Nhận",
+      "mana": 120,
+      "sourceEffect": "Tăng 20% công kích lính; nếu quân địch đông gấp 2 lần quân ta, tăng thêm 15% nữa.",
+      "description": "Tăng 20% công kích lính; nếu quân địch đông gấp 2 lần quân ta, tăng thêm 15% nữa.",
+      "exclusive": [
+        {
+          "t": "Dương Tiễn",
+          "a": "/assets/hero-hd/1/137.webp",
+          "m": 3,
+          "lk": "than-tien/duong-tien"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 120
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5059",
+      "name": "Quân Vạn Nhận",
+      "mana": 200,
+      "sourceEffect": "Đưa thể lực thần tiên CẢ HAI BÊN về đúng 1 điểm.",
+      "description": "Đưa thể lực thần tiên CẢ HAI BÊN về đúng 1 điểm.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5060",
+      "name": "Áo Tiên Tử Thụ",
+      "mana": 200,
+      "sourceEffect": "Hiệp này chặn mọi đòn của địch nhưng bản thân cũng không đánh.",
+      "description": "Hiệp này chặn mọi đòn của địch nhưng bản thân cũng không đánh.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5061",
+      "name": "Thần Oanh Kim Nhãn",
+      "mana": 120,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Hoàng Phi Hổ",
+          "a": "/assets/hero-hd/1/109.webp",
+          "m": 3,
+          "lk": "than-tien/hoang-phi-ho"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 120
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5062",
+      "name": "Kim Đấu Hỗn Nguyên",
+      "mana": 300,
+      "sourceEffect": "Nuốt hiệu quả pháp thuật của thần tiên địch và tăng 30% phòng thủ lính.",
+      "description": "Nuốt hiệu quả pháp thuật của thần tiên địch và tăng 30% phòng thủ lính.",
+      "exclusive": [
+        {
+          "t": "Vân Tiêu Tiên Tử",
+          "a": "/assets/hero-hd/0/111.webp",
+          "m": 3,
+          "lk": "than-tien/van-tieu-tien-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5063",
+      "name": "Bảo Kiếm Thanh Quang",
+      "mana": 150,
+      "sourceEffect": "Tăng 17% công kích phe ta",
+      "description": "Tăng 17% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Ma Lễ Thanh",
+          "a": "/assets/hero-hd/1/208.webp",
+          "m": 3,
+          "lk": "than-tien/ma-le-thanh"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "10.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5064",
+      "name": "Tỳ Bà Bích Ngọc",
+      "mana": 150,
+      "sourceEffect": "Giảm 17% công kích địch",
+      "description": "Giảm 17% công kích địch",
+      "exclusive": [
+        {
+          "t": "Ma Lễ Hồng",
+          "a": "/assets/hero-hd/1/209.webp",
+          "m": 3,
+          "lk": "than-tien/ma-le-hong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "10.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5065",
+      "name": "Ô Trân Châu Hỗn Nguyên",
+      "mana": 150,
+      "sourceEffect": "Tăng 10% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 10% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [
+        {
+          "t": "Ma Lễ Hải",
+          "a": "/assets/hero-hd/1/210.webp",
+          "m": 3,
+          "lk": "than-tien/ma-le-hai"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "10.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5066",
+      "name": "Hoa Hồ Điêu Tử Kim",
+      "mana": 150,
+      "sourceEffect": "Giảm 13% số lính địch",
+      "description": "Giảm 13% số lính địch",
+      "exclusive": [
+        {
+          "t": "Ma Lễ Thọ",
+          "a": "/assets/hero-hd/1/211.webp",
+          "m": 3,
+          "lk": "than-tien/ma-le-tho"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "10.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5067",
+      "name": "Phan Bạch Cốt U Hồn",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% phòng thủ phe ta",
+      "description": "Tăng 10% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 90
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5068",
+      "name": "Đao Thần Hóa Huyết",
+      "mana": 120,
+      "sourceEffect": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 5% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 120
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5069",
+      "name": "Vạn Lý Khởi Vân Yên",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 60
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5070",
+      "name": "Hạnh Hoàng Kỳ",
+      "mana": 60,
+      "sourceEffect": "Giảm 5% số lính địch",
+      "description": "Giảm 5% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 30,
+        "Pháp lực tiêu hao": 60
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5071",
+      "name": "Vòng Bạch Ngọc",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% công kích phe ta",
+      "description": "Tăng 5% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 30
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5072",
+      "name": "Cọc Độn Long",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% phòng thủ địch",
+      "description": "Giảm 5% phòng thủ địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 30
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5073",
+      "name": "Phướn Phát Táo",
+      "mana": 30,
+      "sourceEffect": "Giảm 5% công kích địch",
+      "description": "Giảm 5% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 30
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5074",
+      "name": "Hỗn Nguyên Bảo Châu",
+      "mana": 300,
+      "sourceEffect": "Vô hiệu pháp bảo đối phương, tăng 50% công kích phe ta",
+      "description": "Vô hiệu pháp bảo đối phương, tăng 50% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5075",
+      "name": "Khai Thiên Châu",
+      "mana": 30,
+      "sourceEffect": "Tăng 5% phòng thủ phe ta",
+      "description": "Tăng 5% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 30
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5076",
+      "name": "Chùy Đâm Tim",
+      "mana": 90,
+      "sourceEffect": "Tăng 10% công kích phe ta",
+      "description": "Tăng 10% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 20,
+        "Pháp lực tiêu hao": 90
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5099",
+      "name": "Càn Khôn Quyện",
+      "mana": 150,
+      "sourceEffect": "Tăng 12% công kích phe ta",
+      "description": "Tăng 12% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5100",
+      "name": "Bánh Xe Thanh Loan Hỏa Phượng",
+      "mana": 150,
+      "sourceEffect": "Giảm 15% công kích địch",
+      "description": "Giảm 15% công kích địch",
+      "exclusive": [
+        {
+          "t": "Na Tra",
+          "a": "/assets/hero-hd/1/123.webp",
+          "m": 3,
+          "lk": "than-tien/na-tra"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5101",
+      "name": "Thương Bá Vương Hoàng Long",
+      "mana": 400,
+      "sourceEffect": "Tăng 14% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 20% công kích phe ta",
+      "description": "Tăng 14% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 20% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 90,
+        "Pháp lực tiêu hao": 400
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5102",
+      "name": "Nhẫn Cường Giả",
+      "mana": 200,
+      "sourceEffect": "Tăng 20% phòng thủ phe ta, giảm 15% công kích địch",
+      "description": "Tăng 20% phòng thủ phe ta, giảm 15% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5103",
+      "name": "Thần Phù Ngũ Sắc",
+      "mana": 200,
+      "sourceEffect": "Giảm 15% số lính địch",
+      "description": "Giảm 15% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5104",
+      "name": "Roi Hàng Yêu Phi Phượng",
+      "mana": 300,
+      "sourceEffect": "Giảm 12% số lính địch, tăng 8% phòng thủ phe ta",
+      "description": "Giảm 12% số lính địch, tăng 8% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 70,
+        "Pháp lực tiêu hao": 300
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5105",
+      "name": "Nhẫn Dũng Giả",
+      "mana": 200,
+      "sourceEffect": "Đưa thể lực thần tiên CẢ HAI BÊN về đúng 1 điểm.",
+      "description": "Đưa thể lực thần tiên CẢ HAI BÊN về đúng 1 điểm.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5106",
+      "name": "Lưu Vân Phân Thủy Thích",
+      "mana": 200,
+      "sourceEffect": "Giảm 14% số lính địch",
+      "description": "Giảm 14% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5107",
+      "name": "Thần Chử Huyền Vũ",
+      "mana": 150,
+      "sourceEffect": "Giảm 15% số lính địch",
+      "description": "Giảm 15% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 50,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5108",
+      "name": "Gậy Tử Kim Bát Quái",
+      "mana": 120,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 120
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5109",
+      "name": "Nhẫn Thách Đấu",
+      "mana": 150,
+      "sourceEffect": "Giảm 16% phòng thủ địch",
+      "description": "Giảm 16% phòng thủ địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5110",
+      "name": "Kéo Kim Giao",
+      "mana": 250,
+      "sourceEffect": "Tăng 16% công kích phe ta, giảm 16% phòng thủ địch",
+      "description": "Tăng 16% công kích phe ta, giảm 16% phòng thủ địch",
+      "exclusive": [
+        {
+          "t": "Vân Tiêu Tiên Tử",
+          "a": "/assets/hero-hd/0/111.webp",
+          "m": 3,
+          "lk": "than-tien/van-tieu-tien-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 250
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5111",
+      "name": "Nhất Tiếu Khuynh Thành",
+      "mana": 200,
+      "sourceEffect": "Giảm 10% số lính địch, tăng 7% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Giảm 10% số lính địch, tăng 7% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [
+        {
+          "t": "Đát Kỷ",
+          "a": "/assets/hero-hd/0/217.webp",
+          "m": 3,
+          "lk": "than-tien/dat-ky"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5112",
+      "name": "Hao Thiên Khuyển",
+      "mana": 400,
+      "sourceEffect": "Giảm 8% số lính địch, giảm 18% phòng thủ địch",
+      "description": "Giảm 8% số lính địch, giảm 18% phòng thủ địch",
+      "exclusive": [
+        {
+          "t": "Dương Tiễn",
+          "a": "/assets/hero-hd/1/137.webp",
+          "m": 3,
+          "lk": "than-tien/duong-tien"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 60,
+        "Pháp lực tiêu hao": 400
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5113",
+      "name": "Bàn Tay Ngọc Thon",
+      "mana": 200,
+      "sourceEffect": "Tăng 35% phòng thủ phe ta, giảm 7% số lính địch",
+      "description": "Tăng 35% phòng thủ phe ta, giảm 7% số lính địch",
+      "exclusive": [
+        {
+          "t": "Đát Kỷ",
+          "a": "/assets/hero-hd/0/217.webp",
+          "m": 3,
+          "lk": "than-tien/dat-ky"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5114",
+      "name": "Tình Yêu Chân Thành",
+      "mana": 200,
+      "sourceEffect": "Tăng 10% phòng thủ phe ta, hồi 10% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 10% phòng thủ phe ta, hồi 10% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5115",
+      "name": "Ấn Phiên Thiên",
+      "mana": 200,
+      "sourceEffect": "Tăng 12% công kích phe ta, giảm 5% số lính địch",
+      "description": "Tăng 12% công kích phe ta, giảm 5% số lính địch",
+      "exclusive": [
+        {
+          "t": "Quảng Thành Tử",
+          "a": "/assets/hero-hd/1/933.webp",
+          "m": 3,
+          "lk": "than-tien/quang-thanh-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5116",
+      "name": "Kiếm Trảm Tiên",
+      "mana": 200,
+      "sourceEffect": "Tăng 12% công kích phe ta, giảm 12% phòng thủ địch",
+      "description": "Tăng 12% công kích phe ta, giảm 12% phòng thủ địch",
+      "exclusive": [
+        {
+          "t": "Ngọc Đỉnh Chân Nhân",
+          "a": "/assets/hero-hd/1/140.webp",
+          "m": 3,
+          "lk": "than-tien/ngoc-dinh-chan-nhan"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5117",
+      "name": "Áo Tiên Tử Thụ",
+      "mana": 200,
+      "sourceEffect": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "description": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "exclusive": [
+        {
+          "t": "Xích Tinh Tử",
+          "a": "/assets/hero-hd/1/928.webp",
+          "m": 3,
+          "lk": "than-tien/xich-tinh-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5118",
+      "name": "Lồng Ly Hỏa Cửu Long",
+      "mana": 150,
+      "sourceEffect": "Giảm 16% số lính địch",
+      "description": "Giảm 16% số lính địch",
+      "exclusive": [
+        {
+          "t": "Thái Ất Chân Nhân",
+          "a": "/assets/hero-hd/1/131.webp",
+          "m": 3,
+          "lk": "than-tien/thai-at-chan-nhan"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5119",
+      "name": "Kim Liên Thất Bảo",
+      "mana": 200,
+      "sourceEffect": "Tăng 15% phòng thủ phe ta, giảm 8% công kích địch",
+      "description": "Tăng 15% phòng thủ phe ta, giảm 8% công kích địch",
+      "exclusive": [
+        {
+          "t": "Văn Thù Quảng Pháp Thiên Tôn",
+          "a": "/assets/hero-hd/1/134.webp",
+          "m": 3,
+          "lk": "than-tien/van-thu-quang-phap-thien-ton"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5120",
+      "name": "Cọc Khốn Long",
+      "mana": 200,
+      "sourceEffect": "Khoá thần tiên địch không cho thay ra đến khi lính về 0, giảm 10% phòng thủ địch",
+      "description": "Khoá thần tiên địch không cho thay ra đến khi lính về 0, giảm 10% phòng thủ địch",
+      "exclusive": [
+        {
+          "t": "Phổ Hiền Chân Nhân",
+          "a": "/assets/hero-hd/1/21.webp",
+          "m": 3,
+          "lk": "than-tien/pho-hien-chan-nhan"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5121",
+      "name": "Bình Lưu Ly Thanh Tịnh",
+      "mana": 200,
+      "sourceEffect": "Tăng 12% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "description": "Tăng 12% số lính phe ta (không vượt quá số mang theo lúc vào trận)",
+      "exclusive": [
+        {
+          "t": "Từ Hàng Đạo Nhân",
+          "a": "/assets/hero-hd/1/948.webp",
+          "m": 3,
+          "lk": "than-tien/tu-hang-dao-nhan"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5122",
+      "name": "Phướn Thú Ngũ Hành",
+      "mana": 200,
+      "sourceEffect": "Tăng 12% công kích phe ta, tăng 10% phòng thủ phe ta",
+      "description": "Tăng 12% công kích phe ta, tăng 10% phòng thủ phe ta",
+      "exclusive": [
+        {
+          "t": "Linh Bảo Đại Pháp Sư",
+          "a": "/assets/hero-hd/1/944.webp",
+          "m": 3,
+          "lk": "than-tien/linh-bao-dai-phap-su"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5123",
+      "name": "Túi Càn Khôn",
+      "mana": 200,
+      "sourceEffect": "Giảm 10% số lính địch, giảm 10% công kích địch",
+      "description": "Giảm 10% số lính địch, giảm 10% công kích địch",
+      "exclusive": [
+        {
+          "t": "Cụ Lưu Tôn",
+          "a": "/assets/hero-hd/1/975.webp",
+          "m": 3,
+          "lk": "than-tien/cu-luu-ton"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5124",
+      "name": "Chày Hàng Ma",
+      "mana": 200,
+      "sourceEffect": "Giảm 12% công kích địch, giảm 12% phòng thủ địch",
+      "description": "Giảm 12% công kích địch, giảm 12% phòng thủ địch",
+      "exclusive": [
+        {
+          "t": "Đạo Hạnh Thiên Tôn",
+          "a": "/assets/hero-hd/1/961.webp",
+          "m": 3,
+          "lk": "than-tien/dao-hanh-thien-ton"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5125",
+      "name": "Quạt Ngũ Hỏa Thất Cầm",
+      "mana": 120,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Thanh Hư Đạo Đức Chân Quân",
+          "a": "/assets/hero-hd/1/998.webp",
+          "m": 3,
+          "lk": "than-tien/thanh-hu-dao-duc-chan-quan"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 120
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5126",
+      "name": "Chứng Thư Kim Tiên",
+      "mana": 200,
+      "sourceEffect": "Tăng 22% phòng thủ phe ta",
+      "description": "Tăng 22% phòng thủ phe ta",
+      "exclusive": [
+        {
+          "t": "Hoàng Long Chân Nhân",
+          "a": "/assets/hero-hd/1/994.webp",
+          "m": 3,
+          "lk": "than-tien/hoang-long-chan-nhan"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "5127",
+      "name": "Ngọc Nữ Tố Tâm",
+      "mana": 150,
+      "sourceEffect": "Hồi 8% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 8% công kích phe ta",
+      "description": "Hồi 8% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 8% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "6553",
+      "name": "Đả Thần Tiên",
+      "mana": 200,
+      "sourceEffect": "Tăng 9% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 18% công kích phe ta",
+      "description": "Tăng 9% số lính phe ta (không vượt quá số mang theo lúc vào trận), tăng 18% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Khương Tử Nha",
+          "a": "/assets/hero-hd/1/221.webp",
+          "m": 3,
+          "lk": "than-tien/khuong-tu-nha"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "6554",
+      "name": "Roi Lôi Công",
+      "mana": 200,
+      "sourceEffect": "Tăng 20% công kích phe ta, giảm 10% số lính địch",
+      "description": "Tăng 20% công kích phe ta, giảm 10% số lính địch",
+      "exclusive": [
+        {
+          "t": "Thân Công Báo",
+          "a": "/assets/hero-hd/1/222.webp",
+          "m": 3,
+          "lk": "than-tien/than-cong-bao"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8722",
+      "name": "Roi Tử Kim",
+      "mana": 200,
+      "sourceEffect": "Tăng 20% công kích phe ta, tăng 10% phòng thủ phe ta",
+      "description": "Tăng 20% công kích phe ta, tăng 10% phòng thủ phe ta",
+      "exclusive": [
+        {
+          "t": "Triệu Công Minh",
+          "a": "/assets/hero-hd/1/219.webp",
+          "m": 3,
+          "lk": "than-tien/trieu-cong-minh"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8735",
+      "name": "Kiếm Nhị Long",
+      "mana": 200,
+      "sourceEffect": "Tăng 20% công kích phe ta, giảm 15% phòng thủ địch",
+      "description": "Tăng 20% công kích phe ta, giảm 15% phòng thủ địch",
+      "exclusive": [
+        {
+          "t": "Long Cát Công Chúa",
+          "a": "/assets/hero-hd/0/224.webp",
+          "m": 3,
+          "lk": "than-tien/long-cat-cong-chua"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8743",
+      "name": "Chiến Kích Khai Thiên",
+      "mana": 150,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Giáp sĩ",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8744",
+      "name": "Pháp Trần Di Thiên",
+      "mana": 150,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Đạo sĩ",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8745",
+      "name": "Kiếm Linh Ngũ Hành",
+      "mana": 150,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Chân nhân",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8769",
+      "name": "Gậy Vàng Thần Viên",
+      "mana": 250,
+      "sourceEffect": "Tăng 20% phòng thủ phe ta, giảm 20% công kích địch",
+      "description": "Tăng 20% phòng thủ phe ta, giảm 20% công kích địch",
+      "exclusive": [
+        {
+          "t": "Viên Hồng",
+          "a": "/assets/hero-hd/1/226.webp",
+          "m": 3,
+          "lk": "than-tien/vien-hong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "12.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8821",
+      "name": "Roi Tử Kim",
+      "mana": 250,
+      "sourceEffect": "Tăng 25% công kích lính phe ta; nếu Triệu Công Minh mang Định Hải Thần Châu thì tăng thêm 25% phòng thủ.",
+      "description": "Tăng 25% công kích lính phe ta; nếu Triệu Công Minh mang Định Hải Thần Châu thì tăng thêm 25% phòng thủ.",
+      "exclusive": [
+        {
+          "t": "Triệu Công Minh",
+          "a": "/assets/hero-hd/1/219.webp",
+          "m": 3,
+          "lk": "than-tien/trieu-cong-minh"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8822",
+      "name": "Định Hải Thần Châu",
+      "mana": 250,
+      "sourceEffect": "Tăng 25% phòng thủ lính phe ta; nếu Triệu Công Minh mang Tử Kim Tiên thì tăng thêm 25% công kích.",
+      "description": "Tăng 25% phòng thủ lính phe ta; nếu Triệu Công Minh mang Tử Kim Tiên thì tăng thêm 25% công kích.",
+      "exclusive": [
+        {
+          "t": "Triệu Công Minh",
+          "a": "/assets/hero-hd/1/219.webp",
+          "m": 3,
+          "lk": "than-tien/trieu-cong-minh"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8823",
+      "name": "Đao Thái Hoàng",
+      "mana": 150,
+      "sourceEffect": "Tăng 20% công kích phe ta",
+      "description": "Tăng 20% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Đặng Cửu Công",
+          "a": "/assets/hero-hd/1/106.webp",
+          "m": 3,
+          "lk": "than-tien/dang-cuu-cong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 40,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "60.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8824",
+      "name": "Ngũ Quang Thạch",
+      "mana": 200,
+      "sourceEffect": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "description": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "exclusive": [
+        {
+          "t": "Đặng Thiền Ngọc",
+          "a": "/assets/hero-hd/0/102.webp",
+          "m": 3,
+          "lk": "than-tien/dang-thien-ngoc"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200,
+        "Bán được": "151.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8825",
+      "name": "Dây Khổn Tiên",
+      "mana": null,
+      "sourceEffect": "Xua tan mọi hiệu quả pháp thuật",
+      "description": "Xua tan mọi hiệu quả pháp thuật",
+      "exclusive": [
+        {
+          "t": "Thổ Hành Tôn",
+          "a": "/assets/hero-hd/1/133.webp",
+          "m": 2,
+          "lk": "than-tien/tho-hanh-ton"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Bán được": "151.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8826",
+      "name": "Bầu Hồ Lô Đỏ",
+      "mana": 250,
+      "sourceEffect": "Vô hiệu pháp bảo đối phương và giảm 10% binh lực địch",
+      "description": "Vô hiệu pháp bảo đối phương và giảm 10% binh lực địch",
+      "exclusive": [
+        {
+          "t": "Sùng Hắc Hổ",
+          "a": "/assets/hero-hd/1/927.webp",
+          "m": 3,
+          "lk": "than-tien/sung-hac-ho"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "120.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8827",
+      "name": "Roi Vàng Thư Hùng",
+      "mana": null,
+      "sourceEffect": "Khi binh lực còn trên 1: hiệp này dù địch đánh bao nhiêu, binh lực không tụt dưới 1.",
+      "description": "Khi binh lực còn trên 1: hiệp này dù địch đánh bao nhiêu, binh lực không tụt dưới 1.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Bán được": "151.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8828",
+      "name": "Thương Hỏa Nhẫn",
+      "mana": 250,
+      "sourceEffect": "Tăng 25% công kích phe ta",
+      "description": "Tăng 25% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Cơ Thúc Khôn",
+          "a": "/assets/hero-hd/1/8.webp",
+          "m": 2,
+          "lk": "than-tien/co-thuc-khon"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "120.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8829",
+      "name": "Đao Trấn Hồn",
+      "mana": 250,
+      "sourceEffect": "Tăng 30% công kích phe ta",
+      "description": "Tăng 30% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Tưởng Hùng",
+          "a": "/assets/hero-hd/1/932.webp",
+          "m": 2,
+          "lk": "than-tien/tuong-hung"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "120.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8830",
+      "name": "Kiếm Thiên Cang",
+      "mana": 250,
+      "sourceEffect": "Tăng 25% công kích phe ta",
+      "description": "Tăng 25% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Hoàng Thiên Tường",
+          "a": "/assets/hero-hd/1/958.webp",
+          "m": 3,
+          "lk": "than-tien/hoang-thien-tuong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "120.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8831",
+      "name": "Túi Tụ Phong Huyền Âm",
+      "mana": 300,
+      "sourceEffect": "Giảm 14% số lính địch",
+      "description": "Giảm 14% số lính địch",
+      "exclusive": [
+        {
+          "t": "Hạm Chi Tiên",
+          "a": "/assets/hero-hd/0/104.webp",
+          "m": 2,
+          "lk": "than-tien/ham-chi-tien"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 300,
+        "Bán được": "120.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8832",
+      "name": "Trạc Mục Châu",
+      "mana": 200,
+      "sourceEffect": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "description": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "exclusive": [
+        {
+          "t": "Thái Vân Tiên Tử",
+          "a": "/assets/hero-hd/0/6.webp",
+          "m": 2,
+          "lk": "than-tien/thai-van-tien-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200,
+        "Bán được": "151.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8833",
+      "name": "Chày Hàng Long",
+      "mana": 250,
+      "sourceEffect": "Tăng 25% công kích phe ta",
+      "description": "Tăng 25% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Kim Tra",
+          "a": "/assets/hero-hd/1/907.webp",
+          "m": 3,
+          "lk": "than-tien/kim-tra"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "120.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8834",
+      "name": "Kiếm Ngô Câu",
+      "mana": 250,
+      "sourceEffect": "Tăng 25% công kích phe ta",
+      "description": "Tăng 25% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Mộc Tra",
+          "a": "/assets/hero-hd/1/122.webp",
+          "m": 3,
+          "lk": "than-tien/moc-tra"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 80,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "120.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8835",
+      "name": "Gậy Vàng Lôi Thần",
+      "mana": 250,
+      "sourceEffect": "Tăng 25% công kích phe ta, hồi 10% số lính phe ta",
+      "description": "Tăng 25% công kích phe ta, hồi 10% số lính phe ta",
+      "exclusive": [
+        {
+          "t": "Lôi Chấn Tử",
+          "a": "/assets/hero-hd/1/115.webp",
+          "m": 2,
+          "lk": "than-tien/loi-chan-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8836",
+      "name": "Bánh Xe Phong Hỏa",
+      "mana": 250,
+      "sourceEffect": "Tăng 20% công kích lính phe ta, giảm 7% toàn bộ lính địch",
+      "description": "Tăng 20% công kích lính phe ta, giảm 7% toàn bộ lính địch",
+      "exclusive": [
+        {
+          "t": "Na Tra",
+          "a": "/assets/hero-hd/1/123.webp",
+          "m": 3,
+          "lk": "than-tien/na-tra"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8837",
+      "name": "Khiếu Thiên Khuyển",
+      "mana": 200,
+      "sourceEffect": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "description": "Cấm thần tiên đối phương thi triển pháp thuật",
+      "exclusive": [
+        {
+          "t": "Dương Tiễn",
+          "a": "/assets/hero-hd/1/137.webp",
+          "m": 3,
+          "lk": "than-tien/duong-tien"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8838",
+      "name": "Thương Phi Lôi",
+      "mana": null,
+      "sourceEffect": "Khi binh lực còn trên 1: hiệp này dù địch đánh bao nhiêu, binh lực không tụt dưới 1.",
+      "description": "Khi binh lực còn trên 1: hiệp này dù địch đánh bao nhiêu, binh lực không tụt dưới 1.",
+      "exclusive": [
+        {
+          "t": "Hoàng Phi Hổ",
+          "a": "/assets/hero-hd/1/109.webp",
+          "m": 3,
+          "lk": "than-tien/hoang-phi-ho"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8839",
+      "name": "Bảo Tháp Phục Yêu",
+      "mana": 250,
+      "sourceEffect": "Giảm 20% số lính địch",
+      "description": "Giảm 20% số lính địch",
+      "exclusive": [
+        {
+          "t": "Lý Tịnh",
+          "a": "/assets/hero-hd/1/116.webp",
+          "m": 1,
+          "lk": "than-tien/ly-tinh"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8840",
+      "name": "Đao Tam Tiêm Lưỡng Nhận",
+      "mana": 250,
+      "sourceEffect": "Tăng 30% công kích phe ta, giảm 7% số lính địch",
+      "description": "Tăng 30% công kích phe ta, giảm 7% số lính địch",
+      "exclusive": [
+        {
+          "t": "Dương Tiễn",
+          "a": "/assets/hero-hd/1/137.webp",
+          "m": 3,
+          "lk": "than-tien/duong-tien"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 250,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8841",
+      "name": "Kim Đấu Hỗn Nguyên",
+      "mana": 500,
+      "sourceEffect": "Nuốt hiệu quả pháp thuật của thần tiên địch và tăng 100% phòng thủ lính phe ta",
+      "description": "Nuốt hiệu quả pháp thuật của thần tiên địch và tăng 100% phòng thủ lính phe ta",
+      "exclusive": [
+        {
+          "t": "Vân Tiêu Tiên Tử",
+          "a": "/assets/hero-hd/0/111.webp",
+          "m": 3,
+          "lk": "than-tien/van-tieu-tien-tu"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 500,
+        "Bán được": "301.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8877",
+      "name": "Điện Thoại Thần Tiên",
+      "mana": 120,
+      "sourceEffect": "Tăng 20% phòng thủ phe ta",
+      "description": "Tăng 20% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 120,
+        "Bán được": "1.500 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8901",
+      "name": "Thần Quang Ngũ Sắc",
+      "mana": 300,
+      "sourceEffect": "Vô hiệu pháp bảo đối phương, giảm 16% số lính địch",
+      "description": "Vô hiệu pháp bảo đối phương, giảm 16% số lính địch",
+      "exclusive": [
+        {
+          "t": "Khổng Tuyên",
+          "a": "/assets/hero-hd/1/227.webp",
+          "m": 3,
+          "lk": "than-tien/khong-tuyen"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 300,
+        "Bán được": "600.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8906",
+      "name": "Cối Xay Số Mệnh",
+      "mana": 1000,
+      "sourceEffect": "Dùng trong trận: khoá tuyệt kỹ bị động Nghịch Thiên Thuật của địch trong hiệp này.",
+      "description": "Dùng trong trận: khoá tuyệt kỹ bị động Nghịch Thiên Thuật của địch trong hiệp này.",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 1000
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8907",
+      "name": "Sức Mạnh Sơn Thần",
+      "mana": 150,
+      "sourceEffect": "Tăng 25% phòng thủ phe ta",
+      "description": "Tăng 25% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 150,
+        "Bán được": "30.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8908",
+      "name": "Cội Nguồn Trường Sinh",
+      "mana": 200,
+      "sourceEffect": "Tăng 15% công kích phe ta, hồi 10% số lính phe ta",
+      "description": "Tăng 15% công kích phe ta, hồi 10% số lính phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200,
+        "Bán được": "30.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8909",
+      "name": "Thiên Mệnh Ngũ Hành",
+      "mana": 200,
+      "sourceEffect": "Nuốt hiệu quả pháp bảo địch, giảm 12% số lính địch",
+      "description": "Nuốt hiệu quả pháp bảo địch, giảm 12% số lính địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 1,
+        "Pháp lực tiêu hao": 200,
+        "Bán được": "30.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8958",
+      "name": "Linh Chùy Chiến Thần",
+      "mana": 1000,
+      "sourceEffect": "Tăng 30% công kích phe ta, tăng 30% phòng thủ phe ta",
+      "description": "Tăng 30% công kích phe ta, tăng 30% phòng thủ phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 101,
+        "Pháp lực tiêu hao": 1000,
+        "Bán được": "5.000.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8959",
+      "name": "Thiên Kiếm Diệt Thần",
+      "mana": 1000,
+      "sourceEffect": "Giảm 25% số lính địch, giảm 25% công kích địch",
+      "description": "Giảm 25% số lính địch, giảm 25% công kích địch",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 101,
+        "Pháp lực tiêu hao": 1000,
+        "Bán được": "5.000.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "8960",
+      "name": "Pháp Trần Khô Mộc",
+      "mana": 1000,
+      "sourceEffect": "Tăng 25% phòng thủ phe ta, hồi 25% số lính phe ta",
+      "description": "Tăng 25% phòng thủ phe ta, hồi 25% số lính phe ta",
+      "exclusive": [],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 101,
+        "Pháp lực tiêu hao": 1000,
+        "Bán được": "5.000.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "9035",
+      "name": "Đại Thiên Bảo Nguyệt",
+      "mana": 300,
+      "sourceEffect": "Vô hiệu pháp bảo đối phương, tăng 50% công kích phe ta",
+      "description": "Vô hiệu pháp bảo đối phương, tăng 50% công kích phe ta",
+      "exclusive": [
+        {
+          "t": "Lê Sơn Lão Mẫu",
+          "a": "/assets/hero-hd/0/803.webp",
+          "m": 4,
+          "lk": "than-tien/le-son-lao-mau"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 300,
+        "Bán được": "500.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "9037",
+      "name": "Cửu Xỉ Đinh Ba",
+      "mana": 300,
+      "sourceEffect": "Vô hiệu pháp bảo đối phương, tăng 50% phòng thủ phe ta",
+      "description": "Vô hiệu pháp bảo đối phương, tăng 50% phòng thủ phe ta",
+      "exclusive": [
+        {
+          "t": "Thiên Bồng Nguyên Soái",
+          "a": "/assets/hero-hd/1/802.webp",
+          "m": 4,
+          "lk": "than-tien/thien-bong-nguyen-soai"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 300,
+        "Bán được": "500.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    },
+    {
+      "id": "9039",
+      "name": "Gậy Cưu",
+      "mana": 300,
+      "sourceEffect": "Vô hiệu pháp bảo đối phương, giảm 25% số lính địch",
+      "description": "Vô hiệu pháp bảo đối phương, giảm 25% số lính địch",
+      "exclusive": [
+        {
+          "t": "Nam Cực Tiên Ông",
+          "a": "/assets/hero-hd/1/801.webp",
+          "m": 4,
+          "lk": "than-tien/nam-cuc-tien-ong"
+        }
+      ],
+      "requirements": {
+        "Phẩm chất": "Lục",
+        "Nghề dùng": "Mọi nghề",
+        "Cấp cần": 10,
+        "Pháp lực tiêu hao": 300,
+        "Bán được": "500.000 vàng"
+      },
+      "status": "SOURCE_INVENTORIED_NOT_EXECUTION_VERIFIED"
+    }
+  ],
+  "counts": {
+    "total": 151,
+    "mana": 148,
+    "effect": 151,
+    "exclusive": 65
+  },
+  "armySkillEvidence": [
+    "  const skillLevel=(a,name)=>Math.min(50,Math.max(0,Number(a.combatSkills?.[name]?.level??(a.activeCombatSkill===name?a.activeCombatSkillLevel:0))||0));",
+    "    const lv=skillLevel(a,name);if(!lv)continue;let attack=1,defense=1;",
+    "    if(name==='Truy kích'&&enemy<enemyBase*.75)attack+=Math.min(.40,.04+lv*.008);",
+    "    if(name==='Tử chiến'&&own<base*.35)attack+=Math.min(.50,.06+lv*.012);",
+    "    if(name==='Mưu lược'){attack+=lv*.004;defense-=lv*.003;}",
+    "    if(name==='Né chiêu'&&random()<Math.min(.30,.04+lv*.006))defense=.35;",
+    "   if(divine>=5&&round===1){totalDefense*=a.occupation==='Giáp sĩ'?.88:.92;log('divineSkill',i,{name:'Hộ Thần',level:5,evidence:'SIMULATED_LOCAL_POLICY'});}",
+    "   if(divine>=10&&round===1){totalAttack*=a.occupation==='Đạo sĩ'?1.12:1.08;log('divineSkill',i,{name:'Thần Uy',level:10,evidence:'SIMULATED_LOCAL_POLICY'});}",
+    "   if(divine>=15&&round===3){const restored=Math.min(a.maxMana-a.mana,Math.floor(a.maxMana*(a.occupation==='Đạo sĩ'?.08:.05)));a.mana+=restored;prep.sides[i].mana=a.mana;log('divineSkill',i,{name:'Hồi Nguyên',level:15,mana:restored,evidence:'SIMULATED_LOCAL_POLICY'});}",
+    "   if(divine>=20&&own<base*.35){totalAttack*=a.occupation==='Giáp sĩ'?1.12:1.08;log('divineSkill',i,{name:'Phong Thần Quyết',level:20,evidence:'SIMULATED_LOCAL_POLICY'});}",
+    "   const name=n>0?'Ban phúc':'Trùng sinh',lv=skillLevel(a,name);if(!lv)continue;"
+  ],
+  "heroRuleEvidence": [
+    "export const HERO_RULES=Object.freeze({levelCap:300,ownedCap:100,deployedCap:6,ascensionGates:Object.freeze([80,120,160,200,250]),rebirthCap:5,divineCap:20,skillCap:50});"
+  ],
+  "limitations": "Inventory only; no semantic compilation or consumer coverage verified."
+}
