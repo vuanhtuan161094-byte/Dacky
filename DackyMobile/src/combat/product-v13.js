@@ -1,3 +1,5 @@
+import { d04Gear } from '../d04-runtime.js';
+import { D04_ENHANCEMENT,D04_STARS } from '../d04-runtime-data.js';
 import { d08Hero,towerRow } from '../d08-content-runtime.js';
 import {HERO_RULES,heroIdentity,ascensionCount,recordHeroLevel,rosterCapacity,deploymentCapacity} from '../hero-rules-d01.js';
 import {territoryCombatNode,settleTerritory} from '../territory-r5.js';
@@ -36,10 +38,26 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   return p;
  }
  function gearBonus(save,slot){const id=save.equipment?.[slot],item=byItem.get(id);if(!item||(save.combatDurability?.[id]??100)<=0)return 0;const key=slot==='weapon'?['công','dũng']:['phòng','thể'];const sourced=(item.mobileStats??[]).filter(r=>key.some(k=>String(r[0]).toLowerCase().includes(k))).reduce((n,r)=>n+(Number(String(r[1]).replace(/[^0-9.]/g,''))||0),0),base=clamp(Math.max(Number(item.bonus)||0,sourced),0,300),upgrade=save.gearEnhancements?.[id];return clamp(base*(1+(upgrade?.rank||0)*.02+(upgrade?.stars||0)*.03),0,300);}
+ // D04 exact-ID base attributes; no slot-based estimate for an approved record.
+ function exactGearStats(save){
+  const out={physical:0,arcane:0,vitality:0,attack:0,defense:0},seen=new Set();
+  const targets={'hero.dungVu.flat':'physical','hero.daoPhap.flat':'arcane','hero.theLuc.flat':'vitality','personal.physicalAttack.flat':'attack','personal.defense.flat':'defense'};
+  for(const id of Object.values(save.equipment??{})){
+   if(!id||seen.has(id)||(save.combatDurability?.[id]??100)<=0)continue;
+   seen.add(id);
+   const item=byItem.get(id),row=d04Gear(item?.mobileSourceId);
+   if(!row||save.level<row.sourceLevel)continue;
+   const up=save.gearEnhancements?.[id],local=row.local;
+   // Mount enhancement/stars affect movement only, not personal attributes.
+   const scale=row.slot==='Ngựa'?1:1+clamp(Math.floor(Number(up?.rank)||0),0,local.enhancementCap)*D04_ENHANCEMENT.baseStatBonusPerLevel+clamp(Math.floor(Number(up?.stars)||0),0,local.starCap)*D04_STARS.baseStatBonusPerStar;
+   for(const stat of row.sourceStats??[]){const key=targets[stat.target];if(key&&stat.unit==='flat'&&Number.isFinite(stat.value))out[key]+=stat.value*scale;}
+  }
+  return out;
+ }
  function duelStats(p,save,state=null,tower=false){
   const now=state?.lastTickAt??0,flat=key=>state?itemBuff(state,key,now):0;
-  const matrix=matrixStats(save,ITEMS),retained=save.ascended?save.ascensionRetained??{}:{},identity=heroIdentity(p,byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality),potential=save.potential??{};
-  const stats=createSourceDuelHero({...p,...(save.ascended?{baseLevel:1}:{}),growthCoefficient:identity.coefficient,ascensionCount:ascensionCount(save),root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:Math.max(retained.physical??0,p.physical)+flat('heroFlatPhysical')+matrix.physical+(potential.physical??0),arcane:Math.max(retained.arcane??0,p.arcane)+flat('heroFlatArcane')+matrix.arcane+(potential.arcane??0),strategy:Math.max(retained.strategy??0,p.strategy)+flat('heroFlatStrategy')+matrix.strategy+(potential.strategy??0),vitality:p.vitality+(potential.vitality??0),spirit:p.spirit+(potential.spirit??0)},{level:save.level}).stats;
+  const gear=exactGearStats(save),matrix=matrixStats(save,ITEMS),retained=save.ascended?save.ascensionRetained??{}:{},identity=heroIdentity(p,byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality),potential=save.potential??{};
+  const stats=createSourceDuelHero({...p,...(save.ascended?{baseLevel:1}:{}),growthCoefficient:identity.coefficient,ascensionCount:ascensionCount(save),root:p.root+(save.rootBonus??0)+(save.sourceRootBonus??0)+Object.values(save.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0),physical:Math.max(retained.physical??0,p.physical)+flat('heroFlatPhysical')+matrix.physical+(potential.physical??0)+gear.physical,arcane:Math.max(retained.arcane??0,p.arcane)+flat('heroFlatArcane')+matrix.arcane+(potential.arcane??0)+gear.arcane,strategy:Math.max(retained.strategy??0,p.strategy)+flat('heroFlatStrategy')+matrix.strategy+(potential.strategy??0),vitality:p.vitality+(potential.vitality??0)+gear.vitality,spirit:p.spirit+(potential.spirit??0)},{level:save.level}).stats;
   if(state){
    const partyGems=new Set(state.heroes.filter(hero=>hero.assigned).flatMap(hero=>Object.values(hero.equipment??{}).filter(id=>id&&(hero.combatDurability?.[id]??100)>0).flatMap(id=>hero.gearEnhancements?.[id]?.gems??[]).map(gemId=>String(byItem.get(gemId)?.mobileSourceId??''))));
    if(partyGems.has('7671'))stats.attack=Math.round((stats.attack+100)*1.08);
@@ -56,8 +74,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   // scale. Apply a capped, state-local combat-stat bridge; never alter the shared
   // Combat Engine's source artifact operations.
   if(artifactStars){const scale=1+artifactStars*.02;for(const key of ['attack','magic','defense','resistance'])stats[key]=Math.round(stats[key]*scale);}
-  const weapon=gearBonus(save,'weapon')+gearBonus(save,'relic')+gearBonus(save,'relic2'),armor=['armor','helmet','belt','boots','gloves','mount'].reduce((n,k)=>n+gearBonus(save,k),0),mastery=1+clamp(Number(save.skillLevel)||1,1,10)*.025+clamp(Number(save.affinity)||0,0,100)*.001,activeSets=equipmentSets(save).filter(s=>!isHoanHi(s.name)).reduce((n,s)=>n+s.active.length,0),setScale=1+Math.min(.20,activeSets*.03);
-  const out={...stats,attack:Math.round((stats.attack+weapon+(save.potential?.attack??0))*mastery*setScale),magic:Math.round((stats.magic+weapon*.4+(save.potential?.magic??0))*mastery*setScale),defense:Math.round((stats.defense+armor+(save.potential?.defense??0))*setScale),resistance:stats.resistance+Math.round(armor*.6)};
+  const legacyGear=slot=>d04Gear(byItem.get(save.equipment?.[slot])?.mobileSourceId)?0:gearBonus(save,slot),weapon=legacyGear('weapon')+legacyGear('relic')+legacyGear('relic2'),armor=['armor','helmet','belt','boots','gloves','mount'].reduce((n,k)=>n+legacyGear(k),0),mastery=1+clamp(Number(save.skillLevel)||1,1,10)*.025+clamp(Number(save.affinity)||0,0,100)*.001,activeSets=equipmentSets(save).filter(s=>!isHoanHi(s.name)).reduce((n,s)=>n+s.active.length,0),setScale=1+Math.min(.20,activeSets*.03);
+  const out={...stats,attack:Math.round((stats.attack+gear.attack+weapon+(save.potential?.attack??0))*mastery*setScale),magic:Math.round((stats.magic+weapon*.4+(save.potential?.magic??0))*mastery*setScale),defense:Math.round((stats.defense+gear.defense+armor+(save.potential?.defense??0))*setScale),resistance:stats.resistance+Math.round(armor*.6)};
   if(state){const c=collectionBonus(state),t=titleBonus(state),ht=heroTitleBonus(save,state.lastTickAt??0);out.attack+=c.attack+t.attack+ht.attack;out.magic+=c.magic+t.magic+ht.magic;out.defense+=c.defense+t.defense+ht.defense;}
   if(save.deified){const scale=1+.03*(save.divineLevel||1);for(const k of ['attack','magic','defense','resistance','maxHp','maxMana'])out[k]=Math.round(out[k]*scale);}
   const book=tower&&itemUseRule(bySourceItem.get(String(save.towerBookSourceId||'')))?.towerEffects;
