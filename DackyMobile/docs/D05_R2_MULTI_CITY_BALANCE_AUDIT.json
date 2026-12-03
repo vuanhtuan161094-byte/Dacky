@@ -2,8 +2,8 @@
   "status": "PARTIAL_DESIGN_STRESS_TEST",
   "assumptions": [
     "Conditional satellite access at existing citadel slot gates; new city gets citadel 1 and 40 civilians, zero NPC inventory. No D06 conquest or route proof.",
-    "Existing R1 starter snapshot, assumed hero/official milestones. Production session hours, full 24h wages/upkeep; productive offline time conservative, no replay credit.",
-    "24h salary/food reserve plus next construction reserve; optional budget allocator, no compulsory automation. Up to 35% discretionary capital gold earmarked for gear; not actual upgrades.",
+    "Existing R1 starter snapshot, assumed hero/official milestones. Production for a single session plus up to 8h contiguous absence; full 24h wages/upkeep. No repeated credit on inactive days.",
+    "24h salary/food reserve plus next construction reserve; recruitment preserves max(200, 0.5 x actual workforce demand) civilians, not a fixed fraction of housing cap. Optional budget allocator, no compulsory automation. 10% discretionary capital gold earmarked for gear until half the eligible recruitment target, then 35%; not actual upgrades.",
     "Trade uses existing rates/fees and local market volume; no Xu conversion. Convoy sensitivity 6h, food 1% cargo, actual troop load of up to 100 local 1000 troops; escort and route risks not runtime-verified, no loss model. No instant intercity ledger transfers.",
     "Tax 20%, morale fixed 82 at neutral drift; Dưỡng Dân applied at government 5, one national policy; local specialization where eligible. No governor bonus without actual hero stat.",
     "Strict unknown troop gates remain held. No combat casualties, replacement cost excluded, no battlefield receipt verification; 365-day fleet targets are stress demand, not mandatory progression.",
@@ -29,20 +29,20 @@
               "id": 0,
               "role": "neutral",
               "level": 5,
-              "population": 1408,
+              "population": 1400,
               "capacity": 9528,
-              "army": 18,
+              "army": 500,
               "balances": {
-                "food": 31450,
+                "food": 31446,
                 "timber": 24006,
                 "stone": 24006,
                 "iron": 24006,
-                "gold": 15599
+                "gold": 19723
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 500,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -53,9 +53,9 @@
             "1002": 200,
             "1003": 0
           },
-          "gearGold": 114333,
-          "gearGap": 330147,
-          "pityGoldGap": 330147,
+          "gearGold": 95386,
+          "gearGap": 349094,
+          "pityGoldGap": 349094,
           "xuEarn": 1800,
           "xuSpend": 0,
           "xuBalance": 1800,
@@ -70,11 +70,11 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 10915,
-            "timber": 69873,
-            "stone": 95760,
-            "iron": 107532,
-            "gold": 42257
+            "food": 89491,
+            "timber": 168842,
+            "stone": 160837,
+            "iron": 169070,
+            "gold": 42352
           }
         },
         {
@@ -86,21 +86,21 @@
               "id": 0,
               "role": "neutral",
               "level": 10,
-              "population": 9249,
+              "population": 10376,
               "capacity": 36996,
-              "army": 3573,
+              "army": 3600,
               "balances": {
-                "food": 193665,
-                "timber": 141571,
+                "food": 203485,
+                "timber": 141931,
                 "stone": 141931,
-                "iron": 141526,
-                "gold": 92150
+                "iron": 141931,
+                "gold": 119751
               }
             }
           ],
           "army": {
             "1000": 2100,
-            "1001": 1473,
+            "1001": 1500,
             "1002": 0,
             "1003": 0
           },
@@ -110,9 +110,9 @@
             "1002": 1500,
             "1003": 900
           },
-          "gearGold": 2393202,
-          "gearGap": 952509,
-          "pityGoldGap": 3493878,
+          "gearGold": 1725796,
+          "gearGap": 1619915,
+          "pityGoldGap": 4161284,
           "xuEarn": 5400,
           "xuSpend": 1368,
           "xuBalance": 4032,
@@ -133,11 +133,11 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 49144,
-            "timber": 1368833,
-            "stone": 2487082,
-            "iron": 2632153,
-            "gold": 1457051
+            "food": 1417374,
+            "timber": 2803917,
+            "stone": 2844387,
+            "iron": 3069105,
+            "gold": 877222
           }
         },
         {
@@ -149,15 +149,15 @@
               "id": 0,
               "role": "neutral",
               "level": 18,
-              "population": 85594,
+              "population": 113635,
               "capacity": 139712,
               "army": 9900,
               "balances": {
-                "food": 1158455,
+                "food": 1159985,
                 "timber": 799859,
                 "stone": 799859,
                 "iron": 799859,
-                "gold": 799089
+                "gold": 799773
               }
             }
           ],
@@ -199,11 +199,11 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 14744413,
-            "timber": 19635765,
-            "stone": 22139913,
-            "iron": 22896457,
-            "gold": 17700800
+            "food": 27777206,
+            "timber": 31423347,
+            "stone": 30858514,
+            "iron": 32139785,
+            "gold": 27334762
           }
         },
         {
@@ -215,15 +215,15 @@
               "id": 0,
               "role": "neutral",
               "level": 30,
-              "population": 310770,
+              "population": 313163,
               "capacity": 313245,
               "army": 30000,
               "balances": {
-                "food": 3127447,
+                "food": 3132228,
                 "timber": 2156788,
                 "stone": 2156788,
                 "iron": 2156788,
-                "gold": 2154885
+                "gold": 2156577
               }
             }
           ],
@@ -267,25 +267,24 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 143838177,
-            "timber": 152564616,
-            "stone": 148704010,
-            "iron": 151038248,
-            "gold": 166642392
+            "food": 262381638,
+            "timber": 242731989,
+            "stone": 235899788,
+            "iron": 244268002,
+            "gold": 285424492
           }
         }
       ],
       "checks": {
         "negative": 0,
-        "cargoMismatch": 0,
         "quota": 0,
-        "resourceResidual": 0.00001522991806268692,
+        "resourceResidual": 0.00001626182347536087,
         "populationResidual": 1.7462298274040222e-10
       },
       "blockedTrainingAttempts": {
-        "1001": 582,
-        "1002": 5322,
-        "1003": 4842
+        "1001": 521,
+        "1002": 5374,
+        "1003": 4961
       },
       "ledger": {
         "initial": {
@@ -296,18 +295,18 @@
           "gold": 950
         },
         "production": {
-          "food": 223546857.38036895,
-          "timber": 190423840.77697358,
-          "stone": 177836046.44452524,
-          "iron": 179381609.351436,
-          "gold": 204421494.69901472
+          "food": 331165232.2977588,
+          "timber": 281586396.25742954,
+          "stone": 263100387.161331,
+          "iron": 265386715.45371887,
+          "gold": 331944930.95180017
         },
         "overflow": {
-          "food": 143838177.07569668,
-          "timber": 152564616.97696793,
-          "stone": 148704010.6445327,
-          "iron": 151038248.55143657,
-          "gold": 166642392.39901346
+          "food": 262381638.91183758,
+          "timber": 242731989.45743018,
+          "stone": 235899788.36133933,
+          "iron": 244268002.65371862,
+          "gold": 285424492.65180016
         },
         "build": {
           "food": 26973728,
@@ -338,7 +337,7 @@
           "gold": 1199772.0000000002
         },
         "upkeep": {
-          "food": 2933490.0109375017,
+          "food": 3120182.8421875,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -356,13 +355,13 @@
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 29544555
+          "gold": 20804911
         },
         "tradeOut": {
-          "food": 44070815,
-          "timber": 5146710,
-          "stone": 7460095,
-          "iron": 13147189,
+          "food": 32954254,
+          "timber": 6141893,
+          "stone": 5528658,
+          "iron": 5922541,
           "gold": 0
         },
         "transportCost": {
@@ -393,20 +392,20 @@
               "id": 0,
               "role": "neutral",
               "level": 5,
-              "population": 1408,
+              "population": 1400,
               "capacity": 9528,
-              "army": 18,
+              "army": 500,
               "balances": {
-                "food": 31450,
+                "food": 31446,
                 "timber": 24006,
                 "stone": 24006,
                 "iron": 24006,
-                "gold": 15599
+                "gold": 19723
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 500,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -417,9 +416,9 @@
             "1002": 200,
             "1003": 0
           },
-          "gearGold": 114333,
-          "gearGap": 330147,
-          "pityGoldGap": 330147,
+          "gearGold": 95386,
+          "gearGap": 349094,
+          "pityGoldGap": 349094,
           "xuEarn": 1800,
           "xuSpend": 0,
           "xuBalance": 1800,
@@ -434,11 +433,11 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 10915,
-            "timber": 69873,
-            "stone": 95760,
-            "iron": 107532,
-            "gold": 42257
+            "food": 89491,
+            "timber": 168842,
+            "stone": 160837,
+            "iron": 169070,
+            "gold": 42352
           }
         },
         {
@@ -450,26 +449,26 @@
               "id": 0,
               "role": "neutral",
               "level": 10,
-              "population": 9569,
+              "population": 12405,
               "capacity": 36996,
-              "army": 3414,
+              "army": 3208,
               "balances": {
-                "food": 199763,
+                "food": 203495,
                 "timber": 141931,
                 "stone": 141931,
                 "iron": 141931,
-                "gold": 92244
+                "gold": 121642
               }
             },
             {
               "id": 1,
               "role": "agriculture",
               "level": 5,
-              "population": 3007,
+              "population": 4631,
               "capacity": 11584,
-              "army": 186,
+              "army": 392,
               "balances": {
-                "food": 50460,
+                "food": 50494,
                 "timber": 36144,
                 "stone": 36144,
                 "iron": 36144,
@@ -489,9 +488,9 @@
             "1002": 1500,
             "1003": 900
           },
-          "gearGold": 2393302,
-          "gearGap": 952409,
-          "pityGoldGap": 3493778,
+          "gearGold": 1922092,
+          "gearGap": 1423619,
+          "pityGoldGap": 3964988,
           "xuEarn": 5400,
           "xuSpend": 1368,
           "xuBalance": 4032,
@@ -510,13 +509,13 @@
           "wageDebt": 0,
           "wageWrittenOff": 0,
           "foodShortCityHours": 0,
-          "convoys": 0,
+          "convoys": 87,
           "overflow": {
-            "food": 588661,
-            "timber": 1779586,
-            "stone": 2860570,
-            "iron": 3096097,
-            "gold": 1768893
+            "food": 2462347,
+            "timber": 3687592,
+            "stone": 3682781,
+            "iron": 4070789,
+            "gold": 1595933
           }
         },
         {
@@ -528,26 +527,26 @@
               "id": 0,
               "role": "neutral",
               "level": 18,
-              "population": 86550,
+              "population": 123652,
               "capacity": 139712,
-              "army": 9261,
+              "army": 7385,
               "balances": {
-                "food": 1158554,
+                "food": 1160031,
                 "timber": 799859,
                 "stone": 799859,
                 "iron": 799859,
-                "gold": 799089
+                "gold": 799773
               }
             },
             {
               "id": 1,
               "role": "agriculture",
               "level": 13,
-              "population": 48156,
+              "population": 67915,
               "capacity": 78025,
-              "army": 639,
+              "army": 2515,
               "balances": {
-                "food": 396622,
+                "food": 396674,
                 "timber": 407103,
                 "stone": 407103,
                 "iron": 407103,
@@ -558,7 +557,7 @@
               "id": 2,
               "role": "industry",
               "level": 13,
-              "population": 15034,
+              "population": 39331,
               "capacity": 78025,
               "army": 0,
               "balances": {
@@ -573,7 +572,7 @@
               "id": 3,
               "role": "military",
               "level": 13,
-              "population": 10485,
+              "population": 29847,
               "capacity": 78025,
               "army": 0,
               "balances": {
@@ -621,13 +620,13 @@
           "wageDebt": 0,
           "wageWrittenOff": 0,
           "foodShortCityHours": 0,
-          "convoys": 91,
+          "convoys": 186,
           "overflow": {
-            "food": 36446961,
-            "timber": 37101244,
-            "stone": 39450619,
-            "iron": 40785172,
-            "gold": 27820244
+            "food": 76303747,
+            "timber": 70547977,
+            "stone": 70071384,
+            "iron": 73181768,
+            "gold": 59014292
           }
         },
         {
@@ -639,26 +638,26 @@
               "id": 0,
               "role": "neutral",
               "level": 30,
-              "population": 311263,
+              "population": 313183,
               "capacity": 313245,
-              "army": 19761,
+              "army": 11885,
               "balances": {
-                "food": 3129291,
+                "food": 3132588,
                 "timber": 2156788,
                 "stone": 2156788,
                 "iron": 2156788,
-                "gold": 2154885
+                "gold": 2156577
               }
             },
             {
               "id": 1,
               "role": "agriculture",
               "level": 25,
-              "population": 160453,
+              "population": 161431,
               "capacity": 161455,
-              "army": 10239,
+              "army": 6515,
               "balances": {
-                "food": 1851414,
+                "food": 1853132,
                 "timber": 1278117,
                 "stone": 1278117,
                 "iron": 1278117,
@@ -669,11 +668,11 @@
               "id": 2,
               "role": "industry",
               "level": 25,
-              "population": 159448,
+              "population": 161413,
               "capacity": 161455,
-              "army": 0,
+              "army": 4000,
               "balances": {
-                "food": 1853258,
+                "food": 1853178,
                 "timber": 1278117,
                 "stone": 1278117,
                 "iron": 1278117,
@@ -684,11 +683,11 @@
               "id": 3,
               "role": "military",
               "level": 25,
-              "population": 158833,
+              "population": 161384,
               "capacity": 161455,
-              "army": 0,
+              "army": 7600,
               "balances": {
-                "food": 1853258,
+                "food": 1853096,
                 "timber": 1278117,
                 "stone": 1278117,
                 "iron": 1278117,
@@ -699,7 +698,7 @@
               "id": 4,
               "role": "trade",
               "level": 25,
-              "population": 126437,
+              "population": 158892,
               "capacity": 161455,
               "army": 0,
               "balances": {
@@ -714,7 +713,7 @@
               "id": 5,
               "role": "immortal",
               "level": 25,
-              "population": 104921,
+              "population": 156517,
               "capacity": 161455,
               "army": 0,
               "balances": {
@@ -764,27 +763,26 @@
           "wageDebt": 0,
           "wageWrittenOff": 0,
           "foodShortCityHours": 0,
-          "convoys": 245,
+          "convoys": 712,
           "overflow": {
-            "food": 491824249,
-            "timber": 438225362,
-            "stone": 429753678,
-            "iron": 444211297,
-            "gold": 517306089
+            "food": 865420973,
+            "timber": 740261688,
+            "stone": 722547591,
+            "iron": 749694706,
+            "gold": 949901439
           }
         }
       ],
       "checks": {
         "negative": 0,
-        "cargoMismatch": 0,
         "quota": 0,
-        "resourceResidual": 0.00007425621151924133,
-        "populationResidual": 1.3969838619232178e-9
+        "resourceResidual": 0.0001180153340101242,
+        "populationResidual": 3.958120942115784e-9
       },
       "blockedTrainingAttempts": {
-        "1001": 790,
-        "1002": 24571,
-        "1003": 24091
+        "1001": 667,
+        "1002": 25807,
+        "1003": 25394
       },
       "ledger": {
         "initial": {
@@ -795,18 +793,18 @@
           "gold": 950
         },
         "production": {
-          "food": 638032092.7016078,
-          "timber": 539384422.5010207,
-          "stone": 511425000.4671008,
-          "iron": 517878891.60723484,
-          "gold": 569550083.0451555
+          "food": 1000331737.5001668,
+          "timber": 843224176.0642416,
+          "stone": 800075744.1956125,
+          "iron": 811259319.6742071,
+          "gold": 1014494829.7961181
         },
         "overflow": {
-          "food": 491824249.31098837,
-          "timber": 438225362.7010949,
-          "stone": 429753678.6670509,
-          "iron": 444211297.80726475,
-          "gold": 517306089.7451397
+          "food": 865420973.0080973,
+          "timber": 740261688.2643207,
+          "stone": 722547591.3956183,
+          "iron": 749694706.8741658,
+          "gold": 949901439.4961036
         },
         "build": {
           "food": 83077185,
@@ -837,7 +835,7 @@
           "gold": 1199772.0000000002
         },
         "upkeep": {
-          "food": 2957217.096875,
+          "food": 3174641.6515625,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -855,17 +853,17 @@
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 44515853
+          "gold": 32154229
         },
         "tradeOut": {
-          "food": 45151576,
-          "timber": 5214852,
-          "stone": 17275870,
-          "iron": 30807722,
+          "food": 33645908,
+          "timber": 7018280,
+          "stone": 13132701,
+          "iron": 18704741,
           "gold": 0
         },
         "transportCost": {
-          "food": 24926,
+          "food": 11317,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -892,20 +890,20 @@
               "id": 0,
               "role": "neutral",
               "level": 5,
-              "population": 727,
+              "population": 549,
               "capacity": 9528,
-              "army": 18,
+              "army": 500,
               "balances": {
-                "food": 17748,
-                "timber": 13769,
-                "stone": 869,
-                "iron": 14519,
-                "gold": 5956
+                "food": 31419,
+                "timber": 24006,
+                "stone": 24006,
+                "iron": 24006,
+                "gold": 6468
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 500,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -916,9 +914,9 @@
             "1002": 200,
             "1003": 0
           },
-          "gearGold": 12619,
-          "gearGap": 431861,
-          "pityGoldGap": 431861,
+          "gearGold": 6488,
+          "gearGap": 437992,
+          "pityGoldGap": 437992,
           "xuEarn": 858,
           "xuSpend": 0,
           "xuBalance": 858,
@@ -933,10 +931,10 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 0,
-            "timber": 0,
-            "stone": 0,
-            "iron": 0,
+            "food": 5455,
+            "timber": 15287,
+            "stone": 11764,
+            "iron": 13544,
             "gold": 0
           }
         },
@@ -949,21 +947,21 @@
               "id": 0,
               "role": "neutral",
               "level": 10,
-              "population": 4923,
+              "population": 1466,
               "capacity": 36996,
-              "army": 18,
+              "army": 3540,
               "balances": {
-                "food": 180584,
-                "timber": 132856,
+                "food": 201634,
+                "timber": 141931,
                 "stone": 141931,
                 "iron": 141931,
-                "gold": 91026
+                "gold": 39787
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 2100,
+            "1001": 1440,
             "1002": 0,
             "1003": 0
           },
@@ -973,9 +971,9 @@
             "1002": 1500,
             "1003": 900
           },
-          "gearGold": 787366,
-          "gearGap": 2558345,
-          "pityGoldGap": 5099714,
+          "gearGold": 439363,
+          "gearGap": 2906348,
+          "pityGoldGap": 5447717,
           "xuEarn": 2535,
           "xuSpend": 1368,
           "xuBalance": 1167,
@@ -996,11 +994,11 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 0,
-            "timber": 9423,
-            "stone": 462315,
-            "iron": 567855,
-            "gold": 116557
+            "food": 134036,
+            "timber": 718262,
+            "stone": 778527,
+            "iron": 788489,
+            "gold": 0
           }
         },
         {
@@ -1012,21 +1010,21 @@
               "id": 0,
               "role": "neutral",
               "level": 18,
-              "population": 34214,
+              "population": 24769,
               "capacity": 139712,
-              "army": 18,
+              "army": 9900,
               "balances": {
-                "food": 1011353,
+                "food": 1159220,
                 "timber": 799859,
                 "stone": 799859,
                 "iron": 799859,
-                "gold": 519545
+                "gold": 638301
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 5400,
+            "1001": 4500,
             "1002": 0,
             "1003": 0
           },
@@ -1036,9 +1034,9 @@
             "1002": 4500,
             "1003": 3600
           },
-          "gearGold": 11063662,
-          "gearGap": 649561,
-          "pityGoldGap": 14507588,
+          "gearGold": 7985651,
+          "gearGap": 3727572,
+          "pityGoldGap": 17585599,
           "xuEarn": 5070,
           "xuSpend": 5064,
           "xuBalance": 6,
@@ -1062,11 +1060,11 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 0,
-            "timber": 1840215,
-            "stone": 6387774,
-            "iron": 6840888,
-            "gold": 2003470
+            "food": 1077633,
+            "timber": 7477984,
+            "stone": 8824629,
+            "iron": 9278704,
+            "gold": 1921053
           }
         },
         {
@@ -1078,15 +1076,15 @@
               "id": 0,
               "role": "neutral",
               "level": 30,
-              "population": 207858,
+              "population": 273397,
               "capacity": 313245,
               "army": 30000,
               "balances": {
-                "food": 3125056,
+                "food": 3129837,
                 "timber": 2156788,
                 "stone": 2156788,
                 "iron": 2156788,
-                "gold": 2154039
+                "gold": 2155731
               }
             }
           ],
@@ -1129,25 +1127,24 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 36034593,
-            "timber": 51174276,
-            "stone": 57741556,
-            "iron": 58547835,
-            "gold": 32804794
+            "food": 76402918,
+            "timber": 97979127,
+            "stone": 97474241,
+            "iron": 100649805,
+            "gold": 67942078
           }
         }
       ],
       "checks": {
         "negative": 0,
-        "cargoMismatch": 0,
         "quota": 0,
-        "resourceResidual": 0.0000025955960154533386,
-        "populationResidual": 5.820766091346741e-11
+        "resourceResidual": 0.000004041474312543869,
+        "populationResidual": 1.7462298274040222e-10
       },
       "blockedTrainingAttempts": {
-        "1001": 403,
-        "1002": 2864,
-        "1003": 2600
+        "1001": 320,
+        "1002": 2361,
+        "1003": 2158
       },
       "ledger": {
         "initial": {
@@ -1158,18 +1155,18 @@
           "gold": 950
         },
         "production": {
-          "food": 109891895.00780311,
-          "timber": 94672081.57318406,
-          "stone": 88033894.10119203,
-          "iron": 88434570.87449506,
-          "gold": 68428991.62067355
+          "food": 159157586.96895805,
+          "timber": 136042257.58728886,
+          "stone": 126855472.6764865,
+          "iron": 127582705.38524263,
+          "gold": 105186010.61244866
         },
         "overflow": {
-          "food": 36034593.732800506,
-          "timber": 51174276.77318665,
-          "stone": 57741556.30119033,
-          "iron": 58547835.07449643,
-          "gold": 32804794.320672806
+          "food": 76402918.16114834,
+          "timber": 97979127.7872929,
+          "stone": 97474241.87648514,
+          "iron": 100649805.58524373,
+          "gold": 67942078.31244768
         },
         "build": {
           "food": 26973728,
@@ -1200,7 +1197,7 @@
           "gold": 1199772.0000000002
         },
         "upkeep": {
-          "food": 1645965.606250002,
+          "food": 2907364.8890624945,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -1218,13 +1215,13 @@
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 31698614
+          "gold": 30080571
         },
         "tradeOut": {
-          "food": 39509351,
-          "timber": 10785291,
-          "stone": 8620397,
-          "iron": 14690564,
+          "food": 47140538,
+          "timber": 5350616,
+          "stone": 7709290,
+          "iron": 11736728,
           "gold": 0
         },
         "transportCost": {
@@ -1255,20 +1252,20 @@
               "id": 0,
               "role": "neutral",
               "level": 5,
-              "population": 727,
+              "population": 549,
               "capacity": 9528,
-              "army": 18,
+              "army": 500,
               "balances": {
-                "food": 17748,
-                "timber": 13769,
-                "stone": 869,
-                "iron": 14519,
-                "gold": 5956
+                "food": 31419,
+                "timber": 24006,
+                "stone": 24006,
+                "iron": 24006,
+                "gold": 6468
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 500,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -1279,9 +1276,9 @@
             "1002": 200,
             "1003": 0
           },
-          "gearGold": 12619,
-          "gearGap": 431861,
-          "pityGoldGap": 431861,
+          "gearGold": 6488,
+          "gearGap": 437992,
+          "pityGoldGap": 437992,
           "xuEarn": 858,
           "xuSpend": 0,
           "xuBalance": 858,
@@ -1296,10 +1293,10 @@
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
-            "food": 0,
-            "timber": 0,
-            "stone": 0,
-            "iron": 0,
+            "food": 5455,
+            "timber": 15287,
+            "stone": 11764,
+            "iron": 13544,
             "gold": 0
           }
         },
@@ -1312,36 +1309,36 @@
               "id": 0,
               "role": "neutral",
               "level": 10,
-              "population": 4923,
+              "population": 2389,
               "capacity": 36996,
-              "army": 18,
+              "army": 3046,
               "balances": {
-                "food": 180584,
-                "timber": 132856,
+                "food": 201951,
+                "timber": 141931,
                 "stone": 141931,
                 "iron": 141931,
-                "gold": 91026
+                "gold": 77480
               }
             },
             {
               "id": 1,
               "role": "agriculture",
               "level": 5,
-              "population": 937,
+              "population": 847,
               "capacity": 11584,
-              "army": 0,
+              "army": 554,
               "balances": {
-                "food": 33021,
-                "timber": 8654,
-                "stone": 4639,
-                "iron": 25817,
-                "gold": 33000
+                "food": 50141,
+                "timber": 36144,
+                "stone": 36144,
+                "iron": 36144,
+                "gold": 17648
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 2100,
+            "1001": 1500,
             "1002": 0,
             "1003": 0
           },
@@ -1351,9 +1348,9 @@
             "1002": 1500,
             "1003": 900
           },
-          "gearGold": 787366,
-          "gearGap": 2558345,
-          "pityGoldGap": 5099714,
+          "gearGold": 542695,
+          "gearGap": 2803016,
+          "pityGoldGap": 5344385,
           "xuEarn": 2535,
           "xuSpend": 1368,
           "xuBalance": 1167,
@@ -1372,13 +1369,13 @@
           "wageDebt": 0,
           "wageWrittenOff": 0,
           "foodShortCityHours": 0,
-          "convoys": 0,
+          "convoys": 28,
           "overflow": {
-            "food": 0,
-            "timber": 15283,
-            "stone": 462390,
-            "iron": 567855,
-            "gold": 116840
+            "food": 162859,
+            "timber": 858817,
+            "stone": 899817,
+            "iron": 946831,
+            "gold": 389
           }
         },
         {
@@ -1390,26 +1387,26 @@
               "id": 0,
               "role": "neutral",
               "level": 18,
-              "population": 34214,
+              "population": 36778,
               "capacity": 139712,
-              "army": 18,
+              "army": 7194,
               "balances": {
-                "food": 1011353,
+                "food": 1159520,
                 "timber": 799859,
                 "stone": 799859,
                 "iron": 799859,
-                "gold": 519545
+                "gold": 651322
               }
             },
             {
               "id": 1,
               "role": "agriculture",
               "level": 13,
-              "population": 14436,
+              "population": 20725,
               "capacity": 78025,
-              "army": 0,
+              "army": 2706,
               "balances": {
-                "food": 396720,
+                "food": 396420,
                 "timber": 407103,
                 "stone": 407103,
                 "iron": 407103,
@@ -1419,37 +1416,37 @@
             {
               "id": 2,
               "role": "industry",
-              "level": 9,
-              "population": 1727,
-              "capacity": 58911,
+              "level": 13,
+              "population": 7344,
+              "capacity": 78025,
               "army": 0,
               "balances": {
-                "food": 19581,
-                "timber": 13679,
-                "stone": 157179,
-                "iron": 177650,
-                "gold": 75765
+                "food": 588833,
+                "timber": 407103,
+                "stone": 407103,
+                "iron": 407103,
+                "gold": 407103
               }
             },
             {
               "id": 3,
               "role": "military",
-              "level": 4,
-              "population": 717,
-              "capacity": 5680,
+              "level": 10,
+              "population": 2222,
+              "capacity": 59611,
               "army": 0,
               "balances": {
-                "food": 1430,
-                "timber": 57907,
-                "stone": 70518,
-                "iron": 72140,
-                "gold": 30386
+                "food": 174193,
+                "timber": 116327,
+                "stone": 177149,
+                "iron": 203917,
+                "gold": 168092
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 5400,
+            "1001": 4500,
             "1002": 0,
             "1003": 0
           },
@@ -1459,9 +1456,9 @@
             "1002": 4500,
             "1003": 3600
           },
-          "gearGold": 11063662,
-          "gearGap": 649561,
-          "pityGoldGap": 14507588,
+          "gearGold": 10055894,
+          "gearGap": 1657329,
+          "pityGoldGap": 15515356,
           "xuEarn": 5070,
           "xuSpend": 5064,
           "xuBalance": 6,
@@ -1483,13 +1480,13 @@
           "wageDebt": 0,
           "wageWrittenOff": 0,
           "foodShortCityHours": 0,
-          "convoys": 0,
+          "convoys": 89,
           "overflow": {
-            "food": 4446910,
-            "timber": 5362580,
-            "stone": 9927282,
-            "iron": 10528217,
-            "gold": 3005410
+            "food": 11414162,
+            "timber": 16841878,
+            "stone": 18438302,
+            "iron": 19602524,
+            "gold": 5884056
           }
         },
         {
@@ -1501,26 +1498,26 @@
               "id": 0,
               "role": "neutral",
               "level": 30,
-              "population": 222135,
+              "population": 302242,
               "capacity": 313245,
-              "army": 21583,
+              "army": 15694,
               "balances": {
-                "food": 3127407,
+                "food": 3131273,
                 "timber": 2156788,
                 "stone": 2156788,
                 "iron": 2156788,
-                "gold": 2154250
+                "gold": 2155731
               }
             },
             {
               "id": 1,
               "role": "agriculture",
               "level": 25,
-              "population": 114783,
+              "population": 155006,
               "capacity": 161455,
-              "army": 8417,
+              "army": 10621,
               "balances": {
-                "food": 1850908,
+                "food": 1852113,
                 "timber": 1278117,
                 "stone": 1278117,
                 "iron": 1278117,
@@ -1531,11 +1528,11 @@
               "id": 2,
               "role": "industry",
               "level": 25,
-              "population": 83724,
+              "population": 150798,
               "capacity": 161455,
-              "army": 0,
+              "army": 3685,
               "balances": {
-                "food": 1853258,
+                "food": 1852968,
                 "timber": 1278117,
                 "stone": 1278117,
                 "iron": 1278117,
@@ -1546,7 +1543,7 @@
               "id": 3,
               "role": "military",
               "level": 25,
-              "population": 65902,
+              "population": 148800,
               "capacity": 161455,
               "army": 0,
               "balances": {
@@ -1561,30 +1558,30 @@
               "id": 4,
               "role": "trade",
               "level": 25,
-              "population": 20234,
+              "population": 82465,
               "capacity": 161455,
               "army": 0,
               "balances": {
-                "food": 1131319,
-                "timber": 166217,
-                "stone": 842559,
-                "iron": 853462,
-                "gold": 1273016
+                "food": 1853258,
+                "timber": 1278117,
+                "stone": 1278117,
+                "iron": 1278117,
+                "gold": 1278117
               }
             },
             {
               "id": 5,
               "role": "immortal",
-              "level": 19,
-              "population": 8510,
-              "capacity": 117973,
+              "level": 25,
+              "population": 54830,
+              "capacity": 161455,
               "army": 0,
               "balances": {
-                "food": 394804,
-                "timber": 89589,
-                "stone": 669821,
-                "iron": 666685,
-                "gold": 548858
+                "food": 1853258,
+                "timber": 1278117,
+                "stone": 1278117,
+                "iron": 1278117,
+                "gold": 1278117
               }
             }
           ],
@@ -1625,27 +1622,26 @@
           "wageDebt": 0,
           "wageWrittenOff": 0,
           "foodShortCityHours": 0,
-          "convoys": 177,
+          "convoys": 321,
           "overflow": {
-            "food": 123859518,
-            "timber": 121642408,
-            "stone": 130102488,
-            "iron": 136264271,
-            "gold": 105104123
+            "food": 346279264,
+            "timber": 315916923,
+            "stone": 316411253,
+            "iron": 335629297,
+            "gold": 324828531
           }
         }
       ],
       "checks": {
         "negative": 0,
-        "cargoMismatch": 0,
         "quota": 0,
-        "resourceResidual": 0.000014426186680793762,
-        "populationResidual": 2.3283064365386963e-10
+        "resourceResidual": 0.00007681921124458313,
+        "populationResidual": 1.0826624929904938e-8
       },
       "blockedTrainingAttempts": {
-        "1001": 619,
-        "1002": 10669,
-        "1003": 10405
+        "1001": 465,
+        "1002": 11646,
+        "1003": 11443
       },
       "ledger": {
         "initial": {
@@ -1656,25 +1652,25 @@
           "gold": 950
         },
         "production": {
-          "food": 255262195.4176227,
-          "timber": 219219996.83978027,
-          "stone": 206455016.8950436,
-          "iron": 207508430.9405705,
-          "gold": 152226094.30150995
+          "food": 493769260.49962527,
+          "timber": 419835634.8353607,
+          "stone": 397282585.9065918,
+          "iron": 401074911.8474142,
+          "gold": 380526942.3317299
         },
         "overflow": {
-          "food": 123859518.89030665,
-          "timber": 121642408.31658326,
-          "stone": 130102488.95168504,
-          "iron": 136264271.94675466,
-          "gold": 105104123.2330447
+          "food": 346279264.5527305,
+          "timber": 315916923.0354375,
+          "stone": 316411253.1065407,
+          "iron": 335629297.04744005,
+          "gold": 324828531.03170425
         },
         "build": {
-          "food": 76081183,
-          "timber": 77936520,
-          "stone": 49578332,
-          "iron": 29269894,
-          "gold": 31005023
+          "food": 83077185,
+          "timber": 84701404,
+          "stone": 53967088,
+          "iron": 31761428,
+          "gold": 33953883
         },
         "research": {
           "food": 1480340,
@@ -1698,7 +1694,7 @@
           "gold": 1199772.0000000002
         },
         "upkeep": {
-          "food": 1719858.9484374993,
+          "food": 3010176.028125001,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -1716,17 +1712,17 @@
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 45940102
+          "gold": 41048362
         },
         "tradeOut": {
-          "food": 40775669,
-          "timber": 10698692,
-          "stone": 17389685,
-          "iron": 31911907,
+          "food": 46387299,
+          "timber": 7974504,
+          "stone": 16475881,
+          "iron": 22585743,
           "gold": 0
         },
         "transportCost": {
-          "food": 11809,
+          "food": 16006,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -1746,27 +1742,27 @@
       "points": [
         {
           "day": 30,
-          "capital": 3,
+          "capital": 4,
           "capitalTarget": 5,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 3,
-              "population": 363,
-              "capacity": 6246,
-              "army": 18,
+              "level": 4,
+              "population": 292,
+              "capacity": 8828,
+              "army": 289,
               "balances": {
-                "food": 3318,
-                "timber": 1933,
-                "stone": 924,
-                "iron": 4853,
-                "gold": 214
+                "food": 7071,
+                "timber": 4146,
+                "stone": 6734,
+                "iron": 8685,
+                "gold": 1021
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 289,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -1777,9 +1773,9 @@
             "1002": 200,
             "1003": 0
           },
-          "gearGold": 897,
-          "gearGap": 443583,
-          "pityGoldGap": 443583,
+          "gearGold": 94,
+          "gearGap": 444386,
+          "pityGoldGap": 444386,
           "xuEarn": 210,
           "xuSpend": 0,
           "xuBalance": 210,
@@ -1788,42 +1784,42 @@
             "4712": 108,
             "4713": 27
           },
-          "wagePaid": 9848,
+          "wagePaid": 12034,
           "wageDebt": 0,
-          "wageWrittenOff": 3543,
+          "wageWrittenOff": 1357,
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
             "food": 0,
             "timber": 0,
             "stone": 0,
-            "iron": 121,
+            "iron": 0,
             "gold": 0
           }
         },
         {
           "day": 90,
-          "capital": 5,
+          "capital": 10,
           "capitalTarget": 10,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 5,
-              "population": 974,
-              "capacity": 19488,
-              "army": 18,
+              "level": 10,
+              "population": 1562,
+              "capacity": 36996,
+              "army": 945,
               "balances": {
-                "food": 33655,
-                "timber": 21284,
-                "stone": 22162,
-                "iron": 28925,
-                "gold": 0
+                "food": 82283,
+                "timber": 27128,
+                "stone": 79632,
+                "iron": 96208,
+                "gold": 2942
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 945,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -1834,60 +1830,60 @@
             "1002": 1500,
             "1003": 900
           },
-          "gearGold": 3882,
-          "gearGap": 3341829,
-          "pityGoldGap": 5883198,
+          "gearGold": 2322,
+          "gearGap": 3343389,
+          "pityGoldGap": 5884758,
           "xuEarn": 585,
-          "xuSpend": 576,
-          "xuBalance": 9,
+          "xuSpend": 570,
+          "xuBalance": 15,
           "shopMaterial": {
-            "4712": 170,
-            "4713": 220,
-            "95601": 60
+            "4712": 210,
+            "4713": 160,
+            "95601": 70
           },
           "shopOnlyMaterialGap": {
-            "4712": 46,
-            "4713": 504,
-            "95601": 84,
+            "4712": 6,
+            "4713": 564,
+            "95601": 74,
             "95605": 18
           },
-          "wagePaid": 52611,
-          "wageDebt": 1044,
-          "wageWrittenOff": 22376,
+          "wagePaid": 71046,
+          "wageDebt": 0,
+          "wageWrittenOff": 4985,
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
             "food": 0,
             "timber": 0,
             "stone": 0,
-            "iron": 121,
+            "iron": 0,
             "gold": 0
           }
         },
         {
           "day": 180,
-          "capital": 11,
+          "capital": 15,
           "capitalTarget": 18,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 11,
-              "population": 3856,
-              "capacity": 77788,
-              "army": 18,
+              "level": 15,
+              "population": 5543,
+              "capacity": 113764,
+              "army": 5635,
               "balances": {
-                "food": 78696,
-                "timber": 117839,
-                "stone": 204885,
-                "iron": 219405,
-                "gold": 2901
+                "food": 533396,
+                "timber": 215886,
+                "stone": 434551,
+                "iron": 511896,
+                "gold": 95517
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 5400,
+            "1001": 235,
             "1002": 0,
             "1003": 0
           },
@@ -1897,61 +1893,61 @@
             "1002": 4500,
             "1003": 3600
           },
-          "gearGold": 136863,
-          "gearGap": 11576360,
-          "pityGoldGap": 25434387,
+          "gearGold": 1026093,
+          "gearGap": 10687130,
+          "pityGoldGap": 24545157,
           "xuEarn": 1170,
-          "xuSpend": 1164,
-          "xuBalance": 6,
+          "xuSpend": 1170,
+          "xuBalance": 0,
           "shopMaterial": {
             "4712": 320,
-            "4713": 380,
-            "95601": 180
+            "4713": 340,
+            "95601": 210
           },
           "shopOnlyMaterialGap": {
             "4712": 4,
-            "4713": 2710,
-            "95601": 36,
+            "4713": 2750,
+            "95601": 6,
             "95602": 432,
             "95605": 81
           },
-          "wagePaid": 228819,
+          "wagePaid": 255726,
           "wageDebt": 0,
-          "wageWrittenOff": 31892,
+          "wageWrittenOff": 4985,
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
             "food": 0,
-            "timber": 0,
-            "stone": 0,
-            "iron": 121,
-            "gold": 0
+            "timber": 104586,
+            "stone": 413057,
+            "iron": 622377,
+            "gold": 97090
           }
         },
         {
           "day": 365,
-          "capital": 24,
+          "capital": 29,
           "capitalTarget": 30,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 24,
-              "population": 28210,
-              "capacity": 239735,
-              "army": 18,
+              "level": 29,
+              "population": 13348,
+              "capacity": 312545,
+              "army": 30000,
               "balances": {
-                "food": 1150143,
-                "timber": 163053,
-                "stone": 983328,
-                "iron": 1007920,
-                "gold": 191101
+                "food": 1131611,
+                "timber": 468235,
+                "stone": 1230534,
+                "iron": 1562821,
+                "gold": 226446
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 15000,
+            "1001": 15000,
             "1002": 0,
             "1003": 0
           },
@@ -1961,9 +1957,9 @@
             "1002": 15000,
             "1003": 15000
           },
-          "gearGold": 2461562,
-          "gearGap": 44715098,
-          "pityGoldGap": 114893218,
+          "gearGold": 4750447,
+          "gearGap": 42426213,
+          "pityGoldGap": 112604333,
           "xuEarn": 2355,
           "xuSpend": 2334,
           "xuBalance": 21,
@@ -1980,31 +1976,30 @@
             "95603": 1296,
             "95605": 162
           },
-          "wagePaid": 1111736,
+          "wagePaid": 1194786,
           "wageDebt": 0,
-          "wageWrittenOff": 88035,
+          "wageWrittenOff": 4985,
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
             "food": 0,
-            "timber": 0,
-            "stone": 0,
-            "iron": 121,
-            "gold": 0
+            "timber": 902699,
+            "stone": 2017168,
+            "iron": 3368782,
+            "gold": 152877
           }
         }
       ],
       "checks": {
         "negative": 0,
-        "cargoMismatch": 0,
         "quota": 0,
-        "resourceResidual": 9.802170097827911e-8,
-        "populationResidual": 0
+        "resourceResidual": 4.220055416226387e-8,
+        "populationResidual": 1.3278622645884752e-10
       },
       "blockedTrainingAttempts": {
-        "1001": 519,
-        "1002": 1256,
-        "1003": 1144
+        "1001": 210,
+        "1002": 655,
+        "1003": 565
       },
       "ledger": {
         "initial": {
@@ -2015,49 +2010,49 @@
           "gold": 950
         },
         "production": {
-          "food": 14685814.520611148,
-          "timber": 14608936.611072142,
-          "stone": 13140962.22168839,
-          "iron": 12250723.243072318,
-          "gold": 5534136.586187254
+          "food": 33808053.55427733,
+          "timber": 30674253.662836984,
+          "stone": 28036180.173277263,
+          "iron": 27385577.782656338,
+          "gold": 8469324.951990947
         },
         "overflow": {
           "food": 0,
-          "timber": 0,
-          "stone": 0,
-          "iron": 121.83563957864996,
-          "gold": 0
+          "timber": 902699.5931362528,
+          "stone": 2017168.6058935255,
+          "iron": 3368782.9563642736,
+          "gold": 152877.19256780832
         },
         "build": {
-          "food": 12120455,
-          "timber": 13324205,
-          "stone": 8338435,
-          "iron": 5293386,
-          "gold": 4548718
+          "food": 24484647,
+          "timber": 25767752,
+          "stone": 15938057,
+          "iron": 9386214,
+          "gold": 10030488
         },
         "research": {
-          "food": 599850,
-          "timber": 702350,
-          "stone": 755450,
-          "iron": 674250,
-          "gold": 2101384
+          "food": 1119340,
+          "timber": 1267600,
+          "stone": 1347540,
+          "iron": 1139640,
+          "gold": 3792302
         },
         "train": {
-          "food": 0,
-          "timber": 0,
+          "food": 1124460,
+          "timber": 974550,
           "stone": 0,
-          "iron": 0,
-          "gold": 0
+          "iron": 899730,
+          "gold": 359856
         },
         "salary": {
           "food": 0,
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 1111736.6696537158
+          "gold": 1194786.7331688427
         },
         "upkeep": {
-          "food": 2094.1875000002397,
+          "food": 1397399.1898437964,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -2068,20 +2063,20 @@
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 2461562.421647668
+          "gold": 4750447.526290243
         },
         "tradeIn": {
           "food": 0,
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 4879416
+          "gold": 12036929
         },
         "tradeOut": {
-          "food": 814872,
-          "timber": 420628,
-          "stone": 3064899,
-          "iron": 5276245,
+          "food": 4552196,
+          "timber": 1294717,
+          "stone": 7504030,
+          "iron": 11029589,
           "gold": 0
         },
         "transportCost": {
@@ -2105,27 +2100,27 @@
       "points": [
         {
           "day": 30,
-          "capital": 3,
+          "capital": 4,
           "capitalTarget": 5,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 3,
-              "population": 363,
-              "capacity": 6246,
-              "army": 18,
+              "level": 4,
+              "population": 292,
+              "capacity": 8828,
+              "army": 289,
               "balances": {
-                "food": 3318,
-                "timber": 1933,
-                "stone": 924,
-                "iron": 4853,
-                "gold": 214
+                "food": 7071,
+                "timber": 4146,
+                "stone": 6734,
+                "iron": 8685,
+                "gold": 1021
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 289,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -2136,9 +2131,9 @@
             "1002": 200,
             "1003": 0
           },
-          "gearGold": 897,
-          "gearGap": 443583,
-          "pityGoldGap": 443583,
+          "gearGold": 94,
+          "gearGap": 444386,
+          "pityGoldGap": 444386,
           "xuEarn": 210,
           "xuSpend": 0,
           "xuBalance": 210,
@@ -2147,42 +2142,57 @@
             "4712": 108,
             "4713": 27
           },
-          "wagePaid": 9848,
+          "wagePaid": 12034,
           "wageDebt": 0,
-          "wageWrittenOff": 3543,
+          "wageWrittenOff": 1357,
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
             "food": 0,
             "timber": 0,
             "stone": 0,
-            "iron": 121,
+            "iron": 0,
             "gold": 0
           }
         },
         {
           "day": 90,
-          "capital": 5,
+          "capital": 10,
           "capitalTarget": 10,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 5,
-              "population": 974,
-              "capacity": 19488,
-              "army": 18,
+              "level": 10,
+              "population": 1562,
+              "capacity": 36996,
+              "army": 945,
               "balances": {
-                "food": 33655,
-                "timber": 21284,
-                "stone": 22162,
-                "iron": 28925,
-                "gold": 0
+                "food": 82283,
+                "timber": 27128,
+                "stone": 79632,
+                "iron": 96208,
+                "gold": 2942
+              }
+            },
+            {
+              "id": 1,
+              "role": "agriculture",
+              "level": 2,
+              "population": 256,
+              "capacity": 3874,
+              "army": 48,
+              "balances": {
+                "food": 1728,
+                "timber": 2224,
+                "stone": 4555,
+                "iron": 1218,
+                "gold": 4300
               }
             }
           ],
           "army": {
-            "1000": 18,
+            "1000": 993,
             "1001": 0,
             "1002": 0,
             "1003": 0
@@ -2193,75 +2203,90 @@
             "1002": 1500,
             "1003": 900
           },
-          "gearGold": 3882,
-          "gearGap": 3341829,
-          "pityGoldGap": 5883198,
+          "gearGold": 2322,
+          "gearGap": 3343389,
+          "pityGoldGap": 5884758,
           "xuEarn": 585,
-          "xuSpend": 576,
-          "xuBalance": 9,
+          "xuSpend": 570,
+          "xuBalance": 15,
           "shopMaterial": {
-            "4712": 170,
-            "4713": 220,
-            "95601": 60
+            "4712": 210,
+            "4713": 160,
+            "95601": 70
           },
           "shopOnlyMaterialGap": {
-            "4712": 46,
-            "4713": 504,
-            "95601": 84,
+            "4712": 6,
+            "4713": 564,
+            "95601": 74,
             "95605": 18
           },
-          "wagePaid": 52611,
-          "wageDebt": 1044,
-          "wageWrittenOff": 22376,
+          "wagePaid": 71046,
+          "wageDebt": 0,
+          "wageWrittenOff": 4985,
           "foodShortCityHours": 0,
           "convoys": 0,
           "overflow": {
             "food": 0,
-            "timber": 0,
-            "stone": 0,
-            "iron": 121,
-            "gold": 0
+            "timber": 6321,
+            "stone": 265,
+            "iron": 0,
+            "gold": 672
           }
         },
         {
           "day": 180,
-          "capital": 11,
+          "capital": 15,
           "capitalTarget": 18,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 11,
-              "population": 3856,
-              "capacity": 77788,
-              "army": 18,
+              "level": 15,
+              "population": 5543,
+              "capacity": 113764,
+              "army": 5114,
               "balances": {
-                "food": 78696,
-                "timber": 117839,
-                "stone": 204885,
-                "iron": 219405,
-                "gold": 2901
+                "food": 537629,
+                "timber": 221210,
+                "stone": 434552,
+                "iron": 511897,
+                "gold": 40510
               }
             },
             {
               "id": 1,
               "role": "agriculture",
+              "level": 13,
+              "population": 3128,
+              "capacity": 78025,
+              "army": 1476,
+              "balances": {
+                "food": 240917,
+                "timber": 40528,
+                "stone": 205886,
+                "iron": 290181,
+                "gold": 84754
+              }
+            },
+            {
+              "id": 2,
+              "role": "industry",
               "level": 1,
-              "population": 307,
+              "population": 312,
               "capacity": 3580,
               "army": 0,
               "balances": {
-                "food": 2538,
-                "timber": 3828,
-                "stone": 4244,
-                "iron": 89,
-                "gold": 2929
+                "food": 3300,
+                "timber": 3300,
+                "stone": 3300,
+                "iron": 856,
+                "gold": 3300
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 5400,
+            "1001": 1190,
             "1002": 0,
             "1003": 0
           },
@@ -2271,121 +2296,136 @@
             "1002": 4500,
             "1003": 3600
           },
-          "gearGold": 136863,
-          "gearGap": 11576360,
-          "pityGoldGap": 25434387,
+          "gearGold": 1098822,
+          "gearGap": 10614401,
+          "pityGoldGap": 24472428,
           "xuEarn": 1170,
-          "xuSpend": 1164,
-          "xuBalance": 6,
+          "xuSpend": 1170,
+          "xuBalance": 0,
           "shopMaterial": {
             "4712": 320,
-            "4713": 380,
-            "95601": 180
+            "4713": 340,
+            "95601": 210
           },
           "shopOnlyMaterialGap": {
             "4712": 4,
-            "4713": 2710,
-            "95601": 36,
+            "4713": 2750,
+            "95601": 6,
             "95602": 432,
             "95605": 81
           },
-          "wagePaid": 228819,
+          "wagePaid": 255726,
           "wageDebt": 0,
-          "wageWrittenOff": 31892,
+          "wageWrittenOff": 4985,
           "foodShortCityHours": 0,
-          "convoys": 0,
+          "convoys": 18,
           "overflow": {
-            "food": 1155,
-            "timber": 21714,
-            "stone": 7813,
-            "iron": 121,
-            "gold": 2252
+            "food": 25533,
+            "timber": 201605,
+            "stone": 609780,
+            "iron": 949676,
+            "gold": 108664
           }
         },
         {
           "day": 365,
-          "capital": 24,
+          "capital": 30,
           "capitalTarget": 30,
           "cities": [
             {
               "id": 0,
               "role": "neutral",
-              "level": 24,
-              "population": 28210,
-              "capacity": 239735,
-              "army": 18,
+              "level": 30,
+              "population": 38964,
+              "capacity": 313245,
+              "army": 18985,
               "balances": {
-                "food": 1150143,
-                "timber": 163053,
-                "stone": 983328,
-                "iron": 1007920,
-                "gold": 191101
+                "food": 3059894,
+                "timber": 2108860,
+                "stone": 2108860,
+                "iron": 2108860,
+                "gold": 1457469
               }
             },
             {
               "id": 1,
               "role": "agriculture",
-              "level": 16,
-              "population": 5306,
-              "capacity": 88693,
-              "army": 0,
+              "level": 25,
+              "population": 24947,
+              "capacity": 161455,
+              "army": 9506,
               "balances": {
-                "food": 361772,
-                "timber": 10810,
-                "stone": 372431,
-                "iron": 401094,
-                "gold": 232393
+                "food": 1810369,
+                "timber": 1249714,
+                "stone": 1249714,
+                "iron": 1249714,
+                "gold": 1249714
               }
             },
             {
               "id": 2,
               "role": "industry",
-              "level": 10,
-              "population": 1681,
-              "capacity": 51904,
-              "army": 0,
+              "level": 24,
+              "population": 17314,
+              "capacity": 150633,
+              "army": 1509,
               "balances": {
-                "food": 11531,
-                "timber": 69436,
-                "stone": 182430,
-                "iron": 199749,
-                "gold": 64905
+                "food": 907146,
+                "timber": 335654,
+                "stone": 1086206,
+                "iron": 1208366,
+                "gold": 1248834
               }
             },
             {
               "id": 3,
               "role": "military",
-              "level": 3,
-              "population": 566,
-              "capacity": 4980,
+              "level": 16,
+              "population": 7094,
+              "capacity": 88693,
               "army": 0,
               "balances": {
-                "food": 1019,
-                "timber": 53331,
-                "stone": 57075,
-                "iron": 41578,
-                "gold": 11365
+                "food": 691077,
+                "timber": 583575,
+                "stone": 643000,
+                "iron": 672103,
+                "gold": 672103
               }
             },
             {
               "id": 4,
               "role": "trade",
+              "level": 8,
+              "population": 1603,
+              "capacity": 40788,
+              "army": 0,
+              "balances": {
+                "food": 246731,
+                "timber": 208933,
+                "stone": 246238,
+                "iron": 246238,
+                "gold": 218691
+              }
+            },
+            {
+              "id": 5,
+              "role": "immortal",
               "level": 1,
-              "population": 83,
+              "population": 110,
               "capacity": 880,
               "army": 0,
               "balances": {
-                "food": 570,
-                "timber": 300,
-                "stone": 70,
-                "iron": 0,
-                "gold": 689
+                "food": 1002,
+                "timber": 3034,
+                "stone": 262,
+                "iron": 120,
+                "gold": 1255
               }
             }
           ],
           "army": {
-            "1000": 18,
-            "1001": 0,
+            "1000": 15000,
+            "1001": 15000,
             "1002": 0,
             "1003": 0
           },
@@ -2395,9 +2435,9 @@
             "1002": 15000,
             "1003": 15000
           },
-          "gearGold": 2461562,
-          "gearGap": 44715098,
-          "pityGoldGap": 114893218,
+          "gearGold": 9799157,
+          "gearGap": 37377503,
+          "pityGoldGap": 107555623,
           "xuEarn": 2355,
           "xuSpend": 2334,
           "xuBalance": 21,
@@ -2414,31 +2454,30 @@
             "95603": 1296,
             "95605": 162
           },
-          "wagePaid": 1111736,
+          "wagePaid": 1194786,
           "wageDebt": 0,
-          "wageWrittenOff": 88035,
+          "wageWrittenOff": 4985,
           "foodShortCityHours": 0,
-          "convoys": 0,
+          "convoys": 151,
           "overflow": {
-            "food": 2185,
-            "timber": 94906,
-            "stone": 147221,
-            "iron": 58046,
-            "gold": 6296
+            "food": 8818554,
+            "timber": 8910130,
+            "stone": 11225849,
+            "iron": 15979808,
+            "gold": 5806992
           }
         }
       ],
       "checks": {
         "negative": 0,
-        "cargoMismatch": 0,
         "quota": 0,
-        "resourceResidual": 1.1199153959751129e-7,
-        "populationResidual": 8.731149137020111e-11
+        "resourceResidual": 1.993030309677124e-7,
+        "populationResidual": 4.3655745685100555e-11
       },
       "blockedTrainingAttempts": {
-        "1001": 523,
-        "1002": 1496,
-        "1003": 1384
+        "1001": 391,
+        "1002": 2045,
+        "1003": 1955
       },
       "ledger": {
         "initial": {
@@ -2449,49 +2488,49 @@
           "gold": 950
         },
         "production": {
-          "food": 17799823.971855346,
-          "timber": 18045436.20527865,
-          "stone": 16143929.890514094,
-          "iron": 14963809.073506199,
-          "gold": 6170436.092033554
+          "food": 78886043.62963338,
+          "timber": 70549249.35776813,
+          "stone": 65486829.37950241,
+          "iron": 64191506.70341286,
+          "gold": 24293874.491942488
         },
         "overflow": {
-          "food": 2185.78308052679,
-          "timber": 94906.13473657695,
-          "stone": 147221.56699119371,
-          "iron": 58046.823421721594,
-          "gold": 6296
+          "food": 8818554.108345425,
+          "timber": 8910130.196031192,
+          "stone": 11225849.345698226,
+          "iron": 15979808.904400095,
+          "gold": 5806992.640500624
         },
         "build": {
-          "food": 14857385,
-          "timber": 16352656,
-          "stone": 10222017,
-          "iron": 6478403,
-          "gold": 5568481
+          "food": 50614028,
+          "timber": 52215815,
+          "stone": 32984794,
+          "iron": 19529408,
+          "gold": 20567120
         },
         "research": {
-          "food": 599850,
-          "timber": 702350,
-          "stone": 755450,
-          "iron": 674250,
-          "gold": 2101384
+          "food": 1247840,
+          "timber": 1450900,
+          "stone": 1564760,
+          "iron": 1396040,
+          "gold": 4476289
         },
         "train": {
-          "food": 0,
-          "timber": 0,
+          "food": 1124460,
+          "timber": 974550,
           "stone": 0,
-          "iron": 0,
-          "gold": 0
+          "iron": 899730,
+          "gold": 359856
         },
         "salary": {
           "food": 0,
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 1111736.6696537158
+          "gold": 1194786.7331688427
         },
         "upkeep": {
-          "food": 2094.1875000002397,
+          "food": 1893924.2593746658,
           "timber": 0,
           "stone": 0,
           "iron": 0,
@@ -2502,24 +2541,24 @@
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 2461562.421647668
+          "gold": 9799157.104216633
         },
         "tradeIn": {
           "food": 0,
           "timber": 0,
           "stone": 0,
           "iron": 0,
-          "gold": 5578529
+          "gold": 22757445
         },
         "tradeOut": {
-          "food": 814872,
-          "timber": 599893,
-          "stone": 3425056,
-          "iron": 6103966,
+          "food": 8455430,
+          "timber": 2509382,
+          "stone": 14378295,
+          "iron": 20902317,
           "gold": 0
         },
         "transportCost": {
-          "food": 0,
+          "food": 17185,
           "timber": 0,
           "stone": 0,
           "iron": 0,
