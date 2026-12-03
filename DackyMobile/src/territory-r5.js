@@ -1,6 +1,7 @@
 import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
 import {d08Troop} from './d08-runtime.js';
+import {threatAllowed,reserveNpcForce,releaseNpcForce} from './d06-npc-reserve.js';
 import {WORLD_NODES,TROOPS,IMMORTAL_MOUNTAINS} from './catalog.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02CellCenter,map02CellKind} from './map02-renderer.js';
 const {cols,rows}=MAP02_WORLD;
@@ -171,7 +172,8 @@ export function territoryOwnedSites(s){
 }
 function normalizeTerritoryThreat(s,now){
  const w=s.world,r=w.territoryThreat,site=r&&territorySite(r.nodeId,s);
- w.territoryThreat=site?.territoryGenerated&&!site.specialMountain&&w.territory[site.id]?.owned&&Number.isFinite(r.finishAt)&&Number.isFinite(r.startAt)&&r.finishAt>=r.startAt?{nodeId:site.id,startAt:Math.min(now,r.startAt),finishAt:Math.min(now+TERRITORY_NPC_WARNING,r.finishAt),seed:Number(r.seed)>>>0}:null;
+ w.territoryThreat=site?.territoryGenerated&&!site.specialMountain&&w.territory[site.id]?.owned&&Number.isFinite(r.finishAt)&&Number.isFinite(r.startAt)&&r.finishAt>=r.startAt?{nodeId:site.id,startAt:Math.min(now,r.startAt),finishAt:Math.min(now+TERRITORY_NPC_WARNING,r.finishAt),seed:Number(r.seed)>>>0,...(Array.isArray(r.force)?{force:r.force}:{} )}:null;
+ if(r&&!w.territoryThreat)releaseNpcForce(s,r);
  const n=Number(w.territoryNextThreatAt);
  w.territoryNextThreatAt=Number.isFinite(n)&&n>0?Math.min(n,now+TERRITORY_NPC_INTERVAL):now+TERRITORY_NPC_INTERVAL;
  w.territoryDefenseLog=Array.isArray(w.territoryDefenseLog)?w.territoryDefenseLog.filter(r=>r&&typeof r.nodeId==='string'&&Number.isFinite(r.at)).slice(0,30):[];
@@ -180,9 +182,11 @@ export function territoryThreatTick(s,now,resolveBattle){
  const w=s.world;let result=null;
  if(w.territoryThreat&&now>=w.territoryThreat.finishAt){
   const q=w.territoryThreat,n=territorySite(q.nodeId,s),r=w.territory[q.nodeId];
-  if(n&&r?.owned){
-   const sent=Object.fromEntries(Object.entries(r.garrison||{}).filter(([,v])=>v>0)),enemy=n.enemy.formation.map(t=>({id:t.unitId,count:Math.max(1,Math.ceil(t.count*1.5))}));
+  if(n&&r?.owned&&threatAllowed(s,q,q.finishAt)){
+   const sent=Object.fromEntries(Object.entries(r.garrison||{}).filter(([,v])=>v>0)),enemy=reserveNpcForce(s,q,n,q.finishAt);
+   if(!enemy.length){releaseNpcForce(s,q);w.territoryThreat=null;w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;return null;}
    const battle=Object.keys(sent).length?resolveBattle({site:n,sent,enemy,seed:q.seed,battleId:'territory-defense:'+q.nodeId+':'+q.startAt}):null;
+   releaseNpcForce(s,q,battle?.settlement?.[1]?.remaining??null);
    const settlement=battle?.settlement?.[0]||{remaining:{},dead:{},wounded:{}},held=!!battle&&battle.winner!==1&&Object.values(settlement.remaining).some(v=>v>0);
    for(const [id,v] of Object.entries(settlement.wounded))if(v>0)s.wounded[id]=(s.wounded[id]||0)+v;
    r.garrison=Object.fromEntries(Object.entries(settlement.remaining).filter(([,v])=>v>0));
@@ -191,11 +195,11 @@ export function territoryThreatTick(s,now,resolveBattle){
    w.territoryDefenseLog.unshift({nodeId:n.id,name:n.name,at:now,held,dead:Object.values(settlement.dead).reduce((a,b)=>a+b,0),wounded:Object.values(settlement.wounded).reduce((a,b)=>a+b,0)});
    w.territoryDefenseLog=w.territoryDefenseLog.slice(0,30);
   }
-  w.territoryThreat=null;w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
+  releaseNpcForce(s,q);w.territoryThreat=null;w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
  }
  if(!w.territoryThreat&&now>=w.territoryNextThreatAt&&now-s.profile.createdAt>=7*86400000&&!(w.territoryDefenseLog||[]).some(x=>now-x.at<86400000)){
   const candidates=territoryOwnedSites(s).filter(n=>n.territoryGenerated&&!n.specialMountain&&n.mapTerrain!=='water'&&s.queues?.march?.nodeId!==n.id);
-  if(candidates.length){const n=candidates[mix(Math.floor(now/TERRITORY_NPC_INTERVAL))%candidates.length];w.territoryThreat={nodeId:n.id,startAt:now,finishAt:now+TERRITORY_NPC_WARNING,seed:mix(seed(n.mapCol,n.mapRow)^Math.floor(now/1000))};}
+  if(candidates.length){const n=candidates[mix(Math.floor(now/TERRITORY_NPC_INTERVAL))%candidates.length],q={nodeId:n.id,startAt:now,finishAt:now+TERRITORY_NPC_WARNING,seed:mix(seed(n.mapCol,n.mapRow)^Math.floor(now/1000))};if(threatAllowed(s,q,now)&&reserveNpcForce(s,q,n,now).length)w.territoryThreat=q;else releaseNpcForce(s,q);}
   w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
  }
  return result;

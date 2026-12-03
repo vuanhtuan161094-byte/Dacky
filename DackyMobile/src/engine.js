@@ -3,7 +3,7 @@ import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return
 import {freezeManualBattle} from './combat/manual-snapshot.js';
 import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
-import {dispatchConvoy,settleConvoys} from './d06-logistics.js';
+import {dispatchConvoy,settleConvoys,interceptConvoy} from './d06-logistics.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax} from './d05-runtime.js';
 import {D08_ITEM_ROWS} from './d08-content-data.js';
@@ -1418,9 +1418,11 @@ export function advance(state, now = Date.now()) {
   const arrival=next.queues.march?.phase==='RETURNING'&&next.queues.march.finishAt<=now?next.queues.march.finishAt:now;
   completeQueue(next, 'march', now);
   registerWounds(next,TROOPS,arrival);
+  const defendNpc=({sent,enemy,seed,battleId})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[side(Object.entries(sent).map(([id,count])=>({id,count}))),side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});});
+  if(next.settings.combatV13){const intercept=interceptConvoy(next,now,storageCapacity,TROOPS,defendNpc);if(intercept){report(next,intercept);note(next,'Đoàn vận tải giao chiến · '+(intercept.victory?'thắng':'thua'));}}
   settleConvoys(next,now,storageCapacity,TROOPS);
   settleReturnCargo(next,storageCapacity);
-  if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,({sent,enemy,seed,battleId})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[side(Object.entries(sent).map(([id,count])=>({id,count}))),side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});});if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
+  if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,defendNpc);if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
   tickTreatment(next,TROOPS,now);
   if(next.settings.combatV13&&!next.queues.march)Object.assign(next,combat().recover(next,now));
   updateTutorial(next);
