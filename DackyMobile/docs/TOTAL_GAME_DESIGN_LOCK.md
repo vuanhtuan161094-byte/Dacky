@@ -342,6 +342,9 @@ D05 R3 — conditional economy closure (2026-12-03). Cross-source WorkShop ID 22
 
 R3 follow-up: next capital storage capacity explicitly checked, stock cutoff 75% and market surplus trigger 55% (optional allocator), early forge prerequisites targeted, limited profile market/government/housing priority. Exact six material route/pack/SKU gap ledger; no fabricated supply. Final conditional multi-city 365d results: daily: capital 30, army 60000, expected gold gap 0; regular: capital 30, army 60000, expected gold gap 22765230; limited: capital 28, army 33155, expected gold gap 45708935. Nine scenarios pass ledger residual checks; final economic balance and source availability not certified.
 
+
+D05 R4 quantitative economy stress: 810 building level records (240 production-bearing), candidate production scale 1 through level 10, .75 at 20, .40 at 30; D02 clinic precedence correction (10000 population points/level, 30% cost/time, 24h overflow, 25% wounded upkeep). Source 4713 routes: wilderness 8–10, Buzhou 1–3/5 and 26 distinct chest IDs / 29 reward rows; no unverified loot credited. 19 deterministic 365-day scenarios across seven fixed policies, no-Xu, pity and unscaled controls; 76 checkpoints; ledger checks pass. Capital/army unchanged without Xu in model. Limited profile still below target; 4713 shortages and full item/quest/territory reachability not resolved. Candidate output curve not locked; no gameplay edits, no D06 opening. See D05_R4_ACCEPTANCE.json and batch audit files.
+
 ## D06 — world
 OPEN: all valid cells interactive, raid/capture distinction, named cities and mountains, ownership/garrison/recall/abandon, refresh, NPC attacks, alliances, campaign. Future online intent confirmed R6; exact online PvP/shared-world rules remain open; current offline web prototype unchanged.
 ## D07 — progression

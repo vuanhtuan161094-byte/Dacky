@@ -1,0 +1,606 @@
+{
+  "status": "D05_R4_PARTIAL_QUANTITATIVE_PASS",
+  "scenarioCount": 19,
+  "checkpoints": 76,
+  "allLedgerChecksPass": true,
+  "results": [
+    {
+      "profile": "daily",
+      "policy": null,
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 47176660,
+      "material4713": 7903,
+      "curtailed": {
+        "food": 228234656,
+        "timber": 124778122,
+        "stone": 140664642,
+        "iron": 211907664,
+        "gold": 424311890
+      },
+      "foodShort": 0,
+      "wounded": 6595,
+      "recovered": 6595,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00002100784331560135,
+        "populationResidual": 4.0745362639427185e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": null,
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 27282442,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 43817081,
+        "timber": 11673537,
+        "stone": 25432675,
+        "iron": 62756651,
+        "gold": 52664158
+      },
+      "foodShort": 0,
+      "wounded": 4207,
+      "recovered": 4207,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000014696270227432251,
+        "populationResidual": 7.566995918750763e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "limited",
+      "policy": null,
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 27,
+      "cities": 5,
+      "army": 36084,
+      "gold": 4120426,
+      "material4713": 11583,
+      "curtailed": {
+        "food": 9778371,
+        "timber": 277505,
+        "stone": 1691455,
+        "iron": 10507604,
+        "gold": 3466808
+      },
+      "foodShort": 0,
+      "wounded": 2449,
+      "recovered": 2406,
+      "expired": 9,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 7.408671081066132e-7,
+        "populationResidual": 2.9103830456733704e-11,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "daily",
+      "policy": null,
+      "noXu": true,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 47176660,
+      "material4713": 8143,
+      "curtailed": {
+        "food": 228234656,
+        "timber": 124778122,
+        "stone": 140664642,
+        "iron": 211907664,
+        "gold": 424311890
+      },
+      "foodShort": 0,
+      "wounded": 6595,
+      "recovered": 6595,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00002100784331560135,
+        "populationResidual": 4.0745362639427185e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": null,
+      "noXu": true,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 27282442,
+      "material4713": 9943,
+      "curtailed": {
+        "food": 43817081,
+        "timber": 11673537,
+        "stone": 25432675,
+        "iron": 62756651,
+        "gold": 52664158
+      },
+      "foodShort": 0,
+      "wounded": 4207,
+      "recovered": 4207,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000014696270227432251,
+        "populationResidual": 7.566995918750763e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "limited",
+      "policy": null,
+      "noXu": true,
+      "pity": false,
+      "calibrate": true,
+      "capital": 27,
+      "cities": 5,
+      "army": 36084,
+      "gold": 4120426,
+      "material4713": 11883,
+      "curtailed": {
+        "food": 9778371,
+        "timber": 277505,
+        "stone": 1691455,
+        "iron": 10507604,
+        "gold": 3466808
+      },
+      "foodShort": 0,
+      "wounded": 2449,
+      "recovered": 2406,
+      "expired": 9,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 7.408671081066132e-7,
+        "populationResidual": 2.9103830456733704e-11,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "daily",
+      "policy": null,
+      "noXu": false,
+      "pity": true,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 117354780,
+      "material4713": 35912,
+      "curtailed": {
+        "food": 178589257,
+        "timber": 109770791,
+        "stone": 140090205,
+        "iron": 211936199,
+        "gold": 379424179
+      },
+      "foodShort": 0,
+      "wounded": 6595,
+      "recovered": 6595,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000023392029106616974,
+        "populationResidual": 4.423782229423523e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": null,
+      "noXu": false,
+      "pity": true,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 27282442,
+      "material4713": 37512,
+      "curtailed": {
+        "food": 43817081,
+        "timber": 11673537,
+        "stone": 25432675,
+        "iron": 62756651,
+        "gold": 52664158
+      },
+      "foodShort": 0,
+      "wounded": 4207,
+      "recovered": 4207,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000014696270227432251,
+        "populationResidual": 7.566995918750763e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "limited",
+      "policy": null,
+      "noXu": false,
+      "pity": true,
+      "calibrate": true,
+      "capital": 27,
+      "cities": 5,
+      "army": 36084,
+      "gold": 4120426,
+      "material4713": 40532,
+      "curtailed": {
+        "food": 9778371,
+        "timber": 277505,
+        "stone": 1691455,
+        "iron": 10507604,
+        "gold": 3466808
+      },
+      "foodShort": 0,
+      "wounded": 2449,
+      "recovered": 2406,
+      "expired": 9,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 7.408671081066132e-7,
+        "populationResidual": 2.9103830456733704e-11,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": "trong-nong",
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 27282442,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 43817081,
+        "timber": 11673537,
+        "stone": 25432675,
+        "iron": 62756651,
+        "gold": 52664158
+      },
+      "foodShort": 0,
+      "wounded": 4207,
+      "recovered": 4207,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000014696270227432251,
+        "populationResidual": 7.566995918750763e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": "trong-thuong",
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 33210702,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 34984418,
+        "timber": 8375286,
+        "stone": 22572578,
+        "iron": 60184600,
+        "gold": 52168073
+      },
+      "foodShort": 0,
+      "wounded": 4161,
+      "recovered": 4161,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00001268833875656128,
+        "populationResidual": 2.3283064365386963e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": "duong-dan",
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 40114313,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 41933798,
+        "timber": 12721654,
+        "stone": 28421736,
+        "iron": 65945281,
+        "gold": 67215381
+      },
+      "foodShort": 0,
+      "wounded": 4954,
+      "recovered": 4954,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000012233853340148926,
+        "populationResidual": 2.9103830456733704e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": "tong-dong-vien",
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 28574018,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 35024653,
+        "timber": 10946421,
+        "stone": 24786420,
+        "iron": 60621629,
+        "gold": 48708354
+      },
+      "foodShort": 0,
+      "wounded": 4233,
+      "recovered": 4233,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000014047138392925262,
+        "populationResidual": 1.5133991837501526e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": "kien-quoc",
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 18783660,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 27502856,
+        "timber": 7166774,
+        "stone": 18192856,
+        "iron": 52315480,
+        "gold": 29363892
+      },
+      "foodShort": 0,
+      "wounded": 4435,
+      "recovered": 4435,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00001120520755648613,
+        "populationResidual": 2.9103830456733704e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": "be-quan",
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 32441436,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 36101919,
+        "timber": 9677072,
+        "stone": 23517985,
+        "iron": 61935771,
+        "gold": 51458096
+      },
+      "foodShort": 0,
+      "wounded": 4118,
+      "recovered": 4118,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000012439675629138947,
+        "populationResidual": 1.1059455573558807e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": "hung-tien",
+      "noXu": false,
+      "pity": false,
+      "calibrate": true,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 32444011,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 35560618,
+        "timber": 9614821,
+        "stone": 22985580,
+        "iron": 61265738,
+        "gold": 51850112
+      },
+      "foodShort": 0,
+      "wounded": 4215,
+      "recovered": 4215,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000012106262147426605,
+        "populationResidual": 2.9103830456733704e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "daily",
+      "policy": null,
+      "noXu": false,
+      "pity": false,
+      "calibrate": false,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 47176660,
+      "material4713": 7903,
+      "curtailed": {
+        "food": 303106476,
+        "timber": 168863501,
+        "stone": 183275668,
+        "iron": 273621058,
+        "gold": 439915469
+      },
+      "foodShort": 0,
+      "wounded": 6667,
+      "recovered": 6667,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00001536589115858078,
+        "populationResidual": 1.3969838619232178e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "policy": null,
+      "noXu": false,
+      "pity": false,
+      "calibrate": false,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "gold": 24783093,
+      "material4713": 9483,
+      "curtailed": {
+        "food": 65132057,
+        "timber": 30807979,
+        "stone": 41776414,
+        "iron": 88246126,
+        "gold": 56276174
+      },
+      "foodShort": 0,
+      "wounded": 4332,
+      "recovered": 4332,
+      "expired": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000010290183126926422,
+        "populationResidual": 1.7462298274040222e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    },
+    {
+      "profile": "limited",
+      "policy": null,
+      "noXu": false,
+      "pity": false,
+      "calibrate": false,
+      "capital": 28,
+      "cities": 5,
+      "army": 37033,
+      "gold": 1404911,
+      "material4713": 11583,
+      "curtailed": {
+        "food": 11835206,
+        "timber": 258974,
+        "stone": 2349400,
+        "iron": 13492834,
+        "gold": 3065316
+      },
+      "foodShort": 0,
+      "wounded": 2356,
+      "recovered": 2312,
+      "expired": 10,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 3.7974677979946136e-7,
+        "populationResidual": 1.4551915228366852e-11,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      }
+    }
+  ],
+  "recommendation": "Keep output calibration as a candidate, not a locked replacement; limited profile loses one capital level and some army count vs unscaled control while gaining gear budget. Dưỡng Dân strongest gear gold in tested regular profile, not general dominance proof. No-Xu capital/army unchanged because model never uses Xu for those flows. 4713 supply gap remains, no fake drops. No D06 or gameplay activation.",
+  "limitations": [
+    "Actual source routes known, frequency and receipt validity not proven; 4713 loot uncredited",
+    "All wounds use local victory assumption; no defender/defeat/field transport or cancellation tests",
+    "Fixed policy choice, no switch cooldown simulation",
+    "Gear budget not actual per-item forge execution or all hero/artifact expenses",
+    "Production and wall repair candidate values; no runtime authority",
+    "Single-city R4 batch not run; R3 single-city baseline preserved"
+  ]
+}
