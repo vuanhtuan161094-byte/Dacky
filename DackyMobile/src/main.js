@@ -382,6 +382,8 @@ document.body.addEventListener('click', async event => {
       return;
     }
     case 'heal': return perform('heal',{});
+    case 'upgradeSatelliteClinic': return perform(action,{cityId:button.dataset.city});
+    case 'cancelSatelliteTreatment': return perform(action,{cityId:button.dataset.city,batchId:button.dataset.batch});
     case 'cancelTreatment': return perform(action,{batchId:button.dataset.batch});
     case 'export': {
       const blob=exportSave(game), url=URL.createObjectURL(blob), anchor=document.createElement('a');
