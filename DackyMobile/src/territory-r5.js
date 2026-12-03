@@ -1,10 +1,11 @@
+import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
 import {WORLD_NODES,TROOPS,IMMORTAL_MOUNTAINS} from './catalog.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02CellCenter,map02CellKind} from './map02-renderer.js';
 const {cols,rows}=MAP02_WORLD;
 const named=map02Layout(WORLD_NODES),namedById=new Map(named.map(n=>[n.id,n])),namedByCell=new Map(named.map(n=>[n.mapCol+','+n.mapRow,n]));
 const first=namedById.get('node-001')||named[0];
-const homeCell=[{col:first.mapCol,row:first.mapRow+3},{col:first.mapCol,row:first.mapRow-3},{col:first.mapCol+1,row:first.mapRow+3},{col:first.mapCol-1,row:first.mapRow-3},{col:0,row:0}].find(p=>p.col>=0&&p.col<cols&&p.row>=0&&p.row<rows&&!namedByCell.has(p.col+','+p.row)&&named.every(n=>Math.abs(n.mapX-map02CellCenter(p.col,p.row).x)>=120||Math.abs(n.mapY-map02CellCenter(p.col,p.row).y)>=100))||{col:0,row:0};
+const homeCell={col:D06_CAPITAL.x,row:D06_CAPITAL.y};
 export const TERRITORY_HOME=Object.freeze({...homeCell,...map02CellCenter(homeCell.col,homeCell.row),id:'capital'});
 const basic=TROOPS.find(t=>t.mobileSourceId==='1000')||TROOPS.find(t=>t.mobileSourceId)||TROOPS[0];
 const template=WORLD_NODES.find(n=>n.kind==='Dã địa'&&n.chapter===1)||WORLD_NODES[0];
@@ -12,7 +13,7 @@ const resources={flat:'food',veld:'food',forest:'timber',hill:'iron',mount:'ston
 const keyOf=(col,row)=>'land-'+col+'-'+row;
 const cache=new Map(),baseCache=new Map();
 let cacheGeneration='';
-export const TERRITORY_REFRESH_MS=24*60*60*1000;
+export const TERRITORY_REFRESH_MS=6*60*60*1000;
 const ordinary=['veld','flat','forest','mount','lake','hill','bog'];
 const mix=n=>{n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);return (n^(n>>>16))>>>0;};
 const unit=n=>mix(n)/4294967296;
@@ -22,49 +23,18 @@ const seed=(x,y)=>((Math.imul(x+17,73856093)^Math.imul(y+29,19349663))>>>0);
 const mountainBySource=new Map(IMMORTAL_MOUNTAINS.map(m=>[m.legacySourceId,m]));
 export function territoryShrines(state){return Object.keys(state?.world?.territoryShrines||{}).map(id=>territorySite(id,state)).filter(n=>n?.specialMountain);}
 function initShrines(s){
- if(s.world.territoryShrines&&typeof s.world.territoryShrines==='object')return;
- const placed={},used=new Set(),records=s.world.territory||{},active=s.queues?.march?.nodeId;
- const pool=IMMORTAL_MOUNTAINS.filter(m=>m.legacyLevel>=1&&m.legacyLevel<=8).sort((a,b)=>a.legacySourceId-b.legacySourceId);
- const tiers=[...new Set(pool.map(m=>m.legacyLevel))].sort((a,b)=>a-b);
- // Fixed distribution per save: avoid every existing territory record and marching target.
- // 6x6 geographic zones, each gets one source-backed shrine.
- for(let iy=0;iy<6;iy++)for(let ix=0;ix<6;ix++){
-  const index=iy*6+ix,tx=ix*6+2+(index%2),ty=iy*12+5+(index%3),candidates=[];
-  for(let row=Math.max(1,ty-5);row<=Math.min(rows-2,ty+5);row++)for(let col=Math.max(1,tx-2);col<=Math.min(cols-2,tx+2);col++){
-   const id=keyOf(col,row),p=map02CellCenter(col,row);
-   if(records[id]||id===active||namedByCell.has(col+','+row)||col===homeCell.col&&row===homeCell.row||placed[id]||map02CellKind(col,row,named)==='water')continue;
-   if(named.some(n=>Math.abs(n.mapX-p.x)<120&&Math.abs(n.mapY-p.y)<75))continue;
-   candidates.push({id,d:Math.hypot(col-tx,(row-ty)/2)});
-  }
-  candidates.sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));
-  if(!candidates.length)continue;
-  const tier=tiers[index%tiers.length],options=pool.filter(m=>m.legacyLevel===tier&&!used.has(m.legacySourceId)),m=options[(index*11)%options.length]||pool.find(m=>!used.has(m.legacySourceId));
-  if(!m)continue;placed[candidates[0].id]=m.legacySourceId;used.add(m.legacySourceId);
- }
- s.world.territoryShrines=placed;
+ if(s.world.d06MapVersion===1)return;
+ const old=s.world.territoryShrines||{},landmarks=s.world.landmarkCells||{},records=s.world.territory||{},active=s.queues?.march?.nodeId;
+ const archive=s.d08Runtime??={};archive.legacyMap={shrines:old,landmarks};archive.mapAnchorConflicts=[];
+ const placed={},reserved={},used=new Set([keyOf(homeCell.col,homeCell.row),...named.map(n=>keyOf(n.mapCol,n.mapRow))]);
+ const footprint=(owner,design)=>{for(let y=design.y;y<design.y+design.h;y++)for(let x=design.x;x<design.x+design.w;x++){const id=keyOf(x,y);if(id===owner||used.has(id)||records[id]||active===id)continue;reserved[id]=owner;used.add(id);}};
+ footprint('capital',D06_CAPITAL);
+ for(const n of named){const anchor=n.mobileCityId&&d06CityById.get(String(n.mobileCityId));if(anchor)footprint(n.id,anchor.design);}
+ for(const a of D06_MOUNTAINS){const id=keyOf(a.design.x,a.design.y);if(used.has(id)||records[id]||active===id){archive.mapAnchorConflicts.push({kind:'mountain',sourceId:a.id,cell:id});continue;}placed[id]=a.id;used.add(id);footprint(id,a.design);}
+ for(const a of [...D06_STRONGPOINTS,...D06_FIELDS]){const id=keyOf(a.design.x,a.design.y);if(used.has(id)||records[id]||active===id){archive.mapAnchorConflicts.push({kind:'encounter',sourceId:a.id,cell:id});continue;}reserved[id]=id;used.add(id);footprint(id,a.design);}
+ s.world.territoryShrines=placed;s.world.landmarkCells=reserved;s.world.d06MapVersion=1;
 }
-// Fixed landmark footprint: reserve unoccupied adjacent tiles only. Existing claims,
- // scouts, active marches and all named anchors always take precedence.
-function initLandmarkCells(s){
- if(s.world.landmarkCells&&typeof s.world.landmarkCells==='object')return;
- const used=new Set([...named.map(n=>keyOf(n.mapCol,n.mapRow)),keyOf(homeCell.col,homeCell.row),...Object.keys(s.world.territoryShrines||{}),...Object.keys(s.world.territory||{}),s.queues?.march?.nodeId]),reserved={};
- const landmarks=[territoryAt(homeCell.col,homeCell.row,s),...named.filter(n=>n.mapTerrain==='city').sort((a,b)=>Number(b.isBoss)-Number(a.isBoss)||b.level-a.level),...territoryShrines(s).filter(n=>n.level>=4)];
- for(const n of landmarks){
-  const goal=n.capital||n.isBoss?6:n.specialMountain?3:4,chosen=[n];
-  while(chosen.length<goal){
-   const candidates=[];
-   for(let row=Math.max(0,n.mapRow-3);row<=Math.min(rows-1,n.mapRow+3);row++)for(let col=Math.max(0,n.mapCol-2);col<=Math.min(cols-1,n.mapCol+2);col++){
-    const id=keyOf(col,row),p=map02CellCenter(col,row);
-    if(used.has(id)||map02CellKind(col,row,named)==='water')continue;
-    if(!chosen.some(x=>Math.abs(p.x-x.mapX)===60&&Math.abs(p.y-x.mapY)===36))continue;
-    candidates.push({id,mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,d:Math.hypot((p.x-n.mapX)/60,(p.y-n.mapY)/36)});
-   }
-   candidates.sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));
-   if(!candidates.length)break;const p=candidates[0];chosen.push(p);used.add(p.id);reserved[p.id]=n.id;
-  }
- }
- s.world.landmarkCells=reserved;
-}
+function initLandmarkCells(s){if(s.world.d06MapVersion!==1)initShrines(s);}
 export function territoryAt(col,row,state=null){
  if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=cols||row<0||row>=rows)return null;
  if(col===homeCell.col&&row===homeCell.row)return {...TERRITORY_HOME,mapCol:col,mapRow:row,mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y,name:'Thành chính',kind:'Thành chính',mapTerrain:'city',level:1,chapter:1,capital:true};
@@ -75,30 +45,32 @@ export function territoryAt(col,row,state=null){
  if(mountain){const p=map02CellCenter(col,row);return {id,name:mountain.name,kind:'Tiên Sơn',mapTerrain:'wonderland',level:mountain.legacyLevel,chapter:mountain.chapter||1,mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,specialMountain:true,legacySourceId:mountain.legacySourceId,floorCount:mountain.legacyFloorCount,loot:{},power:mountain.power,enemy:{formation:[]},territoryGenerated:true};}
  const landmarkId=state?.world?.landmarkCells?.[id];
  if(landmarkId&&!state.world.territory?.[id]&&state.queues?.march?.nodeId!==id){const p=map02CellCenter(col,row);return {id,landmarkId,landmarkReserved:true,name:'Khuôn viên công trình',kind:'Khuôn viên',mapTerrain:'flat',level:0,chapter:1,mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,loot:{}};}
- const saved=state?.world?.territory?.[id],frozen=saved&&[...ordinary,'water'].includes(saved.terrain)&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<=10&&positive(saved.guardCount,1000)>0;
+ const saved=state?.world?.territory?.[id],frozen=saved&&[...ordinary,'water'].includes(saved.terrain)&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<=30&&positive(saved.guardCount,9999999)>0;
  if(!frozen&&cache.has(id))return cache.get(id);
- if(!baseCache.has(id))baseCache.set(id,map02CellKind(col,row,named));
+ if(!baseCache.has(id)){if(baseCache.size>16000)baseCache.clear();baseCache.set(id,map02CellKind(col,row,named));}
  const base=baseCache.get(id),p=map02CellCenter(col,row),distance=Math.hypot(col-homeCell.col,(row-homeCell.row)/2),n=seed(col,row);
- const roll=mix(n^worldSeed^Math.imul(epoch,0x9e3779b1)),v=unit(roll),near=Math.min(10,3+Math.floor(distance/4));
- const terrain=frozen?saved.terrain:!epoch||base==='water'?base:v<.10?'veld':v<.36?'flat':v<.57?'forest':v<.71?'mount':v<.84?'lake':v<.95?'hill':'bog';
- const level=frozen?saved.level:terrain==='veld'?0:epoch?1+Math.floor(unit(roll^0xa511e9b3)*near):Math.min(10,1+Math.floor(distance/4));
- const count=frozen?positive(saved.guardCount,1000):2+level*2+(epoch?mix(roll^0x45d9f3b)%4:n%4),power=count*8,kind=terrain==='wonderland'?'Tiên sơn':'Dã địa';
- const site={id,name:(MAP02_KIND_NAMES[terrain]||'Địa hình')+' · '+col+','+row,kind,chapter:1,level,commanderLevel:Math.max(1,level),mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,mapTerrain:terrain,power,enemy:{...template.enemy,commander:'Thủ quân địa phương',formation:[{unitId:basic.id,count}]},loot:{[resources[terrain]||'food']:40+level*35},territoryGenerated:true};
- if(!frozen)cache.set(id,site);return site;
+ const generated=d06Terrain(col,row,epoch),terrain=frozen?saved.terrain:generated.kind,level=frozen?saved.level:generated.level;
+ const count=frozen?positive(saved.guardCount,9999999):2+level*2+(n%4),power=count*8,kind=terrain==='wonderland'?'Tiên sơn':'Dã địa';
+ const site={id,name:(MAP02_KIND_NAMES[terrain]||'Địa hình')+' · '+col+','+row,kind,chapter:1,level,cellId:'cell:'+col+':'+row,fixedTerrain:generated.fixed,commanderLevel:Math.max(1,level),mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,mapTerrain:terrain,power,enemy:{...template.enemy,commander:'Thủ quân địa phương',formation:[{unitId:basic.id,count}]},loot:{[resources[terrain]||'food']:D06_LAND_ROWS[level-1]?.stock||0},territoryGenerated:true};
+ if(!frozen){if(cache.size>16000)cache.clear();cache.set(id,site);}return site;
 }
 export function territoryFind(kind,level,cx,cy,exclude=null,state=null){
  let best=null,dist=Infinity;
- for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+ const cc=Math.max(0,Math.min(cols-1,Math.floor(cx/120))),cr=Math.max(0,Math.min(rows-1,Math.floor(cy/36)));
+ for(let radius=0;radius<=512;radius+=16){const lowR=Math.max(0,cr-radius),highR=Math.min(rows-1,cr+radius),lowC=Math.max(0,cc-radius),highC=Math.min(cols-1,cc+radius);
+ for(let row=lowR;row<=highR;row++)for(let col=lowC;col<=highC;col++){
+  if(radius>0&&Math.max(Math.abs(row-cr),Math.abs(col-cc))<=radius-16)continue;
   const n=territoryAt(col,row,state);
   if(!n||n.capital||n.landmarkReserved||n.id===exclude||n.mapTerrain!==kind||level!==null&&n.level!==level||kind==='wonderland'&&Object.keys(state?.world?.territoryShrines||{}).length&&!n.specialMountain)continue;
   const d=Math.hypot(n.mapX-cx,n.mapY-cy);if(d<dist){dist=d;best=n;}
  }
+ if(best&&dist<radius*36)break;}
  return best;
 }
 export function territorySite(id,state=null){
  if(id==='capital')return territoryAt(homeCell.col,homeCell.row,state);
  if(namedById.has(id))return namedById.get(id);
- const m=/^land-(\d{1,2})-(\d{1,2})$/.exec(String(id||''));if(!m)return null;
+ const m=/^land-(\d{1,3})-(\d{1,3})$/.exec(String(id||''));if(!m)return null;
  const site=territoryAt(Number(m[1]),Number(m[2]),state);return site?.id===id?site:null;
 }
 export function territoryCapacity(s){return Math.min(150,8+2*positive(s.levels?.citadel,30)+Math.floor(positive(s.technologies?.['tech-19'],30)/2));}
@@ -106,9 +78,9 @@ export function territoryCount(s){return Object.entries(s.world?.territory||{}).
 export function territoryView(s,site,now=s.lastTickAt||Date.now()){
  if(!site)return null;
  const r=s.world?.territory?.[site.id]||{},owned=site.capital||!!r.owned||s.world?.captures?.includes(site.id),resource=resources[site.mapTerrain]||'food',level=site.capital?positive(s.levels?.citadel,30):site.level??1;
- const stockMax=Math.max(30,positive(site.loot?.[resource],100000)||40+35*level),regen=Math.max(0,Math.floor((now-(r.raidAt||0))/60000));
- const stock=Math.min(stockMax,(r.stock==null?stockMax:positive(r.stock,stockMax))+regen*Math.max(1,level));
- return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},production:owned&&!site.capital&&site.kind!=='Danh thành'?4+level*3:0,raidReadyAt:(r.raidAt||0)+60000};
+ const stockMax=D06_LAND_ROWS[level-1]?.stock??0,regen=Math.max(0,(now-(r.raidAt||0))/3600000);
+ const stock=Math.min(stockMax,(r.stock==null?stockMax:positive(r.stock,stockMax))+Math.floor(regen*Math.ceil(stockMax/24)));
+ return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},production:owned&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
 }
 // One persisted generation clock; snapshots protect owned land and active battles across refreshes.
 export function normalizeTerritory(s,now,fresh=false){
@@ -117,7 +89,7 @@ export function normalizeTerritory(s,now,fresh=false){
  initShrines(s);
  initLandmarkCells(s);
  const epoch=positive(s.world.territoryEpoch,10000000);
- s.world.territoryEpoch=fresh?1:epoch;
+ s.world.territoryEpoch=fresh?Math.floor(now/TERRITORY_REFRESH_MS):epoch;
  const rawNext=Number(s.world.territoryRefreshAt),next=Number.isFinite(rawNext)&&rawNext>0?Math.min(rawNext,now+TERRITORY_REFRESH_MS):now+TERRITORY_REFRESH_MS;
  const elapsed=now>=next?1+Math.floor((now-next)/TERRITORY_REFRESH_MS):0;
  const result={},active=s.queues?.march?.territoryOrder?s.queues.march.nodeId:null;
@@ -140,7 +112,7 @@ export function territoryDistance(site){return Math.hypot((site.mapX-TERRITORY_H
 export function validateTerritoryOrder(s,id,mode,now,unlocked){
  const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss)throw Error('Mục tiêu có quy tắc riêng hoặc không hợp lệ.');
  if(!['raid','capture'].includes(mode))throw Error('Mệnh lệnh lãnh thổ không hợp lệ.');
- if(site.chapter>unlocked)throw Error('Khu vực chiến dịch chưa mở.');
+ if(site.chapter>unlocked&&!site.territoryGenerated)throw Error('Khu vực chiến dịch chưa mở.');if(site.territoryGenerated&&(site.level<1||site.mapTerrain==='water'))throw Error('Địa hình cố định không thể cướp/chiếm');if(site.territoryGenerated&&(s.levels.citadel||0)<(D06_LAND_ROWS[site.level-1]?.minCitadel||1))throw Error('Tử Vi Thành chưa đạt điều kiện cấp đất');
  const v=territoryView(s,site,now);if(v.owned)throw Error('Đây là lãnh thổ của bạn.');
  if(mode==='capture'&&site.kind!=='Danh thành'&&territoryCount(s)>=territoryCapacity(s))throw Error('Đã hết hạn mức lãnh thổ.');
  if(mode==='raid'&&(v.stock<=0||v.raidReadyAt>now))throw Error('Trữ lượng đang hồi phục; hãy quay lại sau.');
@@ -190,7 +162,7 @@ export function territoryLocalAction(s,a,now,unlocked,debit){
 }
 
 // R8: bounded offline NPC pressure; resolve battles using the existing army runtime.
-export const TERRITORY_NPC_INTERVAL=6*3600000,TERRITORY_NPC_WARNING=10*60000;
+export const TERRITORY_NPC_INTERVAL=6*3600000,TERRITORY_NPC_WARNING=30*60000;
 export function territoryOwnedSites(s){
  const ids=new Set([...Object.keys(s.world?.territory||{}).filter(id=>s.world.territory[id].owned),...(s.world?.captures||[])]);
  return [...ids].map(id=>territorySite(id,s)).filter(n=>n&&!n.capital&&!n.specialMountain).sort((a,b)=>a.name.localeCompare(b.name,'vi'));

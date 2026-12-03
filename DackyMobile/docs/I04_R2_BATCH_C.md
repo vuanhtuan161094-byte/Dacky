@@ -1,0 +1,2 @@
+# I04 R2 batch C
+512×512 D06 terrain, 32×32 chunks, canonical city and mountain anchors where nonconflicting, 30 land levels and stock/production. Save land IDs preserved; old footprint and shrine records archived. Strongpoint/advanced footprints reserved, not playable yet. Existing NPC formations retained pending D03; weighted path, occupation and logistics remain. Browser/old-save acceptance pending. No simulation or demo.

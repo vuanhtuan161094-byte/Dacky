@@ -1,3 +1,5 @@
+import {renderMap02Chunk} from './ui.js';
+import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
 import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
 import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
@@ -132,7 +134,7 @@ function startGame(name) {
   activeView = 'city';
   uiState.chapter = 1;
   uiState.nodeId = 'node-001';
-  uiState.mapCenterX=null;uiState.mapCenterY=null;uiState.mapZoom=.85;uiState.mapTile=null;uiState.mapInspector=true;
+  uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;
   dirty = true;
   document.body.classList.remove('startup-mode');
   history.replaceState(null,'','#city');
@@ -417,7 +419,7 @@ function applyWorldCamera(viewport){
  const hx=vw/(2*z),hy=vh/(2*z),clamp=(v,h,m)=>h>=m/2?m/2:Math.min(m-h,Math.max(h,v));
  uiState.mapCenterX=clamp(Number(uiState.mapCenterX)||W/2,hx,W);uiState.mapCenterY=clamp(Number(uiState.mapCenterY)||H/2,hy,H);
  const content=viewport.querySelector('.world-map-content');
- if(content){content.style.transform='translate('+(-uiState.mapCenterX*z)+'px,'+(-uiState.mapCenterY*z)+'px) scale('+z+')';content.dataset.detail=z<.4?'overview':'local';}
+ if(content){content.style.transform='translate('+(-uiState.mapCenterX*z)+'px,'+(-uiState.mapCenterY*z)+'px) scale('+z+')';content.dataset.detail=z<.4?'overview':'local';if(z>=.4&&game){const bounds=d06ChunkBounds(uiState.mapCenterX,uiState.mapCenterY,vw,vh,z),key=JSON.stringify(bounds)+':'+game.world.territoryEpoch;if(content.dataset.chunk!==key){const old=content.querySelector('.map02-ground'),html=renderMap02Chunk(game,uiState.mapCenterX,uiState.mapCenterY,vw,vh,z);if(old)old.outerHTML=html;else content.insertAdjacentHTML('afterbegin',html);content.dataset.chunk=key;}}}
  const f=viewport.querySelector('.map02-mini-frame');if(f){f.setAttribute('x',String(Math.max(0,(uiState.mapCenterX-hx)/W*100)));f.setAttribute('y',String(Math.max(0,(uiState.mapCenterY-hy)/H*100)));f.setAttribute('width',String(Math.min(100,2*hx/W*100)));f.setAttribute('height',String(Math.min(100,2*hy/H*100)));}
  const cell=uiState.mapTile||map02Nodes.find(n=>n.id===uiState.nodeId)||map02PickCell(uiState.mapCenterX,uiState.mapCenterY),label=document.querySelector('[data-map-coord]');if(cell&&label)label.textContent='Ô '+(cell.col??cell.mapCol)+', '+(cell.row??cell.mapRow);
 }

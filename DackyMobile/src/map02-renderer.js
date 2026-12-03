@@ -1,6 +1,7 @@
+import {d06CityById,d06Terrain} from './d06-world.js';
 // R4: continuous offline presentation map; source gameplay IDs and progression are unchanged.
 export const MAP02_TILES = [];
-export const MAP02_WORLD=Object.freeze({width:4320,height:2592,tw:120,th:72,step:36,cols:36,rows:72});
+export const MAP02_WORLD=Object.freeze({width:61500,height:18468,tw:120,th:72,step:36,cols:512,rows:512});
 const {width:W,height:H,tw:TW,th:TH,step:STEP,cols:COLS,rows:ROWS}=MAP02_WORLD;
 const hash=(x,y,s=1)=>{let n=Math.imul(x+500,374761393)^Math.imul(y+500,668265263)^Math.imul(s,1274126177);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296};
 export const map02Season=()=>String((Math.floor((Date.now()+7*3600000)/86400000)%4+4)%4);
@@ -14,7 +15,7 @@ export function map02Layout(nodes){
   for(let row=0;row<Math.ceil(group.length/5);row++){
    const band=group.slice(row*5,row*5+5).sort((a,b)=>a.x-b.x||a.id.localeCompare(b.id));
    for(let i=0;i<band.length;i++){
-    const n=band[i],col=rx+1+i*2,r=ry+3+row*7+(i%2),p=map02CellCenter(col,r);
+    const n=band[i],anchor=n.mobileCityId&&d06CityById.get(String(n.mobileCityId)),col=anchor?anchor.design.x:rx+1+i*2,r=anchor?anchor.design.y:ry+3+row*7+(i%2),p=map02CellCenter(col,r);
     const terrain=n.isBoss||n.kind==='Danh thành'?'city':n.kind==='Tiên sơn'?'wonderland':['flat','forest','hill','mount','lake'][(Number(n.id.slice(-3))||0)%5];
     out.push({...n,mapCol:col,mapRow:r,mapX:p.x,mapY:p.y,mapTerrain:terrain});
    }
@@ -34,15 +35,7 @@ export function map02PickCell(x,y){
  return best&&best.d<=1.05?best:null;
 }
 // Terrain classes follow source Terrain.as. Layout is still a deterministic local world, not the server's actual map.
-export function map02CellKind(col,row,nodes=[]){
- const occupied=nodes.find(n=>n.mapCol===col&&n.mapRow===row);
- if(occupied)return occupied.mapTerrain;
- const river=18+4*Math.sin(row*.105)+2*Math.sin(row*.23);
- if(Math.abs(col-river)<.55)return 'water';
- const a=hash(col,row,193),cluster=Math.sin(col*.37+row*.14)*.045+Math.cos(row*.28-col*.21)*.045;
- const v=Math.min(.999,Math.max(0,a+cluster));
- return v<.10?'veld':v<.38?'flat':v<.59?'forest':v<.72?'mount':v<.85?'lake':v<.96?'hill':'bog';
-}
+export function map02CellKind(col,row,nodes=[]){const occupied=nodes.find(n=>n.mapCol===col&&n.mapRow===row);return occupied?.mapTerrain||d06Terrain(col,row,0).kind;}
 export const MAP02_KIND_NAMES=Object.freeze({flat:'Đất hoang',veld:'Đất trống',forest:'Rừng rậm',hill:'Mỏ đồng',mount:'Mỏ đá',lake:'Hồ nước',water:'Sông nước',bog:'Đầm lầy',wonderland:'Tiên Sơn',city:'Danh thành'});
 export function map02CityArt(tiles,path='./assets/mobile-source/assets/map-ng/thanh/map005.webp'){
  const id=String(path).match(/(map\d+)\.webp$/)?.[1];
@@ -55,7 +48,7 @@ export function map02NodeArt(tiles,node){
  return tiles.find(t=>t.role==='object-'+node.mapTerrain)?.path||tiles.find(t=>t.season===map02Season()&&t.role==='forest'&&t.index===0)?.path||'';
 }
 // Ground and objects are separate. Each resource sprite and level use the same site as hit-testing.
-export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
+export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null,bounds={left:0,right:31,top:0,bottom:31}){
  if(!tiles.length)return '';
  const W=MAP02_WORLD.width,H=MAP02_WORLD.height,season=map02Season(),pool=tiles.filter(t=>t.season===season||t.season==='all'),ground=pool.filter(t=>t.role==='ground'),grass=ground.filter(t=>t.index<6),surface=pool.filter(t=>t.role==='surface');
  if(!grass.length)return '';
@@ -68,7 +61,7 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
  const edge='<g class="map02-edge-zone"><rect x="-6000" y="-5000" width="'+(W+12000)+'" height="'+(H+10000)+'" fill="#35594d"/><rect x="-6000" y="-5000" width="'+(W+12000)+'" height="'+(H+10000)+'" fill="url(#map02-sea-pattern)" opacity=".16"/><g mask="url(#map02-edge-y)"><rect x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'" fill="url(#map02-edge-pattern)" mask="url(#map02-edge-x)"/></g><g class="map02-coast-detail">'+Array.from({length:54},(_,i)=>{const t=pool.find(x=>x.role==='forest'&&x.index===i%12)||grass[0],side=i%4,p=i/54,px=side<2?(side===0?-145:W+60):p*W,py=side<2?p*H:(side===2?-125:H+30);return use(t,px,py,'opacity=".68"');}).join('')+'</g></g>';
  const base=[],detail=[],objects=[],labels=[],occupied=new Set(nodes.map(n=>n.mapCol+','+n.mapRow)),art=new Map(pool.filter(t=>t.role.startsWith('object-')).map(t=>[t.role.slice(7),t]));
  const levelColor=n=>n===0?'#f0eee3':n<=3?'#a9d887':n<=7?'#ffdb76':'#ffab64';
- for(let r=-1;r<=ROWS;r++)for(let col=-1;col<=COLS;col++){
+ for(let r=bounds.top;r<=bounds.bottom;r++)for(let col=bounds.left;col<=bounds.right;col++){
   const p=map02CellCenter(col,r),a=hash(col,r,11),b=hash(col,r,23),site=getSite?.(col,r),kind=site?.mapTerrain||map02CellKind(col,r,nodes);
   const patch=(Math.sin(col*.29+r*.08)+Math.cos(r*.19-col*.12)+2)/4;
   const tint=Math.min(grass.length-1,Math.floor((patch*.78+a*.22)*grass.length));
@@ -81,5 +74,6 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null){
   const n=site.level??0;
   labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="13" font-weight="700">'+n+'</text>');
  }
- return '<svg class="map02-ground" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+edge+'<rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
+ const bx=bounds.left*TW,by=bounds.top*STEP,bw=(bounds.right-bounds.left+2)*TW,bh=(bounds.bottom-bounds.top+2)*STEP;
+ return '<svg class="map02-ground" style="left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;right:auto;bottom:auto" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+edge+'<rect width="'+W+'" height="'+H+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
 }

@@ -1,0 +1,7 @@
+import {D06_CAPITAL,D06_CITIES,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,D06_LAND_ROWS} from './d06-world-data.js';
+export {D06_CAPITAL,D06_CITIES,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,D06_LAND_ROWS};
+export const d06CityById=new Map(D06_CITIES.map(x=>[String(x.id),x]));
+export function d06Hash(x,y,z=0){let n=Math.imul(x+17,0x9e3779b1)^Math.imul(y+31,0x85ebca6b)^Math.imul(z+6042026,0xc2b2ae35);n^=n>>>16;n=Math.imul(n,0x7feb352d);n^=n>>>15;n=Math.imul(n,0x846ca68b);return(n^(n>>>16))>>>0;}
+export function d06Fixed(x,y){const r=230+Math.round(20*Math.sin(y/38));if(Math.abs(x-r)<=2&&y%48>=5)return 'river';if(y%48<3||x%64===0)return 'road';if(y>440&&x>40&&x<470&&d06Hash(Math.floor(x/12),Math.floor(y/12))%5===0)return 'ridge';return null;}
+export function d06Terrain(x,y,epoch=0){const fixed=d06Fixed(x,y);if(fixed)return {kind:fixed==='river'?'water':fixed==='road'?'veld':'mount',level:0,fixed};const q=d06Hash(x,y,epoch)%100,kind=q<42?'flat':q<64?'forest':q<76?'lake':q<88?'mount':'hill';const band=Math.min(24,Math.floor(Math.hypot(x-D06_CAPITAL.x,y-D06_CAPITAL.y)/24));return {kind,level:1+Math.min(29,band+d06Hash(y,x,epoch+31)%6),fixed:null};}
+export function d06ChunkBounds(x,y,width,height,zoom){const cx=Math.floor(x/120),cy=Math.floor(y/36),hx=Math.ceil(width/(2*120*zoom))+3,hy=Math.ceil(height/(2*36*zoom))+3;return {left:Math.max(0,Math.floor((cx-hx)/32)*32),right:Math.min(511,Math.ceil((cx+hx+1)/32)*32-1),top:Math.max(0,Math.floor((cy-hy)/32)*32),bottom:Math.min(511,Math.ceil((cy+hy+1)/32)*32-1)};}
