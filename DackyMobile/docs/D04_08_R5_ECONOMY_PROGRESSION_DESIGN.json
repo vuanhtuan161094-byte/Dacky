@@ -1,0 +1,1549 @@
+{
+  "status": "R5_PARTIAL_DESIGN_DATA_AND_CONDITIONAL_SIMULATION_NOT_FINAL_PASS",
+  "baseline": "6a24376de2f1ea0c1ab291f90bc43afaba4f7807",
+  "policy": {
+    "provenance": "OWNER_R5_LOCK; quantitative additions are local design, not original source",
+    "baseline": "6a24376de2f1ea0c1ab291f90bc43afaba4f7807",
+    "decisions": [
+      "01B 365-day horizon",
+      "02C specialization",
+      "03B preserve low-tier utility",
+      "04C all artifacts branching evolution",
+      "05B regional specialties with alternate access",
+      "06B discovery plus crafting",
+      "07B optional source-backed pair synergy",
+      "08B selective guarantees",
+      "09B supply-demand controls",
+      "10B horizontal veteran depth",
+      "11B preserve investment",
+      "12B diminishing returns"
+    ],
+    "scope": "D04 design only; no gameplay, no D05 opening",
+    "specialization": [
+      "siege",
+      "defense",
+      "magic",
+      "raiding",
+      "boss",
+      "logistics"
+    ],
+    "target": [
+      {
+        "day": 30,
+        "enhance": 5,
+        "stars": 0
+      },
+      {
+        "day": 90,
+        "enhance": 10,
+        "stars": 3
+      },
+      {
+        "day": 180,
+        "enhance": 15,
+        "stars": 6
+      },
+      {
+        "day": 365,
+        "enhance": 20,
+        "stars": 9
+      }
+    ],
+    "targetInterpretation": "9-slot single hero equipment proxy, not full army power or 95% account completion; not guaranteed on calendar day",
+    "regional": "D06 must assign exact verified city/mountain identities and existing item IDs; no exclusive progression blockade; no new item ID here",
+    "rare": "D06/D07 use existing collection recipes and chests; guarantee only explicitly designated critical inputs, no blanket pity for original random chests",
+    "investment": "retain instance transfer, source compatibility, existing salvage floor and gold sink; no duplication",
+    "diminishing": "new repeatable pack and evolution purchase caps; count actual qualifying battle receipts, preserve existing claims and balances; no invented reward receipt"
+  },
+  "packRules": [
+    {
+      "id": "4712",
+      "quantity": 10,
+      "vouchers": 18,
+      "minHero": 10,
+      "perAccountDay": 1,
+      "globalQuota": "shared R3 10 transactions/day",
+      "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+      "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+      "activation": "D04 design only; sale provenance and inventory implementation required"
+    },
+    {
+      "id": "4713",
+      "quantity": 20,
+      "vouchers": 36,
+      "minHero": 20,
+      "perAccountDay": 1,
+      "globalQuota": "shared R3 10 transactions/day",
+      "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+      "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+      "activation": "D04 design only; sale provenance and inventory implementation required"
+    },
+    {
+      "id": "95601",
+      "quantity": 10,
+      "vouchers": 30,
+      "minHero": 10,
+      "perAccountDay": 1,
+      "globalQuota": "shared R3 10 transactions/day",
+      "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+      "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+      "activation": "D04 design only; sale provenance and inventory implementation required"
+    },
+    {
+      "id": "95602",
+      "quantity": 10,
+      "vouchers": 60,
+      "minHero": 35,
+      "perAccountDay": 1,
+      "globalQuota": "shared R3 10 transactions/day",
+      "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+      "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+      "activation": "D04 design only; sale provenance and inventory implementation required"
+    },
+    {
+      "id": "95603",
+      "quantity": 10,
+      "vouchers": 90,
+      "minHero": 50,
+      "perAccountDay": 1,
+      "globalQuota": "shared R3 10 transactions/day",
+      "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+      "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+      "activation": "D04 design only; sale provenance and inventory implementation required"
+    },
+    {
+      "id": "95605",
+      "quantity": 10,
+      "vouchers": 90,
+      "minHero": 50,
+      "perAccountDay": 1,
+      "globalQuota": "shared R3 10 transactions/day",
+      "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+      "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+      "activation": "D04 design only; sale provenance and inventory implementation required"
+    }
+  ],
+  "profileStages": [
+    {
+      "until": 30,
+      "hero": 28,
+      "field": 4,
+      "mountain": 0,
+      "gold": 18000
+    },
+    {
+      "until": 90,
+      "hero": 35,
+      "field": 6,
+      "mountain": 3,
+      "gold": 35000
+    },
+    {
+      "until": 180,
+      "hero": 50,
+      "field": 9,
+      "mountain": 6,
+      "gold": 65000
+    },
+    {
+      "until": 365,
+      "hero": 65,
+      "field": 10,
+      "mountain": 10,
+      "gold": 100000
+    }
+  ],
+  "scenarioAssumptions": [
+    "9 already-owned compatible items; no initial gold, voucher or material stock; no one-time quest rewards, simulated login/timer vouchers or paid currency",
+    "Gold is a scenario input, not actual D05 source income; exact rank receipts assumed achieved on active days, not simulated fights; forge access and market assumed available",
+    "All pack purchases conditional on source-independent local design and not activated. Only enhancement/stars modeled, no purchase, repair, gems, artifact unlock, troops or city costs; cannot infer overall affordability",
+    "Single-SKU access assumes exclusive voucher saving and gate availability; not simultaneous acquisition or functional consumer verification"
+  ],
+  "selectedGear": [
+    {
+      "id": "7232",
+      "name": "Mũ Giáp Phục Hy",
+      "slot": "Mũ",
+      "sourceLevel": 22,
+      "quality": "Cam"
+    },
+    {
+      "id": "7233",
+      "name": "Giáp Phục Hy",
+      "slot": "Giáp",
+      "sourceLevel": 24,
+      "quality": "Cam"
+    },
+    {
+      "id": "7234",
+      "name": "Đai Phục Hy",
+      "slot": "Đai",
+      "sourceLevel": 26,
+      "quality": "Cam"
+    },
+    {
+      "id": "7235",
+      "name": "Ủng Phục Hy",
+      "slot": "Giày",
+      "sourceLevel": 28,
+      "quality": "Cam"
+    },
+    {
+      "id": "95234",
+      "name": "Hộ uyển Phục Hy",
+      "slot": "Tay",
+      "sourceLevel": 26,
+      "quality": "Cam"
+    },
+    {
+      "id": "95334",
+      "name": "Kiếm Phục Hy",
+      "slot": "Vũ Khí",
+      "sourceLevel": 28,
+      "quality": "Cam"
+    },
+    {
+      "id": "96002",
+      "name": "Chum Sành Đen",
+      "slot": "Cổ Khí",
+      "sourceLevel": 26,
+      "quality": "Cam"
+    },
+    {
+      "id": "96226",
+      "name": "Khiên Phi Ngư",
+      "slot": "Cấm Khí",
+      "sourceLevel": 22,
+      "quality": "Cam"
+    },
+    {
+      "id": "8509",
+      "name": "Hổ Canh Dần",
+      "slot": "Ngựa",
+      "sourceLevel": 1,
+      "quality": "Lục"
+    }
+  ],
+  "simulations": [
+    {
+      "name": "active_expected_rng",
+      "activeDaysPerWeek": 7,
+      "receiptFractionDivisor": 1,
+      "goldFactor": 1,
+      "pessimistic": false,
+      "checkpoints": [
+        {
+          "day": 30,
+          "earnedVouchers": 1350,
+          "spentVouchers": 108,
+          "voucherBalance": 1242,
+          "goldScenarioIncome": 540000,
+          "goldSpent": 148160,
+          "goldBalance": 391840,
+          "receipts": 90,
+          "progressPct": 100,
+          "completedSteps": 45,
+          "targetSteps": 45,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enh": 5,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 11
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 90,
+          "earnedVouchers": 11550,
+          "spentVouchers": 378,
+          "voucherBalance": 11172,
+          "goldScenarioIncome": 2640000,
+          "goldSpent": 548560,
+          "goldBalance": 2091440,
+          "receipts": 450,
+          "progressPct": 97.4,
+          "completedSteps": 114,
+          "targetSteps": 117,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7233",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7235",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95334",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96002",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96226",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "8509",
+              "enh": 10,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 3
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 117,
+            "95601": 24
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 3,
+            "95601": 6
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 180,
+          "earnedVouchers": 62400,
+          "spentVouchers": 1272,
+          "voucherBalance": 61128,
+          "goldScenarioIncome": 8490000,
+          "goldSpent": 1380680,
+          "goldBalance": 7109320,
+          "receipts": 1530,
+          "progressPct": 100,
+          "completedSteps": 189,
+          "targetSteps": 189,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7235",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95334",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96002",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96226",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "8509",
+              "enh": 15,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 20,
+            "95601": 3,
+            "95602": 5,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 381,
+            "95601": 24,
+            "95602": 48,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 19,
+            "95601": 6,
+            "95602": 2,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 365,
+          "earnedVouchers": 272375,
+          "spentVouchers": 2676,
+          "voucherBalance": 269699,
+          "goldScenarioIncome": 26990000,
+          "goldSpent": 2579720,
+          "goldBalance": 24410280,
+          "receipts": 4675,
+          "progressPct": 100,
+          "completedSteps": 258,
+          "targetSteps": 258,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95334",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96002",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96226",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "8509",
+              "enh": 20,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 39,
+            "95601": 3,
+            "95602": 5,
+            "95603": 8,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 769,
+            "95601": 24,
+            "95602": 48,
+            "95603": 72,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 11,
+            "95601": 6,
+            "95602": 2,
+            "95603": 8,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        }
+      ]
+    },
+    {
+      "name": "regular_5_of_7",
+      "activeDaysPerWeek": 5,
+      "receiptFractionDivisor": 1,
+      "goldFactor": 1,
+      "pessimistic": false,
+      "checkpoints": [
+        {
+          "day": 30,
+          "earnedVouchers": 990,
+          "spentVouchers": 108,
+          "voucherBalance": 882,
+          "goldScenarioIncome": 396000,
+          "goldSpent": 148160,
+          "goldBalance": 247840,
+          "receipts": 66,
+          "progressPct": 100,
+          "completedSteps": 45,
+          "targetSteps": 45,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enh": 5,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 11
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 90,
+          "earnedVouchers": 8300,
+          "spentVouchers": 378,
+          "voucherBalance": 7922,
+          "goldScenarioIncome": 1901000,
+          "goldSpent": 548560,
+          "goldBalance": 1352440,
+          "receipts": 324,
+          "progressPct": 97.4,
+          "completedSteps": 114,
+          "targetSteps": 117,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7233",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7235",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95334",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96002",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96226",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "8509",
+              "enh": 10,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 3
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 117,
+            "95601": 24
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 3,
+            "95601": 6
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 180,
+          "earnedVouchers": 45025,
+          "spentVouchers": 1272,
+          "voucherBalance": 43753,
+          "goldScenarioIncome": 6126000,
+          "goldSpent": 1380680,
+          "goldBalance": 4745320,
+          "receipts": 1104,
+          "progressPct": 100,
+          "completedSteps": 189,
+          "targetSteps": 189,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7235",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95334",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96002",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96226",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "8509",
+              "enh": 15,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 20,
+            "95601": 3,
+            "95602": 5,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 381,
+            "95601": 24,
+            "95602": 48,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 19,
+            "95601": 6,
+            "95602": 2,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 365,
+          "earnedVouchers": 193710,
+          "spentVouchers": 2676,
+          "voucherBalance": 191034,
+          "goldScenarioIncome": 19226000,
+          "goldSpent": 2579720,
+          "goldBalance": 16646280,
+          "receipts": 3331,
+          "progressPct": 100,
+          "completedSteps": 258,
+          "targetSteps": 258,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95334",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96002",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96226",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "8509",
+              "enh": 20,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 39,
+            "95601": 3,
+            "95602": 5,
+            "95603": 8,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 769,
+            "95601": 24,
+            "95602": 48,
+            "95603": 72,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 11,
+            "95601": 6,
+            "95602": 2,
+            "95603": 8,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        }
+      ]
+    },
+    {
+      "name": "limited_receipts_and_gold",
+      "activeDaysPerWeek": 3,
+      "receiptFractionDivisor": 2,
+      "goldFactor": 0.5,
+      "pessimistic": false,
+      "checkpoints": [
+        {
+          "day": 30,
+          "earnedVouchers": 315,
+          "spentVouchers": 108,
+          "voucherBalance": 207,
+          "goldScenarioIncome": 126000,
+          "goldSpent": 124250,
+          "goldBalance": 1750,
+          "receipts": 21,
+          "progressPct": 86.7,
+          "completedSteps": 39,
+          "targetSteps": 45,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enh": 1,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enh": 3,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enh": 5,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 1
+          },
+          "materialConsumed": {
+            "4712": 32,
+            "4713": 7
+          },
+          "stock": {
+            "4712": 8,
+            "4713": 13
+          },
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 90,
+          "earnedVouchers": 2465,
+          "spentVouchers": 378,
+          "voucherBalance": 2087,
+          "goldScenarioIncome": 563500,
+          "goldSpent": 552400,
+          "goldBalance": 11100,
+          "receipts": 96,
+          "progressPct": 97.4,
+          "completedSteps": 114,
+          "targetSteps": 117,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7233",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7235",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95334",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96002",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96226",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "8509",
+              "enh": 10,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 3
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 117,
+            "95601": 24
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 3,
+            "95601": 6
+          },
+          "maxDailyTransactions": 1
+        },
+        {
+          "day": 180,
+          "earnedVouchers": 13460,
+          "spentVouchers": 1272,
+          "voucherBalance": 12188,
+          "goldScenarioIncome": 1831000,
+          "goldSpent": 1407940,
+          "goldBalance": 423060,
+          "receipts": 330,
+          "progressPct": 100,
+          "completedSteps": 189,
+          "targetSteps": 189,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7235",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95334",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96002",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96226",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "8509",
+              "enh": 15,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 20,
+            "95601": 3,
+            "95602": 5,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 381,
+            "95601": 24,
+            "95602": 48,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 19,
+            "95601": 6,
+            "95602": 2,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 365,
+          "earnedVouchers": 58250,
+          "spentVouchers": 2676,
+          "voucherBalance": 55574,
+          "goldScenarioIncome": 5781000,
+          "goldSpent": 2606980,
+          "goldBalance": 3174020,
+          "receipts": 1001,
+          "progressPct": 100,
+          "completedSteps": 258,
+          "targetSteps": 258,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95334",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96002",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96226",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "8509",
+              "enh": 20,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 39,
+            "95601": 3,
+            "95602": 5,
+            "95603": 8,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 769,
+            "95601": 24,
+            "95602": 48,
+            "95603": 72,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 11,
+            "95601": 6,
+            "95602": 2,
+            "95603": 8,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        }
+      ]
+    },
+    {
+      "name": "pity_ceiling_5_of_7",
+      "activeDaysPerWeek": 5,
+      "receiptFractionDivisor": 1,
+      "goldFactor": 1,
+      "pessimistic": true,
+      "checkpoints": [
+        {
+          "day": 30,
+          "earnedVouchers": 990,
+          "spentVouchers": 108,
+          "voucherBalance": 882,
+          "goldScenarioIncome": 396000,
+          "goldSpent": 148160,
+          "goldBalance": 247840,
+          "receipts": 66,
+          "progressPct": 100,
+          "completedSteps": 45,
+          "targetSteps": 45,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7233",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "7235",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95234",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "95334",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "96002",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "96226",
+              "enh": 5,
+              "stars": 0
+            },
+            {
+              "id": "8509",
+              "enh": 5,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 11
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 90,
+          "earnedVouchers": 8300,
+          "spentVouchers": 666,
+          "voucherBalance": 7634,
+          "goldScenarioIncome": 1901000,
+          "goldSpent": 979430,
+          "goldBalance": 921570,
+          "receipts": 324,
+          "progressPct": 97.4,
+          "completedSteps": 114,
+          "targetSteps": 117,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7233",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "7235",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95234",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "95334",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96002",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "96226",
+              "enh": 10,
+              "stars": 3
+            },
+            {
+              "id": "8509",
+              "enh": 10,
+              "stars": 0
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 14,
+            "95601": 3
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 279,
+            "95601": 24
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 1,
+            "95601": 6
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 180,
+          "earnedVouchers": 45025,
+          "spentVouchers": 2280,
+          "voucherBalance": 42745,
+          "goldScenarioIncome": 6126000,
+          "goldSpent": 2841250,
+          "goldBalance": 3284750,
+          "receipts": 1104,
+          "progressPct": 100,
+          "completedSteps": 189,
+          "targetSteps": 189,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7233",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "7235",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95234",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "95334",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96002",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "96226",
+              "enh": 15,
+              "stars": 6
+            },
+            {
+              "id": "8509",
+              "enh": 15,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 48,
+            "95601": 3,
+            "95602": 5,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 954,
+            "95601": 24,
+            "95602": 48,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 6,
+            "95602": 2,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        },
+        {
+          "day": 365,
+          "earnedVouchers": 193710,
+          "spentVouchers": 5592,
+          "voucherBalance": 188118,
+          "goldScenarioIncome": 19226000,
+          "goldSpent": 6519710,
+          "goldBalance": 12706290,
+          "receipts": 3331,
+          "progressPct": 100,
+          "completedSteps": 258,
+          "targetSteps": 258,
+          "gear": [
+            {
+              "id": "7232",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7233",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "7235",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95234",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "95334",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96002",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "96226",
+              "enh": 20,
+              "stars": 9
+            },
+            {
+              "id": "8509",
+              "enh": 20,
+              "stars": 6
+            }
+          ],
+          "packs": {
+            "4712": 4,
+            "4713": 120,
+            "95601": 3,
+            "95602": 5,
+            "95603": 8,
+            "95605": 1
+          },
+          "materialConsumed": {
+            "4712": 36,
+            "4713": 2394,
+            "95601": 24,
+            "95602": 48,
+            "95603": 72,
+            "95605": 9
+          },
+          "stock": {
+            "4712": 4,
+            "4713": 6,
+            "95601": 6,
+            "95602": 2,
+            "95603": 8,
+            "95605": 1
+          },
+          "maxDailyTransactions": 2
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "artifactTrees": 151,
+    "treeNodes": 906,
+    "gearRows": 534,
+    "gearStageRows": 2136,
+    "itemBudgets": 2036,
+    "uniqueItems": 2036,
+    "legacyRows": 190,
+    "legacyUnmatched": 174,
+    "recipeReview": 27,
+    "negativeBalance": 0,
+    "quotaViolation": 0
+  },
+  "remaining": [
+    "D01 exact 8906 passive binding",
+    "174 original legacy mountain identities; adapter links not semantic evidence",
+    "Actual source quantities and all gold/resource flows, building and army budgets, quest prerequisite and event receipts",
+    "D03 tree combat/replay and balance; D06 region assignments and D07 reachable quest/rare content; no opening those phases here",
+    "Full per-ID consumer availability, multi-hero and 365-day natural clean-save progression, all-transaction cycle safety"
+  ]
+}
