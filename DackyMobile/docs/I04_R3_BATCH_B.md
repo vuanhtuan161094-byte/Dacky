@@ -1,0 +1,2 @@
+# R3 B
+D06 weighted four-edge route with fixed crossings, actual slowest D02 troop speed and route display; existing Buzhou/advanced targets without exact map anchors still use existing timing. Convoys between capital and owned satellite reserve troops, cargo and food, route timed, capacity held, single delivery receipt and return. Satellite outbound freight reserves cargo before escort arrives; no hostile interception yet. Land portfolio diminishing and NPC newcomer protection / max one defense per day. Not full D06 acceptance.

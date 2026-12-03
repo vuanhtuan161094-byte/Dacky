@@ -107,7 +107,7 @@ export function normalizeTerritory(s,now,fresh=false){
  s.world.territoryRefreshAt=next+elapsed*TERRITORY_REFRESH_MS;
  normalizeTerritoryThreat(s,now);
 }
-export function territoryProduction(s){const out={};for(const [id,r] of Object.entries(s.world?.territory||{})){if(!r.owned)continue;const site=territorySite(id,s);if(!site)continue;const v=territoryView(s,site);out[v.resource]=(out[v.resource]||0)+v.production;}return out;}
+export function territoryProduction(s){const out={},factor=1/(1+.04*Math.max(0,territoryCount(s)-10));for(const [id,r] of Object.entries(s.world?.territory||{})){if(!r.owned)continue;const site=territorySite(id,s);if(!site)continue;const v=territoryView(s,site);out[v.resource]=(out[v.resource]||0)+v.production*factor;}return out;}
 export function territoryDistance(site){return Math.hypot((site.mapX-TERRITORY_HOME.x)/120,(site.mapY-TERRITORY_HOME.y)/72);}
 export function validateTerritoryOrder(s,id,mode,now,unlocked){
  const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss)throw Error('Mục tiêu có quy tắc riêng hoặc không hợp lệ.');
@@ -191,7 +191,7 @@ export function territoryThreatTick(s,now,resolveBattle){
   }
   w.territoryThreat=null;w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
  }
- if(!w.territoryThreat&&now>=w.territoryNextThreatAt){
+ if(!w.territoryThreat&&now>=w.territoryNextThreatAt&&now-s.profile.createdAt>=7*86400000&&!(w.territoryDefenseLog||[]).some(x=>now-x.at<86400000)){
   const candidates=territoryOwnedSites(s).filter(n=>n.territoryGenerated&&!n.specialMountain&&n.mapTerrain!=='water'&&s.queues?.march?.nodeId!==n.id);
   if(candidates.length){const n=candidates[mix(Math.floor(now/TERRITORY_NPC_INTERVAL))%candidates.length];w.territoryThreat={nodeId:n.id,startAt:now,finishAt:now+TERRITORY_NPC_WARNING,seed:mix(seed(n.mapCol,n.mapRow)^Math.floor(now/1000))};}
   w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;

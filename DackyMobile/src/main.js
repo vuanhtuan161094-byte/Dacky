@@ -460,6 +460,7 @@ document.body.addEventListener('submit', async event => {
     event.preventDefault();
     const data=Object.fromEntries(new FormData(form).entries());
     await perform('trade',{...data,amount:Number(data.amount)});
+  } else if(form.dataset.form==='convoy'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('dispatchConvoy',{...data,amount:Number(data.amount),count:Number(data.count)});
   } else if (form.dataset.form==='source-search') {
     event.preventDefault();
     uiState.sourceQuery=String(new FormData(form).get('query')||'').trim();
