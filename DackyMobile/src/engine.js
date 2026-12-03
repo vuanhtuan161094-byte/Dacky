@@ -1,3 +1,5 @@
+import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
+import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
 import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick} from './territory-r5.js';
@@ -111,7 +113,7 @@ export function trainingQueue(state,id){return id==='primary'?state.queues.train
 export function trainingAvailable(state){return trainingSites(state).some(b=>!trainingQueue(state,b.id));}
 export function allTrainingQueues(state){return [state.queues.training,...Object.values(state.queues.extraTraining||{})].filter(Boolean);}
 export function allConstructionQueues(state){return [{key:'construction',queue:state.queues.construction},...Object.entries(state.queues.extraConstruction||{}).map(([id,queue])=>({key:'extraConstruction:'+id,queue}))].filter(row=>row.queue);}
-export function constructionQueueCapacity(state,now=state.lastTickAt??0){return Math.max(1,Math.min(5,Math.floor(itemBuff(state,'constructionQueueCapacity',now)||1)));}
+export function constructionQueueCapacity(state,now=state.lastTickAt??0){return Math.max(1,Math.min(5,Math.max(d08Effect(state,'citadel','buildQueueCap'),Math.floor(itemBuff(state,'constructionQueueCapacity',now)||1))));}
 function constructionQueueSlot(state,now){
  const entries=allConstructionQueues(state),used=new Set(entries.map(row=>row.key)),capacity=constructionQueueCapacity(state,now);
  if(entries.length>=capacity)return null;
@@ -185,6 +187,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
 export function migrateSave(input, now = Date.now()) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Cấu trúc tệp lưu không hợp lệ.');
   const s = clone(input);
+  now=Math.max(now,Number(s.lastTickAt)||0,Number(s.d08Runtime?.settledAt)||0);
   const sourceVersion=Number(s.version)||0;
   if (!s.version || s.version > SAVE_VERSION) throw new Error('Save đến từ phiên bản mới hơn, không thể nhập an toàn.');
   if (s.version < 1) throw new Error('Không nhận diện được phiên bản save.');
@@ -241,8 +244,7 @@ export function migrateSave(input, now = Date.now()) {
     if (!TROOPS.some(t => t.id === id)) delete s.army[id];
     else s.army[id] = clamp(Number(count) || 0, 0, 9_999_999);
   }
-  const cap = storageCapacity(s);
-  for (const key of RESOURCE_KEYS) s.resources[key] = Math.min(s.resources[key],key==='jade'?99_999:cap);
+  // Existing balances are grandfathered; over-cap stock is not destroyed by migration.
   const rawQueues = s.queues && typeof s.queues === 'object' ? s.queues : {};
   const safeQueue = q => q && typeof q === 'object' ? {
     ...q,
@@ -356,29 +358,21 @@ export function migrateSave(input, now = Date.now()) {
   return normalizeD08State(s);
 }
 
-export function productionPerHour(state) {
-  const lv = {...state.levels};
-  for(const id of ['farm','grove','mine','foundryfield','granary','market','foundry'])lv[id]=(lv[id]||0)+extraBuildingLevels(state,id);
-  const tech = state.technologies;
-  const multiplier=state.settings?.combatV13?(1+Math.max(-.8,Math.min(1,(cityEffects(state,state.lastTickAt??0).production??0)+itemBuff(state,'production',state.lastTickAt??0))))*((state.gameplay?.laborRate??100)/100):1;
-  const satelliteLevels=(state.cities||[]).filter(city=>!city.isCapital).reduce((sum,city)=>sum+city.level,0);
-  const bonus = effect => 1 + TECHNOLOGIES.filter(t => t.effect === effect).reduce((n, t) => n + (tech[t.id] || 0) * technologyRate(t.id), 0);
-  const out={
-    food: (18 + lv.farm * 52 + lv.granary * 7 + satelliteLevels*25) * bonus('food'),
-    timber: (10 + lv.grove * 38 + lv.lumber * 12 + satelliteLevels*18) * bonus('timber'),
-    stone: (8 + lv.mine * 34 + lv.quarry * 10 + satelliteLevels*14) * bonus('stone'),
-    iron: (5 + lv.foundryfield * 28 + lv.foundry * 9 + satelliteLevels*12) * bonus('iron'),
-    gold: (10 + lv.market * 25 + satelliteLevels*8 + Math.floor(state.population * (0.035 + lv.citadel * 0.002)) * bonus('gold')) * TAX_POLICIES[state.taxPolicy||'balanced'].income,
-    jade: 0.12 + lv.altar * 0.12 + lv.manor * 0.025
-  };
-  const land=territoryProduction(state);for(const [k,v] of Object.entries(land))if(Object.hasOwn(out,k))out[k]+=v;
-  return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v*multiplier*(1+(state.settings?.combatV13?itemBuff(state,k,state.lastTickAt??0):0))]));
+export function productionPerHour(state){
+ const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},industry=capitalIndustry(state);
+ const bonus=effect=>1+TECHNOLOGIES.filter(t=>t.effect===effect).reduce((n,t)=>n+(d08Level('technology',t.id,state.technologies[t.id]||0)?.effects?.effectPct||0)/100,0);
+ const tax=Math.floor(state.population*.12*TAX_POLICIES[state.taxPolicy||'balanced'].income*(.5+state.morale/200)*bonus('gold')*(1+d08Effect(state,'government','taxAdministrationPct')/100));
+ const land=territoryProduction(state),out={};
+ for(const key of RESOURCE_KEYS){
+  const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,cityEffects(state,state.lastTickAt??0).production??0)):0;
+  const buff=state.settings?.combatV13?Math.max(-.8,Math.min(.25,itemBuff(state,'production',state.lastTickAt??0)+itemBuff(state,key,state.lastTickAt??0))):0;
+  out[key]=Math.max(0,(base[key]+industry[key]*bonus(key)*(1+policy)*(1+buff)+(key==='gold'?tax:0))+(land[key]||0));
+ }
+ return out;
 }
-
-export function storageCapacity(state) {
-  const base=2400 + ((state.levels.storehouse || 0)+extraBuildingLevels(state,'storehouse')) * 1650 + ((state.levels.granary || 0)+extraBuildingLevels(state,'granary')) * 220;
-  const sourced=Math.floor(base*(1+(state.technologies?.['tech-06']||0)*technologyRate('tech-06',0.04)));
-  return Math.floor(sourced*(1+(state.settings?.combatV13?itemBuff(state,'storageCapacity',state.lastTickAt??0):0)));
+export function storageCapacity(state,key='gold'){
+ const boost=state.settings?.combatV13?Math.max(0,Math.min(1,itemBuff(state,'storageCapacity',state.lastTickAt??0))):0;
+ return key==='jade'?99999:Math.floor(capitalStorage(state,key)*(1+boost));
 }
 
 // The Mobile "Lương" stat is source-backed, but its time/unit conversion is
@@ -838,9 +832,8 @@ function debit(state, cost) {
 }
 
 function credit(state, rewards) {
-  const cap = storageCapacity(state);
   for (const [key, amount] of Object.entries(rewards)) {
-    if (RESOURCE_KEYS.includes(key)) state.resources[key] = Math.min(key === 'jade' ? 99_999 : cap, state.resources[key] + Math.max(0, Number(amount) || 0));
+    if (RESOURCE_KEYS.includes(key)) state.resources[key] = Math.min(Math.max(state.resources[key],storageCapacity(state,key)), state.resources[key] + Math.max(0, Number(amount) || 0));
   }
 }
 
@@ -910,7 +903,7 @@ function finishProductMarch(state,now,commands=null){
     if(drop){
       const award=resolvePveLootAward(drop,node,{inventoryCount:result.state.items.length,inventoryCapacity:500});
       if(award?.kind==='item')for(let i=0;i<award.granted;i++)result.state.items.push(award.item.id);
-      if(award?.fallbackResources)credit(result.state,award.fallbackResources);
+      // D08 holds unmatched item IDs: no invented fallback currency.
       if(report)report.sourceLoot={...drop,itemId:award?.item?.id??null,itemJoinEvidence:award?.join?.itemJoinEvidence??'UNLINKED_SIMULATED_FALLBACK',granted:award?.granted??0,skippedReason:award?.reason??null,fallbackResources:award?.fallbackResources??null,fallbackEvidence:award?.fallbackEvidence??null};
     }
   }
@@ -921,6 +914,8 @@ function finishProductMarch(state,now,commands=null){
     else {const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&i.tier===Math.min(5,node.buzhouFloor));if(pool.length&&t.items.length<500)t.items.push(pool[(q.seed>>>0)%pool.length].id);}
     if(t.reports[0])t.reports[0].sourceRoute={name:route,evidence:'SIMULATED_LOCAL_REWARD'};
   }
+  if(result.battle.victory&&q?.territoryOrder==='raid'){const site=territorySite(q.nodeId,result.state);if(site?.kind==='Dã địa')recordD07(result.state,'landRaidWon',{level:site.level,target:site.id});}
+  if(finalEncounterClear&&result.battle.victory&&node?.buzhouFloor)recordD07(result.state,'buzhouFloorWon',{floor:node.buzhouFloor});
   return result;
 }
 
@@ -983,6 +978,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
   } else if (queueKind === 'training') {
     state.army[q.troopId] = (state.army[q.troopId] || 0) + q.count;
     state.stats.troopsTrained += q.count;
+    recordD07(state,'trainingCompleted',{unitId:String(TROOPS.find(t=>t.id===q.troopId)?.mobileSourceId||''),count:q.count});
     note(state, `Đã huấn luyện ${q.count} ${TROOPS.find(t => t.id === q.troopId)?.name || 'quân sĩ'}.`);
   } else if (queueKind === 'research') {
     state.technologies[q.techId]++;
@@ -1342,10 +1338,10 @@ export function advance(state, now = Date.now()) {
   const elapsed = Math.min(rawElapsed, OFFLINE_CAP_SECONDS);
   if (elapsed > 0) {
     const perHour = productionPerHour(next);
-    const cap = storageCapacity(next);
     for (const key of RESOURCE_KEYS) {
       const upkeepPerHour = key === 'food' ? foodUpkeepPerHour(next) : 0;
-      next.resources[key] = clamp(next.resources[key] + (perHour[key] - upkeepPerHour) * elapsed / 3600, 0, key === 'jade' ? 99_999 : cap);
+      const cap=Math.max(next.resources[key],storageCapacity(next,key));
+      next.resources[key] = clamp(next.resources[key] + (perHour[key] - upkeepPerHour) * elapsed / 3600, 0, cap);
     }
     const hours=elapsed/3600;
     // The hospital provides gradual, resource-paid recovery while the game is
@@ -1361,7 +1357,8 @@ export function advance(state, now = Date.now()) {
         next.wounded=Object.fromEntries(Object.entries(next.wounded).filter(([,count])=>count>0));
       }
     }
-    next.population = Math.min(next.settings.combatV13?Math.max(next.population,populationCapacity(next)):250_000, next.population + hours * (0.1 + next.morale/450 + next.levels.citadel * 0.11)*(1+(next.levels.housing||0)*0.06)*(1+(cityEffects(next,now).populationGrowth??0)));
+    const popCap=capitalPopulationCapacity(next),growth=(1+next.population*.002+d08Effect(next,'housing','growthPerHour'))*(.6+.4*next.morale/100)*Math.max(0,1-next.population/Math.max(1,popCap));
+    next.population=Math.min(Math.max(next.population,popCap),next.population+growth*hours);
     next.morale=clamp(next.morale+hours*TAX_POLICIES[next.taxPolicy].moralePerHour,0,100);
     next.world.marketDay += elapsed / 86_400;
   }
@@ -1370,7 +1367,7 @@ export function advance(state, now = Date.now()) {
   completeQueue(next, 'construction', now);
   for(const [id,q] of Object.entries(next.queues.extraConstruction||{}))if(q.finishAt<=now)completeQueue(next,'construction',now,id);
   completeQueue(next, 'training', now);
-  for(const [id,q] of Object.entries(next.queues.extraTraining||{}))if(q.finishAt<=now){delete next.queues.extraTraining[id];next.army[q.troopId]=(next.army[q.troopId]||0)+q.count;next.stats.troopsTrained+=q.count;note(next,'Binh doanh '+id.toUpperCase()+' hoàn thành '+q.count+' quân.');}
+  for(const [id,q] of Object.entries(next.queues.extraTraining||{}))if(q.finishAt<=now){delete next.queues.extraTraining[id];next.army[q.troopId]=(next.army[q.troopId]||0)+q.count;next.stats.troopsTrained+=q.count;recordD07(next,'trainingCompleted',{unitId:String(TROOPS.find(t=>t.id===q.troopId)?.mobileSourceId||''),count:q.count});note(next,'Binh doanh '+id.toUpperCase()+' hoàn thành '+q.count+' quân.');}
   if(next.queues.extraTraining&&!Object.keys(next.queues.extraTraining).length)delete next.queues.extraTraining;
   completeQueue(next, 'research', now);
   completeQueue(next, 'march', now);
@@ -1385,6 +1382,12 @@ export function doAction(state, action, now = Date.now()) {
  if(id&&Object.hasOwn(base.d08Runtime.receipts,id))return base;
  now=Math.max(now,base.lastTickAt);
  const next=doActionCore(base,action,now);
+ if(action.type==='recruit'&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited');
+ if(action.type==='ascendHero')recordD07(next,'heroAscended');
+ if(action.type==='equip'&&ITEMS.find(i=>i.id===action.itemId)?.mobileSourceId)recordD07(next,'eligibleGearEquipped');
+ if(action.type==='setSourceTroops'&&Number(action.count)>0){const a=base.heroes.find(h=>h.id===action.heroId),b=next.heroes.find(h=>h.id===action.heroId);if(JSON.stringify(a?.sourceSquad)!==JSON.stringify(b?.sourceSquad))recordD07(next,'squadAssigned');}
+ if(action.type==='guild'&&!base.world.guildLevel&&next.world.guildLevel)recordD07(next,'allianceJoined');
+ if(action.type==='duel'&&action.mode==='tower'&&next.world.towerFloor>base.world.towerFloor)recordD07(next,'towerFloorWon',{level:next.world.towerFloor});
  if(id){normalizeD08State(next);Object.defineProperty(next.d08Runtime.receipts,id,{value:{type:action.type,at:now},enumerable:true,writable:true,configurable:true});}
  return next;
 }
@@ -1404,7 +1407,7 @@ function doActionCore(state, action, now) {
   }
   switch (action.type) {
     case 'territoryScout':case 'territoryGarrison':case 'territoryRecall':case 'territoryAbandon': {
-      const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));note(s,site.name+' · đã cập nhật lãnh thổ.');break;
+      const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(action.type==='territoryScout'&&site.kind==='Dã địa')recordD07(s,'landScoutSettled',{level:site.level,target:site.id});if(action.type==='territoryGarrison'&&Number(action.count)>0)recordD07(s,'garrisonSettled',{target:site.id});note(s,site.name+' · đã cập nhật lãnh thổ.');break;
     }
     case 'ascendHero': {
       const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
@@ -2139,22 +2142,18 @@ function doActionCore(state, action, now) {
       break;
     }
     case 'trade': {
-      const from = action.from, to = action.to;
-      const amount = clamp(Math.floor(Number(action.amount) || 0), 1, 100_000);
-      if (!RESOURCE_KEYS.includes(from) || !RESOURCE_KEYS.includes(to) || from === to) throw new Error('Chọn hai loại tài nguyên khác nhau.');
-      if (s.resources[from] < amount) throw new Error('Không đủ hàng hóa để đổi.');
-      const rates = { food: 1, timber: 1.15, stone: 1.3, iron: 1.55, gold: 2.2, jade: 16 };
-      const fee = Math.max(0.02, 0.22 - (s.levels.caravan || 0) * 0.012 - (s.levels.embassy || 0) * 0.006 - (s.world.guildLevel||0)*0.005);
-      const baseReceived = Math.floor(amount * rates[from] / rates[to] * (1 - fee));
-      const expedited=Number(s.gameplay.tradeVouchers)>0,contractBonus=itemBuff(s,'tradeThroughput',now);
-      const received = Math.floor(baseReceived*(expedited?1.1:1)*(1+contractBonus));
-      if (received < 1) throw new Error('Lô hàng quá nhỏ để đổi có lợi.');
-      s.resources[from] -= amount;
-      s.resources[to] = Math.min(to === 'jade' ? 99_999 : storageCapacity(s), s.resources[to] + received);
-      if(expedited)s.gameplay.tradeVouchers--;
-      s.stats.tradeCount++;
-      note(s, `Đổi ${amount} ${RESOURCE_INFO[from].short} lấy ${received} ${RESOURCE_INFO[to].short} tại thị trường NPC${expedited?' · Xe Chỉ Nam tăng thông lượng 10% SIMULATED':''}${contractBonus?' · Khế Ước Đoàn Thương tăng thông lượng 5% SIMULATED':''}.`);
-      break;
+      const from=action.from,to=action.to,amount=Math.floor(Number(action.amount));
+      if(!RESOURCE_KEYS.includes(from)||!RESOURCE_KEYS.includes(to)||from===to||!Number.isSafeInteger(amount)||amount<1||amount>100000)throw Error('Chọn tài nguyên và số lượng hợp lệ');
+      if(s.resources[from]<amount)throw Error('Không đủ hàng hóa');
+      const quote=d05TradeQuote(s,from,to,amount,now),r=s.d08Runtime??={};
+      const old=r.trade?.day===quote.day?r.trade:{day:quote.day,used:0,extended:false};
+      const voucher=!!old.extended||Number(s.gameplay.tradeVouchers)>0,contract=Math.max(0,Math.min(.05,itemBuff(s,'tradeThroughput',now)));
+      const limit=Math.floor(quote.baseVolume*(1+(voucher?.10:0)+contract));
+      if(!quote.baseVolume||old.used+amount>limit)throw Error('Thiếu hạn mức giao thương hôm nay');
+      if(quote.received<1||s.resources[to]+quote.received>storageCapacity(s,to))throw Error('Lô hàng quá nhỏ hoặc kho đích không đủ chỗ');
+      if(!old.extended&&old.used+amount>Math.floor(quote.baseVolume*(1+contract))){s.gameplay.tradeVouchers--;old.extended=true;}
+      s.resources[from]-=amount;s.resources[to]+=quote.received;old.used+=amount;r.trade=old;s.stats.tradeCount++;
+      recordD07(s,'marketTradeSettled');note(s,'Đổi '+amount+' '+RESOURCE_INFO[from].short+' lấy '+quote.received+' '+RESOURCE_INFO[to].short);break;
     }
     case 'guild': {
       if((s.levels.embassy||0)<1)throw new Error('Cần Bát Phương Quán cấp 1 để lập minh hội.');
@@ -2205,7 +2204,17 @@ function doActionCore(state, action, now) {
         evidence:s.technologies[quote.technologyId]?'MIXED':'SIMULATED',technologyId:quote.technologyId});
       break;
     }
+    case 'claimD07Task': {
+      const task=D07_TASKS.find(t=>t.id===action.questId);if(!task)throw Error('Nhiệm vụ không tồn tại');
+      const i=D07_CHAPTERS.findIndex(c=>c.id===task.chapterId),q=d07TaskQuote(s,task);
+      if(d07LegacyHold(s))throw Error('Save có thưởng chính tuyến cũ chưa đối chiếu; giữ nguyên, không cấp trùng');
+      if(q.claimed||!q.done||!d07ChapterOpen(s,i))throw Error('Chưa đủ điều kiện hoặc đã nhận');
+      const reward=task.reward.resources||{};
+      if(Object.entries(reward).some(([k,v])=>s.resources[k]+v>storageCapacity(s,k)))throw Error('Kho chưa đủ chỗ nhận thưởng; quyền nhận được giữ nguyên');
+      credit(s,reward);s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+(task.reward.questVouchers||0);(s.d08Runtime.questClaims??={})[task.id]={at:now};note(s,'Hoàn thành '+task.title);break;
+    }
     case 'claimQuest': {
+      throw Error('Chính tuyến cũ đã lưu trữ; mở nhiệm vụ D07');
       const q = QUESTS.find(x => x.id === action.questId);
       if (!q || s.claims.includes(q.id) || questProgress(s, q) < q.goal) throw new Error('Nhiệm vụ chưa hoàn thành.');
       if(q.chapter>unlockedChapter(s))throw new Error(`Cần mở chương ${q.chapter} trước khi nhận thưởng nhiệm vụ.`);

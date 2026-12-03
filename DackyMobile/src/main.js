@@ -361,6 +361,7 @@ document.body.addEventListener('click', async event => {
     case 'guildDonate':return perform(action,{amount:document.querySelector('#guild-donate')?.value});
     case 'bless':case 'sacrifice':case 'settlePopulation':case 'officialPromote':case 'worldChat':case 'disciplineLabor':case 'relieveLabor':case 'collectLaborTaxes':case 'leaveMountain':return perform(action,{});
     case 'strategicCast':return perform(action,{heroId:document.querySelector('#spell-hero')?.value,spellId:Number(document.querySelector('#spell-id')?.value),nodeId:document.querySelector('#spell-target')?.value});
+    case 'claimD07Task': return perform(action,{questId:button.dataset.quest});
     case 'claimQuest': {
       await perform('claimQuest',{questId:button.dataset.quest});
       const current=activeQuest(game);

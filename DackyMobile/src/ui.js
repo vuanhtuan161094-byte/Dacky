@@ -1,3 +1,4 @@
+import {D07_CHAPTERS,d07TaskQuote,d07ChapterOpen,d07LegacyHold} from './d07-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,potentialAvailable,talentCost,recruitmentOffers,recruitmentQuote} from './hero-rules-d01.js';
 import {heroCombatDetails} from './engine.js';
 import {hdTroopFrame} from './troop-art-r121.js';
@@ -377,7 +378,7 @@ function armyScreen(state, now, uiState={}) {
 export function armyTrainingQuote(state,id,count,site){
   const q=quoteTrainingOrder(state,id,count,site||null);if(!q)return '';
   if(Number(count)<1)return '<div class="b9-require">Chọn số lượng quân để xem chi phí.</div><div class="b11-limit">Có thể luyện tối đa '+fmt(q.maxCount)+' quân</div>';
-  const cost=Object.entries(q.cost).filter(([,n])=>n>0).map(([key,n])=>'<span class="'+((state.resources[key]||0)<n?'short':'')+'">'+esc(({food:'Lương',timber:'Gỗ',stone:'Đá',iron:'Sắt',gold:'Đồng',jade:'Linh ngọc'})[key]||key)+' <b>'+fmt(n)+'</b></span>').join('');
+  const cost=Object.entries(q.cost).filter(([,n])=>n>0).map(([key,n])=>'<span class="'+((state.resources[key]||0)<n?'short':'')+'">'+esc(({food:'Lương',timber:'Gỗ',stone:'Đá',iron:'Đồng',gold:'Vàng',jade:'Linh ngọc'})[key]||key)+' <b>'+fmt(n)+'</b></span>').join('');
   const missing=q.unmetRequirements?.join(' · ');
   return '<div class="b9-cost">'+cost+'<span>Thời gian <b>'+formatDuration(q.durationMs)+'</b></span></div><div class="b9-require" title="'+esc([q.reason,...(q.unknownRequirements||[])].filter(Boolean).join(' · '))+'">'+(q.reason?esc(q.reason):q.unknownRequirements?.length?'Điều kiện đã biết: đạt · còn dữ liệu chưa rõ':'Đủ điều kiện luyện quân')+'</div><div class="b11-limit">Có thể luyện tối đa '+fmt(q.maxCount)+' quân'+(q.siteLevel?' · Doanh trại C'+q.siteLevel:'')+'</div>';
 }
@@ -706,20 +707,16 @@ function techScreen(state) {
   return `<section class="academy-screen"><header class="academy-hall"><div class="academy-hall-art"><img src="./assets/art09-buildings/academy.webp" alt="Thái Học Viện"></div><div class="academy-hall-copy"><small>太學 · KHOA KỸ QUỐC GIA</small><h2>Thái Học Viện</h2><p>Mở từng ngành theo điều kiện thành trì; xem hiệu quả, chi phí và bước nghiên cứu tiếp theo.</p></div><span class="academy-hall-seal">策</span></header><div class="hint" style="margin-bottom:10px">${sourcedCount}/19 ngành có tên, 30 bậc chi phí và hiệu ứng lấy từ Mobile; thẻ phân biệt công thức runtime đã nối, phần còn mô phỏng và UNKNOWN. Điều kiện có tên khớp công trình được kiểm tra trước khi nghiên cứu.</div><div class="city-overview"><div class="overview-card"><span class="label">Thái Học Viện</span><strong>Cấp ${state.levels.academy||0}</strong><small>Một hàng nghiên cứu</small></div><div class="overview-card"><span class="label">Ngành đã khai mở</span><strong>${Object.values(state.technologies).filter(x=>x>0).length} / 19</strong><small>${sourcedCount} nhánh có bảng Mobile</small></div><div class="overview-card"><span class="label">Tổng cấp</span><strong>${fmt(Object.values(state.technologies).reduce((a,n)=>a+n,0))}</strong><small>${fmt(TECHNOLOGIES.reduce((sum,row)=>sum+row.maxLevel,0))} cấp tối đa · nguồn theo nhánh</small></div></div>${archivePanel}<section class="academy-research"><header class="academy-research-heading"><div><small>研究枝 · 19 NGÀNH NGHIÊN CỨU</small><h2>Chọn nhánh để khai phát</h2></div><span>Điều kiện và chi phí hiển thị trên từng ngành</span></header><div class="tech-grid">${cards}</div></section><div class="divider"></div>${queuePanel(state,Date.now())}</section>`;
 }
 
-function questScreen(state, _now, uiState={}) {
-  const pageSize=24,pageCount=Math.max(1,Math.ceil(QUESTS.length/pageSize));
-  const page=Math.min(pageCount-1,Math.max(0,Number(uiState.questPage)||0));
-  const visibleQuests=QUESTS.slice(page*pageSize,(page+1)*pageSize);
-  const nextViews={chapterField:['world','Mở chiến dịch'],win:['world','Mở bản đồ'],capture:['world','Tới danh thành'],tower:['pve','Mở Phong Thần Tháp'],buzhou:['pve','Tới Bất Chu'],guild:['world','Mở ngoại giao'],upgrade:['city','Về thành trì'],train:['army','Mở binh doanh'],recruit:['heroes','Mở Thần Gia'],equip:['heroes','Mở trang bị'],power:['heroes','Xem đội hình'],mountain:['pve','Tới Tiên Sơn'],boss:['pve','Tới Boss']};
-  const focus=activeQuest(state),focusProgress=focus?questProgress(state,focus):0,focusDone=focus&&focusProgress>=focus.goal,focusView=focus?nextViews[focus.type]||['world','Mở bản đồ']:null;
-  const spotlight=focus?`<article class="quest-card quest-active quest-spotlight"><div class="quest-mark">${focus.chapter}</div><div><div class="quest-kicker">LỆNH ĐANG CHỜ · CHƯƠNG ${focus.chapter}</div><div class="quest-title">${esc(focus.title)}</div><div class="quest-progress-track"><span style="width:${Math.min(100,focusProgress/Math.max(1,focus.goal)*100)}%"></span></div><div class="quest-desc">${fmt(focusProgress)} / ${fmt(focus.goal)} · thưởng ${costText(focus.reward)}</div></div>${focusDone?button('claimQuest','Nhận thưởng',false,'button small','data-quest="'+focus.id+'"'):button('view-'+focusView[0],focusView[1],false,'button small')}</article>`:'';
-  const list = visibleQuests.filter(q=>q.id!==focus?.id).map(q=>{
-    const progress=questProgress(state,q), done=progress>=q.goal, claimed=state.claims.includes(q.id), locked=q.chapter>unlockedChapter(state), active=activeQuest(state)?.id===q.id;
-    const [view,label]=nextViews[q.type]||['world','Mở bản đồ'];
-    const nextStep=active&&!done&&!locked&&!claimed?`<button class="button ghost small quest-next-step" type="button" data-view="${view}">${label}</button>`:'';
-    return `<article class="quest-card ${active?'quest-active':''}"><div class="quest-mark">${q.chapter}</div><div><div class="quest-title">${esc(q.title)}</div><div class="quest-desc">Chương ${q.chapter} · ${locked?'Cần mở chương · ':''}${esc(q.type==='chapterField'?'Thắng cửa ải tại chương này':q.type==='win'?'Thắng trận PvE':q.type==='capture'?'Chiếm danh thành':q.type==='tower'?'Vượt Phong Thần Tháp':q.type==='buzhou'?'Qua cửa Bất Chu':q.type==='guild'?'Kết minh cùng NPC':q.type==='upgrade'?'Nâng cấp công trình':q.type==='train'?'Huấn luyện quân đội':q.type==='recruit'?'Chiêu mộ thần tiên':q.type==='equip'?'Trang bị vật phẩm':'Tăng sức mạnh đội hình')}</div><div class="quest-progress-track"><span style="width:${Math.min(100,progress/q.goal*100)}%"></span></div><div class="quest-desc">${fmt(progress)} / ${fmt(q.goal)}</div></div><div class="quest-reward">Thưởng<br>${costText(q.reward)}<br>${q.reward.xp} kinh nghiệm</div>${claimed?'<span class="tag">Đã nhận</span>':button('claimQuest',locked?'Chưa mở':done?'Nhận thưởng':'Chưa xong',locked||!done,'button small','data-quest="'+q.id+'"')}${nextStep}</article>`;
+function questScreen(state,_now,uiState={}){
+ const hold=d07LegacyHold(state);
+ const sections=D07_CHAPTERS.map((ch,i)=>{
+  const open=d07ChapterOpen(state,i),rows=ch.tasks.map(task=>{
+   const q=d07TaskQuote(state,task),desc=q.objectives.map(o=>esc(o.label)+' '+fmt(Math.min(o.current,o.goal))+'/'+fmt(o.goal)).join(' · ');
+   return '<article class="quest-card"><div class="quest-mark">'+(i+1)+'</div><div><div class="quest-title">'+esc(task.title)+'</div><div class="quest-desc">'+desc+'</div><div class="quest-desc">'+(task.required?'Chính tuyến':'Tùy chọn')+' · '+costText({...task.reward.resources,questVouchers:task.reward.questVouchers})+'</div></div>'+button('claimD07Task',q.claimed?'Đã nhận':hold?'Chờ đối chiếu':!open?'Chưa mở':q.done?'Nhận thưởng':'Chưa xong',q.claimed||hold||!open||!q.done,'button small','data-quest="'+task.id+'"')+'</article>';
   }).join('');
-  return `<section class="panel">${subheading(`Sổ nhiệm vụ · ${state.claims.length} / ${QUESTS.length} đã nhận`,`${QUESTS.length} mục tiêu · chương ${visibleQuests[0]?.chapter||1} · trang ${page+1}/${pageCount}`)}<div class="panel-body"><div class="hint" style="margin-bottom:10px">Chính tuyến mở theo tiến trình chiến dịch; nhiệm vụ phụ liên kết kinh tế, chiêu mộ, huấn luyện, hành quân và thử thách.</div>${spotlight}<div class="quest-list">${list||'<div class="empty-state">Không còn nhiệm vụ phụ ở trang này.</div>'}</div>${pageNavigation(page,QUESTS.length,pageSize,'questPage','nhiệm vụ')}</div></section>`;
+  return '<details '+(open?'open':'')+'><summary>'+esc(ch.title)+' · '+(open?'Đã mở':'Chưa mở')+'</summary><div class="quest-list">'+rows+'</div></details>';
+ }).join('');
+ return '<section class="panel">'+subheading('Chính tuyến D07','8 chương · 48 nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'</div></section>';
 }
 
 const SOURCE_CATEGORY_LABELS=Object.freeze({

@@ -28,8 +28,8 @@ export const RESOURCE_INFO = Object.freeze({
   food: { name: 'Lương thực', short: 'Lương', glyph: '糧' },
   timber: { name: 'Gỗ', short: 'Gỗ', glyph: '木' },
   stone: { name: 'Đá', short: 'Đá', glyph: '石' },
-  iron: { name: 'Sắt', short: 'Sắt', glyph: '鐵' },
-  gold: { name: 'Đồng', short: 'Đồng', glyph: '金' },
+  iron: { name: 'Đồng', short: 'Đồng', glyph: '銅' },
+  gold: { name: 'Vàng', short: 'Vàng', glyph: '金' },
   jade: { name: 'Linh ngọc', short: 'Ngọc', glyph: '玉' }
 });
 
