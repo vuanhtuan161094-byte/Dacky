@@ -77,6 +77,9 @@ with sync_playwright() as p:
     # Capital uses the identical diamond anchor and is clickable.
     assert page.locator('.map02-home .map02-node-foot').count()==1
     page.locator('[data-action="mapClose"]').click()
+    page.locator('.world-zoom-controls [data-action="territoryHome"]').click()
+    ready(page)
+    page.locator('[data-action="mapClose"]').click()
     page.locator('.map02-home').click()
     assert 'Thành chính' in page.locator('.map02-empty-info').inner_text() or 'Vào nội thành' in page.locator('.map02-empty-info').inner_text()
     page.locator('[data-action="mapReset"]').click()

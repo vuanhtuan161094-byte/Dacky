@@ -3,6 +3,7 @@ import {HEROES,ITEMS,TROOPS,WORLD_NODES} from '../src/catalog.js';
 import {itemUseRule} from '../src/gameplay-p15.js';
 import {ascensionItem,matrixCatalog} from '../src/live-source-p1.js';
 import {writeFile,mkdir} from 'node:fs/promises';
+import {D07_CHAPTERS,d07ChapterOpen,recordD07} from '../src/d07-runtime.js';
 const now=Date.UTC(2026,10,28,9);
 let s=createNewGame('QA advanced',now);
 for(const k of Object.keys(s.levels))s.levels[k]=10;
@@ -40,3 +41,14 @@ p2.gameplay.liveProduct.travelDue=0;p2.gameplay.liveProduct.starterDay=2;p2.game
 p2.gameplay.liveProduct.warBase=0;p2.gameplay.liveProduct.registered=true;
 await writeFile(dest+'/advanced-p2.json',JSON.stringify(p2));
 await writeFile(dest+'/p2-meta.json',JSON.stringify({gear:gear.id,gem:candidate.id,exchange:exchange?.id,flag:voucher?.id,cosmetic:cosmetic?.id,city:city.id,boss:WORLD_NODES.find(n=>n.isBoss)?.id,uncaptured:WORLD_NODES.find(n=>n.kind==='Danh thành'&&n.id!==city.id)?.id}));
+
+// QA-only historical preconditions for the independent final-boss browser action.
+// No production save, reward, victory report or boss completion is generated here.
+const boss=structuredClone(p2);boss.heroes[0].highestLevel=100;
+for(const ch of D07_CHAPTERS.slice(0,7))for(const t of ch.tasks.filter(t=>t.required))for(const o of t.objectives){
+ if(o.kind==='building')boss.levels[o.id]=Math.max(boss.levels[o.id]||0,o.need);
+ if(o.kind==='technology')boss.technologies[o.id]=Math.max(boss.technologies[o.id]||0,o.need);
+ if(o.kind==='event')recordD07(boss,o.event,{count:o.count||1,level:o.minTargetLevel||1,...(o.unitId?{unitId:o.unitId}:{}),...(o.minSquads?{squads:o.minSquads}:{}),...(o.floor?{floor:o.floor}:{}),...(o.bossId?{bossId:o.bossId}:{})});
+}
+if(!d07ChapterOpen(boss,7))throw Error('QA final-boss prerequisites incomplete');
+await writeFile(dest+'/boss-ready.json',JSON.stringify(boss));

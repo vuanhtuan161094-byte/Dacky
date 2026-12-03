@@ -41,6 +41,18 @@ def finish(p,key,check):
     q=state(p)['queues'][key]
     assert q and q['finishAt']
     jump(p,max(0,q['finishAt']-p.evaluate('Date.now()')))
+    if key=='march':return settle_return(p,check)
+    return wait_state(p,check)
+def settle_return(p,check):
+    for _ in range(5):
+        s=wait_state(p,lambda s:not s['queues']['march'] or s['queues']['march'].get('phase') in ('RETURNING','OCCUPYING'))
+        q=s['queues']['march']
+        if not q:return wait_state(p,check)
+        if q.get('phase')=='OCCUPYING' and q.get('occupation',{}).get('status')=='SELECT_GARRISON':
+            nav(p,'world')
+            action(p,'confirmOccupation',lambda s:s['queues']['march'].get('occupation',{}).get('status')=='OCCUPYING')
+            q=state(p)['queues']['march']
+        jump(p,max(0,q['finishAt']-p.evaluate('Date.now()')))
     return wait_state(p,check)
 def act_count(p,a):
     return state(p)['gameplay']['actions'].get(a,0)
@@ -104,7 +116,7 @@ def capture_real_battle(p,frames=8):
         p.wait_for_timeout(110)
 def battle(p,mode='squad-auto'):
     nav(p,'world')
-    click(p,'[data-action="selectNode"][data-node="node-001"]')
+    p.locator('[data-map-search]').select_option('node-001')
     p.locator('#combat-mode').select_option(mode)
     old=state(p)['stats']['battles']
     p.locator('#march-count').fill('18' if state(p)['army'][p.locator('#march-unit').input_value()]<1000 else '5000')
@@ -116,9 +128,10 @@ def battle(p,mode='squad-auto'):
         capture_real_battle(p)
         action(p,'battleCommand',lambda s:s['stats']['battles']>old or bool((s['queues']['march'] or {}).get('battleCommands')))
         capture_real_battle(p)
-        if state(p)['queues']['march']:
+        if state(p)['stats']['battles']==old:
             action(p,'battleAuto',lambda s:s['stats']['battles']==old+1)
         capture_real_battle(p,4)
+        settle_return(p,lambda s:s['stats']['battles']==old+1 and not s['queues']['march'])
     else:finish(p,'march',lambda s:s['stats']['battles']==old+1 and not s['queues']['march'])
     assert state(p)['stats']['battles']==old+1
 def replay(p):

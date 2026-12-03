@@ -54,6 +54,17 @@ def finish(p,key,check):
             jump(p,max(0,r['finishAt']-p.evaluate('Date.now()')))
             if r.get('phase')=='RETURNING':break
     return wait_state(p,check)
+def settle_return(p,check):
+    for _ in range(5):
+        s=wait_state(p,lambda s:not s['queues']['march'] or s['queues']['march'].get('phase') in ('RETURNING','OCCUPYING'))
+        q=s['queues']['march']
+        if not q:return wait_state(p,check)
+        if q.get('phase')=='OCCUPYING' and q.get('occupation',{}).get('status')=='SELECT_GARRISON':
+            nav(p,'world')
+            action(p,'confirmOccupation',lambda s:s['queues']['march'].get('occupation',{}).get('status')=='OCCUPYING')
+            q=state(p)['queues']['march']
+        jump(p,max(0,q['finishAt']-p.evaluate('Date.now()')))
+    return wait_state(p,check)
 def act_count(p,a):
     return state(p)['gameplay']['actions'].get(a,0)
 def tracked(p,a,extra=''):
@@ -129,9 +140,10 @@ def battle(p,mode='squad-auto'):
         capture_real_battle(p)
         action(p,'battleCommand',lambda s:s['stats']['battles']>old or bool((s['queues']['march'] or {}).get('battleCommands')))
         capture_real_battle(p)
-        if state(p)['queues']['march']:
+        if state(p)['stats']['battles']==old:
             action(p,'battleAuto',lambda s:s['stats']['battles']==old+1)
         capture_real_battle(p,4)
+        settle_return(p,lambda s:s['stats']['battles']==old+1 and not s['queues']['march'])
     else:finish(p,'march',lambda s:s['stats']['battles']==old+1 and not s['queues']['march'])
     assert state(p)['stats']['battles']==old+1
 def replay(p):
@@ -250,6 +262,7 @@ def run():
     ctx.close()
     ctx,p,err=boot(browser,True)
     for name,fn in [
+      ('D07 task claim and legacy archive',lambda:claim_d07(p)),
       ('advanced title claim',lambda:(event_tab(p,'honors'),tracked(p,'claimTitle','[data-title="builder"]'))),
       ('VIP daily reward',lambda:tracked(p,'claimVipGift')),
       ('foreground gift',lambda:online(p)),
@@ -273,7 +286,6 @@ def run():
       ('manual replay',lambda:replay(p)),
       ('tower duel',lambda:(nav(p,'pve'),tracked(p,'duel','[data-mode="tower"]'))),
       ('Buzhou gate 1',lambda:pve(p,'buzhou:1')),
-      ('D07 task claim and legacy archive',lambda:claim_d07(p)),
       ('source library search',lambda:library(p)),
     ]:case(p,name,fn)
     rec('advanced browser errors','PASS' if not err else 'FAIL',err)
@@ -472,9 +484,13 @@ def run_p2():
           ('rank milestone',lambda:(event_tab(p,'ranking'),action(p,'claimRank',lambda s:len(s['gameplay']['liveProduct']['rankClaims'])>0))),
           ('starter reward choice',choose_reward),('rebirth, root and level reset',rebirth),
           ('import exported save',import_save),
-          ('mountain battle',mountain),('final boss battle',boss)
+          ('mountain battle',mountain)
         ]:run_case(name,fn)
-        rec('P2 browser errors','PASS' if not err else 'FAIL',err)
+        # Dedicated pre-unlocked QA save; the battle and timed return remain real UI actions.
+        ctx.close()
+        ctx,p,boss_err=boot(browser,json.loads((out/'boss-ready.json').read_text()))
+        run_case('final boss battle',boss)
+        rec('P2 browser errors','PASS' if not (err+boss_err) else 'FAIL',err+boss_err)
         (out/'p2-visible-actions.json').write_text(json.dumps(sorted(seen),ensure_ascii=False))
         print('P2_VISIBLE_ACTIONS='+json.dumps(sorted(seen)),flush=True)
         ctx.close();browser.close()
@@ -525,6 +541,7 @@ def run_v4():
                 result=wait_pred(p,lambda s:len(s['reports'])>before and s['reports'][0].get('eventEffects',{}).get('kind')=='war',9000)['reports'][0]
                 assert bool(result['eventEffects']['matrix']['active']) is expected_active,result['eventEffects']
                 assert result['eventEffects']['matrix']['troopAttackRatio']==(.2 if expected_active else 0)
+                settle_return(p,lambda s:not s['queues']['march'])
                 nav(p,'events');tab(p,'data-event-tab','war')
                 p.screenshot(path=str(out/('war-matrix-after-%d.png'%index)))
                 nav(p,'reports')
