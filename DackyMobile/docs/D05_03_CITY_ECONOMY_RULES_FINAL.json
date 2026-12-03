@@ -1,0 +1,458 @@
+{
+  "status": "D05_OWNER_LOCKED_LOCAL_NUMERIC_DESIGN",
+  "baseline": "f1eb2a9477f734c03a7adf7c1c89a338b3afcc8d",
+  "decisions": [
+    {
+      "id": "01",
+      "choice": "B",
+      "meaning": "28 nội/37 ngoại; tự bố trí"
+    },
+    {
+      "id": "02",
+      "choice": "B",
+      "meaning": "Giữ danh sách 12 loại runtime"
+    },
+    {
+      "id": "03",
+      "choice": "B",
+      "meaning": "Phủ quan 1–30, cầu nối có ghi nguồn; tách Tử Vi Thành"
+    },
+    {
+      "id": "04",
+      "choice": "B",
+      "meaning": "Giữ cap nguồn, ngoại lệ có chứng cứ/phụ thuộc đã chốt"
+    },
+    {
+      "id": "05",
+      "choice": "B",
+      "meaning": "Quy hoạch riêng, kho và sản xuất riêng; triển khai theo cấp"
+    },
+    {
+      "id": "06",
+      "choice": "B",
+      "meaning": "Hoàn một phần nguyên liệu, khóa nếu đang sử dụng"
+    },
+    {
+      "id": "07",
+      "choice": "B",
+      "meaning": "1–5 theo tiến trình và buff, tổng cap 5"
+    },
+    {
+      "id": "08",
+      "choice": "B",
+      "meaning": "Tính theo cấp, mục tiêu tiến trình; tăng tốc nguồn"
+    },
+    {
+      "id": "09",
+      "choice": "B",
+      "meaning": "Giữ bảng nguồn, cân bằng phần mô phỏng và điểm nghẽn"
+    },
+    {
+      "id": "10",
+      "choice": "B",
+      "meaning": "Ràng buộc nguồn, giải quyết rõ unknown; chặn khi chưa xác định"
+    },
+    {
+      "id": "11",
+      "choice": "B",
+      "meaning": "Hoàn theo tiến độ, không trả quá số đã chi"
+    },
+    {
+      "id": "12",
+      "choice": "B",
+      "meaning": "Xưởng, nhiệm vụ và nguồn hợp lệ; tiêu hao một lần"
+    },
+    {
+      "id": "13",
+      "choice": "B",
+      "meaning": "Từng công trình, cấp, lao động, kỹ thuật, lãnh địa; giới hạn buff"
+    },
+    {
+      "id": "14",
+      "choice": "B",
+      "meaning": "Tự động, nhận sổ thu chi"
+    },
+    {
+      "id": "15",
+      "choice": "B",
+      "meaning": "Tối đa 8h sản xuất; hàng đợi theo thời điểm"
+    },
+    {
+      "id": "16",
+      "choice": "B",
+      "meaning": "Kho theo thành, lương riêng; giới hạn theo loại"
+    },
+    {
+      "id": "17",
+      "choice": "B",
+      "meaning": "Ngừng sản xuất đầy; thưởng/gỡ kho có ký gửi; không nhân đôi"
+    },
+    {
+      "id": "18",
+      "choice": "B",
+      "meaning": "Dân cư, lao động, quân dự bị/tuyển quân hạch toán riêng"
+    },
+    {
+      "id": "19",
+      "choice": "B",
+      "meaning": "Phân lao động theo ngành, có mặc định tự động"
+    },
+    {
+      "id": "20",
+      "choice": "B",
+      "meaning": "0–50% tác động liên tục; giữ preset; an dân cân bằng"
+    },
+    {
+      "id": "21",
+      "choice": "B",
+      "meaning": "Ảnh hưởng tăng dân và sản xuất có giới hạn; không khóa vĩnh viễn"
+    },
+    {
+      "id": "22",
+      "choice": "B",
+      "meaning": "Bổ nhiệm thần tiên, nội chính/điều kiện rõ; không kiêm hành quân"
+    },
+    {
+      "id": "23",
+      "choice": "B",
+      "meaning": "Theo thần tiên thực tế, giới hạn; không mất tướng vì nợ"
+    },
+    {
+      "id": "24",
+      "choice": "B",
+      "meaning": "1 hàng đợi toàn tài khoản; 19 tiên thuật nguồn; ngoại lệ cap D02 đã khóa"
+    },
+    {
+      "id": "25",
+      "choice": "B",
+      "meaning": "Nhóm hiệu ứng, cộng/nhân rõ và cap; không tính trùng"
+    },
+    {
+      "id": "26",
+      "choice": "B",
+      "meaning": "1 mỗi trại, giữ D02; đặt chỗ dân/tài nguyên trước"
+    },
+    {
+      "id": "27",
+      "choice": "B",
+      "meaning": "Hiệu chỉnh đơn vị, giữ x1/x1.5/x2 D02; không chết đói"
+    },
+    {
+      "id": "28",
+      "choice": "B",
+      "meaning": "Bệnh viện có công suất, chi phí; manual và auto không trùng"
+    },
+    {
+      "id": "29",
+      "choice": "B",
+      "meaning": "Tường, cảnh báo, khí giới, sửa chữa theo D03"
+    },
+    {
+      "id": "30",
+      "choice": "B",
+      "meaning": "Tỷ giá tham chiếu, phí dương, bonus tăng tải không tăng tỷ giá"
+    },
+    {
+      "id": "31",
+      "choice": "B",
+      "meaning": "Giữ jade riêng, rà soát tuyến đổi và sink; không Xu↔jade"
+    },
+    {
+      "id": "32",
+      "choice": "B",
+      "meaning": "Giữ 35 SKU R7; mở thêm khi có cân bằng"
+    },
+    {
+      "id": "33",
+      "choice": "B",
+      "meaning": "Đoàn vận tải, sức tải, thời gian, rủi ro D06; không nhân đôi"
+    },
+    {
+      "id": "34",
+      "choice": "B",
+      "meaning": "Vai trò linh hoạt kinh tế/quân sự/thương mại/phòng thủ, lợi thế hữu hạn"
+    },
+    {
+      "id": "35",
+      "choice": "B",
+      "meaning": "Theo lãnh địa/địa hình; tuyến thay thế không độc quyền"
+    },
+    {
+      "id": "36",
+      "choice": "B",
+      "meaning": "Một số cặp có hiệu suất bổ trợ hữu hạn, không bắt buộc"
+    },
+    {
+      "id": "37",
+      "choice": "B",
+      "meaning": "Chọn một chính sách theo chu kỳ, có đánh đổi"
+    },
+    {
+      "id": "38",
+      "choice": "B",
+      "meaning": "Ngân sách dự trữ theo thành và đạo quân, cảnh báo thiếu"
+    },
+    {
+      "id": "39",
+      "choice": "B",
+      "meaning": "Mô phỏng 30–90–180–365 ngày, nhiều quân, free earned Xu; báo thiếu hụt"
+    },
+    {
+      "id": "40",
+      "choice": "B",
+      "meaning": "Per-ID, dependency graph, ngân sách, receipt, hold rõ; runtime sau"
+    }
+  ],
+  "currencyBridge": {
+    "food": "Lương",
+    "timber": "Gỗ",
+    "stone": "Đá",
+    "iron": "source Đồng in cost tables / Mỏ đồng; keep internal iron ID; display Sắt/Đồng naming review before runtime",
+    "gold": "source Vàng; current runtime gold display Đồng; maintain ledger no merge",
+    "jade": "Linh ngọc unchanged",
+    "xu": "D04 R7 distinct, earned and future recharge same wallet",
+    "provenance": "explicit local semantic adapter; original headers/rows retained; no source equivalence claim"
+  },
+  "buildingPolicy": {
+    "capitalPlots": [
+      28,
+      37
+    ],
+    "fixed": [
+      "citadel",
+      "wall"
+    ],
+    "repeatable": [
+      "housing",
+      "market",
+      "granary",
+      "storehouse",
+      "foundry",
+      "barracks",
+      "training",
+      "workshop",
+      "farm",
+      "grove",
+      "mine",
+      "foundryfield"
+    ],
+    "uniqueOthers": true,
+    "gate": "highest completed level of matching building in same city; tech account-wide; no gate satisfied by queued levels; existing save grandfathered but next upgrade gated",
+    "demolish": "refund 15% paid material food/timber/stone/iron only, no gold/blueprint; floor per receipt; no refund for unknown legacy paid basis; no demolition while active queue, occupied capacity or dependent asset would be invalidated",
+    "cancel": "refund floor(actual paid * 0.8 * uncompleted fraction) for five resources; blueprint return only if progress=0; no refund of speedups; idempotent",
+    "queue": "base 1/2/3/4/5 at citadel 1/8/15/22/30; eligible source buff may raise to 5, expiration does not cancel in-flight jobs; same instance one job",
+    "blueprint": {
+      "id": "4906",
+      "craft": {
+        "food": 1200,
+        "timber": 800,
+        "stone": 500,
+        "iron": 700,
+        "gold": 400,
+        "seconds": 1800,
+        "workshopLevel": 5,
+        "maxPerCityDay": 3
+      },
+      "keepSourceRoutes": true,
+      "sourceR7Shop": false
+    },
+    "satellite": "separate inventory and population; capital gates city ownership D06; initial capital-equivalent citadel level 1, max 30; unlock inner min(28,8+floor(level*2/3)), outer 8+level-1; fixed wall, governor and local queues; do not duplicate captured NPC stock; migrate aggregate level without invented plots"
+  },
+  "governance": {
+    "population": "civilian population excludes active soldiers, wounded, recruitment reservation. On training debit actual D02 population weight, reserve before training; cancellation returns unstarted reservation; only released surviving soldiers return to civilians; no double count",
+    "capacity": "180 + sum housing capacity + citadel capacity; never delete population when cap shrinks; block further growth",
+    "growthPerHour": "(1 + civilianPopulation*0.002 + sum housing growthPerHour) * moraleFactor * (1-civilianPopulation/capacity), floor only on settlement using fractional accumulator",
+    "labor": "available=floor(civilians*0.60); auto allocation proportionate to demand with weighted priority; manual percentages sum<=100%; industry factor=0.25+0.75*min(1,assigned/demand); no labor needed for fixed base",
+    "tax": "gold/hour=floor(civilians*0.12*(taxPct/20)*(0.5+morale/200)*(1+taxTechPct/100)*(1+governmentPct/100)); at 0 no tax; market separate",
+    "morale": "delta/hour=0.12-0.006*taxPct; 0–100; production factor .6+.4*morale/100; no revolt/deletion; relief 100 food+50 gold per +1 morale per city daily max 5",
+    "governor": "one owned idle hero per city; not marching, in combat or governor elsewhere; contribution min(15, floor(final internal governance stat/20)) percent to tax and growth, not combat; unknown stat contributes zero",
+    "salary": "per owned hero per hour = 2+0.15*level; one account debit; no double pay governor; arrears max 24h salary, no forced loss, unpaid blocks optional paid training bonus only; no combat penalty until D01 review"
+  },
+  "economy": {
+    "basePerCityHour": {
+      "food": 18,
+      "timber": 10,
+      "stone": 8,
+      "iron": 5,
+      "gold": 10,
+      "jade": 0.12
+    },
+    "production": "per building effect * labor factor * morale factor * (1+matching tech) * (1+bounded sum local policy/role/synergy max +25%) * (1+source item buff group max +25%); land production separately credited once to owning city; no satellite level flat bonus",
+    "storage": "food=baseResourceStorage+sum granary foodStorage; timber/stone/iron/gold each=baseResourceStorage+sum storehouse eachMaterialStorage; tech storage multiplier; source storage buff max x2; no silent truncation of existing stock",
+    "offline": "8 hours productive per absence; event segmentation for rate/queue changes, due pre-paid jobs may finish at actual finishAt beyond productive horizon, no automatic new orders; no extra elapsed on load/replay",
+    "upkeep": "source Lương *0.25 food per troop per day local scale, city x1 march x1.5 field x2, apply once per living/reserve/assigned/garrison/march instance; hourly accrual, no death from shortage, 12h maximum shortage penalty D02",
+    "treatment": "D02 admission/deadline semantics; food 8 and gold 2 base per soldier multiplied by clinic reductions, rounded at batch with minimum 1; auto and manual share capacity/receipts",
+    "trade": {
+      "rates": {
+        "food": 1,
+        "timber": 1.15,
+        "stone": 1.3,
+        "iron": 1.55,
+        "gold": 2.2,
+        "jade": 16
+      },
+      "fee": "max(0.02,0.22-0.004*caravanLevel-0.001*embassyLevel-0.005*guildLevel)",
+      "quote": "floor(amount*rateFrom/rateTo*(1-fee)); capacity max before debit; vouchers and throughput buffs increase daily volume only, never received per unit; Xu excluded",
+      "volume": "sum market volume; +10% voucher and max +5% source contract to volume only, consume voucher once per accepted quota extension",
+      "transport": "D02 convoy cap min(6,1+floor(transportTech/10)); actual cargo weight and speed; ownership of cargo moves once on departure and arrival, destination cap hold; costs and route risk D06, no teleport"
+    },
+    "reserve": "per city optional percent 0–90% for food/gold/other military supplies, manual override confirmation; never double balance or duplicate funding"
+  },
+  "specialization": {
+    "switchCooldownDays": 7,
+    "onePerCity": true,
+    "unlockCitadel": 5,
+    "roles": [
+      [
+        "agriculture",
+        "food",
+        10,
+        "trainingSpeed",
+        -5
+      ],
+      [
+        "industry",
+        "iron/stone",
+        10,
+        "food",
+        -5
+      ],
+      [
+        "military",
+        "trainingSpeed",
+        10,
+        "foodUpkeep",
+        5
+      ],
+      [
+        "trade",
+        "tradeVolume",
+        15,
+        "trainingSpeed",
+        -5
+      ],
+      [
+        "immortal",
+        "researchSpeed",
+        10,
+        "taxIncome",
+        -5
+      ],
+      [
+        "defense",
+        "wallRepairSpeed",
+        10,
+        "marchSpeed",
+        -5
+      ]
+    ],
+    "synergies": [
+      {
+        "a": "farm",
+        "b": "granary",
+        "effect": "foodStorage",
+        "pct": 5,
+        "minBothLevel": 5,
+        "applyOncePerCity": true
+      },
+      {
+        "a": "barracks",
+        "b": "training",
+        "effect": "trainingSpeed",
+        "pct": 5,
+        "minBothLevel": 5,
+        "applyOncePerCity": true
+      },
+      {
+        "a": "foundry",
+        "b": "workshop",
+        "effect": "craftSpeed",
+        "pct": 5,
+        "minBothLevel": 5,
+        "applyOncePerCity": true
+      },
+      {
+        "a": "market",
+        "b": "caravan",
+        "effect": "tradeVolume",
+        "pct": 5,
+        "minBothLevel": 5,
+        "applyOncePerCity": true
+      },
+      {
+        "a": "wall",
+        "b": "watch",
+        "effect": "warningDuration",
+        "pct": 10,
+        "minBothLevel": 5,
+        "applyOncePerCity": true
+      }
+    ],
+    "nationalPolicy": {
+      "minGovernment": 5,
+      "minimumDays": 7,
+      "oneActive": true,
+      "options": [
+        [
+          "trong-nong",
+          "food",
+          10,
+          "trainingSpeed",
+          -5
+        ],
+        [
+          "trong-thuong",
+          "tradeVolume",
+          15,
+          "convoyCost",
+          5
+        ],
+        [
+          "duong-dan",
+          "populationGrowth",
+          15,
+          "taxIncome",
+          -10
+        ],
+        [
+          "tong-dong-vien",
+          "trainingSpeed",
+          15,
+          "foodUpkeep",
+          10
+        ],
+        [
+          "kien-quoc",
+          "constructionSpeed",
+          15,
+          "constructionMaterialCost",
+          5
+        ],
+        [
+          "be-quan",
+          "wallRepairSpeed",
+          15,
+          "marchSpeed",
+          -10
+        ],
+        [
+          "hung-tien",
+          "researchSpeed",
+          15,
+          "researchGoldCost",
+          5
+        ]
+      ]
+    },
+    "regional": "exact named region/material IDs D06; nonexclusive access, do not activate invented specialty drops"
+  },
+  "checks": {
+    "buildingCount": 27,
+    "buildingRows": 810,
+    "techCount": 19,
+    "techRows": 630,
+    "sourceBuildingRows": 571,
+    "sourceTechRows": 570,
+    "unknown": []
+  }
+}

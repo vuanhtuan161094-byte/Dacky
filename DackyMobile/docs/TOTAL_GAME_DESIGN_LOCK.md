@@ -322,6 +322,9 @@ Owner lock: offline Web first; Xu earned in gameplay, Thương Thành uses Xu of
 
 ## D05 — city/economy
 OPEN (owner accepted D04 conditional handoff, 2026-12-03): D05 source/runtime audit and 40 owner-decision proposals recorded in D05_01_CITY_ECONOMY_SOURCE_AUDIT_OPTIONS.json. No new option chosen yet. Keep D04 R7 offline earned Xu and Thương Thành. Source counts 21 building definitions/571 level rows, 19 technology definitions/570 level rows; runtime static 27 definitions, 28 inner and 37 max outer parcels, 1–5 construction queues, 8h offline. Source Phủ quan cap conflict, repeatability conflicts, tax banding, salary, trade throughput risk, D02 upkeep and multi-city economics need explicit resolution. No gameplay change or D06 opening.
+
+D05 owner lock 01B–40B (2026-12-03). D05_02_BUILDING_TECH_LEVELS_FINAL.json materializes 27 x 30 building levels and 19 technologies (570 original rows plus 60 D02 level-31–50 extensions for transport, march, leadership). Preserve 571 source construction rows and 570 source research rows with original cost headers; explicit local currency adapter. D05_03_CITY_ECONOMY_RULES_FINAL.json records exact local numerical policies for separate city inventories, workforce, tax, salary, upkeep, queues, logistics, trade, specialties, national policy and demolition/refunds. All B choices recorded; no gameplay, no D06 opening. Balance simulation and verification next within D05.
+
 ## D06 — world
 OPEN: all valid cells interactive, raid/capture distinction, named cities and mountains, ownership/garrison/recall/abandon, refresh, NPC attacks, alliances, campaign. Future online intent confirmed R6; exact online PvP/shared-world rules remain open; current offline web prototype unchanged.
 ## D07 — progression
