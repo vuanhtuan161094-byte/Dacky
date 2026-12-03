@@ -1,0 +1,173 @@
+{
+  "status": "LOCAL_NUMERICAL_DESIGN_CANDIDATE_OWNER_POLICY_LOCKED",
+  "world": {
+    "width": 512,
+    "height": 512,
+    "chunk": 32,
+    "seed": 6042026,
+    "epochHours": 6,
+    "coordinates": "integer odd-row offset; stable cell ID cell:x:y; source IDs not rewritten; source layer independent",
+    "footprints": {
+      "capital": [
+        5,
+        5
+      ],
+      "city": [
+        3,
+        3
+      ],
+      "metropolis": [
+        4,
+        4
+      ],
+      "capitalRank": [
+        5,
+        5
+      ],
+      "mountain": [
+        2,
+        2
+      ],
+      "strongpoint": [
+        3,
+        3
+      ],
+      "advancedField": [
+        4,
+        4
+      ]
+    },
+    "terrain": {
+      "fixed": "major river and ridges; road lanes",
+      "eligibleWeights": {
+        "wilderness": 42,
+        "forest": 22,
+        "lake": 12,
+        "stone": 12,
+        "copper": 12
+      },
+      "level": "banded 1-30 by distance and region; type random within eligible land; freeze on ownership, active march or siege"
+    }
+  },
+  "territory": {
+    "cap": "min(150,8+2*citadel+floor(tech19/2)) existing baseline cap retained as candidate",
+    "range": "8+floor(citadel/2) traversable cells from managing city or connected land",
+    "occupationMinutes": "5+2*level",
+    "handoverMinutes": "10+routeMinutes",
+    "garrisonCapacity": "1000+1000*level, D02 population capacity separately enforced",
+    "productionPerHour": "4+3*min(level,10)+2*max(0,level-10); diminishing factor per managed portfolio = 1/(1+0.04*max(0,owned-10)); stop production at capacity, no deletion",
+    "managementGoldPerDay": "ceil(level/5 + distance/20); suspend optional production if unpaid; no deletion",
+    "raidStock": "40+35*min(level,10)+20*max(0,level-10)",
+    "recoveryPerHour": "ceil(stockMax/24)",
+    "raidCooldownMinutes": 10,
+    "disconnected": "production paused, existing stock preserved, recall legal",
+    "abandon": "stop accrual; withdraw survivors, release ownership only once"
+  },
+  "namedCity": {
+    "cap": "min(5,1+floor(citadel/8)) separate from D05 satellite slots",
+    "occupationMinutes": "30+3*sourceWallLevel",
+    "privileges": "one primary role per city, aggregate buff group subject to D05 caps",
+    "initialStockGrant": 0,
+    "loss": "remove rights and income, preserve previously settled assets"
+  },
+  "march": {
+    "path": "A* with four edge-adjacent neighbors in diamond offset coordinates, no corner cutting; fixed crossings only",
+    "secondsPerNormalEdge": 60,
+    "terrainTime": {
+      "road": 0.75,
+      "plain": 1,
+      "forest": 1.25,
+      "stone": 1.35,
+      "copper": 1.35,
+      "lake": 1.5,
+      "ridge": 1.6
+    },
+    "speed": "multiply edge seconds by 100/slowest effective troop speed; apply D02 research/mount group once",
+    "food": "D02/D05 existing time scale and x1/x1.5/x2",
+    "cargo": "actual weight and receipt; destination overflow held; return from current position; wounded deadline never reset",
+    "risk": "explicit hostile encounter, no random deletion"
+  },
+  "combatTerrain": {
+    "wilderness": {
+      "frontage": 1,
+      "charge": 1,
+      "ranged": 1,
+      "cover": 1
+    },
+    "forest": {
+      "frontage": 0.8,
+      "charge": 0.75,
+      "ranged": 0.85,
+      "cover": 1.1
+    },
+    "lake": {
+      "frontage": 0.7,
+      "charge": 0.65,
+      "ranged": 1.05,
+      "cover": 1
+    },
+    "stone": {
+      "frontage": 0.75,
+      "charge": 0.8,
+      "ranged": 1.1,
+      "cover": 1.1
+    },
+    "copper": {
+      "frontage": 0.85,
+      "charge": 0.85,
+      "ranged": 1,
+      "cover": 1.05
+    },
+    "ridge": {
+      "frontage": 0.65,
+      "charge": 0.7,
+      "ranged": 1.1,
+      "cover": 1.15
+    },
+    "city": {
+      "frontage": 1,
+      "charge": 1,
+      "ranged": 1,
+      "cover": 1,
+      "rule": "D03 siege exclusively"
+    }
+  },
+  "combatAuthority": "terrain selects frontage, movement and eligibility of charge/cover/range conditions; no automatic multiply core D03 damage without D03 compatibility proof",
+  "npc": {
+    "intervalHours": 6,
+    "warningMinutes": 30,
+    "maxOfflineResolvedThreatsPer24h": 1,
+    "attackBudget": "debit existing roster, actual losses, replenishment limited to 10% roster per day",
+    "capitalProtection": "no deletion; wounded and repairs under D02/D03",
+    "newcomerProtectionDays": 7,
+    "earlyExit": "explicit hostile PvP order in future online mode"
+  },
+  "alliance": {
+    "states": [
+      "neutral",
+      "allied",
+      "truce",
+      "hostile"
+    ],
+    "truceHours": 24,
+    "contribution": "receipt and actual delivered resources/army participation; no shared duplication",
+    "online": "future server-authoritative command IDs, versioned ownership, unique settlement, no offline save trusted as online asset"
+  },
+  "loot": {
+    "source4713LandLevels": [
+      8,
+      9,
+      10
+    ],
+    "newLevel11To30": "no 4713 credit by inference; separate local budget required",
+    "sourceBuzhouFloors": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "unknownChest": "8757 HOLD",
+    "receipt": "account + target + generation + encounter + reward slot; first-clear account+canonical encounter ID",
+    "noSyntheticReward": true
+  }
+}

@@ -1,0 +1,464 @@
+{
+  "status": "OWNER_LOCKED_90_DECISIONS_DESIGN_ONLY",
+  "baseline": "de89fd7035c7c5a913a8e3bf5003b90cdd80c256",
+  "ownerAcceptedD05": "CONDITIONAL_NOT_RUNTIME_PASS",
+  "decisions": [
+    {
+      "id": "01",
+      "choice": "B",
+      "meaning": "512x512 chunked"
+    },
+    {
+      "id": "02",
+      "choice": "B",
+      "meaning": "one continuous world"
+    },
+    {
+      "id": "03",
+      "choice": "C",
+      "meaning": "replan all coordinates, preserve originals"
+    },
+    {
+      "id": "04",
+      "choice": "B",
+      "meaning": "every valid cell interactive"
+    },
+    {
+      "id": "05",
+      "choice": "B",
+      "meaning": "fixed geography, dynamic resource/NPC"
+    },
+    {
+      "id": "06",
+      "choice": "B",
+      "meaning": "staggered isometric layered sprites"
+    },
+    {
+      "id": "07",
+      "choice": "B",
+      "meaning": "variable multi-cell footprint"
+    },
+    {
+      "id": "08",
+      "choice": "B",
+      "meaning": "geography/level/danger regions"
+    },
+    {
+      "id": "09",
+      "choice": "C",
+      "meaning": "land levels 1-30"
+    },
+    {
+      "id": "10",
+      "choice": "A",
+      "meaning": "random resource distribution"
+    },
+    {
+      "id": "11",
+      "choice": "A",
+      "meaning": "6h refresh"
+    },
+    {
+      "id": "12",
+      "choice": "B",
+      "meaning": "owned cells frozen until lost/abandoned"
+    },
+    {
+      "id": "13",
+      "choice": "B",
+      "meaning": "bounded regenerating raid stock"
+    },
+    {
+      "id": "14",
+      "choice": "B",
+      "meaning": "credit managing city within D05 capacity"
+    },
+    {
+      "id": "15",
+      "choice": "C",
+      "meaning": "terrain-specific combat rules compatible with D03"
+    },
+    {
+      "id": "16",
+      "choice": "B",
+      "meaning": "regional specialties with alternatives"
+    },
+    {
+      "id": "17",
+      "choice": "B",
+      "meaning": "management range or connected territory"
+    },
+    {
+      "id": "18",
+      "choice": "B",
+      "meaning": "capacity by citadel/research/management"
+    },
+    {
+      "id": "19",
+      "choice": "B",
+      "meaning": "raid separate from capture"
+    },
+    {
+      "id": "20",
+      "choice": "B",
+      "meaning": "post-victory control time"
+    },
+    {
+      "id": "21",
+      "choice": "B",
+      "meaning": "actual garrison from city"
+    },
+    {
+      "id": "22",
+      "choice": "B",
+      "meaning": "physical recall"
+    },
+    {
+      "id": "23",
+      "choice": "B",
+      "meaning": "abandon with surviving troop withdrawal"
+    },
+    {
+      "id": "24",
+      "choice": "B",
+      "meaning": "disconnection disrupts logistics not ownership"
+    },
+    {
+      "id": "25",
+      "choice": "B",
+      "meaning": "bounded management cost"
+    },
+    {
+      "id": "26",
+      "choice": "B",
+      "meaning": "timed city reassignment"
+    },
+    {
+      "id": "27",
+      "choice": "B",
+      "meaning": "73 Mobile plus 2 legacy-only review"
+    },
+    {
+      "id": "28",
+      "choice": "B",
+      "meaning": "source levels plus strategic ranks"
+    },
+    {
+      "id": "29",
+      "choice": "B",
+      "meaning": "375 source guard records"
+    },
+    {
+      "id": "30",
+      "choice": "B",
+      "meaning": "D03 siege"
+    },
+    {
+      "id": "31",
+      "choice": "B",
+      "meaning": "named-city rights and income not full satellite"
+    },
+    {
+      "id": "32",
+      "choice": "B",
+      "meaning": "separate named-city cap"
+    },
+    {
+      "id": "33",
+      "choice": "B",
+      "meaning": "unique bounded privileges"
+    },
+    {
+      "id": "34",
+      "choice": "B",
+      "meaning": "warned NPC counterattack"
+    },
+    {
+      "id": "35",
+      "choice": "B",
+      "meaning": "capital damage no account reset"
+    },
+    {
+      "id": "36",
+      "choice": "B",
+      "meaning": "lose privileges not earned assets"
+    },
+    {
+      "id": "37",
+      "choice": "B",
+      "meaning": "review all 624 legacy locations"
+    },
+    {
+      "id": "38",
+      "choice": "B",
+      "meaning": "retain 8992 floor rows"
+    },
+    {
+      "id": "39",
+      "choice": "B",
+      "meaning": "retain 39670 formation rows"
+    },
+    {
+      "id": "40",
+      "choice": "B",
+      "meaning": "per-site access gates"
+    },
+    {
+      "id": "41",
+      "choice": "B",
+      "meaning": "limited control without basic PvE exclusion"
+    },
+    {
+      "id": "42",
+      "choice": "B",
+      "meaning": "retain 1093 reward rules"
+    },
+    {
+      "id": "43",
+      "choice": "B",
+      "meaning": "repeat limited rewards"
+    },
+    {
+      "id": "44",
+      "choice": "B",
+      "meaning": "version separation and identity holds"
+    },
+    {
+      "id": "45",
+      "choice": "B",
+      "meaning": "Buzhou distinct"
+    },
+    {
+      "id": "46",
+      "choice": "B",
+      "meaning": "wandering hero search encounter recruit"
+    },
+    {
+      "id": "47",
+      "choice": "B",
+      "meaning": "coordinate route and speed"
+    },
+    {
+      "id": "48",
+      "choice": "B",
+      "meaning": "pathfinding with reroute"
+    },
+    {
+      "id": "49",
+      "choice": "B",
+      "meaning": "multiple armies under D02"
+    },
+    {
+      "id": "50",
+      "choice": "B",
+      "meaning": "actual owning city origin"
+    },
+    {
+      "id": "51",
+      "choice": "B",
+      "meaning": "actual supply convoy"
+    },
+    {
+      "id": "52",
+      "choice": "B",
+      "meaning": "weighted timed freight"
+    },
+    {
+      "id": "53",
+      "choice": "B",
+      "meaning": "wounded transit respects D02 deadline"
+    },
+    {
+      "id": "54",
+      "choice": "B",
+      "meaning": "hostile interception by battle"
+    },
+    {
+      "id": "55",
+      "choice": "B",
+      "meaning": "actual escort"
+    },
+    {
+      "id": "56",
+      "choice": "B",
+      "meaning": "return from current position"
+    },
+    {
+      "id": "57",
+      "choice": "B",
+      "meaning": "full destination holds cargo"
+    },
+    {
+      "id": "58",
+      "choice": "B",
+      "meaning": "lost destination reroute/return/dispute"
+    },
+    {
+      "id": "59",
+      "choice": "B",
+      "meaning": "loot by tier and NPC source"
+    },
+    {
+      "id": "60",
+      "choice": "B",
+      "meaning": "4713 diverse source routes"
+    },
+    {
+      "id": "61",
+      "choice": "B",
+      "meaning": "new odds explicitly designed and modeled"
+    },
+    {
+      "id": "62",
+      "choice": "B",
+      "meaning": "unique first-clear"
+    },
+    {
+      "id": "63",
+      "choice": "B",
+      "meaning": "stock/time/type limits"
+    },
+    {
+      "id": "64",
+      "choice": "B",
+      "meaning": "selective D04 pity"
+    },
+    {
+      "id": "65",
+      "choice": "B",
+      "meaning": "legitimate optional sinks"
+    },
+    {
+      "id": "66",
+      "choice": "B",
+      "meaning": "idempotent receipts"
+    },
+    {
+      "id": "67",
+      "choice": "B",
+      "meaning": "Heaven achievement/material/building"
+    },
+    {
+      "id": "68",
+      "choice": "B",
+      "meaning": "YinYang achievement/high encounter/material/building"
+    },
+    {
+      "id": "69",
+      "choice": "B",
+      "meaning": "active qualified named city for Guard"
+    },
+    {
+      "id": "70",
+      "choice": "B",
+      "meaning": "retain per-ID D02 costs"
+    },
+    {
+      "id": "71",
+      "choice": "B",
+      "meaning": "retain trained units, block new orders on lost entitlement"
+    },
+    {
+      "id": "72",
+      "choice": "B",
+      "meaning": "natural budget limits"
+    },
+    {
+      "id": "73",
+      "choice": "B",
+      "meaning": "role-specific counterplay"
+    },
+    {
+      "id": "74",
+      "choice": "B",
+      "meaning": "bounded NPC factions/armies"
+    },
+    {
+      "id": "75",
+      "choice": "B",
+      "meaning": "target scoring and warning"
+    },
+    {
+      "id": "76",
+      "choice": "B",
+      "meaning": "finite NPC recovery budget"
+    },
+    {
+      "id": "77",
+      "choice": "B",
+      "meaning": "bounded offline pressure"
+    },
+    {
+      "id": "78",
+      "choice": "B",
+      "meaning": "alliance support logistics objectives"
+    },
+    {
+      "id": "79",
+      "choice": "B",
+      "meaning": "neutral/allied/truce/hostile"
+    },
+    {
+      "id": "80",
+      "choice": "B",
+      "meaning": "alliance land and contribution"
+    },
+    {
+      "id": "81",
+      "choice": "B",
+      "meaning": "future PvP contract offline now"
+    },
+    {
+      "id": "82",
+      "choice": "B",
+      "meaning": "server authority later"
+    },
+    {
+      "id": "83",
+      "choice": "B",
+      "meaning": "persistent world and cyclic war events"
+    },
+    {
+      "id": "84",
+      "choice": "B",
+      "meaning": "timed newcomer protection"
+    },
+    {
+      "id": "85",
+      "choice": "B",
+      "meaning": "30/90/180/365/730 checkpoints"
+    },
+    {
+      "id": "86",
+      "choice": "B",
+      "meaning": "3 activity profiles"
+    },
+    {
+      "id": "87",
+      "choice": "B",
+      "meaning": "full territory ledger"
+    },
+    {
+      "id": "88",
+      "choice": "B",
+      "meaning": "alternate basic access"
+    },
+    {
+      "id": "89",
+      "choice": "B",
+      "meaning": "diminishing returns and management/logistics"
+    },
+    {
+      "id": "90",
+      "choice": "B",
+      "meaning": "per-ID reachability budgets and war simulation"
+    }
+  ],
+  "interpretations": [
+    "05B fixed hydrology/roads/major mountain skeleton; 10A randomized resource-site types including lakes/mines within eligible cells; scenic fixed water distinct from resource lake sites. 11A six-hour renewal only eligible nonowned and nonactive cells.",
+    "15C separate terrain rules use shared D03 resolver; no change to locked core damage formula, no new troop IDs.",
+    "03C source and design coordinates stored separately; no claim new world geometry is source.",
+    "09C new levels 11-30 are local design, no automatic extension of source level 8-10 loot eligibility."
+  ],
+  "scope": "No gameplay, D07, main merge, Codex Cloud."
+}
