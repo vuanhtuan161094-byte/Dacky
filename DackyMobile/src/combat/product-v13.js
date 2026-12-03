@@ -18,7 +18,7 @@ import { mobileEffectRate } from '../mobile-effect-rate.js';
 // Three source artifacts omit an energy cost and two use a conversion effect.
 // The runtime applies a bounded, explicit fallback policy instead of silently
 // leaving those five records inert. Source effect operations remain intact.
-export const PRODUCT_POLICY=Object.freeze({maxRounds:12,damageScale:.24,heroCommandScale:.0005,enableTacticsV8:true,enableTacticsV10:true,enableBalanceV12:true,artifactCastsPerRound:2,unknownManaCost:120,enableSimulatedConversion:true,unknownManaEvidence:'SIMULATED',conversionEvidence:'SIMULATED'});
+export const PRODUCT_POLICY=Object.freeze({maxRounds:50,damageScale:.24,heroCommandScale:.0005,enableTacticsV8:true,enableTacticsV10:true,enableBalanceV12:true,artifactCastsPerRound:2,unknownManaCost:120,enableSimulatedConversion:true,unknownManaEvidence:'SIMULATED',conversionEvidence:'SIMULATED'});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const copy=x=>structuredClone(x);
 const integer=(n,k,min=0)=>{if(!Number.isSafeInteger(n)||n<min)throw Error('Invalid '+k);return n};
@@ -99,7 +99,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const node=territoryCombatNode(state,q)??WORLD_NODES.find(n=>n.id===q.nodeId)??getPveEncounter(q.nodeId);if(!node)throw Error('UNKNOWN_NODE');
   const stacks=Object.entries(q.troops??{}).map(([id,count])=>{if(!rt.troops[id])throw Error('UNKNOWN_TROOP');return {id,count:integer(count,'troop count',1)}});
   if(!stacks.length)throw Error('EMPTY_MARCH');
-  const e=new Map();const override=state.gameplay?.strategic?.npc?.[node.id]?.troops;const formation=override?Object.entries(override).filter(([,count])=>count>0).map(([unitId,count])=>({unitId,count})):node.enemy?.formation??[];for(const r of formation){if(!rt.troops[r.unitId])throw Error('UNKNOWN_NPC_TROOP');const count=integer(r.count,'NPC troops',1);e.set(r.unitId,(e.get(r.unitId)??0)+count)}
+  const e=new Map();const override=state.gameplay?.strategic?.npc?.[node.id]?.troops;const formation=q.pveAssault?.formation?.length?q.pveAssault.formation:override?Object.entries(override).filter(([,count])=>count>0).map(([unitId,count])=>({unitId,count})):node.enemy?.formation??[];for(const r of formation){if(!rt.troops[r.unitId])throw Error('UNKNOWN_NPC_TROOP');const count=integer(r.count,'NPC troops',1);e.set(r.unitId,(e.get(r.unitId)??0)+count)}
   if(!e.size)throw Error('EMPTY_NPC');
   const party=q.commanderIds?q.commanderIds.map(id=>{const h=state.heroes.find(x=>x.id===id);if(!h)throw Error('COMMANDER_MISSING');return h}):assigned(state);
   const [a,...reserves]=party.map(h=>commander(h,state));
@@ -115,8 +115,8 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   let ownSquads,enemySquads,enemyReserves=[];
   if(q.squadMode===true){
    ownSquads=q.squadAllocation?validateSquadAllocation(stacks,q.squadAllocation,party.length):q.squadCap?distributeWeightedSquads(stacks,[a,...reserves],party.map(h=>h.squadWeight||50),q.squadCap):distributeSquads(stacks,[a,...reserves]);
-   const named=new Map();if(!override)for(const r of formation){const name=r.commander;if(!name)continue;const g=named.get(name)||new Map();g.set(r.unitId,(g.get(r.unitId)||0)+r.count);named.set(name,g);}
-   if(named.size>0&&named.size<=5&&formation.every(r=>r.commander)){
+   const named=new Map();if(!override||q.pveAssault?.formation?.length)for(const r of formation){const name=r.commander;if(!name)continue;const g=named.get(name)||new Map();g.set(r.unitId,(g.get(r.unitId)||0)+r.count);named.set(name,g);}
+   if(named.size>0&&named.size<=6&&formation.every(r=>r.commander)){
     const entries=[...named];enemySquads=entries.map(([,g])=>[...g].map(([id,count])=>({id,count})));
     enemyReserves=entries.slice(1).map(([name],i)=>({...enemyCommander(n*10+i+1,node.commanderLevel,name),instanceId:'npc:'+n+':'+(i+1)}));
    }else enemySquads=[enemyStacks];
@@ -157,7 +157,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   if(battle.victory){s.stats.victories++;s.fame+=10+node.chapter*3;const chapter=s.world.chapterProgress[String(node.chapter)]??={wins:0,fieldWins:0,citiesCaptured:0};if(!node.pveEncounter&&(!q.territoryOrder||q.territoryOrder==='capture'&&!node.territoryGenerated))chapter.wins++;
    const captureChance=clamp(itemBuff(s,'captureChance',now),0,.25),enemyHero=HEROES.find(row=>String(row.mobileSourceId)===String(input.sides[1].heroId)),heroLimit=rosterCapacity(s);
    if(captureChance&&enemyHero&&!s.heroes.some(row=>row.id===enemyHero.id)&&s.heroes.length<heroLimit&&seeded((q.seed^0x85ebca6b)>>>0)()<captureChance){const profile=rt.index.heroes[String(enemyHero.mobileSourceId)];capturedHero=enemyHero.id;s.heroes.push({id:enemyHero.id,level:clamp(profile?.baseLevel??1,1,100),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;s.gameplay.actions.recruit=(s.gameplay.actions.recruit??0)+1;note(s,`Bắt giữ được thần tiên ${enemyHero.name} · tỷ lệ 5% theo lệnh bài; cơ chế bắt giữ có ngưỡng SIMULATED.`);}
-   const reward={...node.loot};
+   const reward=node.pveEncounter?{}:{...node.loot};
    if(q.territoryOrder&&(q.territoryOrder==='raid'||node.territoryGenerated)){
      // Territory actions do not unlock campaign chapters by farming generated cells.
    }else if (node.pveEncounter) {
@@ -165,7 +165,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
      if(node.buzhouFloor)s.world.buzhouFloor=Math.max(s.world.buzhouFloor??0,node.buzhouFloor);
    } else if(node.kind==='Danh thành'){if(!s.world.captures.includes(node.id)){s.world.captures.push(node.id);if(s.gameplay)s.gameplay.actions.capture=(s.gameplay.actions.capture??0)+1;s.stats.citiesCaptured++;chapter.citiesCaptured++;s.world.treaties=s.world.treaties.filter(id=>id!==node.id);if(!s.cities.some(c=>c.nodeId===node.id)){const city={id:node.id,nodeId:node.id,name:node.name,level:1,population:70+node.chapter*8,isCapital:false};s.cities.push(city);city.resources={food:0,timber:0,stone:0,iron:0,gold:0,jade:0};city.population=0;city.morale=82;city.taxRate=20;}}}
    else {if(s.gameplay&&node.kind==='Dã địa')s.gameplay.fieldRank=Math.max(s.gameplay.fieldRank??0,node.level??1);chapter.fieldWins++;s.world.storyStage=Math.max(s.world.storyStage,node.chapter*3);}
-   if(node.isBoss&&!s.world.campaignComplete){s.world.campaignComplete=true;s.stats.bossesDefeated++;s.world.storyStage=24;s.fame+=1000;for(const [k,v] of Object.entries({food:12000,timber:10000,stone:8000,iron:6000,gold:12000,jade:24}))reward[k]=(reward[k]??0)+v;}
+   if(node.isBoss&&!s.world.campaignComplete){s.world.campaignComplete=true;s.stats.bossesDefeated++;s.world.storyStage=24;s.fame+=1000;/* no unsourced additional campaign payout */}
    settleTerritory(s,q,node,true,now);
    loot=credit(s,reward);
    for (const commander of battle.commanders?.[0] ?? []) {
@@ -173,7 +173,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
      if (hero) xp(hero, Math.floor((30 + node.level * 5) * (1 + itemBuff(s, 'heroXp', now))));
    }
   }
-  let itemDrop=null;const rng=seeded(q.seed^0x9e3779b9);const dropBonus=dropBonusForHeroes(s.heroes.filter(h=>(battle.commanders?.[0]??[]).some(c=>c.instanceId===h.id)),equipmentSets,node.kind);if(battle.victory&&(!q.territoryOrder||q.territoryOrder==='raid')&&rng()<Math.min(1,.3*(1+dropBonus))){const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&i.tier<=Math.min(5,1+Math.floor(node.chapter/2)));const item=pool[Math.floor(rng()*pool.length)];if(item&&s.items.length<500){s.items.push(item.id);itemDrop=item.id;}}
+  const itemDrop=null; // D06/D04: no unbound random gear grant.
   const enemySettlement=battle.settlement?.[1],enemyCasualties=Object.fromEntries(Object.keys(enemySettlement?.dead||{}).map(id=>[id,(enemySettlement.dead[id]||0)+(enemySettlement.wounded?.[id]||0)]).filter(([,count])=>count>0));
   s.morale=clamp(s.morale+(battle.victory?2:-5),0,100);receipt(s,input.battleId);report(s,{type:'army',target:node.name,targetKind:node.kind,victory:battle.victory,rounds:battle.rounds.map(r=>({...r,ownDamage:r.incoming[1],enemyDamage:r.incoming[0],ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='artifactCast').map(e=>e.name)})),ownPower:Object.values(q.troops).reduce((n,v)=>n+v,0),enemyPower:input.sides[1].stacks.reduce((n,t)=>n+t.count,0),enemyCommander:input.sides[1].name||rt.index.heroes[input.sides[1].heroId].name,enemyFormation:input.sides[1].stacks.map(t=>({unitId:t.id,count:t.count})),enemyCasualties,bossLoadout:node.bossLoadout??null,enemyEquipmentSourceIds:input.sides[1].equipmentSourceIds??[],enemyCommandBonuses:{attack:input.sides[1].commandAttack??0,defense:input.sides[1].commandDefense??0},enemyLoadoutEvidence:input.sides[1].loadoutEvidence??'SIMULATED',battleCommands:q.battleCommands??commands??[],battleItems:consumedBattleBuffs,eventEffects:input.eventEffects??null,events:battle.events,dead:settlement.dead,wounded:settlement.wounded,loot,itemDrop,capturedHero,troopsSent:{...q.troops},combatBattleId:input.battleId,...(q.territoryOrder?{territoryOrder:q.territoryOrder,territoryId:node.id}:{}),evidence:'SIMULATED'},now);note(s,node.name+(battle.victory?' · Thắng trận':' · Rút lui'));return {state:s,battle,loot};
  }

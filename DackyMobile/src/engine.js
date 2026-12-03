@@ -273,7 +273,7 @@ export function migrateSave(input, now = Date.now()) {
     march: march&&(WORLD_NODES.some(n=>n.id===march.nodeId)||(march.combatV13===true&&(getPveEncounter(march.nodeId)||(['raid','capture'].includes(march.territoryOrder)&&territorySite(march.nodeId)&&!territorySite(march.nodeId).capital&&!territorySite(march.nodeId).isBoss))))&&march.troops&&typeof march.troops==='object'?{
       ...march,troops:Object.fromEntries(Object.entries(march.troops).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number(n)>0).map(([id,n])=>[id,clamp(Number(n),0,9_999_999)])),seed:Number(march.seed)||1,
       combatMode:march.combatMode==='manual'?'manual':'auto',arrivedAt:Number.isFinite(march.arrivedAt)?clamp(march.arrivedAt,0,now+30*24*60*60*1000):null,
-      battleCommands:Array.isArray(march.battleCommands)?march.battleCommands.slice(0,12).filter(x=>x&&typeof x==='object').map(x=>({...x})):[]
+      battleCommands:Array.isArray(march.battleCommands)?march.battleCommands.slice(0,50).filter(x=>x&&typeof x==='object').map(x=>({...x})):[]
     }:null
   };
   const extraTraining={};
@@ -905,26 +905,15 @@ function finishProductMarch(state,now,commands=null){
   settleSourceSquads(result.state,q,result.battle,TROOPS,HEROES);settleV4Event(result.state,q,result.battle,now);
   recordD07(result.state,'armyDispatchSettled',{at:now,squads:q.commanderIds?.length||0,order:q.battleId||'march:'+q.startAt});
   let finalEncounterClear=!!result.battle.victory;
-  if(node?.buzhouFloor>=4&&q?.pveAssault){
-    const assault=q.pveAssault,remaining={...assault.remainingBefore};
-    if(result.battle.victory)for(const [unitId,count] of Object.entries(assault.wave))remaining[unitId]=Math.max(0,(remaining[unitId]||0)-count);
-    const left=Object.values(remaining).reduce((sum,count)=>sum+count,0),report=result.state.reports?.[0];
-    finalEncounterClear=!!result.battle.victory&&left===0;
-    if(result.battle.victory&&!finalEncounterClear){
-      result.state.gameplay.endgameAssaults[node.id]={remaining,total:assault.total};
-      if(priorClear)result.state.world.pveWins[node.id]=true;else delete result.state.world.pveWins[node.id];
-      delete result.state.world.pveLastClearDay?.[node.id];
-      result.state.world.buzhouFloor=state.world.buzhouFloor||0;
-      result.state.resources={...state.resources};result.loot={};
-      // A partial sortie awards battle XP but not a full-clear item or resource reward.
-      if(report?.itemDrop&&result.state.items.at(-1)===report.itemDrop)result.state.items.pop();
-      if(report){report.loot={};report.itemDrop=null;report.assault={evidence:'SIMULATED_MULTI_SORTIE_SOURCE_ROSTER',total:assault.total,cleared:assault.total-left,remaining:left,sortieVictory:true};}
-      note(result.state,`Bất Chu Sơn · đã phá ${Math.round((assault.total-left)/assault.total*100)}% đội hình nguồn; tập hợp lại trước đợt tiếp theo.`);
-    }else if(finalEncounterClear){
-      delete result.state.gameplay.endgameAssaults[node.id];
-      const npc=result.state.gameplay.strategic.npc?.[node.id];if(npc)delete npc.troops;
-      if(report)report.assault={evidence:'SIMULATED_MULTI_SORTIE_SOURCE_ROSTER',total:assault.total,cleared:assault.total,remaining:0,sortieVictory:true};
-    }else if(report)report.assault={evidence:'SIMULATED_MULTI_SORTIE_SOURCE_ROSTER',total:assault.total,cleared:assault.total-Object.values(assault.remainingBefore).reduce((sum,count)=>sum+count,0),remaining:Object.values(assault.remainingBefore).reduce((sum,count)=>sum+count,0),sortieVictory:false};
+  if(node?.buzhouFloor&&q?.pveAssault){
+    const assault=q.pveAssault,report=result.state.reports?.[0],r=result.state.d08Runtime??={};
+    r.buzhouWaves??={};const index=r.buzhouWaves[node.id]||0;
+    if(assault.waveIndex!==index){throw Error('Biên nhận đợt Bất Chu không khớp');}
+    if(result.battle.victory)r.buzhouWaves[node.id]=index+1;
+    finalEncounterClear=!!result.battle.victory&&index+1===assault.waveCount;
+    if(!finalEncounterClear){if(priorClear)result.state.world.pveWins[node.id]=true;else delete result.state.world.pveWins[node.id];result.state.world.buzhouFloor=state.world.buzhouFloor||0;result.state.resources={...state.resources};result.loot={};if(report){report.loot={};report.itemDrop=null;}}
+    if(report)report.assault={evidence:'D06_EXACT_WAVE_PARTITION',wave:index+1,totalWaves:assault.waveCount,clearedWaves:r.buzhouWaves[node.id]||0,sortieVictory:result.battle.victory};
+    if(result.battle.victory)note(result.state,'Bất Chu Sơn · đợt '+(index+1)+'/'+assault.waveCount);
   }
   if(result.battle.victory&&node?.pveEncounter&&finalEncounterClear){
     result.state.world.pveLastClearDay={...(result.state.world.pveLastClearDay||{}),[node.id]:Math.floor(now/86400000)};
@@ -943,6 +932,7 @@ function finishProductMarch(state,now,commands=null){
       const award=resolvePveLootAward(drop,node,{inventoryCount:result.state.items.length,inventoryCapacity:500});
       if(award?.kind==='item'&&!d08Item(award.item.mobileSourceId)?.hold)for(let i=0;i<award.granted;i++)result.state.items.push(award.item.id);
       // D08 holds unmatched item IDs: no invented fallback currency.
+      if(award?.kind==='held'){const r=result.state.d08Runtime??={};(r.lootEscrow??=[]).push({battleId:q.battleId,nodeId:node.id,...drop});}
       if(report)report.sourceLoot={...drop,itemId:award?.item?.id??null,itemJoinEvidence:award?.join?.itemJoinEvidence??'UNLINKED_SIMULATED_FALLBACK',granted:award?.granted??0,skippedReason:award?.reason??null,fallbackResources:award?.fallbackResources??null,fallbackEvidence:award?.fallbackEvidence??null};
     }
   }
@@ -2097,14 +2087,11 @@ function doActionCore(state, action, now) {
       if(s.settings.combatV13){
         if(node.isBoss&&s.world.campaignComplete)throw new Error('Đã hoàn thành trận quyết chiến.');
         if(s.world.captures.includes(node.id))throw new Error('Danh thành đã thuộc quyền quản lý.');
-        if(node.buzhouFloor>=4){
-          const progress=pveAssaultProgress(s,node,leadLimit);if(!progress?.wave.length)throw Error('Chưa có lực lượng để mở đợt công Bất Chu Sơn.');
-          const prior={remaining:progress.remainingByTroop,total:progress.total};
-          s.gameplay.endgameAssaults[node.id]=prior;
-          const wave=Object.fromEntries(progress.wave.map(row=>[row.unitId,row.count]));pveAssault={remainingBefore:{...prior.remaining},wave,total:prior.total};
-          const npc=s.gameplay.strategic.npc[node.id]||{morale:80,loyalty:100,troops:{},effects:[]};npc.troops=wave;s.gameplay.strategic.npc[node.id]=npc;
+        if(node.buzhouFloor){
+          const progress=pveAssaultProgress(s,node,leadLimit);if(!progress?.wave.length)throw Error('Đã vượt toàn bộ đợt của cửa này');
+          pveAssault={waveIndex:progress.waveIndex,waveCount:progress.waveCount,formation:progress.formation};
         }
-        combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(order?{territoryOrder:order}:{}),...(plan?{commanderIds:plan.ids,squadMode:true,squadAllocation:plan.stacks}:{})});
+        combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(plan?{commanderIds:plan.ids,squadMode:true,squadAllocation:plan.stacks}:{})});
       }
       for(const [id,n] of Object.entries(troops)){s.army[id]-=n;if(!s.army[id])delete s.army[id];}
       const averageSpeed=Object.entries(troops).reduce((sum,[id,n])=>sum+(TROOPS.find(t=>t.id===id)?.speed||0)*n,0)/count;

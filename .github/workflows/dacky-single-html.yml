@@ -1,0 +1,32 @@
+name: Dacky single HTML build
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths: ['DackyMobile/src/**','DackyMobile/scripts/**','.github/workflows/dacky-single-html.yml']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python -m pip install Pillow
+      - run: npm ci
+      - run: npm run build
+      - name: Verify exact standalone output
+        run: |
+          test -s dist/offline.html
+          git rev-parse HEAD
+          sha256sum dist/offline.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-single-html-${{ github.sha }}
+          path: DackyMobile/dist/offline.html
+          if-no-files-found: error

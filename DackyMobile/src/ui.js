@@ -651,7 +651,7 @@ function pveMarchPanel(state, uiState) {
   const cards = nodes => nodes.map(node => {
     const lock = pveLock(state, node, chapter);
     const units = node.enemy.formation.reduce((sum, row) => sum + row.count, 0);
-    const assault=pveAssaultProgress(state,node,limit),assaultText=assault?`<small>Đội hình nguồn ${fmt(assault.total)} · đã phá ${fmt(assault.cleared)} · còn ${fmt(assault.remaining)} · khoảng ${fmt(assault.sortiesRemaining)} đợt theo quân hiện có · đợt theo quân hiện có</small>`:'';
+    const assault=pveAssaultProgress(state,node,limit),assaultText=assault?`<small>Đội hình nguồn ${fmt(assault.total)} · đã phá ${fmt(assault.cleared)} · còn ${fmt(assault.remaining)} · còn ${fmt(assault.sortiesRemaining)} đợt nguồn</small>`:'';
     return `<article class="inventory-item"><b>${esc(node.name)}</b><small>Cấp ${node.level} · ${fmt(units)} quân</small>${assaultText}
       ${button('pveMarch', lock || 'Hành quân', !!lock || !army.length || !!state.queues.march, 'button small', `data-node="${esc(node.id)}"`)}${button('marchOwned','Quân đã phối',!!lock||!sourcePlan(state).ids.length||!!state.queues.march,'button ghost small',`data-node="${esc(node.id)}"`)}</article>`;
   }).join('');
