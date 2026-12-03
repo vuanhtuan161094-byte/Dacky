@@ -5,7 +5,7 @@ import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
 import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy} from './d06-logistics.js';
-import {landMove,settleLandMoves,tickLandSupply} from './d06-land-moves.js';
+import {landMove,settleLandMoves,tickLandSupply,stageDefenseReturn} from './d06-land-moves.js';
 import {localClinicQuote,tickCityTreatment,cancelCityTreatment} from './d06-city-services.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax} from './d05-runtime.js';
@@ -1427,7 +1427,7 @@ export function advance(state, now = Date.now()) {
   settleConvoys(next,now,storageCapacity,TROOPS);
   settleLandMoves(next,now,TROOPS);
   settleReturnCargo(next,storageCapacity);
-  if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,defendNpc);if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
+  if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,defendNpc,(s,site,force,wounds,at)=>stageDefenseReturn(s,site,force,wounds,at,TROOPS));if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
   settleLandMoves(next,now,TROOPS);
   tickTreatment(next,TROOPS,now);
   tickCityTreatment(next,TROOPS,now);

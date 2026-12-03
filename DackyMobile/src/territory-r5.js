@@ -2,7 +2,6 @@ import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Ter
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
 import {d08Troop} from './d08-runtime.js';
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
-import {stageDefenseReturn} from './d06-land-moves.js';
 import {revokeCity} from './d06-city-services.js';
 import {threatAllowed,reserveNpcForce,releaseNpcForce} from './d06-npc-reserve.js';
 import {WORLD_NODES,TROOPS,IMMORTAL_MOUNTAINS} from './catalog.js';
@@ -184,7 +183,7 @@ function normalizeTerritoryThreat(s,now){
  w.territoryNextThreatAt=Number.isFinite(n)&&n>0?Math.min(n,now+TERRITORY_NPC_INTERVAL):now+TERRITORY_NPC_INTERVAL;
  w.territoryDefenseLog=Array.isArray(w.territoryDefenseLog)?w.territoryDefenseLog.filter(r=>r&&typeof r.nodeId==='string'&&Number.isFinite(r.at)).slice(0,30):[];
 }
-export function territoryThreatTick(s,now,resolveBattle){
+export function territoryThreatTick(s,now,resolveBattle,returnDefense){
  const w=s.world;let result=null;
  if(w.territoryThreat&&now>=w.territoryThreat.finishAt){
   const q=w.territoryThreat,n=territorySite(q.nodeId,s),r=w.territory[q.nodeId];
@@ -196,7 +195,7 @@ export function territoryThreatTick(s,now,resolveBattle){
    const settlement=battle?.settlement?.[0]||{remaining:{},dead:{},wounded:{}},held=!!battle&&battle.winner!==1&&Object.values(settlement.remaining).some(v=>v>0);
    const at=q.finishAt,named=n.kind==='Danh thành';r.garrison=Object.fromEntries(Object.entries(settlement.remaining).filter(([,v])=>v>0));
    if(held&&named){const rt=s.d08Runtime??={};rt.satelliteWounds??={};const bs=rt.satelliteWounds[n.id]??=[];for(const [id,v] of Object.entries(settlement.wounded))if(v>0)bs.push({unitId:id,count:v,arrivedAt:at,availableAt:at,deadline:null,status:'WAITING'});}
-   else stageDefenseReturn(s,n,held?{}:r.garrison,settlement.wounded,at,TROOPS);
+   else if(Object.values(settlement.wounded).some(v=>v>0)||!held&&Object.values(r.garrison).some(v=>v>0)){if(!returnDefense)throw Error('DEFENSE_RETURN_HANDLER_REQUIRED');returnDefense(s,n,held?{}:r.garrison,settlement.wounded,at);}
    if(!held){if(named)revokeCity(s,n.id,at);r.garrison={};r.owned=false;r.scouted=false;r.withdrawing=false;r.ownerVersion=(r.ownerVersion||0)+1;}
    result={type:'territoryDefense',target:'Phòng thủ · '+n.name,nodeId:n.id,at:now,victory:held,ownPower:Object.values(sent).reduce((a,b)=>a+b,0),enemyPower:enemy.reduce((a,b)=>a+b.count,0),troopsSent:sent,dead:settlement.dead,wounded:settlement.wounded,loot:{},rounds:battle?.rounds||[],combatBattleId:battle?.battleId,evidence:'SIMULATED',territoryOutcome:held?(n.kind==='Danh thành'?'Giữ thành':'Giữ đất'):(n.kind==='Danh thành'?'Mất thành':'Mất đất')};
    w.territoryDefenseLog.unshift({nodeId:n.id,name:n.name,at:now,held,dead:Object.values(settlement.dead).reduce((a,b)=>a+b,0),wounded:Object.values(settlement.wounded).reduce((a,b)=>a+b,0)});
