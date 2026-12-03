@@ -1,0 +1,493 @@
+{
+  "status": "DESIGN_STATE_TRANSITION_FIXTURES_PASS_NOT_INTEGRATED_WORLD_SIMULATION",
+  "baseline": "c259d1034b0aab2efc0542a61f16863cbfcfcfbf",
+  "authority": {
+    "file": "TOTAL_GAME_DESIGN_LOCK.md",
+    "rules": [
+      "D02-06 13B–25C",
+      "D02-07A 29B–33B",
+      "D02-07B 12B–14B"
+    ],
+    "correction": "D02-07A 31B explicitly starts overflow clock at city arrival without capacity, not injury. D06 R2 prose that starts clock at injury is subordinate and must not be used for field travel. Once started it does not reset on transfer. Admitted wounds exempt while capacity valid."
+  },
+  "stateMachine": {
+    "field": "wounded follow army, do not affect cargo/speed, retain population occupancy; no overflow expiry before first eligible city arrival",
+    "waiting": "queue by earliest deadline then arrival order, capacity in population points; 10000 per infirmary level",
+    "transitWaiting": "physical movement; original deadline preserved",
+    "admitted": "ordinary resource cost 30% of D02 training, no repeat rare material; duration 30% base training time divided by eligible infirmary productivity; no expiry while admitted",
+    "recovered": "local reserve or selected lawful destination; no duplicate restoration",
+    "dead": "expired overflow removed once; release population only once",
+    "cancel": "refund unused resource portion; return unresolved to eligible waiting; original deadline not reset in fixture; cancellation after old deadline and insufficient funding with spare capacity need explicit interpretation review"
+  },
+  "fixtureAssumptions": "Tests use synthetic 20-unit cohort and 10-hour service solely to verify chronology and conservation, not actual D05 troop costs or gameplay outcomes. Exact deadline uses expiration before admission at same timestamp; local ordering choice, not newly approved lock. Refund in test uses linear unused fraction rounded down, to be checked against D05 resource accounting. Full multi-queue partial admissions, travel events, funding, capture and D05 engine integration remain open.",
+  "cases": [
+    {
+      "name": "field journey longer than 24h",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 10000,
+          "funded": true
+        },
+        {
+          "t": 40,
+          "op": "complete"
+        }
+      ],
+      "expected": {
+        "state": "RECOVERED",
+        "deadline": null
+      },
+      "actual": {
+        "state": "RECOVERED",
+        "deadline": null,
+        "dead": 0,
+        "recovered": 20,
+        "paid": 144,
+        "refund": 0,
+        "log": [
+          [
+            30,
+            "arrive",
+            "ADMITTED",
+            null
+          ],
+          [
+            40,
+            "complete",
+            "RECOVERED",
+            null
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "overflow starts on arrival",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 53,
+          "op": "tick"
+        }
+      ],
+      "expected": {
+        "state": "WAITING",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "WAITING",
+        "deadline": 54,
+        "dead": 0,
+        "recovered": 0,
+        "paid": 0,
+        "refund": 0,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            53,
+            "tick",
+            "WAITING",
+            54
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "overflow exact expiry",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 54,
+          "op": "tick"
+        }
+      ],
+      "expected": {
+        "state": "DEAD",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "DEAD",
+        "deadline": 54,
+        "dead": 20,
+        "recovered": 0,
+        "paid": 0,
+        "refund": 0,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            54,
+            "tick",
+            "DEAD"
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "transfer preserves original deadline",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 35,
+          "op": "depart"
+        },
+        {
+          "t": 50,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 54,
+          "op": "tick"
+        }
+      ],
+      "expected": {
+        "state": "DEAD",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "DEAD",
+        "deadline": 54,
+        "dead": 20,
+        "recovered": 0,
+        "paid": 0,
+        "refund": 0,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            35,
+            "depart",
+            "TRANSIT_WAITING",
+            54
+          ],
+          [
+            50,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            54,
+            "tick",
+            "DEAD"
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "admission before expiry exempt during treatment",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 53,
+          "op": "admit",
+          "capacity": 10000,
+          "funded": true
+        },
+        {
+          "t": 54,
+          "op": "tick"
+        },
+        {
+          "t": 63,
+          "op": "complete"
+        }
+      ],
+      "expected": {
+        "state": "RECOVERED",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "RECOVERED",
+        "deadline": 54,
+        "dead": 0,
+        "recovered": 20,
+        "paid": 144,
+        "refund": 0,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            53,
+            "admit",
+            "ADMITTED",
+            54
+          ],
+          [
+            54,
+            "tick",
+            "ADMITTED",
+            54
+          ],
+          [
+            63,
+            "complete",
+            "RECOVERED",
+            54
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "arrival after expiry cannot admit",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 35,
+          "op": "depart"
+        },
+        {
+          "t": 55,
+          "op": "arrive",
+          "capacity": 10000,
+          "funded": true
+        }
+      ],
+      "expected": {
+        "state": "DEAD",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "DEAD",
+        "deadline": 54,
+        "dead": 20,
+        "recovered": 0,
+        "paid": 0,
+        "refund": 0,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            35,
+            "depart",
+            "TRANSIT_WAITING",
+            54
+          ],
+          [
+            55,
+            "arrive",
+            "DEAD"
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "cancel before deadline returns to queue",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 40,
+          "op": "admit",
+          "capacity": 10000,
+          "funded": true
+        },
+        {
+          "t": 45,
+          "op": "cancel"
+        }
+      ],
+      "expected": {
+        "state": "WAITING",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "WAITING",
+        "deadline": 54,
+        "dead": 0,
+        "recovered": 0,
+        "paid": 144,
+        "refund": 72,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            40,
+            "admit",
+            "ADMITTED",
+            54
+          ],
+          [
+            45,
+            "cancel",
+            "WAITING",
+            54
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "cancel after original deadline local conservative interpretation",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 0,
+          "funded": true
+        },
+        {
+          "t": 53,
+          "op": "admit",
+          "capacity": 10000,
+          "funded": true
+        },
+        {
+          "t": 55,
+          "op": "cancel"
+        }
+      ],
+      "expected": {
+        "state": "DEAD",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "DEAD",
+        "deadline": 54,
+        "dead": 20,
+        "recovered": 0,
+        "paid": 144,
+        "refund": 115,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ],
+          [
+            53,
+            "admit",
+            "ADMITTED",
+            54
+          ],
+          [
+            55,
+            "cancel",
+            "DEAD",
+            54
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "population capacity not unit count",
+      "events": [
+        {
+          "t": 30,
+          "op": "arrive",
+          "capacity": 19,
+          "funded": true
+        }
+      ],
+      "expected": {
+        "state": "WAITING",
+        "deadline": 54
+      },
+      "actual": {
+        "state": "WAITING",
+        "deadline": 54,
+        "dead": 0,
+        "recovered": 0,
+        "paid": 0,
+        "refund": 0,
+        "log": [
+          [
+            30,
+            "arrive",
+            "WAITING",
+            54
+          ]
+        ],
+        "residual": 0
+      },
+      "pass": true
+    }
+  ],
+  "checks": {
+    "passed": 9,
+    "total": 9,
+    "zeroTroopResidual": true,
+    "credits": 0
+  },
+  "lootClarification": {
+    "sourceR3LabelMultiClass": 72,
+    "groupsWithMultipleSourceRows": 72,
+    "groupsWithMultipleDistinctCfgClassValues": 57,
+    "groupsRequiringExtraRowSelectorEvenWithClass": 72,
+    "meaning": "Do not treat 72 and 57 as contradiction; first counts source rows, second counts distinct class values. Class alone does not disambiguate all rows."
+  },
+  "remaining": "No continuous 730-day integrated simulation; no D03 full combat execution, no 4713 loot activation, no rare recruitment."
+}
