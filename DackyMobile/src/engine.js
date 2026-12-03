@@ -17,7 +17,7 @@ import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} 
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
-import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick,territoryCount,territoryCapacity,TERRITORY_HOME} from './territory-r5.js';
+import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick,territoryCount,territoryCapacity} from './territory-r5.js';
 import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
 import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
 import { refreshProduct,productAction,PRODUCT_ACTIONS,collectionBonus } from './live-product-p2.js';
