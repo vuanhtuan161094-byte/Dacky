@@ -33,24 +33,37 @@ export const satelliteBuildingIds=['government','housing','market','granary','st
 export function normalizeSatelliteBuildings(raw){
  return Object.fromEntries(satelliteBuildingIds.map(id=>[id,Math.max(0,Math.min(BUILDINGS.find(b=>b.id===id)?.maxLevel||30,Math.floor(Number(raw?.[id])||0)))]).filter(([,lv])=>lv>0));
 }
-function satelliteView(city,s){
- return {...s,levels:{...normalizeSatelliteBuildings(city.buildings),citadel:city.level,clinic:city.clinicLevel||0},cityPlots:{},population:city.population,morale:city.morale,resources:city.resources,gameplay:{...s.gameplay,laborRate:city.laborRate??100,taxRate:city.taxRate??20}};
+export const satelliteRepeatable=['housing','market','granary','storehouse','foundry','farm','grove','mine','foundryfield'];
+const outerIds=['lumber','quarry','farm','grove','mine','foundryfield'];
+export function normalizeSatellitePlots(raw){
+ return Object.fromEntries(Object.entries(raw||{}).filter(([id,p])=>/^p[1-9][0-9]?$/.test(id)&&satelliteRepeatable.includes(p?.buildingId)&&Number.isInteger(p.level)&&p.level>=1&&p.level<=(BUILDINGS.find(b=>b.id===p.buildingId)?.maxLevel||30)).slice(0,65));
 }
-export function satelliteBuildingQuote(s,cityId,id){
+export function satellitePlotSlots(city,id){
+ const outer=outerIds.includes(id),all=[...Object.keys(city.buildings||{}),...Object.values(city.plots||{}).map(p=>p.buildingId),...(city.clinicLevel?['clinic']:[])],used=all.filter(x=>outerIds.includes(x)===outer).length;
+ return Math.max(0,(outer?8+city.level-1:Math.min(28,8+Math.floor(city.level*2/3)))-used);
+}
+export function nextSatellitePlot(city){for(let i=1;i<=65;i++)if(!city.plots?.['p'+i])return 'p'+i;return null;}
+function satelliteView(city,s){
+ return {...s,levels:{...normalizeSatelliteBuildings(city.buildings),citadel:city.level,clinic:city.clinicLevel||0},cityPlots:normalizeSatellitePlots(city.plots),population:city.population,morale:city.morale,resources:city.resources,gameplay:{...s.gameplay,laborRate:city.laborRate??100,taxRate:city.taxRate??20}};
+}
+export function satelliteBuildingQuote(s,cityId,id,plotId=null){
  const city=s.cities?.find(c=>c.id===cityId&&!c.isCapital);
  if(!city||!satelliteBuildingIds.includes(id))return null;
- const view=satelliteView(city,s),current=view.levels[id]||0,level=current+1,row=d08Level('building',id,level);
+ const view=satelliteView(city,s),plot=plotId&&view.cityPlots[plotId];
+ if(plotId&&(!satelliteRepeatable.includes(id)||plot&&plot.buildingId!==id||!plot&&plotId!==nextSatellitePlot(city)))return null;
+ const current=plotId?plot?.level||0:view.levels[id]||0,level=current+1,row=d08Level('building',id,level);
  const req=row?d08Requirements(view,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
  const owned=s.world.captures.includes(city.nodeId),cost=row?.cost||{};
  const adjustedCost=buildingPolicyCost(s,cost,false);
  const pending=[s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.cityId===cityId);
- const locked=!owned||!row||req.status==='LOCKED';
+ const landLocked=!current&&!satellitePlotSlots(city,id);if(landLocked)req.unmet.push('Không còn ô đất phù hợp');
+ const locked=!owned||!row||req.status==='LOCKED'||landLocked;
  return {level,cost:adjustedCost,seconds:row?.seconds||0,maxed:!row,locked,unmetRequirements:req.unmet,requiredItems:req.requiredItems,available:!locked&&!pending&&Object.entries(adjustedCost).every(([k,v])=>(city.resources[k]||0)>=v)};
 }
-export function satelliteCapacity(city,key){
+export function satelliteCapacity(city,key,s=null){
  if(key==='jade')return 99999;
- const levels={...city.buildings,citadel:city.level},view={levels,cityPlots:{}};
- return d08Effect(view,'citadel','baseResourceStorage')+(key==='food'?d08Effect(view,'granary','foodStorage'):d08Effect(view,'storehouse','eachMaterialStorage'));
+ const levels={...city.buildings,citadel:city.level},view={levels,cityPlots:normalizeSatellitePlots(city.plots),technologies:s?.technologies||{}};
+ return capitalStorage(view,key);
 }
 export function satelliteProduction(city,s){
  const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=capitalIndustry(view);
@@ -61,7 +74,7 @@ export function satelliteProduction(city,s){
 export function advanceSatellites(s,hours){for(const city of s.cities||[]){
  if(city.isCapital||!s.world.captures.includes(city.nodeId))continue;
  const rates=satelliteProduction(city,s),view=satelliteView(city,s);
- for(const k of cityResourceKeys){const old=city.resources[k];city.resources[k]=Math.min(Math.max(old,satelliteCapacity(city,k)),Math.max(0,old+(rates[k]-(k==='food'?cityUpkeep(s,TROOPS,city.id)*(1+governanceEffect(s,'foodUpkeep',false)):0))*hours));}
+ for(const k of cityResourceKeys){const old=city.resources[k];city.resources[k]=Math.min(Math.max(old,satelliteCapacity(city,k,s)),Math.max(0,old+(rates[k]-(k==='food'?cityUpkeep(s,TROOPS,city.id)*(1+governanceEffect(s,'foodUpkeep',false)):0))*hours));}
  const cap=capitalPopulationCapacity(view),growth=(1+city.population*.002+d08Effect(view,'housing','growthPerHour'))*(.6+.4*city.morale/100)*Math.max(0,1-city.population/cap)*(1+governanceEffect(s,'populationGrowth',false));
  city.population=Math.min(Math.max(city.population,cap),city.population+growth*hours);
  city.morale=Math.min(100,Math.max(0,city.morale+(.12-.006*city.taxRate)*hours));

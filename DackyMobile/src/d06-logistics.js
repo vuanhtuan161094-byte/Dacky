@@ -57,7 +57,7 @@ function deliverWounds(s,q,city,at,troops,arr){
  else {const r=ledger(s),list=r.satelliteWounds[city]??=[];for(const b of live)list.push({unitId:b.unitId,count:b.count,arrivedAt:b.arrivedAt??at,availableAt:at,deadline:b.deadline??(ownedCity(s,city)?.clinicLevel?null:at+DAY),status:'WAITING'});}
  return countWounds(live);
 }
-function deliverResource(s,q,target,capacity){const dest=balance(s,target);if(!dest||!q.cargo)return 0;const cap=target==='capital'?capacity(s,q.resource):satelliteCapacity(ownedCity(s,target),q.resource);const n=Math.min(q.cargo,Math.max(0,Math.floor(cap-dest[q.resource])));dest[q.resource]+=n;q.cargo-=n;return n;}
+function deliverResource(s,q,target,capacity){const dest=balance(s,target);if(!dest||!q.cargo)return 0;const cap=target==='capital'?capacity(s,q.resource):satelliteCapacity(ownedCity(s,target),q.resource,s);const n=Math.min(q.cargo,Math.max(0,Math.floor(cap-dest[q.resource])));dest[q.resource]+=n;q.cargo-=n;return n;}
 function delivered(s,q,at,n){if(n>0&&!q.deliveryReceipt){q.deliveryReceipt=at;recordD07(s,'convoyDelivered',{at,order:q.id});}q.delivered=(q.delivered||0)+n;}
 function settleConvoysAt(s,now,capitalCapacity,troops=[]){
  const all=s.d08Runtime?.convoys||{};
@@ -93,7 +93,7 @@ const home=q.home||'capital',reserve=cityReserve(s,home);if(!reserve){q.status='
    if(!q.cargo&&!(q.foodRefund>1e-8))q.status='SETTLED';
    logReceipt(s,q,at,{status:q.status,delivered:q.delivered||0,remaining:q.cargo,returned:q.count,kind:q.kind,resource:q.resource,woundUnit:q.woundUnit});
   }
-  if(q.status==='HELD'){const home=q.home||'capital',dest=balance(s,home);if(!dest)continue;if(q.foodRefund>1e-8){const cap=home==='capital'?capitalCapacity(s,'food'):satelliteCapacity(ownedCity(s,home),'food');const n=Math.min(q.foodRefund,Math.max(0,cap-dest.food));dest.food+=n;q.foodRefund-=n;}const n=deliverResource(s,q,home,capitalCapacity);if(q.to===home&&!q.aborted)delivered(s,q,now,n);if(!q.cargo&&!(q.foodRefund>1e-8)){q.status='SETTLED';logReceipt(s,q,now,{status:'RECOVERED',delivered:q.delivered||0,kind:q.kind,resource:q.resource});}}
+  if(q.status==='HELD'){const home=q.home||'capital',dest=balance(s,home);if(!dest)continue;if(q.foodRefund>1e-8){const cap=home==='capital'?capitalCapacity(s,'food'):satelliteCapacity(ownedCity(s,home),'food',s);const n=Math.min(q.foodRefund,Math.max(0,cap-dest.food));dest.food+=n;q.foodRefund-=n;}const n=deliverResource(s,q,home,capitalCapacity);if(q.to===home&&!q.aborted)delivered(s,q,now,n);if(!q.cargo&&!(q.foodRefund>1e-8)){q.status='SETTLED';logReceipt(s,q,now,{status:'RECOVERED',delivered:q.delivered||0,kind:q.kind,resource:q.resource});}}
   q.wounds=expire(s,q.wounds,now);q.escortWounds=expire(s,q.escortWounds,now);
  }
  for(const [id,q] of Object.entries(all))if(q.status==='SETTLED')delete all[id];

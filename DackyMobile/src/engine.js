@@ -9,7 +9,7 @@ import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy} from './d06
 import {landMove,settleLandMoves,tickLandSupply,stageDefenseReturn} from './d06-land-moves.js';
 import {localClinicQuote,tickCityTreatment,cancelCityTreatment} from './d06-city-services.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
-import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings} from './d05-runtime.js';
+import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings,normalizeSatellitePlots} from './d05-runtime.js';
 import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
 import {mountMarchBonus} from './combat/gem-d04.js';
@@ -333,7 +333,7 @@ export function migrateSave(input, now = Date.now()) {
   s.cities=rawCities.filter(city=>city&&typeof city==='object'&&(city.id==='capital'||validNodeIds.has(city.nodeId))&&!seenCities.has(city.id)&&(seenCities.add(city.id),true)).slice(0,76).map(city=>({
     id:city.id==='capital'?'capital':city.nodeId,nodeId:city.id==='capital'?null:city.nodeId,
     name:String(city.name||'Thành phụ').slice(0,30),level:clamp(Number(city.level)||1,1,30),
-    population:clamp(Number(city.population)||0,0,250000),resources:satelliteStock(city),morale:clamp(Number(city.morale??82),0,100),taxRate:clamp(Number(city.taxRate??20),0,50),isCapital:city.id==='capital',...(!city.isCapital&&city.id!=='capital'?{buildings:normalizeSatelliteBuildings(city.buildings),laborRate:clamp(Number(city.laborRate??100),0,100),clinicLevel:clamp(Math.floor(Number(city.clinicLevel)||0),0,30),...(Number.isFinite(city.lostAt)?{lostAt:city.lostAt}:{}),army:Object.fromEntries(Object.entries(city.army||{}).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number.isSafeInteger(n)&&n>0))}:{})
+    population:clamp(Number(city.population)||0,0,250000),resources:satelliteStock(city),morale:clamp(Number(city.morale??82),0,100),taxRate:clamp(Number(city.taxRate??20),0,50),isCapital:city.id==='capital',...(!city.isCapital&&city.id!=='capital'?{buildings:normalizeSatelliteBuildings(city.buildings),plots:normalizeSatellitePlots(city.plots),laborRate:clamp(Number(city.laborRate??100),0,100),clinicLevel:clamp(Math.floor(Number(city.clinicLevel)||0),0,30),...(Number.isFinite(city.lostAt)?{lostAt:city.lostAt}:{}),army:Object.fromEntries(Object.entries(city.army||{}).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number.isSafeInteger(n)&&n>0))}:{})
   }));
   if(!s.cities.some(city=>city.isCapital))s.cities.unshift({id:'capital',nodeId:null,name:s.profile.name,level:s.levels.citadel||1,population:s.population,isCapital:true});
   if(s.queues.construction?.cityId&&!s.cities.some(city=>city.id===s.queues.construction.cityId&&!city.isCapital))s.queues.construction=null;
@@ -1028,7 +1028,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
   if (queueKind === 'construction') {
     if(q.cityId){
       const city=state.cities.find(row=>row.id===q.cityId&&!row.isCapital);
-      if(city&&state.world.captures.includes(city.nodeId)){if(q.satelliteBuilding){city.buildings??={};if((city.buildings[q.satelliteBuilding]||0)+1===q.level&&normalizeSatelliteBuildings({[q.satelliteBuilding]:q.level})[q.satelliteBuilding]===q.level){city.buildings[q.satelliteBuilding]=q.level;state.stats.upgrades++;note(state,city.name+' · '+q.satelliteBuilding+' cấp '+q.level);}}else if(q.satelliteClinic){city.clinicLevel=q.level;state.stats.upgrades++;note(state,city.name+' · Hồi Xuân Đường cấp '+q.level);}else {city.level=Math.min(30,q.level);state.stats.upgrades++;note(state,`${city.name} đã hoàn thành nâng cấp thành phụ cấp ${city.level}.`);}}
+      if(city&&state.world.captures.includes(city.nodeId)){if(q.satelliteBuilding){city.buildings??={};city.plots??={};const old=q.satellitePlot?city.plots[q.satellitePlot]?.level||0:city.buildings[q.satelliteBuilding]||0;if(old+1===q.level&&normalizeSatelliteBuildings({[q.satelliteBuilding]:q.level})[q.satelliteBuilding]===q.level){if(q.satellitePlot)city.plots[q.satellitePlot]={buildingId:q.satelliteBuilding,level:q.level};else city.buildings[q.satelliteBuilding]=q.level;state.stats.upgrades++;note(state,city.name+' · '+q.satelliteBuilding+' cấp '+q.level);}}else if(q.satelliteClinic){city.clinicLevel=q.level;state.stats.upgrades++;note(state,city.name+' · Hồi Xuân Đường cấp '+q.level);}else {city.level=Math.min(30,q.level);state.stats.upgrades++;note(state,`${city.name} đã hoàn thành nâng cấp thành phụ cấp ${city.level}.`);}}
     }else if(q.plotId){
       const b=BUILDINGS.find(b=>b.id===q.buildingId),p=cityPlotRecord(state,q.plotId),quote=quoteCityPlot(state,q.plotId,q.buildingId);
       if(b&&quote&&!quote.landLocked&&!quote.uniqueLocked&&q.level===(p?.level||0)+1&&q.level<=b.maxLevel){
@@ -1636,12 +1636,12 @@ function doActionCore(state, action, now) {
       break;
     }
     case 'upgradeSatelliteBuilding': {
-      const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital),q=satelliteBuildingQuote(s,action.cityId,action.buildingId),slot=constructionQueueSlot(s,now);
+      const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital),q=satelliteBuildingQuote(s,action.cityId,action.buildingId,action.plotId||null),slot=constructionQueueSlot(s,now);
       if(!city||!q?.available||!slot)throw Error('Thành phụ thiếu điều kiện hoặc hàng đợi xây dựng');
       for(const [k,v] of Object.entries(q.cost))city.resources[k]-=v;
       for(const it of q.requiredItems)for(let i=0;i<it.count;i++){const n=s.items.indexOf(it.id);if(n<0)throw Error('Thiếu vật phẩm '+it.sourceId);s.items.splice(n,1);}
       const speed=(1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed',false));
-      setConstructionQueue(s,slot,{cityId:city.id,satelliteBuilding:action.buildingId,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000/speed});
+      setConstructionQueue(s,slot,{cityId:city.id,satelliteBuilding:action.buildingId,...(action.plotId?{satellitePlot:action.plotId}:{}),level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000/speed});
       break;
     }
     case 'upgradeCity': {
@@ -2261,7 +2261,7 @@ function doActionCore(state, action, now) {
       if(!RESOURCE_KEYS.includes(from)||!RESOURCE_KEYS.includes(to)||from===to||!Number.isSafeInteger(amount)||amount<1||amount>100000)throw Error('Chọn tài nguyên và số lượng hợp lệ');
       const cityId=action.cityId||'capital',city=cityId==='capital'?null:s.cities.find(c=>!c.isCapital&&c.id===cityId&&s.world.captures.includes(c.nodeId));
       if(cityId!=='capital'&&!city)throw Error('Không sở hữu thành giao dịch');
-      const stock=city?city.resources:s.resources,view=city?{...s,levels:city.buildings||{},cityPlots:{},d08Runtime:{...s.d08Runtime,capitalRole:null}}:s;
+      const stock=city?city.resources:s.resources,view=city?{...s,levels:city.buildings||{},cityPlots:city.plots||{},d08Runtime:{...s.d08Runtime,capitalRole:null}}:s;
       if(stock[from]<amount)throw Error('Không đủ hàng hóa');
       const quote=d05TradeQuote(view,from,to,amount,now),r=s.d08Runtime??={};
       const trade=city?(r.cityTrade??={})[cityId]:r.trade;
@@ -2269,7 +2269,7 @@ function doActionCore(state, action, now) {
       const voucher=!!old.extended||Number(s.gameplay.tradeVouchers)>0,contract=Math.max(0,Math.min(.05,itemBuff(s,'tradeThroughput',now)));
       const limit=Math.floor(quote.baseVolume*(1+(voucher?.10:0)+contract));
       if(!quote.baseVolume||old.used+amount>limit)throw Error('Thiếu hạn mức giao thương hôm nay');
-      if(quote.received<1||stock[to]+quote.received>(city?satelliteCapacity(city,to):storageCapacity(s,to)))throw Error('Lô hàng quá nhỏ hoặc kho đích không đủ chỗ');
+      if(quote.received<1||stock[to]+quote.received>(city?satelliteCapacity(city,to,s):storageCapacity(s,to)))throw Error('Lô hàng quá nhỏ hoặc kho đích không đủ chỗ');
       if(!old.extended&&old.used+amount>Math.floor(quote.baseVolume*(1+contract))){s.gameplay.tradeVouchers--;old.extended=true;}
       stock[from]-=amount;stock[to]+=quote.received;old.used+=amount;if(city)r.cityTrade[cityId]=old;else r.trade=old;s.stats.tradeCount++;
       recordD07(s,'marketTradeSettled',{target:cityId});note(s,'Đổi '+amount+' '+RESOURCE_INFO[from].short+' lấy '+quote.received+' '+RESOURCE_INFO[to].short);break;

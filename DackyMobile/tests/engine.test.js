@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { activeQuest, advance, armyPower, createNewGame as createProductionGame, doAction, foodUpkeepPerHour, heroBaseRating, heroPower, marchTroopCapacity, migrateSave, productionPerHour, questProgress, quoteArtifactPurchase, quoteBuilding, quoteGearEnhancement, quoteGearGemSocket, quoteItemSale, quoteResearch, quoteScouting, quoteTraining, quoteTrainingOrder, SAVE_VERSION, storageCapacity, unlockedChapter, MOBILE_UPKEEP_RUNTIME_SCALE } from '../src/engine.js';
 import { HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, LEGACY_REFERENCE_COUNTS, QUESTS, TECHNOLOGIES, TROOPS, TOWER_FLOORS, WORLD_NODES } from '../src/catalog.js';
+import {D07_CHAPTERS,D07_TASKS,d07ChapterOpen} from '../src/d07-runtime.js';
+import {satelliteCapacity,satelliteProduction} from '../src/d05-runtime.js';
 import { LEGACY_TROOP_REQUIREMENT_SOURCE } from '../src/legacy-troop-requirement-catalog.js';
 
 // These regressions cover the legacy engine, including existing queued marches.
@@ -73,10 +75,10 @@ test('Mobile building prerequisites enforce mapped rules and surface unresolved 
   const now=1_800_000_000_000;
   const state=createNewGame('Triều Ca',now);
   const barracks=quoteBuilding(state,'barracks');
-  assert.equal(barracks.requirementText,'Diễn võ trường 1');
+  assert.equal(barracks.requirementText,'training cấp 1');
   assert.equal(barracks.requirementStatus,'LOCKED');
-  assert.deepEqual(barracks.unmetRequirements,['Diễn võ trường 1']);
-  assert.throws(()=>doAction(state,{type:'upgrade',buildingId:'barracks'},now+1),/Diễn võ trường 1/);
+  assert.deepEqual(barracks.unmetRequirements,['training cấp 1']);
+  assert.throws(()=>doAction(state,{type:'upgrade',buildingId:'barracks'},now+1),/training cấp 1/);
 
   const trained=structuredClone(state);
   trained.levels.training=1;
@@ -84,10 +86,10 @@ test('Mobile building prerequisites enforce mapped rules and surface unresolved 
   assert.equal(quoteBuilding(state,'market').requirementStatus,'SATISFIED','the sourced population requirement uses the settlement population');
 
   const academy=quoteBuilding(state,'academy');
-  assert.equal(academy.requirementStatus,'PARTIAL_UNKNOWN');
-  assert.deepEqual(academy.unknownRequirements,['Phủ quan 2']);
-  assert.equal(academy.locked,false,'unmapped source buildings stay permissive and visible as UNKNOWN');
-  assert.equal(quoteBuilding(state,'clinic').maxLevelEvidence,'SIMULATED','Mobile has no verified level cap for building 200');
+  assert.equal(academy.requirementStatus,'LOCKED');
+  assert.ok(academy.unmetRequirements.includes('government cấp 2'));
+  assert.equal(academy.locked,true);
+  assert.equal(quoteBuilding(state,'clinic').maxLevelEvidence,'D08_FINAL');
 });
 
 test('prerequisite bridge keeps sourced government cap visible and opens Mobile research path', () => {
@@ -97,11 +99,11 @@ test('prerequisite bridge keeps sourced government cap visible and opens Mobile 
   const next=quoteBuilding(state,'government');
   assert.equal(next.sourceMaxLevel,1);
   assert.equal(next.level,2);
-  assert.equal(next.maxLevelEvidence,'SIMULATED_PREREQUISITE_BRIDGE');
-  assert.equal(next.costEvidence,'SIMULATED_PREREQUISITE_BRIDGE');
+  assert.equal(next.maxLevelEvidence,'D08_FINAL');
+  assert.equal(next.costEvidence,'D08_FINAL');
   assert.equal(next.locked,false);
   const queued=doAction(state,{type:'upgrade',buildingId:'government'},now+1);
-  const finished=advance(queued,now+120_000).state;
+  const finished=advance(queued,queued.queues.construction.finishAt).state;
   assert.equal(finished.levels.government,2);
   finished.levels.academy=2;
   assert.equal(quoteResearch(finished,'tech-01').requirementSatisfied,true);
@@ -112,10 +114,10 @@ test('dependency bridge reaches the rank required by every Mobile Phủ quan tec
   state.levels.government=2;state.levels.academy=3;state.technologies['tech-05']=2;
   const locked=quoteResearch(state,'tech-05');
   assert.equal(locked.requirementStatus,'LOCKED');
-  assert.deepEqual(locked.unmetRequirements,['Phủ quan 3']);
+  assert.deepEqual(locked.unmetRequirements,['government cấp 3']);
   const government=quoteBuilding(state,'government');
   assert.equal(government.level,3);
-  assert.equal(government.maxLevelEvidence,'SIMULATED_PREREQUISITE_BRIDGE');
+  assert.equal(government.maxLevelEvidence,'D08_FINAL');
   state.levels.government=3;
   assert.equal(quoteResearch(state,'tech-05').requirementSatisfied,true);
   state.technologies['tech-08']=2;
@@ -674,14 +676,14 @@ test('captured NPC cities become productive offline settlements', () => {
   assert.equal(state.stats.citiesCaptured,1);
   assert.equal(state.cities.length,2);
   assert.ok(state.population>180);
-  assert.ok(productionPerHour(state).food>=before+25);
+  const city=state.cities.find(c=>!c.isCapital);assert.ok(city);assert.ok(satelliteProduction(city,state).food>=18);assert.ok(productionPerHour(state).food<before+25,'satellite base is not pooled into capital');
 });
 
 test('satellite cities upgrade through the construction queue and add production per level', () => {
   const now=1_800_000_000_000;
   let state=createNewGame('Triều Ca',now);
-  state.cities.push({id:'node-001',nodeId:'node-001',name:'Thanh Khâu Quan',level:1,population:80,isCapital:false});
-  const before=productionPerHour(state);
+  state.world.captures.push('node-001');state.cities.push({id:'node-001',nodeId:'node-001',name:'Thanh Khâu Quan',level:1,population:80,isCapital:false,resources:{food:2000,timber:2000,stone:2000,iron:2000,gold:2000,jade:0}});
+  const before=productionPerHour(state),localBefore=satelliteCapacity(state.cities[1],'food');
   state=doAction(state,{type:'upgradeCity',cityId:'node-001'},now+1);
   assert.equal(state.queues.construction.cityId,'node-001');
   assert.equal(state.queues.construction.level,2);
@@ -689,8 +691,9 @@ test('satellite cities upgrade through the construction queue and add production
   state=advance(state,state.queues.construction.finishAt+1).state;
   assert.equal(state.cities.find(city=>city.id==='node-001').level,2);
   assert.equal(state.stats.upgrades,1);
-  assert.ok(productionPerHour(state).food>=before.food+25);
-  assert.ok(productionPerHour(state).timber>=before.timber+18);
+  assert.ok(satelliteCapacity(state.cities[1],'food')>localBefore);
+  assert.ok(productionPerHour(state).food<before.food+25);
+  assert.equal(productionPerHour(state).timber,before.timber);
   assert.throws(()=>doAction(state,{type:'upgradeCity',cityId:'capital'},state.lastTickAt+1),/Không tìm thấy thành phụ/);
   const locked=structuredClone(state);locked.levels.citadel=1;
   assert.throws(()=>doAction(locked,{type:'upgradeCity',cityId:'node-001'},state.lastTickAt+1),/Cần Tử Vi Thành cấp 3/);
@@ -831,25 +834,16 @@ test('NPC world nodes expose distinct formations and scouting persists battle in
   assert.ok(battle.rounds.every(round=>round.enemyMorale>=0&&round.enemyMorale<=100));
 });
 
-test('main campaign has eight regional objectives and locks claims behind chapter progress', () => {
-  const mainQuests=QUESTS.filter(q=>q.mainStory);
-  assert.equal(mainQuests.length,9);
-  assert.deepEqual(mainQuests.map(q=>q.chapter),[1,2,3,4,5,6,7,8,8]);
-  const now=1_800_000_000_000;
-  let locked=createNewGame('Triều Ca',now);
-  const chapterTwo=mainQuests.find(q=>q.chapter===2);
-  locked.world.chapterProgress['2'].fieldWins=1;
-  assert.throws(()=>doAction(locked,{type:'claimQuest',questId:chapterTwo.id},now+1),/Cần mở chương 2/);
-  let state=createNewGame('Triều Ca',now);
-  const chapterOne=mainQuests.find(q=>q.chapter===1);
-  assert.equal(activeQuest(state).id,chapterOne.id);
-  state.army['troop-01']=100_000;
-  state=doAction(state,{type:'march',nodeId:'node-011',troopId:'troop-01',count:50_000},now+2);
-  state=advance(state,state.queues.march.finishAt+1).state;
-  assert.equal(questProgress(state,chapterOne),1);
-  assert.equal(unlockedChapter(state),2);
-  state=doAction(state,{type:'claimQuest',questId:chapterOne.id},state.lastTickAt+1);
-  assert.equal(activeQuest(state).id,chapterTwo.id);
+test('D07 eight chapters and 48 tasks replace archived main campaign claims',()=>{
+ const now=1800000000000;let s=createProductionGame('D07',now);
+ assert.equal(D07_CHAPTERS.length,8);assert.equal(D07_TASKS.length,48);
+ assert.throws(()=>doAction(s,{type:'claimQuest',questId:QUESTS.find(q=>q.mainStory).id},now),/lưu trữ/);
+ assert.equal(d07ChapterOpen(s,1),false);
+ assert.throws(()=>doAction(s,{type:'claimD07Task',questId:'d07-c2-q1'},now),/Chưa đủ/);
+ const gold=s.resources.gold;s=doAction(s,{type:'claimD07Task',questId:'d07-c1-q1'},now);
+ assert.equal(s.resources.gold,gold+100);assert.ok(s.d08Runtime.questClaims['d07-c1-q1']);
+ assert.throws(()=>doAction(s,{type:'claimD07Task',questId:'d07-c1-q1'},now),/đã nhận/);
+ assert.equal(d07ChapterOpen(s,1),false);
 });
 
 
@@ -971,9 +965,9 @@ test('NPC consumable merchant enforces inventory and affordability limits', () =
 });
 
 test('reference goods have a real buyback sink and legacy quest tokens stay reserved',()=>{
-  const now=1_800_000_000_000;let state=createProductionGame('Tây Kỳ',now);state.items.push('item-0022');
-  const quote=quoteItemSale(state,'item-0022');assert.ok(quote?.gold>0);const before=state.resources.gold;
-  state=doAction(state,{type:'sellItem',itemId:'item-0022'},now+1);assert.equal(state.items.includes('item-0022'),false);assert.ok(Math.abs(state.resources.gold-(before+quote.gold))<0.01);
+  const now=1_800_000_000_000;let state=createProductionGame('Tây Kỳ',now);state.items.push('mobile-good-4906');
+  const quote=quoteItemSale(state,'mobile-good-4906');assert.equal(quote?.gold,200);const before=state.resources.gold;
+  state=doAction(state,{type:'sellItem',itemId:'mobile-good-4906'},now);assert.equal(state.items.includes('mobile-good-4906'),false);assert.ok(Math.abs(state.resources.gold-(before+quote.gold))<0.01);
   const reserved=ITEMS.find(item=>item.legacySourceId);assert.ok(reserved);assert.equal(quoteItemSale(state,reserved.id),null);
   state.items.push('mobile-good-4703');assert.equal(quoteItemSale(state,'mobile-good-4703'),null);
   const spentQuestGoods=ITEMS.find(item=>item.mobileGroup==='Nhiệm vụ'&&item.mobileSourceId==='6036');assert.ok(spentQuestGoods);state.items.push(spentQuestGoods.id);assert.ok(quoteItemSale(state,spentQuestGoods.id));

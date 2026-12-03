@@ -12,8 +12,8 @@ test('legal official promotion opens source level-21 building and research gates
   state.gameplay.official=16;state.fame=28_900;state.resources.gold=1_700;
   state.levels.citadel=30;state.levels.government=2;state.levels.training=1;
   state.levels.academy=20;state.levels.barracks=20;state.technologies['tech-09']=20;
-  assert.deepEqual(quoteBuilding(state,'academy').unmetRequirements,['Quan chức 17']);
-  assert.deepEqual(quoteBuilding(state,'barracks').unmetRequirements,['Quan chức 17']);
+  assert.deepEqual(quoteBuilding(state,'academy').unmetRequirements,['Quan chức cấp 17']);
+  assert.deepEqual(quoteBuilding(state,'barracks').unmetRequirements,['Quan chức cấp 17']);
   const promoted=doAction(state,{type:'officialPromote'},start);
   assert.equal(promoted.gameplay.official,17);
   assert.equal(promoted.resources.gold,0);

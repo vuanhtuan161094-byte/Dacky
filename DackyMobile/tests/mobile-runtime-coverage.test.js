@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILDINGS, HEROES, MOBILE_SOURCE_DATABASE, TECHNOLOGIES, TROOPS, WORLD_NODES } from '../src/catalog.js';
 import { createNewGame, quoteBuilding, quoteResearch, quoteTraining, storageCapacity } from '../src/engine.js';
+import {d08Troop} from '../src/d08-runtime.js';
 import { createProductCombat } from '../src/combat/product-v13.js';
 
 const now=1_800_000_000_000;
@@ -20,7 +21,7 @@ test('each identity-linked Mobile hero, troop, technology, building and city rea
 
   const troops=TROOPS.filter(row=>row.mobileSourceId);
   assert.equal(troops.length,25);
-  for(const troop of troops)assert.equal(quoteTraining(state,troop.id,1).locked,false,troop.name+' training gates');
+  for(const troop of troops){const row=d08Troop(troop.mobileSourceId),q=quoteTraining(state,troop.id,row.requirements.rare?.batch||1);assert.equal(q.costEvidence,'D08_FINAL');if(row.requirements.rare||row.requirements.faction){assert.equal(q.locked,true,troop.name+' requires actual earned entitlement');assert.ok(q.unmetRequirements.length);}else assert.equal(q.locked,false,troop.name+' ordinary training gates');}
 
   const buildings=BUILDINGS.filter(row=>row.mobileSourceId),technologies=TECHNOLOGIES.filter(row=>row.mobileSourceId);
   assert.equal(buildings.length,21);assert.equal(technologies.length,19);
