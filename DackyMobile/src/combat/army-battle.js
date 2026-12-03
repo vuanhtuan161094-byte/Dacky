@@ -171,12 +171,12 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      const i=ev.side,j=1-i;
      status(i).seal=false;status(j).attack=0;status(j).guard=0;
      for(const k of ['attack','defense']){modifierGroups[i][k][1]=0;modifierGroups[j][k][0]=0;combined[i].modifiers[k]=modifierGroups[i][k][0];combined[j].modifiers[k]=modifierGroups[j][k][1];}
-     Object.assign(combined[i].flags,{spellSuppressed:false,spellAbsorbed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]});
+     Object.assign(combined[i].flags,{spellSuppressed:false,spellAbsorbed:false,artifactAbsorb:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]});
      Object.assign(combined[j].flags,{blockAttack:false,reflectLethal:false,floorOne:false,dispelSpells:false});
      evolutionGuard[j]=0;
     }
     // A sequential cancel prevents the next eligible enemy cast, never rewrites a completed one.
-    for(const ev of next.events)if(ev.type==='cancelArtifactIntent')combined[ev.targetSide].flags.artifactSuppressed=true;
+    for(const ev of next.events){if(ev.type==='cancelArtifactIntent')combined[ev.targetSide].flags.artifactSuppressed=true;if(ev.type==='artifactAbsorbIntent')combined[ev.targetSide].flags.artifactAbsorb=true;}
     army=army.map((u,i)=>({...u,...combined[i],stacks:allocateTroopDelta(u.stacks,combined[i].troops-sum(u.stacks)).map(t=>t.count? t:{...t,partialDamage:0})}));
     phase={...next,sides:combined,events:[]};
    };
@@ -187,6 +187,17 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     const castInputs=army.map((u,k)=>({...summary(u),priorFlags:phase.sides[k].flags,artifactId:k===i?id:null}));
     const artifact=index.artifacts[String(id)],effect=army[i].artifactEvolution?.[String(id)],key=String(army[i].instanceId??army[i].heroId)+':'+id,first=!castMasteryUsed.has(key);
     const normal=exclusiveCast(artifact,evolveCast(artifact,effect,first),army[i].heroId),evolved=expandedArtifact(normal,army[i].heroId,expandedUsed.has(key)),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
+    // 8909 absorbs the first eligible committed artifact, not a rejected attempt.
+    if(flags.artifactAbsorb&&evolved){
+     const bare={...evolved,ops:[]},paid=resolveArtifactRound({index:{...localIndex,artifacts:{...localIndex.artifacts,[String(id)]:bare}},sides:castInputs,round,policy:cfg});
+     if(paid.events.some(e=>e.type==='artifactCast'&&e.side===i)){
+      for(const ev of paid.events)roundEvents.push({...ev,castSlot:slot,artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null});
+      log('artifactCanceled',i,{artifactId:id,castSlot:slot,by:'8909'});
+      const own=castInputs[j],enemy=castInputs[i],requested=evolved.ops.filter(o=>o.kind==='troopRecover'&&o.side==='own').reduce((n,o)=>n+Math.floor(enemy.initialTroops*o.ratio),0),recovery=Math.min(requested,enemy.initialTroops-enemy.troops,own.initialTroops-own.troops);
+      if(recovery>0){paid.sides[j].troops+=recovery;log('absorbedRecovery',j,{amount:recovery,artifactId:'8909'});}
+      flags.artifactAbsorb=false;mergeCast(paid);return false;
+     }
+    }
     const next=resolveArtifactRound({index:localIndex,sides:castInputs,round,policy:cfg});
     const actual=next.events.some(e=>e.type==='artifactCast'&&e.side===i);
     for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'?{artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null}:{}),...(ev.type==='artifactCast'&&actual&&effect&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{}),...(ev.type==='artifactCast'&&evolved?.exclusiveEvidence?{exclusiveEvidence:evolved.exclusiveEvidence}:{}),...(ev.type==='artifactCast'&&evolved?.expandedEvidence?{variant:'EXPANDED',expandedEvidence:evolved.expandedEvidence}:{})});

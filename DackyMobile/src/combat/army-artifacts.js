@@ -33,7 +33,7 @@ export function createArmyArtifactEngine(){
    if(troops>initialTroops||mana>maxMana||vitality>maxVitality||maxVitality<1)throw Error('Resource outside cap');
    const equipped=Array.isArray(s.equippedArtifactIds)?s.equippedArtifactIds.map(String):[];
    if(new Set(equipped).size!==equipped.length)throw Error('Duplicate equipped artifact');
-   return {side:i,heroId:hero.id,level:s.level??hero.baseLevel,troops,initialTroops,mana,maxMana,vitality,maxVitality,artifactId:s.artifactId==null?null:String(s.artifactId),equippedArtifactIds:equipped,ownedArtifactIds:s.ownedArtifactIds?.map(String),switchLocked:Boolean(s.switchLocked)&&troops>0,modifiers:{attack:0,defense:0},flags:{skipAttack:false,blockAttack:false,reflectLethal:false,floorOne:false,spellSuppressed:false,spellAbsorbed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]}};
+   return {side:i,heroId:hero.id,level:s.level??hero.baseLevel,troops,initialTroops,mana,maxMana,vitality,maxVitality,artifactId:s.artifactId==null?null:String(s.artifactId),equippedArtifactIds:equipped,ownedArtifactIds:s.ownedArtifactIds?.map(String),switchLocked:Boolean(s.switchLocked)&&troops>0,modifiers:{attack:0,defense:0},flags:{skipAttack:false,blockAttack:false,reflectLethal:false,floorOne:false,spellSuppressed:false,spellAbsorbed:false,artifactAbsorb:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]}};
   });
   const initial=units.map(u=>({...u}));
   const plans=units.map((u,i)=>{
@@ -63,7 +63,7 @@ export function createArmyArtifactEngine(){
      const amount=Math.floor(base*o.ratio*(1-suppression)+1e-9);
      if(suppression)event('combatSkillRecoverySuppression',1-target.side,{targetSide:target.side,ratio:suppression,skill:'Truy kích',evidence:'LIVE_UI_RATIO_SIMULATED_ARTIFACT_RECOVERY_BRIDGE'});
      troopDelta[target.side]+=(o.kind==='troopLoss'?-amount:amount);event('troopEffect',i,{targetSide:target.side,requested:o.kind==='troopLoss'?-amount:amount,ratio:o.ratio,artifactId:plan.id});
-    }else if(o.kind==='cancelArtifact')event('cancelArtifactIntent',i,{targetSide:enemy.side});
+    }else if(o.kind==='cancelArtifact'){if(opts.nativeHp&&plan.id==='8909')event('artifactAbsorbIntent',i,{targetSide:enemy.side});else event('cancelArtifactIntent',i,{targetSide:enemy.side});}
     else if(o.kind==='cancelSpell'||o.kind==='silenceSpell'){if(opts.nativeHp&&o.kind==='cancelSpell')enemy.flags.spellAbsorbed=true;else enemy.flags.spellSuppressed=true;event(o.kind,i,{targetSide:enemy.side})}
     else if(o.kind==='dispelSpells'){for(const u of units)u.flags.dispelSpells=true;event('dispelSpells',i,{targetSides:[0,1]})}
     else if(o.kind==='lockSwitch'){enemy.switchLocked=true;event('switchLock',i,{targetSide:enemy.side,until:'TROOPS_ZERO'})}

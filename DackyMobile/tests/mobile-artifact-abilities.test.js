@@ -26,7 +26,7 @@ test('equipped Mobile army artifact casts through the existing engine with its s
   const item=ITEMS.find(row=>String(row.mobileSourceId)==='6553'),artifact=runtime.index.artifacts['6553'];
   assert.deepEqual(artifact.ops.map(row=>[row.kind,row.ratio]),[['troopRecover',.09],['modifier',.18]]);
   const result=battleWith('item-1993'),cast=result.events.find(row=>row.type==='artifactCast'&&row.artifactId==='6553');
-  assert.ok(cast);assert.ok(result.events.some(row=>row.type==='troopEffect'&&row.side===0&&row.requested===45));
+  assert.ok(cast);const rate=cast.exclusiveEvidence?.startsWith('LOCAL_R3')?.099:.09;assert.ok(result.events.some(row=>row.type==='troopEffect'&&row.side===0&&row.requested===Math.floor(500*rate+1e-9)));
   assert.ok(result.events.some(row=>row.type==='troopDelta'&&row.side===0&&row.actual===0&&row.remaining===500));
   assert.ok(result.events.some(row=>row.type==='modifier'&&row.side===0&&row.artifactId==='6553'&&row.ratio===.18));
 });

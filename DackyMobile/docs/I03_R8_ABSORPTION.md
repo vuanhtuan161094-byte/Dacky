@@ -1,0 +1,2 @@
+# R8 artifact absorption
+8909 arms the first eligible unresolved enemy artifact only. Rejected casts do not consume absorption; a committed canceled cast pays normal MP and produces a canceled receipt, no mastery. Recovery from an absorbed troop-restore operation is capped by both enemy recoverable loss and own recoverable loss; no ownership transfer. Updated legacy recovery expectation to the exact linked-owner D04 value while preserving initial deployment cap assertions. Not a total combat acceptance.
