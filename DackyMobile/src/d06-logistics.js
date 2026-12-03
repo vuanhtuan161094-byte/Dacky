@@ -24,10 +24,11 @@ export function dispatchConvoy(s,a,now,troops){const q=convoyQuote(s,a,troops),r
 }
 export function settleConvoys(s,now,capitalCapacity){const all=s.d08Runtime?.convoys||{};for(const q of Object.values(all)){
  if(q.status==='SETTLED')continue;
- if(q.status==='MOVING'&&now>=q.arriveAt){q.status='RETURNING';}
- // Outbound delivery at satellite; inbound cargo remains reserved until home.
- if(q.status==='RETURNING'&&q.cargo&&q.to!=='capital'&&now>=q.arriveAt){const city=ownedCity(s,q.to);if(city&&city.resources[q.resource]+q.cargo<=satelliteCapacity(city,q.resource)){city.resources[q.resource]+=q.cargo;q.cargo=0;recordD07(s,'convoyDelivered',{at:q.arriveAt,order:q.id});}}
+ if(q.status==='MOVING'&&now>=q.arriveAt){
+  q.status='RETURNING';
+  if(q.cargo&&q.to!=='capital'){const city=ownedCity(s,q.to);if(city){const delivered=Math.min(q.cargo,Math.max(0,satelliteCapacity(city,q.resource)-city.resources[q.resource]));city.resources[q.resource]+=delivered;q.cargo-=delivered;if(delivered>0)recordD07(s,'convoyDelivered',{at:q.arriveAt,order:q.id});}}
+ }
  if(q.status==='RETURNING'&&now>=q.returnAt){s.army[q.unitId]=(s.army[q.unitId]||0)+q.count;q.status=q.cargo?'HELD':'SETTLED';q.returnReceiptAt=q.returnAt;}
  // Undelivered outbound cargo physically returns to its origin, not the remote warehouse.
- if(q.status==='HELD'){const target='capital';const dest=balance(s,target),cap=target==='capital'?capitalCapacity(s,q.resource):satelliteCapacity(ownedCity(s,target),q.resource);if(dest&&dest[q.resource]+q.cargo<=cap){dest[q.resource]+=q.cargo;q.cargo=0;q.status='SETTLED';if(target===q.to)recordD07(s,'convoyDelivered',{at:now,order:q.id});}}
+ if(q.status==='HELD'){const target='capital';const dest=balance(s,target),cap=target==='capital'?capitalCapacity(s,q.resource):satelliteCapacity(ownedCity(s,target),q.resource);if(dest){const delivered=Math.min(q.cargo,Math.max(0,cap-dest[q.resource]));dest[q.resource]+=delivered;q.cargo-=delivered;if(!q.cargo){q.status='SETTLED';if(target===q.to)recordD07(s,'convoyDelivered',{at:now,order:q.id});}}}
  }for(const [id,q] of Object.entries(all))if(q.status==='SETTLED')delete all[id];}

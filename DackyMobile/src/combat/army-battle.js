@@ -162,6 +162,8 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      const modifiers={};for(const k of ['attack','defense']){const a=p.modifiers[k],b=u.modifiers[k];modifiers[k]=a*b>0?Math.sign(a)*Math.max(Math.abs(a),Math.abs(b)):clamp(a+b,cfg.modifierMin??-.95,cfg.modifierMax??3);}
      return {...u,modifiers,flags};
     });
+    // D04 8825 clears currently active spell effects, not damage already resolved or future casts.
+    if(next.events.some(e=>e.type==='dispelSpells'))for(const u of combined){u.modifiers={attack:0,defense:0};u.flags={skipAttack:false,blockAttack:false,reflectLethal:false,floorOne:false,spellSuppressed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]};}
     // A sequential cancel prevents the next eligible enemy cast, never rewrites a completed one.
     for(const ev of next.events)if(ev.type==='cancelArtifactIntent')combined[ev.targetSide].flags.artifactSuppressed=true;
     army=army.map((u,i)=>({...u,...combined[i],stacks:allocateTroopDelta(u.stacks,combined[i].troops-sum(u.stacks)).map(t=>t.count? t:{...t,partialDamage:0})}));
@@ -216,11 +218,11 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    log('initiative',order[0],{order,speeds});
    const retreat=commands.findIndex(c=>c.retreat===true);
    if(retreat>=0){
-    if(sides[retreat].retreatAllowed===true){
+    if(sides[retreat].retreatAllowed===true&&!army[retreat].switchLocked){
      retreated=retreat;log('retreat',retreat,{reason:'LEGAL_RETURN_ROUTE'});
      const pursuer=1-retreat,family=d08Troop(troops[army[pursuer].stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
      if(speeds[pursuer]>speeds[retreat])hit(pursuer,.5*(family==='Kỵ binh'?1.1:1),'pursuit');
-    }else log('retreatRejected',retreat,{reason:'NO_VERIFIED_RETURN_ROUTE'});
+    }else log('retreatRejected',retreat,{reason:army[retreat].switchLocked?'SWITCH_LOCKED':'NO_VERIFIED_RETURN_ROUTE'});
    }
    if(retreated===null)for(const i of order){
     const j=1-i,c=commands[i];
@@ -259,7 +261,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    if(recovery>0){a.stacks=allocateTroopDelta(a.stacks,recovery);log('combatSkill',i,{name,level:lv,recovery,evidence:'SIMULATED_LOCAL_POLICY'});}
   }
   if(advanced)for(let i=0;i<2;i++){
-   const c={...rosters[i][active[i]],...commanderSnapshot(army[i])},f=applyCommanderFatigue(c,lossBeforeRecovery[i],(squadMode?army[i].stacks.reduce((n,t)=>n+t.initialCount,0):initial[i]));
+   const c={...rosters[i][active[i]],...commanderSnapshot(army[i]),switchLocked:!!army[i].switchLocked&&sum(army[i].stacks)>0},f=applyCommanderFatigue(c,lossBeforeRecovery[i],(squadMode?army[i].stacks.reduce((n,t)=>n+t.initialCount,0):initial[i]));
    const {damage,...snapshot}=f;rosters[i][active[i]]=snapshot;army[i].vitality=snapshot.vitality;if(damage)log('commanderFatigue',i,{amount:damage,vitality:snapshot.vitality});
   }
   if(breaching)for(let i=0;i<2;i++)for(const t of army[i].stacks){const lost=Math.max(0,(beforeStacks[i][t.id]??0)-t.count);breachLoss[i][t.id]=(breachLoss[i][t.id]??0)+lost;}

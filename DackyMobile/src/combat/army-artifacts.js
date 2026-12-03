@@ -17,7 +17,7 @@ export function createArmyArtifactEngine(){
   const lv=level??hero.baseLevel;
   if(!Number.isInteger(lv)||lv<artifact.requiredLevel)return {ok:false,reason:'LEVEL'};
   if(norm(artifact.occupation)!=='moi nghe'&&norm(artifact.occupation)!==norm(hero.occupation))return {ok:false,reason:'OCCUPATION'};
-  if(artifact.ownerIds.length&&!artifact.ownerIds.includes(hero.id))return {ok:false,reason:'EXCLUSIVE_OWNER'};
+  // D04: linked owner qualifies for exclusive effects, not ordinary equip eligibility.
   if(ownedArtifactIds&&!ownedArtifactIds.includes(artifact.id))return {ok:false,reason:'NOT_OWNED'};
   return {ok:true};
  }
@@ -67,9 +67,9 @@ export function createArmyArtifactEngine(){
     else if(o.kind==='cancelSpell'||o.kind==='silenceSpell'){enemy.flags.spellSuppressed=true;event(o.kind,i,{targetSide:enemy.side})}
     else if(o.kind==='dispelSpells'){for(const u of units)u.flags.dispelSpells=true;event('dispelSpells',i,{targetSides:[0,1]})}
     else if(o.kind==='lockSwitch'){enemy.switchLocked=true;event('switchLock',i,{targetSide:enemy.side,until:'TROOPS_ZERO'})}
-    else if(o.kind==='setVitalityBoth'){setVitality[0]=o.value;setVitality[1]=o.value;event('setVitality',i,{targetSides:[0,1],value:o.value})}
+    else if(o.kind==='setVitalityBoth'){if(!opts.nativeHp||initial[0].vitality>0)setVitality[0]=o.value;if(!opts.nativeHp||initial[1].vitality>0)setVitality[1]=o.value;event('setVitality',i,{targetSides:[0,1],value:o.value})}
     else if(o.kind==='sealPassive'){enemy.flags.sealedPassives.push(o.name);event('sealPassive',i,{targetSide:enemy.side,name:o.name})}
-    else if(['skipAttack','blockAttack','reflectLethal','floorOne'].includes(o.kind)){own.flags[o.kind]=true;event(o.kind,i)}
+    else if(['skipAttack','blockAttack','reflectLethal','floorOne'].includes(o.kind)){if(!opts.nativeHp||o.kind!=='floorOne'||initial[i].troops>1){own.flags[o.kind]=true;event(o.kind,i)}}
     else if(o.kind==='durability'||o.kind==='loyalty'){event('settlementIntent',i,{targetSide:target.side,heroId:target.heroId,kind:o.kind,amount:o.amount,artifactId:plan.id,scope:o.kind==='durability'?'ALL_EQUIPPED_GEAR':'ACTIVE_HERO',requiresIdempotentSaveSettlement:true})}
     else if(o.kind==='convert'){
      const from=o.from,to=o.to,cap=to==='mana'?own.maxMana:own.maxVitality,min=from==='vitality'?1:0;
