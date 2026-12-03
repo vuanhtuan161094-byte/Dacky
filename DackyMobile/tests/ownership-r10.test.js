@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {beginOccupation,orderOccupation,settleOccupation} from '../src/d06-occupation.js';
+import {landReach,landReachable,namedCityCap} from '../src/d06-geography.js';
+test('named city ownership only after exact wall occupation time, zero stock',()=>{
+ const site={id:'city',kind:'Danh thành',mobileCityId:'250002',mobileWallLevel:5,name:'Tây Kỳ',chapter:1,level:2},q={nodeId:site.id,battleId:'b'};
+ const s={world:{territory:{},captures:[],treaties:[],chapterProgress:{}},levels:{citadel:8},cities:[],stats:{citiesCaptured:0},queues:{march:{...q,phase:'RETURNING',startAt:1000,finishAt:2000,returnPayload:{remaining:{a:12},squads:[]}}},reports:[]};
+ assert.equal(beginOccupation(s,q,site,1000),true);assert.equal(s.world.captures.length,0);orderOccupation(s,{type:'confirmOccupation',troopId:'a',count:3},2000,[{id:'a',mobileSourceId:'1000'}]);assert.equal(settleOccupation(s,2000+45*60000-1,()=>true),false);assert.equal(settleOccupation(s,2000+45*60000,()=>true),true);assert.deepEqual(s.world.captures,['city']);assert.equal(s.stats.citiesCaptured,1);assert.equal(s.cities[0].resources.food,0);assert.equal(s.world.territory.city.garrison.a,3);assert.equal(s.queues.march.returnPayload.remaining.a,9);assert.equal(namedCityCap(s),2);
+});
+test('land reach excludes distant disconnected plot and follows connected owned plots',()=>{const s={world:{territory:{},captures:[],territoryEpoch:0},cities:[],levels:{citadel:2}},home={col:100,row:100};let reach=landReach(s,home,()=>null);assert.ok(landReachable(reach,{mapCol:100,mapRow:102}));assert.equal(landReachable(reach,{mapCol:100,mapRow:124}),false);for(let y=102;y<=120;y+=2)s.world.territory['land-100-'+y]={owned:true};reach=landReach(s,home,()=>null);assert.ok(landReachable(reach,{mapCol:100,mapRow:124}));});

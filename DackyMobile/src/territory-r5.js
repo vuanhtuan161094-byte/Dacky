@@ -1,6 +1,7 @@
 import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
 import {d08Troop} from './d08-runtime.js';
+import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
 import {threatAllowed,reserveNpcForce,releaseNpcForce} from './d06-npc-reserve.js';
 import {WORLD_NODES,TROOPS,IMMORTAL_MOUNTAINS} from './catalog.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02CellCenter,map02CellKind} from './map02-renderer.js';
@@ -77,12 +78,13 @@ export function territorySite(id,state=null){
 }
 export function territoryCapacity(s){return Math.min(150,8+2*positive(s.levels?.citadel,30)+Math.floor(positive(s.technologies?.['tech-19'],30)/2));}
 export function territoryCount(s){return Object.entries(s.world?.territory||{}).filter(([id,r])=>r.owned&&territorySite(id,s)?.kind!=='Danh thành').length;}
-export function territoryView(s,site,now=s.lastTickAt||Date.now()){
+export function territoryView(s,site,now=s.lastTickAt||Date.now(),reach=null){
  if(!site)return null;
  const r=s.world?.territory?.[site.id]||{},owned=site.capital||!!r.owned||s.world?.captures?.includes(site.id),resource=resources[site.mapTerrain]||'food',level=site.capital?positive(s.levels?.citadel,30):site.level??1;
  const stockMax=D06_LAND_ROWS[level-1]?.stock??0,regen=Math.max(0,(now-(r.raidAt||0))/3600000);
+ const connected=!site.territoryGenerated||!owned||landReachable(reach||landReach(s,TERRITORY_HOME,territorySite),site);
  const stock=Math.min(stockMax,(r.stock==null?stockMax:positive(r.stock,stockMax))+Math.floor(regen*Math.ceil(stockMax/24)));
- return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},occupation:r.occupation??null,production:owned&&Object.values(r.garrison||{}).some(n=>n>0)&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
+ return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},occupation:r.occupation??null,connected,withdrawing:!!r.withdrawing,production:owned&&connected&&!r.withdrawing&&Object.values(r.garrison||{}).some(n=>n>0)&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
 }
 // One persisted generation clock; snapshots protect owned land and active battles across refreshes.
 export function normalizeTerritory(s,now,fresh=false){
@@ -94,28 +96,30 @@ export function normalizeTerritory(s,now,fresh=false){
  s.world.territoryEpoch=fresh?Math.floor(now/TERRITORY_REFRESH_MS):epoch;
  const rawNext=Number(s.world.territoryRefreshAt),next=Number.isFinite(rawNext)&&rawNext>0?Math.min(rawNext,now+TERRITORY_REFRESH_MS):now+TERRITORY_REFRESH_MS;
  const elapsed=now>=next?1+Math.floor((now-next)/TERRITORY_REFRESH_MS):0;
- const result={},active=s.queues?.march?.territoryOrder?s.queues.march.nodeId:null;
+ const reach=landReach(s,TERRITORY_HOME,territorySite),result={},active=s.queues?.march?.territoryOrder||s.queues?.march?.phase==='OCCUPYING'?s.queues.march.nodeId:null;
  const records={...s.world.territory};if(active&&!records[active])records[active]={};
  for(const [id,r] of Object.entries(records)){
   const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
   const owned=!!r.owned||!!s.world.captures?.includes(id);
-  if(elapsed&&site.territoryGenerated&&!owned&&id!==active){const view=territoryView(s,site,now);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
-  const max=territoryView(s,site,now).stockMax;
+  if(elapsed&&site.territoryGenerated&&!owned&&id!==active){const view=territoryView(s,site,now,reach);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
+  const max=territoryView(s,site,now,reach).stockMax;
   const garrison=owned?Object.fromEntries(Object.entries(r.garrison||{}).filter(([k,v])=>TROOPS.some(t=>t.id===k)&&positive(v)>0).map(([k,v])=>[k,positive(v)])):{};
-  result[id]={owned,scouted:!!r.scouted,...(r.occupation&&id===active?{occupation:r.occupation}:{}),...(r.ownerVersion?{ownerVersion:positive(r.ownerVersion,Number.MAX_SAFE_INTEGER)}:{}),...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||id===active||r.terrain)?snapshot(site):{})};
+  result[id]={owned,scouted:!!r.scouted,...(r.occupation&&id===active?{occupation:r.occupation}:{}),...(r.ownerVersion?{ownerVersion:positive(r.ownerVersion,Number.MAX_SAFE_INTEGER)}:{}),...(r.withdrawing?{withdrawing:true}:{}),...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||id===active||r.terrain)?snapshot(site):{})};
  }
  s.world.territory=result;
  if(elapsed)s.world.territoryEpoch=Math.min(10000000,s.world.territoryEpoch+elapsed);
  s.world.territoryRefreshAt=next+elapsed*TERRITORY_REFRESH_MS;
  normalizeTerritoryThreat(s,now);
 }
-export function territoryProduction(s){const out={},factor=1/(1+.04*Math.max(0,territoryCount(s)-10));for(const [id,r] of Object.entries(s.world?.territory||{})){if(!r.owned)continue;const site=territorySite(id,s);if(!site)continue;const v=territoryView(s,site);out[v.resource]=(out[v.resource]||0)+v.production*factor;}return out;}
+export function territoryProduction(s){const out={},reach=landReach(s,TERRITORY_HOME,territorySite),factor=1/(1+.04*Math.max(0,territoryCount(s)-10));for(const [id,r] of Object.entries(s.world?.territory||{})){if(!r.owned)continue;const site=territorySite(id,s);if(!site)continue;const v=territoryView(s,site,s.lastTickAt,reach);out[v.resource]=(out[v.resource]||0)+v.production*factor;}return out;}
 export function territoryDistance(site){return Math.hypot((site.mapX-TERRITORY_HOME.x)/120,(site.mapY-TERRITORY_HOME.y)/72);}
 export function validateTerritoryOrder(s,id,mode,now,unlocked){
  const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss)throw Error('Mục tiêu có quy tắc riêng hoặc không hợp lệ.');
  if(!['raid','capture'].includes(mode))throw Error('Mệnh lệnh lãnh thổ không hợp lệ.');
  if(site.chapter>unlocked&&!site.territoryGenerated)throw Error('Khu vực chiến dịch chưa mở.');if(site.territoryGenerated&&(site.level<1||site.mapTerrain==='water'))throw Error('Địa hình cố định không thể cướp/chiếm');if(site.territoryGenerated&&(s.levels.citadel||0)<(D06_LAND_ROWS[site.level-1]?.minCitadel||1))throw Error('Tử Vi Thành chưa đạt điều kiện cấp đất');
  const v=territoryView(s,site,now);if(v.owned)throw Error('Đây là lãnh thổ của bạn.');
+ if(mode==='capture'&&site.kind==='Danh thành'&&(!site.mobileCityId||namedCityCount(s)>=namedCityCap(s)))throw Error('Danh thành chưa xác minh hoặc đã hết hạn mức danh thành D06');
+ if(mode==='capture'&&site.territoryGenerated&&!landReachable(landReach(s,TERRITORY_HOME,territorySite),site))throw Error('Ô đất ngoài phạm vi quản lý D06');
  if(mode==='capture'&&site.kind!=='Danh thành'&&territoryCount(s)>=territoryCapacity(s))throw Error('Đã hết hạn mức lãnh thổ.');
  if(mode==='raid'&&(v.stock<=0||v.raidReadyAt>now))throw Error('Trữ lượng đang hồi phục; hãy quay lại sau.');
  return site;
@@ -130,7 +134,7 @@ export function settleTerritory(s,q,node,victory,now,delivered={}){
  if(!q?.territoryOrder||!victory)return;
  const r=s.world.territory[node.id]||{owned:false,scouted:false,garrison:{}};
  if(node.territoryGenerated)Object.assign(r,snapshot(node));
- if(q.territoryOrder==='capture'){r.owned=!node.territoryGenerated;r.scouted=true;}
+ if(q.territoryOrder==='capture'){r.owned=false;r.scouted=true;}
  else {const v=territoryView(s,node,now),taken=Math.min(v.stock,positive(delivered[v.resource]));r.stock=v.stock-taken;r.raidAt=now;r.scouted=true;}
  s.world.territory[node.id]=r;
 }

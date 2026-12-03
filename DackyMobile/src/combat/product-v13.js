@@ -171,7 +171,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    }else if (node.pveEncounter) {
      s.world.pveWins = {...s.world.pveWins, [node.id]: true};
      if(node.buzhouFloor)s.world.buzhouFloor=Math.max(s.world.buzhouFloor??0,node.buzhouFloor);
-   } else if(node.kind==='Danh thành'){if(!s.world.captures.includes(node.id)){s.world.captures.push(node.id);if(s.gameplay)s.gameplay.actions.capture=(s.gameplay.actions.capture??0)+1;s.stats.citiesCaptured++;chapter.citiesCaptured++;s.world.treaties=s.world.treaties.filter(id=>id!==node.id);if(!s.cities.some(c=>c.nodeId===node.id)){const city={id:node.id,nodeId:node.id,name:node.name,level:1,population:70+node.chapter*8,isCapital:false};s.cities.push(city);city.resources={food:0,timber:0,stone:0,iron:0,gold:0,jade:0};city.population=0;city.morale=82;city.taxRate=20;}}}
+   } else if(node.kind==='Danh thành'){/* Ownership is settled only by the timed occupation ledger. */}
    else {if(s.gameplay&&node.kind==='Dã địa')s.gameplay.fieldRank=Math.max(s.gameplay.fieldRank??0,node.level??1);chapter.fieldWins++;s.world.storyStage=Math.max(s.world.storyStage,node.chapter*3);}
    if(node.isBoss&&!s.world.campaignComplete){s.world.campaignComplete=true;s.stats.bossesDefeated++;s.world.storyStage=24;s.fame+=1000;/* no unsourced additional campaign payout */}
    if(q.territoryOrder==='raid'){

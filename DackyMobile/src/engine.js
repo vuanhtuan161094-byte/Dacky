@@ -2,6 +2,7 @@ import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
 import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
+import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
 import {dispatchConvoy,settleConvoys,interceptConvoy} from './d06-logistics.js';
 import {localClinicQuote,tickCityTreatment,cancelCityTreatment} from './d06-city-services.js';
@@ -16,7 +17,7 @@ import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} 
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
-import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick,territoryCount,territoryCapacity} from './territory-r5.js';
+import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick,territoryCount,territoryCapacity,TERRITORY_HOME} from './territory-r5.js';
 import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
 import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
 import { refreshProduct,productAction,PRODUCT_ACTIONS,collectionBonus } from './live-product-p2.js';
@@ -959,7 +960,7 @@ function finishProductMarch(state,now,commands=null){
   if(finalEncounterClear&&result.battle.victory&&node?.buzhouFloor)recordD07(result.state,'buzhouFloorWon',{floor:node.buzhouFloor});
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('elfland:')){recordD07(result.state,'mountainFloorWon',{level:Number(node.id.split(':')[2]),target:node.id});recordXu(result.state,'xu-mountain-victory',node.id,!priorClear);}
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('advanced:'))recordD07(result.state,'advancedBossWon',{bossId:Number(node.id.split(':')[1]),target:node.id});
-  if(result.battle.victory){const city=WORLD_NODES.find(n=>n.id===q?.nodeId&&n.kind==='Danh thành'&&n.mobileCityId);if(city&&!state.world.captures.includes(city.id)&&result.state.world.captures.includes(city.id)){recordD07(result.state,'namedCitySiegeWon',{target:String(city.mobileCityId)});if(result.state.cities.some(x=>x.nodeId===city.id))recordD07(result.state,'secondaryCityFounded',{target:city.id});}}
+
   stageMarchReturn(result.state,q,result.battle,result.loot,now);
   if(result.battle.victory&&beginOccupation(result.state,q,territorySite(q.nodeId,result.state),now))note(result.state,'Chọn quân đồn trú để bắt đầu chiếm đóng.');
   else note(result.state,'Đội quân đang trở về thành.');
@@ -994,7 +995,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
   const q = extraConstructionId?state.queues.extraConstruction?.[extraConstructionId]:state.queues[key];
   if (!q || q.finishAt > now) return;
   if(key==='march'&&q.phase==='OCCUPYING'){
-    settleOccupation(state,now,s=>territoryCount(s)<territoryCapacity(s));
+    settleOccupation(state,now,(s,id)=>territoryCount(s)<territoryCapacity(s)&&landReachable(landReach(s,TERRITORY_HOME,territorySite),territorySite(id,s)));
     if(state.queues.march?.phase==='RETURNING'&&state.queues.march.finishAt<=now)completeQueue(state,key,now);
     return;
   }
@@ -2088,6 +2089,7 @@ function doActionCore(state, action, now) {
       if(order&&!s.settings.combatV13)throw Error('Lãnh thổ sử dụng Combat V13.');
       const node = order?validateTerritoryOrder(s,action.nodeId,order,now,unlockedChapter(s)):(WORLD_NODES.find(n => n.id === action.nodeId) ?? (s.settings.combatV13 && getPveEncounter(action.nodeId)));
       if (!node) throw new Error('Không tìm thấy mục tiêu trên bản đồ.');
+      if(s.settings.combatV13&&node.kind==='Danh thành'&&order!=='raid'&&!s.world.captures.includes(node.id)&&(!node.mobileCityId||namedCityCount(s)>=namedCityCap(s)||!Number.isInteger(Number(node.mobileWallLevel??node.wallLevel))||Number(node.mobileWallLevel??node.wallLevel)<1))throw Error('Danh thành HOLD hoặc hết hạn mức chiếm đóng D06');
       const lock = node.pveEncounter ? pveLock(s, node, unlockedChapter(s)) : '';
       if (lock) throw new Error(lock);
       if (node.isBoss && !s.world.campaignComplete && (s.stats.victories < 20 || s.stats.citiesCaptured < 7)) throw new Error('Cần ít nhất 20 trận thắng và 7 danh thành để mở chiến dịch cuối tại Triều Ca.');
