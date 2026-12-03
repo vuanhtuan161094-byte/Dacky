@@ -84,7 +84,7 @@ export function territoryView(s,site,now=s.lastTickAt||Date.now(),reach=null){
  const stockMax=D06_LAND_ROWS[level-1]?.stock??0,regen=Math.max(0,(now-(r.raidAt||0))/3600000);
  const connected=!site.territoryGenerated||!owned||landReachable(reach||landReach(s,TERRITORY_HOME,territorySite),site);
  const stock=Math.min(stockMax,(r.stock==null?stockMax:positive(r.stock,stockMax))+Math.floor(regen*Math.ceil(stockMax/24)));
- return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},occupation:r.occupation??null,connected,withdrawing:!!r.withdrawing,production:owned&&connected&&!r.withdrawing&&Object.values(r.garrison||{}).some(n=>n>0)&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
+ return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},occupation:r.occupation??null,connected,withdrawing:!!r.withdrawing,supplyFood:r.supplyFood||0,shortageHours:r.shortageHours||0,production:owned&&connected&&!r.withdrawing&&Object.values(r.garrison||{}).some(n=>n>0)&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
 }
 // One persisted generation clock; snapshots protect owned land and active battles across refreshes.
 export function normalizeTerritory(s,now,fresh=false){
@@ -104,7 +104,7 @@ export function normalizeTerritory(s,now,fresh=false){
   if(elapsed&&site.territoryGenerated&&!owned&&id!==active){const view=territoryView(s,site,now,reach);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
   const max=territoryView(s,site,now,reach).stockMax;
   const garrison=owned?Object.fromEntries(Object.entries(r.garrison||{}).filter(([k,v])=>TROOPS.some(t=>t.id===k)&&positive(v)>0).map(([k,v])=>[k,positive(v)])):{};
-  result[id]={owned,scouted:!!r.scouted,...(r.occupation&&id===active?{occupation:r.occupation}:{}),...(r.ownerVersion?{ownerVersion:positive(r.ownerVersion,Number.MAX_SAFE_INTEGER)}:{}),...(r.withdrawing?{withdrawing:true}:{}),...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||id===active||r.terrain)?snapshot(site):{})};
+  result[id]={owned,scouted:!!r.scouted,...(r.occupation&&id===active?{occupation:r.occupation}:{}),...(r.ownerVersion?{ownerVersion:positive(r.ownerVersion,Number.MAX_SAFE_INTEGER)}:{}),...(r.withdrawing?{withdrawing:true}:{}),supplyFood:Math.max(0,Number(r.supplyFood)||0),shortageHours:Math.min(12,Math.max(0,Number(r.shortageHours)||0)),...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||id===active||r.terrain)?snapshot(site):{})};
  }
  s.world.territory=result;
  if(elapsed)s.world.territoryEpoch=Math.min(10000000,s.world.territoryEpoch+elapsed);

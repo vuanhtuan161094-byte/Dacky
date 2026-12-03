@@ -4,7 +4,8 @@ import {freezeManualBattle} from './combat/manual-snapshot.js';
 import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
-import {dispatchConvoy,settleConvoys,interceptConvoy} from './d06-logistics.js';
+import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy} from './d06-logistics.js';
+import {landMove,settleLandMoves,tickLandSupply} from './d06-land-moves.js';
 import {localClinicQuote,tickCityTreatment,cancelCityTreatment} from './d06-city-services.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax} from './d05-runtime.js';
@@ -400,7 +401,7 @@ export function storageCapacity(state,key='gold'){
 // factor; treating it as literal food per troop per day made endgame armies
 // impossible to sustain under the documented farm/storage caps.
 export function foodUpkeepPerHour(state) {
-  return [state.army||{},...state.heroes.map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{}),...Object.values(state.world?.territory||{}).map(r=>r.garrison||{})].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
+  return [state.army||{},...state.heroes.map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{}),Object.fromEntries(Object.entries(state.wounded||{}).map(([id,n])=>[id,n*.25]))].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
     const troop=TROOPS.find(row=>row.id===id),sourceRate=Number(troop?.mobileUpkeep);
     const daily=Number.isFinite(sourceRate)&&sourceRate>0?sourceRate*MOBILE_UPKEEP_RUNTIME_SCALE:2;
     return sum+Math.max(0,Number(count)||0)*daily/24;
@@ -1407,6 +1408,7 @@ export function advance(state, now = Date.now()) {
     next.population=Math.min(Math.max(next.population,popCap),next.population+growth*hours);
     next.morale=clamp(next.morale+hours*(.12-.006*effectiveTax(next)),0,100);
     advanceSatellites(next,hours);
+    tickLandSupply(next,TROOPS,hours);
     next.world.marketDay += elapsed / 86_400;
   }
   next.lastTickAt = now;
@@ -1423,6 +1425,7 @@ export function advance(state, now = Date.now()) {
   const defendNpc=({sent,enemy,seed,battleId})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[side(Object.entries(sent).map(([id,count])=>({id,count}))),side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});};
   if(next.settings.combatV13){const intercept=interceptConvoy(next,now,storageCapacity,TROOPS,defendNpc);if(intercept){report(next,intercept);note(next,'Đoàn vận tải giao chiến · '+(intercept.victory?'thắng':'thua'));}}
   settleConvoys(next,now,storageCapacity,TROOPS);
+  settleLandMoves(next,now,TROOPS);
   settleReturnCargo(next,storageCapacity);
   if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,defendNpc);if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
   tickTreatment(next,TROOPS,now);
@@ -1466,9 +1469,9 @@ function doActionCore(state, action, now) {
     note(s,'Đã cập nhật hoạt động sự kiện.');return migrateSave(s,now);
   }
   switch (action.type) {
-    case 'territoryScout':case 'territoryGarrison':case 'territoryRecall':case 'territoryAbandon': {
-      const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(action.type==='territoryScout'&&site.kind==='Dã địa')recordD07(s,'landScoutSettled',{level:site.level,target:site.id});if(action.type==='territoryGarrison'&&Number(action.count)>0){recordD07(s,'garrisonSettled',{target:site.id});if(site.kind==='Dã địa'&&s.world.territory?.[site.id]?.owned&&!s.d08Runtime.events.some(x=>x.event==='landCaptureSettled'&&x.target===site.id))recordD07(s,'landCaptureSettled',{target:site.id,level:site.level});}note(s,site.name+' · đã cập nhật lãnh thổ.');break;
-    }
+    case 'territoryScout': {const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(site.kind==='Dã địa')recordD07(s,'landScoutSettled',{level:site.level,target:site.id});note(s,site.name+' · đã trinh sát');break;}
+    case 'territoryGarrison':case 'territoryRecall':case 'territoryAbandon': {const site=landMove(s,action,now,TROOPS);note(s,site.name+' · quân lệnh hành quân');break;}
+
     case 'ascendHero': {
       const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
       if(!q.available)throw Error(q.requiredLevel===null?'Đã phi thăng tối đa 5 lần.':'Phi thăng cần cấp '+q.requiredLevel+', Lệnh Phi Thăng, '+q.gold+' đồng và thần tiên rảnh.');
@@ -1603,6 +1606,7 @@ function doActionCore(state, action, now) {
       break;
     }
     case 'confirmOccupation':case 'cancelOccupation': {orderOccupation(s,action,now,TROOPS);break;}
+    case 'redirectConvoy': {redirectConvoy(s,action,now,TROOPS);note(s,'Đã đổi tuyến vận tải');break;}
     case 'dispatchConvoy': {const id=dispatchConvoy(s,action,now,TROOPS);note(s,'Đã xuất đoàn vận tải '+id);break;}
     case 'upgradeSatelliteClinic': {const q=localClinicQuote(s,action.cityId),slot=constructionQueueSlot(s,now),c=s.cities.find(x=>x.id===action.cityId);if(!q?.available||!slot||allConstructionQueues(s).some(({queue:j})=>j.cityId===c.id))throw Error('Chưa đủ điều kiện xây Hồi Xuân Đường thành phụ');for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;setConstructionQueue(s,slot,{cityId:c.id,satelliteClinic:true,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000});break;}
     case 'cancelSatelliteTreatment': {cancelCityTreatment(s,action.cityId,action.batchId,now);break;}

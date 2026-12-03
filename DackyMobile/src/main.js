@@ -228,6 +228,7 @@ document.body.addEventListener('click', async event => {
     case 'territoryHome':uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;renderCurrent();return;
     case 'confirmOccupation': return perform(action,{troopId:document.querySelector('#occupation-unit')?.value,count:Number(document.querySelector('#occupation-count')?.value)});
     case 'cancelOccupation': return perform(action,{});
+    case 'supplyLand': {const troopId=document.querySelector('#territory-unit')?.value,count=Number(document.querySelector('#territory-count')?.value)||0;return perform('dispatchConvoy',{supplyLandId:button.dataset.node,fromCity:'capital',kind:'resource',troopId,count,amount:count*10});}
     case 'territoryScout':case 'territoryAbandon':return perform(action,{nodeId:button.dataset.node});
     case 'territoryGarrison':case 'territoryRecall':return perform(action,{nodeId:button.dataset.node,troopId:document.querySelector('#territory-unit')?.value,count:Number(document.querySelector('#territory-count')?.value)||0});
     case 'territoryRaid':case 'territoryCapture':return perform('march',{nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',troopId:document.querySelector('#territory-unit')?.value||document.querySelector('#march-unit')?.value,count:Number(document.querySelector('#territory-count')?.value||document.querySelector('#march-count')?.value)||0,combatMode:'auto'});
@@ -469,6 +470,7 @@ document.body.addEventListener('submit', async event => {
     event.preventDefault();
     const data=Object.fromEntries(new FormData(form).entries());
     await perform('trade',{...data,amount:Number(data.amount)});
+  } else if(form.dataset.form==='redirectConvoy'){event.preventDefault();await perform('redirectConvoy',Object.fromEntries(new FormData(form).entries()));
   } else if(form.dataset.form==='convoy'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('dispatchConvoy',{...data,amount:Number(data.amount),count:Number(data.count)});
   } else if (form.dataset.form==='source-search') {
     event.preventDefault();

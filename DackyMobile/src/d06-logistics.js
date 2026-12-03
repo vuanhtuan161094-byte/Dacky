@@ -21,9 +21,10 @@ export function routeClock(route,epoch){
 }
 export function convoyWounds(s,city){return city==='capital'?(s.d08Runtime?.treatment?.batches||[]).filter(b=>b.status==='WAITING'):(s.d08Runtime?.satelliteWounds?.[city]||[]).filter(b=>b.status!=='ADMITTED');}
 export function convoyQuote(s,action,troops){
+ const supply=action.supplyLandId?territorySite(action.supplyLandId,s):null;if(action.supplyLandId&&(!supply||!s.world.territory?.[supply.id]?.owned))throw Error('Đất tiếp tế không thuộc quyền quản lý');
  const field=action.recoveryId?s.d08Runtime?.fieldCargo?.[action.recoveryId]:null;if(action.recoveryId&&!field)throw Error('Không còn hàng thu hồi');
- const from=field?'field:'+action.recoveryId:String(action.fromCity||''),to=field?'capital':String(action.toCity||''),kind=!field&&['wounded','troops'].includes(action.kind)?action.kind:'resource',resource=field?field.resource:String(action.resource||''),woundUnit=String(action.woundUnit||''),amount=Number(action.amount),unit=troops.find(t=>t.id===action.troopId),count=Number(action.count);
- if(from===to||(!field&&!ownedCity(s,from))||(field&&!s.world.territory?.[field.nodeId]?.owned)||!ownedCity(s,to)||kind==='resource'&&!convoyResources.includes(resource)||kind==='wounded'&&!unitRow(troops,woundUnit)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(count)||count<1||!unit)throw Error('Chọn thành, hàng hoặc thương binh và quân vận chuyển hợp lệ');
+ const from=field?'field:'+action.recoveryId:String(action.fromCity||''),to=field?'capital':supply?'land:'+supply.id:String(action.toCity||''),kind=!field&&!supply&&['wounded','troops'].includes(action.kind)?action.kind:'resource',resource=field?field.resource:supply?'food':String(action.resource||''),woundUnit=String(action.woundUnit||''),amount=Number(action.amount),unit=troops.find(t=>t.id===action.troopId),count=Number(action.count);
+ if(from===to||(!field&&!ownedCity(s,from))||(field&&!s.world.territory?.[field.nodeId]?.owned)||(!supply&&!ownedCity(s,to))||kind==='resource'&&!convoyResources.includes(resource)||kind==='wounded'&&!unitRow(troops,woundUnit)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(count)||count<1||!unit)throw Error('Chọn thành, hàng hoặc thương binh và quân vận chuyển hợp lệ');
  const tech=s.technologies?.['tech-07']||0,limit=Math.min(6,1+Math.floor(tech/10)),all=Object.values(s.d08Runtime?.convoys||{}),active=all.filter(q=>['MOVING','RETURNING','ENGAGED'].includes(q.status)).length;
  if(active>=limit)throw Error('Đã hết đội vận chuyển');
  const row=unitRow(troops,unit.id),speed=row?.stats?.['Tốc'],carry=row?.stats?.['Tải'],upkeep=row?.stats?.['Lương'];if(!speed||!carry||!Number.isFinite(upkeep))throw Error('Thiếu dữ liệu vận tải D02');
@@ -31,10 +32,10 @@ export function convoyQuote(s,action,troops){
  const reserved=all.filter(q=>q.status==='MOVING'&&q.pickupPending&&q.from===from&&q.kind===kind&&(kind==='wounded'?q.woundUnit===woundUnit:q.resource===resource)).reduce((n,q)=>n+q.amount,0);
  const available=kind==='troops'?(reserve?.[unit.id]||0):kind==='wounded'?countWounds(convoyWounds(s,from).filter(b=>b.unitId===woundUnit&&(b.deadline==null||b.deadline>s.lastTickAt))):(field?field.amount:balance(s,from)?.[resource]||0);
  if(amount>available-reserved)throw Error('Kho xuất thiếu hàng hoặc thương binh đang chờ');
- const site=field?territorySite(field.nodeId,s):citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
+ const site=field?territorySite(field.nodeId,s):supply||citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
  const bonus=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;
- const seconds=Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus))),food=Math.ceil(count*upkeep*.25/24*1.5*(seconds*(kind==='troops'?1:2)/3600));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
- return {home,from,to,kind,...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate:count*upkeep*.25/24*1.5};
+ const seconds=Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus))),food=Math.ceil(count*upkeep*.25/24*1.5*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
+ return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate:count*upkeep*.25/24*1.5};
 }
 export function dispatchConvoy(s,a,now,troops){
  const q=convoyQuote(s,a,troops),r=ledger(s);r.convoySerial=(r.convoySerial||0)+1;const id='convoy:'+r.convoySerial,fromHome=!q.recoveryId;
@@ -66,6 +67,7 @@ function settleConvoysAt(s,now,capitalCapacity,troops=[]){
    const at=q.arriveAt,remote=q.version===3?q.to:q.from==='capital'?q.to:q.from;q.wounds=expire(s,q.wounds,at);
    const field=q.recoveryId?s.d08Runtime.fieldCargo?.[q.recoveryId]:null;
    if(q.recoveryId){if(field&&s.world.territory?.[field.nodeId]?.owned){const n=Math.min(q.amount,field.amount,Math.floor(q.count*q.carryPerUnit));q.cargo=n;field.amount-=n;if(!field.amount)delete s.d08Runtime.fieldCargo[q.recoveryId];}}
+   else if(q.supplyLandId){const land=s.world.territory?.[q.supplyLandId];if(land?.owned){const n=q.cargo;land.supplyFood=(land.supplyFood||0)+n;land.shortageHours=0;q.cargo=0;delivered(s,q,at,n);}}
    else if(ownedCity(s,remote)){
     if(q.pickupPending){
      if(q.kind==='wounded')q.wounds=takeRemote(s,q,at);
@@ -104,6 +106,7 @@ export function settleConvoys(s,now,capacity,troops=[]){
 // Discrete traversal cells are occupied from their entry to the next entry;
 // the return clock mirrors the outbound weighted path.
 export function convoyCell(q,at){
+ if(q.returnLeg&&q.status==='RETURNING'&&at>=q.returnLeg.startAt&&at<q.returnAt&&!q.intercepted){const f=(at-q.returnLeg.startAt)/(q.returnAt-q.returnLeg.startAt),leg=q.returnLeg;let i=0;while(i+1<leg.clock.length&&leg.clock[i+1]<=f)i++;return {cell:leg.route.cells[i],outbound:false,index:i};}
  if(![2,3].includes(q.version)||!q.routeClock||!q.route?.cells?.length||q.intercepted||at<q.createdAt||at>=q.returnAt)return null;
  const outbound=at<q.arriveAt,f=outbound?(at-q.createdAt)/(q.arriveAt-q.createdAt):1-(at-q.arriveAt)/(q.returnAt-q.arriveAt);
  let i=0;while(i+1<q.routeClock.length&&q.routeClock[i+1]<=f)i++;
@@ -139,4 +142,25 @@ export function interceptConvoy(s,now,capacity,troops,resolveBattle){
  s.world.territoryDefenseLog.unshift({nodeId:q.nodeId,name:site.name,at,held:won,dead,wounded,convoyId:order.id});s.world.territoryDefenseLog=s.world.territoryDefenseLog.slice(0,30);
  logReceipt(s,order,at,{status:won?'ESCORT_WON':'ESCORT_LOST',dead,wounded,stolen,fieldCargo:excess,resource:order.resource});
  return {type:'convoyDefense',target:'Hộ tống · '+site.name,nodeId:q.nodeId,at,victory:won,ownPower:Object.values(sent).reduce((a,b)=>a+b,0),enemyPower:enemy.reduce((n,t)=>n+t.count,0),troopsSent:sent,dead:own.dead,wounded:own.wounded,loot:{},rounds:battle.rounds,events:battle.events,combatBattleId:battleId,convoyId:order.id,stolen,fieldCargo:excess,evidence:'D03_NATIVE_D06_CELL_INTERCEPTION'};
+}
+
+// Redirect a new direct convoy from its actual discrete current cell. Only carried
+// rations may fund a changed route; no remote warehouse debit or teleport.
+export function redirectConvoy(s,a,now,troops){
+ const q=s.d08Runtime?.convoys?.[a.convoyId],target=String(a.cityId||'');
+ if(!q||q.version!==3||q.recoveryId||q.supplyLandId||q.intercepted||!['MOVING','RETURNING'].includes(q.status)||!ownedCity(s,target))throw Error('Không thể đổi tuyến đoàn này');
+ const pos=convoyCell(q,now),origin=pos&&{col:pos.cell[0],row:pos.cell[1]},dest=citySite(s,target),home=citySite(s,q.home);
+ if(!origin||!dest||!home)throw Error('Thiếu vị trí hoặc thành đích');
+ const first=d06Route(origin,dest,s.world.territoryEpoch),back=target===q.home?null:d06Route(dest,home,s.world.territoryEpoch);
+ if(!first||target!==q.home&&!back)throw Error('Không có tuyến hợp lệ');
+ if(q.status==='RETURNING'&&target!==q.home)throw Error('Đoàn hồi quân chỉ được đổi đường về thành gốc');
+ const speed=unitRow(troops,q.unitId)?.stats?.['Tốc'];if(!speed)throw Error('Thiếu tốc độ D02');
+ const duration=r=>Math.max(1000,Math.ceil(r.weightedEdges*60*100/speed*1000)),out=duration(first),ret=back?duration(back):0;
+ const spent=(q.foodSpent||0)+q.foodRate*Math.max(0,now-(q.foodClock??q.createdAt))/3600000;
+ const returning=target===q.home,needs=q.foodRate*(out+(returning||q.kind==='troops'?0:ret))/3600000;
+ if(spent+needs>q.rations+1e-8)throw Error('Lương mang theo không đủ tuyến mới; tăng dự phòng khi xuất phát');
+ q.foodSpent=spent;q.foodClock=now;q.pickupPending=false;
+ if(returning){q.status='RETURNING';q.aborted=true;q.returnAt=now+out;q.returnLeg={startAt:now,route:first,clock:routeClock(first,s.world.territoryEpoch)};}
+ else {q.to=target;q.status='MOVING';q.createdAt=now;q.route=first;q.routeClock=routeClock(first,s.world.territoryEpoch);q.arriveAt=now+out;q.returnAt=q.arriveAt+(q.kind==='troops'?ret:ret);q.returnLeg={startAt:q.arriveAt,route:back,clock:routeClock(back,s.world.territoryEpoch)};}
+ return q;
 }
