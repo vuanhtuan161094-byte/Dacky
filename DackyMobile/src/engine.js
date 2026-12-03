@@ -384,10 +384,11 @@ export function productionPerHour(state){
  const bonus=effect=>1+TECHNOLOGIES.filter(t=>t.effect===effect).reduce((n,t)=>n+(d08Level('technology',t.id,state.technologies[t.id]||0)?.effects?.effectPct||0)/100,0);
  const tax=Math.floor(state.population*.12*(effectiveTax(state)/20)*(.5+state.morale/200)*bonus('gold')*(1+d08Effect(state,'government','taxAdministrationPct')/100));
  const land=territoryProduction(state),out={};
+ const labor=Math.max(0,Math.min(100,Number(state.gameplay?.laborRate??100)))/100;
  for(const key of RESOURCE_KEYS){
   const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,cityEffects(state,state.lastTickAt??0).production??0)):0;
   const buff=state.settings?.combatV13?Math.max(-.8,Math.min(.25,itemBuff(state,'production',state.lastTickAt??0)+itemBuff(state,key,state.lastTickAt??0))):0;
-  out[key]=Math.max(0,((base[key]+industry[key]*bonus(key))*(1+policy)*(1+buff)+(key==='gold'?tax:0))+(land[key]||0));
+  out[key]=Math.max(0,((base[key]+industry[key]*bonus(key))*labor+(key==='gold'?tax:0))*(1+policy)*(1+buff)+(land[key]||0));
  }
  return out;
 }
@@ -588,7 +589,9 @@ export function activeQuest(state) {
 }
 
 export function unlockedChapter(state) {
-  return clamp(1+Math.floor((Number(state?.world?.storyStage)||0)/3),1,8);
+  const legacy=clamp(1+Math.floor((Number(state?.world?.storyStage)||0)/3),1,8);
+  let d07=1;for(let i=1;i<D07_CHAPTERS.length;i++){if(!d07ChapterOpen(state,i))break;d07=i+1;}
+  return Math.max(legacy,d07);
 }
 
 function costFor(baseCost, nextLevel) {
@@ -1548,10 +1551,10 @@ function doActionCore(state, action, now) {
     case 'setLaborRate': {s.gameplay.laborRate=clamp(Math.floor(Number(action.rate)||0),0,100);break;}
     case 'bless': {debit(s,{gold:30});s.morale=clamp(s.morale+5,0,100);break;}
     case 'sacrifice': {debit(s,{food:50});s.fame+=3;break;}
-    case 'settlePopulation': {debit(s,{food:100,gold:50});s.population=Math.min(populationCapacity(s),s.population+10);break;}
+    case 'settlePopulation': {debit(s,{food:100,gold:50});s.population=Math.min(capitalPopulationCapacity(s),s.population+10);break;}
     case 'worldChat': {const day=Math.floor(now/86400000);if(s.gameplay.worldDays.chat===day)throw Error('Hôm nay đã gửi thư truyền âm.');debit(s,{gold:5});s.gameplay.worldDays.chat=day;break;}
     case 'disciplineLabor': {debit(s,{gold:30});s.morale=clamp(s.morale-1,0,100);break;}
-    case 'relieveLabor': {debit(s,{food:100,gold:50});s.population=Math.min(populationCapacity(s),s.population+10);s.morale=clamp(s.morale+1,0,100);break;}
+    case 'relieveLabor': {debit(s,{food:100,gold:50});s.population=Math.min(capitalPopulationCapacity(s),s.population+10);s.morale=clamp(s.morale+1,0,100);break;}
     case 'collectLaborTaxes': {const day=Math.floor(now/86400000);if(s.gameplay.worldDays.laborTax===day)throw Error('Đã trưng thu hôm nay.');if(s.morale<2)throw Error('Dân tâm quá thấp để trưng thu.');s.gameplay.worldDays.laborTax=day;credit(s,{gold:100+Math.floor(s.population*.02)});s.morale=clamp(s.morale-2,0,100);note(s,'Trưng thu một lần mỗi ngày (SIMULATED).');break;}
     case 'leaveMountain': {if((s.gameplay.mountainRank||0)<1)throw Error('Cần hoàn thành một chuyến Tiên Sơn trước khi rời núi.');break;}
     case 'changeFlag': {s.gameplay.flag=String(action.flag||'周').slice(0,4);break;}
@@ -1999,7 +2002,7 @@ function doActionCore(state, action, now) {
         hero[field]=current+restored;hero.combatUpdatedAt=now;s.items.splice(itemIndex,1);note(s,'Đã hồi phục '+formatNumber(restored)+' '+(effect.resource==='mana'?'pháp lực':'thể lực')+' cho '+(HEROES.find(row=>row.id===hero.id)?.name||'thần tiên')+'.');break;
       }
       if(effect?.kind==='populationPack'){
-        const cap=populationCapacity(s),current=Math.floor(s.population);
+        const cap=capitalPopulationCapacity(s),current=Math.floor(s.population);
         if(current>=cap)throw Error('Dân số đã chạm giới hạn; vật phẩm chưa bị tiêu hao.');
         const gained=Math.min(cap-current,Math.max(effect.minimum,Math.floor(cap*effect.ratio)));
         s.population+=gained;s.items.splice(itemIndex,1);note(s,'Cáo thị thu nhận '+formatNumber(gained)+' lưu dân · mức tối thiểu theo nguồn, chuyển đổi dân số SIMULATED.');break;
@@ -2097,7 +2100,10 @@ function doActionCore(state, action, now) {
       if(s.settings.combatV13&&node.kind==='Danh thành'&&order!=='raid'&&!s.world.captures.includes(node.id)&&(!node.mobileCityId||namedCityCount(s)>=namedCityCap(s)||!Number.isInteger(Number(node.mobileWallLevel??node.wallLevel))||Number(node.mobileWallLevel??node.wallLevel)<1))throw Error('Danh thành HOLD hoặc hết hạn mức chiếm đóng D06');
       const lock = node.pveEncounter ? pveLock(s, node, unlockedChapter(s)) : '';
       if (lock) throw new Error(lock);
-      if (node.isBoss && !s.world.campaignComplete && (s.stats.victories < 20 || s.stats.citiesCaptured < 7)) throw new Error('Cần ít nhất 20 trận thắng và 7 danh thành để mở chiến dịch cuối tại Triều Ca.');
+      if(node.isBoss&&!s.world.campaignComplete){
+        if(s.settings.combatV13){if(s.stats.victories<20||!d07ChapterOpen(s,7))throw Error('Cần ít nhất 20 trận thắng và mở chương 8 D07 để mở quyết chiến Triều Ca.');}
+        else if(s.stats.victories<20||s.stats.citiesCaptured<7)throw Error('Cần ít nhất 20 trận thắng và 7 danh thành để mở chiến dịch cuối tại Triều Ca.');
+      }
       if(node.chapter>unlockedChapter(s))throw new Error(`Cần chiến thắng tại dã địa hoặc Tiên Sơn ở chương ${unlockedChapter(s)} để mở chương ${node.chapter}.`);
       let sourceEvent=null;if(action.sourceEvent){const {kind,index}=action.sourceEvent;if(!eventAvailable(s,kind,index,WORLD_NODES)||eventTargets(WORLD_NODES,kind)[index]?.id!==node.id)throw Error('Mục tiêu sự kiện không hợp lệ');sourceEvent={kind,index,period:kind==='war'?s.gameplay.v4.war.day:s.gameplay.v4.stronghold.week};}
       const plan=action.sourceOwned===true?sourcePlan(s):null;
