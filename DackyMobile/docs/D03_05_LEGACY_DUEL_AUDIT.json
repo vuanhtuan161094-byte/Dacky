@@ -1,0 +1,1186 @@
+{
+  "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+  "tables": {
+    "pvptribunalinfo": 97,
+    "pvpgeneralproperskill": 60,
+    "specialeffectgeneralinfo": 17
+  },
+  "kinds": {
+    "0": 5,
+    "1": 11,
+    "2": 81
+  },
+  "skills": [
+    {
+      "id": 1,
+      "name": "1",
+      "kind": 1,
+      "mana": 0,
+      "description": "Tiêu hao lượng lớn pháp lực đổi lấy 1 lần thương t",
+      "effectCodes": [
+        1,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 2,
+      "name": "Thần xử chàng tâm",
+      "kind": 1,
+      "mana": 200,
+      "description": "Tiêu hao giá trị sinh mệnh đối phương, giá trị tiê",
+      "effectCodes": [
+        2,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 3,
+      "name": "Mật u thần hồi thuật",
+      "kind": 1,
+      "mana": 0,
+      "description": "Hấp thu pháp lực đối phương bổ sung chính mình, tr",
+      "effectCodes": [
+        3,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 4,
+      "name": "Hóa huyết ngưng thần",
+      "kind": 1,
+      "mana": 100,
+      "description": "Hấp thu sinh mệnh đối phương bổ sung chính mình, t",
+      "effectCodes": [
+        4,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 5,
+      "name": "Yên sa chướng",
+      "kind": 1,
+      "mana": 300,
+      "description": "Tỷ lệ nhất định khiến cho hiệp sau đối phương khon",
+      "effectCodes": [
+        5,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 6,
+      "name": "Thiên linh mật thuật",
+      "kind": 1,
+      "mana": 300,
+      "description": "Tiêu hao sinh mệnh đối phương, trị số tiêu hao bằn",
+      "effectCodes": [
+        6,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 7,
+      "name": "Cửu chuyển tiênquyết",
+      "kind": 1,
+      "mana": 150,
+      "description": "Tiêu hao lượng lớn sinh mệnh đối phương, tiêu hao ",
+      "effectCodes": [
+        7,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 8,
+      "name": "Thần long thung",
+      "kind": 1,
+      "mana": 180,
+      "description": "Tiêu hao lượng lớn sinh mệnh đối phương, tiêu hao ",
+      "effectCodes": [
+        7,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 9,
+      "name": "Thần hồn táo",
+      "kind": 1,
+      "mana": 300,
+      "description": "Gây ra hiệu quả phòng ngự, hiệp sau bên ta thương ",
+      "effectCodes": [
+        8,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 10,
+      "name": "Khai thiên thuật",
+      "kind": 1,
+      "mana": 250,
+      "description": "Hồi phục 20% giá trị sinh mệnh lớn nhất",
+      "effectCodes": [
+        9,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 11,
+      "name": "Công kích thứ 2",
+      "kind": 0,
+      "mana": 0,
+      "description": "Tạo thành 2 lần sát thương, mỗi sát thương bằng 70",
+      "effectCodes": [
+        10,
+        0
+      ],
+      "probability": "0,200"
+    },
+    {
+      "id": 12,
+      "name": "Phòng ngự",
+      "kind": 0,
+      "mana": 0,
+      "description": "Giảm bớt thương tổn nhất định, bằng 65% sát thương",
+      "effectCodes": [
+        11,
+        0
+      ],
+      "probability": "200,400"
+    },
+    {
+      "id": 13,
+      "name": "Phản kích",
+      "kind": 0,
+      "mana": 0,
+      "description": "Bị thương  đồng thời đánh trả đối phương một lần c",
+      "effectCodes": [
+        12,
+        0
+      ],
+      "probability": "400,600"
+    },
+    {
+      "id": 14,
+      "name": "Phòng thủ phản kích",
+      "kind": 0,
+      "mana": 0,
+      "description": "Giảm bớt 50%  sát thương đồng thời đánh trả đối ph",
+      "effectCodes": [
+        13,
+        0
+      ],
+      "probability": "600,800"
+    },
+    {
+      "id": 15,
+      "name": "Né tránh",
+      "kind": 0,
+      "mana": 0,
+      "description": "Hoàn toàn tránh thương tổn",
+      "effectCodes": [
+        14,
+        0
+      ],
+      "probability": "800,1000"
+    },
+    {
+      "id": 16,
+      "name": "16",
+      "kind": 2,
+      "mana": 0,
+      "description": "Sau tử vong có X%( mặc định 10%) tỷ lệ sống lại, h",
+      "effectCodes": [
+        15,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 17,
+      "name": "17",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất xảy ra kỹ năng né tránh tăngX%",
+      "effectCodes": [
+        16,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 18,
+      "name": "18",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất xảy ra kỹ năng phòng ngự tăngX%",
+      "effectCodes": [
+        17,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 19,
+      "name": "19",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất xảy ra kỹ năng phản kích tăngX%",
+      "effectCodes": [
+        18,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 20,
+      "name": "20",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất gây ra công kích tiếp theo tăngX%",
+      "effectCodes": [
+        19,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 21,
+      "name": "21",
+      "kind": 2,
+      "mana": 0,
+      "description": "Công kích vật lý tăng lên",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 22,
+      "name": "22",
+      "kind": 2,
+      "mana": 0,
+      "description": "Công kích đạo pháp tăng lên",
+      "effectCodes": [
+        21,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 23,
+      "name": "23",
+      "kind": 2,
+      "mana": 0,
+      "description": "Phòng ngự vật lý tăng lên",
+      "effectCodes": [
+        22,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 24,
+      "name": "24",
+      "kind": 2,
+      "mana": 0,
+      "description": "Phòng ngự đạo pháp tăng lên",
+      "effectCodes": [
+        23,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 25,
+      "name": "Cửu chuyển huyền côn",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 10%, phòng ngự vật lý tăng 5%",
+      "effectCodes": [
+        20,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 26,
+      "name": "Tam thủ lục tí",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 10%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 95,
+      "name": "Thiên hữu",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 5%, xác suất né tránh tăng 10%",
+      "effectCodes": [
+        21,
+        17
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 27,
+      "name": "Nhanh như điện chớp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Hiệu quả xảy ra kỹ năng né tránh tăng 5%",
+      "effectCodes": [
+        17,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 28,
+      "name": "Không linh thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Sau khi tử vong có 10% tỷ lệ sống lại, hồi phục 4%",
+      "effectCodes": [
+        15,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 29,
+      "name": "Thanh Long tiên pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 5%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 30,
+      "name": "Thần thạch trịch",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng5%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 31,
+      "name": "Thần lôi thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 3%",
+      "effectCodes": [
+        21,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 32,
+      "name": "Thiết chủy thần ưng",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất gây ra công kích tiếp theo tăng 8%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 33,
+      "name": "Bắc đẩu tả thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 3%, phòng ngự vật lý tăng 3%",
+      "effectCodes": [
+        20,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 34,
+      "name": "Bắc đẩu hữu thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 3%, phòng ngự vật lý tăng 3%",
+      "effectCodes": [
+        20,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 35,
+      "name": "Hàng ma xử thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo phòng tăng 5%",
+      "effectCodes": [
+        23,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 36,
+      "name": "Đãng ma xử pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 6%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 37,
+      "name": "Bắc đẩu thiên cương ",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 38,
+      "name": "Thần lôi thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 8%",
+      "effectCodes": [
+        21,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 39,
+      "name": "Phong hống trận pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 6%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 40,
+      "name": "Hàn băng trận pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 6%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 41,
+      "name": "Trảm tiên kiếm pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 3%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 42,
+      "name": "Độn long thung pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất phản kích tăng 3%",
+      "effectCodes": [
+        19,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 43,
+      "name": "Thái cực phù trận",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 5%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 44,
+      "name": "Cửu long thần hỏa",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 3%, đạo phòng tăng3%",
+      "effectCodes": [
+        21,
+        23
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 45,
+      "name": "Mạc tà kiếm pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 46,
+      "name": "Kính quan âm dương",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất phòng ngự tăng 3%",
+      "effectCodes": [
+        18,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 47,
+      "name": "Chung minh lạc hồn",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất gây ra công kích thứ 2 tăng 3%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 48,
+      "name": "Khổn tiên thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Phòng ngự vật lý tăng 5%",
+      "effectCodes": [
+        22,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 49,
+      "name": "Tịnh bình ngọc lộ",
+      "kind": 2,
+      "mana": 0,
+      "description": "Sau khi tử vong có 10% tỷ lệ sống lại, hồi phục 3%",
+      "effectCodes": [
+        15,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 50,
+      "name": "Thần xử hàng ma",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 5%, đạo phòng tăng 5%",
+      "effectCodes": [
+        21,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 51,
+      "name": "Nguyên dương tr.pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 52,
+      "name": "Hóa huyết trận pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 53,
+      "name": "Hồng thuỷ trận pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 54,
+      "name": "Lạc hồn trận pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 55,
+      "name": "Hồng sa trận pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 56,
+      "name": "Kim quang trận pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 7%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 57,
+      "name": "Phiên giang đảo hải",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất phản kích tăng 3%",
+      "effectCodes": [
+        19,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 58,
+      "name": "Hoàng long biến",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất né tránh tăng 3%",
+      "effectCodes": [
+        17,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 59,
+      "name": "Kim liên hoa quang",
+      "kind": 2,
+      "mana": 0,
+      "description": "Công kích tăng 3%, đạo phòng tăng 1%",
+      "effectCodes": [
+        20,
+        23
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 60,
+      "name": "Ngô câu kiếm pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 5%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 61,
+      "name": "HoàngGia thương pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 5%, phòng ngự vật lý tăng 3%",
+      "effectCodes": [
+        20,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 62,
+      "name": "Kim giao tiễn",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 10%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 63,
+      "name": "Thiên đạo vô hình",
+      "kind": 2,
+      "mana": 0,
+      "description": "Công kích tăng 5%, đạo phòng tăng 5%",
+      "effectCodes": [
+        20,
+        23
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 64,
+      "name": "Địa linh thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 5%, đạo phòng tăng 5%",
+      "effectCodes": [
+        21,
+        23
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 65,
+      "name": "Hóa độc thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo phòng tăng 5%",
+      "effectCodes": [
+        23,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 66,
+      "name": "Kim vũ tiễn",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 9%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 67,
+      "name": "Đại minh chú",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 2%, vật phòng tăng 3%",
+      "effectCodes": [
+        21,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 68,
+      "name": "Diệt không chú",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo phòng tăng 6%",
+      "effectCodes": [
+        23,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 69,
+      "name": "Thần phụ thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 3%",
+      "effectCodes": [
+        21,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 70,
+      "name": "Tuế yếm chú",
+      "kind": 2,
+      "mana": 0,
+      "description": "Phòng ngự vật lý tăng 4%",
+      "effectCodes": [
+        22,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 71,
+      "name": "Thanh vân kiếm pháp",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 8%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 72,
+      "name": "Hỗn nguyên tán",
+      "kind": 2,
+      "mana": 0,
+      "description": "Vật phòng tăng 8%",
+      "effectCodes": [
+        22,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 73,
+      "name": "Tỳ bà mĩ âm",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 8%",
+      "effectCodes": [
+        21,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 74,
+      "name": "Hoa hồ điêu",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo phòng tăng 8%",
+      "effectCodes": [
+        23,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 75,
+      "name": "Thanh độc thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 2%",
+      "effectCodes": [
+        21,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 76,
+      "name": "Thôn phệ",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo phòng tăng 3%",
+      "effectCodes": [
+        23,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 77,
+      "name": "Mị hoặc",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất  né tránh tăng 10%",
+      "effectCodes": [
+        17,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 78,
+      "name": "Thải linh mạn thiên",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất phản kích tăng5%",
+      "effectCodes": [
+        19,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 79,
+      "name": "Mỹ âm phi phi",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất gây ra công kích thứ 2 tăng 5%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 80,
+      "name": "Cường công thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 15%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 81,
+      "name": "Thạch thuẫn thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Phòng ngự vật lý tăng 10%",
+      "effectCodes": [
+        22,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 82,
+      "name": "Đạo công thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 15%",
+      "effectCodes": [
+        21,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 83,
+      "name": "Đạo phòng thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo phòng tăng 10%",
+      "effectCodes": [
+        23,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 84,
+      "name": "Hỗn nguyên thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Sau khi tử vong có 10% tỷ lệ sống lại, hồi phục 20",
+      "effectCodes": [
+        15,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 85,
+      "name": "Né tránh thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất né tránh tăng 15%",
+      "effectCodes": [
+        17,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 86,
+      "name": "Phòng ngự thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất phòng ngự tăng 15%",
+      "effectCodes": [
+        18,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 87,
+      "name": "Phản kích thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất phản kích tăng 15%",
+      "effectCodes": [
+        19,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 88,
+      "name": "Liên kích thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất gây ra công kích thứ 2 tăng 15%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 89,
+      "name": "Thiên đạo thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Lực công kích tăng 10%, phòng ngự vật lý tăng10%",
+      "effectCodes": [
+        20,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 90,
+      "name": "Thiên quân thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 10%, đạo phòng tăng 10%",
+      "effectCodes": [
+        21,
+        23
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 91,
+      "name": "Thiên công thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Công kích tăng 10%, đạo phòng tăng 10%",
+      "effectCodes": [
+        20,
+        23
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 92,
+      "name": "Thiên nguyên thuật",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 10%, vật phòng tăng 10%",
+      "effectCodes": [
+        21,
+        22
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 93,
+      "name": "Hỗn thiên thuật",
+      "kind": 1,
+      "mana": 500,
+      "description": "Bên ta có thể chống đỡ 1 công kích tiếp theo của đ",
+      "effectCodes": [
+        5,
+        0
+      ],
+      "probability": "25,0"
+    },
+    {
+      "id": 94,
+      "name": "Trấn ma chú",
+      "kind": 2,
+      "mana": 0,
+      "description": "Công kích tăng 8%",
+      "effectCodes": [
+        20,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 96,
+      "name": "Giả thể",
+      "kind": 2,
+      "mana": 0,
+      "description": "Xác suất xảy ra kỹ năng phản kích tăng 15%",
+      "effectCodes": [
+        19,
+        0
+      ],
+      "probability": "0,1000"
+    },
+    {
+      "id": 97,
+      "name": "Hỏa long thần binh",
+      "kind": 2,
+      "mana": 0,
+      "description": "Đạo công tăng 3%, đạo phòng tăng 3%",
+      "effectCodes": [
+        21,
+        23
+      ],
+      "probability": "0,1000"
+    }
+  ],
+  "issues": [
+    "Legacy descriptions truncated; Mobile equivalence unverified",
+    "ID 50 effect code conflict in existing compiler",
+    "Current reaction model forces a defensive reaction",
+    "Current default six rounds and HP ratio winner conflict with locked PvE design",
+    "Mana burst source coefficient 120 versus runtime .20 requires verification"
+  ]
+}
