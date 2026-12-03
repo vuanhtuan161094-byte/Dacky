@@ -1,0 +1,292 @@
+{
+  "status": "FINAL_OFFLINE_RUNTIME_CONTRACT_DESIGN_ONLY",
+  "baseline": "243957c663e60e234120314c6ff8f3e11ffb3c26",
+  "authority": "D08_FINAL_INTEGRATED_DESIGN.json, D01–D07 owner locks; no runtime implementation yet",
+  "state": {
+    "saveVersion": 4,
+    "storage": "existing IndexedDB, localStorage fallback, JSON import/export; additive fields only; persist authoritative state and event IDs atomically",
+    "entities": [
+      [
+        "account",
+        "accountId",
+        "fame, officialRank, Xu, jade, questVouchers, accountTech, cycle ledger"
+      ],
+      [
+        "city",
+        "cityId",
+        "version, ownerId, plot instances, resources, civilian population, labor, policy, queues"
+      ],
+      [
+        "hero",
+        "heroInstanceId",
+        "canonical sourceHeroId, legacy alias, level/highWater, potential, HP/MP, affinity, talent, skills, equipped instances, assignment"
+      ],
+      [
+        "itemStack",
+        "stackId",
+        "definitionId, namespace, quantity, provenance, lock/reservation, location"
+      ],
+      [
+        "gear",
+        "instanceId",
+        "definitionId, owner, slot, enhancement, stars, sockets, durability"
+      ],
+      [
+        "army",
+        "armyId",
+        "version, origin, currentCell, ordered homogeneous squad IDs, supplies, cargo, wounds, stamina, morale, orders, combat settings"
+      ],
+      [
+        "troopCohort",
+        "cohortId",
+        "unitId, count, populationWeight, locationType/locationId, reservedBy"
+      ],
+      [
+        "wounded",
+        "woundId",
+        "unitId,count,city/army location, firstOverflowAt,deadline,admission,paidCost,completedQuantity"
+      ],
+      [
+        "territory",
+        "cellId",
+        "generation, ownerVersion, owner, managerCity, stock, lastAccrual, garrison, occupation, cooldown"
+      ],
+      [
+        "convoy",
+        "convoyId",
+        "origin,destination,route,cargo,wounded,ETA,delivery status"
+      ],
+      [
+        "battle",
+        "battleId",
+        "immutable snapshot, rulesVersion, seed, action cursor, result, reward receipt, delivery link"
+      ],
+      [
+        "quest",
+        "questId+cycle",
+        "actual objective event IDs, completion, claim, escrow"
+      ],
+      [
+        "job",
+        "jobId",
+        "kind,owner,reservedCost,startAt,finishAt,completedUnits,cancelled"
+      ],
+      [
+        "receipt",
+        "receiptId",
+        "commandId,entity versions, timestamp, inputs, outputs, provenance, cycle, result"
+      ]
+    ],
+    "invariants": [
+      "Each hero has at most one active assignment; each troop cohort one location, split with conservation; one equipment instance one owner/slot; one exclusive territory title and managing city; no army/convoy/queue double reservation.",
+      "Retain legacy unrecognized source IDs in namespace escrow, never translate from numeric ID alone. Existing valid assets and prior payments preserved. Use exact persisted hero coefficient/talent if present; migrate to D08 stable source identity only where semantic ID mapping is proven, retain legacy growth bonus separately if needed rather than silently reduce or duplicate stats.",
+      "On old mixed squad migration return excess/mismatched troops to originating reserve atomically; in-flight battle/order uses captured pre-migration snapshot until settlement; never duplicate old rewards, currency, time or army ownership.",
+      "No negative balances; safe finite nonnegative integers for item/count/Xu; fractional jade/production accumulators retained; capacity overflow preserved, not silently deleted."
+    ]
+  },
+  "transaction": {
+    "commandEnvelope": [
+      "commandId",
+      "accountId",
+      "kind",
+      "issuedAt",
+      "expectedEntityVersions",
+      "payload"
+    ],
+    "phases": [
+      "normalize and check receipt for commandId; duplicate returns original result",
+      "advance time to command timestamp once using canonical clock",
+      "validate ownership, gates, capacity, state and quote; resolve exact ID/namespace",
+      "reserve all inputs and destination capacity or reject without spending",
+      "apply one deterministic state transition; settle actual costs, outputs and entitlement",
+      "persist state+receipt+event IDs together; only then update UI/read model"
+    ],
+    "failure": "No partial debit, fabricated completion, retry RNG reroll or duplicate output; intentional legal partial job completion persists by cohort and unique settlement index.",
+    "rng": "Separate deterministic streams for combat decisions, loot and recruitment; seed bound to stable accepted command/content generation, not current UI time; replay read-only.",
+    "clock": "Use monotonic settledAt guard within save; UTC days/weeks, D06 strongpoint local calendar; max 8h productive offline per absence, due prepaid jobs and treatment per approved exceptions; segment at actual finish/expiry; no backdated gain from clock reversal.",
+    "reward": "Physical loot goes to cargo then lawful city delivery; system reward entitlement remains pending when capacity blocks; legacy escrow not spendable; no entitlement from navigation, predicted wins, login timers or replay."
+  },
+  "services": [
+    {
+      "id": "hero",
+      "commands": [
+        "recruit",
+        "refreshHostel",
+        "level",
+        "allocatePotential",
+        "ascend",
+        "rebirth",
+        "divine",
+        "learnCommon",
+        "upgradeTalent",
+        "equip",
+        "unequip"
+      ],
+      "authority": "D01/D04/D07; use one quote and D08 exact hero ID; duplicate -> 10 shards; one hero source copy"
+    },
+    {
+      "id": "city",
+      "commands": [
+        "build",
+        "upgrade",
+        "cancelBuild",
+        "demolish",
+        "research",
+        "assignLabor",
+        "setTax",
+        "setGovernor",
+        "promoteOfficial",
+        "setPolicy",
+        "trade",
+        "craftBlueprint"
+      ],
+      "authority": "D05 level rows/D08 precedence; actual completed levels, no queued gate"
+    },
+    {
+      "id": "army",
+      "commands": [
+        "train",
+        "cancelTraining",
+        "assignSquad",
+        "replenish",
+        "saveFormation",
+        "dispatch",
+        "retreat",
+        "switchSquad",
+        "castArtifact",
+        "setTactic",
+        "treat",
+        "cancelTreatment",
+        "transportWounded"
+      ],
+      "authority": "D02/D03/D08, no duplicate resources or bypass rare ownership"
+    },
+    {
+      "id": "items",
+      "commands": [
+        "buyEarned",
+        "buyXu",
+        "openChest",
+        "useItem",
+        "enhance",
+        "star",
+        "repair",
+        "socket",
+        "gemUpgrade",
+        "matrixUnlock",
+        "artifactEvolve",
+        "sell"
+      ],
+      "authority": "D04/D05 exact consumer and receipt; held items unavailable; no unsupported fallback"
+    },
+    {
+      "id": "world",
+      "commands": [
+        "scout",
+        "raid",
+        "capture",
+        "station",
+        "recall",
+        "abandon",
+        "manage",
+        "foundCity",
+        "dispatchConvoy",
+        "intercept",
+        "joinAlliance",
+        "contribute",
+        "declareWar",
+        "truce"
+      ],
+      "authority": "D06 map and state machine, exact legal routes and ownership"
+    },
+    {
+      "id": "content",
+      "commands": [
+        "claimQuest",
+        "enterTower",
+        "challengeFloor",
+        "enterMountain",
+        "startBuzhou",
+        "challengeBoss",
+        "claimAchievement"
+      ],
+      "authority": "D07 exact objectives and D06 gates; no claim on fake event"
+    }
+  ],
+  "presentation": {
+    "mode": "ONE GAME, Web only, existing responsive UI and offline single HTML output; do not build separate demo",
+    "screens": [
+      [
+        "Thành trì",
+        "city selection, production, stocks, plots, actual queue progress, tax/workforce, rank"
+      ],
+      [
+        "Thần tiên",
+        "final five attributes, HP/MP, growth, talent, ascension/rebirth/divine, equipment and artifact slots, actual price/gates"
+      ],
+      [
+        "Quân đội",
+        "real reserve, homogeneous squads, capacity/weight, training, assignment, supplies, treatment"
+      ],
+      [
+        "Thế giới",
+        "512x512 isometric chunk view, every legal cell inspectable, scout/raid/capture actions, route/ETA, garrison and owner"
+      ],
+      [
+        "Chiến đấu",
+        "active squad and ordered reserves, round/event log, damage/HP/MP, casting and effects, wall breach, retreat, x1/x2/x3/skip independent of logic"
+      ],
+      [
+        "Khoa kỹ",
+        "19 tech definitions, level and exact prerequisite/cost, real queue"
+      ],
+      [
+        "Nhiệm vụ",
+        "8 chapters and 48 main tasks, daily/weekly and achievements, actual unmet conditions, escrow/archive hidden from required progression"
+      ],
+      [
+        "Thử thách",
+        "Phong Thần Tháp, Tiên Sơn, Bất Chu Sơn and Boss; actual entry, clears and legal rewards"
+      ],
+      [
+        "Chợ / Thương Thành",
+        "NPC trade and distinct earned voucher/Xu shops, exact quota/cost/gate and no payments"
+      ],
+      [
+        "Túi đồ",
+        "exact item namespace and provenance, legal typed actions, disabled unresolved effects"
+      ],
+      [
+        "Minh hội / Chiến báo",
+        "NPC-only alliance status, actual contribution, immutable battle result and separate delivery, last 100 ordinary reports"
+      ],
+      [
+        "Cài đặt",
+        "save import/export, existing audio/display settings, offline status, no incompatible save reset"
+      ]
+    ],
+    "uiRules": [
+      "All buttons invoke same service validation as AI/auto; show exact unmet requirement, disabled reason, actual quoted price and remaining quota. Never simulate success in UI.",
+      "Use source/owned hero portraits and existing assets where available; no blocking gameplay on optional art; clear layers, readable names/HP, no overlapping core controls. Distinguish local NPC rank and live service unavailable.",
+      "Retain user selected camera/map context on panels, game state persists through navigation; presentation speed never changes settlement."
+    ]
+  },
+  "acceptance": {
+    "design": "READY_FOR_CONDITIONAL_OFFLINE_IMPLEMENTATION",
+    "focusedChecks": [
+      "Clean new game build, training, real recruit, scout and raid; verify resources and actual reward.",
+      "One legal multi-squad battle with artifact, wall/retreat/wounded path and replay without duplicate receipt.",
+      "Actual capture/garrison/convoy delivery, tower first clear and daily/quest claim; save reload retains ownership and in-flight jobs.",
+      "Single offline HTML opens and supports core navigation; actual screenshots, no isolated demo."
+    ],
+    "excluded": [
+      "long-horizon simulations",
+      "repeated static QA of unchanged sources",
+      "online/payment",
+      "legacy hold activation without evidence"
+    ],
+    "runtime": "NOT_RUN",
+    "noMainMerge": true,
+    "noCodexCloud": true
+  }
+}
