@@ -181,6 +181,9 @@ D02_TROOP_DESIGN_BASELINE.json consolidates 25 troops, 625 directed counter pair
 
 ## D03 — combat
 OPEN: canonical V13 route, legacy save compatibility, active/reserve ordering, action order, duel/army/artifact boundaries, siege, victory/settlement, replay. No replacement engine.
+### LOCKED D03-01 (owner approval 2026-12-03)
+01A one active squad per side, remaining squads reserve; 02A player-defined deployment order; 03B immediate replacement upon elimination; 04A reserve squads do not participate in combat; 05B voluntary switch at round start forfeits that side's action for the round; 06B surviving switched squad goes to end of reserve queue and may return; 07B maximum 50 rounds; 08B timeout means attacker fails objective and defender wins; 09A hero at zero HP leaves surviving troops fighting without active effects or command bonuses; 10B hero with no surviving troops exits army combat, may participate only in a separate duel phase; 11B hero-less troops may defend garrison but cannot launch ordinary expeditions; 12B multiple armies resolve separately by arrival time, six squads per army maximum; 13B basic enemy information, details depend on scouting; 14B auto default with legal manual decisions; 15B offline completion using saved combat settings; 16B fixed seed and event log, replay never settles rewards again. D03-02 action order and round semantics next. Design only, no gameplay edits.
+
 ## D04 — equipment/items
 OPEN: slots, requirements, upgrade/gems/stars, artifact effects and costs, all item sinks/rewards. V6 historical checkpoint lists 26 goods without unique sinks and 174 unmapped mountain reward IDs; re-audit before claiming current counts.
 ## D05 — city/economy
