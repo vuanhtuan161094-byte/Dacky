@@ -18,6 +18,7 @@ import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollP
 import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets } from './gameplay-p15.js';
+import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress} from './combat/artifact-evolution.js';
 import {specialtyMultiplier} from './combat/specialty-d02.js';
 import { createProductCombat } from './combat/product-v13.js';
 import { mobileEffectRate } from './mobile-effect-rate.js';
@@ -365,7 +366,7 @@ export function migrateSave(input, now = Date.now()) {
   s.nextReportId=Math.max(Number(s.nextReportId)||1,...s.reports.map(r=>(Number(r.id)||0)+1));
   s.lastTickAt = Number(s.lastTickAt) || now;
   s.version = SAVE_VERSION;
-  return normalizeD08State(s);
+  return normalizeArtifactProgress(normalizeD08State(s),ITEMS);
 }
 
 export function productionPerHour(state){
@@ -457,6 +458,7 @@ function mobileEquipmentRating(item) {
 }
 
 export function quoteEarnedHero(state,heroId,now=state.lastTickAt){const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId);return earnedHeroQuote(state,def&&combat().runtime.index.heroes[String(def.mobileSourceId)],now);}
+export function quoteArtifactEvolution(state,hero,item,branch){return artifactEvolutionQuote(state,hero,item,branch,ITEMS,combat().runtime.index);}
 export function heroCombatDetails(hero,state){return {stats:combat().heroStats(hero,state),identity:combat().heroIdentity(hero),commander:combat().commander(hero,state)};}
 export function heroPower(hero, state) {
   const def = HEROES.find(h => h.id === hero.id);
@@ -1656,6 +1658,7 @@ function doActionCore(state, action, now) {
       note(s, `${def.name} đã nhận lời tương trợ.`);
       break;
     }
+    case 'evolveArtifact': {const h=s.heroes.find(x=>x.id===action.heroId),item=ITEMS.find(x=>x.id===action.itemId);const q=buyArtifactEvolution(s,h,item,action.branch,ITEMS,combat().runtime.index);note(s,item.name+' · '+q.name+' bậc '+q.node.tier);break;}
     case 'equip': {
       if(s.queues.march?.combatV13)throw new Error('Không đổi trang bị khi đang hành quân.');
       const hero = s.heroes.find(h => h.id === action.heroId);

@@ -1,3 +1,4 @@
+import {evolveCast,guardResolved} from './artifact-evolution.js';
 import {specialtyMultiplier} from './specialty-d02.js';
 import {d08Troop} from '../d08-runtime.js';
 import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
@@ -64,7 +65,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const initial=army.map((s,i)=>total(i)),random=rngFor(seed),rounds=[],events=[];
  const summary=s=>({...s,troops:sum(s.stacks),initialTroops:s.stacks.reduce((n,t)=>n+t.initialCount,0)});
  const nativeRound=()=>cfg.nativeHp===true;
- let retreated=null;const breachLoss=[{},{}];
+ let retreated=null;const breachLoss=[{},{}],castMasteryUsed=new Set();
  const multiplier=(side,t)=>cfg.exactD02?specialtyMultiplier(side,troops[t.id]):1;
  const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'};return (cfg.exactD02?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];};
  const speed=side=>{const v=side.stacks.filter(t=>t.count>0).map(t=>baseStat(t,'speed')*multiplier(side,t));return v.length?Math.min(...v):0;};
@@ -152,7 +153,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
   let settled;
   if(nativeRound()){
    const speeds=army.map(speed),order=speeds[0]===speeds[1]?(random()<.5?[0,1]:[1,0]):speeds[0]>speeds[1]?[0,1]:[1,0];
-   let phase=prep;
+   let phase=prep;const evolutionGuard=[0,0];
    const mergeCast=(next)=>{
     const combined=next.sides.map((u,i)=>{
      const p=phase.sides[i],flags={...p.flags,...u.flags};
@@ -171,16 +172,20 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     const flags=phase.sides[i].flags;
     if(flags.spellSuppressed||flags.dispelSpells||flags.artifactSuppressed){log('artifactRejected',i,{artifactId:id,reason:'ROUND_SUPPRESSED',castSlot:slot});return false;}
     const castInputs=army.map((u,k)=>({...summary(u),artifactId:k===i?id:null}));
-    const next=resolveArtifactRound({index,sides:castInputs,round,policy:cfg});
-    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot});
+    const artifact=index.artifacts[String(id)],effect=army[i].artifactEvolution?.[String(id)],key=String(army[i].instanceId??army[i].heroId)+':'+id,first=!castMasteryUsed.has(key);
+    const evolved=evolveCast(artifact,effect,first),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
+    const next=resolveArtifactRound({index:localIndex,sides:castInputs,round,policy:cfg});
+    const actual=next.events.some(e=>e.type==='artifactCast'&&e.side===i);
+    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'&&actual&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{})});
+    if(actual){castMasteryUsed.add(key);if(guardResolved(effect,artifact,next.events,i,castInputs,next.sides)){evolutionGuard[i]=Math.max(evolutionGuard[i],effect.guardPct/100);log('artifactEvolutionGuard',i,{artifactId:id,ratio:evolutionGuard[i]});}}
     mergeCast(next);
-    return next.events.some(e=>e.type==='artifactCast'&&e.side===i);
+    return actual;
    };
    const hit=(i,scale=1,kind='hpDamage')=>{
     const j=1-i,a=army[i],b=army[j];
     if(!sum(a.stacks)||!sum(b.stacks)||phase.sides[i].flags.skipAttack||phase.sides[j].flags.blockAttack)return;
     const tt=tacticalProfile(a.stacks,b.stacks,troops,{exactD02:cfg.exactD02});
-    const requested=power(a,b,[phase.sides[i].modifiers,phase.sides[j].modifiers],tt,passives[i],passives[j],[stances[i],stances[j]])*skillAttack[i]*skillDefense[j]*scale;
+    const requested=power(a,b,[phase.sides[i].modifiers,phase.sides[j].modifiers],tt,passives[i],passives[j],[stances[i],stances[j]])*skillAttack[i]*skillDefense[j]*(1-evolutionGuard[j])*scale;
     if(requested<=0)return;
     const family=d08Troop(troops[a.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
     let remaining=requested,damage=0,casualties=0;const applied=[];
