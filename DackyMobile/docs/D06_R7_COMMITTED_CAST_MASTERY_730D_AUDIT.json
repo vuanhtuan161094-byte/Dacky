@@ -1,0 +1,196 @@
+{
+  "status": "PARTIAL_R7_COMMITTED_CAST_MASTERY",
+  "baseline": "f3a5276b0fa31809d2584347ef38faeb7e855427",
+  "implementationCommit": "90aa74ea09840ee9f8f834a0ac18efffa605315c",
+  "profiles": [
+    {
+      "profile": "daily",
+      "horizon": 730,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.0002388283610343933,
+        "populationResidual": 8.96397978067398e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      },
+      "world": {
+        "launch": 639,
+        "wins": 639,
+        "losses": 0,
+        "casts": 1290,
+        "credit4713": 0,
+        "captures": 11
+      },
+      "mastery": 1290,
+      "artifact": {
+        "vouchers": 950,
+        "owned": [
+          "95901",
+          "95902",
+          "95904",
+          "95905"
+        ],
+        "byId": {
+          "95901": {
+            "mastery": 659,
+            "tier": 3,
+            "branch": "insight",
+            "purchaseDay": 91
+          },
+          "95902": {
+            "mastery": 609,
+            "tier": 3,
+            "branch": "insight",
+            "purchaseDay": 91
+          },
+          "95904": {
+            "mastery": 0,
+            "tier": 0,
+            "branch": "insight",
+            "purchaseDay": 91
+          },
+          "95905": {
+            "mastery": 22,
+            "tier": 0,
+            "branch": "insight",
+            "purchaseDay": 91
+          }
+        },
+        "purchases": 4
+      },
+      "existingChest4713": 9250
+    },
+    {
+      "profile": "regular",
+      "horizon": 730,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00010082311928272247,
+        "populationResidual": 1.979060471057892e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      },
+      "world": {
+        "launch": 441,
+        "wins": 441,
+        "losses": 0,
+        "casts": 924,
+        "credit4713": 0,
+        "captures": 10
+      },
+      "mastery": 924,
+      "artifact": {
+        "vouchers": 950,
+        "owned": [
+          "95901",
+          "95902",
+          "95904",
+          "95905"
+        ],
+        "byId": {
+          "95901": {
+            "mastery": 490,
+            "tier": 3,
+            "branch": "insight",
+            "purchaseDay": 92
+          },
+          "95902": {
+            "mastery": 407,
+            "tier": 3,
+            "branch": "insight",
+            "purchaseDay": 92
+          },
+          "95904": {
+            "mastery": 0,
+            "tier": 0,
+            "branch": "insight",
+            "purchaseDay": 92
+          },
+          "95905": {
+            "mastery": 27,
+            "tier": 0,
+            "branch": "insight",
+            "purchaseDay": 92
+          }
+        },
+        "purchases": 4
+      },
+      "existingChest4713": 8950
+    },
+    {
+      "profile": "limited",
+      "horizon": 730,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000015613622963428497,
+        "populationResidual": 3.4924596548080444e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      },
+      "world": {
+        "launch": 239,
+        "wins": 239,
+        "losses": 0,
+        "casts": 515,
+        "credit4713": 0,
+        "captures": 10
+      },
+      "mastery": 515,
+      "artifact": {
+        "vouchers": 950,
+        "owned": [
+          "95901",
+          "95902",
+          "95904",
+          "95905"
+        ],
+        "byId": {
+          "95901": {
+            "mastery": 281,
+            "tier": 3,
+            "branch": "insight",
+            "purchaseDay": 92
+          },
+          "95902": {
+            "mastery": 210,
+            "tier": 3,
+            "branch": "insight",
+            "purchaseDay": 92
+          },
+          "95904": {
+            "mastery": 0,
+            "tier": 0,
+            "branch": "insight",
+            "purchaseDay": 93
+          },
+          "95905": {
+            "mastery": 24,
+            "tier": 0,
+            "branch": "insight",
+            "purchaseDay": 100
+          }
+        },
+        "purchases": 4
+      },
+      "existingChest4713": 6750
+    }
+  ],
+  "limits": [
+    "Full D01–D04 and encounter/world integration remains open. Conditional D05 hero/quest and artifact ownership retained; only four supported base artifact IDs. No new reward or rare activation. Receipt count is from simulated committed friendly casts, not production gameplay. All other R7 restrictions unchanged."
+  ]
+}
