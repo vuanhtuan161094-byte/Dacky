@@ -1,3 +1,5 @@
+import {quoteEarnedHero} from './engine.js';
+import {D07_CYCLES,d07CycleQuote} from './d08-content-runtime.js';
 import {D07_CHAPTERS,d07TaskQuote,d07ChapterOpen,d07LegacyHold} from './d07-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,potentialAvailable,talentCost,recruitmentOffers,recruitmentQuote} from './hero-rules-d01.js';
 import {heroCombatDetails} from './engine.js';
@@ -327,7 +329,7 @@ function heroScreen(state, _now, uiState={}) {
   const recruitPage=Math.min(recruitPageCount-1,Math.max(0,Number(uiState.heroPage)||0));
   const recruitCap=rosterCapacity(state);
   const canRecruit=(state.levels.altar||0)>=1&&(state.levels.manor||0)>=1&&state.heroes.length<recruitCap;
-  const recruit=unowned.slice(recruitPage*recruitPageSize,(recruitPage+1)*recruitPageSize).map(h=>{const quote=recruitmentQuote(state,h,HEROES,_now);return `<article class="hero-recruit-card" data-recruit-quality="${esc(String(h.mobileQuality??h.quality))}" title="${esc(h.mobileDescription||h.name)}">${h.mobileImage?`<img class="hero-recruit-art" src="${esc(assetUrl(h.mobileImage))}" alt="${esc(h.name)}">`:''}<span class="hero-recruit-rank">${esc(({1:"Phàm",2:"Địa",3:"Thiên",4:"Thánh",5:"Thần"})[String(h.mobileQuality??h.quality)]||h.mobileQuality||h.quality)}</span><div class="hero-recruit-caption"><b>${esc(h.name)}</b><small>${esc(h.mobileOccupation||h.role)}${h.mobileFaction?` · ${esc(h.mobileFaction)}`:""}</small><small class="hero-recruit-cost">${fmt(quote.gold)} đồng · ${quote.jade} ngọc · ${quote.route==='direct'?'Trực tiếp':quote.offered?'Dịch Quán hôm nay':'Chưa ghé Dịch Quán'}</small>${button('recruit',quote.owned?'Nhận 10 mảnh':'Chiêu mộ',!quote.available,'button small',`data-hero="${h.id}"`)}</div></article>`;}).join('');
+  const recruit=unowned.slice(recruitPage*recruitPageSize,(recruitPage+1)*recruitPageSize).map(h=>{const quote=recruitmentQuote(state,h,HEROES,_now),earned=quoteEarnedHero(state,h.id,_now);return `<article class="hero-recruit-card" data-recruit-quality="${esc(String(h.mobileQuality??h.quality))}" title="${esc(h.mobileDescription||h.name)}">${h.mobileImage?`<img class="hero-recruit-art" src="${esc(assetUrl(h.mobileImage))}" alt="${esc(h.name)}">`:''}<span class="hero-recruit-rank">${esc(({1:"Phàm",2:"Địa",3:"Thiên",4:"Thánh",5:"Thần"})[String(h.mobileQuality??h.quality)]||h.mobileQuality||h.quality)}</span><div class="hero-recruit-caption"><b>${esc(h.name)}</b><small>${esc(h.mobileOccupation||h.role)}${h.mobileFaction?` · ${esc(h.mobileFaction)}`:""}</small><small class="hero-recruit-cost">${fmt(quote.gold)} đồng · ${quote.jade} ngọc · ${quote.route==='direct'?'Trực tiếp':quote.offered?'Dịch Quán hôm nay':'Chưa ghé Dịch Quán'}</small>${button('recruit',quote.owned?'Nhận 10 mảnh':'Chiêu mộ',!quote.available,'button small',`data-hero="${h.id}"`)}${earned.offer?button('recruitEarned','Đổi '+earned.offer.costVouchers+' thẻ',!earned.available,'button ghost small',`data-hero="${h.id}"`):''}</div></article>`;}).join('');
   const recruitPager=pageNavigation(recruitPage,unowned.length,recruitPageSize,'heroPage','thần tiên');
   const qualityOptions=qualities.map(q=>`<option value="${esc(q)}" ${q===quality?'selected':''}>${esc(({1:'Phàm',2:'Địa',3:'Thiên',4:'Thánh',5:'Thần'})[q]||q)}</option>`).join('');
   const offers=recruitmentOffers(state,HEROES,_now),offerNames=offers.map(id=>HEROES.find(h=>h.id===id)?.name).filter(Boolean);
@@ -716,7 +718,8 @@ function questScreen(state,_now,uiState={}){
   }).join('');
   return '<details '+(open?'open':'')+'><summary>'+esc(ch.title)+' · '+(open?'Đã mở':'Chưa mở')+'</summary><div class="quest-list">'+rows+'</div></details>';
  }).join('');
- return '<section class="panel">'+subheading('Chính tuyến D07','8 chương · 48 nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'</div></section>';
+ const cycles=D07_CYCLES.map(row=>{const q=d07CycleQuote(state,row,_now);return '<article class="quest-card"><div><b>'+esc(row.title||row.id)+'</b><div class="quest-desc">'+fmt(Math.min(q.count,q.need))+'/'+fmt(q.need)+' · '+fmt(row.reward.questVouchers||0)+' thẻ · Quan '+(row.rank||0)+'</div></div>'+button('claimD07Cycle',q.claimed?'Đã nhận':q.ready?'Nhận thưởng':'Chưa đủ',q.claimed||!q.ready,'button small','data-quest="'+row.id+'"')+'</article>';}).join('');
+ return '<section class="panel">'+subheading('Chính tuyến D07','8 chương · 48 nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'<details><summary>Nhiệm vụ ngày, tuần và thành tựu</summary><div class="quest-list">'+cycles+'</div></details></div></section>';
 }
 
 const SOURCE_CATEGORY_LABELS=Object.freeze({

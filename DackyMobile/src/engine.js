@@ -1,3 +1,4 @@
+import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry} from './d08-content-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
@@ -238,7 +239,9 @@ export function migrateSave(input, now = Date.now()) {
       }));
     return h;
   });
-  s.items = Array.isArray(s.items) ? s.items.filter(id => ITEMS.some(item => item.id === id)).slice(0, 500) : [];
+  const priorItems=Array.isArray(s.items)?s.items:[];const knownItems=priorItems.filter(id=>ITEMS.some(item=>item.id===id));
+  s.d08Runtime??={};const escrow=priorItems.filter(id=>!ITEMS.some(item=>item.id===id)).concat(knownItems.slice(500));
+  if(escrow.length)(s.d08Runtime.itemEscrow??=[]).push(...escrow);s.items=knownItems.slice(0,500);
   s.army = s.army && typeof s.army === 'object' ? s.army : {};
   for (const [id, count] of Object.entries(s.army)) {
     if (!TROOPS.some(t => t.id === id)) delete s.army[id];
@@ -446,6 +449,7 @@ function mobileEquipmentRating(item) {
     +mobileItemStat(item,'Vũ lực')*0.3+mobileItemStat(item,'Đạo pháp')*0.3+mobileItemStat(item,'Mưu lược')*0.15;
 }
 
+export function quoteEarnedHero(state,heroId,now=state.lastTickAt){const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId);return earnedHeroQuote(state,def&&combat().runtime.index.heroes[String(def.mobileSourceId)],now);}
 export function heroCombatDetails(hero,state){return {stats:combat().heroStats(hero,state),identity:combat().heroIdentity(hero),commander:combat().commander(hero,state)};}
 export function heroPower(hero, state) {
   const def = HEROES.find(h => h.id === hero.id);
@@ -686,11 +690,23 @@ export function quoteTraining(state,troopId,count=1,siteId=null){
  for(const g of req.buildings){const lv=g.id==='barracks'&&siteId?trainingSites(state).find(s=>s.id===siteId)?.level||0:highestBuildingLevel(state,g.id);if(lv<g.need)unmet.push(g.id+' cấp '+g.need);}
  for(const g of req.tech)if((state.technologies[g.id]||0)<g.need)unmet.push(g.id+' cấp '+g.need);
  if(req.faction){const owned=(state.world.captures||[]).map(id=>String(WORLD_NODES.find(n=>n.id===id)?.mobileCityId||''));if(!req.faction.ownedAnyNamedCityIds.some(id=>owned.includes(id)))unmet.push('Cần sở hữu danh thành '+req.faction.sourceFaction);}
- if(req.rare)unmet.push('Chưa mở giao dịch vật liệu 4713 và xác minh chiến thắng đặc biệt');
+ let rareItemId=null,rareQty=0,batchSize=1;
+ if(req.rare){
+  const rare=req.rare,gate=rare.gate;batchSize=rare.batch;
+  if(count%batchSize)unmet.push('Huấn luyện theo lô '+batchSize+' quân');
+  if((state.levels.citadel||0)<gate.minCitadel)unmet.push('Tử Vi Thành cấp '+gate.minCitadel);
+  const bl=siteId?trainingSites(state).find(s=>s.id===siteId)?.level||0:highestBuildingLevel(state,'barracks');
+  if(bl<gate.barracksLevel)unmet.push('Binh doanh cấp '+gate.barracksLevel);
+  if(gate.namedCity&&!gate.namedCity.activeOwnedIds.some(id=>(state.world.captures||[]).some(n=>String(WORLD_NODES.find(x=>x.id===n)?.mobileCityId)===id)))unmet.push('Chưa sở hữu danh thành điều kiện');
+  const events=state.d08Runtime?.events||[];
+  if(gate.achievement?.buzhouFloor&&!events.some(x=>x.event==='buzhouFloorWon'&&x.floor===gate.achievement.buzhouFloor))unmet.push('Chưa có biên nhận Bất Chu cửa '+gate.achievement.buzhouFloor);
+  if(gate.achievement?.requiredBossRows?.some(id=>!events.some(x=>x.event==='advancedBossWon'&&x.bossId===id)))unmet.push('Chưa có biên nhận Boss yêu cầu');
+  if(rare.material4713){rareItemId=ITEMS.find(i=>String(i.mobileSourceId)==='4713')?.id;rareQty=rare.material4713*Math.ceil(count/batchSize);if(!rareItemId||state.items.filter(id=>id===rareItemId).length<rareQty)unmet.push('Cần '+rareQty+' Tiên Thạch Cao Cấp (4713)');}
+ }
  const populationCost=row.population*count;
  if(state.population<populationCost)unmet.push('Cần '+populationCost+' dân thường');
  const reduction=state.settings?.combatV13?itemBuff(state,'trainingTimeReduction',state.lastTickAt??0):0;
- return {count,cost:Object.fromEntries(Object.entries(row.cost).map(([k,v])=>[k,v*count])),seconds:row.baseSeconds*count*(1-Math.min(.8,reduction)),populationCost,timeEvidence:'D08_FINAL',costEvidence:'D08_FINAL',requirementEvidence:'D08_FINAL',unmetRequirements:unmet,unknownRequirements:[],locked:unmet.length>0};
+ return {count,cost:Object.fromEntries(Object.entries(row.cost).map(([k,v])=>[k,v*count])),seconds:row.baseSeconds*count*(1-Math.min(.8,reduction)),populationCost,rareItemId,rareQty,batchSize,timeEvidence:'D08_FINAL',costEvidence:'D08_FINAL',requirementEvidence:'D08_FINAL',unmetRequirements:unmet,unknownRequirements:[],locked:unmet.length>0};
 }
 
 /* One authoritative training order quote shared by the barracks and settlement.
@@ -709,7 +725,8 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const speed=site?(1+.1*(site.level-1))*(1+(state.technologies['tech-09']||0)*technologyRate('tech-09',.02))*(1+d08Effect(state,'training','trainingSpeedPct')/100):1;
   const durationMs=Math.max(4000,q.seconds*1000/speed);
   const unit=quoteTraining(state,troopId,1,site?.id||null);
-  const maxCount=busy||q.locked||blocked||!troop.mobileSourceId?0:Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1)),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v))));
+  const limit=Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1)),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v)),q.rareQty?Math.floor(state.items.filter(x=>x===q.rareItemId).length/(q.rareQty/Math.ceil(count/q.batchSize)))*q.batchSize:500));
+  const maxCount=busy||blocked||!troop.mobileSourceId?0:Math.floor(limit/(q.batchSize||1))*(q.batchSize||1);
   const reason=!troop.mobileSourceId?'Binh chủng chỉ có trong danh mục':busy?'Doanh trại đang huấn luyện hoặc chưa có binh doanh':q.locked?'Chưa đủ điều kiện huấn luyện: '+q.unmetRequirements.join(' · '):blocked?'Đang bị cấm luyện quân':!affordable?'Tài nguyên chưa đủ':'';
   return {...q,siteId:site?.id||null,siteLevel:site?.level||0,durationMs,maxCount,ready:!reason,reason};
 }
@@ -916,6 +933,9 @@ function finishProductMarch(state,now,commands=null){
   }
   if(result.battle.victory&&q?.territoryOrder==='raid'){const site=territorySite(q.nodeId,result.state);if(site?.kind==='Dã địa')recordD07(result.state,'landRaidWon',{level:site.level,target:site.id});}
   if(finalEncounterClear&&result.battle.victory&&node?.buzhouFloor)recordD07(result.state,'buzhouFloorWon',{floor:node.buzhouFloor});
+  if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('elfland:'))recordD07(result.state,'mountainFloorWon',{level:Number(node.id.split(':')[2]),target:node.id});
+  if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('advanced:'))recordD07(result.state,'advancedBossWon',{bossId:Number(node.id.split(':')[1]),target:node.id});
+  if(result.battle.victory){const city=WORLD_NODES.find(n=>n.id===q?.nodeId&&n.kind==='Danh thành'&&n.mobileCityId);if(city&&!state.world.captures.includes(city.id)&&result.state.world.captures.includes(city.id)){recordD07(result.state,'namedCitySiegeWon',{target:String(city.mobileCityId)});if(result.state.cities.some(x=>x.nodeId===city.id))recordD07(result.state,'secondaryCityFounded',{target:city.id});}}
   return result;
 }
 
@@ -1382,11 +1402,14 @@ export function doAction(state, action, now = Date.now()) {
  if(id&&Object.hasOwn(base.d08Runtime.receipts,id))return base;
  now=Math.max(now,base.lastTickAt);
  const next=doActionCore(base,action,now);
- if(action.type==='recruit'&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited');
+ if(['recruit','recruitEarned'].includes(action.type)&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited');
  if(action.type==='ascendHero')recordD07(next,'heroAscended');
  if(action.type==='equip'&&ITEMS.find(i=>i.id===action.itemId)?.mobileSourceId)recordD07(next,'eligibleGearEquipped');
  if(action.type==='setSourceTroops'&&Number(action.count)>0){const a=base.heroes.find(h=>h.id===action.heroId),b=next.heroes.find(h=>h.id===action.heroId);if(JSON.stringify(a?.sourceSquad)!==JSON.stringify(b?.sourceSquad))recordD07(next,'squadAssigned');}
  if(action.type==='guild'&&!base.world.guildLevel&&next.world.guildLevel)recordD07(next,'allianceJoined');
+ if(action.type==='guildDonate')recordD07(next,'allianceContributionSettled',{order:id||'donate:'+next.d08Runtime.eventSerial});
+ if(action.type==='enhanceGear'){const old=base.heroes.find(h=>h.id===action.heroId)?.gearEnhancements?.[action.itemId]?.rank||0,lv=next.heroes.find(h=>h.id===action.heroId)?.gearEnhancements?.[action.itemId]?.rank||0;if(lv>old)recordD07(next,'gearEnhanceSucceeded');}
+ if(action.type==='march'&&next.queues.march){const squads=next.queues.march.commanderIds?.length||0;recordD07(next,'armyDispatchSettled',{squads,order:id||'march:'+now});}
  if(action.type==='duel'&&action.mode==='tower'&&next.world.towerFloor>base.world.towerFloor)recordD07(next,'towerFloorWon',{level:next.world.towerFloor});
  if(id){normalizeD08State(next);Object.defineProperty(next.d08Runtime.receipts,id,{value:{type:action.type,at:now},enumerable:true,writable:true,configurable:true});}
  return next;
@@ -1407,7 +1430,7 @@ function doActionCore(state, action, now) {
   }
   switch (action.type) {
     case 'territoryScout':case 'territoryGarrison':case 'territoryRecall':case 'territoryAbandon': {
-      const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(action.type==='territoryScout'&&site.kind==='Dã địa')recordD07(s,'landScoutSettled',{level:site.level,target:site.id});if(action.type==='territoryGarrison'&&Number(action.count)>0)recordD07(s,'garrisonSettled',{target:site.id});note(s,site.name+' · đã cập nhật lãnh thổ.');break;
+      const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(action.type==='territoryScout'&&site.kind==='Dã địa')recordD07(s,'landScoutSettled',{level:site.level,target:site.id});if(action.type==='territoryGarrison'&&Number(action.count)>0){recordD07(s,'garrisonSettled',{target:site.id});if(site.kind==='Dã địa'&&s.world.territory?.[site.id]?.owned&&!s.d08Runtime.events.some(x=>x.event==='landCaptureSettled'&&x.target===site.id))recordD07(s,'landCaptureSettled',{target:site.id,level:site.level});}note(s,site.name+' · đã cập nhật lãnh thổ.');break;
     }
     case 'ascendHero': {
       const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
@@ -1478,7 +1501,7 @@ function doActionCore(state, action, now) {
     case 'repairGear': {const h=s.heroes.find(x=>x.id===action.heroId);if(!h||s.queues.march)throw Error('Thần tiên đang bận');const ids=Object.values(h.equipment??{}).filter(Boolean),loss=ids.reduce((n,id)=>n+100-(h.combatDurability?.[id]??100),0);if(!loss)throw Error('Trang bị không cần sửa');debit(s,{gold:Math.ceil(loss*5),iron:Math.ceil(loss/2)});h.combatDurability=Object.fromEntries(ids.map(id=>[id,100]));break;}
     case 'exchangeFestivalItem': {const item=ITEMS.find(x=>String(x.mobileSourceId)==='6440'),index=item?s.items.indexOf(item.id):-1;if(index<0)throw Error('Cần Bánh Trôi Nguyên Tiêu');s.items.splice(index,1);s.gameplay.liveProduct.tokens+=3;note(s,'Đổi Bánh Trôi lấy 3 tín vật Miếu Hội');break;}
     case 'switchMatrix': {const h=s.heroes.find(x=>x.id===action.heroId);if(!h?.matrices?.includes(action.itemId)||s.queues.march)throw Error('Ma trận chưa mở');h.activeMatrix=action.itemId;break;}
-    case 'claimSourceQuest': {credit(s,claimSourceQuest(s,action.questId,productionPerHour));note(s,'Đã nhận thưởng nhiệm vụ legacy (mô phỏng).');break;}
+    case 'claimSourceQuest': {throw Error('Nhiệm vụ legacy đã lưu trữ; nhận các nhiệm vụ D07 có biên nhận thực tế.');}
     case 'redeemQuestVouchers': {const max=Math.floor(Math.max(0,Number(s.gameplay.questVouchers)||0)/1000);if(max<1)throw Error('Cần 1.000 thẻ quà nhiệm vụ để đổi 1 linh ngọc.');const count=Math.min(max,Math.max(1,Math.floor(Number(action.count)||1)));s.gameplay.questVouchers-=count*1000;credit(s,{jade:count});note(s,`Đã đổi ${count*1000} thẻ quà nhiệm vụ thành ${count} linh ngọc (tỷ lệ mô phỏng).`);break;}
     case 'setTaxRate': {s.gameplay.taxRate=clamp(Math.floor(Number(action.rate)||0),0,50);s.taxPolicy=s.gameplay.taxRate<=10?'relief':s.gameplay.taxRate>=35?'heavy':'balanced';break;}
     case 'setLaborRate': {s.gameplay.laborRate=clamp(Math.floor(Number(action.rate)||0),0,100);break;}
@@ -1566,7 +1589,8 @@ function doActionCore(state, action, now) {
       if(!quote.ready)throw new Error(quote.reason);
       debit(s,quote.cost);
       s.population-=quote.populationCost;
-      const job={troopId:t.id,count,cost:quote.cost,populationReserved:quote.populationCost,startAt:now,finishAt:now+quote.durationMs};
+      for(let i=0;i<(quote.rareQty||0);i++){const idx=s.items.indexOf(quote.rareItemId);if(idx<0)throw Error('Thiếu vật liệu 4713');s.items.splice(idx,1);}
+      const job={troopId:t.id,count,cost:quote.cost,populationReserved:quote.populationCost,rareItemId:quote.rareItemId,rareQty:quote.rareQty,startAt:now,finishAt:now+quote.durationMs};
       if(quote.siteId==='primary')s.queues.training=job;else (s.queues.extraTraining??={})[quote.siteId]=job;
       note(s, `Bắt đầu huấn luyện ${count} ${t.name}.`);
       break;
@@ -1596,6 +1620,14 @@ function doActionCore(state, action, now) {
       s.gameplay.recruitmentRefresh = day;
       break;
     }
+    case 'recruitEarned': {
+      const def=HEROES.find(h=>h.id===action.heroId&&h.mobileSourceId),profile=def&&combat().runtime.index.heroes[String(def.mobileSourceId)],q=earnedHeroQuote(s,profile,now);
+      if(!def||!q.available)throw Error('Chưa đạt điều kiện đổi thần tiên bằng thẻ nhiệm vụ');
+      const existing=s.heroes.find(h=>h.id===def.id);if(!existing&&s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ đầy');
+      s.gameplay.questVouchers-=q.offer.costVouchers;s.d08Runtime.earnedShop={day:q.day,used:q.used+1,heroUsed:true};
+      if(existing){normalizeHeroProgress(existing);existing.shards+=10;}else{s.heroes.push({id:def.id,level:profile.baseLevel,xp:0,assigned:false,equipment:{},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
+      note(s,'Đã đổi '+def.name+' bằng thẻ nhiệm vụ');break;
+    }
     case 'recruit': {
       if ((s.levels.altar || 0) < 1 || (s.levels.manor || 0) < 1) throw new Error('Cần Phong Thần Đàn và Tiên Gia Phủ cấp 1.');
       const def = HEROES.find(h => h.id === action.heroId);
@@ -1617,6 +1649,7 @@ function doActionCore(state, action, now) {
       const itemIndex = s.items.indexOf(action.itemId);
       const item = ITEMS.find(i => i.id === action.itemId);
       if (!hero || itemIndex < 0 || !item) throw new Error('Thần tiên hoặc vật phẩm không hợp lệ.');
+      if(d08Item(item.mobileSourceId)?.hold)throw Error('Vật phẩm đang khóa theo D08');
       if (item.type === 'vật phẩm') throw new Error('Vật phẩm tiêu hao không thể trang bị.');
       if(item.mobileRequiredLevel>0&&hero.level<item.mobileRequiredLevel)throw new Error(`Pháp bảo yêu cầu thần tiên cấp ${item.mobileRequiredLevel}.`);
       if(item.mobileOccupation&&item.mobileOccupation!=='Mọi nghề'){
@@ -1749,6 +1782,7 @@ function doActionCore(state, action, now) {
       const itemIndex = s.items.indexOf(action.itemId);
       const item = ITEMS.find(i => i.id === action.itemId);
       if (itemIndex < 0 || !item || item.type !== 'vật phẩm') throw new Error('Không thể sử dụng vật phẩm này.');
+      if(d08Item(item.mobileSourceId)?.hold)throw Error('Vật phẩm đang khóa theo D08');
       const effect=item.useEffect??(s.settings.combatV13?itemUseRule(item):null);
       if(effect?.kind==='fieldTripTicket'){
         if(s.world.storyStage<3)throw Error('Thắng trận chính tuyến để mở hoạt động ngoại dã; vật phẩm chưa bị tiêu hao.');
@@ -2070,7 +2104,7 @@ function doActionCore(state, action, now) {
     }
     case 'duel': {
       const mode=action.mode==='buzhou'?'buzhou':action.mode==='mountain'?'mountain':'tower';
-      if(s.settings.combatV13){if(mode==='buzhou')throw new Error('Bất Chu Sơn cần điều quân tới cửa ải từ danh sách chiến trường.');if(s.queues.march)throw new Error('Thần tiên đang hành quân.');const battleId='duel:'+s.profile.createdAt+':'+(++s.combatSequence);const r=combat().runDuel(s,{battleId,mode,mountainId:action.mountainId,seed:(Number(now)^s.combatSequence)>>>0,now});s=r.state;break;}
+      if(s.settings.combatV13){if(mode==='buzhou')throw new Error('Bất Chu Sơn cần điều quân tới cửa ải từ danh sách chiến trường.');if(s.queues.march)throw new Error('Thần tiên đang hành quân.');if(mode==='tower'){const entry=towerEntry(s,now);if(!entry.unlocked||!entry.remaining)throw Error('Phong Thần Tháp cần thành cấp 5, thần tiên cấp 20 và lượt ngày');if(!s.heroes.some(h=>h.assigned&&h.combatVitality!==0))throw Error('Không có thần tiên đủ điều kiện');s.d08Runtime.tower={day:entry.day,used:entry.used+1};}const battleId='duel:'+s.profile.createdAt+':'+(++s.combatSequence);const r=combat().runDuel(s,{battleId,mode,mountainId:action.mountainId,seed:(Number(now)^s.combatSequence)>>>0,now});s=r.state;break;}
       const mountain=mode==='mountain'?IMMORTAL_MOUNTAINS.find(x=>x.id===action.mountainId):null;
       if(mode==='mountain'&&!mountain)throw new Error('Không tìm thấy Tiên Sơn này.');
       const floor=mode==='tower'?s.world.towerFloor+1:mode==='buzhou'?s.world.buzhouFloor+1:mountain.rank;
@@ -2203,6 +2237,15 @@ function doActionCore(state, action, now) {
         ownPower:Math.round(quote.chance*100),enemyPower:Math.round(roll*100),rounds:[],dead:{},wounded:{},loot:{},
         evidence:s.technologies[quote.technologyId]?'MIXED':'SIMULATED',technologyId:quote.technologyId});
       break;
+    }
+    case 'claimD07Cycle': {
+      const row=D07_CYCLES.find(x=>x.id===action.questId);if(!row)throw Error('Nhiệm vụ không tồn tại');
+      const q=d07CycleQuote(s,row,now);if(q.claimed||!q.ready)throw Error('Chưa đủ điều kiện hoặc đã nhận');
+      const grants=[],escrow=[];let fame=0;
+      for(const x of row.knownSourceRewards||[]){if(x.kind==='fame')fame+=x.quantity;else if(x.kind==='item'){const item=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(item&&!d08Item(x.id)?.hold)for(let i=0;i<x.quantity;i++)grants.push(item.id);else escrow.push(x);}}
+      if(s.items.length+grants.length>500)throw Error('Túi đồ đầy, quyền nhận vẫn được giữ');
+      s.items.push(...grants);s.fame+=fame;s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+(row.reward.questVouchers||0);
+      (s.d08Runtime.cycleClaims??={})[q.key]={at:now,escrow:[...escrow,...(row.escrowSourceRewardRows||[])]};note(s,'Đã nhận thưởng '+(row.title||row.id));break;
     }
     case 'claimD07Task': {
       const task=D07_TASKS.find(t=>t.id===action.questId);if(!task)throw Error('Nhiệm vụ không tồn tại');

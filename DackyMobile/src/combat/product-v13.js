@@ -1,3 +1,4 @@
+import { d08Hero,towerRow } from '../d08-content-runtime.js';
 import {HERO_RULES,heroIdentity,ascensionCount,recordHeroLevel,rosterCapacity,deploymentCapacity} from '../hero-rules-d01.js';
 import {territoryCombatNode,settleTerritory} from '../territory-r5.js';
 import {ARTIFACT_SLOTS,heroTitleBonus,warMatrixProfile} from '../source-v4.js';
@@ -184,14 +185,16 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   if(!mountain&&floor>(mode==='tower'?TOWER_FLOORS:BUZHOU_FLOORS))throw Error('FLOOR_CAP');
   const sourcePlan=mode==='buzhou'?buzhouPlan(floor):null;
   const difficulty=mountain?mountain.power:sourcePlan?Math.round(sourcePlan.minLevel*2+sourcePlan.lead/2000+sourcePlan.formation.reduce((n,r)=>n+r.count,0)/10000):42+floor*6.3;
-  return {mode,mountainId:mountain?.id??null,floor,difficulty,sourcePlan,target:mountain?.name??(mode==='tower'?'Phong Thần Tháp':'Bất Chu Sơn')+' · '+floor,reward:mountain?mountain.loot:{gold:65+floor*9,jade:floor%3===0?1:0,food:40+floor*4},evidence:'SIMULATED'};
+  const row=mode==='tower'?towerRow(floor):null;if(mode==='tower'&&!row)throw Error('Thiếu dữ liệu tầng D07');
+  return {mode,mountainId:mountain?.id??null,floor,difficulty,sourcePlan,towerRow:row,target:mountain?.name??(mode==='tower'?'Phong Thần Tháp':'Bất Chu Sơn')+' · '+floor,reward:row?{gold:row[8],food:row[9]}:mountain?mountain.loot:{gold:65+floor*9,jade:floor%3===0?1:0,food:40+floor*4},evidence:row?'D07_FINAL':'SIMULATED'};
  }
  function runDuel(state,{battleId,mode,mountainId,seed=1,now}){
   ensureNew(state,battleId);if(!Number.isFinite(now))throw Error('INVALID_TIME');const q=quoteDuel(state,mode,mountainId),s=copy(state),party=assigned(s);
   // Existing source-based hero stats vs an explicitly simulated NPC difficulty curve.
-  const d=q.difficulty,enemyStats={attack:Math.max(1,d*.65),magic:Math.max(1,d*.65),defense:d*.3,resistance:d*.3,speed:10+Math.sqrt(d),maxHp:Math.max(1,d*3),maxMana:Math.max(0,d*2)};
-  let enemy={id:'npc',stats:enemyStats,hp:enemyStats.maxHp,mana:enemyStats.maxMana},rounds=[],events=[],victory=false;
-  for(let i=0;i<party.length;i++){const h=party[i],c=commander(h,s);if(!c.vitality)continue;const p=rt.index.heroes[c.heroId],stats=duelStats(p,h,s,mode==='tower'),towerBook=mode==='tower'?itemUseRule(bySourceItem.get(String(h.towerBookSourceId||'')))?.towerEffects:null;
+  let d=q.difficulty,enemyStats={attack:Math.max(1,d*.65),magic:Math.max(1,d*.65),defense:d*.3,resistance:d*.3,speed:10+Math.sqrt(d),maxHp:Math.max(1,d*3),maxMana:Math.max(0,d*2)};
+  if(q.towerRow){const row=q.towerRow,h=d08Hero(row[1]);if(!h)throw Error('NPC D07 không có ID');const p={id:h.id,name:h.name,occupation:h.sourceOccupation,baseLevel:h.sourceLevel,...h.sourceBase,growthCoefficient:h.coefficient,ascensionCount:row[3],exclusiveArtifactIds:[]};enemyStats=createSourceDuelHero(p,{level:Math.max(row[2],h.sourceLevel)}).stats;if(h.talent?.stat&&Object.hasOwn(enemyStats,h.talent.stat))enemyStats[h.talent.stat]=Math.round(enemyStats[h.talent.stat]*(1+h.talent.perRank*row[5]));}
+  let enemy={id:'npc',stats:enemyStats,hp:enemyStats.maxHp,mana:enemyStats.maxMana,...(q.towerRow?{divineLevel:q.towerRow[4],occupation:d08Hero(q.towerRow[1]).sourceOccupation}:{})},rounds=[],events=[],victory=false;const participants=[];
+  for(let i=0;i<party.length;i++){const h=party[i],c=commander(h,s);if(!c.vitality)continue;participants.push(h);const p=rt.index.heroes[c.heroId],stats=duelStats(p,h,s,mode==='tower'),towerBook=mode==='tower'?itemUseRule(bySourceItem.get(String(h.towerBookSourceId||'')))?.towerEffects:null;
    const leechGems=Object.values(h.equipment??{}).filter(id=>id&&(h.combatDurability?.[id]??100)>0).flatMap(id=>h.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(byItem.get(id))).filter(gem=>gem?.kind==='heroCombatGem'&&gem.trait==='lifeSteal');
    const hpRatio=c.maxVitality?c.vitality/c.maxVitality:0,duelInput={fighters:[{id:h.id,stats,hp:Math.min(stats.maxHp,Math.round(stats.maxHp*hpRatio)),mana:c.mana,divineLevel:c.divineLevel,occupation:c.occupation},enemy],seed:(Number(seed)+i*7919)>>>0,maxRounds:12,enableManaBurst:true};
    // The legacy fallback can loop on a zero-cost mana-drain cast. An equipped
@@ -204,7 +207,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    rounds.push(...r.rounds.map(x=>({...x,commanderId:h.id})));events.push(...r.events.map((x,j)=>({...x,commanderId:h.id,seq:events.length+j+1})));h.affinity=clamp((h.affinity??0)+1,0,100);
    if(enemy.hp<=0){victory=true;break;}
   }
-  s.stats.duels++;let loot={};if(victory){if(mode==='tower')s.world.towerFloor=q.floor;else if(mode==='buzhou')s.world.buzhouFloor=q.floor;else {s.world.mountainWins.push(q.mountainId);if(s.gameplay)s.gameplay.mountainRank=Math.max(s.gameplay.mountainRank??0,q.floor);}loot=credit(s,q.reward);for(const h of party){xp(h,Math.floor((45+q.floor*8)*(1+itemBuff(s,'heroXp',now))));h.combatSkillPoints=(h.combatSkillPoints||0)+LOCAL_GROWTH.skillBattleWin;}if((mode==='tower'&&q.floor%3===0)||(mode==='buzhou'&&q.floor===BUZHOU_FLOORS)||(mode==='mountain'&&q.floor%7===0)){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.tier<=10),item=pool[(q.floor+Math.floor(now))%pool.length];if(item&&!s.items.includes(item.id)&&s.items.length<500)s.items.push(item.id);}s.fame+=5+q.floor;}
+  s.stats.duels++;let loot={};if(victory){if(mode==='tower')s.world.towerFloor=q.floor;else if(mode==='buzhou')s.world.buzhouFloor=q.floor;else {s.world.mountainWins.push(q.mountainId);if(s.gameplay)s.gameplay.mountainRank=Math.max(s.gameplay.mountainRank??0,q.floor);}loot=credit(s,q.reward);for(const h of participants){xp(h,q.towerRow?q.towerRow[10]:Math.floor((45+q.floor*8)*(1+itemBuff(s,'heroXp',now))));h.combatSkillPoints=(h.combatSkillPoints||0)+LOCAL_GROWTH.skillBattleWin;}if((mode==='buzhou'&&q.floor===BUZHOU_FLOORS)||(mode==='mountain'&&q.floor%7===0)){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.tier<=10),item=pool[(q.floor+Math.floor(now))%pool.length];if(item&&!s.items.includes(item.id)&&s.items.length<500)s.items.push(item.id);}s.fame+=q.towerRow?q.towerRow[11]:5+q.floor;}
   receipt(s,battleId);report(s,{type:'duel',mode,target:q.target,victory,rounds:rounds.map((r,i)=>({...r,round:i+1,ownDamage:r.events.filter(e=>e.type==='damage'&&e.side===0).reduce((n,e)=>n+e.amount,0),enemyDamage:r.events.filter(e=>e.type==='damage'&&e.side===1).reduce((n,e)=>n+e.amount,0),ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='cast').map(e=>e.name)})),dead:{},wounded:{},loot,combatBattleId:battleId,evidence:'SIMULATED'},now);note(s,q.target+(victory?' · Chiến thắng':' · Thất bại'));return {state:s,battle:{victory,rounds,events},loot,quote:q};
  }
  return {runtime:rt,commander,recover,marchInput,finishMarch,quoteDuel,runDuel,heroStats:(save,state)=>duelStats(profileFor(save),save,state),heroIdentity:(save)=>heroIdentity(profileFor(save),byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality)};

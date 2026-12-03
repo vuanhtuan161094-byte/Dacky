@@ -276,7 +276,7 @@ document.body.addEventListener('click', async event => {
     case 'setCosmetic': return perform('setCosmetic',{slot:button.dataset.slot,itemId:document.querySelector('[data-cosmetic="'+button.dataset.slot+'"]')?.value||null});
     case 'train': {const count=document.querySelector('#train-count')?.value||button.dataset.count;if(!Number.isInteger(Number(count))||Number(count)<1||Number(count)>500){showToast('Số lượng luyện quân phải từ 1 đến 500.','warning');return;}return perform('train',{troopId:button.dataset.troop||document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count,barracksId:document.querySelector('#train-barracks')?.value||undefined});}
     case 'trainHero': return perform('trainHero',{heroId:button.dataset.hero});
-    case 'recruit': return perform('recruit',{heroId:button.dataset.hero});
+    case 'recruit': case 'recruitEarned': return perform(action,{heroId:button.dataset.hero});
     case 'assignHero': return perform('assignHero',{heroId:button.dataset.hero});
     case 'equip': return perform('equip',{itemId:button.dataset.item,heroId:document.querySelector(`[data-equip-select="${button.dataset.item}"]`)?.value||button.dataset.hero,slot:document.querySelector(`[data-artifact-slot="${button.dataset.item}"]`)?.value});
     case 'selectBuzhouRoute':return perform(action,{route:button.dataset.route});
@@ -361,7 +361,7 @@ document.body.addEventListener('click', async event => {
     case 'guildDonate':return perform(action,{amount:document.querySelector('#guild-donate')?.value});
     case 'bless':case 'sacrifice':case 'settlePopulation':case 'officialPromote':case 'worldChat':case 'disciplineLabor':case 'relieveLabor':case 'collectLaborTaxes':case 'leaveMountain':return perform(action,{});
     case 'strategicCast':return perform(action,{heroId:document.querySelector('#spell-hero')?.value,spellId:Number(document.querySelector('#spell-id')?.value),nodeId:document.querySelector('#spell-target')?.value});
-    case 'claimD07Task': return perform(action,{questId:button.dataset.quest});
+    case 'claimD07Task': case 'claimD07Cycle': return perform(action,{questId:button.dataset.quest});
     case 'claimQuest': {
       await perform('claimQuest',{questId:button.dataset.quest});
       const current=activeQuest(game);

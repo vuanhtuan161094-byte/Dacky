@@ -1,3 +1,4 @@
+import {exactHero} from './d08-content-runtime.js';
 // D01-07 canonical local policies. Source base facts are not modified.
 export const HERO_RULES=Object.freeze({levelCap:300,ownedCap:100,deployedCap:6,ascensionGates:Object.freeze([80,120,160,200,250]),rebirthCap:5,divineCap:20,skillCap:50});
 export const BASE_ATTRIBUTES=Object.freeze(['physical','arcane','strategy','vitality','spirit']);
@@ -22,6 +23,7 @@ export function potentialAvailable(h){
 export function gradeNumber(value){const n=Number(value);if(Number.isInteger(n)&&n>=1&&n<=5)return n;return ({'Phàm':1,'Nhân':1,'Địa':2,'Thiên':3,'Thánh':4,'Thần':5})[value]||1;}
 function hash(s){let n=2166136261;for(const c of String(s)){n=Math.imul(n^c.charCodeAt(0),16777619)}return n>>>0}
 export function heroIdentity(profile,grade=profile?.quality){
+ const exact=exactHero(profile);if(exact)return {coefficient:exact.coefficient,talent:{...exact.talent,name:exact.name+' · Thiên phú'},evidence:'D08_FINAL'};
  const id=String(profile?.id??profile?.name??'unknown'),rank=gradeNumber(grade);
  const bands=[[.85,.95],[.95,1.05],[1.05,1.15],[1.15,1.20],[1.20,1.25]], [lo,hi]=bands[rank-1];
  const coefficient=Math.round((lo+(hi-lo)*(hash(id+':growth')%10001)/10000)*10000)/10000;

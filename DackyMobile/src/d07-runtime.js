@@ -4,12 +4,12 @@ export const D07_TASKS=D07_CHAPTERS.flatMap(c=>c.tasks.map(t=>({...t,chapterId:c
 const names={heroRecruited:'Chiêu mộ thần tiên',trainingCompleted:'Huấn luyện hoàn tất',squadAssigned:'Phối binh hợp lệ',landScoutSettled:'Trinh sát đất',landRaidWon:'Thắng cướp đất',eligibleGearEquipped:'Trang bị hợp lệ',landCaptureSettled:'Chiếm đất và đóng giữ',garrisonSettled:'Đóng quân',marketTradeSettled:'Giao thương',mountainFloorWon:'Thắng tầng Tiên Sơn',gearEnhanceSucceeded:'Cường hóa thành công',armyDispatchSettled:'Điều quân',secondaryCityFounded:'Lập thành phụ',convoyDelivered:'Vận chuyển đã giao',towerFloorWon:'Thắng tầng Phong Thần Tháp',allianceJoined:'Gia nhập minh hội',heroAscended:'Phi thăng',buzhouFloorWon:'Thắng cửa Bất Chu Sơn',namedCitySiegeWon:'Thắng công thành',advancedBossWon:'Thắng Boss'};
 export function recordD07(s,event,detail={}){
  const r=s.d08Runtime??=( {} );r.events??=[];r.eventSerial=(r.eventSerial||0)+1;
- r.events.push({id:r.eventSerial,event,count:1,...detail});
+ r.events.push({id:r.eventSerial,event,count:1,at:s.lastTickAt,...detail});
 }
 function current(s,o){
  if(o.kind==='building')return Math.max(s.levels?.[o.id]||0,...Object.values(s.cityPlots||{}).filter(p=>p.buildingId===o.id).map(p=>p.level));
  if(o.kind==='technology')return s.technologies?.[o.id]||0;
- if(o.kind==='highestOwnedHeroLevel')return Math.max(0,...s.heroes.map(h=>h.level||0));
+ if(o.kind==='highestOwnedHeroLevel')return Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0));
  if(o.kind==='event')return (s.d08Runtime?.events||[]).filter(x=>x.event===o.event&&(!o.unitId||x.unitId===o.unitId)&&(!o.minTargetLevel||x.level>=o.minTargetLevel)&&(!o.minSquads||x.squads>=o.minSquads)&&(!o.floor||x.floor===o.floor)&&(!o.bossId||x.bossId===o.bossId)).reduce((n,x)=>n+(x.count||1),0);
  return 0;
 }
