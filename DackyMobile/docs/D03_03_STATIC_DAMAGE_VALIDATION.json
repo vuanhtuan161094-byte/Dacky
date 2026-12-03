@@ -1,0 +1,256 @@
+{
+  "status": "STATIC_DESIGN_SIMULATION_NOT_RUNTIME",
+  "assumptions": [
+    "mean variance 1; attacker wins equal-speed tie for deterministic diagnostic only",
+    "same hero boosts on both sides, 15% specialty if boost nonzero",
+    "resource budgets scaled by 100; total resource sum unweighted proxy",
+    "no artifacts, morale, shields, retreat, siege, or actual hero roster",
+    "minimum one unit even if budget insufficient; no production or time cost"
+  ],
+  "scenarios": [
+    {
+      "budget": 100,
+      "basis": "population",
+      "boost": 0,
+      "wins": 339,
+      "loss": 285,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "population",
+      "boost": 0.5,
+      "wins": 342,
+      "loss": 282,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "population",
+      "boost": 1,
+      "wins": 345,
+      "loss": 280,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "food",
+      "boost": 0,
+      "wins": 350,
+      "loss": 274,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "food",
+      "boost": 0.5,
+      "wins": 356,
+      "loss": 268,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "food",
+      "boost": 1,
+      "wins": 358,
+      "loss": 267,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "totalResource",
+      "boost": 0,
+      "wins": 351,
+      "loss": 273,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "totalResource",
+      "boost": 0.5,
+      "wins": 355,
+      "loss": 269,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 100,
+      "basis": "totalResource",
+      "boost": 1,
+      "wins": 358,
+      "loss": 267,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "population",
+      "boost": 0,
+      "wins": 339,
+      "loss": 285,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "population",
+      "boost": 0.5,
+      "wins": 342,
+      "loss": 282,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "population",
+      "boost": 1,
+      "wins": 345,
+      "loss": 280,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "food",
+      "boost": 0,
+      "wins": 350,
+      "loss": 274,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "food",
+      "boost": 0.5,
+      "wins": 354,
+      "loss": 270,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "food",
+      "boost": 1,
+      "wins": 358,
+      "loss": 267,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "totalResource",
+      "boost": 0,
+      "wins": 349,
+      "loss": 275,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "totalResource",
+      "boost": 0.5,
+      "wins": 355,
+      "loss": 269,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 1000,
+      "basis": "totalResource",
+      "boost": 1,
+      "wins": 358,
+      "loss": 267,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "population",
+      "boost": 0,
+      "wins": 339,
+      "loss": 285,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "population",
+      "boost": 0.5,
+      "wins": 342,
+      "loss": 282,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "population",
+      "boost": 1,
+      "wins": 345,
+      "loss": 280,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "food",
+      "boost": 0,
+      "wins": 350,
+      "loss": 274,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "food",
+      "boost": 0.5,
+      "wins": 354,
+      "loss": 270,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "food",
+      "boost": 1,
+      "wins": 358,
+      "loss": 267,
+      "timeout": 0,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "totalResource",
+      "boost": 0,
+      "wins": 350,
+      "loss": 274,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "totalResource",
+      "boost": 0.5,
+      "wins": 355,
+      "loss": 269,
+      "timeout": 1,
+      "invalid": 0
+    },
+    {
+      "budget": 10000,
+      "basis": "totalResource",
+      "boost": 1,
+      "wins": 358,
+      "loss": 267,
+      "timeout": 0,
+      "invalid": 0
+    }
+  ],
+  "total": 16875
+}
