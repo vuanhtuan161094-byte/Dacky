@@ -24,3 +24,13 @@ export function cityUpkeep(s,troops,id){
  const u=key=>(d08Troop(troops.find(t=>t.id===key)?.mobileSourceId)?.stats?.['Lương']||0)*.25/24;
  return Object.entries(cityReserve(s,id)||{}).reduce((n,[k,v])=>n+u(k)*v,0)+(s.d08Runtime?.satelliteWounds?.[id]||[]).reduce((n,b)=>n+u(b.unitId)*b.count*.25,0);
 }
+
+export function revokeCity(s,id,at){
+ const c=ownedCity(s,id);if(!c||c.isCapital)return false;
+ const r=s.d08Runtime??={};r.namedCityHistory??={};r.namedCityHistory[id]??={firstAt:null};
+ for(const b of (r.satelliteWounds?.[id]||[]).filter(b=>b.status==='ADMITTED'))cancelCityTreatment(s,id,b.id,at);
+ s.world.captures=s.world.captures.filter(x=>x!==id);c.lostAt=at;
+ (r.cityLossLog??=[]).push({id,at,ownerVersion:s.world.territory?.[id]?.ownerVersion||0});
+ // Existing resources, army, plots and wounds remain locked in this city record.
+ return true;
+}

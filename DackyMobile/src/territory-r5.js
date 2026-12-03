@@ -2,6 +2,8 @@ import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Ter
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
 import {d08Troop} from './d08-runtime.js';
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
+import {stageDefenseReturn} from './d06-land-moves.js';
+import {revokeCity} from './d06-city-services.js';
 import {threatAllowed,reserveNpcForce,releaseNpcForce} from './d06-npc-reserve.js';
 import {WORLD_NODES,TROOPS,IMMORTAL_MOUNTAINS} from './catalog.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02CellCenter,map02CellKind} from './map02-renderer.js';
@@ -97,7 +99,7 @@ export function normalizeTerritory(s,now,fresh=false){
  const rawNext=Number(s.world.territoryRefreshAt),next=Number.isFinite(rawNext)&&rawNext>0?Math.min(rawNext,now+TERRITORY_REFRESH_MS):now+TERRITORY_REFRESH_MS;
  const elapsed=now>=next?1+Math.floor((now-next)/TERRITORY_REFRESH_MS):0;
  const reach=landReach(s,TERRITORY_HOME,territorySite),result={},active=s.queues?.march?.territoryOrder||s.queues?.march?.phase==='OCCUPYING'?s.queues.march.nodeId:null;
- const records={...s.world.territory};if(active&&!records[active])records[active]={};
+ const records={...s.world.territory};for(const id of s.world.captures||[])if(territorySite(id,s)?.kind==='Danh thành')records[id]??={owned:true};if(active&&!records[active])records[active]={};
  for(const [id,r] of Object.entries(records)){
   const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
   const owned=!!r.owned||!!s.world.captures?.includes(id);
@@ -176,7 +178,7 @@ export function territoryOwnedSites(s){
 }
 function normalizeTerritoryThreat(s,now){
  const w=s.world,r=w.territoryThreat,site=r&&territorySite(r.nodeId,s);
- w.territoryThreat=site?.territoryGenerated&&!site.specialMountain&&w.territory[site.id]?.owned&&Number.isFinite(r.finishAt)&&Number.isFinite(r.startAt)&&r.finishAt>=r.startAt?{nodeId:site.id,startAt:Math.min(now,r.startAt),finishAt:Math.min(now+TERRITORY_NPC_WARNING,r.finishAt),seed:Number(r.seed)>>>0,...(Array.isArray(r.force)?{force:r.force}:{} )}:null;
+ w.territoryThreat=(site?.territoryGenerated||site?.kind==='Danh thành'&&site.mobileCityId)&&!site.specialMountain&&w.territory[site.id]?.owned&&Number.isFinite(r.finishAt)&&Number.isFinite(r.startAt)&&r.finishAt>=r.startAt?{nodeId:site.id,startAt:Math.min(now,r.startAt),finishAt:Math.min(now+TERRITORY_NPC_WARNING,r.finishAt),seed:Number(r.seed)>>>0,...(Array.isArray(r.force)?{force:r.force}:{} )}:null;
  if(r&&!w.territoryThreat)releaseNpcForce(s,r);
  const n=Number(w.territoryNextThreatAt);
  w.territoryNextThreatAt=Number.isFinite(n)&&n>0?Math.min(n,now+TERRITORY_NPC_INTERVAL):now+TERRITORY_NPC_INTERVAL;
@@ -189,20 +191,21 @@ export function territoryThreatTick(s,now,resolveBattle){
   if(n&&r?.owned&&threatAllowed(s,q,q.finishAt)){
    const sent=Object.fromEntries(Object.entries(r.garrison||{}).filter(([,v])=>v>0)),enemy=reserveNpcForce(s,q,n,q.finishAt);
    if(!enemy.length){releaseNpcForce(s,q);w.territoryThreat=null;w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;return null;}
-   const battle=Object.keys(sent).length?resolveBattle({site:n,sent,enemy,seed:q.seed,battleId:'territory-defense:'+q.nodeId+':'+q.startAt}):null;
+   const battle=Object.keys(sent).length?resolveBattle({site:n,sent,enemy,seed:q.seed,battleId:'territory-defense:'+q.nodeId+':'+q.startAt,shortage:Math.min(1,(r.shortageHours||0)/12)}):null;
    releaseNpcForce(s,q,battle?.settlement?.[1]?.remaining??null);
    const settlement=battle?.settlement?.[0]||{remaining:{},dead:{},wounded:{}},held=!!battle&&battle.winner!==1&&Object.values(settlement.remaining).some(v=>v>0);
-   for(const [id,v] of Object.entries(settlement.wounded))if(v>0)s.wounded[id]=(s.wounded[id]||0)+v;
-   r.garrison=Object.fromEntries(Object.entries(settlement.remaining).filter(([,v])=>v>0));
-   if(!held){for(const [id,v] of Object.entries(r.garrison))s.army[id]=(s.army[id]||0)+v;r.garrison={};r.owned=false;r.scouted=false;}
-   result={type:'territoryDefense',target:'Phòng thủ · '+n.name,nodeId:n.id,at:now,victory:held,ownPower:Object.values(sent).reduce((a,b)=>a+b,0),enemyPower:enemy.reduce((a,b)=>a+b.count,0),troopsSent:sent,dead:settlement.dead,wounded:settlement.wounded,loot:{},rounds:battle?.rounds||[],combatBattleId:battle?.battleId,evidence:'SIMULATED',territoryOutcome:held?'Giữ đất':'Mất đất'};
+   const at=q.finishAt,named=n.kind==='Danh thành';r.garrison=Object.fromEntries(Object.entries(settlement.remaining).filter(([,v])=>v>0));
+   if(held&&named){const rt=s.d08Runtime??={};rt.satelliteWounds??={};const bs=rt.satelliteWounds[n.id]??=[];for(const [id,v] of Object.entries(settlement.wounded))if(v>0)bs.push({unitId:id,count:v,arrivedAt:at,availableAt:at,deadline:null,status:'WAITING'});}
+   else stageDefenseReturn(s,n,held?{}:r.garrison,settlement.wounded,at,TROOPS);
+   if(!held){if(named)revokeCity(s,n.id,at);r.garrison={};r.owned=false;r.scouted=false;r.withdrawing=false;r.ownerVersion=(r.ownerVersion||0)+1;}
+   result={type:'territoryDefense',target:'Phòng thủ · '+n.name,nodeId:n.id,at:now,victory:held,ownPower:Object.values(sent).reduce((a,b)=>a+b,0),enemyPower:enemy.reduce((a,b)=>a+b.count,0),troopsSent:sent,dead:settlement.dead,wounded:settlement.wounded,loot:{},rounds:battle?.rounds||[],combatBattleId:battle?.battleId,evidence:'SIMULATED',territoryOutcome:held?(n.kind==='Danh thành'?'Giữ thành':'Giữ đất'):(n.kind==='Danh thành'?'Mất thành':'Mất đất')};
    w.territoryDefenseLog.unshift({nodeId:n.id,name:n.name,at:now,held,dead:Object.values(settlement.dead).reduce((a,b)=>a+b,0),wounded:Object.values(settlement.wounded).reduce((a,b)=>a+b,0)});
    w.territoryDefenseLog=w.territoryDefenseLog.slice(0,30);
   }
   releaseNpcForce(s,q);w.territoryThreat=null;w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
  }
  if(!w.territoryThreat&&now>=w.territoryNextThreatAt&&now-s.profile.createdAt>=7*86400000&&!(w.territoryDefenseLog||[]).some(x=>now-x.at<86400000)){
-  const candidates=territoryOwnedSites(s).filter(n=>n.territoryGenerated&&!n.specialMountain&&n.mapTerrain!=='water'&&s.queues?.march?.nodeId!==n.id);
+  const candidates=territoryOwnedSites(s).filter(n=>(n.territoryGenerated||n.kind==='Danh thành'&&n.mobileCityId)&&!n.specialMountain&&n.mapTerrain!=='water'&&s.queues?.march?.nodeId!==n.id);
   if(candidates.length){const n=candidates[mix(Math.floor(now/TERRITORY_NPC_INTERVAL))%candidates.length],q={nodeId:n.id,startAt:now,finishAt:now+TERRITORY_NPC_WARNING,seed:mix(seed(n.mapCol,n.mapRow)^Math.floor(now/1000))};if(threatAllowed(s,q,now)&&reserveNpcForce(s,q,n,now).length)w.territoryThreat=q;else releaseNpcForce(s,q);}
   w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
  }

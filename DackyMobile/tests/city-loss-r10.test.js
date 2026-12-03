@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {revokeCity,ownedCity} from '../src/d06-city-services.js';import {beginOccupation,orderOccupation,settleOccupation} from '../src/d06-occupation.js';
+test('city title loss locks assets and recapture does not duplicate stock or first capture receipt',()=>{
+ const city={id:'c',nodeId:'c',level:2,resources:{food:300},army:{a:7},clinicLevel:0},s={cities:[city],world:{captures:['c'],territory:{c:{owned:true,garrison:{}}},chapterProgress:{},treaties:[]},levels:{citadel:8},stats:{citiesCaptured:1},d08Runtime:{},reports:[],queues:{march:{nodeId:'c',battleId:'b',phase:'RETURNING',startAt:0,finishAt:1000,returnPayload:{remaining:{a:10},squads:[]}}}};
+ assert.equal(revokeCity(s,'c',100),true);s.world.territory.c.owned=false;assert.equal(ownedCity(s,'c'),undefined);assert.equal(city.resources.food,300);
+ const site={id:'c',kind:'Danh thành',mobileCityId:'250002',mobileWallLevel:1,name:'C',chapter:1,level:1};assert.equal(beginOccupation(s,s.queues.march,site,100),true);orderOccupation(s,{type:'confirmOccupation',troopId:'a',count:1},100,[{id:'a',mobileSourceId:'1000'}]);assert.equal(settleOccupation(s,100+33*60000,()=>true),true);assert.equal(s.cities.length,1);assert.equal(s.stats.citiesCaptured,1);assert.equal(ownedCity(s,'c').resources.food,300);assert.equal(ownedCity(s,'c').army.a,7);
+});

@@ -332,7 +332,7 @@ export function migrateSave(input, now = Date.now()) {
   s.cities=rawCities.filter(city=>city&&typeof city==='object'&&(city.id==='capital'||validNodeIds.has(city.nodeId))&&!seenCities.has(city.id)&&(seenCities.add(city.id),true)).slice(0,76).map(city=>({
     id:city.id==='capital'?'capital':city.nodeId,nodeId:city.id==='capital'?null:city.nodeId,
     name:String(city.name||'Thành phụ').slice(0,30),level:clamp(Number(city.level)||1,1,30),
-    population:clamp(Number(city.population)||0,0,250000),resources:satelliteStock(city),morale:clamp(Number(city.morale??82),0,100),taxRate:clamp(Number(city.taxRate??20),0,50),isCapital:city.id==='capital',...(!city.isCapital&&city.id!=='capital'?{clinicLevel:clamp(Math.floor(Number(city.clinicLevel)||0),0,30),army:Object.fromEntries(Object.entries(city.army||{}).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number.isSafeInteger(n)&&n>0))}:{})
+    population:clamp(Number(city.population)||0,0,250000),resources:satelliteStock(city),morale:clamp(Number(city.morale??82),0,100),taxRate:clamp(Number(city.taxRate??20),0,50),isCapital:city.id==='capital',...(!city.isCapital&&city.id!=='capital'?{clinicLevel:clamp(Math.floor(Number(city.clinicLevel)||0),0,30),...(Number.isFinite(city.lostAt)?{lostAt:city.lostAt}:{}),army:Object.fromEntries(Object.entries(city.army||{}).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number.isSafeInteger(n)&&n>0))}:{})
   }));
   if(!s.cities.some(city=>city.isCapital))s.cities.unshift({id:'capital',nodeId:null,name:s.profile.name,level:s.levels.citadel||1,population:s.population,isCapital:true});
   if(s.queues.construction?.cityId&&!s.cities.some(city=>city.id===s.queues.construction.cityId&&!city.isCapital))s.queues.construction=null;
@@ -1422,12 +1422,13 @@ export function advance(state, now = Date.now()) {
   const arrival=next.queues.march?.phase==='RETURNING'&&next.queues.march.finishAt<=now?next.queues.march.finishAt:now;
   completeQueue(next, 'march', now);
   registerWounds(next,TROOPS,arrival);
-  const defendNpc=({sent,enemy,seed,battleId})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[side(Object.entries(sent).map(([id,count])=>({id,count}))),side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});};
+  const defendNpc=({sent,enemy,seed,battleId,shortage=0})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[{...side(Object.entries(sent).map(([id,count])=>({id,count}))),armyAttack:-.3*shortage,armyDefense:-.3*shortage},side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});};
   if(next.settings.combatV13){const intercept=interceptConvoy(next,now,storageCapacity,TROOPS,defendNpc);if(intercept){report(next,intercept);note(next,'Đoàn vận tải giao chiến · '+(intercept.victory?'thắng':'thua'));}}
   settleConvoys(next,now,storageCapacity,TROOPS);
   settleLandMoves(next,now,TROOPS);
   settleReturnCargo(next,storageCapacity);
   if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,defendNpc);if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
+  settleLandMoves(next,now,TROOPS);
   tickTreatment(next,TROOPS,now);
   tickCityTreatment(next,TROOPS,now);
   if(next.settings.combatV13&&!next.queues.march)Object.assign(next,combat().recover(next,now));
