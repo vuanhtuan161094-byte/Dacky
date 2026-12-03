@@ -3022,3 +3022,7 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
  body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated{grid-template-rows:minmax(0,1fr) 12px;padding:1px}
  body.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-label{font-size:8px}
 }
+
+/* R7: separate recruitment actions in the existing two available grid rows. */
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>[data-action="recruit"]{grid-row:4;align-self:end;}
+.p4-paper-mode .hero-premium-view .hero-recruit-caption>[data-action="recruitEarned"]{grid-row:5;align-self:end;}

@@ -1,4 +1,5 @@
 import {d06Route} from './d06-world.js';
+import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {dispatchConvoy,settleConvoys} from './d06-logistics.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax} from './d05-runtime.js';
@@ -377,7 +378,7 @@ export function productionPerHour(state){
  for(const key of RESOURCE_KEYS){
   const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,cityEffects(state,state.lastTickAt??0).production??0)):0;
   const buff=state.settings?.combatV13?Math.max(-.8,Math.min(.25,itemBuff(state,'production',state.lastTickAt??0)+itemBuff(state,key,state.lastTickAt??0))):0;
-  out[key]=Math.max(0,(base[key]+industry[key]*bonus(key)*(1+policy)*(1+buff)+(key==='gold'?tax:0))+(land[key]||0));
+  out[key]=Math.max(0,((base[key]+industry[key]*bonus(key))*(1+policy)*(1+buff)+(key==='gold'?tax:0))+(land[key]||0));
  }
  return out;
 }
@@ -905,7 +906,7 @@ function finishProductMarch(state,now,commands=null){
   const node=q?.nodeId?getPveEncounter(q.nodeId):null;
   const priorClear=!!state.world.pveWins?.[node?.id];
   const result=combat().finishMarch(state,{now,commands});
-  settleSourceSquads(result.state,q,result.battle,TROOPS,HEROES);settleV4Event(result.state,q,result.battle,now);
+  settleV4Event(result.state,q,result.battle,now);
   recordD07(result.state,'armyDispatchSettled',{at:now,squads:q.commanderIds?.length||0,order:q.battleId||'march:'+q.startAt});
   let finalEncounterClear=!!result.battle.victory;
   if(node?.buzhouFloor&&q?.pveAssault){
@@ -946,6 +947,8 @@ function finishProductMarch(state,now,commands=null){
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('elfland:')){recordD07(result.state,'mountainFloorWon',{level:Number(node.id.split(':')[2]),target:node.id});recordXu(result.state,'xu-mountain-victory',node.id,!priorClear);}
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('advanced:'))recordD07(result.state,'advancedBossWon',{bossId:Number(node.id.split(':')[1]),target:node.id});
   if(result.battle.victory){const city=WORLD_NODES.find(n=>n.id===q?.nodeId&&n.kind==='Danh thành'&&n.mobileCityId);if(city&&!state.world.captures.includes(city.id)&&result.state.world.captures.includes(city.id)){recordD07(result.state,'namedCitySiegeWon',{target:String(city.mobileCityId)});if(result.state.cities.some(x=>x.nodeId===city.id))recordD07(result.state,'secondaryCityFounded',{target:city.id});}}
+  stageMarchReturn(result.state,q,result.battle,result.loot,now);
+  note(result.state,'Đội quân đang trở về thành.');
   return result;
 }
 
@@ -976,6 +979,10 @@ export function inspectManualBattle(state) {
 function completeQueue(state, key, now, extraConstructionId=null) {
   const q = extraConstructionId?state.queues.extraConstruction?.[extraConstructionId]:state.queues[key];
   if (!q || q.finishAt > now) return;
+  if(key==='march'&&q.phase==='RETURNING'){
+    if(settleMarchReturn(state,now,storageCapacity,(s,m,b)=>settleSourceSquads(s,m,b,TROOPS,HEROES)))note(state,'Đội quân đã trở về thành.');
+    return;
+  }
   if(key==='march'&&q.combatV13===true){
     if(q.combatMode==='manual'){
       if(!q.arrivedAt){q.arrivedAt=now;note(state,'Đội quân đã tới nơi · chọn mệnh lệnh cho từng hiệp.');}
@@ -1403,6 +1410,7 @@ export function advance(state, now = Date.now()) {
   completeQueue(next, 'research', now);
   completeQueue(next, 'march', now);
   settleConvoys(next,now,storageCapacity);
+  settleReturnCargo(next,storageCapacity);
   if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,({sent,enemy,seed,battleId})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[side(Object.entries(sent).map(([id,count])=>({id,count}))),side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});});if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
   if(next.settings.combatV13&&!next.queues.march)Object.assign(next,combat().recover(next,now));
   updateTutorial(next);
@@ -2108,7 +2116,7 @@ function doActionCore(state, action, now) {
       const route=targetSite?d06Route(TERRITORY_HOME,targetSite,s.world.territoryEpoch):null;if(targetSite&&!route)throw Error('Không có tuyến hành quân hợp lệ');
       const sourceSpeeds=plan?plan.stacks.flatMap((group,i)=>{const h=s.heroes.find(x=>x.id===plan.ids[i]),c=h?combat().commander(h,s):null;return group.map(t=>{const unit=TROOPS.find(u=>u.id===t.id),speed=d08Troop(unit?.mobileSourceId)?.stats?.['Tốc'];return speed==null?null:speed*specialtyMultiplier(c,unit);});}):Object.keys(troops).map(id=>d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.stats?.['Tốc']);
       const slowest=sourceSpeeds.every(v=>Number.isFinite(v)&&v>0)?Math.min(...sourceSpeeds):null;
-      const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+Math.min(.75,mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
+      const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+(s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0)+Math.min(.75,mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
       s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + (routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };

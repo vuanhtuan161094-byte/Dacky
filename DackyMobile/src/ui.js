@@ -131,7 +131,7 @@ function queuePanel(state, now) {
   const c = construction.map(({key,queue:q})=>queueCard('Xây dựng '+(key==='construction'?'chính':'· '+key.split(':')[1]),q,now,q=>q.cityId?`${state.cities.find(city=>city.id===q.cityId)?.name||'Thành phụ'} · cấp ${q.level}`:`${BUILDINGS.find(b => b.id === q.buildingId)?.name || ''} · cấp ${q.level}`, '營')).join('')||queueCard('Xây dựng',null,now,q=>'', '營');
   const t = trainingSites(state).map(b=>queueCard('Binh doanh '+(b.id==='primary'?'chính':b.site.toUpperCase()),trainingQueue(state,b.id),now,q=>TROOPS.find(x=>x.id===q.troopId)?.name||'Đạo quân','兵')).join('')||queueCard('Huấn luyện',null,now,()=>'', '兵');
   const r = queueCard('Nghiên cứu', state.queues.research, now, q => `${TECHNOLOGIES.find(x => x.id === q.techId)?.name || ''} · cấp ${q.level}`, '學');
-  const m = queueCard('Hành quân', state.queues.march, now, q => (WORLD_NODES.find(x => x.id === q.nodeId) ?? getPveEncounter(q.nodeId))?.name || 'Ngoại vực', '騎');
+  const m = queueCard(state.queues.march?.phase==='RETURNING'?'Hồi quân':'Hành quân', state.queues.march, now, q => (WORLD_NODES.find(x => x.id === q.nodeId) ?? getPveEncounter(q.nodeId))?.name || 'Ngoại vực', '騎');
   return `<section class="panel">${subheading('Mệnh lệnh trong thành',`Xây dựng ${construction.length}/${constructionCap} hàng đợi · thời gian mô phỏng cục bộ`)}<div class="panel-body">${c}${t}${r}${m}</div></section>`;
 }
 
