@@ -40,6 +40,7 @@ export function normalizeD08State(s){
   craft.used=Math.max(0,Math.min(3,Math.floor(Number(craft.used)||0)));
   if(job&&(!Number.isSafeInteger(job.count)||job.count<1||job.count>3||typeof job.itemId!=='string'||!Number.isFinite(job.startAt)||!Number.isFinite(job.finishAt)||job.finishAt<job.startAt))delete craft.job;
  }else delete x.blueprintCraft;
+ const local={};for(const [id,v] of Object.entries(x.cityBlueprintCraft||{})){if(!s.cities?.some(c=>c.id===id&&!c.isCapital)||!v||typeof v!=='object')continue;const row={day:Number.isSafeInteger(v.day)?v.day:-1,used:Math.max(0,Math.min(3,Math.floor(Number(v.used)||0)))};const j=v.job;if(j&&typeof j.itemId==='string'&&Number.isSafeInteger(j.count)&&j.count>=1&&j.count<=3&&Number.isFinite(j.startAt)&&Number.isFinite(j.finishAt)&&j.finishAt>=j.startAt)row.job=j;local[id]=row;}x.cityBlueprintCraft=local;
  x.settledAt=Math.max(Number(x.settledAt)||0,Number(s.lastTickAt)||0);
  s.lastTickAt=x.settledAt;s.d08Runtime=x;return s;
 }

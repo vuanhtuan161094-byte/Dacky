@@ -801,6 +801,13 @@ export function quoteResearch(state, techId) {
 
 function canAfford(state, cost) { return Object.entries(cost).every(([key, amount]) => (state.resources[key] || 0) >= amount); }
 
+export function localBlueprintQuote(s,cityId,count=1){
+ const c=s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId)),item=ITEMS.find(i=>String(i.mobileSourceId)==='4906');
+ if(!c||!item||!Number.isSafeInteger(count)||count<1||count>3)return null;
+ const view={...satelliteView(c,s),d08Runtime:{...s.d08Runtime,blueprintCraft:s.d08Runtime?.cityBlueprintCraft?.[cityId],capitalRole:c.role||null}};
+ const q=quoteItemPurchase(view,item.id,count);
+ return q&&{...q,itemId:item.id,durationMs:q.seconds*1000/(1+d08Effect(view,'workshop','craftSpeedPct')/100+synergy(view,'foundry','workshop'))};
+}
 export function quoteItemPurchase(state, itemId, requestedCount=1) {
   const item=ITEMS.find(row=>row.id===itemId&&row.type==='vật phẩm');
   if(!item)return null;
@@ -1452,6 +1459,11 @@ export function advance(state, now = Date.now()) {
       note(next,'Xưởng đã hoàn thành '+job.count+' Bản Vẽ Xây Dựng.');
     }
   }
+  for(const [cityId,craft] of Object.entries(next.d08Runtime.cityBlueprintCraft||{})){
+    const job=craft.job;if(!job||job.finishAt>now||!next.cities.some(c=>c.id===cityId&&next.world.captures.includes(c.nodeId))||next.items.length+job.count>500)continue;
+    const item=ITEMS.find(i=>i.id===job.itemId&&String(i.mobileSourceId)==='4906');if(!item)continue;
+    next.items.push(...Array(job.count).fill(item.id));delete craft.job;note(next,cityId+' · hoàn thành '+job.count+' bản vẽ.');
+  }
   const arrival=next.queues.march?.phase==='RETURNING'&&next.queues.march.finishAt<=now?next.queues.march.finishAt:now;
   completeQueue(next, 'march', now);
   registerWounds(next,TROOPS,arrival);
@@ -1853,6 +1865,13 @@ function doActionCore(state, action, now) {
       const gem=ITEMS.find(row=>row.id===action.gemId),red=SOURCE_RED_GEMS.has(String(gem?.mobileSourceId)),statRule=sourceGearGemRule(gem),combatGemLabels={followUpAttack:'liên kích',counterAttack:'phản kích',dodge:'né tránh',lifeSteal:'hút máu đòn thường'},armyEffectLabels={counterBonus:'khắc chế quân',criticalBonus:'bạo kích khắc chế',doubleDamageProc:'xác suất nhân đôi sát thương toàn quân',firstRoundGuard:'đỡ đòn lượt đầu',firstRoundAttack:'cường kích lượt đầu',classAttack:'tấn công binh chủng'},troopLabels={spear:'trường kích',shield:'đao thuẫn',archer:'cung binh',cavalry:'kỵ binh'},statLabel={attack:'công kích',magic:'đạo pháp',defense:'phòng thủ',resistance:'kháng phép'}[statRule?.stat]||statRule?.stat;
       const effectText=statRule?.kind==='heroStatGem'?'chỉ số '+statLabel+' tăng '+Math.round(statRule.ratio*100)+'% theo adapter SIMULATED':statRule?.kind==='equipmentStatGem'?'chỉ số trang bị tăng theo adapter SIMULATED':statRule?.kind==='mountSpeedGem'?'tốc độ hành quân tăng '+Math.round(statRule.ratio*100)+'% theo adapter SIMULATED':statRule?.kind==='heroCombatGem'?combatGemLabels[statRule.trait]+' theo adapter SIMULATED':statRule?.kind==='armyCombatGem'?armyEffectLabels[statRule.effect]+' cho '+troopLabels[statRule.sourceClass]+' · hiệu ứng đội quân SIMULATED':red?'hiệu ứng ngọc đội hình nối vào chiến đấu bằng adapter SIMULATED':'hiệu quả chiến đấu SIMULATED';
       note(s,`Đã khảm ${gem?.name} vào ${ITEMS.find(row=>row.id===action.itemId)?.name} · ${effectText}.`);break;
+    }
+    case 'craftSatelliteBlueprint': {
+      const c=s.cities.find(c=>c.id===action.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId)),q=c&&localBlueprintQuote(s,c.id,Number(action.count));
+      if(!q?.available)throw Error('Xưởng địa phương thiếu cấp, nguyên liệu, chỗ túi hoặc hạn mức bản vẽ');
+      for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;
+      const ledger=s.d08Runtime.cityBlueprintCraft??={},day=Math.floor(now/86400000),old=ledger[c.id],used=old?.day===day?old.used:0;
+      ledger[c.id]={day,used:used+q.count,job:{itemId:q.itemId,count:q.count,startAt:now,finishAt:now+q.durationMs}};note(s,c.name+' · đặt làm bản vẽ');break;
     }
     case 'buyItem': {
       const item=ITEMS.find(i=>i.id===action.itemId&&i.type==='vật phẩm');

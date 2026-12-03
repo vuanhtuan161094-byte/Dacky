@@ -16,7 +16,7 @@ const city=WORLD_NODES.find(x=>x.kind==='Danh thành'&&x.id!=='node-001');s.worl
 s.army={[TROOPS.find(t=>t.id==='troop-14')?.id??Object.keys(s.army)[0]]:100000};s.wounded={[Object.keys(s.army)[0]]:50};
 s.stats={...s.stats,upgrades:30,heroesRecruited:5,victories:25,battles:30,duels:20,citiesCaptured:7,troopsTrained:1500,tradeCount:5};
 s.items.push(ascensionItem(ITEMS).id,...matrixCatalog(ITEMS).slice(0,2).map(i=>i.id),...['4001','4221','6440','7671','95601','4912'].map(id=>ITEMS.find(i=>String(i.mobileSourceId)===id)?.id).filter(Boolean));
-s=migrateSave(s,now);for(const k of Object.keys(s.resources))s.resources[k]=k==='jade'?5000:storageCapacity(s);
+s=migrateSave(s,now);for(const k of Object.keys(s.resources))s.resources[k]=k==='jade'?5000:Math.floor(storageCapacity(s)*.9);
 s.gameplay.r4.onlineSeconds=299;s.gameplay.r4.weeklyBase={};s.gameplay.r4.monthlyBase={};s.gameplay.r4.guildBase=0;
 s.gameplay.liveProduct.tokens=10;s.gameplay.liveProduct.totalSpins=20;s.gameplay.liveProduct.travelDue=now+600000;
 const dest='qa/playtest';await mkdir(dest,{recursive:true});

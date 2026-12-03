@@ -43,9 +43,16 @@ def finish(p,key,check):
     jump(p,max(0,q['finishAt']-p.evaluate('Date.now()')))
     if key=='march':
         # Resolve the outbound battle and the separately scheduled return. Do not skip either.
-        s=wait_state(p,lambda s:not s['queues']['march'] or s['queues']['march'].get('phase')=='RETURNING' or check(s))
-        r=s['queues']['march']
-        if r and r.get('phase')=='RETURNING':jump(p,max(0,r['finishAt']-p.evaluate('Date.now()')))
+        for _ in range(4):
+            s=wait_state(p,lambda s:not s['queues']['march'] or s['queues']['march'].get('phase') in ('RETURNING','OCCUPYING') or check(s))
+            r=s['queues']['march']
+            if not r:break
+            if r.get('phase')=='OCCUPYING' and r.get('occupation',{}).get('status')=='SELECT_GARRISON':
+                nav(p,'world');action(p,'confirmOccupation',lambda s:s['queues']['march'].get('occupation',{}).get('status')=='OCCUPYING')
+                r=state(p)['queues']['march']
+            if r.get('phase') not in ('RETURNING','OCCUPYING'):break
+            jump(p,max(0,r['finishAt']-p.evaluate('Date.now()')))
+            if r.get('phase')=='RETURNING':break
     return wait_state(p,check)
 def act_count(p,a):
     return state(p)['gameplay']['actions'].get(a,0)
