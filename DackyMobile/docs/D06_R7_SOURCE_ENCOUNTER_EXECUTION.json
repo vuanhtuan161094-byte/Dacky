@@ -1,0 +1,3016 @@
+{
+  "status": "PARTIAL_R7_SOURCE_ENCOUNTER_EXECUTION_NOT_FULL_D03",
+  "baseline": "458eebb8e2e4886497846b85cfa1193af11dd1c5",
+  "attackerTemplate": [
+    {
+      "id": "1000",
+      "n": 15000,
+      "hero": "thien-bong-nguyen-soai"
+    },
+    {
+      "id": "1001",
+      "n": 15000,
+      "hero": "le-son-lao-mau"
+    },
+    {
+      "id": "1002",
+      "n": 7500,
+      "hero": "nam-cuc-tien-ong"
+    },
+    {
+      "id": "1003",
+      "n": 7500,
+      "hero": "bien-dai-tien"
+    },
+    {
+      "id": "1002",
+      "n": 7500,
+      "hero": "thai-thuong-lao-quan"
+    },
+    {
+      "id": "1003",
+      "n": 7500,
+      "hero": "dien-tieu-tien"
+    }
+  ],
+  "limitations": [
+    "R5 base kernel used for exact defender count sensitivity, not full D01–D04; no D01 actual owned hero, capacity or level entitlement proof. Boss gear and magic references inventoried but not applied, no unknown legacy mapping. Strongpoints first six source rows only; remaining rows retained as hold.",
+    "19 independent waves executed and separate stop-on-defeat count/MP carry sequence; not full campaign state or legal victory. No reward or unlock. Attacker template 60000 units split from assumed D05 late fleet, not source-owned proof."
+  ],
+  "waves": [
+    {
+      "id": "buzhou:1:1",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1031",
+          "n": 7700
+        },
+        {
+          "id": "1032",
+          "n": 8400
+        },
+        {
+          "id": "1033",
+          "n": 2940
+        },
+        {
+          "id": "1030",
+          "n": 11200
+        },
+        {
+          "id": "1033",
+          "n": 2380
+        }
+      ],
+      "win": true,
+      "rounds": 32,
+      "remainingWall": 0,
+      "remainingDefenders": 0,
+      "attackerLoss": 25824,
+      "replay": true,
+      "loot": 0,
+      "floor": 1,
+      "wave": 1,
+      "origin": "LOCAL_R2",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:2:1",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1032",
+          "n": 11000
+        },
+        {
+          "id": "1033",
+          "n": 4800
+        },
+        {
+          "id": "1030",
+          "n": 21000
+        },
+        {
+          "id": "1031",
+          "n": 8000
+        },
+        {
+          "id": "1030",
+          "n": 17000
+        }
+      ],
+      "win": true,
+      "rounds": 40,
+      "remainingWall": 0,
+      "remainingDefenders": 0,
+      "attackerLoss": 47990,
+      "replay": true,
+      "loot": 0,
+      "floor": 2,
+      "wave": 1,
+      "origin": "LOCAL_R2",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:3:1",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1033",
+          "n": 6600
+        },
+        {
+          "id": "1030",
+          "n": 36000
+        },
+        {
+          "id": "1031",
+          "n": 15750
+        },
+        {
+          "id": "1032",
+          "n": 12000
+        },
+        {
+          "id": "1031",
+          "n": 12750
+        }
+      ],
+      "win": false,
+      "rounds": 48,
+      "remainingWall": 0,
+      "remainingDefenders": 27262,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 3,
+      "wave": 1,
+      "origin": "LOCAL_R2",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:4:1",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 1
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 2
+        },
+        {
+          "id": "1041",
+          "n": 100000,
+          "sourceRow": 3
+        },
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 4
+        },
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 5
+        },
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 6
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 669485,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 4,
+      "wave": 1,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:4:2",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 7
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 8
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 9
+        },
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 10
+        },
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 11
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 12
+        }
+      ],
+      "win": false,
+      "rounds": 7,
+      "remainingWall": 0,
+      "remainingDefenders": 477428,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 4,
+      "wave": 2,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:4:3",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 13
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 14
+        },
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 15
+        },
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 16
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 17
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 18
+        }
+      ],
+      "win": false,
+      "rounds": 7,
+      "remainingWall": 0,
+      "remainingDefenders": 477428,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 4,
+      "wave": 3,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:4:4",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 19
+        },
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 20
+        },
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 21
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 22
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 23
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 24
+        }
+      ],
+      "win": false,
+      "rounds": 7,
+      "remainingWall": 0,
+      "remainingDefenders": 477428,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 4,
+      "wave": 4,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:4:5",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 25
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 76
+        },
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 77
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 78
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 79
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 80
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 498731,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 4,
+      "wave": 5,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:4:6",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 81
+        },
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 82
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 83
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 84
+        },
+        {
+          "id": "1043",
+          "n": 50000,
+          "sourceRow": 85
+        },
+        {
+          "id": "1040",
+          "n": 150000,
+          "sourceRow": 86
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 448731,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 4,
+      "wave": 6,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:4:7",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 87
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 88
+        },
+        {
+          "id": "1042",
+          "n": 75000,
+          "sourceRow": 89
+        },
+        {
+          "id": "1043",
+          "n": 100000,
+          "sourceRow": 90
+        }
+      ],
+      "win": false,
+      "rounds": 7,
+      "remainingWall": 0,
+      "remainingDefenders": 302428,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 4,
+      "wave": 7,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:1",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1050",
+          "n": 250000,
+          "sourceRow": 26
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 27
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 28
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 29
+        },
+        {
+          "id": "1053",
+          "n": 150000,
+          "sourceRow": 30
+        },
+        {
+          "id": "1050",
+          "n": 250000,
+          "sourceRow": 31
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1393330,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 1,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:2",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1052",
+          "n": 150000,
+          "sourceRow": 32
+        },
+        {
+          "id": "1052",
+          "n": 150000,
+          "sourceRow": 33
+        },
+        {
+          "id": "1050",
+          "n": 300000,
+          "sourceRow": 34
+        },
+        {
+          "id": "1053",
+          "n": 180000,
+          "sourceRow": 35
+        },
+        {
+          "id": "1050",
+          "n": 300000,
+          "sourceRow": 36
+        },
+        {
+          "id": "1052",
+          "n": 160000,
+          "sourceRow": 37
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1226472,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 2,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:3",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1052",
+          "n": 200000,
+          "sourceRow": 38
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 39
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 40
+        },
+        {
+          "id": "1050",
+          "n": 250000,
+          "sourceRow": 41
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 42
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 43
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1436472,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 3,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:4",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1053",
+          "n": 150000,
+          "sourceRow": 44
+        },
+        {
+          "id": "1053",
+          "n": 150000,
+          "sourceRow": 45
+        },
+        {
+          "id": "1050",
+          "n": 250000,
+          "sourceRow": 46
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 47
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 48
+        },
+        {
+          "id": "1053",
+          "n": 150000,
+          "sourceRow": 49
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1198307,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 4,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:5",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1053",
+          "n": 150000,
+          "sourceRow": 50
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 51
+        },
+        {
+          "id": "1052",
+          "n": 200000,
+          "sourceRow": 52
+        },
+        {
+          "id": "1052",
+          "n": 160000,
+          "sourceRow": 53
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 54
+        },
+        {
+          "id": "1053",
+          "n": 150000,
+          "sourceRow": 55
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1158307,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 5,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:6",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 56
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 57
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 58
+        },
+        {
+          "id": "1053",
+          "n": 160000,
+          "sourceRow": 59
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 60
+        },
+        {
+          "id": "1052",
+          "n": 180000,
+          "sourceRow": 61
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1326472,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 6,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:7",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1052",
+          "n": 180000,
+          "sourceRow": 62
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 63
+        },
+        {
+          "id": "1052",
+          "n": 180000,
+          "sourceRow": 64
+        },
+        {
+          "id": "1050",
+          "n": 250000,
+          "sourceRow": 65
+        },
+        {
+          "id": "1052",
+          "n": 180000,
+          "sourceRow": 66
+        },
+        {
+          "id": "1052",
+          "n": 250000,
+          "sourceRow": 67
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1276472,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 7,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:8",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1050",
+          "n": 250000,
+          "sourceRow": 68
+        },
+        {
+          "id": "1050",
+          "n": 250000,
+          "sourceRow": 69
+        },
+        {
+          "id": "1053",
+          "n": 150000,
+          "sourceRow": 70
+        },
+        {
+          "id": "1053",
+          "n": 160000,
+          "sourceRow": 71
+        },
+        {
+          "id": "1052",
+          "n": 200000,
+          "sourceRow": 72
+        },
+        {
+          "id": "1052",
+          "n": 160000,
+          "sourceRow": 73
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 1163330,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 8,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    },
+    {
+      "id": "buzhou:5:9",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1053",
+          "n": 200000,
+          "sourceRow": 74
+        },
+        {
+          "id": "1053",
+          "n": 250000,
+          "sourceRow": 75
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 448307,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "floor": 5,
+      "wave": 9,
+      "origin": "SOURCE",
+      "entryGate": "NOT_PROVEN",
+      "independentFixture": true
+    }
+  ],
+  "sequential": [
+    {
+      "floor": 1,
+      "steps": [
+        {
+          "wave": 1,
+          "win": true,
+          "loss": 25567,
+          "rounds": 30
+        }
+      ],
+      "allWavesWon": true,
+      "receipt": false,
+      "limitation": "Carries count/MP only; fractional HP, hero fatigue and status not yet preserved; independent entry fixture, not legal progression."
+    },
+    {
+      "floor": 2,
+      "steps": [
+        {
+          "wave": 1,
+          "win": true,
+          "loss": 48283,
+          "rounds": 40
+        }
+      ],
+      "allWavesWon": true,
+      "receipt": false,
+      "limitation": "Carries count/MP only; fractional HP, hero fatigue and status not yet preserved; independent entry fixture, not legal progression."
+    },
+    {
+      "floor": 3,
+      "steps": [
+        {
+          "wave": 1,
+          "win": false,
+          "loss": 60000,
+          "rounds": 50
+        }
+      ],
+      "allWavesWon": false,
+      "receipt": false,
+      "limitation": "Carries count/MP only; fractional HP, hero fatigue and status not yet preserved; independent entry fixture, not legal progression."
+    },
+    {
+      "floor": 4,
+      "steps": [
+        {
+          "wave": 1,
+          "win": false,
+          "loss": 60000,
+          "rounds": 6
+        }
+      ],
+      "allWavesWon": false,
+      "receipt": false,
+      "limitation": "Carries count/MP only; fractional HP, hero fatigue and status not yet preserved; independent entry fixture, not legal progression."
+    },
+    {
+      "floor": 5,
+      "steps": [
+        {
+          "wave": 1,
+          "win": false,
+          "loss": 60000,
+          "rounds": 6
+        }
+      ],
+      "allWavesWon": false,
+      "receipt": false,
+      "limitation": "Carries count/MP only; fractional HP, hero fatigue and status not yet preserved; independent entry fixture, not legal progression."
+    }
+  ],
+  "bosses": [
+    {
+      "id": "boss:1",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1103"
+      ],
+      "sourceBossId": 1,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7232",
+          "resolved": true
+        },
+        {
+          "id": "7233",
+          "resolved": true
+        },
+        {
+          "id": "7234",
+          "resolved": true
+        },
+        {
+          "id": "7235",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:2",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1102"
+      ],
+      "sourceBossId": 2,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7232",
+          "resolved": true
+        },
+        {
+          "id": "7233",
+          "resolved": true
+        },
+        {
+          "id": "7234",
+          "resolved": true
+        },
+        {
+          "id": "7235",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:3",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1102"
+      ],
+      "sourceBossId": 3,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        },
+        {
+          "id": "9101",
+          "resolved": false
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:4",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1102"
+      ],
+      "sourceBossId": 4,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:5",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1103"
+      ],
+      "sourceBossId": 5,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:6",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 550000,
+          "sourceRow": 6
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 525834,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 6,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:7",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1043",
+          "n": 450000,
+          "sourceRow": 7
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 448704,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 7,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:8",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 8,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7244",
+          "resolved": true
+        },
+        {
+          "id": "7245",
+          "resolved": true
+        },
+        {
+          "id": "7246",
+          "resolved": true
+        },
+        {
+          "id": "7247",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:9",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 9,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7248",
+          "resolved": true
+        },
+        {
+          "id": "7249",
+          "resolved": true
+        },
+        {
+          "id": "7250",
+          "resolved": true
+        },
+        {
+          "id": "7251",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:10",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1073"
+      ],
+      "sourceBossId": 10,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7240",
+          "resolved": true
+        },
+        {
+          "id": "7241",
+          "resolved": true
+        },
+        {
+          "id": "7242",
+          "resolved": true
+        },
+        {
+          "id": "7243",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:11",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1043",
+          "n": 450000,
+          "sourceRow": 11
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 448646,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 11,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:12",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 550000,
+          "sourceRow": 12
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 526199,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 12,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:13",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 13,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7244",
+          "resolved": true
+        },
+        {
+          "id": "7245",
+          "resolved": true
+        },
+        {
+          "id": "7246",
+          "resolved": true
+        },
+        {
+          "id": "7247",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:14",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 14,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7248",
+          "resolved": true
+        },
+        {
+          "id": "7249",
+          "resolved": true
+        },
+        {
+          "id": "7250",
+          "resolved": true
+        },
+        {
+          "id": "7251",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:15",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1073"
+      ],
+      "sourceBossId": 15,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7240",
+          "resolved": true
+        },
+        {
+          "id": "7241",
+          "resolved": true
+        },
+        {
+          "id": "7242",
+          "resolved": true
+        },
+        {
+          "id": "7243",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:16",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1043",
+          "n": 450000,
+          "sourceRow": 16
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 448646,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 16,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:17",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 550000,
+          "sourceRow": 17
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 526199,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 17,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:18",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 18,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7244",
+          "resolved": true
+        },
+        {
+          "id": "7245",
+          "resolved": true
+        },
+        {
+          "id": "7246",
+          "resolved": true
+        },
+        {
+          "id": "7247",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:19",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 19,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7248",
+          "resolved": true
+        },
+        {
+          "id": "7249",
+          "resolved": true
+        },
+        {
+          "id": "7250",
+          "resolved": true
+        },
+        {
+          "id": "7251",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:20",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1073"
+      ],
+      "sourceBossId": 20,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7240",
+          "resolved": true
+        },
+        {
+          "id": "7241",
+          "resolved": true
+        },
+        {
+          "id": "7242",
+          "resolved": true
+        },
+        {
+          "id": "7243",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:21",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1043",
+          "n": 450000,
+          "sourceRow": 21
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 448646,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 21,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:22",
+      "wall": 0,
+      "defenders": [
+        {
+          "id": "1042",
+          "n": 550000,
+          "sourceRow": 22
+        }
+      ],
+      "win": false,
+      "rounds": 6,
+      "remainingWall": 0,
+      "remainingDefenders": 526199,
+      "attackerLoss": 60000,
+      "replay": true,
+      "loot": 0,
+      "sourceBossId": 22,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7236",
+          "resolved": true
+        },
+        {
+          "id": "7237",
+          "resolved": true
+        },
+        {
+          "id": "7238",
+          "resolved": true
+        },
+        {
+          "id": "7239",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false,
+      "status": "BASE_TROOP_SENSITIVITY_ONLY"
+    },
+    {
+      "id": "boss:23",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 23,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7244",
+          "resolved": true
+        },
+        {
+          "id": "7245",
+          "resolved": true
+        },
+        {
+          "id": "7246",
+          "resolved": true
+        },
+        {
+          "id": "7247",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:24",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1072"
+      ],
+      "sourceBossId": 24,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7248",
+          "resolved": true
+        },
+        {
+          "id": "7249",
+          "resolved": true
+        },
+        {
+          "id": "7250",
+          "resolved": true
+        },
+        {
+          "id": "7251",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    },
+    {
+      "id": "boss:25",
+      "status": "BASE_TROOP_SENSITIVITY_ONLY",
+      "unknown": [
+        "1073"
+      ],
+      "sourceBossId": 25,
+      "artifactRefs": [
+        {
+          "id": "8909",
+          "resolved": true
+        },
+        {
+          "id": "8906",
+          "resolved": true
+        },
+        {
+          "id": "5043",
+          "resolved": true
+        },
+        {
+          "id": "5101",
+          "resolved": true
+        }
+      ],
+      "equipmentRefs": [
+        {
+          "id": "7240",
+          "resolved": true
+        },
+        {
+          "id": "7241",
+          "resolved": true
+        },
+        {
+          "id": "7242",
+          "resolved": true
+        },
+        {
+          "id": "7243",
+          "resolved": true
+        }
+      ],
+      "fullEffectsApplied": false
+    }
+  ],
+  "sieges": [
+    {
+      "point": 10,
+      "name": "Ung Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:10",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1041",
+            "n": 380000,
+            "sourceRow": 61
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 62
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 63
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 64
+          },
+          {
+            "id": "1043",
+            "n": 260000,
+            "sourceRow": 65
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1780000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 11,
+      "name": "Bàn Long Lĩnh",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:11",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1041",
+            "n": 380000,
+            "sourceRow": 66
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 67
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 68
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 69
+          },
+          {
+            "id": "1043",
+            "n": 260000,
+            "sourceRow": 70
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1780000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 12,
+      "name": "Lương Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:12",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1041",
+            "n": 380000,
+            "sourceRow": 71
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 72
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 73
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 74
+          },
+          {
+            "id": "1043",
+            "n": 280000,
+            "sourceRow": 75
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1800000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 13,
+      "name": "Sùng Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:13",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 31
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 32
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 33
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 34
+          },
+          {
+            "id": "1033",
+            "n": 240000,
+            "sourceRow": 35
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 226067,
+        "remainingDefenders": 1760000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 14,
+      "name": "Duyện Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:14",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 36
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 37
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 38
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 39
+          },
+          {
+            "id": "1033",
+            "n": 240000,
+            "sourceRow": 40
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 226067,
+        "remainingDefenders": 1760000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 15,
+      "name": "Du Hồn Quan",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:15",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 41
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 42
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 43
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 44
+          },
+          {
+            "id": "1033",
+            "n": 260000,
+            "sourceRow": 45
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 226067,
+        "remainingDefenders": 1780000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 16,
+      "name": "Ký Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:16",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1040",
+            "n": 760000,
+            "sourceRow": 46
+          },
+          {
+            "id": "1041",
+            "n": 380000,
+            "sourceRow": 47
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 48
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 49
+          },
+          {
+            "id": "1043",
+            "n": 260000,
+            "sourceRow": 50
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 271304,
+        "remainingDefenders": 2160000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 17,
+      "name": "Thanh Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:17",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1041",
+            "n": 380000,
+            "sourceRow": 51
+          },
+          {
+            "id": "1041",
+            "n": 380000,
+            "sourceRow": 52
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 53
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 54
+          },
+          {
+            "id": "1043",
+            "n": 260000,
+            "sourceRow": 55
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1780000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 18,
+      "name": "Dự Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:18",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1041",
+            "n": 380000,
+            "sourceRow": 56
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 57
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 58
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 59
+          },
+          {
+            "id": "1043",
+            "n": 260000,
+            "sourceRow": 60
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1780000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 46,
+      "name": "Bắc Hải Quan",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:46",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 76
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 77
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 78
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 79
+          },
+          {
+            "id": "1043",
+            "n": 280000,
+            "sourceRow": 80
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 226067,
+        "remainingDefenders": 1800000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 47,
+      "name": "Trần Đường Quan",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:47",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 81
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 82
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 83
+          },
+          {
+            "id": "1042",
+            "n": 380000,
+            "sourceRow": 84
+          },
+          {
+            "id": "1043",
+            "n": 280000,
+            "sourceRow": 85
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 226067,
+        "remainingDefenders": 1800000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 48,
+      "name": "U Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:48",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1042",
+            "n": 400000,
+            "sourceRow": 86
+          },
+          {
+            "id": "1042",
+            "n": 400000,
+            "sourceRow": 87
+          },
+          {
+            "id": "1042",
+            "n": 400000,
+            "sourceRow": 88
+          },
+          {
+            "id": "1042",
+            "n": 400000,
+            "sourceRow": 89
+          },
+          {
+            "id": "1043",
+            "n": 280000,
+            "sourceRow": 90
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 226067,
+        "remainingDefenders": 1880000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 37,
+      "name": "Kinh Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:37",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1011",
+            "n": 340000,
+            "sourceRow": 1
+          },
+          {
+            "id": "1012",
+            "n": 340000,
+            "sourceRow": 2
+          },
+          {
+            "id": "1012",
+            "n": 340000,
+            "sourceRow": 3
+          },
+          {
+            "id": "1012",
+            "n": 360000,
+            "sourceRow": 4
+          },
+          {
+            "id": "1013",
+            "n": 160000,
+            "sourceRow": 5
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1540000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 38,
+      "name": "Hứa Châu Thành",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:38",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1011",
+            "n": 340000,
+            "sourceRow": 6
+          },
+          {
+            "id": "1012",
+            "n": 340000,
+            "sourceRow": 7
+          },
+          {
+            "id": "1012",
+            "n": 340000,
+            "sourceRow": 8
+          },
+          {
+            "id": "1012",
+            "n": 360000,
+            "sourceRow": 9
+          },
+          {
+            "id": "1013",
+            "n": 160000,
+            "sourceRow": 10
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1540000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 39,
+      "name": "Tây Hải Quan",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:39",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1011",
+            "n": 340000,
+            "sourceRow": 11
+          },
+          {
+            "id": "1012",
+            "n": 340000,
+            "sourceRow": 12
+          },
+          {
+            "id": "1012",
+            "n": 360000,
+            "sourceRow": 13
+          },
+          {
+            "id": "1012",
+            "n": 380000,
+            "sourceRow": 14
+          },
+          {
+            "id": "1013",
+            "n": 200000,
+            "sourceRow": 15
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1620000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 40,
+      "name": "Thủ Dương Quan",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:40",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1031",
+            "n": 360000,
+            "sourceRow": 16
+          },
+          {
+            "id": "1032",
+            "n": 360000,
+            "sourceRow": 17
+          },
+          {
+            "id": "1032",
+            "n": 360000,
+            "sourceRow": 18
+          },
+          {
+            "id": "1032",
+            "n": 360000,
+            "sourceRow": 19
+          },
+          {
+            "id": "1033",
+            "n": 200000,
+            "sourceRow": 20
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1640000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 41,
+      "name": "Kim Kê Quan",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:41",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1031",
+            "n": 360000,
+            "sourceRow": 21
+          },
+          {
+            "id": "1032",
+            "n": 360000,
+            "sourceRow": 22
+          },
+          {
+            "id": "1032",
+            "n": 360000,
+            "sourceRow": 23
+          },
+          {
+            "id": "1032",
+            "n": 360000,
+            "sourceRow": 24
+          },
+          {
+            "id": "1033",
+            "n": 200000,
+            "sourceRow": 25
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1640000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    },
+    {
+      "point": 42,
+      "name": "Nam Hải Quan",
+      "sourceRows": 5,
+      "firstWave": {
+        "id": "strongpoint:42",
+        "wall": 20,
+        "defenders": [
+          {
+            "id": "1031",
+            "n": 360000,
+            "sourceRow": 26
+          },
+          {
+            "id": "1032",
+            "n": 360000,
+            "sourceRow": 27
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 28
+          },
+          {
+            "id": "1032",
+            "n": 380000,
+            "sourceRow": 29
+          },
+          {
+            "id": "1033",
+            "n": 220000,
+            "sourceRow": 30
+          }
+        ],
+        "win": false,
+        "rounds": 6,
+        "remainingWall": 190556,
+        "remainingDefenders": 1700000,
+        "attackerLoss": 60000,
+        "replay": true,
+        "loot": 0
+      },
+      "remainingRows": [],
+      "fullSiege": false
+    }
+  ],
+  "checks": {
+    "waves": 19,
+    "sourceRows": 90,
+    "waveWins": 2,
+    "sourceWaveWins": 0,
+    "sequenceClears": 2,
+    "bosses": 25,
+    "bossWins": 0,
+    "sieges": 18,
+    "loot": 0
+  }
+}
