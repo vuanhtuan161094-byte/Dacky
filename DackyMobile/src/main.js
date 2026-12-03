@@ -476,6 +476,7 @@ document.body.addEventListener('submit', async event => {
     event.preventDefault();
     const data=Object.fromEntries(new FormData(form).entries());
     await perform('trade',{...data,amount:Number(data.amount)});
+  } else if(form.dataset.form==='satelliteTrain'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('trainSatellite',{...data,count:Number(data.count)});
   } else if(form.dataset.form==='redirectConvoy'){event.preventDefault();await perform('redirectConvoy',Object.fromEntries(new FormData(form).entries()));
   } else if(form.dataset.form==='convoy'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('dispatchConvoy',{...data,amount:Number(data.amount),count:Number(data.count)});
   } else if (form.dataset.form==='source-search') {

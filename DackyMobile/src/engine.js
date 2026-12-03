@@ -9,7 +9,7 @@ import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy} from './d06
 import {landMove,settleLandMoves,tickLandSupply,stageDefenseReturn} from './d06-land-moves.js';
 import {localClinicQuote,tickCityTreatment,cancelCityTreatment} from './d06-city-services.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
-import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings,normalizeSatellitePlots} from './d05-runtime.js';
+import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings,normalizeSatellitePlots,satelliteView,satelliteQueueCapacity} from './d05-runtime.js';
 import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
 import {mountMarchBonus} from './combat/gem-d04.js';
@@ -134,17 +134,20 @@ export function trainingAvailable(state){return trainingSites(state).some(b=>!tr
 export function allTrainingQueues(state){return [state.queues.training,...Object.values(state.queues.extraTraining||{})].filter(Boolean);}
 export function allConstructionQueues(state){return [{key:'construction',queue:state.queues.construction},...Object.entries(state.queues.extraConstruction||{}).map(([id,queue])=>({key:'extraConstruction:'+id,queue}))].filter(row=>row.queue);}
 export function constructionQueueCapacity(state,now=state.lastTickAt??0){return Math.max(1,Math.min(5,Math.max(d08Effect(state,'citadel','buildQueueCap'),Math.floor(itemBuff(state,'constructionQueueCapacity',now)||1))));}
-function constructionQueueSlot(state,now){
- const entries=allConstructionQueues(state),used=new Set(entries.map(row=>row.key)),capacity=constructionQueueCapacity(state,now);
- if(entries.length>=capacity)return null;
+export function constructionQueueSlot(state,now,cityId=null){
+ const entries=allConstructionQueues(state),city=cityId&&state.cities.find(c=>c.id===cityId&&!c.isCapital&&state.world.captures.includes(c.nodeId));
+ if(cityId&&!city)return null;
+ const capacity=city?satelliteQueueCapacity(state,city):constructionQueueCapacity(state,now);
+ if(entries.filter(row=>(row.queue.cityId||null)===cityId).length>=capacity)return null;
+ const used=new Set(entries.map(row=>row.key));
  if(!used.has('construction'))return {key:'construction'};
- for(let id=2;id<=capacity;id++)if(!used.has('extraConstruction:'+id))return {key:'extraConstruction:'+id,id:String(id)};
+ for(let i=1;i<=capacity;i++){const id=city?'local-'+cityId+'-'+i:String(i);if(!used.has('extraConstruction:'+id))return {key:'extraConstruction:'+id,id};}
  return null;
 }
 function setConstructionQueue(state,slot,queue){if(slot.id){state.queues.extraConstruction??={};state.queues.extraConstruction[slot.id]=queue;}else state.queues.construction=queue;}
 export function canDemolishPlot(state,id){
  const p=cityPlotRecord(state,id);if(!p)return false;
- if(allConstructionQueues(state).length)return false;
+ if(allConstructionQueues(state).some(({queue})=>!queue.cityId))return false;
  if(p.buildingId==='barracks'&&(p.primary?allTrainingQueues(state).length:trainingQueue(state,id)))return false;
  if(p.buildingId==='academy'&&state.queues.research)return false;
  if(state.queues.march)return false;
@@ -296,7 +299,7 @@ export function migrateSave(input, now = Date.now()) {
   }
   if(Object.keys(extraTraining).length)s.queues.extraTraining=extraTraining;
   const extraConstruction={};
-  for(const [id,raw] of Object.entries(rawQueues.extraConstruction||{}).slice(0,4)){
+  for(const [id,raw] of Object.entries(rawQueues.extraConstruction||{}).slice(0,400)){
     const job=safeQueue(raw);
     if(job&&(BUILDINGS.some(b=>b.id===job.buildingId)||WORLD_NODES.some(n=>n.id===job.cityId)))extraConstruction[String(id)]=job;
   }
@@ -333,7 +336,7 @@ export function migrateSave(input, now = Date.now()) {
   s.cities=rawCities.filter(city=>city&&typeof city==='object'&&(city.id==='capital'||validNodeIds.has(city.nodeId))&&!seenCities.has(city.id)&&(seenCities.add(city.id),true)).slice(0,76).map(city=>({
     id:city.id==='capital'?'capital':city.nodeId,nodeId:city.id==='capital'?null:city.nodeId,
     name:String(city.name||'Thành phụ').slice(0,30),level:clamp(Number(city.level)||1,1,30),
-    population:clamp(Number(city.population)||0,0,250000),resources:satelliteStock(city),morale:clamp(Number(city.morale??82),0,100),taxRate:clamp(Number(city.taxRate??20),0,50),isCapital:city.id==='capital',...(!city.isCapital&&city.id!=='capital'?{buildings:normalizeSatelliteBuildings(city.buildings),plots:normalizeSatellitePlots(city.plots),role:normalizedCityRole(city.role),laborRate:clamp(Number(city.laborRate??100),0,100),clinicLevel:clamp(Math.floor(Number(city.clinicLevel)||0),0,30),...(Number.isFinite(city.lostAt)?{lostAt:city.lostAt}:{}),army:Object.fromEntries(Object.entries(city.army||{}).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number.isSafeInteger(n)&&n>0))}:{})
+    population:clamp(Number(city.population)||0,0,250000),resources:satelliteStock(city),morale:clamp(Number(city.morale??82),0,100),taxRate:clamp(Number(city.taxRate??20),0,50),isCapital:city.id==='capital',...(!city.isCapital&&city.id!=='capital'?{buildings:normalizeSatelliteBuildings(city.buildings),plots:normalizeSatellitePlots(city.plots),role:normalizedCityRole(city.role),trainingJobs:Object.fromEntries(Object.entries(city.trainingJobs||{}).filter(([id,q])=>(id==='primary'||city.plots?.[id]?.buildingId==='barracks')&&q&&TROOPS.some(t=>t.id===q.troopId)&&Number.isSafeInteger(q.count)&&q.count>=1&&q.count<=500&&Number.isFinite(q.startAt)&&Number.isFinite(q.finishAt)&&q.finishAt>=q.startAt).map(([id,q])=>[id,safeQueue(q)])),laborRate:clamp(Number(city.laborRate??100),0,100),clinicLevel:clamp(Math.floor(Number(city.clinicLevel)||0),0,30),...(Number.isFinite(city.lostAt)?{lostAt:city.lostAt}:{}),army:Object.fromEntries(Object.entries(city.army||{}).filter(([id,n])=>TROOPS.some(t=>t.id===id)&&Number.isSafeInteger(n)&&n>0))}:{})
   }));
   if(!s.cities.some(city=>city.isCapital))s.cities.unshift({id:'capital',nodeId:null,name:s.profile.name,level:s.levels.citadel||1,population:s.population,isCapital:true});
   if(s.queues.construction?.cityId&&!s.cities.some(city=>city.id===s.queues.construction.cityId&&!city.isCapital))s.queues.construction=null;
@@ -753,6 +756,11 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   return {...q,siteId:site?.id||null,siteLevel:site?.level||0,durationMs,maxCount,ready:!reason,reason};
 }
 
+export function localTrainingQuote(s,cityId,troopId,count,now=s.lastTickAt){
+ const c=s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));if(!c)return null;
+ const view={...satelliteView(c,s),cityPrimarySites:{},queues:{training:c.trainingJobs?.primary||null,extraTraining:Object.fromEntries(Object.entries(c.trainingJobs||{}).filter(([id])=>id!=='primary'))},d08Runtime:{...s.d08Runtime,capitalRole:c.role||null}};
+ return quoteTrainingOrder(view,troopId,count,null,now);
+}
 function evaluateResearchRequirements(state, requirementText='') {
   const requirements=String(requirementText||'').split(/\s*[·,]\s*/).map(value=>value.trim()).filter(Boolean);
   const unmet=[],unknown=[],simulated=[];
@@ -1427,6 +1435,7 @@ export function advance(state, now = Date.now()) {
   completeQueue(next, 'training', now);
   for(const [id,q] of Object.entries(next.queues.extraTraining||{}))if(q.finishAt<=now){delete next.queues.extraTraining[id];next.army[q.troopId]=(next.army[q.troopId]||0)+q.count;next.stats.troopsTrained+=q.count;recordD07(next,'trainingCompleted',{at:q.finishAt,unitId:String(TROOPS.find(t=>t.id===q.troopId)?.mobileSourceId||''),count:q.count});note(next,'Binh doanh '+id.toUpperCase()+' hoàn thành '+q.count+' quân.');}
   if(next.queues.extraTraining&&!Object.keys(next.queues.extraTraining).length)delete next.queues.extraTraining;
+  for(const c of next.cities.filter(c=>!c.isCapital&&next.world.captures.includes(c.nodeId)))for(const [id,q] of Object.entries(c.trainingJobs||{}))if(q.finishAt<=now){delete c.trainingJobs[id];c.army[q.troopId]=(c.army[q.troopId]||0)+q.count;next.stats.troopsTrained+=q.count;recordD07(next,'trainingCompleted',{at:q.finishAt,unitId:String(TROOPS.find(t=>t.id===q.troopId)?.mobileSourceId||''),count:q.count});note(next,c.name+' · hoàn thành '+q.count+' quân dự bị.');}
   completeQueue(next, 'research', now);
   const craft=next.d08Runtime.blueprintCraft,job=craft?.job;
   if(job&&job.finishAt<=now&&next.items.length+job.count<=500){
@@ -1626,7 +1635,7 @@ function doActionCore(state, action, now) {
     case 'confirmOccupation':case 'cancelOccupation': {orderOccupation(s,action,now,TROOPS);break;}
     case 'redirectConvoy': {redirectConvoy(s,action,now,TROOPS);note(s,'Đã đổi tuyến vận tải');break;}
     case 'dispatchConvoy': {const id=dispatchConvoy(s,action,now,TROOPS);note(s,'Đã xuất đoàn vận tải '+id);break;}
-    case 'upgradeSatelliteClinic': {const q=localClinicQuote(s,action.cityId),slot=constructionQueueSlot(s,now),c=s.cities.find(x=>x.id===action.cityId);if(!q?.available||!slot||allConstructionQueues(s).some(({queue:j})=>j.cityId===c.id))throw Error('Chưa đủ điều kiện xây Hồi Xuân Đường thành phụ');for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;setConstructionQueue(s,slot,{cityId:c.id,satelliteClinic:true,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000});break;}
+    case 'upgradeSatelliteClinic': {const q=localClinicQuote(s,action.cityId),slot=constructionQueueSlot(s,now,action.cityId),c=s.cities.find(x=>x.id===action.cityId);if(!q?.available||!slot||allConstructionQueues(s).some(({queue:j})=>j.cityId===c.id&&j.satelliteClinic))throw Error('Chưa đủ điều kiện xây Hồi Xuân Đường thành phụ');for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;setConstructionQueue(s,slot,{cityId:c.id,satelliteClinic:true,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000});break;}
     case 'cancelSatelliteTreatment': {cancelCityTreatment(s,action.cityId,action.batchId,now);break;}
     case 'paySalary': {settleSalary(s,0);break;}
     case 'setNationalPolicy':case 'setCapitalRole': {setGovernance(s,action.type==='setNationalPolicy'?'nationalPolicy':'capitalRole',String(action.policyId),now);break;}
@@ -1641,7 +1650,7 @@ function doActionCore(state, action, now) {
       break;
     }
     case 'upgradeSatelliteBuilding': {
-      const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital),q=satelliteBuildingQuote(s,action.cityId,action.buildingId,action.plotId||null),slot=constructionQueueSlot(s,now);
+      const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital),q=satelliteBuildingQuote(s,action.cityId,action.buildingId,action.plotId||null),slot=constructionQueueSlot(s,now,action.cityId);
       if(!city||!q?.available||!slot)throw Error('Thành phụ thiếu điều kiện hoặc hàng đợi xây dựng');
       for(const [k,v] of Object.entries(q.cost))city.resources[k]-=v;
       for(const it of q.requiredItems)for(let i=0;i<it.count;i++){const n=s.items.indexOf(it.id);if(n<0)throw Error('Thiếu vật phẩm '+it.sourceId);s.items.splice(n,1);}
@@ -1650,11 +1659,11 @@ function doActionCore(state, action, now) {
       break;
     }
     case 'upgradeCity': {
-      const queueSlot=constructionQueueSlot(s,now);
+      const queueSlot=constructionQueueSlot(s,now,action.cityId==='capital'?null:action.cityId);
       if(!queueSlot)throw new Error('Đã dùng hết hàng đợi xây dựng đang hoạt động.');
       const city=(s.cities||[]).find(row=>row.id===action.cityId&&!row.isCapital);
       if(!city)throw new Error('Không tìm thấy thành phụ đã chiếm đóng.');
-      if(allConstructionQueues(s).some(({queue:q})=>q.cityId===city.id))throw new Error('Thành phụ này đã có lệnh nâng cấp đang chờ.');
+      if(allConstructionQueues(s).some(({queue:q})=>q.cityId===city.id&&!q.satelliteBuilding&&!q.satelliteClinic))throw new Error('Thành phụ này đã có lệnh nâng cấp đang chờ.');
       const quote=quoteCityUpgrade(s,city.id);
       if(quote.maxed)throw new Error('Thành phụ đã đạt cấp tối đa.');
       if(quote.locked)throw new Error(!s.world.captures.includes(city.nodeId)?'Cần sở hữu thành phụ':s.levels.citadel<quote.level?'Cần Tử Vi Thành cấp '+quote.level:'Chưa đủ điều kiện: '+quote.unmetRequirements.join(' · '));
@@ -1663,6 +1672,14 @@ function doActionCore(state, action, now) {
       const speed=(1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed',false));
       setConstructionQueue(s,queueSlot,{cityId:city.id,level:quote.level,cost:quote.cost,startAt:now,finishAt:now+quote.seconds*1000/speed});
       note(s,`Bắt đầu nâng ${city.name} lên thành phụ cấp ${quote.level}.`);
+      break;
+    }
+    case 'trainSatellite': {
+      const c=s.cities.find(c=>c.id===action.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId)),q=c&&localTrainingQuote(s,c.id,action.troopId,action.count,now);
+      if(!q?.ready)throw Error(q?.reason||'Thành phụ chưa đủ điều kiện luyện quân');
+      for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;c.population-=q.populationCost;
+      for(let i=0;i<(q.rareQty||0);i++){const idx=s.items.indexOf(q.rareItemId);if(idx<0)throw Error('Thiếu vật liệu 4713');s.items.splice(idx,1);}
+      (c.trainingJobs??={})[q.siteId]={troopId:action.troopId,count:q.count,cost:q.cost,populationReserved:q.populationCost,rareItemId:q.rareItemId,rareQty:q.rareQty,startAt:now,finishAt:now+q.durationMs};
       break;
     }
     case 'train': {

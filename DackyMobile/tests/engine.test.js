@@ -346,10 +346,11 @@ test('all mapped research follows Mobile meanings and preserves unknown runtime 
 
   const heal=(level)=>{
     const state=structuredClone(base);
-    state.resources.food=5000;state.resources.gold=5000;
-    state.wounded={'troop-01':100};state.levels.clinic=1;state.technologies['tech-14']=level;
+    for(const key of ['food','timber','stone','iron','gold'])state.resources[key]=5000;
+    const unit=TROOPS.find(t=>String(t.mobileSourceId)==='1000');assert.ok(unit);
+    state.wounded={[unit.id]:100};state.levels.clinic=1;state.technologies['tech-14']=level;
     const before=state.resources.food;
-    const result=doAction(state,{type:'heal'},now+1);
+    const result=doAction(state,{type:'heal'},now+1);assert.equal(result.d08Runtime.treatment.batches.filter(b=>b.status==='ADMITTED').reduce((n,b)=>n+b.count,0),100);
     return before-result.resources.food;
   };
   assert.equal(heal(10),heal(0),'immortal scouting must not discount troop healing');

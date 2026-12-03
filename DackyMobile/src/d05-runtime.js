@@ -29,11 +29,11 @@ export function d05TradeQuote(s,from,to,amount,now){
 export const cityResourceKeys=['food','timber','stone','iron','gold','jade'];
 export function satelliteStock(city){return Object.fromEntries(cityResourceKeys.map(k=>[k,Math.max(0,Number(city.resources?.[k])||0)]));}
 // Local economy uses completed D08 rows; no implicit buildings from captured NPCs.
-export const satelliteBuildingIds=['government','housing','market','granary','storehouse','altar','grove','mine','farm','foundryfield','lumber','quarry','foundry','caravan','stable','embassy'];
+export const satelliteBuildingIds=['government','housing','market','granary','storehouse','altar','grove','mine','farm','foundryfield','lumber','quarry','foundry','caravan','stable','embassy','barracks','training','workshop','skirmisher','watch','academy','manor','hostel','wall'];
 export function normalizeSatelliteBuildings(raw){
  return Object.fromEntries(satelliteBuildingIds.map(id=>[id,Math.max(0,Math.min(BUILDINGS.find(b=>b.id===id)?.maxLevel||30,Math.floor(Number(raw?.[id])||0)))]).filter(([,lv])=>lv>0));
 }
-export const satelliteRepeatable=['housing','market','granary','storehouse','foundry','farm','grove','mine','foundryfield'];
+export const satelliteRepeatable=['housing','market','granary','storehouse','foundry','farm','grove','mine','foundryfield','barracks','training','workshop'];
 const outerIds=['lumber','quarry','farm','grove','mine','foundryfield'];
 export function normalizeSatellitePlots(raw){
  return Object.fromEntries(Object.entries(raw||{}).filter(([id,p])=>/^p[1-9][0-9]?$/.test(id)&&satelliteRepeatable.includes(p?.buildingId)&&Number.isInteger(p.level)&&p.level>=1&&p.level<=(BUILDINGS.find(b=>b.id===p.buildingId)?.maxLevel||30)).slice(0,65));
@@ -42,8 +42,9 @@ export function satellitePlotSlots(city,id){
  const outer=outerIds.includes(id),all=[...Object.keys(city.buildings||{}),...Object.values(city.plots||{}).map(p=>p.buildingId),...(city.clinicLevel?['clinic']:[])],used=all.filter(x=>outerIds.includes(x)===outer).length;
  return Math.max(0,(outer?8+city.level-1:Math.min(28,8+Math.floor(city.level*2/3)))-used);
 }
+export function satelliteQueueCapacity(s,city){return Math.max(1,Math.min(5,d08Level('building','citadel',city.level)?.effects?.buildQueueCap||1));}
 export function nextSatellitePlot(city){for(let i=1;i<=65;i++)if(!city.plots?.['p'+i])return 'p'+i;return null;}
-function satelliteView(city,s){
+export function satelliteView(city,s){
  return {...s,levels:{...normalizeSatelliteBuildings(city.buildings),citadel:city.level,clinic:city.clinicLevel||0},cityPlots:normalizeSatellitePlots(city.plots),population:Math.max(0,Number(city.population)||0),morale:Math.max(0,Math.min(100,Number(city.morale??82))),resources:satelliteStock(city),gameplay:{...s.gameplay,laborRate:city.laborRate??100,taxRate:city.taxRate??20}};
 }
 export function satelliteBuildingQuote(s,cityId,id,plotId=null){
@@ -55,8 +56,10 @@ export function satelliteBuildingQuote(s,cityId,id,plotId=null){
  const req=row?d08Requirements(view,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
  const owned=s.world.captures.includes(city.nodeId),cost=row?.cost||{};
  const adjustedCost=buildingPolicyCost(s,cost,false);
- const pending=[s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.cityId===cityId);
- const landLocked=!current&&!satellitePlotSlots(city,id);if(landLocked)req.unmet.push('Không còn ô đất phù hợp');
+ const jobs=[s.queues.construction,...Object.values(s.queues.extraConstruction||{})].filter(q=>q?.cityId===cityId);
+ const pending=jobs.some(q=>q.satelliteBuilding===id&&(q.satellitePlot||null)===plotId||plotId&&q.satellitePlot===plotId)||jobs.length>=satelliteQueueCapacity(s,city);
+ const queuedNew=jobs.filter(q=>q.satelliteBuilding&&q.level===1&&outerIds.includes(q.satelliteBuilding)===outerIds.includes(id)).length;
+ const landLocked=!current&&id!=='wall'&&satellitePlotSlots(city,id)<=queuedNew;if(landLocked)req.unmet.push('Không còn ô đất phù hợp');
  const locked=!owned||!row||req.status==='LOCKED'||landLocked;
  return {level,cost:adjustedCost,seconds:row?.seconds||0,maxed:!row,locked,unmetRequirements:req.unmet,requiredItems:req.requiredItems,available:!locked&&!pending&&Object.entries(adjustedCost).every(([k,v])=>(city.resources[k]||0)>=v)};
 }
