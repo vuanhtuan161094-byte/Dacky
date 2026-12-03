@@ -55,7 +55,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    const up=save.gearEnhancements?.[id],local=row.local;
    // Mount enhancement/stars affect movement only, not personal attributes.
    const scale=row.slot==='Ngựa'?1:1+clamp(Math.floor(Number(up?.rank)||0),0,local.enhancementCap)*D04_ENHANCEMENT.baseStatBonusPerLevel+clamp(Math.floor(Number(up?.stars)||0),0,local.starCap)*D04_STARS.baseStatBonusPerStar;
-   for(const stat of row.sourceStats??[]){const key=targets[stat.target];if(key&&stat.unit==='flat'&&Number.isFinite(stat.value))out[key]+=stat.value*scale+stat.value*gemItemBonus(effects,id,key);}
+   for(const stat of row.sourceStats??[]){const key=targets[stat.target];if(key&&stat.unit==='flat'&&Number.isFinite(stat.value))out[key]+=Math.round(stat.value*scale+stat.value*gemItemBonus(effects,id,key));}
   }
   return out;
  }

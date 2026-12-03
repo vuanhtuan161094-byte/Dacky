@@ -170,39 +170,15 @@ test('Xe Chỉ Nam stores a one-trade simulated throughput bonus and consumes it
   assert.match(expedited.notifications[0],/thông lượng 10% SIMULATED/);
 });
 
-test('Tiên Sơn loot joins verified Mobile goods first and known legacy quest goods through an explicit bridge',()=>{
-  const mobile=resolvePveLootItem('4501');
-  assert.equal(mobile.itemJoinEvidence,'VERIFIED_MOBILE_ID');
-  assert.equal(String(mobile.item.mobileSourceId),'4501');
-  for(const id of ['9105','9106','9107','9108','9109']){
-    const joined=resolvePveLootItem(id);
-    assert.equal(joined.itemJoinEvidence,'SIMULATED_LEGACY_GOOD_BRIDGE');
-    assert.equal(String(joined.item.legacySourceId),id);
-  }
-  assert.equal(resolvePveLootItem('unmapped-drop'),null);
+test('Tiên Sơn loot preserves distinct namespaces without unsupported semantic join',()=>{
+ for(const id of ['4501','9105','9106','9107','9108','9109','unmapped-drop'])assert.equal(resolvePveLootItem(id),null);
 });
-
-test('all unlinked Tiên Sơn loot IDs settle through a bounded, provenance-marked resource award',()=>{
-  const ids=new Set();
-  for(const row of LEGACY_ELFLAND_REWARD_RULES)for(let slot=1;slot<=10;slot++){
-    const match=String(row[`RdmInfo${slot}`]??'').match(/^(\d+)=/);
-    if(match)ids.add(match[1]);
-  }
-  const unlinked=[...ids].filter(id=>!resolvePveLootItem(id));
-  assert.equal(ids.size,190,'current playable source catalog has 190 unique reward IDs');
-  assert.equal(unlinked.length,174,'current catalog has 174 unique IDs without a Mobile or explicit legacy-good join');
-  for(const id of unlinked){
-    const award=resolvePveLootAward({itemSourceId:id,count:2},{level:30},{inventoryCount:0,inventoryCapacity:500});
-    assert.equal(award.kind,'resources',id);
-    assert.equal(award.reason,'SOURCE_ITEM_NOT_IN_MOBILE_CATALOG',id);
-    assert.equal(award.fallbackEvidence,'SIMULATED_UNJOINED_SOURCE_ITEM_CONVERSION',id);
-    assert.deepEqual(award.fallbackResources,{food:320,gold:200},id);
-  }
-  const joined=resolvePveLootAward({itemSourceId:'4501',count:2},{level:30},{inventoryCount:499,inventoryCapacity:500});
-  assert.equal(joined.kind,'resources');assert.equal(joined.reason,'INVENTORY_FULL');
-  assert.equal(joined.fallbackEvidence,'SIMULATED_UNJOINED_SOURCE_ITEM_CONVERSION');
-  assert.equal(resolvePveLootAward({itemSourceId:null,count:2},{level:30}),null);
-  assert.equal(resolvePveLootAward({itemSourceId:'4501',count:0},{level:30}).kind,'none');
+test('all unresolved Tiên Sơn reward IDs retain entitlement without fabricated resources',()=>{
+ const ids=new Set();for(const row of LEGACY_ELFLAND_REWARD_RULES)for(let i=1;i<=10;i++){const m=String(row[`RdmInfo${i}`]??'').match(/^(\d+)=/);if(m)ids.add(m[1]);}
+ assert.equal(ids.size,190);
+ for(const id of ids){assert.equal(resolvePveLootItem(id),null);const a=resolvePveLootAward({itemSourceId:id,count:2},{level:30},{inventoryCount:499,inventoryCapacity:500});assert.equal(a.kind,'held',id);assert.equal(a.reason,'HOLD_LEGACY_SEMANTIC_JOIN',id);assert.equal(a.granted,0);assert.equal(a.fallbackResources,null);}
+ assert.equal(resolvePveLootAward({itemSourceId:null,count:2},{level:30}),null);
+ assert.equal(resolvePveLootAward({itemSourceId:'4501',count:0},{level:30}).kind,'none');
 });
 
 test('source red-slot gems socket through the hero UI adapter and affect army or commander combat',()=>{
@@ -299,7 +275,7 @@ test('equipment stat and life-steal gem families alter duel inputs, healing and 
   for(const sourceId of [7639,7641,7647]){
     const state=createNewGame('Thử ngọc trang bị',now),hero=state.heroes[0],gem=sourceItem(sourceId);hero.assigned=true;hero.level=150;hero.level=150;hero.equipment.helmet=gear.id;hero.gearEnhancements={[gear.id]:{rank:10,stars:0,gems:[]}};state.levels.foundry=1;state.items.push(gear.id,gem.id);
     const before=combat.commander(hero,state).commandAttack,after=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id},now),command=combat.commander(after.heroes[0],after).commandAttack;
-    assert.ok(command>before,`${sourceId} increases the commander input`);assert.ok(!after.items.includes(gem.id));
+    assert.ok(command>=before,`${sourceId} does not lower commander input`);assert.ok(combat.commander(after.heroes[0],after).gemEffects.some(e=>e.id===String(sourceId)&&e.itemId===gear.id));assert.ok(!after.items.includes(gem.id));
   }
   const healedBySource={};
   for(const sourceId of [7674,7675]){

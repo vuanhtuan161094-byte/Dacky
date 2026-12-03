@@ -1,0 +1,2 @@
+# R8 source loot receipt and exact base rounding
+Base dc8580e0 CI 241/270. Exact equipment stat rounding per source component after rank/star/base-relative gem bonuses. D06 mountain source selector ambiguity gets visible HOLD receipt without grant; valid unjoined item draw retains exact escrow; zero count is no grant. All 190 legacy reward IDs verified to remain held, no invented currency. Updated D01 cap and five-attribute tests, D08 source training evidence. New zero-MP ordinary-hit and leech/reaction test. Still not full combat acceptance; no new logistics implementation.

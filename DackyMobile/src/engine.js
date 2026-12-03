@@ -937,8 +937,8 @@ function finishProductMarch(state,now,commands=null){
     // Source-rule Tiên Sơn floors have one item reward path. The combat module's
     // generic 30% gear roll remains available for encounters without a source
     // rule, but must not stack with this floor's interpreted source candidate.
-    if(node.lootRuleCandidates?.length&&report?.itemDrop){
-      if(result.state.items.at(-1)===report.itemDrop)result.state.items.pop();
+    if(node.lootRuleCandidates?.length&&report){
+      if(report.itemDrop&&result.state.items.at(-1)===report.itemDrop)result.state.items.pop();
       report.itemDrop=null;
       report.genericItemDropSuppressed='SOURCE_FLOOR_RULE';
     }
@@ -949,8 +949,8 @@ function finishProductMarch(state,now,commands=null){
       if(award?.kind==='item'&&!d08Item(award.item.mobileSourceId)?.hold)for(let i=0;i<award.granted;i++)result.state.items.push(award.item.id);
       // D08 holds unmatched item IDs: no invented fallback currency.
       if(award?.kind==='held'){const r=result.state.d08Runtime??={};(r.lootEscrow??=[]).push({battleId:q.battleId,nodeId:node.id,...drop});}
-      if(report)report.sourceLoot={...drop,itemId:award?.item?.id??null,itemJoinEvidence:award?.join?.itemJoinEvidence??'UNLINKED_SIMULATED_FALLBACK',granted:award?.granted??0,skippedReason:award?.reason??null,fallbackResources:award?.fallbackResources??null,fallbackEvidence:award?.fallbackEvidence??null};
-    }
+      if(report)report.sourceLoot={...drop,itemId:award?.item?.id??null,itemJoinEvidence:award?.join?.itemJoinEvidence??(award?.kind==='held'?'HOLD_LEGACY_SEMANTIC_JOIN':'NO_ELIGIBLE_DROP'),granted:award?.granted??0,skippedReason:award?.reason??null,fallbackResources:award?.fallbackResources??null,fallbackEvidence:award?.fallbackEvidence??null};
+    }else if(report&&node.lootRuleCandidates?.length)report.sourceLoot={evidence:'HOLD_LEGACY_SELECTOR',granted:0,skippedReason:'UNVERIFIED_OR_AMBIGUOUS_SELECTOR',itemId:null,fallbackResources:null};
   }
   // Legacy route bonuses have no D08 reward entitlement; keep route in report, no invented grant.
   if(q?.sourceRoute&&result.state.reports[0])result.state.reports[0].sourceRoute={name:q.sourceRoute,evidence:'HOLD_UNVERIFIED_REWARD'};

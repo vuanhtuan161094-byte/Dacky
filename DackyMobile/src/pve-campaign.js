@@ -52,7 +52,7 @@ export function rollPveLoot(node,seed=1,dropBonus=0){
 
 export function resolvePveLootItem(sourceItemId){return null;/* Legacy and Mobile numeric namespaces alone do not establish semantic identity. */}
 export function resolvePveLootAward(drop,node,{inventoryCount=0,inventoryCapacity=500}={}){
- if(!drop?.itemSourceId)return null;return {kind:'held',item:null,join:null,granted:0,reason:'HOLD_LEGACY_SEMANTIC_JOIN',fallbackResources:null,fallbackEvidence:null};
+ if(!drop?.itemSourceId)return null;if(!Number.isSafeInteger(drop.count)||drop.count<=0)return {kind:'none',granted:0};return {kind:'held',item:null,join:null,granted:0,reason:'HOLD_LEGACY_SEMANTIC_JOIN',fallbackResources:null,fallbackEvidence:null};
 }
 function localFormation(rows){return rows.map(x=>({unitId:legacyId(x.unitId),count:x.count,commander:x.npcKey,heroLevel:x.heroLevel}));}
 export function d06BuzhouWave(floor,index){const row=D06_BUZHOU_WAVES.filter(x=>x.floor===floor)[index];return row?{...row,formation:row.defenders.map((x,i)=>({unitId:legacyId(x.id),count:x.n,commander:'d06-buzhou:'+floor+':'+row.wave+':'+i,sourceRowIndex:x.sourceRow}))}:null;}

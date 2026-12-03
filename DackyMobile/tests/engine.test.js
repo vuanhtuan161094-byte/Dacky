@@ -451,7 +451,7 @@ test('immortal affinity advances through training and PvE and elemental bonds re
   maxed=doAction(maxed,{type:'trainHero',heroId:'hero-01'},now+3);
   assert.equal(maxed.heroes[0].level,150);
   assert.equal(maxed.heroes[0].affinity,100);
-  assert.throws(()=>doAction(maxed,{type:'trainHero',heroId:'hero-01'},now+4),/linh căn tối đa/);
+  maxed.heroes[0].level=300;assert.throws(()=>doAction(maxed,{type:'trainHero',heroId:'hero-01'},now+4),/linh căn tối đa/);
 });
 
 test('active immortal skills cast by round and apply damage, protection and healing', () => {
