@@ -32,6 +32,13 @@ export function d08Requirements(state,row,current,items){
 export function normalizeD08State(s){
  const x=s.d08Runtime&&typeof s.d08Runtime==='object'?s.d08Runtime:{};
  x.receipts=x.receipts&&typeof x.receipts==='object'&&!Array.isArray(x.receipts)?x.receipts:{};
+ const craft=x.blueprintCraft;
+ if(craft&&typeof craft==='object'){
+  const job=craft.job;
+  craft.day=Number.isSafeInteger(craft.day)?craft.day:-1;
+  craft.used=Math.max(0,Math.min(3,Math.floor(Number(craft.used)||0)));
+  if(job&&(!Number.isSafeInteger(job.count)||job.count<1||job.count>3||typeof job.itemId!=='string'||!Number.isFinite(job.startAt)||!Number.isFinite(job.finishAt)||job.finishAt<job.startAt))delete craft.job;
+ }else delete x.blueprintCraft;
  x.settledAt=Math.max(Number(x.settledAt)||0,Number(s.lastTickAt)||0);
  s.lastTickAt=x.settledAt;s.d08Runtime=x;return s;
 }

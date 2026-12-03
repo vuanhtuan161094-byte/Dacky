@@ -10,7 +10,7 @@ export function capitalStorage(s,key='gold'){
 }
 export function capitalIndustry(s){
  const defs=[['farm','foodPerHour','food'],['grove','timberPerHour','timber'],['lumber','timberPerHour','timber'],['mine','stonePerHour','stone'],['quarry','stonePerHour','stone'],['foundryfield','ironPerHour','iron'],['foundry','ironPerHour','iron'],['market','goldPerHour','gold']];
- const demand=defs.reduce((n,[id])=>n+d08Effect(s,id,'laborDemand'),0),available=Math.floor(Math.max(0,s.population)*.6);
+ const demand=defs.reduce((n,[id])=>n+d08Effect(s,id,'laborDemand'),0),available=Math.floor(Math.max(0,s.population)*.6*Math.max(0,Math.min(100,Number(s.gameplay?.laborRate??100)))/100);
  const ratio=demand?Math.min(1,available/demand):1,industry=.25+.75*ratio,morale=.6+.4*Math.max(0,Math.min(100,s.morale))/100;
  const out={food:0,timber:0,stone:0,iron:0,gold:0,jade:d08Effect(s,'altar','jadePerHour')};
  for(const [id,key,resource] of defs)out[resource]+=d08Effect(s,id,key)*industry*morale;

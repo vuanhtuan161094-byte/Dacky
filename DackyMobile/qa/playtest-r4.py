@@ -310,31 +310,31 @@ def run_p2():
         def repair():
             hero_tab(p,'gear')
             old=state(p)['resources']['gold']
-            action(p,'repairGear',lambda s:s['heroes'][0]['combatDurability']['item-01']==100)
+            action(p,'repairGear',lambda s:s['heroes'][0]['combatDurability'][meta['gear']]==100)
             assert state(p)['resources']['gold']<old
             assert p.locator('[data-action="repairGear"]').first.is_disabled()
         def enhance():
             hero_tab(p,'gear')
             old=state(p)['resources']['gold']
-            tracked(p,'enhanceGear','[data-item="item-01"]')
+            tracked(p,'enhanceGear','[data-item="'+meta['gear']+'"]')
             assert state(p)['resources']['gold']<old
-            assert 'item-01' in hero()['gearEnhancements']
+            assert meta['gear'] in hero()['gearEnhancements']
         def star():
             hero_tab(p,'gear')
             old=state(p)['items'].count('mobile-good-95601')
-            action(p,'starUpGear',lambda s:s['heroes'][0]['gearEnhancements']['item-01']['stars']==1,'[data-item="item-01"]')
+            action(p,'starUpGear',lambda s:s['heroes'][0]['gearEnhancements'][meta['gear']]['stars']==1,'[data-item="'+meta['gear']+'"]')
             assert state(p)['items'].count('mobile-good-95601')==old-1
         def socket():
             hero_tab(p,'gear')
-            select=p.locator('[data-gem-select="'+hero()['id']+':item-01"]')
+            select=p.locator('[data-gem-select="'+hero()['id']+':'+meta['gear']+'"]')
             select.select_option(meta['gem'])
             old=state(p)['items'].count(meta['gem'])
-            action(p,'socketGearGem',lambda s:s['items'].count(meta['gem'])<old,'[data-item="item-01"]')
+            action(p,'socketGearGem',lambda s:s['items'].count(meta['gem'])<old,'[data-item="'+meta['gear']+'"]')
             # Failure consumes gem per documented rule; retry with spare gem to prove success.
-            if meta['gem'] not in hero()['gearEnhancements']['item-01'].get('gems',[]):
-                p.locator('[data-gem-select="'+hero()['id']+':item-01"]').select_option(meta['gem'])
-                tracked(p,'socketGearGem','[data-item="item-01"]')
-            assert meta['gem'] in hero()['gearEnhancements']['item-01']['gems']
+            if meta['gem'] not in hero()['gearEnhancements'][meta['gear']].get('gems',[]):
+                p.locator('[data-gem-select="'+hero()['id']+':'+meta['gear']+'"]').select_option(meta['gem'])
+                tracked(p,'socketGearGem','[data-item="'+meta['gear']+'"]')
+            assert meta['gem'] in hero()['gearEnhancements'][meta['gear']]['gems']
         def rebirth():
             hero_tab(p,'growth')
             gold=state(p)['resources']['gold'];root=hero().get('rootBonus',0)
