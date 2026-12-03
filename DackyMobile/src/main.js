@@ -363,6 +363,8 @@ document.body.addEventListener('click', async event => {
     case 'guildDonate':return perform(action,{amount:document.querySelector('#guild-donate')?.value});
     case 'bless':case 'sacrifice':case 'settlePopulation':case 'officialPromote':case 'worldChat':case 'disciplineLabor':case 'relieveLabor':case 'collectLaborTaxes':case 'leaveMountain':return perform(action,{});
     case 'strategicCast':return perform(action,{heroId:document.querySelector('#spell-hero')?.value,spellId:Number(document.querySelector('#spell-id')?.value),nodeId:document.querySelector('#spell-target')?.value});
+    case 'buyEarnedItem': return perform(action,{sourceId:button.dataset.sourceId});
+    case 'earnedItemPage':uiState.earnedItemPage=Number(button.dataset.page)||0;renderCurrent();return;
     case 'buyXu': return perform(action,{skuId:button.dataset.sku});
     case 'combineGemD04': return perform(action,{recipeId:button.dataset.recipe});
     case 'claimD07Task': case 'claimD07Cycle': return perform(action,{questId:button.dataset.quest});

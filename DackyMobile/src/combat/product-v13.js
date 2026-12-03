@@ -72,7 +72,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    if(expectedExtra)out.attack*=1+Math.min(.5,expectedExtra);
    if(dodge){const reduction=Math.min(.35,dodge);for(const key of ['defense','resistance'])out[key]=(100+out[key])/(1-reduction)-100;}
   }
-  const t=identity.talent;out[t.stat]=Math.round(out[t.stat]*(1+t.perRank*clamp(save.talentRank??1,1,5)));
+  const t=identity.talent;if(Number.isFinite(out[t.stat]))out[t.stat]=out[t.stat]*(1+t.perRank*clamp(save.talentRank??1,1,5));
   for(const k of ['maxHp','maxMana'])out[k]=Math.max(k==='maxHp'?1:0,Math.round(out[k]));
   return out;
  }
@@ -138,7 +138,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    ],siege,policy:{...PRODUCT_POLICY},...(eventEffects?{eventEffects}:{})
   }};
  }
- function credit(s,reward){const cap=storageCapacity(s);if(!Number.isFinite(cap)||cap<0)throw Error('INVALID_CAPACITY');const granted={};for(const [k,v] of Object.entries(reward)){if(!Object.hasOwn(s.resources,k)||!Number.isFinite(v)||v<0)continue;const before=s.resources[k];s.resources[k]=Math.min(k==='jade'?99999:cap,before+v);granted[k]=s.resources[k]-before}return granted;}
+ function credit(s,reward){const cap=storageCapacity(s);if(!Number.isFinite(cap)||cap<0)throw Error('INVALID_CAPACITY');const granted={};for(const [k,v] of Object.entries(reward)){if(!Object.hasOwn(s.resources,k)||!Number.isFinite(v)||v<0)continue;const before=s.resources[k];s.resources[k]=Math.min(Math.max(before,k==='jade'?99999:cap),before+v);granted[k]=s.resources[k]-before}return granted;}
  function report(s,entry,now){s.reports.unshift({id:s.nextReportId++,at:now,...entry});s.reports=s.reports.slice(0,100);}
  function note(s,message){s.notifications=[message,...(s.notifications??[])].slice(0,12);}
  function xp(h,amount){if(h.level>=HERO_RULES.levelCap)return;h.xp=(h.xp??0)+amount;while(h.level<HERO_RULES.levelCap&&h.xp>=experienceForLevel(h.level)){h.xp-=experienceForLevel(h.level);h.level++;recordHeroLevel(h);if(h.level%4===0)h.skillLevel=Math.min(10,(h.skillLevel??1)+1)}if(h.level>=HERO_RULES.levelCap)h.xp=0;}
@@ -163,7 +163,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    }else if (node.pveEncounter) {
      s.world.pveWins = {...s.world.pveWins, [node.id]: true};
      if(node.buzhouFloor)s.world.buzhouFloor=Math.max(s.world.buzhouFloor??0,node.buzhouFloor);
-   } else if(node.kind==='Danh thành'){if(!s.world.captures.includes(node.id)){s.world.captures.push(node.id);if(s.gameplay)s.gameplay.actions.capture=(s.gameplay.actions.capture??0)+1;s.stats.citiesCaptured++;chapter.citiesCaptured++;s.world.treaties=s.world.treaties.filter(id=>id!==node.id);if(!s.cities.some(c=>c.nodeId===node.id)){const city={id:node.id,nodeId:node.id,name:node.name,level:1,population:70+node.chapter*8,isCapital:false};s.cities.push(city);s.population=Math.min(250000,s.population+city.population);}}}
+   } else if(node.kind==='Danh thành'){if(!s.world.captures.includes(node.id)){s.world.captures.push(node.id);if(s.gameplay)s.gameplay.actions.capture=(s.gameplay.actions.capture??0)+1;s.stats.citiesCaptured++;chapter.citiesCaptured++;s.world.treaties=s.world.treaties.filter(id=>id!==node.id);if(!s.cities.some(c=>c.nodeId===node.id)){const city={id:node.id,nodeId:node.id,name:node.name,level:1,population:70+node.chapter*8,isCapital:false};s.cities.push(city);city.resources={food:0,timber:0,stone:0,iron:0,gold:0,jade:0};city.population=0;city.morale=82;city.taxRate=20;}}}
    else {if(s.gameplay&&node.kind==='Dã địa')s.gameplay.fieldRank=Math.max(s.gameplay.fieldRank??0,node.level??1);chapter.fieldWins++;s.world.storyStage=Math.max(s.world.storyStage,node.chapter*3);}
    if(node.isBoss&&!s.world.campaignComplete){s.world.campaignComplete=true;s.stats.bossesDefeated++;s.world.storyStage=24;s.fame+=1000;for(const [k,v] of Object.entries({food:12000,timber:10000,stone:8000,iron:6000,gold:12000,jade:24}))reward[k]=(reward[k]??0)+v;}
    settleTerritory(s,q,node,true,now);

@@ -1,0 +1,2 @@
+# R3 A
+Separate satellite stock, local base production, growth and tax, local D08 citadel upgrade costs. No new capital population credit on capture. D07 active HUD and settlement receipts; earned-item catalog gated to implemented consumer categories, shared quota; rare training exact batches; remove unverified Buzhou route bonus; preserve overflow and gem fractions. Legacy quest claim hold retained; city plots/governors/transport, remaining consumers and verification open.
