@@ -163,7 +163,7 @@ with sync_playwright() as pw:
             capture(page, name + '-roster-trained')
 
             page.locator('#primary-nav [data-view="world"]').click()
-            page.locator('.map-node[data-node="node-015"]').click(timeout=20000)
+            page.locator('[data-map-search]').select_option('node-015')
             selected_troop = page.locator('#march-unit').input_value()
             max_count = int(page.locator('#march-count').get_attribute('max'))
             page.locator('#march-count').fill(str(max_count))
@@ -176,7 +176,7 @@ with sync_playwright() as pw:
                 attempts += 1
                 page.locator('#primary-nav [data-view="world"]').click()
                 next_node = 'node-014' if attempts == 1 else 'node-013'
-                page.locator('.map-node[data-node="' + next_node + '"]').click(timeout=20000)
+                page.locator('[data-map-search]').select_option(next_node)
                 page.locator('#march-unit').select_option(selected_troop)
                 available = page.locator('#march-count').get_attribute('max')
                 page.locator('#march-count').fill(available)

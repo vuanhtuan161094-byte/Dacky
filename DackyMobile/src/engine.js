@@ -787,6 +787,11 @@ function evaluateResearchRequirements(state, requirementText='') {
   return {met:unmet.length===0,status:unmet.length?'LOCKED':unknown.length?'PARTIAL_UNKNOWN':simulated.length?'SIMULATED':requirements.length?'SATISFIED':'UNKNOWN',unmet,unknown,simulated};
 }
 
+export function localResearchQuote(s,cityId,techId){
+ const c=s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));if(!c)return null;
+ const view={...satelliteView(c,s),d08Runtime:{...s.d08Runtime,capitalRole:c.role||null}},q=quoteResearch(view,techId);if(!q)return null;
+ return {...q,available:!s.queues.research&&!q.maxed&&q.requirementSatisfied&&(view.levels.academy||0)>0&&canAfford(view,q.cost),durationMs:q.seconds*1000/((1+d08Effect(view,'academy','researchSpeedPct')/100)*(1+governanceEffect(view,'researchSpeed')))};
+}
 export function quoteResearch(state, techId) {
  const t=TECHNOLOGIES.find(x=>x.id===techId);if(!t)return null;
  const current=state.technologies[t.id]||0,level=current+1,row=d08Level('technology',t.id,level);
@@ -1055,6 +1060,8 @@ function completeQueue(state, key, now, extraConstructionId=null) {
     recordD07(state,'trainingCompleted',{at:q.finishAt,unitId:String(TROOPS.find(t=>t.id===q.troopId)?.mobileSourceId||''),count:q.count});
     note(state, `Đã huấn luyện ${q.count} ${TROOPS.find(t => t.id === q.troopId)?.name || 'quân sĩ'}.`);
   } else if (queueKind === 'research') {
+    if(q.cityId&&!state.cities.some(c=>c.id===q.cityId&&state.world.captures.includes(c.nodeId)))return;
+    if((state.technologies[q.techId]||0)+1!==q.level)return;
     state.technologies[q.techId]++;
     note(state, `Khoa kỹ ${TECHNOLOGIES.find(t => t.id === q.techId)?.name || ''} tăng lên cấp ${state.technologies[q.techId]}.`);
   } else if (queueKind === 'march') {
@@ -2125,6 +2132,13 @@ function doActionCore(state, action, now) {
       note(s, `Đã sử dụng ${item.name}.`);
       break;
     }
+    case 'researchSatellite': {
+      const c=s.cities.find(c=>c.id===action.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId)),q=c&&localResearchQuote(s,c.id,action.techId);
+      if(!q?.available)throw Error('Thành phụ thiếu điều kiện, tài nguyên hoặc khoa kỹ đang nghiên cứu');
+      for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;
+      for(const item of q.requiredItems)for(let i=0;i<item.count;i++){const idx=s.items.indexOf(item.id);if(idx<0)throw Error('Thiếu vật phẩm '+item.sourceId);s.items.splice(idx,1);}
+      s.queues.research={cityId:c.id,techId:action.techId,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.durationMs};note(s,c.name+' · bắt đầu nghiên cứu khoa kỹ');break;
+    }
     case 'research': {
       if (s.queues.research) throw new Error('Học viện đang nghiên cứu khoa kỹ.');
       const t = TECHNOLOGIES.find(x => x.id === action.techId);
@@ -2136,6 +2150,7 @@ function doActionCore(state, action, now) {
       if(quote.maxed)throw Error('Khoa kỹ đã tối đa theo D08');
       const cost=quote.cost;
       debit(s, cost);
+      for(const item of quote.requiredItems)for(let i=0;i<item.count;i++){const idx=s.items.indexOf(item.id);if(idx<0)throw Error('Thiếu vật phẩm '+item.sourceId);s.items.splice(idx,1);}
       const speed = (1 + d08Effect(s,'academy','researchSpeedPct')/100)*(1+governanceEffect(s,'researchSpeed'));
       s.queues.research = { techId: t.id, level, cost, startAt: now, finishAt: now + quote.seconds * 1000 / speed };
       note(s, `Học viện bắt đầu nghiên cứu ${t.name}.`);

@@ -379,7 +379,7 @@ test('all mapped research follows Mobile meanings and preserves unknown runtime 
   };
   assert.ok(construction(10)<construction(0));
   const researchSpeed=(level)=>{
-    const state=structuredClone(base);state.levels.academy=1;state.technologies['tech-08']=level;
+    const state=structuredClone(base);state.levels.academy=1;state.levels.government=1;state.technologies['tech-08']=level;
     return doAction(state,{type:'research',techId:'tech-05'},now+1).queues.research.finishAt;
   };
   assert.equal(researchSpeed(10),researchSpeed(0),'architecture research must not grant an unsupported academy speed bonus');

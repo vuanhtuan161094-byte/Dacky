@@ -12,7 +12,7 @@ s.gameplay.official=16;s.fame=28900;s.population=10000;s.world.storyStage=24;s.w
 const h=s.heroes[0], others=HEROES.filter(x=>x.id!==h.id&&x.mobileSourceId).slice(0,3);
 h.level=80;h.assigned=false;h.combatSkillPoints=100000;
 s.heroes.push(...others.map((x,i)=>({id:x.id,level:i?30:80,xp:0,assigned:i===0,equipment:{},skillLevel:1,affinity:10,combatSkillPoints:50000})));
-const city=WORLD_NODES.find(x=>x.kind==='Danh thành'&&x.id!=='node-001');s.world.captures=[city.id];s.cities.push({id:city.id,nodeId:city.id,name:city.name,level:3,population:500,isCapital:false});
+const city=WORLD_NODES.find(x=>x.kind==='Danh thành'&&x.id!=='node-001');s.world.captures=[city.id];s.cities.push({id:city.id,nodeId:city.id,name:city.name,level:3,population:500,isCapital:false,resources:{food:100000,timber:100000,stone:100000,iron:100000,gold:100000,jade:0}});
 s.army={[TROOPS.find(t=>t.id==='troop-14')?.id??Object.keys(s.army)[0]]:100000};s.wounded={[Object.keys(s.army)[0]]:50};
 s.stats={...s.stats,upgrades:30,heroesRecruited:5,victories:25,battles:30,duels:20,citiesCaptured:7,troopsTrained:1500,tradeCount:5};
 s.items.push(ascensionItem(ITEMS).id,...matrixCatalog(ITEMS).slice(0,2).map(i=>i.id),...['4001','4221','6440','7671','95601','4912'].map(id=>ITEMS.find(i=>String(i.mobileSourceId)===id)?.id).filter(Boolean));
@@ -27,7 +27,7 @@ const p2=structuredClone(s),ph=p2.heroes[0];
 const gear=ITEMS.find(i=>String(i.mobileSourceId)==='7232'),stone=ITEMS.find(i=>String(i.mobileSourceId)==='4713');
 if(!gear||!stone)throw Error('Missing D04 exact fixture IDs');
 ph.level=59;ph.ascended=true;ph.assigned=false;ph.equipment={...ph.equipment,helmet:gear.id};ph.combatDurability={[gear.id]:60};
-ph.gearEnhancements={[gear.id]:{rank:4,stars:0,gems:[]}};p2.items.push(stone.id);
+ph.gearEnhancements={[gear.id]:{rank:4,stars:0,gems:[]}};p2.items.push(stone.id,ITEMS.find(i=>String(i.mobileSourceId)==='4906').id);
 const candidate=ITEMS.find(i=>{if(i.type!=='vật phẩm')return false;p2.items.push(i.id);const ok=quoteGearGemSocket(p2,ph.id,gear.id,i.id)?.available;p2.items.pop();return ok;});
 if(!candidate)throw Error('No compatible gem fixture');
 p2.items.push(candidate.id,candidate.id);

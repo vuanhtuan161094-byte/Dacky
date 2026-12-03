@@ -41,6 +41,11 @@ def finish(p,key,check):
     q=state(p)['queues'][key]
     assert q and q['finishAt']
     jump(p,max(0,q['finishAt']-p.evaluate('Date.now()')))
+    if key=='march':
+        # Resolve the outbound battle and the separately scheduled return. Do not skip either.
+        s=wait_state(p,lambda s:not s['queues']['march'] or s['queues']['march'].get('phase')=='RETURNING' or check(s))
+        r=s['queues']['march']
+        if r and r.get('phase')=='RETURNING':jump(p,max(0,r['finishAt']-p.evaluate('Date.now()')))
     return wait_state(p,check)
 def act_count(p,a):
     return state(p)['gameplay']['actions'].get(a,0)
@@ -72,11 +77,12 @@ def boot(browser,advanced=False,offline=False):
 def city_upgrade(p):
     nav(p,'city')
     click(p,'[data-action="cityDirectory"]')
-    loc=p.locator('[data-action="cityLocate"][data-building="citadel"]').first
+    # Fresh account cannot afford D08 citadel 3 yet; build affordable production first.
+    loc=p.locator('[data-action="cityLocate"][data-building="farm"]').first
     loc.click(timeout=3500)
-    old=state(p)['levels']['citadel']
-    action(p,'upgrade',lambda s:bool(s['queues']['construction']), '[data-building="citadel"]')
-    finish(p,'construction',lambda s:s['levels']['citadel']>old and not s['queues']['construction'])
+    old=state(p)['levels']['farm']
+    action(p,'upgrade',lambda s:bool(s['queues']['construction']), '[data-building="farm"]')
+    finish(p,'construction',lambda s:s['levels']['farm']==old+1 and not s['queues']['construction'])
 def train(p):
     nav(p,'army');p.locator('[data-army-tab="train"]').click();p.locator('#train-count').fill('2')
     old=state(p)['stats']['troopsTrained']
@@ -104,7 +110,7 @@ def capture_real_battle(p,frames=8):
         p.wait_for_timeout(110)
 def battle(p,mode='squad-auto'):
     nav(p,'world')
-    click(p,'[data-action="selectNode"][data-node="node-001"]')
+    p.locator('[data-map-search]').select_option('node-001')
     p.locator('#combat-mode').select_option(mode)
     old=state(p)['stats']['battles']
     p.locator('#march-count').fill('18' if state(p)['army'][p.locator('#march-unit').input_value()]<1000 else '5000')
@@ -202,12 +208,23 @@ def settings(p):
     p.locator('#primary-nav [data-view="settings"]').wait_for()
     assert state(p)['profile']['name']=='QA renamed'
 def trade(p):
+    if not state(p)['levels'].get('market'):
+        nav(p,'city');click(p,'[data-action="cityDirectory"]');click(p,'[data-action="cityLocate"][data-building="market"]')
+        action(p,'upgrade',lambda s:bool(s['queues']['construction']),'[data-building="market"]')
+        finish(p,'construction',lambda s:s['levels']['market']==1 and not s['queues']['construction'])
     nav(p,'market')
     p.locator('#trade-from').select_option('food');p.locator('#trade-to').select_option('gold');p.locator('#trade-amount').fill('10')
     n=state(p)['stats']['tradeCount']
     click(p,'[data-form="trade"] button',lambda s:s['stats']['tradeCount']==n+1)
 def claim_event(p,id):
     event_tab(p,'offers');action(p,'claimLiveEvent',lambda s:any(x.startswith(id+':') for x in s['gameplay']['liveEvents']['receipts']),'[data-event="'+id+'"]')
+def claim_d07(p):
+    nav(p,'quests');s=state(p);before=s['resources']['gold']
+    action(p,'claimD07Task',lambda s:bool(s['d08Runtime'].get('questClaims',{}).get('d07-c1-q1')),'[data-quest="d07-c1-q1"]')
+    assert state(p)['resources']['gold']>=before
+    assert p.locator('[data-action="claimD07Task"][data-quest="d07-c1-q1"]').first.is_disabled()
+    assert p.locator('[data-action="claimSourceQuest"]:not([disabled])').count()==0
+
 def pve(p,id):
     nav(p,'pve')
     p.locator('#combat-mode').select_option('squad-auto')
@@ -249,7 +266,7 @@ def run():
       ('manual replay',lambda:replay(p)),
       ('tower duel',lambda:(nav(p,'pve'),tracked(p,'duel','[data-mode="tower"]'))),
       ('Buzhou gate 1',lambda:pve(p,'buzhou:1')),
-      ('legacy quest claim',lambda:(nav(p,'quests'),tracked(p,'claimSourceQuest'))),
+      ('D07 task claim and legacy archive',lambda:claim_d07(p)),
       ('source library search',lambda:library(p)),
     ]:case(p,name,fn)
     rec('advanced browser errors','PASS' if not err else 'FAIL',err)
@@ -305,8 +322,8 @@ def run_p2():
             tracked(p,'refreshRecruitment')
         def potential():
             hero_tab(p,'growth')
-            before=hero().get('potential',{}).get('attack',0)
-            action(p,'allocatePotential',lambda s:s['heroes'][0]['potential']['attack']==before+1,'[data-stat="attack"]')
+            before=hero().get('potential',{}).get('physical',0)
+            action(p,'allocatePotential',lambda s:s['heroes'][0]['potential']['physical']==before+1,'[data-stat="physical"]')
         def repair():
             hero_tab(p,'gear')
             old=state(p)['resources']['gold']
@@ -343,8 +360,11 @@ def run_p2():
             assert p.locator('[data-action="rebirthHero"]').first.is_disabled()
         def forge_sell():
             nav(p,'inventory');tab(p,'data-bag-tab','forge');id=buy('forge')
-            bag(id);old=state(p)['items'].count(id)
-            action(p,'sellItem',lambda s:s['items'].count(id)==old-1)
+            bag(id);assert state(p)['items'].count(id)>0
+            # D04 only authorizes sale for exact source IDs; forged legacy item is not sellable.
+            assert p.locator('[data-action="sellItem"]:not([disabled])').count()==0
+            source='mobile-good-4906';bag(source);old=state(p)['items'].count(source)
+            action(p,'sellItem',lambda s:s['items'].count(source)==old-1)
         def merchant():
             nav(p,'inventory');tab(p,'data-bag-tab','merchant');buy('buyItem')
         def exchange():
@@ -423,7 +443,7 @@ def run_p2():
             # Select the chapter containing the final boss using the actual chapter selector.
             sel=p.locator('#world-chapter')
             if sel.count():sel.select_option(sel.locator('option').last.get_attribute('value'))
-            click(p,'[data-action="selectNode"][data-node="'+meta['boss']+'"]')
+            p.locator('[data-map-search]').select_option(meta['boss'])
             old=state(p)['stats']['battles']
             p.locator('#march-count').fill(str(min(100000,int(p.locator('#march-count').get_attribute('max')))))
             action(p,'march',lambda s:bool(s['queues']['march']))
@@ -468,7 +488,7 @@ def run_v4():
             hero_tab(p,'formation')
             if not hero()['assigned']:action(p,'assignHero',lambda s:s['heroes'][0]['assigned'])
             n=state(p)['stats']['battles']
-            nav(p,'world');click(p,'[data-action="selectNode"][data-node="node-001"]')
+            nav(p,'world');p.locator('[data-map-search]').select_option('node-001')
             action(p,'marchOwned',lambda s:bool(s['queues']['march']) and s['queues']['march'].get('sourceOwned'))
             finish(p,'march',lambda s:s['stats']['battles']==n+1 and not s['queues']['march'])
         def title():
