@@ -328,6 +328,9 @@ D05 owner lock 01B–40B (2026-12-03). D05_02_BUILDING_TECH_LEVELS_FINAL.json ma
 
 D05 balance audit commit: D05_04_CITY_ECONOMY_365D_VALIDATION.json records 3 conservative single-capital deterministic 365-day scenarios, 12 checkpoints, 30 directed market round-trip checks at minimum 2% fee, no negative checkpoint balances or profitable tested round trips. Gold for gear is allocated budget only; no full army, multi-city, actual quest or territory access acceptance. D05 remains numeric design baseline, balance NOT FINAL PASS; no gameplay or D06 opening.
 
+
+D05 reserve-policy audit: after first baseline showed capital stuck at level 2 due competing raw input spend, optional tutorial/auto budget prioritizes first timber/stone/iron producers and reserves next construction cost before discretionary training/research/gear allocation. D05_05_RESERVE_AND_DEPENDENCY_VALIDATION.json with reproducible design-only CJS audit. Structural dependency coverage 1440/1440 under external population/official/resource assumptions; 0 negative-balance steps. daily_reserve:30d city 5, army 500, 90d city 10, army 3600, 180d city 18, army 9900, 365d city 30, army 30000; regular_reserve:30d city 5, army 498, 90d city 9, army 1139, 180d city 15, army 5900, 365d city 30, army 28700; limited_reserve:30d city 3, army 67, 90d city 5, army 365, 180d city 8, army 1445, 365d city 14, army 4878. Remaining budget shortfall not hidden; no actual multi-city, combat, territory, quest or item reachability proof. No gameplay, no D06 opening.
+
 ## D06 — world
 OPEN: all valid cells interactive, raid/capture distinction, named cities and mountains, ownership/garrison/recall/abandon, refresh, NPC attacks, alliances, campaign. Future online intent confirmed R6; exact online PvP/shared-world rules remain open; current offline web prototype unchanged.
 ## D07 — progression
