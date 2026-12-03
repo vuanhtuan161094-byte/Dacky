@@ -8,5 +8,5 @@ test('D03 zero MP allows normal hits and D04 leech uses actual non-overkill HP',
  assert.ok(heals(a)>0);assert.ok(heals(b)>heals(a));const dealt=a.events.filter(e=>e.type==='damage'&&e.side===0).reduce((n,e)=>n+e.amount,0);assert.ok(heals(a)<=Math.floor(dealt*.08));
 });
 test('D03 normal hit can occur without any defensive reaction',()=>{
- const r=duel(0,12345);const hit=r.events.find(e=>e.type==='damage'&&e.side===0);assert.ok(hit);assert.equal(hit.amount,100);
+ const r=duel(0,6);const hit=r.events.find(e=>e.type==='damage'&&e.side===0);assert.ok(hit);assert.equal(hit.amount,100);
 });
