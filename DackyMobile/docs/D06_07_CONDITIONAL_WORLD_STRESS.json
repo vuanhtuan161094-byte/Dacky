@@ -1,0 +1,3989 @@
+{
+  "status": "PARTIAL_D06_DESIGN_AND_CONDITIONAL_STRESS_NOT_FINAL_ACCEPTANCE",
+  "baseline": "61982b1cc0d0b19f0d6160bc789e6b6593f834d5",
+  "routeAudit": {
+    "status": "GEOMETRY_FIXTURE_NOT_WEIGHTED_RUNTIME_PATH",
+    "anchors": 730,
+    "overlap": 0,
+    "reachable": 730,
+    "unreachable": [],
+    "reachableLandCells": 255835,
+    "allRoutes": [
+      {
+        "id": "capital",
+        "edgeDistance": 0
+      },
+      {
+        "id": "city:250002",
+        "edgeDistance": 387
+      },
+      {
+        "id": "city:250021",
+        "edgeDistance": 89
+      },
+      {
+        "id": "city:250035",
+        "edgeDistance": 161
+      },
+      {
+        "id": "city:250061",
+        "edgeDistance": 424
+      },
+      {
+        "id": "city:250015",
+        "edgeDistance": 737
+      },
+      {
+        "id": "city:250013",
+        "edgeDistance": 543
+      },
+      {
+        "id": "city:250065",
+        "edgeDistance": 178
+      },
+      {
+        "id": "city:250008",
+        "edgeDistance": 515
+      },
+      {
+        "id": "city:250064",
+        "edgeDistance": 431
+      },
+      {
+        "id": "city:250026",
+        "edgeDistance": 291
+      },
+      {
+        "id": "city:250074",
+        "edgeDistance": 310
+      },
+      {
+        "id": "city:250023",
+        "edgeDistance": 332
+      },
+      {
+        "id": "city:250073",
+        "edgeDistance": 629
+      },
+      {
+        "id": "city:250049",
+        "edgeDistance": 553
+      },
+      {
+        "id": "city:250072",
+        "edgeDistance": 205
+      },
+      {
+        "id": "city:250010",
+        "edgeDistance": 483
+      },
+      {
+        "id": "city:250046",
+        "edgeDistance": 715
+      },
+      {
+        "id": "city:250054",
+        "edgeDistance": 439
+      },
+      {
+        "id": "city:250024",
+        "edgeDistance": 661
+      },
+      {
+        "id": "city:250004",
+        "edgeDistance": 529
+      },
+      {
+        "id": "city:250069",
+        "edgeDistance": 763
+      },
+      {
+        "id": "city:250032",
+        "edgeDistance": 81
+      },
+      {
+        "id": "city:250011",
+        "edgeDistance": 515
+      },
+      {
+        "id": "city:250057",
+        "edgeDistance": 765
+      },
+      {
+        "id": "city:250007",
+        "edgeDistance": 639
+      },
+      {
+        "id": "city:250045",
+        "edgeDistance": 128
+      },
+      {
+        "id": "city:250056",
+        "edgeDistance": 545
+      },
+      {
+        "id": "city:250027",
+        "edgeDistance": 437
+      },
+      {
+        "id": "city:250017",
+        "edgeDistance": 375
+      },
+      {
+        "id": "city:250053",
+        "edgeDistance": 849
+      },
+      {
+        "id": "city:250059",
+        "edgeDistance": 375
+      },
+      {
+        "id": "city:250058",
+        "edgeDistance": 635
+      },
+      {
+        "id": "city:250055",
+        "edgeDistance": 721
+      },
+      {
+        "id": "city:250036",
+        "edgeDistance": 655
+      },
+      {
+        "id": "city:250014",
+        "edgeDistance": 379
+      },
+      {
+        "id": "city:250063",
+        "edgeDistance": 394
+      },
+      {
+        "id": "city:250019",
+        "edgeDistance": 805
+      },
+      {
+        "id": "city:250044",
+        "edgeDistance": 269
+      },
+      {
+        "id": "city:250068",
+        "edgeDistance": 703
+      },
+      {
+        "id": "city:250025",
+        "edgeDistance": 809
+      },
+      {
+        "id": "city:250030",
+        "edgeDistance": 543
+      },
+      {
+        "id": "city:250066",
+        "edgeDistance": 659
+      },
+      {
+        "id": "city:250031",
+        "edgeDistance": 451
+      },
+      {
+        "id": "city:250051",
+        "edgeDistance": 713
+      },
+      {
+        "id": "city:250028",
+        "edgeDistance": 689
+      },
+      {
+        "id": "city:250034",
+        "edgeDistance": 739
+      },
+      {
+        "id": "city:250037",
+        "edgeDistance": 711
+      },
+      {
+        "id": "city:250041",
+        "edgeDistance": 418
+      },
+      {
+        "id": "city:250048",
+        "edgeDistance": 553
+      },
+      {
+        "id": "city:250009",
+        "edgeDistance": 42
+      },
+      {
+        "id": "city:250060",
+        "edgeDistance": 281
+      },
+      {
+        "id": "city:250022",
+        "edgeDistance": 223
+      },
+      {
+        "id": "city:250016",
+        "edgeDistance": 395
+      },
+      {
+        "id": "city:250006",
+        "edgeDistance": 561
+      },
+      {
+        "id": "city:250067",
+        "edgeDistance": 399
+      },
+      {
+        "id": "city:250042",
+        "edgeDistance": 48
+      },
+      {
+        "id": "city:250071",
+        "edgeDistance": 127
+      },
+      {
+        "id": "city:250070",
+        "edgeDistance": 351
+      },
+      {
+        "id": "city:250043",
+        "edgeDistance": 247
+      },
+      {
+        "id": "city:250012",
+        "edgeDistance": 797
+      },
+      {
+        "id": "city:250050",
+        "edgeDistance": 139
+      },
+      {
+        "id": "city:250038",
+        "edgeDistance": 347
+      },
+      {
+        "id": "city:250075",
+        "edgeDistance": 467
+      },
+      {
+        "id": "city:250039",
+        "edgeDistance": 426
+      },
+      {
+        "id": "city:250040",
+        "edgeDistance": 227
+      },
+      {
+        "id": "city:250047",
+        "edgeDistance": 365
+      },
+      {
+        "id": "city:250052",
+        "edgeDistance": 317
+      },
+      {
+        "id": "city:250020",
+        "edgeDistance": 299
+      },
+      {
+        "id": "city:250018",
+        "edgeDistance": 469
+      },
+      {
+        "id": "city:250033",
+        "edgeDistance": 539
+      },
+      {
+        "id": "city:250062",
+        "edgeDistance": 399
+      },
+      {
+        "id": "city:250029",
+        "edgeDistance": 340
+      },
+      {
+        "id": "city:250005",
+        "edgeDistance": 769
+      },
+      {
+        "id": "mountain:4",
+        "edgeDistance": 561
+      },
+      {
+        "id": "mountain:5",
+        "edgeDistance": 551
+      },
+      {
+        "id": "mountain:6",
+        "edgeDistance": 495
+      },
+      {
+        "id": "mountain:7",
+        "edgeDistance": 767
+      },
+      {
+        "id": "mountain:8",
+        "edgeDistance": 771
+      },
+      {
+        "id": "mountain:9",
+        "edgeDistance": 211
+      },
+      {
+        "id": "mountain:10",
+        "edgeDistance": 356
+      },
+      {
+        "id": "mountain:11",
+        "edgeDistance": 317
+      },
+      {
+        "id": "mountain:12",
+        "edgeDistance": 717
+      },
+      {
+        "id": "mountain:13",
+        "edgeDistance": 807
+      },
+      {
+        "id": "mountain:14",
+        "edgeDistance": 487
+      },
+      {
+        "id": "mountain:15",
+        "edgeDistance": 581
+      },
+      {
+        "id": "mountain:16",
+        "edgeDistance": 384
+      },
+      {
+        "id": "mountain:17",
+        "edgeDistance": 155
+      },
+      {
+        "id": "mountain:18",
+        "edgeDistance": 455
+      },
+      {
+        "id": "mountain:19",
+        "edgeDistance": 185
+      },
+      {
+        "id": "mountain:20",
+        "edgeDistance": 236
+      },
+      {
+        "id": "mountain:21",
+        "edgeDistance": 615
+      },
+      {
+        "id": "mountain:22",
+        "edgeDistance": 825
+      },
+      {
+        "id": "mountain:23",
+        "edgeDistance": 511
+      },
+      {
+        "id": "mountain:24",
+        "edgeDistance": 667
+      },
+      {
+        "id": "mountain:25",
+        "edgeDistance": 399
+      },
+      {
+        "id": "mountain:26",
+        "edgeDistance": 365
+      },
+      {
+        "id": "mountain:27",
+        "edgeDistance": 785
+      },
+      {
+        "id": "mountain:28",
+        "edgeDistance": 381
+      },
+      {
+        "id": "mountain:29",
+        "edgeDistance": 525
+      },
+      {
+        "id": "mountain:30",
+        "edgeDistance": 391
+      },
+      {
+        "id": "mountain:31",
+        "edgeDistance": 595
+      },
+      {
+        "id": "mountain:32",
+        "edgeDistance": 420
+      },
+      {
+        "id": "mountain:33",
+        "edgeDistance": 563
+      },
+      {
+        "id": "mountain:34",
+        "edgeDistance": 111
+      },
+      {
+        "id": "mountain:35",
+        "edgeDistance": 843
+      },
+      {
+        "id": "mountain:36",
+        "edgeDistance": 93
+      },
+      {
+        "id": "mountain:37",
+        "edgeDistance": 537
+      },
+      {
+        "id": "mountain:38",
+        "edgeDistance": 669
+      },
+      {
+        "id": "mountain:39",
+        "edgeDistance": 345
+      },
+      {
+        "id": "mountain:40",
+        "edgeDistance": 657
+      },
+      {
+        "id": "mountain:41",
+        "edgeDistance": 399
+      },
+      {
+        "id": "mountain:42",
+        "edgeDistance": 109
+      },
+      {
+        "id": "mountain:43",
+        "edgeDistance": 105
+      },
+      {
+        "id": "mountain:44",
+        "edgeDistance": 403
+      },
+      {
+        "id": "mountain:45",
+        "edgeDistance": 183
+      },
+      {
+        "id": "mountain:46",
+        "edgeDistance": 413
+      },
+      {
+        "id": "mountain:47",
+        "edgeDistance": 255
+      },
+      {
+        "id": "mountain:48",
+        "edgeDistance": 841
+      },
+      {
+        "id": "mountain:49",
+        "edgeDistance": 791
+      },
+      {
+        "id": "mountain:50",
+        "edgeDistance": 151
+      },
+      {
+        "id": "mountain:51",
+        "edgeDistance": 105
+      },
+      {
+        "id": "mountain:52",
+        "edgeDistance": 417
+      },
+      {
+        "id": "mountain:53",
+        "edgeDistance": 481
+      },
+      {
+        "id": "mountain:54",
+        "edgeDistance": 406
+      },
+      {
+        "id": "mountain:55",
+        "edgeDistance": 769
+      },
+      {
+        "id": "mountain:56",
+        "edgeDistance": 368
+      },
+      {
+        "id": "mountain:57",
+        "edgeDistance": 322
+      },
+      {
+        "id": "mountain:58",
+        "edgeDistance": 507
+      },
+      {
+        "id": "mountain:59",
+        "edgeDistance": 425
+      },
+      {
+        "id": "mountain:60",
+        "edgeDistance": 729
+      },
+      {
+        "id": "mountain:61",
+        "edgeDistance": 719
+      },
+      {
+        "id": "mountain:62",
+        "edgeDistance": 358
+      },
+      {
+        "id": "mountain:63",
+        "edgeDistance": 354
+      },
+      {
+        "id": "mountain:64",
+        "edgeDistance": 835
+      },
+      {
+        "id": "mountain:65",
+        "edgeDistance": 396
+      },
+      {
+        "id": "mountain:66",
+        "edgeDistance": 93
+      },
+      {
+        "id": "mountain:67",
+        "edgeDistance": 157
+      },
+      {
+        "id": "mountain:68",
+        "edgeDistance": 239
+      },
+      {
+        "id": "mountain:69",
+        "edgeDistance": 145
+      },
+      {
+        "id": "mountain:70",
+        "edgeDistance": 395
+      },
+      {
+        "id": "mountain:71",
+        "edgeDistance": 501
+      },
+      {
+        "id": "mountain:72",
+        "edgeDistance": 152
+      },
+      {
+        "id": "mountain:73",
+        "edgeDistance": 435
+      },
+      {
+        "id": "mountain:74",
+        "edgeDistance": 631
+      },
+      {
+        "id": "mountain:75",
+        "edgeDistance": 327
+      },
+      {
+        "id": "mountain:76",
+        "edgeDistance": 385
+      },
+      {
+        "id": "mountain:77",
+        "edgeDistance": 239
+      },
+      {
+        "id": "mountain:78",
+        "edgeDistance": 241
+      },
+      {
+        "id": "mountain:79",
+        "edgeDistance": 33
+      },
+      {
+        "id": "mountain:80",
+        "edgeDistance": 519
+      },
+      {
+        "id": "mountain:81",
+        "edgeDistance": 49
+      },
+      {
+        "id": "mountain:82",
+        "edgeDistance": 45
+      },
+      {
+        "id": "mountain:83",
+        "edgeDistance": 509
+      },
+      {
+        "id": "mountain:84",
+        "edgeDistance": 579
+      },
+      {
+        "id": "mountain:85",
+        "edgeDistance": 701
+      },
+      {
+        "id": "mountain:86",
+        "edgeDistance": 837
+      },
+      {
+        "id": "mountain:87",
+        "edgeDistance": 131
+      },
+      {
+        "id": "mountain:88",
+        "edgeDistance": 308
+      },
+      {
+        "id": "mountain:89",
+        "edgeDistance": 833
+      },
+      {
+        "id": "mountain:90",
+        "edgeDistance": 269
+      },
+      {
+        "id": "mountain:91",
+        "edgeDistance": 557
+      },
+      {
+        "id": "mountain:92",
+        "edgeDistance": 258
+      },
+      {
+        "id": "mountain:93",
+        "edgeDistance": 825
+      },
+      {
+        "id": "mountain:94",
+        "edgeDistance": 425
+      },
+      {
+        "id": "mountain:95",
+        "edgeDistance": 309
+      },
+      {
+        "id": "mountain:96",
+        "edgeDistance": 406
+      },
+      {
+        "id": "mountain:97",
+        "edgeDistance": 485
+      },
+      {
+        "id": "mountain:98",
+        "edgeDistance": 663
+      },
+      {
+        "id": "mountain:99",
+        "edgeDistance": 39
+      },
+      {
+        "id": "mountain:100",
+        "edgeDistance": 331
+      },
+      {
+        "id": "mountain:101",
+        "edgeDistance": 279
+      },
+      {
+        "id": "mountain:102",
+        "edgeDistance": 384
+      },
+      {
+        "id": "mountain:103",
+        "edgeDistance": 851
+      },
+      {
+        "id": "mountain:104",
+        "edgeDistance": 431
+      },
+      {
+        "id": "mountain:105",
+        "edgeDistance": 343
+      },
+      {
+        "id": "mountain:106",
+        "edgeDistance": 521
+      },
+      {
+        "id": "mountain:107",
+        "edgeDistance": 665
+      },
+      {
+        "id": "mountain:108",
+        "edgeDistance": 621
+      },
+      {
+        "id": "mountain:109",
+        "edgeDistance": 262
+      },
+      {
+        "id": "mountain:110",
+        "edgeDistance": 777
+      },
+      {
+        "id": "mountain:111",
+        "edgeDistance": 285
+      },
+      {
+        "id": "mountain:112",
+        "edgeDistance": 450
+      },
+      {
+        "id": "mountain:113",
+        "edgeDistance": 777
+      },
+      {
+        "id": "mountain:114",
+        "edgeDistance": 151
+      },
+      {
+        "id": "mountain:115",
+        "edgeDistance": 317
+      },
+      {
+        "id": "mountain:116",
+        "edgeDistance": 675
+      },
+      {
+        "id": "mountain:117",
+        "edgeDistance": 238
+      },
+      {
+        "id": "mountain:118",
+        "edgeDistance": 138
+      },
+      {
+        "id": "mountain:119",
+        "edgeDistance": 591
+      },
+      {
+        "id": "mountain:120",
+        "edgeDistance": 281
+      },
+      {
+        "id": "mountain:121",
+        "edgeDistance": 393
+      },
+      {
+        "id": "mountain:122",
+        "edgeDistance": 309
+      },
+      {
+        "id": "mountain:123",
+        "edgeDistance": 247
+      },
+      {
+        "id": "mountain:124",
+        "edgeDistance": 845
+      },
+      {
+        "id": "mountain:125",
+        "edgeDistance": 330
+      },
+      {
+        "id": "mountain:126",
+        "edgeDistance": 366
+      },
+      {
+        "id": "mountain:127",
+        "edgeDistance": 791
+      },
+      {
+        "id": "mountain:128",
+        "edgeDistance": 391
+      },
+      {
+        "id": "mountain:129",
+        "edgeDistance": 445
+      },
+      {
+        "id": "mountain:130",
+        "edgeDistance": 271
+      },
+      {
+        "id": "mountain:131",
+        "edgeDistance": 463
+      },
+      {
+        "id": "mountain:132",
+        "edgeDistance": 93
+      },
+      {
+        "id": "mountain:133",
+        "edgeDistance": 647
+      },
+      {
+        "id": "mountain:134",
+        "edgeDistance": 357
+      },
+      {
+        "id": "mountain:135",
+        "edgeDistance": 373
+      },
+      {
+        "id": "mountain:136",
+        "edgeDistance": 442
+      },
+      {
+        "id": "mountain:137",
+        "edgeDistance": 423
+      },
+      {
+        "id": "mountain:138",
+        "edgeDistance": 393
+      },
+      {
+        "id": "mountain:139",
+        "edgeDistance": 485
+      },
+      {
+        "id": "mountain:140",
+        "edgeDistance": 749
+      },
+      {
+        "id": "mountain:141",
+        "edgeDistance": 287
+      },
+      {
+        "id": "mountain:142",
+        "edgeDistance": 297
+      },
+      {
+        "id": "mountain:143",
+        "edgeDistance": 427
+      },
+      {
+        "id": "mountain:144",
+        "edgeDistance": 677
+      },
+      {
+        "id": "mountain:145",
+        "edgeDistance": 364
+      },
+      {
+        "id": "mountain:146",
+        "edgeDistance": 301
+      },
+      {
+        "id": "mountain:147",
+        "edgeDistance": 475
+      },
+      {
+        "id": "mountain:148",
+        "edgeDistance": 549
+      },
+      {
+        "id": "mountain:149",
+        "edgeDistance": 783
+      },
+      {
+        "id": "mountain:150",
+        "edgeDistance": 731
+      },
+      {
+        "id": "mountain:151",
+        "edgeDistance": 379
+      },
+      {
+        "id": "mountain:152",
+        "edgeDistance": 313
+      },
+      {
+        "id": "mountain:153",
+        "edgeDistance": 513
+      },
+      {
+        "id": "mountain:154",
+        "edgeDistance": 427
+      },
+      {
+        "id": "mountain:155",
+        "edgeDistance": 288
+      },
+      {
+        "id": "mountain:156",
+        "edgeDistance": 81
+      },
+      {
+        "id": "mountain:157",
+        "edgeDistance": 249
+      },
+      {
+        "id": "mountain:158",
+        "edgeDistance": 475
+      },
+      {
+        "id": "mountain:159",
+        "edgeDistance": 223
+      },
+      {
+        "id": "mountain:160",
+        "edgeDistance": 559
+      },
+      {
+        "id": "mountain:161",
+        "edgeDistance": 155
+      },
+      {
+        "id": "mountain:162",
+        "edgeDistance": 356
+      },
+      {
+        "id": "mountain:163",
+        "edgeDistance": 431
+      },
+      {
+        "id": "mountain:164",
+        "edgeDistance": 495
+      },
+      {
+        "id": "mountain:165",
+        "edgeDistance": 543
+      },
+      {
+        "id": "mountain:166",
+        "edgeDistance": 697
+      },
+      {
+        "id": "mountain:167",
+        "edgeDistance": 327
+      },
+      {
+        "id": "mountain:168",
+        "edgeDistance": 729
+      },
+      {
+        "id": "mountain:169",
+        "edgeDistance": 799
+      },
+      {
+        "id": "mountain:170",
+        "edgeDistance": 185
+      },
+      {
+        "id": "mountain:171",
+        "edgeDistance": 745
+      },
+      {
+        "id": "mountain:172",
+        "edgeDistance": 353
+      },
+      {
+        "id": "mountain:173",
+        "edgeDistance": 795
+      },
+      {
+        "id": "mountain:174",
+        "edgeDistance": 433
+      },
+      {
+        "id": "mountain:175",
+        "edgeDistance": 779
+      },
+      {
+        "id": "mountain:176",
+        "edgeDistance": 276
+      },
+      {
+        "id": "mountain:177",
+        "edgeDistance": 367
+      },
+      {
+        "id": "mountain:178",
+        "edgeDistance": 831
+      },
+      {
+        "id": "mountain:179",
+        "edgeDistance": 332
+      },
+      {
+        "id": "mountain:180",
+        "edgeDistance": 284
+      },
+      {
+        "id": "mountain:181",
+        "edgeDistance": 317
+      },
+      {
+        "id": "mountain:182",
+        "edgeDistance": 341
+      },
+      {
+        "id": "mountain:183",
+        "edgeDistance": 270
+      },
+      {
+        "id": "mountain:184",
+        "edgeDistance": 363
+      },
+      {
+        "id": "mountain:185",
+        "edgeDistance": 210
+      },
+      {
+        "id": "mountain:186",
+        "edgeDistance": 313
+      },
+      {
+        "id": "mountain:187",
+        "edgeDistance": 351
+      },
+      {
+        "id": "mountain:188",
+        "edgeDistance": 807
+      },
+      {
+        "id": "mountain:189",
+        "edgeDistance": 251
+      },
+      {
+        "id": "mountain:190",
+        "edgeDistance": 317
+      },
+      {
+        "id": "mountain:191",
+        "edgeDistance": 693
+      },
+      {
+        "id": "mountain:192",
+        "edgeDistance": 705
+      },
+      {
+        "id": "mountain:193",
+        "edgeDistance": 31
+      },
+      {
+        "id": "mountain:194",
+        "edgeDistance": 701
+      },
+      {
+        "id": "mountain:195",
+        "edgeDistance": 351
+      },
+      {
+        "id": "mountain:196",
+        "edgeDistance": 426
+      },
+      {
+        "id": "mountain:197",
+        "edgeDistance": 192
+      },
+      {
+        "id": "mountain:198",
+        "edgeDistance": 259
+      },
+      {
+        "id": "mountain:199",
+        "edgeDistance": 395
+      },
+      {
+        "id": "mountain:200",
+        "edgeDistance": 187
+      },
+      {
+        "id": "mountain:201",
+        "edgeDistance": 481
+      },
+      {
+        "id": "mountain:202",
+        "edgeDistance": 475
+      },
+      {
+        "id": "mountain:203",
+        "edgeDistance": 43
+      },
+      {
+        "id": "mountain:204",
+        "edgeDistance": 378
+      },
+      {
+        "id": "mountain:205",
+        "edgeDistance": 759
+      },
+      {
+        "id": "mountain:206",
+        "edgeDistance": 233
+      },
+      {
+        "id": "mountain:207",
+        "edgeDistance": 80
+      },
+      {
+        "id": "mountain:208",
+        "edgeDistance": 309
+      },
+      {
+        "id": "mountain:209",
+        "edgeDistance": 87
+      },
+      {
+        "id": "mountain:210",
+        "edgeDistance": 493
+      },
+      {
+        "id": "mountain:211",
+        "edgeDistance": 669
+      },
+      {
+        "id": "mountain:212",
+        "edgeDistance": 571
+      },
+      {
+        "id": "mountain:213",
+        "edgeDistance": 177
+      },
+      {
+        "id": "mountain:214",
+        "edgeDistance": 138
+      },
+      {
+        "id": "mountain:215",
+        "edgeDistance": 479
+      },
+      {
+        "id": "mountain:216",
+        "edgeDistance": 505
+      },
+      {
+        "id": "mountain:217",
+        "edgeDistance": 431
+      },
+      {
+        "id": "mountain:218",
+        "edgeDistance": 845
+      },
+      {
+        "id": "mountain:219",
+        "edgeDistance": 341
+      },
+      {
+        "id": "mountain:220",
+        "edgeDistance": 149
+      },
+      {
+        "id": "mountain:221",
+        "edgeDistance": 176
+      },
+      {
+        "id": "mountain:222",
+        "edgeDistance": 819
+      },
+      {
+        "id": "mountain:223",
+        "edgeDistance": 303
+      },
+      {
+        "id": "mountain:224",
+        "edgeDistance": 495
+      },
+      {
+        "id": "mountain:225",
+        "edgeDistance": 237
+      },
+      {
+        "id": "mountain:226",
+        "edgeDistance": 659
+      },
+      {
+        "id": "mountain:227",
+        "edgeDistance": 711
+      },
+      {
+        "id": "mountain:228",
+        "edgeDistance": 237
+      },
+      {
+        "id": "mountain:229",
+        "edgeDistance": 125
+      },
+      {
+        "id": "mountain:230",
+        "edgeDistance": 339
+      },
+      {
+        "id": "mountain:231",
+        "edgeDistance": 391
+      },
+      {
+        "id": "mountain:232",
+        "edgeDistance": 607
+      },
+      {
+        "id": "mountain:233",
+        "edgeDistance": 485
+      },
+      {
+        "id": "mountain:234",
+        "edgeDistance": 298
+      },
+      {
+        "id": "mountain:235",
+        "edgeDistance": 143
+      },
+      {
+        "id": "mountain:236",
+        "edgeDistance": 509
+      },
+      {
+        "id": "mountain:237",
+        "edgeDistance": 47
+      },
+      {
+        "id": "mountain:238",
+        "edgeDistance": 529
+      },
+      {
+        "id": "mountain:239",
+        "edgeDistance": 358
+      },
+      {
+        "id": "mountain:240",
+        "edgeDistance": 247
+      },
+      {
+        "id": "mountain:241",
+        "edgeDistance": 425
+      },
+      {
+        "id": "mountain:242",
+        "edgeDistance": 365
+      },
+      {
+        "id": "mountain:243",
+        "edgeDistance": 388
+      },
+      {
+        "id": "mountain:244",
+        "edgeDistance": 379
+      },
+      {
+        "id": "mountain:245",
+        "edgeDistance": 403
+      },
+      {
+        "id": "mountain:246",
+        "edgeDistance": 44
+      },
+      {
+        "id": "mountain:247",
+        "edgeDistance": 257
+      },
+      {
+        "id": "mountain:248",
+        "edgeDistance": 246
+      },
+      {
+        "id": "mountain:249",
+        "edgeDistance": 399
+      },
+      {
+        "id": "mountain:250",
+        "edgeDistance": 157
+      },
+      {
+        "id": "mountain:251",
+        "edgeDistance": 39
+      },
+      {
+        "id": "mountain:252",
+        "edgeDistance": 797
+      },
+      {
+        "id": "mountain:253",
+        "edgeDistance": 671
+      },
+      {
+        "id": "mountain:254",
+        "edgeDistance": 775
+      },
+      {
+        "id": "mountain:255",
+        "edgeDistance": 209
+      },
+      {
+        "id": "mountain:256",
+        "edgeDistance": 793
+      },
+      {
+        "id": "mountain:257",
+        "edgeDistance": 213
+      },
+      {
+        "id": "mountain:258",
+        "edgeDistance": 405
+      },
+      {
+        "id": "mountain:259",
+        "edgeDistance": 693
+      },
+      {
+        "id": "mountain:260",
+        "edgeDistance": 390
+      },
+      {
+        "id": "mountain:261",
+        "edgeDistance": 387
+      },
+      {
+        "id": "mountain:262",
+        "edgeDistance": 545
+      },
+      {
+        "id": "mountain:263",
+        "edgeDistance": 787
+      },
+      {
+        "id": "mountain:264",
+        "edgeDistance": 577
+      },
+      {
+        "id": "mountain:265",
+        "edgeDistance": 329
+      },
+      {
+        "id": "mountain:266",
+        "edgeDistance": 282
+      },
+      {
+        "id": "mountain:267",
+        "edgeDistance": 330
+      },
+      {
+        "id": "mountain:268",
+        "edgeDistance": 426
+      },
+      {
+        "id": "mountain:269",
+        "edgeDistance": 741
+      },
+      {
+        "id": "mountain:270",
+        "edgeDistance": 541
+      },
+      {
+        "id": "mountain:271",
+        "edgeDistance": 531
+      },
+      {
+        "id": "mountain:272",
+        "edgeDistance": 63
+      },
+      {
+        "id": "mountain:273",
+        "edgeDistance": 548
+      },
+      {
+        "id": "mountain:274",
+        "edgeDistance": 105
+      },
+      {
+        "id": "mountain:275",
+        "edgeDistance": 623
+      },
+      {
+        "id": "mountain:276",
+        "edgeDistance": 751
+      },
+      {
+        "id": "mountain:277",
+        "edgeDistance": 430
+      },
+      {
+        "id": "mountain:278",
+        "edgeDistance": 641
+      },
+      {
+        "id": "mountain:279",
+        "edgeDistance": 827
+      },
+      {
+        "id": "mountain:280",
+        "edgeDistance": 78
+      },
+      {
+        "id": "mountain:281",
+        "edgeDistance": 265
+      },
+      {
+        "id": "mountain:282",
+        "edgeDistance": 15
+      },
+      {
+        "id": "mountain:283",
+        "edgeDistance": 751
+      },
+      {
+        "id": "mountain:284",
+        "edgeDistance": 661
+      },
+      {
+        "id": "mountain:285",
+        "edgeDistance": 503
+      },
+      {
+        "id": "mountain:286",
+        "edgeDistance": 569
+      },
+      {
+        "id": "mountain:287",
+        "edgeDistance": 479
+      },
+      {
+        "id": "mountain:288",
+        "edgeDistance": 367
+      },
+      {
+        "id": "mountain:289",
+        "edgeDistance": 341
+      },
+      {
+        "id": "mountain:290",
+        "edgeDistance": 677
+      },
+      {
+        "id": "mountain:291",
+        "edgeDistance": 280
+      },
+      {
+        "id": "mountain:292",
+        "edgeDistance": 369
+      },
+      {
+        "id": "mountain:293",
+        "edgeDistance": 709
+      },
+      {
+        "id": "mountain:294",
+        "edgeDistance": 31
+      },
+      {
+        "id": "mountain:295",
+        "edgeDistance": 221
+      },
+      {
+        "id": "mountain:296",
+        "edgeDistance": 503
+      },
+      {
+        "id": "mountain:297",
+        "edgeDistance": 313
+      },
+      {
+        "id": "mountain:298",
+        "edgeDistance": 377
+      },
+      {
+        "id": "mountain:299",
+        "edgeDistance": 153
+      },
+      {
+        "id": "mountain:300",
+        "edgeDistance": 19
+      },
+      {
+        "id": "mountain:301",
+        "edgeDistance": 245
+      },
+      {
+        "id": "mountain:302",
+        "edgeDistance": 257
+      },
+      {
+        "id": "mountain:303",
+        "edgeDistance": 11
+      },
+      {
+        "id": "mountain:304",
+        "edgeDistance": 59
+      },
+      {
+        "id": "mountain:305",
+        "edgeDistance": 723
+      },
+      {
+        "id": "mountain:306",
+        "edgeDistance": 352
+      },
+      {
+        "id": "mountain:307",
+        "edgeDistance": 162
+      },
+      {
+        "id": "mountain:308",
+        "edgeDistance": 393
+      },
+      {
+        "id": "mountain:309",
+        "edgeDistance": 565
+      },
+      {
+        "id": "mountain:310",
+        "edgeDistance": 205
+      },
+      {
+        "id": "mountain:311",
+        "edgeDistance": 151
+      },
+      {
+        "id": "mountain:312",
+        "edgeDistance": 231
+      },
+      {
+        "id": "mountain:313",
+        "edgeDistance": 513
+      },
+      {
+        "id": "mountain:314",
+        "edgeDistance": 701
+      },
+      {
+        "id": "mountain:315",
+        "edgeDistance": 391
+      },
+      {
+        "id": "mountain:316",
+        "edgeDistance": 665
+      },
+      {
+        "id": "mountain:317",
+        "edgeDistance": 767
+      },
+      {
+        "id": "mountain:318",
+        "edgeDistance": 232
+      },
+      {
+        "id": "mountain:319",
+        "edgeDistance": 393
+      },
+      {
+        "id": "mountain:320",
+        "edgeDistance": 335
+      },
+      {
+        "id": "mountain:321",
+        "edgeDistance": 593
+      },
+      {
+        "id": "mountain:322",
+        "edgeDistance": 457
+      },
+      {
+        "id": "mountain:323",
+        "edgeDistance": 308
+      },
+      {
+        "id": "mountain:324",
+        "edgeDistance": 489
+      },
+      {
+        "id": "mountain:325",
+        "edgeDistance": 223
+      },
+      {
+        "id": "mountain:326",
+        "edgeDistance": 52
+      },
+      {
+        "id": "mountain:327",
+        "edgeDistance": 539
+      },
+      {
+        "id": "mountain:328",
+        "edgeDistance": 265
+      },
+      {
+        "id": "mountain:329",
+        "edgeDistance": 717
+      },
+      {
+        "id": "mountain:330",
+        "edgeDistance": 99
+      },
+      {
+        "id": "mountain:331",
+        "edgeDistance": 719
+      },
+      {
+        "id": "mountain:332",
+        "edgeDistance": 515
+      },
+      {
+        "id": "mountain:333",
+        "edgeDistance": 230
+      },
+      {
+        "id": "mountain:334",
+        "edgeDistance": 775
+      },
+      {
+        "id": "mountain:335",
+        "edgeDistance": 407
+      },
+      {
+        "id": "mountain:336",
+        "edgeDistance": 849
+      },
+      {
+        "id": "mountain:337",
+        "edgeDistance": 179
+      },
+      {
+        "id": "mountain:338",
+        "edgeDistance": 237
+      },
+      {
+        "id": "mountain:339",
+        "edgeDistance": 677
+      },
+      {
+        "id": "mountain:340",
+        "edgeDistance": 326
+      },
+      {
+        "id": "mountain:341",
+        "edgeDistance": 749
+      },
+      {
+        "id": "mountain:342",
+        "edgeDistance": 33
+      },
+      {
+        "id": "mountain:343",
+        "edgeDistance": 416
+      },
+      {
+        "id": "mountain:344",
+        "edgeDistance": 357
+      },
+      {
+        "id": "mountain:345",
+        "edgeDistance": 305
+      },
+      {
+        "id": "mountain:346",
+        "edgeDistance": 191
+      },
+      {
+        "id": "mountain:347",
+        "edgeDistance": 721
+      },
+      {
+        "id": "mountain:348",
+        "edgeDistance": 611
+      },
+      {
+        "id": "mountain:349",
+        "edgeDistance": 107
+      },
+      {
+        "id": "mountain:350",
+        "edgeDistance": 839
+      },
+      {
+        "id": "mountain:351",
+        "edgeDistance": 215
+      },
+      {
+        "id": "mountain:352",
+        "edgeDistance": 515
+      },
+      {
+        "id": "mountain:353",
+        "edgeDistance": 623
+      },
+      {
+        "id": "mountain:354",
+        "edgeDistance": 309
+      },
+      {
+        "id": "mountain:355",
+        "edgeDistance": 313
+      },
+      {
+        "id": "mountain:356",
+        "edgeDistance": 809
+      },
+      {
+        "id": "mountain:357",
+        "edgeDistance": 404
+      },
+      {
+        "id": "mountain:358",
+        "edgeDistance": 365
+      },
+      {
+        "id": "mountain:359",
+        "edgeDistance": 469
+      },
+      {
+        "id": "mountain:360",
+        "edgeDistance": 156
+      },
+      {
+        "id": "mountain:361",
+        "edgeDistance": 370
+      },
+      {
+        "id": "mountain:362",
+        "edgeDistance": 377
+      },
+      {
+        "id": "mountain:363",
+        "edgeDistance": 591
+      },
+      {
+        "id": "mountain:364",
+        "edgeDistance": 327
+      },
+      {
+        "id": "mountain:365",
+        "edgeDistance": 801
+      },
+      {
+        "id": "mountain:366",
+        "edgeDistance": 242
+      },
+      {
+        "id": "mountain:367",
+        "edgeDistance": 183
+      },
+      {
+        "id": "mountain:368",
+        "edgeDistance": 389
+      },
+      {
+        "id": "mountain:369",
+        "edgeDistance": 673
+      },
+      {
+        "id": "mountain:370",
+        "edgeDistance": 649
+      },
+      {
+        "id": "mountain:371",
+        "edgeDistance": 751
+      },
+      {
+        "id": "mountain:372",
+        "edgeDistance": 197
+      },
+      {
+        "id": "mountain:373",
+        "edgeDistance": 343
+      },
+      {
+        "id": "mountain:374",
+        "edgeDistance": 289
+      },
+      {
+        "id": "mountain:375",
+        "edgeDistance": 237
+      },
+      {
+        "id": "mountain:376",
+        "edgeDistance": 202
+      },
+      {
+        "id": "mountain:377",
+        "edgeDistance": 371
+      },
+      {
+        "id": "mountain:378",
+        "edgeDistance": 671
+      },
+      {
+        "id": "mountain:379",
+        "edgeDistance": 803
+      },
+      {
+        "id": "mountain:380",
+        "edgeDistance": 302
+      },
+      {
+        "id": "mountain:381",
+        "edgeDistance": 229
+      },
+      {
+        "id": "mountain:382",
+        "edgeDistance": 367
+      },
+      {
+        "id": "mountain:383",
+        "edgeDistance": 433
+      },
+      {
+        "id": "mountain:384",
+        "edgeDistance": 501
+      },
+      {
+        "id": "mountain:385",
+        "edgeDistance": 767
+      },
+      {
+        "id": "mountain:386",
+        "edgeDistance": 413
+      },
+      {
+        "id": "mountain:388",
+        "edgeDistance": 621
+      },
+      {
+        "id": "mountain:389",
+        "edgeDistance": 645
+      },
+      {
+        "id": "mountain:390",
+        "edgeDistance": 467
+      },
+      {
+        "id": "mountain:391",
+        "edgeDistance": 489
+      },
+      {
+        "id": "mountain:392",
+        "edgeDistance": 751
+      },
+      {
+        "id": "mountain:393",
+        "edgeDistance": 787
+      },
+      {
+        "id": "mountain:394",
+        "edgeDistance": 399
+      },
+      {
+        "id": "mountain:395",
+        "edgeDistance": 403
+      },
+      {
+        "id": "mountain:396",
+        "edgeDistance": 691
+      },
+      {
+        "id": "mountain:397",
+        "edgeDistance": 379
+      },
+      {
+        "id": "mountain:398",
+        "edgeDistance": 396
+      },
+      {
+        "id": "mountain:399",
+        "edgeDistance": 653
+      },
+      {
+        "id": "mountain:400",
+        "edgeDistance": 673
+      },
+      {
+        "id": "mountain:401",
+        "edgeDistance": 370
+      },
+      {
+        "id": "mountain:402",
+        "edgeDistance": 81
+      },
+      {
+        "id": "mountain:403",
+        "edgeDistance": 175
+      },
+      {
+        "id": "mountain:404",
+        "edgeDistance": 149
+      },
+      {
+        "id": "mountain:405",
+        "edgeDistance": 255
+      },
+      {
+        "id": "mountain:406",
+        "edgeDistance": 551
+      },
+      {
+        "id": "mountain:407",
+        "edgeDistance": 817
+      },
+      {
+        "id": "mountain:408",
+        "edgeDistance": 749
+      },
+      {
+        "id": "mountain:409",
+        "edgeDistance": 417
+      },
+      {
+        "id": "mountain:410",
+        "edgeDistance": 367
+      },
+      {
+        "id": "mountain:411",
+        "edgeDistance": 398
+      },
+      {
+        "id": "mountain:412",
+        "edgeDistance": 187
+      },
+      {
+        "id": "mountain:413",
+        "edgeDistance": 765
+      },
+      {
+        "id": "mountain:414",
+        "edgeDistance": 285
+      },
+      {
+        "id": "mountain:415",
+        "edgeDistance": 289
+      },
+      {
+        "id": "mountain:416",
+        "edgeDistance": 697
+      },
+      {
+        "id": "mountain:417",
+        "edgeDistance": 655
+      },
+      {
+        "id": "mountain:418",
+        "edgeDistance": 323
+      },
+      {
+        "id": "mountain:419",
+        "edgeDistance": 71
+      },
+      {
+        "id": "mountain:420",
+        "edgeDistance": 331
+      },
+      {
+        "id": "mountain:421",
+        "edgeDistance": 447
+      },
+      {
+        "id": "mountain:422",
+        "edgeDistance": 301
+      },
+      {
+        "id": "mountain:423",
+        "edgeDistance": 317
+      },
+      {
+        "id": "mountain:424",
+        "edgeDistance": 623
+      },
+      {
+        "id": "mountain:425",
+        "edgeDistance": 99
+      },
+      {
+        "id": "mountain:426",
+        "edgeDistance": 175
+      },
+      {
+        "id": "mountain:427",
+        "edgeDistance": 343
+      },
+      {
+        "id": "mountain:428",
+        "edgeDistance": 605
+      },
+      {
+        "id": "mountain:429",
+        "edgeDistance": 163
+      },
+      {
+        "id": "mountain:430",
+        "edgeDistance": 48
+      },
+      {
+        "id": "mountain:431",
+        "edgeDistance": 347
+      },
+      {
+        "id": "mountain:432",
+        "edgeDistance": 273
+      },
+      {
+        "id": "mountain:433",
+        "edgeDistance": 297
+      },
+      {
+        "id": "mountain:434",
+        "edgeDistance": 789
+      },
+      {
+        "id": "mountain:435",
+        "edgeDistance": 687
+      },
+      {
+        "id": "mountain:436",
+        "edgeDistance": 673
+      },
+      {
+        "id": "mountain:437",
+        "edgeDistance": 475
+      },
+      {
+        "id": "mountain:438",
+        "edgeDistance": 345
+      },
+      {
+        "id": "mountain:439",
+        "edgeDistance": 183
+      },
+      {
+        "id": "mountain:440",
+        "edgeDistance": 279
+      },
+      {
+        "id": "mountain:441",
+        "edgeDistance": 264
+      },
+      {
+        "id": "mountain:442",
+        "edgeDistance": 181
+      },
+      {
+        "id": "mountain:443",
+        "edgeDistance": 203
+      },
+      {
+        "id": "mountain:444",
+        "edgeDistance": 649
+      },
+      {
+        "id": "mountain:445",
+        "edgeDistance": 815
+      },
+      {
+        "id": "mountain:446",
+        "edgeDistance": 823
+      },
+      {
+        "id": "mountain:447",
+        "edgeDistance": 427
+      },
+      {
+        "id": "mountain:448",
+        "edgeDistance": 373
+      },
+      {
+        "id": "mountain:449",
+        "edgeDistance": 86
+      },
+      {
+        "id": "mountain:450",
+        "edgeDistance": 328
+      },
+      {
+        "id": "mountain:451",
+        "edgeDistance": 399
+      },
+      {
+        "id": "mountain:452",
+        "edgeDistance": 671
+      },
+      {
+        "id": "mountain:453",
+        "edgeDistance": 691
+      },
+      {
+        "id": "mountain:454",
+        "edgeDistance": 479
+      },
+      {
+        "id": "mountain:455",
+        "edgeDistance": 273
+      },
+      {
+        "id": "mountain:456",
+        "edgeDistance": 555
+      },
+      {
+        "id": "mountain:457",
+        "edgeDistance": 537
+      },
+      {
+        "id": "mountain:458",
+        "edgeDistance": 599
+      },
+      {
+        "id": "mountain:459",
+        "edgeDistance": 509
+      },
+      {
+        "id": "mountain:460",
+        "edgeDistance": 34
+      },
+      {
+        "id": "mountain:461",
+        "edgeDistance": 188
+      },
+      {
+        "id": "mountain:462",
+        "edgeDistance": 557
+      },
+      {
+        "id": "mountain:463",
+        "edgeDistance": 615
+      },
+      {
+        "id": "mountain:464",
+        "edgeDistance": 379
+      },
+      {
+        "id": "mountain:465",
+        "edgeDistance": 332
+      },
+      {
+        "id": "mountain:466",
+        "edgeDistance": 405
+      },
+      {
+        "id": "mountain:467",
+        "edgeDistance": 809
+      },
+      {
+        "id": "mountain:468",
+        "edgeDistance": 745
+      },
+      {
+        "id": "mountain:469",
+        "edgeDistance": 789
+      },
+      {
+        "id": "mountain:470",
+        "edgeDistance": 279
+      },
+      {
+        "id": "mountain:471",
+        "edgeDistance": 823
+      },
+      {
+        "id": "mountain:472",
+        "edgeDistance": 376
+      },
+      {
+        "id": "mountain:473",
+        "edgeDistance": 211
+      },
+      {
+        "id": "mountain:474",
+        "edgeDistance": 47
+      },
+      {
+        "id": "mountain:475",
+        "edgeDistance": 655
+      },
+      {
+        "id": "mountain:476",
+        "edgeDistance": 231
+      },
+      {
+        "id": "mountain:477",
+        "edgeDistance": 365
+      },
+      {
+        "id": "mountain:478",
+        "edgeDistance": 10
+      },
+      {
+        "id": "mountain:479",
+        "edgeDistance": 395
+      },
+      {
+        "id": "mountain:480",
+        "edgeDistance": 537
+      },
+      {
+        "id": "mountain:481",
+        "edgeDistance": 513
+      },
+      {
+        "id": "mountain:482",
+        "edgeDistance": 429
+      },
+      {
+        "id": "mountain:483",
+        "edgeDistance": 271
+      },
+      {
+        "id": "mountain:484",
+        "edgeDistance": 323
+      },
+      {
+        "id": "mountain:485",
+        "edgeDistance": 367
+      },
+      {
+        "id": "mountain:486",
+        "edgeDistance": 689
+      },
+      {
+        "id": "mountain:487",
+        "edgeDistance": 769
+      },
+      {
+        "id": "mountain:488",
+        "edgeDistance": 297
+      },
+      {
+        "id": "mountain:489",
+        "edgeDistance": 813
+      },
+      {
+        "id": "mountain:490",
+        "edgeDistance": 221
+      },
+      {
+        "id": "mountain:491",
+        "edgeDistance": 55
+      },
+      {
+        "id": "mountain:492",
+        "edgeDistance": 173
+      },
+      {
+        "id": "mountain:493",
+        "edgeDistance": 271
+      },
+      {
+        "id": "mountain:494",
+        "edgeDistance": 157
+      },
+      {
+        "id": "mountain:495",
+        "edgeDistance": 259
+      },
+      {
+        "id": "mountain:496",
+        "edgeDistance": 247
+      },
+      {
+        "id": "mountain:497",
+        "edgeDistance": 351
+      },
+      {
+        "id": "mountain:498",
+        "edgeDistance": 261
+      },
+      {
+        "id": "mountain:499",
+        "edgeDistance": 376
+      },
+      {
+        "id": "mountain:500",
+        "edgeDistance": 421
+      },
+      {
+        "id": "mountain:501",
+        "edgeDistance": 783
+      },
+      {
+        "id": "mountain:502",
+        "edgeDistance": 408
+      },
+      {
+        "id": "mountain:503",
+        "edgeDistance": 821
+      },
+      {
+        "id": "mountain:504",
+        "edgeDistance": 71
+      },
+      {
+        "id": "mountain:505",
+        "edgeDistance": 190
+      },
+      {
+        "id": "mountain:506",
+        "edgeDistance": 643
+      },
+      {
+        "id": "mountain:507",
+        "edgeDistance": 751
+      },
+      {
+        "id": "mountain:508",
+        "edgeDistance": 295
+      },
+      {
+        "id": "mountain:509",
+        "edgeDistance": 479
+      },
+      {
+        "id": "mountain:510",
+        "edgeDistance": 585
+      },
+      {
+        "id": "mountain:511",
+        "edgeDistance": 175
+      },
+      {
+        "id": "mountain:512",
+        "edgeDistance": 143
+      },
+      {
+        "id": "mountain:513",
+        "edgeDistance": 394
+      },
+      {
+        "id": "mountain:514",
+        "edgeDistance": 805
+      },
+      {
+        "id": "mountain:515",
+        "edgeDistance": 247
+      },
+      {
+        "id": "mountain:516",
+        "edgeDistance": 559
+      },
+      {
+        "id": "mountain:517",
+        "edgeDistance": 455
+      },
+      {
+        "id": "mountain:518",
+        "edgeDistance": 236
+      },
+      {
+        "id": "mountain:519",
+        "edgeDistance": 575
+      },
+      {
+        "id": "mountain:520",
+        "edgeDistance": 807
+      },
+      {
+        "id": "mountain:521",
+        "edgeDistance": 135
+      },
+      {
+        "id": "mountain:522",
+        "edgeDistance": 270
+      },
+      {
+        "id": "mountain:523",
+        "edgeDistance": 461
+      },
+      {
+        "id": "mountain:524",
+        "edgeDistance": 457
+      },
+      {
+        "id": "mountain:525",
+        "edgeDistance": 291
+      },
+      {
+        "id": "mountain:526",
+        "edgeDistance": 275
+      },
+      {
+        "id": "mountain:527",
+        "edgeDistance": 201
+      },
+      {
+        "id": "mountain:528",
+        "edgeDistance": 653
+      },
+      {
+        "id": "mountain:529",
+        "edgeDistance": 722
+      },
+      {
+        "id": "mountain:530",
+        "edgeDistance": 234
+      },
+      {
+        "id": "mountain:531",
+        "edgeDistance": 761
+      },
+      {
+        "id": "mountain:532",
+        "edgeDistance": 327
+      },
+      {
+        "id": "mountain:533",
+        "edgeDistance": 143
+      },
+      {
+        "id": "mountain:534",
+        "edgeDistance": 609
+      },
+      {
+        "id": "mountain:535",
+        "edgeDistance": 103
+      },
+      {
+        "id": "mountain:536",
+        "edgeDistance": 801
+      },
+      {
+        "id": "mountain:537",
+        "edgeDistance": 699
+      },
+      {
+        "id": "mountain:538",
+        "edgeDistance": 89
+      },
+      {
+        "id": "mountain:539",
+        "edgeDistance": 605
+      },
+      {
+        "id": "mountain:540",
+        "edgeDistance": 591
+      },
+      {
+        "id": "mountain:541",
+        "edgeDistance": 651
+      },
+      {
+        "id": "mountain:542",
+        "edgeDistance": 545
+      },
+      {
+        "id": "mountain:543",
+        "edgeDistance": 387
+      },
+      {
+        "id": "mountain:544",
+        "edgeDistance": 291
+      },
+      {
+        "id": "mountain:545",
+        "edgeDistance": 379
+      },
+      {
+        "id": "mountain:546",
+        "edgeDistance": 390
+      },
+      {
+        "id": "mountain:547",
+        "edgeDistance": 274
+      },
+      {
+        "id": "mountain:548",
+        "edgeDistance": 663
+      },
+      {
+        "id": "mountain:549",
+        "edgeDistance": 231
+      },
+      {
+        "id": "mountain:550",
+        "edgeDistance": 835
+      },
+      {
+        "id": "mountain:551",
+        "edgeDistance": 637
+      },
+      {
+        "id": "mountain:552",
+        "edgeDistance": 455
+      },
+      {
+        "id": "mountain:553",
+        "edgeDistance": 619
+      },
+      {
+        "id": "mountain:554",
+        "edgeDistance": 761
+      },
+      {
+        "id": "mountain:555",
+        "edgeDistance": 228
+      },
+      {
+        "id": "mountain:556",
+        "edgeDistance": 294
+      },
+      {
+        "id": "mountain:557",
+        "edgeDistance": 295
+      },
+      {
+        "id": "mountain:558",
+        "edgeDistance": 475
+      },
+      {
+        "id": "mountain:559",
+        "edgeDistance": 342
+      },
+      {
+        "id": "mountain:560",
+        "edgeDistance": 53
+      },
+      {
+        "id": "mountain:561",
+        "edgeDistance": 175
+      },
+      {
+        "id": "mountain:562",
+        "edgeDistance": 723
+      },
+      {
+        "id": "mountain:563",
+        "edgeDistance": 443
+      },
+      {
+        "id": "mountain:564",
+        "edgeDistance": 234
+      },
+      {
+        "id": "mountain:565",
+        "edgeDistance": 379
+      },
+      {
+        "id": "mountain:566",
+        "edgeDistance": 593
+      },
+      {
+        "id": "mountain:567",
+        "edgeDistance": 31
+      },
+      {
+        "id": "mountain:568",
+        "edgeDistance": 821
+      },
+      {
+        "id": "mountain:569",
+        "edgeDistance": 263
+      },
+      {
+        "id": "mountain:570",
+        "edgeDistance": 779
+      },
+      {
+        "id": "mountain:571",
+        "edgeDistance": 421
+      },
+      {
+        "id": "mountain:572",
+        "edgeDistance": 765
+      },
+      {
+        "id": "mountain:573",
+        "edgeDistance": 199
+      },
+      {
+        "id": "mountain:574",
+        "edgeDistance": 579
+      },
+      {
+        "id": "mountain:575",
+        "edgeDistance": 120
+      },
+      {
+        "id": "mountain:576",
+        "edgeDistance": 681
+      },
+      {
+        "id": "mountain:577",
+        "edgeDistance": 287
+      },
+      {
+        "id": "mountain:578",
+        "edgeDistance": 601
+      },
+      {
+        "id": "mountain:579",
+        "edgeDistance": 551
+      },
+      {
+        "id": "mountain:580",
+        "edgeDistance": 615
+      },
+      {
+        "id": "mountain:581",
+        "edgeDistance": 231
+      },
+      {
+        "id": "mountain:582",
+        "edgeDistance": 715
+      },
+      {
+        "id": "mountain:583",
+        "edgeDistance": 775
+      },
+      {
+        "id": "mountain:584",
+        "edgeDistance": 97
+      },
+      {
+        "id": "mountain:585",
+        "edgeDistance": 419
+      },
+      {
+        "id": "mountain:586",
+        "edgeDistance": 303
+      },
+      {
+        "id": "mountain:587",
+        "edgeDistance": 189
+      },
+      {
+        "id": "mountain:588",
+        "edgeDistance": 709
+      },
+      {
+        "id": "mountain:589",
+        "edgeDistance": 399
+      },
+      {
+        "id": "mountain:590",
+        "edgeDistance": 289
+      },
+      {
+        "id": "mountain:591",
+        "edgeDistance": 401
+      },
+      {
+        "id": "mountain:592",
+        "edgeDistance": 423
+      },
+      {
+        "id": "mountain:593",
+        "edgeDistance": 683
+      },
+      {
+        "id": "mountain:594",
+        "edgeDistance": 394
+      },
+      {
+        "id": "mountain:595",
+        "edgeDistance": 603
+      },
+      {
+        "id": "mountain:596",
+        "edgeDistance": 657
+      },
+      {
+        "id": "mountain:597",
+        "edgeDistance": 381
+      },
+      {
+        "id": "mountain:598",
+        "edgeDistance": 20
+      },
+      {
+        "id": "mountain:599",
+        "edgeDistance": 264
+      },
+      {
+        "id": "mountain:600",
+        "edgeDistance": 135
+      },
+      {
+        "id": "mountain:601",
+        "edgeDistance": 539
+      },
+      {
+        "id": "mountain:602",
+        "edgeDistance": 791
+      },
+      {
+        "id": "mountain:603",
+        "edgeDistance": 445
+      },
+      {
+        "id": "mountain:604",
+        "edgeDistance": 300
+      },
+      {
+        "id": "mountain:605",
+        "edgeDistance": 735
+      },
+      {
+        "id": "mountain:606",
+        "edgeDistance": 73
+      },
+      {
+        "id": "mountain:607",
+        "edgeDistance": 361
+      },
+      {
+        "id": "mountain:608",
+        "edgeDistance": 413
+      },
+      {
+        "id": "mountain:609",
+        "edgeDistance": 359
+      },
+      {
+        "id": "mountain:610",
+        "edgeDistance": 116
+      },
+      {
+        "id": "mountain:611",
+        "edgeDistance": 183
+      },
+      {
+        "id": "mountain:612",
+        "edgeDistance": 657
+      },
+      {
+        "id": "mountain:613",
+        "edgeDistance": 623
+      },
+      {
+        "id": "mountain:614",
+        "edgeDistance": 669
+      },
+      {
+        "id": "mountain:615",
+        "edgeDistance": 414
+      },
+      {
+        "id": "mountain:616",
+        "edgeDistance": 723
+      },
+      {
+        "id": "mountain:617",
+        "edgeDistance": 384
+      },
+      {
+        "id": "mountain:618",
+        "edgeDistance": 157
+      },
+      {
+        "id": "mountain:619",
+        "edgeDistance": 359
+      },
+      {
+        "id": "mountain:620",
+        "edgeDistance": 701
+      },
+      {
+        "id": "mountain:621",
+        "edgeDistance": 405
+      },
+      {
+        "id": "mountain:622",
+        "edgeDistance": 406
+      },
+      {
+        "id": "mountain:623",
+        "edgeDistance": 83
+      },
+      {
+        "id": "mountain:624",
+        "edgeDistance": 356
+      },
+      {
+        "id": "mountain:625",
+        "edgeDistance": 473
+      },
+      {
+        "id": "mountain:626",
+        "edgeDistance": 408
+      },
+      {
+        "id": "mountain:627",
+        "edgeDistance": 226
+      },
+      {
+        "id": "mountain:628",
+        "edgeDistance": 489
+      },
+      {
+        "id": "strongpoint:1",
+        "edgeDistance": 501
+      },
+      {
+        "id": "strongpoint:10",
+        "edgeDistance": 621
+      },
+      {
+        "id": "strongpoint:11",
+        "edgeDistance": 377
+      },
+      {
+        "id": "strongpoint:12",
+        "edgeDistance": 521
+      },
+      {
+        "id": "strongpoint:13",
+        "edgeDistance": 39
+      },
+      {
+        "id": "strongpoint:14",
+        "edgeDistance": 613
+      },
+      {
+        "id": "strongpoint:15",
+        "edgeDistance": 719
+      },
+      {
+        "id": "strongpoint:16",
+        "edgeDistance": 65
+      },
+      {
+        "id": "strongpoint:17",
+        "edgeDistance": 379
+      },
+      {
+        "id": "strongpoint:18",
+        "edgeDistance": 425
+      },
+      {
+        "id": "strongpoint:46",
+        "edgeDistance": 513
+      },
+      {
+        "id": "strongpoint:47",
+        "edgeDistance": 223
+      },
+      {
+        "id": "strongpoint:48",
+        "edgeDistance": 491
+      },
+      {
+        "id": "strongpoint:22",
+        "edgeDistance": 205
+      },
+      {
+        "id": "strongpoint:23",
+        "edgeDistance": 713
+      },
+      {
+        "id": "strongpoint:24",
+        "edgeDistance": 281
+      },
+      {
+        "id": "strongpoint:26",
+        "edgeDistance": 737
+      },
+      {
+        "id": "strongpoint:27",
+        "edgeDistance": 297
+      },
+      {
+        "id": "strongpoint:28",
+        "edgeDistance": 773
+      },
+      {
+        "id": "strongpoint:29",
+        "edgeDistance": 179
+      },
+      {
+        "id": "strongpoint:30",
+        "edgeDistance": 781
+      },
+      {
+        "id": "strongpoint:37",
+        "edgeDistance": 425
+      },
+      {
+        "id": "strongpoint:38",
+        "edgeDistance": 467
+      },
+      {
+        "id": "strongpoint:39",
+        "edgeDistance": 282
+      },
+      {
+        "id": "strongpoint:40",
+        "edgeDistance": 210
+      },
+      {
+        "id": "strongpoint:41",
+        "edgeDistance": 394
+      },
+      {
+        "id": "strongpoint:42",
+        "edgeDistance": 405
+      },
+      {
+        "id": "advanced:1",
+        "edgeDistance": 400
+      },
+      {
+        "id": "advanced:2",
+        "edgeDistance": 235
+      },
+      {
+        "id": "advanced:3",
+        "edgeDistance": 139
+      },
+      {
+        "id": "advanced:4",
+        "edgeDistance": 270
+      },
+      {
+        "id": "advanced:5",
+        "edgeDistance": 87
+      }
+    ],
+    "method": "BFS diamond-edge neighbors, fixed major river impassable, anchored footprints blocked, entry at perimeter. Dynamic terrain movement costs and escort combat not executed."
+  },
+  "scenarios": [
+    {
+      "profile": "daily",
+      "points": [
+        {
+          "day": 30,
+          "capital": 5,
+          "baseArmy": 500,
+          "owned": 1,
+          "garrison": 60,
+          "captures": 1,
+          "warEvents": 0,
+          "lossLand": 0,
+          "losses": 0,
+          "killed": 0,
+          "replaced": 0,
+          "unreplaced": 0,
+          "blocked": 0,
+          "stock": {
+            "food": 264,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 4
+          },
+          "produced": {
+            "food": 264,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "spent": {
+            "food": 25,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 4
+          },
+          "unissued": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 28.9,
+          "base4713Gap": {
+            "4712": 68,
+            "4713": 7
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 90,
+          "capital": 10,
+          "baseArmy": 3600,
+          "owned": 3,
+          "garrison": 130,
+          "captures": 3,
+          "warEvents": 8,
+          "lossLand": 0,
+          "losses": 21,
+          "killed": 10,
+          "replaced": 10,
+          "unreplaced": 0,
+          "blocked": 0,
+          "stock": {
+            "food": 19640,
+            "timber": 264,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 250,
+            "stone": 0,
+            "iron": 150,
+            "gold": 291
+          },
+          "produced": {
+            "food": 21144,
+            "timber": 264,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "spent": {
+            "food": 1529,
+            "timber": 250,
+            "stone": 0,
+            "iron": 150,
+            "gold": 291
+          },
+          "unissued": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 57.3,
+          "base4713Gap": {
+            "4712": 76,
+            "4713": 324,
+            "95601": 74,
+            "95605": 6
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 180,
+          "capital": 18,
+          "baseArmy": 14400,
+          "owned": 11,
+          "garrison": 610,
+          "captures": 11,
+          "warEvents": 21,
+          "lossLand": 0,
+          "losses": 103,
+          "killed": 45,
+          "replaced": 45,
+          "unreplaced": 0,
+          "blocked": 0,
+          "stock": {
+            "food": 100000,
+            "timber": 45855,
+            "stone": 0,
+            "iron": 23224,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 250,
+            "stone": 0,
+            "iron": 150,
+            "gold": 2353
+          },
+          "produced": {
+            "food": 114970,
+            "timber": 46730,
+            "stone": 0,
+            "iron": 23749,
+            "gold": 0
+          },
+          "spent": {
+            "food": 14995,
+            "timber": 1125,
+            "stone": 0,
+            "iron": 675,
+            "gold": 2353
+          },
+          "unissued": {
+            "food": 48978,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 100,
+          "base4713Gap": {
+            "4712": 0,
+            "4713": 10,
+            "95601": 0,
+            "95602": 0,
+            "95605": 0
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 365,
+          "capital": 30,
+          "baseArmy": 60000,
+          "owned": 30,
+          "garrison": 1790,
+          "captures": 30,
+          "warEvents": 48,
+          "lossLand": 0,
+          "losses": 291,
+          "killed": 123,
+          "replaced": 123,
+          "unreplaced": 0,
+          "blocked": 0,
+          "stock": {
+            "food": 100000,
+            "timber": 100000,
+            "stone": 24685,
+            "iron": 49850,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 250,
+            "stone": 0,
+            "iron": 150,
+            "gold": 14709
+          },
+          "produced": {
+            "food": 199178,
+            "timber": 102825,
+            "stone": 24685,
+            "iron": 51545,
+            "gold": 0
+          },
+          "spent": {
+            "food": 99203,
+            "timber": 3075,
+            "stone": 0,
+            "iron": 1845,
+            "gold": 14709
+          },
+          "unissued": {
+            "food": 533510,
+            "timber": 116858,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 100,
+          "base4713Gap": {
+            "4712": 0,
+            "4713": 193,
+            "95601": 0,
+            "95602": 0,
+            "95603": 0,
+            "95605": 0
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 730,
+          "capital": 30,
+          "baseArmy": 60000,
+          "owned": 30,
+          "garrison": 1790,
+          "captures": 30,
+          "warEvents": 100,
+          "lossLand": 0,
+          "losses": 663,
+          "killed": 277,
+          "replaced": 277,
+          "unreplaced": 0,
+          "blocked": 0,
+          "stock": {
+            "food": 100000,
+            "timber": 100000,
+            "stone": 77975,
+            "iron": 100000,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 250,
+            "stone": 0,
+            "iron": 150,
+            "gold": 39737
+          },
+          "produced": {
+            "food": 370157,
+            "timber": 106675,
+            "stone": 77975,
+            "iron": 104005,
+            "gold": 0
+          },
+          "spent": {
+            "food": 270182,
+            "timber": 6925,
+            "stone": 0,
+            "iron": 4155,
+            "gold": 39737
+          },
+          "unissued": {
+            "food": 1505711,
+            "timber": 454648,
+            "stone": 0,
+            "iron": 830,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 100,
+          "base4713Gap": {
+            "4712": 0,
+            "4713": 193,
+            "95601": 0,
+            "95602": 0,
+            "95603": 0,
+            "95605": 0
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        }
+      ],
+      "ownedSnapshotChecks": 17331,
+      "uniqueReceiptCount": 30,
+      "notes": "Conditional incremental territory stress, not D03 battle execution or integrated D05 resimulation. 5% of positive cumulative checkpoint reserve increase is optional spending ceiling; no baseline resource created. Assumed victorious captures and raids; 7 active-day attrition fixture uses D02 troop cost and unadjusted base clinic quote; 100k isolated land stock cap, no forced waste. 4713 candidate expectation reported only, no credit."
+    },
+    {
+      "profile": "regular",
+      "points": [
+        {
+          "day": 30,
+          "capital": 5,
+          "baseArmy": 500,
+          "owned": 1,
+          "garrison": 60,
+          "captures": 1,
+          "warEvents": 0,
+          "lossLand": 0,
+          "losses": 0,
+          "killed": 0,
+          "replaced": 0,
+          "unreplaced": 0,
+          "blocked": 0,
+          "stock": {
+            "food": 220,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 4
+          },
+          "produced": {
+            "food": 220,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "spent": {
+            "food": 25,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 4
+          },
+          "unissued": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 11.1,
+          "base4713Gap": {
+            "4712": 88,
+            "4713": 7
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 90,
+          "capital": 10,
+          "baseArmy": 3600,
+          "owned": 2,
+          "garrison": 70,
+          "captures": 2,
+          "warEvents": 6,
+          "lossLand": 0,
+          "losses": 27,
+          "killed": 12,
+          "replaced": 12,
+          "unreplaced": 0,
+          "blocked": 1,
+          "stock": {
+            "food": 14792,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 300,
+            "stone": 0,
+            "iron": 180,
+            "gold": 308
+          },
+          "produced": {
+            "food": 16344,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "spent": {
+            "food": 1577,
+            "timber": 300,
+            "stone": 0,
+            "iron": 180,
+            "gold": 308
+          },
+          "unissued": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 20.5,
+          "base4713Gap": {
+            "4712": 156,
+            "4713": 584,
+            "95601": 124,
+            "95605": 15
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 180,
+          "capital": 18,
+          "baseArmy": 14400,
+          "owned": 10,
+          "garrison": 540,
+          "captures": 10,
+          "warEvents": 15,
+          "lossLand": 0,
+          "losses": 66,
+          "killed": 29,
+          "replaced": 29,
+          "unreplaced": 0,
+          "blocked": 1,
+          "stock": {
+            "food": 100000,
+            "timber": 16628,
+            "stone": 0,
+            "iron": 18445,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 325,
+            "stone": 0,
+            "iron": 180,
+            "gold": 2064
+          },
+          "produced": {
+            "food": 114069,
+            "timber": 17028,
+            "stone": 0,
+            "iron": 18700,
+            "gold": 0
+          },
+          "spent": {
+            "food": 14094,
+            "timber": 725,
+            "stone": 0,
+            "iron": 435,
+            "gold": 2064
+          },
+          "unissued": {
+            "food": 31289,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 48.3,
+          "base4713Gap": {
+            "4712": 94,
+            "4713": 1700,
+            "95601": 136,
+            "95602": 292,
+            "95605": 38
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 365,
+          "capital": 30,
+          "baseArmy": 60000,
+          "owned": 20,
+          "garrison": 1190,
+          "captures": 20,
+          "warEvents": 34,
+          "lossLand": 0,
+          "losses": 181,
+          "killed": 77,
+          "replaced": 77,
+          "unreplaced": 0,
+          "blocked": 1,
+          "stock": {
+            "food": 100000,
+            "timber": 100000,
+            "stone": 0,
+            "iron": 45411,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 325,
+            "stone": 0,
+            "iron": 180,
+            "gold": 10403
+          },
+          "produced": {
+            "food": 170773,
+            "timber": 101600,
+            "stone": 0,
+            "iron": 46386,
+            "gold": 0
+          },
+          "spent": {
+            "food": 70798,
+            "timber": 1925,
+            "stone": 0,
+            "iron": 1155,
+            "gold": 10403
+          },
+          "unissued": {
+            "food": 371202,
+            "timber": 28154,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 61.2,
+          "base4713Gap": {
+            "4712": 0,
+            "4713": 6463,
+            "95601": 212,
+            "95602": 444,
+            "95603": 756,
+            "95605": 89
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 730,
+          "capital": 30,
+          "baseArmy": 59981,
+          "owned": 20,
+          "garrison": 1190,
+          "captures": 20,
+          "warEvents": 71,
+          "lossLand": 0,
+          "losses": 436,
+          "killed": 182,
+          "replaced": 182,
+          "unreplaced": 0,
+          "blocked": 1,
+          "stock": {
+            "food": 100000,
+            "timber": 100000,
+            "stone": 0,
+            "iron": 97813,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 25,
+            "timber": 325,
+            "stone": 0,
+            "iron": 180,
+            "gold": 27238
+          },
+          "produced": {
+            "food": 284988,
+            "timber": 104225,
+            "stone": 0,
+            "iron": 100363,
+            "gold": 0
+          },
+          "spent": {
+            "food": 185013,
+            "timber": 4550,
+            "stone": 0,
+            "iron": 2730,
+            "gold": 27238
+          },
+          "unissued": {
+            "food": 1044112,
+            "timber": 255935,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 100,
+          "base4713Gap": {
+            "4712": 0,
+            "4713": 283,
+            "95601": 0,
+            "95602": 0,
+            "95603": 0,
+            "95605": 0
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        }
+      ],
+      "ownedSnapshotChecks": 11920,
+      "uniqueReceiptCount": 20,
+      "notes": "Conditional incremental territory stress, not D03 battle execution or integrated D05 resimulation. 5% of positive cumulative checkpoint reserve increase is optional spending ceiling; no baseline resource created. Assumed victorious captures and raids; 7 active-day attrition fixture uses D02 troop cost and unadjusted base clinic quote; 100k isolated land stock cap, no forced waste. 4713 candidate expectation reported only, no credit."
+    },
+    {
+      "profile": "limited",
+      "points": [
+        {
+          "day": 30,
+          "capital": 4,
+          "baseArmy": 287,
+          "owned": 1,
+          "garrison": 40,
+          "captures": 1,
+          "warEvents": 1,
+          "lossLand": 0,
+          "losses": 5,
+          "killed": 2,
+          "replaced": 2,
+          "unreplaced": 0,
+          "blocked": 0,
+          "stock": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 114,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 104,
+            "timber": 50,
+            "stone": 0,
+            "iron": 0,
+            "gold": 24
+          },
+          "produced": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 144,
+            "gold": 0
+          },
+          "spent": {
+            "food": 104,
+            "timber": 50,
+            "stone": 0,
+            "iron": 30,
+            "gold": 24
+          },
+          "unissued": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 0,
+          "base4713Gap": {
+            "4712": 108,
+            "4713": 27
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 90,
+          "capital": 9,
+          "baseArmy": 1295,
+          "owned": 0,
+          "garrison": 0,
+          "captures": 1,
+          "warEvents": 2,
+          "lossLand": 1,
+          "losses": 10,
+          "killed": 4,
+          "replaced": 2,
+          "unreplaced": 2,
+          "blocked": 30,
+          "stock": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 914,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 164,
+            "timber": 50,
+            "stone": 0,
+            "iron": 0,
+            "gold": 30
+          },
+          "produced": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 944,
+            "gold": 0
+          },
+          "spent": {
+            "food": 164,
+            "timber": 50,
+            "stone": 0,
+            "iron": 30,
+            "gold": 30
+          },
+          "unissued": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 3.4,
+          "base4713Gap": {
+            "4712": 186,
+            "4713": 704,
+            "95601": 144,
+            "95605": 18
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 180,
+          "capital": 17,
+          "baseArmy": 7800,
+          "owned": 4,
+          "garrison": 190,
+          "captures": 5,
+          "warEvents": 8,
+          "lossLand": 1,
+          "losses": 47,
+          "killed": 20,
+          "replaced": 18,
+          "unreplaced": 2,
+          "blocked": 30,
+          "stock": {
+            "food": 32825,
+            "timber": 0,
+            "stone": 0,
+            "iron": 17372,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 230,
+            "timber": 450,
+            "stone": 0,
+            "iron": 0,
+            "gold": 824
+          },
+          "produced": {
+            "food": 37702,
+            "timber": 0,
+            "stone": 0,
+            "iron": 17642,
+            "gold": 0
+          },
+          "spent": {
+            "food": 5107,
+            "timber": 450,
+            "stone": 0,
+            "iron": 270,
+            "gold": 824
+          },
+          "unissued": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 10,
+          "base4713Gap": {
+            "4712": 234,
+            "4713": 2910,
+            "95601": 216,
+            "95602": 432,
+            "95605": 81
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 365,
+          "capital": 26,
+          "baseArmy": 36848,
+          "owned": 12,
+          "garrison": 670,
+          "captures": 13,
+          "warEvents": 19,
+          "lossLand": 1,
+          "losses": 124,
+          "killed": 53,
+          "replaced": 51,
+          "unreplaced": 2,
+          "blocked": 30,
+          "stock": {
+            "food": 100000,
+            "timber": 30674,
+            "stone": 60212,
+            "iron": 48750,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 230,
+            "timber": 450,
+            "stone": 0,
+            "iron": 0,
+            "gold": 5319
+          },
+          "produced": {
+            "food": 136422,
+            "timber": 31499,
+            "stone": 60212,
+            "iron": 49515,
+            "gold": 0
+          },
+          "spent": {
+            "food": 36652,
+            "timber": 1275,
+            "stone": 0,
+            "iron": 765,
+            "gold": 5319
+          },
+          "unissued": {
+            "food": 126499,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 12.3,
+          "base4713Gap": {
+            "4712": 438,
+            "4713": 12963,
+            "95601": 432,
+            "95602": 864,
+            "95603": 1296,
+            "95605": 162
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 730,
+          "capital": 30,
+          "baseArmy": 59948,
+          "owned": 12,
+          "garrison": 670,
+          "captures": 13,
+          "warEvents": 41,
+          "lossLand": 1,
+          "losses": 278,
+          "killed": 119,
+          "replaced": 117,
+          "unreplaced": 2,
+          "blocked": 30,
+          "stock": {
+            "food": 100000,
+            "timber": 91451,
+            "stone": 100000,
+            "iron": 100000,
+            "gold": 0
+          },
+          "baseReserveDraw": {
+            "food": 230,
+            "timber": 450,
+            "stone": 0,
+            "iron": 0,
+            "gold": 14418
+          },
+          "produced": {
+            "food": 200426,
+            "timber": 93926,
+            "stone": 100000,
+            "iron": 101755,
+            "gold": 0
+          },
+          "spent": {
+            "food": 100656,
+            "timber": 2925,
+            "stone": 0,
+            "iron": 1755,
+            "gold": 14418
+          },
+          "unissued": {
+            "food": 519198,
+            "timber": 0,
+            "stone": 85066,
+            "iron": 10187,
+            "gold": 0
+          },
+          "eligibleWinsConditional": 0,
+          "expected4713Candidate": 0,
+          "actual4713Credited": 0,
+          "baseForgePct": 78.1,
+          "base4713Gap": {
+            "4712": 0,
+            "4713": 3863,
+            "95601": 132,
+            "95602": 264,
+            "95603": 396,
+            "95605": 52
+          },
+          "ledgerResidual": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        }
+      ],
+      "ownedSnapshotChecks": 6893,
+      "uniqueReceiptCount": 13,
+      "notes": "Conditional incremental territory stress, not D03 battle execution or integrated D05 resimulation. 5% of positive cumulative checkpoint reserve increase is optional spending ceiling; no baseline resource created. Assumed victorious captures and raids; 7 active-day attrition fixture uses D02 troop cost and unadjusted base clinic quote; 100k isolated land stock cap, no forced waste. 4713 candidate expectation reported only, no credit."
+    }
+  ],
+  "checks": {
+    "checkpoints": 15,
+    "zeroLedgerResidual": true,
+    "noNegativeStock": true,
+    "actual4713Credited": 0,
+    "rareUnitsActivated": 0
+  },
+  "blockers": [
+    "1058 fight floors with no formation and 9 strongpoints with no formation; three Buzhou floors without source formations; reward CfgClass not resolved, 174 legacy mountain identities remain held.",
+    "Source 4713 frequency and legal receipt reachability not proven; new level 11–30 no extrapolated 4713 reward.",
+    "Nine special units still HOLD; exact achievement victory and required level reachable only after D03/D07 validation; 4713 material costs and single named-city candidate need competition audit.",
+    "No true weighted path, travel queue, PvP, alliance, terrain combat, full military and city economy integration; stress model not real gameplay.",
+    "City roles and placement are candidate local designs, not thematic final zoning; 2 unmatched legacy cities excluded from activation."
+  ]
+}
