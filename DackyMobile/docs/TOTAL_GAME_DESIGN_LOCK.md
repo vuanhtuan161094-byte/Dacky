@@ -363,3 +363,6 @@ Owner explicitly accepts D05 R6 conditional design at de89fd7 and opens D06. D06
 
 ### D06 — R1 source ledger and conditional world stress (2026-12-03)
 73 Mobile cities, 2 legacy-only holds, 375 guard rows, 624 mountain sites, 8992 floor joins, 39670 formation rows, 1093 reward rules, 27 strongpoints, 5 advanced fields. Local 512x512 placement and six-hour generator fixtures, 30 terrain levels, 9 proposed special troop gates. 1058 fight floors without formation, 9 strongpoints without formation, Buzhou 1–3 no source formation; all loot frequency unproven and no actual 4713 credited. D06_07_CONDITIONAL_WORLD_STRESS.json includes 3 conditional 730-day incremental portfolios (15 checkpoints) and geometry audit. D06 remains PARTIAL; D07 closed, no gameplay/main merge/Codex Cloud.
+
+
+D06 R1 route correction: capture management radius does not restrict raid; physical access quote outside that radius, subject to D02 march/food/stamina and combat. D06_08_4713_RAID_ROUTE_SENSITIVITY.json records separate 730-day route/loot candidate sensitivity; no 4713 credited, no activation. Previous portfolio ledger retained, physical raid route inference corrected only. D06 partial.

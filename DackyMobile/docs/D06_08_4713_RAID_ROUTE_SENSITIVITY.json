@@ -1,0 +1,213 @@
+{
+  "status": "LOCAL_ROUTE_AND_LOOT_SENSITIVITY_NOT_ACQUISITION_PASS",
+  "baseline": "dfac058a7773202e7cc74d4eca9a187bc96f8383",
+  "correction": "D06 17B restricts capture not raid. Ownership radius unchanged; raid may target reachable neutral/hostile land outside management range, bounded by actual D02 stamina/lương/hero/march and travel duration. 120-edge search horizon is a quote only, not a permanent raid cap.",
+  "routeQuote": "Unweighted shortest edge distance ×1.6 min per edge at reference speed 100, return included +5 min encounter allowance. No stamina or actual victory proof; not a runtime travel promise.",
+  "ringCells": 15229,
+  "profiles": [
+    {
+      "profile": "daily",
+      "points": [
+        {
+          "day": 30,
+          "activeEligibleDays": 0,
+          "daysWithPhysicalRoute": 0,
+          "conditionalWins": 0,
+          "roundTripMinutesUpperQuote": 0,
+          "expected4713IfAllWinsAndCandidateOdds": 0,
+          "credited4713": 0
+        },
+        {
+          "day": 90,
+          "activeEligibleDays": 1,
+          "daysWithPhysicalRoute": 1,
+          "conditionalWins": 2,
+          "roundTripMinutesUpperQuote": 266,
+          "expected4713IfAllWinsAndCandidateOdds": 0.6,
+          "credited4713": 0
+        },
+        {
+          "day": 180,
+          "activeEligibleDays": 91,
+          "daysWithPhysicalRoute": 91,
+          "conditionalWins": 182,
+          "roundTripMinutesUpperQuote": 24210,
+          "expected4713IfAllWinsAndCandidateOdds": 54.6,
+          "credited4713": 0
+        },
+        {
+          "day": 365,
+          "activeEligibleDays": 276,
+          "daysWithPhysicalRoute": 276,
+          "conditionalWins": 552,
+          "roundTripMinutesUpperQuote": 73579,
+          "expected4713IfAllWinsAndCandidateOdds": 165.6,
+          "credited4713": 0
+        },
+        {
+          "day": 730,
+          "activeEligibleDays": 641,
+          "daysWithPhysicalRoute": 641,
+          "conditionalWins": 1282,
+          "roundTripMinutesUpperQuote": 170778,
+          "expected4713IfAllWinsAndCandidateOdds": 384.6,
+          "credited4713": 0
+        }
+      ]
+    },
+    {
+      "profile": "regular",
+      "points": [
+        {
+          "day": 30,
+          "activeEligibleDays": 0,
+          "daysWithPhysicalRoute": 0,
+          "conditionalWins": 0,
+          "roundTripMinutesUpperQuote": 0,
+          "expected4713IfAllWinsAndCandidateOdds": 0,
+          "credited4713": 0
+        },
+        {
+          "day": 90,
+          "activeEligibleDays": 0,
+          "daysWithPhysicalRoute": 0,
+          "conditionalWins": 0,
+          "roundTripMinutesUpperQuote": 0,
+          "expected4713IfAllWinsAndCandidateOdds": 0,
+          "credited4713": 0
+        },
+        {
+          "day": 180,
+          "activeEligibleDays": 65,
+          "daysWithPhysicalRoute": 65,
+          "conditionalWins": 65,
+          "roundTripMinutesUpperQuote": 8561,
+          "expected4713IfAllWinsAndCandidateOdds": 19.5,
+          "credited4713": 0
+        },
+        {
+          "day": 365,
+          "activeEligibleDays": 197,
+          "daysWithPhysicalRoute": 197,
+          "conditionalWins": 197,
+          "roundTripMinutesUpperQuote": 25960,
+          "expected4713IfAllWinsAndCandidateOdds": 59.1,
+          "credited4713": 0
+        },
+        {
+          "day": 730,
+          "activeEligibleDays": 458,
+          "daysWithPhysicalRoute": 458,
+          "conditionalWins": 458,
+          "roundTripMinutesUpperQuote": 60313,
+          "expected4713IfAllWinsAndCandidateOdds": 137.4,
+          "credited4713": 0
+        }
+      ]
+    },
+    {
+      "profile": "limited",
+      "points": [
+        {
+          "day": 30,
+          "activeEligibleDays": 0,
+          "daysWithPhysicalRoute": 0,
+          "conditionalWins": 0,
+          "roundTripMinutesUpperQuote": 0,
+          "expected4713IfAllWinsAndCandidateOdds": 0,
+          "credited4713": 0
+        },
+        {
+          "day": 90,
+          "activeEligibleDays": 0,
+          "daysWithPhysicalRoute": 0,
+          "conditionalWins": 0,
+          "roundTripMinutesUpperQuote": 0,
+          "expected4713IfAllWinsAndCandidateOdds": 0,
+          "credited4713": 0
+        },
+        {
+          "day": 180,
+          "activeEligibleDays": 39,
+          "daysWithPhysicalRoute": 39,
+          "conditionalWins": 39,
+          "roundTripMinutesUpperQuote": 5137,
+          "expected4713IfAllWinsAndCandidateOdds": 11.7,
+          "credited4713": 0
+        },
+        {
+          "day": 365,
+          "activeEligibleDays": 119,
+          "daysWithPhysicalRoute": 119,
+          "conditionalWins": 119,
+          "roundTripMinutesUpperQuote": 15665,
+          "expected4713IfAllWinsAndCandidateOdds": 35.7,
+          "credited4713": 0
+        },
+        {
+          "day": 730,
+          "activeEligibleDays": 276,
+          "daysWithPhysicalRoute": 276,
+          "conditionalWins": 276,
+          "roundTripMinutesUpperQuote": 36317,
+          "expected4713IfAllWinsAndCandidateOdds": 82.8,
+          "credited4713": 0
+        }
+      ]
+    }
+  ],
+  "rareTrainingAdditionalDemand": [
+    {
+      "id": "1040",
+      "name": "Thiên Đình Thương",
+      "additional4713For1000": 100
+    },
+    {
+      "id": "1041",
+      "name": "Thiên Đình Đao",
+      "additional4713For1000": 100
+    },
+    {
+      "id": "1042",
+      "name": "Thiên Đình Cung",
+      "additional4713For1000": 100
+    },
+    {
+      "id": "1043",
+      "name": "Thiên Đình Kỵ",
+      "additional4713For1000": 100
+    },
+    {
+      "id": "1050",
+      "name": "Âm Dương Thương",
+      "additional4713For1000": 200
+    },
+    {
+      "id": "1051",
+      "name": "Âm Dương Đao",
+      "additional4713For1000": 200
+    },
+    {
+      "id": "1052",
+      "name": "Âm Dương Cung",
+      "additional4713For1000": 200
+    },
+    {
+      "id": "1053",
+      "name": "Âm Dương Kỵ",
+      "additional4713For1000": 200
+    },
+    {
+      "id": "1063",
+      "name": "Cấm Vệ Quân",
+      "additional4713For1000": 0
+    }
+  ],
+  "total4713For1000Each": 1200,
+  "sourceCredit": 0,
+  "notes": [
+    "The earlier portfolio fixture had zero eligible 4713 raids because it incorrectly reused capture radius. This targeted physical-route sensitivity supersedes that reachability inference only, not D05 balances.",
+    "Only source levels 8–10 used. New candidate odds are not activated. No simulated reward is credited into wallet or forge.",
+    "Actual D02 hero stamina, army power, logistics, target stock/cooldown and source D04 receipt gates remain unproven."
+  ]
+}
