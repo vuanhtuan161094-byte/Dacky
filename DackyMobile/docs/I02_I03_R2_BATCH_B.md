@@ -1,0 +1,2 @@
+# I02/I03 R2 batch B
+534 exact gear rows, 20-level enhancement and per-quality star caps; D04 costs and materials, preserve level on failure and persisted pity. Legacy owned higher stars preserved without granting more. Exact sale values, capacity check, 17 gem recipes. Earned Xu ledger with field/mountain/tower receipt hooks and attained hero milestones, capped purchase subset five material SKUs, actual equipment demand and daily limits. Other Xu SKUs and full D04 typed consumers remain open. UI links to same quotes. No new fake rewards or simulation. Not final acceptance.

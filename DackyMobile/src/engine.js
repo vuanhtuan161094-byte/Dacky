@@ -1,3 +1,4 @@
+import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
 import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry} from './d08-content-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
@@ -235,7 +236,7 @@ export function migrateSave(input, now = Date.now()) {
       .filter(([itemId,value])=>Object.values(h.equipment).includes(itemId)&&value&&typeof value==='object')
       .map(([itemId,value])=>{
         const gems=(Array.isArray(value.gems)?value.gems:[]).filter(id=>ITEMS.some(item=>item.id===id&&(item.mobileGroup==='Châu báu'||SOURCE_RED_GEMS.has(String(item.mobileSourceId))||sourceGearGemRule(item))));
-        return [itemId,{rank:clamp(Math.floor(Number(value.rank)||0),0,10),stars:clamp(Math.floor(Number(value.stars)||0),0,15),gems:[...new Set(gems)].slice(0,2)}];
+        return [itemId,{rank:clamp(Math.floor(Number(value.rank)||0),0,20),stars:clamp(Math.floor(Number(value.stars)||0),0,15),gems:[...new Set(gems)].slice(0,3),pity:Object.fromEntries(Object.entries(value.pity||{}).filter(([k,v])=>Number(k)>=1&&Number(k)<=20&&Number.isSafeInteger(v)&&v>=0&&v<=8))}];
       }));
     return h;
   });
@@ -810,19 +811,23 @@ export function quoteArtifactPurchase(state,itemId){
 }
 
 export function quoteItemSale(state,itemId){
-  const item=ITEMS.find(row=>row.id===itemId),index=state.items.indexOf(itemId);
-  if(!item||index<0||item.legacySourceId)return null;
-  if(state.heroes.some(hero=>Object.values(hero.equipment||{}).includes(itemId)||hero.activeMatrix===itemId))return null;
-  if(state.items.filter(id=>id===itemId).length<=reservedQuestItemCount(state,itemId))return null;
-  return {gold:Math.max(1,Math.round((item.tier||1)*(item.type==='vật phẩm'?18:30))),evidence:'SIMULATED_NPC_BUYBACK'};
+ const item=ITEMS.find(i=>i.id===itemId),row=item&&d08Item(item.mobileSourceId);
+ if(!item||!row?.sale||row.hold||!state.items.includes(itemId)||state.queues.march)return null;
+ if(state.heroes.some(h=>Object.values(h.equipment||{}).includes(itemId)||h.activeMatrix===itemId))return null;
+ if(state.items.filter(id=>id===itemId).length<=reservedQuestItemCount(state,itemId))return null;
+ return {gold:row.sale.gold,evidence:'D04_FINAL'};
 }
-
+function gearMaterial(state,need){
+ const [sourceId,count]=need.material||[],item=ITEMS.find(i=>String(i.mobileSourceId)===sourceId);
+ return {sourceId,count:count||0,id:item?.id,available:!!item&&state.items.filter(id=>id===item.id).length>=count};
+}
 export function quoteGearEnhancement(state,heroId,itemId){
-  const hero=state.heroes.find(row=>row.id===heroId),item=ITEMS.find(row=>row.id===itemId);
-  if(!hero||!item||!Object.values(hero.equipment||{}).includes(itemId))return null;
-  const rank=hero.gearEnhancements?.[itemId]?.rank||0;if(rank>=10)return {rank,maxed:true,cost:{},available:false,evidence:'SIMULATED_GEAR_ENHANCEMENT'};
-  const nextRank=rank+1,cap=storageCapacity(state),cost={gold:Math.min(cap,Math.round(500*nextRank*(item.tier||1))),iron:Math.min(cap,Math.round(180*nextRank*(item.tier||1))),stone:Math.min(cap,Math.round(90*nextRank*(item.tier||1)))};
-  return {rank,nextRank,cost,failureChance:.05,available:(state.levels.foundry||0)>=1&&canAfford(state,cost),evidence:'SIMULATED_STORAGE_BOUNDED_ENHANCEMENT'};
+ const hero=state.heroes.find(h=>h.id===heroId),item=ITEMS.find(i=>i.id===itemId);
+ if(!hero||!item||!Object.values(hero.equipment||{}).includes(itemId))return null;
+ const row=d04Gear(item.mobileSourceId),upgrade=hero.gearEnhancements?.[itemId]||{},rank=upgrade.rank||0,need=gearNeed(row,upgrade,'enhance');
+ if(!need||need.maxed)return {rank,maxed:!!need?.maxed,available:false,cost:{},evidence:need?'D04_FINAL':'HOLD'};
+ const material=gearMaterial(state,need),cost={gold:need.gold};
+ return {rank,nextRank:need.target,cost,material,failureChance:need.failureChance,guarantee:need.guarantee,failures:need.failures,available:!state.queues.march&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
 }
 
 export function quoteGearGemSocket(state,heroId,itemId,gemId){
@@ -835,13 +840,24 @@ export function quoteGearGemSocket(state,heroId,itemId,gemId){
 }
 
 export function quoteGearStar(state,heroId,itemId){
-  const hero=state.heroes.find(row=>row.id===heroId),item=ITEMS.find(row=>row.id===itemId);
-  if(!hero||!item||!Object.values(hero.equipment||{}).includes(itemId))return null;
-  const current=hero.gearEnhancements?.[itemId]?.stars||0;
-  if(current>=15)return {current,maxed:true,available:false,evidence:'SIMULATED_STAR_STAT_SCALE'};
-  const next=current+1,slot=equipmentSlot(item),stoneSourceId=slot==='mount'?'95605':item.type==='pháp bảo'||slot==='artifact'?'95604':next<=5?'95601':next<=10?'95602':'95603',stone=ITEMS.find(row=>String(row.mobileSourceId)===stoneSourceId);
-  return {current,next,stoneSourceId,available:(state.levels.foundry||0)>=1&&Boolean(stone&&state.items.includes(stone.id)),evidence:'VERIFIED_MOBILE_STONE_TIER+SIMULATED_STAR_STAT_SCALE'};
+ const hero=state.heroes.find(h=>h.id===heroId),item=ITEMS.find(i=>i.id===itemId);
+ if(!hero||!item||!Object.values(hero.equipment||{}).includes(itemId))return null;
+ const row=d04Gear(item.mobileSourceId),upgrade=hero.gearEnhancements?.[itemId]||{},current=upgrade.stars||0,need=gearNeed(row,upgrade,'star');
+ if(!need||need.maxed)return {current,maxed:!!need?.maxed,available:false,evidence:need?'D04_FINAL':'HOLD'};
+ const material=gearMaterial(state,need),cost={gold:need.gold};
+ return {current,next:need.target,stoneSourceId:material.sourceId,material,cost,available:!state.queues.march&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&(upgrade.rank||0)>=need.minEnhancement&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
 }
+function spendGearMaterial(s,material){
+ if(!material?.id||s.items.filter(id=>id===material.id).length<material.count)throw Error('Thiếu nguyên liệu cường hóa');
+ for(let i=0;i<material.count;i++)s.items.splice(s.items.indexOf(material.id),1);
+}
+function hasXuDemand(s,id){
+ return s.heroes.some(h=>Object.values(h.equipment||{}).some(itemId=>{const item=ITEMS.find(i=>i.id===itemId),row=item&&d04Gear(item.mobileSourceId);if(!row)return false;const up=h.gearEnhancements?.[itemId]||{};
+ for(const kind of ['enhance','star']){const need=gearNeed(row,up,kind);if(need?.material?.[0]===id&&highestBuildingLevel(s,'foundry')>=need.forge&&(kind==='enhance'||(up.rank||0)>=need.minEnhancement))return true;}return false;}));
+}
+export function quoteXuPurchase(s,skuId,now=s.lastTickAt){return xuQuote(s,skuId,now,id=>hasXuDemand(s,id),ITEMS);}
+export function xuShopQuotes(s,now=s.lastTickAt){return d04XuSkus.filter(x=>['4712','4713','95601','95602','95603'].includes(x.definitionId)).map(x=>quoteXuPurchase(s,x.skuId,now));}
+export function gemRecipeQuotes(s){return d04GemRecipes.map(r=>{const inputs=r.input.map(x=>({...x,item:ITEMS.find(i=>String(i.mobileSourceId)===x.id)})),outputs=r.output.map(x=>({...x,item:ITEMS.find(i=>String(i.mobileSourceId)===x.id)}));return {...r,inputs,outputs,available:highestBuildingLevel(s,'foundry')>=1&&!s.queues.march&&inputs.every(x=>x.item&&s.items.filter(i=>i===x.item.id).length>=x.qty)&&outputs.every(x=>x.item&&!d08Item(x.id)?.hold)&&canAfford(s,{gold:r.goldFee})&&s.items.length-inputs.reduce((a,x)=>a+x.qty,0)+outputs.reduce((a,x)=>a+x.qty,0)<=500};});}
 
 function debit(state, cost) {
   if (!canAfford(state, cost)) throw new Error('Tài nguyên chưa đủ. Hãy chờ sản xuất hoặc đổi hàng ở Triều Ca Thị.');
@@ -931,9 +947,9 @@ function finishProductMarch(state,now,commands=null){
     else {const pool=ITEMS.filter(i=>i.type!=='vật phẩm'&&i.tier===Math.min(5,node.buzhouFloor));if(pool.length&&t.items.length<500)t.items.push(pool[(q.seed>>>0)%pool.length].id);}
     if(t.reports[0])t.reports[0].sourceRoute={name:route,evidence:'SIMULATED_LOCAL_REWARD'};
   }
-  if(result.battle.victory&&q?.territoryOrder==='raid'){const site=territorySite(q.nodeId,result.state);if(site?.kind==='Dã địa')recordD07(result.state,'landRaidWon',{level:site.level,target:site.id});}
+  if(result.battle.victory&&q?.territoryOrder==='raid'){const site=territorySite(q.nodeId,result.state);if(site?.kind==='Dã địa'){recordD07(result.state,'landRaidWon',{level:site.level,target:site.id});recordXu(result.state,'xu-field-victory',site.id,false);}}
   if(finalEncounterClear&&result.battle.victory&&node?.buzhouFloor)recordD07(result.state,'buzhouFloorWon',{floor:node.buzhouFloor});
-  if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('elfland:'))recordD07(result.state,'mountainFloorWon',{level:Number(node.id.split(':')[2]),target:node.id});
+  if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('elfland:')){recordD07(result.state,'mountainFloorWon',{level:Number(node.id.split(':')[2]),target:node.id});recordXu(result.state,'xu-mountain-victory',node.id,!priorClear);}
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('advanced:'))recordD07(result.state,'advancedBossWon',{bossId:Number(node.id.split(':')[1]),target:node.id});
   if(result.battle.victory){const city=WORLD_NODES.find(n=>n.id===q?.nodeId&&n.kind==='Danh thành'&&n.mobileCityId);if(city&&!state.world.captures.includes(city.id)&&result.state.world.captures.includes(city.id)){recordD07(result.state,'namedCitySiegeWon',{target:String(city.mobileCityId)});if(result.state.cities.some(x=>x.nodeId===city.id))recordD07(result.state,'secondaryCityFounded',{target:city.id});}}
   return result;
@@ -1411,6 +1427,8 @@ export function doAction(state, action, now = Date.now()) {
  if(action.type==='enhanceGear'){const old=base.heroes.find(h=>h.id===action.heroId)?.gearEnhancements?.[action.itemId]?.rank||0,lv=next.heroes.find(h=>h.id===action.heroId)?.gearEnhancements?.[action.itemId]?.rank||0;if(lv>old)recordD07(next,'gearEnhanceSucceeded');}
  if(action.type==='march'&&next.queues.march){const squads=next.queues.march.commanderIds?.length||0;recordD07(next,'armyDispatchSettled',{squads,order:id||'march:'+now});}
  if(action.type==='duel'&&action.mode==='tower'&&next.world.towerFloor>base.world.towerFloor)recordD07(next,'towerFloorWon',{level:next.world.towerFloor});
+ if(action.type==='duel'&&action.mode==='tower'&&next.world.towerFloor>base.world.towerFloor)recordXu(next,'xu-campaign-victory','tower:'+next.world.towerFloor,true);
+ recordXuMilestones(next,Math.max(0,...base.heroes.map(h=>h.highestLevel||h.level||0)));
  if(id){normalizeD08State(next);Object.defineProperty(next.d08Runtime.receipts,id,{value:{type:action.type,at:now},enumerable:true,writable:true,configurable:true});}
  return next;
 }
@@ -1693,39 +1711,31 @@ function doActionCore(state, action, now) {
     }
     case 'enhanceGear': {
       const quote=quoteGearEnhancement(s,action.heroId,action.itemId);
-      if(!quote||quote.maxed)throw Error('Trang bị không hợp lệ hoặc đã đạt cường hóa tối đa.');
-      if(s.queues.march)throw Error('Không cường hóa trang bị khi đang hành quân.');
-      if(!quote.available)throw Error((s.levels.foundry||0)<1?'Cần Huyền Thiết Lò cấp 1 để cường hóa.':'Thiếu tài nguyên cường hóa.');
-      const protection=selectedGearProtection(s,action.protectionItemId,'enhance',quote.rank),roll=actionRoll(s,'enhanceGear',`${action.heroId}|${action.itemId}|${quote.rank}`),failed=roll<quote.failureChance,hero=s.heroes.find(row=>row.id===action.heroId);
-      debit(s,quote.cost);hero.gearEnhancements??={};hero.gearEnhancements[action.itemId]??={rank:0,gems:[]};
-      if(!failed){hero.gearEnhancements[action.itemId].rank=quote.nextRank;note(s,`${ITEMS.find(row=>row.id===action.itemId)?.name} cường hóa lên +${quote.nextRank} · xác suất thất bại 5% SIMULATED.`);break;}
-      if(quote.rank>=8){
-        if(protection?.rule.failure==='preventDestroy'){
-          hero.gearEnhancements[action.itemId].rank=Math.max(0,quote.rank-1);s.items.splice(s.items.indexOf(protection.item.id),1);
-          note(s,`Cường hóa thất bại · ${protection.item.name} giữ trang bị lại ở +${hero.gearEnhancements[action.itemId].rank} · cơ chế bảo hộ SIMULATED.`);
-        }else{
-          const slot=Object.entries(hero.equipment||{}).find(([,id])=>id===action.itemId)?.[0];if(slot)hero.equipment[slot]=null;
-          delete hero.gearEnhancements[action.itemId];if(hero.combatDurability)delete hero.combatDurability[action.itemId];
-          note(s,'Cường hóa thất bại ở cấp +8 trở lên · trang bị bị phá hủy theo rủi ro SIMULATED.');
-        }
-      }else if(protection?.rule.failure==='downgradeOne'){
-        hero.gearEnhancements[action.itemId].rank=Math.max(0,quote.rank-1);s.items.splice(s.items.indexOf(protection.item.id),1);
-        note(s,`Cường hóa thất bại · ${protection.item.name} chỉ giảm một cấp xuống +${hero.gearEnhancements[action.itemId].rank} · cơ chế bảo hộ SIMULATED.`);
-      }else{
-        hero.gearEnhancements[action.itemId].rank=0;
-        note(s,'Cường hóa thất bại · cấp rèn trở về +0 theo rủi ro SIMULATED.');
-      }
+      if(!quote?.available)throw Error('Chưa đủ điều kiện D04: cấp lò, Vàng hoặc vật liệu.');
+      const hero=s.heroes.find(h=>h.id===action.heroId);debit(s,quote.cost);spendGearMaterial(s,quote.material);
+      hero.gearEnhancements??={};const up=hero.gearEnhancements[action.itemId]??={rank:0,stars:0,gems:[],pity:{}};up.pity??={};
+      const failed=actionRoll(s,'enhanceGear',action.heroId+'|'+action.itemId+'|'+quote.rank)<quote.failureChance;
+      if(failed){up.pity[quote.nextRank]=(up.pity[quote.nextRank]||0)+1;note(s,'Cường hóa thất bại, giữ nguyên cấp +'+quote.rank+' · bảo đảm '+up.pity[quote.nextRank]+'/'+quote.guarantee);}
+      else{up.rank=quote.nextRank;delete up.pity[quote.nextRank];note(s,'Cường hóa thành công +'+up.rank);}
       break;
     }
     case 'starUpGear': {
-      const quote=quoteGearStar(s,action.heroId,action.itemId);
-      if(!quote||quote.maxed)throw Error('Trang bị không hợp lệ hoặc đã đạt 15 sao.');
-      if(s.queues.march)throw Error('Không tăng sao khi đang hành quân.');
-      const stone=ITEMS.find(row=>String(row.mobileSourceId)===quote.stoneSourceId),index=stone?s.items.indexOf(stone.id):-1;
-      if(!quote.available||index<0)throw Error((s.levels.foundry||0)<1?'Cần Huyền Thiết Lò cấp 1.':'Thiếu đá tăng sao phù hợp.');
-      const hero=s.heroes.find(row=>row.id===action.heroId);hero.gearEnhancements??={};hero.gearEnhancements[action.itemId]??={rank:0,gems:[]};hero.gearEnhancements[action.itemId].stars=quote.next;s.items.splice(index,1);
-      note(s,`${ITEMS.find(row=>row.id===action.itemId)?.name} tăng lên ${quote.next} sao · đá ${quote.stoneSourceId} VERIFIED_MOBILE, hiệu lực chiến đấu SIMULATED.`);break;
+      const quote=quoteGearStar(s,action.heroId,action.itemId);if(!quote?.available)throw Error('Chưa đủ cấp cường hóa, Vàng hoặc đá tăng sao D04');
+      const hero=s.heroes.find(h=>h.id===action.heroId);debit(s,quote.cost);spendGearMaterial(s,quote.material);
+      hero.gearEnhancements??={};const up=hero.gearEnhancements[action.itemId]??={rank:0,stars:0,gems:[],pity:{}};up.stars=quote.next;note(s,'Tăng sao thành công '+up.stars);break;
     }
+    case 'buyXu': {
+      const q=quoteXuPurchase(s,action.skuId,now);if(!q?.available)throw Error('Chưa đủ Xu, nhu cầu sử dụng hoặc hạn mức');
+      const r=d04Wallet(s),shop=r.xuShop?.day===q.day?r.xuShop:{day:q.day,used:0,spent:0,counts:{}};
+      r.xu-=q.sku.priceXu;shop.used++;shop.spent+=q.sku.priceXu;shop.counts[q.sku.skuId]=(shop.counts[q.sku.skuId]||0)+1;r.xuShop=shop;
+      for(let i=0;i<q.sku.quantity;i++)s.items.push(q.item.id);note(s,'Thương Thành · '+q.sku.quantity+' '+q.item.name);break;
+    }
+    case 'combineGemD04': {
+      const q=gemRecipeQuotes(s).find(x=>x.id===action.recipeId);if(!q?.available)throw Error('Chưa đủ nguyên liệu hoặc điều kiện hợp ngọc');
+      debit(s,{gold:q.goldFee});for(const x of q.inputs)for(let i=0;i<x.qty;i++)s.items.splice(s.items.indexOf(x.item.id),1);
+      for(const x of q.outputs)for(let i=0;i<x.qty;i++)s.items.push(x.item.id);note(s,'Đã hợp ngọc '+q.outputs.map(x=>x.item.name).join(', '));break;
+    }
+
     case 'socketGearGem': {
       const quote=quoteGearGemSocket(s,action.heroId,action.itemId,action.gemId);
       if(!quote||quote.maxed)throw Error('Trang bị hoặc ngọc không hợp lệ; mỗi món có tối đa hai lỗ ngọc.');
@@ -1768,7 +1778,7 @@ function doActionCore(state, action, now) {
       note(s,`Thỉnh ${item.name} tại thương hội · giá SIMULATED, dữ kiện pháp bảo Mobile giữ nguyên.`);
       break;
     }
-    case 'sellItem': {const quote=quoteItemSale(s,action.itemId);if(!quote)throw Error('Vật phẩm đang trang bị hoặc còn dành cho nhiệm vụ chưa nhận nên không thể bán.');const index=s.items.indexOf(action.itemId);if(index<0)throw Error('Không còn vật phẩm để bán.');s.items.splice(index,1);credit(s,{gold:quote.gold});note(s,`Đã bán vật phẩm cho thương nhân NPC · giá SIMULATED ${quote.gold} đồng.`);break;}
+    case 'sellItem': {const quote=quoteItemSale(s,action.itemId);if(!quote)throw Error('Vật phẩm đang trang bị hoặc còn dành cho nhiệm vụ chưa nhận nên không thể bán.');const index=s.items.indexOf(action.itemId);if(index<0)throw Error('Không còn vật phẩm để bán.');if(s.resources.gold+quote.gold>storageCapacity(s,'gold'))throw Error('Kho Vàng chưa đủ chỗ');s.items.splice(index,1);credit(s,{gold:quote.gold});note(s,`Đã bán vật phẩm theo D04 · ${quote.gold} Vàng.`);break;}
     case 'exchangeItem': {
       const index=s.items.indexOf(action.itemId),item=ITEMS.find(row=>row.id===action.itemId),rule=itemUseRule(item);
       const troop=rule?.exchangeTroopSourceId&&TROOPS.find(row=>String(row.mobileSourceId)===String(rule.exchangeTroopSourceId));
