@@ -250,6 +250,44 @@ All 50 choice codes received verbatim. Exact original option text not fully reco
 D04_07_ITEM_SINK_TRANSPORT_ECONOMY_DESIGN.json (228a2b2ccdb0212b606a253f16b6b87e754c43d0) contains 2036 unique IDs, 1885 items +151 artifacts, typed candidate consumption/sink routes, 900 recorded acquisition links, 1136 without recorded links, 506 raw sale fields, zero assigned weights, 10 lock-conflict holds and one unresolved consumer 4720. Reversible equip/socket and artifact MP costs distinct from irreversible item sinks. Per-ID numeric prices/weights/recipes/salvage and executable authority remain open; historical gaps not revalidated. Design only, no gameplay edits.
 D04-08 proposal: D04_08_ITEM_DESIGN_ACCEPTANCE_PROPOSAL.md (6fccb81a2c27186c308ed1f4274c9d34f3d1ffa7), 32 A/B/C questions, B recommended only. Resolve stone/forge conflicts, set/mount/artifact/gem semantics, chest/acquisition gaps, cargo/sale/economy and migration gates. Conditional design baseline, not unconditional acceptance. No gameplay edits.
 
+### LOCKED D04-08 (owner approval 2026-12-03)
+01B — Retain 10-star quality caps; 95601 for 1-3, 95602 for 4-6, 95603 for 7-10; keep existing enhancement gates
+02B — Separate mount star material 95605; same 10-star quality caps and enhancement gates when eligible; never double-count mount bonuses
+03B — Retain D04-04 no ordinary stars; preserve ID, allow explicit later exchange to artifact-related legal material only, until rate approved hold
+04B — Keep failure non-destructive; optional exchange to eligible forge inputs, no protection from nonexistent risk; rate D05
+05B — Guaranteed legal socketing; exchange protection IDs for eligible gem inputs at later approved rates, no invented risk
+06B — Consume one only on legal Luyen Tien attempt involving an approved cultivation-loss risk; if none exists, hold for explicit exchange design
+07B — Reject transfer until target can retain all requested stars and returned gems have space; explicit alternative reduced transfer with preview, no silent loss
+08B — Resolve individually by source clause, typed target, timing and cap; ambiguous effect held pending exact specification
+09B — Individual source stat and movement profile; missing numeric values locally proposed per mount, no automatic bonus, D02 slowest squad
+10B — Per-ID effect/exclusive/variant review with typed scope, duration, coefficients, AI/replay and test vectors; hold unresolved effects
+11B — Preserve exact ID and source-backed effects; only verified compatible 3:1 recipes, missing stats explicit local proposals
+12B — Item level/quality/step-specific cost tables linked D05; do not change approved probabilities/pity
+13B — Proportional missing durability, item-specific full repair quote linked D05; preserve existing wear and max
+14B — Preview item-specific output, no automatic refund of all investment, remove instance once; rates and outputs subject D05 loop audit
+15B — Use source odds; complete eligible pools with truly missing weights may receive explicitly labeled local proposal, never normalize partial/contradictory odds silently
+16B — Draw group then member; verify conditional odds and multiplicity, missing values need separate local approval
+17B — Resolve source conflict and two missing reward tables before opening; preserve ownership and unopened items
+18B — Resolve six pending summon records by exact selection/target and D01 duplicate rules
+19B — Only explicit 1-unit local candidate after item/list verification; mark provenance, no activation of unresolved rows
+20B — Cross-check all 1136 records with quests, loot, mountain, events, exchange, shop; new earned routes proposed individually if genuinely absent
+21B — Re-audit historical 26 sinks and 174 mountain reward mappings against actual source IDs; no invented fallback resource
+22B — Propose resource-unit equivalent cargo: resources 1/unit; stack items 1/unit, equipment 5/instance, mounts 10/instance, artifacts 3/instance, source-specific overrides; D02 capacity unit calibration required before activation
+23B — No additional loot while overloaded; saved priority with discard confirmation, valid resupply/redistribution or D02 speed rule; keep cargo if no valid action
+24B — Physical cargo remains in army/convoy; system rewards retain entitlement; no credit until valid receipt
+25B — Retain 506 raw source sale fields; verify unit and eligibility; remaining prices individually sourced or approved locally, no blanket formula
+26B — Only explicit input/output recipe and quantity, atomic ledger, no generic free conversion
+27B — 19 strategic spell IDs keep per-ID target, duration, cooldown and counters; missing numeric values held until approved
+28B — All 37 unlocked individual hero matrices accumulate their approved stats, free appearance switching; no duplicated unlock stats, cap only if separately approved
+29B — 14 tower books only typed tower slot effects, D07 gates; do not alter D01 ordinary skill cap
+30B — Audit full acquisition/craft/exchange/sale/salvage/transport reward graph including net currencies, fees and limited sources; prevent unbounded positive loops
+31B — Preserve old IDs/counts, unique instances, equipped ownership, reservations, cargo, receipts; ambiguous migration held without duplication
+32B — Conditional only until per-ID values/holds documented; D05/D06/D07 dependency owners and tests named, no gameplay code; unresolved critical behavior blocks runtime activation
+
+D04-08 deliverables: D04_08_ITEM_MASTER_ACCEPTANCE.json (a99ab1c0a9ac3149c91662b53fab5fe6b5323a27) contains 2036 distinct IDs with owner-approved local cargo units (1351 stack at 1, 151 artifacts at 3, 480 equipment at 5, 54 mounts at 10); 506 raw sale prices parsed as gold without granting sale permission. Four star material routes locked; six exchange conversions remain held for D05 rates, 4720 conditional on approved D01 Luyen Tien risk or explicit exchange. 900 recorded Mobile acquisition links; of 1136 missing, 269 have legacy same-ID reward/condition candidates, 867 do not; condition references are not acquisitions and exact ID is not proof of semantic identity. Reviewed 1158 legacy quests, 1093 Tien Son rules, 10 Buzhou reward references and 27 equipment rules. Tien Son 190 unique reward IDs, 11 exact ID candidates, 179 no exact match against Mobile inventory (not equivalent to historical 174 unmatched against runtime catalog with legacy bridges); Buzhou 34 unique reference IDs, 9 no exact match. Correct historical distinction: V6's 174 were Tien Son, not Buzhou. Historical 26 goods and exact runtime bridge crosswalk remain unverified.
+D04_08_DETAIL_REVIEW_REGISTER.json (9dabcf91d851e014928a57d0a1bd79170a82226c) covers 41 set milestones, 54 mount profiles, 75 pending artifact records and design test vectors, 35 gem source effects and 11 unverified 3:1 recipe candidates, 758 chest IDs/3278 rows and 352 provisional equal-weight candidate pools requiring completeness and probability review; ID 6080 source conflict, 6089/6564 incomplete pools remain held. 37 matrices, 19 strategic spells and 14 tower books have individual records. Numeric holds persist; candidate probabilities, movement values and recipes are not approved executable values.
+Acceptance: CONDITIONAL DESIGN BASELINE, NOT FINAL PASS. D04-07 exact decision wording still not recovered. D01 risk/identity bridge, D02 cargo calibration, D03 effect semantics, D05 pricing/recipes/salvage/full net-economy graph and exchange rates, D06 earned event/world/loot routes, D07 tower/quest progression remain dependencies. No runtime or gameplay edits, no merge. Do not open D05 as a new design phase before owner accepts outstanding D04 disposition.
+
 ## D05 — city/economy
 OPEN: confirm existing 28 inner/37 outer plots, repeatable buildings, unlocks, queue cap 1-5, production/population/tax/food, offline cap 8h. No economy rebalance unless explicitly necessary.
 ## D06 — world
