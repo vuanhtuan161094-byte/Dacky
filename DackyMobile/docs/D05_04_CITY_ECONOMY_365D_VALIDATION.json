@@ -1,0 +1,1344 @@
+{
+  "status": "D05_NUMERIC_DESIGN_COMPLETE_BASELINE_BALANCE_NOT_FINAL_PASS",
+  "baseline": "8e359d65cbcaf7477dcc7c052aefd7162f10ed06",
+  "assumptions": [
+    "Conservative single-capital scenario, no quest/loot/territory income, no free construction or items, conditional official and hero gates (not simulated unlocks). Active hours represent repeated sessions; inactive days no productive hours. Actual simulation rounds construction/training to hour, no parallel barracks beyond one in this audit, no manual trade, governor, policies, D04 shop purchases or PvE; not actual clean-save game.",
+    "Army target is R6 stress case, no simulated combat/replacement; gear gold allocated as budget only, not paid per-ID upgrades. Not a full multi-city economy proof.",
+    "Blueprint workshop craft is simplified instantaneous within hour; no runtime implementation. Source original times unknown."
+  ],
+  "stages": [
+    {
+      "day": 30,
+      "city": 5,
+      "outer": 3,
+      "housing": 3,
+      "store": 3,
+      "market": 3,
+      "gov": 3,
+      "academy": 2,
+      "tech": 2,
+      "heroes": 3,
+      "heroLevel": 28,
+      "army": 1000
+    },
+    {
+      "day": 90,
+      "city": 10,
+      "outer": 7,
+      "housing": 7,
+      "store": 7,
+      "market": 7,
+      "gov": 8,
+      "academy": 5,
+      "tech": 5,
+      "heroes": 6,
+      "heroLevel": 35,
+      "army": 6000
+    },
+    {
+      "day": 180,
+      "city": 18,
+      "outer": 13,
+      "housing": 13,
+      "store": 12,
+      "market": 13,
+      "gov": 15,
+      "academy": 10,
+      "tech": 10,
+      "heroes": 9,
+      "heroLevel": 50,
+      "army": 18000
+    },
+    {
+      "day": 365,
+      "city": 30,
+      "outer": 22,
+      "housing": 22,
+      "store": 22,
+      "market": 22,
+      "gov": 24,
+      "academy": 20,
+      "tech": 20,
+      "heroes": 18,
+      "heroLevel": 65,
+      "army": 60000
+    }
+  ],
+  "simulations": [
+    {
+      "profile": {
+        "id": "daily_capital",
+        "activeDays": 7,
+        "productiveHours": 16
+      },
+      "checkpoints": [
+        {
+          "day": 30,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1,
+            "tech-08": 1
+          },
+          "pop": 841,
+          "popCap": 3874,
+          "army": 240,
+          "armyTarget": 1000,
+          "capital": 2,
+          "capitalTarget": 5,
+          "goldIncome": 29346,
+          "goldBalance": 4296,
+          "balance": {
+            "food": 5466,
+            "timber": 185,
+            "stone": 4690,
+            "iron": 0,
+            "gold": 4296
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 104
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 6660,
+            "timber": 5550,
+            "stone": 0,
+            "iron": 3330,
+            "gold": 1776
+          },
+          "salary": 8928,
+          "upkeep": 957,
+          "gearBudgetAllocated": 8081,
+          "gearDemand": 444480,
+          "gearGap": 436399,
+          "overflow": {
+            "food": 83100,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 5682
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 90,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1,
+            "tech-08": 1
+          },
+          "pop": 2718,
+          "popCap": 3874,
+          "army": 560,
+          "armyTarget": 6000,
+          "capital": 2,
+          "capitalTarget": 10,
+          "goldIncome": 233938,
+          "goldBalance": 4273,
+          "balance": {
+            "food": 5462,
+            "timber": 1785,
+            "stone": 4800,
+            "iron": 0,
+            "gold": 4273
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 315
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 16260,
+            "timber": 13550,
+            "stone": 0,
+            "iron": 8130,
+            "gold": 4336
+          },
+          "salary": 50688,
+          "upkeep": 6046,
+          "gearBudgetAllocated": 36572,
+          "gearDemand": 3345711,
+          "gearGap": 3309139,
+          "overflow": {
+            "food": 258347,
+            "timber": 0,
+            "stone": 7570,
+            "iron": 0,
+            "gold": 137485
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 180,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1,
+            "tech-08": 1
+          },
+          "pop": 3640,
+          "popCap": 3874,
+          "army": 1040,
+          "armyTarget": 18000,
+          "capital": 2,
+          "capitalTarget": 18,
+          "goldIncome": 789426,
+          "goldBalance": 4235,
+          "balance": {
+            "food": 5456,
+            "timber": 4185,
+            "stone": 4800,
+            "iron": 0,
+            "gold": 4235
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 419
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 30660,
+            "timber": 25550,
+            "stone": 0,
+            "iron": 15330,
+            "gold": 8176
+          },
+          "salary": 173808,
+          "upkeep": 21331,
+          "gearBudgetAllocated": 78931,
+          "gearDemand": 11713223,
+          "gearGap": 11634292,
+          "overflow": {
+            "food": 513568,
+            "timber": 0,
+            "stone": 19090,
+            "iron": 0,
+            "gold": 523692
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 365,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1,
+            "tech-08": 1
+          },
+          "pop": 3713,
+          "popCap": 3874,
+          "army": 2026,
+          "armyTarget": 60000,
+          "capital": 2,
+          "capitalTarget": 30,
+          "goldIncome": 2049864,
+          "goldBalance": 4122,
+          "balance": {
+            "food": 5443,
+            "timber": 4775,
+            "stone": 4800,
+            "iron": 10,
+            "gold": 4122
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 427
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 60240,
+            "timber": 50200,
+            "stone": 0,
+            "iron": 30120,
+            "gold": 16064
+          },
+          "salary": 799848,
+          "upkeep": 81578,
+          "gearBudgetAllocated": 163670,
+          "gearDemand": 47176660,
+          "gearGap": 47012990,
+          "overflow": {
+            "food": 1009379,
+            "timber": 4360,
+            "stone": 42770,
+            "iron": 0,
+            "gold": 1065576
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        }
+      ],
+      "unmetCounts": {
+        "building:foundryfield": 5839,
+        "building:foundry": 5839,
+        "building:mine": 5839,
+        "building:training": 5839,
+        "building:government": 11678
+      },
+      "negativeBalance": 0
+    },
+    {
+      "profile": {
+        "id": "regular_capital",
+        "activeDays": 5,
+        "productiveHours": 12
+      },
+      "checkpoints": [
+        {
+          "day": 30,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-08": 1,
+            "tech-05": 1
+          },
+          "pop": 480,
+          "popCap": 3874,
+          "army": 160,
+          "armyTarget": 1000,
+          "capital": 2,
+          "capitalTarget": 5,
+          "goldIncome": 11403,
+          "goldBalance": 2552,
+          "balance": {
+            "food": 5497,
+            "timber": 25,
+            "stone": 2962,
+            "iron": 120,
+            "gold": 2552
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 64
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 4260,
+            "timber": 3550,
+            "stone": 0,
+            "iron": 2130,
+            "gold": 1136
+          },
+          "salary": 4910,
+          "upkeep": 379,
+          "gearBudgetAllocated": 2222,
+          "gearDemand": 444480,
+          "gearGap": 442258,
+          "overflow": {
+            "food": 43312,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 90,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-08": 1,
+            "tech-05": 1
+          },
+          "pop": 1446,
+          "popCap": 3874,
+          "army": 339,
+          "armyTarget": 6000,
+          "capital": 2,
+          "capitalTarget": 10,
+          "goldIncome": 70547,
+          "goldBalance": 4280,
+          "balance": {
+            "food": 5495,
+            "timber": 710,
+            "stone": 4800,
+            "iron": 15,
+            "gold": 4280
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 172
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 9630,
+            "timber": 8025,
+            "stone": 0,
+            "iron": 4815,
+            "gold": 2568
+          },
+          "salary": 27356,
+          "upkeep": 2109,
+          "gearBudgetAllocated": 20246,
+          "gearDemand": 3345711,
+          "gearGap": 3325465,
+          "overflow": {
+            "food": 138303,
+            "timber": 0,
+            "stone": 2290,
+            "iron": 0,
+            "gold": 15512
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 180,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-08": 1,
+            "tech-05": 1
+          },
+          "pop": 2890,
+          "popCap": 3874,
+          "army": 599,
+          "armyTarget": 18000,
+          "capital": 2,
+          "capitalTarget": 18,
+          "goldIncome": 272919,
+          "goldBalance": 4243,
+          "balance": {
+            "food": 5492,
+            "timber": 2010,
+            "stone": 4800,
+            "iron": 15,
+            "gold": 4243
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 335
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 17430,
+            "timber": 14525,
+            "stone": 0,
+            "iron": 8715,
+            "gold": 4648
+          },
+          "salary": 94046,
+          "upkeep": 6969,
+          "gearBudgetAllocated": 50891,
+          "gearDemand": 11713223,
+          "gearGap": 11662332,
+          "overflow": {
+            "food": 279967,
+            "timber": 0,
+            "stone": 8530,
+            "iron": 0,
+            "gold": 118508
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 365,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-08": 1,
+            "tech-05": 1
+          },
+          "pop": 3669,
+          "popCap": 3874,
+          "army": 1123,
+          "armyTarget": 60000,
+          "capital": 2,
+          "capitalTarget": 30,
+          "goldIncome": 895454,
+          "goldBalance": 4129,
+          "balance": {
+            "food": 5485,
+            "timber": 4630,
+            "stone": 4800,
+            "iron": 15,
+            "gold": 4129
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 422
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 33150,
+            "timber": 27625,
+            "stone": 0,
+            "iron": 16575,
+            "gold": 8840
+          },
+          "salary": 426524,
+          "upkeep": 24949,
+          "gearBudgetAllocated": 111000,
+          "gearDemand": 47176660,
+          "gearGap": 47065660,
+          "overflow": {
+            "food": 557289,
+            "timber": 0,
+            "stone": 21106,
+            "iron": 0,
+            "gold": 344377
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        }
+      ],
+      "unmetCounts": {
+        "building:foundryfield": 3131,
+        "building:foundry": 3131,
+        "building:mine": 3131,
+        "building:training": 3131,
+        "building:government": 6262
+      },
+      "negativeBalance": 0
+    },
+    {
+      "profile": {
+        "id": "limited_capital",
+        "activeDays": 3,
+        "productiveHours": 8
+      },
+      "checkpoints": [
+        {
+          "day": 30,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1
+          },
+          "pop": 271,
+          "popCap": 3874,
+          "army": 101,
+          "armyTarget": 1000,
+          "capital": 2,
+          "capitalTarget": 5,
+          "goldIncome": 3588,
+          "goldBalance": 324,
+          "balance": {
+            "food": 5498,
+            "timber": 20,
+            "stone": 1866,
+            "iron": 285,
+            "gold": 324
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 40
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 160,
+            "timber": 100,
+            "stone": 80,
+            "iron": 80,
+            "gold": 1026
+          },
+          "trainPaid": {
+            "food": 2490,
+            "timber": 2075,
+            "stone": 0,
+            "iron": 1245,
+            "gold": 664
+          },
+          "salary": 2083,
+          "upkeep": 118,
+          "gearBudgetAllocated": 440,
+          "gearDemand": 444480,
+          "gearGap": 444040,
+          "overflow": {
+            "food": 15310,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 90,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1,
+            "tech-08": 1
+          },
+          "pop": 553,
+          "popCap": 3874,
+          "army": 179,
+          "armyTarget": 6000,
+          "capital": 2,
+          "capitalTarget": 10,
+          "goldIncome": 14619,
+          "goldBalance": 801,
+          "balance": {
+            "food": 5497,
+            "timber": 30,
+            "stone": 3346,
+            "iron": 75,
+            "gold": 801
+          },
+          "productionPerHour": {
+            "food": 197,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 72
+          },
+          "buildPaid": {
+            "food": 90,
+            "timber": 225,
+            "stone": 100,
+            "iron": 150,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 4830,
+            "timber": 4025,
+            "stone": 0,
+            "iron": 2415,
+            "gold": 1288
+          },
+          "salary": 10783,
+          "upkeep": 491,
+          "gearBudgetAllocated": 1164,
+          "gearDemand": 3345711,
+          "gearGap": 3344547,
+          "overflow": {
+            "food": 52127,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 180,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1,
+            "farm#2": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1,
+            "tech-08": 1
+          },
+          "pop": 1134,
+          "popCap": 3874,
+          "army": 277,
+          "armyTarget": 18000,
+          "capital": 2,
+          "capitalTarget": 18,
+          "goldIncome": 46823,
+          "goldBalance": 2367,
+          "balance": {
+            "food": 5496,
+            "timber": 475,
+            "stone": 4800,
+            "iron": 15,
+            "gold": 2367
+          },
+          "productionPerHour": {
+            "food": 287,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 137
+          },
+          "buildPaid": {
+            "food": 180,
+            "timber": 450,
+            "stone": 200,
+            "iron": 300,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 7770,
+            "timber": 6475,
+            "stone": 0,
+            "iron": 3885,
+            "gold": 2072
+          },
+          "salary": 37398,
+          "upkeep": 1430,
+          "gearBudgetAllocated": 4403,
+          "gearDemand": 11713223,
+          "gearGap": 11708820,
+          "overflow": {
+            "food": 131198,
+            "timber": 0,
+            "stone": 942,
+            "iron": 0,
+            "gold": 0
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        },
+        {
+          "day": 365,
+          "levels": {
+            "citadel": 2,
+            "government": 1,
+            "housing": 2,
+            "hostel": 1,
+            "barracks": 1,
+            "granary": 1,
+            "farm": 1,
+            "manor": 1,
+            "storehouse": 1,
+            "academy": 1,
+            "farm#1": 1,
+            "farm#2": 1,
+            "housing#1": 2,
+            "housing#2": 2,
+            "farm#3": 1,
+            "farm#4": 1,
+            "farm#5": 1
+          },
+          "tech": {
+            "tech-01": 1,
+            "tech-05": 1,
+            "tech-08": 1
+          },
+          "pop": 3659,
+          "popCap": 8462,
+          "army": 429,
+          "armyTarget": 60000,
+          "capital": 2,
+          "capitalTarget": 30,
+          "goldIncome": 215921,
+          "goldBalance": 4129,
+          "balance": {
+            "food": 5494,
+            "timber": 1000,
+            "stone": 4800,
+            "iron": 5,
+            "gold": 4129
+          },
+          "productionPerHour": {
+            "food": 557,
+            "timber": 10,
+            "stone": 8,
+            "iron": 5,
+            "gold": 421
+          },
+          "buildPaid": {
+            "food": 1110,
+            "timber": 2445,
+            "stone": 1270,
+            "iron": 1190,
+            "gold": 0
+          },
+          "researchPaid": {
+            "food": 200,
+            "timber": 140,
+            "stone": 200,
+            "iron": 120,
+            "gold": 1532
+          },
+          "trainPaid": {
+            "food": 12330,
+            "timber": 10275,
+            "stone": 0,
+            "iron": 6165,
+            "gold": 3288
+          },
+          "salary": 164654,
+          "upkeep": 4234,
+          "gearBudgetAllocated": 22435,
+          "gearDemand": 47176660,
+          "gearGap": 47154225,
+          "overflow": {
+            "food": 428871,
+            "timber": 0,
+            "stone": 4928,
+            "iron": 0,
+            "gold": 20832
+          },
+          "foodShortHours": 0,
+          "blueprintCrafted": 0,
+          "cityCount": 1,
+          "limits": "single capital, no territory/quest loot, conditional official and hero ownership; gold allocation is reserved budget only, not gear purchases"
+        }
+      ],
+      "unmetCounts": {
+        "building:foundryfield": 1247,
+        "building:foundry": 1247,
+        "building:mine": 1247,
+        "building:training": 1247,
+        "building:government": 3551
+      },
+      "negativeBalance": 0
+    }
+  ],
+  "tradeAudit": [
+    {
+      "from": "food",
+      "to": "timber",
+      "input": 100000,
+      "received": 85217,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "food",
+      "to": "stone",
+      "input": 100000,
+      "received": 75384,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "food",
+      "to": "iron",
+      "input": 100000,
+      "received": 63225,
+      "roundTrip": 96038,
+      "loss": 3962
+    },
+    {
+      "from": "food",
+      "to": "gold",
+      "input": 100000,
+      "received": 44545,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "food",
+      "to": "jade",
+      "input": 100000,
+      "received": 6125,
+      "roundTrip": 96040,
+      "loss": 3960
+    },
+    {
+      "from": "timber",
+      "to": "food",
+      "input": 100000,
+      "received": 112699,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "timber",
+      "to": "stone",
+      "input": 100000,
+      "received": 86692,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "timber",
+      "to": "iron",
+      "input": 100000,
+      "received": 72709,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "timber",
+      "to": "gold",
+      "input": 100000,
+      "received": 51227,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "timber",
+      "to": "jade",
+      "input": 100000,
+      "received": 7043,
+      "roundTrip": 96029,
+      "loss": 3971
+    },
+    {
+      "from": "stone",
+      "to": "food",
+      "input": 100000,
+      "received": 127400,
+      "roundTrip": 96040,
+      "loss": 3960
+    },
+    {
+      "from": "stone",
+      "to": "timber",
+      "input": 100000,
+      "received": 110782,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "stone",
+      "to": "iron",
+      "input": 100000,
+      "received": 82193,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "stone",
+      "to": "gold",
+      "input": 100000,
+      "received": 57909,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "stone",
+      "to": "jade",
+      "input": 100000,
+      "received": 7962,
+      "roundTrip": 96033,
+      "loss": 3967
+    },
+    {
+      "from": "iron",
+      "to": "food",
+      "input": 100000,
+      "received": 151900,
+      "roundTrip": 96040,
+      "loss": 3960
+    },
+    {
+      "from": "iron",
+      "to": "timber",
+      "input": 100000,
+      "received": 132086,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "iron",
+      "to": "stone",
+      "input": 100000,
+      "received": 116846,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "iron",
+      "to": "gold",
+      "input": 100000,
+      "received": 69045,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "iron",
+      "to": "jade",
+      "input": 100000,
+      "received": 9493,
+      "roundTrip": 96032,
+      "loss": 3968
+    },
+    {
+      "from": "gold",
+      "to": "food",
+      "input": 100000,
+      "received": 215600,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "gold",
+      "to": "timber",
+      "input": 100000,
+      "received": 187478,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "gold",
+      "to": "stone",
+      "input": 100000,
+      "received": 165846,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "gold",
+      "to": "iron",
+      "input": 100000,
+      "received": 139096,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "gold",
+      "to": "jade",
+      "input": 100000,
+      "received": 13475,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "jade",
+      "to": "food",
+      "input": 100000,
+      "received": 1568000,
+      "roundTrip": 96040,
+      "loss": 3960
+    },
+    {
+      "from": "jade",
+      "to": "timber",
+      "input": 100000,
+      "received": 1363478,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "jade",
+      "to": "stone",
+      "input": 100000,
+      "received": 1206153,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "jade",
+      "to": "iron",
+      "input": 100000,
+      "received": 1011612,
+      "roundTrip": 96039,
+      "loss": 3961
+    },
+    {
+      "from": "jade",
+      "to": "gold",
+      "input": 100000,
+      "received": 712727,
+      "roundTrip": 96039,
+      "loss": 3961
+    }
+  ],
+  "checks": {
+    "buildingRows": 810,
+    "techRows": 630,
+    "positiveRoundTrips": 0,
+    "tradePairs": 30,
+    "negativeCheckpointBalances": 0,
+    "scenarios": 3,
+    "checkpoints": 12
+  },
+  "unresolved": [
+    "Source naming bridge Đồng/Vàng/Sắt is local, verify migration before runtime.",
+    "Full multi-city acquisition, land yield, combat and route costs require D06 and D07; exact specialty bindings not invented.",
+    "Population growth, queue priorities, construction cost/storage and army affordability require further calibration if scenario misses targets.",
+    "Source item acquisition/legacy hold and D03 combat testing inherited from D04.",
+    "No runtime or CI tests; no D06 opening."
+  ]
+}

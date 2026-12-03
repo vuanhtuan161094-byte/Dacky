@@ -325,6 +325,9 @@ OPEN (owner accepted D04 conditional handoff, 2026-12-03): D05 source/runtime au
 
 D05 owner lock 01B–40B (2026-12-03). D05_02_BUILDING_TECH_LEVELS_FINAL.json materializes 27 x 30 building levels and 19 technologies (570 original rows plus 60 D02 level-31–50 extensions for transport, march, leadership). Preserve 571 source construction rows and 570 source research rows with original cost headers; explicit local currency adapter. D05_03_CITY_ECONOMY_RULES_FINAL.json records exact local numerical policies for separate city inventories, workforce, tax, salary, upkeep, queues, logistics, trade, specialties, national policy and demolition/refunds. All B choices recorded; no gameplay, no D06 opening. Balance simulation and verification next within D05.
 
+
+D05 balance audit commit: D05_04_CITY_ECONOMY_365D_VALIDATION.json records 3 conservative single-capital deterministic 365-day scenarios, 12 checkpoints, 30 directed market round-trip checks at minimum 2% fee, no negative checkpoint balances or profitable tested round trips. Gold for gear is allocated budget only; no full army, multi-city, actual quest or territory access acceptance. D05 remains numeric design baseline, balance NOT FINAL PASS; no gameplay or D06 opening.
+
 ## D06 — world
 OPEN: all valid cells interactive, raid/capture distinction, named cities and mountains, ownership/garrison/recall/abandon, refresh, NPC attacks, alliances, campaign. Future online intent confirmed R6; exact online PvP/shared-world rules remain open; current offline web prototype unchanged.
 ## D07 — progression
