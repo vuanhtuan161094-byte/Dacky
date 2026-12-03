@@ -1,0 +1,5325 @@
+{
+  "status": "LOCAL_CANDIDATE_NOT_RUNTIME",
+  "baseRef": "88594b73b01ec146ff4b9d3c81d19537031d337f",
+  "levels": [
+    {
+      "id": "citadel",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "citadel",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "wall",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "government",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "academy",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "altar",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "manor",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "hostel",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "embassy",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "clinic",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "housing",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "market",
+      "level": 1,
+      "production": {
+        "goldPerHour": {
+          "baseline": 35,
+          "candidate": 35
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 2,
+      "production": {
+        "goldPerHour": {
+          "baseline": 114,
+          "candidate": 114
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 3,
+      "production": {
+        "goldPerHour": {
+          "baseline": 227,
+          "candidate": 227
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 4,
+      "production": {
+        "goldPerHour": {
+          "baseline": 369,
+          "candidate": 369
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 5,
+      "production": {
+        "goldPerHour": {
+          "baseline": 540,
+          "candidate": 540
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 6,
+      "production": {
+        "goldPerHour": {
+          "baseline": 736,
+          "candidate": 736
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 7,
+      "production": {
+        "goldPerHour": {
+          "baseline": 957,
+          "candidate": 957
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 8,
+      "production": {
+        "goldPerHour": {
+          "baseline": 1200,
+          "candidate": 1200
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 9,
+      "production": {
+        "goldPerHour": {
+          "baseline": 1466,
+          "candidate": 1466
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 10,
+      "production": {
+        "goldPerHour": {
+          "baseline": 1754,
+          "candidate": 1754
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 11,
+      "production": {
+        "goldPerHour": {
+          "baseline": 2063,
+          "candidate": 2011.425
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 12,
+      "production": {
+        "goldPerHour": {
+          "baseline": 2392,
+          "candidate": 2272.4
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 13,
+      "production": {
+        "goldPerHour": {
+          "baseline": 2740,
+          "candidate": 2534.5
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 14,
+      "production": {
+        "goldPerHour": {
+          "baseline": 3108,
+          "candidate": 2797.2000000000003
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 15,
+      "production": {
+        "goldPerHour": {
+          "baseline": 3495,
+          "candidate": 3058.125
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 16,
+      "production": {
+        "goldPerHour": {
+          "baseline": 3900,
+          "candidate": 3315
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 17,
+      "production": {
+        "goldPerHour": {
+          "baseline": 4323,
+          "candidate": 3566.475
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 18,
+      "production": {
+        "goldPerHour": {
+          "baseline": 4765,
+          "candidate": 3812
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 19,
+      "production": {
+        "goldPerHour": {
+          "baseline": 5223,
+          "candidate": 4047.8250000000003
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 20,
+      "production": {
+        "goldPerHour": {
+          "baseline": 5699,
+          "candidate": 4274.25
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 21,
+      "production": {
+        "goldPerHour": {
+          "baseline": 6192,
+          "candidate": 4427.28
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 22,
+      "production": {
+        "goldPerHour": {
+          "baseline": 6702,
+          "candidate": 4557.36
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 23,
+      "production": {
+        "goldPerHour": {
+          "baseline": 7228,
+          "candidate": 4662.06
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 24,
+      "production": {
+        "goldPerHour": {
+          "baseline": 7770,
+          "candidate": 4739.7
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 25,
+      "production": {
+        "goldPerHour": {
+          "baseline": 8328,
+          "candidate": 4788.599999999999
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 26,
+      "production": {
+        "goldPerHour": {
+          "baseline": 8903,
+          "candidate": 4807.62
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 27,
+      "production": {
+        "goldPerHour": {
+          "baseline": 9493,
+          "candidate": 4793.965
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 28,
+      "production": {
+        "goldPerHour": {
+          "baseline": 10098,
+          "candidate": 4746.0599999999995
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 29,
+      "production": {
+        "goldPerHour": {
+          "baseline": 10719,
+          "candidate": 4662.764999999999
+        }
+      }
+    },
+    {
+      "id": "market",
+      "level": 30,
+      "production": {
+        "goldPerHour": {
+          "baseline": 11355,
+          "candidate": 4542
+        }
+      }
+    },
+    {
+      "id": "granary",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "granary",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "storehouse",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "caravan",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "foundry",
+      "level": 1,
+      "production": {
+        "ironPerHour": {
+          "baseline": 20,
+          "candidate": 20
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 2,
+      "production": {
+        "ironPerHour": {
+          "baseline": 49,
+          "candidate": 49
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 3,
+      "production": {
+        "ironPerHour": {
+          "baseline": 83,
+          "candidate": 83
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 4,
+      "production": {
+        "ironPerHour": {
+          "baseline": 121,
+          "candidate": 121
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 5,
+      "production": {
+        "ironPerHour": {
+          "baseline": 162,
+          "candidate": 162
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 6,
+      "production": {
+        "ironPerHour": {
+          "baseline": 205,
+          "candidate": 205
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 7,
+      "production": {
+        "ironPerHour": {
+          "baseline": 251,
+          "candidate": 251
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 8,
+      "production": {
+        "ironPerHour": {
+          "baseline": 299,
+          "candidate": 299
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 9,
+      "production": {
+        "ironPerHour": {
+          "baseline": 348,
+          "candidate": 348
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 10,
+      "production": {
+        "ironPerHour": {
+          "baseline": 399,
+          "candidate": 399
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 11,
+      "production": {
+        "ironPerHour": {
+          "baseline": 452,
+          "candidate": 440.7
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 12,
+      "production": {
+        "ironPerHour": {
+          "baseline": 506,
+          "candidate": 480.7
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 13,
+      "production": {
+        "ironPerHour": {
+          "baseline": 561,
+          "candidate": 518.9250000000001
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 14,
+      "production": {
+        "ironPerHour": {
+          "baseline": 618,
+          "candidate": 556.2
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 15,
+      "production": {
+        "ironPerHour": {
+          "baseline": 676,
+          "candidate": 591.5
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 16,
+      "production": {
+        "ironPerHour": {
+          "baseline": 735,
+          "candidate": 624.75
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 17,
+      "production": {
+        "ironPerHour": {
+          "baseline": 795,
+          "candidate": 655.875
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 18,
+      "production": {
+        "ironPerHour": {
+          "baseline": 857,
+          "candidate": 685.6
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 19,
+      "production": {
+        "ironPerHour": {
+          "baseline": 919,
+          "candidate": 712.225
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 20,
+      "production": {
+        "ironPerHour": {
+          "baseline": 983,
+          "candidate": 737.25
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 21,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1047,
+          "candidate": 748.605
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 22,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1112,
+          "candidate": 756.16
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 23,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1178,
+          "candidate": 759.8100000000001
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 24,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1245,
+          "candidate": 759.4499999999999
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 25,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1313,
+          "candidate": 754.9749999999999
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 26,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1382,
+          "candidate": 746.2800000000001
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 27,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1451,
+          "candidate": 732.755
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 28,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1522,
+          "candidate": 715.3399999999999
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 29,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1593,
+          "candidate": 692.9549999999999
+        }
+      }
+    },
+    {
+      "id": "foundry",
+      "level": 30,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1665,
+          "candidate": 666
+        }
+      }
+    },
+    {
+      "id": "barracks",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "barracks",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "training",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "workshop",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "watch",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "skirmisher",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 1,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 2,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 3,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 4,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 5,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 6,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 7,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 8,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 9,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 10,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 11,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 12,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 13,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 14,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 15,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 16,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 17,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 18,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 19,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 20,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 21,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 22,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 23,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 24,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 25,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 26,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 27,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 28,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 29,
+      "production": {}
+    },
+    {
+      "id": "stable",
+      "level": 30,
+      "production": {}
+    },
+    {
+      "id": "lumber",
+      "level": 1,
+      "production": {
+        "timberPerHour": {
+          "baseline": 35,
+          "candidate": 35
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 2,
+      "production": {
+        "timberPerHour": {
+          "baseline": 92,
+          "candidate": 92
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 3,
+      "production": {
+        "timberPerHour": {
+          "baseline": 163,
+          "candidate": 163
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 4,
+      "production": {
+        "timberPerHour": {
+          "baseline": 244,
+          "candidate": 244
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 5,
+      "production": {
+        "timberPerHour": {
+          "baseline": 333,
+          "candidate": 333
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 6,
+      "production": {
+        "timberPerHour": {
+          "baseline": 430,
+          "candidate": 430
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 7,
+      "production": {
+        "timberPerHour": {
+          "baseline": 534,
+          "candidate": 534
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 8,
+      "production": {
+        "timberPerHour": {
+          "baseline": 643,
+          "candidate": 643
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 9,
+      "production": {
+        "timberPerHour": {
+          "baseline": 759,
+          "candidate": 759
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 10,
+      "production": {
+        "timberPerHour": {
+          "baseline": 879,
+          "candidate": 879
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 11,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1005,
+          "candidate": 979.875
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 12,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1135,
+          "candidate": 1078.25
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 13,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1269,
+          "candidate": 1173.825
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 14,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1408,
+          "candidate": 1267.2
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 15,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1551,
+          "candidate": 1357.125
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 16,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1698,
+          "candidate": 1443.3
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 17,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1848,
+          "candidate": 1524.6
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 18,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2002,
+          "candidate": 1601.6000000000001
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 19,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2159,
+          "candidate": 1673.2250000000001
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 20,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2320,
+          "candidate": 1740
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 21,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2484,
+          "candidate": 1776.06
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 22,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2651,
+          "candidate": 1802.6799999999998
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 23,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2822,
+          "candidate": 1820.19
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 24,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2995,
+          "candidate": 1826.95
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 25,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3171,
+          "candidate": 1823.3249999999998
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 26,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3350,
+          "candidate": 1809.0000000000002
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 27,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3532,
+          "candidate": 1783.66
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 28,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3716,
+          "candidate": 1746.52
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 29,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3903,
+          "candidate": 1697.8049999999998
+        }
+      }
+    },
+    {
+      "id": "lumber",
+      "level": 30,
+      "production": {
+        "timberPerHour": {
+          "baseline": 4093,
+          "candidate": 1637.1999999999998
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 1,
+      "production": {
+        "stonePerHour": {
+          "baseline": 35,
+          "candidate": 35
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 2,
+      "production": {
+        "stonePerHour": {
+          "baseline": 92,
+          "candidate": 92
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 3,
+      "production": {
+        "stonePerHour": {
+          "baseline": 163,
+          "candidate": 163
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 4,
+      "production": {
+        "stonePerHour": {
+          "baseline": 244,
+          "candidate": 244
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 5,
+      "production": {
+        "stonePerHour": {
+          "baseline": 333,
+          "candidate": 333
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 6,
+      "production": {
+        "stonePerHour": {
+          "baseline": 430,
+          "candidate": 430
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 7,
+      "production": {
+        "stonePerHour": {
+          "baseline": 534,
+          "candidate": 534
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 8,
+      "production": {
+        "stonePerHour": {
+          "baseline": 643,
+          "candidate": 643
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 9,
+      "production": {
+        "stonePerHour": {
+          "baseline": 759,
+          "candidate": 759
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 10,
+      "production": {
+        "stonePerHour": {
+          "baseline": 879,
+          "candidate": 879
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 11,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1005,
+          "candidate": 979.875
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 12,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1135,
+          "candidate": 1078.25
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 13,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1269,
+          "candidate": 1173.825
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 14,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1408,
+          "candidate": 1267.2
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 15,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1551,
+          "candidate": 1357.125
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 16,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1698,
+          "candidate": 1443.3
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 17,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1848,
+          "candidate": 1524.6
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 18,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2002,
+          "candidate": 1601.6000000000001
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 19,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2159,
+          "candidate": 1673.2250000000001
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 20,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2320,
+          "candidate": 1740
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 21,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2484,
+          "candidate": 1776.06
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 22,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2651,
+          "candidate": 1802.6799999999998
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 23,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2822,
+          "candidate": 1820.19
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 24,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2995,
+          "candidate": 1826.95
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 25,
+      "production": {
+        "stonePerHour": {
+          "baseline": 3171,
+          "candidate": 1823.3249999999998
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 26,
+      "production": {
+        "stonePerHour": {
+          "baseline": 3350,
+          "candidate": 1809.0000000000002
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 27,
+      "production": {
+        "stonePerHour": {
+          "baseline": 3532,
+          "candidate": 1783.66
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 28,
+      "production": {
+        "stonePerHour": {
+          "baseline": 3716,
+          "candidate": 1746.52
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 29,
+      "production": {
+        "stonePerHour": {
+          "baseline": 3903,
+          "candidate": 1697.8049999999998
+        }
+      }
+    },
+    {
+      "id": "quarry",
+      "level": 30,
+      "production": {
+        "stonePerHour": {
+          "baseline": 4093,
+          "candidate": 1637.1999999999998
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 1,
+      "production": {
+        "foodPerHour": {
+          "baseline": 95,
+          "candidate": 95
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 2,
+      "production": {
+        "foodPerHour": {
+          "baseline": 272,
+          "candidate": 272
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 3,
+      "production": {
+        "foodPerHour": {
+          "baseline": 505,
+          "candidate": 505
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 4,
+      "production": {
+        "foodPerHour": {
+          "baseline": 781,
+          "candidate": 781
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 5,
+      "production": {
+        "foodPerHour": {
+          "baseline": 1097,
+          "candidate": 1097
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 6,
+      "production": {
+        "foodPerHour": {
+          "baseline": 1447,
+          "candidate": 1447
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 7,
+      "production": {
+        "foodPerHour": {
+          "baseline": 1829,
+          "candidate": 1829
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 8,
+      "production": {
+        "foodPerHour": {
+          "baseline": 2241,
+          "candidate": 2241
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 9,
+      "production": {
+        "foodPerHour": {
+          "baseline": 2680,
+          "candidate": 2680
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 10,
+      "production": {
+        "foodPerHour": {
+          "baseline": 3146,
+          "candidate": 3146
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 11,
+      "production": {
+        "foodPerHour": {
+          "baseline": 3636,
+          "candidate": 3545.1
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 12,
+      "production": {
+        "foodPerHour": {
+          "baseline": 4150,
+          "candidate": 3942.5
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 13,
+      "production": {
+        "foodPerHour": {
+          "baseline": 4687,
+          "candidate": 4335.475
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 14,
+      "production": {
+        "foodPerHour": {
+          "baseline": 5246,
+          "candidate": 4721.400000000001
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 15,
+      "production": {
+        "foodPerHour": {
+          "baseline": 5826,
+          "candidate": 5097.75
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 16,
+      "production": {
+        "foodPerHour": {
+          "baseline": 6427,
+          "candidate": 5462.95
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 17,
+      "production": {
+        "foodPerHour": {
+          "baseline": 7047,
+          "candidate": 5813.775
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 18,
+      "production": {
+        "foodPerHour": {
+          "baseline": 7687,
+          "candidate": 6149.6
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 19,
+      "production": {
+        "foodPerHour": {
+          "baseline": 8345,
+          "candidate": 6467.375
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 20,
+      "production": {
+        "foodPerHour": {
+          "baseline": 9022,
+          "candidate": 6766.5
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 21,
+      "production": {
+        "foodPerHour": {
+          "baseline": 9716,
+          "candidate": 6946.94
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 22,
+      "production": {
+        "foodPerHour": {
+          "baseline": 10428,
+          "candidate": 7091.039999999999
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 23,
+      "production": {
+        "foodPerHour": {
+          "baseline": 11157,
+          "candidate": 7196.265
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 24,
+      "production": {
+        "foodPerHour": {
+          "baseline": 11903,
+          "candidate": 7260.83
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 25,
+      "production": {
+        "foodPerHour": {
+          "baseline": 12665,
+          "candidate": 7282.374999999999
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 26,
+      "production": {
+        "foodPerHour": {
+          "baseline": 13443,
+          "candidate": 7259.22
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 27,
+      "production": {
+        "foodPerHour": {
+          "baseline": 14236,
+          "candidate": 7189.18
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 28,
+      "production": {
+        "foodPerHour": {
+          "baseline": 15045,
+          "candidate": 7071.15
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 29,
+      "production": {
+        "foodPerHour": {
+          "baseline": 15870,
+          "candidate": 6903.449999999999
+        }
+      }
+    },
+    {
+      "id": "farm",
+      "level": 30,
+      "production": {
+        "foodPerHour": {
+          "baseline": 16709,
+          "candidate": 6683.599999999999
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 1,
+      "production": {
+        "timberPerHour": {
+          "baseline": 80,
+          "candidate": 80
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 2,
+      "production": {
+        "timberPerHour": {
+          "baseline": 229,
+          "candidate": 229
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 3,
+      "production": {
+        "timberPerHour": {
+          "baseline": 425,
+          "candidate": 425
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 4,
+      "production": {
+        "timberPerHour": {
+          "baseline": 658,
+          "candidate": 658
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 5,
+      "production": {
+        "timberPerHour": {
+          "baseline": 924,
+          "candidate": 924
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 6,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1219,
+          "candidate": 1219
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 7,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1540,
+          "candidate": 1540
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 8,
+      "production": {
+        "timberPerHour": {
+          "baseline": 1887,
+          "candidate": 1887
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 9,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2257,
+          "candidate": 2257
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 10,
+      "production": {
+        "timberPerHour": {
+          "baseline": 2649,
+          "candidate": 2649
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 11,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3062,
+          "candidate": 2985.45
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 12,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3495,
+          "candidate": 3320.25
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 13,
+      "production": {
+        "timberPerHour": {
+          "baseline": 3947,
+          "candidate": 3650.9750000000004
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 14,
+      "production": {
+        "timberPerHour": {
+          "baseline": 4418,
+          "candidate": 3976.2000000000003
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 15,
+      "production": {
+        "timberPerHour": {
+          "baseline": 4906,
+          "candidate": 4292.75
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 16,
+      "production": {
+        "timberPerHour": {
+          "baseline": 5412,
+          "candidate": 4600.2
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 17,
+      "production": {
+        "timberPerHour": {
+          "baseline": 5934,
+          "candidate": 4895.55
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 18,
+      "production": {
+        "timberPerHour": {
+          "baseline": 6473,
+          "candidate": 5178.400000000001
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 19,
+      "production": {
+        "timberPerHour": {
+          "baseline": 7027,
+          "candidate": 5445.925
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 20,
+      "production": {
+        "timberPerHour": {
+          "baseline": 7597,
+          "candidate": 5697.75
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 21,
+      "production": {
+        "timberPerHour": {
+          "baseline": 8182,
+          "candidate": 5850.13
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 22,
+      "production": {
+        "timberPerHour": {
+          "baseline": 8782,
+          "candidate": 5971.759999999999
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 23,
+      "production": {
+        "timberPerHour": {
+          "baseline": 9395,
+          "candidate": 6059.775000000001
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 24,
+      "production": {
+        "timberPerHour": {
+          "baseline": 10023,
+          "candidate": 6114.03
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 25,
+      "production": {
+        "timberPerHour": {
+          "baseline": 10665,
+          "candidate": 6132.374999999999
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 26,
+      "production": {
+        "timberPerHour": {
+          "baseline": 11320,
+          "candidate": 6112.8
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 27,
+      "production": {
+        "timberPerHour": {
+          "baseline": 11988,
+          "candidate": 6053.94
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 28,
+      "production": {
+        "timberPerHour": {
+          "baseline": 12670,
+          "candidate": 5954.9
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 29,
+      "production": {
+        "timberPerHour": {
+          "baseline": 13364,
+          "candidate": 5813.339999999999
+        }
+      }
+    },
+    {
+      "id": "grove",
+      "level": 30,
+      "production": {
+        "timberPerHour": {
+          "baseline": 14071,
+          "candidate": 5628.4
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 1,
+      "production": {
+        "stonePerHour": {
+          "baseline": 75,
+          "candidate": 75
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 2,
+      "production": {
+        "stonePerHour": {
+          "baseline": 215,
+          "candidate": 215
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 3,
+      "production": {
+        "stonePerHour": {
+          "baseline": 398,
+          "candidate": 398
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 4,
+      "production": {
+        "stonePerHour": {
+          "baseline": 617,
+          "candidate": 617
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 5,
+      "production": {
+        "stonePerHour": {
+          "baseline": 866,
+          "candidate": 866
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 6,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1142,
+          "candidate": 1142
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 7,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1444,
+          "candidate": 1444
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 8,
+      "production": {
+        "stonePerHour": {
+          "baseline": 1769,
+          "candidate": 1769
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 9,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2116,
+          "candidate": 2116
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 10,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2483,
+          "candidate": 2483
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 11,
+      "production": {
+        "stonePerHour": {
+          "baseline": 2871,
+          "candidate": 2799.225
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 12,
+      "production": {
+        "stonePerHour": {
+          "baseline": 3277,
+          "candidate": 3113.1499999999996
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 13,
+      "production": {
+        "stonePerHour": {
+          "baseline": 3700,
+          "candidate": 3422.5
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 14,
+      "production": {
+        "stonePerHour": {
+          "baseline": 4142,
+          "candidate": 3727.8
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 15,
+      "production": {
+        "stonePerHour": {
+          "baseline": 4600,
+          "candidate": 4025
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 16,
+      "production": {
+        "stonePerHour": {
+          "baseline": 5074,
+          "candidate": 4312.9
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 17,
+      "production": {
+        "stonePerHour": {
+          "baseline": 5563,
+          "candidate": 4589.474999999999
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 18,
+      "production": {
+        "stonePerHour": {
+          "baseline": 6068,
+          "candidate": 4854.400000000001
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 19,
+      "production": {
+        "stonePerHour": {
+          "baseline": 6588,
+          "candidate": 5105.7
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 20,
+      "production": {
+        "stonePerHour": {
+          "baseline": 7122,
+          "candidate": 5341.5
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 21,
+      "production": {
+        "stonePerHour": {
+          "baseline": 7671,
+          "candidate": 5484.764999999999
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 22,
+      "production": {
+        "stonePerHour": {
+          "baseline": 8233,
+          "candidate": 5598.44
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 23,
+      "production": {
+        "stonePerHour": {
+          "baseline": 8808,
+          "candidate": 5681.16
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 24,
+      "production": {
+        "stonePerHour": {
+          "baseline": 9397,
+          "candidate": 5732.17
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 25,
+      "production": {
+        "stonePerHour": {
+          "baseline": 9998,
+          "candidate": 5748.849999999999
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 26,
+      "production": {
+        "stonePerHour": {
+          "baseline": 10613,
+          "candidate": 5731.02
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 27,
+      "production": {
+        "stonePerHour": {
+          "baseline": 11239,
+          "candidate": 5675.695
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 28,
+      "production": {
+        "stonePerHour": {
+          "baseline": 11878,
+          "candidate": 5582.66
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 29,
+      "production": {
+        "stonePerHour": {
+          "baseline": 12529,
+          "candidate": 5450.114999999999
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "level": 30,
+      "production": {
+        "stonePerHour": {
+          "baseline": 13191,
+          "candidate": 5276.4
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 1,
+      "production": {
+        "ironPerHour": {
+          "baseline": 75,
+          "candidate": 75
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 2,
+      "production": {
+        "ironPerHour": {
+          "baseline": 215,
+          "candidate": 215
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 3,
+      "production": {
+        "ironPerHour": {
+          "baseline": 398,
+          "candidate": 398
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 4,
+      "production": {
+        "ironPerHour": {
+          "baseline": 617,
+          "candidate": 617
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 5,
+      "production": {
+        "ironPerHour": {
+          "baseline": 866,
+          "candidate": 866
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 6,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1142,
+          "candidate": 1142
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 7,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1444,
+          "candidate": 1444
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 8,
+      "production": {
+        "ironPerHour": {
+          "baseline": 1769,
+          "candidate": 1769
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 9,
+      "production": {
+        "ironPerHour": {
+          "baseline": 2116,
+          "candidate": 2116
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 10,
+      "production": {
+        "ironPerHour": {
+          "baseline": 2483,
+          "candidate": 2483
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 11,
+      "production": {
+        "ironPerHour": {
+          "baseline": 2871,
+          "candidate": 2799.225
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 12,
+      "production": {
+        "ironPerHour": {
+          "baseline": 3277,
+          "candidate": 3113.1499999999996
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 13,
+      "production": {
+        "ironPerHour": {
+          "baseline": 3700,
+          "candidate": 3422.5
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 14,
+      "production": {
+        "ironPerHour": {
+          "baseline": 4142,
+          "candidate": 3727.8
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 15,
+      "production": {
+        "ironPerHour": {
+          "baseline": 4600,
+          "candidate": 4025
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 16,
+      "production": {
+        "ironPerHour": {
+          "baseline": 5074,
+          "candidate": 4312.9
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 17,
+      "production": {
+        "ironPerHour": {
+          "baseline": 5563,
+          "candidate": 4589.474999999999
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 18,
+      "production": {
+        "ironPerHour": {
+          "baseline": 6068,
+          "candidate": 4854.400000000001
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 19,
+      "production": {
+        "ironPerHour": {
+          "baseline": 6588,
+          "candidate": 5105.7
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 20,
+      "production": {
+        "ironPerHour": {
+          "baseline": 7122,
+          "candidate": 5341.5
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 21,
+      "production": {
+        "ironPerHour": {
+          "baseline": 7671,
+          "candidate": 5484.764999999999
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 22,
+      "production": {
+        "ironPerHour": {
+          "baseline": 8233,
+          "candidate": 5598.44
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 23,
+      "production": {
+        "ironPerHour": {
+          "baseline": 8808,
+          "candidate": 5681.16
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 24,
+      "production": {
+        "ironPerHour": {
+          "baseline": 9397,
+          "candidate": 5732.17
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 25,
+      "production": {
+        "ironPerHour": {
+          "baseline": 9998,
+          "candidate": 5748.849999999999
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 26,
+      "production": {
+        "ironPerHour": {
+          "baseline": 10613,
+          "candidate": 5731.02
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 27,
+      "production": {
+        "ironPerHour": {
+          "baseline": 11239,
+          "candidate": 5675.695
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 28,
+      "production": {
+        "ironPerHour": {
+          "baseline": 11878,
+          "candidate": 5582.66
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 29,
+      "production": {
+        "ironPerHour": {
+          "baseline": 12529,
+          "candidate": 5450.114999999999
+        }
+      }
+    },
+    {
+      "id": "foundryfield",
+      "level": 30,
+      "production": {
+        "ironPerHour": {
+          "baseline": 13191,
+          "candidate": 5276.4
+        }
+      }
+    }
+  ],
+  "productionCalibration": "Sensitivity only; output multiplier 1 through level 10, .75 at 20, .40 at 30; no source price or prerequisite change",
+  "clinic": {
+    "authority": "D02-06, D02-07A/B override inconsistent D05 clinic capacity/cost/time",
+    "capacityWeightPerLevel": 10000,
+    "costFraction": 0.3,
+    "timeFraction": 0.3,
+    "speed": "1+.1*(level-1)",
+    "woundedUpkeepFraction": 0.25,
+    "waitingHours": 24,
+    "offlineCompletion": true,
+    "assumptions": "Local arrival, victory sensitivity 80% wounded; no combat or field arrival proof."
+  },
+  "policy": {
+    "minGovernment": 5,
+    "minimumDays": 7,
+    "oneActive": true,
+    "options": [
+      [
+        "trong-nong",
+        "food",
+        10,
+        "trainingSpeed",
+        -5
+      ],
+      [
+        "trong-thuong",
+        "tradeVolume",
+        15,
+        "convoyCost",
+        5
+      ],
+      [
+        "duong-dan",
+        "populationGrowth",
+        15,
+        "taxIncome",
+        -10
+      ],
+      [
+        "tong-dong-vien",
+        "trainingSpeed",
+        15,
+        "foodUpkeep",
+        10
+      ],
+      [
+        "kien-quoc",
+        "constructionSpeed",
+        15,
+        "constructionMaterialCost",
+        5
+      ],
+      [
+        "be-quan",
+        "wallRepairSpeed",
+        15,
+        "marchSpeed",
+        -10
+      ],
+      [
+        "hung-tien",
+        "researchSpeed",
+        15,
+        "researchGoldCost",
+        5
+      ]
+    ]
+  },
+  "wallRepair": "5% weekly damage; .1 stone and .05 gold/HP stress candidate only"
+}

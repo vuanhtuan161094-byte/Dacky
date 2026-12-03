@@ -1,0 +1,1105 @@
+{
+  "status": "SOURCE_ROUTE_IDENTIFIED_NOT_REACHABILITY_PROOF",
+  "id": "4713",
+  "sourceAcquisition": [
+    {
+      "k": "kn",
+      "t": "Cách nhận",
+      "ds": [
+        {
+          "t": "Đánh thắng quân ô đất hoang",
+          "v": "Ô cấp 8–10"
+        },
+        {
+          "t": "Tu luyện Bất Chu Sơn",
+          "v": "Tầng 1–3, 5"
+        },
+        {
+          "t": "Mở Rương Báu Cơ Quan",
+          "lk": "vat-pham/4605"
+        },
+        {
+          "t": "Mở Hòm Gỗ",
+          "lk": "vat-pham/8932"
+        },
+        {
+          "t": "Mở Hộp Báu Thiên Đế",
+          "lk": "vat-pham/4616"
+        },
+        {
+          "t": "Mở Rương Thần Binh Lợi Khí",
+          "lk": "vat-pham/6127"
+        },
+        {
+          "t": "Và 23 loại rương, gói quà khác"
+        }
+      ]
+    }
+  ],
+  "reverseChestRefs": [
+    {
+      "chestId": "6306",
+      "ordinal": 3,
+      "name": "Hộp Quà Vàng Phi Thăng",
+      "sourceReward": {
+        "ordinal": 3,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×20",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 20,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×20"
+        },
+        "designQuantity": 20,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6307",
+      "ordinal": 3,
+      "name": "Hộp Quà Bạc Phi Thăng",
+      "sourceReward": {
+        "ordinal": 3,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×20",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 20,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×20"
+        },
+        "designQuantity": 20,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6308",
+      "ordinal": 2,
+      "name": "Hộp Quà Đồng Phi Thăng",
+      "sourceReward": {
+        "ordinal": 2,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×20",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 20,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×20"
+        },
+        "designQuantity": 20,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6577",
+      "ordinal": 5,
+      "name": "Hộp Bá Vương Vô Song",
+      "sourceReward": {
+        "ordinal": 5,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×20",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 20,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×20"
+        },
+        "designQuantity": 20,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6145",
+      "ordinal": 15,
+      "name": "Xá Lợi",
+      "sourceReward": {
+        "ordinal": 15,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×10",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 10,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×10"
+        },
+        "designQuantity": 10,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 15,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 10,
+        "quantityProvenance": "SOURCE",
+        "sourceProbabilityKind": null,
+        "sourceProbabilityPct": null,
+        "probability": {
+          "numerator": 1,
+          "denominator": 15
+        }
+      },
+      "mode": "MULTI_DRAW",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6178",
+      "ordinal": 1,
+      "name": "Rương Báu Thượng Đại Phu",
+      "sourceReward": {
+        "ordinal": 1,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×20",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 20,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×20"
+        },
+        "designQuantity": 20,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6281",
+      "ordinal": 4,
+      "name": "Lệnh Độc Thân Kim Cương",
+      "sourceReward": {
+        "ordinal": 4,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×50",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 50,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×50"
+        },
+        "designQuantity": 50,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6305",
+      "ordinal": 2,
+      "name": "Hộp Báu Bá Vương",
+      "sourceReward": {
+        "ordinal": 2,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×20",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 20,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×20"
+        },
+        "designQuantity": 20,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6472",
+      "ordinal": 2,
+      "name": "Gói Xuất Chinh Thần Tướng",
+      "sourceReward": {
+        "ordinal": 2,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×50",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 50,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×50"
+        },
+        "designQuantity": 50,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "9013",
+      "ordinal": 7,
+      "name": "Thỏ Bạc",
+      "sourceReward": {
+        "ordinal": 7,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": null,
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 7,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": null,
+        "sourceProbabilityPct": null,
+        "probability": {
+          "numerator": 1,
+          "denominator": 21
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6127",
+      "ordinal": 3,
+      "name": "Rương Thần Binh Lợi Khí",
+      "sourceReward": {
+        "ordinal": 3,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×2",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 2,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×2"
+        },
+        "designQuantity": 2,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6143",
+      "ordinal": 13,
+      "name": "Tiên Khí",
+      "sourceReward": {
+        "ordinal": 13,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×3",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 3,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×3"
+        },
+        "designQuantity": 3,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 13,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 3,
+        "quantityProvenance": "SOURCE",
+        "sourceProbabilityKind": null,
+        "sourceProbabilityPct": null,
+        "probability": {
+          "numerator": 1,
+          "denominator": 15
+        }
+      },
+      "mode": "MULTI_DRAW",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6144",
+      "ordinal": 13,
+      "name": "Tiên Nguyên",
+      "sourceReward": {
+        "ordinal": 13,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×6",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 6,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×6"
+        },
+        "designQuantity": 6,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 13,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 6,
+        "quantityProvenance": "SOURCE",
+        "sourceProbabilityKind": null,
+        "sourceProbabilityPct": null,
+        "probability": {
+          "numerator": 1,
+          "denominator": 15
+        }
+      },
+      "mode": "MULTI_DRAW",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6470",
+      "ordinal": 5,
+      "name": "Gói Đăng Nhập Mỗi Ngày",
+      "sourceReward": {
+        "ordinal": 5,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": null,
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 5,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": null,
+        "sourceProbabilityPct": null,
+        "probability": {
+          "numerator": 1,
+          "denominator": 34
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6470",
+      "ordinal": 24,
+      "name": "Gói Đăng Nhập Mỗi Ngày",
+      "sourceReward": {
+        "ordinal": 24,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": null,
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 24,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": null,
+        "sourceProbabilityPct": null,
+        "probability": {
+          "numerator": 1,
+          "denominator": 34
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6475",
+      "ordinal": 2,
+      "name": "Rương Báu Tùy Duyên",
+      "sourceReward": {
+        "ordinal": 2,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×20",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 20,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×20"
+        },
+        "designQuantity": 20,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6539",
+      "ordinal": 10,
+      "name": "Rương Báu Thủy Tinh",
+      "sourceReward": {
+        "ordinal": 10,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": null,
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 10,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": null,
+        "sourceProbabilityPct": null,
+        "probability": {
+          "numerator": 1,
+          "denominator": 11
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6608",
+      "ordinal": 8,
+      "name": "Gói Luân Hồi Ngũ Hành",
+      "sourceReward": {
+        "ordinal": 8,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "Nhóm 97%",
+        "probabilityKind": "GROUP",
+        "probabilityPct": 97,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "Nhóm 97%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 8,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": "GROUP",
+        "sourceProbabilityPct": 97,
+        "probability": {
+          "numerator": 9700,
+          "denominator": 340000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6608",
+      "ordinal": 27,
+      "name": "Gói Luân Hồi Ngũ Hành",
+      "sourceReward": {
+        "ordinal": 27,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "Nhóm 97%",
+        "probabilityKind": "GROUP",
+        "probabilityPct": 97,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "Nhóm 97%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 27,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": "GROUP",
+        "sourceProbabilityPct": 97,
+        "probability": {
+          "numerator": 9700,
+          "denominator": 340000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6609",
+      "ordinal": 8,
+      "name": "Gói Tu Tiên Ngũ Hành",
+      "sourceReward": {
+        "ordinal": 8,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "Nhóm 97%",
+        "probabilityKind": "GROUP",
+        "probabilityPct": 97,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "Nhóm 97%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 8,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": "GROUP",
+        "sourceProbabilityPct": 97,
+        "probability": {
+          "numerator": 9700,
+          "denominator": 340000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6609",
+      "ordinal": 27,
+      "name": "Gói Tu Tiên Ngũ Hành",
+      "sourceReward": {
+        "ordinal": 27,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "Nhóm 97%",
+        "probabilityKind": "GROUP",
+        "probabilityPct": 97,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "Nhóm 97%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 27,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": "GROUP",
+        "sourceProbabilityPct": 97,
+        "probability": {
+          "numerator": 9700,
+          "denominator": 340000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6626",
+      "ordinal": 3,
+      "name": "Hộp Quà Tết Trung Thu",
+      "sourceReward": {
+        "ordinal": 3,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×10",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 10,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×10"
+        },
+        "designQuantity": 10,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6627",
+      "ordinal": 2,
+      "name": "Gói Quà 365UB",
+      "sourceReward": {
+        "ordinal": 2,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "×5",
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": 5,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "×5"
+        },
+        "designQuantity": 5,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "8932",
+      "ordinal": 6,
+      "name": "Hòm Gỗ",
+      "sourceReward": {
+        "ordinal": 6,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "Nhóm 98%",
+        "probabilityKind": "GROUP",
+        "probabilityPct": 98,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "Nhóm 98%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 6,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_ONE_UNIT_DESIGN",
+        "sourceProbabilityKind": "GROUP",
+        "sourceProbabilityPct": 98,
+        "probability": {
+          "numerator": 9800,
+          "denominator": 170000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "8937",
+      "ordinal": 41,
+      "name": "Hộp Quà Thái Bảo",
+      "sourceReward": {
+        "ordinal": 41,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "Nhóm 80% · ×2",
+        "probabilityKind": "GROUP",
+        "probabilityPct": 80,
+        "quantity": 2,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "Nhóm 80% · ×2"
+        },
+        "designQuantity": 2,
+        "quantityProvenance": "SOURCE_EXPLICIT",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 41,
+        "category": "vat-pham",
+        "id": "4713",
+        "quantity": 2,
+        "quantityProvenance": "SOURCE",
+        "sourceProbabilityKind": "GROUP",
+        "sourceProbabilityPct": 80,
+        "probability": {
+          "numerator": 8000,
+          "denominator": 150000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "4605",
+      "ordinal": 68,
+      "name": "Rương Báu Cơ Quan",
+      "sourceReward": {
+        "ordinal": 68,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "2%",
+        "probabilityKind": "ENTRY",
+        "probabilityPct": 2,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "2%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 68,
+        "category": "vat-pham",
+        "id": "4713",
+        "name": "Tiên Thạch Cao Cấp",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_FINAL_ONE_UNIT",
+        "sourceProbabilityKind": "ENTRY",
+        "sourceProbabilityPct": 2,
+        "group": 6,
+        "probability": {
+          "numerator": 20,
+          "denominator": 1000
+        }
+      },
+      "mode": "MULTI_DRAW",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "4616",
+      "ordinal": 40,
+      "name": "Hộp Báu Thiên Đế",
+      "sourceReward": {
+        "ordinal": 40,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "1%",
+        "probabilityKind": "ENTRY",
+        "probabilityPct": 1,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "1%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 40,
+        "category": "vat-pham",
+        "id": "4713",
+        "name": "Tiên Thạch Cao Cấp",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_FINAL_ONE_UNIT",
+        "sourceProbabilityKind": "ENTRY",
+        "sourceProbabilityPct": 1,
+        "group": 8,
+        "probability": {
+          "numerator": 10,
+          "denominator": 1000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "6128",
+      "ordinal": 6,
+      "name": "Kỳ Hộp Phong Thần",
+      "sourceReward": {
+        "ordinal": 6,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": "Nhóm 60%",
+        "probabilityKind": "GROUP",
+        "probabilityPct": 60,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713",
+          "p": "Nhóm 60%"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": {
+        "ordinal": 6,
+        "category": "vat-pham",
+        "id": "4713",
+        "name": "Tiên Thạch Cao Cấp",
+        "quantity": 1,
+        "quantityProvenance": "LOCAL_FINAL_ONE_UNIT",
+        "sourceProbabilityKind": "GROUP",
+        "sourceProbabilityPct": 60,
+        "group": 1,
+        "probability": {
+          "numerator": 600,
+          "denominator": 8000
+        }
+      },
+      "mode": "RANDOM_ONE",
+      "creditIn365": 0
+    },
+    {
+      "chestId": "8757",
+      "ordinal": 1,
+      "name": "Hộp Quà Thường 2",
+      "sourceReward": {
+        "ordinal": 1,
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "vat-pham",
+        "id": "4713",
+        "sourceLabel": null,
+        "probabilityKind": null,
+        "probabilityPct": null,
+        "quantity": null,
+        "linkValid": true,
+        "source": {
+          "t": "Tiên Thạch Cao Cấp",
+          "a": "/assets/items/n_item_4713.jpg",
+          "m": 0,
+          "lk": "vat-pham/4713"
+        },
+        "designQuantity": 1,
+        "quantityProvenance": "LOCAL_SINGLE_UNIT_CANDIDATE_UNCONFIRMED",
+        "grantType": "ITEM_STACK_OR_INSTANCE"
+      },
+      "localDesign": null,
+      "mode": "GRANT_ALL",
+      "creditIn365": 0
+    }
+  ],
+  "distinctChestCount": 26,
+  "creditPolicy": "No unverified loot credited. Source odds and local candidate odds separate; D06 reachability and acquisition rate pending.",
+  "pack": {
+    "id": "4713",
+    "quantity": 20,
+    "vouchers": 36,
+    "minHero": 20,
+    "perAccountDay": 1,
+    "globalQuota": "shared R3 10 transactions/day",
+    "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+    "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+    "activation": "D04 design only; sale provenance and inventory implementation required"
+  },
+  "sku": {
+    "skuId": "xu-4713",
+    "definitionId": "4713",
+    "name": "Tiên Thạch Cao Cấp",
+    "category": "Cường hóa",
+    "quantity": 20,
+    "priceXu": 24,
+    "minimumHeroLevel": 10,
+    "maxTransactionsPerDay": 3,
+    "gate": "forge material need",
+    "sourceDescription": "Dùng khi rèn mọi trang bị, có thể tăng tỉ lệ thành công khi rèn.",
+    "underlyingRoute": "SOURCE_RECORDED_LINKS",
+    "hold": null,
+    "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+    "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+    "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+  }
+}
