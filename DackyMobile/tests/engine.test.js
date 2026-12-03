@@ -394,14 +394,14 @@ test('all mapped research follows Mobile meanings and preserves unknown runtime 
   };
   assert.ok(march(10)<march(0));
   const trade=(level)=>{
-    const state=structuredClone(base);state.technologies['tech-19']=level;
+    const state=structuredClone(base);state.levels.market=1;state.technologies['tech-19']=level;state.resources.food=5000;state.resources.gold=0;
     return doAction(state,{type:'trade',from:'food',to:'gold',amount:1000},now+1).resources.gold;
   };
   assert.equal(trade(10),trade(0),'spell-cost research has no trade effect until a spell-cost system exists');
   const lockedResearch=structuredClone(base);
   lockedResearch.technologies['tech-09']=0;
   assert.equal(quoteResearch(lockedResearch,'tech-10').requirementStatus,'LOCKED');
-  assert.throws(()=>doAction(lockedResearch,{type:'research',techId:'tech-10'},now+1),/Chinh binh thuật 1/);
+  assert.throws(()=>doAction(lockedResearch,{type:'research',techId:'tech-10'},now+1),/tech-09 cấp 1/);
   lockedResearch.technologies['tech-09']=1;
   assert.notEqual(quoteResearch(lockedResearch,'tech-10').requirementStatus,'LOCKED');
 });
