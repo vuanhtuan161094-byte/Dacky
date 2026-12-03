@@ -1,0 +1,178 @@
+{
+  "status": "ISOLATED_DESIGN_QUEUE_FIXTURE_NOT_RUNTIME",
+  "checks": 35,
+  "errors": [],
+  "fixtures": [
+    {
+      "mode": "deadline",
+      "initial": 5000,
+      "dead": 1000,
+      "reserve": 0,
+      "waiting": 0,
+      "inTransit": 0,
+      "admitted": [
+        {
+          "id": "A",
+          "weight": 10000,
+          "qty": 2000
+        },
+        {
+          "id": "B",
+          "weight": 10000,
+          "qty": 2000
+        }
+      ],
+      "paid": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      },
+      "refunded": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      }
+    },
+    {
+      "mode": "manual",
+      "initial": 5000,
+      "dead": 1000,
+      "reserve": 0,
+      "waiting": 0,
+      "inTransit": 0,
+      "admitted": [
+        {
+          "id": "A",
+          "weight": 10000,
+          "qty": 2000
+        },
+        {
+          "id": "B",
+          "weight": 10000,
+          "qty": 2000
+        }
+      ],
+      "paid": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      },
+      "refunded": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      }
+    },
+    {
+      "mode": "cancel",
+      "initial": 5000,
+      "dead": 0,
+      "reserve": 0,
+      "waiting": 1000,
+      "inTransit": 0,
+      "admitted": [
+        {
+          "id": "A",
+          "weight": 10000,
+          "qty": 2000
+        },
+        {
+          "id": "B",
+          "weight": 10000,
+          "qty": 2000
+        }
+      ],
+      "paid": {
+        "food": 66000,
+        "timber": 21000,
+        "stone": 0,
+        "iron": 45000,
+        "gold": 24000
+      },
+      "refunded": {
+        "food": 33000,
+        "timber": 10500,
+        "stone": 0,
+        "iron": 22500,
+        "gold": 12000
+      }
+    },
+    {
+      "mode": "captured",
+      "initial": 5000,
+      "dead": 0,
+      "reserve": 0,
+      "waiting": 1000,
+      "inTransit": 0,
+      "admitted": [
+        {
+          "id": "A",
+          "weight": 10000,
+          "qty": 2000
+        },
+        {
+          "id": "B",
+          "weight": 10000,
+          "qty": 2000
+        }
+      ],
+      "paid": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      },
+      "refunded": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      }
+    },
+    {
+      "mode": "transport",
+      "initial": 1000,
+      "dead": 0,
+      "reserve": 0,
+      "waiting": 0,
+      "inTransit": 0,
+      "admitted": [
+        {
+          "id": "A",
+          "weight": 5000,
+          "qty": 1000
+        },
+        {
+          "id": "B",
+          "weight": 0,
+          "qty": 0
+        }
+      ],
+      "paid": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      },
+      "refunded": {
+        "food": 0,
+        "timber": 0,
+        "stone": 0,
+        "iron": 0,
+        "gold": 0
+      }
+    }
+  ],
+  "scope": "Two level-1 clinics, 10000 population points each. Earliest deadline then arrival; explicit manual priority. Existing D02 field waiting deadline starts at arrival and admitted exempt. Cancellation refund fixture assumes 50% unused and retains original waiting deadline to avoid refresh exploit; candidate, not owner-lock. Captured case only blocks invalid voluntary removal, does not prove hostile capture handling. All test troops synthetic fixtures; not game grants."
+}

@@ -1,0 +1,25 @@
+// Design queue fixture, no runtime imports.
+const fs=require('node:fs'),path=require('node:path');
+const audit=function audit(t){
+const K=["food","timber","stone","iron","gold"],fixtures=[],errors=[];let checks=0;const check=(ok,label)=>{checks++;if(!ok)errors.push(label)};
+const u=t.troops.find(x=>x.id==="1003"),w=u.population,cap=10000;
+for(const mode of ["deadline","manual","cancel","captured","transport"]){
+let state={clock:0,waiting:[],inTransit:[],clinics:[{id:"A",capacity:cap,batches:[]},{id:"B",capacity:cap,batches:[]}],dead:0,reserve:0,receipts:new Set(),paid:Object.fromEntries(K.map(k=>[k,0])),refunded:Object.fromEntries(K.map(k=>[k,0]))};
+const make=(id,qty,arrival,deadline,priority=0)=>({id,qty,arrival,deadline,priority,weight:qty*w});const initial=mode==="transport"?1000:5000;
+const once=(id,fn)=>{if(state.receipts.has(id))return false;fn();state.receipts.add(id);return true;};
+const used=c=>c.batches.reduce((n,b)=>n+b.weight,0),available=c=>c.capacity-used(c);
+const route=(from,to,qty,id)=>{state.inTransit.push(make(id,qty,null,null));};
+const admit=(manual=false)=>{state.waiting.sort((a,b)=>(manual?b.priority-a.priority:0)||a.deadline-b.deadline||a.arrival-b.arrival||a.id.localeCompare(b.id));for(const c of state.clinics){for(let i=0;i<state.waiting.length;i++){let b=state.waiting[i],qty=Math.min(b.qty,Math.floor(available(c)/w));if(qty<=0)continue;let admitted={...b,id:b.id+":"+c.id,qty,weight:qty*w,admitAt:state.clock};c.batches.push(admitted);b.qty-=qty;b.weight-=qty*w;if(b.qty===0){state.waiting.splice(i,1);i--;}}}};
+const expire=()=>{let keep=[];for(const b of state.waiting){if(b.deadline<=state.clock)state.dead+=b.qty;else keep.push(b);}state.waiting=keep;};
+const total=()=>state.waiting.reduce((n,b)=>n+b.qty,0)+state.inTransit.reduce((n,b)=>n+b.qty,0)+state.clinics.reduce((n,c)=>n+c.batches.reduce((a,b)=>a+b.qty,0),0)+state.dead+state.reserve;
+if(mode==="transport"){once("depart",()=>route("field","city",1000,"T"));check(!once("depart",()=>route("field","city",1000,"T")),mode+" no duplicate departure");state.clock=36;check(state.dead===0&&state.inTransit[0].deadline===null,mode+" field clock not started");once("arrive",()=>{let b=state.inTransit.pop();b.arrival=state.clock;b.deadline=state.clock+24;state.waiting.push(b);});check(!once("arrive",()=>{throw Error("duplicate")}),mode+" no duplicate arrival");admit();check(state.clinics[0].batches[0].deadline===60,mode+" actual arrival clock");}
+else {state.waiting=[make("late",2000,0,24,9),make("early",2000,0,12,0),make("third",1000,1,13,0)];admit(mode==="manual");check(state.clinics[0].batches[0].id.startsWith(mode==="manual"?"late":"early"),mode+" queue priority");check(state.clinics.every(c=>used(c)<=c.capacity),mode+" weighted capacity");check(state.waiting.reduce((n,b)=>n+b.qty,0)===1000,mode+" overflow count");}
+check(total()===initial,mode+" headcount conserved");
+if(mode==="deadline"||mode==="manual"){state.clock=24;expire();check(state.dead===1000,mode+" waiting expires");check(state.clinics.reduce((n,c)=>n+c.batches.reduce((a,b)=>a+b.qty,0),0)===4000,mode+" admitted exempt");}
+if(mode==="cancel"){let c=state.clinics[0],b=c.batches[0];let cost=Object.fromEntries(K.map(k=>[k,Math.ceil(b.qty*(u.designCost[k]??0)*.3-1e-9)]));const originalDeadline=b.deadline;once("treatment-start",()=>{state.paid={...cost};});state.clock=6;once("cancel",()=>{state.refunded=Object.fromEntries(K.map(k=>[k,Math.floor(cost[k]*.5)]));c.batches.shift();state.waiting.push({...b,deadline:originalDeadline});});check(!once("cancel",()=>{throw Error("duplicate refund")}),mode+" no duplicate refund");check(K.every(k=>state.refunded[k]<=state.paid[k]),mode+" no excessive refund");check(state.waiting.find(x=>x.id===b.id).deadline===originalDeadline,mode+" no refreshed deadline candidate");admit();}
+if(mode==="captured"){let c=state.clinics[0];check(c.batches.length>0,mode+" occupied capacity");const allowedDemolish=used(c)===0;check(!allowedDemolish,mode+" invalid capacity reduction blocked in fixture");}
+check(total()===initial,mode+" final conservation");fixtures.push({mode,initial,dead:state.dead,reserve:state.reserve,waiting:state.waiting.reduce((n,b)=>n+b.qty,0),inTransit:state.inTransit.reduce((n,b)=>n+b.qty,0),admitted:state.clinics.map(c=>({id:c.id,weight:used(c),qty:c.batches.reduce((n,b)=>n+b.qty,0)})),paid:state.paid,refunded:state.refunded});
+}
+return {status:"ISOLATED_DESIGN_QUEUE_FIXTURE_NOT_RUNTIME",checks,errors,fixtures,scope:"Two level-1 clinics, 10000 population points each. Earliest deadline then arrival; explicit manual priority. Existing D02 field waiting deadline starts at arrival and admitted exempt. Cancellation refund fixture assumes 50% unused and retains original waiting deadline to avoid refresh exploit; candidate, not owner-lock. Captured case only blocks invalid voluntary removal, does not prove hostile capture handling. All test troops synthetic fixtures; not game grants."};
+};
+const result=audit(JSON.parse(fs.readFileSync(path.join(__dirname,'D02_TROOP_DESIGN_BASELINE.json'),'utf8'))));console.log(JSON.stringify(result,null,2));if(result.errors.length)process.exitCode=1;
