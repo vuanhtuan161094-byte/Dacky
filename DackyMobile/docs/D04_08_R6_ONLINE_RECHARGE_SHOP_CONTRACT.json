@@ -1,0 +1,61 @@
+{
+  "status": "OWNER_CONFIRMED_FUTURE_ONLINE_RECHARGE_CASH_SHOP; LOCAL_DESIGN_CONTRACT",
+  "confirmed": [
+    "online later",
+    "recharge later",
+    "Thương Thành later"
+  ],
+  "scope": "web-first offline prototype unchanged; no current payment, price, premium currency ID or server implementation",
+  "stores": [
+    {
+      "name": "Chợ",
+      "wallet": "existing earned gold/resources",
+      "role": "resource exchange and trade"
+    },
+    {
+      "name": "Quầy đổi nhiệm vụ",
+      "wallet": "earned quest vouchers",
+      "role": "R3/R5 offers; no cash conversion"
+    },
+    {
+      "name": "Thương Thành",
+      "wallet": "separate future premium ledger, name and denomination TBD",
+      "role": "cash shop, versioned SKU catalog"
+    }
+  ],
+  "proposal": {
+    "directCosmetics": true,
+    "convenience": true,
+    "cappedProgressionPacks": "only exact item IDs, after full earned/paid economy audit; preserve gates and earned routes",
+    "paidRandom": "HOLD until odds, age/legal, refund and entitlement review",
+    "vipPower": "TBD, not owner-approved",
+    "premiumTrading": "TBD, no cashout design",
+    "pricing": "TBD"
+  },
+  "skuFields": [
+    "skuId",
+    "catalogVersion",
+    "currencyLedger",
+    "priceMinorUnits",
+    "exactItemNamespace",
+    "definitionId",
+    "quantity",
+    "eligibility",
+    "dailyLimit",
+    "accountLimit",
+    "binding",
+    "refundPolicy",
+    "effectiveFrom",
+    "effectiveTo",
+    "displayOddsIfApplicable"
+  ],
+  "settlement": "server-validated payment webhook; provider transaction ID idempotency, atomic debit/grant or pending entitlement, capacity check, append-only reversal, no client-authoritative payment, no duplication",
+  "online": "server owns wallet, inventory, quest receipts, RNG, cooldowns, territory and combat; account/world/instance namespaces; server time, concurrency revision, replay protection; local editable saves cannot enter competitive economy without approved verified migration",
+  "pvp": "future online PvP possible; exact shared world, matchmaking and competitive rules remain open",
+  "releaseGates": [
+    "payment sandbox and refund tests",
+    "paid vs earned simulation and inflation checks",
+    "server-authoritative inventory and world",
+    "commercial legality, age and odds review if relevant"
+  ]
+}

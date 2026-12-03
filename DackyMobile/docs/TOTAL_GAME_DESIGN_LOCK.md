@@ -312,10 +312,14 @@ Owner lock: 01B 365-day horizon; 02C specialization; 03B preserve low-tier utili
 
 R5 budget sensitivity correction after bc45295d7396bfdb1b304bcda4bb377a909c8cea: original 90-day mount star gap isolated to local 95605 hero-50 offer. Keep that route; add bound 3-unit/45-voucher early mount-star pack at hero 35, only eligible next stars 1–3, shared SKU quota, no sale or conversion. Apply only as new local design. Reserve 85% earned vouchers outside forge (10% separately for evolution) and 75% scenario gold outside forge; simulate 4 artifact mastery schedules alongside 9 gear slots. daily_allocated: 30d 91.1%, 90d 100%, 180d 100%, 365d 100%; regular_allocated: 30d 71.1%, 90d 88%, 180d 100%, 365d 100%; limited_allocated: 30d 31.1%, 90d 41.9%, 180d 51.9%, 365d 65.5%; pity_allocated: 30d 71.1%, 90d 64.1%, 180d 65.1%, 365d 77.9%. See D04_08_R5_BUDGET_SENSITIVITY.json and reproducible offline design-audit script. No full economy acceptance or gameplay activation.
 
+
+### D04-08 R6 — TOTAL D04 DESIGN CLOSURE (partial, 2026-12-03)
+Owner confirms future online, recharge and Thương Thành. Current web-first design unchanged; separate Chợ, earned voucher exchange and future premium ledger; server authority and idempotent settlement; no payment or currency ID implemented. Monetization details remain proposals. R6 151 effect-specific artifact trees, 906 nodes, 15 primary effect families; preserve R5 cost/mastery, first valid cast only, bounded source component or conditional mana/guard; D03 validation and 8906 hold retained. D02 25 troop profiles and four fleet demand stress checkpoints, 969 legacy crosswalk rows, 174 mountain identities held; food time unit and real income unresolved. Regional/rare contracts preserve existing recipes without invented content links. R6 PARTIAL not final pass; no gameplay, D05 opening or merge. See four D04_08_R6_* JSON documents.
+
 ## D05 — city/economy
 OPEN: confirm existing 28 inner/37 outer plots, repeatable buildings, unlocks, queue cap 1-5, production/population/tax/food, offline cap 8h. No economy rebalance unless explicitly necessary.
 ## D06 — world
-OPEN: all valid cells interactive, raid/capture distinction, named cities and mountains, ownership/garrison/recall/abandon, refresh, NPC attacks, alliances, campaign. No online PvP assumption.
+OPEN: all valid cells interactive, raid/capture distinction, named cities and mountains, ownership/garrison/recall/abandon, refresh, NPC attacks, alliances, campaign. Future online intent confirmed R6; exact online PvP/shared-world rules remain open; current offline web prototype unchanged.
 ## D07 — progression
 OPEN: normal clean-save progression, chapter requirements, tower, Buzhou gates, long-term objectives; no artificial rewards or reduced NPC strength merely to pass. V6 evidence does not prove gates 4-5.
 ## Acceptance

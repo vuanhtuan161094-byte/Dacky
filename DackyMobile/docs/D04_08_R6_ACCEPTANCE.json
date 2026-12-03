@@ -1,0 +1,27 @@
+{
+  "status": "R6_PARTIAL_NOT_D04_FINAL_PASS",
+  "baseline": "85d774f408be60f5725420482435383208831452",
+  "counts": {
+    "artifactIds": 151,
+    "nodes": 906,
+    "effectFamilies": 15,
+    "gear": 534,
+    "itemBudgets": 2036,
+    "troops": 25,
+    "legacyCrosswalk": 969,
+    "unmatchedMountain": 174,
+    "heldArtifact": 1
+  },
+  "holds": [
+    "8906 canonical passive binding",
+    "174 mountain legacy identities",
+    "source supply quantities and actual quest eligibility",
+    "full currency/resource graph, D02 upkeep unit and cargo calibration",
+    "D03 combat/replay balance",
+    "D06 exact specialty locations and rare content; D07 quest gates"
+  ],
+  "regionalContract": "Assign verified city/mountain IDs and existing material IDs in later D06; nonexclusive acquisition via earned exchange or trade; no invented location or drop data",
+  "rareContract": "retain 27 R4 recipes and exact collection inputs; selective deterministic guarantee only after exact rare-content/quest gate verification",
+  "shopContract": "future owner intent locked, monetization details proposal only",
+  "scope": "no gameplay, no D05 opening, no merge"
+}
