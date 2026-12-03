@@ -20,7 +20,8 @@ export function routeClock(route,epoch){
 }
 export function convoyWounds(s,city){return city==='capital'?(s.d08Runtime?.treatment?.batches||[]).filter(b=>b.status==='WAITING'):s.d08Runtime?.satelliteWounds?.[city]||[];}
 export function convoyQuote(s,action,troops){
- const field=action.recoveryId?s.d08Runtime?.fieldCargo?.[action.recoveryId]:null,from=field?'field:'+action.recoveryId:String(action.fromCity||''),to=field?'capital':String(action.toCity||''),kind=action.kind==='wounded'&&!field?'wounded':'resource',resource=field?field.resource:String(action.resource||''),woundUnit=String(action.woundUnit||''),amount=Number(action.amount),unit=troops.find(t=>t.id===action.troopId),count=Number(action.count);
+ const field=action.recoveryId?s.d08Runtime?.fieldCargo?.[action.recoveryId]:null;if(action.recoveryId&&!field)throw Error('Không còn hàng thu hồi');
+ const from=field?'field:'+action.recoveryId:String(action.fromCity||''),to=field?'capital':String(action.toCity||''),kind=action.kind==='wounded'&&!field?'wounded':'resource',resource=field?field.resource:String(action.resource||''),woundUnit=String(action.woundUnit||''),amount=Number(action.amount),unit=troops.find(t=>t.id===action.troopId),count=Number(action.count);
  if(from===to||!['capital'].includes(from)&&!['capital'].includes(to)||(!field&&!ownedCity(s,from))||(field&&!s.world.territory?.[field.nodeId]?.owned)||!ownedCity(s,to)||kind==='resource'&&!convoyResources.includes(resource)||kind==='wounded'&&!unitRow(troops,woundUnit)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(count)||count<1||!unit)throw Error('Chọn thành, hàng hoặc thương binh và quân vận chuyển hợp lệ');
  const tech=s.technologies?.['tech-07']||0,limit=Math.min(6,1+Math.floor(tech/10)),all=Object.values(s.d08Runtime?.convoys||{}),active=all.filter(q=>['MOVING','RETURNING','ENGAGED'].includes(q.status)).length;
  if(active>=limit)throw Error('Đã hết đội vận chuyển');
@@ -54,7 +55,7 @@ function deliverWounds(s,q,city,at,troops,arr){
 }
 function deliverResource(s,q,target,capacity){const dest=balance(s,target);if(!dest||!q.cargo)return 0;const cap=target==='capital'?capacity(s,q.resource):satelliteCapacity(ownedCity(s,target),q.resource);const n=Math.min(q.cargo,Math.max(0,Math.floor(cap-dest[q.resource])));dest[q.resource]+=n;q.cargo-=n;return n;}
 function delivered(s,q,at,n){if(n>0&&!q.deliveryReceipt){q.deliveryReceipt=at;recordD07(s,'convoyDelivered',{at,order:q.id});}q.delivered=(q.delivered||0)+n;}
-export function settleConvoys(s,now,capitalCapacity,troops=[]){
+function settleConvoysAt(s,now,capitalCapacity,troops=[]){
  const all=s.d08Runtime?.convoys||{};
  for(const q of Object.values(all)){
   if(q.status==='SETTLED'||q.status==='ENGAGED')continue;
@@ -93,6 +94,11 @@ s.army[q.unitId]=(s.army[q.unitId]||0)+q.count;
  settleSatelliteWounds(s,now);
 }
 
+// Settle due arrival/return events globally in order, then reconcile held cargo at the current time.
+export function settleConvoys(s,now,capacity,troops=[]){
+ for(;;){const next=Math.min(Infinity,...Object.values(s.d08Runtime?.convoys||{}).map(q=>q.status==='MOVING'?q.arriveAt:q.status==='RETURNING'?q.returnAt:Infinity));if(!Number.isFinite(next)||next>=now)break;settleConvoysAt(s,next,capacity,troops);}
+ settleConvoysAt(s,now,capacity,troops);
+}
 // Discrete traversal cells are occupied from their entry to the next entry;
 // the return clock mirrors the outbound weighted path.
 export function convoyCell(q,at){

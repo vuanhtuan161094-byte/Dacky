@@ -1,6 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {settleConvoys,settleSatelliteWounds,convoyWounds,convoyCell} from '../src/d06-logistics.js';
+import {settleConvoys,settleSatelliteWounds,convoyWounds,convoyCell,interceptConvoy} from '../src/d06-logistics.js';
 import {registerWounds,takeWaitingWounds,receiveWaitingWounds} from '../src/d06-treatment.js';
+import {territoryAt,TERRITORY_HOME} from '../src/territory-r5.js';
+import {TROOPS} from '../src/catalog.js';
+import {createNewGame,advance,migrateSave} from '../src/engine.js';
 const troop=[{id:'a',mobileSourceId:'1000'}],s0=()=>({cities:[{id:'capital',isCapital:true},{id:'c',nodeId:'c',level:1,resources:{food:100}}],world:{captures:['c']},army:{a:0},resources:{food:100},wounded:{},d08Runtime:{convoys:{}},lastTickAt:0});
 const order=(x={})=>({id:'x',version:2,from:'c',to:'capital',kind:'resource',resource:'food',unitId:'a',count:2,amount:20,cargo:0,carryPerUnit:120,arriveAt:100,returnAt:200,status:'MOVING',pickupPending:true,wounds:[],escortWounds:[],...x});
 test('inbound cargo stays at origin until physical pickup and returns once',()=>{let s=s0();s.d08Runtime.convoys.x=order();settleConvoys(s,99,()=>1000,troop);assert.equal(s.cities[1].resources.food,100);assert.equal(s.d08Runtime.convoys.x.cargo,0);settleConvoys(s,100,()=>1000,troop);assert.equal(s.cities[1].resources.food,80);assert.equal(s.d08Runtime.convoys.x.cargo,20);s=JSON.parse(JSON.stringify(s));settleConvoys(s,200,()=>1000,troop);assert.equal(s.resources.food,120);assert.equal(s.army.a,2);settleConvoys(s,300,()=>1000,troop);assert.equal(s.army.a,2);});
@@ -8,3 +11,18 @@ test('wounded transfer preserves cohort deadline and never duplicates capital co
 test('satellite overflow expires without resetting timer or teleporting',()=>{const s=s0();s.d08Runtime.satelliteWounds={c:[{unitId:'a',count:4,arrivedAt:1,deadline:100}]};settleSatelliteWounds(s,100);assert.equal(convoyWounds(s,'c').length,0);assert.equal(s.d08Runtime.transportWoundDeaths,4);settleSatelliteWounds(s,200);assert.equal(s.d08Runtime.transportWoundDeaths,4);});
 
 test('weighted convoy clock matches traversed cell only at actual time',()=>{const q={version:2,createdAt:0,arriveAt:100,returnAt:200,route:{cells:[[1,1],[2,2],[3,3]]},routeClock:[0,.25,1]};assert.deepEqual(convoyCell(q,24).cell,[1,1]);assert.deepEqual(convoyCell(q,25).cell,[2,2]);assert.deepEqual(convoyCell(q,100).cell,[3,3]);assert.deepEqual(convoyCell(q,175).cell,[2,2]);assert.equal(convoyCell(q,200),null);});
+
+test('offline convoy arrivals are chronological even when dispatched in reverse order',()=>{const s=s0();s.cities[1].resources.food=30;s.d08Runtime.convoys.late=order({id:'late',arriveAt:200,returnAt:400,amount:30});s.d08Runtime.convoys.early=order({id:'early',arriveAt:100,returnAt:300,amount:20});settleConvoys(s,250,()=>1000,troop);assert.equal(s.d08Runtime.convoys.early.cargo,20);assert.equal(s.d08Runtime.convoys.late.cargo,10);assert.equal(s.cities[1].resources.food,0);});
+test('actual engine NPC convoy interception settles casualties and cargo once across reload',()=>{
+ const D=86400000,now=1800000000000,at=now+10000;let s=createNewGame('Convoy native',now);
+ s.profile.createdAt=now-8*D;
+ const sites=[];for(let dy=1;dy<8;dy++)for(let dx=0;dx<8;dx++){const n=territoryAt(TERRITORY_HOME.col+dx,TERRITORY_HOME.row+dy,s);if(n?.territoryGenerated&&!n.specialMountain&&!n.landmarkReserved&&n.mapTerrain!=='water')sites.push(n);}
+ const n=sites[0];assert.ok(n);const id=TROOPS.find(t=>String(t.mobileSourceId)==='1000').id;
+ s.world.territory[n.id]={owned:true,scouted:true,garrison:{},terrain:n.mapTerrain,level:n.level,guardCount:n.enemy.formation[0].count};s.world.territoryNextThreatAt=at+6*3600000;
+ s.world.territoryThreat={nodeId:n.id,startAt:at-1800000,finishAt:at,seed:1};s.world.territoryDefenseLog=[];
+ const sent=100,base=s.army[id]||0;s.army[id]=base;
+ s.d08Runtime.convoys={x:{id:'x',version:2,from:'capital',to:'node-014',kind:'resource',resource:'gold',amount:100,cargo:100,unitId:id,count:sent,carryPerUnit:120,foodRate:1,rations:1,createdAt:now,arriveAt:now+40000,returnAt:now+80000,status:'MOVING',route:{cells:[[n.mapCol-1,n.mapRow-1],[n.mapCol,n.mapRow],[n.mapCol+1,n.mapRow+1]],weightedEdges:2},routeClock:[0,.2,1],wounds:[],escortWounds:[]}};
+ s=advance(s,at).state;const report=s.reports.find(r=>r.type==='convoyDefense');assert.ok(report);assert.ok(report.rounds.length);const q=s.d08Runtime.convoys.x;
+ assert.equal(q.count+(report.wounded[id]||0)+(report.dead[id]||0),sent);assert.equal(q.cargo+report.stolen+report.fieldCargo,100);assert.equal(s.world.territoryThreat,null);
+ s=migrateSave(JSON.parse(JSON.stringify(s)),at+1);const finish=s.d08Runtime.convoys.x.returnAt;s=advance(s,finish).state;assert.equal(s.army[id],base+q.count);assert.equal(s.reports.filter(r=>r.type==='convoyDefense').length,1);s=advance(s,finish+1).state;assert.equal(s.reports.filter(r=>r.type==='convoyDefense').length,1);
+});

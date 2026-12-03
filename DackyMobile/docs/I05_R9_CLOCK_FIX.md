@@ -1,0 +1,2 @@
+# R9 integration clock fixes
+Global arrival/return chronology when offline, no early remote pickup due to insertion order. A transported waiting cohort preserves original deadline and arrival but cannot enter treatment before its new physical arrival. Invalid recovery ID rejected. Fixed shared NPC battle callback syntax. Actual engine interception regression checks native rounds, conservation and save reload. No simulation.

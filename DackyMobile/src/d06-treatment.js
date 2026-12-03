@@ -47,7 +47,7 @@ function stepTreatment(s,troops,now,{admit=true,maxCount=Infinity}={}){
  for(const b of r.batches)if(b.status==='WAITING'&&b.deadline!==null&&b.deadline<=now){removeWound(s,b.unitId,b.count);r.dead+=b.count;b.status='DEAD';}
  r.batches=r.batches.filter(b=>!['DONE','DEAD'].includes(b.status));
  // Shared FIFO by original deadline, then arrival. No rare material is recharged.
- for(const b of r.batches.filter(b=>b.status==='WAITING'&&b.arrivedAt<=now).sort(order)){
+ for(const b of r.batches.filter(b=>b.status==='WAITING'&&b.arrivedAt<=now&&(b.availableAt??b.arrivedAt)<=now).sort(order)){
   const u=unit(troops,b.unitId);if(!u||!admit||b.deferUntil>now)continue;
   for(const site of clinics){
    const room=Math.floor((site.capacity-(used[site.id]||0))/u.population);
@@ -62,7 +62,7 @@ function stepTreatment(s,troops,now,{admit=true,maxCount=Infinity}={}){
  // Start overflow clock only for patients without a physical bed, not merely
  // because the account cannot pay. Split partial cohorts without resetting deadlines.
  let free=sum(clinics.map(p=>Math.max(0,p.capacity-(used[p.id]||0))));
- for(const b of r.batches.filter(b=>b.status==='WAITING'&&b.arrivedAt<=now).sort(order)){
+ for(const b of r.batches.filter(b=>b.status==='WAITING'&&b.arrivedAt<=now&&(b.availableAt??b.arrivedAt)<=now).sort(order)){
   const weight=pop(troops,b.unitId),fit=Math.min(b.count,Math.floor(free/weight));free-=fit*weight;
   if(b.deadline!==null||fit===b.count)continue;
   const deadline=b.arrivedAt+DAY;
@@ -91,7 +91,7 @@ export function tickTreatment(s,troops,now,options={}){
 
 // Move only waiting patients. The aggregate at the capital excludes patients on a convoy or in a satellite.
 export function takeWaitingWounds(s,troops,unitId,n,at){
- const r=registerWounds(s,troops,at),eligible=r.batches.filter(b=>b.unitId===unitId&&b.status==='WAITING'&&b.arrivedAt<=at).sort(order);
+ const r=registerWounds(s,troops,at),eligible=r.batches.filter(b=>b.unitId===unitId&&b.status==='WAITING'&&b.arrivedAt<=at&&(b.availableAt??b.arrivedAt)<=at).sort(order);
  if(!Number.isSafeInteger(n)||n<1||sum(eligible.map(b=>b.count))<n)throw Error('Không đủ thương binh đang chờ');
  const cargo=[];let left=n;
  for(const b of eligible){const take=Math.min(left,b.count);if(take){cargo.push({unitId,count:take,arrivedAt:b.arrivedAt,deadline:b.deadline});b.count-=take;left-=take;}if(!left)break;}
@@ -100,6 +100,6 @@ export function takeWaitingWounds(s,troops,unitId,n,at){
 export function receiveWaitingWounds(s,troops,cargo,at){
  const r=registerWounds(s,troops,at);
  for(const b of cargo){if(!Number.isSafeInteger(b.count)||b.count<1)throw Error('INVALID_WOUND_CARGO');if(b.deadline!==null&&b.deadline<=at){r.dead+=b.count;continue;}
-  s.wounded[b.unitId]=(s.wounded[b.unitId]||0)+b.count;r.batches.push({id:newId(r),unitId:b.unitId,count:b.count,arrivedAt:b.arrivedAt??at,deadline:b.deadline??null,status:'WAITING'});
+  s.wounded[b.unitId]=(s.wounded[b.unitId]||0)+b.count;r.batches.push({id:newId(r),unitId:b.unitId,count:b.count,arrivedAt:b.arrivedAt??at,availableAt:at,deadline:b.deadline??null,status:'WAITING'});
  }
 }
