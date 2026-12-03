@@ -1,0 +1,925 @@
+{
+  "wallet": {
+    "id": "xu",
+    "displayName": "Xu",
+    "provenance": "OWNER_R7: earned through gameplay, later recharge credits same spendable wallet; local numerical design",
+    "initial": 0,
+    "cap": 999999999,
+    "integer": true,
+    "distinctFrom": [
+      {
+        "id": "jade",
+        "meaning": "existing Linh ngọc resource, fractional production and legacy trade; preserve without conversion"
+      },
+      {
+        "id": "6425",
+        "meaning": "Xu Vàng, event quest item Thần Tài giáng trần; not currency"
+      },
+      {
+        "id": "questVouchers",
+        "meaning": "earned quest voucher wallet; no exchange into Xu"
+      }
+    ],
+    "sources": {
+      "repeatable": [
+        {
+          "id": "xu-field-victory",
+          "receipt": "distinct actual eligible field battle victory",
+          "rewards": [
+            8,
+            5,
+            2
+          ],
+          "maxReceiptsPerDay": 3,
+          "cap": 15
+        },
+        {
+          "id": "xu-mountain-victory",
+          "receipt": "distinct actual eligible mountain floor victory",
+          "rewards": [
+            12,
+            8,
+            4
+          ],
+          "maxReceiptsPerDay": 3,
+          "cap": 24
+        },
+        {
+          "id": "xu-campaign-victory",
+          "receipt": "distinct eligible campaign victory, not auto-clear/replay",
+          "rewards": [
+            6,
+            4,
+            2
+          ],
+          "maxReceiptsPerDay": 3,
+          "cap": 12
+        },
+        {
+          "id": "xu-quest-earned",
+          "receipt": "actual non-login non-timer eligible quest claim backed by unique objective receipts, not reused battle receipts from other Xu sources",
+          "rewards": [
+            4,
+            3,
+            2
+          ],
+          "maxReceiptsPerDay": 3,
+          "cap": 9
+        }
+      ],
+      "totalRepeatableCapPerDay": 60,
+      "oneTime": [
+        {
+          "id": "xu-first-clear",
+          "receipt": "actual first clear unique stable content ID; battle reward source may also pay repeat cap only once",
+          "amount": 15,
+          "maxClaimsPerAccount": 60
+        },
+        {
+          "id": "xu-milestone",
+          "receipt": "actual first attainment of hero level threshold, not calendar day",
+          "levels": [
+            10,
+            20,
+            35,
+            50,
+            65,
+            80,
+            100
+          ],
+          "amounts": [
+            30,
+            50,
+            80,
+            120,
+            180,
+            250,
+            400
+          ]
+        }
+      ],
+      "futureRecharge": "same Xu ledger, provider-confirmed top-up only; no exclusive recharge-only items or currencies, no real-money pricing, no payments implemented"
+    },
+    "sinks": [
+      "Thương Thành purchases only in initial design; no automatic conversion to gold, jade, vouchers or cash; no direct payment-specific combat privileges"
+    ],
+    "settlement": "Use persisted monotonic effective day and unique receipt keys, retain fractional jade untouched; atomic debit/grant, no silent cap overflow (pending entitlement), no reroll, no credit on replay/reimport, preserve existing save. Offline saves remain editable; no claim of cheat-proof security. Future online requires server authority and no blind offline import.",
+    "activation": "DESIGN_ONLY"
+  },
+  "shop": {
+    "status": "R7_OFFLINE_XU_SHOP_DESIGN",
+    "wallet": "xu",
+    "catalogVersion": "D04-R7-v1",
+    "globalTransactionsPerDay": 10,
+    "globalXuSpendPerDay": 300,
+    "refresh": "static catalog, no paid random reroll or timed pressure; no cash-only stock",
+    "noRandomChests": true,
+    "skuPolicy": "Curated utility catalog; not every ID belongs in Thương Thành. Source consumer requirements, per-item source limits, existing held offers, inventory capacity and all progression gates are enforced before purchase. No resource boxes or direct gold sale until D05 economy audit; no artifacts/gear direct Xu purchases in initial shop; preserve existing earned sources and NPC routes.",
+    "skus": [
+      {
+        "skuId": "xu-4712",
+        "definitionId": "4712",
+        "name": "Tiên Thạch Sơ Cấp",
+        "category": "Cường hóa",
+        "quantity": 10,
+        "priceXu": 12,
+        "minimumHeroLevel": 5,
+        "maxTransactionsPerDay": 3,
+        "gate": "forge material need",
+        "sourceDescription": "Dùng khi rèn cấp 1-4, có thể tăng tỉ lệ thành công khi rèn.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4713",
+        "definitionId": "4713",
+        "name": "Tiên Thạch Cao Cấp",
+        "category": "Cường hóa",
+        "quantity": 20,
+        "priceXu": 24,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 3,
+        "gate": "forge material need",
+        "sourceDescription": "Dùng khi rèn mọi trang bị, có thể tăng tỉ lệ thành công khi rèn.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-95601",
+        "definitionId": "95601",
+        "name": "Đá Tăng Sao Sơ",
+        "category": "Tăng sao",
+        "quantity": 10,
+        "priceXu": 18,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 2,
+        "gate": "eligible next star 1–3",
+        "sourceDescription": "Đá tăng sao bậc Sơ. Dùng ở Lò rèn để tăng sao trang bị từ 1 đến 5 sao.",
+        "underlyingRoute": "LOCAL_EARNED_OFFER",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-95602",
+        "definitionId": "95602",
+        "name": "Đá Tăng Sao Trung",
+        "category": "Tăng sao",
+        "quantity": 10,
+        "priceXu": 36,
+        "minimumHeroLevel": 35,
+        "maxTransactionsPerDay": 2,
+        "gate": "eligible next star 4–6",
+        "sourceDescription": "Đá tăng sao bậc Trung. Dùng ở Lò rèn để tăng trang bị từ 6 đến 10 sao (1–5 vầng trăng).",
+        "underlyingRoute": "LOCAL_EARNED_OFFER",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-95603",
+        "definitionId": "95603",
+        "name": "Đá Tăng Sao Cao",
+        "category": "Tăng sao",
+        "quantity": 10,
+        "priceXu": 54,
+        "minimumHeroLevel": 50,
+        "maxTransactionsPerDay": 2,
+        "gate": "eligible next star 7–10",
+        "sourceDescription": "Đá tăng sao bậc Cao. Dùng ở Lò rèn để tăng trang bị từ 11 đến 15 sao (1–5 mặt trời).",
+        "underlyingRoute": "LOCAL_EARNED_OFFER",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-95605",
+        "definitionId": "95605",
+        "name": "Đá Tinh Huy",
+        "category": "Tăng sao ngựa",
+        "quantity": 10,
+        "priceXu": 54,
+        "minimumHeroLevel": 50,
+        "maxTransactionsPerDay": 2,
+        "gate": "eligible mount demand",
+        "sourceDescription": "Đá tăng sao dành cho NGỰA. Dùng ở Lò rèn để tăng sao ngựa từ 1 đến 15 sao (5 mặt trời), mỗi sao tăng các hiệu ứng ngựa ban cho thần tướng.",
+        "underlyingRoute": "LOCAL_EARNED_OFFER",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4002",
+        "definitionId": "4002",
+        "name": "Giấy Nhắn Khai Thiên",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 8,
+        "minimumHeroLevel": 5,
+        "maxTransactionsPerDay": 3,
+        "gate": "running building queue",
+        "sourceDescription": "Mảnh giấy ngắn ghi lại kinh nghiệm Thiên Công Khai Vật. Dùng xong rút ngắn 1 giờ cho 1 hạng mục xây dựng đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4003",
+        "definitionId": "4003",
+        "name": "Bản Phác Thảo Khai Thiên",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 18,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 2,
+        "gate": "running building queue",
+        "sourceDescription": "Bản vẽ thiết kế Thiên Công Khai Vật, nét vẽ hơi cẩu thả. Dùng xong rút ngắn 2 giờ 30 phút cho 1 hạng mục xây dựng đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4004",
+        "definitionId": "4004",
+        "name": "Sách Khai Thiên",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 48,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 1,
+        "gate": "running building queue",
+        "sourceDescription": "Cuốn sách cũ ghi lại bí quyết kỹ nghệ Thiên Công Khai Vật, tiện mang theo để đọc. Dùng xong rút ngắn 8 giờ cho 1 hạng mục xây dựng đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4005",
+        "definitionId": "4005",
+        "name": "Bí Lục Khai Thiên",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 160,
+        "minimumHeroLevel": 50,
+        "maxTransactionsPerDay": 1,
+        "gate": "running building queue",
+        "sourceDescription": "Điển tịch bí quyết thiết kế Thiên Công Khai Vật. Dùng xong rút ngắn 30 giờ cho 1 hạng mục xây dựng đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4012",
+        "definitionId": "4012",
+        "name": "Trang Rời Thiên Thư",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 8,
+        "minimumHeroLevel": 5,
+        "maxTransactionsPerDay": 3,
+        "gate": "running research queue",
+        "sourceDescription": "Trang thiên thư rời ghi chép pháp quyết tu luyện của tán tiên cõi trời, tuy nội dung không liền mạch nhưng vẫn có thể đem lại lợi ích rất lớn cho người tu tiên nơi trần gian. Dùng xong rút ngắn 1 giờ cho 1 hạng mục nghiên cứu đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4013",
+        "definitionId": "4013",
+        "name": "Tàn Quyển Thiên Thư",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 20,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 2,
+        "gate": "running research queue",
+        "sourceDescription": "Quyển thiên thư còn sót lại ghi chép pháp quyết tu luyện của tán tiên cõi trời, nội dung phong phú và dễ hiểu, đem lại lợi ích khó lường cho người tu tiên nơi trần gian. Dùng xong rút ngắn 3 giờ cho 1 hạng mục nghiên cứu đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4014",
+        "definitionId": "4014",
+        "name": "Điển Tịch Thiên Thư",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 60,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 1,
+        "gate": "running research queue",
+        "sourceDescription": "Điển tịch trọn vẹn ghi chép pháp quyết tu luyện của tán tiên cõi trời, nội dung chi tiết, gần như có thể giúp người tu tiên nơi trần gian đắc đạo tức khắc. Dùng xong rút ngắn 10 giờ cho 1 hạng mục nghiên cứu đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4015",
+        "definitionId": "4015",
+        "name": "Bí Điển Thiên Thư",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 180,
+        "minimumHeroLevel": 50,
+        "maxTransactionsPerDay": 1,
+        "gate": "running research queue",
+        "sourceDescription": "Điển tịch bí tàng ghi chép kỹ nghệ Thiên Thư. Dùng xong rút ngắn 36 giờ cho 1 hạng mục nghiên cứu đang chạy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4021",
+        "definitionId": "4021",
+        "name": "Cáo Thị Chiêu Binh",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 20,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 2,
+        "gate": "running eligible training queue; one use per queue",
+        "sourceDescription": "Bảo vệ nhà, giữ nước là việc làm của bậc nam nhi đội trời đạp đất; ban bố cáo thị khiến muôn dân biết chư hầu chiêu binh giữ nước. Dùng xong có thể rút ngắn 30% thời gian còn lại của một hàng đợi huấn luyện. Mỗi hàng đợi huấn luyện chỉ được dùng một lần.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4022",
+        "definitionId": "4022",
+        "name": "Lệnh Chiêu Binh Cao Cấp",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 40,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 1,
+        "gate": "running eligible training queue; one use per queue",
+        "sourceDescription": "Bảo vệ nhà, giữ nước là việc làm của bậc nam nhi đội trời đạp đất; ban bố cáo thị khiến muôn dân biết chư hầu chiêu binh giữ nước. Dùng xong có thể rút ngắn 50% thời gian còn lại của một hàng đợi huấn luyện. Mỗi hàng đợi huấn luyện chỉ được dùng một lần.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4024",
+        "definitionId": "4024",
+        "name": "Phòng Bị Cổng Thành",
+        "category": "Tăng tốc",
+        "quantity": 1,
+        "priceXu": 30,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 1,
+        "gate": "running wall upgrade; one use per queue",
+        "sourceDescription": "Giảm 35% thời gian còn lại khi nâng Tường thành. Mỗi đơn nâng cấp dùng một lần. Không dùng cho tháo dỡ hoặc công trình khác.",
+        "underlyingRoute": "LOCAL_EARNED_OFFER",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4222",
+        "definitionId": "4222",
+        "name": "Đan Tam Thánh",
+        "category": "Hồi phục",
+        "quantity": 1,
+        "priceXu": 18,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 2,
+        "gate": "eligible hero missing MP",
+        "sourceDescription": "Vật của Tam Hoàng, tên thật không rõ, là linh dược ích khí hồi thần, nghi là tiên thảo luyện chế bằng bí pháp, dù pháp lực tiêu hao bao nhiêu cũng hồi phục nhanh chóng. Dùng cho thần tiên tại màn hình thần tiên, lập tức hồi phục toàn bộ pháp lực của thần tiên.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4224",
+        "definitionId": "4224",
+        "name": "Đan Hoàn Hồn Cửu Chuyển",
+        "category": "Hồi phục",
+        "quantity": 1,
+        "priceXu": 18,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 2,
+        "gate": "eligible hero missing HP",
+        "sourceDescription": "Thánh dược trị thương vô cùng quý giá, có thể cải tử hoàn sinh, đắp thịt lên xương trắng, dù trọng thương hấp hối vẫn có thể cứu sống ngay lập tức. Dùng cho thần tiên trong giao diện thần tiên, hồi phục ngay lập tức toàn bộ thể lực của thần tiên.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4225",
+        "definitionId": "4225",
+        "name": "Bánh Trùng Dương",
+        "category": "Hồi phục",
+        "quantity": 1,
+        "priceXu": 9,
+        "minimumHeroLevel": 5,
+        "maxTransactionsPerDay": 3,
+        "gate": "eligible hero missing MP",
+        "sourceDescription": "Có thể bổ sung 50% pháp lực cho thần tiên. Bấm vào dấu \"+\" bên phải mục \"Pháp lực\" trong giao diện thần tiên là có thể chọn dùng.",
+        "underlyingRoute": "LOCAL_EARNED_OFFER",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-8912",
+        "definitionId": "8912",
+        "name": "Hoa Cẩm Chướng Xanh",
+        "category": "Hồi phục",
+        "quantity": 1,
+        "priceXu": 5,
+        "minimumHeroLevel": 5,
+        "maxTransactionsPerDay": 3,
+        "gate": "eligible hero missing MP",
+        "sourceDescription": "Hồi phục 200 điểm pháp lực.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4302",
+        "definitionId": "4302",
+        "name": "Binh Pháp Dị Chí",
+        "category": "Kinh nghiệm",
+        "quantity": 1,
+        "priceXu": 8,
+        "minimumHeroLevel": 10,
+        "maxTransactionsPerDay": 5,
+        "gate": "eligible hero; source max 5/day shared all shops",
+        "sourceDescription": "Tâm đắc về binh pháp của lão tướng trăm trận, kết tinh biết bao tâm huyết của thần tiên. Dùng cho thần tiên sẽ tăng 10000 kinh nghiệm thần tiên. Dùng trong giao diện thần tiên, mỗi người mỗi ngày mua tối đa 5 quyển.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4303",
+        "definitionId": "4303",
+        "name": "Thủ Cảo Hoàng Đế",
+        "category": "Kinh nghiệm",
+        "quantity": 1,
+        "priceXu": 30,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 1,
+        "gate": "eligible hero; source max 1/day shared all shops",
+        "sourceDescription": "Bản thảo ghi lại tâm đắc của Hoàng Đế khi hành quân bày trận đối trận, cực kỳ hiếm có. Dùng cho thần tiên trong giao diện thần tiên sẽ tăng 100000 kinh nghiệm thần tiên. Mỗi người mỗi ngày giới hạn mua 1 cuộn.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-8902",
+        "definitionId": "8902",
+        "name": "Sách Kinh Nghiệm Cao Cấp",
+        "category": "Kinh nghiệm",
+        "quantity": 1,
+        "priceXu": 80,
+        "minimumHeroLevel": 35,
+        "maxTransactionsPerDay": 1,
+        "gate": "eligible hero; cap and overflow preview",
+        "sourceDescription": "Dùng cho thần tiên xong, tăng 500000 kinh nghiệm thần tiên.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-8903",
+        "definitionId": "8903",
+        "name": "Sách Kinh Nghiệm Hiệu Quả Cao",
+        "category": "Kinh nghiệm",
+        "quantity": 1,
+        "priceXu": 140,
+        "minimumHeroLevel": 50,
+        "maxTransactionsPerDay": 1,
+        "gate": "eligible hero; cap and overflow preview",
+        "sourceDescription": "Dùng cho thần tiên xong, tăng 1000000 kinh nghiệm thần tiên.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4954",
+        "definitionId": "4954",
+        "name": "Đan Kinh Nghiệm Dài Hạn",
+        "category": "Kinh nghiệm",
+        "quantity": 1,
+        "priceXu": 35,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 1,
+        "gate": "nonmultiplicative duration stacking",
+        "sourceDescription": "Dùng xong trong 8 giờ, kinh nghiệm mọi thần tiên của người chơi nhận được tăng gấp đôi; dùng liên tục hiệu quả không cộng dồn nhưng thời gian hiệu lực được tích lũy.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-8746",
+        "definitionId": "8746",
+        "name": "Lệnh Phong Thần",
+        "category": "Thần tiên",
+        "quantity": 1,
+        "priceXu": 40,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 1,
+        "gate": "actual eligible ascension target",
+        "sourceDescription": "Lệnh bài cần dùng khi phong thần cho thần tiên có căn cốt dưới 45",
+        "underlyingRoute": "LOCAL_EARNED_OFFER",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-8747",
+        "definitionId": "8747",
+        "name": "Bảng Phong Thần",
+        "category": "Thần tiên",
+        "quantity": 1,
+        "priceXu": 80,
+        "minimumHeroLevel": 35,
+        "maxTransactionsPerDay": 1,
+        "gate": "actual eligible ascension target",
+        "sourceDescription": "Lệnh bài cần dùng khi phong thần cho thần tiên có căn cốt từ 45 trở lên",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4716",
+        "definitionId": "4716",
+        "name": "Bầu Luyện Tiên Sơ Cấp",
+        "category": "Luyện tiên",
+        "quantity": 1,
+        "priceXu": 25,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 2,
+        "gate": "source eligibility; preserve D01 risk",
+        "sourceDescription": "Vật phẩm được luyện chế ở phàm gian nhằm mục đích trường sinh bất lão, là vật phẩm bắt buộc cho luyện tiên sơ cấp, giới hạn căn cốt luyện tiên của thần tiên là 35.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4717",
+        "definitionId": "4717",
+        "name": "Bầu Luyện Tiên Cao Cấp",
+        "category": "Luyện tiên",
+        "quantity": 1,
+        "priceXu": 45,
+        "minimumHeroLevel": 35,
+        "maxTransactionsPerDay": 1,
+        "gate": "source eligibility; preserve D01 risk",
+        "sourceDescription": "Cao cấp Luyện Tiên Hồ do danh sư phàm gian rèn luyện, có thể tôi luyện thần tiên có căn cốt cao hơn, giới hạn căn cốt luyện tiên của thần tiên là 40.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4719",
+        "definitionId": "4719",
+        "name": "Quả Chúc Phúc",
+        "category": "Luyện tiên",
+        "quantity": 1,
+        "priceXu": 12,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 2,
+        "gate": "source eligibility",
+        "sourceDescription": "Tiên khí dùng để luyện tiên, tăng 5% tỉ lệ thành công khi luyện tiên.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4722",
+        "definitionId": "4722",
+        "name": "Quả Chúc Phúc Cao Cấp",
+        "category": "Luyện tiên",
+        "quantity": 1,
+        "priceXu": 35,
+        "minimumHeroLevel": 35,
+        "maxTransactionsPerDay": 1,
+        "gate": "source eligibility",
+        "sourceDescription": "Tiên khí luyện tiên cao cấp, tựa như vật từ trời cao rơi xuống trần gian, tăng 20% tỉ lệ thành công khi luyện thần tiên.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4718",
+        "definitionId": "4718",
+        "name": "Đan Trùng Sinh",
+        "category": "Luyện tiên",
+        "quantity": 1,
+        "priceXu": 20,
+        "minimumHeroLevel": 20,
+        "maxTransactionsPerDay": 2,
+        "gate": "source eligibility",
+        "sourceDescription": "Tiên khí dùng để luyện tiên, có thể cộng thêm +1 trên mức căn cốt cộng thêm của thần tiên được luyện.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-4721",
+        "definitionId": "4721",
+        "name": "Đan Trùng Sinh Cao Cấp",
+        "category": "Luyện tiên",
+        "quantity": 1,
+        "priceXu": 45,
+        "minimumHeroLevel": 35,
+        "maxTransactionsPerDay": 1,
+        "gate": "source eligibility",
+        "sourceDescription": "Tiên khí luyện tiên cao cấp, tựa như vật từ trời cao rơi xuống trần gian, có thể cộng thêm +2 trên nền giá trị cộng thêm căn cốt của thần tiên được luyện.",
+        "underlyingRoute": "SOURCE_RECORDED_LINKS",
+        "hold": null,
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "shop-origin receipt; no sale/transfer/exchange to another currency; preserve provenance on salvage; use only typed consumer",
+        "quota": "shared with existing source item daily limit and R5 exact material offer count when applicable"
+      },
+      {
+        "skuId": "xu-95605-early",
+        "definitionId": "95605",
+        "name": "Đá Tinh Huy",
+        "category": "Tăng sao ngựa",
+        "quantity": 3,
+        "priceXu": 24,
+        "minimumHeroLevel": 35,
+        "maxTransactionsPerDay": 1,
+        "gate": "exact eligible mount next star 1–3; instance-bound only; shared 95605 quota; no higher-star use",
+        "status": "LOCAL_PRICE_DESIGN_NOT_RUNTIME_ACTIVE",
+        "binding": "same R5 early pack restrictions"
+      }
+    ]
+  },
+  "simulation": [
+    {
+      "profile": {
+        "name": "daily",
+        "active": 7,
+        "field": 3,
+        "mountain": 3,
+        "campaign": 3,
+        "quest": 3
+      },
+      "points": [
+        {
+          "day": 30,
+          "earned": 1080,
+          "spent": 733,
+          "balance": 347,
+          "grants": {
+            "xu-4712": 170,
+            "xu-4302": 17,
+            "xu-4002": 9,
+            "xu-4012": 9,
+            "xu-4225": 9,
+            "xu-4713": 80,
+            "xu-95601": 40
+          }
+        },
+        {
+          "day": 90,
+          "earned": 4680,
+          "spent": 2674,
+          "balance": 2006,
+          "grants": {
+            "xu-4712": 520,
+            "xu-4302": 52,
+            "xu-4002": 26,
+            "xu-4012": 26,
+            "xu-4225": 26,
+            "xu-4713": 240,
+            "xu-95601": 120,
+            "xu-95602": 80,
+            "xu-95605-early": 24
+          }
+        },
+        {
+          "day": 180,
+          "earned": 10080,
+          "spent": 6372,
+          "balance": 3708,
+          "grants": {
+            "xu-4712": 1030,
+            "xu-4302": 103,
+            "xu-4002": 52,
+            "xu-4012": 52,
+            "xu-4225": 52,
+            "xu-4713": 500,
+            "xu-95601": 250,
+            "xu-95602": 210,
+            "xu-95605-early": 63,
+            "xu-95603": 130
+          }
+        },
+        {
+          "day": 365,
+          "earned": 21180,
+          "spent": 14004,
+          "balance": 7176,
+          "grants": {
+            "xu-4712": 2090,
+            "xu-4302": 209,
+            "xu-4002": 104,
+            "xu-4012": 104,
+            "xu-4225": 104,
+            "xu-4713": 1040,
+            "xu-95601": 520,
+            "xu-95602": 480,
+            "xu-95605-early": 144,
+            "xu-95603": 400
+          }
+        }
+      ],
+      "quotaFailures": 0
+    },
+    {
+      "profile": {
+        "name": "regular",
+        "active": 5,
+        "field": 3,
+        "mountain": 2,
+        "campaign": 2,
+        "quest": 2
+      },
+      "points": [
+        {
+          "day": 30,
+          "earned": 704,
+          "spent": 475,
+          "balance": 229,
+          "grants": {
+            "xu-4712": 150,
+            "xu-4302": 15,
+            "xu-4002": 7,
+            "xu-4012": 7,
+            "xu-4225": 7
+          }
+        },
+        {
+          "day": 90,
+          "earned": 2940,
+          "spent": 1405,
+          "balance": 1535,
+          "grants": {
+            "xu-4712": 440,
+            "xu-4302": 44,
+            "xu-4002": 21,
+            "xu-4012": 21,
+            "xu-4225": 21
+          }
+        },
+        {
+          "day": 180,
+          "earned": 6320,
+          "spent": 2815,
+          "balance": 3505,
+          "grants": {
+            "xu-4712": 870,
+            "xu-4302": 87,
+            "xu-4002": 43,
+            "xu-4012": 43,
+            "xu-4225": 43
+          }
+        },
+        {
+          "day": 365,
+          "earned": 13132,
+          "spent": 5650,
+          "balance": 7482,
+          "grants": {
+            "xu-4712": 1750,
+            "xu-4302": 175,
+            "xu-4002": 86,
+            "xu-4012": 86,
+            "xu-4225": 86
+          }
+        }
+      ],
+      "quotaFailures": 0
+    },
+    {
+      "profile": {
+        "name": "limited",
+        "active": 3,
+        "field": 1,
+        "mountain": 1,
+        "campaign": 1,
+        "quest": 1
+      },
+      "points": [
+        {
+          "day": 30,
+          "earned": 252,
+          "spent": 244,
+          "balance": 8,
+          "grants": {
+            "xu-4712": 90,
+            "xu-4302": 7,
+            "xu-4002": 5,
+            "xu-4012": 5
+          }
+        },
+        {
+          "day": 90,
+          "earned": 1002,
+          "spent": 784,
+          "balance": 218,
+          "grants": {
+            "xu-4712": 260,
+            "xu-4302": 24,
+            "xu-4002": 13,
+            "xu-4012": 13,
+            "xu-4225": 8
+          }
+        },
+        {
+          "day": 180,
+          "earned": 2172,
+          "spent": 1629,
+          "balance": 543,
+          "grants": {
+            "xu-4712": 520,
+            "xu-4302": 50,
+            "xu-4002": 26,
+            "xu-4012": 26,
+            "xu-4225": 21
+          }
+        },
+        {
+          "day": 365,
+          "earned": 4542,
+          "spent": 3339,
+          "balance": 1203,
+          "grants": {
+            "xu-4712": 1050,
+            "xu-4302": 103,
+            "xu-4002": 52,
+            "xu-4012": 52,
+            "xu-4225": 47
+          }
+        }
+      ],
+      "quotaFailures": 0
+    }
+  ],
+  "simulationAssumptions": "conditional shop wallet simulation only; assumes distinct earned receipts, available consumer and purchase intent; excludes one-time rewards, jade conversion, current runtime, actual combat/quest completion and full economy. Not runtime or CI certification."
+}

@@ -1,0 +1,87 @@
+{
+  "status": "R7_DESIGN_BASELINE_COMPLETE_FOR_HANDOFF_NOT_UNCONDITIONAL_FINAL_PASS",
+  "baseline": "f4ff8b616476dfb1d288fb31947dfccfef64bd01",
+  "ownerLock": [
+    "offline web first",
+    "Xu earned through gameplay",
+    "Thương Thành accepts Xu offline",
+    "later recharge grants only additional same Xu",
+    "no gameplay code or D05 opening"
+  ],
+  "checks": {
+    "registryCount": 2036,
+    "coverage": 2036,
+    "uniqueCoverage": 2036,
+    "unregisteredCoverage": 0,
+    "skus": 35,
+    "distinctSkuIds": 35,
+    "skuHold": 0,
+    "explicitItemHolds": 19,
+    "artifactTrees": 151,
+    "artifactNodes": 906,
+    "legacyMountain": 190,
+    "legacyUnmatched": 174,
+    "simulationQuotaFailures": 0
+  },
+  "acceptance": [
+    {
+      "id": "R7.1",
+      "status": "DESIGN_LOCK",
+      "result": "Xu separate from jade/6425; exact repeatable and milestone schedule"
+    },
+    {
+      "id": "R7.2",
+      "status": "DESIGN_DATA_PASS",
+      "result": "35 curated SKUs; exact prices and limits; no direct cash implementation"
+    },
+    {
+      "id": "R7.3",
+      "status": "COVERAGE_PASS_REACHABILITY_HOLD",
+      "result": "2036 item-specific dispositions; source links not actual availability"
+    },
+    {
+      "id": "R7.4",
+      "status": "DATA_COMPLETE_COMBAT_HOLD",
+      "result": "R6 151/906 retained; effect-family templates not unique mechanics; no fake passive binding"
+    },
+    {
+      "id": "R7.5",
+      "status": "SAFE_DISPOSITION_PASS_IDENTITY_HOLD",
+      "result": "190 mountain entries, 174 unknown identities; quarantine not recovered mapping"
+    },
+    {
+      "id": "R7.6",
+      "status": "CONDITIONAL_HANDOFF_ONLY",
+      "result": "D04 data and contract deliverables completed for current scope, unresolved activation dependencies explicitly handed off; owner has not authorized D05 opening"
+    }
+  ],
+  "handoff": [
+    {
+      "phase": "D01",
+      "gate": "8906 canonical Nghịch Thiên Thuật identity; no cast/MP until bound"
+    },
+    {
+      "phase": "D02",
+      "gate": "cargo and actual upkeep time unit"
+    },
+    {
+      "phase": "D03",
+      "gate": "all artifact branch combat tests and replay; preserve actual D01/D03 caps"
+    },
+    {
+      "phase": "D05",
+      "gate": "gold/resource production, jade legacy trade throughput and arbitrage, actual full army affordability, source sales, 95604 exchange hold, shop supply balance; no D05 work begun"
+    },
+    {
+      "phase": "D06",
+      "gate": "exact territory specialty and mountain IDs, alternate earned routes, actual world receipts"
+    },
+    {
+      "phase": "D07",
+      "gate": "quest eligibility, actual content and rare routes, Xu receipt eligibility, first clear IDs; 174 legacy metadata recovery if available"
+    }
+  ],
+  "legacySafety": "969 R6 crosswalk retained, R4 190 mountain rows explicitly dispositions; no fabricated source identity or substitute grants. Missing originals are hold not PASS.",
+  "testScope": "conditional shop wallet simulation only; assumes distinct earned receipts, available consumer and purchase intent; excludes one-time rewards, jade conversion, current runtime, actual combat/quest completion and full economy. Not runtime or CI certification.",
+  "commercial": "R6 future contract superseded only for Xu: no distinct premium wallet, no payment exclusive stock, actual payment later only adds Xu. No nạp/VIP/payment implementation."
+}
