@@ -1,4 +1,4 @@
-import { canEquip, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
+import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
 import { tacticalProfile, specialPassiveModifiers } from './tactics-v6.js';
 import { prepareCommanders, commanderSnapshot, commanderChoice, chooseStance, TACTICAL_STANCES, createWall, hitWall, applyCommanderFatigue } from './command-v8.js';
 import { commanderDuel } from './battle-session-v10.js';
@@ -27,20 +27,20 @@ export function allocateTroopDelta(stacks,delta){
 }
 export function chooseArmyArtifact(index,side,enemy,policy=ARMY_POLICY){
  const hero=index.heroes[side.heroId];if(!hero||!side.troops||!enemy.troops)return null;
- const choices=(side.equippedArtifactIds||[]).map(String).map(id=>index.artifacts[id]).filter(a=>a?.status==='MAPPED'&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(a.manaCost??policy.unknownManaCost??Infinity)<=side.mana);
+ const choices=(side.equippedArtifactIds||[]).map(String).map(id=>index.artifacts[id]).filter(a=>a?.status==='MAPPED'&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(artifactManaCost(a,policy)??Infinity)<=side.mana);
  const score=a=>a.ops.reduce((n,o)=>{
   if(o.condition==='enemyAtLeastTwiceOwn'&&enemy.troops<2*side.troops)return n;
   if(o.condition==='equippedCompanion'&&(side.heroId!==o.heroId||!side.equippedArtifactIds.includes(o.artifactId)||!canEquip(index.artifacts[o.artifactId],hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok))return n;
   if(o.kind==='troopRecover')return n+Math.min(side.initialTroops-side.troops,side.troops*o.ratio)/Math.max(1,side.initialTroops)*5;
   if(o.kind==='troopLoss')return n+o.ratio*3;
   if(o.kind==='modifier')return n+Math.abs(o.ratio)*1.5*(policy.enableTacticsV10&&o.stat==='defense'&&side.troops<enemy.troops?1.3:1);
-  if(o.kind==='cancelArtifact'){const threat=(enemy.equippedArtifactIds||[]).some(id=>{const x=index.artifacts[id];return x?.status==='MAPPED'&&canEquip(x,index.heroes[enemy.heroId],{level:enemy.level,ownedArtifactIds:enemy.ownedArtifactIds}).ok&&(x.manaCost??policy.unknownManaCost??Infinity)<=enemy.mana;});return n+(threat?.8:.05);}
+  if(o.kind==='cancelArtifact'){const threat=(enemy.equippedArtifactIds||[]).some(id=>{const x=index.artifacts[id];return x?.status==='MAPPED'&&canEquip(x,index.heroes[enemy.heroId],{level:enemy.level,ownedArtifactIds:enemy.ownedArtifactIds}).ok&&(artifactManaCost(x,policy)??Infinity)<=enemy.mana;});return n+(threat?.8:.05);}
   if(o.kind==='blockAttack'||o.kind==='floorOne')return n+(side.troops<enemy.troops*.5?1:.08);
   if(o.kind==='reflectLethal')return n+(side.troops<enemy.troops*.3?.9:-1);
   if(o.kind==='convert')return n-.4;if(o.kind==='skipAttack')return n-.3;
   if(o.kind==='setVitalityBoth')return n+(side.vitality<enemy.vitality*.5?.5:-.5);
   return n+.05;
- },0)-((a.manaCost??policy.unknownManaCost??0)/Math.max(1,side.maxMana))*.3;
+ },0)-((artifactManaCost(a,policy)??0)/Math.max(1,side.maxMana))*.3;
  const ranked=choices.map(a=>({id:a.id,score:score(a)})).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
  return ranked[0]?.score>0?ranked[0].id:null;
 }
@@ -90,7 +90,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    const second=inputs.map((input,i)=>({...input,...prep.sides[i],artifactId:null}));
    for(let i=0;i<2;i++){
     const c=commands[i],u=second[i],first=inputs[i].artifactId;
-    if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]||!u.vitality||!u.troops||u.flags.spellSuppressed||u.flags.dispelSpells)continue;
+    if(cfg.enableTacticsV10&&c.challenge&&!challengeUsed[i]||!u.vitality||!u.troops||(cfg.stopCastsOnElimination&&!second[1-i].troops)||u.flags.spellSuppressed||u.flags.dispelSpells)continue;
     const available=(u.equippedArtifactIds||[]).filter(id=>String(id)!==String(first));
     if(Object.hasOwn(c,'artifactId2'))u.artifactId=available.includes(String(c.artifactId2))?String(c.artifactId2):null;
     else if(c.artifactId!==null)u.artifactId=chooseArmyArtifact(index,{...u,equippedArtifactIds:available},second[1-i],cfg);
@@ -161,6 +161,6 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  }
  const ratios=army.map((s,i)=>total(i)/Math.max(1,initial[i]));
  const ready=squadMode?rosters.map((r,i)=>r.some((_,j)=>viable(i,j))):null;
- const winner=squadMode?(wall?.hp>0?1:ready[0]===ready[1]?null:ready[0]?0:1):(wall?.hp>0?1:ratios[0]===ratios[1]?null:ratios[0]>ratios[1]?0:1);
+ const winner=squadMode?(wall?.hp>0?1:ready[0]===ready[1]?(cfg.defenderWinsTimeout&&ready.every(Boolean)?1:null):ready[0]?0:1):(wall?.hp>0?1:ratios[0]===ratios[1]?null:ratios[0]>ratios[1]?0:1);
  return {winner,victory:winner===0,wall,commanders:rosters,activeCommanderIndices:advanced?active:null,rounds,events,sides:army.map((s,i)=>squadMode?{...summary(s),troops:total(i),initialTroops:initial[i],stacks:allStacks(i),squads:squadView(groups[i],rosters[i],active[i]),activeSquadId:rosters[i][active[i]].instanceId}:summary(s)),losses:army.map((s,i)=>initial[i]-total(i)),...(squadMode?{squadMode:true,termination:ready.every(Boolean)?'ROUND_LIMIT':'SQUAD_END'}:{}),evidence:'MIXED',formulaEvidence:'SIMULATED',settlementIntents:events.filter(e=>e.type==='settlementIntent'),challengeUsed};
 }

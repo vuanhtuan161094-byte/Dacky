@@ -1,5 +1,12 @@
 // P2 artifact round engine. Troop counts are separate from hero vitality/mana.
 // Phase ordering and unverified formula choices are provisional simulation policies.
+export function artifactManaCost(artifact,policy={}){
+ if(!artifact)return null;
+ if(artifact.manaCost!=null)return artifact.manaCost;
+ const exact=policy.artifactManaOverrides?.[String(artifact.id)];
+ if(Number.isSafeInteger(exact)&&exact>=0)return exact;
+ return policy.unknownManaCost??null;
+}
 export function createArmyArtifactEngine(){
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  const norm=v=>String(v??'').replace(/[đĐ]/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -33,11 +40,11 @@ export function createArmyArtifactEngine(){
    if(!u.artifactId||!u.troops||!u.vitality)return null;
    const item=index.artifacts[u.artifactId];
    const eligible=canEquip(item,index.heroes[u.heroId],{level:u.level,ownedArtifactIds:u.ownedArtifactIds});
-   const cost=item?.manaCost??opts.unknownManaCost;
+   const cost=artifactManaCost(item,opts);
    let reason=!eligible.ok?eligible.reason:!u.equippedArtifactIds.includes(u.artifactId)?'NOT_EQUIPPED':item.status!=='MAPPED'?'UNMAPPED':cost===null?'UNKNOWN_MANA_COST':u.mana<cost?'MANA':null;
    if(reason){event('artifactRejected',i,{artifactId:u.artifactId,reason});return null}
    if(item.ops.some(o=>o.kind==='convert')&&!opts.enableSimulatedConversion){event('artifactRejected',i,{artifactId:item.id,reason:'CONVERSION_POLICY_REQUIRED'});return null}
-   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,manaEvidence:item.manaCost===null?'SIMULATED':'VERIFIED_MOBILE',evidence:item.evidence});return item;
+   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,manaEvidence:item.manaCost!=null?'VERIFIED_MOBILE':Object.hasOwn(opts.artifactManaOverrides??{},item.id)?'D04_OWNER_LOCK_LOCAL_COST':'SIMULATED',evidence:item.evidence});return item;
   });
   // Simultaneous cancellation phase: both spells spend mana; mutually cancelling artifacts both lose their effects.
   const canceled=plans.map((p,i)=>Boolean(p&&plans[1-i]?.ops.some(o=>o.kind==='cancelArtifact')));
@@ -52,7 +59,8 @@ export function createArmyArtifactEngine(){
     if(o.kind==='modifier'){target.modifiers[o.stat]+=o.ratio;event('modifier',i,{targetSide:target.side,stat:o.stat,ratio:o.ratio,artifactId:plan.id})}
     else if(o.kind==='troopLoss'||o.kind==='troopRecover'){
      const suppression=o.kind==='troopRecover'?Math.min(.30,Math.max(0,Number(sides[1-target.side].troopRecoverySuppression)||0)):0;
-     const amount=Math.floor(initial[target.side].troops*o.ratio*(1-suppression)+1e-9);
+     const base=o.kind==='troopRecover'&&opts.recoverFromInitialDeployment?initial[target.side].initialTroops:initial[target.side].troops;
+     const amount=Math.floor(base*o.ratio*(1-suppression)+1e-9);
      if(suppression)event('combatSkillRecoverySuppression',1-target.side,{targetSide:target.side,ratio:suppression,skill:'Truy kích',evidence:'LIVE_UI_RATIO_SIMULATED_ARTIFACT_RECOVERY_BRIDGE'});
      troopDelta[target.side]+=(o.kind==='troopLoss'?-amount:amount);event('troopEffect',i,{targetSide:target.side,requested:o.kind==='troopLoss'?-amount:amount,ratio:o.ratio,artifactId:plan.id});
     }else if(o.kind==='cancelArtifact')event('cancelArtifactIntent',i,{targetSide:enemy.side});
