@@ -271,6 +271,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  }
  const ratios=army.map((s,i)=>total(i)/Math.max(1,initial[i]));
  const ready=squadMode?rosters.map((r,i)=>r.some((_,j)=>viable(i,j))):null;
- const winner=retreated!==null?1-retreated:cfg.nativeHp&&!squadMode?(wall?.hp>0?1:total(0)>0&&total(1)===0?0:1):squadMode?(wall?.hp>0?1:ready[0]===ready[1]?(cfg.defenderWinsTimeout&&ready.every(Boolean)?1:null):ready[0]?0:1):(wall?.hp>0?1:ratios[0]===ratios[1]?null:ratios[0]>ratios[1]?0:1);
+ const defender=cfg.defenderSide===0?0:1;
+ const winner=retreated!==null?1-retreated:cfg.nativeHp&&!squadMode?(wall?.hp>0?defender:total(0)>0&&total(1)===0?0:total(1)>0&&total(0)===0?1:defender):squadMode?(wall?.hp>0?1:ready[0]===ready[1]?(cfg.defenderWinsTimeout&&ready.every(Boolean)?defender:null):ready[0]?0:1):(wall?.hp>0?1:ratios[0]===ratios[1]?null:ratios[0]>ratios[1]?0:1);
  return {winner,victory:winner===0,wall,commanders:rosters,activeCommanderIndices:advanced?active:null,rounds,events,sides:army.map((s,i)=>squadMode?{...summary(s),troops:total(i),initialTroops:initial[i],stacks:allStacks(i),squads:squadView(groups[i],rosters[i],active[i]),activeSquadId:rosters[i][active[i]].instanceId}:summary(s)),losses:army.map((s,i)=>initial[i]-total(i)),...(squadMode?{squadMode:true,termination:retreated!==null?'RETREAT':ready.every(Boolean)?'ROUND_LIMIT':'SQUAD_END'}:{}),...(retreated!==null?{termination:'RETREAT',retreated}:{}),breachLoss,evidence:'MIXED',formulaEvidence:cfg.nativeHp?'D03_NATIVE_WITH_LOCAL_COMPATIBILITY':'SIMULATED',settlementIntents:events.filter(e=>e.type==='settlementIntent'),challengeUsed};
 }

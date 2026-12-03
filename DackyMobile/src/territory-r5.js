@@ -1,5 +1,6 @@
 import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
+import {d08Troop} from './d08-runtime.js';
 import {WORLD_NODES,TROOPS,IMMORTAL_MOUNTAINS} from './catalog.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02CellCenter,map02CellKind} from './map02-renderer.js';
 const {cols,rows}=MAP02_WORLD;
@@ -97,7 +98,7 @@ export function normalizeTerritory(s,now,fresh=false){
  for(const [id,r] of Object.entries(records)){
   const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
   const owned=!!r.owned||!!s.world.captures?.includes(id);
-  if(elapsed&&site.territoryGenerated&&!owned&&id!==active)continue;
+  if(elapsed&&site.territoryGenerated&&!owned&&id!==active){const view=territoryView(s,site,now);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
   const max=territoryView(s,site,now).stockMax;
   const garrison=owned?Object.fromEntries(Object.entries(r.garrison||{}).filter(([k,v])=>TROOPS.some(t=>t.id===k)&&positive(v)>0).map(([k,v])=>[k,positive(v)])):{};
   result[id]={owned,scouted:!!r.scouted,...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||id===active||r.terrain)?snapshot(site):{})};
@@ -124,12 +125,12 @@ export function territoryCombatNode(s,q){
  const v=territoryView(s,site,q.startAt);
  return {...site,loot:q.territoryOrder==='raid'?{[v.resource]:v.stock}:{},isBoss:false};
 }
-export function settleTerritory(s,q,node,victory,now){
+export function settleTerritory(s,q,node,victory,now,delivered={}){
  if(!q?.territoryOrder||!victory)return;
  const r=s.world.territory[node.id]||{owned:false,scouted:false,garrison:{}};
  if(node.territoryGenerated)Object.assign(r,snapshot(node));
  if(q.territoryOrder==='capture'){r.owned=true;r.scouted=true;}
- else {r.stock=0;r.raidAt=now;r.scouted=true;}
+ else {const v=territoryView(s,node,now),taken=Math.min(v.stock,positive(delivered[v.resource]));r.stock=v.stock-taken;r.raidAt=now;r.scouted=true;}
  s.world.territory[node.id]=r;
 }
 export function territoryLocalAction(s,a,now,unlocked,debit){
@@ -150,7 +151,8 @@ export function territoryLocalAction(s,a,now,unlocked,debit){
    r.garrison??={};r.owned=true;
    if(a.type==='territoryGarrison'){
     if((s.army[id]||0)<n)throw Error('Không đủ quân dự bị.');
-    if(Object.values(r.garrison).reduce((x,y)=>x+y,0)+n>1000+v.level*1000)throw Error('Vượt sức chứa đồn trú.');
+    const pop=id=>d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.population??1;
+    if(Object.entries(r.garrison).reduce((x,[unit,count])=>x+count*pop(unit),0)+n*pop(id)>1000+v.level*1000)throw Error('Vượt sức chứa đồn trú theo dân số D02.');
     s.army[id]-=n;if(!s.army[id])delete s.army[id];r.garrison[id]=(r.garrison[id]||0)+n;
    }else{
     if((r.garrison[id]||0)<n)throw Error('Không đủ quân đồn trú.');

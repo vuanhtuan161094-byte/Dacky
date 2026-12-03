@@ -1,11 +1,11 @@
 import {commanderEvolution,recordArtifactMastery} from './artifact-evolution.js';
-import {d08Level} from '../d08-runtime.js';
-import {specialtyProfile,awardSpecialty} from './specialty-d02.js';
+import {d08Level,d08Troop} from '../d08-runtime.js';
+import {specialtyProfile,awardSpecialty,specialtyMultiplier} from './specialty-d02.js';
 import { d04Gear } from '../d04-runtime.js';
 import { D04_ENHANCEMENT,D04_STARS } from '../d04-runtime-data.js';
 import { d08Hero,towerRow } from '../d08-content-runtime.js';
 import {HERO_RULES,heroIdentity,ascensionCount,recordHeroLevel,rosterCapacity,deploymentCapacity} from '../hero-rules-d01.js';
-import {territoryCombatNode,settleTerritory} from '../territory-r5.js';
+import {territoryCombatNode,settleTerritory,territoryView} from '../territory-r5.js';
 import {ARTIFACT_SLOTS,heroTitleBonus,warMatrixProfile} from '../source-v4.js';
 import {titleBonus} from '../completion-r4.js';
 import { collectionBonus } from '../live-product-p2.js';
@@ -187,8 +187,14 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    } else if(node.kind==='Danh thành'){if(!s.world.captures.includes(node.id)){s.world.captures.push(node.id);if(s.gameplay)s.gameplay.actions.capture=(s.gameplay.actions.capture??0)+1;s.stats.citiesCaptured++;chapter.citiesCaptured++;s.world.treaties=s.world.treaties.filter(id=>id!==node.id);if(!s.cities.some(c=>c.nodeId===node.id)){const city={id:node.id,nodeId:node.id,name:node.name,level:1,population:70+node.chapter*8,isCapital:false};s.cities.push(city);city.resources={food:0,timber:0,stone:0,iron:0,gold:0,jade:0};city.population=0;city.morale=82;city.taxRate=20;}}}
    else {if(s.gameplay&&node.kind==='Dã địa')s.gameplay.fieldRank=Math.max(s.gameplay.fieldRank??0,node.level??1);chapter.fieldWins++;s.world.storyStage=Math.max(s.world.storyStage,node.chapter*3);}
    if(node.isBoss&&!s.world.campaignComplete){s.world.campaignComplete=true;s.stats.bossesDefeated++;s.world.storyStage=24;s.fame+=1000;/* no unsourced additional campaign payout */}
-   settleTerritory(s,q,node,true,now);
-   loot=credit(s,reward);
+   if(q.territoryOrder==='raid'){
+    const roster=battle.commanders?.[0]??[],squads=battle.sides[0].squads;
+    const groups=squads?.length?squads.map(x=>({stacks:x.stacks,commander:roster.find(c=>c.instanceId===x.instanceId||c.instanceId===x.id)})):[{stacks:battle.sides[0].stacks,commander:roster[battle.activeCommanderIndices?.[0]??0]}];
+    let remaining=Math.max(0,Math.floor(groups.reduce((total,g)=>total+g.stacks.reduce((n,t)=>{const unit=rt.troops[t.id],carry=d08Troop(unit?.mobileSourceId)?.stats?.['Tải']??0;return n+t.count*carry*specialtyMultiplier(g.commander,unit);},0),0))-(q.carriedFood??0));
+    const view=territoryView(s,node,now);
+    for(const k of Object.keys(reward)){const available=k===view.resource?view.stock:0;reward[k]=Math.max(0,Math.min(reward[k],available,remaining));remaining-=reward[k];}
+    loot=credit(s,reward);settleTerritory(s,q,node,true,now,loot);
+   }else{settleTerritory(s,q,node,true,now);loot=credit(s,reward);}
    for (const commander of battle.commanders?.[0] ?? []) {
      const hero = s.heroes.find(row => row.id === commander.instanceId);
      if (hero && battle.rounds.some(r=>r.sides?.[0]?.instanceId===hero.id||r.events.some(e=>e.sideSquadId===hero.id))) xp(hero, Math.floor((30 + node.level * 5) * (1 + itemBuff(s, 'heroXp', now))));
