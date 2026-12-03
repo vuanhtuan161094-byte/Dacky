@@ -21,6 +21,7 @@ import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUN
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets } from './gameplay-p15.js';
 import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress} from './combat/artifact-evolution.js';
+import {equipArtifactCopy,unequipArtifactCopy,sellArtifactCopy} from './combat/artifact-copies.js';
 import {specialtyMultiplier} from './combat/specialty-d02.js';
 import { createProductCombat } from './combat/product-v13.js';
 import { mobileEffectRate } from './mobile-effect-rate.js';
@@ -1675,6 +1676,7 @@ function doActionCore(state, action, now) {
       const baseSlot = s.settings.combatV13?equipmentSlot(item):item.type === 'vũ khí' ? 'weapon' : item.type === 'giáp' ? 'armor' : 'artifact';
       const slot=baseSlot==='artifact'&&s.settings.combatV13?(ARTIFACT_SLOTS.includes(action.slot)?action.slot:ARTIFACT_SLOTS.find(k=>!hero.equipment[k])||'artifact'):baseSlot;
       if(baseSlot==='artifact'&&Object.values(hero.equipment).includes(item.id)&&hero.equipment[slot]!==item.id)throw Error('Pháp bảo này đã trang bị cho thần tiên.');
+      if(baseSlot==='artifact')equipArtifactCopy(s,hero,slot,item.id,ITEMS,action.copyId);
       if (hero.equipment[slot]) s.items.push(hero.equipment[slot]);
       hero.equipment[slot] = item.id;
       s.items.splice(itemIndex, 1);
@@ -1780,7 +1782,7 @@ function doActionCore(state, action, now) {
       note(s,`Thỉnh ${item.name} tại thương hội · giá SIMULATED, dữ kiện pháp bảo Mobile giữ nguyên.`);
       break;
     }
-    case 'sellItem': {const quote=quoteItemSale(s,action.itemId);if(!quote)throw Error('Vật phẩm đang trang bị hoặc còn dành cho nhiệm vụ chưa nhận nên không thể bán.');const index=s.items.indexOf(action.itemId);if(index<0)throw Error('Không còn vật phẩm để bán.');if(s.resources.gold+quote.gold>storageCapacity(s,'gold'))throw Error('Kho Vàng chưa đủ chỗ');s.items.splice(index,1);credit(s,{gold:quote.gold});note(s,`Đã bán vật phẩm theo D04 · ${quote.gold} Vàng.`);break;}
+    case 'sellItem': {const quote=quoteItemSale(s,action.itemId);if(!quote)throw Error('Vật phẩm đang trang bị hoặc còn dành cho nhiệm vụ chưa nhận nên không thể bán.');const index=s.items.indexOf(action.itemId);if(index<0)throw Error('Không còn vật phẩm để bán.');if(s.resources.gold+quote.gold>storageCapacity(s,'gold'))throw Error('Kho Vàng chưa đủ chỗ');if(ITEMS.find(i=>i.id===action.itemId)?.type==='pháp bảo')sellArtifactCopy(s,action.itemId,ITEMS);s.items.splice(index,1);credit(s,{gold:quote.gold});note(s,`Đã bán vật phẩm theo D04 · ${quote.gold} Vàng.`);break;}
     case 'exchangeItem': {
       const index=s.items.indexOf(action.itemId),item=ITEMS.find(row=>row.id===action.itemId),rule=itemUseRule(item);
       const troop=rule?.exchangeTroopSourceId&&TROOPS.find(row=>String(row.mobileSourceId)===String(rule.exchangeTroopSourceId));
@@ -2276,7 +2278,7 @@ function doActionCore(state, action, now) {
     case 'claimStronghold':{const w=s.gameplay.v4.stronghold;if(w.claimed||!w.secured.length)throw Error('Chưa có cứ điểm');credit(s,{jade:Math.min(30,w.secured.length*3)});w.claimed=true;break;}
     case 'claimHeroTitle':claimHeroTitle(s,s.heroes.find(h=>h.id===action.heroId),action.titleId,now);break;
     case 'setSourceTroops':setSourceTroops(s,action.heroId,action.troopId,Number(action.count),TROOPS,HEROES);break;
-    case 'unequipArtifact': {if(s.queues.march)throw Error('Đang hành quân');const h=s.heroes.find(x=>x.id===action.heroId),slot=action.slot;if(!h||!ARTIFACT_SLOTS.includes(slot)||!h.equipment[slot]||s.items.length>=500)throw Error('Không thể tháo pháp bảo');s.items.push(h.equipment[slot]);h.equipment[slot]=null;break;}
+    case 'unequipArtifact': {if(s.queues.march)throw Error('Đang hành quân');const h=s.heroes.find(x=>x.id===action.heroId),slot=action.slot;if(!h||!ARTIFACT_SLOTS.includes(slot)||!h.equipment[slot]||s.items.length>=500)throw Error('Không thể tháo pháp bảo');unequipArtifactCopy(s,h,slot,ITEMS);s.items.push(h.equipment[slot]);h.equipment[slot]=null;break;}
     case 'setSquadWeight': {const h=s.heroes.find(x=>x.id===action.heroId),w=Number(action.weight);if(!h||s.queues.march||!Number.isInteger(w)||w<1||w>100)throw Error('Tỷ lệ phối binh cần từ 1–100, tướng rảnh');h.squadWeight=w;break;}
     case 'assignHero': {
       if(s.queues.march?.combatV13)throw new Error('Đội hình đang hành quân.');

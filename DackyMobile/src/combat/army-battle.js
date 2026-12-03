@@ -176,7 +176,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     const evolved=evolveCast(artifact,effect,first),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
     const next=resolveArtifactRound({index:localIndex,sides:castInputs,round,policy:cfg});
     const actual=next.events.some(e=>e.type==='artifactCast'&&e.side===i);
-    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'&&actual&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{})});
+    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'?{artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null}:{}),...(ev.type==='artifactCast'&&actual&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{})});
     if(actual){castMasteryUsed.add(key);if(guardResolved(effect,artifact,next.events,i,castInputs,next.sides)){evolutionGuard[i]=Math.max(evolutionGuard[i],effect.guardPct/100);log('artifactEvolutionGuard',i,{artifactId:id,ratio:evolutionGuard[i]});}}
     mergeCast(next);
     return actual;

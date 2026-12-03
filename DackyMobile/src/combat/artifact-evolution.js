@@ -1,4 +1,5 @@
 import {ARTIFACT_TREES} from './artifact-evolution-data.js';
+import {syncArtifactCopies,equippedCopy} from './artifact-copies.js';
 const byId=new Map(ARTIFACT_TREES.map(t=>[String(t.id),t]));
 const types={troop_restore:'troopRecover',troop_loss:'troopLoss',attack_modifier:'modifier',defense_modifier:'modifier',attack_modifier_conditional:'modifier'};
 const countOwned=(s,id,items)=>{
@@ -14,7 +15,7 @@ export function normalizeArtifactProgress(s,items){
   v.ambiguous=v.ambiguous===true||count>1;
   const branch=t.branches.find(b=>b.key===v.branch);v.branch=branch?.key??null;v.tier=branch?Math.max(0,Math.min(3,Math.floor(Number(v.tier)||0))):0;
  }
- r.artifactEvolution=ledger;return s;
+ r.artifactEvolution=ledger;syncArtifactCopies(s,items);return s;
 }
 function exactOp(artifact,source){
  if(!artifact||!source||source.unit!=='percent'||!types[source.type])return -1;
@@ -29,24 +30,24 @@ function supported(t,node,artifact){
  return false;
 }
 export function artifactEvolutionQuote(s,hero,item,branchKey,items,index){
- const id=String(item?.mobileSourceId),t=byId.get(id),p=s.d08Runtime?.artifactEvolution?.[id]??{casts:0,tier:0,branch:null};
+ const id=String(item?.mobileSourceId),t=byId.get(id),p=equippedCopy(s,hero,item?.id)??{casts:0,tier:0,branch:null};
  const branch=t?.branches.find(b=>b.key===branchKey),node=branch?.nodes.find(n=>n.tier===(p.tier||0)+1),artifact=index?.artifacts?.[id];
  const equipped=!!hero&&!!item&&Object.values(hero.equipment||{}).includes(item.id);
  const count=countOwned(s,id,items),day=Math.max(0,Math.floor((s.lastTickAt-s.profile.createdAt)/86400000)+1);
  const effectSupported=!!t&&supported(t,node,artifact);
- const available=equipped&&!s.queues?.march&&count===1&&!p.ambiguous&&(!p.branch||p.branch===branchKey)&&effectSupported&&day>=node.minimumAccountDay&&(p.casts||0)>=node.validCastReceipts&&(s.gameplay?.questVouchers||0)>=node.voucherCost;
- return {id,branch:branch?.key,name:branch?.name,tier:p.tier||0,casts:p.casts||0,day,node,effectSupported,available,held:!!t?.held||count!==1||!!p.ambiguous};
+ const available=equipped&&!!p.id&&!s.queues?.march&&(!p.branch||p.branch===branchKey)&&effectSupported&&day>=node.minimumAccountDay&&(p.casts||0)>=node.validCastReceipts&&(s.gameplay?.questVouchers||0)>=node.voucherCost;
+ return {id,branch:branch?.key,name:branch?.name,tier:p.tier||0,casts:p.casts||0,day,node,effectSupported,available,held:!!t?.held||!p.id,copyId:p.id??null};
 }
 export function buyArtifactEvolution(s,hero,item,branchKey,items,index){
  normalizeArtifactProgress(s,items);const q=artifactEvolutionQuote(s,hero,item,branchKey,items,index);
  if(!q.available)throw Error('Pháp bảo chưa đủ điều kiện tiến hóa hoặc định danh instance chưa rõ');
  s.gameplay.questVouchers-=q.node.voucherCost;
- const ledger=s.d08Runtime.artifactEvolution;ledger[q.id]={...(ledger[q.id]??{casts:0}),branch:branchKey,tier:q.node.tier};
+ const p=s.d08Runtime.artifactCopies.records[q.copyId];p.branch=branchKey;p.tier=q.node.tier;
  return q;
 }
-export function commanderEvolution(s,ids,items,index){
+export function commanderEvolution(s,ids,items,index,hero){
  const out={};if(!s)return out;
- for(const id of ids){const p=s.d08Runtime?.artifactEvolution?.[id],t=byId.get(id);if(!p?.tier||!t||p.ambiguous||countOwned(s,id,items)!==1)continue;
+ for(const id of ids){const item=items.find(i=>i.type==='pháp bảo'&&String(i.mobileSourceId)===String(id)&&Object.values(hero?.equipment||{}).includes(i.id)),p=equippedCopy(s,hero,item?.id),t=byId.get(id);if(!p?.tier||!t)continue;
   const node=t.branches.find(b=>b.key===p.branch)?.nodes.find(n=>n.tier===p.tier),artifact=index.artifacts[id];
   if(!supported(t,node,artifact))continue;const source=[t.sourcePrimary,t.sourceSecondary].find(x=>x?.sequence===node.effect.sequence);
   out[id]={...node.effect,opIndex:exactOp(artifact,source)};
@@ -68,11 +69,12 @@ export function guardResolved(e,artifact,events,side,before,after){
  return false;
 }
 export function recordArtifactMastery(s,battle,items){
- normalizeArtifactProgress(s,items);const ledger=s.d08Runtime.artifactEvolution,seen=new Set();
+ normalizeArtifactProgress(s,items);const ledger=s.d08Runtime.artifactCopies.records,seen=new Set();
  for(const e of battle.events||[]){
   if(e.type!=='artifactCast'||e.side!==0||!e.artifactId)continue;const id=String(e.artifactId),t=byId.get(id);
-  if(!t||t.held||seen.has(id)||countOwned(s,id,items)!==1||ledger[id]?.ambiguous)continue;
-  if((battle.events||[]).some(x=>x.type==='artifactCanceled'&&x.side===0&&x.round===e.round&&x.castSlot===e.castSlot&&x.artifactId===id))continue;
-  seen.add(id);const p=ledger[id]??={casts:0,tier:0,branch:null};p.casts=Math.min(180,p.casts+1);
+  if(!t||t.held)continue;
+  if((battle.events||[]).some(x=>x.type==='artifactCanceled'&&x.side===0&&x.round===e.round&&x.castSlot===e.castSlot&&String(x.artifactId)===id))continue;
+  const p=ledger[e.artifactCopyId];if(!p||seen.has(p.id))continue;
+  seen.add(p.id);p.casts=Math.min(180,p.casts+1);
  }
 }
