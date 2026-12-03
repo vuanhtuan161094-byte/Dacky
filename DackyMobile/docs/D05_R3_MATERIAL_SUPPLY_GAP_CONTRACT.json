@@ -1,0 +1,507 @@
+{
+  "status": "CONDITIONAL_DESIGN_GAP_LEDGER",
+  "materials": [
+    {
+      "id": "4712",
+      "route": {
+        "id": "4712",
+        "route": "SOURCE_RECORDED_LINKS"
+      },
+      "offer": null,
+      "pack": {
+        "id": "4712",
+        "quantity": 10,
+        "vouchers": 18,
+        "minHero": 10,
+        "perAccountDay": 1,
+        "globalQuota": "shared R3 10 transactions/day",
+        "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+        "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+        "activation": "D04 design only; sale provenance and inventory implementation required"
+      },
+      "shop": [
+        {
+          "skuId": "xu-4712",
+          "quantity": 10,
+          "priceXu": 12,
+          "gate": "forge material need"
+        }
+      ],
+      "remainingAt365": [
+        {
+          "profile": "daily",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "daily",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "limited",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "limited",
+          "pity": true,
+          "units": 0
+        }
+      ],
+      "disposition": "Only actual eligible source loot or earned receipt may close gap; no grant created. Non-sale pack binding retained."
+    },
+    {
+      "id": "4713",
+      "route": {
+        "id": "4713",
+        "route": "SOURCE_RECORDED_LINKS"
+      },
+      "offer": null,
+      "pack": {
+        "id": "4713",
+        "quantity": 20,
+        "vouchers": 36,
+        "minHero": 20,
+        "perAccountDay": 1,
+        "globalQuota": "shared R3 10 transactions/day",
+        "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+        "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+        "activation": "D04 design only; sale provenance and inventory implementation required"
+      },
+      "shop": [
+        {
+          "skuId": "xu-4713",
+          "quantity": 20,
+          "priceXu": 24,
+          "gate": "forge material need"
+        }
+      ],
+      "remainingAt365": [
+        {
+          "profile": "daily",
+          "pity": false,
+          "units": 7903
+        },
+        {
+          "profile": "daily",
+          "pity": true,
+          "units": 35912
+        },
+        {
+          "profile": "regular",
+          "pity": false,
+          "units": 9483
+        },
+        {
+          "profile": "regular",
+          "pity": true,
+          "units": 37512
+        },
+        {
+          "profile": "limited",
+          "pity": false,
+          "units": 11583
+        },
+        {
+          "profile": "limited",
+          "pity": true,
+          "units": 40532
+        }
+      ],
+      "disposition": "Only actual eligible source loot or earned receipt may close gap; no grant created. Non-sale pack binding retained."
+    },
+    {
+      "id": "95601",
+      "route": {
+        "id": "95601",
+        "route": "LOCAL_EARNED_OFFER",
+        "offerId": "d04-earned-95601"
+      },
+      "offer": {
+        "offerId": "d04-earned-95601",
+        "id": "95601",
+        "name": "Đá Tăng Sao Sơ",
+        "group": "Nguyên liệu",
+        "quality": "Lục",
+        "consumer": "forge.star",
+        "sink": "star_1_3",
+        "grant": {
+          "namespace": "item",
+          "id": "95601",
+          "quantity": 1
+        },
+        "cost": {
+          "questVouchers": 22
+        },
+        "gate": {
+          "minHighestOwnedHeroLevel": 10,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        },
+        "source": "LOCAL_FINAL_EARNED_ROUTE_NOT_ORIGINAL_CLIENT",
+        "pricingBasis": {
+          "qualityBand": 2,
+          "sourceRequiredLevel": null,
+          "sourceSellGold": null,
+          "chestRewardRows": 0,
+          "chestHighestRewardQualityBand": 0
+        },
+        "settlement": "debit earned questVouchers once; legal inventory capacity; atomic receipt; no purchase on replay; no voucher refunds or reverse exchange"
+      },
+      "pack": {
+        "id": "95601",
+        "quantity": 10,
+        "vouchers": 30,
+        "minHero": 10,
+        "perAccountDay": 1,
+        "globalQuota": "shared R3 10 transactions/day",
+        "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+        "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+        "activation": "D04 design only; sale provenance and inventory implementation required"
+      },
+      "shop": [
+        {
+          "skuId": "xu-95601",
+          "quantity": 10,
+          "priceXu": 18,
+          "gate": "eligible next star 1–3"
+        }
+      ],
+      "remainingAt365": [
+        {
+          "profile": "daily",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "daily",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "limited",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "limited",
+          "pity": true,
+          "units": 0
+        }
+      ],
+      "disposition": "Only actual eligible source loot or earned receipt may close gap; no grant created. Non-sale pack binding retained."
+    },
+    {
+      "id": "95602",
+      "route": {
+        "id": "95602",
+        "route": "LOCAL_EARNED_OFFER",
+        "offerId": "d04-earned-95602"
+      },
+      "offer": {
+        "offerId": "d04-earned-95602",
+        "id": "95602",
+        "name": "Đá Tăng Sao Trung",
+        "group": "Nguyên liệu",
+        "quality": "Tím",
+        "consumer": "forge.star",
+        "sink": "star_4_6",
+        "grant": {
+          "namespace": "item",
+          "id": "95602",
+          "quantity": 1
+        },
+        "cost": {
+          "questVouchers": 62
+        },
+        "gate": {
+          "minHighestOwnedHeroLevel": 35,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        },
+        "source": "LOCAL_FINAL_EARNED_ROUTE_NOT_ORIGINAL_CLIENT",
+        "pricingBasis": {
+          "qualityBand": 4,
+          "sourceRequiredLevel": null,
+          "sourceSellGold": null,
+          "chestRewardRows": 0,
+          "chestHighestRewardQualityBand": 0
+        },
+        "settlement": "debit earned questVouchers once; legal inventory capacity; atomic receipt; no purchase on replay; no voucher refunds or reverse exchange"
+      },
+      "pack": {
+        "id": "95602",
+        "quantity": 10,
+        "vouchers": 60,
+        "minHero": 35,
+        "perAccountDay": 1,
+        "globalQuota": "shared R3 10 transactions/day",
+        "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+        "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+        "activation": "D04 design only; sale provenance and inventory implementation required"
+      },
+      "shop": [
+        {
+          "skuId": "xu-95602",
+          "quantity": 10,
+          "priceXu": 36,
+          "gate": "eligible next star 4–6"
+        }
+      ],
+      "remainingAt365": [
+        {
+          "profile": "daily",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "daily",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "limited",
+          "pity": false,
+          "units": 254
+        },
+        {
+          "profile": "limited",
+          "pity": true,
+          "units": 254
+        }
+      ],
+      "disposition": "Only actual eligible source loot or earned receipt may close gap; no grant created. Non-sale pack binding retained."
+    },
+    {
+      "id": "95603",
+      "route": {
+        "id": "95603",
+        "route": "LOCAL_EARNED_OFFER",
+        "offerId": "d04-earned-95603"
+      },
+      "offer": {
+        "offerId": "d04-earned-95603",
+        "id": "95603",
+        "name": "Đá Tăng Sao Cao",
+        "group": "Nguyên liệu",
+        "quality": "Cam",
+        "consumer": "forge.star",
+        "sink": "star_7_10",
+        "grant": {
+          "namespace": "item",
+          "id": "95603",
+          "quantity": 1
+        },
+        "cost": {
+          "questVouchers": 95
+        },
+        "gate": {
+          "minHighestOwnedHeroLevel": 50,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        },
+        "source": "LOCAL_FINAL_EARNED_ROUTE_NOT_ORIGINAL_CLIENT",
+        "pricingBasis": {
+          "qualityBand": 5,
+          "sourceRequiredLevel": null,
+          "sourceSellGold": null,
+          "chestRewardRows": 0,
+          "chestHighestRewardQualityBand": 0
+        },
+        "settlement": "debit earned questVouchers once; legal inventory capacity; atomic receipt; no purchase on replay; no voucher refunds or reverse exchange"
+      },
+      "pack": {
+        "id": "95603",
+        "quantity": 10,
+        "vouchers": 90,
+        "minHero": 50,
+        "perAccountDay": 1,
+        "globalQuota": "shared R3 10 transactions/day",
+        "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+        "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+        "activation": "D04 design only; sale provenance and inventory implementation required"
+      },
+      "shop": [
+        {
+          "skuId": "xu-95603",
+          "quantity": 10,
+          "priceXu": 54,
+          "gate": "eligible next star 7–10"
+        }
+      ],
+      "remainingAt365": [
+        {
+          "profile": "daily",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "daily",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "limited",
+          "pity": false,
+          "units": 1296
+        },
+        {
+          "profile": "limited",
+          "pity": true,
+          "units": 1296
+        }
+      ],
+      "disposition": "Only actual eligible source loot or earned receipt may close gap; no grant created. Non-sale pack binding retained."
+    },
+    {
+      "id": "95605",
+      "route": {
+        "id": "95605",
+        "route": "LOCAL_EARNED_OFFER",
+        "offerId": "d04-earned-95605"
+      },
+      "offer": {
+        "offerId": "d04-earned-95605",
+        "id": "95605",
+        "name": "Đá Tinh Huy",
+        "group": "Nguyên liệu",
+        "quality": "Cam",
+        "consumer": "forge.mount_star",
+        "sink": "mount_star_1_10_quality_and_enhancement_gates",
+        "grant": {
+          "namespace": "item",
+          "id": "95605",
+          "quantity": 1
+        },
+        "cost": {
+          "questVouchers": 95
+        },
+        "gate": {
+          "minHighestOwnedHeroLevel": 50,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        },
+        "source": "LOCAL_FINAL_EARNED_ROUTE_NOT_ORIGINAL_CLIENT",
+        "pricingBasis": {
+          "qualityBand": 5,
+          "sourceRequiredLevel": null,
+          "sourceSellGold": null,
+          "chestRewardRows": 0,
+          "chestHighestRewardQualityBand": 0
+        },
+        "settlement": "debit earned questVouchers once; legal inventory capacity; atomic receipt; no purchase on replay; no voucher refunds or reverse exchange"
+      },
+      "pack": {
+        "id": "95605",
+        "quantity": 10,
+        "vouchers": 90,
+        "minHero": 50,
+        "perAccountDay": 1,
+        "globalQuota": "shared R3 10 transactions/day",
+        "purchaseCondition": "actual matching owned eligible equipment with remaining enhancement/star demand; quantity <= outstanding aggregate need except one final pack; preserve original routes; not a new item ID",
+        "settlement": "earned vouchers debit and grant exact material atomically, pack-origin receipt; pack-origin units non-sale/non-transfer and salvage retains restriction; ordinary source item units unchanged; no reverse exchange; inventory capacity before debit",
+        "activation": "D04 design only; sale provenance and inventory implementation required"
+      },
+      "shop": [
+        {
+          "skuId": "xu-95605",
+          "quantity": 10,
+          "priceXu": 54,
+          "gate": "eligible mount demand"
+        },
+        {
+          "skuId": "xu-95605-early",
+          "quantity": 3,
+          "priceXu": 24,
+          "gate": "exact eligible mount next star 1–3; instance-bound only; shared 95605 quota; no higher-star use"
+        }
+      ],
+      "remainingAt365": [
+        {
+          "profile": "daily",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "daily",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": false,
+          "units": 0
+        },
+        {
+          "profile": "regular",
+          "pity": true,
+          "units": 0
+        },
+        {
+          "profile": "limited",
+          "pity": false,
+          "units": 27
+        },
+        {
+          "profile": "limited",
+          "pity": true,
+          "units": 27
+        }
+      ],
+      "disposition": "Only actual eligible source loot or earned receipt may close gap; no grant created. Non-sale pack binding retained."
+    }
+  ]
+}
