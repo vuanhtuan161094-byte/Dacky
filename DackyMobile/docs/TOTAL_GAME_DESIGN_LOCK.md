@@ -214,6 +214,9 @@ Supersedes the unapproved original 39-question D03-09 proposal. Inherit all appr
 
 ## D04 — equipment/items
 OPEN: slots, requirements, upgrade/gems/stars, artifact effects and costs, all item sinks/rewards. V6 historical checkpoint lists 26 goods without unique sinks and 174 unmapped mountain reward IDs; re-audit before claiming current counts.
+### D04 source inventory and design scope (2026-12-03)
+D04_SOURCE_ITEM_INVENTORY.json inventories all 1885 Mobile item IDs and 151 separate artifact IDs (2036 records, no ID overlap); 534 equipment-class entries, 43 six-piece sets/258 set members, 758 chests, 657 explicit acquisition labels, 480 stat tables, 1646 descriptions. Counts do not prove runtime consumers. Preserve source IDs and distinguish source evidence from local policy. D04-01 inventory/equipment ownership and slots; D04-02 stats/requirements/sets and D01 stat bridge; D04-03 enhancements/gems/stars/durability; D04-04 artifacts typed effects and D03 unresolved semantics; D04-05 consumables/materials/matrices/strategic spells; D04-06 chests/recruitment/loot/acquisition; D04-07 item sinks/cargo/economy and orphan links; D04-08 consolidated acceptance. No owner choices for D04-01 yet. No gameplay edits.
+
 ## D05 — city/economy
 OPEN: confirm existing 28 inner/37 outer plots, repeatable buildings, unlocks, queue cap 1-5, production/population/tax/food, offline cap 8h. No economy rebalance unless explicitly necessary.
 ## D06 — world
