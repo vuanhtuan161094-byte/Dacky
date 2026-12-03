@@ -337,6 +337,9 @@ D05 R2 — conditional multi-city economy balance (2026-12-03). Retain all 40 D0
 - regular: 30d city 5, cities 1, army 500, expected gear gold gap 437992; 90d city 10, cities 2, army 3600, expected gear gold gap 2803016; 180d city 18, cities 4, army 9900, expected gear gold gap 1657329; 365d city 30, cities 6, army 30000, expected gear gold gap 0
 - limited: 30d city 4, cities 1, army 289, expected gear gold gap 444386; 90d city 10, cities 2, army 993, expected gear gold gap 3343389; 180d city 15, cities 3, army 6590, expected gear gold gap 10614401; 365d city 30, cities 6, army 30000, expected gear gold gap 37377503
 
+
+D05 R3 — conditional economy closure (2026-12-03). Cross-source WorkShop ID 22 = Xưởng chế tạo / workshop, distinct from foundry ID 21; 14 D02 troop requirements resolved as design adapter; retain original levels and raw provenance. D05_R3_MULTI_CITY_BALANCE_AUDIT.json + CJS: 9 deterministic scenarios, 36 checkpoints, separate pity sensitivity, actual simulated attrition and replacement, role-focused infrastructure and optional demand-based production cutoff (idle potential tracked), existing D04 voucher packs and Xu purchases with conservative cross-channel caps. No fabricated source rewards or gameplay edits. Conditional territory and receipt/consumer assumptions; remaining material shortages, low-activity budgets, full D06 route/quest verification and runtime acceptance remain open. No D06 opening.
+
 ## D06 — world
 OPEN: all valid cells interactive, raid/capture distinction, named cities and mountains, ownership/garrison/recall/abandon, refresh, NPC attacks, alliances, campaign. Future online intent confirmed R6; exact online PvP/shared-world rules remain open; current offline web prototype unchanged.
 ## D07 — progression

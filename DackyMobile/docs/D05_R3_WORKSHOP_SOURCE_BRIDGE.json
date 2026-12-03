@@ -1,0 +1,433 @@
+{
+  "status": "DESIGN_ADAPTER_ONLY",
+  "baseline": "7deac82fee91c4e6176f7d044eae16520a811639",
+  "sourceEvidence": {
+    "legacy": "D02_TROOP_DESIGN_BASELINE.json sourceType 1 ID 22 WorkShop",
+    "mobile": "D05_01_CITY_ECONOMY_SOURCE_AUDIT_OPTIONS.json sourceBuildings ID 22 Xưởng chế tạo",
+    "canonical": "D05_02_BUILDING_TECH_LEVELS_FINAL.json workshop sourceId 22; foundry sourceId 21"
+  },
+  "resolved": [
+    {
+      "troopId": "1002",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 1,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1002",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 1
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1003",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 5,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1003",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 5
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1011",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 10,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1011",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 10
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1010",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 5,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1010",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 5
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1012",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 15,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1012",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 15
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1013",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 20,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1013",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 20
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1031",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 10,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1031",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 10
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1030",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 5,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1030",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 5
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1032",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 15,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1032",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 15
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1033",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 20,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1033",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 20
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1021",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 10,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1021",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 10
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1020",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 5,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1020",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 5
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1022",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 15,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1022",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 15
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    },
+    {
+      "troopId": "1023",
+      "sourceNamedId": "22",
+      "sourceName": "WorkShop",
+      "level": 20,
+      "runtimeBuildingId": "workshop",
+      "sourceMobileName": "Xưởng chế tạo",
+      "status": "D05_CROSS_SOURCE_DESIGN_VERIFIED",
+      "legacyProvenance": {
+        "evidence": "VERIFIED_LEGACY",
+        "sourceVersion": "Dacky legacy MySQL snapshot 13d969fc88",
+        "sourceCommit": "13d969fc88c141553535c70943aaa98cf9f86616",
+        "sourceTable": "147-soldierrequireinfo",
+        "sourceField": "RequireType+RequireNamedID+RequireValue",
+        "dataHash": "9043efefce5b3767f8ee566cc6c2efc2cafddbea",
+        "schemaHash": "b9201eccde5f6c0c582f27ef4223f6df38918014",
+        "indexHash": "cd31ec5a3b8cf59b9dbce740b8815ae88016b5b5",
+        "sourceRecordId": "1023",
+        "sourceRows": [
+          {
+            "sourceField": "RequireType+RequireNamedID+RequireValue",
+            "requirementType": 1,
+            "requireNamedId": 22,
+            "requireValue": 20
+          }
+        ],
+        "license": "PROJECT_OWNER_AUTHORIZATION_ASSERTED_NO_SPDX",
+        "permissionEvidence": "Owner authorization in Codex conversation dated 2026-11-25: rights to use found game data/assets for our projects; scope includes public Mobile and legacy data."
+      }
+    }
+  ],
+  "remainingUnknownRequirementRows": 0,
+  "authority": "retain D02 source rows; adapter applies in design audit, runtime integration pending; no source cost or gate edits"
+}
