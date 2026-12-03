@@ -164,8 +164,8 @@ with sync_playwright() as pw:
 
             # Build a real clinic before producing wounds; new Save v4 has none.
             page.locator('#primary-nav [data-view="city"]').click()
-            page.locator('[data-action="cityDirectory"]').click()
-            page.locator('[data-action="cityLocate"][data-building="clinic"]').click()
+            page.locator('.art01-camera-tools [data-action="cityDirectory"]').click()
+            page.locator('.art01-directory [data-action="cityLocate"][data-building="clinic"]').click()
             page.locator('[data-action="upgradePlot"][data-building="clinic"]:not([disabled]), [data-action="upgrade"][data-building="clinic"]:not([disabled])').first.click()
             built=wait_state(page,lambda saved:bool(saved['queues']['construction']))
             page.clock.fast_forward(max(1000,int(built['queues']['construction']['finishAt']-page.evaluate('Date.now()'))+1500))
@@ -215,6 +215,7 @@ with sync_playwright() as pw:
                 page.clock.fast_forward(max(1000,int(due-page.evaluate('Date.now()'))+1500))
             healed = wait_state(page, lambda saved: sum(saved['wounded'].values()) == 0)
             assert sum(healed['army'].values()) > sum(before_heal['army'].values()), (name, 'healed troops not returned to reserve')
+            assert healed['d08Runtime']['treatment']['recovered'] > 0, (name, 'missing treatment recovery ledger')
             page.wait_for_timeout(700)
             capture(page, name + '-healing-complete')
         else:

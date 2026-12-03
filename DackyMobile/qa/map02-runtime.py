@@ -196,6 +196,7 @@ with sync_playwright() as p:
     cp.locator('.map02-route').wait_for()
     cq=cp.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march")
     cp.clock.fast_forward(max(1000,int(cq['finishAt']-cp.evaluate('Date.now()'))+1500))
+    cp.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march?.phase==='OCCUPYING'",timeout=15000)
     cp.locator('[data-action="confirmOccupation"]').wait_for(timeout=15000)
     cp.locator('#occupation-count').fill('10')
     cp.locator('[data-action="confirmOccupation"]').click()
