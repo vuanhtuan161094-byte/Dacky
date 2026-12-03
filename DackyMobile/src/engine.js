@@ -1418,7 +1418,7 @@ export function advance(state, now = Date.now()) {
   const arrival=next.queues.march?.phase==='RETURNING'&&next.queues.march.finishAt<=now?next.queues.march.finishAt:now;
   completeQueue(next, 'march', now);
   registerWounds(next,TROOPS,arrival);
-  settleConvoys(next,now,storageCapacity);
+  settleConvoys(next,now,storageCapacity,TROOPS);
   settleReturnCargo(next,storageCapacity);
   if(next.settings.combatV13){const beforeThreat=next.world.territoryThreat?.nodeId;const defense=territoryThreatTick(next,now,({sent,enemy,seed,battleId})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[side(Object.entries(sent).map(([id,count])=>({id,count}))),side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});});if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}else if(!beforeThreat&&next.world.territoryThreat)note(next,'Quân NPC đang tiến tới '+(territorySite(next.world.territoryThreat.nodeId,next)?.name||'lãnh thổ')+'!');}
   tickTreatment(next,TROOPS,now);

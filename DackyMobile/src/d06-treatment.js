@@ -88,3 +88,18 @@ export function tickTreatment(s,troops,now,options={}){
  }
  return stepTreatment(s,troops,now,options);
 }
+
+// Move only waiting patients. The aggregate at the capital excludes patients on a convoy or in a satellite.
+export function takeWaitingWounds(s,troops,unitId,n,at){
+ const r=registerWounds(s,troops,at),eligible=r.batches.filter(b=>b.unitId===unitId&&b.status==='WAITING'&&b.arrivedAt<=at).sort(order);
+ if(!Number.isSafeInteger(n)||n<1||sum(eligible.map(b=>b.count))<n)throw Error('Không đủ thương binh đang chờ');
+ const cargo=[];let left=n;
+ for(const b of eligible){const take=Math.min(left,b.count);if(take){cargo.push({unitId,count:take,arrivedAt:b.arrivedAt,deadline:b.deadline});b.count-=take;left-=take;}if(!left)break;}
+ r.batches=r.batches.filter(b=>b.count>0);removeWound(s,unitId,n);return cargo;
+}
+export function receiveWaitingWounds(s,troops,cargo,at){
+ const r=registerWounds(s,troops,at);
+ for(const b of cargo){if(!Number.isSafeInteger(b.count)||b.count<1)throw Error('INVALID_WOUND_CARGO');if(b.deadline!==null&&b.deadline<=at){r.dead+=b.count;continue;}
+  s.wounded[b.unitId]=(s.wounded[b.unitId]||0)+b.count;r.batches.push({id:newId(r),unitId:b.unitId,count:b.count,arrivedAt:b.arrivedAt??at,deadline:b.deadline??null,status:'WAITING'});
+ }
+}
