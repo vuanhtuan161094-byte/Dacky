@@ -1,0 +1,346 @@
+{
+  "status": "SOURCE_INVENTORY_PARTIAL",
+  "namedMatches": [
+    {
+      "category": "vat-pham",
+      "id": "4555",
+      "name": "Thuật Tường Thành",
+      "details": [
+        {
+          "k": "mo",
+          "v": "Thử bài nghi tự lai tự thiên giới, chỉ nhu yếu cơ sở đích đạo pháp ký khả dùng\nTại 4 giờ nội kéo dài hạ thi pháp mục tiêu thành trì thành tường nại cửu độ 5%,2 giờ hồi chiêu thời gian"
+        },
+        {
+          "k": "cs",
+          "t": "Thông tin",
+          "ds": [
+            [
+              "Nhóm",
+              "Bảo vật"
+            ],
+            [
+              "Phẩm chất",
+              "Lam"
+            ]
+          ]
+        },
+        {
+          "k": "kn",
+          "t": "Cách nhận",
+          "ds": [
+            {
+              "t": "Mở Hộp Báu Tiên Thuật",
+              "lk": "vat-pham/8003"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "cong-trinh",
+      "id": "30",
+      "name": "Tường thành",
+      "details": [
+        {
+          "k": "cs",
+          "t": "Thông tin",
+          "ds": [
+            [
+              "Khu vực",
+              "Bao quanh thành"
+            ],
+            [
+              "Số lượng",
+              "Mỗi thành 1 toà"
+            ],
+            [
+              "Cấp tối đa",
+              30
+            ]
+          ]
+        },
+        {
+          "k": "bang",
+          "t": "Điều kiện và tài nguyên từng cấp",
+          "cot": [
+            "Cấp",
+            "Điều kiện",
+            "Lương",
+            "Gỗ",
+            "Đá",
+            "Đồng"
+          ],
+          "dong": [
+            [
+              1,
+              "Mỏ đá 1",
+              2500,
+              1800,
+              6000,
+              1200
+            ],
+            [
+              2,
+              "Mỏ đá 2",
+              3000,
+              2160,
+              7200,
+              1440
+            ],
+            [
+              3,
+              "Mỏ đá 2",
+              3600,
+              2592,
+              8640,
+              1728
+            ],
+            [
+              4,
+              "Mỏ đá 2",
+              4320,
+              3110,
+              10368,
+              2073
+            ],
+            [
+              5,
+              "Mỏ đá 2",
+              5184,
+              3732,
+              12441,
+              2487
+            ],
+            [
+              6,
+              "Mỏ đá 2",
+              6220,
+              4478,
+              14929,
+              2984
+            ],
+            [
+              7,
+              "Mỏ đá 2",
+              7464,
+              5373,
+              17914,
+              3580
+            ],
+            [
+              8,
+              "Mỏ đá 2",
+              8956,
+              6447,
+              21496,
+              4296
+            ],
+            [
+              9,
+              "Mỏ đá 2",
+              10747,
+              7736,
+              25795,
+              5155
+            ],
+            [
+              10,
+              "Mỏ đá 2",
+              12896,
+              9283,
+              30954,
+              6186
+            ],
+            [
+              11,
+              "Mỏ đá 2",
+              15475,
+              11139,
+              37144,
+              7423
+            ],
+            [
+              12,
+              "Mỏ đá 2",
+              18570,
+              13366,
+              44572,
+              8907
+            ],
+            [
+              13,
+              "Mỏ đá 2",
+              22284,
+              16039,
+              53486,
+              10688
+            ],
+            [
+              14,
+              "Mỏ đá 2",
+              26740,
+              19246,
+              64183,
+              12825
+            ],
+            [
+              15,
+              "Mỏ đá 2",
+              32088,
+              23095,
+              77019,
+              15390
+            ],
+            [
+              16,
+              "Mỏ đá 2",
+              38505,
+              27714,
+              92422,
+              18468
+            ],
+            [
+              17,
+              "Mỏ đá 2",
+              46206,
+              33256,
+              110906,
+              22161
+            ],
+            [
+              18,
+              "Mỏ đá 2",
+              55447,
+              39907,
+              133087,
+              26593
+            ],
+            [
+              19,
+              "Mỏ đá 2",
+              66536,
+              47888,
+              159704,
+              31911
+            ],
+            [
+              20,
+              "Mỏ đá 2",
+              79843,
+              57465,
+              191644,
+              38293
+            ],
+            [
+              21,
+              "Mỏ đá 2 · Quan chức 17",
+              95811,
+              68958,
+              229972,
+              45951
+            ],
+            [
+              22,
+              "Mỏ đá 2 · Quan chức 17",
+              114973,
+              82749,
+              275966,
+              55141
+            ],
+            [
+              23,
+              "Mỏ đá 2 · Quan chức 17",
+              137967,
+              99298,
+              331159,
+              66169
+            ],
+            [
+              24,
+              "Mỏ đá 2 · Quan chức 17",
+              165560,
+              119157,
+              397390,
+              79402
+            ],
+            [
+              25,
+              "Mỏ đá 2 · Quan chức 17",
+              198672,
+              142988,
+              476868,
+              95282
+            ],
+            [
+              26,
+              "Mỏ đá 2 · Quan chức 18",
+              238406,
+              171585,
+              572241,
+              114338
+            ],
+            [
+              27,
+              "Mỏ đá 2 · Quan chức 18",
+              286087,
+              205902,
+              686689,
+              137205
+            ],
+            [
+              28,
+              "Mỏ đá 2 · Quan chức 18",
+              343304,
+              247082,
+              824026,
+              164646
+            ],
+            [
+              29,
+              "Mỏ đá 2 · Quan chức 18",
+              411964,
+              296498,
+              988831,
+              197575
+            ],
+            [
+              30,
+              "Mỏ đá 2 · Quan chức 18",
+              494356,
+              355797,
+              1186597,
+              237090
+            ]
+          ],
+          "so": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "ghi": "Tài nguyên theo bảng gốc; thời gian xây tuỳ máy chủ nên không ghi ở đây."
+        }
+      ]
+    }
+  ],
+  "garrisonHeader": "// Generated from pinned legacy city-NPC tables; coordinate matches are reference-only.\nexport const LEGACY_CITY_GARRISON_SOURCE = Object.freeze({\"status\":\"VERIFIED_LEGACY_REFERENCE_ONLY\",\"sourceVersion\":\"Dacky legacy MySQL snapshot 13d969fc88\",\"sourceCommit\":\"13d969fc88c141553535c70943aaa98cf9f86616\",\"sourceTables\":{\"cities\":{\"sourceTable\":\"famouscitygeneralinfo\",\"recordCount\":375,\"importedFields\":[\"PosX\",\"PosY\",\"GeneralName\",\"LeadSoldierID\",\"LeadSoldierNum\"],\"fieldSources\":{\"PosX\":{\"evidence\":\"VERIFIED_LEGACY\",\"sourceVersion\":\"Dacky legacy MySQL snapshot 13d969fc88\",\"sourceCommit\":\"13d969fc88c141553535c70943aaa98cf9f86616\",\"sourceTable\":\"famouscitygeneralinfo\",\"sourceField\":\"PosX\",\"dataHash\":\"e27bd46879b212a5c3ff942782bd255f7f5c46d5\",\"schemaHash\":\"22df026013d30d99525b2fe028b426830004ffe6\",\"indexHash\":\"6c69741ee6e26d8d7f4ada5720f17d3e13b46453\"},\"PosY\":{\"evidence\":\"VERIFIED_LEGACY\",\"sourceVersion\":\"Dacky legacy MySQL snapshot 13d969fc88\",\"sourceCommit\":\"13d969fc88c141553535c70943aaa98cf9f86616\",\"sourceTable\":\"famouscitygeneralinfo\",\"sourceField\":\"PosY\",\"dataHash\":\"e27bd46879b212a5c3ff942782bd255f7f5c46d5\",\"schemaHash\":\"22df026013d30d99525b2fe028b426830004ffe6\",\"indexHash\":\"6c69741ee6e26d8d7f4ada5720f17d3e13b46453\"},\"GeneralName\":{\"evidence\":\"VERIFIED_LEGACY\",\"sourceVersion\":\"Dack",
+  "wallRuntimeEvidence": [
+    "export const TACTICAL_STANCES=Object.freeze({assault:{attack:1.18,defense:.86},balanced:{attack:1,defense:1},guard:{attack:.84,defense:1.22},siege:{attack:.90,defense:1.05}});",
+    "export function chooseStance({requested='balanced',own,enemy,tactical,wall,side}){",
+    " if(side===0&&wall?.hp>0)return 'siege';",
+    "export function createWall(siege){",
+    " if(!siege)return null;const hp=siege.hp,armor=siege.armor??0;",
+    " if(!Number.isSafeInteger(hp)||hp<1||!Number.isFinite(armor)||armor<0)throw Error('Invalid siege');",
+    "export function hitWall(wall,stacks,dict,stance){",
+    " if(!wall?.hp)return 0;",
+    " const attack=stacks.reduce((n,s)=>n+s.count*s.attack*(dict[s.id].lane==='siege'?3:dict[s.id].lane==='rear'?.45:.65),0);",
+    " return Math.min(wall.hp,Math.max(0,Math.floor(attack*(stance==='siege'?1.35:1)/(12+wall.armor))));"
+  ],
+  "limitations": [
+    "Name matching only, not exhaustive semantic search",
+    "No verified standalone siege support catalogue established",
+    "Wall HP/armor and siege efficiency remain uncalibrated"
+  ]
+}
