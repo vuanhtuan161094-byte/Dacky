@@ -1,4 +1,5 @@
 import {evolveCast,guardResolved} from './artifact-evolution.js';
+import {exclusiveCast,exclusiveQuote} from './artifact-exclusive.js';
 import {specialtyMultiplier} from './specialty-d02.js';
 import {d08Troop} from '../d08-runtime.js';
 import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
@@ -30,7 +31,7 @@ export function allocateTroopDelta(stacks,delta){
 }
 export function chooseArmyArtifact(index,side,enemy,policy=ARMY_POLICY){
  const hero=index.heroes[side.heroId];if(!hero||!side.troops||!enemy.troops)return null;
- const choices=(side.equippedArtifactIds||[]).map(String).map(id=>index.artifacts[id]).filter(a=>a?.status==='MAPPED'&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(artifactManaCost(a,policy)??Infinity)<=side.mana);
+ const choices=(side.equippedArtifactIds||[]).map(String) .map(id=>index.artifacts[id]).map(a=>policy.nativeHp?exclusiveQuote(a,side.heroId):a).filter(a=>a?.status==='MAPPED'&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(artifactManaCost(a,policy)??Infinity)<=side.mana);
  const score=a=>a.ops.reduce((n,o)=>{
   if(o.condition==='enemyAtLeastTwiceOwn'&&enemy.troops<2*side.troops)return n;
   if(o.condition==='equippedCompanion'&&(side.heroId!==o.heroId||!side.equippedArtifactIds.includes(o.artifactId)||!canEquip(index.artifacts[o.artifactId],hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok))return n;
@@ -153,17 +154,23 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
   let settled;
   if(nativeRound()){
    const speeds=army.map(speed),order=speeds[0]===speeds[1]?(random()<.5?[0,1]:[1,0]):speeds[0]>speeds[1]?[0,1]:[1,0];
-   let phase=prep;const evolutionGuard=[0,0];
+   let phase=prep;const evolutionGuard=[0,0],modifierGroups=[{attack:[0,0],defense:[0,0]},{attack:[0,0],defense:[0,0]}];
    const mergeCast=(next)=>{
     const combined=next.sides.map((u,i)=>{
      const p=phase.sides[i],flags={...p.flags,...u.flags};
      for(const k of Object.keys(p.flags))if(typeof p.flags[k]==='boolean')flags[k]=p.flags[k]||u.flags[k];
      flags.sealedPassives=[...new Set([...p.flags.sealedPassives,...u.flags.sealedPassives])];
-     const modifiers={};for(const k of ['attack','defense']){const a=p.modifiers[k],b=u.modifiers[k];modifiers[k]=a*b>0?Math.sign(a)*Math.max(Math.abs(a),Math.abs(b)):clamp(a+b,cfg.modifierMin??-.95,cfg.modifierMax??3);}
+     const modifiers={};for(const k of ['attack','defense']){const b=u.modifiers[k],g=modifierGroups[i][k];if(b>0)g[0]=Math.max(g[0],b);if(b<0)g[1]=Math.min(g[1],b);modifiers[k]=clamp(g[0]+g[1],cfg.modifierMin??-.95,cfg.modifierMax??3);}
      return {...u,modifiers,flags};
     });
-    // D04 8825 clears currently active spell effects, not damage already resolved or future casts.
-    if(next.events.some(e=>e.type==='dispelSpells'))for(const u of combined){u.modifiers={attack:0,defense:0};u.flags={skipAttack:false,blockAttack:false,reflectLethal:false,floorOne:false,spellSuppressed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]};}
+    // D04 R3 8825: own negative / enemy positive dispellable effects only.
+    for(const ev of next.events.filter(e=>e.type==='dispelSpells')){
+     const i=ev.side,j=1-i;
+     for(const k of ['attack','defense']){modifierGroups[i][k][1]=0;modifierGroups[j][k][0]=0;combined[i].modifiers[k]=modifierGroups[i][k][0];combined[j].modifiers[k]=modifierGroups[j][k][1];}
+     Object.assign(combined[i].flags,{spellSuppressed:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]});
+     Object.assign(combined[j].flags,{blockAttack:false,reflectLethal:false,floorOne:false,dispelSpells:false});
+     evolutionGuard[j]=0;
+    }
     // A sequential cancel prevents the next eligible enemy cast, never rewrites a completed one.
     for(const ev of next.events)if(ev.type==='cancelArtifactIntent')combined[ev.targetSide].flags.artifactSuppressed=true;
     army=army.map((u,i)=>({...u,...combined[i],stacks:allocateTroopDelta(u.stacks,combined[i].troops-sum(u.stacks)).map(t=>t.count? t:{...t,partialDamage:0})}));
@@ -172,13 +179,13 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    const cast=(i,id,slot)=>{
     const j=1-i;if(!id||!sum(army[i].stacks)||!sum(army[j].stacks)||!army[i].vitality)return false;
     const flags=phase.sides[i].flags;
-    if(flags.spellSuppressed||flags.dispelSpells||flags.artifactSuppressed){log('artifactRejected',i,{artifactId:id,reason:'ROUND_SUPPRESSED',castSlot:slot});return false;}
-    const castInputs=army.map((u,k)=>({...summary(u),artifactId:k===i?id:null}));
+    if(flags.artifactSuppressed){log('artifactRejected',i,{artifactId:id,reason:'ROUND_SUPPRESSED',castSlot:slot});return false;}
+    const castInputs=army.map((u,k)=>({...summary(u),priorFlags:phase.sides[k].flags,artifactId:k===i?id:null}));
     const artifact=index.artifacts[String(id)],effect=army[i].artifactEvolution?.[String(id)],key=String(army[i].instanceId??army[i].heroId)+':'+id,first=!castMasteryUsed.has(key);
-    const evolved=evolveCast(artifact,effect,first),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
+    const evolved=exclusiveCast(artifact,evolveCast(artifact,effect,first),army[i].heroId),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
     const next=resolveArtifactRound({index:localIndex,sides:castInputs,round,policy:cfg});
     const actual=next.events.some(e=>e.type==='artifactCast'&&e.side===i);
-    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'?{artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null}:{}),...(ev.type==='artifactCast'&&actual&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{})});
+    for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'?{artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null}:{}),...(ev.type==='artifactCast'&&actual&&effect&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{}),...(ev.type==='artifactCast'&&evolved?.exclusiveEvidence?{exclusiveEvidence:evolved.exclusiveEvidence}:{})});
     if(actual){castMasteryUsed.add(key);if(guardResolved(effect,artifact,next.events,i,castInputs,next.sides)){evolutionGuard[i]=Math.max(evolutionGuard[i],effect.guardPct/100);log('artifactEvolutionGuard',i,{artifactId:id,ratio:evolutionGuard[i]});}}
     mergeCast(next);
     return actual;

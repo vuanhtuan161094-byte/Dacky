@@ -73,12 +73,12 @@ export function createArmyArtifactEngine(){
     else if(o.kind==='durability'||o.kind==='loyalty'){event('settlementIntent',i,{targetSide:target.side,heroId:target.heroId,kind:o.kind,amount:o.amount,artifactId:plan.id,scope:o.kind==='durability'?'ALL_EQUIPPED_GEAR':'ACTIVE_HERO',requiresIdempotentSaveSettlement:true})}
     else if(o.kind==='convert'){
      const from=o.from,to=o.to,cap=to==='mana'?own.maxMana:own.maxVitality,min=from==='vitality'?1:0;
-     const spend=Math.min(Math.max(0,own[from]-min),Math.floor(own[from]*opts.conversionFraction),opts.conversionRatio>0?Math.floor((cap-own[to])/opts.conversionRatio):0);
+     const spend=Math.min(Math.max(0,own[from]-min),Math.floor((opts.nativeHp?(from==='mana'?own.maxMana:own.maxVitality):own[from])*opts.conversionFraction),opts.conversionRatio>0?Math.floor((cap-own[to])/opts.conversionRatio):0);
      const gain=Math.floor(spend*opts.conversionRatio);own[from]-=spend;own[to]+=gain;event('convert',i,{from,to,spend,gain,evidence:'SIMULATED'});
     }else throw Error('Unhandled artifact operation '+o.kind);
    }
   }
-  for(let i=0;i<2;i++){const u=units[i],before=u.troops;u.troops=clamp(before+troopDelta[i],0,u.initialTroops);if(troopDelta[i])event('troopDelta',i,{requested:troopDelta[i],actual:u.troops-before,remaining:u.troops});if(setVitality[i]!==null)u.vitality=clamp(setVitality[i],0,u.maxVitality);for(const k of ['attack','defense'])u.modifiers[k]=clamp(u.modifiers[k],opts.modifierMin,opts.modifierMax);if(!u.troops)u.switchLocked=false}
+  for(let i=0;i<2;i++){const u=units[i],before=u.troops;u.troops=clamp(before+troopDelta[i],opts.nativeHp&&before>0&&sides[i].priorFlags?.floorOne?1:0,u.initialTroops);if(troopDelta[i])event('troopDelta',i,{requested:troopDelta[i],actual:u.troops-before,remaining:u.troops});if(setVitality[i]!==null)u.vitality=clamp(setVitality[i],0,u.maxVitality);for(const k of ['attack','defense'])u.modifiers[k]=clamp(u.modifiers[k],opts.modifierMin,opts.modifierMax);if(!u.troops)u.switchLocked=false}
   return {round,sides:units,events,evidence:'MIXED',policy:{...opts},phase:'ARTIFACT_RESOLVED'};
  }
  function resolveArtifactStrikes(prepared,losses){
