@@ -320,6 +320,7 @@ document.body.addEventListener('click', async event => {
       return perform('battleCommand',{round:Number(button.dataset.round),stance:document.querySelector('#battle-stance')?.value||'auto',artifactId:artifact==='auto'?undefined:artifact==='none'?null:artifact,artifactId2:artifact2==='auto'?undefined:artifact2==='none'?null:artifact2,switchTo:switchTo||undefined,challenge:Boolean(document.querySelector('#battle-challenge')?.checked)});
     }
     case 'battleAuto': return perform('battleAuto',{});
+    case 'battleRetreat': return perform('battleCommand',{round:Number(button.dataset.round),retreat:true});
     case 'march': {
       const troopId=document.querySelector('#march-unit')?.value||button.dataset.troop;
       const troops={};

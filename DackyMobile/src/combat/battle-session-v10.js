@@ -17,6 +17,7 @@ export function createBattleSession(runtime,input){
   if(c.artifactId&&c.artifactId===c.artifactId2)throw Error('Duplicate artifact cast');
   if(c.switchTo!==undefined&&typeof c.switchTo!=='string')throw Error('Invalid commander');
   if(c.challenge!==undefined&&typeof c.challenge!=='boolean')throw Error('Invalid challenge');
+  if(c.retreat!==undefined&&typeof c.retreat!=='boolean')throw Error('Invalid retreat');
   const next=[...commands,c],sides=clone(base.sides),a=sides[0];
   a.commanderMode='manual';a.switchPlan={...(a.switchPlan??{})};a.roundCommands={...(a.roundCommands??{})};
   for(let i=0;i<next.length;i++){const x=next[i],round=i+1;a.roundCommands[round]=x;if(x.switchTo!==undefined)a.switchPlan[round]=x.switchTo;}
@@ -26,7 +27,15 @@ export function createBattleSession(runtime,input){
   commands=next;result=out;finished=commands.length>=maxRounds||out.sides.some(s=>s.troops===0)||['RETREAT','SQUAD_END'].includes(out.termination);
   return snapshot();
  }
- return {snapshot,step};
+ function complete(){
+  if(finished)return snapshot();
+  const sides=clone(base.sides),a=sides[0];a.commanderMode='manual';a.switchPlan={...(a.switchPlan??{})};a.roundCommands={...(a.roundCommands??{})};
+  for(let i=0;i<commands.length;i++){const c=commands[i];a.roundCommands[i+1]=c;if(c.switchTo!==undefined)a.switchPlan[i+1]=c.switchTo;}
+  const out=runtime.army({...base,sides,policy:{...base.policy,enableTacticsV8:true,enableTacticsV10:true,maxRounds}});
+  if(result&&JSON.stringify(out.rounds.slice(0,commands.length))!==JSON.stringify(result.rounds))throw Error('Battle history diverged');
+  commands=[...commands,...Array.from({length:Math.max(0,out.rounds.length-commands.length)},()=>({}))];result=out;finished=true;return snapshot();
+ }
+ return {snapshot,step,complete};
 }
 export function commanderDuel({index,sides,seed,round}){
  const f=sides.map((s,i)=>{const h=createSourceDuelHero(index.heroes[s.heroId],{level:s.level??index.heroes[s.heroId].baseLevel},{instanceId:'duel-'+i});const stats=s.finalStats??h.stats;return {id:h.id,stats,hp:Math.min(stats.maxHp,s.vitality),mana:Math.min(stats.maxMana,s.mana),passiveIds:s.legacyDuelPassiveIds??[],divineLevel:s.divineLevel,occupation:s.occupation};});

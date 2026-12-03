@@ -953,7 +953,7 @@ function stepManualBattle(state, now, command=null, automatic=false) {
   if(now<q.finishAt)throw new Error('Đội quân chưa tới chiến trường.');
   const input=combat().marchInput(state,q).input,session=combat().runtime.session(input);
   for(const previous of q.battleCommands??[])session.step(previous);
-  if(automatic){while(!session.snapshot().finished)session.step({});}
+  if(automatic){session.complete();}
   else session.step(command??{});
   const snapshot=session.snapshot();q.arrivedAt??=now;q.battleCommands=snapshot.commands;
   if(snapshot.finished){const settled=finishProductMarch(state,now,snapshot.commands);Object.assign(state,settled.state);}
@@ -2044,7 +2044,7 @@ function doActionCore(state, action, now) {
     case 'battleCommand': {
       const q=s.queues.march;
       if(Number(action.round)!==(q?.battleCommands?.length??0)+1)throw new Error('Mệnh lệnh đã cũ; hãy xem lại hiệp hiện tại.');
-      stepManualBattle(s,now,{stance:action.stance,...(action.artifactId!==undefined?{artifactId:action.artifactId}:{}),...(action.artifactId2!==undefined?{artifactId2:action.artifactId2}:{}),switchTo:action.switchTo||undefined,challenge:action.challenge===true});
+      stepManualBattle(s,now,{stance:action.stance,...(action.artifactId!==undefined?{artifactId:action.artifactId}:{}),...(action.artifactId2!==undefined?{artifactId2:action.artifactId2}:{}),switchTo:action.switchTo||undefined,challenge:action.challenge===true,retreat:action.retreat===true});
       break;
     }
     case 'battleAuto': {

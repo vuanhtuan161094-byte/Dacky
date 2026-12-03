@@ -15,8 +15,14 @@ export function createCombatRuntime({database,troopRows,allowSimulatedLife=false
    const won=result.winner===i,eliminated=result.sides[i].troops===0;
    // D08 reconciled outcome/defender/full defeat rates. Phase-specific breach
    // casualties and retreat are not yet classified independently.
-   const ratio=Math.max(0,Math.min(.95,(won?.8:.5)+(i===1?.1:0)-(eliminated?.2:0)));
-   return classifyCasualties(s.stacks,result.sides[i].stacks,ratio);
+   const ratio=Math.max(0,Math.min(.95,(won?.8:.5)+(i===1?.1:0)-(eliminated?.2:0)-(result.retreated===i?.1:0)));
+   const settled=classifyCasualties(s.stacks,result.sides[i].stacks,ratio);
+   if(i===0)for(const t of s.stacks){
+    const lost=t.count-(settled.remaining[t.id]??0),breach=Math.min(lost,result.breachLoss?.[i]?.[t.id]??0);
+    settled.wounded[t.id]=Math.floor((lost-breach)*ratio)+Math.floor(breach*Math.max(0,ratio-.1));
+    settled.dead[t.id]=lost-settled.wounded[t.id];
+   }
+   return settled;
   });
   return {...result,battleId,settlement,dead:settlement[0].dead,wounded:settlement[0].wounded,requiresAtomicSettlement:true};
  }

@@ -87,10 +87,10 @@ export function createArmyArtifactEngine(){
   const log=(type,side,detail={})=>events.push({seq:events.length+1,round:prepared.round,type,side,...detail});
   // losses[i] is incoming ordinary troop loss to side i, computed by the caller AFTER modifiers.
   const raw=losses.map((n,i)=>nonneg(n,'incoming loss '+i));
-  const direct=units.map((u,i)=>{if(!u.troops||!units[1-i].troops||units[1-i].flags.skipAttack||u.flags.blockAttack)return 0;const cap=u.flags.floorOne&&u.troops>1?u.troops-1:u.troops;return Math.min(cap,raw[i])});
+  const direct=units.map((u,i)=>{if(!u.troops||!units[1-i].troops||units[1-i].flags.skipAttack||u.flags.blockAttack)return 0;const cap=u.flags.floorOne&&(prepared.policy?.nativeHp||u.troops>1)?Math.max(0,u.troops-1):u.troops;return Math.min(cap,raw[i])});
   const reflected=[0,0];
   for(let i=0;i<2;i++)if(units[i].flags.reflectLethal&&units[i].troops>0&&direct[i]>=units[i].troops){reflected[1-i]+=direct[i];log('reflectLethal',i,{targetSide:1-i,amount:direct[i]})}
-  for(let i=0;i<2;i++){const u=units[i],before=u.troops;const cap=u.flags.floorOne&&before>1?before-1:before;const applied=Math.min(cap,direct[i]+reflected[i]);u.troops=before-applied;if(!u.troops)u.switchLocked=false;log('strikeLoss',i,{incoming:raw[i],direct:direct[i],reflected:reflected[i],actual:applied,remaining:u.troops})}
+  for(let i=0;i<2;i++){const u=units[i],before=u.troops;const cap=u.flags.floorOne&&(prepared.policy?.nativeHp||before>1)?Math.max(0,before-1):before;const applied=Math.min(cap,direct[i]+reflected[i]);u.troops=before-applied;if(!u.troops)u.switchLocked=false;log('strikeLoss',i,{incoming:raw[i],direct:direct[i],reflected:reflected[i],actual:applied,remaining:u.troops})}
   return {...prepared,sides:units,events,phase:'STRIKES_RESOLVED'};
  }
  return {canEquip,resolveArtifactRound,resolveArtifactStrikes};
