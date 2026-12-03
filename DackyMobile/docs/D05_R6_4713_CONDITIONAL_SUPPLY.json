@@ -1,0 +1,425 @@
+{
+  "status": "R6_4713_QUANTIFIED_CONDITIONAL_PER_OPENING_NOT_ACTUAL_SOURCE_FREQUENCY",
+  "chestRows": [
+    {
+      "id": "6306",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 20,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6307",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 20,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6308",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 20,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6577",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 20,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6145",
+      "mode": "MULTI_DRAW",
+      "draws": {
+        "min": 3,
+        "max": 4
+      },
+      "keys": [],
+      "expectedPerOpening": 2.140642,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6178",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 20,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "SOURCE_RECORDED_LINKS",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6281",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 50,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6305",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 20,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6472",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 50,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "SOURCE_RECORDED_LINKS",
+      "creditedUnits": 0
+    },
+    {
+      "id": "9013",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.047619,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6127",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 2,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6143",
+      "mode": "MULTI_DRAW",
+      "draws": {
+        "min": 1,
+        "max": 2
+      },
+      "keys": [],
+      "expectedPerOpening": 0.293333,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6144",
+      "mode": "MULTI_DRAW",
+      "draws": {
+        "min": 2,
+        "max": 3
+      },
+      "keys": [],
+      "expectedPerOpening": 0.947556,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6470",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.058824,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6475",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 20,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6539",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.090909,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6608",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.057059,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6609",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.057059,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6626",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 10,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6627",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": 5,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "8932",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.057647,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "SOURCE_RECORDED_LINKS",
+      "creditedUnits": 0
+    },
+    {
+      "id": "8937",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.106667,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "4605",
+      "mode": "MULTI_DRAW",
+      "draws": {
+        "min": 3,
+        "max": 4
+      },
+      "keys": [
+        "4655"
+      ],
+      "expectedPerOpening": 0.06822,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "SOURCE_RECORDED_LINKS",
+      "creditedUnits": 0
+    },
+    {
+      "id": "4616",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.01,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    },
+    {
+      "id": "6128",
+      "mode": "RANDOM_ONE",
+      "draws": {
+        "min": 1,
+        "max": 1
+      },
+      "keys": [],
+      "expectedPerOpening": 0.075,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "SOURCE_RECORDED_LINKS",
+      "creditedUnits": 0
+    },
+    {
+      "id": "8757",
+      "mode": "GRANT_ALL",
+      "draws": null,
+      "keys": [],
+      "expectedPerOpening": null,
+      "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+      "acquisition": "LOCAL_EARNED_OFFER",
+      "creditedUnits": 0
+    }
+  ],
+  "exchange": [
+    {
+      "id": "d04-conflict-exchange-4710",
+      "inputs": [
+        {
+          "id": "4710",
+          "qty": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "4713",
+          "qty": 1
+        }
+      ],
+      "fee": 0,
+      "creditedUnits": 0
+    },
+    {
+      "id": "d04-conflict-exchange-4711",
+      "inputs": [
+        {
+          "id": "4711",
+          "qty": 1
+        }
+      ],
+      "outputs": [
+        {
+          "id": "4713",
+          "qty": 1
+        }
+      ],
+      "fee": 0,
+      "creditedUnits": 0
+    },
+    {
+      "id": "d04-conflict-exchange-8723",
+      "inputs": [
+        {
+          "id": "8723",
+          "qty": 2
+        }
+      ],
+      "outputs": [
+        {
+          "id": "4713",
+          "qty": 1
+        }
+      ],
+      "fee": 0,
+      "creditedUnits": 0
+    }
+  ],
+  "requirements": [
+    {
+      "profile": "daily",
+      "activeDays": 365,
+      "conditionalVouchers": 272375,
+      "voucherOnlyUpperPacks": 365,
+      "voucherOnlyUpperUnits": 7300,
+      "minimumUncoveredExpected": 6843,
+      "minimumUncoveredPity": 35792,
+      "xuOnlySkuQuotaUpperUnits": 21900,
+      "sourceLootCredited": 0,
+      "required20UnitGuaranteedChestOpenings": 343,
+      "required50UnitGuaranteedChestOpenings": 137,
+      "exchangeAlternativeInputs": {
+        "id4710": 13686,
+        "id4711": 6843,
+        "id8723": 13686
+      }
+    },
+    {
+      "profile": "regular",
+      "activeDays": 261,
+      "conditionalVouchers": 193710,
+      "voucherOnlyUpperPacks": 261,
+      "voucherOnlyUpperUnits": 5220,
+      "minimumUncoveredExpected": 8923,
+      "minimumUncoveredPity": 37872,
+      "xuOnlySkuQuotaUpperUnits": 15660,
+      "sourceLootCredited": 0,
+      "required20UnitGuaranteedChestOpenings": 447,
+      "required50UnitGuaranteedChestOpenings": 179,
+      "exchangeAlternativeInputs": {
+        "id4710": 17846,
+        "id4711": 8923,
+        "id8723": 17846
+      }
+    },
+    {
+      "profile": "limited",
+      "activeDays": 157,
+      "conditionalVouchers": 58250,
+      "voucherOnlyUpperPacks": 157,
+      "voucherOnlyUpperUnits": 3140,
+      "minimumUncoveredExpected": 11003,
+      "minimumUncoveredPity": 39952,
+      "xuOnlySkuQuotaUpperUnits": 9420,
+      "sourceLootCredited": 0,
+      "required20UnitGuaranteedChestOpenings": 551,
+      "required50UnitGuaranteedChestOpenings": 221,
+      "exchangeAlternativeInputs": {
+        "id4710": 22006,
+        "id4711": 11003,
+        "id8723": 22006
+      }
+    }
+  ],
+  "checks": {
+    "chests": 26,
+    "quantified": 25,
+    "unknown": [
+      "8757"
+    ],
+    "exchangeRoutes": 3,
+    "actualLootCredited": 0
+  },
+  "rule": "All figures conditional upon lawfully received chest/key/input. Do not infer repeatable chest availability. 20/50-unit equivalent openings are break-even workload, not drop promise. Existing source quantities and D04 probabilities retained; no new drop table."
+}
