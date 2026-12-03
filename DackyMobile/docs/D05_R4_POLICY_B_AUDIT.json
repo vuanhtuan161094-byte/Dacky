@@ -1,0 +1,2211 @@
+{
+  "status": "D05_R4_CONDITIONAL_QUANTITATIVE_STRESS_TEST",
+  "selection": "policy:tong-dong-vien,kien-quoc",
+  "bridge": [
+    {
+      "troopId": "1002",
+      "level": 1
+    },
+    {
+      "troopId": "1003",
+      "level": 5
+    },
+    {
+      "troopId": "1011",
+      "level": 10
+    },
+    {
+      "troopId": "1010",
+      "level": 5
+    },
+    {
+      "troopId": "1012",
+      "level": 15
+    },
+    {
+      "troopId": "1013",
+      "level": 20
+    },
+    {
+      "troopId": "1031",
+      "level": 10
+    },
+    {
+      "troopId": "1030",
+      "level": 5
+    },
+    {
+      "troopId": "1032",
+      "level": 15
+    },
+    {
+      "troopId": "1033",
+      "level": 20
+    },
+    {
+      "troopId": "1021",
+      "level": 10
+    },
+    {
+      "troopId": "1020",
+      "level": 5
+    },
+    {
+      "troopId": "1022",
+      "level": 15
+    },
+    {
+      "troopId": "1023",
+      "level": 20
+    }
+  ],
+  "assumptions": [
+    "Conditional satellite access at existing citadel slot gates; new city gets citadel 1 and 40 civilians, zero NPC inventory. No D06 conquest or route proof.",
+    "Existing R1 starter snapshot, assumed hero/official milestones. Production for a single session plus up to 8h contiguous absence; full 24h wages/upkeep. No repeated credit on inactive days.",
+    "24h salary/food reserve plus next construction reserve; recruitment preserves max(200, 0.5 x actual workforce demand) civilians, not a fixed fraction of housing cap. Optional budget allocator, no compulsory automation. 10% discretionary capital gold earmarked for gear until half the eligible recruitment target, then 35%; not actual upgrades.",
+    "Trade uses existing rates/fees and local market volume; no Xu conversion. Convoy sensitivity 6+2h per satellite index, existing tech/caravan speed and stable capacity, incremental march upkeep for up to 100 actual 1000 troops. Escort protected from simulated attrition during cargo hold; no D06 route or encounter proof.",
+    "Tax 15% limited and 20% others; morale moves on productive hours. Fixed policy scenarios from government 5; cooldown switching not exercised. Candidate production multiplier 1 through level 10, .75 at 20, .40 at 30. Weekly 5% wall damage, .1 stone/.05 gold repair per HP are stress assumptions. Fewer optional duplicate producers, role-focused goals, raw production stops at optional reserve/stock target, adaptive granary/storehouse expansion for actual next capital cost and trade triggers below production cutoff (actual credited production, idle potential separate). Not a change to locked per-level rates. No governor bonus without actual hero stat.",
+    "Cross-source ID 22 workshop adapter retains original levels. Daily deterministic attrition on live non-escort troops uses existing fleet phase loss/span; replacement competes with all other costs, no battle rewards or fake receipts. 80% wounded victory sensitivity, clinic capacity 10000 weight per level, 30% training cost/time, offline completion, 24h overflow deadline. All losses assumed local arrival; no D03 actual combat or wounded transport proof.",
+    "Xu and D04 R5 voucher receipts are conditional budget inputs; no actual grants, one-time credits or recharge. 15% existing voucher allocation, six exact D04 packs, conservative one voucher or Xu channel per SKU/day when voucher purchased. Purchase assumes matching owned consumer; no source loot, actual gear upgrade or quest receipt proof. Expected and pity budgets tested separately; no-Xu excludes earned and paid Xu."
+  ],
+  "rulesPreserved": {
+    "decisions": 40,
+    "buildingRows": 810,
+    "techRows": 630,
+    "skuCount": 35
+  },
+  "scenarios": [
+    {
+      "profile": "regular",
+      "multi": true,
+      "pity": false,
+      "policyOverride": "tong-dong-vien",
+      "noXu": false,
+      "calibrate": true,
+      "points": [
+        {
+          "day": 30,
+          "capital": 5,
+          "capitalTarget": 5,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 5,
+              "levels": {
+                "citadel": 5,
+                "government": 4,
+                "housing": 4,
+                "hostel": 2,
+                "barracks": 4,
+                "granary": 4,
+                "farm": 4,
+                "manor": 2,
+                "storehouse": 4,
+                "academy": 2,
+                "grove": 4,
+                "mine": 4,
+                "foundryfield": 5,
+                "market": 2,
+                "training": 4,
+                "clinic": 4,
+                "wall": 4,
+                "foundry": 4,
+                "workshop": 4
+              },
+              "reserve": {
+                "food": 159.375,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 446.40000000000003
+              },
+              "population": 555,
+              "capacity": 9528,
+              "army": 500,
+              "balances": {
+                "food": 23556,
+                "timber": 24006,
+                "stone": 24006,
+                "iron": 24006,
+                "gold": 7394
+              }
+            }
+          ],
+          "army": {
+            "1000": 500,
+            "1001": 0,
+            "1002": 0,
+            "1003": 0
+          },
+          "armyTarget": {
+            "1000": 500,
+            "1001": 300,
+            "1002": 200,
+            "1003": 0
+          },
+          "gearGold": 13290,
+          "woundedCount": 0,
+          "recovered": 0,
+          "expired": 0,
+          "wallDamage": 1351,
+          "wallRepair": 1351,
+          "dead": {
+            "1000": 13
+          },
+          "recruitedUnits": {
+            "1000": 495
+          },
+          "nationalPolicy": "none",
+          "voucherEarn": 990,
+          "voucherSpent": 108,
+          "voucherItems": {
+            "4712": 40,
+            "4713": 20
+          },
+          "curtailed": {
+            "food": 8057,
+            "timber": 2402,
+            "stone": 2691,
+            "iron": 36836,
+            "gold": 0
+          },
+          "gearGap": 431190,
+          "pityGoldGap": 431190,
+          "xuEarn": 858,
+          "xuSpend": 108,
+          "xuBalance": 750,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 20
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 0
+          },
+          "wagePaid": 13392,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 0,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 90,
+          "capital": 10,
+          "capitalTarget": 10,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 10,
+              "levels": {
+                "citadel": 10,
+                "government": 8,
+                "housing": 8,
+                "hostel": 2,
+                "barracks": 8,
+                "granary": 8,
+                "farm": 8,
+                "manor": 3,
+                "storehouse": 8,
+                "academy": 5,
+                "grove": 8,
+                "mine": 8,
+                "foundryfield": 8,
+                "market": 4,
+                "training": 8,
+                "clinic": 5,
+                "wall": 5,
+                "foundry": 8,
+                "workshop": 8,
+                "grove#1": 8,
+                "mine#1": 8,
+                "foundryfield#1": 8,
+                "farm#1": 8,
+                "housing#1": 8,
+                "storehouse#1": 8,
+                "granary#1": 8,
+                "market#1": 4,
+                "stable": 5,
+                "caravan": 8
+              },
+              "reserve": {
+                "food": 1401.79875,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 1044
+              },
+              "population": 1774,
+              "capacity": 36996,
+              "army": 2933,
+              "balances": {
+                "food": 150972,
+                "timber": 141931,
+                "stone": 141931,
+                "iron": 141931,
+                "gold": 59360
+              }
+            },
+            {
+              "id": 1,
+              "role": "agriculture",
+              "level": 5,
+              "levels": {
+                "citadel": 5,
+                "grove": 3,
+                "mine": 3,
+                "foundryfield": 3,
+                "farm": 5,
+                "housing": 5,
+                "storehouse": 5,
+                "granary": 5,
+                "market": 3,
+                "government": 5,
+                "training": 5,
+                "barracks": 5,
+                "clinic": 5,
+                "wall": 5,
+                "stable": 5,
+                "caravan": 5
+              },
+              "reserve": {
+                "food": 386.3887500000001,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 390,
+              "capacity": 11584,
+              "army": 662,
+              "balances": {
+                "food": 37412,
+                "timber": 24227,
+                "stone": 28186,
+                "iron": 34360,
+                "gold": 17772
+              }
+            }
+          ],
+          "army": {
+            "1000": 2097,
+            "1001": 1498,
+            "1002": 0,
+            "1003": 0
+          },
+          "armyTarget": {
+            "1000": 2100,
+            "1001": 1500,
+            "1002": 1500,
+            "1003": 900
+          },
+          "gearGold": 500869,
+          "woundedCount": 53,
+          "recovered": 52,
+          "expired": 0,
+          "wallDamage": 9856,
+          "wallRepair": 9856,
+          "dead": {
+            "1000": 81,
+            "1001": 24
+          },
+          "recruitedUnits": {
+            "1000": 2161,
+            "1001": 1522
+          },
+          "nationalPolicy": "tong-dong-vien",
+          "voucherEarn": 8300,
+          "voucherSpent": 474,
+          "voucherItems": {
+            "4712": 150,
+            "4713": 80,
+            "95601": 20
+          },
+          "curtailed": {
+            "food": 336011,
+            "timber": 731791,
+            "stone": 804323,
+            "iron": 870921,
+            "gold": 55617
+          },
+          "gearGap": 2844842,
+          "pityGoldGap": 5386211,
+          "xuEarn": 2535,
+          "xuSpend": 1110,
+          "xuBalance": 1425,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 660,
+            "95601": 130
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 0,
+            "95601": 0,
+            "95605": 18
+          },
+          "wagePaid": 76032,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 23,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 180,
+          "capital": 18,
+          "capitalTarget": 18,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 18,
+              "levels": {
+                "citadel": 18,
+                "government": 14,
+                "housing": 14,
+                "hostel": 2,
+                "barracks": 14,
+                "granary": 14,
+                "farm": 14,
+                "manor": 5,
+                "storehouse": 14,
+                "academy": 10,
+                "grove": 14,
+                "mine": 14,
+                "foundryfield": 14,
+                "market": 11,
+                "training": 10,
+                "clinic": 5,
+                "wall": 5,
+                "foundry": 10,
+                "workshop": 10,
+                "grove#1": 14,
+                "mine#1": 14,
+                "foundryfield#1": 14,
+                "farm#1": 14,
+                "housing#1": 14,
+                "storehouse#1": 14,
+                "granary#1": 14,
+                "market#1": 11,
+                "stable": 5,
+                "caravan": 8,
+                "grove#2": 14,
+                "mine#2": 14,
+                "foundryfield#2": 14,
+                "farm#2": 14,
+                "housing#2": 14,
+                "storehouse#2": 14,
+                "granary#2": 14,
+                "market#2": 11
+              },
+              "reserve": {
+                "food": 5534.264999999999,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 2052
+              },
+              "population": 8415,
+              "capacity": 107979,
+              "army": 10037,
+              "balances": {
+                "food": 654478,
+                "timber": 603744,
+                "stone": 603744,
+                "iron": 603744,
+                "gold": 369478
+              }
+            },
+            {
+              "id": 1,
+              "role": "agriculture",
+              "level": 13,
+              "levels": {
+                "citadel": 13,
+                "grove": 7,
+                "mine": 7,
+                "foundryfield": 7,
+                "farm": 11,
+                "housing": 11,
+                "storehouse": 11,
+                "granary": 11,
+                "market": 7,
+                "government": 11,
+                "training": 10,
+                "barracks": 11,
+                "clinic": 5,
+                "wall": 5,
+                "stable": 5,
+                "caravan": 8,
+                "farm#1": 11,
+                "housing#1": 11,
+                "storehouse#1": 11,
+                "granary#1": 11,
+                "foundry": 10,
+                "workshop": 10
+              },
+              "reserve": {
+                "food": 2668.9574999999995,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 3017,
+              "capacity": 55110,
+              "army": 4361,
+              "balances": {
+                "food": 296984,
+                "timber": 275368,
+                "stone": 275368,
+                "iron": 275368,
+                "gold": 275368
+              }
+            },
+            {
+              "id": 2,
+              "role": "industry",
+              "level": 13,
+              "levels": {
+                "citadel": 13,
+                "grove": 7,
+                "mine": 7,
+                "foundryfield": 11,
+                "farm": 7,
+                "housing": 11,
+                "foundryfield#1": 11,
+                "housing#1": 11,
+                "storehouse": 11,
+                "storehouse#1": 11,
+                "granary": 11,
+                "granary#1": 11,
+                "market": 7,
+                "government": 10,
+                "training": 9,
+                "barracks": 10,
+                "wall": 4,
+                "foundry": 8,
+                "workshop": 8,
+                "stable": 5,
+                "caravan": 7,
+                "clinic": 4
+              },
+              "reserve": {
+                "food": 42565.4025,
+                "timber": 25539,
+                "stone": 17026,
+                "iron": 8513,
+                "gold": 21282
+              },
+              "population": 6913,
+              "capacity": 55110,
+              "army": 2,
+              "balances": {
+                "food": 119470,
+                "timber": 18645,
+                "stone": 167724,
+                "iron": 206526,
+                "gold": 275368
+              }
+            },
+            {
+              "id": 3,
+              "role": "military",
+              "level": 10,
+              "levels": {
+                "citadel": 10,
+                "grove": 7,
+                "mine": 6,
+                "foundryfield": 6,
+                "farm": 6,
+                "housing": 9,
+                "housing#1": 9,
+                "storehouse": 9,
+                "storehouse#1": 9,
+                "granary": 8,
+                "granary#1": 8,
+                "market": 5,
+                "government": 8,
+                "training": 7,
+                "barracks": 9,
+                "wall": 3,
+                "barracks#1": 9,
+                "clinic": 3,
+                "stable": 3,
+                "caravan": 5
+              },
+              "reserve": {
+                "food": 12517,
+                "timber": 15021,
+                "stone": 5842,
+                "iron": 3338,
+                "gold": 5007
+              },
+              "population": 2703,
+              "capacity": 42134,
+              "army": 0,
+              "balances": {
+                "food": 58888,
+                "timber": 22917,
+                "stone": 85551,
+                "iron": 121742,
+                "gold": 115115
+              }
+            }
+          ],
+          "army": {
+            "1000": 5400,
+            "1001": 4500,
+            "1002": 4500,
+            "1003": 0
+          },
+          "armyTarget": {
+            "1000": 5400,
+            "1001": 4500,
+            "1002": 4500,
+            "1003": 3600
+          },
+          "gearGold": 4751971,
+          "woundedCount": 559,
+          "recovered": 559,
+          "expired": 0,
+          "wallDamage": 35831,
+          "wallRepair": 35831,
+          "dead": {
+            "1000": 249,
+            "1001": 182,
+            "1002": 56
+          },
+          "recruitedUnits": {
+            "1000": 5631,
+            "1001": 4682,
+            "1002": 4556
+          },
+          "nationalPolicy": "tong-dong-vien",
+          "voucherEarn": 45025,
+          "voucherSpent": 5232,
+          "voucherItems": {
+            "4712": 260,
+            "4713": 1380,
+            "95601": 90,
+            "95602": 260,
+            "95605": 50
+          },
+          "curtailed": {
+            "food": 4369790,
+            "timber": 4352068,
+            "stone": 5120876,
+            "iron": 8410483,
+            "gold": 650426
+          },
+          "gearGap": 6961252,
+          "pityGoldGap": 20819279,
+          "xuEarn": 5070,
+          "xuSpend": 1974,
+          "xuBalance": 3096,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 660,
+            "95601": 130,
+            "95602": 180,
+            "95605": 40
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 1050,
+            "95601": 0,
+            "95602": 0,
+            "95605": 0
+          },
+          "wagePaid": 260712,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 71,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 365,
+          "capital": 30,
+          "capitalTarget": 30,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 30,
+              "levels": {
+                "citadel": 30,
+                "government": 22,
+                "housing": 22,
+                "hostel": 2,
+                "barracks": 22,
+                "granary": 22,
+                "farm": 22,
+                "manor": 9,
+                "storehouse": 24,
+                "academy": 20,
+                "grove": 22,
+                "mine": 22,
+                "foundryfield": 22,
+                "market": 21,
+                "training": 10,
+                "clinic": 5,
+                "wall": 5,
+                "foundry": 10,
+                "workshop": 10,
+                "grove#1": 22,
+                "mine#1": 22,
+                "foundryfield#1": 22,
+                "farm#1": 22,
+                "housing#1": 22,
+                "storehouse#1": 24,
+                "granary#1": 22,
+                "market#1": 21,
+                "stable": 5,
+                "caravan": 8,
+                "grove#2": 22,
+                "mine#2": 22,
+                "foundryfield#2": 22,
+                "farm#2": 22,
+                "housing#2": 22,
+                "storehouse#2": 24,
+                "granary#2": 22,
+                "market#2": 21
+              },
+              "reserve": {
+                "food": 22805.97,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 5076
+              },
+              "population": 26907,
+              "capacity": 196419,
+              "army": 34513,
+              "balances": {
+                "food": 1763487,
+                "timber": 1871433,
+                "stone": 1871433,
+                "iron": 1871433,
+                "gold": 1162744
+              }
+            },
+            {
+              "id": 1,
+              "role": "agriculture",
+              "level": 25,
+              "levels": {
+                "citadel": 25,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 12,
+                "farm": 19,
+                "housing": 19,
+                "storehouse": 19,
+                "granary": 19,
+                "market": 12,
+                "government": 19,
+                "training": 10,
+                "barracks": 19,
+                "clinic": 5,
+                "wall": 5,
+                "stable": 5,
+                "caravan": 8,
+                "farm#1": 19,
+                "housing#1": 19,
+                "storehouse#1": 19,
+                "granary#1": 19,
+                "foundry": 10,
+                "workshop": 10
+              },
+              "reserve": {
+                "food": 10330.464375000001,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 63338,
+              "capacity": 113530,
+              "army": 12959,
+              "balances": {
+                "food": 931328,
+                "timber": 860778,
+                "stone": 860778,
+                "iron": 860778,
+                "gold": 860778
+              }
+            },
+            {
+              "id": 2,
+              "role": "industry",
+              "level": 25,
+              "levels": {
+                "citadel": 25,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 19,
+                "farm": 12,
+                "housing": 19,
+                "foundryfield#1": 19,
+                "housing#1": 19,
+                "storehouse": 19,
+                "storehouse#1": 19,
+                "granary": 19,
+                "granary#1": 19,
+                "market": 12,
+                "government": 19,
+                "training": 10,
+                "barracks": 19,
+                "wall": 5,
+                "foundry": 10,
+                "workshop": 10,
+                "stable": 5,
+                "caravan": 8,
+                "clinic": 5
+              },
+              "reserve": {
+                "food": 3252.7481249999996,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 93774,
+              "capacity": 113530,
+              "army": 4258,
+              "balances": {
+                "food": 932802,
+                "timber": 860778,
+                "stone": 860778,
+                "iron": 860778,
+                "gold": 860778
+              }
+            },
+            {
+              "id": 3,
+              "role": "military",
+              "level": 25,
+              "levels": {
+                "citadel": 25,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 12,
+                "farm": 12,
+                "housing": 19,
+                "housing#1": 19,
+                "storehouse": 19,
+                "storehouse#1": 19,
+                "granary": 19,
+                "granary#1": 19,
+                "market": 12,
+                "government": 19,
+                "training": 10,
+                "barracks": 19,
+                "wall": 5,
+                "barracks#1": 19,
+                "clinic": 5,
+                "stable": 5,
+                "caravan": 8,
+                "foundry": 10,
+                "workshop": 10
+              },
+              "reserve": {
+                "food": 5835.644718750001,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 44975,
+              "capacity": 113530,
+              "army": 8050,
+              "balances": {
+                "food": 932264,
+                "timber": 860778,
+                "stone": 860778,
+                "iron": 860778,
+                "gold": 860778
+              }
+            },
+            {
+              "id": 4,
+              "role": "trade",
+              "level": 22,
+              "levels": {
+                "citadel": 22,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 12,
+                "farm": 12,
+                "housing": 17,
+                "housing#1": 17,
+                "storehouse": 18,
+                "storehouse#1": 17,
+                "granary": 17,
+                "granary#1": 17,
+                "market": 16,
+                "market#1": 16,
+                "government": 16,
+                "training": 8,
+                "barracks": 14,
+                "foundry": 7,
+                "wall": 3,
+                "stable": 4,
+                "caravan": 6,
+                "workshop": 7,
+                "clinic": 3
+              },
+              "reserve": {
+                "food": 96608.52375,
+                "timber": 141509,
+                "stone": 77187,
+                "iron": 38594,
+                "gold": 51458
+              },
+              "population": 33612,
+              "capacity": 98066,
+              "army": 220,
+              "balances": {
+                "food": 323597,
+                "timber": 126534,
+                "stone": 379303,
+                "iron": 564363,
+                "gold": 752484
+              }
+            },
+            {
+              "id": 5,
+              "role": "immortal",
+              "level": 14,
+              "levels": {
+                "citadel": 14,
+                "grove": 9,
+                "mine": 9,
+                "foundryfield": 8,
+                "farm": 8,
+                "housing": 11,
+                "housing#1": 11,
+                "storehouse": 11,
+                "storehouse#1": 11,
+                "granary": 11,
+                "granary#1": 11,
+                "market": 7,
+                "government": 10,
+                "training": 5,
+                "barracks": 8,
+                "foundry": 4,
+                "workshop": 4,
+                "wall": 2,
+                "stable": 2,
+                "caravan": 3,
+                "clinic": 2
+              },
+              "reserve": {
+                "food": 27148,
+                "timber": 39816,
+                "stone": 21718,
+                "iron": 10859,
+                "gold": 14479
+              },
+              "population": 4053,
+              "capacity": 55810,
+              "army": 0,
+              "balances": {
+                "food": 38249,
+                "timber": 71460,
+                "stone": 224685,
+                "iron": 235697,
+                "gold": 162567
+              }
+            }
+          ],
+          "army": {
+            "1000": 15000,
+            "1001": 15000,
+            "1002": 15000,
+            "1003": 15000
+          },
+          "armyTarget": {
+            "1000": 15000,
+            "1001": 15000,
+            "1002": 15000,
+            "1003": 15000
+          },
+          "gearGold": 28574018,
+          "woundedCount": 4233,
+          "recovered": 4233,
+          "expired": 0,
+          "wallDamage": 123345,
+          "wallRepair": 123345,
+          "dead": {
+            "1000": 1113,
+            "1001": 996,
+            "1002": 681,
+            "1003": 198
+          },
+          "recruitedUnits": {
+            "1000": 16095,
+            "1001": 15996,
+            "1002": 15681,
+            "1003": 15198
+          },
+          "nationalPolicy": "tong-dong-vien",
+          "voucherEarn": 193710,
+          "voucherSpent": 23844,
+          "voucherItems": {
+            "4712": 580,
+            "4713": 4000,
+            "95601": 310,
+            "95602": 690,
+            "95603": 1040,
+            "95605": 130
+          },
+          "curtailed": {
+            "food": 35024653,
+            "timber": 10946421,
+            "stone": 24786420,
+            "iron": 60621629,
+            "gold": 48708354
+          },
+          "gearGap": 18602642,
+          "pityGoldGap": 88780762,
+          "xuEarn": 10179,
+          "xuSpend": 3378,
+          "xuBalance": 6801,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 660,
+            "95601": 130,
+            "95602": 180,
+            "95603": 260,
+            "95605": 40
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 9483,
+            "95601": 0,
+            "95602": 0,
+            "95603": 0,
+            "95605": 0
+          },
+          "wagePaid": 1199772,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 150,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        }
+      ],
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000014047138392925262,
+        "populationResidual": 1.5133991837501526e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      },
+      "blockedTrainingAttempts": {
+        "1001": 696,
+        "1002": 2856,
+        "1003": 6912
+      },
+      "ledger": {
+        "initial": {
+          "food": 1600,
+          "timber": 1300,
+          "stone": 1150,
+          "iron": 1200,
+          "gold": 950
+        },
+        "production": {
+          "food": 98233376.38613486,
+          "timber": 74818950.88275492,
+          "stone": 55672455.90111687,
+          "iron": 49782390.92200114,
+          "gold": 38178512.899206266
+        },
+        "overflow": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "build": {
+          "food": 59250742,
+          "timber": 58135515,
+          "stone": 37521534,
+          "iron": 20606687,
+          "gold": 25686146
+        },
+        "research": {
+          "food": 1480340,
+          "timber": 1722180,
+          "stone": 1882140,
+          "iron": 1652540,
+          "gold": 5511236
+        },
+        "train": {
+          "food": 3501690,
+          "timber": 2593410,
+          "stone": 0,
+          "iron": 2336310,
+          "gold": 1274874
+        },
+        "salary": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1199772.0000000002
+        },
+        "upkeep": {
+          "food": 5155101.259352891,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "gear": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 28574018.45021395
+        },
+        "tradeIn": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 28752927
+        },
+        "tradeOut": {
+          "food": 23869763,
+          "timber": 7667599,
+          "stone": 11199783,
+          "iron": 19896779,
+          "gold": 0
+        },
+        "transportCost": {
+          "food": 298,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "treatment": {
+          "food": 55312,
+          "timber": 49785,
+          "stone": 0,
+          "iron": 37447,
+          "gold": 19953
+        },
+        "repair": {
+          "food": 0,
+          "timber": 0,
+          "stone": 12393,
+          "iron": 0,
+          "gold": 6260
+        }
+      },
+      "assumedReplacementDemand": {
+        "1000": 2250,
+        "1001": 2250,
+        "1002": 2250,
+        "1003": 2250
+      }
+    },
+    {
+      "profile": "regular",
+      "multi": true,
+      "pity": false,
+      "policyOverride": "kien-quoc",
+      "noXu": false,
+      "calibrate": true,
+      "points": [
+        {
+          "day": 30,
+          "capital": 5,
+          "capitalTarget": 5,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 5,
+              "levels": {
+                "citadel": 5,
+                "government": 4,
+                "housing": 4,
+                "hostel": 2,
+                "barracks": 4,
+                "granary": 4,
+                "farm": 4,
+                "manor": 2,
+                "storehouse": 4,
+                "academy": 2,
+                "grove": 4,
+                "mine": 4,
+                "foundryfield": 5,
+                "market": 2,
+                "training": 4,
+                "clinic": 4,
+                "wall": 4,
+                "foundry": 4,
+                "workshop": 4
+              },
+              "reserve": {
+                "food": 159.375,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 446.40000000000003
+              },
+              "population": 555,
+              "capacity": 9528,
+              "army": 500,
+              "balances": {
+                "food": 23556,
+                "timber": 24006,
+                "stone": 24006,
+                "iron": 24006,
+                "gold": 7394
+              }
+            }
+          ],
+          "army": {
+            "1000": 500,
+            "1001": 0,
+            "1002": 0,
+            "1003": 0
+          },
+          "armyTarget": {
+            "1000": 500,
+            "1001": 300,
+            "1002": 200,
+            "1003": 0
+          },
+          "gearGold": 13290,
+          "woundedCount": 0,
+          "recovered": 0,
+          "expired": 0,
+          "wallDamage": 1351,
+          "wallRepair": 1351,
+          "dead": {
+            "1000": 13
+          },
+          "recruitedUnits": {
+            "1000": 495
+          },
+          "nationalPolicy": "none",
+          "voucherEarn": 990,
+          "voucherSpent": 108,
+          "voucherItems": {
+            "4712": 40,
+            "4713": 20
+          },
+          "curtailed": {
+            "food": 8057,
+            "timber": 2402,
+            "stone": 2691,
+            "iron": 36836,
+            "gold": 0
+          },
+          "gearGap": 431190,
+          "pityGoldGap": 431190,
+          "xuEarn": 858,
+          "xuSpend": 108,
+          "xuBalance": 750,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 20
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 0
+          },
+          "wagePaid": 13392,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 0,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 90,
+          "capital": 10,
+          "capitalTarget": 10,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 10,
+              "levels": {
+                "citadel": 10,
+                "government": 8,
+                "housing": 8,
+                "hostel": 2,
+                "barracks": 8,
+                "granary": 8,
+                "farm": 8,
+                "manor": 3,
+                "storehouse": 8,
+                "academy": 5,
+                "grove": 8,
+                "mine": 8,
+                "foundryfield": 8,
+                "market": 4,
+                "training": 8,
+                "clinic": 5,
+                "wall": 5,
+                "foundry": 8,
+                "workshop": 8,
+                "grove#1": 8,
+                "mine#1": 8,
+                "foundryfield#1": 8,
+                "farm#1": 8,
+                "housing#1": 8,
+                "storehouse#1": 8,
+                "granary#1": 8,
+                "market#1": 4,
+                "stable": 5,
+                "caravan": 8
+              },
+              "reserve": {
+                "food": 1275.31875,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 1044
+              },
+              "population": 1779,
+              "capacity": 36996,
+              "army": 2955,
+              "balances": {
+                "food": 151125,
+                "timber": 141931,
+                "stone": 141931,
+                "iron": 141931,
+                "gold": 59543
+              }
+            },
+            {
+              "id": 1,
+              "role": "agriculture",
+              "level": 5,
+              "levels": {
+                "citadel": 5,
+                "grove": 3,
+                "mine": 3,
+                "foundryfield": 3,
+                "farm": 5,
+                "housing": 5,
+                "storehouse": 5,
+                "granary": 5,
+                "market": 3,
+                "government": 5,
+                "training": 5,
+                "barracks": 5,
+                "clinic": 5,
+                "wall": 5,
+                "stable": 5,
+                "caravan": 5
+              },
+              "reserve": {
+                "food": 350.30625,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 395,
+              "capacity": 11584,
+              "army": 639,
+              "balances": {
+                "food": 37455,
+                "timber": 21281,
+                "stone": 23640,
+                "iron": 32004,
+                "gold": 17801
+              }
+            }
+          ],
+          "army": {
+            "1000": 2097,
+            "1001": 1497,
+            "1002": 0,
+            "1003": 0
+          },
+          "armyTarget": {
+            "1000": 2100,
+            "1001": 1500,
+            "1002": 1500,
+            "1003": 900
+          },
+          "gearGold": 503004,
+          "woundedCount": 56,
+          "recovered": 53,
+          "expired": 0,
+          "wallDamage": 9444,
+          "wallRepair": 9444,
+          "dead": {
+            "1000": 79,
+            "1001": 23
+          },
+          "recruitedUnits": {
+            "1000": 2160,
+            "1001": 1521
+          },
+          "nationalPolicy": "kien-quoc",
+          "voucherEarn": 8300,
+          "voucherSpent": 474,
+          "voucherItems": {
+            "4712": 150,
+            "4713": 80,
+            "95601": 20
+          },
+          "curtailed": {
+            "food": 347193,
+            "timber": 716615,
+            "stone": 789333,
+            "iron": 856728,
+            "gold": 58043
+          },
+          "gearGap": 2842707,
+          "pityGoldGap": 5384076,
+          "xuEarn": 2535,
+          "xuSpend": 1110,
+          "xuBalance": 1425,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 660,
+            "95601": 130
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 0,
+            "95601": 0,
+            "95605": 18
+          },
+          "wagePaid": 76032,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 22,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 180,
+          "capital": 18,
+          "capitalTarget": 18,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 18,
+              "levels": {
+                "citadel": 18,
+                "government": 14,
+                "housing": 14,
+                "hostel": 2,
+                "barracks": 14,
+                "granary": 14,
+                "farm": 14,
+                "manor": 5,
+                "storehouse": 14,
+                "academy": 10,
+                "grove": 14,
+                "mine": 14,
+                "foundryfield": 14,
+                "market": 11,
+                "training": 10,
+                "clinic": 5,
+                "wall": 5,
+                "foundry": 10,
+                "workshop": 10,
+                "grove#1": 14,
+                "mine#1": 14,
+                "foundryfield#1": 14,
+                "farm#1": 14,
+                "housing#1": 14,
+                "storehouse#1": 14,
+                "granary#1": 14,
+                "market#1": 11,
+                "stable": 5,
+                "caravan": 8,
+                "grove#2": 14,
+                "mine#2": 14,
+                "foundryfield#2": 14,
+                "farm#2": 14,
+                "housing#2": 14,
+                "storehouse#2": 14,
+                "granary#2": 14,
+                "market#2": 11
+              },
+              "reserve": {
+                "food": 5052.1875,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 2052
+              },
+              "population": 8319,
+              "capacity": 107979,
+              "army": 10147,
+              "balances": {
+                "food": 654578,
+                "timber": 603744,
+                "stone": 603744,
+                "iron": 603744,
+                "gold": 362173
+              }
+            },
+            {
+              "id": 1,
+              "role": "agriculture",
+              "level": 13,
+              "levels": {
+                "citadel": 13,
+                "grove": 7,
+                "mine": 7,
+                "foundryfield": 7,
+                "farm": 11,
+                "housing": 11,
+                "storehouse": 11,
+                "granary": 11,
+                "market": 7,
+                "government": 11,
+                "training": 10,
+                "barracks": 11,
+                "clinic": 5,
+                "wall": 5,
+                "stable": 5,
+                "caravan": 8,
+                "farm#1": 11,
+                "housing#1": 11,
+                "storehouse#1": 11,
+                "granary#1": 11,
+                "foundry": 10,
+                "workshop": 10
+              },
+              "reserve": {
+                "food": 2398.2749999999996,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 3234,
+              "capacity": 55110,
+              "army": 4235,
+              "balances": {
+                "food": 297040,
+                "timber": 274946,
+                "stone": 275368,
+                "iron": 275368,
+                "gold": 275368
+              }
+            },
+            {
+              "id": 2,
+              "role": "industry",
+              "level": 12,
+              "levels": {
+                "citadel": 12,
+                "grove": 7,
+                "mine": 7,
+                "foundryfield": 11,
+                "farm": 7,
+                "housing": 11,
+                "foundryfield#1": 11,
+                "housing#1": 11,
+                "storehouse": 11,
+                "storehouse#1": 11,
+                "granary": 11,
+                "granary#1": 11,
+                "market": 7,
+                "government": 10,
+                "training": 9,
+                "barracks": 9,
+                "wall": 4,
+                "foundry": 8,
+                "workshop": 7,
+                "stable": 4,
+                "caravan": 6,
+                "clinic": 4
+              },
+              "reserve": {
+                "food": 91297.2875,
+                "timber": 73031,
+                "stone": 54773,
+                "iron": 27387,
+                "gold": 41080
+              },
+              "population": 6716,
+              "capacity": 54410,
+              "army": 18,
+              "balances": {
+                "food": 146960,
+                "timber": 41444,
+                "stone": 191097,
+                "iron": 206001,
+                "gold": 274668
+              }
+            },
+            {
+              "id": 3,
+              "role": "military",
+              "level": 9,
+              "levels": {
+                "citadel": 9,
+                "grove": 6,
+                "mine": 6,
+                "foundryfield": 6,
+                "farm": 6,
+                "housing": 8,
+                "housing#1": 8,
+                "storehouse": 9,
+                "storehouse#1": 8,
+                "granary": 8,
+                "granary#1": 8,
+                "market": 5,
+                "government": 7,
+                "training": 6,
+                "barracks": 8,
+                "wall": 3,
+                "barracks#1": 8,
+                "clinic": 3,
+                "stable": 3,
+                "caravan": 5
+              },
+              "reserve": {
+                "food": 12517,
+                "timber": 18358,
+                "stone": 10014,
+                "iron": 5007,
+                "gold": 6676
+              },
+              "population": 2422,
+              "capacity": 36296,
+              "army": 0,
+              "balances": {
+                "food": 66434,
+                "timber": 20194,
+                "stone": 91281,
+                "iron": 104581,
+                "gold": 123620
+              }
+            }
+          ],
+          "army": {
+            "1000": 5400,
+            "1001": 4500,
+            "1002": 4500,
+            "1003": 0
+          },
+          "armyTarget": {
+            "1000": 5400,
+            "1001": 4500,
+            "1002": 4500,
+            "1003": 3600
+          },
+          "gearGold": 4773368,
+          "woundedCount": 557,
+          "recovered": 557,
+          "expired": 0,
+          "wallDamage": 35274,
+          "wallRepair": 35274,
+          "dead": {
+            "1000": 247,
+            "1001": 183,
+            "1002": 53
+          },
+          "recruitedUnits": {
+            "1000": 5629,
+            "1001": 4683,
+            "1002": 4553
+          },
+          "nationalPolicy": "kien-quoc",
+          "voucherEarn": 45025,
+          "voucherSpent": 5232,
+          "voucherItems": {
+            "4712": 260,
+            "4713": 1380,
+            "95601": 90,
+            "95602": 260,
+            "95605": 50
+          },
+          "curtailed": {
+            "food": 4486973,
+            "timber": 4195841,
+            "stone": 4955117,
+            "iron": 8191535,
+            "gold": 656965
+          },
+          "gearGap": 6939855,
+          "pityGoldGap": 20797882,
+          "xuEarn": 5070,
+          "xuSpend": 1974,
+          "xuBalance": 3096,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 660,
+            "95601": 130,
+            "95602": 180,
+            "95605": 40
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 1050,
+            "95601": 0,
+            "95602": 0,
+            "95605": 0
+          },
+          "wagePaid": 260712,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 71,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        },
+        {
+          "day": 365,
+          "capital": 30,
+          "capitalTarget": 30,
+          "cities": [
+            {
+              "id": 0,
+              "role": "neutral",
+              "level": 30,
+              "levels": {
+                "citadel": 30,
+                "government": 22,
+                "housing": 22,
+                "hostel": 2,
+                "barracks": 22,
+                "granary": 23,
+                "farm": 22,
+                "manor": 9,
+                "storehouse": 25,
+                "academy": 20,
+                "grove": 22,
+                "mine": 22,
+                "foundryfield": 22,
+                "market": 22,
+                "training": 10,
+                "clinic": 5,
+                "wall": 5,
+                "foundry": 10,
+                "workshop": 10,
+                "grove#1": 22,
+                "mine#1": 22,
+                "foundryfield#1": 22,
+                "farm#1": 22,
+                "housing#1": 22,
+                "storehouse#1": 25,
+                "granary#1": 23,
+                "market#1": 22,
+                "stable": 5,
+                "caravan": 8,
+                "grove#2": 22,
+                "mine#2": 22,
+                "foundryfield#2": 22,
+                "farm#2": 22,
+                "housing#2": 22,
+                "storehouse#2": 25,
+                "granary#2": 22,
+                "market#2": 22
+              },
+              "reserve": {
+                "food": 17795.925,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 5076
+              },
+              "population": 28288,
+              "capacity": 196419,
+              "army": 29414,
+              "balances": {
+                "food": 1853019,
+                "timber": 1999699,
+                "stone": 1999699,
+                "iron": 1999699,
+                "gold": 1198410
+              }
+            },
+            {
+              "id": 1,
+              "role": "agriculture",
+              "level": 25,
+              "levels": {
+                "citadel": 25,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 12,
+                "farm": 19,
+                "housing": 19,
+                "storehouse": 19,
+                "granary": 19,
+                "market": 12,
+                "government": 19,
+                "training": 10,
+                "barracks": 19,
+                "clinic": 5,
+                "wall": 5,
+                "stable": 5,
+                "caravan": 8,
+                "farm#1": 19,
+                "housing#1": 19,
+                "storehouse#1": 19,
+                "granary#1": 19,
+                "foundry": 10,
+                "workshop": 10
+              },
+              "reserve": {
+                "food": 9216.074999999999,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 30858,
+              "capacity": 113530,
+              "army": 14013,
+              "balances": {
+                "food": 931560,
+                "timber": 712099,
+                "stone": 860778,
+                "iron": 860778,
+                "gold": 860778
+              }
+            },
+            {
+              "id": 2,
+              "role": "industry",
+              "level": 25,
+              "levels": {
+                "citadel": 25,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 19,
+                "farm": 12,
+                "housing": 19,
+                "foundryfield#1": 19,
+                "housing#1": 19,
+                "storehouse": 20,
+                "storehouse#1": 20,
+                "granary": 19,
+                "granary#1": 19,
+                "market": 12,
+                "government": 19,
+                "training": 10,
+                "barracks": 19,
+                "wall": 5,
+                "foundry": 10,
+                "workshop": 10,
+                "stable": 5,
+                "caravan": 8,
+                "clinic": 5
+              },
+              "reserve": {
+                "food": 6462.3375,
+                "timber": 0,
+                "stone": 0,
+                "iron": 0,
+                "gold": 0
+              },
+              "population": 72739,
+              "capacity": 113530,
+              "army": 9548,
+              "balances": {
+                "food": 612188,
+                "timber": 768564,
+                "stone": 934495,
+                "iron": 934495,
+                "gold": 934495
+              }
+            },
+            {
+              "id": 3,
+              "role": "military",
+              "level": 24,
+              "levels": {
+                "citadel": 24,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 12,
+                "farm": 12,
+                "housing": 19,
+                "housing#1": 19,
+                "storehouse": 19,
+                "storehouse#1": 19,
+                "granary": 19,
+                "granary#1": 19,
+                "market": 12,
+                "government": 18,
+                "training": 9,
+                "barracks": 16,
+                "wall": 4,
+                "barracks#1": 16,
+                "clinic": 4,
+                "stable": 5,
+                "caravan": 7,
+                "foundry": 8,
+                "workshop": 8
+              },
+              "reserve": {
+                "food": 894765.2303125,
+                "timber": 711944,
+                "stone": 533958,
+                "iron": 266979,
+                "gold": 400469
+              },
+              "population": 34300,
+              "capacity": 112830,
+              "army": 6710,
+              "balances": {
+                "food": 382327,
+                "timber": 248662,
+                "stone": 630521,
+                "iron": 644908,
+                "gold": 859878
+              }
+            },
+            {
+              "id": 4,
+              "role": "trade",
+              "level": 21,
+              "levels": {
+                "citadel": 21,
+                "grove": 12,
+                "mine": 12,
+                "foundryfield": 12,
+                "farm": 12,
+                "housing": 16,
+                "housing#1": 16,
+                "storehouse": 17,
+                "storehouse#1": 17,
+                "granary": 17,
+                "granary#1": 17,
+                "market": 16,
+                "market#1": 16,
+                "government": 15,
+                "training": 8,
+                "barracks": 14,
+                "foundry": 7,
+                "wall": 3,
+                "stable": 4,
+                "caravan": 6,
+                "workshop": 7,
+                "clinic": 3
+              },
+              "reserve": {
+                "food": 130289.06875,
+                "timber": 78074,
+                "stone": 52050,
+                "iron": 26025,
+                "gold": 65062
+              },
+              "population": 29950,
+              "capacity": 90884,
+              "army": 315,
+              "balances": {
+                "food": 322049,
+                "timber": 104118,
+                "stone": 446693,
+                "iron": 537921,
+                "gold": 717228
+              }
+            },
+            {
+              "id": 5,
+              "role": "immortal",
+              "level": 5,
+              "levels": {
+                "citadel": 5,
+                "grove": 5,
+                "mine": 4,
+                "foundryfield": 4,
+                "farm": 4,
+                "housing": 4,
+                "housing#1": 4,
+                "storehouse": 5,
+                "storehouse#1": 4,
+                "granary": 4,
+                "granary#1": 4,
+                "market": 2,
+                "government": 3,
+                "training": 1,
+                "barracks": 1
+              },
+              "reserve": {
+                "food": 3184,
+                "timber": 4669,
+                "stone": 2547,
+                "iron": 1274,
+                "gold": 1698
+              },
+              "population": 590,
+              "capacity": 15376,
+              "army": 0,
+              "balances": {
+                "food": 20614,
+                "timber": 28130,
+                "stone": 30193,
+                "iron": 36466,
+                "gold": 2633
+              }
+            }
+          ],
+          "army": {
+            "1000": 15000,
+            "1001": 15000,
+            "1002": 15000,
+            "1003": 15000
+          },
+          "armyTarget": {
+            "1000": 15000,
+            "1001": 15000,
+            "1002": 15000,
+            "1003": 15000
+          },
+          "gearGold": 18783660,
+          "woundedCount": 4435,
+          "recovered": 4435,
+          "expired": 0,
+          "wallDamage": 119003,
+          "wallRepair": 119003,
+          "dead": {
+            "1000": 1168,
+            "1001": 1040,
+            "1002": 747,
+            "1003": 244
+          },
+          "recruitedUnits": {
+            "1000": 16150,
+            "1001": 16040,
+            "1002": 15747,
+            "1003": 15244
+          },
+          "nationalPolicy": "kien-quoc",
+          "voucherEarn": 193710,
+          "voucherSpent": 23844,
+          "voucherItems": {
+            "4712": 580,
+            "4713": 4000,
+            "95601": 310,
+            "95602": 690,
+            "95603": 1040,
+            "95605": 130
+          },
+          "curtailed": {
+            "food": 27502856,
+            "timber": 7166774,
+            "stone": 18192856,
+            "iron": 52315480,
+            "gold": 29363892
+          },
+          "gearGap": 28393000,
+          "pityGoldGap": 98571120,
+          "xuEarn": 10179,
+          "xuSpend": 3378,
+          "xuBalance": 6801,
+          "shopMaterial": {
+            "4712": 70,
+            "4713": 660,
+            "95601": 130,
+            "95602": 180,
+            "95603": 260,
+            "95605": 40
+          },
+          "combinedMaterialGap": {
+            "4712": 0,
+            "4713": 9483,
+            "95601": 0,
+            "95602": 0,
+            "95603": 0,
+            "95605": 0
+          },
+          "wagePaid": 1199772,
+          "wageDebt": 0,
+          "wageWrittenOff": 0,
+          "foodShortCityHours": 0,
+          "convoys": 131,
+          "overflow": {
+            "food": 0,
+            "timber": 0,
+            "stone": 0,
+            "iron": 0,
+            "gold": 0
+          }
+        }
+      ],
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00001120520755648613,
+        "populationResidual": 2.9103830456733704e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0
+      },
+      "blockedTrainingAttempts": {
+        "1001": 682,
+        "1002": 3208,
+        "1003": 7541
+      },
+      "ledger": {
+        "initial": {
+          "food": 1600,
+          "timber": 1300,
+          "stone": 1150,
+          "iron": 1200,
+          "gold": 950
+        },
+        "production": {
+          "food": 94073435.10332653,
+          "timber": 71260236.392047,
+          "stone": 55743210.18356652,
+          "iron": 50476854.212420285,
+          "gold": 32528647.25569651
+        },
+        "overflow": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "build": {
+          "food": 61046874,
+          "timber": 60933104,
+          "stone": 38813265,
+          "iron": 21324746,
+          "gold": 25282493
+        },
+        "research": {
+          "food": 1480340,
+          "timber": 1722180,
+          "stone": 1882140,
+          "iron": 1652540,
+          "gold": 5511236
+        },
+        "train": {
+          "food": 3513020,
+          "timber": 2602445,
+          "stone": 0,
+          "iron": 2343555,
+          "gold": 1279046
+        },
+        "salary": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1199772.0000000002
+        },
+        "upkeep": {
+          "food": 5032644.36188796,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "gear": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18783660.901834924
+        },
+        "tradeIn": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 24127535
+        },
+        "tradeOut": {
+          "food": 18821448,
+          "timber": 2089022,
+          "stone": 10134613,
+          "iron": 20103501,
+          "gold": 0
+        },
+        "transportCost": {
+          "food": 268,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "treatment": {
+          "food": 58681,
+          "timber": 53510,
+          "stone": 0,
+          "iron": 39444,
+          "gold": 21459
+        },
+        "repair": {
+          "food": 0,
+          "timber": 0,
+          "stone": 11961,
+          "iron": 0,
+          "gold": 6042
+        }
+      },
+      "assumedReplacementDemand": {
+        "1000": 2250,
+        "1001": 2250,
+        "1002": 2250,
+        "1003": 2250
+      }
+    }
+  ]
+}
