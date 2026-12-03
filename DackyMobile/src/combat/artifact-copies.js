@@ -20,7 +20,7 @@ export function syncArtifactCopies(s,items){
  }r.legacyMigrated=true;}
  return r;
 }
-export function equippedCopy(s,hero,itemId){const r=s.d08Runtime?.artifactCopies;const slot=slots.find(k=>hero?.equipment?.[k]===itemId);return slot?r?.records?.[r.equipped?.[hero.id]?.[slot]]:null;}
+export function equippedCopy(s,hero,itemId){const r=s?.d08Runtime?.artifactCopies;const slot=slots.find(k=>hero?.equipment?.[k]===itemId);return slot?r?.records?.[r.equipped?.[hero.id]?.[slot]]:null;}
 export function equipArtifactCopy(s,hero,slot,itemId,items,requested){
  const r=syncArtifactCopies(s,items),bag=r.bag[itemId]||[],i=requested?bag.indexOf(requested):0;
  if(i<0||!bag[i])throw Error('Không tìm thấy bản sao pháp bảo');

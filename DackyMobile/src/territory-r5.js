@@ -81,7 +81,7 @@ export function territoryView(s,site,now=s.lastTickAt||Date.now()){
  const r=s.world?.territory?.[site.id]||{},owned=site.capital||!!r.owned||s.world?.captures?.includes(site.id),resource=resources[site.mapTerrain]||'food',level=site.capital?positive(s.levels?.citadel,30):site.level??1;
  const stockMax=D06_LAND_ROWS[level-1]?.stock??0,regen=Math.max(0,(now-(r.raidAt||0))/3600000);
  const stock=Math.min(stockMax,(r.stock==null?stockMax:positive(r.stock,stockMax))+Math.floor(regen*Math.ceil(stockMax/24)));
- return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},production:owned&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
+ return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},occupation:r.occupation??null,production:owned&&Object.values(r.garrison||{}).some(n=>n>0)&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
 }
 // One persisted generation clock; snapshots protect owned land and active battles across refreshes.
 export function normalizeTerritory(s,now,fresh=false){
@@ -101,7 +101,7 @@ export function normalizeTerritory(s,now,fresh=false){
   if(elapsed&&site.territoryGenerated&&!owned&&id!==active){const view=territoryView(s,site,now);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
   const max=territoryView(s,site,now).stockMax;
   const garrison=owned?Object.fromEntries(Object.entries(r.garrison||{}).filter(([k,v])=>TROOPS.some(t=>t.id===k)&&positive(v)>0).map(([k,v])=>[k,positive(v)])):{};
-  result[id]={owned,scouted:!!r.scouted,...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||id===active||r.terrain)?snapshot(site):{})};
+  result[id]={owned,scouted:!!r.scouted,...(r.occupation&&id===active?{occupation:r.occupation}:{}),...(r.ownerVersion?{ownerVersion:positive(r.ownerVersion,Number.MAX_SAFE_INTEGER)}:{}),...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||id===active||r.terrain)?snapshot(site):{})};
  }
  s.world.territory=result;
  if(elapsed)s.world.territoryEpoch=Math.min(10000000,s.world.territoryEpoch+elapsed);
@@ -129,7 +129,7 @@ export function settleTerritory(s,q,node,victory,now,delivered={}){
  if(!q?.territoryOrder||!victory)return;
  const r=s.world.territory[node.id]||{owned:false,scouted:false,garrison:{}};
  if(node.territoryGenerated)Object.assign(r,snapshot(node));
- if(q.territoryOrder==='capture'){r.owned=true;r.scouted=true;}
+ if(q.territoryOrder==='capture'){r.owned=!node.territoryGenerated;r.scouted=true;}
  else {const v=territoryView(s,node,now),taken=Math.min(v.stock,positive(delivered[v.resource]));r.stock=v.stock-taken;r.raidAt=now;r.scouted=true;}
  s.world.territory[node.id]=r;
 }

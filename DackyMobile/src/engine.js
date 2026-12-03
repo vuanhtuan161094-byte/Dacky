@@ -1,5 +1,6 @@
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
+import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
 import {dispatchConvoy,settleConvoys} from './d06-logistics.js';
 import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
@@ -11,7 +12,7 @@ import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} 
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
-import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick} from './territory-r5.js';
+import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick,territoryCount,territoryCapacity} from './territory-r5.js';
 import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
 import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
 import { refreshProduct,productAction,PRODUCT_ACTIONS,collectionBonus } from './live-product-p2.js';
@@ -950,7 +951,8 @@ function finishProductMarch(state,now,commands=null){
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('advanced:'))recordD07(result.state,'advancedBossWon',{bossId:Number(node.id.split(':')[1]),target:node.id});
   if(result.battle.victory){const city=WORLD_NODES.find(n=>n.id===q?.nodeId&&n.kind==='Danh thành'&&n.mobileCityId);if(city&&!state.world.captures.includes(city.id)&&result.state.world.captures.includes(city.id)){recordD07(result.state,'namedCitySiegeWon',{target:String(city.mobileCityId)});if(result.state.cities.some(x=>x.nodeId===city.id))recordD07(result.state,'secondaryCityFounded',{target:city.id});}}
   stageMarchReturn(result.state,q,result.battle,result.loot,now);
-  note(result.state,'Đội quân đang trở về thành.');
+  if(result.battle.victory&&beginOccupation(result.state,q,territorySite(q.nodeId,result.state),now))note(result.state,'Chọn quân đồn trú để bắt đầu chiếm đóng.');
+  else note(result.state,'Đội quân đang trở về thành.');
   return result;
 }
 
@@ -981,6 +983,11 @@ export function inspectManualBattle(state) {
 function completeQueue(state, key, now, extraConstructionId=null) {
   const q = extraConstructionId?state.queues.extraConstruction?.[extraConstructionId]:state.queues[key];
   if (!q || q.finishAt > now) return;
+  if(key==='march'&&q.phase==='OCCUPYING'){
+    settleOccupation(state,now,s=>territoryCount(s)<territoryCapacity(s));
+    if(state.queues.march?.phase==='RETURNING'&&state.queues.march.finishAt<=now)completeQueue(state,key,now);
+    return;
+  }
   if(key==='march'&&q.phase==='RETURNING'){
     if(settleMarchReturn(state,now,storageCapacity,(s,m,b)=>settleSourceSquads(s,m,b,TROOPS,HEROES)))note(state,'Đội quân đã trở về thành.');
     return;
@@ -1580,6 +1587,7 @@ function doActionCore(state, action, now) {
       note(s, `Thợ xây bắt đầu nâng ${b.name} lên cấp ${nextLevel}${queueSlot.id?` · hàng đợi ${queueSlot.id}`:''}.`);
       break;
     }
+    case 'confirmOccupation':case 'cancelOccupation': {orderOccupation(s,action,now,TROOPS);break;}
     case 'dispatchConvoy': {const id=dispatchConvoy(s,action,now,TROOPS);note(s,'Đã xuất đoàn vận tải '+id);break;}
     case 'upgradeCity': {
       const queueSlot=constructionQueueSlot(s,now);
