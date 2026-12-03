@@ -1,0 +1,3601 @@
+{
+  "status": "DESIGN_HANDOFF_CONDITIONAL_NO_FURTHER_SIMULATION",
+  "baseline": "63cde28452374cd6aaffc254b9143b4c427acbeb",
+  "ownerInstruction": "2026-12-03 DESIGN FIRST GAMEPLAY NEXT; no simulation. Supersedes only the requirement to execute D06 decisions 85,86,90 through synthetic long-horizon simulation; milestone UI, activity diversity, per-ID budgets and rules retained.",
+  "precedence": [
+    "Owner decisions D01–D06; later approved rule wins",
+    "D02-07A/B command, training and logistics; D03-09 revised combat; D04 typed consumers and earned Xu; D05 actual economic transactions",
+    "This D06 document supplies implementation-ready local defaults where source has no exact rule; not original-client evidence",
+    "Old simulations are historical diagnostics, not gameplay constants or grants"
+  ],
+  "dataManifest": [
+    {
+      "file": "D06_01_OWNER_LOCK.json",
+      "blob": "4579f129fe35bfc87d47c5db36bbaabe2f91db54"
+    },
+    {
+      "file": "D06_02_WORLD_NUMERIC_CONTRACT.json",
+      "blob": "aae374b1f4fb242c859f2c3da01d6572dafb5fe0"
+    },
+    {
+      "file": "D06_R2_WORLD_OPERATIONS_CONTRACT.json",
+      "blob": "3c311f1a4520939f0e2bd9bb6847e8d20a28f8c0"
+    },
+    {
+      "file": "D06_R4_CAMPAIGN_LOOT_RARE_BUDGET_AUDIT.json",
+      "blob": "6a0511c7356f3b74eaec446f017c5a314eeb3d2d"
+    },
+    {
+      "file": "D06_06_4713_AND_SPECIAL_TROOP_GATES.json",
+      "blob": "852afd5b336913cfffe11cd966603c9a14dd8292"
+    },
+    {
+      "file": "D06_05_TERRAIN_LEVELS_AND_GENERATION.json",
+      "blob": "94783673b6426b169f6c90ce426104b4545638ad"
+    },
+    {
+      "file": "D06_R2_IDENTITY_DISPOSITION.json",
+      "blob": "7bbdf8ef80ae0b20c60e1993865d8ac2c181120c"
+    },
+    {
+      "file": "D06_R3_SOURCE_LOOT_INTERVAL_AUDIT.json",
+      "blob": "b048eb48a2db0e3bd599322b598e5444d610a632"
+    },
+    {
+      "file": "D06_03_WORLD_ANCHORS_AND_SOURCE_JOINS.json",
+      "blob": "90bd0c030a4d5c2d159d18eb212e8cfb44af5dfb"
+    },
+    {
+      "file": "D06_R2_FORMATION_DESIGN.json",
+      "blob": "cb7851778d8665e1f89b04bef43f18b1307f5f64"
+    },
+    {
+      "file": "D06_04_MOUNTAIN_FLOOR_JOIN_LEDGER.json",
+      "role": "8992 per-floor rows and source references"
+    },
+    {
+      "file": "D06_R4_WOUNDED_CLOCK_CONTRACT_AND_TESTS.json",
+      "role": "D02 authority and treatment chronology"
+    },
+    {
+      "file": "D05_R6_4713_CONDITIONAL_SUPPLY.json",
+      "role": "existing 4713 chests and exchanges"
+    },
+    {
+      "file": "D04_08_R6_ARTIFACT_SPECIALIZATION.json",
+      "role": "151 trees; 906 nodes"
+    },
+    {
+      "file": "D04_08_R3_CONTINUATION_EQUIPMENT_CONSUMERS_FINAL.json",
+      "role": "typed item consumers"
+    }
+  ],
+  "world": {
+    "width": 512,
+    "height": 512,
+    "chunk": 32,
+    "seed": 6042026,
+    "epochHours": 6,
+    "coordinates": "integer odd-row offset; stable cell ID cell:x:y; source IDs not rewritten; source layer independent",
+    "footprints": {
+      "capital": [
+        5,
+        5
+      ],
+      "city": [
+        3,
+        3
+      ],
+      "metropolis": [
+        4,
+        4
+      ],
+      "capitalRank": [
+        5,
+        5
+      ],
+      "mountain": [
+        2,
+        2
+      ],
+      "strongpoint": [
+        3,
+        3
+      ],
+      "advancedField": [
+        4,
+        4
+      ]
+    },
+    "terrain": {
+      "fixed": "major river and ridges; road lanes",
+      "eligibleWeights": {
+        "wilderness": 42,
+        "forest": 22,
+        "lake": 12,
+        "stone": 12,
+        "copper": 12
+      },
+      "level": "banded 1-30 by distance and region; type random within eligible land; freeze on ownership, active march or siege"
+    }
+  },
+  "terrainLevels": [
+    {
+      "level": 1,
+      "minCitadel": 1,
+      "stock": 75,
+      "productionPerHour": 7,
+      "occupationMinutes": 7,
+      "guardCapacity": 2000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 150,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 2,
+      "minCitadel": 1,
+      "stock": 110,
+      "productionPerHour": 10,
+      "occupationMinutes": 9,
+      "guardCapacity": 3000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 471,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 3,
+      "minCitadel": 1,
+      "stock": 145,
+      "productionPerHour": 13,
+      "occupationMinutes": 11,
+      "guardCapacity": 4000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 919,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 4,
+      "minCitadel": 2,
+      "stock": 180,
+      "productionPerHour": 16,
+      "occupationMinutes": 13,
+      "guardCapacity": 5000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 1477,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 5,
+      "minCitadel": 3,
+      "stock": 215,
+      "productionPerHour": 19,
+      "occupationMinutes": 15,
+      "guardCapacity": 6000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 2135,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 6,
+      "minCitadel": 4,
+      "stock": 250,
+      "productionPerHour": 22,
+      "occupationMinutes": 17,
+      "guardCapacity": 7000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 2884,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 7,
+      "minCitadel": 5,
+      "stock": 285,
+      "productionPerHour": 25,
+      "occupationMinutes": 19,
+      "guardCapacity": 8000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 3720,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 8,
+      "minCitadel": 6,
+      "stock": 320,
+      "productionPerHour": 28,
+      "occupationMinutes": 21,
+      "guardCapacity": 9000,
+      "rare4713SourceEligible": true,
+      "enemyPopulationCandidate": 4636,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 9,
+      "minCitadel": 7,
+      "stock": 355,
+      "productionPerHour": 31,
+      "occupationMinutes": 23,
+      "guardCapacity": 10000,
+      "rare4713SourceEligible": true,
+      "enemyPopulationCandidate": 5631,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 10,
+      "minCitadel": 8,
+      "stock": 390,
+      "productionPerHour": 34,
+      "occupationMinutes": 25,
+      "guardCapacity": 11000,
+      "rare4713SourceEligible": true,
+      "enemyPopulationCandidate": 6700,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 11,
+      "minCitadel": 9,
+      "stock": 410,
+      "productionPerHour": 36,
+      "occupationMinutes": 27,
+      "guardCapacity": 12000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 7841,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 12,
+      "minCitadel": 10,
+      "stock": 430,
+      "productionPerHour": 38,
+      "occupationMinutes": 29,
+      "guardCapacity": 13000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 9052,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 13,
+      "minCitadel": 11,
+      "stock": 450,
+      "productionPerHour": 40,
+      "occupationMinutes": 31,
+      "guardCapacity": 14000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 10330,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 14,
+      "minCitadel": 12,
+      "stock": 470,
+      "productionPerHour": 42,
+      "occupationMinutes": 33,
+      "guardCapacity": 15000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 11674,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 15,
+      "minCitadel": 13,
+      "stock": 490,
+      "productionPerHour": 44,
+      "occupationMinutes": 35,
+      "guardCapacity": 16000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 13081,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 16,
+      "minCitadel": 14,
+      "stock": 510,
+      "productionPerHour": 46,
+      "occupationMinutes": 37,
+      "guardCapacity": 17000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 14551,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 17,
+      "minCitadel": 15,
+      "stock": 530,
+      "productionPerHour": 48,
+      "occupationMinutes": 39,
+      "guardCapacity": 18000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 16082,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 18,
+      "minCitadel": 16,
+      "stock": 550,
+      "productionPerHour": 50,
+      "occupationMinutes": 41,
+      "guardCapacity": 19000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 17672,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 19,
+      "minCitadel": 17,
+      "stock": 570,
+      "productionPerHour": 52,
+      "occupationMinutes": 43,
+      "guardCapacity": 20000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 19321,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 20,
+      "minCitadel": 18,
+      "stock": 590,
+      "productionPerHour": 54,
+      "occupationMinutes": 45,
+      "guardCapacity": 21000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 21028,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 21,
+      "minCitadel": 19,
+      "stock": 610,
+      "productionPerHour": 56,
+      "occupationMinutes": 47,
+      "guardCapacity": 22000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 22790,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 22,
+      "minCitadel": 20,
+      "stock": 630,
+      "productionPerHour": 58,
+      "occupationMinutes": 49,
+      "guardCapacity": 23000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 24609,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 23,
+      "minCitadel": 21,
+      "stock": 650,
+      "productionPerHour": 60,
+      "occupationMinutes": 51,
+      "guardCapacity": 24000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 26481,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 24,
+      "minCitadel": 22,
+      "stock": 670,
+      "productionPerHour": 62,
+      "occupationMinutes": 53,
+      "guardCapacity": 25000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 28408,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 25,
+      "minCitadel": 23,
+      "stock": 690,
+      "productionPerHour": 64,
+      "occupationMinutes": 55,
+      "guardCapacity": 26000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 30387,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 26,
+      "minCitadel": 24,
+      "stock": 710,
+      "productionPerHour": 66,
+      "occupationMinutes": 57,
+      "guardCapacity": 27000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 32419,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 27,
+      "minCitadel": 25,
+      "stock": 730,
+      "productionPerHour": 68,
+      "occupationMinutes": 59,
+      "guardCapacity": 28000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 34502,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 28,
+      "minCitadel": 26,
+      "stock": 750,
+      "productionPerHour": 70,
+      "occupationMinutes": 61,
+      "guardCapacity": 29000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 36635,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 29,
+      "minCitadel": 27,
+      "stock": 770,
+      "productionPerHour": 72,
+      "occupationMinutes": 63,
+      "guardCapacity": 30000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 38819,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    },
+    {
+      "level": 30,
+      "minCitadel": 28,
+      "stock": 790,
+      "productionPerHour": 74,
+      "occupationMinutes": 65,
+      "guardCapacity": 31000,
+      "rare4713SourceEligible": false,
+      "enemyPopulationCandidate": 41053,
+      "status": "LOCAL_DESIGN_DEFAULT_TUNE_IN_GAME"
+    }
+  ],
+  "terrainCombat": {
+    "wilderness": {
+      "frontage": 1,
+      "charge": 1,
+      "ranged": 1,
+      "cover": 1
+    },
+    "forest": {
+      "frontage": 0.8,
+      "charge": 0.75,
+      "ranged": 0.85,
+      "cover": 1.1
+    },
+    "lake": {
+      "frontage": 0.7,
+      "charge": 0.65,
+      "ranged": 1.05,
+      "cover": 1
+    },
+    "stone": {
+      "frontage": 0.75,
+      "charge": 0.8,
+      "ranged": 1.1,
+      "cover": 1.1
+    },
+    "copper": {
+      "frontage": 0.85,
+      "charge": 0.85,
+      "ranged": 1,
+      "cover": 1.05
+    },
+    "ridge": {
+      "frontage": 0.65,
+      "charge": 0.7,
+      "ranged": 1.1,
+      "cover": 1.15
+    },
+    "city": {
+      "frontage": 1,
+      "charge": 1,
+      "ranged": 1,
+      "cover": 1,
+      "rule": "D03 siege exclusively"
+    }
+  },
+  "territory": {
+    "cap": "min(150,8+2*citadel+floor(tech19/2)) existing baseline cap retained as candidate",
+    "range": "8+floor(citadel/2) traversable cells from managing city or connected land",
+    "occupationMinutes": "5+2*level",
+    "handoverMinutes": "10+routeMinutes",
+    "garrisonCapacity": "1000+1000*level, D02 population capacity separately enforced",
+    "productionPerHour": "4+3*min(level,10)+2*max(0,level-10); diminishing factor per managed portfolio = 1/(1+0.04*max(0,owned-10)); stop production at capacity, no deletion",
+    "managementGoldPerDay": "ceil(level/5 + distance/20); suspend optional production if unpaid; no deletion",
+    "raidStock": "40+35*min(level,10)+20*max(0,level-10)",
+    "recoveryPerHour": "ceil(stockMax/24)",
+    "raidCooldownMinutes": 10,
+    "disconnected": "production paused, existing stock preserved, recall legal",
+    "abandon": "stop production immediately; legal withdrawal, release title and preserve valid returns; if blocked, retain withdrawal state until legal movement or enemy settlement",
+    "states": [
+      "UNOWNED",
+      "RESERVED_ATTACK",
+      "OCCUPYING",
+      "OWNED",
+      "DISCONNECTED",
+      "WITHDRAWING"
+    ],
+    "capture": "raid never transfers title; successful D03 capture, elapsed occupation time and legal surviving garrison required; atomic owner/version update; rival attack cancels pending occupation only if won",
+    "garrison": "manual selection from actual local surviving units or city reserve, homogeneous squads; sum(count*D02 population weight) <= cap; no forced 3% or 10% allocation; ordinary hero-less defenders permitted, optional eligible commander; recommended minimum based on last scouted hostile formation, not mandatory",
+    "recall": "reserve route/rations and move survivors to eligible city; garrison remains assigned until transfer; on last departure stop production, retain title until abandonment or hostile capture; no title duplication",
+    "management": "range or connected owned land; recompute on ownership change; disconnected income suspended; management reassignment consumes handover time and no double accrual",
+    "stock": "raid quantity=min(remaining stock, residual cargo converted by D02 weights, requested amount); subtract exactly once on valid win; replenish min(maxStock,stock+ceil(maxStock/24)*elapsedWholeHours); cooldown 10 minutes per site; six-hour terrain refresh does not reset exhausted stock/cooldown",
+    "resourceMapping": {
+      "forest": "timber",
+      "lake": "food",
+      "wilderness": "food",
+      "stone": "stone",
+      "copper": "iron"
+    }
+  },
+  "namedCity": {
+    "cap": "min(5,1+floor(citadel/8)) separate from D05 satellite slots",
+    "occupationMinutes": "30+3*sourceWallLevel",
+    "privileges": "one primary role per city, aggregate buff group subject to D05 caps",
+    "initialStockGrant": 0,
+    "loss": "remove rights and income, preserve previously settled assets",
+    "identity": "73 known city IDs only; use anchor guard arrays and role/privilege group; preserve legacy-only two as quarantine",
+    "capital": "cannot permanently transfer; repair damage, settle lawful loot and wounded",
+    "strongpoint": {
+      "window": "Thursday 13:00, six hours per live UI; timezone not verified; local design Asia/Bangkok for offline calendar only",
+      "registration": "one alliance roster per cycle, lock at start, reserve actual troops",
+      "capture": "D03 siege victory and timed control; no direct stock grant",
+      "tie": "existing defender retains control; no duplicate first clear"
+    }
+  },
+  "march": {
+    "path": "A* with four edge-adjacent neighbors in diamond offset coordinates, no corner cutting; fixed crossings only",
+    "secondsPerNormalEdge": 60,
+    "terrainTime": {
+      "road": 0.75,
+      "plain": 1,
+      "forest": 1.25,
+      "stone": 1.35,
+      "copper": 1.35,
+      "lake": 1.5,
+      "ridge": 1.6
+    },
+    "speed": "multiply edge seconds by 100/slowest effective troop speed; apply D02 research/mount group once",
+    "food": "D02/D05 existing time scale and x1/x1.5/x2",
+    "cargo": "actual weight and receipt; destination overflow held; return from current position; wounded deadline never reset",
+    "risk": "explicit hostile encounter, no random deletion",
+    "states": [
+      "RESERVED",
+      "MOVING",
+      "ENGAGED",
+      "RETURNING",
+      "ARRIVED",
+      "SETTLED",
+      "CANCELLED"
+    ],
+    "debit": "reserve exact troops, rations and cargo at origin; no duplicate reservations",
+    "reroute": "current cell, recompute D06 weighted route and remaining food; blocked path pause/return",
+    "receipt": "unique march ID + version + settlement type; destination full holds physical cargo; lost destination return or redirect to owned capacity",
+    "wounded": "D02-07A clock starts upon first city arrival without treatment capacity, not injury; preserve 24h deadline across transfers; admitted exempt; field wounds no movement/cargo penalty; 10000 population points per infirmary level; treatment 30% ordinary resources and time, no rare material re-charge",
+    "dispatch": "reserve exact commander IDs, units, siege equipment, cargo and food in actual origin; six army slots by D02 gates 1/0,5/5,10/10,15/20,20/35,30/50; convoy slots min(6,1+floor(transportTech/10))",
+    "foodFormula": "sum(count*D02 per-unit hourly rate)*state multiplier*elapsedHours; 1 city,1.5 march,2 stationed; debit carried food first during movement, origin stock never magically supplies remote army; add only real delivered supply",
+    "shortage": "D02 max speed -40%, attack/defense -30% after 12 hours; linear fraction min(1,shortageHours/12); reset on valid resupply; no starvation troop deletion",
+    "stamina": {
+      "provenance": "LOCAL default; separate from hero vitality HP and spirit MP; tune in real gameplay",
+      "max": 100,
+      "dispatchMinimum": 10,
+      "perWeightedEdge": 0.25,
+      "perCombatRound": 0.5,
+      "recoveryPerMinuteIdleInFriendlyCity": 1,
+      "zero": "cannot initiate new attack; can return or legally defend; no forced death or blocked recovery",
+      "settlement": "reserve route estimate; consume actual distance/rounds once, clamp at zero; recovery only while idle in eligible city, not during engagement or travel"
+    },
+    "scouting": {
+      "provenance": "LOCAL default; D05 watch/scoutCapacity retained",
+      "basic": "terrain, level, owner, visible movement; no hidden combat stats",
+      "detailed": "dispatch actual scout order, use D05 scout capacity and travel; reveal roster counts, wall, hero level band; exact only when lawful scout receipt; report expires at earlier of 30 minutes, target generation change, or owner/version change",
+      "warningMinutes": 30
+    },
+    "interception": "hostile relation, protection/truce, legal range and same traversed cell/time required; reserve interceptor and engage escort under D03; cargo held during battle; only victory may transfer bounded cargo into attacker capacity; survivors continue/return; no escort duplication, no random deletion"
+  },
+  "combat": {
+    "resolver": "single canonical D03 event engine (future gameplay); army, raid, capture, Boss, siege, NPC and interception use it; personal duel only declared content, no parallel damage formula",
+    "snapshot": "actual owned D01 final five attributes, personal HP/MP, D02 family specialty rank, D04 equipped instances, enhancement, stars, gems, sets, matrix unlocks, artifact branch and skills; modifiers exactly once by D03 scopes; NPC source overrides explicitly declared",
+    "command": "min(300000,floor((1000+300*level+30*finalStrategy)*(1+leadershipTechBonus)*(1+ascensionBonus+rebirthBonus))) population points; unit cap floor(points/unitPopulationWeight); do not bypass D02 occupation and family constraints",
+    "specialty": {
+      "ranksPct": [
+        5,
+        7.5,
+        10,
+        12.5,
+        15
+      ],
+      "xp": [
+        0,
+        500,
+        1500,
+        3500,
+        7500
+      ],
+      "baseXp": 25,
+      "defeatMultiplier": 0.5,
+      "rule": "apply to five D02 stats once; qualifying participation, difficulty and contribution; no weak-target repeat farming"
+    },
+    "rounds": 50,
+    "squadsPerSide": 6,
+    "artifactsPerHero": 4,
+    "castsPerRound": 2,
+    "damage": "D03 HP pool, .24 scale, defense 100/(100+effectiveDefense), source counter once, seeded variance .9–1.1; morale and logistics once; terrain changes eligibility/frontage, never invent extra core multiplier",
+    "heroFatigue": "min(currentHP,floor(.7*(200+10*level)*clamp(actualRoundLoss/initialSquadCount,0,1)))",
+    "recovery": "D01 persistent HP/MP and 5% maximum/minute rounded up when eligible recovery tick runs; no recovery in active encounter",
+    "siege": "wall before direct army damage, defender retaliation, shared 50 rounds, no spillover; victory requires wall breach and defenders cleared; persist wall damage",
+    "receipts": "only committed battle events; no AI preview, replay, login or elapsed-day mastery; existing effect-specific costs and gates"
+  },
+  "pve": {
+    "mountain": {
+      "initialClearKey": "account:mountainId:floor",
+      "repeatKey": "account:mountainId:floor:6hEpoch",
+      "repeatLimitPerFloorPerEpoch": 1,
+      "entry": "use individual floor source hero level/count/population and predecessor receipt; raw gate not replaced by generic level curve; for missing source formation use exact R2 local row; if entry semantics ambiguous hold only affected gate, no free clear",
+      "control": "24h as R1, public basic progression remains open",
+      "reward": "no award before valid CfgClass, D04 item join, real victory and unique settlement"
+    },
+    "buzhou": {
+      "sequence": "1→5, source gate preserved; no skip from held tier",
+      "reward": "source rule plus D04 join; floor 4 has no 4713 source route",
+      "campaign": [
+        {
+          "floor": 1,
+          "entry": {
+            "source": 70000,
+            "sourceHeroLevel": [
+              60,
+              80
+            ],
+            "sourceEntryHeroCount": 10,
+            "interpretation": "preserve raw gate; campaign participants never bypass D03 battle cap; source gate semantics still require validation"
+          },
+          "waves": [
+            {
+              "wave": 1,
+              "defenderRefs": [
+                "d06-local:buzhou:1:1",
+                "d06-local:buzhou:1:2",
+                "d06-local:buzhou:1:3",
+                "d06-local:buzhou:1:4",
+                "d06-local:buzhou:1:5"
+              ],
+              "origin": "LOCAL_R2",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "entry",
+              "reward": false
+            }
+          ],
+          "sourceFormationRows": [],
+          "sourceRewardRows": [
+            [
+              1,
+              8902,
+              0
+            ],
+            [
+              6,
+              8902,
+              1
+            ]
+          ],
+          "sourceEquipmentRules": [
+            1,
+            6,
+            11,
+            16,
+            21
+          ],
+          "source4713Route": true,
+          "settlement": "all waves won under D03; carried survivors, injuries, supplies, cooldowns and exact hero state; no intermediate loot; failure/retreat cannot create clear receipt",
+          "status": "DESIGN_PARTITION_NOT_VICTORY_PROOF"
+        },
+        {
+          "floor": 2,
+          "entry": {
+            "source": 100000,
+            "sourceHeroLevel": [
+              80,
+              90
+            ],
+            "sourceEntryHeroCount": 20,
+            "interpretation": "preserve raw gate; campaign participants never bypass D03 battle cap; source gate semantics still require validation"
+          },
+          "waves": [
+            {
+              "wave": 1,
+              "defenderRefs": [
+                "d06-local:buzhou:2:1",
+                "d06-local:buzhou:2:2",
+                "d06-local:buzhou:2:3",
+                "d06-local:buzhou:2:4",
+                "d06-local:buzhou:2:5"
+              ],
+              "origin": "LOCAL_R2",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "entry",
+              "reward": false
+            }
+          ],
+          "sourceFormationRows": [],
+          "sourceRewardRows": [
+            [
+              2,
+              8903,
+              0
+            ],
+            [
+              7,
+              8903,
+              1
+            ]
+          ],
+          "sourceEquipmentRules": [
+            2,
+            7,
+            12,
+            17,
+            22
+          ],
+          "source4713Route": true,
+          "settlement": "all waves won under D03; carried survivors, injuries, supplies, cooldowns and exact hero state; no intermediate loot; failure/retreat cannot create clear receipt",
+          "status": "DESIGN_PARTITION_NOT_VICTORY_PROOF"
+        },
+        {
+          "floor": 3,
+          "entry": {
+            "source": 150000,
+            "sourceHeroLevel": [
+              100,
+              100
+            ],
+            "sourceEntryHeroCount": 30,
+            "interpretation": "preserve raw gate; campaign participants never bypass D03 battle cap; source gate semantics still require validation"
+          },
+          "waves": [
+            {
+              "wave": 1,
+              "defenderRefs": [
+                "d06-local:buzhou:3:1",
+                "d06-local:buzhou:3:2",
+                "d06-local:buzhou:3:3",
+                "d06-local:buzhou:3:4",
+                "d06-local:buzhou:3:5"
+              ],
+              "origin": "LOCAL_R2",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "entry",
+              "reward": false
+            }
+          ],
+          "sourceFormationRows": [],
+          "sourceRewardRows": [
+            [
+              3,
+              8904,
+              0
+            ],
+            [
+              8,
+              8904,
+              1
+            ]
+          ],
+          "sourceEquipmentRules": [
+            3,
+            8,
+            13,
+            18,
+            23
+          ],
+          "source4713Route": true,
+          "settlement": "all waves won under D03; carried survivors, injuries, supplies, cooldowns and exact hero state; no intermediate loot; failure/retreat cannot create clear receipt",
+          "status": "DESIGN_PARTITION_NOT_VICTORY_PROOF"
+        },
+        {
+          "floor": 4,
+          "entry": {
+            "source": 0,
+            "sourceHeroLevel": [
+              0,
+              0
+            ],
+            "sourceEntryHeroCount": null,
+            "interpretation": "preserve raw gate; campaign participants never bypass D03 battle cap; source gate semantics still require validation"
+          },
+          "waves": [
+            {
+              "wave": 1,
+              "defenderRefs": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "entry",
+              "reward": false
+            },
+            {
+              "wave": 2,
+              "defenderRefs": [
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:1",
+              "reward": false
+            },
+            {
+              "wave": 3,
+              "defenderRefs": [
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:2",
+              "reward": false
+            },
+            {
+              "wave": 4,
+              "defenderRefs": [
+                19,
+                20,
+                21,
+                22,
+                23,
+                24
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:3",
+              "reward": false
+            },
+            {
+              "wave": 5,
+              "defenderRefs": [
+                25,
+                76,
+                77,
+                78,
+                79,
+                80
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:4",
+              "reward": false
+            },
+            {
+              "wave": 6,
+              "defenderRefs": [
+                81,
+                82,
+                83,
+                84,
+                85,
+                86
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:5",
+              "reward": false
+            },
+            {
+              "wave": 7,
+              "defenderRefs": [
+                87,
+                88,
+                89,
+                90
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:6",
+              "reward": false
+            }
+          ],
+          "sourceFormationRows": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90
+          ],
+          "sourceRewardRows": [
+            [
+              4,
+              6316,
+              0
+            ],
+            [
+              9,
+              6316,
+              1
+            ]
+          ],
+          "sourceEquipmentRules": [
+            4,
+            9,
+            14,
+            19,
+            24,
+            27
+          ],
+          "source4713Route": false,
+          "settlement": "all waves won under D03; carried survivors, injuries, supplies, cooldowns and exact hero state; no intermediate loot; failure/retreat cannot create clear receipt",
+          "status": "DESIGN_PARTITION_NOT_VICTORY_PROOF"
+        },
+        {
+          "floor": 5,
+          "entry": {
+            "source": 0,
+            "sourceHeroLevel": [
+              0,
+              0
+            ],
+            "sourceEntryHeroCount": null,
+            "interpretation": "preserve raw gate; campaign participants never bypass D03 battle cap; source gate semantics still require validation"
+          },
+          "waves": [
+            {
+              "wave": 1,
+              "defenderRefs": [
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "entry",
+              "reward": false
+            },
+            {
+              "wave": 2,
+              "defenderRefs": [
+                32,
+                33,
+                34,
+                35,
+                36,
+                37
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:1",
+              "reward": false
+            },
+            {
+              "wave": 3,
+              "defenderRefs": [
+                38,
+                39,
+                40,
+                41,
+                42,
+                43
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:2",
+              "reward": false
+            },
+            {
+              "wave": 4,
+              "defenderRefs": [
+                44,
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:3",
+              "reward": false
+            },
+            {
+              "wave": 5,
+              "defenderRefs": [
+                50,
+                51,
+                52,
+                53,
+                54,
+                55
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:4",
+              "reward": false
+            },
+            {
+              "wave": 6,
+              "defenderRefs": [
+                56,
+                57,
+                58,
+                59,
+                60,
+                61
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:5",
+              "reward": false
+            },
+            {
+              "wave": 7,
+              "defenderRefs": [
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:6",
+              "reward": false
+            },
+            {
+              "wave": 8,
+              "defenderRefs": [
+                68,
+                69,
+                70,
+                71,
+                72,
+                73
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:7",
+              "reward": false
+            },
+            {
+              "wave": 9,
+              "defenderRefs": [
+                74,
+                75
+              ],
+              "origin": "SOURCE",
+              "maxAttackerSquads": 6,
+              "maxDefenderSquads": 6,
+              "requires": "wave:8",
+              "reward": false
+            }
+          ],
+          "sourceFormationRows": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75
+          ],
+          "sourceRewardRows": [
+            [
+              5,
+              8905,
+              0
+            ],
+            [
+              10,
+              8905,
+              1
+            ]
+          ],
+          "sourceEquipmentRules": [
+            5,
+            10,
+            15,
+            20,
+            25,
+            26
+          ],
+          "source4713Route": true,
+          "settlement": "all waves won under D03; carried survivors, injuries, supplies, cooldowns and exact hero state; no intermediate loot; failure/retreat cannot create clear receipt",
+          "status": "DESIGN_PARTITION_NOT_VICTORY_PROOF"
+        }
+      ],
+      "entryPolicy": "local interpretation for implementation: floor 1–3 source hero count is account eligible campaign roster (10/20/30), source population is total reserved campaign population, level band applies to participating heroes; each battle <=6 squads, no duplicate units or heroes; floor 4–5 predecessor clear plus legal squad; preserve raw fields, source interpretation not confirmed",
+      "carry": "surviving count, fractional troop HP, current hero HP/MP, applicable effects, wounded, cargo and spent supplies; no mid-wave duplication; between waves legal reserve rotation only from initial reserved roster",
+      "settlement": "all waves in floor must be won for unique floor clear; failure records losses without reward; no intermediate clear"
+    },
+    "advanced": {
+      "fields": [
+        {
+          "id": 1,
+          "bossRows": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "gate": "ordered predecessor boss victory; source boss rows unchanged",
+          "reward": "source fall class review before payment"
+        },
+        {
+          "id": 2,
+          "bossRows": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "gate": "ordered predecessor boss victory; source boss rows unchanged",
+          "reward": "source fall class review before payment"
+        },
+        {
+          "id": 3,
+          "bossRows": [
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "gate": "ordered predecessor boss victory; source boss rows unchanged",
+          "reward": "source fall class review before payment"
+        },
+        {
+          "id": 4,
+          "bossRows": [
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "gate": "ordered predecessor boss victory; source boss rows unchanged",
+          "reward": "source fall class review before payment"
+        },
+        {
+          "id": 5,
+          "bossRows": [
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "gate": "ordered predecessor boss victory; source boss rows unchanged",
+          "reward": "source fall class review before payment"
+        }
+      ]
+    },
+    "strongpoint": {
+      "window": "Thursday 13:00, six hours per live UI; timezone not verified; local design Asia/Bangkok for offline calendar only",
+      "registration": "one alliance roster per cycle, lock at start, reserve actual troops",
+      "capture": "D03 siege victory and timed control; no direct stock grant",
+      "tie": "existing defender retains control; no duplicate first clear",
+      "defenderOrder": "all source formation rows in stable source order; sequential groups max six; source rows never discarded; use nine R2 local formations where absent; state carry as Buzhou",
+      "reward": "actual final objective settlement, no first-six-only win"
+    },
+    "wandering": {
+      "partyMax": 5,
+      "refreshFreeObserved": 5,
+      "refreshXuObserved": 20,
+      "repeatDifficultyObserved": 30,
+      "activation": "HOLD source reward IDs and D03 replay; do not charge Xu for blocked sortie"
+    }
+  },
+  "npc": {
+    "intervalHours": 6,
+    "warningMinutes": 30,
+    "maxOfflineResolvedThreatsPer24h": 1,
+    "attackBudget": "debit existing roster, actual losses, replenishment limited to 10% roster per day",
+    "capitalProtection": "no deletion; wounded and repairs under D02/D03",
+    "newcomerProtectionDays": 7,
+    "earlyExit": "explicit hostile PvP order in future online mode",
+    "roster": "separate persistent faction/site pool; loss reduces available count; daily replenishment min(missing, floor(initialRoster*.10)) and six-hour eligible site generation; no reset during attack, ownership or cooldown; no repeated replenishment from reload",
+    "attack": "candidate target scoring uses hostile relation, reachable path, scouted exposure and current roster; 30m warning; reserve real NPC units/food; at most one resolved offline threat per 24h; no NPC attack on protected new account",
+    "withdraw": "lose objective, settle casualties, return surviving troops; no reduction of source NPC strength"
+  },
+  "war": {
+    "mode": "offline NPC only; future online contract not active",
+    "attackGate": "newcomer protection 7 days, truce 24h, authorized faction; warn 30 minutes before NPC attack",
+    "ownership": "versioned exclusive owner; alliance rights explicit; player-owned production cannot be duplicated into alliance treasury",
+    "npcRecovery": "up to 10% of existing roster per day as R1",
+    "offlineThreats": "max 1 resolved threat per 24h as R1",
+    "membership": "one alliance per account; roster lock on active event",
+    "contribution": "receipt of actual delivered resources or committed battle participation; no membership-only reward",
+    "diplomacy": "neutral/allied/truce/hostile; no attacks in truce",
+    "territory": "one owner; alliance support only with explicit permissions; no duplicate production",
+    "states": [
+      "neutral",
+      "allied",
+      "truce",
+      "hostile"
+    ],
+    "truceHours": 24,
+    "online": "future server-authoritative command IDs, versioned ownership, unique settlement, no offline save trusted as online asset",
+    "offline": "NPC alliances and factions only; no pretend live players",
+    "event": "strongpoint Thursday 13:00 Asia/Bangkok local offline, 6h, one registered roster per alliance; lock roster at opening; tie defender retains control",
+    "newcomer": "7 days; explicit future online hostile order exits protection"
+  },
+  "loot": {
+    "sourceRuleCount": 1120,
+    "formula": "(inclusiveUpper-inclusiveLower+1)/RandBaseNum per draw, conditional on selected class; never combine different CfgClass without selector evidence",
+    "dispatch": "exact content namespace + tier/floor + CfgClass + unique row selector; if no proven selector, keep affected source reward held; single unambiguous valid row allowed only after legal victory and exact item identity; invalid interval quarantined; no random fallback class",
+    "malformed": [
+      {
+        "sourceRule": [
+          "legacy-mountain",
+          545,
+          "4:4",
+          92,
+          100,
+          1,
+          1,
+          [
+            [
+              1,
+              "9010",
+              1,
+              50,
+              "QUARANTINE"
+            ],
+            [
+              2,
+              "9011",
+              51,
+              71,
+              "QUARANTINE"
+            ],
+            [
+              3,
+              "9012",
+              71,
+              80,
+              "QUARANTINE"
+            ]
+          ],
+          [],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "reason": "OVERLAP",
+        "disposition": "QUARANTINE_ENTIRE_RULE",
+        "credited": 0,
+        "possibleRepair": "Ambiguous shared boundary 71; require source precedence evidence before assigning it to either slot."
+      },
+      {
+        "sourceRule": [
+          "legacy-mountain",
+          546,
+          "4:5",
+          92,
+          100,
+          1,
+          1,
+          [
+            [
+              1,
+              "9010",
+              1,
+              50,
+              "QUARANTINE"
+            ],
+            [
+              2,
+              "9011",
+              51,
+              71,
+              "QUARANTINE"
+            ],
+            [
+              3,
+              "9012",
+              71,
+              80,
+              "QUARANTINE"
+            ]
+          ],
+          [],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "reason": "OVERLAP",
+        "disposition": "QUARANTINE_ENTIRE_RULE",
+        "credited": 0,
+        "possibleRepair": "Ambiguous shared boundary 71; require source precedence evidence before assigning it to either slot."
+      },
+      {
+        "sourceRule": [
+          "legacy-mountain",
+          552,
+          "5:4",
+          92,
+          100,
+          1,
+          1,
+          [
+            [
+              1,
+              "9010",
+              1,
+              50,
+              "QUARANTINE"
+            ],
+            [
+              2,
+              "9011",
+              51,
+              71,
+              "QUARANTINE"
+            ],
+            [
+              3,
+              "9012",
+              71,
+              80,
+              "QUARANTINE"
+            ]
+          ],
+          [],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "reason": "OVERLAP",
+        "disposition": "QUARANTINE_ENTIRE_RULE",
+        "credited": 0,
+        "possibleRepair": "Ambiguous shared boundary 71; require source precedence evidence before assigning it to either slot."
+      },
+      {
+        "sourceRule": [
+          "legacy-mountain",
+          553,
+          "5:5",
+          92,
+          100,
+          1,
+          1,
+          [
+            [
+              1,
+              "9010",
+              1,
+              50,
+              "QUARANTINE"
+            ],
+            [
+              2,
+              "9011",
+              51,
+              71,
+              "QUARANTINE"
+            ],
+            [
+              3,
+              "9012",
+              71,
+              80,
+              "QUARANTINE"
+            ]
+          ],
+          [],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "reason": "OVERLAP",
+        "disposition": "QUARANTINE_ENTIRE_RULE",
+        "credited": 0,
+        "possibleRepair": "Ambiguous shared boundary 71; require source precedence evidence before assigning it to either slot."
+      },
+      {
+        "sourceRule": [
+          "legacy-mountain",
+          1065,
+          "6:9",
+          121,
+          1000,
+          1,
+          1,
+          [
+            [
+              1,
+              "11082",
+              1,
+              300,
+              "QUARANTINE"
+            ],
+            [
+              2,
+              "11084",
+              301,
+              600,
+              "QUARANTINE"
+            ],
+            [
+              3,
+              "11091",
+              600,
+              620,
+              "QUARANTINE"
+            ]
+          ],
+          [],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "reason": "OVERLAP",
+        "disposition": "QUARANTINE_ENTIRE_RULE",
+        "credited": 0,
+        "possibleRepair": "Ambiguous shared boundary 600; require source precedence evidence before assigning it to either slot."
+      },
+      {
+        "sourceRule": [
+          "legacy-mountain",
+          1082,
+          "5:14",
+          121,
+          1000,
+          1,
+          1,
+          [
+            [
+              1,
+              "11082",
+              1,
+              160,
+              "QUARANTINE"
+            ]
+          ],
+          [
+            [
+              2,
+              "11088=161,120"
+            ]
+          ],
+          []
+        ],
+        "reason": "REVERSED_INTERVAL",
+        "disposition": "QUARANTINE_ENTIRE_RULE",
+        "credited": 0,
+        "possibleRepair": "Recover original slot bound from source; do not swap guessed values."
+      }
+    ],
+    "receipt": "account + encounter + generation + rule row + draw/slot; replay idempotent; first-clear separately account + encounter ID",
+    "rare4713": {
+      "eligibleRaidLevel": [
+        8,
+        9,
+        10
+      ],
+      "probabilityByLevel": {
+        "8": 0.15,
+        "9": 0.2,
+        "10": 0.25
+      },
+      "units": [
+        2,
+        3,
+        4
+      ],
+      "dailyQualifyingWinCap": 12,
+      "provenance": "NEW CANDIDATE, NOT ACTIVE; D03 victory and loot frequency must be proven before credit; 11-30 excluded until source or separate design",
+      "status": "LOCAL initial gameplay balance default, not source odds; design only",
+      "unitsByLevel": {
+        "8": 2,
+        "9": 3,
+        "10": 4
+      },
+      "eligible": "actual victory against eligible level 8–10 NPC after full raid cooldown; one qualifying roll per unique settled raid, max 12 per account per UTC day; no roll for capture, replay, blocked or retreat; credit item 4713 only on success with inventory capacity",
+      "chests": [
+        {
+          "id": "6306",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 20,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6307",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 20,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6308",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 20,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6577",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 20,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6145",
+          "mode": "MULTI_DRAW",
+          "draws": {
+            "min": 3,
+            "max": 4
+          },
+          "keys": [],
+          "expectedPerOpening": 2.140642,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6178",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 20,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "SOURCE_RECORDED_LINKS",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6281",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 50,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6305",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 20,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6472",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 50,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "SOURCE_RECORDED_LINKS",
+          "creditedUnits": 0
+        },
+        {
+          "id": "9013",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.047619,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6127",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 2,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6143",
+          "mode": "MULTI_DRAW",
+          "draws": {
+            "min": 1,
+            "max": 2
+          },
+          "keys": [],
+          "expectedPerOpening": 0.293333,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6144",
+          "mode": "MULTI_DRAW",
+          "draws": {
+            "min": 2,
+            "max": 3
+          },
+          "keys": [],
+          "expectedPerOpening": 0.947556,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6470",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.058824,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6475",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 20,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6539",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.090909,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6608",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.057059,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6609",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.057059,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6626",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 10,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6627",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": 5,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "8932",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.057647,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "SOURCE_RECORDED_LINKS",
+          "creditedUnits": 0
+        },
+        {
+          "id": "8937",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.106667,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "4605",
+          "mode": "MULTI_DRAW",
+          "draws": {
+            "min": 3,
+            "max": 4
+          },
+          "keys": [
+            "4655"
+          ],
+          "expectedPerOpening": 0.06822,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "SOURCE_RECORDED_LINKS",
+          "creditedUnits": 0
+        },
+        {
+          "id": "4616",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.01,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        },
+        {
+          "id": "6128",
+          "mode": "RANDOM_ONE",
+          "draws": {
+            "min": 1,
+            "max": 1
+          },
+          "keys": [],
+          "expectedPerOpening": 0.075,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "SOURCE_RECORDED_LINKS",
+          "creditedUnits": 0
+        },
+        {
+          "id": "8757",
+          "mode": "GRANT_ALL",
+          "draws": null,
+          "keys": [],
+          "expectedPerOpening": null,
+          "sourceQuantityAndProbability": "SOURCE OR D04 LOCAL NUMERIC DESIGN; NOT DROP FREQUENCY",
+          "acquisition": "LOCAL_EARNED_OFFER",
+          "creditedUnits": 0
+        }
+      ],
+      "exchange": [
+        {
+          "id": "d04-conflict-exchange-4710",
+          "inputs": [
+            {
+              "id": "4710",
+              "qty": 2
+            }
+          ],
+          "outputs": [
+            {
+              "id": "4713",
+              "qty": 1
+            }
+          ],
+          "fee": 0,
+          "creditedUnits": 0
+        },
+        {
+          "id": "d04-conflict-exchange-4711",
+          "inputs": [
+            {
+              "id": "4711",
+              "qty": 1
+            }
+          ],
+          "outputs": [
+            {
+              "id": "4713",
+              "qty": 1
+            }
+          ],
+          "fee": 0,
+          "creditedUnits": 0
+        },
+        {
+          "id": "d04-conflict-exchange-8723",
+          "inputs": [
+            {
+              "id": "8723",
+              "qty": 2
+            }
+          ],
+          "outputs": [
+            {
+              "id": "4713",
+              "qty": 1
+            }
+          ],
+          "fee": 0,
+          "creditedUnits": 0
+        }
+      ],
+      "buzhouEligibleFloors": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "buzhouRule": "use verified D04 chest/item receipt only; no new assumed rate",
+      "budget": "one shared inventory; available=max(0,onHand-reservedOrders); player chooses spend on forge or troop recruitment; reserve exact units at order; no simultaneous spend, no requirement to finish optional gear targets first"
+    }
+  },
+  "rareTroops": [
+    {
+      "id": "1040",
+      "name": "Thiên Đình Thương",
+      "gate": {
+        "minCitadel": 22,
+        "barracksLevel": 22,
+        "achievement": {
+          "advancedFieldId": 1,
+          "requiredBossRows": [
+            1
+          ]
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 2,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 20,
+      "batchTrainingSeconds": 600,
+      "batchCost": {
+        "gold": 480,
+        "food": 1800,
+        "timber": 1500,
+        "stone": 0,
+        "iron": 900
+      },
+      "material4713": 2,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1041",
+      "name": "Thiên Đình Đao",
+      "gate": {
+        "minCitadel": 23,
+        "barracksLevel": 23,
+        "achievement": {
+          "advancedFieldId": 1,
+          "requiredBossRows": [
+            1,
+            2
+          ]
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 2,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 40,
+      "batchTrainingSeconds": 1000,
+      "batchCost": {
+        "gold": 960,
+        "food": 2700,
+        "timber": 2400,
+        "stone": 0,
+        "iron": 2700
+      },
+      "material4713": 2,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1042",
+      "name": "Thiên Đình Cung",
+      "gate": {
+        "minCitadel": 24,
+        "barracksLevel": 24,
+        "achievement": {
+          "advancedFieldId": 1,
+          "requiredBossRows": [
+            1,
+            2,
+            3
+          ]
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 2,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 40,
+      "batchTrainingSeconds": 1600,
+      "batchCost": {
+        "gold": 1080,
+        "food": 2400,
+        "timber": 3900,
+        "stone": 0,
+        "iron": 900
+      },
+      "material4713": 2,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1043",
+      "name": "Thiên Đình Kỵ",
+      "gate": {
+        "minCitadel": 25,
+        "barracksLevel": 25,
+        "achievement": {
+          "advancedFieldId": 1,
+          "requiredBossRows": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 2,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 100,
+      "batchTrainingSeconds": 3000,
+      "batchCost": {
+        "gold": 2400,
+        "food": 6600,
+        "timber": 2100,
+        "stone": 0,
+        "iron": 4500
+      },
+      "material4713": 2,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1050",
+      "name": "Âm Dương Thương",
+      "gate": {
+        "minCitadel": 26,
+        "barracksLevel": 26,
+        "achievement": {
+          "buzhouFloor": 4,
+          "previousClearRequired": true
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 4,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 20,
+      "batchTrainingSeconds": 600,
+      "batchCost": {
+        "gold": 560,
+        "food": 2100,
+        "timber": 1760,
+        "stone": 0,
+        "iron": 1060
+      },
+      "material4713": 4,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1051",
+      "name": "Âm Dương Đao",
+      "gate": {
+        "minCitadel": 27,
+        "barracksLevel": 27,
+        "achievement": {
+          "buzhouFloor": 4,
+          "previousClearRequired": true
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 4,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 40,
+      "batchTrainingSeconds": 1760,
+      "batchCost": {
+        "gold": 1120,
+        "food": 3160,
+        "timber": 2800,
+        "stone": 0,
+        "iron": 3160
+      },
+      "material4713": 4,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1052",
+      "name": "Âm Dương Cung",
+      "gate": {
+        "minCitadel": 28,
+        "barracksLevel": 28,
+        "achievement": {
+          "buzhouFloor": 5,
+          "previousClearRequired": true
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 4,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 40,
+      "batchTrainingSeconds": 1600,
+      "batchCost": {
+        "gold": 1260,
+        "food": 2800,
+        "timber": 4560,
+        "stone": 0,
+        "iron": 1060
+      },
+      "material4713": 4,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1053",
+      "name": "Âm Dương Kỵ",
+      "gate": {
+        "minCitadel": 29,
+        "barracksLevel": 29,
+        "achievement": {
+          "buzhouFloor": 5,
+          "previousClearRequired": true
+        },
+        "namedCity": null,
+        "rareMaterial": {
+          "id": "4713",
+          "qtyPerBatch": 4,
+          "batchSize": 20,
+          "provenance": "LOCAL candidate; shares D04 supply, no activation"
+        }
+      },
+      "batch": 20,
+      "batchPopulation": 100,
+      "batchTrainingSeconds": 3000,
+      "batchCost": {
+        "gold": 2800,
+        "food": 7700,
+        "timber": 2460,
+        "stone": 0,
+        "iron": 5260
+      },
+      "material4713": 4,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    },
+    {
+      "id": "1063",
+      "name": "Cấm Vệ Quân",
+      "gate": {
+        "minCitadel": 20,
+        "barracksLevel": 20,
+        "achievement": null,
+        "namedCity": {
+          "activeOwnedIds": [
+            "250002"
+          ]
+        },
+        "rareMaterial": null
+      },
+      "batch": 20,
+      "batchPopulation": 100,
+      "batchTrainingSeconds": 3000,
+      "batchCost": {
+        "gold": 2400,
+        "food": 6600,
+        "timber": 2100,
+        "stone": 0,
+        "iron": 4500
+      },
+      "material4713": 0,
+      "provenance": "D02 design costs and R3 retained local gates; 20-unit comparison for Cấm Vệ Quân only; no source prerequisite invented",
+      "activated": 0,
+      "status": "LOCAL_UNLOCK_DESIGN; gameplay entitlement must be proven by actual clear/ownership",
+      "order": "actual achievement/ownership AND local building/tech conditions AND population/resources AND reserved 4713 per batch where required; debit atomically; loss of title blocks new orders, completed units retained, active portion completed and unstarted refunded per D02"
+    }
+  ],
+  "holds": {
+    "legacyItems": [
+      {
+        "id": "3100",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3102",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3103",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3108",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3023",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3025",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3029",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3104",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3109",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3101",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3105",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3110",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3030",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3106",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3111",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3026",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3112",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3107",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3031",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2004",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2002",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2005",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2006",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2007",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2008",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2011",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2029",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "578",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "579",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "580",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1024",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1065",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1061",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1062",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1063",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1064",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1066",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1067",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1068",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2053",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2054",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2055",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2056",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3027",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1084",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1085",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1086",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1088",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1089",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1090",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1087",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1091",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1092",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1123",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1131",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1160",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1161",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1162",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3032",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "3033",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1176",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1177",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1195",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1196",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1197",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1199",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "2065",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1231",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1232",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1233",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1237",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1270",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1271",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1272",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1276",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1280",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1281",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1283",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1296",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1331",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1332",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1333",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1346",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1349",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9131",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9132",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9133",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9134",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1358",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1369",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1370",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1372",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1374",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1394",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1396",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1397",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9010",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9011",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9012",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9028",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9029",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9062",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9057",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9063",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9056",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9055",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9064",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9054",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9103",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9110",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9111",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9112",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9104",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9101",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9102",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9125",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9126",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1416",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1421",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "1422",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "5155",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "6019",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9145",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11056",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "9156",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10003",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10004",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10005",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10006",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10014",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10015",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10012",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10013",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10016",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10017",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10031",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10032",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10036",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10033",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10037",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10039",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "10038",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11001",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11002",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11003",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11004",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11005",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11006",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11007",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11008",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11009",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11010",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11031",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11034",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11032",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11036",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11037",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11038",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11052",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11053",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11060",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11054",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11055",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11061",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11083",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11085",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11082",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11084",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11091",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11086",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11088",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11087",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11090",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      },
+      {
+        "id": "11089",
+        "namespace": "legacy-mountain",
+        "sourceDisposition": "QUARANTINE_UNRESOLVED_KEEP_SOURCE_RECEIPT",
+        "designDisposition": "PRESERVE_QUARANTINED_RECEIPT; no semantic alias, currency, or reward activation",
+        "neededEvidence": "exact item semantic match and consumer; coordinate or name similarity insufficient"
+      }
+    ],
+    "legacyCities": [
+      {
+        "id": "legacy-city-502-502",
+        "sourceCoordinates": [
+          502,
+          502
+        ],
+        "guardRows": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "status": "HOLD no Mobile identity, no pin or reward",
+        "designDisposition": "retain legacy-only guard rows, no Mobile alias, no active pin or income"
+      },
+      {
+        "id": "legacy-city-503-503",
+        "sourceCoordinates": [
+          503,
+          503
+        ],
+        "guardRows": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "status": "HOLD no Mobile identity, no pin or reward",
+        "designDisposition": "retain legacy-only guard rows, no Mobile alias, no active pin or income"
+      }
+    ],
+    "additional": [
+      "CfgClass ambiguous selector and malformed rows: retain source; no new source claim",
+      "8757 unquantified chest; no activation",
+      "8906 unresolved Nghịch Thiên Thuật canonical identity; no cast until bound",
+      "Wandering hero source reward IDs unresolved; no charge or invented reward",
+      "Full D01–D04 effect consumers must be implemented and tested in gameplay; existing partial models not implementation authority",
+      "Buzhou gate interpretation and offline stamina/scout/raid odds are local defaults; verify actual game experience, not asserted original values"
+    ]
+  },
+  "acceptance": {
+    "mode": "design only; no 730-day or other simulation required",
+    "staticChecks": [
+      "retain all 90 owner decisions",
+      "all content IDs reference existing source or explicitly local design",
+      "all new numeric values distinguish provenance",
+      "no fake rewards, no arbitrary legacy alias, no gameplay implementation"
+    ],
+    "next": "D07 progression design may start after design handoff; later gameplay implementation and focused runtime verification, no merge main or Codex Cloud",
+    "notClaimed": "runtime PASS, source identity resolution, fully balanced economy, full D01–D04 integration"
+  },
+  "coverage": {
+    "owner": 90,
+    "terrain": 30,
+    "cities": 73,
+    "mountains": 624,
+    "floors": 8992,
+    "sourceFormations": 39670,
+    "localFormations": 1070,
+    "strongpoints": 27,
+    "fields": 5,
+    "bosses": 25,
+    "waves": 19,
+    "rare": 9,
+    "loot": 1120,
+    "heldItems": 174,
+    "heldCities": 2
+  }
+}
