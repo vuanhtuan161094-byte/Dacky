@@ -1,5 +1,5 @@
 {
-  "status": "R4_PARTIAL_VALIDATION_NOT_FINAL_PASS",
+  "status": "R4_PARTIAL_STATIC_VALIDATION_WITH_CYCLE_DISPOSITION_NOT_FINAL_PASS",
   "baseRef": "b99aefb576a30608d55f0cddc2cc394becb13ccc",
   "sourceFiles": [
     "qa/one-game/gameplay-ledger-p31.json",
@@ -2993,6 +2993,62 @@
         "id": "95001",
         "offerId": "d04-earned-95001",
         "rule": "suspend earned offer until functional consumer or explicit collectible opt-in; never spend unknowingly"
+      },
+      {
+        "id": "95822",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95828",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95827",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95829",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95830",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95825",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95826",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95823",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95824",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "95821",
+        "rule": "Retain R3 price and record but require corresponding realm tier/consumer unlock in addition to hero level; source chapter floors preserved; no purchase before functional realm consumer."
+      },
+      {
+        "id": "4915",
+        "rule": "Require eligible alliance or selected foreign-faction owned barracks consumer before purchase."
+      },
+      {
+        "id": "4805",
+        "rule": "Require eligible alliance or selected foreign-faction owned barracks consumer before purchase."
+      },
+      {
+        "id": "4806",
+        "rule": "Require eligible alliance or selected foreign-faction owned barracks consumer before purchase."
+      },
+      {
+        "id": "4807",
+        "rule": "Require eligible alliance or selected foreign-faction owned barracks consumer before purchase."
       }
     ],
     "serviceSalvageInvariant": "Return floor(successfully invested count/3) only; no gold refund; no uninvested grant; per exact instance and receipt. Does not prove total net economy.",
@@ -3002,7 +3058,56 @@
       "D02 cargo calibration",
       "D06/D07 exact event/realm tables",
       "D01 canonical passive",
-      "natural progression tests"
-    ]
+      "natural progression tests",
+      "Verify daily receipt voucher gate and actual player acquisition by content, and all other monetary loops."
+    ],
+    "cycleDisposition": {
+      "id": "event-doanngo-6039",
+      "classification": "BOUNDED_CONSUMPTIVE_CYCLE_NOT_SELF_SUSTAINING",
+      "proof": {
+        "input": {
+          "6036": 1,
+          "6037": 1,
+          "6043": 1,
+          "6044": 1
+        },
+        "outputChest": "6039",
+        "nested": {
+          "6041": 1,
+          "6042": 1
+        },
+        "nested6041": {
+          "mode": "RANDOM_ONE",
+          "draws": 1,
+          "outputs": [
+            "6036",
+            "6037"
+          ],
+          "quantity": 1
+        },
+        "netPerCompletedCycle": {
+          "6042": 1,
+          "6043": -1,
+          "6044": -1,
+          "combined6036And6037": -1
+        },
+        "upperBound": "min(initial6043, initial6044, max(0, initial6036+initial6037-1)); assumes no outside inputs and opens each nested chest once"
+      },
+      "policy": "Preserve source chest modes and R3 recipe; require four actual inputs; persist seed and consume chest exactly once; enforce no other exchange grants 6043/6044 from this cycle; no free reroll. No arbitrary odds changes."
+    },
+    "exchange95604": {
+      "input": "95604",
+      "output": "4704",
+      "quantity": 1,
+      "sourceSaleGold": 6000,
+      "offerVouchers": 95,
+      "netGoldPerVoucher": 63.1578947368421,
+      "policy": "One-way earned voucher to material to gold is not closed arbitrage; for the local offer keep source sale price unchanged but hold conversion/sale activation until D05 verifies full gold-to-voucher/quest dependency. Do not label unpriced input zero-value."
+    },
+    "repeatQuestPolicy": {
+      "issue": "Runtime fieldRank/mountainRank are historical max values, so daily claim can be triggered without new battle. Fresh rank 0 may satisfy rank 0 objective; 150/day login/timer rewards are simulated.",
+      "localDesign": "For new D04 earned market budget, award voucher entitlement once per actual qualifying UTC-day battle receipt for battle quests, each quest once daily; one battle receipt may satisfy only its exact rank or floor objective for voucher entitlement, no cumulative historical rank reuse. Login/timer vouchers excluded from conservative earned budget until independently authorized. Preserve existing saved balances; no destructive migration. No gameplay code.",
+      "scope": "new D04 design constraint; requires D07 quest integration, not a claim that runtime already enforces it"
+    }
   }
 }
