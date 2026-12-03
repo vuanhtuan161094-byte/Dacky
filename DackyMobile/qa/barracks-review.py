@@ -100,13 +100,23 @@ with sync_playwright() as pw:
         assert page.locator('.b15-family-list [data-army-unit]').count() == min(25, 5 if width >= 1600 else 4), name
         assert page.locator('.b15-family-list [data-army-unit][aria-pressed="true"]').count() == 1, name
         assert page.locator('.b9-stats span').count() >= 5, name
-        inspect = page.locator('.b9-inspect').bounding_box()
-        art = page.locator('.b14-detail-art').bounding_box()
-        assert art and art['height'] >= 110 and art['width'] >= 100, (name, 'collapsed art', art)
-        assert page.locator('.b14-detail-art img.b14-family-art').evaluate('(img) => img.complete && img.naturalWidth > 0'), name
-        for stat in page.locator('.b9-stats span').all():
-            box = stat.bounding_box()
-            assert box and box['y'] + box['height'] <= inspect['y'] + inspect['height'] + 1, (name, 'clipped stat', box, inspect)
+        # Read all geometry from one DOM snapshot. The live clock may replace
+        # the screen between separate Playwright bounding_box calls.
+        page.wait_for_function("""() => {
+          const a=document.querySelector('.b9-inspect'), b=a?.querySelector('.b14-detail-art');
+          const img=b?.querySelector('img.b14-family-art');
+          return !!a?.getClientRects().length && !!b?.getClientRects().length && img?.complete && img.naturalWidth>0;
+        }""")
+        geometry=page.evaluate("""() => {
+          const a=document.querySelector('.b9-inspect'), b=a?.querySelector('.b14-detail-art');
+          const rect=e=>e?e.getBoundingClientRect().toJSON():null;
+          return {inspect:rect(a),art:rect(b),stats:[...a.querySelectorAll('.b9-stats span')].map(rect)};
+        }""")
+        inspect,art=geometry['inspect'],geometry['art']
+        assert inspect and inspect['height']>0 and art and art['height'] >= 110 and art['width'] >= 100, (name, 'collapsed art', geometry)
+        assert len(geometry['stats'])>=5, (name, 'missing stats')
+        for box in geometry['stats']:
+            assert box and box['height']>0 and box['y'] + box['height'] <= inspect['y'] + inspect['height'] + 1, (name, 'clipped stat', box, inspect)
 
         locked = page.locator('.b15-family-list [data-army-unit][data-troop-locked="true"]')
         assert locked.count() > 0, (name, 'locked source units are not shown')
