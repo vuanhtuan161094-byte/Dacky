@@ -38,3 +38,11 @@ export function gemArmyMultiplier(effects,defenderEffects,attacker,defender,roun
  const critical=crit>0&&random()<Math.min(1,crit);if(critical)emit(null,'counterCrit');
  return (1+Math.min(1,proc))*(1+ratio)*(critical?1.5:1);
 }
+
+export function mountMarchBonus(hero,items,gearLookup){
+ const id=hero?.equipment?.mount,item=items.find(i=>i.id===id),row=gearLookup(item?.mobileSourceId);
+ if(!id||!row?.local?.mountMarchBasePct||(hero.combatDurability?.[id]??100)<=0||hero.level<row.sourceLevel)return 0;
+ const up=hero.gearEnhancements?.[id]||{},rank=Math.min(row.local.enhancementCap,Math.max(0,Number(up.rank)||0)),stars=Math.min(row.local.starCap,Math.max(0,Number(up.stars)||0));
+ const gem=gemEffects(hero,items).filter(e=>e.itemId===id&&e.target==='mount_march_bonus').reduce((m,e)=>Math.max(m,e.value/100),0);
+ return row.local.mountMarchBasePct/100*(1+.02*rank+.03*stars)*(1+gem);
+}

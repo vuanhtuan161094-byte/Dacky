@@ -290,6 +290,7 @@ test('source growth gifts preserve hero restrictions, add allocatable potential 
   let allocated=gifted;for(let i=0;i<points;i++)allocated=doAction(allocated,{type:'allocatePotential',heroId:definition.id,stat:'physical'},now+2+i);
   assert.equal(allocated.heroes[0].potential.physical,points);assert.equal(allocated.heroes[0].potential.attack,80);
   assert.ok(combat.commander(allocated.heroes[0],allocated).commandAttack>combat.commander(gifted.heroes[0],gifted).commandAttack,'gifted potential affects the combat profile after allocation');
+  allocated=doAction(allocated,{type:'allocatePotential',heroId:definition.id,stat:'physical',count:100000},now+8);
   assert.throws(()=>doAction(allocated,{type:'allocatePotential',heroId:definition.id,stat:'physical'},now+9),/Hết điểm tiềm năng/);
   const reloaded=migrateSave(JSON.parse(JSON.stringify(gifted)),now+2);
   assert.deepEqual(reloaded.heroes[0].mobilePotentialBonuses,gifted.heroes[0].mobilePotentialBonuses);
@@ -297,7 +298,7 @@ test('source growth gifts preserve hero restrictions, add allocatable potential 
 
 test('verified Mobile star stones are consumed in their source tier and stars raise equipment combat value',()=>{
   const state=createNewGame('Triều Ca',now),hero=state.heroes[0],weapon=ITEMS.find(row=>row.type==='vũ khí'&&row.mobileSourceId),stone=sourceItem('95601');
-  assert.ok(weapon&&stone);state.levels.foundry=1;hero.equipment={...hero.equipment,weapon:weapon.id};state.items.push(stone.id);
+  assert.ok(weapon&&stone);state.levels.foundry=1;hero.level=150;hero.equipment={...hero.equipment,weapon:weapon.id};hero.gearEnhancements={[weapon.id]:{rank:5,stars:0,gems:[]}};state.resources.gold=100000;state.items.push(stone.id);
   const combat=createProductCombat({storageCapacity}),node=WORLD_NODES.find(row=>row.kind==='Dã địa'),troop=TROOPS.find(row=>row.mobileSourceId),baseline=heroPower(hero,state),beforeAttack=combat.marchInput(state,{nodeId:node.id,troops:{[troop.id]:10},startAt:now,seed:47}).input.sides[0].commandAttack,quote=quoteGearStar(state,hero.id,weapon.id);
   assert.equal(quote.stoneSourceId,'95601');assert.equal(quote.available,true);
   const starred=doAction(state,{type:'starUpGear',heroId:hero.id,itemId:weapon.id},now);
@@ -310,16 +311,14 @@ test('verified Mobile star stones are consumed in their source tier and stars ra
   assert.equal(migrated.heroes[0].gearEnhancements[weapon.id].stars,1);
 });
 
-test('artifact and mount star-up use their dedicated source stones and affect equipped battle profiles',()=>{
-  const combat=createProductCombat({storageCapacity}),artifact=sourceItem('95901'),artifactStone=sourceItem('95604'),horse=sourceItem('7513'),horseStone=sourceItem('95605');
-  assert.ok(artifact&&artifactStone&&horse&&horseStone);
-  const state=createNewGame('Triều Ca',now),definition=HEROES.find(row=>row.mobileSourceId==='ba-trung'),hero={...structuredClone(state.heroes[0]),id:definition.id,level:150,equipment:{weapon:null,armor:null,artifact:artifact.id,mount:horse.id},gearEnhancements:{[artifact.id]:{stars:0,rank:0,gems:[]},[horse.id]:{stars:0,rank:0,gems:[]}}};
-  state.heroes=[hero];hero.assigned=true;state.levels.foundry=1;state.items.push(artifactStone.id,horseStone.id);
-  const before=combat.commander(hero,state).commandAttack,artifactQuote=quoteGearStar(state,hero.id,artifact.id),horseQuote=quoteGearStar(state,hero.id,horse.id);
-  assert.equal(artifactQuote.stoneSourceId,'95604');assert.equal(horseQuote.stoneSourceId,'95605');
-  const first=doAction(state,{type:'starUpGear',heroId:hero.id,itemId:artifact.id},now),second=doAction(first,{type:'starUpGear',heroId:hero.id,itemId:horse.id},now+1);
-  assert.ok(!second.items.includes(artifactStone.id)&&!second.items.includes(horseStone.id));
-  assert.ok(combat.commander(second.heroes[0],second).commandAttack>before,'artifact stars feed an explicitly simulated command-stat bridge');
+test('D04 artifacts cannot star-up; mount star-up changes movement only',()=>{
+ const artifact=sourceItem('95901'),artifactStone=sourceItem('95604'),horse=sourceItem('7513'),horseStone=sourceItem('95605');
+ const state=createNewGame('Triều Ca',now),hero=state.heroes[0];hero.level=150;hero.equipment={weapon:null,armor:null,artifact:artifact.id,mount:horse.id};hero.gearEnhancements={[horse.id]:{rank:5,stars:0,gems:[]}};state.levels.foundry=1;state.resources.gold=100000;state.items.push(artifactStone.id,horseStone.id);
+ const combat=createProductCombat({storageCapacity}),before=combat.commander(hero,state).commandAttack;
+ assert.equal(quoteGearStar(state,hero.id,artifact.id).available,false);assert.throws(()=>doAction(state,{type:'starUpGear',heroId:hero.id,itemId:artifact.id},now));
+ assert.equal(quoteGearStar(state,hero.id,horse.id).stoneSourceId,'95605');
+ const next=doAction(state,{type:'starUpGear',heroId:hero.id,itemId:horse.id},now);assert.equal(next.heroes[0].gearEnhancements[horse.id].stars,1);assert.ok(next.items.includes(artifactStone.id));assert.ok(!next.items.includes(horseStone.id));assert.equal(combat.commander(next.heroes[0],next).commandAttack,before);
+ const node=WORLD_NODES.find(n=>n.kind==='Dã địa'),plain=doAction(state,{type:'march',nodeId:node.id,count:1},now),fast=doAction(next,{type:'march',nodeId:node.id,count:1},now);assert.ok(fast.queues.march.finishAt<plain.queues.march.finishAt);
 });
 
 test('outpost battle seals are prepared once, affect the real battle input, and settle into the report',()=>{

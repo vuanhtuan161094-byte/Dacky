@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, doAction, migrateSave } from '../src/engine.js';
+import { createNewGame, doAction, migrateSave, quoteGearEnhancement } from '../src/engine.js';
 import { ITEMS } from '../src/catalog.js';
 import { gearProtectionRule, itemUseRule } from '../src/gameplay-p15.js';
 
@@ -48,16 +48,14 @@ test('the Heaven Secret Sigil guarantees a socket and the Reverse Sigil preserve
   assert.equal(migrateSave(JSON.parse(JSON.stringify(guarded)),now+1).items.includes(gem.id),true);
 });
 
-test('refinement safeguards downgrade or retain high-rank equipment; unprotected high-rank failure destroys it',()=>{
-  const guard=sourceItem('4710'),rebirth=sourceItem('4711'),name='refine-fail',suffix=`hero-01|${equipment.id}|2`,seed=seedForFailure(name,'enhanceGear',suffix,.05);
-  const low=gearState({name,rank:2,items:[guard.id],seed}),downgraded=doAction(low,{type:'enhanceGear',heroId:low.heroes[0].id,itemId:equipment.id,protectionItemId:guard.id},now);
-  assert.equal(downgraded.heroes[0].gearEnhancements[equipment.id].rank,1);assert.ok(!downgraded.items.includes(guard.id));
-  const highName='high-refine-fail',highSuffix=`hero-01|${equipment.id}|8`,highSeed=seedForFailure(highName,'enhanceGear',highSuffix,.05),high=gearState({name:highName,rank:8,items:[rebirth.id],seed:highSeed});
-  const retained=doAction(high,{type:'enhanceGear',heroId:high.heroes[0].id,itemId:equipment.id,protectionItemId:rebirth.id},now);
-  assert.equal(retained.heroes[0].equipment.weapon,equipment.id);assert.equal(retained.heroes[0].gearEnhancements[equipment.id].rank,7);assert.ok(!retained.items.includes(rebirth.id));
-  const exposed=gearState({name:highName,rank:8,seed:highSeed}),broken=doAction(exposed,{type:'enhanceGear',heroId:exposed.heroes[0].id,itemId:equipment.id},now);
-  assert.equal(broken.heroes[0].equipment.weapon,null);assert.equal(broken.heroes[0].gearEnhancements[equipment.id],undefined);
-  const invalid=gearState({rank:2,items:[rebirth.id]});assert.throws(()=>doAction(invalid,{type:'enhanceGear',heroId:invalid.heroes[0].id,itemId:equipment.id,protectionItemId:rebirth.id},now),/điều kiện/);assert.ok(invalid.items.includes(rebirth.id));
+test('D04 enhancement preserves equipment, consumes each attempt and guarantees target level',()=>{
+ const name='high-refine-fail',rank=8,seed=seedForFailure(name,'enhanceGear',`hero-01|${equipment.id}|${rank}`,.2),s=gearState({name,rank,seed});s.levels.foundry=5;
+ const h=s.heroes[0],q=quoteGearEnhancement(s,h.id,equipment.id);assert.equal(q.failureChance,.19999999999999996);s.items.push(...Array(q.material.count).fill(q.material.id));
+ const failed=doAction(s,{type:'enhanceGear',heroId:h.id,itemId:equipment.id},now);
+ assert.equal(failed.heroes[0].equipment.weapon,equipment.id);assert.equal(failed.heroes[0].gearEnhancements[equipment.id].rank,rank);assert.equal(failed.heroes[0].gearEnhancements[equipment.id].pity[rank+1],1);assert.equal(failed.items.filter(id=>id===q.material.id).length,0);
+ failed.heroes[0].gearEnhancements[equipment.id].pity[rank+1]=q.guarantee-1;failed.items.push(...Array(q.material.count).fill(q.material.id));
+ assert.equal(quoteGearEnhancement(failed,h.id,equipment.id).failureChance,0);
+ const won=doAction(failed,{type:'enhanceGear',heroId:h.id,itemId:equipment.id},now+1);assert.equal(won.heroes[0].gearEnhancements[equipment.id].rank,rank+1);assert.equal(won.heroes[0].gearEnhancements[equipment.id].pity[rank+1],undefined);
 });
 
 test('save migration retains the expanded simulated enhancement ladder',()=>{

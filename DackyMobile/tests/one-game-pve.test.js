@@ -41,7 +41,7 @@ test('Bất Chu source doors settle through the army engine and persist their on
   const sent=doAction(state,{type:'march',nodeId:'buzhou:1',troops:{[troopId]:100_000}},start);
   state=advance(migrateSave(JSON.parse(JSON.stringify(sent)),start),sent.queues.march.finishAt+1).state;
   assert.equal(state.stats.battles,1);assert.equal(state.world.buzhouFloor,1);assert.equal(state.world.pveWins['buzhou:1'],true);
-  assert.equal(state.army[troopId]+state.wounded[troopId]+state.reports[0].dead[troopId],100_000);
+  assert.equal(state.queues.march.phase,'RETURNING');state=advance(state,state.queues.march.finishAt).state;assert.equal((state.army[troopId]||0)+(state.wounded[troopId]||0)+(state.reports[0].dead[troopId]||0),100_000);
   assert.equal(advance(state,sent.queues.march.finishAt+2).state.stats.battles,1);
 });
 
@@ -49,40 +49,38 @@ test('Bất Chu doors 4–5 retain source roster counts and expose multi-sortie 
   const state=createNewGame('Vây Bất Chu',start),door4=getEndgameBattles().find(row=>row.id==='buzhou:4'),door5=getEndgameBattles().find(row=>row.id==='buzhou:5'),troopId=Object.keys(state.army)[0];
   state.world.storyStage=24;state.world.pveWins={'buzhou:1':true,'buzhou:2':true,'buzhou:3':true};state.world.buzhouFloor=3;state.army[troopId]=25_000;
   const progress=pveAssaultProgress(state,door4,100_000);
-  assert.equal(progress.total,3_450_000);assert.equal(progress.remaining,3_450_000);assert.equal(progress.sortieSize,25_000);assert.equal(progress.sortiesRemaining,138);
-  assert.equal(progress.wave.reduce((sum,row)=>sum+row.count,0),25_000);assert.equal(pveLock(state,door4,8),'');
+  assert.equal(progress.total,3_450_000);assert.equal(progress.remaining,3_450_000);assert.equal(progress.sortieSize,675_000);assert.equal(progress.sortiesRemaining,7);
+  assert.equal(progress.wave.reduce((sum,row)=>sum+row.count,0),675_000);assert.equal(pveLock(state,door4,8),'');
   state.world.pveWins['buzhou:4']=true;assert.match(pveLock(state,door5,8),/Cần ít nhất 100\.000 quân/);state.army[troopId]=100_000;
   assert.equal(pveAssaultProgress(state,door5,300_000).total,10_700_000);assert.equal(pveLock(state,door5,8),'');
-  assert.equal(door4.enemy.formation.reduce((sum,row)=>sum+row.count,0),3_450_000);assert.equal(door5.enemy.formation.reduce((sum,row)=>sum+row.count,0),10_700_000);
+  assert.equal(door4.enemy.formation.reduce((sum,row)=>sum+row.count,0),675_000);assert.equal(door5.enemy.formation.reduce((sum,row)=>sum+row.count,0),1_400_000);
 });
 
 test('Bất Chu siege entry thresholds do not block a resumed, source-sized assault',()=>{
   const state=createNewGame('Tập hợp Bất Chu',start),door4=getEndgameBattles().find(row=>row.id==='buzhou:4'),door5=getEndgameBattles().find(row=>row.id==='buzhou:5'),troopId=Object.keys(state.army)[0];
   state.world.storyStage=24;state.world.pveWins={'buzhou:1':true,'buzhou:2':true,'buzhou:3':true};state.world.buzhouFloor=3;
   state.army[troopId]=24_999;assert.match(pveLock(state,door4,8),/Cần ít nhất 25\.000 quân/);
-  const source4=door4.enemy.formation.reduce((out,row)=>{out[row.unitId]=(out[row.unitId]||0)+row.count;return out;},{}),damaged4={...source4};
-  damaged4[Object.keys(damaged4)[0]]-=1;state.gameplay.endgameAssaults={'buzhou:4':{total:3_450_000,remaining:damaged4}};
-  assert.equal(pveAssaultProgress(state,door4).cleared,1);assert.equal(pveLock(state,door4,8),'');
+  state.gameplay.endgameAssaults={'buzhou:4':{total:3_450_000,remaining:{}}};
+  assert.equal(pveAssaultProgress(state,door4).cleared,0);assert.match(pveLock(state,door4,8),/legacy/);
+  delete state.gameplay.endgameAssaults;state.d08Runtime.buzhouWaves={'buzhou:4':1};
+  assert.equal(pveAssaultProgress(state,door4).cleared,675000);assert.equal(pveLock(state,door4,8),'');
   const resumed=doAction(state,{type:'march',nodeId:'buzhou:4',troops:{[troopId]:24_999}},start);
-  assert.equal(resumed.queues.march.nodeId,'buzhou:4');assert.equal(Object.values(resumed.queues.march.pveAssault.wave).reduce((sum,count)=>sum+count,0),24_999);
+  assert.equal(resumed.queues.march.pveAssault.waveIndex,1);assert.equal(resumed.queues.march.pveAssault.formation.reduce((n,r)=>n+r.count,0),500000);
   state.world.pveWins['buzhou:4']=true;state.world.buzhouFloor=4;state.army[troopId]=99_999;assert.match(pveLock(state,door5,8),/Cần ít nhất 100\.000 quân/);
-  const source5=door5.enemy.formation.reduce((out,row)=>{out[row.unitId]=(out[row.unitId]||0)+row.count;return out;},{}),damaged5={...source5};
-  damaged5[Object.keys(damaged5)[0]]-=1;state.gameplay.endgameAssaults['buzhou:5']={total:10_700_000,remaining:damaged5};
-  assert.equal(pveAssaultProgress(state,door5).cleared,1);assert.equal(pveLock(state,door5,8),'');
+  state.d08Runtime.buzhouWaves['buzhou:5']=1;assert.equal(pveAssaultProgress(state,door5).cleared,1400000);assert.equal(pveLock(state,door5,8),'');
 });
 
 test('Bất Chu door 4 resolves a real source-sized wave, clamps edited save progress and defers full-clear rewards',()=>{
   let state=createNewGame('Vây Cửa Tư',start);state.world.storyStage=24;state.world.buzhouFloor=3;state.world.pveWins={'buzhou:1':true,'buzhou:2':true,'buzhou:3':true};state.army['troop-14']=100_000;
-  state.gameplay={endgameAssaults:{'buzhou:4':{total:1,remaining:{'legacy-npc-1000':0,'legacy-npc-999999':0}}}};
+  const door=getEndgameBattles().find(n=>n.id==='buzhou:4');state.d08Runtime.buzhouWaves={'buzhou:4':-10};
+  assert.equal(pveAssaultProgress(state,door).waveIndex,0);state.d08Runtime.buzhouWaves['buzhou:4']=0;
   const itemsBefore=[...state.items];
   const queued=doAction(state,{type:'march',nodeId:'buzhou:4',troops:{'troop-14':100_000}},start);
-  assert.equal(queued.queues.march.pveAssault.total,3_450_000);
-  assert.equal(Object.values(queued.queues.march.pveAssault.remainingBefore).reduce((sum,count)=>sum+count,0),3_450_000);
-  assert.equal(queued.queues.march.pveAssault.total,3_450_000);assert.equal(Object.values(queued.queues.march.pveAssault.wave).reduce((sum,count)=>sum+count,0),100_000);
+  const assault=queued.queues.march.pveAssault;assert.equal(assault.waveIndex,0);assert.equal(assault.waveCount,7);assert.equal(assault.formation.reduce((n,r)=>n+r.count,0),675000);
   state=advance(migrateSave(JSON.parse(JSON.stringify(queued)),start),queued.queues.march.finishAt+1).state;
-  assert.equal(state.reports[0].victory,true);assert.equal(state.reports[0].assault.evidence,'SIMULATED_MULTI_SORTIE_SOURCE_ROSTER');assert.equal(state.reports[0].assault.cleared,100_000);assert.equal(state.reports[0].assault.remaining,3_350_000);
-  assert.equal(state.world.pveWins['buzhou:4'],undefined);assert.equal(state.world.buzhouFloor,3);assert.deepEqual(state.reports[0].loot,{});assert.deepEqual(state.items,itemsBefore);assert.equal(state.combatReceipts.length,1);
-  state=advance(state,queued.queues.march.finishAt+2).state;assert.equal(state.combatReceipts.length,1);assert.equal(state.reports[0].assault.remaining,3_350_000);
+  const report=state.reports[0];assert.equal(report.assault.evidence,'D06_EXACT_WAVE_PARTITION');assert.equal(report.assault.clearedWaves,report.victory?1:0);
+  assert.equal(state.world.pveWins['buzhou:4'],undefined);assert.equal(state.world.buzhouFloor,3);assert.deepEqual(report.loot,{});assert.deepEqual(state.items,itemsBefore);assert.equal(state.combatReceipts.length,1);
+  state=advance(state,state.queues.march.finishAt).state;assert.equal(state.combatReceipts.length,1);assert.equal(state.d08Runtime.buzhouWaves['buzhou:4'],report.victory?1:0);
 });
 
 test('Tiên Sơn loot rules drive deterministic source-linked drops and daily farming',()=>{
@@ -120,7 +118,7 @@ test('normal march owns settlement after reload and conserves the sent army', ()
   const battle = settled.reports[0];
   assert.ok(battle.victory);
   assert.ok(battle.events.length > 0);
-  assert.equal((settled.army[troopId] || 0) + (battle.wounded[troopId] || 0) + (battle.dead[troopId] || 0), count);
+  assert.equal((settled.queues.march.returnPayload.remaining[troopId] || 0) + (battle.wounded[troopId] || 0) + (battle.dead[troopId] || 0), count);
   assert.equal(settled.combatReceipts.length, 1);
   assert.equal(advance(settled, finish + 1000).state.stats.battles, 1);
 });
@@ -137,6 +135,6 @@ test('daily reward is limited by day across repeated save imports', () => {
 test('V5 Bất Chu readiness includes assigned fixed troops, excludes idle owned squads and preserves source roster',()=>{
  const s=createNewGame('V5 readiness',start),door=getEndgameBattles().find(row=>row.id==='buzhou:4'),id=Object.keys(s.army)[0];
  s.world.pveWins={'buzhou:3':true};s.army={[id]:10000};s.heroes[0].assigned=true;s.heroes[0].sourceSquad={[id]:15000};
- assert.equal(pveLock(s,door,8),'');assert.equal(pveAssaultProgress(s,door,100000).sortieSize,25000);assert.equal(pveAssaultProgress(s,door).total,3450000);
- s.heroes[0].assigned=false;assert.match(pveLock(s,door,8),/10\.000/);assert.equal(pveAssaultProgress(s,door,100000).sortieSize,10000);
+ assert.equal(pveLock(s,door,8),'');assert.equal(pveAssaultProgress(s,door,100000).sortieSize,675000);assert.equal(pveAssaultProgress(s,door).total,3450000);
+ s.heroes[0].assigned=false;assert.match(pveLock(s,door,8),/10\.000/);assert.equal(pveAssaultProgress(s,door,100000).sortieSize,675000);
 });

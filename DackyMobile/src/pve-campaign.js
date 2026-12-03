@@ -124,7 +124,7 @@ function proportionalWave(remaining,budget){
 // two source formations multi-sortie sieges instead of truncating their rosters.
 export function pveAssaultProgress(state,node,maxForce=0){
  if(!node?.buzhouFloor)return null;
- const rows=D06_BUZHOU_WAVES.filter(w=>w.floor===node.buzhouFloor),index=Math.min(rows.length,Math.max(0,Number(state.d08Runtime?.buzhouWaves?.[node.id]||0))),sum=w=>w.defenders.reduce((n,x)=>n+x.n,0);
+ const rows=D06_BUZHOU_WAVES.filter(w=>w.floor===node.buzhouFloor),index=Math.min(rows.length,Math.max(0,Math.floor(Number(state.d08Runtime?.buzhouWaves?.[node.id])||0))),sum=w=>w.defenders.reduce((n,x)=>n+x.n,0);
  const total=rows.reduce((n,w)=>n+sum(w),0),cleared=rows.slice(0,index).reduce((n,w)=>n+sum(w),0),current=d06BuzhouWave(node.buzhouFloor,index);
  const wave=current?Object.entries(formationCounts(current.formation)).map(([unitId,count])=>({unitId,count})):[];
  return {nodeId:node.id,total,cleared,remaining:total-cleared,sortiesRemaining:rows.length-index,sortieSize:wave.reduce((n,x)=>n+x.count,0),wave,remainingByTroop:formationCounts(rows.slice(index).flatMap(w=>w.defenders.map(x=>({unitId:legacyId(x.id),count:x.n})))),waveIndex:index,waveCount:rows.length,formation:current?.formation||[]};

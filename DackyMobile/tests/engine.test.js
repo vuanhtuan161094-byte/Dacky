@@ -990,7 +990,7 @@ test('Mobile Bảo rương without a source drop table grants a deterministic lo
 
 test('gear enhancement and gem sockets consume resources/items and change combat rating',()=>{
   const now=1_800_000_000_000;let state=createProductionGame('Tây Kỳ',now);const hero=state.heroes[0],gear=ITEMS.find(item=>item.mobileSourceId&&item.type==='vũ khí'),gem=ITEMS.find(item=>item.mobileGroup==='Châu báu');
-  assert.ok(gear&&gem);hero.equipment.weapon=gear.id;hero.gearEnhancements={};state.levels.foundry=1;state.resources={...state.resources,gold:100000,iron:100000,stone:100000};state.items.push(gem.id);
+  assert.ok(gear&&gem);hero.equipment.weapon=gear.id;hero.gearEnhancements={};state.levels.foundry=1;state.resources={...state.resources,gold:100000,iron:100000,stone:100000};state.items.push(gem.id);hero.level=150;const material=quoteGearEnhancement(state,hero.id,gear.id).material;state.items.push(...Array(material.count).fill(material.id));
   const before=heroPower(hero,state);assert.ok(quoteGearEnhancement(state,hero.id,gear.id)?.available);state=doAction(state,{type:'enhanceGear',heroId:hero.id,itemId:gear.id},now+1);
   assert.equal(state.heroes[0].gearEnhancements[gear.id].rank,1);assert.ok(heroPower(state.heroes[0],state)>before);
   assert.ok(quoteGearGemSocket(state,hero.id,gear.id,gem.id)?.available);state=doAction(state,{type:'socketGearGem',heroId:hero.id,itemId:gear.id,gemId:gem.id},now+2);
