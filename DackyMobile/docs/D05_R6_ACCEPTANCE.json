@@ -1,0 +1,1225 @@
+{
+  "status": "D05_R6_CONDITIONAL_DESIGN_BASELINE_READY_NOT_UNCONDITIONAL_FINAL_PASS",
+  "baseline": "aba0918cb6edc0696ce03efd889b9e1c91e99000",
+  "evidenceHead": "d7d9c10142318deb87bcdd40187b020b01cf051e",
+  "scope": "Design-only. Preserve R5 passing evidence, locked source/owner decisions and gameplay. No D06 activation, no main merge.",
+  "checks": {
+    "R5ScenariosRetained": 30,
+    "R5CheckpointsRetained": 120,
+    "R6ScenarioRuns": 12,
+    "R6Checkpoints": 57,
+    "R6Failures": [],
+    "allFoodShortZero": true,
+    "allNoXu": true,
+    "all27BuildingTypesInAnnualModel": 27,
+    "buildingLevels": 810,
+    "remainingBuildingFixtures": 180,
+    "troopRoster": 25,
+    "remainingTroopQuoteFixtures": 21,
+    "additionalTroopConditionalSourceGates": 12,
+    "rareTroopHolds": [
+      "1051",
+      "1050",
+      "1052",
+      "1053",
+      "1063",
+      "1041",
+      "1040",
+      "1042",
+      "1043"
+    ],
+    "consumerRows": 2036,
+    "restoredConsumerLinks": 648,
+    "artifactNodesQuoted": 906,
+    "artifactHeldNodes": 6,
+    "recipeFixtures": 24,
+    "consumerHolds": 19,
+    "isolatedAssertions": 10669,
+    "isolatedFailures": [],
+    "chestsQuantified": 25,
+    "chestCount": 26,
+    "chestUnknown": [
+      "8757"
+    ],
+    "actualLootCredited": 0
+  },
+  "summary": [
+    {
+      "selection": "r6",
+      "profile": "daily",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "forgePct": 100,
+      "forgeGold": 46649300,
+      "remaining4713": 0,
+      "chest6281": 185,
+      "fromChest": 9250,
+      "sideStock": {
+        "4604": 370,
+        "4620": 370,
+        "6300": 370
+      },
+      "voucherEarn": 272375,
+      "voucherSpent": 51045,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95902": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95904": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95905": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00002145487815141678,
+        "populationResidual": 1.0477378964424133e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "r6",
+      "profile": "regular",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "forgePct": 61.2,
+      "forgeGold": 25514960,
+      "remaining4713": 6301,
+      "chest6281": 92,
+      "fromChest": 4600,
+      "sideStock": {
+        "4604": 184,
+        "4620": 184,
+        "6300": 184
+      },
+      "voucherEarn": 193710,
+      "voucherSpent": 26193,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95905": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000011906027793884277,
+        "populationResidual": 2.2118911147117615e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "r6",
+      "profile": "limited",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 26,
+      "cities": 5,
+      "army": 36848,
+      "forgePct": 12.3,
+      "forgeGold": 3413750,
+      "remaining4713": 12946,
+      "chest6281": 8,
+      "fromChest": 400,
+      "sideStock": {
+        "4604": 16,
+        "4620": 16,
+        "6300": 16
+      },
+      "voucherEarn": 58250,
+      "voucherSpent": 2718,
+      "artifactVouchers": 890,
+      "artifact": {
+        "95901": {
+          "mastery": 118,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 118,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 117,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 93
+        },
+        "95905": {
+          "mastery": 114,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 100
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 4.861503839492798e-7,
+        "populationResidual": 2.837623469531536e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "r6Budget40",
+      "profile": "daily",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "forgePct": 100,
+      "forgeGold": 46649300,
+      "remaining4713": 0,
+      "chest6281": 185,
+      "fromChest": 9250,
+      "sideStock": {
+        "4604": 370,
+        "4620": 370,
+        "6300": 370
+      },
+      "voucherEarn": 272375,
+      "voucherSpent": 51045,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95902": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95904": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95905": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00002145487815141678,
+        "populationResidual": 1.0477378964424133e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "r6Budget40",
+      "profile": "regular",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "forgePct": 61.2,
+      "forgeGold": 25514960,
+      "remaining4713": 6301,
+      "chest6281": 92,
+      "fromChest": 4600,
+      "sideStock": {
+        "4604": 184,
+        "4620": 184,
+        "6300": 184
+      },
+      "voucherEarn": 193710,
+      "voucherSpent": 26193,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95905": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000011906027793884277,
+        "populationResidual": 2.2118911147117615e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "r6Budget40",
+      "profile": "limited",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 26,
+      "cities": 5,
+      "army": 36848,
+      "forgePct": 12.3,
+      "forgeGold": 3413750,
+      "remaining4713": 12946,
+      "chest6281": 8,
+      "fromChest": 400,
+      "sideStock": {
+        "4604": 16,
+        "4620": 16,
+        "6300": 16
+      },
+      "voucherEarn": 58250,
+      "voucherSpent": 2718,
+      "artifactVouchers": 890,
+      "artifact": {
+        "95901": {
+          "mastery": 118,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 118,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 117,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 93
+        },
+        "95905": {
+          "mastery": 114,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 100
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 4.861503839492798e-7,
+        "populationResidual": 2.837623469531536e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "priority",
+      "profile": "daily",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "forgePct": 100,
+      "forgeGold": 46649300,
+      "remaining4713": 0,
+      "chest6281": 185,
+      "fromChest": 9250,
+      "sideStock": {
+        "4604": 370,
+        "4620": 370,
+        "6300": 370
+      },
+      "voucherEarn": 272375,
+      "voucherSpent": 51045,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95902": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95904": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95905": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00002145487815141678,
+        "populationResidual": 1.0477378964424133e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "priority",
+      "profile": "regular",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "forgePct": 61.2,
+      "forgeGold": 25514960,
+      "remaining4713": 6301,
+      "chest6281": 92,
+      "fromChest": 4600,
+      "sideStock": {
+        "4604": 184,
+        "4620": 184,
+        "6300": 184
+      },
+      "voucherEarn": 193710,
+      "voucherSpent": 26193,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95905": {
+          "mastery": 196,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000011906027793884277,
+        "populationResidual": 2.2118911147117615e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "priority",
+      "profile": "limited",
+      "horizon": 365,
+      "checkpoints": 4,
+      "capital": 26,
+      "cities": 5,
+      "army": 36848,
+      "forgePct": 12.3,
+      "forgeGold": 3413750,
+      "remaining4713": 12946,
+      "chest6281": 8,
+      "fromChest": 400,
+      "sideStock": {
+        "4604": 16,
+        "4620": 16,
+        "6300": 16
+      },
+      "voucherEarn": 58250,
+      "voucherSpent": 2718,
+      "artifactVouchers": 890,
+      "artifact": {
+        "95901": {
+          "mastery": 118,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 118,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 117,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 93
+        },
+        "95905": {
+          "mastery": 114,
+          "tier": 2,
+          "branch": "insight",
+          "purchaseDay": 100
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 4.861503839492798e-7,
+        "populationResidual": 2.837623469531536e-10,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "long:daily",
+      "profile": "daily",
+      "horizon": 730,
+      "checkpoints": 7,
+      "capital": 30,
+      "cities": 6,
+      "army": 60000,
+      "forgePct": 100,
+      "forgeGold": 46649300,
+      "remaining4713": 0,
+      "chest6281": 185,
+      "fromChest": 9250,
+      "sideStock": {
+        "4604": 370,
+        "4620": 370,
+        "6300": 370
+      },
+      "voucherEarn": 686650,
+      "voucherSpent": 51045,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 640,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95902": {
+          "mastery": 640,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95904": {
+          "mastery": 640,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        },
+        "95905": {
+          "mastery": 640,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 91
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00002145487815141678,
+        "populationResidual": 5.704350769519806e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "long:regular",
+      "profile": "regular",
+      "horizon": 730,
+      "checkpoints": 7,
+      "capital": 30,
+      "cities": 6,
+      "army": 59981,
+      "forgePct": 100,
+      "forgeGold": 46485160,
+      "remaining4713": 0,
+      "chest6281": 180,
+      "fromChest": 9000,
+      "sideStock": {
+        "4604": 360,
+        "4620": 360,
+        "6300": 360
+      },
+      "voucherEarn": 489945,
+      "voucherSpent": 50703,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 457,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 457,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 457,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95905": {
+          "mastery": 457,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000020503997802734375,
+        "populationResidual": 2.7939677238464355e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "selection": "long:limited",
+      "profile": "limited",
+      "horizon": 730,
+      "checkpoints": 7,
+      "capital": 30,
+      "cities": 6,
+      "army": 59948,
+      "forgePct": 78.1,
+      "forgeGold": 34572470,
+      "remaining4713": 3633,
+      "chest6281": 130,
+      "fromChest": 6500,
+      "sideStock": {
+        "4604": 260,
+        "4620": 260,
+        "6300": 260
+      },
+      "voucherEarn": 147390,
+      "voucherSpent": 36774,
+      "artifactVouchers": 1520,
+      "artifact": {
+        "95901": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95902": {
+          "mastery": 275,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 92
+        },
+        "95904": {
+          "mastery": 274,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 93
+        },
+        "95905": {
+          "mastery": 271,
+          "tier": 3,
+          "branch": "insight",
+          "purchaseDay": 100
+        }
+      },
+      "xuSpend": 0,
+      "foodShort": 0,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000017058104276657104,
+        "populationResidual": 2.561137080192566e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    }
+  ],
+  "post365": [
+    {
+      "profile": "daily",
+      "fromDay": 365,
+      "toDay": 730,
+      "capital": 30,
+      "army": 60000,
+      "forgePct": 100,
+      "remainingExpected4713": 0,
+      "remainingExpectedForgeGold": 0,
+      "goldIssued": 1880567,
+      "tradeGold": 467464,
+      "goldSpent": 2348031,
+      "year2Ledger": {
+        "initial": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "production": {
+          "food": 12634715,
+          "timber": 602462,
+          "stone": 56597,
+          "iron": 401025,
+          "gold": 1880567
+        },
+        "overflow": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "build": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "research": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "train": {
+          "food": 410545,
+          "timber": 311585,
+          "stone": 0,
+          "iron": 276870,
+          "gold": 148780
+        },
+        "salary": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1852740
+        },
+        "upkeep": {
+          "food": 11007478,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "gear": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 266400
+        },
+        "tradeIn": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 467464
+        },
+        "tradeOut": {
+          "food": 1036957,
+          "timber": 163824,
+          "stone": 28205,
+          "iron": 6300,
+          "gold": 0
+        },
+        "transportCost": {
+          "food": 2920,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "treatment": {
+          "food": 176817,
+          "timber": 127053,
+          "stone": 0,
+          "iron": 117855,
+          "gold": 65759
+        },
+        "repair": {
+          "food": 0,
+          "timber": 0,
+          "stone": 28392,
+          "iron": 0,
+          "gold": 14352
+        }
+      },
+      "goldIdlePotential": 1461540798,
+      "closingGold": 6303377,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.00002145487815141678,
+        "populationResidual": 5.704350769519806e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "profile": "regular",
+      "fromDay": 365,
+      "toDay": 730,
+      "capital": 30,
+      "army": 59981,
+      "forgePct": 100,
+      "remainingExpected4713": 0,
+      "remainingExpectedForgeGold": 0,
+      "goldIssued": 9720338,
+      "tradeGold": 20233290,
+      "goldSpent": 28761568,
+      "year2Ledger": {
+        "initial": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "production": {
+          "food": 65742042,
+          "timber": 20679018,
+          "stone": 10124109,
+          "iron": 8028923,
+          "gold": 9720338
+        },
+        "overflow": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "build": {
+          "food": 12353785,
+          "timber": 11454995,
+          "stone": 7562225,
+          "iron": 4022032,
+          "gold": 5478613
+        },
+        "research": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "train": {
+          "food": 410365,
+          "timber": 306775,
+          "stone": 0,
+          "iron": 271320,
+          "gold": 149450
+        },
+        "salary": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1852740
+        },
+        "upkeep": {
+          "food": 11004948,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "gear": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 21201808
+        },
+        "tradeIn": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 20233290
+        },
+        "tradeOut": {
+          "food": 40181681,
+          "timber": 7246163,
+          "stone": 1363491,
+          "iron": 2573362,
+          "gold": 0
+        },
+        "transportCost": {
+          "food": 1044,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "treatment": {
+          "food": 176670,
+          "timber": 128310,
+          "stone": 0,
+          "iron": 119232,
+          "gold": 65152
+        },
+        "repair": {
+          "food": 0,
+          "timber": 0,
+          "stone": 27311,
+          "iron": 0,
+          "gold": 13805
+        }
+      },
+      "goldIdlePotential": 765507667,
+      "closingGold": 6471030,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000020503997802734375,
+        "populationResidual": 2.7939677238464355e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    },
+    {
+      "profile": "limited",
+      "fromDay": 365,
+      "toDay": 730,
+      "capital": 30,
+      "army": 59948,
+      "forgePct": 78.1,
+      "remainingExpected4713": 3633,
+      "remainingExpectedForgeGold": 11911809,
+      "goldIssued": 26915404,
+      "tradeGold": 34727316,
+      "goldSpent": 57917770,
+      "year2Ledger": {
+        "initial": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "production": {
+          "food": 98360435,
+          "timber": 66953568,
+          "stone": 45925924,
+          "iron": 37287355,
+          "gold": 26915404
+        },
+        "overflow": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "build": {
+          "food": 46114353,
+          "timber": 44790206,
+          "stone": 29185494,
+          "iron": 15669157,
+          "gold": 20486065
+        },
+        "research": {
+          "food": 781800,
+          "timber": 953480,
+          "stone": 1101440,
+          "iron": 968400,
+          "gold": 3363200
+        },
+        "train": {
+          "food": 2272620,
+          "timber": 1295260,
+          "stone": 0,
+          "iron": 1445310,
+          "gold": 854686
+        },
+        "salary": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1852740
+        },
+        "upkeep": {
+          "food": 9617879,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "gear": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 31291920
+        },
+        "tradeIn": {
+          "food": 0,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34727316
+        },
+        "tradeOut": {
+          "food": 36072686,
+          "timber": 15810257,
+          "stone": 11935011,
+          "iron": 15228955,
+          "gold": 0
+        },
+        "transportCost": {
+          "food": 536,
+          "timber": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 0
+        },
+        "treatment": {
+          "food": 162391,
+          "timber": 130137,
+          "stone": 0,
+          "iron": 108334,
+          "gold": 59794
+        },
+        "repair": {
+          "food": 0,
+          "timber": 0,
+          "stone": 18554,
+          "iron": 0,
+          "gold": 9365
+        }
+      },
+      "goldIdlePotential": 142396329,
+      "closingGold": 6017781,
+      "checks": {
+        "negative": 0,
+        "quota": 0,
+        "resourceResidual": 0.000017058104276657104,
+        "populationResidual": 2.561137080192566e-9,
+        "troopResidual": 0,
+        "voucherOverspend": 0,
+        "materialResidual": 0,
+        "gearGoldResidual": 0,
+        "policyCooldownViolations": 0,
+        "chestResidual": 0
+      }
+    }
+  ],
+  "gates": [
+    [
+      "R6.01",
+      "MODEL AND STATIC PASS",
+      "6 omitted types exercised in annual portfolio and 180 individual level fixtures; no actual runtime proof."
+    ],
+    [
+      "R6.02",
+      "QUOTE PASS / DEPENDENCY HOLD",
+      "21 additional troop rows; 12 have source building/technology prerequisites; 9 special types lack source requirements, rare materials and territorial entitlement; no activation, 4 types in integrated army model."
+    ],
+    [
+      "R6.03",
+      "DATA PASS / CONDITIONAL EXECUTION",
+      "2036 consumer links, exact equipment costs and artifact/gem/recipe budgets; isolated tests, 4 representative artifact instances in annual model; 19 explicit holds remain."
+    ],
+    [
+      "R6.04",
+      "CONDITIONAL MODEL PASS",
+      "6281 is existing local earned offer; source-explicit 50 units + all side outputs; no new loot. One chest quantity lacks source proof; source quest receipt cadence and world loot still unverified."
+    ],
+    [
+      "R6.05",
+      "FIXTURE PASS / DEPENDENCY HOLD",
+      "Weighted multi-clinic queue, overflow deadline, manual priority, transport arrival and cancellation receipt fixtures executed. Cancellation clock rule and hostile capture not locked or implemented."
+    ],
+    [
+      "R6.06",
+      "MODEL PASS / BALANCE CONDITIONAL",
+      "365 and 730-day scenarios, no-Xu and no forced waste; idle potential after goals met remains high. Endgame optional demand uses existing per-ID quotes; not a universal economy balance or market simulation."
+    ],
+    [
+      "R6.07",
+      "CONDITIONAL DESIGN HANDOFF",
+      "D05 owner decisions and numerical baseline retained; do not claim unconditional PASS or open D06."
+    ]
+  ],
+  "decisionsNotOwnerLocked": [
+    "25% earned voucher allocation for forge, 10% artifact, 35% discretionary gold, representative optional construction goals, one valid cast per active day per owned artifact instance, R4 production candidate scale and military/convoy assumptions.",
+    "6281 acquired via existing local earned offer and source-explicit grants in design-only model; no actual loot, source quest completions or recharge created.",
+    "Two-year model repeats final progression phase; no guaranteed player behavior or combat proof.",
+    "Treatment cancellation fixture uses half unused refund and original deadline candidate. Actual partial completed treatment, transfer risk and captured infirmary require future verification."
+  ],
+  "blockers": [
+    "Source legacy troop catalog only covers 16/25. 9 held IDs cannot be activated without valid source or explicit later owner design. D06 territory and actual reachability remain deferred.",
+    "Source quantity for 8757 not verified; 4713 field/mountain receipt frequency not verified. Existing 6281 conditional route sufficient for daily profile at day365 and regular profile at day730, not guaranteed actual gameplay.",
+    "19 item consumer holds include 8906; full live acquisition, actual cast/quest receipts, all 25 troop training, all 2036 actions and external market demand are not demonstrated. Model preserves source/hold restrictions.",
+    "High production idle potential is not issued money; do not force resource waste. Endgame balance may be revisited on actual D06 demand; no automatic economic nerf or new locked costs."
+  ],
+  "handoff": "D05 design package ready for review with explicit gates. No need to repeat R5/R6 checks unless relevant source data changes. No gameplay code; no D06 opening; no main merge."
+}
