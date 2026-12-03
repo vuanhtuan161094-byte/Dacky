@@ -1,3 +1,4 @@
+import {d08Level} from '../d08-runtime.js';
 import {specialtyProfile,awardSpecialty} from './specialty-d02.js';
 import { d04Gear } from '../d04-runtime.js';
 import { D04_ENHANCEMENT,D04_STARS } from '../d04-runtime-data.js';
@@ -144,14 +145,15 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   let armyGemAttack=0,armyGemDefense=0;for(const gem of armyGems){const sourceShare=ownPower?formationAttackPower(rt.troops,stacks,gem.sourceClass)/ownPower:0;if(!sourceShare)continue;if(gem.effect==='firstRoundGuard')armyGemDefense+=gem.ratio*sourceShare/6;else if(gem.effect==='firstRoundAttack')armyGemAttack+=gem.ratio*sourceShare/6;else {const targetShare=gem.targetClass&&enemyPower?formationAttackPower(rt.troops,enemyStacks,gem.targetClass)/enemyPower:gem.targetClass?0:1;armyGemAttack+=gem.ratio*sourceShare*targetShare;}}
   // The captured wall level is a difficulty input. HP is the local siege curve.
   const cityWallHp = 8 + (node.mobileWallLevel ?? node.level ?? 1) * (1 + node.chapter / 2) + node.power * .025;
-  const siege=node.kind==='Thành trì NPC'?{hp:Math.max(1,node.wallLevel*60),armor:12}:node.kind==='Danh thành'?{hp:Math.max(1,Math.round(cityWallHp)),armor:4+node.chapter}:null;
+  const wallLevel=Number(node.mobileWallLevel??node.wallLevel),wallRow=Number.isInteger(wallLevel)&&wallLevel>0?d08Level('building','wall',wallLevel):null;
+  const siege=['Thành trì NPC','Danh thành'].includes(node.kind)?wallRow?.effects?.wallHP?{hp:wallRow.effects.wallHP,armor:10+2*wallLevel}:node.kind==='Thành trì NPC'?{hp:Math.max(1,(node.wallLevel||1)*60),armor:12}:{hp:Math.max(1,Math.round(cityWallHp)),armor:4+node.chapter}:null;
   const attritionAttack=Math.min(.35,battleBuff('enemyTroopLoss')*3);
   const matrixAttack=eventMatrix?.troopAttackRatio??0,matrixDefense=eventMatrix?.troopDefenseRatio??0;
   const eventEffects=q.sourceEvent?.kind==='war'?{kind:'war',index:q.sourceEvent.index,matrix:eventMatrix,evidence:'LIVE_UI_VALUES_WITH_SIMULATED_NONSTACKING_POLICY'}:null;
   return {node,input:{
    battleId:q.battleId??'march:'+q.nodeId+':'+q.startAt+':'+q.seed,seed:q.seed,
    sides:[
-    {...a,reserves,stance:'auto',commanderMode:q.sourceOwned?'deplete':'adaptive',stacks,...(ownSquads?{squadStacks:ownSquads}:{}),armyAttack:research('tech-10',.012)+(ownMagic.attack??0)+battleBuff('attack')+attritionAttack+armyGemAttack+matrixAttack,armyDefense:research('tech-11',.004)+(ownMagic.defense??0)+(ownMagic.wallDefense??0)+battleBuff('defense')+armyGemDefense+matrixDefense,armyLife:research('tech-12',.02),armyMorale:clamp((state.morale??80)/500,0,.2)},
+    {...a,reserves,stance:'auto',commanderMode:q.sourceOwned?'deplete':'adaptive',stacks,...(ownSquads?{squadStacks:ownSquads}:{}),armyAttack:research('tech-10',.012)+(ownMagic.attack??0)+battleBuff('attack')+attritionAttack+armyGemAttack+matrixAttack,armyDefense:research('tech-11',.004)+(ownMagic.defense??0)+(ownMagic.wallDefense??0)+battleBuff('defense')+armyGemDefense+matrixDefense,armyLife:research('tech-12',.02),armyMorale:clamp((state.morale??80)/500,0,.2),morale:clamp(state.morale??80,0,100)},
     {...enemy,stance:'auto',armyAttack:(state.world.treaties.includes(node.id)?-.12:0)+(enemyMagic.attack??0)-battleBuff('enemyAttackReduction'),armyDefense:(enemyMagic.defense??0)-battleBuff('enemyDefenseReduction'),stacks:enemyStacks,...(enemySquads?{reserves:enemyReserves,squadStacks:enemySquads}: {})}
    ],siege,policy:{...PRODUCT_POLICY},...(eventEffects?{eventEffects}:{})
   }};

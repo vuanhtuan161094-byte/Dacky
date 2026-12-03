@@ -21,9 +21,10 @@ export function exactCounter(a,b){
 // Local conservative eligibility adapter: one target per hero per UTC day,
 // target level >= hero level, positive actual HP contribution, win/loss 25/12.5.
 export function awardSpecialty(save,commander,node,rounds,victory,now,troops){
- if(!commander.specialty?.families?.length||!Number.isFinite(node.level)||node.level<save.level)return 0;
+ if(!commander.specialty?.families?.length||!Number.isFinite(node.commanderLevel??node.level)||(node.commanderLevel??node.level)<save.level)return 0;
  const target=String(node.id),day=Math.floor(now/86400000);
  const prior=save.specialtyReceipts?.day===day?save.specialtyReceipts:{day,targets:[]};
+ if(!Array.isArray(prior.targets))prior.targets=[];
  if(prior.targets.includes(target))return 0;
  const contributed=rounds.some(r=>r.sides?.[0]?.instanceId===save.id&&r.sides[0].stacks.some(t=>commander.specialty.families.includes(d08Troop(troops[t.id]?.mobileSourceId)?.family))&&r.events.some(e=>e.type==='hpDamage'&&e.side===0&&e.amount>0));
  if(!contributed)return 0;

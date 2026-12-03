@@ -18,6 +18,7 @@ import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollP
 import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets } from './gameplay-p15.js';
+import {specialtyMultiplier} from './combat/specialty-d02.js';
 import { createProductCombat } from './combat/product-v13.js';
 import { mobileEffectRate } from './mobile-effect-rate.js';
 import { sourceGrowth } from './combat/hero-progression.js';
@@ -2102,7 +2103,7 @@ function doActionCore(state, action, now) {
         + (s.levels.watch || 0) * 0.015;
       const targetSite=territorySite(node.id,s)||(node.id.startsWith('elfland:')?territoryShrines(s).find(x=>x.legacySourceId===Number(node.id.split(':')[1])):null);
       const route=targetSite?d06Route(TERRITORY_HOME,targetSite,s.world.territoryEpoch):null;if(targetSite&&!route)throw Error('Không có tuyến hành quân hợp lệ');
-      const sourceSpeeds=Object.keys(troops).map(id=>d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.stats?.['Tốc']);
+      const sourceSpeeds=plan?plan.stacks.flatMap((group,i)=>{const h=s.heroes.find(x=>x.id===plan.ids[i]),c=h?combat().commander(h,s):null;return group.map(t=>{const unit=TROOPS.find(u=>u.id===t.id),speed=d08Troop(unit?.mobileSourceId)?.stats?.['Tốc'];return speed==null?null:speed*specialtyMultiplier(c,unit);});}):Object.keys(troops).map(id=>d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.stats?.['Tốc']);
       const slowest=sourceSpeeds.every(v=>Number.isFinite(v)&&v>0)?Math.min(...sourceSpeeds):null;
       const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+Math.min(.75,mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
