@@ -1,0 +1,351 @@
+{
+  "status": "DESIGN_VALIDATION_ONLY",
+  "counterSourceRowsMatched": 109,
+  "unmatchedSourceRows": [],
+  "total": 33750,
+  "invalid": 0,
+  "summaries": [
+    {
+      "basis": "pop",
+      "budget": 100,
+      "boost": {
+        "cmd": 0,
+        "def": 0,
+        "spec": 0
+      },
+      "n": 1875,
+      "w": 1008,
+      "timeout": 4,
+      "meanRounds": 6.8592
+    },
+    {
+      "basis": "pop",
+      "budget": 100,
+      "boost": {
+        "cmd": 0.5,
+        "def": 0.15,
+        "spec": 0.1
+      },
+      "n": 1875,
+      "w": 1015,
+      "timeout": 3,
+      "meanRounds": 4.924266666666667
+    },
+    {
+      "basis": "pop",
+      "budget": 100,
+      "boost": {
+        "cmd": 1,
+        "def": 0.3,
+        "spec": 0.15
+      },
+      "n": 1875,
+      "w": 1025,
+      "timeout": 3,
+      "meanRounds": 3.9072
+    },
+    {
+      "basis": "pop",
+      "budget": 1000,
+      "boost": {
+        "cmd": 0,
+        "def": 0,
+        "spec": 0
+      },
+      "n": 1875,
+      "w": 1009,
+      "timeout": 4,
+      "meanRounds": 6.916266666666667
+    },
+    {
+      "basis": "pop",
+      "budget": 1000,
+      "boost": {
+        "cmd": 0.5,
+        "def": 0.15,
+        "spec": 0.1
+      },
+      "n": 1875,
+      "w": 1017,
+      "timeout": 3,
+      "meanRounds": 4.981866666666667
+    },
+    {
+      "basis": "pop",
+      "budget": 1000,
+      "boost": {
+        "cmd": 1,
+        "def": 0.3,
+        "spec": 0.15
+      },
+      "n": 1875,
+      "w": 1025,
+      "timeout": 3,
+      "meanRounds": 3.9728
+    },
+    {
+      "basis": "pop",
+      "budget": 10000,
+      "boost": {
+        "cmd": 0,
+        "def": 0,
+        "spec": 0
+      },
+      "n": 1875,
+      "w": 1009,
+      "timeout": 4,
+      "meanRounds": 6.9248
+    },
+    {
+      "basis": "pop",
+      "budget": 10000,
+      "boost": {
+        "cmd": 0.5,
+        "def": 0.15,
+        "spec": 0.1
+      },
+      "n": 1875,
+      "w": 1017,
+      "timeout": 3,
+      "meanRounds": 4.9872
+    },
+    {
+      "basis": "pop",
+      "budget": 10000,
+      "boost": {
+        "cmd": 1,
+        "def": 0.3,
+        "spec": 0.15
+      },
+      "n": 1875,
+      "w": 1025,
+      "timeout": 3,
+      "meanRounds": 3.973333333333333
+    },
+    {
+      "basis": "cost",
+      "budget": 10000,
+      "boost": {
+        "cmd": 0,
+        "def": 0,
+        "spec": 0
+      },
+      "n": 1875,
+      "w": 1040,
+      "timeout": 3,
+      "meanRounds": 9.356266666666667
+    },
+    {
+      "basis": "cost",
+      "budget": 10000,
+      "boost": {
+        "cmd": 0.5,
+        "def": 0.15,
+        "spec": 0.1
+      },
+      "n": 1875,
+      "w": 1050,
+      "timeout": 3,
+      "meanRounds": 6.6944
+    },
+    {
+      "basis": "cost",
+      "budget": 10000,
+      "boost": {
+        "cmd": 1,
+        "def": 0.3,
+        "spec": 0.15
+      },
+      "n": 1875,
+      "w": 1063,
+      "timeout": 2,
+      "meanRounds": 5.317333333333333
+    },
+    {
+      "basis": "cost",
+      "budget": 100000,
+      "boost": {
+        "cmd": 0,
+        "def": 0,
+        "spec": 0
+      },
+      "n": 1875,
+      "w": 1037,
+      "timeout": 4,
+      "meanRounds": 9.546133333333334
+    },
+    {
+      "basis": "cost",
+      "budget": 100000,
+      "boost": {
+        "cmd": 0.5,
+        "def": 0.15,
+        "spec": 0.1
+      },
+      "n": 1875,
+      "w": 1051,
+      "timeout": 3,
+      "meanRounds": 6.8304
+    },
+    {
+      "basis": "cost",
+      "budget": 100000,
+      "boost": {
+        "cmd": 1,
+        "def": 0.3,
+        "spec": 0.15
+      },
+      "n": 1875,
+      "w": 1061,
+      "timeout": 3,
+      "meanRounds": 5.432
+    },
+    {
+      "basis": "cost",
+      "budget": 1000000,
+      "boost": {
+        "cmd": 0,
+        "def": 0,
+        "spec": 0
+      },
+      "n": 1875,
+      "w": 1037,
+      "timeout": 4,
+      "meanRounds": 9.5776
+    },
+    {
+      "basis": "cost",
+      "budget": 1000000,
+      "boost": {
+        "cmd": 0.5,
+        "def": 0.15,
+        "spec": 0.1
+      },
+      "n": 1875,
+      "w": 1050,
+      "timeout": 4,
+      "meanRounds": 6.826666666666667
+    },
+    {
+      "basis": "cost",
+      "budget": 1000000,
+      "boost": {
+        "cmd": 1,
+        "def": 0.3,
+        "spec": 0.15
+      },
+      "n": 1875,
+      "w": 1061,
+      "timeout": 3,
+      "meanRounds": 5.4336
+    }
+  ],
+  "special": [
+    {
+      "id": "1051",
+      "name": "Âm Dương Đao",
+      "attackRatio": 2.6666666666666665,
+      "ehpRatio": 5.217391304347827,
+      "costRatio": 3.506849315068493,
+      "winsVsOrdinary": 12,
+      "total": 12
+    },
+    {
+      "id": "1050",
+      "name": "Âm Dương Thương",
+      "attackRatio": 3,
+      "ehpRatio": 2.742857142857143,
+      "costRatio": 3.5128205128205128,
+      "winsVsOrdinary": 12,
+      "total": 12
+    },
+    {
+      "id": "1052",
+      "name": "Âm Dương Cung",
+      "attackRatio": 2,
+      "ehpRatio": 3.142857142857143,
+      "costRatio": 3.5072463768115942,
+      "winsVsOrdinary": 12,
+      "total": 12
+    },
+    {
+      "id": "1053",
+      "name": "Âm Dương Kỵ",
+      "attackRatio": 2.4,
+      "ehpRatio": 3.085714285714286,
+      "costRatio": 3.503846153846154,
+      "winsVsOrdinary": 12,
+      "total": 12
+    },
+    {
+      "id": "1063",
+      "name": "Cấm Vệ Quân",
+      "attackRatio": 1.5,
+      "ehpRatio": 2.3904,
+      "costRatio": 3,
+      "winsVsOrdinary": 9,
+      "total": 12
+    },
+    {
+      "id": "1041",
+      "name": "Thiên Đình Đao",
+      "attackRatio": 1.5,
+      "ehpRatio": 5.217391304347827,
+      "costRatio": 3,
+      "winsVsOrdinary": 12,
+      "total": 12
+    },
+    {
+      "id": "1040",
+      "name": "Thiên Đình Thương",
+      "attackRatio": 1.5,
+      "ehpRatio": 2.742857142857143,
+      "costRatio": 3,
+      "winsVsOrdinary": 12,
+      "total": 12
+    },
+    {
+      "id": "1042",
+      "name": "Thiên Đình Cung",
+      "attackRatio": 1.8571428571428572,
+      "ehpRatio": 3.0857142857142863,
+      "costRatio": 3,
+      "winsVsOrdinary": 12,
+      "total": 12
+    },
+    {
+      "id": "1043",
+      "name": "Thiên Đình Kỵ",
+      "attackRatio": 1.5,
+      "ehpRatio": 4.114285714285714,
+      "costRatio": 3,
+      "winsVsOrdinary": 12,
+      "total": 12
+    }
+  ],
+  "heroBasis": {
+    "occupation and individual source attributes": 465,
+    "named character role design": 6,
+    "source lore keyword": 11
+  },
+  "artifactMissingMana": [
+    {
+      "id": "8825",
+      "name": "Dây Khổn Tiên"
+    },
+    {
+      "id": "8827",
+      "name": "Roi Vàng Thư Hùng"
+    },
+    {
+      "id": "8838",
+      "name": "Thương Phi Lôi"
+    }
+  ],
+  "limitations": [
+    "One squad vs one squad; no artifacts, morale, retreat, siege, actual hero profiles or economic time constraint",
+    "Equal sum of resource costs is an unweighted proxy, not economic equivalence",
+    "No claim of 150–200% special strength target achieved",
+    "Counter matching reuses candidate parser; semantic verification of neutral pairs remains limited"
+  ]
+}
