@@ -18,6 +18,7 @@ export function stageMarchReturn(s,q,battle,loot,now){
  const duration=Math.max(1000,q.finishAt-q.startAt);
  const squads=(battle.sides?.[0]?.squads||[]).map(x=>({id:x.id,instanceId:x.instanceId,squadId:x.squadId,stacks:(x.stacks||[]).map(t=>({id:t.id,count:t.count}))}));
  s.queues.march={...q,phase:'RETURNING',combatMode:'auto',arrivedAt:null,battleCommands:[],startAt:now,finishAt:now+duration,returnPayload:{remaining,wounded,cargo,squads}};
+ delete s.queues.march.battleInput;
  const report=s.reports?.find(x=>x.combatBattleId===q.battleId);
  if(report){report.returnAt=now+duration;report.returnStatus='RETURNING';if(entries(cargo).length)report.lootDelivery='IN_TRANSIT';}
 }

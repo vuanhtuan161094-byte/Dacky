@@ -320,6 +320,7 @@ document.body.addEventListener('click', async event => {
     }
     case 'battleCommand': {
       const artifact=document.querySelector('#battle-artifact')?.value||'auto',artifact2=document.querySelector('#battle-artifact2')?.value||'auto',switchTo=document.querySelector('#battle-switch')?.value||'';
+      if(artifact!=='auto'&&artifact!=='none'&&artifact===artifact2){window.alert('Hai ô thi triển phải dùng pháp bảo khác nhau.');return;}
       return perform('battleCommand',{round:Number(button.dataset.round),stance:document.querySelector('#battle-stance')?.value||'auto',artifactId:artifact==='auto'?undefined:artifact==='none'?null:artifact,artifactId2:artifact2==='auto'?undefined:artifact2==='none'?null:artifact2,switchTo:switchTo||undefined,challenge:Boolean(document.querySelector('#battle-challenge')?.checked)});
     }
     case 'battleAuto': return perform('battleAuto',{});

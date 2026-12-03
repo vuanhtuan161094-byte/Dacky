@@ -1,5 +1,6 @@
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
+import {freezeManualBattle} from './combat/manual-snapshot.js';
 import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
 import {dispatchConvoy,settleConvoys} from './d06-logistics.js';
@@ -960,7 +961,7 @@ function stepManualBattle(state, now, command=null, automatic=false) {
   const q=state.queues?.march;
   if(!q||q.combatMode!=='manual'||!q.combatV13)throw new Error('Không có trận thủ công đang chờ mệnh lệnh.');
   if(now<q.finishAt)throw new Error('Đội quân chưa tới chiến trường.');
-  const input=combat().marchInput(state,q).input,session=combat().runtime.session(input);
+  const input=freezeManualBattle(state,q,combat().marchInput),session=combat().runtime.session(input);
   for(const previous of q.battleCommands??[])session.step(previous);
   if(automatic){session.complete();}
   else session.step(command??{});
@@ -994,7 +995,8 @@ function completeQueue(state, key, now, extraConstructionId=null) {
   }
   if(key==='march'&&q.combatV13===true){
     if(q.combatMode==='manual'){
-      if(!q.arrivedAt){q.arrivedAt=now;note(state,'Đội quân đã tới nơi · chọn mệnh lệnh cho từng hiệp.');}
+      if(!q.arrivedAt){q.arrivedAt=now;freezeManualBattle(state,q,combat().marchInput);note(state,'Đội quân đã tới nơi · chọn mệnh lệnh cho từng hiệp.');}
+      else if(!q.battleInput)freezeManualBattle(state,q,combat().marchInput);
       return;
     }
     // Resolve from pending queue; only replace state on successful atomic settlement.
