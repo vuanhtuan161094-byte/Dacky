@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><title>Đắc Kỷ · Huyền Mặc Thành Trì</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101318;color:#e7dfcd;font:15px system-ui,sans-serif}header{padding:15px 24px;border-bottom:1px solid #66543b;display:flex;justify-content:space-between;align-items:center}h1{font:28px Georgia;margin:0 0 5px}small{color:#b7ae9e}label{margin-left:14px}input{accent-color:#a63c35}#board{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 18px}.panel{background:#20262b;border:1px solid #766247;padding:8px}.heading{display:flex;justify-content:space-between;align-items:center;font:19px Georgia;padding:5px 8px}.heading small{font:12px system-ui}canvas{display:block;width:100%;height:auto;cursor:crosshair}footer{padding:4px 24px 12px;color:#b7ae9e;font-size:12px}
-</style><header><div><h1>ĐẮC KỶ · HUYỀN MẶC THÀNH TRÌ</h1><small>ART02 · Native City Studio R1 · H01–H16 LOCK · ứng viên artwork</small></div><div><label><input id="fx" type="checkbox" checked> Sương / ánh sáng</label><label><input id="play" type="checkbox" checked> Play</label><label><input id="labels" type="checkbox" checked> Tên công trình</label><label><input id="shadow" type="checkbox" checked> Bóng tiếp xúc</label></div></header><main id="board"></main><footer>27 ID thật · tọa độ baseline · lớp địa hình isometric / sprite nguồn chuyển tông · không phải UI runtime</footer>
+</style><header><div><h1>ĐẮC KỶ · HUYỀN MẶC THÀNH TRÌ</h1><small>ART02 · Native City Studio R1.1 · H01–H16 LOCK · ứng viên artwork</small></div><div><label><input id="fx" type="checkbox" checked> Sương / ánh sáng</label><label><input id="play" type="checkbox" checked> Play</label><label><input id="labels" type="checkbox" checked> Tên công trình</label><label><input id="shadow" type="checkbox" checked> Bóng tiếp xúc</label></div></header><main id="board"></main><footer>27 ID thật · tọa độ baseline · lớp địa hình isometric / sprite nguồn chuyển tông · không phải UI runtime</footer>
 <script>
 const W=1280,H=720,K=1.5,views=[],assets={},frames={},state={ready:false,time:0,selected:'citadel',hits:0};
 const cv=()=>Object.assign(document.createElement('canvas'),{width:W*K,height:H*K}),ctx=c=>c.getContext('2d');
@@ -19,19 +19,19 @@ function label(g,s,x,y,selected){g.font='18px Georgia';let w=g.measureText(s).wi
 function ground(g,outer){
  cover(g,back,0,0,W,305);rect(g,0,0,W,720,'#14191b35');
  // A ground plane is projected separately from the distant painting. Texture is an actual raster derivative.
- g.save();let p=new Path2D('M0 284L640 130L1280 284V720H0Z');g.clip();cover(g,outer?field:land,0,140,W,580);g.restore();
+ g.save();let p=new Path2D('M0 284L640 130L1280 284V720H0Z');g.clip(p);cover(g,outer?field:land,0,140,W,580);g.restore();
  // Isometric road axes and terraces, textured with the native ground material.
  let roads=outer?['M-80 610L640 327 1360 610','M640 327V720']:['M-80 555L640 255 1360 555','M-80 675L640 375 1360 675','M640 255V720'];
- for(let d of roads){stroke(g,d,'#282c27b5',35);stroke(g,d,'#b7ae9e48',27);stroke(g,d,'#e7dfcd1c',18)}
+ for(let d of roads){stroke(g,d,'#282c2780',35);stroke(g,d,'#b7ae9e40',27);stroke(g,d,'#e7dfcd15',18)}
  // Forest brush silhouettes are original independent vegetation artwork.
  for(let [x,y,s] of [[18,305,100],[95,275,85],[1180,280,100],[1220,370,115],[38,475,95],[1225,610,95],[330,195,55],[960,198,62]])g.drawImage(tree,x-s/2,y-s,s,s);
 }
 function layout(row){let [x,y]=row.foot;return {x:x/1440*W,y:175+y/760*510,w:row.display[0]*1.04,h:row.display[1]*1.18}}
 function building(g,row,p,labels=true){let a=assets[row.id],w=p.w,h=p.h,x=p.x-w/2,y=p.y-h;g.save();
- if(document.querySelector('#shadow').checked){g.drawImage(a.shadow,x-w*.08,p.y-h*.23,w*1.16,h*.48)}
+ 
  // Low isometric ground footprint, actual stone texture clipped to diamond.
- g.save();let q=new Path2D();q.moveTo(p.x-w*.55,p.y-9);q.lineTo(p.x,p.y-h*.30);q.lineTo(p.x+w*.55,p.y-9);q.lineTo(p.x,p.y+h*.15);q.closePath();g.clip();g.drawImage(stone,x-w*.08,p.y-h*.31,w*1.16,h*.48);g.restore();
- g.drawImage(a.sprite,x,y,w,h);
+ g.save();let q=new Path2D();q.moveTo(p.x-w*.55,p.y-9);q.lineTo(p.x,p.y-h*.30);q.lineTo(p.x+w*.55,p.y-9);q.lineTo(p.x,p.y+h*.15);q.closePath();g.clip(q);g.drawImage(stone,x-w*.08,p.y-h*.31,w*1.16,h*.48);g.restore();if(document.querySelector('#shadow').checked){g.drawImage(a.shadow,x-w*.08,p.y-h*.20,w*1.16,h*.42)}
+ let k=Math.min(w/a.sprite.width,h/a.sprite.height),sw=a.sprite.width*k,sh=a.sprite.height*k;g.drawImage(a.sprite,p.x-sw/2,p.y-sh,sw,sh);
  if(labels&&document.querySelector('#labels').checked)label(g,row.name,p.x,p.y+13,row.id===state.selected);
  g.restore();return {id:row.id,x,y,w,h};
 }
