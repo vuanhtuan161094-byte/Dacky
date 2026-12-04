@@ -1,0 +1,128 @@
+{
+  "stage": "CITY02",
+  "baseline": "ac2cbad2ee1501a16c404e161d4397d34919e4b0",
+  "status": "TECHNICAL_CONNECTION_PILOT_VISUAL_PARTIAL",
+  "originalSprites": 36,
+  "originalAtlases": 7,
+  "spriteSHA256Checks": 36,
+  "atlasPixelChecks": 36,
+  "textureCount": 4,
+  "textures": [
+    "stone",
+    "land",
+    "water",
+    "bank"
+  ],
+  "socketUnits": "original sprite pixels, estimated visually",
+  "socketTransform": "screen = topLeft + spritePixel * displayWidth/sourceWidth",
+  "sockets": {
+    "COURT-RAISED": {
+      "lower": [
+        298,
+        356
+      ],
+      "upper": [
+        370,
+        193
+      ]
+    },
+    "STAIR-NARROW": {
+      "lower": [
+        83,
+        270
+      ],
+      "upper": [
+        239,
+        64
+      ]
+    },
+    "WALL-GATE": {
+      "entry": [
+        300,
+        334
+      ],
+      "exit": [
+        347,
+        270
+      ],
+      "left": [
+        24,
+        260
+      ],
+      "right": [
+        701,
+        343
+      ]
+    },
+    "WALL-STRAIGHT": {
+      "left": [
+        30,
+        290
+      ],
+      "right": [
+        575,
+        185
+      ]
+    },
+    "BRIDGE-STONE-S": {
+      "near": [
+        61,
+        206
+      ],
+      "far": [
+        417,
+        119
+      ]
+    },
+    "BRIDGE-FLAT": {
+      "near": [
+        115,
+        268
+      ],
+      "far": [
+        456,
+        54
+      ]
+    },
+    "COURT-PLAIN": {
+      "center": [
+        348,
+        200
+      ]
+    },
+    "COURT-SEAL": {
+      "center": [
+        346,
+        200
+      ]
+    }
+  },
+  "checks": {
+    "browser": "Chromium",
+    "panels": 4,
+    "fxTimeVariation": true,
+    "fxOffStable": true,
+    "shadowToggle": true,
+    "debugOverlay": true,
+    "pageErrors": 0
+  },
+  "limitations": [
+    "No exact CITY01 footprint calibration; inconsistent source projections",
+    "Road/river masks are prototype centerlines; wall seams not accepted",
+    "Contact shadows approximate; manual depth groups",
+    "Four textures are transition materials, not new ENV Registry IDs",
+    "No binaries transferred to GitHub; local ZIP complete"
+  ],
+  "package": {
+    "filename": "CITY02_Seamless_Environment_Kit.zip",
+    "bytes": 59274448,
+    "sha256": "54ffad779cec9b1965e286fc3a814b619a5dd3d6b5f2f81b58a852adcfa77acf",
+    "files": {
+      "Environment_Studio.html": "4c8b9241ee75010ac287dabf765e880b19411fdae3a3ff4bab87173bf54ae0b9",
+      "build_surfaces.py": "9e28352d2216a46a3970545d77a335977423adbe5d399189093b289f897b7d39",
+      "export.py": "28861a17a74bc15df5057bd9d3fbd30d5122651edb7fd58e36919d60eec024ed",
+      "connection_manifest.json": "13725307e8ac612057dcfa848900fbd8417ea2ed263c94a707c5cf716dd1dc84",
+      "City02_Seamless_Review.png": "a29610854071cff53994591e9e99b2285c450e9a82dda11251cf545b4545b5cc"
+    }
+  }
+}
