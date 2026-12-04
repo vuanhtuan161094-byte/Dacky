@@ -1,0 +1,31 @@
+name: Dacky ART01 isolated Studio export
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - 'DackyMobile/docs/art-production/**'
+      - '.github/workflows/dacky-art01-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dacky-art01-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Build source-derived UI art atlas and Studio
+        run: python DackyMobile/docs/art-production/build_art01.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dacky-art01-ui-kit-studio
+          path: DackyMobile/docs/art-production/output/
+          if-no-files-found: error
