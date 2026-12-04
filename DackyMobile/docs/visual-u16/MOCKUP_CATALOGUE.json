@@ -1,0 +1,1637 @@
+{
+  "total": 80,
+  "status": "R1_LAYOUT_PENDING_APPROVAL",
+  "rows": [
+    {
+      "id": "A01",
+      "title": "Global HUD",
+      "type": "city",
+      "fields": [
+        "Tài nguyên",
+        "Chủ quân",
+        "Tiến trình"
+      ],
+      "path": "mockups/A/A01.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Điều hướng chính",
+      "type": "dock",
+      "fields": [
+        "Thành trì",
+        "Thần tiên",
+        "Quân sự",
+        "Bảo vật",
+        "Thế giới",
+        "Chinh chiến",
+        "Sự vụ",
+        "Khác"
+      ],
+      "path": "mockups/A/A02.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Menu cấp hai",
+      "type": "gallery",
+      "fields": [
+        "Túi đồ",
+        "Trang bị",
+        "Pháp bảo",
+        "Cường hóa"
+      ],
+      "path": "mockups/A/A03.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Window & Panel",
+      "type": "inspect",
+      "fields": [
+        "Tiêu đề",
+        "Tab ngọc",
+        "Thông tin",
+        "Hành động"
+      ],
+      "path": "mockups/A/A04.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Tooltip và so sánh",
+      "type": "compare",
+      "fields": [
+        "Thuộc tính",
+        "Phẩm chất",
+        "Điều kiện",
+        "Nguồn nhận"
+      ],
+      "path": "mockups/A/A05.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "A06",
+      "title": "Popup và thông báo",
+      "type": "notice",
+      "fields": [
+        "Hoàn thành",
+        "Cảnh báo",
+        "Lỗi",
+        "Nhận thưởng"
+      ],
+      "path": "mockups/A/A06.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "A07",
+      "title": "HUD và phím tắt",
+      "type": "settings",
+      "fields": [
+        "Tài nguyên",
+        "Menu chính",
+        "Tiến trình",
+        "Camera",
+        "F2 / ESC"
+      ],
+      "path": "mockups/A/A07.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B01",
+      "title": "Nội thành",
+      "type": "city",
+      "fields": [
+        "Tử Vi Thành",
+        "Công trình",
+        "Tiến trình"
+      ],
+      "path": "mockups/B/B01.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B02",
+      "title": "Ngoại thành",
+      "type": "city",
+      "fields": [
+        "Ruộng lúa",
+        "Sản xuất",
+        "Khai thác"
+      ],
+      "path": "mockups/B/B02.svg",
+      "artwork": [
+        "assets/art09-buildings/farm.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B03",
+      "title": "Đại điện",
+      "type": "inspect",
+      "fields": [
+        "Cấp hiện tại",
+        "Điều kiện",
+        "Sức chứa",
+        "Thành sở hữu"
+      ],
+      "path": "mockups/B/B03.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B04",
+      "title": "Chi tiết & nâng cấp công trình",
+      "type": "forge",
+      "fields": [
+        "Cấp hiện tại",
+        "Cấp tiếp theo",
+        "Chi phí",
+        "Thời gian"
+      ],
+      "path": "mockups/B/B04.svg",
+      "artwork": [
+        "assets/art09-buildings/academy.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B06",
+      "title": "Sản xuất tài nguyên",
+      "type": "ledger",
+      "fields": [
+        "Lương thực",
+        "Gỗ",
+        "Đá",
+        "Sắt",
+        "Vàng"
+      ],
+      "path": "mockups/B/B06.svg",
+      "artwork": [
+        "assets/art09-buildings/farm.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B07",
+      "title": "Dân số, thuế và bổng lộc",
+      "type": "ledger",
+      "fields": [
+        "Dân số",
+        "Lao động",
+        "Thuế",
+        "Bổng lộc"
+      ],
+      "path": "mockups/B/B07.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B08",
+      "title": "Khoa kỹ",
+      "type": "tree",
+      "fields": [
+        "Canh tác thuật",
+        "Điều kiện",
+        "Chi phí",
+        "Nghiên cứu"
+      ],
+      "path": "mockups/B/B08.svg",
+      "artwork": [
+        "assets/mobile-source/assets/tech/n_tech_31.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B09",
+      "title": "Quản lý đa thành",
+      "type": "list",
+      "fields": [
+        "Thành sở hữu",
+        "Tài nguyên",
+        "Công trình",
+        "Hàng chờ"
+      ],
+      "path": "mockups/B/B09.svg",
+      "artwork": [
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B10",
+      "title": "Hàng chờ xây dựng",
+      "type": "queue",
+      "fields": [
+        "Xây dựng",
+        "Nâng cấp",
+        "Nghiên cứu",
+        "Hoàn thành"
+      ],
+      "path": "mockups/B/B10.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B11",
+      "title": "Chính sách quốc gia",
+      "type": "settings",
+      "fields": [
+        "Chính sách",
+        "Điều kiện",
+        "Hiệu lực",
+        "Chi phí"
+      ],
+      "path": "mockups/B/B11.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "B12",
+      "title": "Giao dịch tài nguyên",
+      "type": "transaction",
+      "fields": [
+        "Nguồn",
+        "Đích",
+        "Số lượng",
+        "Chi phí"
+      ],
+      "path": "mockups/B/B12.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C01",
+      "title": "Danh sách thần tiên",
+      "type": "gallery",
+      "fields": [
+        "Tìm kiếm",
+        "Giáo phái",
+        "Nghề",
+        "Sở hữu"
+      ],
+      "path": "mockups/C/C01.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Chi tiết thần tiên",
+      "type": "hero",
+      "fields": [
+        "Thuộc tính",
+        "Kỹ năng",
+        "Trang bị",
+        "Pháp bảo",
+        "Phối binh"
+      ],
+      "path": "mockups/C/C02.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Thuộc tính chuyên sâu",
+      "type": "ledger",
+      "fields": [
+        "Căn cốt",
+        "Dũng vũ",
+        "Đạo pháp",
+        "Mưu lược",
+        "Nguồn cộng"
+      ],
+      "path": "mockups/C/C03.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Bồi dưỡng",
+      "type": "forge",
+      "fields": [
+        "Cấp hiện tại",
+        "Chi phí",
+        "Điều kiện",
+        "Chỉ số sau"
+      ],
+      "path": "mockups/C/C04.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "Phi thăng",
+      "type": "tree",
+      "fields": [
+        "Tiến trình phi thăng",
+        "Điều kiện",
+        "Chi phí",
+        "Hiệu quả"
+      ],
+      "path": "mockups/C/C05.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Chuyển sinh",
+      "type": "tree",
+      "fields": [
+        "Tiến trình chuyển sinh",
+        "Điều kiện",
+        "Chi phí",
+        "Hiệu quả"
+      ],
+      "path": "mockups/C/C06.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Kỹ năng & xem thử",
+      "type": "hero",
+      "fields": [
+        "Kỹ năng",
+        "Điều kiện",
+        "Hiệu ứng",
+        "Xem thử VFX"
+      ],
+      "path": "mockups/C/C07.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Trang bị thần tiên",
+      "type": "equip",
+      "fields": [
+        "Ô trang bị",
+        "Pháp bảo",
+        "Cộng hưởng",
+        "So sánh"
+      ],
+      "path": "mockups/C/C09.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Pháp bảo thần tiên",
+      "type": "forge",
+      "fields": [
+        "Pháp bảo",
+        "Chủ sở hữu",
+        "Điều kiện",
+        "Hiệu ứng"
+      ],
+      "path": "mockups/C/C10.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "Chuyên tinh",
+      "type": "matrix",
+      "fields": [
+        "Binh chủng",
+        "Bậc chuyên tinh",
+        "Hiệu quả chỉ huy"
+      ],
+      "path": "mockups/C/C11.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C12",
+      "title": "Phối binh",
+      "type": "formation",
+      "fields": [
+        "Thần tiên",
+        "Quân số",
+        "Sức tải",
+        "Quân dự bị"
+      ],
+      "path": "mockups/C/C12.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C13",
+      "title": "Chiêu mộ",
+      "type": "gallery",
+      "fields": [
+        "Danh mục",
+        "Nguồn nhận",
+        "Điều kiện",
+        "Đã sở hữu"
+      ],
+      "path": "mockups/C/C13.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "C14",
+      "title": "Thư viện thần tiên",
+      "type": "gallery",
+      "fields": [
+        "482 hồ sơ",
+        "Giáo phái",
+        "Nghề",
+        "Pháp bảo"
+      ],
+      "path": "mockups/C/C14.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D01",
+      "title": "Túi đồ",
+      "type": "inventory",
+      "fields": [
+        "Tất cả",
+        "Trang bị",
+        "Pháp bảo",
+        "Ngọc",
+        "Nguyên liệu"
+      ],
+      "path": "mockups/D/D01.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D02",
+      "title": "Chi tiết vật phẩm",
+      "type": "inspect",
+      "fields": [
+        "Thuộc tính",
+        "Phẩm chất",
+        "Điều kiện",
+        "Nguồn nhận"
+      ],
+      "path": "mockups/D/D02.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D03",
+      "title": "So sánh trang bị",
+      "type": "compare",
+      "fields": [
+        "Hiện tại",
+        "Sau thay đổi",
+        "Cộng hưởng",
+        "Hiệu ứng"
+      ],
+      "path": "mockups/D/D03.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D04",
+      "title": "Cường hóa & tăng sao",
+      "type": "forge",
+      "fields": [
+        "Cường hóa",
+        "Tăng sao",
+        "Chi phí",
+        "Tỷ lệ",
+        "Hiệu quả"
+      ],
+      "path": "mockups/D/D04.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D06",
+      "title": "Đồ bộ",
+      "type": "set",
+      "fields": [
+        "Món đã có",
+        "Mốc kích hoạt",
+        "Hiệu quả",
+        "Nguồn nhận"
+      ],
+      "path": "mockups/D/D06.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "Khảm ngọc",
+      "type": "forge",
+      "fields": [
+        "Lỗ khảm",
+        "Ngọc tương thích",
+        "Hiệu quả",
+        "Chi phí"
+      ],
+      "path": "mockups/D/D07.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D08",
+      "title": "Ghép ngọc",
+      "type": "transaction",
+      "fields": [
+        "Nguyên liệu",
+        "Công thức",
+        "Kết quả",
+        "Điều kiện"
+      ],
+      "path": "mockups/D/D08.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D09",
+      "title": "Pháp bảo",
+      "type": "inventory",
+      "fields": [
+        "Pháp bảo",
+        "Nghề",
+        "MP",
+        "Chuyên thuộc"
+      ],
+      "path": "mockups/D/D09.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D10",
+      "title": "Tiến hóa pháp bảo",
+      "type": "tree",
+      "fields": [
+        "Nhánh tiến hóa",
+        "Điều kiện",
+        "Chi phí",
+        "Hiệu quả"
+      ],
+      "path": "mockups/D/D10.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D11",
+      "title": "Chuyên tinh pháp bảo",
+      "type": "tree",
+      "fields": [
+        "Nhánh chuyên tinh",
+        "Tiến trình",
+        "Điều kiện"
+      ],
+      "path": "mockups/D/D11.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D12",
+      "title": "Nguồn nhận vật phẩm",
+      "type": "list",
+      "fields": [
+        "Nguồn nhận",
+        "Điều kiện",
+        "Trạng thái",
+        "Đi tới"
+      ],
+      "path": "mockups/D/D12.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D13",
+      "title": "Quản lý kho",
+      "type": "inventory",
+      "fields": [
+        "Tìm kiếm",
+        "Lọc",
+        "Khóa",
+        "Chọn nhiều",
+        "Xem trước"
+      ],
+      "path": "mockups/D/D13.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "D14",
+      "title": "Mở rương và nhận thưởng",
+      "type": "reward",
+      "fields": [
+        "Vật phẩm",
+        "Số lượng",
+        "Nguồn nhận"
+      ],
+      "path": "mockups/D/D14.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E01",
+      "title": "Binh doanh",
+      "type": "camp",
+      "fields": [
+        "Huấn luyện",
+        "Binh chủng",
+        "Quân dự bị",
+        "Tiến trình"
+      ],
+      "path": "mockups/E/E01.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E02",
+      "title": "Danh mục binh chủng",
+      "type": "gallery",
+      "fields": [
+        "25 binh chủng",
+        "Loại quân",
+        "Sở hữu"
+      ],
+      "path": "mockups/E/E02.svg",
+      "artwork": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E03",
+      "title": "Chi tiết binh chủng",
+      "type": "inspect",
+      "fields": [
+        "Công kích",
+        "Phòng thủ",
+        "Máu",
+        "Tốc độ",
+        "Sức tải"
+      ],
+      "path": "mockups/E/E03.svg",
+      "artwork": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E04",
+      "title": "Huấn luyện",
+      "type": "transaction",
+      "fields": [
+        "Số lượng",
+        "Chi phí",
+        "Thời gian",
+        "Sức chứa"
+      ],
+      "path": "mockups/E/E04.svg",
+      "artwork": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E05",
+      "title": "Quân dự bị",
+      "type": "ledger",
+      "fields": [
+        "Thành",
+        "Dự bị",
+        "Đã phối",
+        "Hành quân"
+      ],
+      "path": "mockups/E/E05.svg",
+      "artwork": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E06",
+      "title": "Phân bổ quân",
+      "type": "transaction",
+      "fields": [
+        "Đội",
+        "Binh chủng",
+        "Số lượng",
+        "Sức chứa"
+      ],
+      "path": "mockups/E/E06.svg",
+      "artwork": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E07",
+      "title": "Đội xuất chiến",
+      "type": "formation",
+      "fields": [
+        "6 đội",
+        "Quân số",
+        "Sức tải",
+        "Lương thực"
+      ],
+      "path": "mockups/E/E07.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E08",
+      "title": "Quân y viện",
+      "type": "ledger",
+      "fields": [
+        "Chờ điều trị",
+        "Đang điều trị",
+        "Chi phí",
+        "Thời gian"
+      ],
+      "path": "mockups/E/E08.svg",
+      "artwork": [
+        "assets/art09-buildings/clinic.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E09",
+      "title": "Binh chủng đặc biệt",
+      "type": "gallery",
+      "fields": [
+        "Binh chủng đặc biệt",
+        "Điều kiện",
+        "Nguồn nhận"
+      ],
+      "path": "mockups/E/E09.svg",
+      "artwork": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "E10",
+      "title": "Hàng chờ quân sự",
+      "type": "queue",
+      "fields": [
+        "Huấn luyện",
+        "Điều trị",
+        "Hành quân",
+        "Vận chuyển"
+      ],
+      "path": "mockups/E/E10.svg",
+      "artwork": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F01",
+      "title": "Bản đồ thế giới",
+      "type": "map",
+      "fields": [
+        "512×512",
+        "Địa hình",
+        "Lãnh địa",
+        "Tọa độ"
+      ],
+      "path": "mockups/F/F01.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Chi tiết ô đất",
+      "type": "mapInspect",
+      "fields": [
+        "Tọa độ",
+        "Địa hình",
+        "Cấp đất",
+        "Hành động"
+      ],
+      "path": "mockups/F/F02.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Lãnh địa",
+      "type": "mapInspect",
+      "fields": [
+        "Chủ sở hữu",
+        "Đường biên",
+        "Đồn trú",
+        "Thu hồi"
+      ],
+      "path": "mockups/F/F03.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "Danh thành",
+      "type": "mapInspect",
+      "fields": [
+        "Tây Kì",
+        "Tọa độ 264,252",
+        "Footprint 5×5",
+        "Sở hữu"
+      ],
+      "path": "mockups/F/F04.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F05",
+      "title": "Cứ điểm",
+      "type": "mapInspect",
+      "fields": [
+        "Đồng Quan",
+        "Tọa độ 321,306",
+        "Đồn trú",
+        "Điều kiện"
+      ],
+      "path": "mockups/F/F05.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F06",
+      "title": "Hành quân",
+      "type": "route",
+      "fields": [
+        "Điểm đi",
+        "Đích",
+        "Tuyến",
+        "Thể lực",
+        "Lương thực"
+      ],
+      "path": "mockups/F/F06.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F07",
+      "title": "Vận chuyển",
+      "type": "route",
+      "fields": [
+        "Thành gửi",
+        "Thành nhận",
+        "Sức tải",
+        "Hộ tống"
+      ],
+      "path": "mockups/F/F07.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F08",
+      "title": "Trinh sát",
+      "type": "mapInspect",
+      "fields": [
+        "Mục tiêu",
+        "Đội trinh sát",
+        "Chi phí",
+        "Báo cáo"
+      ],
+      "path": "mockups/F/F08.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Chiếm đóng",
+      "type": "mapInspect",
+      "fields": [
+        "Ô đất",
+        "Chủ sở hữu",
+        "Sức chứa",
+        "Đồn trú"
+      ],
+      "path": "mockups/F/F09.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "F10",
+      "title": "Minimap và điều hướng",
+      "type": "map",
+      "fields": [
+        "Minimap",
+        "Tìm địa danh",
+        "Tọa độ",
+        "Zoom"
+      ],
+      "path": "mockups/F/F10.svg",
+      "artwork": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G01",
+      "title": "Danh mục thử thách",
+      "type": "list",
+      "fields": [
+        "Tiên Sơn",
+        "Bất Chu Sơn",
+        "Đại trận",
+        "Phong Thần Tháp"
+      ],
+      "path": "mockups/G/G01.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G02",
+      "title": "Tiên Sơn",
+      "type": "encounter",
+      "fields": [
+        "Địa danh",
+        "Đội hình địch",
+        "Điều kiện",
+        "Phần thưởng"
+      ],
+      "path": "mockups/G/G02.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G03",
+      "title": "Bất Chu Sơn",
+      "type": "encounter",
+      "fields": [
+        "Đợt thử thách",
+        "Đội hình",
+        "Điều kiện",
+        "Phần thưởng"
+      ],
+      "path": "mockups/G/G03.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G04",
+      "title": "Phong Thần Tháp",
+      "type": "tree",
+      "fields": [
+        "Tầng",
+        "Điều kiện",
+        "Tiến trình",
+        "Phần thưởng"
+      ],
+      "path": "mockups/G/G04.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G05",
+      "title": "Đại trận",
+      "type": "encounter",
+      "fields": [
+        "Đại trận",
+        "Mục tiêu",
+        "Điều kiện",
+        "Phần thưởng"
+      ],
+      "path": "mockups/G/G05.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G06",
+      "title": "Chuẩn bị xuất chiến",
+      "type": "formation",
+      "fields": [
+        "Đội xuất chiến",
+        "Đội địch",
+        "Sức tải",
+        "Điều kiện"
+      ],
+      "path": "mockups/G/G06.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G07",
+      "title": "Combat HUD",
+      "type": "battle",
+      "fields": [
+        "HP",
+        "MP",
+        "Quân số",
+        "Hiệp"
+      ],
+      "path": "mockups/G/G07.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png",
+        "assets/mobile-source/assets/hero-hd/1/123.webp",
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G08",
+      "title": "Pháp bảo trong chiến đấu",
+      "type": "battle",
+      "fields": [
+        "Pháp bảo",
+        "MP",
+        "Điều kiện",
+        "Hành động"
+      ],
+      "path": "mockups/G/G08.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png",
+        "assets/mobile-source/assets/hero-hd/1/123.webp",
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G09",
+      "title": "Kết quả chiến đấu",
+      "type": "reward",
+      "fields": [
+        "Kết quả",
+        "Quân tổn thất",
+        "Thương binh",
+        "Phần thưởng"
+      ],
+      "path": "mockups/G/G09.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "G10",
+      "title": "Chiến báo & xem lại",
+      "type": "replay",
+      "fields": [
+        "Hiệp",
+        "Hành động",
+        "Pháp bảo",
+        "Tổn thất"
+      ],
+      "path": "mockups/G/G10.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png",
+        "assets/mobile-source/assets/hero-hd/1/123.webp",
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "H01",
+      "title": "Nhiệm vụ",
+      "type": "list",
+      "fields": [
+        "Nhiệm vụ",
+        "Điều kiện",
+        "Tiến độ",
+        "Phần thưởng"
+      ],
+      "path": "mockups/H/H01.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "H02",
+      "title": "Sự kiện",
+      "type": "encounter",
+      "fields": [
+        "Sự kiện",
+        "Điều kiện",
+        "Thời hạn",
+        "Phần thưởng"
+      ],
+      "path": "mockups/H/H02.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "H03",
+      "title": "Thương Thành",
+      "type": "inventory",
+      "fields": [
+        "Xu",
+        "Vật phẩm",
+        "Giá",
+        "Giới hạn",
+        "Xác nhận"
+      ],
+      "path": "mockups/H/H03.svg",
+      "artwork": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "H04",
+      "title": "Thư viện",
+      "type": "list",
+      "fields": [
+        "Thần tiên",
+        "Binh chủng",
+        "Vật phẩm",
+        "Khoa kỹ"
+      ],
+      "path": "mockups/H/H04.svg",
+      "artwork": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "H05",
+      "title": "Thiết lập game",
+      "type": "settings",
+      "fields": [
+        "Âm thanh",
+        "Hiệu ứng",
+        "HUD",
+        "Chất lượng",
+        "Phím tắt"
+      ],
+      "path": "mockups/H/H05.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    },
+    {
+      "id": "H06",
+      "title": "Lưu và khôi phục Save v4",
+      "type": "transaction",
+      "fields": [
+        "Save v4",
+        "Xuất dữ liệu",
+        "Nhập dữ liệu",
+        "Xác nhận"
+      ],
+      "path": "mockups/H/H06.svg",
+      "artwork": [],
+      "status": "R1_LAYOUT_PENDING_APPROVAL",
+      "dimensions": [
+        1280,
+        720
+      ]
+    }
+  ]
+}
