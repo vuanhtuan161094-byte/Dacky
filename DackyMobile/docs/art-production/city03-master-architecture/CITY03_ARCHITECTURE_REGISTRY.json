@@ -1,0 +1,1983 @@
+{
+  "stage": "CITY03",
+  "baseline": "40389e9f58793a30f3273a64968ce5ac17cbc0a9",
+  "status": "SPECIFICATION_LOCK_CANDIDATE_ART_PENDING",
+  "style": "Thuy Mac Dan Thanh + Huyen Mac Phong Than, preserve CITY02 artwork",
+  "camera": {
+    "projection": "2:1 dimetric",
+    "azimuth": 45,
+    "elevation": 30,
+    "tilePx": [
+      64,
+      32
+    ],
+    "elevationStepPx": 16,
+    "notes": "Camera target inherited, not certification of generated sprite perspective"
+  },
+  "material": {
+    "roof": [
+      "#315c60",
+      "#587d73"
+    ],
+    "wood": [
+      "#794439",
+      "#a64c38"
+    ],
+    "stone": [
+      "#8c8e81",
+      "#c9bca3"
+    ],
+    "metal": "#b79a61",
+    "shadow": "#303c40",
+    "lighting": "soft upper-left, no baked global glow; shadow separate"
+  },
+  "scale": {
+    "bay": 2,
+    "smallHall": [
+      2,
+      2
+    ],
+    "mediumHall": [
+      4,
+      3
+    ],
+    "majorHall": [
+      6,
+      4
+    ],
+    "palace": [
+      8,
+      6
+    ],
+    "notes": "Logical cell targets for building subassemblies, not actual raster measurement; fit inside CITY01 registered lots. Preserve aspect and measure alpha-ground contacts before approving."
+  },
+  "sockets": {
+    "ground": "front-edge midpoint at finished floor, store four footprint corners",
+    "columnBay": "paired beam seats in local px, floor z",
+    "roofSeat": "matching two eave-seat endpoints; roof must not float",
+    "wallBay": "ordered left/right floor and beam endpoints",
+    "wallOpening": "aperture polygon, hinge side, mounting plane",
+    "propMount": "local attachment coordinates; no text baked into sign",
+    "corridor": "matching entrance floor z and two landing corners"
+  },
+  "acceptance": [
+    "No concept board cropping",
+    "New independent transparent raster sources required",
+    "Actual Studio sample: small pavilion, medium hall, corridor junction, palace/court composition",
+    "Match projection and socket positions, no arbitrary distortion",
+    "Keep public road and entrance width visible; ground contacts and depth sorted",
+    "Compare contact shadows and pigment against CITY02 36 source sprites",
+    "Do not mark 104 assets produced until individual PNG and atlas pixels verified"
+  ],
+  "groups": [
+    {
+      "id": "ROOF",
+      "title": "Mái ngói",
+      "count": 16
+    },
+    {
+      "id": "TIMBER",
+      "title": "Cột và kết cấu gỗ",
+      "count": 12
+    },
+    {
+      "id": "WALL",
+      "title": "Tường và vách",
+      "count": 12
+    },
+    {
+      "id": "OPEN",
+      "title": "Cửa và cửa sổ",
+      "count": 16
+    },
+    {
+      "id": "CORRIDOR",
+      "title": "Hành lang và ban công",
+      "count": 12
+    },
+    {
+      "id": "ORN",
+      "title": "Ornament kiến trúc",
+      "count": 20
+    },
+    {
+      "id": "SIGN",
+      "title": "Biển hiệu và trang trí",
+      "count": 16
+    }
+  ],
+  "assets": [
+    {
+      "id": "ARC-ROOF-01",
+      "group": "ROOF",
+      "name": "Mái hai dốc nhỏ",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-02",
+      "group": "ROOF",
+      "name": "Mái hai dốc lớn",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-03",
+      "group": "ROOF",
+      "name": "Mái cong nhẹ nhỏ",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-04",
+      "group": "ROOF",
+      "name": "Mái cong nhẹ lớn",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-05",
+      "group": "ROOF",
+      "name": "Mái cong mạnh nhỏ",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-06",
+      "group": "ROOF",
+      "name": "Mái cong mạnh lớn",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-07",
+      "group": "ROOF",
+      "name": "Mái hiên",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-08",
+      "group": "ROOF",
+      "name": "Mái chính sảnh",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-09",
+      "group": "ROOF",
+      "name": "Mái kép tầng dưới",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-10",
+      "group": "ROOF",
+      "name": "Mái kép tầng trên",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-11",
+      "group": "ROOF",
+      "name": "Mái tứ giác",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-12",
+      "group": "ROOF",
+      "name": "Mái lục giác",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-13",
+      "group": "ROOF",
+      "name": "Mái bát giác",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-14",
+      "group": "ROOF",
+      "name": "Mái tháp thấp",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-15",
+      "group": "ROOF",
+      "name": "Mái tháp cao",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ROOF-16",
+      "group": "ROOF",
+      "name": "Mái hành lang",
+      "kind": "roof",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "roofSeat",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-01",
+      "group": "TIMBER",
+      "name": "Cột gỗ trơn thấp",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-02",
+      "group": "TIMBER",
+      "name": "Cột gỗ trơn cao",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-03",
+      "group": "TIMBER",
+      "name": "Cột son thấp",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-04",
+      "group": "TIMBER",
+      "name": "Cột son cao",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-05",
+      "group": "TIMBER",
+      "name": "Cột chạm khắc",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-06",
+      "group": "TIMBER",
+      "name": "Cột góc",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-07",
+      "group": "TIMBER",
+      "name": "Dầm thẳng ngắn",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-08",
+      "group": "TIMBER",
+      "name": "Dầm thẳng dài",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-09",
+      "group": "TIMBER",
+      "name": "Xà ngang",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-10",
+      "group": "TIMBER",
+      "name": "Đấu củng đơn",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-11",
+      "group": "TIMBER",
+      "name": "Đấu củng kép",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-TIMBER-12",
+      "group": "TIMBER",
+      "name": "Khung gian nhà",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-01",
+      "group": "WALL",
+      "name": "Vách giấy ngà",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-02",
+      "group": "WALL",
+      "name": "Vách vôi trơn",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-03",
+      "group": "WALL",
+      "name": "Vách đá chân thấp",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-04",
+      "group": "WALL",
+      "name": "Vách đá chân cao",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-05",
+      "group": "WALL",
+      "name": "Vách gỗ",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-06",
+      "group": "WALL",
+      "name": "Vách gỗ chạm",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-07",
+      "group": "WALL",
+      "name": "Vách có cửa tròn",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-08",
+      "group": "WALL",
+      "name": "Vách có cửa chữ nhật",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-09",
+      "group": "WALL",
+      "name": "Vách góc trong",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-10",
+      "group": "WALL",
+      "name": "Vách góc ngoài",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-11",
+      "group": "WALL",
+      "name": "Tường đầu hồi nhỏ",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-WALL-12",
+      "group": "WALL",
+      "name": "Tường đầu hồi lớn",
+      "kind": "wall",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-01",
+      "group": "OPEN",
+      "name": "Cửa gỗ đơn",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-02",
+      "group": "OPEN",
+      "name": "Cửa gỗ đôi",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-03",
+      "group": "OPEN",
+      "name": "Cửa sảnh lớn",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-04",
+      "group": "OPEN",
+      "name": "Cửa cung điện",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-05",
+      "group": "OPEN",
+      "name": "Cửa kho",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-06",
+      "group": "OPEN",
+      "name": "Cửa lưới",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-07",
+      "group": "OPEN",
+      "name": "Cửa trượt",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-08",
+      "group": "OPEN",
+      "name": "Cửa cổng sân",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-09",
+      "group": "OPEN",
+      "name": "Cửa sổ vuông nhỏ",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-10",
+      "group": "OPEN",
+      "name": "Cửa sổ vuông lớn",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-11",
+      "group": "OPEN",
+      "name": "Cửa sổ lưới đứng",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-12",
+      "group": "OPEN",
+      "name": "Cửa sổ lưới ngang",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-13",
+      "group": "OPEN",
+      "name": "Cửa sổ tròn",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-14",
+      "group": "OPEN",
+      "name": "Cửa sổ bát giác",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-15",
+      "group": "OPEN",
+      "name": "Cửa sổ hoa văn",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-OPEN-16",
+      "group": "OPEN",
+      "name": "Cửa sổ mở",
+      "kind": "opening",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "wallOpening",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-01",
+      "group": "CORRIDOR",
+      "name": "Hành lang một gian",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-02",
+      "group": "CORRIDOR",
+      "name": "Hành lang hai gian",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-03",
+      "group": "CORRIDOR",
+      "name": "Hành lang ba gian",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-04",
+      "group": "CORRIDOR",
+      "name": "Hành lang góc trái",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-05",
+      "group": "CORRIDOR",
+      "name": "Hành lang góc phải",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-06",
+      "group": "CORRIDOR",
+      "name": "Đình bốn cột",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-07",
+      "group": "CORRIDOR",
+      "name": "Đình sáu cột",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-08",
+      "group": "CORRIDOR",
+      "name": "Đình tám cột",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-09",
+      "group": "CORRIDOR",
+      "name": "Ban công thẳng",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-10",
+      "group": "CORRIDOR",
+      "name": "Ban công góc",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-11",
+      "group": "CORRIDOR",
+      "name": "Hiên nhà",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-CORRIDOR-12",
+      "group": "CORRIDOR",
+      "name": "Hành lang nối bậc",
+      "kind": "structure",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "columnBay",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-01",
+      "group": "ORN",
+      "name": "Đầu đao mái trái",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-02",
+      "group": "ORN",
+      "name": "Đầu đao mái phải",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-03",
+      "group": "ORN",
+      "name": "Rồng nóc trái",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-04",
+      "group": "ORN",
+      "name": "Rồng nóc phải",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-05",
+      "group": "ORN",
+      "name": "Phượng nóc",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-06",
+      "group": "ORN",
+      "name": "Nụ sen nóc",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-07",
+      "group": "ORN",
+      "name": "Hồ lô nóc",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-08",
+      "group": "ORN",
+      "name": "Ngói đầu tròn",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-09",
+      "group": "ORN",
+      "name": "Hoa văn mây",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-10",
+      "group": "ORN",
+      "name": "Hoa văn sóng",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-11",
+      "group": "ORN",
+      "name": "Hoa văn linh thú",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-12",
+      "group": "ORN",
+      "name": "Đấu củng chạm",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-13",
+      "group": "ORN",
+      "name": "Họa tiết đồng tròn",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-14",
+      "group": "ORN",
+      "name": "Họa tiết đồng vuông",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-15",
+      "group": "ORN",
+      "name": "Tượng sư tử trái",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-16",
+      "group": "ORN",
+      "name": "Tượng sư tử phải",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-17",
+      "group": "ORN",
+      "name": "Lư hương đá",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-18",
+      "group": "ORN",
+      "name": "Lư hương đồng",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-19",
+      "group": "ORN",
+      "name": "Chuông đồng",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-ORN-20",
+      "group": "ORN",
+      "name": "Đèn trụ đá",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-01",
+      "group": "SIGN",
+      "name": "Biển ngang nhỏ trống",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-02",
+      "group": "SIGN",
+      "name": "Biển ngang lớn trống",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-03",
+      "group": "SIGN",
+      "name": "Biển đứng trống",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-04",
+      "group": "SIGN",
+      "name": "Khung biển son",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-05",
+      "group": "SIGN",
+      "name": "Khung biển đồng",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-06",
+      "group": "SIGN",
+      "name": "Cờ chu sa",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-07",
+      "group": "SIGN",
+      "name": "Cờ thanh ngọc",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-08",
+      "group": "SIGN",
+      "name": "Cờ quân đen",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-09",
+      "group": "SIGN",
+      "name": "Cờ nghi lễ",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-10",
+      "group": "SIGN",
+      "name": "Đèn lồng tròn",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-11",
+      "group": "SIGN",
+      "name": "Đèn lồng dài",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-12",
+      "group": "SIGN",
+      "name": "Đèn treo đôi",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-13",
+      "group": "SIGN",
+      "name": "Chậu cây nhỏ",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-14",
+      "group": "SIGN",
+      "name": "Chậu cây lớn",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-15",
+      "group": "SIGN",
+      "name": "Trống nghi lễ",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    },
+    {
+      "id": "ARC-SIGN-16",
+      "group": "SIGN",
+      "name": "Giá treo biển",
+      "kind": "prop",
+      "status": "PLANNED_NOT_PRODUCED",
+      "socketType": "propMount",
+      "required": [
+        "alphaBounds",
+        "scalePxPerUnit",
+        "anchor",
+        "depth",
+        "lightDirection",
+        "sourceHash",
+        "socketCoordinates"
+      ],
+      "source": null
+    }
+  ]
+}
