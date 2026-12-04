@@ -1,0 +1,2 @@
+# Hybrid Painted City pilot
+Owner selected A, six-building prototype before scaling. R2 baseline 6f17a7da. Camera 45/30, 2:1 projection, consistent ground and pilot lot footprints. Separate environment, source sprite, shadow and time-based VFX. Artwork generation returned concept boards, rejected; legacy R2 art is technical placeholder only. No new painted buildings, no claimed aesthetic approval. No runtime/gameplay changes, no ART03, no merge main.
