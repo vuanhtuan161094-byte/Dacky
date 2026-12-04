@@ -1,0 +1,51 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Đắc Kỷ · Huyền Mặc Thành Trì</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#e7dfcd;font:15px system-ui,sans-serif}header{padding:15px 24px;border-bottom:1px solid #66543b;display:flex;justify-content:space-between;align-items:center}h1{font:28px Georgia;margin:0 0 5px}small{color:#b7ae9e}label{margin-left:14px}input{accent-color:#a63c35}#board{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 18px}.panel{background:#20262b;border:1px solid #766247;padding:8px}.heading{display:flex;justify-content:space-between;align-items:center;font:19px Georgia;padding:5px 8px}.heading small{font:12px system-ui}canvas{display:block;width:100%;height:auto;cursor:crosshair}footer{padding:4px 24px 12px;color:#b7ae9e;font-size:12px}
+</style><header><div><h1>ĐẮC KỶ · HUYỀN MẶC THÀNH TRÌ</h1><small>ART02 · Native City Studio R1 · H01–H16 LOCK · ứng viên artwork</small></div><div><label><input id="fx" type="checkbox" checked> Sương / ánh sáng</label><label><input id="play" type="checkbox" checked> Play</label><label><input id="labels" type="checkbox" checked> Tên công trình</label><label><input id="shadow" type="checkbox" checked> Bóng tiếp xúc</label></div></header><main id="board"></main><footer>27 ID thật · tọa độ baseline · lớp địa hình isometric / sprite nguồn chuyển tông · không phải UI runtime</footer>
+<script>
+const W=1280,H=720,K=1.5,views=[],assets={},frames={},state={ready:false,time:0,selected:'citadel',hits:0};
+const cv=()=>Object.assign(document.createElement('canvas'),{width:W*K,height:H*K}),ctx=c=>c.getContext('2d');
+const load=async p=>{let a=new Image();a.src=p;await a.decode();return a};
+let manifest,land,stone,tree,back,field;
+const names=['Nội thành','Ngoại thành','Công trình và địa hình','Ánh sáng / VFX môi trường'];
+function text(g,s,x,y,n=18,c='#e7dfcd',align='left'){g.fillStyle=c;g.font=n+'px Georgia,serif';g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
+function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function fit(g,im,x,y,w,h){let k=Math.min(w/im.width,h/im.height);g.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)}
+function cover(g,im,x,y,w,h){let k=Math.max(w/im.width,h/im.height),iw=w/k,ih=h/k;g.drawImage(im,(im.width-iw)/2,(im.height-ih)/2,iw,ih,x,y,w,h)}
+function shape(g,pts,fill,stroke=null){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}}
+function mist(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(rx,ry);let v=g.createRadialGradient(0,0,0,0,0,1);v.addColorStop(0,'rgba(221,216,197,'+alpha+')');v.addColorStop(1,'rgba(221,216,197,0)');g.fillStyle=v;g.fillRect(-1,-1,2,2);g.restore()}
+function stroke(g,d,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.stroke(new Path2D(d))}
+function label(g,s,x,y,selected){g.font='18px Georgia';let w=g.measureText(s).width+20;rect(g,x-w/2,y-13,w,27,selected?'#70312b':'#151918db');g.strokeStyle=selected?'#e0bc79':'#a48d60';g.lineWidth=.7;g.strokeRect(x-w/2,y-13,w,27);text(g,s,x,y,17,'#eee5ce','center')}
+function ground(g,outer){
+ cover(g,back,0,0,W,305);rect(g,0,0,W,720,'#14191b35');
+ // A ground plane is projected separately from the distant painting. Texture is an actual raster derivative.
+ g.save();let p=new Path2D('M0 284L640 130L1280 284V720H0Z');g.clip();cover(g,outer?field:land,0,140,W,580);g.restore();
+ // Isometric road axes and terraces, textured with the native ground material.
+ let roads=outer?['M-80 610L640 327 1360 610','M640 327V720']:['M-80 555L640 255 1360 555','M-80 675L640 375 1360 675','M640 255V720'];
+ for(let d of roads){stroke(g,d,'#282c27b5',35);stroke(g,d,'#b7ae9e48',27);stroke(g,d,'#e7dfcd1c',18)}
+ // Forest brush silhouettes are original independent vegetation artwork.
+ for(let [x,y,s] of [[18,305,100],[95,275,85],[1180,280,100],[1220,370,115],[38,475,95],[1225,610,95],[330,195,55],[960,198,62]])g.drawImage(tree,x-s/2,y-s,s,s);
+}
+function layout(row){let [x,y]=row.foot;return {x:x/1440*W,y:175+y/760*510,w:row.display[0]*1.04,h:row.display[1]*1.18}}
+function building(g,row,p,labels=true){let a=assets[row.id],w=p.w,h=p.h,x=p.x-w/2,y=p.y-h;g.save();
+ if(document.querySelector('#shadow').checked){g.drawImage(a.shadow,x-w*.08,p.y-h*.23,w*1.16,h*.48)}
+ // Low isometric ground footprint, actual stone texture clipped to diamond.
+ g.save();let q=new Path2D();q.moveTo(p.x-w*.55,p.y-9);q.lineTo(p.x,p.y-h*.30);q.lineTo(p.x+w*.55,p.y-9);q.lineTo(p.x,p.y+h*.15);q.closePath();g.clip();g.drawImage(stone,x-w*.08,p.y-h*.31,w*1.16,h*.48);g.restore();
+ g.drawImage(a.sprite,x,y,w,h);
+ if(labels&&document.querySelector('#labels').checked)label(g,row.name,p.x,p.y+13,row.id===state.selected);
+ g.restore();return {id:row.id,x,y,w,h};
+}
+function ornament(g){let f=frames.MAIN;g.drawImage(f.ORNAMENT,532,0,216,64);rect(g,0,0,1280,4,'#B79A61');rect(g,0,716,1280,4,'#B79A61')}
+function vfx(g,t,points){if(!document.querySelector('#fx').checked)return;for(let j=0;j<5;j++)mist(g,((t*13+j*283)%1500)-110,280+j*86,230,28,.075+j*.006);for(let p of points){let v=.10+.06*Math.sin(t*2.2+p.x*.04);mist(g,p.x,p.y-p.h*.48,20,19,v);for(let j=0;j<3;j++){let q=(t*.22+j*.34)%1;g.fillStyle='rgba(224,180,105,'+(.36*Math.sin(Math.PI*q))+')';g.fillRect(p.x+Math.sin(q*5+j)*11,p.y-p.h*.45-q*32,2,2)}}}
+function draw(i,t){let c=views[i].canvas,g=ctx(c);g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);views[i].hits=[];
+ if(i===0||i===1||i===3){let outer=i===1;ground(g,outer);let rows=manifest.buildings.filter(r=>r.outer===outer);let points=[];if(outer){for(let j=0;j<rows.length;j++){let p={x:240+j%3*400,y:390+Math.floor(j/3)*240,w:250,h:150};views[i].hits.push(building(g,rows[j],p));points.push(p)}}else{let pairs=rows.map(r=>({r,p:layout(r)})).sort((a,b)=>a.p.y-b.p.y);for(let {r,p} of pairs){views[i].hits.push(building(g,r,p));points.push(p)}}if(i===3){rect(g,0,0,W,H,'#10131835');vfx(g,t,points.filter((p,j)=>j%3===0));text(g,'Hoàng hôn · sương mực · đèn thành',38,78,23)}else{vfx(g,t,points.filter((p,j)=>j%5===0));text(g,outer?'Ngoại thành · sáu khu sản xuất':'Tử Vi Thành · bố trí theo Registry',38,78,23)}}
+ else{cover(g,back,0,0,W,H);rect(g,0,0,W,H,'#101318c8');let row=manifest.buildings.find(r=>r.id===state.selected)||manifest.buildings[0],a=assets[row.id];let p={x:400,y:555,w:560,h:365};building(g,row,p,false);text(g,row.name,760,165,36);text(g,'BUILDING / '+row.id,760,210,19,'#b7ae9e');text(g,'Art nguồn → sắc mực / khoáng',760,260,20);text(g,'Bóng tiếp xúc tách lớp',760,300,20);text(g,'Footprint / anchor từ Registry',760,340,20);text(g,row.shared?'Artwork nguồn trùng ID khác':'Ứng viên chuyển đổi từ artwork gốc',760,390,18,row.shared?'#e0bc79':'#b7ae9e');text(g,'Chọn công trình ở bản đồ để xem',760,465,18,'#b7ae9e');views[i].hits.push({id:row.id,x:100,y:150,w:600,h:450});}
+ ornament(g);
+}
+function render(t){state.time=t;views.forEach((v,i)=>draw(i,t))}
+window.studio={state,views,render};
+(async()=>{manifest=await (await fetch('output/manifest.json')).json();back=await load('output/layers/PANORAMA.png');field=await load('output/layers/FIELD.png');land=await load('output/layers/GROUND.png');stone=await load('output/layers/STONE.png');tree=await load('output/layers/TREE.png');
+ for(let r of manifest.buildings)assets[r.id]={sprite:await load('output/'+r.sprite),shadow:await load('output/'+r.shadow)};
+ frames.MAIN={ORNAMENT:await load('../dark-ink-ui-kit/output/frame/FRAME-MAIN-ORNAMENT.png')};
+ names.forEach((n,i)=>{let s=document.createElement('section');s.className='panel';s.innerHTML='<div class="heading">'+(i+1)+' · '+n+'<small>'+['B01 · 21 ID','B02 · 6 ID','B04 · chọn ID','VFX · native'][i]+'</small></div>';let c=cv();s.append(c);document.querySelector('#board').append(s);views.push({canvas:c,hits:[]});c.onclick=e=>{let b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;let h=[...views[i].hits].reverse().find(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h);if(h){state.selected=h.id;state.hits++;render(state.time)}}});state.ready=true;render(2);for(let id of ['fx','labels','shadow'])document.querySelector('#'+id).onchange=()=>render(state.time);let start=performance.now();function tick(t){if(document.querySelector('#play').checked)render((t-start)/1000);requestAnimationFrame(tick)}requestAnimationFrame(tick)})().catch(e=>{studio.error=String(e);throw e});
+</script></html>
