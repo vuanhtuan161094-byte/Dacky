@@ -111,8 +111,8 @@ const assetData=[],assetDataIndex=new Map(),assetIndexes={};
 for(const [assetPath,url] of sourceAssetUrls){let index=assetDataIndex.get(url);if(index===undefined){index=assetData.length;assetData.push(url);assetDataIndex.set(url,index);}assetIndexes[assetPath]=index;}
 const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData});
 const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];return lookup})()`;
-html = html.replace('<link rel="manifest" href="./manifest.webmanifest">','');
-html = html.replace('<link rel="stylesheet" href="./native-ui.css">','');
+html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
+html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
 html = html.replace('<link rel="stylesheet" href="./styles.css">',`<style>\n${css}\n</style>`);
 html = html.replace('<script type="module" src="./src/main.js"></script>',`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>\n<script>\n${bundle}\n</script>`);
 await writeFile(path.join(dist,'offline.html'),html);
