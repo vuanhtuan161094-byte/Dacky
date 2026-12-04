@@ -1,0 +1,751 @@
+{
+  "stage": "ART01-B",
+  "baseline": "1969f7d1",
+  "status": "candidate_pending_owner_approval",
+  "scale": 2,
+  "logicalSize": [
+    320,
+    80
+  ],
+  "fixedAspectRatio": true,
+  "gutter": 8,
+  "liveChecks": [
+    "hover",
+    "pressed",
+    "click",
+    "disabled",
+    "vfx time variation",
+    "vfx off stability",
+    "ornament toggle"
+  ],
+  "families": [
+    {
+      "id": "PRIMARY",
+      "atlas": "ATLAS-BTN-PRIMARY.png",
+      "parts": [
+        {
+          "id": "BTN-PRIMARY-NORMAL-COMPOSITE",
+          "file": "BTN-PRIMARY-NORMAL-COMPOSITE.png",
+          "rect": [
+            8,
+            8,
+            640,
+            160
+          ],
+          "sha256": "9823201494ca95ab772fa376edb273ea1c4e1645ac31be5cbf165af0c579533a"
+        },
+        {
+          "id": "BTN-PRIMARY-NORMAL-MATERIAL",
+          "file": "BTN-PRIMARY-NORMAL-MATERIAL.png",
+          "rect": [
+            656,
+            8,
+            640,
+            160
+          ],
+          "sha256": "705309fb097a8b4193c34768b033cb19fa47dd09df45d3c4866ef3b740fd38ce"
+        },
+        {
+          "id": "BTN-PRIMARY-NORMAL-RIM",
+          "file": "BTN-PRIMARY-NORMAL-RIM.png",
+          "rect": [
+            1304,
+            8,
+            640,
+            160
+          ],
+          "sha256": "a4ec080a858aaafc53d33351c83faef936b6c3384af37cd5db06ee90f77d4680"
+        },
+        {
+          "id": "BTN-PRIMARY-NORMAL-ORNAMENT",
+          "file": "BTN-PRIMARY-NORMAL-ORNAMENT.png",
+          "rect": [
+            8,
+            176,
+            640,
+            160
+          ],
+          "sha256": "bae82c563a3d3dc7790b692cf8932cb48c38ae3b1c91587ef99cad15e1e1d4b7"
+        },
+        {
+          "id": "BTN-PRIMARY-HOVER-COMPOSITE",
+          "file": "BTN-PRIMARY-HOVER-COMPOSITE.png",
+          "rect": [
+            656,
+            176,
+            640,
+            160
+          ],
+          "sha256": "5ee3708ddf6a2ba77965bd1e3723652aacb2e7ad21c6d9f52e621c23547a55f7"
+        },
+        {
+          "id": "BTN-PRIMARY-HOVER-MATERIAL",
+          "file": "BTN-PRIMARY-HOVER-MATERIAL.png",
+          "rect": [
+            1304,
+            176,
+            640,
+            160
+          ],
+          "sha256": "368b356193a78d73368be5a5ceb2e36c1649ee0aa1e8df1455c8fe6193b75746"
+        },
+        {
+          "id": "BTN-PRIMARY-HOVER-RIM",
+          "file": "BTN-PRIMARY-HOVER-RIM.png",
+          "rect": [
+            8,
+            344,
+            640,
+            160
+          ],
+          "sha256": "a4ec080a858aaafc53d33351c83faef936b6c3384af37cd5db06ee90f77d4680"
+        },
+        {
+          "id": "BTN-PRIMARY-HOVER-ORNAMENT",
+          "file": "BTN-PRIMARY-HOVER-ORNAMENT.png",
+          "rect": [
+            656,
+            344,
+            640,
+            160
+          ],
+          "sha256": "bae82c563a3d3dc7790b692cf8932cb48c38ae3b1c91587ef99cad15e1e1d4b7"
+        },
+        {
+          "id": "BTN-PRIMARY-PRESSED-COMPOSITE",
+          "file": "BTN-PRIMARY-PRESSED-COMPOSITE.png",
+          "rect": [
+            1304,
+            344,
+            640,
+            160
+          ],
+          "sha256": "d4f13a06ae13068bbf962d97305e374c43dffbbf7e226fc66b848641efa1789b"
+        },
+        {
+          "id": "BTN-PRIMARY-PRESSED-MATERIAL",
+          "file": "BTN-PRIMARY-PRESSED-MATERIAL.png",
+          "rect": [
+            8,
+            512,
+            640,
+            160
+          ],
+          "sha256": "e47cd5524fb8a6ef52360e6b63b411ac204e3f52fa65755d019fefab290dae5f"
+        },
+        {
+          "id": "BTN-PRIMARY-PRESSED-RIM",
+          "file": "BTN-PRIMARY-PRESSED-RIM.png",
+          "rect": [
+            656,
+            512,
+            640,
+            160
+          ],
+          "sha256": "a4ec080a858aaafc53d33351c83faef936b6c3384af37cd5db06ee90f77d4680"
+        },
+        {
+          "id": "BTN-PRIMARY-PRESSED-ORNAMENT",
+          "file": "BTN-PRIMARY-PRESSED-ORNAMENT.png",
+          "rect": [
+            1304,
+            512,
+            640,
+            160
+          ],
+          "sha256": "bae82c563a3d3dc7790b692cf8932cb48c38ae3b1c91587ef99cad15e1e1d4b7"
+        },
+        {
+          "id": "BTN-PRIMARY-DISABLED-COMPOSITE",
+          "file": "BTN-PRIMARY-DISABLED-COMPOSITE.png",
+          "rect": [
+            8,
+            680,
+            640,
+            160
+          ],
+          "sha256": "1c4231a08896c006a2232e3c22cc4b2f0f04c22c373b4cbfd0b92bd38ee7cdc2"
+        },
+        {
+          "id": "BTN-PRIMARY-DISABLED-MATERIAL",
+          "file": "BTN-PRIMARY-DISABLED-MATERIAL.png",
+          "rect": [
+            656,
+            680,
+            640,
+            160
+          ],
+          "sha256": "fa6b4ba3bd923f868899c56616e5c4ae179d4ad68a1f6b2be5a16788bce41f59"
+        },
+        {
+          "id": "BTN-PRIMARY-DISABLED-RIM",
+          "file": "BTN-PRIMARY-DISABLED-RIM.png",
+          "rect": [
+            1304,
+            680,
+            640,
+            160
+          ],
+          "sha256": "4e9139803057b36d86a4ace1227f7dda009b77e2a221ded5eebee37ab0bc1a86"
+        },
+        {
+          "id": "BTN-PRIMARY-DISABLED-ORNAMENT",
+          "file": "BTN-PRIMARY-DISABLED-ORNAMENT.png",
+          "rect": [
+            8,
+            848,
+            640,
+            160
+          ],
+          "sha256": "63d53293ce3f67e644dbd1c190ed32c7623290c4c1a80ebbc6681b32008539f7"
+        }
+      ]
+    },
+    {
+      "id": "SECONDARY",
+      "atlas": "ATLAS-BTN-SECONDARY.png",
+      "parts": [
+        {
+          "id": "BTN-SECONDARY-NORMAL-COMPOSITE",
+          "file": "BTN-SECONDARY-NORMAL-COMPOSITE.png",
+          "rect": [
+            8,
+            8,
+            640,
+            160
+          ],
+          "sha256": "e345ada74fb92414f78be9f8c44bdd89230c4db06a260b6e16c3b5863dca5099"
+        },
+        {
+          "id": "BTN-SECONDARY-NORMAL-MATERIAL",
+          "file": "BTN-SECONDARY-NORMAL-MATERIAL.png",
+          "rect": [
+            656,
+            8,
+            640,
+            160
+          ],
+          "sha256": "d026d23ba3268e677ad92f7f73b7e1548c691c48ba07dc23c8a5a3e5bff56734"
+        },
+        {
+          "id": "BTN-SECONDARY-NORMAL-RIM",
+          "file": "BTN-SECONDARY-NORMAL-RIM.png",
+          "rect": [
+            1304,
+            8,
+            640,
+            160
+          ],
+          "sha256": "a36c2da923903a2d1e5e2820018723e6b232ab6c134d353d25b46dc364351cb5"
+        },
+        {
+          "id": "BTN-SECONDARY-NORMAL-ORNAMENT",
+          "file": "BTN-SECONDARY-NORMAL-ORNAMENT.png",
+          "rect": [
+            8,
+            176,
+            640,
+            160
+          ],
+          "sha256": "022d1dbff7cedb4cb66cde9fa5d53218b7c98ac08374af706dec058b53df64f1"
+        },
+        {
+          "id": "BTN-SECONDARY-HOVER-COMPOSITE",
+          "file": "BTN-SECONDARY-HOVER-COMPOSITE.png",
+          "rect": [
+            656,
+            176,
+            640,
+            160
+          ],
+          "sha256": "1d7b4fb4ed5791de5c5407a2c5fac811dadf8f44582283c9d022c1e33faddc40"
+        },
+        {
+          "id": "BTN-SECONDARY-HOVER-MATERIAL",
+          "file": "BTN-SECONDARY-HOVER-MATERIAL.png",
+          "rect": [
+            1304,
+            176,
+            640,
+            160
+          ],
+          "sha256": "7856794de3dd8a2bc838576d9b0e8ea659c9ec31840e4c36962cfad85fed4ec4"
+        },
+        {
+          "id": "BTN-SECONDARY-HOVER-RIM",
+          "file": "BTN-SECONDARY-HOVER-RIM.png",
+          "rect": [
+            8,
+            344,
+            640,
+            160
+          ],
+          "sha256": "a36c2da923903a2d1e5e2820018723e6b232ab6c134d353d25b46dc364351cb5"
+        },
+        {
+          "id": "BTN-SECONDARY-HOVER-ORNAMENT",
+          "file": "BTN-SECONDARY-HOVER-ORNAMENT.png",
+          "rect": [
+            656,
+            344,
+            640,
+            160
+          ],
+          "sha256": "022d1dbff7cedb4cb66cde9fa5d53218b7c98ac08374af706dec058b53df64f1"
+        },
+        {
+          "id": "BTN-SECONDARY-PRESSED-COMPOSITE",
+          "file": "BTN-SECONDARY-PRESSED-COMPOSITE.png",
+          "rect": [
+            1304,
+            344,
+            640,
+            160
+          ],
+          "sha256": "d0994be745c96902f55168a10367bab64f9b77eb51d64a4901b6122b2ff020f5"
+        },
+        {
+          "id": "BTN-SECONDARY-PRESSED-MATERIAL",
+          "file": "BTN-SECONDARY-PRESSED-MATERIAL.png",
+          "rect": [
+            8,
+            512,
+            640,
+            160
+          ],
+          "sha256": "bf489eccd4ad368cc29155e86bffc6b3fbd8f693b9cbf409b33d181a43e406d1"
+        },
+        {
+          "id": "BTN-SECONDARY-PRESSED-RIM",
+          "file": "BTN-SECONDARY-PRESSED-RIM.png",
+          "rect": [
+            656,
+            512,
+            640,
+            160
+          ],
+          "sha256": "a36c2da923903a2d1e5e2820018723e6b232ab6c134d353d25b46dc364351cb5"
+        },
+        {
+          "id": "BTN-SECONDARY-PRESSED-ORNAMENT",
+          "file": "BTN-SECONDARY-PRESSED-ORNAMENT.png",
+          "rect": [
+            1304,
+            512,
+            640,
+            160
+          ],
+          "sha256": "022d1dbff7cedb4cb66cde9fa5d53218b7c98ac08374af706dec058b53df64f1"
+        },
+        {
+          "id": "BTN-SECONDARY-DISABLED-COMPOSITE",
+          "file": "BTN-SECONDARY-DISABLED-COMPOSITE.png",
+          "rect": [
+            8,
+            680,
+            640,
+            160
+          ],
+          "sha256": "757c462aef89732df2d044accecd2938803bfb34a746ed658d50d9e9d455cb7e"
+        },
+        {
+          "id": "BTN-SECONDARY-DISABLED-MATERIAL",
+          "file": "BTN-SECONDARY-DISABLED-MATERIAL.png",
+          "rect": [
+            656,
+            680,
+            640,
+            160
+          ],
+          "sha256": "09bb7ed1cb80abdf4ec8f070c8cadd6adfb3a34f67bc0ea1a7e859a1cd7a0afc"
+        },
+        {
+          "id": "BTN-SECONDARY-DISABLED-RIM",
+          "file": "BTN-SECONDARY-DISABLED-RIM.png",
+          "rect": [
+            1304,
+            680,
+            640,
+            160
+          ],
+          "sha256": "abf4dd34a533be454f3125ccfbe657f2872e112317158614b928702e6b21dad4"
+        },
+        {
+          "id": "BTN-SECONDARY-DISABLED-ORNAMENT",
+          "file": "BTN-SECONDARY-DISABLED-ORNAMENT.png",
+          "rect": [
+            8,
+            848,
+            640,
+            160
+          ],
+          "sha256": "43533356811b0d51c7f541e4a7e12087a7de8bfca2d9570440195ce77b12ad68"
+        }
+      ]
+    },
+    {
+      "id": "COMBAT",
+      "atlas": "ATLAS-BTN-COMBAT.png",
+      "parts": [
+        {
+          "id": "BTN-COMBAT-NORMAL-COMPOSITE",
+          "file": "BTN-COMBAT-NORMAL-COMPOSITE.png",
+          "rect": [
+            8,
+            8,
+            640,
+            160
+          ],
+          "sha256": "2b7a0c178d332ef4d8642a4be9693ad6f7a156438b012c89e990fe7adb81d2e6"
+        },
+        {
+          "id": "BTN-COMBAT-NORMAL-MATERIAL",
+          "file": "BTN-COMBAT-NORMAL-MATERIAL.png",
+          "rect": [
+            656,
+            8,
+            640,
+            160
+          ],
+          "sha256": "31113a58912ad647ce8f1b71db4056e5802873fe13b42dbc0b65ed289524beb8"
+        },
+        {
+          "id": "BTN-COMBAT-NORMAL-RIM",
+          "file": "BTN-COMBAT-NORMAL-RIM.png",
+          "rect": [
+            1304,
+            8,
+            640,
+            160
+          ],
+          "sha256": "73b2163775b59c9d179acc4c3a119f00f0dafc4347a920cc188c722e053dff6e"
+        },
+        {
+          "id": "BTN-COMBAT-NORMAL-ORNAMENT",
+          "file": "BTN-COMBAT-NORMAL-ORNAMENT.png",
+          "rect": [
+            8,
+            176,
+            640,
+            160
+          ],
+          "sha256": "0ea90ebd1f588b54c98307f619f30e5449b7009855ce77e782a63eb0d1e07fd6"
+        },
+        {
+          "id": "BTN-COMBAT-HOVER-COMPOSITE",
+          "file": "BTN-COMBAT-HOVER-COMPOSITE.png",
+          "rect": [
+            656,
+            176,
+            640,
+            160
+          ],
+          "sha256": "7bbf8a97ab2db67f192be1fd8d441abc44dcfa99e6615db15382a66e42d5a8db"
+        },
+        {
+          "id": "BTN-COMBAT-HOVER-MATERIAL",
+          "file": "BTN-COMBAT-HOVER-MATERIAL.png",
+          "rect": [
+            1304,
+            176,
+            640,
+            160
+          ],
+          "sha256": "bec106472e13f04251d52e040d642c1cdcab77c798b3f6db3606f0f28501fdd8"
+        },
+        {
+          "id": "BTN-COMBAT-HOVER-RIM",
+          "file": "BTN-COMBAT-HOVER-RIM.png",
+          "rect": [
+            8,
+            344,
+            640,
+            160
+          ],
+          "sha256": "73b2163775b59c9d179acc4c3a119f00f0dafc4347a920cc188c722e053dff6e"
+        },
+        {
+          "id": "BTN-COMBAT-HOVER-ORNAMENT",
+          "file": "BTN-COMBAT-HOVER-ORNAMENT.png",
+          "rect": [
+            656,
+            344,
+            640,
+            160
+          ],
+          "sha256": "0ea90ebd1f588b54c98307f619f30e5449b7009855ce77e782a63eb0d1e07fd6"
+        },
+        {
+          "id": "BTN-COMBAT-PRESSED-COMPOSITE",
+          "file": "BTN-COMBAT-PRESSED-COMPOSITE.png",
+          "rect": [
+            1304,
+            344,
+            640,
+            160
+          ],
+          "sha256": "d10c5dcea713bdd79e960bca9fabefe7b485b409f863bf0f5bc0fb576837fd58"
+        },
+        {
+          "id": "BTN-COMBAT-PRESSED-MATERIAL",
+          "file": "BTN-COMBAT-PRESSED-MATERIAL.png",
+          "rect": [
+            8,
+            512,
+            640,
+            160
+          ],
+          "sha256": "3844610c3ea79c69178e67948da2187bd4dcfcdea22a5929fed48a31eeca5a44"
+        },
+        {
+          "id": "BTN-COMBAT-PRESSED-RIM",
+          "file": "BTN-COMBAT-PRESSED-RIM.png",
+          "rect": [
+            656,
+            512,
+            640,
+            160
+          ],
+          "sha256": "73b2163775b59c9d179acc4c3a119f00f0dafc4347a920cc188c722e053dff6e"
+        },
+        {
+          "id": "BTN-COMBAT-PRESSED-ORNAMENT",
+          "file": "BTN-COMBAT-PRESSED-ORNAMENT.png",
+          "rect": [
+            1304,
+            512,
+            640,
+            160
+          ],
+          "sha256": "0ea90ebd1f588b54c98307f619f30e5449b7009855ce77e782a63eb0d1e07fd6"
+        },
+        {
+          "id": "BTN-COMBAT-DISABLED-COMPOSITE",
+          "file": "BTN-COMBAT-DISABLED-COMPOSITE.png",
+          "rect": [
+            8,
+            680,
+            640,
+            160
+          ],
+          "sha256": "a8cb4f9aff786ea6397a16f4038d418c269b07d1dce4e81f41b70e28c12f0a33"
+        },
+        {
+          "id": "BTN-COMBAT-DISABLED-MATERIAL",
+          "file": "BTN-COMBAT-DISABLED-MATERIAL.png",
+          "rect": [
+            656,
+            680,
+            640,
+            160
+          ],
+          "sha256": "23be5a99bd1a9e1dacf7fb81d0b23fc1b5fb74799f608bf8686e710d5b39ff58"
+        },
+        {
+          "id": "BTN-COMBAT-DISABLED-RIM",
+          "file": "BTN-COMBAT-DISABLED-RIM.png",
+          "rect": [
+            1304,
+            680,
+            640,
+            160
+          ],
+          "sha256": "dbc4e1d00efb2d6ef65505efd05052d6d0fec4a6d9611fa53b132b69b88c6f4b"
+        },
+        {
+          "id": "BTN-COMBAT-DISABLED-ORNAMENT",
+          "file": "BTN-COMBAT-DISABLED-ORNAMENT.png",
+          "rect": [
+            8,
+            848,
+            640,
+            160
+          ],
+          "sha256": "f5a9e4e9029ece76b01c90ba13d731d55165b77b6209f3596bba8073130db319"
+        }
+      ]
+    },
+    {
+      "id": "DANGER",
+      "atlas": "ATLAS-BTN-DANGER.png",
+      "parts": [
+        {
+          "id": "BTN-DANGER-NORMAL-COMPOSITE",
+          "file": "BTN-DANGER-NORMAL-COMPOSITE.png",
+          "rect": [
+            8,
+            8,
+            640,
+            160
+          ],
+          "sha256": "74147b0b439f583eeb863f647da44eff3d27d5098c29f7c6e4e4743ee8da45c0"
+        },
+        {
+          "id": "BTN-DANGER-NORMAL-MATERIAL",
+          "file": "BTN-DANGER-NORMAL-MATERIAL.png",
+          "rect": [
+            656,
+            8,
+            640,
+            160
+          ],
+          "sha256": "0a10ea9aeb47796a7c97fcb5c67a10d03826b45c99457eb0f89b4e24f72265c3"
+        },
+        {
+          "id": "BTN-DANGER-NORMAL-RIM",
+          "file": "BTN-DANGER-NORMAL-RIM.png",
+          "rect": [
+            1304,
+            8,
+            640,
+            160
+          ],
+          "sha256": "ff9e80e32caf86265ae94536a43b5699216a1efe3e49aae1dca6e4ccc116dc61"
+        },
+        {
+          "id": "BTN-DANGER-NORMAL-ORNAMENT",
+          "file": "BTN-DANGER-NORMAL-ORNAMENT.png",
+          "rect": [
+            8,
+            176,
+            640,
+            160
+          ],
+          "sha256": "f2a31b6236c15fb029460f07dfea1cd161d491e97a91eb6c5324d5ffc5d03b40"
+        },
+        {
+          "id": "BTN-DANGER-HOVER-COMPOSITE",
+          "file": "BTN-DANGER-HOVER-COMPOSITE.png",
+          "rect": [
+            656,
+            176,
+            640,
+            160
+          ],
+          "sha256": "47884a2a390fee56054d3ef64095ae04ac228789d2fe80534ad0a14778524d83"
+        },
+        {
+          "id": "BTN-DANGER-HOVER-MATERIAL",
+          "file": "BTN-DANGER-HOVER-MATERIAL.png",
+          "rect": [
+            1304,
+            176,
+            640,
+            160
+          ],
+          "sha256": "17ad424107481faf1b6ebf411a34800e4b13639eb809b58652169df6459bd18d"
+        },
+        {
+          "id": "BTN-DANGER-HOVER-RIM",
+          "file": "BTN-DANGER-HOVER-RIM.png",
+          "rect": [
+            8,
+            344,
+            640,
+            160
+          ],
+          "sha256": "ff9e80e32caf86265ae94536a43b5699216a1efe3e49aae1dca6e4ccc116dc61"
+        },
+        {
+          "id": "BTN-DANGER-HOVER-ORNAMENT",
+          "file": "BTN-DANGER-HOVER-ORNAMENT.png",
+          "rect": [
+            656,
+            344,
+            640,
+            160
+          ],
+          "sha256": "f2a31b6236c15fb029460f07dfea1cd161d491e97a91eb6c5324d5ffc5d03b40"
+        },
+        {
+          "id": "BTN-DANGER-PRESSED-COMPOSITE",
+          "file": "BTN-DANGER-PRESSED-COMPOSITE.png",
+          "rect": [
+            1304,
+            344,
+            640,
+            160
+          ],
+          "sha256": "100caf32a2d688425f8ef436d143c0f5cddb3d1a0672c5ccdb2a4259a654edde"
+        },
+        {
+          "id": "BTN-DANGER-PRESSED-MATERIAL",
+          "file": "BTN-DANGER-PRESSED-MATERIAL.png",
+          "rect": [
+            8,
+            512,
+            640,
+            160
+          ],
+          "sha256": "6b4eb7a0c0450ed72c29cb250191d28f3fb87b06957fcdca8af7988152aecfa1"
+        },
+        {
+          "id": "BTN-DANGER-PRESSED-RIM",
+          "file": "BTN-DANGER-PRESSED-RIM.png",
+          "rect": [
+            656,
+            512,
+            640,
+            160
+          ],
+          "sha256": "ff9e80e32caf86265ae94536a43b5699216a1efe3e49aae1dca6e4ccc116dc61"
+        },
+        {
+          "id": "BTN-DANGER-PRESSED-ORNAMENT",
+          "file": "BTN-DANGER-PRESSED-ORNAMENT.png",
+          "rect": [
+            1304,
+            512,
+            640,
+            160
+          ],
+          "sha256": "f2a31b6236c15fb029460f07dfea1cd161d491e97a91eb6c5324d5ffc5d03b40"
+        },
+        {
+          "id": "BTN-DANGER-DISABLED-COMPOSITE",
+          "file": "BTN-DANGER-DISABLED-COMPOSITE.png",
+          "rect": [
+            8,
+            680,
+            640,
+            160
+          ],
+          "sha256": "a83c084948c0d40610a1ebdeb5661cfda0cccdca2ceb46361b4910a51e5e06fd"
+        },
+        {
+          "id": "BTN-DANGER-DISABLED-MATERIAL",
+          "file": "BTN-DANGER-DISABLED-MATERIAL.png",
+          "rect": [
+            656,
+            680,
+            640,
+            160
+          ],
+          "sha256": "d75abf198652bf7a45f238d9459c10c627dc848ca61f418250aa00617a4e23c0"
+        },
+        {
+          "id": "BTN-DANGER-DISABLED-RIM",
+          "file": "BTN-DANGER-DISABLED-RIM.png",
+          "rect": [
+            1304,
+            680,
+            640,
+            160
+          ],
+          "sha256": "8d88514d43162972c6a3508c6e7ee528f79489230db8f542ebec84b5de9eb4e9"
+        },
+        {
+          "id": "BTN-DANGER-DISABLED-ORNAMENT",
+          "file": "BTN-DANGER-DISABLED-ORNAMENT.png",
+          "rect": [
+            8,
+            848,
+            640,
+            160
+          ],
+          "sha256": "36dd787417521af05d03b3c0b73bad85fe41e9c695cca46b9df0273a3e3e8a1d"
+        }
+      ]
+    }
+  ]
+}
