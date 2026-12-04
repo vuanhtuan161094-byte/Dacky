@@ -1,0 +1,34 @@
+name: Dacky Dark Ink Frame Pilot
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - 'DackyMobile/docs/art-production/dark-ink-frame-pilot/Frame_Studio.html'
+      - 'DackyMobile/docs/art-production/dark-ink-frame-pilot/export.py'
+      - '.github/workflows/dacky-dark-ink-frame-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dacky-dark-ink-frame-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    if: github.ref == 'refs/heads/integration/dacky-total-finalization'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow playwright
+      - name: Capture real browser Studio and validate atlas
+        run: python DackyMobile/docs/art-production/dark-ink-frame-pilot/export.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-dark-ink-frame-pilot
+          path: |
+            DackyMobile/docs/art-production/dark-ink-frame-pilot/output/
+            DackyMobile/docs/art-production/dark-ink-frame-pilot/Dark_Ink_Frame_Review.png
+          if-no-files-found: error
