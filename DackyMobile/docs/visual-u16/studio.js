@@ -272,6 +272,9 @@ async function cityStudio() {
   toggle(effects,on=>viewport.classList.toggle('fx-off',!on));
   toggle(shadows,draw);
   zoom.value='1';populateZones();draw();
+  const resize=new ResizeObserver(scale);
+  resize.observe(viewport);
+  return ()=>resize.disconnect();
 }
 
 function connectArtworkInput(input,status,onLoad,requiredAtlas) {
@@ -309,16 +312,18 @@ function connectArtworkInput(input,status,onLoad,requiredAtlas) {
 }
 
 async function worldStudio() {
-  const [snapshot, map, world, territory] = await Promise.all([
+  const [snapshot, map, world, territory, registry] = await Promise.all([
     json(art('art03-world-map-studio/D06_ART03_WORLD_SNAPSHOT.json')),
     import(new URL('src/map02-renderer.js',runtime)),
     import(new URL('src/d06-world.js',runtime)),
     import(new URL('src/territory-r5.js',runtime)),
+    registryRequest,
   ]);
-  const {MAP02_TILES, MAP02_WORLD, map02CellCenter, map02PickCell, map02Terrain,map02NodeArt} = map;
+  const {MAP02_TILES, MAP02_WORLD, map02CellCenter, map02PickCell, map02Terrain,map02CityArt} = map;
   const groupKey = {capital:'CAPITAL',cities:'CITY',mountains:'MOUNTAIN',strongpoints:'STRONGPOINT',fields:'FIELD'};
   const sites = Object.entries(groupKey).flatMap(([group, namespace]) => snapshot[group].map(([id,name,col,row,w,h]) =>
     ({id,name,col,row,w,h,group,key:namespace+'/'+id})));
+  const citySources = new Map(registry.rows.filter(row=>row.namespace==='CITY').map(row=>[row.key,row.existing[0]?.path]));
   const types = [['all','Tất cả'],['capital','Kinh đô'],['cities','Danh thành'],['mountains','Tiên Sơn'],
     ['strongpoints','Cứ điểm'],['fields','Đại trận']];
   heading('World Map Studio', 'MAP02 · 512 × 512 · 730 vị trí D06 theo snapshot');
@@ -341,25 +346,32 @@ async function worldStudio() {
     button('Mở WORLD03',()=>worldFolder.click()),worldFolder,comparison]),worldStatus,panel);
   const worldAsset = path => new URL(path, runtime).href;
   let site = sites.find(row => row.key==='CITY/250002');
-  let origin, drawnAt, picked = null;
+  let origin, drawnAt, picked = null, drag = null;
+  let cameraOffset={x:0,y:0};
+  const centerCamera=()=>{cameraOffset={x:0,y:0};picked=null};
   const existing = (cell) => {
-    if (cell.group==='capital') return './assets/mobile-source/assets/map-ng/thanh/map008.webp';
+    if (cell.group==='capital') return map02CityArt(MAP02_TILES);
     if (cell.group==='cities') {
       const city = territory.territoryAt(cell.col,cell.row);
-      return map02NodeArt(MAP02_TILES,{mapTerrain:'city',mobileImage:city?.mobileImage || './assets/mobile-source/assets/map-ng/thanh/map005.webp'});
+      const source = citySources.get(cell.key);
+      return map02CityArt(MAP02_TILES,city?.mobileImage || (source && './'+source));
     }
     if (cell.group==='mountains') {
       const variants = ['linh','dai','dao','dong'].map(k=>MAP02_TILES.find(t=>t.role==='object-elfland-'+k)).filter(Boolean);
       if (variants.length) return variants[Number(cell.id)%variants.length].path;
+      return MAP02_TILES.find(t=>t.role==='object-wonderland')?.path;
     }
-    return MAP02_TILES.find(t=>t.role==='object-wonderland')?.path;
+    return '';
   };
   const project = (p,z) => ({x:(p.x-origin.x)*z,y:(p.y-origin.y)*z});
   function draw() {
     const center = map02CellCenter(site.col,site.row);
     const w=viewport.clientWidth,h=viewport.clientHeight,z=Number(zoom.value);
-    origin={x:center.x-w/(2*z),y:center.y-h/(2*z)};
-    const bounds=world.d06ChunkBounds(center.x,center.y,w,h,z);
+    const cameraX=Math.max(0,Math.min(MAP02_WORLD.width,center.x+cameraOffset.x));
+    const cameraY=Math.max(0,Math.min(MAP02_WORLD.height,center.y+cameraOffset.y));
+    cameraOffset={x:cameraX-center.x,y:cameraY-center.y};
+    origin={x:cameraX-w/(2*z),y:cameraY-h/(2*z)};
+    const bounds=world.d06ChunkBounds(cameraX,cameraY,w,h,z);
     const renderDraft=comparison.querySelector('input').checked;
     const localSites=sites.filter(s=>s.col>=bounds.left-1 && s.col<=bounds.right+1 && s.row>=bounds.top-2 && s.row<=bounds.bottom+2);
     const occupied=localSites.map(s=>({mapCol:s.col,mapRow:s.row}));
@@ -373,7 +385,7 @@ async function worldStudio() {
       const draft=renderDraft && worldDrafts.get(cell.key);
       const resource=draft?.url || existing(cell);
       if (!resource) continue;
-      const marker=button('',()=>{site=cell;picked=null;choices.value=site.key;draw()},
+      const marker=button('',()=>{site=cell;centerCamera();choices.value=site.key;draw()},
         {class:'world-pin','aria-label':cell.name,'aria-pressed':String(cell===site),'data-site':cell.key});
       marker.style.left=pos.x+'px';marker.style.top=pos.y+'px';
       marker.style.setProperty('--sprite-w', Math.min(200,48+cell.w*24)+'px');
@@ -424,15 +436,33 @@ async function worldStudio() {
       (s.key+' '+s.name+' '+s.col+','+s.row).toLowerCase().includes(term));
     choices.replaceChildren(...results.map(s=>element('option',{value:s.key},s.name+' · '+s.col+','+s.row+' · '+String(s.id))));
     if (results.length && !results.includes(site)) site=results[0];
-    choices.value=site.key; picked=null; draw();
+    choices.value=site.key; centerCamera(); draw();
   }
+  viewport.onpointerdown=event=>{
+    if(event.button!==0 || event.target.closest('button')) return;
+    drag={x:event.clientX,y:event.clientY};
+    viewport.setPointerCapture(event.pointerId);
+  };
+  viewport.onpointercancel=()=>{drag=null};
+  let skipPick=false;
+  viewport.onpointerup=event=>{
+    if(!drag) return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y,z=Number(zoom.value);
+    drag=null;
+    if(Math.hypot(dx,dy)<5) return;
+    cameraOffset={x:cameraOffset.x-dx/z,y:cameraOffset.y-dy/z};
+    skipPick=true;
+    setTimeout(()=>{skipPick=false},0);
+    draw();
+  };
   viewport.addEventListener('click',event=>{
+    if(skipPick){skipPick=false;return}
     if (event.target.closest('button')) return;
     const rect=viewport.getBoundingClientRect(),z=Number(zoom.value);
     picked=map02PickCell((event.clientX-rect.left)/z+origin.x,(event.clientY-rect.top)/z+origin.y);
     draw();
   });
-  choices.onchange=()=>{site=sites.find(s=>s.key===choices.value)||site;picked=null;draw()};
+  choices.onchange=()=>{site=sites.find(s=>s.key===choices.value)||site;centerCamera();draw()};
   search.oninput=type.onchange=filter;
   zoom.value='1';zoom.onchange=draw;
   toggle(footprint,draw);
@@ -444,7 +474,9 @@ async function worldStudio() {
     draw();
   },'WORLD03-R3');
   filter();
-  return reset;
+  const resize=new ResizeObserver(draw);
+  resize.observe(viewport);
+  return ()=>{resize.disconnect();reset()};
 }
 
 async function assetStudio(pane) {

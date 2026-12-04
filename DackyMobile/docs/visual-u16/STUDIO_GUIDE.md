@@ -4,7 +4,7 @@ Tại thư mục `DackyMobile`, chạy `npm run build`. Mở repo qua máy chủ
 
 - UI dùng lại các bộ frame, button, HUD và dấu phẩm chất Huyền Mặc trong repo. Mỗi mẫu giữ trạng thái nghiệm thu của bộ nguồn.
 - City Studio đặt 27 sprite ART13 có sẵn theo tọa độ CITY05 R4 và so sánh với điểm neo ART13. Phân khu lấy từ CITY01. Bóng và hiệu ứng có công tắc riêng.
-- World Map Studio tra cứu theo 730 vị trí D06. Chọn loại địa điểm, tìm theo tên hoặc mã, rồi chọn mức zoom và bật footprint. Chế độ xem artwork chờ duyệt dùng bản nhập WORLD03 trên cùng nền MAP02.
+- World Map Studio tra cứu theo 730 vị trí D06. Chọn loại địa điểm, tìm theo tên hoặc mã, rồi kéo camera, chọn mức zoom hoặc bật footprint. Cứ điểm và đại trận chưa có liên kết sprite có thể xem theo tọa độ và footprint. Bản nhập WORLD03 hiển thị trên cùng nền MAP02.
 - Các Studio asset tra cứu bằng ID, đo kích thước và alpha từ ảnh giải mã, so sánh artwork và xuất ảnh xem trước. Các mẫu VFX từ client nằm trong Studio kỹ năng. Dùng bộ mockup hiện có theo trang bốn màn.
 
 ## Đối chiếu định danh
