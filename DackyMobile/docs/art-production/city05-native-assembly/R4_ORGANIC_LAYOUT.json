@@ -1,0 +1,398 @@
+{
+  "stage": "CITY05 R4",
+  "scope": "art-local only, new anchor positions; physical footprints provisional",
+  "camera": {
+    "a": 13,
+    "origin": [
+      640,
+      74
+    ],
+    "projection": "2:1"
+  },
+  "inner": {
+    "lots": [
+      {
+        "id": "citadel",
+        "u": 14.65385,
+        "v": 13.88462,
+        "z": 3,
+        "width": 212,
+        "anchor": [
+          650,
+          240
+        ]
+      },
+      {
+        "id": "government",
+        "u": 21.88462,
+        "v": 4.57692,
+        "z": 2,
+        "width": 116,
+        "anchor": [
+          865,
+          233
+        ]
+      },
+      {
+        "id": "academy",
+        "u": 3.96154,
+        "v": 21.26923,
+        "z": 2,
+        "width": 126,
+        "anchor": [
+          415,
+          225
+        ]
+      },
+      {
+        "id": "embassy",
+        "u": 4.53846,
+        "v": 33,
+        "z": 2,
+        "width": 100,
+        "anchor": [
+          270,
+          305
+        ]
+      },
+      {
+        "id": "altar",
+        "u": 34.53846,
+        "v": 6.07692,
+        "z": 2,
+        "width": 112,
+        "anchor": [
+          1010,
+          325
+        ]
+      },
+      {
+        "id": "manor",
+        "u": 34.23077,
+        "v": 14.61538,
+        "z": 1,
+        "width": 94,
+        "anchor": [
+          895,
+          385
+        ]
+      },
+      {
+        "id": "hostel",
+        "u": 8.38462,
+        "v": 43.53846,
+        "z": 1,
+        "width": 87,
+        "anchor": [
+          183,
+          405
+        ]
+      },
+      {
+        "id": "clinic",
+        "u": 12.88462,
+        "v": 35.19231,
+        "z": 1,
+        "width": 94,
+        "anchor": [
+          350,
+          380
+        ]
+      },
+      {
+        "id": "housing",
+        "u": 16.73077,
+        "v": 45.19231,
+        "z": 1,
+        "width": 86,
+        "anchor": [
+          270,
+          470
+        ]
+      },
+      {
+        "id": "market",
+        "u": 23.84615,
+        "v": 34.23077,
+        "z": 1,
+        "width": 112,
+        "anchor": [
+          505,
+          445
+        ]
+      },
+      {
+        "id": "granary",
+        "u": 32.84615,
+        "v": 30.30769,
+        "z": 1,
+        "width": 92,
+        "anchor": [
+          673,
+          478
+        ]
+      },
+      {
+        "id": "storehouse",
+        "u": 39.61538,
+        "v": 25.38462,
+        "z": 1,
+        "width": 91,
+        "anchor": [
+          825,
+          490
+        ]
+      },
+      {
+        "id": "caravan",
+        "u": 45.38462,
+        "v": 16.53846,
+        "z": 1,
+        "width": 96,
+        "anchor": [
+          1015,
+          470
+        ]
+      },
+      {
+        "id": "foundry",
+        "u": 22.92308,
+        "v": 50.61538,
+        "z": 0,
+        "width": 94,
+        "anchor": [
+          280,
+          552
+        ]
+      },
+      {
+        "id": "workshop",
+        "u": 30.07692,
+        "v": 46.23077,
+        "z": 0,
+        "width": 96,
+        "anchor": [
+          430,
+          570
+        ]
+      },
+      {
+        "id": "watch",
+        "u": 2.38462,
+        "v": 42.38462,
+        "z": 0,
+        "width": 64,
+        "anchor": [
+          120,
+          365
+        ]
+      },
+      {
+        "id": "barracks",
+        "u": 37.73077,
+        "v": 41.96154,
+        "z": 0,
+        "width": 98,
+        "anchor": [
+          585,
+          592
+        ]
+      },
+      {
+        "id": "training",
+        "u": 44.76923,
+        "v": 36.15385,
+        "z": 0,
+        "width": 106,
+        "anchor": [
+          752,
+          600
+        ]
+      },
+      {
+        "id": "skirmisher",
+        "u": 49.11538,
+        "v": 28.73077,
+        "z": 0,
+        "width": 92,
+        "anchor": [
+          905,
+          580
+        ]
+      },
+      {
+        "id": "stable",
+        "u": 51.84615,
+        "v": 21.07692,
+        "z": 0,
+        "width": 91,
+        "anchor": [
+          1040,
+          548
+        ]
+      },
+      {
+        "id": "wall",
+        "u": 46.65385,
+        "v": 46.26923,
+        "z": 0,
+        "width": 103,
+        "anchor": [
+          645,
+          678
+        ]
+      }
+    ],
+    "boundary": [
+      [
+        635,
+        117
+      ],
+      [
+        855,
+        153
+      ],
+      [
+        1057,
+        240
+      ],
+      [
+        1150,
+        355
+      ],
+      [
+        1160,
+        458
+      ],
+      [
+        1080,
+        548
+      ],
+      [
+        945,
+        618
+      ],
+      [
+        730,
+        679
+      ],
+      [
+        555,
+        679
+      ],
+      [
+        365,
+        635
+      ],
+      [
+        192,
+        557
+      ],
+      [
+        100,
+        460
+      ],
+      [
+        102,
+        337
+      ],
+      [
+        215,
+        249
+      ],
+      [
+        390,
+        160
+      ]
+    ]
+  },
+  "outer": {
+    "lots": [
+      {
+        "id": "lumber",
+        "u": -0.5,
+        "v": 26.26923,
+        "z": 1,
+        "width": 157,
+        "anchor": [
+          292,
+          235
+        ]
+      },
+      {
+        "id": "grove",
+        "u": 14.38462,
+        "v": 44.69231,
+        "z": 0,
+        "width": 144,
+        "anchor": [
+          246,
+          458
+        ]
+      },
+      {
+        "id": "quarry",
+        "u": 27.46154,
+        "v": -1.76923,
+        "z": 2,
+        "width": 161,
+        "anchor": [
+          1020,
+          228
+        ]
+      },
+      {
+        "id": "mine",
+        "u": 27.42308,
+        "v": 11.80769,
+        "z": 2,
+        "width": 159,
+        "anchor": [
+          843,
+          316
+        ]
+      },
+      {
+        "id": "foundryfield",
+        "u": 44.76923,
+        "v": 12.84615,
+        "z": 1,
+        "width": 145,
+        "anchor": [
+          1055,
+          442
+        ]
+      },
+      {
+        "id": "farm",
+        "u": 46.61538,
+        "v": 33.53846,
+        "z": 0,
+        "width": 222,
+        "anchor": [
+          810,
+          595
+        ]
+      }
+    ]
+  },
+  "checks": {
+    "actualChromium": [
+      3200,
+      2214
+    ],
+    "inner": 21,
+    "outer": 6,
+    "unchangedSpriteHashes": 166,
+    "fxVariation": true,
+    "fxOffStable": true,
+    "shadowToggle": true,
+    "pageErrors": 0
+  },
+  "limitations": [
+    "Local Studio source and PNG not uploaded; layout and checks only",
+    "Art anchors and road presentation, not certified physical footprints or terrain elevation",
+    "Wall and river stylized; visual acceptance pending",
+    "No ImageGen used, no runtime edits, no ART03 or main merge"
+  ]
+}
