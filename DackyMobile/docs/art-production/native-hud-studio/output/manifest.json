@@ -30,7 +30,7 @@
         96,
         96
       ],
-      "sha256": "0bcd7f5ebccf712f39c261c710ee255e93d882488f7ff8f91671167b77671637"
+      "sha256": "367b1108b8fae46d9600bc77029fe09446a78eec59a64be0f5bd70ca4228623d"
     },
     {
       "id": "HUD-ICON-WOOD",
@@ -41,7 +41,7 @@
         96,
         96
       ],
-      "sha256": "3562bdc97b4581c2c60fae8185389e70f395bf1c0fcde37d74cb8ec4225e52aa"
+      "sha256": "58d971323a84f7e8c884aff3a7f77abffe9adfdcad3bcf08f686cd25eb08b45e"
     },
     {
       "id": "HUD-ICON-STONE",
@@ -52,7 +52,7 @@
         96,
         96
       ],
-      "sha256": "b49cc862634030a77817253496ea3730fe4ec6fc6c94ce67d9d009bfdb2afe86"
+      "sha256": "7d432d1c793dbc5dde01dc4812212bfc96f5629dd9a79cef0828993324744b9e"
     },
     {
       "id": "HUD-ICON-IRON",
@@ -63,7 +63,7 @@
         96,
         96
       ],
-      "sha256": "446048e6db19cfdd68ba951df2d6e7c095637047ca6db5b8c56d38a96f2b9360"
+      "sha256": "84f4889f46a75a00824983827352f2b04896d804aba36ce86481c77556195239"
     },
     {
       "id": "HUD-ICON-GOLD",
@@ -74,7 +74,7 @@
         96,
         96
       ],
-      "sha256": "443c8e6792784f72a819017287d048b373fed898a59fdeea84bcad69f8ac495a"
+      "sha256": "3321ffb9a7a114f07a9993eae2e29d2329bc2c3e43124b7cbee1d2b86994eaee"
     },
     {
       "id": "HUD-ICON-XU",
@@ -85,7 +85,7 @@
         96,
         96
       ],
-      "sha256": "cebbc9ffa44e11997af3008e9bc8bff8a6541dfc6223c367b504d6cf4a3afc6e"
+      "sha256": "03dfe297e8d068129dfe0d51d4de6ef66927dd75f2734ae8f706a2913f4be23d"
     },
     {
       "id": "HUD-RESOURCE-CAPSULE",
@@ -96,7 +96,7 @@
         440,
         100
       ],
-      "sha256": "be33c2712d2802ab7fe9e15fedbf816ee48eefc1d632daf2710537458f592dc9"
+      "sha256": "b3fceb075976602b185b015dce0437305ea6ad75f4eb8ba0ea66a55a04b51fae"
     },
     {
       "id": "HUD-TRACK-HP",
@@ -107,7 +107,7 @@
         640,
         48
       ],
-      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+      "sha256": "3da6883477a81fa952694295d17c1f27bca557cab34ab728eaf29c324414f39d"
     },
     {
       "id": "HUD-FILL-HP",
@@ -118,7 +118,7 @@
         620,
         24
       ],
-      "sha256": "cc952fa6e2e35b14690245ed42ec7dc741cea85c4247e2391d522c1c83430ac5"
+      "sha256": "db5d535c27681f96fb58f86baf7e634339fabadf0e8f15f7f7612d83a1610a50"
     },
     {
       "id": "HUD-TRACK-MP",
@@ -129,7 +129,7 @@
         640,
         48
       ],
-      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+      "sha256": "49a75e3fa7279418ff325964affec9e0b3efa24918f019587c5afc4a57ab1ce5"
     },
     {
       "id": "HUD-FILL-MP",
@@ -140,7 +140,7 @@
         620,
         24
       ],
-      "sha256": "e6c4c2438288198082f6b94eecacd88ac824d8ab2eda7de34a489d0d26529225"
+      "sha256": "fdad89be0795f898b665d8f14a6868b6ada1632f4323efef4520f7c97733c37d"
     },
     {
       "id": "HUD-TRACK-MORALE",
@@ -151,7 +151,7 @@
         640,
         48
       ],
-      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+      "sha256": "5b6592523aed0a2e78e5b36c184b3f5cd94abf9a46a4ac0702caba11db0d46cf"
     },
     {
       "id": "HUD-FILL-MORALE",
@@ -162,7 +162,7 @@
         620,
         24
       ],
-      "sha256": "8edaf9445b8f2d939da673de674f29ee6040a430e8cf83c2cd4be2e0d3c8aefb"
+      "sha256": "76277cbcd36097dce7be48891878e87be6333d515d2e5a70d9bbf3b6cbf8d9ee"
     },
     {
       "id": "HUD-TRACK-PROGRESS",
@@ -173,7 +173,7 @@
         640,
         48
       ],
-      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+      "sha256": "47fc1fd7c2c28cbe27627c35bf6f309251d7ec2f9fc0b71da1d3baa8c35819fe"
     },
     {
       "id": "HUD-FILL-PROGRESS",
@@ -184,7 +184,7 @@
         620,
         24
       ],
-      "sha256": "cedee9bf478b12f080ba952ce425aaa2dedbaece478b7aa4b57a975783947d7b"
+      "sha256": "a16f2013abe622fb453d95f4f0f615d2d65952ea3944a751860c2ed72b6a0cce"
     },
     {
       "id": "HUD-TRACK-TROOPS",
@@ -195,7 +195,7 @@
         640,
         48
       ],
-      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+      "sha256": "b7e98ede01c5757f9fc91f0db0d6c0ecd7c5e8a10c0263f38eaaa6e3c20783ff"
     },
     {
       "id": "HUD-FILL-TROOPS",
@@ -206,7 +206,7 @@
         620,
         24
       ],
-      "sha256": "64f278dcf78c4c7e2ed6eb9609aad827c39ae54bd7919f574992ffa730983fd0"
+      "sha256": "be8fb6f642c41da8bfdd3ddd59a4b6d8f7ab9dfd3d50070c3a1cb715f8a7fa30"
     },
     {
       "id": "HUD-BADGE-LEVEL",
@@ -217,7 +217,7 @@
         144,
         104
       ],
-      "sha256": "96f98e901cf17d199d31e0e6a37347aa6d9e2707121b93697a6f16aaec050424"
+      "sha256": "ed677b4b9c6b3033d739bb8dfd371d30eb8bb0f53f7763f4b459955e403c5aa6"
     },
     {
       "id": "HUD-BADGE-ROUND",
@@ -228,7 +228,7 @@
         144,
         104
       ],
-      "sha256": "f822621b0e821f2a485838dd1afdcc846ebaef21e0e3390222e136020c3f35fe"
+      "sha256": "e3d4d2be820e0245cfeda5c2bccf0c3799c62b05b79b51cc33ab5302859a0151"
     },
     {
       "id": "HUD-BADGE-ALERT",
@@ -239,7 +239,7 @@
         144,
         104
       ],
-      "sha256": "2445766496d3d76ee47b739afed69be30cae07fb2a865548a7032beb5f046d2d"
+      "sha256": "efd4959d437a57580762bd0686be6036d429eb8df2f2584de5ff56ed05a7a968"
     },
     {
       "id": "HUD-BADGE-STATUS",
@@ -250,7 +250,7 @@
         144,
         104
       ],
-      "sha256": "ec299dd7587b1b6f3390204053e04dd9b44503bda7c9973eef56eaf0f4427a74"
+      "sha256": "8b28036af0b4f2899ae5ae7bdf9d0e8ac636d12ea4ad8acf226a4011284adade"
     }
   ]
 }
