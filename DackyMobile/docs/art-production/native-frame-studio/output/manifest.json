@@ -21,7 +21,7 @@
             192,
             192
           ],
-          "sha256": "2faf5043e4e4e3f56ed8cd38db44573d807f459a7ca27a32fed38961565e7362"
+          "sha256": "963913999eedaadc8b98ad301c1757a5bd5f32f27ad36562585547d001334582"
         },
         {
           "id": "FRAME-MAIN-TR",
@@ -32,7 +32,7 @@
             192,
             192
           ],
-          "sha256": "f0e32c3882074bb9de5668ccc5f10afed947cc405af81d190581110568504153"
+          "sha256": "076b27c03a1bd7b784ea8eb6393da97f141ed9b98a974bfb01fb88ed9b7ca96a"
         },
         {
           "id": "FRAME-MAIN-BL",
@@ -43,7 +43,7 @@
             192,
             192
           ],
-          "sha256": "69bc1d147fce55537d894c8c890c8e690627f7fcd7b85e2b9422849c86c40bb6"
+          "sha256": "b411f8f2bc93a60092e7e01b86e957d684d85ab8d0c11d52811cc0a857b77cfe"
         },
         {
           "id": "FRAME-MAIN-BR",
@@ -54,7 +54,7 @@
             192,
             192
           ],
-          "sha256": "772c9a75faec8f04cdd3dfdfbe7f5586e09f1ea5f61a9b6dc409fe596faad8a0"
+          "sha256": "9af2278ebc1ce860b7996c0700940a2396a7d946165208ee9a489a5dd4cb389e"
         },
         {
           "id": "FRAME-MAIN-TOP",
@@ -65,7 +65,7 @@
             128,
             192
           ],
-          "sha256": "abeed3947f1b6c0cae41154e430c9e92384f58d180d9ce2217db3eeba8a13399"
+          "sha256": "d46fcc3af1b0bc15dc0d66fa2322f5ef542b0def5ae3167b343662a8d288172e"
         },
         {
           "id": "FRAME-MAIN-BOTTOM",
@@ -76,7 +76,7 @@
             128,
             192
           ],
-          "sha256": "3fbafe0cfe3bc04dadddba085c4aa1abe3e4651560f48643b425bde2823bf9d2"
+          "sha256": "61698117a5872273c19596270bc1401aa7138c8c4f58beb6ec10864e5f7f8bb5"
         },
         {
           "id": "FRAME-MAIN-LEFT",
@@ -87,7 +87,7 @@
             192,
             128
           ],
-          "sha256": "434a1f8ed426d9ccf81451891bb14634b7c81075f67c6d5d08438dc186ac0ad9"
+          "sha256": "e172b675daac69f338ab2e2db5646aa4094c4b58797ad3fbd396cf2328b55a5d"
         },
         {
           "id": "FRAME-MAIN-RIGHT",
@@ -98,7 +98,7 @@
             192,
             128
           ],
-          "sha256": "727de49e613036148186428cc0247c48cc3901a0dcdbdd91373766ab5b459408"
+          "sha256": "c662a659f920ee1ad612f1f5b9c98947369d424362c553f34e1a7a12e2063fc4"
         },
         {
           "id": "FRAME-MAIN-ORNAMENT",
@@ -109,7 +109,7 @@
             432,
             128
           ],
-          "sha256": "23de39a3559cfc2434d25b197bc0c75ae2e1593927add9d6aef257de4947538a"
+          "sha256": "faaad1c88e616a03cadfd26ed6f155ed38fc87ff9351bc9bab9e8a5959351bce"
         }
       ],
       "atlas": "ATLAS-MAIN.png",
@@ -127,7 +127,7 @@
             192,
             192
           ],
-          "sha256": "842e64457112410346edb0deacc20d3e302e882cf1bb63325e5244ba49f39ab2"
+          "sha256": "ebb2ae63e8472044ecb4883fc81115ee64b557202c4f22c8175468415e0ae96c"
         },
         {
           "id": "FRAME-SECONDARY-TR",
@@ -138,7 +138,7 @@
             192,
             192
           ],
-          "sha256": "8dfa65d5a1bbf936767601a50532c1ed4c0e7cfe86a2bbcc46a846c215939ac0"
+          "sha256": "f2d13d130f638f24f7ed53fc7e2dd9026e985ffe5d6ffde42e95fe326f3ccd3d"
         },
         {
           "id": "FRAME-SECONDARY-BL",
@@ -149,7 +149,7 @@
             192,
             192
           ],
-          "sha256": "11363cd59170be4c7326dd9220b1914d8775d9967b9246acf3e10456b4dd942a"
+          "sha256": "047bb1684d23fd6ce0e0f9e6df32555913bf5cdbdb5033bbca026408bb51432d"
         },
         {
           "id": "FRAME-SECONDARY-BR",
@@ -160,7 +160,7 @@
             192,
             192
           ],
-          "sha256": "7f9cd78ddfa9d435c7c7e99453cd6e55ef598e6cbb2bb851e7a422e6025ff47d"
+          "sha256": "adec14a2a56f0e6ca6662626efc6b30267c34b1cf825f752725c4463a7f88998"
         },
         {
           "id": "FRAME-SECONDARY-TOP",
@@ -171,7 +171,7 @@
             128,
             192
           ],
-          "sha256": "a24618ea17163c91767e84d2788a42974bff476c9d8d0f2d23eef4bb99fe865d"
+          "sha256": "fb3f8530c3332f17dad0b2599f000e636cd0b158ba3b34f16cd5773bd193b611"
         },
         {
           "id": "FRAME-SECONDARY-BOTTOM",
@@ -182,7 +182,7 @@
             128,
             192
           ],
-          "sha256": "83584c953bba6e5b26656e5b2fc60128ee88ed24bae8025ede4ac1e1ee76f5d4"
+          "sha256": "fb45a903e6bb697a277d8443b71bcd533445511e9dd096e1ba8d6cb0ac1d6d3c"
         },
         {
           "id": "FRAME-SECONDARY-LEFT",
@@ -193,7 +193,7 @@
             192,
             128
           ],
-          "sha256": "209bd64b19a0661d0503b3284c19bce465848bd56664be11703846aa43ef613f"
+          "sha256": "f813e4bf9db1d88d3f3c4e142b52eb4f555ea296a0b80d5f02d7b94a0a3aab33"
         },
         {
           "id": "FRAME-SECONDARY-RIGHT",
@@ -204,7 +204,7 @@
             192,
             128
           ],
-          "sha256": "24f8f2719e8f73e8739b506c2e237c72e16482d58362685347366456b84237d7"
+          "sha256": "e0ae22d367ff8d8225f25a252bf959b7b62110b38edd96418221452f20c10275"
         },
         {
           "id": "FRAME-SECONDARY-ORNAMENT",
@@ -215,7 +215,7 @@
             432,
             128
           ],
-          "sha256": "8582b2ee9f379b22eec23060bd0cee2da9a295318c2a2dba31954a255a7e32b4"
+          "sha256": "b1e919db6cbcbb47381e2f2824ffe067bc9d207b0c0af75d0dd1c5ea8e734426"
         }
       ],
       "atlas": "ATLAS-SECONDARY.png",
@@ -233,7 +233,7 @@
             192,
             192
           ],
-          "sha256": "99a7c8e222dc1c464855d369dac41604c0ac54f83273ba38a58785ee651da128"
+          "sha256": "849d9014de58cba033ab7363e5d25f8153348d25e948029b7dcdd3743d332372"
         },
         {
           "id": "FRAME-DIALOG-TR",
@@ -244,7 +244,7 @@
             192,
             192
           ],
-          "sha256": "6a78880b0d4381e81b3e651cc76d9f308c4b4250a67ec2cb1bd4cde2d89a1342"
+          "sha256": "e079487fe922dcf2e8e2e9ee7f5878c39959c4e5cadf13581c7c67d87b8b9626"
         },
         {
           "id": "FRAME-DIALOG-BL",
@@ -255,7 +255,7 @@
             192,
             192
           ],
-          "sha256": "9126d48ed8f1c693b22ddb92467b3ee4e095e2ec432ad8a4ba9420f36650a1f0"
+          "sha256": "38af907c5df5eeadd718f4dd2697e986062a9b614786ea967ce34eae6e8dbf83"
         },
         {
           "id": "FRAME-DIALOG-BR",
@@ -266,7 +266,7 @@
             192,
             192
           ],
-          "sha256": "4e93149daa1734421f39c42199e42b5cd76c9c21c9b34c34b6d74701ac2a2cb6"
+          "sha256": "c755ab74ab28b814433a24768a79bdad756b16e53105ce70eed38a6e7b802b50"
         },
         {
           "id": "FRAME-DIALOG-TOP",
@@ -277,7 +277,7 @@
             128,
             192
           ],
-          "sha256": "5b1f5037596c82c142ac5b28116c475088a3827392f1526ca53e20a674124a07"
+          "sha256": "cb0ef1d7a430ff668fee01e7e758b899685457139e82ad7138e5934f6952ad6a"
         },
         {
           "id": "FRAME-DIALOG-BOTTOM",
@@ -288,7 +288,7 @@
             128,
             192
           ],
-          "sha256": "c641adea65485af791c99c867a71c0bc632d3482a9acfff985b0c3d6e349915f"
+          "sha256": "628b0935e69f410b43b1dda651f4296fbc2fa7514f65924f3672c34cee689cda"
         },
         {
           "id": "FRAME-DIALOG-LEFT",
@@ -299,7 +299,7 @@
             192,
             128
           ],
-          "sha256": "028dc30cd5310cf7b344ec9569f565b7257efe26126fbcd5702c18c61d635488"
+          "sha256": "b31c9752a04aa37a03bf32d09076f50afdaccec3f167faded606f9087bad2ae4"
         },
         {
           "id": "FRAME-DIALOG-RIGHT",
@@ -310,7 +310,7 @@
             192,
             128
           ],
-          "sha256": "cf4bf3a2f5018b9c1ce2564aa3912bd4d8c3b77768440b4b607c8fdcd5221599"
+          "sha256": "5089b9bf8579b22cdef3c226f7460edd1cc0622c7b8b96e3bfe6951da7609502"
         },
         {
           "id": "FRAME-DIALOG-ORNAMENT",
@@ -321,7 +321,7 @@
             432,
             128
           ],
-          "sha256": "8ef6f35ff6f135f59cef10f0b3d84f56a5b60e878b4bbb0a5faedb1f5c79134d"
+          "sha256": "5bfd29c7e8febce366167f28edf370facdf4ad16ab2305d9f3534e89aadc703f"
         }
       ],
       "atlas": "ATLAS-DIALOG.png",
@@ -339,7 +339,7 @@
             192,
             192
           ],
-          "sha256": "406a29e932d305b633a4cd3549737e1ec492c81b899e16e948e6b9f7fb066000"
+          "sha256": "dc4d1f8446b7d3a4388969ffc1831f2f5b98a6b5a08ef9591a920ea5b4255aa2"
         },
         {
           "id": "FRAME-COMBAT-TR",
@@ -350,7 +350,7 @@
             192,
             192
           ],
-          "sha256": "9e7a6bfe3c9e4cc3a28d79536f981a9fbec3f2821a2f081537b84339e42b9831"
+          "sha256": "bb63e0fd2aa64f35016bf14e224ffbcafcdf2f3a15e92c1225807df31be6af75"
         },
         {
           "id": "FRAME-COMBAT-BL",
@@ -361,7 +361,7 @@
             192,
             192
           ],
-          "sha256": "84fb75bf63e9cef061df1bf3f64a17ee5044c0980bc1ed5dbe1ce109176afcb4"
+          "sha256": "e67e6d4f1c5cb07cdb24ef388fbaf65fd3755643cee376bc4b5313e1657ff7bf"
         },
         {
           "id": "FRAME-COMBAT-BR",
@@ -372,7 +372,7 @@
             192,
             192
           ],
-          "sha256": "6210940f854e325844c8e2874e66e1968b807f703dc5a495a22e65ef9af1b798"
+          "sha256": "0195fdad4eb92ed848147c610cc860191d44ad892053185b5a841fb603682ebf"
         },
         {
           "id": "FRAME-COMBAT-TOP",
@@ -383,7 +383,7 @@
             128,
             192
           ],
-          "sha256": "4b6524760eb26e02be0791d814167062f1ded69b329013c3c3da13631032a436"
+          "sha256": "2d3a07d5dd956d3459a3de7bbf5c3b9833f06807aabca712a5af57d03d433c03"
         },
         {
           "id": "FRAME-COMBAT-BOTTOM",
@@ -394,7 +394,7 @@
             128,
             192
           ],
-          "sha256": "6a5e169eb19fbba0599b8456f841b3c46be54d4024fcc28546da14d2e162bf50"
+          "sha256": "13c93e890a3ecd14b483f0c15e2ee3bb2ef758acb9549d6e4890572bb799a3b6"
         },
         {
           "id": "FRAME-COMBAT-LEFT",
@@ -405,7 +405,7 @@
             192,
             128
           ],
-          "sha256": "991f7c3540072688897ec92473925373a0e97c9feeca66a87b6747bc905b0db6"
+          "sha256": "619d2417ed82d8cf3427baf5ea3e3118a836cb801c717f229228646ca8b076c3"
         },
         {
           "id": "FRAME-COMBAT-RIGHT",
@@ -416,7 +416,7 @@
             192,
             128
           ],
-          "sha256": "8acfa1f5e4fd77499c013e4b916859dbbe2667f67f9d060ca0795db9a01bd890"
+          "sha256": "774ce72d13216f3dbb28b38e781078a38a7f50c9d84092807379d3883fad9227"
         },
         {
           "id": "FRAME-COMBAT-ORNAMENT",
@@ -427,7 +427,7 @@
             432,
             128
           ],
-          "sha256": "eeff47c2692f99ab3be595fb568547a72c66f8184f1fbbed1c4ea70f9d68d668"
+          "sha256": "7dd311e4b04efd4243681ecdf7c9f3a02e16d68916fc381fbf324d6a05a02fab"
         }
       ],
       "atlas": "ATLAS-COMBAT.png",
