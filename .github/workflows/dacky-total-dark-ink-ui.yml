@@ -1,0 +1,46 @@
+name: Dacky Total Dark Ink UI Kit
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - 'DackyMobile/docs/art-production/dark-ink-ui-kit/*.py'
+      - 'DackyMobile/docs/art-production/dark-ink-ui-kit/*.html'
+      - '.github/workflows/dacky-total-dark-ink-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dacky-total-dark-ink-ui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    if: github.ref == 'refs/heads/integration/dacky-total-finalization'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow playwright
+      - name: Build four real Dark Ink Studio boards and validate assets
+        run: python DackyMobile/docs/art-production/dark-ink-ui-kit/build_kit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dacky-total-dark-ink-ui-kit
+          path: DackyMobile/docs/art-production/dark-ink-ui-kit/output/
+          if-no-files-found: error
+      - name: Persist candidate asset package only on integration
+        run: |
+          set -euo pipefail
+          git fetch origin integration/dacky-total-finalization
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "HEAD advanced; artifact retained, no overwrite."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f DackyMobile/docs/art-production/dark-ink-ui-kit/output/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "ART01 Dark Ink: persist verified candidate atlas package and four Studio boards"
+          git push origin HEAD:refs/heads/integration/dacky-total-finalization
