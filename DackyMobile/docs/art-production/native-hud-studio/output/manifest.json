@@ -1,0 +1,256 @@
+{
+  "stage": "ART01-C",
+  "status": "candidate_pending_owner_approval",
+  "baseline": "7aa4754e",
+  "scale": 2,
+  "atlasSize": [
+    2048,
+    1024
+  ],
+  "gutter": 8,
+  "reused": [
+    "Frame R4",
+    "Button R1"
+  ],
+  "demoOnly": true,
+  "checks": [
+    "four live actions",
+    "low HP",
+    "animated VFX",
+    "VFX off stable",
+    "atlas exact pixels"
+  ],
+  "parts": [
+    {
+      "id": "HUD-ICON-FOOD",
+      "file": "HUD-ICON-FOOD.png",
+      "rect": [
+        8,
+        8,
+        96,
+        96
+      ],
+      "sha256": "0bcd7f5ebccf712f39c261c710ee255e93d882488f7ff8f91671167b77671637"
+    },
+    {
+      "id": "HUD-ICON-WOOD",
+      "file": "HUD-ICON-WOOD.png",
+      "rect": [
+        112,
+        8,
+        96,
+        96
+      ],
+      "sha256": "3562bdc97b4581c2c60fae8185389e70f395bf1c0fcde37d74cb8ec4225e52aa"
+    },
+    {
+      "id": "HUD-ICON-STONE",
+      "file": "HUD-ICON-STONE.png",
+      "rect": [
+        216,
+        8,
+        96,
+        96
+      ],
+      "sha256": "b49cc862634030a77817253496ea3730fe4ec6fc6c94ce67d9d009bfdb2afe86"
+    },
+    {
+      "id": "HUD-ICON-IRON",
+      "file": "HUD-ICON-IRON.png",
+      "rect": [
+        320,
+        8,
+        96,
+        96
+      ],
+      "sha256": "446048e6db19cfdd68ba951df2d6e7c095637047ca6db5b8c56d38a96f2b9360"
+    },
+    {
+      "id": "HUD-ICON-GOLD",
+      "file": "HUD-ICON-GOLD.png",
+      "rect": [
+        424,
+        8,
+        96,
+        96
+      ],
+      "sha256": "443c8e6792784f72a819017287d048b373fed898a59fdeea84bcad69f8ac495a"
+    },
+    {
+      "id": "HUD-ICON-XU",
+      "file": "HUD-ICON-XU.png",
+      "rect": [
+        528,
+        8,
+        96,
+        96
+      ],
+      "sha256": "cebbc9ffa44e11997af3008e9bc8bff8a6541dfc6223c367b504d6cf4a3afc6e"
+    },
+    {
+      "id": "HUD-RESOURCE-CAPSULE",
+      "file": "HUD-RESOURCE-CAPSULE.png",
+      "rect": [
+        632,
+        8,
+        440,
+        100
+      ],
+      "sha256": "be33c2712d2802ab7fe9e15fedbf816ee48eefc1d632daf2710537458f592dc9"
+    },
+    {
+      "id": "HUD-TRACK-HP",
+      "file": "HUD-TRACK-HP.png",
+      "rect": [
+        1080,
+        8,
+        640,
+        48
+      ],
+      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+    },
+    {
+      "id": "HUD-FILL-HP",
+      "file": "HUD-FILL-HP.png",
+      "rect": [
+        8,
+        116,
+        620,
+        24
+      ],
+      "sha256": "cc952fa6e2e35b14690245ed42ec7dc741cea85c4247e2391d522c1c83430ac5"
+    },
+    {
+      "id": "HUD-TRACK-MP",
+      "file": "HUD-TRACK-MP.png",
+      "rect": [
+        636,
+        116,
+        640,
+        48
+      ],
+      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+    },
+    {
+      "id": "HUD-FILL-MP",
+      "file": "HUD-FILL-MP.png",
+      "rect": [
+        1284,
+        116,
+        620,
+        24
+      ],
+      "sha256": "e6c4c2438288198082f6b94eecacd88ac824d8ab2eda7de34a489d0d26529225"
+    },
+    {
+      "id": "HUD-TRACK-MORALE",
+      "file": "HUD-TRACK-MORALE.png",
+      "rect": [
+        8,
+        172,
+        640,
+        48
+      ],
+      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+    },
+    {
+      "id": "HUD-FILL-MORALE",
+      "file": "HUD-FILL-MORALE.png",
+      "rect": [
+        656,
+        172,
+        620,
+        24
+      ],
+      "sha256": "8edaf9445b8f2d939da673de674f29ee6040a430e8cf83c2cd4be2e0d3c8aefb"
+    },
+    {
+      "id": "HUD-TRACK-PROGRESS",
+      "file": "HUD-TRACK-PROGRESS.png",
+      "rect": [
+        1284,
+        172,
+        640,
+        48
+      ],
+      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+    },
+    {
+      "id": "HUD-FILL-PROGRESS",
+      "file": "HUD-FILL-PROGRESS.png",
+      "rect": [
+        8,
+        228,
+        620,
+        24
+      ],
+      "sha256": "cedee9bf478b12f080ba952ce425aaa2dedbaece478b7aa4b57a975783947d7b"
+    },
+    {
+      "id": "HUD-TRACK-TROOPS",
+      "file": "HUD-TRACK-TROOPS.png",
+      "rect": [
+        636,
+        228,
+        640,
+        48
+      ],
+      "sha256": "81fb699f165b5d4c56235fee789bcc13818646252735c5b7c9417150ab601d2a"
+    },
+    {
+      "id": "HUD-FILL-TROOPS",
+      "file": "HUD-FILL-TROOPS.png",
+      "rect": [
+        1284,
+        228,
+        620,
+        24
+      ],
+      "sha256": "64f278dcf78c4c7e2ed6eb9609aad827c39ae54bd7919f574992ffa730983fd0"
+    },
+    {
+      "id": "HUD-BADGE-LEVEL",
+      "file": "HUD-BADGE-LEVEL.png",
+      "rect": [
+        8,
+        284,
+        144,
+        104
+      ],
+      "sha256": "96f98e901cf17d199d31e0e6a37347aa6d9e2707121b93697a6f16aaec050424"
+    },
+    {
+      "id": "HUD-BADGE-ROUND",
+      "file": "HUD-BADGE-ROUND.png",
+      "rect": [
+        160,
+        284,
+        144,
+        104
+      ],
+      "sha256": "f822621b0e821f2a485838dd1afdcc846ebaef21e0e3390222e136020c3f35fe"
+    },
+    {
+      "id": "HUD-BADGE-ALERT",
+      "file": "HUD-BADGE-ALERT.png",
+      "rect": [
+        312,
+        284,
+        144,
+        104
+      ],
+      "sha256": "2445766496d3d76ee47b739afed69be30cae07fb2a865548a7032beb5f046d2d"
+    },
+    {
+      "id": "HUD-BADGE-STATUS",
+      "file": "HUD-BADGE-STATUS.png",
+      "rect": [
+        464,
+        284,
+        144,
+        104
+      ],
+      "sha256": "ec299dd7587b1b6f3390204053e04dd9b44503bda7c9973eef56eaf0f4427a74"
+    }
+  ]
+}
