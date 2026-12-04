@@ -1,0 +1,101 @@
+{
+  "status": "OWNER_LOCKED",
+  "date": "2026-12-04",
+  "baseline": "853d122bc47d7ea3610974866eccfc95d66fdcdc",
+  "gameplayFreeze": "78ad3241017b72f05fc401a1bb99091560a440b3",
+  "platform": "Web Desktop only",
+  "save": 4,
+  "oneGame": true,
+  "noMainMerge": true,
+  "noCodexCloud": true,
+  "phase": "A TOTAL PREMIUM MOCKUP PRODUCTION",
+  "selections": {
+    "U01": "C primary; F,E secondary",
+    "U02": "G primary; F,E secondary",
+    "U03": [
+      "Viaoda Libre",
+      "Playfair Display",
+      "Be Vietnam Pro",
+      "Inter"
+    ],
+    "U04": "01A 02C 03B 04B 05C",
+    "U05": "01F (+D,E) 02F 03A 04C 05A 06D 07C",
+    "U06": "01C 02B 03D 04C 05D 06D 07C 08C",
+    "U07": "01D 02A 03B 04C 05B 06C 07D 08A",
+    "U08": "01C 02C 03D 04D 05C 06D 07C",
+    "U09": "01C 02C 03C 04C 05D 06C 07D 08C 09C",
+    "U10": "01D 02D 03C 04D 05C 06C 07C 08C 09D 10C 11D",
+    "U11": "01C 02B 03C 04C 05C 06C 07C 08C 09C 10C 11C 12C",
+    "U12": "01D 02C 03C 04C 05C 06C 07D 08C 09C 10C 11D 12C",
+    "U13": "01C 02C 03C 04D 05C 06A 07B 08C 09D 10C 11D 12D 13C 14D 15D",
+    "U14": "01C 02D 03C 04C 05C 06C 07C 08C 09C 10C 11C 12C 13D 14C 15D",
+    "U15": "01C 02C 03C 04C 05C 06C 07C 08C 09C 10C 11C 12C 13C 14C 15C 16C",
+    "U16": "A"
+  },
+  "palettes": {
+    "G": [
+      "#080E20",
+      "#192547",
+      "#3F407F",
+      "#7667B8",
+      "#B8AEDB",
+      "#EEEAFB"
+    ],
+    "F": [
+      "#171817",
+      "#30332E",
+      "#555B4F",
+      "#9A8055",
+      "#D9B974",
+      "#F1E5CC"
+    ],
+    "E": [
+      "#100B19",
+      "#251633",
+      "#52276A",
+      "#9B436C",
+      "#D1A265",
+      "#F3DFE9"
+    ]
+  },
+  "contracts": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "modal": {
+      "widthPct": 86,
+      "heightPct": 76
+    },
+    "fullScene": true,
+    "globalScroll": false,
+    "localPagination": true,
+    "cityArchitectureLevelVariants": false,
+    "armyArt": "Demonic Legion, distinct factions",
+    "battle": "two active opposing commanders, sequential squads; render committed events",
+    "asset": "artwork first, texture atlas + shader + particle + frame animation; use real ID; reuse candidates only after visual review",
+    "approval": "mockup image approval before UI implementation; no fake grants, no gameplay changes",
+    "hold": "existing gameplay HOLD remains"
+  },
+  "gates": [
+    "Design",
+    "Mockup",
+    "Asset",
+    "Animation",
+    "VFX",
+    "Runtime",
+    "Save v4",
+    "Desktop",
+    "Performance",
+    "Single HTML release"
+  ],
+  "studios": [
+    "S01 UI Motion",
+    "S02 Equipment",
+    "S03 Character & Military",
+    "S04 Combat",
+    "S05 Status",
+    "S06 World & City",
+    "S07 Reward"
+  ]
+}
