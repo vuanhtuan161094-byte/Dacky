@@ -1,0 +1,861 @@
+{
+  "stage": "ART02",
+  "direction": "DARK_INK_H01_H16_B",
+  "baseline": "30464a20",
+  "status": "CANDIDATE_PENDING_VISUAL_APPROVAL",
+  "buildings": [
+    {
+      "id": "citadel",
+      "name": "Tử Vi Thành",
+      "key": "BUILDING/citadel",
+      "source": "assets/art09-buildings/citadel.webp",
+      "sourceSHA256": "00883b15a06616ad70ae18b28ff51c40eda1d25e33a82c70421af4fa8c622ee3",
+      "sourceSize": [
+        320,
+        217
+      ],
+      "sprite": "sprites/citadel.png",
+      "shadow": "sprites/citadel-shadow.png",
+      "spriteSHA256": "ad19e4343c7f8787110f9c7df75069153ca3f894bcd67cf93d2cee819dba900a",
+      "shadowSHA256": "6774300dfec8bbc9d40a9e112d8c8bf34ad4a5fe00eadfc0fcd15a35fea2514b",
+      "foot": [
+        720,
+        194
+      ],
+      "display": [
+        290,
+        179
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "wall",
+      "name": "Tường thành",
+      "key": "BUILDING/wall",
+      "source": "assets/art09-buildings/wall.webp",
+      "sourceSHA256": "a9855b575eaf9fbb12cbce257d1f309267bb0767e8346714e2a2ef8fb7310d73",
+      "sourceSize": [
+        305,
+        261
+      ],
+      "sprite": "sprites/wall.png",
+      "shadow": "sprites/wall-shadow.png",
+      "spriteSHA256": "e3309fd105a11bea3a4c7d11617646807f17478fb51ae0ef8ed4e491473ef18b",
+      "shadowSHA256": "8cf3781efc72ac606639b5f0cb9e8e0cf3107dd098f65f68e080497088a6b268",
+      "foot": [
+        720,
+        710
+      ],
+      "display": [
+        156,
+        90
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "government",
+      "name": "Phủ quan",
+      "key": "BUILDING/government",
+      "source": "assets/art09-buildings/government.webp",
+      "sourceSHA256": "5504426395a1d039ede710dbc41280c3f4671dc6675a47a09b171d71c0048486",
+      "sourceSize": [
+        414,
+        226
+      ],
+      "sprite": "sprites/government.png",
+      "shadow": "sprites/government-shadow.png",
+      "spriteSHA256": "b78c982ca0c95ff77a1ec6a48a91aaaffa0cfa684afa44870c4a918dadde639d",
+      "shadowSHA256": "9bace6e5c8b94565e32fcb7831903787f3661e4ead5e6c7e08d4e82ea7facd34",
+      "foot": [
+        270,
+        168
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "academy",
+      "name": "Tu Tiên Viện",
+      "key": "BUILDING/academy",
+      "source": "assets/art09-buildings/academy.webp",
+      "sourceSHA256": "148eb512abe92c01728fc2c5ced9c861be9f6ae20e1e518d36e53d7b4eae0b7b",
+      "sourceSize": [
+        203,
+        136
+      ],
+      "sprite": "sprites/academy.png",
+      "shadow": "sprites/academy-shadow.png",
+      "spriteSHA256": "37b94295e47dda3625c10e0744f700c7353ea2fe79c711250bb1b70b392cf88b",
+      "shadowSHA256": "7eb22850174521596c7c080a0620c736fbe583b3b3c0a9db7dfd727ea56f5963",
+      "foot": [
+        445,
+        168
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "altar",
+      "name": "Phong Thần Đàn",
+      "key": "BUILDING/altar",
+      "source": "assets/art09-buildings/altar.webp",
+      "sourceSHA256": "a17ff5c2ca26cf2d422b4339a96c3e40b9f2d632904af1aada276458a1d8d111",
+      "sourceSize": [
+        174,
+        140
+      ],
+      "sprite": "sprites/altar.png",
+      "shadow": "sprites/altar-shadow.png",
+      "spriteSHA256": "c51d37b671b2eecb06986aede2ba27c2493cd9c0f85572e7d5df86b0250f5713",
+      "shadowSHA256": "d51632564638916700fd8b75d0c0022b526d7dd30daa0fa5d71a91911af63f76",
+      "foot": [
+        995,
+        168
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "manor",
+      "name": "Nhà chiêu mộ",
+      "key": "BUILDING/manor",
+      "source": "assets/art09-buildings/manor.webp",
+      "sourceSHA256": "1554dc7ca7eb995156519801e2edf0944c5244fd95beb1d0701a0d040dd339e8",
+      "sourceSize": [
+        168,
+        121
+      ],
+      "sprite": "sprites/manor.png",
+      "shadow": "sprites/manor-shadow.png",
+      "spriteSHA256": "a3ca99f7f5cb4831ef92f94e5cad88f7edacea0490e5dbc2d7aadb10b2df699e",
+      "shadowSHA256": "7a03967512697d2cd95361432691e1b6ed815406a8f41e92ca2d7dfd8b35b6e5",
+      "foot": [
+        1170,
+        168
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "hostel",
+      "name": "Khách điếm",
+      "key": "BUILDING/hostel",
+      "source": "assets/art09-buildings/hostel.webp",
+      "sourceSHA256": "273286330b26f856d4e7277de980e229060ff497628b31b255667c45754ef35c",
+      "sourceSize": [
+        171,
+        155
+      ],
+      "sprite": "sprites/hostel.png",
+      "shadow": "sprites/hostel-shadow.png",
+      "spriteSHA256": "bea25606f6eacedfd0fd61bc1096e0204a64ca1c1d536eef0a4490fa0dc146e5",
+      "shadowSHA256": "0a58152c8d818ce78fd6d94c39e86f9f09a014029b83c17d0ebc4f01f1691af0",
+      "foot": [
+        230,
+        293
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "embassy",
+      "name": "Miếu bang hội",
+      "key": "BUILDING/embassy",
+      "source": "assets/art09-buildings/embassy.webp",
+      "sourceSHA256": "c97fb324b827ab862eb89ca27a12d7a773630b1fd2244b4c6e8e6c0cc91c8c8a",
+      "sourceSize": [
+        190,
+        128
+      ],
+      "sprite": "sprites/embassy.png",
+      "shadow": "sprites/embassy-shadow.png",
+      "spriteSHA256": "856b8029adfacedcd3292b716ba9689d83f9d4f7ceba4304be8dbf9007ac3953",
+      "shadowSHA256": "b0d56d3a57be5d5c6e2667297a4dd9f0170ee24483e58935f93226affbfab80e",
+      "foot": [
+        405,
+        293
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "clinic",
+      "name": "Bệnh viện",
+      "key": "BUILDING/clinic",
+      "source": "assets/art09-buildings/clinic.webp",
+      "sourceSHA256": "44e196545d3beb273d23dc6f6be82debd648c72ffe7c3fcce9d62714c634ac24",
+      "sourceSize": [
+        175,
+        141
+      ],
+      "sprite": "sprites/clinic.png",
+      "shadow": "sprites/clinic-shadow.png",
+      "spriteSHA256": "4a591f8b64450d1566d63ce986a8f71847d719e5cf1872942265679afd473cec",
+      "shadowSHA256": "ffded179760cc72ecf080a61185518798e333354a3627a45ae235dac17a5263f",
+      "foot": [
+        1035,
+        293
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "housing",
+      "name": "Nhà dân",
+      "key": "BUILDING/housing",
+      "source": "assets/art09-buildings/housing.webp",
+      "sourceSHA256": "ce0486b016cdff63d45b2e0dddbca1ca2f3ff47257c104a5cd3b9226da581fba",
+      "sourceSize": [
+        195,
+        112
+      ],
+      "sprite": "sprites/housing.png",
+      "shadow": "sprites/housing-shadow.png",
+      "spriteSHA256": "2896734b4f8337e9705c19ba719e379e68ed6afb86b17ad7d6234cf4c6cd97ef",
+      "shadowSHA256": "98cc3f59d597e94c6acca6ebe023c96a037f5776a7aaf242405bbc99863328af",
+      "foot": [
+        1210,
+        293
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "market",
+      "name": "Chợ",
+      "key": "BUILDING/market",
+      "source": "assets/art09-buildings/market.webp",
+      "sourceSHA256": "559b2cc3c7e19fd17a7d29357d53243ab1d69d3f4d5f1c46e1fb17637a303190",
+      "sourceSize": [
+        161,
+        114
+      ],
+      "sprite": "sprites/market.png",
+      "shadow": "sprites/market-shadow.png",
+      "spriteSHA256": "40f503f659185e5c10ed077b3759182c2ccc158f88ba98016a2cdce148e42863",
+      "shadowSHA256": "1819c79bfecb2444c33a1f97836bcaea047a0f110fcb327809dba9ef71e85bc4",
+      "foot": [
+        230,
+        407
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "granary",
+      "name": "Kho lương",
+      "key": "BUILDING/granary",
+      "source": "assets/art09-buildings/granary.webp",
+      "sourceSHA256": "559b2cc3c7e19fd17a7d29357d53243ab1d69d3f4d5f1c46e1fb17637a303190",
+      "sourceSize": [
+        161,
+        114
+      ],
+      "sprite": "sprites/granary.png",
+      "shadow": "sprites/granary-shadow.png",
+      "spriteSHA256": "40f503f659185e5c10ed077b3759182c2ccc158f88ba98016a2cdce148e42863",
+      "shadowSHA256": "1819c79bfecb2444c33a1f97836bcaea047a0f110fcb327809dba9ef71e85bc4",
+      "foot": [
+        405,
+        407
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "storehouse",
+      "name": "Kho tài nguyên",
+      "key": "BUILDING/storehouse",
+      "source": "assets/art09-buildings/storehouse.webp",
+      "sourceSHA256": "ce0486b016cdff63d45b2e0dddbca1ca2f3ff47257c104a5cd3b9226da581fba",
+      "sourceSize": [
+        195,
+        112
+      ],
+      "sprite": "sprites/storehouse.png",
+      "shadow": "sprites/storehouse-shadow.png",
+      "spriteSHA256": "2896734b4f8337e9705c19ba719e379e68ed6afb86b17ad7d6234cf4c6cd97ef",
+      "shadowSHA256": "98cc3f59d597e94c6acca6ebe023c96a037f5776a7aaf242405bbc99863328af",
+      "foot": [
+        1035,
+        407
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "caravan",
+      "name": "Trạm dịch",
+      "key": "BUILDING/caravan",
+      "source": "assets/art09-buildings/caravan.webp",
+      "sourceSHA256": "c7465368d1e417ace946306bdd514b49fe5089082d6e774bbbf9901a8f4a4b83",
+      "sourceSize": [
+        206,
+        155
+      ],
+      "sprite": "sprites/caravan.png",
+      "shadow": "sprites/caravan-shadow.png",
+      "spriteSHA256": "bdc10345c21bb423c18c358d2629343849efbea8621147b5efc93408ff4be466",
+      "shadowSHA256": "eca72fee751b2e3946e5bd3348cc68972f89038cda82534991c2261f459e51fa",
+      "foot": [
+        1210,
+        407
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "foundry",
+      "name": "Lò rèn",
+      "key": "BUILDING/foundry",
+      "source": "assets/art09-buildings/foundry.webp",
+      "sourceSHA256": "48174ea47ff20b60eed2d06adc31bef262c80489dbf0ae193c399bdb599dbd65",
+      "sourceSize": [
+        171,
+        129
+      ],
+      "sprite": "sprites/foundry.png",
+      "shadow": "sprites/foundry-shadow.png",
+      "spriteSHA256": "dc5541705c648ceb3dcd7c6bdd9ba992b9cae0c0722618cab5e6e0ca00dc5aec",
+      "shadowSHA256": "828b223d0fb8e0e8b0c1552df60cafa6dcab6f96777d95a52fe907597f73043e",
+      "foot": [
+        230,
+        521
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "barracks",
+      "name": "Trại lính",
+      "key": "BUILDING/barracks",
+      "source": "assets/art09-buildings/barracks.webp",
+      "sourceSHA256": "8e7e51e5b51e83cec9074f0fee71db5bf1582783f6542b90418853881994f42f",
+      "sourceSize": [
+        198,
+        153
+      ],
+      "sprite": "sprites/barracks.png",
+      "shadow": "sprites/barracks-shadow.png",
+      "spriteSHA256": "7a1fd7fbe43b7e7179d8e6165d2f5e017a401e030642762f27fc9992ec30d89d",
+      "shadowSHA256": "a3755095514a6b48c2f13f8341a341bc9adca17589dd262287b93e61aa9ac3e4",
+      "foot": [
+        570,
+        521
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "training",
+      "name": "Diễn võ trường",
+      "key": "BUILDING/training",
+      "source": "assets/art09-buildings/training.webp",
+      "sourceSHA256": "3312824e6aafd1e8dae284c12d4658af672cdd27972c1299f95cc79985a487c8",
+      "sourceSize": [
+        176,
+        123
+      ],
+      "sprite": "sprites/training.png",
+      "shadow": "sprites/training-shadow.png",
+      "spriteSHA256": "809a650d2898b9640c22a7de8e54ea0596e5d85bc7a10cdfee9e2388be7860dd",
+      "shadowSHA256": "e82a8d18f1ed868fb6b40af71517044c9b080b8581cd582a484a6650e840c16d",
+      "foot": [
+        870,
+        521
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "workshop",
+      "name": "Xưởng chế tạo",
+      "key": "BUILDING/workshop",
+      "source": "assets/art09-buildings/workshop.webp",
+      "sourceSHA256": "fcf45c7f049cfb7d958d9e3d3ccb93887cca33a0a2a66117ba85e83e5e346e41",
+      "sourceSize": [
+        188,
+        161
+      ],
+      "sprite": "sprites/workshop.png",
+      "shadow": "sprites/workshop-shadow.png",
+      "spriteSHA256": "de9f4243068573e691079f21db481c01165d9bfcb5b3ca81b2d0bb3904900e27",
+      "shadowSHA256": "992cd4800bc8997e054d7e0b9cb46ca1e6a3fa03cb5d5f3b0cda8e9bec6d7063",
+      "foot": [
+        1210,
+        521
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "watch",
+      "name": "Phong hỏa đài",
+      "key": "BUILDING/watch",
+      "source": "assets/art09-buildings/watch.webp",
+      "sourceSHA256": "649433eedbee0facf2e2f6499f1bd9c409c471fd82ed22ab450179915b891c3c",
+      "sourceSize": [
+        163,
+        161
+      ],
+      "sprite": "sprites/watch.png",
+      "shadow": "sprites/watch-shadow.png",
+      "spriteSHA256": "9596d5d7e1e7e55e245e01c05eb9523b289e58f734f296a846ebcc4b9fdb181b",
+      "shadowSHA256": "83e0389c4ce990bedd437357d9302da5d8aac3358aecbb04043fb9f5777d59b5",
+      "foot": [
+        230,
+        635
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "skirmisher",
+      "name": "Trại khinh binh",
+      "key": "BUILDING/skirmisher",
+      "source": "assets/art09-buildings/skirmisher.webp",
+      "sourceSHA256": "e331943ce07b8a81cbf32708235d91efd3dccc20a15d9743fd6c61996866579b",
+      "sourceSize": [
+        205,
+        127
+      ],
+      "sprite": "sprites/skirmisher.png",
+      "shadow": "sprites/skirmisher-shadow.png",
+      "spriteSHA256": "a404e4b56013f5dd0c9ec4eefcfdbc9168f7f183b6c19ddebc322276217847b9",
+      "shadowSHA256": "910ecbe80c62d962f258dfcb70bd2dfad6e126c3b9f6bac475b9aa67e4d0f735",
+      "foot": [
+        570,
+        635
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "stable",
+      "name": "Chuồng ngựa",
+      "key": "BUILDING/stable",
+      "source": "assets/art09-buildings/stable.webp",
+      "sourceSHA256": "c7465368d1e417ace946306bdd514b49fe5089082d6e774bbbf9901a8f4a4b83",
+      "sourceSize": [
+        206,
+        155
+      ],
+      "sprite": "sprites/stable.png",
+      "shadow": "sprites/stable-shadow.png",
+      "spriteSHA256": "bdc10345c21bb423c18c358d2629343849efbea8621147b5efc93408ff4be466",
+      "shadowSHA256": "eca72fee751b2e3946e5bd3348cc68972f89038cda82534991c2261f459e51fa",
+      "foot": [
+        870,
+        635
+      ],
+      "display": [
+        138,
+        95
+      ],
+      "outer": false,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "lumber",
+      "name": "Phong Mộc Trường",
+      "key": "BUILDING/lumber",
+      "source": "assets/art09-buildings/lumber.webp",
+      "sourceSHA256": "0278df539b203d8f6ce21cd00e2214cbe6af9c72b7547a7ff47c44910615c1e1",
+      "sourceSize": [
+        150,
+        109
+      ],
+      "sprite": "sprites/lumber.png",
+      "shadow": "sprites/lumber-shadow.png",
+      "spriteSHA256": "ce35447674b3d4513259d2fc8b3178b971f317df18c00068c0fb10d22dd7e35f",
+      "shadowSHA256": "39459d107a4c7591ef204d41520a3f3d00a64fb5e64b61248b2ce6e52f7b04d0",
+      "foot": [
+        230,
+        195
+      ],
+      "display": [
+        153,
+        94
+      ],
+      "outer": true,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "quarry",
+      "name": "Thạch Tủy Phường",
+      "key": "BUILDING/quarry",
+      "source": "assets/art09-buildings/quarry.webp",
+      "sourceSHA256": "f70c0b707059bf06a37f5c5d4af0f3849ab61f2131d92a82318ecf9a8c6f3d71",
+      "sourceSize": [
+        150,
+        99
+      ],
+      "sprite": "sprites/quarry.png",
+      "shadow": "sprites/quarry-shadow.png",
+      "spriteSHA256": "a12db07487e5e8229b9a588a57a9f3bb7e31e29bda69f6d4f84e9ab09259f8ed",
+      "shadowSHA256": "3ddb433a48aae04082ea3ddd5ab62cc33692a17bbbbfd1a259ede9bae742089a",
+      "foot": [
+        1210,
+        195
+      ],
+      "display": [
+        153,
+        94
+      ],
+      "outer": true,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "farm",
+      "name": "Ruộng lúa",
+      "key": "BUILDING/farm",
+      "source": "assets/art09-buildings/farm.webp",
+      "sourceSHA256": "67ff90e68821cc72297840eb04cf9bb6cb10bc06ffb1d29ddfae146db50c8b6c",
+      "sourceSize": [
+        495,
+        224
+      ],
+      "sprite": "sprites/farm.png",
+      "shadow": "sprites/farm-shadow.png",
+      "spriteSHA256": "01d7092f2e8f3f2cd361c8834fa8fcb9b81656b2a42fe95329d0356b42f64323",
+      "shadowSHA256": "b497d52ed32b4b99a3189bee2f12f3ff24f426eb5b0be13e1c3ec297d9c6f3a9",
+      "foot": [
+        720,
+        570
+      ],
+      "display": [
+        153,
+        94
+      ],
+      "outer": true,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "grove",
+      "name": "Trại gỗ",
+      "key": "BUILDING/grove",
+      "source": "assets/art09-buildings/grove.webp",
+      "sourceSHA256": "0278df539b203d8f6ce21cd00e2214cbe6af9c72b7547a7ff47c44910615c1e1",
+      "sourceSize": [
+        150,
+        109
+      ],
+      "sprite": "sprites/grove.png",
+      "shadow": "sprites/grove-shadow.png",
+      "spriteSHA256": "ce35447674b3d4513259d2fc8b3178b971f317df18c00068c0fb10d22dd7e35f",
+      "shadowSHA256": "39459d107a4c7591ef204d41520a3f3d00a64fb5e64b61248b2ce6e52f7b04d0",
+      "foot": [
+        230,
+        320
+      ],
+      "display": [
+        153,
+        94
+      ],
+      "outer": true,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "mine",
+      "name": "Mỏ đá",
+      "key": "BUILDING/mine",
+      "source": "assets/art09-buildings/mine.webp",
+      "sourceSHA256": "3dfb285b4066b19eb7373ffd2caccab9ed79deba63247adec779af2eda3de778",
+      "sourceSize": [
+        149,
+        78
+      ],
+      "sprite": "sprites/mine.png",
+      "shadow": "sprites/mine-shadow.png",
+      "spriteSHA256": "495af8cf5bebdd8d2607376461e4dfc7c00967bb017dc756b9cf9489ca0b72d7",
+      "shadowSHA256": "14aac649595221e2d82677b5079a70206cf5ec78f861745b875e6d9ce225fea4",
+      "foot": [
+        1210,
+        320
+      ],
+      "display": [
+        153,
+        94
+      ],
+      "outer": true,
+      "shared": false,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "foundryfield",
+      "name": "Mỏ đồng",
+      "key": "BUILDING/foundryfield",
+      "source": "assets/art09-buildings/foundryfield.webp",
+      "sourceSHA256": "48174ea47ff20b60eed2d06adc31bef262c80489dbf0ae193c399bdb599dbd65",
+      "sourceSize": [
+        171,
+        129
+      ],
+      "sprite": "sprites/foundryfield.png",
+      "shadow": "sprites/foundryfield-shadow.png",
+      "spriteSHA256": "dc5541705c648ceb3dcd7c6bdd9ba992b9cae0c0722618cab5e6e0ca00dc5aec",
+      "shadowSHA256": "828b223d0fb8e0e8b0c1552df60cafa6dcab6f96777d95a52fe907597f73043e",
+      "foot": [
+        1210,
+        570
+      ],
+      "display": [
+        153,
+        94
+      ],
+      "outer": true,
+      "shared": true,
+      "nativeIsometricArtwork": false,
+      "alphaExtrema": [
+        0,
+        255
+      ]
+    }
+  ],
+  "sourceLayers": [
+    "assets/city-panorama.jpg",
+    "assets/r3/hog-open-field.webp"
+  ],
+  "sharedSourceGroups": [
+    [
+      "housing",
+      "storehouse"
+    ],
+    [
+      "market",
+      "granary"
+    ],
+    [
+      "caravan",
+      "stable"
+    ],
+    [
+      "foundry",
+      "foundryfield"
+    ],
+    [
+      "lumber",
+      "grove"
+    ]
+  ],
+  "limitations": [
+    "Source sprites retain original camera angle, not newly painted isometric architecture",
+    "Five duplicate source groups require dedicated art",
+    "Outer six sites arranged in a separate review grid, not a new runtime layout",
+    "Source resolution not enhanced by new illustration; 2x export only",
+    "H00 full real four-domain acceptance remains pending"
+  ],
+  "checks": {
+    "exactSourceHashes": 27,
+    "inner": 21,
+    "outer": 6,
+    "vfxTimeVariation": true,
+    "vfxDisabledStable": true,
+    "shadowToggle": true,
+    "selection": true,
+    "boards": 2
+  }
+}
