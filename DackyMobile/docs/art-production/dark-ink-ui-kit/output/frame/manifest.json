@@ -1,0 +1,439 @@
+{
+  "direction": "DARK_INK_H01_H16_B",
+  "stage": "H00_ART01_A_PILOT",
+  "scale": 2,
+  "cornerLogicalPx": 96,
+  "atlasDimensions": [
+    1024,
+    1024
+  ],
+  "status": "candidate_pending_owner_approval",
+  "vfxTimeVariation": true,
+  "vfxDisabledStable": true,
+  "families": [
+    {
+      "id": "MAIN",
+      "parts": [
+        {
+          "id": "FRAME-MAIN-TL",
+          "file": "FRAME-MAIN-TL.png",
+          "rect": [
+            8,
+            8,
+            192,
+            192
+          ],
+          "sha256": "74e41bca9aa57bcba67e8781937da11087e7e54f90aa7624692579528a376a12"
+        },
+        {
+          "id": "FRAME-MAIN-TR",
+          "file": "FRAME-MAIN-TR.png",
+          "rect": [
+            208,
+            8,
+            192,
+            192
+          ],
+          "sha256": "65c423ea3f149ffe404cfe2d9681947cb2d4d44e329ac14d7ed1a6179267693c"
+        },
+        {
+          "id": "FRAME-MAIN-BL",
+          "file": "FRAME-MAIN-BL.png",
+          "rect": [
+            408,
+            8,
+            192,
+            192
+          ],
+          "sha256": "d939b56c966c1ccf14e1a42d0c9dc636745b4930423d2007c6be7feeec8f1877"
+        },
+        {
+          "id": "FRAME-MAIN-BR",
+          "file": "FRAME-MAIN-BR.png",
+          "rect": [
+            608,
+            8,
+            192,
+            192
+          ],
+          "sha256": "8d28e5668672bd15824e1bbb1e6bdcfb359bcb393a7af5089d95402a2e88c428"
+        },
+        {
+          "id": "FRAME-MAIN-TOP",
+          "file": "FRAME-MAIN-TOP.png",
+          "rect": [
+            808,
+            8,
+            128,
+            192
+          ],
+          "sha256": "7e199f3379c6c2972e482ffbe2051b5e6a55263373ce9f34360c7cd03997990e"
+        },
+        {
+          "id": "FRAME-MAIN-BOTTOM",
+          "file": "FRAME-MAIN-BOTTOM.png",
+          "rect": [
+            8,
+            208,
+            128,
+            192
+          ],
+          "sha256": "60aa303ebc661d9286b6856317384fe8c3bd8962a80fd097db59ce5f48f993b7"
+        },
+        {
+          "id": "FRAME-MAIN-LEFT",
+          "file": "FRAME-MAIN-LEFT.png",
+          "rect": [
+            144,
+            208,
+            192,
+            128
+          ],
+          "sha256": "a94f0d593ad809d734bddef8feffc519eb5dd7d8dda06f039f889d0dfb8566e7"
+        },
+        {
+          "id": "FRAME-MAIN-RIGHT",
+          "file": "FRAME-MAIN-RIGHT.png",
+          "rect": [
+            344,
+            208,
+            192,
+            128
+          ],
+          "sha256": "1529c11ce40da2219be4bb54a6949b9c8166fe09d42b7691cd22a4c23dc4a864"
+        },
+        {
+          "id": "FRAME-MAIN-ORNAMENT",
+          "file": "FRAME-MAIN-ORNAMENT.png",
+          "rect": [
+            544,
+            208,
+            432,
+            128
+          ],
+          "sha256": "10de95d45d01d649903e6c3b4b636a73b34867b02128a626e129e8765f363675"
+        }
+      ],
+      "atlas": "ATLAS-MAIN.png",
+      "material": "FRAME-MAIN-MATERIAL.png"
+    },
+    {
+      "id": "SECONDARY",
+      "parts": [
+        {
+          "id": "FRAME-SECONDARY-TL",
+          "file": "FRAME-SECONDARY-TL.png",
+          "rect": [
+            8,
+            8,
+            192,
+            192
+          ],
+          "sha256": "da1e0436caf38695d9205f4c7a8dfce6a52fae3fd49f0ebe8fbfe97d1295453e"
+        },
+        {
+          "id": "FRAME-SECONDARY-TR",
+          "file": "FRAME-SECONDARY-TR.png",
+          "rect": [
+            208,
+            8,
+            192,
+            192
+          ],
+          "sha256": "8ab5c8b1d8bae9e4cd270eef647a7db64ba1a29e701ede1e8568f9b9e849542c"
+        },
+        {
+          "id": "FRAME-SECONDARY-BL",
+          "file": "FRAME-SECONDARY-BL.png",
+          "rect": [
+            408,
+            8,
+            192,
+            192
+          ],
+          "sha256": "252ad773a0cc307c5a94d8dc77df5dc87570e1d24d3267c3085ef93ca582731e"
+        },
+        {
+          "id": "FRAME-SECONDARY-BR",
+          "file": "FRAME-SECONDARY-BR.png",
+          "rect": [
+            608,
+            8,
+            192,
+            192
+          ],
+          "sha256": "cf1e93ac29b6934e1fc243c93aa9b3c4d964ccd19f4e4034f3145c897d6821be"
+        },
+        {
+          "id": "FRAME-SECONDARY-TOP",
+          "file": "FRAME-SECONDARY-TOP.png",
+          "rect": [
+            808,
+            8,
+            128,
+            192
+          ],
+          "sha256": "b8a3c9e335700c157a1245656c55ebf9ea0f86bd10d2719ccaefb01b47364c2f"
+        },
+        {
+          "id": "FRAME-SECONDARY-BOTTOM",
+          "file": "FRAME-SECONDARY-BOTTOM.png",
+          "rect": [
+            8,
+            208,
+            128,
+            192
+          ],
+          "sha256": "ad9824e6c8b26a27f0acf3f3be37d5ab3f045b0bddd0324e4a8586d93b628226"
+        },
+        {
+          "id": "FRAME-SECONDARY-LEFT",
+          "file": "FRAME-SECONDARY-LEFT.png",
+          "rect": [
+            144,
+            208,
+            192,
+            128
+          ],
+          "sha256": "bf0d840184cd1860d63c8cf8cabd17ff0af5ae1c98fbac530e9bbf281b02c979"
+        },
+        {
+          "id": "FRAME-SECONDARY-RIGHT",
+          "file": "FRAME-SECONDARY-RIGHT.png",
+          "rect": [
+            344,
+            208,
+            192,
+            128
+          ],
+          "sha256": "ce923353af4cc085d878771268699bceafba92ab9b998e3d782eec0beeb17f14"
+        },
+        {
+          "id": "FRAME-SECONDARY-ORNAMENT",
+          "file": "FRAME-SECONDARY-ORNAMENT.png",
+          "rect": [
+            544,
+            208,
+            432,
+            128
+          ],
+          "sha256": "a095e1f784219defa1191dc9dbc8fe371ff5a126182b734098c53a95fff781eb"
+        }
+      ],
+      "atlas": "ATLAS-SECONDARY.png",
+      "material": "FRAME-SECONDARY-MATERIAL.png"
+    },
+    {
+      "id": "DIALOG",
+      "parts": [
+        {
+          "id": "FRAME-DIALOG-TL",
+          "file": "FRAME-DIALOG-TL.png",
+          "rect": [
+            8,
+            8,
+            192,
+            192
+          ],
+          "sha256": "e33fb070f0561bfecfdca9889d608640d96e48d27ea98ed483d8f79b431a46e5"
+        },
+        {
+          "id": "FRAME-DIALOG-TR",
+          "file": "FRAME-DIALOG-TR.png",
+          "rect": [
+            208,
+            8,
+            192,
+            192
+          ],
+          "sha256": "3bca2257618eddca1690654af850fe325da89cd832e7df77ee3952989827a057"
+        },
+        {
+          "id": "FRAME-DIALOG-BL",
+          "file": "FRAME-DIALOG-BL.png",
+          "rect": [
+            408,
+            8,
+            192,
+            192
+          ],
+          "sha256": "38f3784a7944154d162aeca1b0d87e9346a1f5f009bc7f5d19bb1ca6586c6bf1"
+        },
+        {
+          "id": "FRAME-DIALOG-BR",
+          "file": "FRAME-DIALOG-BR.png",
+          "rect": [
+            608,
+            8,
+            192,
+            192
+          ],
+          "sha256": "a1dfdd709b1c5522cce831efdfcdffcb1701733f47842171a99b299a18df10b8"
+        },
+        {
+          "id": "FRAME-DIALOG-TOP",
+          "file": "FRAME-DIALOG-TOP.png",
+          "rect": [
+            808,
+            8,
+            128,
+            192
+          ],
+          "sha256": "bb949eb8db9f89a8dc0b3bd65e8cdf418ba3362074289919d62379a4475c5862"
+        },
+        {
+          "id": "FRAME-DIALOG-BOTTOM",
+          "file": "FRAME-DIALOG-BOTTOM.png",
+          "rect": [
+            8,
+            208,
+            128,
+            192
+          ],
+          "sha256": "406c605edf1d4d618f9b08f9fe8195cf88487f2746754cec53e91f9788dab2fd"
+        },
+        {
+          "id": "FRAME-DIALOG-LEFT",
+          "file": "FRAME-DIALOG-LEFT.png",
+          "rect": [
+            144,
+            208,
+            192,
+            128
+          ],
+          "sha256": "5bb315d937933f9afd85bfe0e98b874b77c82f8baca5d94d15593828b76b3593"
+        },
+        {
+          "id": "FRAME-DIALOG-RIGHT",
+          "file": "FRAME-DIALOG-RIGHT.png",
+          "rect": [
+            344,
+            208,
+            192,
+            128
+          ],
+          "sha256": "a151dd3d83977a5b4c46998cade85b439aa1d649f195328dfd96b47e7948b37f"
+        },
+        {
+          "id": "FRAME-DIALOG-ORNAMENT",
+          "file": "FRAME-DIALOG-ORNAMENT.png",
+          "rect": [
+            544,
+            208,
+            432,
+            128
+          ],
+          "sha256": "a876f46de33839b4d42f5b3c62e67dc5e3d0ba90396c196ea9c1fe8bfdae9b1d"
+        }
+      ],
+      "atlas": "ATLAS-DIALOG.png",
+      "material": "FRAME-DIALOG-MATERIAL.png"
+    },
+    {
+      "id": "COMBAT",
+      "parts": [
+        {
+          "id": "FRAME-COMBAT-TL",
+          "file": "FRAME-COMBAT-TL.png",
+          "rect": [
+            8,
+            8,
+            192,
+            192
+          ],
+          "sha256": "a5fed0b3284be1cb0938f9d91449e7f47c6d3ab0c5f8bb8900a1941d985883e8"
+        },
+        {
+          "id": "FRAME-COMBAT-TR",
+          "file": "FRAME-COMBAT-TR.png",
+          "rect": [
+            208,
+            8,
+            192,
+            192
+          ],
+          "sha256": "43d00aec46819f92a9b7132fde501d8e4f1e0711d85e7c354b71e591b6524f94"
+        },
+        {
+          "id": "FRAME-COMBAT-BL",
+          "file": "FRAME-COMBAT-BL.png",
+          "rect": [
+            408,
+            8,
+            192,
+            192
+          ],
+          "sha256": "3af3a8f628eaf7bc57cca9703a7b855f26ee786c1c09836316f8444dc0eb4a17"
+        },
+        {
+          "id": "FRAME-COMBAT-BR",
+          "file": "FRAME-COMBAT-BR.png",
+          "rect": [
+            608,
+            8,
+            192,
+            192
+          ],
+          "sha256": "13517e6f39afbf326acd56fa274d8f6125ab000a0ad6b0c086c753d47b95824e"
+        },
+        {
+          "id": "FRAME-COMBAT-TOP",
+          "file": "FRAME-COMBAT-TOP.png",
+          "rect": [
+            808,
+            8,
+            128,
+            192
+          ],
+          "sha256": "a4022aa1c9201b763d9207df412f64dc1775e683555ebe017413f79232d51a5f"
+        },
+        {
+          "id": "FRAME-COMBAT-BOTTOM",
+          "file": "FRAME-COMBAT-BOTTOM.png",
+          "rect": [
+            8,
+            208,
+            128,
+            192
+          ],
+          "sha256": "e75bde8f7a32de0f2c78831199c613939792f1e857c33c4464d802453e4a39c1"
+        },
+        {
+          "id": "FRAME-COMBAT-LEFT",
+          "file": "FRAME-COMBAT-LEFT.png",
+          "rect": [
+            144,
+            208,
+            192,
+            128
+          ],
+          "sha256": "d609184249c72d81074580c0ed82e31400446d038a89d1c07ba94fe9f3ae2fc9"
+        },
+        {
+          "id": "FRAME-COMBAT-RIGHT",
+          "file": "FRAME-COMBAT-RIGHT.png",
+          "rect": [
+            344,
+            208,
+            192,
+            128
+          ],
+          "sha256": "d929caf43f73c06daf7fcd4b70f54182c439f7b93fa80776d8bbff8b1723d853"
+        },
+        {
+          "id": "FRAME-COMBAT-ORNAMENT",
+          "file": "FRAME-COMBAT-ORNAMENT.png",
+          "rect": [
+            544,
+            208,
+            432,
+            128
+          ],
+          "sha256": "bf79d32afabee3fbf498330f05275a462f8b1d61e3328984e79d2f9c2833443d"
+        }
+      ],
+      "atlas": "ATLAS-COMBAT.png",
+      "material": "FRAME-COMBAT-MATERIAL.png"
+    }
+  ]
+}

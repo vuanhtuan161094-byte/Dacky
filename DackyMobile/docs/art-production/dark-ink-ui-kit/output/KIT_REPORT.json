@@ -1,0 +1,18 @@
+{
+  "direction": "DARK_INK_H01_H16_B",
+  "status": "TECHNICAL_CANDIDATE_PENDING_VISUAL_APPROVAL",
+  "pngIncludingAtlases": {
+    "frame": 44,
+    "button": 68,
+    "hud": 22,
+    "extra": 30
+  },
+  "boards": 4,
+  "noRuntimeChange": true,
+  "limitations": [
+    "Existing native art transformed; not bespoke painted illustration throughout",
+    "Hero quality mapped; item rarity IDs not certified",
+    "Brush display font not verified",
+    "H00 full four-domain real Studio not yet accepted"
+  ]
+}

@@ -1,0 +1,333 @@
+{
+  "stage": "ART01-D/E",
+  "status": "candidate_pending_owner_approval",
+  "heroQualityIDs": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "itemQuality": "unmapped; separate review required",
+  "parts": [
+    {
+      "id": "INK-NAV-CITY",
+      "file": "INK-NAV-CITY.png",
+      "rect": [
+        8,
+        8,
+        96,
+        96
+      ],
+      "sha256": "878a19b0db9aea7e98acc9d5f8ce0f2bcc8c6d1865568e45de23e7f4e8a1bdde"
+    },
+    {
+      "id": "INK-NAV-HERO",
+      "file": "INK-NAV-HERO.png",
+      "rect": [
+        112,
+        8,
+        96,
+        96
+      ],
+      "sha256": "2ac80225f387cc82fb6496812ca32f8e7212d51c798394f15f47fa65527e4959"
+    },
+    {
+      "id": "INK-NAV-ARMY",
+      "file": "INK-NAV-ARMY.png",
+      "rect": [
+        216,
+        8,
+        96,
+        96
+      ],
+      "sha256": "7eb0560fe8fe07525c9eec6860c72cff5a3234273ea2676f67fffd0e327f653c"
+    },
+    {
+      "id": "INK-NAV-ITEM",
+      "file": "INK-NAV-ITEM.png",
+      "rect": [
+        320,
+        8,
+        96,
+        96
+      ],
+      "sha256": "a7394ceb542851b746e4369862b53e7f04018ca4412c20b54189bb076720a0d8"
+    },
+    {
+      "id": "INK-NAV-WORLD",
+      "file": "INK-NAV-WORLD.png",
+      "rect": [
+        424,
+        8,
+        96,
+        96
+      ],
+      "sha256": "b8dab069b70b12435c93ac926352055495e01fcec2d88780e0e8d5e3afdf2056"
+    },
+    {
+      "id": "INK-NAV-BATTLE",
+      "file": "INK-NAV-BATTLE.png",
+      "rect": [
+        528,
+        8,
+        96,
+        96
+      ],
+      "sha256": "7cd12102ed3153f0106b06f8c5e619f0841f31e5eac595a1115c94a46a56e153"
+    },
+    {
+      "id": "INK-NAV-QUEST",
+      "file": "INK-NAV-QUEST.png",
+      "rect": [
+        632,
+        8,
+        96,
+        96
+      ],
+      "sha256": "df0a9bfa3bb804efc387dc35e749a41d30a813b083a9cc047310108be939520f"
+    },
+    {
+      "id": "INK-NAV-MORE",
+      "file": "INK-NAV-MORE.png",
+      "rect": [
+        736,
+        8,
+        96,
+        96
+      ],
+      "sha256": "28986abc688a72e9eadefab12d1eda96fbf549734cd32e3399103f015a8555d2"
+    },
+    {
+      "id": "INK-NAV-SETTINGS",
+      "file": "INK-NAV-SETTINGS.png",
+      "rect": [
+        840,
+        8,
+        96,
+        96
+      ],
+      "sha256": "5240c8535208c4097b59c4b27ab940a9d4abc0435893ec73023ad28a6eb74a2c"
+    },
+    {
+      "id": "INK-NAV-CLOSE",
+      "file": "INK-NAV-CLOSE.png",
+      "rect": [
+        944,
+        8,
+        96,
+        96
+      ],
+      "sha256": "44e6f5ee4fb32c0a580e445ad08270cad6a7729f1938faebc0edb7383f7500c7"
+    },
+    {
+      "id": "INK-NAV-MAIL",
+      "file": "INK-NAV-MAIL.png",
+      "rect": [
+        1048,
+        8,
+        96,
+        96
+      ],
+      "sha256": "26b2ae4d0f81a1bce75f746cc5d0f9614ddb67e9afbc93eb82e232fdb3e3a6df"
+    },
+    {
+      "id": "INK-NAV-SEARCH",
+      "file": "INK-NAV-SEARCH.png",
+      "rect": [
+        1152,
+        8,
+        96,
+        96
+      ],
+      "sha256": "855233aefa0bc9ad5893f25cb98b3aeb02c60fe8e2587ef0b39e07137ee4b2ef"
+    },
+    {
+      "id": "INK-HERO-QUALITY-1",
+      "file": "INK-HERO-QUALITY-1.png",
+      "rect": [
+        1256,
+        8,
+        128,
+        128
+      ],
+      "sha256": "2570413c16a8b4820161a44ce878d8dca96baebaca058c8e5eb65bba3fce76d7"
+    },
+    {
+      "id": "INK-HERO-QUALITY-2",
+      "file": "INK-HERO-QUALITY-2.png",
+      "rect": [
+        1392,
+        8,
+        128,
+        128
+      ],
+      "sha256": "e3c0b6d8c846b279c98e8518e90d4f82f440bd08ea4f191d1f398a784431a2ec"
+    },
+    {
+      "id": "INK-HERO-QUALITY-3",
+      "file": "INK-HERO-QUALITY-3.png",
+      "rect": [
+        1528,
+        8,
+        128,
+        128
+      ],
+      "sha256": "a467d6e791f080f9edd06dba8db3829a0ebe046a0842457a167d35f2a9fe08d2"
+    },
+    {
+      "id": "INK-HERO-QUALITY-4",
+      "file": "INK-HERO-QUALITY-4.png",
+      "rect": [
+        1664,
+        8,
+        128,
+        128
+      ],
+      "sha256": "65baf14db08319537e1ddd911787b7494b58c43625d82bce94955efee5ba372a"
+    },
+    {
+      "id": "INK-HERO-QUALITY-5",
+      "file": "INK-HERO-QUALITY-5.png",
+      "rect": [
+        1800,
+        8,
+        128,
+        128
+      ],
+      "sha256": "be0c1bd0e8f8faa432389dcedf4e353ede76bd2851924ccd12a1e622780b034f"
+    },
+    {
+      "id": "INK-SLOT-EMPTY",
+      "file": "INK-SLOT-EMPTY.png",
+      "rect": [
+        8,
+        144,
+        128,
+        128
+      ],
+      "sha256": "78c2639ca3bd0f15d0fae64a7433c9c1b47acf820bfb687b30bd095bce4af065"
+    },
+    {
+      "id": "INK-SLOT-HOVER",
+      "file": "INK-SLOT-HOVER.png",
+      "rect": [
+        144,
+        144,
+        128,
+        128
+      ],
+      "sha256": "2570413c16a8b4820161a44ce878d8dca96baebaca058c8e5eb65bba3fce76d7"
+    },
+    {
+      "id": "INK-SLOT-SELECTED",
+      "file": "INK-SLOT-SELECTED.png",
+      "rect": [
+        280,
+        144,
+        128,
+        128
+      ],
+      "sha256": "54e538a3266e966c06ae28b4b8636df432be371185c77f95337d6ae9c12ec0b4"
+    },
+    {
+      "id": "INK-SLOT-LOCKED",
+      "file": "INK-SLOT-LOCKED.png",
+      "rect": [
+        416,
+        144,
+        128,
+        128
+      ],
+      "sha256": "fb2827058504db61ba24ced1c46c0a4555c2907826dac4b2d20259a0f242c266"
+    },
+    {
+      "id": "INK-TAB-NORMAL",
+      "file": "INK-TAB-NORMAL.png",
+      "rect": [
+        552,
+        144,
+        360,
+        88
+      ],
+      "sha256": "52077741bf4deb61263a72699a85c5ba78686964508be19607678dd94680e3a5"
+    },
+    {
+      "id": "INK-TAB-ACTIVE",
+      "file": "INK-TAB-ACTIVE.png",
+      "rect": [
+        920,
+        144,
+        360,
+        88
+      ],
+      "sha256": "3e17ed5a5314bd10a2cf847d8b962fe757b8c85cf2916757ed472d1372e2777c"
+    },
+    {
+      "id": "INK-TAB-HOVER",
+      "file": "INK-TAB-HOVER.png",
+      "rect": [
+        1288,
+        144,
+        360,
+        88
+      ],
+      "sha256": "116bc1ab41de5a53066c8d9c4468cded943b0c4a443f8f176ab9338121d815b4"
+    },
+    {
+      "id": "INK-TAB-DISABLED",
+      "file": "INK-TAB-DISABLED.png",
+      "rect": [
+        1656,
+        144,
+        360,
+        88
+      ],
+      "sha256": "98f1d9fa87e626f66b03cf0e8cb0235c718315abad8c440327d9d0d28d196c73"
+    },
+    {
+      "id": "INK-NOTICE-INFO",
+      "file": "INK-NOTICE-INFO.png",
+      "rect": [
+        8,
+        280,
+        560,
+        92
+      ],
+      "sha256": "8029c0678c1d9d8b8b0fd85f4214324ab4281f6e40d1dbd2cc7949a09ebf2368"
+    },
+    {
+      "id": "INK-NOTICE-SUCCESS",
+      "file": "INK-NOTICE-SUCCESS.png",
+      "rect": [
+        576,
+        280,
+        560,
+        92
+      ],
+      "sha256": "8029c0678c1d9d8b8b0fd85f4214324ab4281f6e40d1dbd2cc7949a09ebf2368"
+    },
+    {
+      "id": "INK-NOTICE-WARNING",
+      "file": "INK-NOTICE-WARNING.png",
+      "rect": [
+        1144,
+        280,
+        560,
+        92
+      ],
+      "sha256": "0f99b10e6e6e2b918cfacb9997f248cff5c1c15e7da8bdb1948777d1c9681617"
+    },
+    {
+      "id": "INK-NOTICE-ERROR",
+      "file": "INK-NOTICE-ERROR.png",
+      "rect": [
+        8,
+        380,
+        560,
+        92
+      ],
+      "sha256": "4df02a842b9a24d11f9bd3019124237ce088f5ce08d17b2f2fd7a1ba3f7c2d4e"
+    }
+  ]
+}
