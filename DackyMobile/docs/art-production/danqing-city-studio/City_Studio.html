@@ -1,0 +1,64 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Đắc Kỷ · Huyền Mặc Thành Trì</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#e7dfcd;font:15px system-ui,sans-serif}header{padding:15px 24px;border-bottom:1px solid #66543b;display:flex;justify-content:space-between;align-items:center}h1{font:28px Georgia;margin:0 0 5px}small{color:#b7ae9e}label{margin-left:14px}input{accent-color:#a63c35}#board{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 18px}.panel{background:#20262b;border:1px solid #766247;padding:8px}.heading{display:flex;justify-content:space-between;align-items:center;font:19px Georgia;padding:5px 8px}.heading small{font:12px system-ui}canvas{display:block;width:100%;height:auto;cursor:crosshair}footer{padding:4px 24px 12px;color:#b7ae9e;font-size:12px}
+</style><header><div><h1>ĐẮC KỶ · ĐAN THANH THÀNH TRÌ</h1><small>ART02 · Native City Studio R2 · thử nghiệm màu khoáng sáng</small></div><div><label><input id="fx" type="checkbox" checked> Sương / ánh sáng</label><label><input id="play" type="checkbox" checked> Play</label><label><input id="labels" type="checkbox" checked> Tên công trình</label><label><input id="shadow" type="checkbox" checked> Bóng tiếp xúc</label></div></header><main id="board"></main><footer>27 ID thật · sprite isometric legacy / phối cảnh mới · không đổi layout runtime · không phải UI runtime</footer>
+<script>
+const W=1280,H=720,K=1.5,views=[],assets={},frames={},state={ready:false,time:0,selected:'citadel',hits:0};
+const cv=()=>Object.assign(document.createElement('canvas'),{width:W*K,height:H*K}),ctx=c=>c.getContext('2d');
+const load=async p=>{let a=new Image();a.src=p;await a.decode();return a};
+let manifest,land,stone,tree,back,field;
+const names=['Nội thành','Ngoại thành','Công trình và địa hình','Ánh sáng / VFX môi trường'];
+function text(g,s,x,y,n=18,c='#e7dfcd',align='left'){g.fillStyle=c;g.font=n+'px Georgia,serif';g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)}
+function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function fit(g,im,x,y,w,h){let k=Math.min(w/im.width,h/im.height);g.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)}
+function cover(g,im,x,y,w,h){let k=Math.max(w/im.width,h/im.height),iw=w/k,ih=h/k;g.drawImage(im,(im.width-iw)/2,(im.height-ih)/2,iw,ih,x,y,w,h)}
+function shape(g,pts,fill,stroke=null){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke()}}
+function mist(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(rx,ry);let v=g.createRadialGradient(0,0,0,0,0,1);v.addColorStop(0,'rgba(221,216,197,'+alpha+')');v.addColorStop(1,'rgba(221,216,197,0)');g.fillStyle=v;g.fillRect(-1,-1,2,2);g.restore()}
+function stroke(g,d,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.stroke(new Path2D(d))}
+function label(g,s,x,y,selected){g.font='17px Georgia';let w=g.measureText(s).width+14;rect(g,x-w/2,y-11,w,23,selected?'#994a36':'#e8d8b7ed');g.strokeStyle=selected?'#f4d69b':'#8a775b';g.lineWidth=.8;g.strokeRect(x-w/2,y-11,w,23);text(g,s,x,y,16,selected?'#fff1d5':'#493c2d','center')}
+function ground(g,outer){
+ cover(g,back,0,0,W,310);
+ // Broad continuous ground, mineral green and warm paper, no black overlay.
+ g.save();let p=new Path2D('M0 260Q300 206 640 188Q960 200 1280 260V720H0Z');g.clip(p);cover(g,land,0,180,W,540);g.restore();
+ // Distant mist softens the transition to the painted mountain backdrop.
+ mist(g,320,248,420,43,.26);mist(g,960,244,440,39,.22);
+ if(outer){
+  // Water channel and footpaths connect agricultural and mining zones.
+  let d='M-30 385Q190 298 355 385T710 440Q990 380 1320 515';
+  stroke(g,d,'#668c81',58);stroke(g,d,'#93c2b1',44);stroke(g,d,'#b9dbce',23);
+  stroke(g,'M-40 552Q350 454 640 530T1320 600','#8b8062',26);
+  stroke(g,'M-40 552Q350 454 640 530T1320 600','#d1bd8e',20);
+ }else{
+  // Walled urban district, central processional axis and cross streets.
+  let p=new Path2D('M112 286L640 192L1168 286L1190 648L640 703L90 648Z');
+  g.save();g.clip(p);cover(g,stone,84,192,1112,513);g.restore();
+  g.strokeStyle='#8b806a';g.lineWidth=4;g.stroke(p);
+  let roads=['M640 270V684','M130 356L1150 356','M104 468L1176 468','M100 580L1180 580'];
+  for(let d of roads){stroke(g,d,'#8e826b',31);stroke(g,d,'#e5d2aa',26);stroke(g,d,'#f1e1bf',13)}
+  // Texture-preserving court, not a separate floating platform for every sprite.
+  g.save();let q=new Path2D('M460 218L640 184L820 218L820 322L640 353L460 322Z');g.clip(q);cover(g,stone,460,184,360,169);g.restore();
+ }
+ for(let [x,y,s] of [[32,310,105],[105,275,88],[1187,286,105],[1240,390,120],[40,500,112],[1230,636,105],[330,223,62],[960,229,64],[178,666,72],[1100,675,75]])g.drawImage(tree,x-s/2,y-s,s,s);
+}
+function layout(row){let [x,y]=row.foot;return {x:x/1440*W,y:245+y/760*435,w:row.id==='citadel'?295:row.id==='wall'?170:145,h:row.id==='citadel'?200:row.id==='wall'?105:108}}
+function building(g,row,p,labels=true){let a=assets[row.id],w=p.w,h=p.h,x=p.x-w/2,y=p.y-h;g.save();
+ 
+ if(document.querySelector('#shadow').checked){g.drawImage(a.shadow,x-w*.05,p.y-h*.14,w*1.10,h*.30)}
+ let k=Math.min(w/a.sprite.width,h/a.sprite.height),sw=a.sprite.width*k,sh=a.sprite.height*k;g.drawImage(a.sprite,p.x-sw/2,p.y-sh,sw,sh);
+ if(labels&&document.querySelector('#labels').checked)label(g,row.name,p.x,p.y+13,row.id===state.selected);
+ g.restore();return {id:row.id,x,y,w,h};
+}
+function ornament(g){let f=frames.MAIN;g.drawImage(f.ORNAMENT,532,0,216,64);rect(g,0,0,1280,4,'#B79A61');rect(g,0,716,1280,4,'#B79A61')}
+function vfx(g,t,points){if(!document.querySelector('#fx').checked)return;for(let j=0;j<5;j++)mist(g,((t*13+j*283)%1500)-110,280+j*86,230,28,.075+j*.006);for(let p of points){let v=.10+.06*Math.sin(t*2.2+p.x*.04);mist(g,p.x,p.y-p.h*.48,20,19,v);for(let j=0;j<3;j++){let q=(t*.22+j*.34)%1;g.fillStyle='rgba(224,180,105,'+(.36*Math.sin(Math.PI*q))+')';g.fillRect(p.x+Math.sin(q*5+j)*11,p.y-p.h*.45-q*32,2,2)}}}
+function draw(i,t){let c=views[i].canvas,g=ctx(c);g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);views[i].hits=[];
+ if(i===0||i===1||i===3){let outer=i===1;ground(g,outer);let rows=manifest.buildings.filter(r=>r.outer===outer);let points=[];if(outer){for(let j=0;j<rows.length;j++){let p={x:210+j%3*420,y:367+Math.floor(j/3)*235,w:280,h:170};views[i].hits.push(building(g,rows[j],p));points.push(p)}}else{let pairs=rows.map(r=>({r,p:layout(r)})).sort((a,b)=>a.p.y-b.p.y);for(let {r,p} of pairs){views[i].hits.push(building(g,r,p));points.push(p)}}if(i===3){rect(g,0,0,W,H,'#b47c3018');vfx(g,t,points.filter((p,j)=>j%3===0));rect(g,25,56,490,40,'#e7d8b9e0');text(g,'Hoàng hôn · sương mực · đèn thành',38,78,23,'#473d2d')}else{vfx(g,t,points.filter((p,j)=>j%5===0));rect(g,25,56,490,40,'#e7d8b9e0');text(g,outer?'Ngoại thành · sáu khu sản xuất':'Tử Vi Thành · phố và sân liên tục',38,78,23,'#473d2d')}}
+ else{cover(g,back,0,0,W,H);rect(g,0,0,W,H,'#ede4cde6');let row=manifest.buildings.find(r=>r.id===state.selected)||manifest.buildings[0],a=assets[row.id];let p={x:400,y:555,w:560,h:365};building(g,row,p,false);text(g,row.name,760,165,36,'#453b2f');text(g,'BUILDING / '+row.id,760,210,19,'#76644d');text(g,'Kiến trúc gốc · màu khoáng',760,260,20,'#453b2f');text(g,'Bóng tiếp xúc tách lớp',760,300,20,'#453b2f');text(g,'Footprint / anchor từ Registry',760,340,20,'#453b2f');text(g,row.shared?'Artwork nguồn trùng ID khác':'Ứng viên sprite legacy',760,390,18,row.shared?'#9f4a37':'#76644d');text(g,'Chọn công trình ở bản đồ để xem',760,465,18,'#76644d');views[i].hits.push({id:row.id,x:100,y:150,w:600,h:450});}
+ ornament(g);
+}
+function render(t){state.time=t;views.forEach((v,i)=>draw(i,t))}
+window.studio={state,views,render};
+(async()=>{manifest=await (await fetch('output/manifest.json')).json();back=await load('output/layers/PANORAMA.png');field=await load('output/layers/FIELD.png');land=await load('output/layers/GROUND.png');stone=await load('output/layers/STONE.png');tree=await load('output/layers/TREE.png');
+ for(let r of manifest.buildings)assets[r.id]={sprite:await load('output/'+r.sprite),shadow:await load('output/'+r.shadow)};
+ frames.MAIN={ORNAMENT:await load('../dark-ink-ui-kit/output/frame/FRAME-MAIN-ORNAMENT.png')};
+ names.forEach((n,i)=>{let s=document.createElement('section');s.className='panel';s.innerHTML='<div class="heading">'+(i+1)+' · '+n+'<small>'+['B01 · 21 ID','B02 · 6 ID','B04 · chọn ID','VFX · native'][i]+'</small></div>';let c=cv();s.append(c);document.querySelector('#board').append(s);views.push({canvas:c,hits:[]});c.onclick=e=>{let b=c.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H;let h=[...views[i].hits].reverse().find(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h);if(h){state.selected=h.id;state.hits++;render(state.time)}}});state.ready=true;render(2);for(let id of ['fx','labels','shadow'])document.querySelector('#'+id).onchange=()=>render(state.time);let start=performance.now();function tick(t){if(document.querySelector('#play').checked)render((t-start)/1000);requestAnimationFrame(tick)}requestAnimationFrame(tick)})().catch(e=>{studio.error=String(e);throw e});
+</script></html>
