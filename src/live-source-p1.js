@@ -1,3 +1,4 @@
+import {HERO_RULES,ascensionCount,normalizeHeroProgress} from './hero-rules-d01.js';
 // P1: source rules from research/live-client/database/{hero-growth,events}.json.
 // Server-side gaps remain explicit; no invented source IDs or free paid rewards.
 export const MATRIX_TIERS=Object.freeze([{name:'Sử Thi',count:12,points:2},{name:'Truyền Thuyết',count:12,points:4},{name:'Thần Thánh',count:13,points:8}]);
@@ -20,12 +21,13 @@ export function matrixStats(hero,items){
  return {physical:points,arcane:points,strategy:points,counts,unknown};
 }
 export function ascensionItem(items){return items.find(i=>norm(i.name)==='lenh phi thang'&&i.mobileSourceId!=null)??items.find(i=>i.id==='offline-ascension-order');}
-export function ascensionQuote(state,hero,items){const item=ascensionItem(items);return {itemId:item?.id??null,gold:100000,available:!!hero&&!hero.ascended&&hero.level>=80&&!hero.assigned&&!state.queues?.march&&state.resources.gold>=100000&&!!item&&state.items.includes(item.id)};}
+export function ascensionQuote(state,hero,items){const item=ascensionItem(items),count=ascensionCount(hero),requiredLevel=HERO_RULES.ascensionGates[count]??null,gold=100000*(count+1);return {itemId:item?.id??null,gold,requiredLevel,count,available:!!hero&&requiredLevel!==null&&hero.level>=requiredLevel&&!hero.assigned&&!state.queues?.march&&state.resources.gold>=gold&&!!item&&state.items.includes(item.id)};}
 export function normalizeLiveHero(h){
- h.ascended=h.ascended===true;h.deified=h.ascended&&h.deified===true;h.divineLevel=h.deified?Math.min(10,Math.max(1,Math.floor(Number(h.divineLevel)||1))):0;
+ normalizeHeroProgress(h);
+ h.ascended=h.ascended===true;h.deified=h.ascended&&h.deified===true;h.divineLevel=h.deified?Math.min(20,Math.max(1,Math.floor(Number(h.divineLevel)||1))):0;
  h.ascensionRetained=Object.fromEntries(['physical','arcane','strategy'].flatMap(k=>Number.isFinite(h.ascensionRetained?.[k])&&h.ascensionRetained[k]>=0?[[k,Math.floor(h.ascensionRetained[k])]]:[]));
  h.squadWeight=Math.min(100,Math.max(1,Math.floor(Number(h.squadWeight)||50)));h.combatSkillPoints=Math.max(0,Math.floor(Number(h.combatSkillPoints)||0));
- h.combatSkills=Object.fromEntries(COMBAT_SKILLS.flatMap(name=>{const row=h.combatSkills?.[name];return row&&Number.isSafeInteger(row.level)&&row.level>=1?[[name,{level:Math.min(25,row.level),advanced:row.advanced===true}]]:[]}));
+ h.combatSkills=Object.fromEntries(COMBAT_SKILLS.flatMap(name=>{const row=h.combatSkills?.[name];return row&&Number.isSafeInteger(row.level)&&row.level>=1?[[name,{level:Math.min(50,row.level),advanced:row.advanced===true}]]:[]}));
  h.activeCombatSkill=Object.hasOwn(h.combatSkills,h.activeCombatSkill)?h.activeCombatSkill:null;
  if(!h.matrices?.includes(h.activeMatrix))h.activeMatrix=null;
 }
@@ -38,7 +40,7 @@ export function dropBonusForHeroes(heroes,sets,scope){
 // Event framework: schedule, eligibility, receipt and immutable claim. Reward tables
 // must be supplied from verified records or explicit local policy; absent data stays locked.
 // Local play policy only: replace individual fields as original evidence arrives.
-export const LOCAL_GROWTH=Object.freeze({deifyGold:150000,rebirthBaseGold:80000,rebirthGoldStep:20000,rebirthCap:5,divineGold:30000,divineCap:10,skillLearn:15000,skillAdvanced:25500,skillUpgradeBase:900,skillMax:25,skillBattleWin:600,skillBattleLoss:100,skillTraining:150});
+export const LOCAL_GROWTH=Object.freeze({deifyGold:150000,rebirthBaseGold:80000,rebirthGoldStep:20000,rebirthCap:5,divineGold:30000,divineCap:20,skillLearn:15000,skillAdvanced:25500,skillUpgradeBase:900,skillMax:50,skillBattleWin:600,skillBattleLoss:100,skillTraining:150});
 export function growthQuote(s,h,kind){
  const idle=!!h&&!h.assigned&&!s.queues?.march;
  let gold=0,eligible=false;

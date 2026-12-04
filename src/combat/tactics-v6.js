@@ -1,3 +1,4 @@
+import {exactCounter} from './specialty-d02.js';
 import { LEGACY_DUEL_FACTS } from './legacy-duel-facts.js';
 const norm=v=>String(v??'').replace(/[đĐ]/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -9,7 +10,8 @@ export function troopDictionary(rows,{allowSimulatedLife=false}={}){
   out[id]={...t,life,lifeEvidence:t.mobileLife!=null?'VERIFIED_MOBILE':t.life!=null?'CALLER':'SIMULATED'};
  }return out;
 }
-export function counterPair(a,b,{fallback=.2}={}){
+export function counterPair(a,b,{fallback=.2,exactD02=false}={}){
+ if(exactD02){const ratio=exactCounter(a,b);if(ratio!==null)return {ratio,evidence:'D02_EXACT_MATRIX'};}
  const rows=a.mobileCounterRows??[],cls=norm(b.mobileClass),name=norm(b.name);
  if(rows.length&&cls){
   for(const row of rows){const target=String(row.target??''),key=norm(target.split('(')[0]),ex=target.match(/\(\s*trừ\s+(.+?)\s*\)/iu)?.[1];
@@ -18,11 +20,11 @@ export function counterPair(a,b,{fallback=.2}={}){
   }return {ratio:0,evidence:'SOURCE_NO_MATCH'};
  }return {ratio:a.counter&&a.counter===b.role?fallback:0,evidence:'SIMULATED'};
 }
-export function tacticalProfile(own,enemy,dict,{fallback=.2}={}){
+export function tacticalProfile(own,enemy,dict,{fallback=.2,exactD02=false}={}){
  const total=own.reduce((n,s)=>n+s.count,0),other=enemy.reduce((n,s)=>n+s.count,0);
  let weighted=0,sourceCoverage=0;const pairs=[];
  for(const a of own)for(const b of enemy){if(!a.count||!b.count)continue;
-  const w=a.count/Math.max(1,total)*b.count/Math.max(1,other),p=counterPair(dict[a.id],dict[b.id],{fallback});
+  const w=a.count/Math.max(1,total)*b.count/Math.max(1,other),p=counterPair(dict[a.id],dict[b.id],{fallback,exactD02});
   weighted+=w*p.ratio;if(p.evidence!=='SIMULATED')sourceCoverage+=w;
   if(p.ratio)pairs.push({attacker:a.id,defender:b.id,weight:w,...p});
  }

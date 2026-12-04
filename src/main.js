@@ -1,10 +1,13 @@
+import {renderMap02Chunk} from './ui.js';
+import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
 import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
 import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
-import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
+import { exportSave, FALLBACK_KEY, importSaveFile, loadGame, saveGame } from './store.js';
+import { initNativePreview, nativePreview } from './native-runtime.js';
 import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
@@ -13,12 +16,16 @@ let dirty = false;
 let busy = false;
 const uiState = { chapter: 1, nodeId: 'node-001', combatMode: 'squad-auto', cityOverview:window.innerWidth>900 };
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
-const HUD_STORAGE='dacky-hud-v1:'+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
+const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
 let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;
 try{const saved=JSON.parse(localStorage.getItem(HUD_STORAGE)||'{}');for(const k of HUD_KEYS)if(typeof saved[k]==='boolean')hudPrefs[k]=saved[k];}catch{}
 function applyHud(){
   document.body.classList.toggle('hud-ready',Boolean(game));
   document.body.classList.toggle('hud-focus',hudFocus);
+  if (nativePreview && game) {
+    document.body.classList.toggle('effects-off',!game.settings.effects);
+    document.body.classList.toggle('reduce-motion',Boolean(game.settings.reducedMotion));
+  }
   for(const k of HUD_KEYS)document.body.classList.toggle('hud-hide-'+k,hudFocus||!hudPrefs[k]);
   const panel=document.querySelector('#hud-menu'),trigger=document.querySelector('.hud-open');
   if(panel)panel.hidden=!hudMenuOpen;
@@ -116,7 +123,7 @@ async function perform(action, data={}) {
   if (!game || busy) return;
   busy = true;
   try {
-    game = doAction(game, { type:action, ...data }, Date.now());
+    game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     renderCurrent();
     playChime();
@@ -132,7 +139,7 @@ function startGame(name) {
   activeView = 'city';
   uiState.chapter = 1;
   uiState.nodeId = 'node-001';
-  uiState.mapCenterX=null;uiState.mapCenterY=null;uiState.mapZoom=.85;uiState.mapTile=null;uiState.mapInspector=true;
+  uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;
   dirty = true;
   document.body.classList.remove('startup-mode');
   history.replaceState(null,'','#city');
@@ -142,6 +149,7 @@ function startGame(name) {
 }
 
 async function initialize() {
+  initNativePreview();
   document.body.classList.add('startup-mode');
   try { game = await loadGame(); } catch (error) { showToast(`Không đọc được save: ${error.message}`, 'warning'); }
   if (game) {
@@ -224,6 +232,9 @@ document.body.addEventListener('click', async event => {
     }
     case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
     case 'territoryHome':uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;renderCurrent();return;
+    case 'confirmOccupation': return perform(action,{troopId:document.querySelector('#occupation-unit')?.value,count:Number(document.querySelector('#occupation-count')?.value)});
+    case 'cancelOccupation': return perform(action,{});
+    case 'supplyLand': {const troopId=document.querySelector('#territory-unit')?.value,count=Number(document.querySelector('#territory-count')?.value)||0;return perform('dispatchConvoy',{supplyLandId:button.dataset.node,fromCity:'capital',kind:'resource',troopId,count,amount:count*10});}
     case 'territoryScout':case 'territoryAbandon':return perform(action,{nodeId:button.dataset.node});
     case 'territoryGarrison':case 'territoryRecall':return perform(action,{nodeId:button.dataset.node,troopId:document.querySelector('#territory-unit')?.value,count:Number(document.querySelector('#territory-count')?.value)||0});
     case 'territoryRaid':case 'territoryCapture':return perform('march',{nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',troopId:document.querySelector('#territory-unit')?.value||document.querySelector('#march-unit')?.value,count:Number(document.querySelector('#territory-count')?.value||document.querySelector('#march-count')?.value)||0,combatMode:'auto'});
@@ -271,12 +282,18 @@ document.body.addEventListener('click', async event => {
     case 'upgradePlot': return perform('upgradePlot',{plotId:button.dataset.plot,buildingId:button.dataset.building});
     case 'upgrade': return perform('upgrade',{buildingId:button.dataset.building});
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
+    case 'upgradeSatelliteBuilding':return perform(action,{cityId:button.dataset.city,buildingId:button.dataset.building,plotId:button.dataset.plot});
+    case 'paySalary':return perform(action,{});
+    case 'assignGovernor':return perform(action,{cityId:button.dataset.city,heroId:button.dataset.hero||null});
+    case 'setSatelliteRole':return perform(action,{cityId:button.dataset.city,policyId:button.dataset.policy});
+    case 'setNationalPolicy':case 'setCapitalRole':return perform(action,{policyId:button.dataset.policy});
+    case 'setSatelliteEconomy':return perform(action,{cityId:button.dataset.city,kind:button.dataset.kind,rate:Number(button.dataset.rate)});
     case 'setTaxPolicy': return perform('setTaxPolicy',{policy:button.dataset.policy});
     case 'redeemQuestVouchers': return perform('redeemQuestVouchers',{count:button.dataset.count||1});
     case 'setCosmetic': return perform('setCosmetic',{slot:button.dataset.slot,itemId:document.querySelector('[data-cosmetic="'+button.dataset.slot+'"]')?.value||null});
     case 'train': {const count=document.querySelector('#train-count')?.value||button.dataset.count;if(!Number.isInteger(Number(count))||Number(count)<1||Number(count)>500){showToast('Số lượng luyện quân phải từ 1 đến 500.','warning');return;}return perform('train',{troopId:button.dataset.troop||document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count,barracksId:document.querySelector('#train-barracks')?.value||undefined});}
     case 'trainHero': return perform('trainHero',{heroId:button.dataset.hero});
-    case 'recruit': return perform('recruit',{heroId:button.dataset.hero});
+    case 'recruit': case 'recruitEarned': return perform(action,{heroId:button.dataset.hero});
     case 'assignHero': return perform('assignHero',{heroId:button.dataset.hero});
     case 'equip': return perform('equip',{itemId:button.dataset.item,heroId:document.querySelector(`[data-equip-select="${button.dataset.item}"]`)?.value||button.dataset.hero,slot:document.querySelector(`[data-artifact-slot="${button.dataset.item}"]`)?.value});
     case 'selectBuzhouRoute':return perform(action,{route:button.dataset.route});
@@ -297,7 +314,9 @@ document.body.addEventListener('click', async event => {
     case 'forge': return perform('forge',{itemId:button.dataset.item});
     case 'enhanceGear': return perform('enhanceGear',{heroId:button.dataset.hero,itemId:button.dataset.item,protectionItemId:document.querySelector('[data-gear-enhance-protection="'+button.dataset.hero+':'+button.dataset.item+'"]')?.value||null});
     case 'starUpGear': return perform('starUpGear',{heroId:button.dataset.hero,itemId:button.dataset.item});
-    case 'socketGearGem': return perform('socketGearGem',{heroId:button.dataset.hero,itemId:button.dataset.item,gemId:document.querySelector('[data-gem-select="'+button.dataset.hero+':'+button.dataset.item+'"]')?.value||button.dataset.gem,protectionItemId:document.querySelector('[data-gear-socket-protection="'+button.dataset.hero+':'+button.dataset.item+'"]')?.value||null});
+    case 'evolveArtifact': return perform('evolveArtifact',{heroId:button.dataset.hero,itemId:button.dataset.item,branch:button.dataset.branch});
+    case 'removeGearGem': return perform('removeGearGem',{heroId:button.dataset.hero,itemId:button.dataset.item,gemId:button.dataset.gem});
+    case 'socketGearGem': return perform('socketGearGem',{heroId:button.dataset.hero,itemId:button.dataset.item,gemId:document.querySelector('[data-gem-select="'+button.dataset.hero+':'+button.dataset.item+'"]')?.value||button.dataset.gem,replace:true,protectionItemId:document.querySelector('[data-gear-socket-protection="'+button.dataset.hero+':'+button.dataset.item+'"]')?.value||null});
     case 'sellItem': return perform('sellItem',{itemId:button.dataset.item});
     case 'research': return perform('research',{techId:button.dataset.tech});
     case 'scout': return perform('scout',{nodeId:button.dataset.node||uiState.nodeId});
@@ -314,10 +333,12 @@ document.body.addEventListener('click', async event => {
       return perform('march',{nodeId:button.dataset.node,troops,replenish:true,combatMode:document.querySelector('#combat-mode')?.value||'auto'});
     }
     case 'battleCommand': {
-      const artifact=document.querySelector('#battle-artifact')?.value||'auto',switchTo=document.querySelector('#battle-switch')?.value||'';
-      return perform('battleCommand',{round:Number(button.dataset.round),stance:document.querySelector('#battle-stance')?.value||'auto',artifactId:artifact==='auto'?undefined:artifact==='none'?null:artifact,switchTo:switchTo||undefined,challenge:Boolean(document.querySelector('#battle-challenge')?.checked)});
+      const artifact=document.querySelector('#battle-artifact')?.value||'auto',artifact2=document.querySelector('#battle-artifact2')?.value||'auto',switchTo=document.querySelector('#battle-switch')?.value||'';
+      if(artifact!=='auto'&&artifact!=='none'&&artifact===artifact2){window.alert('Hai ô thi triển phải dùng pháp bảo khác nhau.');return;}
+      return perform('battleCommand',{round:Number(button.dataset.round),stance:document.querySelector('#battle-stance')?.value||'auto',artifactId:artifact==='auto'?undefined:artifact==='none'?null:artifact,artifactId2:artifact2==='auto'?undefined:artifact2==='none'?null:artifact2,switchTo:switchTo||undefined,challenge:Boolean(document.querySelector('#battle-challenge')?.checked)});
     }
     case 'battleAuto': return perform('battleAuto',{});
+    case 'battleRetreat': return perform('battleCommand',{round:Number(button.dataset.round),retreat:true});
     case 'march': {
       const troopId=document.querySelector('#march-unit')?.value||button.dataset.troop;
       const troops={};
@@ -333,8 +354,8 @@ document.body.addEventListener('click', async event => {
     case 'diplomacy': return perform('diplomacy',{nodeId:button.dataset.node||uiState.nodeId});
     case 'duel': return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});
     case 'claimSourceQuest':return perform(action,{questId:button.dataset.quest});
-    case 'allocatePotential':return perform(action,{heroId:button.dataset.hero,stat:button.dataset.stat});
-    case 'repairGear':case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':return perform(action,{heroId:button.dataset.hero});
+    case 'allocatePotential':return perform(action,{heroId:button.dataset.hero,stat:button.dataset.stat,count:Number(button.dataset.count)||1});
+    case 'upgradeTalent':case 'repairGear':case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':return perform(action,{heroId:button.dataset.hero});
     case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill':return perform(action,{heroId:button.dataset.hero,skill:button.dataset.skill});
     case 'switchMatrix':return perform(action,{heroId:button.dataset.hero,itemId:button.dataset.item});
     case 'useMatrix':return perform('useItem',{heroId:button.dataset.hero,itemId:button.dataset.item});
@@ -361,6 +382,11 @@ document.body.addEventListener('click', async event => {
     case 'guildDonate':return perform(action,{amount:document.querySelector('#guild-donate')?.value});
     case 'bless':case 'sacrifice':case 'settlePopulation':case 'officialPromote':case 'worldChat':case 'disciplineLabor':case 'relieveLabor':case 'collectLaborTaxes':case 'leaveMountain':return perform(action,{});
     case 'strategicCast':return perform(action,{heroId:document.querySelector('#spell-hero')?.value,spellId:Number(document.querySelector('#spell-id')?.value),nodeId:document.querySelector('#spell-target')?.value});
+    case 'buyEarnedItem': return perform(action,{sourceId:button.dataset.sourceId});
+    case 'earnedItemPage':uiState.earnedItemPage=Number(button.dataset.page)||0;renderCurrent();return;
+    case 'buyXu': return perform(action,{skuId:button.dataset.sku});
+    case 'combineGemD04': return perform(action,{recipeId:button.dataset.recipe});
+    case 'claimD07Task': case 'claimD07Cycle': return perform(action,{questId:button.dataset.quest});
     case 'claimQuest': {
       await perform('claimQuest',{questId:button.dataset.quest});
       const current=activeQuest(game);
@@ -369,6 +395,9 @@ document.body.addEventListener('click', async event => {
       return;
     }
     case 'heal': return perform('heal',{});
+    case 'upgradeSatelliteClinic': return perform(action,{cityId:button.dataset.city});
+    case 'cancelSatelliteTreatment': return perform(action,{cityId:button.dataset.city,batchId:button.dataset.batch});
+    case 'cancelTreatment': return perform(action,{batchId:button.dataset.batch});
     case 'export': {
       const blob=exportSave(game), url=URL.createObjectURL(blob), anchor=document.createElement('a');
       anchor.href=url; anchor.download=`dacky-save-${fmtFileDate()}.json`; anchor.click();
@@ -414,7 +443,7 @@ function applyWorldCamera(viewport){
  const hx=vw/(2*z),hy=vh/(2*z),clamp=(v,h,m)=>h>=m/2?m/2:Math.min(m-h,Math.max(h,v));
  uiState.mapCenterX=clamp(Number(uiState.mapCenterX)||W/2,hx,W);uiState.mapCenterY=clamp(Number(uiState.mapCenterY)||H/2,hy,H);
  const content=viewport.querySelector('.world-map-content');
- if(content){content.style.transform='translate('+(-uiState.mapCenterX*z)+'px,'+(-uiState.mapCenterY*z)+'px) scale('+z+')';content.dataset.detail=z<.4?'overview':'local';}
+ if(content){content.style.transform='translate('+(-uiState.mapCenterX*z)+'px,'+(-uiState.mapCenterY*z)+'px) scale('+z+')';content.dataset.detail=z<.4?'overview':'local';if(z>=.4&&game){const bounds=d06ChunkBounds(uiState.mapCenterX,uiState.mapCenterY,vw,vh,z),key=JSON.stringify(bounds)+':'+game.world.territoryEpoch;if(content.dataset.chunk!==key){const old=content.querySelector('.map02-ground'),html=renderMap02Chunk(game,uiState.mapCenterX,uiState.mapCenterY,vw,vh,z);if(old)old.outerHTML=html;else content.insertAdjacentHTML('afterbegin',html);content.dataset.chunk=key;}}}
  const f=viewport.querySelector('.map02-mini-frame');if(f){f.setAttribute('x',String(Math.max(0,(uiState.mapCenterX-hx)/W*100)));f.setAttribute('y',String(Math.max(0,(uiState.mapCenterY-hy)/H*100)));f.setAttribute('width',String(Math.min(100,2*hx/W*100)));f.setAttribute('height',String(Math.min(100,2*hy/H*100)));}
  const cell=uiState.mapTile||map02Nodes.find(n=>n.id===uiState.nodeId)||map02PickCell(uiState.mapCenterX,uiState.mapCenterY),label=document.querySelector('[data-map-coord]');if(cell&&label)label.textContent='Ô '+(cell.col??cell.mapCol)+', '+(cell.row??cell.mapRow);
 }
@@ -453,6 +482,11 @@ document.body.addEventListener('submit', async event => {
     event.preventDefault();
     const data=Object.fromEntries(new FormData(form).entries());
     await perform('trade',{...data,amount:Number(data.amount)});
+  } else if(form.dataset.form==='satelliteBlueprint'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('craftSatelliteBlueprint',{...data,count:Number(data.count)});
+  } else if(form.dataset.form==='satelliteResearch'){event.preventDefault();await perform('researchSatellite',Object.fromEntries(new FormData(form).entries()));
+  } else if(form.dataset.form==='satelliteTrain'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('trainSatellite',{...data,count:Number(data.count)});
+  } else if(form.dataset.form==='redirectConvoy'){event.preventDefault();await perform('redirectConvoy',Object.fromEntries(new FormData(form).entries()));
+  } else if(form.dataset.form==='convoy'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('dispatchConvoy',{...data,amount:Number(data.amount),count:Number(data.count)});
   } else if (form.dataset.form==='source-search') {
     event.preventDefault();
     uiState.sourceQuery=String(new FormData(form).get('query')||'').trim();
@@ -498,7 +532,7 @@ window.addEventListener('hashchange',()=>{
 });
 window.addEventListener('beforeunload',()=>{
   if (!game||!dirty||!game.settings.autosave) return;
-  try { localStorage.setItem(globalThis.__DACKY_COMBAT_PREVIEW__?'dacky-combat-integration-save-v1':'dacky-mobile-save-v1',JSON.stringify(game)); } catch { /* IndexedDB checkpoint continues asynchronously. */ }
+  try { localStorage.setItem(FALLBACK_KEY,JSON.stringify(game)); } catch { /* IndexedDB checkpoint continues asynchronously. */ }
   saveGame(game).catch(()=>{});
 });
 document.addEventListener('visibilitychange',()=>{
@@ -513,13 +547,15 @@ document.addEventListener('visibilitychange',()=>{
 let lastHud=0, lastSave=0,lastForeground=Date.now();
 setInterval(()=>{
   if (!game) return;
-  const before=JSON.stringify(game.queues),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
+  const before=JSON.stringify(game.queues),oldTreatment=JSON.stringify(game.d08Runtime?.treatment),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
   const oldThreat=game.world?.territoryThreat?.nodeId,oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;
   const result=advance(game,now); game=result.state;
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
   if(periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events')){renderCurrent();dirty=true;persist(true).catch(()=>{});}
   if(document.visibilityState==='visible'&&seconds>0&&seconds<=5){const prior=game.gameplay.r4.onlineSeconds;addForegroundTime(game,seconds);dirty=true;if(activeView==='events'&&uiState.eventTab==='honors'&&Math.floor(prior/60)!==Math.floor(game.gameplay.r4.onlineSeconds/60))renderCurrent();}
   const queueChanged=JSON.stringify(game.queues)!==before;
+  const treatmentChanged=JSON.stringify(game.d08Runtime?.treatment)!==oldTreatment;
+  if(treatmentChanged&&!queueChanged){dirty=true;if(activeView==='army')renderCurrent();persist(true).catch(()=>{});}
   updateClock(game,Date.now());
   if (queueChanged) {
     dirty=true;
@@ -540,6 +576,8 @@ setInterval(()=>{
 if(globalThis.__DACKY_COMBAT_PREVIEW__&&new URLSearchParams(location.search).get('squadSmoke')==='1'){
  try{
   const t=Date.now()-60000;game=createNewGame('Tây Kỳ · D2 DEV',t);
+  // Preview-only fixture: D01 requires citadel level 4 for a second deployed hero.
+  game.levels.citadel=4;
   const second=HEROES.find(h=>h.id!==game.heroes[0].id&&h.mobileSourceId);
   if(!second)throw Error('Missing second hero');
   game.heroes.push({...structuredClone(game.heroes[0]),id:second.id});

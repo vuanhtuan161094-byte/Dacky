@@ -1,3 +1,4 @@
+import {deploymentCapacity} from './hero-rules-d01.js';
 // V4 source fidelity: research/live-client/database/combat.json.
 // The capacity divisor is observed; missing leadership and population values are local policies.
 export const ARTIFACT_SLOTS=Object.freeze(['artifact','artifact2','artifact3','artifact4']);
@@ -29,7 +30,7 @@ export function normalizeSourceSquads(s,troops,heroes){
  }
 }
 export function sourceParty(s){
- return s.heroes.filter(h=>h.assigned&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,5);
+ return s.heroes.filter(h=>h.assigned&&h.combatVitality!==0&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,deploymentCapacity(s));
 }
 export function sourcePlan(s){
  const party=sourceParty(s),stacks=party.map(h=>Object.entries(h.sourceSquad).map(([id,count])=>({id,count}))),total={};

@@ -1,5 +1,6 @@
-const CACHE = 'dacky-mobile-shell-release-7dabd649b190';
+const CACHE = 'dacky-mobile-shell-release-7fa08c6fc61b';
 const SHELL = [
+  './native-ui.css', './src/native-runtime.js',
   './', './index.html', './styles.css', './manifest.webmanifest', './src/catalog.js', './src/mobile-source-catalog.js', './src/legacy-quest-catalog.js', './src/legacy-buzhou-catalog.js', './src/legacy-troop-time-catalog.js', './src/legacy-troop-requirement-catalog.js', './src/mobile-effect-rate.js', './src/engine.js',
   './src/source-v4.js', './src/source-v4-visual.js', './src/completion-r4.js', './src/live-source-p1.js', './src/live-product-p2.js', './src/combat/squad-ownership.js', './assets/r3/hog-open-field.webp', './src/store.js', './src/ui.js', './src/map02-renderer.js', './src/territory-r5.js', './src/main.js', './src/visual-art-catalog.js', './src/source-adapter.js', './src/approved-source-data.js', './src/legacy-city-garrison-catalog.js', './src/legacy-elfland-catalog.js',
   './src/simulated-world.js', './src/gameplay-p15.js', './src/quest-conditions-p16.js', './src/pve-campaign.js', './src/legacy-endgame-catalog.js', './src/legacy-pve-troops.js', './src/combat/army-artifacts.js', './src/combat/army-battle.js', './src/combat/battle-session-v10.js', './src/combat/command-v8.js', './src/combat/core.js', './src/combat/hero-progression.js', './src/combat/legacy-duel-facts.js', './src/combat/legacy-duel.js', './src/combat/legacy-progression-facts.js', './src/combat/product-v13.js', './src/combat/progression-v3.js', './src/combat/runtime-v7.js', './src/combat/source-rules.js', './src/combat/strategic-v6.js', './src/combat/tactics-v6.js',
@@ -37,7 +38,7 @@ self.addEventListener('fetch', event => {
     const url=new URL(request.url);
     const scope=new URL(self.registration.scope);
     const relative=url.pathname.slice(scope.pathname.length);
-    const freshShell=request.mode==='navigate'||relative===''||relative==='index.html'||relative==='build.json'||relative==='styles.css'||relative.startsWith('src/');
+    const freshShell=request.mode==='navigate'||relative===''||relative==='index.html'||relative==='build.json'||relative==='styles.css'||relative==='native-ui.css'||relative.startsWith('src/');
     // Online players must get current code; retain cached files only as offline fallback.
     if (cached&&!freshShell) return cached;
     try {

@@ -1,9 +1,11 @@
 import { migrateSave } from './engine.js';
+import { nativePreview } from './native-runtime.js';
 
-const DB_NAME = globalThis.__DACKY_COMBAT_PREVIEW__?'dacky-combat-integration-dev':'dacky-mobile-local';
+const storeProfile = globalThis.__DACKY_COMBAT_PREVIEW__ ? 'combat-integration' : nativePreview ? 'native-preview' : 'mobile';
+const DB_NAME = storeProfile==='mobile' ? 'dacky-mobile-local' : 'dacky-'+storeProfile+'-dev';
 const DB_VERSION = 1;
 const SAVE_KEY = 'campaign';
-const FALLBACK_KEY = globalThis.__DACKY_COMBAT_PREVIEW__?'dacky-combat-integration-save-v1':'dacky-mobile-save-v1';
+export const FALLBACK_KEY = 'dacky-'+storeProfile+'-save-v1';
 
 function openDatabase() {
   return new Promise((resolve, reject) => {

@@ -1,3 +1,4 @@
+import {D06_MOUNTAIN_FORMATIONS,D06_STRONG_FORMATIONS,D06_BUZHOU_WAVES,D06_LOOT_AUDIT} from './d06-encounter-data.js';
 import { LEGACY_ELFLAND_FLOORS, LEGACY_ELFLAND_FORMATIONS, LEGACY_ELFLAND_LOCATIONS, LEGACY_ELFLAND_REWARD_RULES } from './legacy-elfland-catalog.js';
 import { LEGACY_ADVANCED_FIELDS, LEGACY_ADVANCED_FIELD_BOSSES, LEGACY_STRONGPOINTS, LEGACY_STRONGPOINT_FORMATIONS } from './legacy-endgame-catalog.js';
 import { LEGACY_PVE_TROOPS } from './legacy-pve-troops.js';
@@ -5,6 +6,8 @@ import { LEGACY_BUZHOU_FLOORS, LEGACY_BUZHOU_FORMATIONS } from './legacy-buzhou-
 import { ITEMS } from './catalog.js';
 
 const legacyId = id => `legacy-npc-${id}`;
+const mountainDesign=new Map(D06_MOUNTAIN_FORMATIONS.map(x=>[x.id,x])),strongDesign=new Map(D06_STRONG_FORMATIONS.map(x=>[Number(x.id),x]));
+const auditedLoot=new Map(D06_LOOT_AUDIT.filter(x=>x[0]==='legacy-mountain').map(x=>[x[1],x]));
 export const PVE_TROOPS = [
   ...LEGACY_PVE_TROOPS.filter(row => row.life > 0).map(row => ({...row, id: legacyId(row.id)})),
   {id: legacyId(1051), name:'Quân hộ vệ', life:40, attack:32, defense:22, speed:100, population:2, evidence:'SIMULATED'}
@@ -34,10 +37,10 @@ for (const rule of LEGACY_ELFLAND_REWARD_RULES) {
 
 export function rollPveLoot(node,seed=1,dropBonus=0){
   const candidates=node?.lootRuleCandidates??[];
-  if(!candidates.length)return null;
+  if(candidates.length!==1)return null;const audit=auditedLoot.get(candidates[0].sourceRowIndex);if(!audit||audit[8]?.length||audit[9]?.length)return null;
   let x=Number(seed)>>>0;
   const random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};
-  const rule=candidates[Math.floor(random()*candidates.length)];
+  const rule=candidates[0];
   let roll=1+Math.floor(random()*Math.max(1,rule.randBase));
   let hit=rule.entries.find(row=>roll>=row.from&&roll<=row.to);
   // Relative chance increase; original interval semantics are simulated. No second award.
@@ -47,34 +50,12 @@ export function rollPveLoot(node,seed=1,dropBonus=0){
   return {sourceTable:rule.sourceTable,sourceRowIndex:rule.sourceRowIndex,cfgClass:rule.cfgClass,roll,randBase:rule.randBase,itemSourceId:String(hit.sourceItemId),sourceField:hit.sourceField,count,evidence:'SIMULATED_LEGACY_INTERVAL_INTERPRETATION'};
 }
 
-export function resolvePveLootItem(sourceItemId){
-  if(sourceItemId===null||sourceItemId===undefined)return null;
-  const id=String(sourceItemId);
-  const mobile=ITEMS.find(item=>String(item.mobileSourceId??'')===id);
-  if(mobile)return {item:mobile,itemJoinEvidence:'VERIFIED_MOBILE_ID'};
-  const legacy=ITEMS.find(item=>String(item.legacySourceId??'')===id);
-  if(legacy)return {item:legacy,itemJoinEvidence:'SIMULATED_LEGACY_GOOD_BRIDGE'};
-  return null;
-}
-
-// Every successful source-rule roll must resolve to a concrete gameplay award.
-// Unknown legacy IDs and a full bag use an explicitly simulated resource bridge;
-// source identity and the original count stay in the receipt for provenance.
+export function resolvePveLootItem(sourceItemId){return null;/* Legacy and Mobile numeric namespaces alone do not establish semantic identity. */}
 export function resolvePveLootAward(drop,node,{inventoryCount=0,inventoryCapacity=500}={}){
-  if(!drop||!drop.itemSourceId)return null;
-  const count=Math.max(0,Math.floor(Number(drop.count)||0));
-  if(!count)return {kind:'none',granted:0,reason:'ZERO_SOURCE_COUNT',fallbackResources:null,fallbackEvidence:null};
-  const join=resolvePveLootItem(drop.itemSourceId),item=join?.item??null;
-  if(item&&Math.max(0,Number(inventoryCount)||0)+count<=Math.max(0,Number(inventoryCapacity)||0)){
-    return {kind:'item',item,join,granted:count,reason:null,fallbackResources:null,fallbackEvidence:null};
-  }
-  const reason=item?'INVENTORY_FULL':'SOURCE_ITEM_NOT_IN_MOBILE_CATALOG';
-  const tier=Math.max(1,Math.floor((Number(node?.level)||1)/10)+1);
-  return {kind:'resources',item:null,join,granted:0,reason,
-    fallbackResources:{food:count*40*tier,gold:count*25*tier},
-    fallbackEvidence:'SIMULATED_UNJOINED_SOURCE_ITEM_CONVERSION'};
+ if(!drop?.itemSourceId)return null;if(!Number.isSafeInteger(drop.count)||drop.count<=0)return {kind:'none',granted:0};return {kind:'held',item:null,join:null,granted:0,reason:'HOLD_LEGACY_SEMANTIC_JOIN',fallbackResources:null,fallbackEvidence:null};
 }
-
+function localFormation(rows){return rows.map(x=>({unitId:legacyId(x.unitId),count:x.count,commander:x.npcKey,heroLevel:x.heroLevel}));}
+export function d06BuzhouWave(floor,index){const row=D06_BUZHOU_WAVES.filter(x=>x.floor===floor)[index];return row?{...row,formation:row.defenders.map((x,i)=>({unitId:legacyId(x.id),count:x.n,commander:'d06-buzhou:'+floor+':'+row.wave+':'+i,sourceRowIndex:x.sourceRow}))}:null;}
 function fixedFormation(rows) {
   return rows.filter(row => row.LeadSoldierNum > 0).map(row => {
     const unitId = legacyId(row.LeadSoldierID);
@@ -102,7 +83,7 @@ function add(id, name, kind, level, formation, row, previousId = null, simulated
     sourceTable: row.sourceTable, sourceRowIndex: row.sourceRowIndex,
     formationEvidence: simulatedFormation ? 'SIMULATED_FROM_SOURCE_BANDS' : 'VERIFIED_LEGACY',
     commanderLevel: Math.max(1, Math.round(((row.GeneralMinLevel || level) + (row.GeneralMaxLevel || level)) / 2)),
-    loot: {food: 80 + level * 9, gold: 45 + level * 8, jade: level >= 40 ? 1 : 0},
+    loot: {},
     lootEvidence:'SIMULATED',
     lootRuleCandidates,
     lootRuleEvidence:lootRuleCandidates.length?'VERIFIED_LEGACY_REFERENCE_SIMULATED_INTERVAL_INTERPRETATION':'SIMULATED_FALLBACK',
@@ -142,41 +123,32 @@ function proportionalWave(remaining,budget){
 // limit by an order of magnitude. Preserve every source soldier and make these
 // two source formations multi-sortie sieges instead of truncating their rosters.
 export function pveAssaultProgress(state,node,maxForce=0){
-  if(!node?.buzhouFloor||node.buzhouFloor<4)return null;
-  const stored=state?.gameplay?.endgameAssaults?.[node.id],source=formationCounts(node.enemy.formation);
-  // Save data is user editable. Cap every persisted remainder to its original
-  // NPC stack and discard unknown stacks so a save cannot grant progress or
-  // reduce the source roster below the published formation.
-  const remaining=Object.fromEntries(Object.entries(source).map(([id,original])=>{
-    const value=Number(stored?.remaining?.[id]);
-    return [id,stored&&Number.isFinite(value)?Math.max(0,Math.min(original,Math.floor(value))):original];
-  }));
-  const total=Object.values(source).reduce((sum,count)=>sum+count,0),left=Object.values(remaining).reduce((sum,count)=>sum+count,0);
-  const budget=Math.min(left,Math.max(1,Math.min(300_000,Math.floor(Number(maxForce)||100_000),countArmy(state))));
-  const wave=proportionalWave(remaining,budget);
-  return {nodeId:node.id,total,remaining:left,cleared:total-left,sortiesRemaining:budget?Math.ceil(left/budget):0,sortieSize:budget,wave,remainingByTroop:remaining};
+ if(!node?.buzhouFloor)return null;
+ const rows=D06_BUZHOU_WAVES.filter(w=>w.floor===node.buzhouFloor),index=Math.min(rows.length,Math.max(0,Math.floor(Number(state.d08Runtime?.buzhouWaves?.[node.id])||0))),sum=w=>w.defenders.reduce((n,x)=>n+x.n,0);
+ const total=rows.reduce((n,w)=>n+sum(w),0),cleared=rows.slice(0,index).reduce((n,w)=>n+sum(w),0),current=d06BuzhouWave(node.buzhouFloor,index);
+ const wave=current?Object.entries(formationCounts(current.formation)).map(([unitId,count])=>({unitId,count})):[];
+ return {nodeId:node.id,total,cleared,remaining:total-cleared,sortiesRemaining:rows.length-index,sortieSize:wave.reduce((n,x)=>n+x.count,0),wave,remainingByTroop:formationCounts(rows.slice(index).flatMap(w=>w.defenders.map(x=>({unitId:legacyId(x.id),count:x.n})))),waveIndex:index,waveCount:rows.length,formation:current?.formation||[]};
 }
-
 function buildEncounters() {
   for (const location of LEGACY_ELFLAND_LOCATIONS) {
     const floors = location.floorRowIndexes.map(i => LEGACY_ELFLAND_FLOORS[i - 1]).filter(row => row.IsFight).sort((a,b) => a.FloorID-b.FloorID);
     const levels = [];
     for (const floor of floors) {
-      const roster = fixedFormation(floor.formationRowIndexes.map(i => LEGACY_ELFLAND_FORMATIONS[i - 1]));
+      const sourceRoster=fixedFormation(floor.formationRowIndexes.map(i => LEGACY_ELFLAND_FORMATIONS[i - 1]));const design=mountainDesign.get(location.ElflandID+':'+floor.FloorID);const roster=sourceRoster.length?sourceRoster:design?localFormation(design.formation):[];
       // The location level is only an area label. Each playable floor has its
       // own commander level band and must drive the fight's difficulty.
       const level = Math.max(1, Math.round(((floor.GeneralMinLevel || location.ElflandLevel) + (floor.GeneralMaxLevel || location.ElflandLevel)) / 2));
       levels.push(add(`elfland:${location.ElflandID}:${floor.FloorID}`, `${location.ElflandName} · Tầng ${floor.FloorID}`, 'Tiên Sơn',
         level, roster.length ? roster : generatedFormation(floor, level, location.ElflandID + floor.FloorID),
-        floor, levels.at(-1)?.id, !roster.length,rewardRulesByFloor.get(`${location.ElflandLevel}:${floor.FloorID}`)??[]));
+        floor, levels.at(-1)?.id, !sourceRoster.length,rewardRulesByFloor.get(`${location.ElflandLevel}:${floor.FloorID}`)??[]));
     }
     locationFloors.set(location.ElflandID, levels);
   }
   for (const point of LEGACY_STRONGPOINTS) {
-    const roster = fixedFormation(point.formationRowIndexes.map(i => LEGACY_STRONGPOINT_FORMATIONS[i - 1]));
+    const sourceRoster=fixedFormation(point.formationRowIndexes.map(i => LEGACY_STRONGPOINT_FORMATIONS[i - 1]));const design=strongDesign.get(Number(point.PointID)),roster=sourceRoster.length?sourceRoster:design?localFormation(design.formation):[];
     const level = Math.max(1, point.GeneralMinLevel || point.RampartLevel || 1);
     add(`strongpoint:${point.PointID}`, point.PointName, 'Thành trì NPC', level,
-      roster.length ? roster : generatedFormation(point, level, point.PointID), point, null, !roster.length);
+      roster.length ? roster : generatedFormation(point, level, point.PointID), point, null, !sourceRoster.length);
   }
   let previousBuzhou=null;
   for(const source of LEGACY_BUZHOU_FLOORS.filter(row=>row.isFight).sort((a,b)=>a.floorId-b.floorId)){
@@ -185,7 +157,7 @@ function buildEncounters() {
       GeneralMinNum:source.generalMinNum||source.floorId*10,GeneralMaxNum:source.generalMaxNum||source.floorId*10,
       GeneralLeadPopulation:source.generalLeadPopulation||150000*source.floorId,RampartLevel:0,sourceTable:'buzhoumountainfloorconfig'};
     const rows=LEGACY_BUZHOU_FORMATIONS.filter(row=>Number(row.FloorID)===source.floorId);
-    const roster=fixedFormation(rows),formation=roster.length?roster:generatedFormation(adapter,level,500+source.floorId);
+    const roster=fixedFormation(rows),first=d06BuzhouWave(source.floorId,0),formation=first?.formation||roster;
     const node=add(`buzhou:${source.floorId}`,`Bất Chu Sơn · Cửa ${source.floorId}`,'Bất Chu',level,formation,adapter,previousBuzhou,!roster.length);
     node.buzhouFloor=source.floorId;node.sourceTable='buzhoumountainfloorconfig';node.sourceRowIndex=source.sourceRowIndex;
     node.formationEvidence=roster.length?'VERIFIED_LEGACY':'SIMULATED_FROM_SOURCE_BANDS';node.rewardEvidence='SIMULATED';
@@ -204,6 +176,8 @@ function buildEncounters() {
 }
 
 export function pveLock(state, node, chapter) {
+  if(node.buzhouFloor&&state.world.pveWins?.[node.id])return 'Đã vượt cửa Bất Chu Sơn';
+  if(node.buzhouFloor&&state.gameplay?.endgameAssaults?.[node.id]&&!state.d08Runtime?.buzhouWaves?.[node.id])return 'Tiến trình công thành legacy đang bảo lưu, chưa ánh xạ đợt nguồn';
   if (state.world.pveWins?.[node.id]) {
     const lastClear=state.world.pveLastClearDay?.[node.id];
     const currentDay=Math.floor((Number(state.lastTickAt)||0)/86400000);
@@ -214,7 +188,7 @@ export function pveLock(state, node, chapter) {
   // The roster threshold gates the first sortie. Once a source-sized siege has
   // made real progress, let the player regroup and resume with the recovered
   // force instead of requiring the original entry strength for every sortie.
-  const assault=node.buzhouFloor>=4?pveAssaultProgress(state,node):null;
+  const assault=node.buzhouFloor?pveAssaultProgress(state,node):null;
   const resuming=!!assault&&assault.cleared>0&&assault.remaining>0;
   if(node.buzhouFloor===4&&!resuming){const ready=countArmy(state);if(ready<25_000)return `Cần ít nhất 25.000 quân sẵn sàng · hiện có ${ready.toLocaleString('vi-VN')}`;}
   if(node.buzhouFloor===5&&!resuming){const ready=countArmy(state);if(ready<100_000)return `Cần ít nhất 100.000 quân sẵn sàng · hiện có ${ready.toLocaleString('vi-VN')}`;}

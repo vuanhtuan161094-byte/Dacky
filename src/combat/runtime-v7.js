@@ -10,7 +10,19 @@ export function createCombatRuntime({database,troopRows,allowSimulatedLife=false
   // Snapshot count is the only recoverable cap. Previous wounded are not combat reinforcements.
   const clean=sides.map(s=>({...s,stacks:s.stacks.map(t=>({...t,initialCount:t.count}))}));
   const result=resolveArmyBattle({index,troops,sides:clean,seed,policy,siege});
-  const settlement=clean.map((s,i)=>classifyCasualties(s.stacks,result.sides[i].stacks,woundedRatio));
+  const settlement=clean.map((s,i)=>{
+   if(!policy.nativeHp)return classifyCasualties(s.stacks,result.sides[i].stacks,woundedRatio);
+   const won=result.winner===i,eliminated=result.sides[i].troops===0;
+   // D08 outcome, defending side, total defeat, retreat and breach casualty buckets.
+   const ratio=Math.max(0,Math.min(.95,(won?.8:.5)+(i===(policy.defenderSide===0?0:1)?.1:0)-(eliminated?.2:0)-(result.retreated===i?.1:0)));
+   const settled=classifyCasualties(s.stacks,result.sides[i].stacks,ratio);
+   if(i===0)for(const t of s.stacks){
+    const lost=t.count-(settled.remaining[t.id]??0),breach=Math.min(lost,result.breachLoss?.[i]?.[t.id]??0);
+    settled.wounded[t.id]=Math.floor((lost-breach)*ratio)+Math.floor(breach*Math.max(0,ratio-.1));
+    settled.dead[t.id]=lost-settled.wounded[t.id];
+   }
+   return settled;
+  });
   return {...result,battleId,settlement,dead:settlement[0].dead,wounded:settlement[0].wounded,requiresAtomicSettlement:true};
  }
  function duel(input){return resolveLegacyDuel(input)}

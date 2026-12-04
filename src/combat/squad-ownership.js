@@ -1,6 +1,6 @@
 // D2: deterministic ownership, explicit local simulation (not confirmed Mobile).
 export function distributeSquads(stacks,commanders){
- if(!Array.isArray(commanders)||!commanders.length||commanders.length>5)throw Error('Invalid squad commanders');
+ if(!Array.isArray(commanders)||!commanders.length||commanders.length>6)throw Error('Invalid squad commanders');
  const ids=new Set(commanders.map(c=>String(c.instanceId??c.heroId)));if(ids.size!==commanders.length)throw Error('Duplicate commander');
  const out=commanders.map(()=>[]),ready=commanders.map((c,i)=>({c,i})).filter(x=>x.c.vitality!==0).map(x=>x.i);if(!ready.length)throw Error('No viable squad commander');let cursor=0;
  for(const t of stacks){
