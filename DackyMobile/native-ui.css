@@ -1,0 +1,305 @@
+/* H01–H16 presentation tokens. Art URLs here can change independently of layout. */
+body.native-ui {
+  --native-ink:#101318;
+  --native-charcoal:#20262b;
+  --native-paper:#e7dfcd;
+  --native-muted:#b7ae9e;
+  --native-seal:#a63c35;
+  --native-bronze:#b79a61;
+  --native-jade:#648d84;
+  --native-edge:#b79a6169;
+  --native-well:#162025;
+  --native-panel:#202b2d;
+  --native-action:#813c33;
+  --native-heading:"Viaoda Libre","Playfair Display",Georgia,serif;
+  --native-copy:"Be Vietnam Pro",Inter,system-ui,sans-serif;
+  --native-stage-art:url('./assets/city-panorama.jpg');
+  --native-stage:linear-gradient(125deg,#283c3b 0%,#202b2c 36%,#161d21 90%);
+  --native-frame:linear-gradient(115deg,#b79a61b0,#6d725c65 35%,#b79a6187);
+  --native-fast:145ms;
+  --native-window:220ms;
+  font-family:var(--native-copy);
+  background:var(--native-ink);
+  color:var(--native-paper);
+}
+
+.native-ui :is(.topbar,.game-dock,.status-row) {
+  color:var(--native-paper);
+  border-color:var(--native-edge);
+  background:linear-gradient(120deg,#172127,#283330 62%,#192126);
+}
+.native-ui .topbar { padding-inline:clamp(9px,1.1vw,23px); gap:9px; }
+.native-ui .brand-copy strong { font-family:var(--native-heading); color:#e9cb91; }
+.native-ui .realm-seal { background:#383f37; border-color:var(--native-edge); }
+.native-ui .resource-strip { min-width:0; }
+.native-ui .resource-pill {
+  color:var(--native-paper); background:#121e22a6; border:1px solid #6e776250;
+  border-left-color:#b79a6199; border-radius:5px; box-shadow:inset 0 0 10px #0b161959;
+}
+.native-ui .resource-pill :is(.resource-name,small) { color:#c4bcaa; }
+.native-ui .status-row { border-bottom-color:#8d8d6952; }
+body.native-ui.hud-ready .app-frame > :is(.topbar,.status-row,.game-dock) {
+  background:linear-gradient(115deg,#172328,#273833 58%,#172326);
+  border-color:var(--native-edge);
+}
+body.native-ui.hud-ready .app-frame .resource-pill {
+  color:var(--native-paper); background:#15221fbf; border:1px solid #9d966957;
+}
+.native-ui .native-exit {
+  display:inline-flex; flex-shrink:0; align-items:center; min-height:30px; padding:3px 9px;
+  border:1px solid var(--native-edge); border-radius:4px;
+  color:#f0d6a6; background:#232e2d;
+  font:600 12px var(--native-copy); text-decoration:none;
+}
+.native-ui.hud-hide-top .native-exit { display:none; }
+.native-ui .game-dock { gap:3px; padding-inline:clamp(7px,1vw,16px); }
+.native-ui .game-dock .nav-item {
+  background:linear-gradient(#283634,#182426); border-color:#a48a5c59; color:var(--native-paper);
+  box-shadow:inset 0 -2px #080e1252;
+}
+.native-ui .game-dock .nav-item.native-group-start:not(:first-child) { margin-left:6px; }
+.native-ui .game-dock .nav-item.active {
+  background:linear-gradient(#556752,#344741 62%,#263635); color:#fff1ce;
+  border-color:#d6b980; box-shadow:inset 0 -3px #d5b973,0 3px 13px #070e0e90;
+}
+body.native-ui.hud-ready #primary-nav .nav-item {
+  color:#eee2c5; background:linear-gradient(#30423c,#202c2e); border-color:#a48a5c76;
+}
+body.native-ui.hud-ready #primary-nav .nav-item[aria-current="page"] {
+  color:#fff1ce; background:linear-gradient(#5c725d,#3f594d 58%,#283b37);
+  border-color:#d6b980; box-shadow:inset 0 -3px #d5b973,0 3px 13px #070e0e90;
+}
+
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) :is(.game-layout,.main-stage,#scene) {
+  min-height:0;
+}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .game-layout {
+  flex:1 1 0; height:auto; overflow:hidden;
+}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .main-stage {
+  min-height:0; height:100%; background:var(--native-stage); overflow:hidden;
+}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene {
+  display:block; height:100%; min-height:0; overflow:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:#9b8860 #1d2a2c;
+}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode)
+#scene:is([data-native-view="city"],[data-native-view="world"],[data-native-view="army"],
+  [data-native-view="heroes"],[data-native-view="inventory"],[data-native-view="pve"],
+  [data-native-view="market"],[data-native-view="settings"],[data-native-view="quests"],[data-native-view="library"]) {
+  overflow:hidden;
+}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native-view="tech"] { display:flex; flex-direction:column; }
+.native-ui .page-heading .heading-copy :is(h1,p) { color:var(--native-paper); }
+.native-ui .page-heading h1 { font-family:var(--native-heading); }
+.native-ui .heading-aside { color:#dfc794; }
+
+.native-ui :is(.native-deck-tab,.button,.hud-open,.nav-item,.hero-bottom-tabs button,
+  .r3-bag-tabs button,.p2-event-tabs button,.b9-tabs button,.battle-control-deck button) {
+  transition:background-color var(--native-fast),border-color var(--native-fast),
+    box-shadow var(--native-fast),filter var(--native-fast),translate var(--native-fast);
+}
+.native-ui :is(.native-deck-tab,.button,.hud-open,.nav-item,.hero-bottom-tabs button,
+  .r3-bag-tabs button,.p2-event-tabs button,.b9-tabs button,.battle-control-deck button):hover:not(:disabled) {
+  border-color:#d8b882; filter:brightness(1.12);
+}
+.native-ui :is(.native-deck-tab,.button,.hud-open,.nav-item,.hero-bottom-tabs button,
+  .r3-bag-tabs button,.p2-event-tabs button,.b9-tabs button,.battle-control-deck button):active:not(:disabled) {
+  translate:0 1px;
+}
+.native-ui :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline:2px solid #f4d394;
+  outline-offset:2px;
+}
+.native-ui :is(.native-deck-tab,.b9-tabs button,.r3-bag-tabs button,.p2-event-tabs button)[aria-pressed="true"],
+.native-ui .native-deck-tab[aria-selected="true"] {
+  background:linear-gradient(#526b5d,#314641); border-color:#d8b882; color:#fff0d0;
+  box-shadow:inset 0 -2px #cbb179;
+}
+.native-ui :is(.button,.native-deck-tab):disabled {
+  cursor:not-allowed;
+  opacity:.55;
+  filter:saturate(.6);
+}
+.native-ui :is(.button:not(.ghost),.battle-issue):not(:disabled) {
+  border-color:#c89169; color:#fff0d6; background:linear-gradient(#984e40,var(--native-action));
+}
+.native-ui :is(.button.ghost,.hud-open) {
+  border-color:var(--native-edge); color:#f1dfbd; background:#334542;
+}
+
+.native-ui .native-deck {
+  min-height:0; height:100%;
+  display:grid; grid-template-rows:auto minmax(0,1fr);
+  border:1px solid var(--native-edge); background:#152224bc;
+  border-radius:6px; box-shadow:0 8px 25px #0b141957;
+}
+.native-ui .native-deck-tabs {
+  display:flex; align-items:stretch; gap:5px;
+  padding:7px 8px; overflow:auto; scrollbar-width:thin;
+  border-bottom:1px solid var(--native-edge); background:#1e3031;
+}
+.native-ui .native-deck-tab {
+  flex:0 0 auto; margin:0; min-height:35px; padding:5px 12px;
+  border-radius:4px; border:1px solid var(--native-edge);
+  background:#283c3b; color:#e7dfcd;
+  font:600 13px var(--native-copy); cursor:pointer;
+}
+.native-ui .native-deck-pages {
+  min-height:0; padding:8px; overflow:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:#9b8860 #1c282a;
+}
+.native-ui .native-deck-march { grid-template-rows:auto auto minmax(0,1fr); }
+.native-ui .native-march-tray {
+  display:flex; flex-wrap:wrap; gap:8px 13px; align-items:center;
+  padding:7px 10px; border-bottom:1px solid var(--native-edge);
+  background:#273935; color:var(--native-paper);
+}
+.native-ui .native-march-tray > .field-row { display:flex; flex-wrap:wrap; gap:7px; margin:0; align-items:center; }
+.native-ui .native-march-tray > strong { color:#e9c98d; font-family:var(--native-heading); }
+.native-ui .native-march-tray .input { min-width:0; width:auto; }
+.native-ui .native-march-tray #pve-count { width:76px; }
+.native-ui .native-march-tray details { margin:0; }
+.native-ui .native-march-tray details[open] { flex-basis:100%; }
+.native-ui .native-deck-page[hidden] { display:none; }
+.native-ui .native-deck-page > .panel { margin:0!important; }
+.native-ui :is(.native-deck-page > .panel,.native-deck-page .pve-briefings .panel,
+  #scene[data-native-view="reports"] > .panel) {
+  color:#3d382e; background:#e8e0cd; border:1px solid #a98f5f; border-radius:6px;
+}
+.native-ui :is(.native-deck-page > .panel,.native-deck-page .pve-briefings .panel,
+  #scene[data-native-view="reports"] > .panel) > .panel-title {
+  color:#ffefce; background:linear-gradient(100deg,#354b47,#253534); font:600 16px var(--native-heading);
+  border-bottom:1px solid #b39a66; padding:9px 13px;
+}
+.native-ui .native-deck-page .panel-title small { color:#e2cca0; }
+.native-ui .native-deck-page .panel-body { padding:13px; }
+.native-ui .native-deck-page .pve-challenge-selector {
+  background:linear-gradient(90deg,#223536eb,#354841ce), var(--native-stage-art) center 55%/cover;
+  border:1px solid var(--native-edge); border-radius:6px;
+}
+.native-ui .native-deck-page .activity-tile { min-width:0; }
+.native-ui .native-deck-page .source-entry-list { align-content:start; }
+.native-ui #scene[data-native-view="pve"] > :is(.divider,.panel,.pve-briefings),
+.native-ui #scene[data-native-view="market"] > .world-layout:empty,
+.native-ui #scene[data-native-view="settings"] > :is(.settings-grid:empty,.divider) { display:none; }
+.native-ui #scene[data-native-view="pve"] > .march-journey + .native-deck { height:calc(100% - 70px); }
+.native-ui #scene[data-native-view="tech"] .academy-screen {
+  display:flex; flex-direction:column; flex:1 1 0; min-height:0;
+}
+.native-ui .academy-screen > :is(.academy-hall,.hint,.city-overview) { flex:0 0 auto; }
+.native-ui .academy-screen > .divider { display:none; }
+.native-ui .academy-screen .native-deck { flex:1 1 0; height:auto; min-height:0; }
+.native-ui .native-research-layout {
+  display:grid; align-items:start; grid-template-columns:minmax(215px,.85fr) minmax(0,1.5fr); gap:8px;
+}
+.native-ui .native-research-list {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px;
+}
+.native-ui .native-research-choice {
+  cursor:pointer; min-width:0; display:grid; grid-template-columns:28px minmax(0,1fr);
+  grid-template-rows:auto auto; gap:2px 7px; text-align:left; align-items:center;
+  padding:6px; color:#e9dfc6; border:1px solid var(--native-edge); border-radius:4px; background:#243735;
+}
+.native-ui .native-research-choice[aria-pressed="true"] { background:#486252; border-color:#dabb7a; }
+.native-ui .native-research-choice img { width:27px; height:27px; object-fit:contain; grid-row:span 2; }
+.native-ui .native-research-choice b { font-size:12px; }
+.native-ui .native-research-choice small { font-size:10px; color:#e5d2a8; }
+.native-ui .native-research-detail .tech-card[hidden] { display:none; }
+.native-ui .native-research-detail .tech-card { min-height:150px; }
+.native-ui .native-deck-page details > summary { cursor:pointer; }
+.native-ui .native-deck-page .quest-list { gap:7px; }
+
+.native-ui .manual-battle-panel,
+.native-ui .replay-theater { background:#182725; }
+.native-ui :is(.battle-header,.battle-control-deck,.replay-controls) {
+  background:linear-gradient(110deg,#202b2b,#182623); border-color:var(--native-edge); color:var(--native-paper);
+}
+.native-ui .battle-control-deck :is(.battle-order,.battle-commander-choice,.battle-artifact-choice).active {
+  box-shadow:inset 0 -2px #dabb7a,0 0 13px #d4bb803c;
+}
+.native-ui:not(.reduce-motion):not(.effects-off)
+.battle-theater:is([data-events~="artifactCast"],[data-events~="commanderSwitch"],[data-events~="wallBreached"])
+.battle-result-ribbon {
+  animation:native-round-feedback 620ms ease-out both;
+}
+@keyframes native-round-feedback {
+  from { box-shadow:inset 0 0 22px #c5a97055; }
+  to { box-shadow:inset 0 0 0 #c5a97000; }
+}
+.native-ui :is(.battle-control-deck,.city-board,.r3-inventory,.hero-premium-view,.b16-barracks,.p2-event-screen) {
+  border-color:var(--native-edge);
+}
+.native-ui .art07-toolbar,.native-ui .hero-premium-header,.native-ui .r3-screen-header {
+  color:#f2e7cc; background:linear-gradient(90deg,#253937,#223032); border-color:var(--native-edge);
+}
+.native-ui :is(.r3-bag-tabs,.p2-event-tabs,.hero-bottom-tabs) {
+  border-color:var(--native-edge);
+  background:#283b3a;
+}
+.native-ui .hero-bottom-tabs button { min-height:35px; }
+.native-ui .hero-roster-choice.active,.native-ui .r3-bag-tile.selected {
+  outline:1px solid #e9cb8c; outline-offset:1px;
+}
+.native-ui .r3-bag-tile[data-tier="6"]:is(:hover,:focus-visible) { box-shadow:0 0 12px #cd968d64; }
+.native-ui .b16-barracks .b9-troop[data-troop-locked="true"] .b9-lock { color:#f0d4a2; }
+.native-ui .p2-event-screen { min-height:100%; }
+.native-ui .p2-event-tabs { position:sticky; top:0; z-index:3; }
+.native-ui .p2-event-card { border-color:var(--native-edge); }
+.native-ui .hero-premium-view :is(.hero-premium-header,.hero-roster-panel,.p4-hero-portrait,.hero-card-info),
+.native-ui .r3-inventory :is(.r3-screen-header,.r3-bag-tabs),
+.native-ui .b16-barracks .b9-body {
+  background-color:#233635;
+  border-color:#a89266;
+}
+.native-ui .hero-premium-view :is(.hero-premium-header,.hero-roster-panel) {
+  background-image:linear-gradient(115deg,#354b45,#222e2d);
+}
+.native-ui .hero-premium-view .hero-bottom-tabs [aria-pressed=true],
+.native-ui .r3-inventory .r3-bag-tabs [aria-pressed=true] {
+  background:linear-gradient(#68806d,#3e5549); color:#fff1ce; border-color:#d6b980;
+}
+.native-ui .report-card .report-result { letter-spacing:.015em; }
+.native-ui .native-comparison {
+  margin-top:9px; padding:8px; border:1px solid #a99469;
+  border-radius:4px; background:#efe6d2; color:#392f23;
+}
+.native-ui .native-comparison summary { font-weight:650; cursor:pointer; }
+.native-ui .native-comparison-content {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding-top:7px;
+}
+.native-ui .native-comparison-slot { grid-column:1/-1; margin:0; color:#5b4b36; font-size:12px; }
+.native-ui .native-comparison-card {
+  min-width:0; padding:7px; display:grid; align-content:start; gap:4px;
+  background:#f9f2df; border:1px solid #bda980; overflow-wrap:anywhere;
+}
+.native-ui .native-comparison-card p { margin:0; font-size:12px; line-height:1.35; }
+
+.native-ui .native-tooltip {
+  position:fixed; z-index:2500; max-width:min(280px,calc(100vw - 20px));
+  padding:7px 10px; pointer-events:none;
+  border:1px solid #c4a66d; border-radius:4px; background:#102023;
+  color:#f4e7c9; box-shadow:0 8px 22px #091317b0;
+  font:13px/1.45 var(--native-copy);
+}
+.native-ui .native-tooltip[hidden] { display:none; }
+.native-ui .native-modal {
+  position:fixed; inset:0; margin:auto;
+  width:min(86vw,620px); max-height:76dvh; overflow:auto; padding:clamp(18px,2vw,27px);
+  color:var(--native-paper); border:1px solid #c1a373; border-radius:7px;
+  background:linear-gradient(125deg,#394c44,#212a2d 66%);
+  box-shadow:inset 0 0 0 4px #a88c5c29,0 18px 65px #080d10ce;
+}
+.native-ui .native-modal > h2 { margin-top:0; font:600 26px var(--native-heading); color:#f3d8a2; }
+.native-ui .native-modal::backdrop { background:#0b1519b5; }
+.native-ui .native-modal[open] { animation:native-enter var(--native-window) ease-out both; }
+.native-ui .native-deck-tab[aria-selected="true"] { animation:native-ink-highlight 210ms ease-out; }
+.native-ui .toast { border-color:var(--native-edge); background:#18292df3; color:#f4e4c9; }
+@keyframes native-enter { from { opacity:0; translate:0 8px; } to { opacity:1; translate:0 0; } }
+@keyframes native-ink-highlight { from { filter:brightness(1.24); } to { filter:brightness(1); } }
+.native-ui:is(.reduce-motion,.effects-off) :is(.native-modal,.native-deck-tab) {
+  animation:none; transition:none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .native-ui :is(.native-modal,.native-deck-tab,.button,.nav-item,.battle-result-ribbon) { animation:none!important; transition:none; }
+}

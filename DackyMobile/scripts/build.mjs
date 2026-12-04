@@ -17,7 +17,7 @@ await mkdir(dist, { recursive: true });
 // The browser game uses the bundled catalog in src/catalog.js. Keep the
 // optional source/provenance export out of product builds; `npm run data:export`
 // remains available for an explicit local inspection artifact.
-for (const name of ['index.html','styles.css','manifest.webmanifest','sw.js','src','assets']) {
+for (const name of ['index.html','styles.css','native-ui.css','manifest.webmanifest','sw.js','src','assets']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
 const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];
@@ -60,7 +60,7 @@ const entry = path.join(root, 'src/main.js');
 await loadModule(entry);
 let bundle = `(()=>{const __factories={${[...modules].map(([id,body])=>`${JSON.stringify(id)}:${body}`).join(',')}};const __cache={};function __require(id){if(__cache[id])return __cache[id];const out=__cache[id]={};if(!__factories[id])throw Error('Module missing: '+id);return __factories[id](__require,out)}__require(${JSON.stringify(cleanId(entry))})})();`;
 let html = await readFile(path.join(root,'index.html'),'utf8');
-let css = await readFile(path.join(root,'styles.css'),'utf8');
+let css = (await Promise.all(['styles.css','native-ui.css'].map(name=>readFile(path.join(root,name),'utf8')))).join('\n');
 const worker=await readFile(path.join(root,'sw.js'),'utf8');
 const revision=(process.env.GITHUB_SHA||createHash('sha256').update(bundle).update(css).update(worker).update(html).digest('hex')).slice(0,12);
 html=html.replaceAll('__DACKY_BUILD_REV__',revision);
@@ -112,6 +112,7 @@ for(const [assetPath,url] of sourceAssetUrls){let index=assetDataIndex.get(url);
 const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData});
 const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];return lookup})()`;
 html = html.replace('<link rel="manifest" href="./manifest.webmanifest">','');
+html = html.replace('<link rel="stylesheet" href="./native-ui.css">','');
 html = html.replace('<link rel="stylesheet" href="./styles.css">',`<style>\n${css}\n</style>`);
 html = html.replace('<script type="module" src="./src/main.js"></script>',`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>\n<script>\n${bundle}\n</script>`);
 await writeFile(path.join(dist,'offline.html'),html);

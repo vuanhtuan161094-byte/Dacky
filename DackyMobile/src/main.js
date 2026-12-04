@@ -6,7 +6,8 @@ import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
-import { exportSave, importSaveFile, loadGame, saveGame } from './store.js';
+import { exportSave, FALLBACK_KEY, importSaveFile, loadGame, saveGame } from './store.js';
+import { initNativePreview, nativePreview } from './native-runtime.js';
 import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
@@ -15,12 +16,16 @@ let dirty = false;
 let busy = false;
 const uiState = { chapter: 1, nodeId: 'node-001', combatMode: 'squad-auto', cityOverview:window.innerWidth>900 };
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
-const HUD_STORAGE='dacky-hud-v1:'+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
+const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
 let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;
 try{const saved=JSON.parse(localStorage.getItem(HUD_STORAGE)||'{}');for(const k of HUD_KEYS)if(typeof saved[k]==='boolean')hudPrefs[k]=saved[k];}catch{}
 function applyHud(){
   document.body.classList.toggle('hud-ready',Boolean(game));
   document.body.classList.toggle('hud-focus',hudFocus);
+  if (nativePreview && game) {
+    document.body.classList.toggle('effects-off',!game.settings.effects);
+    document.body.classList.toggle('reduce-motion',Boolean(game.settings.reducedMotion));
+  }
   for(const k of HUD_KEYS)document.body.classList.toggle('hud-hide-'+k,hudFocus||!hudPrefs[k]);
   const panel=document.querySelector('#hud-menu'),trigger=document.querySelector('.hud-open');
   if(panel)panel.hidden=!hudMenuOpen;
@@ -144,6 +149,7 @@ function startGame(name) {
 }
 
 async function initialize() {
+  initNativePreview();
   document.body.classList.add('startup-mode');
   try { game = await loadGame(); } catch (error) { showToast(`Không đọc được save: ${error.message}`, 'warning'); }
   if (game) {
@@ -526,7 +532,7 @@ window.addEventListener('hashchange',()=>{
 });
 window.addEventListener('beforeunload',()=>{
   if (!game||!dirty||!game.settings.autosave) return;
-  try { localStorage.setItem(globalThis.__DACKY_COMBAT_PREVIEW__?'dacky-combat-integration-save-v1':'dacky-mobile-save-v1',JSON.stringify(game)); } catch { /* IndexedDB checkpoint continues asynchronously. */ }
+  try { localStorage.setItem(FALLBACK_KEY,JSON.stringify(game)); } catch { /* IndexedDB checkpoint continues asynchronously. */ }
   saveGame(game).catch(()=>{});
 });
 document.addEventListener('visibilitychange',()=>{

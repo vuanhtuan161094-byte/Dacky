@@ -1,3 +1,5 @@
+import { addEquipmentComparison, decorateNativeScreen, decorateNativeShell, nativePreview, openNativeDialog } from './native-runtime.js';
+import {equipmentSlot} from './gameplay-p15.js';
 import {NATIONAL_POLICIES,CAPITAL_ROLES,governanceQuote,cityRoleQuote,governorEligible,salaryRate} from './d05-governance.js';
 import {earnedItemQuotes} from './engine.js';
 import {treatmentSummary} from './d06-treatment.js';
@@ -120,6 +122,7 @@ export function renderShell(state, activeView) {
   const quest = activeQuest(state);
   const activeQuestButton = document.querySelectorAll('#primary-nav [data-view="quests"],#mobile-nav [data-view="quests"]');
   activeQuestButton.forEach(el => { const badge = el.querySelector('.nav-counter'); if (badge) badge.textContent = quest ? '!' : '✓'; });
+  decorateNativeShell();
 }
 
 function queueCard(label, q, now, lookupName, glyph) {
@@ -963,6 +966,23 @@ export function renderScreen(state, activeView, uiState = {}) {
     if(support&&formRow)formRow.insertAdjacentHTML('beforebegin','<details class="march-support"><summary>Thêm binh chủng hỗ trợ · '+(Object.keys(state.army).length-1)+'</summary><div class="march-support-list">'+support+'</div><small class="muted">Đạo quân kết hợp tận dụng tương khắc giữa các vai trò.</small></details>');
     if(formRow)formRow.insertAdjacentHTML('afterend',`<div class="field-row"><label for="combat-mode">Điều khiển trận</label><select class="input" id="combat-mode"><option value="squad-auto" ${!['auto','manual','squad'].includes(uiState.combatMode)?'selected':''}>Tiểu đội tự động</option><option value="squad" ${uiState.combatMode==='squad'?'selected':''}>Tiểu đội từng hiệp</option><option value="auto" ${uiState.combatMode==='auto'?'selected':''}>Đội chung (cũ)</option><option value="manual" ${uiState.combatMode==='manual'?'selected':''}>Từng hiệp (cũ)</option></select></div>`);
   }
+  decorateNativeScreen(activeView,liveBattle);
+  if(nativePreview && activeView==='inventory' && !liveBattle){
+    const detail=document.querySelector('.r3-bag-detail .inventory-item');
+    const itemId=detail?.querySelector('[data-equip-select]')?.dataset.equipSelect;
+    const item=itemId&&ITEMS.find(row=>row.id===itemId);
+    if(item) addEquipmentComparison(detail,(heroId,artifactSlot)=>{
+      const hero=state.heroes.find(row=>row.id===heroId);
+      if(!hero)return null;
+      const base=state.settings.combatV13?equipmentSlot(item):(item.type==='vũ khí'?'weapon':item.type==='giáp'?'armor':'artifact');
+      const slot=base==='artifact'&&state.settings.combatV13
+        ? (ARTIFACT_SLOTS.includes(artifactSlot)?artifactSlot:ARTIFACT_SLOTS.find(k=>!hero.equipment[k])||'artifact') : base;
+      const current=ITEMS.find(row=>row.id===hero.equipment?.[slot]);
+      const display=row=>row&&({name:row.name,stats:sourceStatsText(row.mobileStats),effect:row.effect});
+      return {current:display(current),candidate:display(item),heroName:HEROES.find(row=>row.id===heroId)?.name||heroId,
+        slotLabel:ARTIFACT_SLOTS.includes(slot)?'Pháp bảo '+(ARTIFACT_SLOTS.indexOf(slot)+1):GEAR_SLOT_LABELS[slot]||slot};
+    });
+  }
   renderShell(state, activeView);
 }
 
@@ -1111,6 +1131,7 @@ export function showBattleReplay(report, effects) {
   draw();
 }
 export function showDialog({ title:heading, message, confirm='Đồng ý', cancel='Đóng', onConfirm }) {
+  if (nativePreview) return openNativeDialog({title:heading,message,confirm,cancel,onConfirm});
   const root = document.querySelector('#modal-root');
   root.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true"><h2>${esc(heading)}</h2><p>${esc(message)}</p><div class="modal-actions"><button class="button ghost" data-dialog-cancel>${esc(cancel)}</button><button class="button" data-dialog-confirm>${esc(confirm)}</button></div></div>`;
   root.querySelector('[data-dialog-cancel]').addEventListener('click',()=>root.replaceChildren());

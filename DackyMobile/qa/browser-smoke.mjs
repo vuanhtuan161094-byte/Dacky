@@ -80,6 +80,34 @@ async function click(selector) {
   check(found);
 }
 
+async function selectWorldTarget(id) {
+  const action = '.map-side [data-action="scout"][data-node="'+id+'"]';
+  const choice = JSON.stringify(id);
+  check(await evaluate(`(() => {
+    const search = document.querySelector('[data-map-search]');
+    const option = search && [...search.options].find(opt => opt.value === ${choice});
+    if (!option || option.disabled) return false;
+    search.value = option.value;
+    search.dispatchEvent(new Event('change', {bubbles:true}));
+    return true;
+  })()`));
+  await waitFor(`Boolean(document.querySelector(${JSON.stringify(action)}))`);
+}
+
+async function advanceToScheduledTime(finishAt) {
+  check(Number.isFinite(finishAt) && finishAt>0);
+  // Advance the browser clock to the confirmed queue deadline. The real runtime settles the action.
+  await evaluate(`(() => {
+    window.__qaWallClock ||= Date.now.bind(Date);
+    const target = ${finishAt + 50};
+    if (target > Date.now()) {
+      const offset = target - window.__qaWallClock();
+      Date.now = () => window.__qaWallClock()+offset;
+    }
+    return true;
+  })()`);
+}
+
 async function shot(name) {
   const result=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true});
   await writeFile(path.join(outDir,name+'.png'),Buffer.from(result.data,'base64'));
@@ -179,15 +207,17 @@ try {
     if(view==='army')check(await evaluate('(function(){var a=document.querySelector(".hud-open").getBoundingClientRect(),b=document.querySelector("[data-action=train]").getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom})()'));
     if(view==='world'){
       check(await evaluate('Array.from(document.querySelectorAll("#world-chapter option")).find(x=>x.value==="2")?.disabled===true'));
+      check(await evaluate('document.querySelector(".map-side .target-card")?.innerText.includes("KINH ĐÔ")&&!document.querySelector(".map-side #march-count")'));
+      await selectWorldTarget('node-001');
       check(await evaluate('Number(document.querySelector("#march-count")?.max)>0&&document.querySelector(".target-card")?.innerText.includes("Số quân điều động")'));
       await waitFor("(async()=>{const tiles=[...document.querySelectorAll('.map02-ground defs image')];if(!tiles.length)return false;return (await Promise.all(tiles.map(t=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src=t.getAttribute('href')})))).every(Boolean)})()",15000);
       check(await evaluate('document.querySelectorAll(".map-node").length>0&&document.querySelector("[data-action=mapZoomIn]")&&document.querySelector("[data-world-map]")'));
       check(await evaluate('document.querySelector(".map-side")?.innerText.match(/provenance|snapshot legacy|VERIFIED_MOBILE|VERIFIED_LEGACY|ID binh chủng/i)===null'));
-      await click('.map-node[data-node="node-011"]');
+      await selectWorldTarget('node-011');
       check(await evaluate('document.querySelector(".target-card")?.innerText.includes("Trinh sát tài nguyên")'));
-      await click('.map-node[data-node="node-014"]');
+      await selectWorldTarget('node-014');
       check(await evaluate('document.querySelector(".target-card")?.innerText.includes("Trinh sát tiên pháp")'));
-      await click('.map-node[data-node="node-001"]');
+      await selectWorldTarget('node-001');
       await waitFor('Array.from(document.querySelectorAll(".map-node img")).some(x=>x.complete&&x.naturalWidth>0)');
     }
     if(view==='tech'){
@@ -221,16 +251,35 @@ try {
   check(await evaluate('Array.from(document.querySelectorAll(".source-entry")).every(x=>x.innerText.includes("Legacy-only"))'));
   console.log('PASS legacy city NPC library exposes all 375 rows and searchable legacy-only references.');
 
+  // D08 requires a functioning market. Build it through the real plot inspector.
+  await click('#primary-nav [data-view="city"]');
+  await click('[data-action="cityPlotSelect"][data-plot="b-market"]');
+  await click('[data-action="upgradePlot"][data-plot="b-market"][data-building="market"]');
+  await waitFor(`document.querySelector('[data-plot="b-market"][data-building-state="building"]') !== null`);
+  const marketFinish=await waitFor(`JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))?.queues.construction?.finishAt`);
+  await advanceToScheduledTime(marketFinish);
+  await waitFor(`document.querySelector('[data-plot="b-market"][data-building-state="built"]') !== null`);
   await click('#primary-nav [data-view="market"]');
-  await evaluate('(function(){var f=document.querySelector("form[data-form=trade]");f.querySelector("#trade-from").value="food";f.querySelector("#trade-to").value="gold";f.querySelector("#trade-amount").value="800";f.requestSubmit();return true})()');
-  await waitFor('document.querySelectorAll(".resource-pill")[4]?.innerText.includes("1.233")');
-  await delay(400);
-  await evaluate('(function(){var f=document.querySelector("form[data-form=trade]");f.querySelector("#trade-from").value="stone";f.querySelector("#trade-to").value="gold";f.querySelector("#trade-amount").value="400";f.requestSubmit();return true})()');
-  await waitFor('document.querySelectorAll(".resource-pill")[4]?.innerText.includes("1.417")');
-  await delay(400);
-  await evaluate('(function(){var f=document.querySelector("form[data-form=trade]");f.querySelector("#trade-from").value="iron";f.querySelector("#trade-to").value="gold";f.querySelector("#trade-amount").value="400";f.requestSubmit();return true})()');
-  await waitFor('document.querySelectorAll(".resource-pill")[4]?.innerText.includes("1.636")');
-  await delay(400);
+  for (const [from,amount,received] of [['food',400,141],['stone',200,92],['iron',200,109]]) {
+    const saved = () => evaluate(`JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))`);
+    const before = await saved();
+    await evaluate(`(() => {
+      const form = document.querySelector('form[data-form="trade"]');
+      form.querySelector('#trade-from').value = ${JSON.stringify(from)};
+      form.querySelector('#trade-to').value = 'gold';
+      form.querySelector('#trade-amount').value = String(${amount});
+      form.requestSubmit();
+      return true;
+    })()`);
+    await waitFor(`JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).stats.tradeCount === ${before.stats.tradeCount+1}`);
+    const after = await saved();
+    // Stock is fractional and production continues between the two stored snapshots.
+    check(Math.abs(after.resources[from]-(before.resources[from]-amount))<1);
+    check(Math.abs(after.resources.gold-(before.resources.gold+received))<1);
+    check(after.notifications[0].startsWith(`Đổi ${amount} `) && after.notifications[0].includes(` lấy ${received} `));
+    check(after.d08Runtime.trade.used === (before.d08Runtime.trade?.used || 0)+amount);
+  }
+  console.log('PASS constructed the market and verified three settled trade receipts.');
   for(let page=0;page<16&&!(await evaluate('!!document.querySelector(`[data-action="buyArtifact"][data-item="item-1749"]`)'));page++){
     const hasNext=await evaluate('!!Array.from(document.querySelectorAll(`[data-page-key="artifactPage"][data-page]`)).find(x=>x.innerText.includes("Tiếp")&&!x.disabled)');
     if(!hasNext)break;
@@ -272,9 +321,15 @@ try {
   await click('[data-page-key="forgePage"][data-page="0"]');
 
   await click('#primary-nav [data-view="quests"]');
-  await click('[data-page-key="questPage"][data-page="1"]');
-  await waitFor('document.querySelector(".catalog-pages span")?.innerText.includes("Trang 2")');
-  await click('[data-page-key="questPage"][data-page="0"]');
+  const legacyQuestIds = () => evaluate(`[...document.querySelectorAll('[data-action="claimSourceQuest"]')].map(row=>row.dataset.quest)`);
+  const firstLegacyPage=await legacyQuestIds();
+  check(firstLegacyPage.length===20);
+  await click('[data-page-key="legacyGameplayPage"][data-page="1"]');
+  await waitFor(`document.querySelector('[data-page-key="legacyGameplayPage"]')?.parentElement.querySelector('span')?.innerText === '2/58'`);
+  const secondLegacyPage=await legacyQuestIds();
+  check(secondLegacyPage.length===20&&secondLegacyPage.every(id=>!firstLegacyPage.includes(id)));
+  await click('[data-page-key="legacyGameplayPage"][data-page="0"]');
+  check(JSON.stringify(await legacyQuestIds())===JSON.stringify(firstLegacyPage));
 
   await click('#primary-nav [data-view="pve"]');
   const pveRuntime=await evaluate('({elflandLocations:document.querySelectorAll("#elfland-source-select option").length,buzhouControl:Array.from(document.querySelectorAll("[data-action=pveMarch]")).some(x=>x.dataset.node==="buzhou:1"),elflandBattle:Array.from(document.querySelectorAll("[data-action=pveMarch]")).some(x=>x.dataset.node?.startsWith("elfland:"))})');
@@ -302,7 +357,9 @@ try {
   await click('[data-action="upgradePlot"][data-plot="b-altar"][data-building="altar"]');
   await waitFor('Array.from(document.querySelectorAll(".city-extra-plot")).some(x=>x.dataset.plot==="b-altar"&&x.dataset.buildingState==="building")');
   console.log('PASS recruitment building enters its construction state through the plot inspector.');
-  await waitFor('Array.from(document.querySelectorAll(".city-extra-plot")).some(x=>x.dataset.plot==="b-altar"&&x.dataset.buildingState==="built")',65000);
+  const altarFinish=await waitFor(`JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))?.queues.construction?.finishAt`);
+  await advanceToScheduledTime(altarFinish);
+  await waitFor('Array.from(document.querySelectorAll(".city-extra-plot")).some(x=>x.dataset.plot==="b-altar"&&x.dataset.buildingState==="built")');
   console.log('PASS altar construction completes through the game timer.');
 
   await click('#primary-nav [data-view="heroes"]');
@@ -311,19 +368,24 @@ try {
   await waitFor('document.querySelector(".hero-support-drawer")?.open');
   check(await evaluate('document.querySelector(".hero-recruit-window .hero-premium-header")?.innerText.includes("ứng viên")'));
   check(await evaluate('!!document.querySelector("#hero-recruit-query")&&!!document.querySelector("#hero-recruit-quality")'));
-  await waitFor('Array.from(document.querySelectorAll("[data-action=recruit]")).some(x=>x.dataset.hero==="hero-02"&&!x.disabled)');
-  await click('[data-action="recruit"][data-hero="hero-02"]');
+  const recruitId = await waitFor(`document.querySelector('.hero-recruit-card [data-action="recruit"]:not(:disabled)')?.dataset.hero`);
+  await click(`[data-action="recruit"][data-hero="${recruitId}"]`);
+  await waitFor(`JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.some(hero=>hero.id===${JSON.stringify(recruitId)})`);
   await click('.hero-support-drawer > summary');
-  await waitFor('!!document.querySelector("[data-select-hero=hero-02]")');
+  await waitFor(`!!document.querySelector('[data-select-hero="${recruitId}"]')`);
   await click('#primary-nav [data-view="inventory"]');
   await click('[data-bag-tab="bag"]');
   await click('[data-bag-item="item-01"]');
   await waitFor('!!document.querySelector("[data-equip-select=item-01]")');
-  await evaluate('(function(){var s=document.querySelector("[data-equip-select=item-01]");if(s)s.value="hero-02";return true})()');
+  check(await evaluate(`(() => {
+    const select=document.querySelector('[data-equip-select="item-01"]');
+    select.value=${JSON.stringify(recruitId)};
+    return select.value===${JSON.stringify(recruitId)};
+  })()`));
   await click('[data-action="equip"][data-item="item-01"]');
   await waitFor('!Array.from(document.querySelectorAll("[data-bag-item]")).some(x=>x.dataset.bagItem==="item-01")');
   await click('#primary-nav [data-view="heroes"]');
-  await click('[data-select-hero="hero-02"]');
+  await click(`[data-select-hero="${recruitId}"]`);
   await waitFor('Array.from(document.querySelectorAll(".hero-equipment-slot")).some(x=>x.title==="Bạch Ngọc Kiếm")');
   await click('#primary-nav [data-view="inventory"]');
   await click('[data-bag-tab="bag"]');
@@ -353,10 +415,19 @@ try {
   await waitFor(trainingQueue,5000);
   await waitFor(`!${trainingQueue}`,14000);
   await click('#primary-nav [data-view="world"]');
+  await selectWorldTarget('node-001');
   if(recordGameplay)await evaluate('(function(){var s=document.querySelector("#combat-mode");s.value="manual";s.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   await evaluate('(function(){document.querySelector("#march-count").value="18";return true})()');
-  await click('[data-action="march"]');
-  await waitFor('Array.from(document.querySelectorAll(".queue-card")).some(x=>x.innerText.includes("Tây Kì"))',5000);
+  await click('.map-side [data-action="march"][data-node="node-001"]');
+  await waitFor(`(() => {
+    const march = JSON.parse(localStorage.getItem('dacky-mobile-save-v1') || '{}').queues?.march;
+    return march?.nodeId === 'node-001'
+      && Object.values(march.troops).reduce((sum,count)=>sum+count,0) === 18
+      && document.querySelector('.map02-march-mini')?.innerText.includes('Tây Kì');
+  })()`,5000);
+  const outward=await evaluate(`JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.march`);
+  check(outward.finishAt>outward.startAt&&outward.route?.weightedEdges>0);
+  await advanceToScheduledTime(outward.finishAt);
   if(recordGameplay){
     await waitFor('document.querySelector("#battle-artifact")!==null',15000);
     await waitFor('document.querySelector(".manual-battle-panel .fidelity-roster.ally .fidelity-hero")&&document.querySelector(".manual-battle-panel .fidelity-roster.enemy .fidelity-hero")&&getComputedStyle(document.querySelector(".manual-battle-panel")).visibility==="visible"',5000);
@@ -372,7 +443,13 @@ try {
     await recordingHold(6000);
     await click('[data-action="battleAuto"]');
   }
-  await waitFor('!Array.from(document.querySelectorAll(".queue-card")).some(x=>x.innerText.includes("Tây Kì"))',15000);
+  const settled=await waitFor(`(() => {
+    const save=JSON.parse(localStorage.getItem('dacky-mobile-save-v1') || '{}');
+    return save.queues?.march?.phase==='RETURNING' ? {finishAt:save.queues.march.finishAt} : !save.queues?.march && {finishAt:0};
+  })()`,12000);
+  if(settled.finishAt)await advanceToScheduledTime(settled.finishAt);
+  await waitFor(`!JSON.parse(localStorage.getItem('dacky-mobile-save-v1') || '{}').queues?.march
+    && !document.querySelector('.map02-march-mini')`,45000);
   await click('#primary-nav [data-view="reports"]');
   await waitFor('document.querySelector(".report-card")!==null');
   if(recordGameplay)await shot('combat-02-settled-report');
