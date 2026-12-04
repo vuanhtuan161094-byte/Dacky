@@ -1,0 +1,31 @@
+name: Dacky U16 static mockup image export
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - 'DackyMobile/docs/visual-u16/**'
+      - '.github/workflows/dacky-u16-mockup-export.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dacky-u16-static-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - name: Render static mockups only
+        run: python DackyMobile/docs/visual-u16/render_mockups.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dacky-u16-static-mockup-images
+          path: DackyMobile/docs/visual-u16/captures/
+          if-no-files-found: error
