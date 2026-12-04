@@ -1,0 +1,175 @@
+{
+  "lots": [
+    {
+      "id": "citadel",
+      "u": 2.6,
+      "v": 2.6,
+      "s": 3.3
+    },
+    {
+      "id": "academy",
+      "u": 1.65,
+      "v": 5.9,
+      "s": 2.05
+    },
+    {
+      "id": "government",
+      "u": 5.9,
+      "v": 1.65,
+      "s": 2.05
+    },
+    {
+      "id": "altar",
+      "u": 7.8,
+      "v": 3.4,
+      "s": 2.1
+    },
+    {
+      "id": "market",
+      "u": 3.4,
+      "v": 7.8,
+      "s": 2.1
+    },
+    {
+      "id": "barracks",
+      "u": 7.8,
+      "v": 7.8,
+      "s": 2.3
+    }
+  ],
+  "assets": [
+    {
+      "id": "citadel",
+      "name": "Tử Vi Thành",
+      "source": "assets/mobile-source/assets/map-ng/thanh/map005.webp",
+      "sourceSHA256": "1200c33b88f3e00f6efd43d843b6f29130a143c55af761968b3098dc4d76a92c"
+    },
+    {
+      "id": "academy",
+      "name": "Tu Tiên Viện",
+      "source": "assets/mobile-source/flash/city/RES_SCHOOL_IMAGE.png",
+      "sourceSHA256": "1e28593a85437e4231ea4abc71baa89946610b1b35a4072a5f2a203cdec7675f"
+    },
+    {
+      "id": "government",
+      "name": "Phủ quan",
+      "source": "assets/mobile-source/flash/city/RES_GOVERNMENT_IMAGE.png",
+      "sourceSHA256": "6de1854b6d632a47e7716cf75e8d3f0e93df4258b3d3ae6ca1f2f7727e72cebb"
+    },
+    {
+      "id": "altar",
+      "name": "Phong Thần Đàn",
+      "source": "assets/mobile-source/flash/city/RES_CALLHERO_IMAGE.png",
+      "sourceSHA256": "436df06f870a8067a0e5d0d2899ef968dd13dc8bcb7075325346a3e0d1a66603"
+    },
+    {
+      "id": "market",
+      "name": "Chợ",
+      "source": "assets/mobile-source/flash/city/RES_FSMARKET_IMAGE.png",
+      "sourceSHA256": "48716079823fe14bb93b1fbce43ef28947e06fccd47f19fd4c5b71f4e493e5b2"
+    },
+    {
+      "id": "barracks",
+      "name": "Trại lính",
+      "source": "assets/mobile-source/flash/city/RES_BARBACK_IMAGE.png",
+      "sourceSHA256": "582a38f82eae08cf3e96d3a2c2ddbcd521c68cdd45837a394d713a0206f4be39"
+    }
+  ],
+  "anchors": [
+    {
+      "id": "citadel",
+      "x": 471.832,
+      "y": 142.77257387580303,
+      "w": 336.33599999999996,
+      "h": 236.22742612419697,
+      "anchor": [
+        640,
+        379
+      ],
+      "name": "Tử Vi Thành"
+    },
+    {
+      "id": "academy",
+      "x": 314.5319999999999,
+      "y": 267.61288,
+      "w": 208.93599999999998,
+      "h": 139.98711999999998,
+      "anchor": [
+        418.99999999999994,
+        407.6
+      ],
+      "name": "Tu Tiên Viện"
+    },
+    {
+      "id": "government",
+      "x": 756.532,
+      "y": 294.04782608695655,
+      "w": 208.93599999999998,
+      "h": 113.55217391304348,
+      "anchor": [
+        861,
+        407.6
+      ],
+      "name": "Phủ quan"
+    },
+    {
+      "id": "altar",
+      "x": 761.784,
+      "y": 332.82041379310346,
+      "w": 214.032,
+      "h": 170.97958620689656,
+      "anchor": [
+        868.8,
+        503.8
+      ],
+      "name": "Phong Thần Đàn"
+    },
+    {
+      "id": "market",
+      "x": 304.184,
+      "y": 358.41977358490567,
+      "w": 214.032,
+      "h": 145.38022641509434,
+      "anchor": [
+        411.20000000000005,
+        503.8
+      ],
+      "name": "Chợ"
+    },
+    {
+      "id": "barracks",
+      "x": 522.792,
+      "y": 442.5308020304568,
+      "w": 234.416,
+      "h": 180.86919796954314,
+      "anchor": [
+        640,
+        623.4
+      ],
+      "name": "Trại lính"
+    }
+  ],
+  "stage": "ART02 R3",
+  "status": "ASSEMBLY_TECHNICAL_PILOT_NOT_ART_ACCEPTANCE",
+  "camera": {
+    "azimuth": 45,
+    "elevation": 30,
+    "projection": "2:1"
+  },
+  "sourceArt": "existing legacy R2 sprite candidates only",
+  "newPaintedBuildings": 0,
+  "newPaintedEnvironment": false,
+  "limitations": [
+    "Generated concept boards were rejected, not cropped",
+    "Legacy sprite camera and illumination not guaranteed matched",
+    "Master environment is assembled from raster source and projected structural geometry",
+    "Prototype lot coordinates only, not runtime layout",
+    "No 3D renderer or painted architecture kit yet"
+  ],
+  "checks": [
+    "6 exact IDs",
+    "real browser screenshot",
+    "VFX time variation",
+    "VFX off stability"
+  ]
+}
