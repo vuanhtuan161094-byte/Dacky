@@ -1,0 +1,43 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Hybrid City Assembly Studio</title><style>
+*{box-sizing:border-box}body{margin:0;background:#181d21;color:#eee5d2;font:14px system-ui}header{padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #8b7657}h1{font:26px Georgia;margin:0 0 4px}small{color:#cabca5}label{margin-left:12px}input{accent-color:#a64c38}#board{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 20px}.panel{min-width:0;background:#252b2d;border:1px solid #75654d;padding:8px}.heading{font:18px Georgia;display:flex;justify-content:space-between;padding:4px 7px 9px}.heading small{font:11px system-ui}canvas{width:100%;height:auto;display:block;cursor:crosshair}footer{padding:8px 22px;color:#cabca5;font-size:12px}
+</style><header><div><h1>ĐẮC KỶ · HYBRID CITY ASSEMBLY</h1><small>ART02 R3 · 6/27 ID · thử nghiệm ghép cảnh, chưa duyệt artwork</small></div><div><label><input type="checkbox" id="play" checked> Play</label><label><input type="checkbox" id="fx" checked> VFX</label><label><input type="checkbox" id="labels" checked> Tên</label></div></header><main id="board"></main><footer>Camera 45° / 30° · ground 2:1 · footprint mẫu, không thay tọa độ gameplay · sprite legacy, không crop concept</footer><script>
+const W=1280,H=720,K=1.5,A=52,B=26,X=640,Y=158,assets={},views=[],state={ready:false,t:0,selected:'citadel',clicks:0};
+const lots=[{id:'citadel',u:2.6,v:2.6,s:3.3},{id:'academy',u:1.65,v:5.9,s:2.05},{id:'government',u:5.9,v:1.65,s:2.05},{id:'altar',u:7.8,v:3.4,s:2.1},{id:'market',u:3.4,v:7.8,s:2.1},{id:'barracks',u:7.8,v:7.8,s:2.3}];
+const pathRoot='../danqing-city-studio/output/',C=c=>c.getContext('2d'),cv=()=>Object.assign(document.createElement('canvas'),{width:W*K,height:H*K});
+const project=(u,v,z=0)=>[X+(u-v)*A,Y+(u+v)*B-z];
+let land,stone,tree,back,env,manifest;
+function poly(g,pts,fill,stroke=null,w=1){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}}
+function P(u,v,z=0){return project(u,v,z)}
+function quad(u,v,w,h,z=0){return[P(u,v,z),P(u+w,v,z),P(u+w,v+h,z),P(u,v+h,z)]}
+function line(g,pts,c,w){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.stroke()}
+function cover(g,im,x,y,w,h){let s=Math.max(w/im.width,h/im.height),iw=w/s,ih=h/s;g.drawImage(im,(im.width-iw)/2,(im.height-ih)/2,iw,ih,x,y,w,h)}
+function label(g,s,x,y,active=false){g.font='17px Georgia';let w=g.measureText(s).width+14;g.fillStyle=active?'#a14936':'#ecdfc2ed';g.fillRect(x-w/2,y-12,w,24);g.strokeStyle='#927b55';g.strokeRect(x-w/2,y-12,w,24);g.fillStyle=active?'#fff0d4':'#4b3b2c';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y)}
+function haze(g,x,y,rx,ry,alpha){g.save();g.translate(x,y);g.scale(rx,ry);let v=g.createRadialGradient(0,0,0,0,0,1);v.addColorStop(0,'rgba(230,231,214,'+alpha+')');v.addColorStop(1,'rgba(230,231,214,0)');g.fillStyle=v;g.fillRect(-1,-1,2,2);g.restore()}
+function surface(g,img,u,v,w,h){g.save();const [x,y]=P(u,v);g.transform(A,B,-A,B,x,y);g.drawImage(img,0,0,w,h);g.restore()}
+function court(g,u,v,w,h){surface(g,stone,u,v,w,h);for(let x=u;x<=u+w+.01;x+=.5)line(g,[P(x,v),P(x,v+h)],'#7d77553a',.65);for(let y=v;y<=v+h+.01;y+=.5)line(g,[P(u,y),P(u+w,y)],'#7d77553a',.65)}
+function wall(g,u,v,w,h){let q=quad(u,v,w,h),t=quad(u,v,w,h,20);poly(g,[q[1],q[2],t[2],t[1]],'#8a8069','#655d50');poly(g,[q[2],q[3],t[3],t[2]],'#b7a78b','#655d50');poly(g,t,'#d1c2a4','#85795f');for(let a=0;a<Math.max(w,h)*2;a++){let uu=u+(w>.4?a*.5:0),vv=v+(h>.4?a*.5:0);poly(g,quad(uu,vv,Math.min(w,.27),Math.min(h,.27),25),'#d7c9a9','#8b7f66',.7)}}
+function plant(g,u,v,size=60){let [x,y]=P(u,v);g.drawImage(tree,x-size/2,y-size,size,size)}
+function environment(){const c=cv(),g=C(c);g.scale(K,K);cover(g,back,0,0,W,H);haze(g,640,250,600,90,.26);surface(g,land,-.7,-.7,11.4,11.4);
+ // One continuous paved district on a common projected plane. No individual floating platforms.
+ court(g,.35,.35,9.3,9.3);court(g,4.5,.35,1,9.3);court(g,.35,4.5,9.3,1);
+ for(let l of lots){let s=l.s;surface(g,land,l.u-s/2-.2,l.v-s/2-.2,s+.4,s+.4);court(g,l.u-s/2,l.v-s/2,s,s)}
+ for(let [u,v] of [[.7,4.2],[4.2,.7],[.7,9.2],[9.2,.7],[5.8,5.8],[5.8,9.1],[9.1,5.8],[.8,7.1],[7.1,.8]])plant(g,u,v,60);
+ wall(g,0,0,10,.24);wall(g,0,0,.24,10);return c}
+function frontWall(g){wall(g,0,9.8,4.25,.24);wall(g,5.75,9.8,4.25,.24);wall(g,9.8,0,.24,4.25);wall(g,9.8,5.75,.24,4.25)}
+function place(g,l,debug=false){let a=assets[l.id],s=l.s, [x,y]=P(l.u+s/2,l.v+s/2),w=2*A*s*.98,h=w*a.sprite.height/a.sprite.width;g.drawImage(a.shadow,x-w*.47,y-h*.12,w*.94,h*.25);g.drawImage(a.sprite,x-w/2,y-h,w,h);
+ if(debug){poly(g,quad(l.u-s/2,l.v-s/2,s,s),'#ffffff10','#a64c38',1.5);poly(g,[[x-5,y],[x,y-5],[x+5,y],[x,y+5]],'#a64c38','#eee5d2');}
+ return{id:l.id,x:x-w/2,y:y-h,w,h,anchor:[x,y],name:a.name}}
+function vfx(g,t,night){if(!document.querySelector('#fx').checked)return;for(let j=0;j<4;j++)haze(g,((t*17+j*370)%1550)-140,245+j*120,170,24,night?.16:.11);for(let j=0;j<12;j++){let q=(t*.09+j/12)%1,x=110+((j*173+q*120)%1080),y=220+(j*71)%430+q*22;g.save();g.translate(x,y);g.rotate(t+j);poly(g,[[-3,0],[0,-2],[4,1],[0,3]],j%3?'#b65d42b0':'#d6b264b0');g.restore()}if(night){for(let l of lots){let [x,y]=P(l.u,l.v,26);g.save();g.globalCompositeOperation='screen';let r=29+3*Math.sin(t*2+l.u),v=g.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,'#f0b86470');v.addColorStop(1,'#f0b86400');g.fillStyle=v;g.fillRect(x-r,y-r,2*r,2*r);g.restore()}}}
+function draw(i,t){let g=C(views[i].canvas);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W*K,H*K);g.drawImage(env,0,0);g.setTransform(K,0,0,K,0,0);views[i].hits=[];if(i>0){for(let l of [...lots].sort((a,b)=>(a.u+a.v+a.s)-(b.u+b.v+b.s)))views[i].hits.push(place(g,l,i===2))}frontWall(g);
+ if(i===0){for(let l of lots){let [x,y]=P(l.u,l.v);label(g,assets[l.id].name,x,y)}}if(i===3){g.fillStyle='#23365350';g.fillRect(0,0,W,H)}if(i>0){vfx(g,t,i===3);if(document.querySelector('#labels').checked&&i!==3)for(let h of views[i].hits)label(g,h.name,h.anchor[0],h.anchor[1]+15,h.id===state.selected)}
+}
+function render(t){state.t=t;views.forEach((_,i)=>draw(i,t))}
+async function load(p){let im=new Image();im.src=p;await im.decode();return im}
+window.studio={state,views,lots,project,render,assets};
+(async()=>{manifest=await(await fetch(pathRoot+'manifest.json')).json();[land,stone,tree,back]=await Promise.all(['GROUND','STONE','TREE','PANORAMA'].map(k=>load(pathRoot+'layers/'+k+'.png')));
+ for(let l of lots){let r=manifest.buildings.find(r=>r.id===l.id);if(!r)throw Error(l.id);assets[l.id]={name:r.name,sprite:await load(pathRoot+r.sprite),shadow:await load(pathRoot+r.shadow),source:r.source,sourceSHA256:r.sourceSHA256}}
+ env=environment();studio.env=env;
+ [['Master Environment','Nền / sân / đường'],['Assembly · ban ngày','6 ID thật'],['Assembly · footprint','Pivot / depth'],['Assembly · hoàng hôn','Sương / lá / ánh sáng']].forEach(([n,d],i)=>{let p=document.createElement('section');p.className='panel';p.innerHTML='<div class="heading">'+n+'<small>'+d+'</small></div>';let c=cv();p.append(c);document.querySelector('#board').append(p);views.push({canvas:c,hits:[]});c.onclick=e=>{let b=c.getBoundingClientRect(),x=(e.clientX-b.x)*W/b.width,y=(e.clientY-b.y)*H/b.height,h=[...views[i].hits].reverse().find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);if(h){state.selected=h.id;state.clicks++;render(state.t)}}});
+ state.ready=true;render(2);for(let id of ['fx','labels'])document.querySelector('#'+id).onchange=()=>render(state.t);let start=performance.now();function tick(t){if(document.querySelector('#play').checked)render((t-start)/1000);requestAnimationFrame(tick)}requestAnimationFrame(tick)
+})().catch(e=>{studio.error=String(e);throw e});
+</script></html>
