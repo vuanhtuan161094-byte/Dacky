@@ -87,7 +87,7 @@ def pack(category,rows):
     height=y+rh+gutter
     sheet=Image.new('RGBA',(maxw,height))
     for row,x,y,w,h in placed:
-        sheet.alpha_composite(Image.open(OUT/row['file']).convert('RGBA'),(x,y))
+        sheet.paste(Image.open(OUT/row['file']).convert('RGBA'),(x,y))
         row.update(atlas='atlas-'+category+'.png',rect=[x,y,w,h])
     sheet.save(OUT/('atlas-'+category+'.png'))
     for row,x,y,w,h in placed:
