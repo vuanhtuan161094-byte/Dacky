@@ -1,0 +1,5073 @@
+{
+  "stage": "CITY01",
+  "status": "DESIGN_LOCKED_PRODUCTION_PENDING",
+  "baseline": "e0e1c3687657507ecdeea30fd2af3f2fcae2541a",
+  "scope": "ART02 only; not gameplay coordinates",
+  "camera": {
+    "projection": "orthographic dimetric 2:1",
+    "azimuth": 45,
+    "elevation": 30,
+    "tilePx": [
+      64,
+      32
+    ],
+    "elevationStepPx": 16,
+    "formula": "screenX=originX+(u-v)*32; screenY=originY+(u+v)*16-z*16",
+    "viewport": [
+      1280,
+      720
+    ],
+    "overview": "fit entire map with pan/zoom, no perspective; measure hit targets before runtime"
+  },
+  "palette": {
+    "ink": "#303C40",
+    "jade": "#587D73",
+    "blue": "#648592",
+    "green": "#879267",
+    "cinnabar": "#A64C38",
+    "gold": "#B79A61",
+    "paper": "#C9BCA3",
+    "mist": "#E7DFCD"
+  },
+  "style": "H01B-H16B / H00; gongbi architecture + mineral shanshui + restrained dark ink atmosphere; no glossy neon, no black wash",
+  "maps": {
+    "inner": {
+      "size": [
+        48,
+        44
+      ],
+      "roads": [
+        {
+          "id": "I-R01",
+          "rect": [
+            22,
+            11,
+            4,
+            33
+          ],
+          "type": "ceremonial spine"
+        },
+        {
+          "id": "I-R02",
+          "rect": [
+            2,
+            14,
+            44,
+            3
+          ],
+          "type": "upper cross"
+        },
+        {
+          "id": "I-R03",
+          "rect": [
+            2,
+            28,
+            44,
+            3
+          ],
+          "type": "lower cross"
+        },
+        {
+          "id": "I-R04",
+          "rect": [
+            2,
+            37,
+            44,
+            2
+          ],
+          "type": "service lane"
+        }
+      ],
+      "wall": {
+        "buildingId": "wall",
+        "segments": [
+          [
+            1,
+            1,
+            46,
+            1
+          ],
+          [
+            1,
+            42,
+            21,
+            1
+          ],
+          [
+            26,
+            42,
+            21,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            40
+          ],
+          [
+            46,
+            2,
+            1,
+            40
+          ]
+        ],
+        "gate": [
+          22,
+          42,
+          4,
+          1
+        ]
+      },
+      "gateLink": [
+        24,
+        44
+      ],
+      "water": [],
+      "plaza": [
+        19,
+        11,
+        10,
+        3
+      ],
+      "terrain": "z3 palace plinth; z2 upper district; z1 middle; z0 lower; dedicated stairs at lot entrance; retain access roads"
+    },
+    "outer": {
+      "size": [
+        60,
+        44
+      ],
+      "roads": [
+        {
+          "id": "O-R01",
+          "rect": [
+            1,
+            20,
+            58,
+            4
+          ],
+          "type": "transport cross"
+        },
+        {
+          "id": "O-R02",
+          "rect": [
+            28,
+            0,
+            4,
+            44
+          ],
+          "type": "gate connector"
+        }
+      ],
+      "water": [
+        {
+          "id": "O-W01",
+          "rect": [
+            23,
+            0,
+            4,
+            44
+          ],
+          "type": "river corridor"
+        }
+      ],
+      "bridge": [
+        23,
+        20,
+        4,
+        4
+      ],
+      "gateLink": [
+        30,
+        0
+      ],
+      "terrain": "z2 rocky north-east; z1 forest/ore terraces; z0 south fields and river banks"
+    }
+  },
+  "zones": [
+    {
+      "id": "K01",
+      "name": "Trung tâm quyền lực",
+      "map": "inner",
+      "scenery": "Bậc đá, sân nghi lễ, tượng linh thú, cờ, cổ kim",
+      "env": [
+        "ENV03",
+        "ENV04",
+        "ENV05",
+        "ENV06",
+        "ENV09",
+        "ENV10"
+      ],
+      "fx": [
+        "FX01",
+        "FX08",
+        "FX14"
+      ],
+      "buildingIDs": [
+        "citadel",
+        "government"
+      ]
+    },
+    {
+      "id": "K02",
+      "name": "Thần tiên và tu luyện",
+      "map": "inner",
+      "scenery": "Trúc, hồ sen, linh thạch, miếu, sương và pháp trận",
+      "env": [
+        "ENV02",
+        "ENV05",
+        "ENV07",
+        "ENV08",
+        "ENV09",
+        "ENV10",
+        "ENV12"
+      ],
+      "fx": [
+        "FX01",
+        "FX05",
+        "FX11",
+        "FX12",
+        "FX16"
+      ],
+      "buildingIDs": [
+        "academy",
+        "embassy",
+        "altar",
+        "manor"
+      ]
+    },
+    {
+      "id": "K03",
+      "name": "Dân sinh",
+      "map": "inner",
+      "scenery": "Sân nhà, giếng, vườn thuốc, phố nhỏ",
+      "env": [
+        "ENV03",
+        "ENV04",
+        "ENV07",
+        "ENV08",
+        "ENV10",
+        "ENV12"
+      ],
+      "fx": [
+        "FX06",
+        "FX07",
+        "FX08",
+        "FX15"
+      ],
+      "buildingIDs": [
+        "hostel",
+        "clinic",
+        "housing"
+      ]
+    },
+    {
+      "id": "K04",
+      "name": "Thương mại và hậu cần",
+      "map": "inner",
+      "scenery": "Phố chợ, mái bạt, xe hàng, sân kho",
+      "env": [
+        "ENV03",
+        "ENV04",
+        "ENV10",
+        "ENV11",
+        "ENV12"
+      ],
+      "fx": [
+        "FX08",
+        "FX14"
+      ],
+      "buildingIDs": [
+        "market",
+        "granary",
+        "storehouse",
+        "caravan"
+      ]
+    },
+    {
+      "id": "K05",
+      "name": "Chế tạo",
+      "map": "inner",
+      "scenery": "Lò, than, giá dụng cụ, mái mở",
+      "env": [
+        "ENV03",
+        "ENV04",
+        "ENV11",
+        "ENV12",
+        "ENV13"
+      ],
+      "fx": [
+        "FX09",
+        "FX14"
+      ],
+      "buildingIDs": [
+        "foundry",
+        "workshop"
+      ]
+    },
+    {
+      "id": "K06",
+      "name": "Quân sự và phòng thủ",
+      "map": "inner",
+      "scenery": "Tường thành, sân binh, cờ, trống, chuồng ngựa",
+      "env": [
+        "ENV03",
+        "ENV04",
+        "ENV06",
+        "ENV10",
+        "ENV13"
+      ],
+      "fx": [
+        "FX06",
+        "FX08",
+        "FX10",
+        "FX14"
+      ],
+      "buildingIDs": [
+        "wall",
+        "barracks",
+        "training",
+        "watch",
+        "skirmisher",
+        "stable"
+      ]
+    },
+    {
+      "id": "K07",
+      "name": "Lâm nghiệp",
+      "map": "outer",
+      "scenery": "Rừng phong/trúc, suối, gỗ xếp",
+      "env": [
+        "ENV01",
+        "ENV02",
+        "ENV03",
+        "ENV07",
+        "ENV08",
+        "ENV11"
+      ],
+      "fx": [
+        "FX01",
+        "FX03",
+        "FX06",
+        "FX07"
+      ],
+      "buildingIDs": [
+        "lumber",
+        "grove"
+      ]
+    },
+    {
+      "id": "K08",
+      "name": "Khai khoáng",
+      "map": "outer",
+      "scenery": "Vách đá, cửa hang, đường quặng, giàn gỗ",
+      "env": [
+        "ENV01",
+        "ENV03",
+        "ENV09",
+        "ENV11",
+        "ENV15"
+      ],
+      "fx": [
+        "FX01",
+        "FX13",
+        "FX16"
+      ],
+      "buildingIDs": [
+        "quarry",
+        "mine",
+        "foundryfield"
+      ]
+    },
+    {
+      "id": "K09",
+      "name": "Nông nghiệp",
+      "map": "outer",
+      "scenery": "Ruộng bậc thang, kênh tưới, guồng nước",
+      "env": [
+        "ENV02",
+        "ENV03",
+        "ENV05",
+        "ENV08",
+        "ENV12",
+        "ENV14"
+      ],
+      "fx": [
+        "FX03",
+        "FX05",
+        "FX07",
+        "FX14",
+        "FX15"
+      ],
+      "buildingIDs": [
+        "farm"
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "citadel",
+      "key": "BUILDING/citadel",
+      "name": "Tử Vi Thành",
+      "map": "inner",
+      "zone": "K01",
+      "rect": [
+        19,
+        3,
+        10,
+        8
+      ],
+      "z": 3,
+      "access": [
+        [
+          24,
+          11
+        ],
+        [
+          24,
+          14
+        ]
+      ],
+      "art": "Đại điện nhiều tầng, sân nghi lễ và bậc đá; mái thanh ngọc, cột son",
+      "baselineFoot": [
+        720,
+        194
+      ],
+      "baselineDisplay": [
+        290,
+        179
+      ],
+      "source": "assets/mobile-source/assets/map-ng/thanh/map005.webp",
+      "anchor": [
+        24,
+        11,
+        3
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "government",
+      "key": "BUILDING/government",
+      "name": "Phủ quan",
+      "map": "inner",
+      "zone": "K01",
+      "rect": [
+        29,
+        4,
+        6,
+        6
+      ],
+      "z": 2,
+      "access": [
+        [
+          32,
+          10
+        ],
+        [
+          32,
+          14
+        ]
+      ],
+      "art": "Phủ quan thấp hơn Đại điện, hành lang và sân công vụ",
+      "baselineFoot": [
+        270,
+        168
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_GOVERNMENT_IMAGE.png",
+      "anchor": [
+        32,
+        10,
+        2
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "academy",
+      "key": "BUILDING/academy",
+      "name": "Tu Tiên Viện",
+      "map": "inner",
+      "zone": "K02",
+      "rect": [
+        3,
+        4,
+        6,
+        7
+      ],
+      "z": 2,
+      "access": [
+        [
+          6,
+          11
+        ],
+        [
+          6,
+          14
+        ]
+      ],
+      "art": "Tu Tiên Viện, mái kép, trúc và hồ nhỏ",
+      "baselineFoot": [
+        445,
+        168
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_SCHOOL_IMAGE.png",
+      "anchor": [
+        6,
+        11,
+        2
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "embassy",
+      "key": "BUILDING/embassy",
+      "name": "Miếu bang hội",
+      "map": "inner",
+      "zone": "K02",
+      "rect": [
+        11,
+        4,
+        6,
+        7
+      ],
+      "z": 2,
+      "access": [
+        [
+          14,
+          11
+        ],
+        [
+          14,
+          14
+        ]
+      ],
+      "art": "Miếu bang hội, sân hương và bia đá",
+      "baselineFoot": [
+        405,
+        293
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_HONGLUTEMPLE_IMAGE.png",
+      "anchor": [
+        14,
+        11,
+        2
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "altar",
+      "key": "BUILDING/altar",
+      "name": "Phong Thần Đàn",
+      "map": "inner",
+      "zone": "K02",
+      "rect": [
+        37,
+        3,
+        7,
+        7
+      ],
+      "z": 2,
+      "access": [
+        [
+          37,
+          8
+        ],
+        [
+          36,
+          8
+        ],
+        [
+          36,
+          14
+        ]
+      ],
+      "art": "Đàn đá tròn, trụ linh thạch, vòng pháp trận động",
+      "baselineFoot": [
+        995,
+        168
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_CALLHERO_IMAGE.png",
+      "anchor": [
+        40.5,
+        10,
+        2
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "manor",
+      "key": "BUILDING/manor",
+      "name": "Nhà chiêu mộ",
+      "map": "inner",
+      "zone": "K02",
+      "rect": [
+        37,
+        11,
+        7,
+        3
+      ],
+      "z": 1,
+      "access": [
+        [
+          40.5,
+          14
+        ],
+        [
+          40.5,
+          15
+        ]
+      ],
+      "art": "Nhà chiêu mộ, sảnh tiếp khách và cờ hiệu",
+      "baselineFoot": [
+        1170,
+        168
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_DAK_IMAGE.png",
+      "anchor": [
+        40.5,
+        14,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "hostel",
+      "key": "BUILDING/hostel",
+      "name": "Khách điếm",
+      "map": "inner",
+      "zone": "K03",
+      "rect": [
+        3,
+        18,
+        5,
+        4
+      ],
+      "z": 1,
+      "access": [
+        [
+          5.5,
+          18
+        ],
+        [
+          5.5,
+          17
+        ]
+      ],
+      "art": "Khách điếm, hiên gỗ, đèn lồng",
+      "baselineFoot": [
+        230,
+        293
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_HOSTEL_IMAGE.png",
+      "anchor": [
+        5.5,
+        22,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "clinic",
+      "key": "BUILDING/clinic",
+      "name": "Bệnh viện",
+      "map": "inner",
+      "zone": "K03",
+      "rect": [
+        11,
+        18,
+        7,
+        5
+      ],
+      "z": 1,
+      "access": [
+        [
+          14.5,
+          18
+        ],
+        [
+          14.5,
+          17
+        ]
+      ],
+      "art": "Bệnh viện, sân thuốc, mái ngói thanh nhã",
+      "baselineFoot": [
+        1035,
+        293
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_HOSPITAL_IMAGE.png",
+      "anchor": [
+        14.5,
+        23,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "housing",
+      "key": "BUILDING/housing",
+      "name": "Nhà dân",
+      "map": "inner",
+      "zone": "K03",
+      "rect": [
+        3,
+        23,
+        5,
+        4
+      ],
+      "z": 1,
+      "access": [
+        [
+          5.5,
+          27
+        ],
+        [
+          5.5,
+          28
+        ]
+      ],
+      "art": "Nhà dân, cụm mái nhỏ, vườn và giếng",
+      "baselineFoot": [
+        1210,
+        293
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_HOUSE_IMAGE.png",
+      "anchor": [
+        5.5,
+        27,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "market",
+      "key": "BUILDING/market",
+      "name": "Chợ",
+      "map": "inner",
+      "zone": "K04",
+      "rect": [
+        28,
+        18,
+        7,
+        5
+      ],
+      "z": 1,
+      "access": [
+        [
+          31.5,
+          18
+        ],
+        [
+          31.5,
+          17
+        ]
+      ],
+      "art": "Chợ, mái bạt, quầy hàng, sân mở",
+      "baselineFoot": [
+        230,
+        407
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_FSMARKET_IMAGE.png",
+      "anchor": [
+        31.5,
+        23,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "granary",
+      "key": "BUILDING/granary",
+      "name": "Kho lương",
+      "map": "inner",
+      "zone": "K04",
+      "rect": [
+        39,
+        18,
+        6,
+        4
+      ],
+      "z": 1,
+      "access": [
+        [
+          42,
+          18
+        ],
+        [
+          42,
+          17
+        ]
+      ],
+      "art": "Kho lương, silô gỗ và bao lương",
+      "baselineFoot": [
+        405,
+        407
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_FSMARKET_IMAGE.png",
+      "anchor": [
+        42,
+        22,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "storehouse",
+      "key": "BUILDING/storehouse",
+      "name": "Kho tài nguyên",
+      "map": "inner",
+      "zone": "K04",
+      "rect": [
+        39,
+        24,
+        6,
+        3
+      ],
+      "z": 1,
+      "access": [
+        [
+          42,
+          27
+        ],
+        [
+          42,
+          28
+        ]
+      ],
+      "art": "Kho tài nguyên, nhà kho kín, kiện hàng",
+      "baselineFoot": [
+        1035,
+        407
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_HOUSE_IMAGE.png",
+      "anchor": [
+        42,
+        27,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "caravan",
+      "key": "BUILDING/caravan",
+      "name": "Trạm dịch",
+      "map": "inner",
+      "zone": "K04",
+      "rect": [
+        28,
+        24,
+        7,
+        3
+      ],
+      "z": 1,
+      "access": [
+        [
+          31.5,
+          27
+        ],
+        [
+          31.5,
+          28
+        ]
+      ],
+      "art": "Trạm dịch, sân xe hàng và ngựa nghỉ",
+      "baselineFoot": [
+        1210,
+        407
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_HORSESTALL_IMAGE.png",
+      "anchor": [
+        31.5,
+        27,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "foundry",
+      "key": "BUILDING/foundry",
+      "name": "Lò rèn",
+      "map": "inner",
+      "zone": "K05",
+      "rect": [
+        3,
+        32,
+        7,
+        5
+      ],
+      "z": 0,
+      "access": [
+        [
+          6.5,
+          32
+        ],
+        [
+          6.5,
+          31
+        ]
+      ],
+      "art": "Lò rèn, ống khói, lửa nung; không dùng hình mỏ",
+      "baselineFoot": [
+        230,
+        521
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_IRONSMITH_IMAGE.png",
+      "anchor": [
+        6.5,
+        37,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "workshop",
+      "key": "BUILDING/workshop",
+      "name": "Xưởng chế tạo",
+      "map": "inner",
+      "zone": "K05",
+      "rect": [
+        12,
+        32,
+        8,
+        5
+      ],
+      "z": 0,
+      "access": [
+        [
+          16,
+          32
+        ],
+        [
+          16,
+          31
+        ]
+      ],
+      "art": "Xưởng chế tạo, mái mở, bàn công cụ",
+      "baselineFoot": [
+        1210,
+        521
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_ARTISANWORKSHOP_IMAGE.png",
+      "anchor": [
+        16,
+        37,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "wall",
+      "key": "BUILDING/wall",
+      "name": "Tường thành",
+      "map": "inner",
+      "zone": "K06",
+      "rect": null,
+      "z": 0,
+      "access": [],
+      "art": "Tường bao liên tục; cổng nam, tháp góc, không phải nhà độc lập",
+      "baselineFoot": [
+        720,
+        710
+      ],
+      "baselineDisplay": [
+        156,
+        90
+      ],
+      "source": "assets/mobile-source/flash/city/RES_DAK_IMAGE.png",
+      "anchor": null,
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "barracks",
+      "key": "BUILDING/barracks",
+      "name": "Trại lính",
+      "map": "inner",
+      "zone": "K06",
+      "rect": [
+        28,
+        32,
+        7,
+        5
+      ],
+      "z": 0,
+      "access": [
+        [
+          31.5,
+          32
+        ],
+        [
+          31.5,
+          31
+        ]
+      ],
+      "art": "Trại lính, nhà dài, cờ và sân tập hợp",
+      "baselineFoot": [
+        570,
+        521
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_BARBACK_IMAGE.png",
+      "anchor": [
+        31.5,
+        37,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "training",
+      "key": "BUILDING/training",
+      "name": "Diễn võ trường",
+      "map": "inner",
+      "zone": "K06",
+      "rect": [
+        38,
+        32,
+        7,
+        5
+      ],
+      "z": 0,
+      "access": [
+        [
+          41.5,
+          32
+        ],
+        [
+          41.5,
+          31
+        ]
+      ],
+      "art": "Diễn võ trường mở, bia tập và giá binh khí",
+      "baselineFoot": [
+        870,
+        521
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_GYMKHANA_IMAGE.png",
+      "anchor": [
+        41.5,
+        37,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "watch",
+      "key": "BUILDING/watch",
+      "name": "Phong hỏa đài",
+      "map": "inner",
+      "zone": "K06",
+      "rect": [
+        3,
+        39,
+        4,
+        3
+      ],
+      "z": 0,
+      "access": [
+        [
+          5,
+          39
+        ],
+        [
+          5,
+          38
+        ]
+      ],
+      "art": "Phong hỏa đài cao, chậu lửa",
+      "baselineFoot": [
+        230,
+        635
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_WARFLAMESTAGE_IMAGE.png",
+      "anchor": [
+        5,
+        42,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "skirmisher",
+      "key": "BUILDING/skirmisher",
+      "name": "Trại khinh binh",
+      "map": "inner",
+      "zone": "K06",
+      "rect": [
+        28,
+        39,
+        7,
+        3
+      ],
+      "z": 0,
+      "access": [
+        [
+          31.5,
+          39
+        ],
+        [
+          31.5,
+          38
+        ]
+      ],
+      "art": "Trại khinh binh, lều gọn, cung và giáo",
+      "baselineFoot": [
+        570,
+        635
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_SkirmisherBarrack_IMAGE.png",
+      "anchor": [
+        31.5,
+        42,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "stable",
+      "key": "BUILDING/stable",
+      "name": "Chuồng ngựa",
+      "map": "inner",
+      "zone": "K06",
+      "rect": [
+        38,
+        39,
+        7,
+        3
+      ],
+      "z": 0,
+      "access": [
+        [
+          41.5,
+          39
+        ],
+        [
+          41.5,
+          38
+        ]
+      ],
+      "art": "Chuồng ngựa, máng cỏ và hàng rào",
+      "baselineFoot": [
+        870,
+        635
+      ],
+      "baselineDisplay": [
+        138,
+        95
+      ],
+      "source": "assets/mobile-source/flash/city/RES_HORSESTALL_IMAGE.png",
+      "anchor": [
+        41.5,
+        42,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "lumber",
+      "key": "BUILDING/lumber",
+      "name": "Phong Mộc Trường",
+      "map": "outer",
+      "zone": "K07",
+      "rect": [
+        4,
+        5,
+        8,
+        7
+      ],
+      "z": 1,
+      "access": [
+        [
+          8,
+          12
+        ],
+        [
+          8,
+          20
+        ]
+      ],
+      "art": "Phong Mộc Trường, rừng quản lý, nhà điều hành",
+      "baselineFoot": [
+        230,
+        195
+      ],
+      "baselineDisplay": [
+        153,
+        94
+      ],
+      "source": "assets/mobile-source/flash/city/RES_LUMBERYARD_IMAGE.png",
+      "anchor": [
+        8,
+        12,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "grove",
+      "key": "BUILDING/grove",
+      "name": "Trại gỗ",
+      "map": "outer",
+      "zone": "K07",
+      "rect": [
+        4,
+        28,
+        9,
+        8
+      ],
+      "z": 0,
+      "access": [
+        [
+          8.5,
+          28
+        ],
+        [
+          8.5,
+          24
+        ]
+      ],
+      "art": "Trại gỗ, bãi gỗ xếp, nhà cưa",
+      "baselineFoot": [
+        230,
+        320
+      ],
+      "baselineDisplay": [
+        153,
+        94
+      ],
+      "source": "assets/mobile-source/flash/city/RES_LUMBERYARD_IMAGE.png",
+      "anchor": [
+        8.5,
+        36,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "quarry",
+      "key": "BUILDING/quarry",
+      "name": "Thạch Tủy Phường",
+      "map": "outer",
+      "zone": "K08",
+      "rect": [
+        44,
+        5,
+        9,
+        7
+      ],
+      "z": 2,
+      "access": [
+        [
+          53,
+          10
+        ],
+        [
+          55,
+          10
+        ],
+        [
+          55,
+          20
+        ]
+      ],
+      "art": "Thạch Tủy Phường, xưởng gia công đá, bậc đá",
+      "baselineFoot": [
+        1210,
+        195
+      ],
+      "baselineDisplay": [
+        153,
+        94
+      ],
+      "source": "assets/mobile-source/flash/city/RES_QUARRY_IMAGE.png",
+      "anchor": [
+        48.5,
+        12,
+        2
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "mine",
+      "key": "BUILDING/mine",
+      "name": "Mỏ đá",
+      "map": "outer",
+      "zone": "K08",
+      "rect": [
+        34,
+        5,
+        8,
+        7
+      ],
+      "z": 2,
+      "access": [
+        [
+          38,
+          12
+        ],
+        [
+          38,
+          20
+        ]
+      ],
+      "art": "Mỏ đá, vách khai thác, xe đá",
+      "baselineFoot": [
+        1210,
+        320
+      ],
+      "baselineDisplay": [
+        153,
+        94
+      ],
+      "source": "assets/mobile-source/flash/city/RES_IRONOREFIELD_IMAGE.png",
+      "anchor": [
+        38,
+        12,
+        2
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "foundryfield",
+      "key": "BUILDING/foundryfield",
+      "name": "Mỏ đồng",
+      "map": "outer",
+      "zone": "K08",
+      "rect": [
+        44,
+        14,
+        9,
+        5
+      ],
+      "z": 1,
+      "access": [
+        [
+          48.5,
+          19
+        ],
+        [
+          48.5,
+          20
+        ]
+      ],
+      "art": "Mỏ đồng, cửa hang, quặng màu lục/đỏ; không dùng lò rèn",
+      "baselineFoot": [
+        1210,
+        570
+      ],
+      "baselineDisplay": [
+        153,
+        94
+      ],
+      "source": "assets/mobile-source/flash/city/RES_IRONSMITH_IMAGE.png",
+      "anchor": [
+        48.5,
+        19,
+        1
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    },
+    {
+      "id": "farm",
+      "key": "BUILDING/farm",
+      "name": "Ruộng lúa",
+      "map": "outer",
+      "zone": "K09",
+      "rect": [
+        34,
+        26,
+        17,
+        12
+      ],
+      "z": 0,
+      "access": [
+        [
+          42.5,
+          26
+        ],
+        [
+          42.5,
+          24
+        ]
+      ],
+      "art": "Ruộng lúa, thửa ruộng liên tục, kênh, guồng nước",
+      "baselineFoot": [
+        720,
+        570
+      ],
+      "baselineDisplay": [
+        153,
+        94
+      ],
+      "source": "assets/mobile-source/flash/city/RES_CROPLAND_IMAGE.png",
+      "anchor": [
+        42.5,
+        38,
+        0
+      ],
+      "depth": "ground polygon / far-to-near; ties stable by ID",
+      "productionStatus": "PLANNED"
+    }
+  ],
+  "environment": [
+    {
+      "id": "ENV01-01",
+      "group": "ENV01",
+      "name": "Núi xa lam",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-02",
+      "group": "ENV01",
+      "name": "Núi xa mực",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-03",
+      "group": "ENV01",
+      "name": "Núi trung cảnh",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-04",
+      "group": "ENV01",
+      "name": "Núi tiền cảnh",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-05",
+      "group": "ENV01",
+      "name": "Vách đá thẳng",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-06",
+      "group": "ENV01",
+      "name": "Vách đá cong",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-07",
+      "group": "ENV01",
+      "name": "Vách đá góc lõm",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-08",
+      "group": "ENV01",
+      "name": "Vách đá góc lồi",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-09",
+      "group": "ENV01",
+      "name": "Đồi thấp",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-10",
+      "group": "ENV01",
+      "name": "Cao nguyên",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-11",
+      "group": "ENV01",
+      "name": "Sườn đá",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV01-12",
+      "group": "ENV01",
+      "name": "Chân núi",
+      "category": "Địa hình",
+      "kind": "scenic_layer",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV02-01",
+      "group": "ENV02",
+      "name": "Sông thẳng",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-02",
+      "group": "ENV02",
+      "name": "Sông cong trái",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-03",
+      "group": "ENV02",
+      "name": "Sông cong phải",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-04",
+      "group": "ENV02",
+      "name": "Ngã ba sông",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-05",
+      "group": "ENV02",
+      "name": "Bờ sông thẳng",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-06",
+      "group": "ENV02",
+      "name": "Bờ sông cong",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-07",
+      "group": "ENV02",
+      "name": "Hồ sen",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-08",
+      "group": "ENV02",
+      "name": "Hồ đá",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-09",
+      "group": "ENV02",
+      "name": "Suối nhỏ",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-10",
+      "group": "ENV02",
+      "name": "Thác cao",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-11",
+      "group": "ENV02",
+      "name": "Thác thấp",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV02-12",
+      "group": "ENV02",
+      "name": "Vũng nước",
+      "category": "Thủy hệ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-01",
+      "group": "ENV03",
+      "name": "Đường đá thẳng",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-02",
+      "group": "ENV03",
+      "name": "Đường đá góc trái",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-03",
+      "group": "ENV03",
+      "name": "Đường đá góc phải",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-04",
+      "group": "ENV03",
+      "name": "Đường đá ngã ba",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-05",
+      "group": "ENV03",
+      "name": "Đường đá ngã tư",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-06",
+      "group": "ENV03",
+      "name": "Đường đá đầu cuối",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-07",
+      "group": "ENV03",
+      "name": "Đường đá rộng",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-08",
+      "group": "ENV03",
+      "name": "Đường đá hẹp",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-09",
+      "group": "ENV03",
+      "name": "Đường đất thẳng",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-10",
+      "group": "ENV03",
+      "name": "Đường đất góc trái",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-11",
+      "group": "ENV03",
+      "name": "Đường đất góc phải",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-12",
+      "group": "ENV03",
+      "name": "Đường đất ngã ba",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-13",
+      "group": "ENV03",
+      "name": "Đường đất ngã tư",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-14",
+      "group": "ENV03",
+      "name": "Đường đất đầu cuối",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-15",
+      "group": "ENV03",
+      "name": "Đường dốc",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV03-16",
+      "group": "ENV03",
+      "name": "Lề đường",
+      "category": "Đường",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV04-01",
+      "group": "ENV04",
+      "name": "Sân đá thường",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-02",
+      "group": "ENV04",
+      "name": "Sân đá nghi lễ",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-03",
+      "group": "ENV04",
+      "name": "Sân đá cũ",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-04",
+      "group": "ENV04",
+      "name": "Sân đất nện",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-05",
+      "group": "ENV04",
+      "name": "Sân sỏi",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-06",
+      "group": "ENV04",
+      "name": "Sân luyện binh",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-07",
+      "group": "ENV04",
+      "name": "Quảng trường hoa văn",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-08",
+      "group": "ENV04",
+      "name": "Nền móng thấp",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-09",
+      "group": "ENV04",
+      "name": "Nền móng cao",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-10",
+      "group": "ENV04",
+      "name": "Viền sân thẳng",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-11",
+      "group": "ENV04",
+      "name": "Viền sân góc lõm",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV04-12",
+      "group": "ENV04",
+      "name": "Viền sân góc lồi",
+      "category": "Sân và nền",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV05-01",
+      "group": "ENV05",
+      "name": "Bậc đá hẹp",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-02",
+      "group": "ENV05",
+      "name": "Bậc đá rộng",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-03",
+      "group": "ENV05",
+      "name": "Bậc đá cong",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-04",
+      "group": "ENV05",
+      "name": "Bậc nghi lễ",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-05",
+      "group": "ENV05",
+      "name": "Dốc đất",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-06",
+      "group": "ENV05",
+      "name": "Dốc đá",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-07",
+      "group": "ENV05",
+      "name": "Cầu đá nhỏ",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-08",
+      "group": "ENV05",
+      "name": "Cầu đá lớn",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-09",
+      "group": "ENV05",
+      "name": "Cầu gỗ nhỏ",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-10",
+      "group": "ENV05",
+      "name": "Cầu gỗ lớn",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-11",
+      "group": "ENV05",
+      "name": "Cầu hành lang",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV05-12",
+      "group": "ENV05",
+      "name": "Cầu qua kênh",
+      "category": "Kết nối cao độ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV06-01",
+      "group": "ENV06",
+      "name": "Tường thẳng",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-02",
+      "group": "ENV06",
+      "name": "Tường góc lõm",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-03",
+      "group": "ENV06",
+      "name": "Tường góc lồi",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-04",
+      "group": "ENV06",
+      "name": "Tường đầu mút",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-05",
+      "group": "ENV06",
+      "name": "Tường thấp",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-06",
+      "group": "ENV06",
+      "name": "Tường cao",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-07",
+      "group": "ENV06",
+      "name": "Tường bậc thang",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-08",
+      "group": "ENV06",
+      "name": "Cổng chính",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-09",
+      "group": "ENV06",
+      "name": "Cổng phụ",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-10",
+      "group": "ENV06",
+      "name": "Tháp góc",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-11",
+      "group": "ENV06",
+      "name": "Tháp canh",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-12",
+      "group": "ENV06",
+      "name": "Tháp cổng",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-13",
+      "group": "ENV06",
+      "name": "Lan can đá thẳng",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-14",
+      "group": "ENV06",
+      "name": "Lan can đá góc",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-15",
+      "group": "ENV06",
+      "name": "Lan can gỗ thẳng",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-16",
+      "group": "ENV06",
+      "name": "Lan can gỗ góc",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-17",
+      "group": "ENV06",
+      "name": "Bậc lên thành",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV06-18",
+      "group": "ENV06",
+      "name": "Lỗ châu mai",
+      "category": "Phòng thủ",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV07-01",
+      "group": "ENV07",
+      "name": "Phong đỏ non",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-02",
+      "group": "ENV07",
+      "name": "Phong đỏ trưởng thành",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-03",
+      "group": "ENV07",
+      "name": "Phong đỏ cổ thụ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-04",
+      "group": "ENV07",
+      "name": "Phong cam non",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-05",
+      "group": "ENV07",
+      "name": "Phong cam trưởng thành",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-06",
+      "group": "ENV07",
+      "name": "Phong cam cổ thụ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-07",
+      "group": "ENV07",
+      "name": "Tùng nhỏ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-08",
+      "group": "ENV07",
+      "name": "Tùng lớn",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-09",
+      "group": "ENV07",
+      "name": "Tùng uốn",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-10",
+      "group": "ENV07",
+      "name": "Tùng trên đá",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-11",
+      "group": "ENV07",
+      "name": "Trúc cụm nhỏ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-12",
+      "group": "ENV07",
+      "name": "Trúc cụm lớn",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-13",
+      "group": "ENV07",
+      "name": "Trúc cong",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-14",
+      "group": "ENV07",
+      "name": "Trúc ven nước",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-15",
+      "group": "ENV07",
+      "name": "Liễu nhỏ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-16",
+      "group": "ENV07",
+      "name": "Liễu lớn",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-17",
+      "group": "ENV07",
+      "name": "Liễu ven hồ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-18",
+      "group": "ENV07",
+      "name": "Cổ thụ rễ nổi",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-19",
+      "group": "ENV07",
+      "name": "Cổ thụ tán rộng",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-20",
+      "group": "ENV07",
+      "name": "Cổ thụ khô",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-21",
+      "group": "ENV07",
+      "name": "Đào nhỏ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-22",
+      "group": "ENV07",
+      "name": "Đào lớn",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-23",
+      "group": "ENV07",
+      "name": "Cây lá vàng",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV07-24",
+      "group": "ENV07",
+      "name": "Cây bụi thân gỗ",
+      "category": "Cây lớn",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07"
+      ]
+    },
+    {
+      "id": "ENV08-01",
+      "group": "ENV08",
+      "name": "Cỏ thấp xanh",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-02",
+      "group": "ENV08",
+      "name": "Cỏ thấp vàng",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-03",
+      "group": "ENV08",
+      "name": "Cỏ cao",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-04",
+      "group": "ENV08",
+      "name": "Cỏ ven nước",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-05",
+      "group": "ENV08",
+      "name": "Cỏ giữa đá",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-06",
+      "group": "ENV08",
+      "name": "Rêu đá",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-07",
+      "group": "ENV08",
+      "name": "Rêu tường",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-08",
+      "group": "ENV08",
+      "name": "Bụi lá xanh",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-09",
+      "group": "ENV08",
+      "name": "Bụi lá đỏ",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-10",
+      "group": "ENV08",
+      "name": "Bụi lá vàng",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-11",
+      "group": "ENV08",
+      "name": "Bụi khô",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-12",
+      "group": "ENV08",
+      "name": "Hoa trắng",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-13",
+      "group": "ENV08",
+      "name": "Hoa đỏ",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-14",
+      "group": "ENV08",
+      "name": "Hoa vàng",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-15",
+      "group": "ENV08",
+      "name": "Hoa thuốc",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-16",
+      "group": "ENV08",
+      "name": "Sen lá",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-17",
+      "group": "ENV08",
+      "name": "Sen nụ",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-18",
+      "group": "ENV08",
+      "name": "Sen nở",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-19",
+      "group": "ENV08",
+      "name": "Lục bình",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV08-20",
+      "group": "ENV08",
+      "name": "Lá rụng tĩnh",
+      "category": "Thảm thực vật",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV09-01",
+      "group": "ENV09",
+      "name": "Đá cuội nhỏ",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-02",
+      "group": "ENV09",
+      "name": "Đá cuội cụm",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-03",
+      "group": "ENV09",
+      "name": "Đá phiến",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-04",
+      "group": "ENV09",
+      "name": "Đá phong hóa",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-05",
+      "group": "ENV09",
+      "name": "Đá rêu",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-06",
+      "group": "ENV09",
+      "name": "Đá sân",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-07",
+      "group": "ENV09",
+      "name": "Đá ven nước",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-08",
+      "group": "ENV09",
+      "name": "Đá dựng",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-09",
+      "group": "ENV09",
+      "name": "Linh thạch nhỏ",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-10",
+      "group": "ENV09",
+      "name": "Linh thạch lớn",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-11",
+      "group": "ENV09",
+      "name": "Linh thạch cụm",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-12",
+      "group": "ENV09",
+      "name": "Linh trụ",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-13",
+      "group": "ENV09",
+      "name": "Hòn non bộ",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-14",
+      "group": "ENV09",
+      "name": "Bia không chữ",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-15",
+      "group": "ENV09",
+      "name": "Bàn đá",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV09-16",
+      "group": "ENV09",
+      "name": "Ghế đá",
+      "category": "Đá cảnh",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV10-01",
+      "group": "ENV10",
+      "name": "Đèn treo tròn",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-02",
+      "group": "ENV10",
+      "name": "Đèn treo dài",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-03",
+      "group": "ENV10",
+      "name": "Đèn cổng",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-04",
+      "group": "ENV10",
+      "name": "Đèn trụ đá",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-05",
+      "group": "ENV10",
+      "name": "Đèn đường",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-06",
+      "group": "ENV10",
+      "name": "Đèn nghi lễ",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-07",
+      "group": "ENV10",
+      "name": "Cờ thành",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-08",
+      "group": "ENV10",
+      "name": "Cờ quân",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-09",
+      "group": "ENV10",
+      "name": "Cờ thương",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-10",
+      "group": "ENV10",
+      "name": "Cờ tu luyện",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-11",
+      "group": "ENV10",
+      "name": "Cờ nhỏ",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-12",
+      "group": "ENV10",
+      "name": "Cờ rủ",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-13",
+      "group": "ENV10",
+      "name": "Bia thành",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-14",
+      "group": "ENV10",
+      "name": "Bia công vụ",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-15",
+      "group": "ENV10",
+      "name": "Bia nghi lễ",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-16",
+      "group": "ENV10",
+      "name": "Bia chỉ đường không chữ",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-17",
+      "group": "ENV10",
+      "name": "Tượng sư tử trái",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-18",
+      "group": "ENV10",
+      "name": "Tượng sư tử phải",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-19",
+      "group": "ENV10",
+      "name": "Tượng linh thú",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-20",
+      "group": "ENV10",
+      "name": "Tượng thần",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-21",
+      "group": "ENV10",
+      "name": "Lư hương nhỏ",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-22",
+      "group": "ENV10",
+      "name": "Lư hương lớn",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-23",
+      "group": "ENV10",
+      "name": "Chậu cảnh",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV10-24",
+      "group": "ENV10",
+      "name": "Chuông",
+      "category": "Trang trí",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV11-01",
+      "group": "ENV11",
+      "name": "Xe hàng trống",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-02",
+      "group": "ENV11",
+      "name": "Xe hàng đầy",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-03",
+      "group": "ENV11",
+      "name": "Xe quặng",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-04",
+      "group": "ENV11",
+      "name": "Xe lương",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-05",
+      "group": "ENV11",
+      "name": "Xe gỗ",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-06",
+      "group": "ENV11",
+      "name": "Xe kéo nhỏ",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-07",
+      "group": "ENV11",
+      "name": "Bao lương đơn",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-08",
+      "group": "ENV11",
+      "name": "Bao lương chồng",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-09",
+      "group": "ENV11",
+      "name": "Bao nguyên liệu",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-10",
+      "group": "ENV11",
+      "name": "Bao tải mở",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-11",
+      "group": "ENV11",
+      "name": "Thùng gỗ nhỏ",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-12",
+      "group": "ENV11",
+      "name": "Thùng gỗ lớn",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-13",
+      "group": "ENV11",
+      "name": "Thùng gỗ chồng",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-14",
+      "group": "ENV11",
+      "name": "Hòm nhỏ",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-15",
+      "group": "ENV11",
+      "name": "Hòm lớn",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-16",
+      "group": "ENV11",
+      "name": "Kiện hàng",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-17",
+      "group": "ENV11",
+      "name": "Gùi",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-18",
+      "group": "ENV11",
+      "name": "Giỏ tre",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-19",
+      "group": "ENV11",
+      "name": "Gỗ tròn đơn",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-20",
+      "group": "ENV11",
+      "name": "Gỗ xếp",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-21",
+      "group": "ENV11",
+      "name": "Ván gỗ",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-22",
+      "group": "ENV11",
+      "name": "Quặng thô",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-23",
+      "group": "ENV11",
+      "name": "Đá xếp",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV11-24",
+      "group": "ENV11",
+      "name": "Than xếp",
+      "category": "Vật dụng",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K04",
+        "K05",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV12-01",
+      "group": "ENV12",
+      "name": "Giếng đá",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-02",
+      "group": "ENV12",
+      "name": "Giếng gỗ",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-03",
+      "group": "ENV12",
+      "name": "Mái che chợ",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-04",
+      "group": "ENV12",
+      "name": "Mái che kho",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-05",
+      "group": "ENV12",
+      "name": "Mái che thuốc",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-06",
+      "group": "ENV12",
+      "name": "Mái hiên",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-07",
+      "group": "ENV12",
+      "name": "Đình nghỉ",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-08",
+      "group": "ENV12",
+      "name": "Đình ven hồ",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-09",
+      "group": "ENV12",
+      "name": "Chòi nhỏ",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-10",
+      "group": "ENV12",
+      "name": "Chòi ruộng",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-11",
+      "group": "ENV12",
+      "name": "Chòi rừng",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-12",
+      "group": "ENV12",
+      "name": "Chòi mỏ",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-13",
+      "group": "ENV12",
+      "name": "Hành lang thẳng",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-14",
+      "group": "ENV12",
+      "name": "Hành lang góc",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-15",
+      "group": "ENV12",
+      "name": "Nhà vệ sinh cảnh quan",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV12-16",
+      "group": "ENV12",
+      "name": "Hàng rào dân sinh",
+      "category": "Kiến trúc phụ",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV13-01",
+      "group": "ENV13",
+      "name": "Giá giáo",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-02",
+      "group": "ENV13",
+      "name": "Giá kiếm",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-03",
+      "group": "ENV13",
+      "name": "Giá cung",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-04",
+      "group": "ENV13",
+      "name": "Giá khiên",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-05",
+      "group": "ENV13",
+      "name": "Bia bắn cung",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-06",
+      "group": "ENV13",
+      "name": "Bia luyện võ",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-07",
+      "group": "ENV13",
+      "name": "Trống trận",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-08",
+      "group": "ENV13",
+      "name": "Giá cờ",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-09",
+      "group": "ENV13",
+      "name": "Đe sắt",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-10",
+      "group": "ENV13",
+      "name": "Bàn công cụ",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-11",
+      "group": "ENV13",
+      "name": "Kệ công cụ",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-12",
+      "group": "ENV13",
+      "name": "Lò than phụ",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-13",
+      "group": "ENV13",
+      "name": "Máng cỏ",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-14",
+      "group": "ENV13",
+      "name": "Hàng rào ngựa",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-15",
+      "group": "ENV13",
+      "name": "Chậu lửa",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV13-16",
+      "group": "ENV13",
+      "name": "Giá giáp",
+      "category": "Quân cụ và chế tạo",
+      "kind": "prop_or_sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K05",
+        "K06"
+      ]
+    },
+    {
+      "id": "ENV14-01",
+      "group": "ENV14",
+      "name": "Ruộng lúa non",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-02",
+      "group": "ENV14",
+      "name": "Ruộng lúa xanh",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-03",
+      "group": "ENV14",
+      "name": "Ruộng lúa chín",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-04",
+      "group": "ENV14",
+      "name": "Ruộng đã gặt",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-05",
+      "group": "ENV14",
+      "name": "Luống rau",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-06",
+      "group": "ENV14",
+      "name": "Luống thuốc",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-07",
+      "group": "ENV14",
+      "name": "Bờ ruộng thẳng",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-08",
+      "group": "ENV14",
+      "name": "Bờ ruộng cong",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-09",
+      "group": "ENV14",
+      "name": "Bờ ruộng góc",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-10",
+      "group": "ENV14",
+      "name": "Kênh tưới thẳng",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-11",
+      "group": "ENV14",
+      "name": "Kênh tưới góc",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV14-12",
+      "group": "ENV14",
+      "name": "Guồng nước",
+      "category": "Nông nghiệp",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K09"
+      ]
+    },
+    {
+      "id": "ENV15-01",
+      "group": "ENV15",
+      "name": "Cửa mỏ đá",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-02",
+      "group": "ENV15",
+      "name": "Cửa mỏ đồng",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-03",
+      "group": "ENV15",
+      "name": "Vách đá khai thác",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-04",
+      "group": "ENV15",
+      "name": "Vách quặng đồng",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-05",
+      "group": "ENV15",
+      "name": "Bậc khai thác",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-06",
+      "group": "ENV15",
+      "name": "Giàn chống gỗ",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-07",
+      "group": "ENV15",
+      "name": "Giàn nâng",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-08",
+      "group": "ENV15",
+      "name": "Đường ray gỗ",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-09",
+      "group": "ENV15",
+      "name": "Bãi quặng đá",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-10",
+      "group": "ENV15",
+      "name": "Bãi quặng đồng",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-11",
+      "group": "ENV15",
+      "name": "Sàng quặng",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "ENV15-12",
+      "group": "ENV15",
+      "name": "Máng trượt quặng",
+      "category": "Khai khoáng",
+      "kind": "tile_or_module",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    }
+  ],
+  "vfx": [
+    {
+      "id": "FX01",
+      "name": "Sương mực",
+      "tech": "layered alpha noise / drift",
+      "loopSec": 12,
+      "layer": "mid+front",
+      "constraint": "không che nhãn",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K02",
+        "K07",
+        "K08"
+      ]
+    },
+    {
+      "id": "FX02",
+      "name": "Mây núi",
+      "tech": "parallax alpha drift",
+      "loopSec": 32,
+      "layer": "back",
+      "constraint": "chậm, sau mái",
+      "status": "PLANNED",
+      "zones": []
+    },
+    {
+      "id": "FX03",
+      "name": "Nước sông chảy",
+      "tech": "UV/flow mask",
+      "loopSec": 8,
+      "layer": "water",
+      "constraint": "bám mặt nước",
+      "status": "PLANNED",
+      "zones": [
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "FX04",
+      "name": "Thác nước",
+      "tech": "flow strip + mist",
+      "loopSec": 5,
+      "layer": "water",
+      "constraint": "dọc vách",
+      "status": "PLANNED",
+      "zones": []
+    },
+    {
+      "id": "FX05",
+      "name": "Gợn hồ",
+      "tech": "masked ripple",
+      "loopSec": 4,
+      "layer": "water",
+      "constraint": "không tràn bờ",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K09"
+      ]
+    },
+    {
+      "id": "FX06",
+      "name": "Lá phong rơi",
+      "tech": "sprite particles",
+      "loopSec": 9,
+      "layer": "mid+front",
+      "constraint": "tối đa 32 lá/cảnh",
+      "status": "PLANNED",
+      "zones": [
+        "K03",
+        "K06",
+        "K07"
+      ]
+    },
+    {
+      "id": "FX07",
+      "name": "Cây lay",
+      "tech": "pivot sway",
+      "loopSec": 6,
+      "layer": "object",
+      "constraint": "chỉ tán/cành tách lớp",
+      "status": "PLANNED",
+      "zones": [
+        "K03",
+        "K07",
+        "K09"
+      ]
+    },
+    {
+      "id": "FX08",
+      "name": "Đèn lồng",
+      "tech": "pivot swing + light mask",
+      "loopSec": 4,
+      "layer": "object",
+      "constraint": "không đổi silhouette nhà",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K03",
+        "K04",
+        "K06"
+      ]
+    },
+    {
+      "id": "FX09",
+      "name": "Lò rèn",
+      "tech": "flame + smoke emitter",
+      "loopSec": 3,
+      "layer": "object",
+      "constraint": "neo ống khói/lò",
+      "status": "PLANNED",
+      "zones": [
+        "K05"
+      ]
+    },
+    {
+      "id": "FX10",
+      "name": "Phong hỏa đài",
+      "tech": "flame + smoke plume",
+      "loopSec": 4,
+      "layer": "object",
+      "constraint": "neo chậu lửa",
+      "status": "PLANNED",
+      "zones": [
+        "K06"
+      ]
+    },
+    {
+      "id": "FX11",
+      "name": "Linh khí viện",
+      "tech": "ink ribbon particles",
+      "loopSec": 6,
+      "layer": "object",
+      "constraint": "trong sân",
+      "status": "PLANNED",
+      "zones": [
+        "K02"
+      ]
+    },
+    {
+      "id": "FX12",
+      "name": "Pháp trận đàn",
+      "tech": "projected seal + orbit",
+      "loopSec": 8,
+      "layer": "ground+object",
+      "constraint": "không vẽ chết vào sprite",
+      "status": "PLANNED",
+      "zones": [
+        "K02"
+      ]
+    },
+    {
+      "id": "FX13",
+      "name": "Bụi mỏ",
+      "tech": "soft dust particles",
+      "loopSec": 5,
+      "layer": "object",
+      "constraint": "cục bộ",
+      "status": "PLANNED",
+      "zones": [
+        "K08"
+      ]
+    },
+    {
+      "id": "FX14",
+      "name": "Ngày đêm",
+      "tech": "graded ambient + light masks",
+      "loopSec": 120,
+      "layer": "global",
+      "constraint": "Studio preview, không sửa game clock",
+      "status": "PLANNED",
+      "zones": [
+        "K01",
+        "K04",
+        "K05",
+        "K06",
+        "K09"
+      ]
+    },
+    {
+      "id": "FX15",
+      "name": "Đom đóm",
+      "tech": "small point sprites",
+      "loopSec": 10,
+      "layer": "mid+front",
+      "constraint": "tối đa 24 điểm/cảnh",
+      "status": "PLANNED",
+      "zones": [
+        "K03",
+        "K09"
+      ]
+    },
+    {
+      "id": "FX16",
+      "name": "Khí tức thần ma",
+      "tech": "masked ink curls",
+      "loopSec": 12,
+      "layer": "mid",
+      "constraint": "mức nhẹ, không phủ đen",
+      "status": "PLANNED",
+      "zones": [
+        "K02",
+        "K08"
+      ]
+    }
+  ],
+  "globalFX": [
+    "FX02",
+    "FX04"
+  ],
+  "checks": {
+    "buildingIDs": 27,
+    "inner": 21,
+    "outer": 6,
+    "zoneCount": 9,
+    "footprintPairs": 205,
+    "roadCollisions": [],
+    "accessCollisions": [],
+    "missingRoadAccess": [],
+    "bounds": [],
+    "footprintCollisions": [],
+    "env": 246,
+    "fx": 16,
+    "exactIDMatch": true
+  },
+  "limitations": [
+    "2D logical rectangles and access centerlines checked; 3D relief, access path widths, occlusion and visual quality pending Studio",
+    "Art-local coordinates do not replace baseline runtime positions",
+    "246 planned unique IDs, no assertion of new artwork",
+    "Footprints are design proposals authorized under CITY01; actual sprite bounding boxes and light masks pending"
+  ]
+}
