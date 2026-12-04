@@ -97,7 +97,16 @@ for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
 // Preserve every relative CSS image; the old early replacement erased non-inline URLs.
 const cssAssets=new Map([...inlineImages.map(([name,url])=>['./assets/'+name,url]),...sourceAssetUrls]);
 for(const match of css.matchAll(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g)){const url=match[1];if(cssAssets.has(url))continue;try{cssAssets.set(url,await dataUrl(url.slice('./assets/'.length)));}catch(err){if(err.code!=='ENOENT')throw err;console.warn('Unresolved optional CSS asset:',url);cssAssets.set(url,'');}}
-css=css.replace(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g,(_,url)=>`url('${cssAssets.get(url)||''}')`);
+// A larger scene image can appear in several responsive rules. Keep one data
+// URL per image in the single-file stylesheet, including its existing placeholders.
+const offlineCssImages=new Map();
+css=css.replace(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g,(_,url)=>{
+  const value=cssAssets.get(url)||'';
+  if(!offlineCssImages.has(value))offlineCssImages.set(value,`--dacky-offline-image-${offlineCssImages.size}`);
+  return `var(${offlineCssImages.get(value)})`;
+});
+const offlineImageProperties=[...offlineCssImages].map(([value,name])=>`${name}:url('${value}');`).join('\n');
+css+=`\n:root {\n${offlineImageProperties}\n}\n`;
 const assetData=[],assetDataIndex=new Map(),assetIndexes={};
 for(const [assetPath,url] of sourceAssetUrls){let index=assetDataIndex.get(url);if(index===undefined){index=assetData.length;assetData.push(url);assetDataIndex.set(url,index);}assetIndexes[assetPath]=index;}
 const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData});

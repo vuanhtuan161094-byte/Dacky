@@ -1,0 +1,32 @@
+{
+  "status": "IMAGEGEN_HOLD",
+  "queues": [
+    {
+      "priority": 1,
+      "atlas": "WORLD03-R3",
+      "newMasterCount": 6,
+      "role": "world",
+      "fallback": "Retain MAP02's current artwork",
+      "families": {
+        "Tiên Sơn": 100,
+        "Linh Dực Tiên Đảo": 124,
+        "Linh Thạch Tịnh Đài": 105,
+        "Vô Danh Yêu Trủng": 96,
+        "Thế Ngoại Huyễn Cảnh": 91,
+        "Tiên Linh Bí Động": 108
+      }
+    },
+    {
+      "priority": 2,
+      "atlas": "CITY05 / WORLD02",
+      "newMasterCount": null,
+      "recovery": "Recover the CITY05 R4 and WORLD02 R2 binaries and verify their recorded hashes. Reassess artwork after comparing available source and candidate assets."
+    },
+    {
+      "priority": 3,
+      "atlas": "ART01 / ART04–ART08",
+      "newMasterCount": null,
+      "review": "Review existing frame, button, HUD, quality, portrait, icon and VFX candidates by role. A registry row without a file does not establish the need for a new master."
+    }
+  ]
+}
