@@ -464,6 +464,27 @@ function organizeNativeMountain(scene){
   }
 }
 
+
+/** R6 view-only meter model: never invent an unknown cap. */
+export function nativeMeterModel(value,max) {
+  if(typeof value!=='number'||!Number.isFinite(value)||value<0)return null;
+  const known=typeof max==='number'&&Number.isFinite(max)&&max>0;
+  return {value,max:known?max:null,fill:known?Math.min(max,value):null};
+}
+function installNativeSkillPreview(scene){
+  const root=scene.querySelector('.native-skill-preview'),play=root?.querySelector('[data-native-skill-preview]'),sprite=root?.querySelector('.native-skill-sprite'),status=root?.querySelector('[role=status]');
+  if(!play||!sprite||!status)return;
+  let timer;
+  play.onclick=()=>{
+    clearTimeout(timer);
+    if(document.body.matches('.reduce-motion,.effects-off')||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      status.textContent='Hiệu ứng động đang tắt; không phát xem thử.';return;
+    }
+    sprite.classList.remove('playing');void sprite.offsetWidth;sprite.classList.add('playing');
+    status.textContent='Đang xem thử hiệu ứng dùng chung; không thi triển.';
+    timer=setTimeout(()=>{sprite.classList.remove('playing');status.textContent='Đã xem xong. Không tiêu hao hoặc thay đổi Save.';},Number(sprite.dataset.duration)||856);
+  };
+}
 export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!nativePreview) return;
   const scene = document.querySelector('#scene');
@@ -474,6 +495,7 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!liveBattle && view==='city') organizeNativeCity(scene);
   if (!liveBattle && view==='market') organizeNativeMarket(scene);
   if (!liveBattle && view==='pve') organizeNativeMountain(scene);
+  if (!liveBattle && view==='heroes') installNativeSkillPreview(scene);
   for (const button of scene.querySelectorAll(
     '[data-live-hero-tab],[data-bag-tab],[data-event-tab],[data-bag-item],[data-army-tab],[data-bag-filter]'
   )) {
@@ -491,7 +513,8 @@ export function addEquipmentComparison(container, readSelection) {
   if (!hero) return;
   const details = node('details','native-comparison');
   const content = node('div','native-comparison-content');
-  const heading = node('summary','','So sánh trang bị');
+  const heading = node('summary','','So sánh trang bị · hồ sơ gốc');
+  details.open = true;
   const render = () => {
     const selection = readSelection(hero.value,slot?.value);
     if (!selection) {content.replaceChildren();return}
@@ -499,7 +522,10 @@ export function addEquipmentComparison(container, readSelection) {
     const comparison = [{label:'Đang dùng', item:current},{label:'Đang chọn',item:candidate}];
     const cards = comparison.map(({label,item})=>{
       const row = node('article','native-comparison-card');
-      row.append(node('small','',label),node('b','',item?.name || 'Ô trống'));
+      row.append(node('small','',label));
+      if(item?.art){const img=node('img','native-comparison-art');img.src=item.art;img.alt='';img.decoding='async';row.append(img);}
+      row.append(node('b','',item?.name || 'Ô trống'));
+      if(item?.tier!=null)row.append(node('small','native-comparison-tier','Bậc '+item.tier));
       if (item?.stats) row.append(node('p','',item.stats));
       if (item?.effect) row.append(node('p','',item.effect));
       return row;
