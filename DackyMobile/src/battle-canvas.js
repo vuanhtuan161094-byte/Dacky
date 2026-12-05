@@ -62,9 +62,10 @@ function paint(canvas,ctx,model,images,scene,elapsed){
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
  const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
  const t=elapsed*speed,active=model.effects&&model.active;
+ const motion=model.motion||{};
  // Feet and shadows share the same projected coordinates. Paint back to front.
  for(const u of units){
-  const {s,side,key}=u,dir=side===0?1:-1,attacks=model.losses[1-side]>0||(model.hpDamage?.[1-side]??0)>0,hit=model.losses[side]>0||(model.hpDamage?.[side]??0)>0;
+  const {s,side,key}=u,dir=side===0?1:-1,attacks=Boolean(motion.attacks?.[side]||model.losses[1-side]>0||(model.hpDamage?.[1-side]??0)>0),hit=model.losses[side]>0||(model.hpDamage?.[side]??0)>0;
   const front=u.front&&u.line===0;
   let frame=s.idle,move=0,flash=false;
   if(active&&(attacks||hit)){
@@ -72,6 +73,7 @@ function paint(canvas,ctx,model,images,scene,elapsed){
    else if(attacks&&t<1270&&(front||u.line===1)){frame=s.attack;move=front?dir*(15*(1-clamp((t-420)/850,0,1))+22*Math.sin(clamp((t-420)/850,0,1)*Math.PI)):0;}
    if(hit&&t>=780&&t<1100&&front&&key%3===0){frame=s.hit;flash=t<980;move=-dir*9*Math.sin(clamp((t-780)/320,0,1)*Math.PI);}
   }
+  if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*48*clamp(t/1100,0,1);flash=false;}
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
   let index=model.effects?Math.floor(((t+(key%13)*43)%period)*n/period):0;
@@ -85,7 +87,8 @@ function paint(canvas,ctx,model,images,scene,elapsed){
   // Small faction marks do not recolor the original soldier artwork.
   if(frame.art==='master-hd'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
   ctx.save();ctx.translate(x,y);if(side===1)ctx.scale(-1,1);if(flash)ctx.globalAlpha=.78;
-  if(stable&&active&&frame===s.attack)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
+  if(active&&motion.guard?.[side]&&t<1000&&!attacks)ctx.rotate(-dir*.025*Math.sin(t/1000*Math.PI));
+  if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
   if(stable&&side===0)ctx.filter='hue-rotate(155deg) saturate(.77)';
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();

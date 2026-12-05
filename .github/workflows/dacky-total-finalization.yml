@@ -32,9 +32,25 @@ jobs:
       - name: Verify actual D2 presentation and capture
         run: |
           mkdir -p qa/total-finalization
-          google-chrome --headless --no-sandbox --disable-dev-shm-usage --window-size=1440,900 --dump-dom "file://$PWD/dist/combat-product.html?squadSmoke=1" > qa/total-finalization/dom.html
-          grep -q 'data-squad-smoke="PASS"' qa/total-finalization/dom.html
-          google-chrome --headless --no-sandbox --disable-dev-shm-usage --window-size=1440,900 --screenshot="$PWD/qa/total-finalization/battle.png" "file://$PWD/dist/combat-product.html?squadSmoke=1"
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          out=Path('qa/total-finalization')
+          with sync_playwright() as p:
+              browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])
+              page=browser.new_page(viewport={'width':1440,'height':900})
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto(Path('dist/combat-product.html').resolve().as_uri()+'?squadSmoke=1',wait_until='domcontentloaded',timeout=90000)
+              page.wait_for_function("document.body.dataset.squadSmoke === 'PASS' || document.body.dataset.squadSmoke === 'FAIL' || document.documentElement.dataset.offlineBoot === 'failed'",timeout=60000)
+              assert page.locator('body').get_attribute('data-squad-smoke')=='PASS',page.locator('body').get_attribute('data-squad-error')
+              page.wait_for_function("document.querySelector('.r10-battle-canvas')?.dataset.ready === '1' || !!document.querySelector('.r10-battle-canvas')?.dataset.error",timeout=30000)
+              assert not page.locator('.r10-battle-canvas').get_attribute('data-error')
+              assert not errors,errors
+              (out/'dom.html').write_text(page.content())
+              page.screenshot(path=str(out/'battle.png'))
+              browser.close()
+          PY
       - name: Verify P1 hero and event UI
         run: |
           npm run serve > /tmp/dacky-p1-serve.log 2>&1 &
@@ -54,6 +70,10 @@ jobs:
             DackyMobile/qa/total-finalization/*-hero-*.png
             DackyMobile/qa/total-finalization/hero-review-sheet.jpg
             DackyMobile/qa/total-finalization/p1-audit.json
+            DackyMobile/qa/total-finalization/battle.png
+            DackyMobile/qa/total-finalization/battle-round-*.png
+            DackyMobile/qa/total-finalization/battle-runtime.mp4
+            DackyMobile/qa/total-finalization/battle-after.png
           if-no-files-found: warn
   public-web-candidate:
     needs: verify
@@ -172,6 +192,10 @@ jobs:
               else: child.unlink()
           for child in public.iterdir():
               if child.name=='review': continue
+              # Keep oversized offline products in the verified Actions artifact.
+              if child.name=='offline.html' and child.stat().st_size>=100*1024*1024:
+                  print('Offline HTML retained in Actions artifact; exceeds Git direct-push limit')
+                  continue
               target=root/child.name
               if child.is_dir(): shutil.copytree(child,target)
               else: shutil.copy2(child,target)

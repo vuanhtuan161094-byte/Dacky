@@ -12,3 +12,9 @@ Baseline 14a595d5bbab698ac7f6687e16348aaabc89630d. No combat engine, catalog, pr
 - Fix the fixture to require an ordinary recorded strike effect and zero fabricated criticals. Add event identity to the presentation element. HP-only recorded damage drives Canvas attack/hit motion as well.
 - Losslessly gzip the JS/catalog payload with build-time exact byte round-trip check; browser uses native DecompressionStream with no external fetch. CSS and existing image lookup retained. Enforce public file size limit at build. Add new presentation dependencies to service-worker shell; adjust file smoke wait for compressed startup.
 - Full new CI, browser screenshots, actual size and public deployment remain pending. HERO STATIC FINAL original package still absent; no new art, no gameplay change.
+
+## Owner-authorized battle completion
+- HERO STATIC FINAL is no longer a gating dependency; use existing GitHub portraits only.
+- Remove product build cap; oversized offline HTML remains in Actions artifact, Pages publishes same-SHA multi-file Web. Keep lossless compression.
+- D2 smoke and battle capture explicitly await async boot, squad result and ready canvas. Prior internal build measured 59223972 bytes; new-head runtime validation pending.
+- Recorded guard, recovery, divine skills, retreat, fatigue, bounded effects, HUD and portrait polish use existing renderer; no engine or save mutation. New runtime acceptance and scenario-specific evidence pending.

@@ -94,7 +94,8 @@ with sync_playwright() as p:
     battle_errors=[]
     battle.on('pageerror',lambda error:battle_errors.append(str(error)))
     battle.goto('http://127.0.0.1:4173/combat-product.html?squadSmoke=1',wait_until='domcontentloaded',timeout=90000)
-    assert battle.locator('body').get_attribute('data-squad-smoke')=='PASS'
+    battle.wait_for_function("document.body.dataset.squadSmoke === 'PASS' || document.body.dataset.squadSmoke === 'FAIL' || document.documentElement.dataset.offlineBoot === 'failed'",timeout=60000)
+    assert battle.locator('body').get_attribute('data-squad-smoke')=='PASS',battle.locator('body').get_attribute('data-squad-error')
     frames=out/'battle-frames';frames.mkdir(exist_ok=True)
     frame=0
     def capture_round(n):
@@ -103,8 +104,8 @@ with sync_playwright() as p:
             battle.screenshot(path=str(frames/('frame-%04d.png'%frame)))
             frame+=1
             battle.wait_for_timeout(110)
+    battle.wait_for_function("()=>document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'||!!document.querySelector('.r10-battle-canvas')?.dataset.error",timeout=30000)
     capture_round(8)
-    battle.wait_for_function("()=>document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'||!!document.querySelector('.r10-battle-canvas')?.dataset.error")
     canvas=battle.locator('.r10-battle-canvas')
     assert not canvas.get_attribute('data-error')
     assert int(canvas.get_attribute('data-drawn'))==int(canvas.get_attribute('data-ally'))+int(canvas.get_attribute('data-enemy'))

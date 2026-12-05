@@ -144,7 +144,7 @@ html = html.replace('<script type="module" src="./src/main.js"></script>',()=>bo
 console.log('Offline JS gzip: '+sourceBytes.length+' -> '+packed.length+' bytes; exact round-trip verified.');
 const offlineSize=Buffer.byteLength(html,'utf8');
 console.log('Offline HTML: '+offlineSize+' bytes.');
-if(process.env.DACKY_SOURCE_V3_INTERNAL!=='1'&&offlineSize>=100*1024*1024)throw Error('Public offline HTML exceeds GitHub file limit');
+if(offlineSize>=100*1024*1024)console.warn('Offline HTML exceeds Git direct-push limit; deliver via Actions artifact.');
 await writeFile(path.join(dist,'offline.html'),html);
 if(process.env.DACKY_COMBAT_PREVIEW==='1')await writeFile(path.join(dist,'combat-product.html'),html.replace('<head>','<head><script>globalThis.__DACKY_COMBAT_PREVIEW__=true;</script>'));
 console.log(`Web assets copied to ${dist}`);
