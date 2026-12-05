@@ -327,9 +327,9 @@ function decorateR3Troops(scene,troops){
   const keys=new Map([['C\u00f4ng','attack'],['Th\u1ee7','defense'],['T\u1ea7m','range'],['T\u1ed1c','speed'],['Sinh l\u1ef1c','mobileLife']]);
   let count=0;
   for(const entry of stats.children){const key=keys.get(entry.firstChild?.textContent.trim());if(!key)continue;const result=r3TroopRank(troop,troops,key);if(!result?.grade)continue;
-    const badge=node('small','native-stat-grade',result.grade);badge.dataset.grade=result.grade;badge.title=`H\u1ea1ng ${result.rank}/${result.total} trong danh m\u1ee5c Mobile c\u00f3 ch\u1ec9 s\u1ed1 n\u00e0y`;badge.setAttribute('aria-label',badge.title);entry.append(badge);count++;
+    const badge=node('small','native-stat-grade',result.grade);badge.dataset.grade=result.grade;badge.title=`H\u1ea1ng ${result.rank}/${result.total} trong danh m\u1ee5c Mobile c\u00f3 ch\u1ec9 s\u1ed1 n\u00e0y`;badge.setAttribute('aria-label',badge.title);entry.dataset.statKey=key;entry.dataset.statGrade=result.grade;entry.append(badge);count++;
   }
-  stats.dataset.nativeRanked='true';if(count){const legend=node('p','native-rank-legend','Th\u1ebf m\u1ea1nh t\u01b0\u01a1ng \u0111\u1ed1i trong danh m\u1ee5c Mobile: SSS h\u1ea1ng 1, SS h\u1ea1ng 2\u20133, S h\u1ea1ng 4\u20135. Kh\u00f4ng ph\u1ea3i ph\u1ea9m ch\u1ea5t hay buff.');stats.after(legend);}
+  stats.dataset.nativeRanked='true';if(count){const legend=node('p','native-rank-legend','SSS / SS / S · Hạng chỉ số');legend.title='Thế mạnh tương đối trong danh mục Mobile: SSS hạng 1, SS hạng 2–3, S hạng 4–5. Không phải phẩm chất hay buff.';stats.after(legend);}
 }
 function decorateR3(scene,view,troops=[]){
   if(view==='reports')organizeR3Reports(scene);

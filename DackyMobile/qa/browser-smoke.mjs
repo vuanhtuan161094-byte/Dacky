@@ -592,6 +592,8 @@ try {
     await searchForm('native-army-search','');
     await waitFor('document.querySelectorAll("[data-army-unit]").length>0');
     await shot('native-r5-army');
+    check(await evaluate('(()=>{const s=document.querySelector(".b9-stats");if(!s)return false;const c=getComputedStyle(s);return c.gridTemplateColumns.split(" ").length===4&&Array.from(s.children).every(x=>x.textContent.trim())&&!!Array.from(s.children).find(x=>x.textContent.startsWith("Tải"))})()'));
+    await shot('native-r7-army-compact');
     await click('#primary-nav [data-view="pve"]');
     await waitFor('!!document.querySelector(".native-mountain-search input")');
     check(await evaluate('(()=>{const sel=document.querySelector("select[data-change=elflandSource]"),search=sel.previousElementSibling.querySelector("input"),id=sel.value,total=sel.options.length;search.value="zzzz-no-mountain";search.dispatchEvent(new Event("input",{bubbles:true}));const ok=sel.value===id&&sel.options.length===1;search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));return ok&&total===624&&sel.options.length===624&&sel.value===id})()'));
@@ -618,6 +620,8 @@ try {
     await waitFor('!!document.querySelector(".native-stat-dossier")');
     check(await evaluate('document.querySelectorAll(".native-final-stats .native-fact").length>=5&&document.querySelectorAll(".native-stat-dossier progress").length>=1'));
     await shot('native-r6-hero-stats');
+    check(await evaluate('(()=>{const s=document.querySelector("[data-live-hero-panel=stats]");return !!s.querySelector(".native-r7-input-details")&&!s.querySelector(".native-r7-input-details").open&&getComputedStyle(s.querySelector(".hero-stats")).display==="none"})()'));
+    await shot('native-r7-hero-compact');
     await click('[data-live-hero-tab="growth"]');
     await waitFor('!document.querySelector("[data-live-hero-panel=growth]").hidden&&document.querySelectorAll(".native-growth-card").length===4');
     check(await evaluate('["ascendHero","deifyHero","rebirthHero","trainDivine"].every(action=>document.querySelectorAll(".native-growth-grid [data-action="+action+"]").length===1)'));

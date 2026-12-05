@@ -36,7 +36,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Global HUD, compact tabs/panels, tooltip/dialog and focus treatments",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "A02",
@@ -69,7 +71,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Global HUD, compact tabs/panels, tooltip/dialog and focus treatments",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "A03",
@@ -99,7 +103,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Native search forms and section navigation reuse existing real views.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Global HUD, compact tabs/panels, tooltip/dialog and focus treatments",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "A04",
@@ -124,7 +130,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Global HUD, compact tabs/panels, tooltip/dialog and focus treatments",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "A05",
@@ -149,7 +157,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Global HUD, compact tabs/panels, tooltip/dialog and focus treatments",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "A06",
@@ -172,7 +182,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Global HUD, compact tabs/panels, tooltip/dialog and focus treatments",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "A07",
@@ -196,7 +208,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Global HUD, compact tabs/panels, tooltip/dialog and focus treatments",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B01",
@@ -224,7 +238,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B02",
@@ -248,7 +264,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B03",
@@ -273,7 +291,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B04",
@@ -298,7 +318,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B06",
@@ -327,7 +349,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Native city production tab exposes existing real productionPerHour data.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B07",
@@ -355,7 +379,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Native city governor/policy tabs retain existing economy actions.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B08",
@@ -380,7 +406,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B09",
@@ -408,7 +436,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Native city satellite tab retains local economy and convoy forms.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B10",
@@ -434,7 +464,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Native queue tab retains live data-queue-time nodes.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B11",
@@ -460,7 +492,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Native policy tab retains national policy and specialization actions.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "B12",
@@ -483,7 +517,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "City and economy readout density; existing building art and controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C01",
@@ -512,7 +548,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Full owned roster name/ID/faction/assignment search before pagination.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C02",
@@ -541,7 +579,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Nine-tab real hero dossier; original portrait and controls.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING"
     },
     {
       "id": "C03",
@@ -570,7 +610,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Engine final stats, HP/MP and labeled actual inputs.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING"
     },
     {
       "id": "C04",
@@ -598,7 +640,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Growth quotes and existing potential controls; exact post-stat projections remain open.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C05",
@@ -626,7 +670,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Actual ascension quote, item and level.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C06",
@@ -654,7 +700,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Actual rebirth/deification/divine quote cards.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C07",
@@ -682,7 +730,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "View-only shared effect preview from catalog; not a new skill mapping.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C09",
@@ -711,7 +761,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Equipment layout and set ledger.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C10",
@@ -739,7 +791,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Dedicated four-slot artifact layout, existing ownership/evolution actions.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C11",
@@ -767,7 +821,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Mapped D02 families, rank, XP and source thresholds.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C12",
@@ -796,7 +852,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Expanded deployed roster uses engine capacity.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C13",
@@ -825,7 +883,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Recruit catalogue filters by ownership and current daily offers before pagination; original quote/action retained.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "C14",
@@ -851,7 +911,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Compact final-stat dossier, quality aura, reduced duplication, specialist panels",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D01",
@@ -882,7 +944,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Full owned inventory query before pagination.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D02",
@@ -907,7 +971,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING"
     },
     {
       "id": "D03",
@@ -935,7 +1001,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Comparison uses existing source art, stats and tier.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D04",
@@ -964,7 +1032,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Forge workshop uses real material, cost and failureChance quotes.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D06",
@@ -994,7 +1064,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Actual set ledger.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D07",
@@ -1022,7 +1094,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Actual gem selection, costs and controls.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D08",
@@ -1050,7 +1124,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Market filter matches gem recipe inputs/outputs and real combineGemD04 controls.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D09",
@@ -1079,7 +1155,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Bag and market filters match artifact source IDs and existing quotes.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D10",
@@ -1107,7 +1185,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Dedicated artifact evolution presentation.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D11",
@@ -1134,7 +1214,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Existing artifact branch progress; no new mechanic.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D12",
@@ -1159,7 +1241,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING",
+      "r7Note": "Only exact earned voucher offers are surfaced; other loot source mappings remain unverified."
     },
     {
       "id": "D13",
@@ -1190,7 +1275,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Search across full owned, merchant, forge and equipped data; no new lock or bulk actions.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "D14",
@@ -1214,7 +1301,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing item tier colors, compact forge, selected item source details",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E01",
@@ -1243,7 +1332,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E02",
@@ -1270,7 +1361,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Search actual catalogue before pagination; no match does not expose unrelated troop.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E03",
@@ -1296,7 +1389,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": "Actual catalog and engine-rendered army DOM tested in Chromium component harness",
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING"
     },
     {
       "id": "E04",
@@ -1324,7 +1419,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Filter trainable/locked via actual quoteTrainingOrder; existing train action retained.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E05",
@@ -1352,7 +1449,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Search actual owned/wounded troop records.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E06",
@@ -1377,7 +1476,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E07",
@@ -1403,7 +1504,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E08",
@@ -1428,7 +1531,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E09",
@@ -1455,7 +1560,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Catalogue search by name, source ID and role; does not invent unlock conditions.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "E10",
@@ -1480,7 +1587,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Compact 4-column troop facts with D02 base carry, source-backed rank emphasis and art",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F01",
@@ -1506,7 +1615,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F02",
@@ -1532,7 +1643,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F03",
@@ -1561,7 +1674,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Search owned territory by name, ID, coordinate, resource; totals remain full state.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F04",
@@ -1587,7 +1702,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F05",
@@ -1613,7 +1730,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F06",
@@ -1640,7 +1759,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F07",
@@ -1666,7 +1787,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F08",
@@ -1692,7 +1815,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F09",
@@ -1721,7 +1846,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Filter ledger without altering original mapLandFocus action or ownership.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "F10",
@@ -1747,7 +1874,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "World map and territory ledger density; existing navigation/commands",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G01",
@@ -1770,7 +1899,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G02",
@@ -1796,7 +1927,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Search all 624 real mountain choices; preserve current selected target when no match.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G03",
@@ -1819,7 +1952,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G04",
@@ -1845,7 +1980,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Real tower progress.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G05",
@@ -1868,7 +2005,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G06",
@@ -1897,7 +2036,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Deployed roster art and real PvE controls.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G07",
@@ -1928,7 +2069,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Snapshot HP/MP; unknown max is not invented.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING"
     },
     {
       "id": "G08",
@@ -1959,7 +2102,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Actual event strip plus original controls.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING"
     },
     {
       "id": "G09",
@@ -1985,7 +2130,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Receipt summary sent/dead/wounded/rounds/loot.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "G10",
@@ -2016,7 +2163,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Replay shares the actual snapshot HUD.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing challenge and recorded battle presentation; semantic event VFX",
+      "r7Technical": "TARGETED_SOURCE_CHANGE_RUNTIME_PENDING"
     },
     {
       "id": "H01",
@@ -2042,7 +2191,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r6Implementation": "Real per-objective progress bars.",
       "r6Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r6Art": "PENDING_USER_REVIEW"
+      "r6Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing quest/event/library/settings views, compact controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "H02",
@@ -2065,7 +2216,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing quest/event/library/settings views, compact controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "H03",
@@ -2096,7 +2249,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r4Implementation": "Market full-catalogue query across Xu, earned items, artifacts and gem recipes.",
       "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r4Art": "PENDING_USER_REVIEW"
+      "r4Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing quest/event/library/settings views, compact controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "H04",
@@ -2121,7 +2276,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing quest/event/library/settings views, compact controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "H05",
@@ -2145,7 +2302,9 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r7Presentation": "Existing quest/event/library/settings views, compact controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     },
     {
       "id": "H06",
@@ -2171,7 +2330,9 @@
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
       "r5Implementation": "Explicit isolated Save v4 profile notice; original export/import actions preserved.",
       "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
-      "r5Art": "PENDING_USER_REVIEW"
+      "r5Art": "PENDING_USER_REVIEW",
+      "r7Presentation": "Existing quest/event/library/settings views, compact controls",
+      "r7Technical": "SOURCE_STYLE_SCOPE_ONLY_RUNTIME_PENDING"
     }
   ],
   "r4": {
@@ -2238,5 +2399,11 @@
       "H01"
     ],
     "note": "Baseline R5 7/7 CI PASS. Specialized layouts and existing actions; full visual equivalence, forge/combat browser acceptance and artwork still open."
+  },
+  "r7": {
+    "baseline": "b77e17736342c54d42b7c56f6c988cab0b8e1f88",
+    "status": "SOURCE_IMPLEMENTED_RUNTIME_ACCEPTANCE_PENDING",
+    "scope": "Native-only compact presentation and targeted source-bound details. No engine or save changes.",
+    "verification": "CI and screenshots must be checked at exact R7 SHA. Mockup equivalence not asserted."
   }
 }
