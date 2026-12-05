@@ -318,3 +318,23 @@ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native
 .native-ui .b9-stats .native-stat-grade[data-grade="SSS"]{color:#fff5df;background:#a32832;border-color:#f0ad8d;text-shadow:0 1px #5a1820;}
 .native-ui .b9-stats .native-stat-grade[data-grade="SS"]{background:#a66a2c;border-color:#f1c985;}
 .native-ui .native-rank-legend{font:11px/1.4 var(--native-copy);color:inherit;margin:5px 0 0;opacity:.9;}
+
+/* R4: compact real-catalogue search and city management, native preview only. */
+.native-ui .native-search-form{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 8px;background:#293f3a;color:#f4e6c6;border:1px solid var(--native-edge);border-radius:4px;min-width:0}
+.native-ui .native-search-form .input{flex:1 1 140px;min-width:0;width:auto;margin:0}
+.native-ui .native-search-form .button{flex:0 0 auto;margin:0}
+.native-ui .hero-roster-panel:has(.native-roster-search){grid-template-rows:auto auto minmax(0,1fr) auto}
+.native-ui .native-roster-search{display:grid;grid-template-columns:1fr 1fr;border-radius:0;padding:5px}
+.native-ui .native-roster-search .input{grid-column:1/-1;width:100%}
+.native-ui .hero-premium-view .hero-roster-list{overflow:auto}
+.native-ui .hero-recruit-filters{flex-wrap:wrap}
+.native-ui .native-market-deck{grid-template-rows:auto auto minmax(0,1fr)}
+.native-ui .native-market-search{margin:6px 8px 0}
+.native-ui .city-drawer-content{width:min(740px,90vw);padding:7px;background:#1b2b2a}
+.native-ui .native-city-tabs{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;z-index:2;padding:5px;background:#253b36;border-bottom:1px solid var(--native-edge)}
+.native-ui .native-city-tabs .native-deck-tab{font-size:12px;padding:4px 8px;min-height:31px}
+.native-ui .native-city-pages{padding:7px 0 0;min-width:0}
+.native-ui .native-city-page[hidden],.native-ui .art01-directory-body section[hidden],.native-ui .art01-directory-item[hidden]{display:none!important}
+.native-ui .native-city-search{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid var(--native-edge);background:#233a33;color:#f2e3c1}
+.native-ui .native-city-search .input{flex:1 1 100%;min-width:0;width:100%}
+.native-ui .native-search-count{font-size:11px;font-variant-numeric:tabular-nums}
