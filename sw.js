@@ -1,4 +1,4 @@
-const CACHE = 'dacky-mobile-shell-release-1fcdc6f04db4';
+const CACHE = 'dacky-mobile-shell-release-14a595d5bbab';
 const SHELL = [
   './native-ui.css', './src/native-runtime.js',
   './', './index.html', './styles.css', './manifest.webmanifest', './src/catalog.js', './src/mobile-source-catalog.js', './src/legacy-quest-catalog.js', './src/legacy-buzhou-catalog.js', './src/legacy-troop-time-catalog.js', './src/legacy-troop-requirement-catalog.js', './src/mobile-effect-rate.js', './src/engine.js',
