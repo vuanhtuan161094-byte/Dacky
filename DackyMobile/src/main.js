@@ -474,7 +474,7 @@ window.addEventListener('resize',()=>applyWorldCamera(document.querySelector('[d
 
 document.body.addEventListener('submit', async event => {
   const form=event.target;
-  if(nativePreview&&['native-hero-roster','native-bag-search','native-market-search'].includes(form.dataset.form)){
+  if(nativePreview&&['native-hero-roster','native-bag-search','native-market-search','native-army-search','native-land-search'].includes(form.dataset.form)){
     event.preventDefault();
     const fields=new FormData(form),clear=event.submitter?.name==='clear';
     const query=clear?'':String(fields.get('query')||'').trim().slice(0,80);
@@ -484,6 +484,10 @@ document.body.addEventListener('submit', async event => {
       for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;
     }else if(form.dataset.form==='native-bag-search'){
       uiState.nativeBagQuery=query;uiState.bagPage=0;uiState.bagSelected=null;uiState.forgePage=0;uiState.consumablePage=0;
+    }else if(form.dataset.form==='native-army-search'){
+      uiState.nativeArmyQuery=query;uiState.nativeArmyAvailability=clear?'all':String(fields.get('availability')||'all');uiState.armyPage=0;uiState.armySelected=null;
+    }else if(form.dataset.form==='native-land-search'){
+      uiState.nativeLandQuery=query;uiState.nativeLandResource=clear?'all':String(fields.get('resource')||'all');uiState.mapLandPage=0;
     }else{
       uiState.nativeMarketQuery=query;uiState.artifactPage=0;uiState.earnedItemPage=0;
     }

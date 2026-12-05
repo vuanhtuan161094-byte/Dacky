@@ -584,6 +584,35 @@ try {
     await waitFor('document.querySelectorAll("[data-action=buyXu],[data-action=buyEarnedItem],[data-action=combineGemD04],[data-action=buyArtifact]").length>0');
     await shot('native-r4-market');
     console.log('PASS Native R4 isolated city tabs, full-catalogue hero/item/market filters and real recruit state.');
+
+    await click('#primary-nav [data-view="army"]');
+    await waitFor('!!document.querySelector("form[data-form=native-army-search]")');
+    await searchForm('native-army-search','zzzz-no-unit');
+    await waitFor('document.querySelectorAll("[data-army-unit]").length===0&&!document.querySelector("[data-action=train]")');
+    await searchForm('native-army-search','');
+    await waitFor('document.querySelectorAll("[data-army-unit]").length>0');
+    await shot('native-r5-army');
+    await click('#primary-nav [data-view="pve"]');
+    await waitFor('!!document.querySelector(".native-mountain-search input")');
+    check(await evaluate('(()=>{const sel=document.querySelector("select[data-change=elflandSource]"),search=sel.previousElementSibling.querySelector("input"),id=sel.value,total=sel.options.length;search.value="zzzz-no-mountain";search.dispatchEvent(new Event("input",{bubbles:true}));const ok=sel.value===id&&sel.options.length===1;search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));return ok&&total===624&&sel.options.length===624&&sel.value===id})()'));
+    const mountainTab=await evaluate('(()=>{const pane=document.querySelector(".native-mountain-search")?.closest("[role=tabpanel]");return pane?.getAttribute("aria-labelledby")||""})()');
+    if(mountainTab)await click('#'+mountainTab);
+    await shot('native-r5-mountain');
+    await click('#primary-nav [data-view="world"]');
+    await waitFor('!!document.querySelector("[data-action=mapManageLand]")');
+    await click('[data-action="mapManageLand"]');
+    await waitFor('!!document.querySelector("form[data-form=native-land-search]")');
+    await searchForm('native-land-search','zzzz-no-land');
+    await waitFor('document.querySelector("form[data-form=native-land-search] input[name=query]")?.value==="zzzz-no-land"');
+    await searchForm('native-land-search','');
+    await shot('native-r5-territory');
+    await click('#primary-nav [data-view="settings"]');
+    await waitFor('!!document.querySelector(".native-save-notice")');
+    const saveTab=await evaluate('document.querySelector(".native-save-notice")?.closest("[role=tabpanel]")?.getAttribute("aria-labelledby")||""');
+    if(saveTab)await click('#'+saveTab);
+    await shot('native-r5-save');
+    console.log('PASS Native R5 army search with no-match guard, all 624 mountain choices, territory filter and isolated save notice.');
+
   }
 
   if(errors.length)throw new Error('Browser console/runtime errors: '+errors.join(' | '));

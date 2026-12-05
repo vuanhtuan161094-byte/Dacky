@@ -1219,7 +1219,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Search actual catalogue before pagination; no match does not expose unrelated troop.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "E03",
@@ -1270,7 +1273,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Filter trainable/locked via actual quoteTrainingOrder; existing train action retained.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "E05",
@@ -1295,7 +1301,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Search actual owned/wounded troop records.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "E06",
@@ -1395,7 +1404,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Catalogue search by name, source ID and role; does not invent unlock conditions.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "E10",
@@ -1498,7 +1510,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Search owned territory by name, ID, coordinate, resource; totals remain full state.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "F04",
@@ -1655,7 +1670,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Filter ledger without altering original mapLandFocus action or ownership.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "F10",
@@ -1727,7 +1745,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Search all 624 real mountain choices; preserve current selected target when no match.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "G03",
@@ -2078,7 +2099,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r5Implementation": "Explicit isolated Save v4 profile notice; original export/import actions preserved.",
+      "r5Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r5Art": "PENDING_USER_REVIEW"
     }
   ],
   "r4": {
@@ -2100,5 +2124,20 @@
       "H03"
     ],
     "note": "R4 updates real data search and city navigation; not equivalent to all locked layouts. Browser smoke includes a separate native preview path. No artwork acceptance or gameplay changes."
+  },
+  "r5": {
+    "baseline": "d537f2175372d8da2699fcdb4bd115f3e743fc07",
+    "status": "PARTIAL_RUNTIME_IMPLEMENTATION",
+    "updatedMockupIds": [
+      "E02",
+      "E04",
+      "E05",
+      "E09",
+      "F03",
+      "F09",
+      "G02",
+      "H06"
+    ],
+    "note": "R4 all 7 workflows passed, including native browser smoke. R5 technical verification pending. No gameplay, Save schema, renderer or artwork changes."
   }
 }

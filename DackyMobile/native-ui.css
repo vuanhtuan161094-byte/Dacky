@@ -338,3 +338,14 @@ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native
 .native-ui .native-city-search{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px;border:1px solid var(--native-edge);background:#233a33;color:#f2e3c1}
 .native-ui .native-city-search .input{flex:1 1 100%;min-width:0;width:100%}
 .native-ui .native-search-count{font-size:11px;font-variant-numeric:tabular-nums}
+
+/* Native R5: full catalogue search and existing territory/PvE targets. */
+.native-ui .native-army-search{padding:4px 6px;gap:4px;margin:0 2px}
+.native-ui .native-army-search .input{font-size:12px;min-height:28px;flex:1 1 110px}
+.native-ui .native-army-search .button{font-size:12px;padding:3px 7px}
+.native-ui .native-result-count{display:block;margin:3px 6px;color:inherit;font-variant-numeric:tabular-nums;font-size:11px}
+.native-ui .b9-list:has(.native-army-search) .b9-grid{min-height:0;overflow:auto}
+.native-ui .native-mountain-search{margin:6px 0;flex-wrap:wrap}
+.native-ui .native-mountain-search .native-search-count{flex-basis:100%;font-size:12px}
+.native-ui .native-save-notice{margin:8px 0;padding:9px 12px;border:1px solid #9b845c;background:#f2e7cb;color:#463b2d;border-radius:4px}
+.native-ui .native-save-notice p{font-size:12px;margin:4px 0 0}
