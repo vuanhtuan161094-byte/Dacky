@@ -191,7 +191,7 @@ document.body.addEventListener('click', async event => {
   const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
   if(heroGearSlotChoice){
     const slot=heroGearSlotChoice.dataset.heroGearSlot;
-    uiState.bagTab='bag';uiState.bagSlot=slot;uiState.bagFilter=slot==='artifact'?'artifact':'gear';uiState.bagPage=0;uiState.bagSelected=null;
+    uiState.bagTab='bag';uiState.bagSlot=slot;uiState.bagFilter=slot==='artifact'?'artifact':'gear';uiState.bagPage=0;uiState.bagSelected=null;if(nativePreview)uiState.nativeBagQuery='';
     uiState.equipHeroId=heroGearSlotChoice.dataset.hero||uiState.selectedHeroId||game?.heroes?.[0]?.id;
     uiState.equipArtifactSlot=heroGearSlotChoice.dataset.artifactSlot||null;
     setView('inventory');return;
@@ -207,7 +207,7 @@ document.body.addEventListener('click', async event => {
   if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
-  if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
+  if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';if(nativePreview)uiState.nativeRecruitStatus=document.querySelector('#native-recruit-status')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
   const battleChoice=event.target.closest('[data-battle-choice]');
   if(battleChoice){
     const root=battleChoice.closest('.battle-theater'),kind=battleChoice.dataset.battleChoice,value=battleChoice.dataset.value;
@@ -474,6 +474,21 @@ window.addEventListener('resize',()=>applyWorldCamera(document.querySelector('[d
 
 document.body.addEventListener('submit', async event => {
   const form=event.target;
+  if(nativePreview&&['native-hero-roster','native-bag-search','native-market-search'].includes(form.dataset.form)){
+    event.preventDefault();
+    const fields=new FormData(form),clear=event.submitter?.name==='clear';
+    const query=clear?'':String(fields.get('query')||'').trim().slice(0,80);
+    if(form.dataset.form==='native-hero-roster'){
+      uiState.nativeRosterQuery=query;uiState.nativeRosterAssignment=clear?'all':String(fields.get('assignment')||'all');
+      uiState.heroRosterPage=0;uiState.selectedHeroId=null;
+      for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;
+    }else if(form.dataset.form==='native-bag-search'){
+      uiState.nativeBagQuery=query;uiState.bagPage=0;uiState.bagSelected=null;uiState.forgePage=0;uiState.consumablePage=0;
+    }else{
+      uiState.nativeMarketQuery=query;uiState.artifactPage=0;uiState.earnedItemPage=0;
+    }
+    renderCurrent();return;
+  }
   if (form.dataset.form==='new-game') {
     event.preventDefault();
     const name=new FormData(form).get('name');

@@ -337,6 +337,97 @@ function decorateR3(scene,view,troops=[]){
   if(view==='army')decorateR3Troops(scene,troops);
 }
 
+
+/** R4 view-only search helpers. No Save v4 mutations or economy changes. */
+export function nativeMatches(query,...values) {
+  const norm=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
+  const words=norm(query).split(/\s+/).filter(Boolean);
+  const text=norm(values.flat(Infinity).join(' '));
+  return words.every(word=>text.includes(word));
+}
+
+export function nativeRosterFilter(rows,query,assignment='all') {
+  return rows.filter(({data,save})=>
+    (assignment==='all'||(assignment==='assigned'&&!!save.assigned)||(assignment==='reserve'&&!save.assigned))&&
+    nativeMatches(query,data.id,data.mobileSourceId,data.name,data.mobileFaction,data.mobileOccupation,data.role,save.level));
+}
+
+export function nativeRecruitFilter(hero,status,ownedIds,todayIds) {
+  return status==='all'||(status==='owned'&&ownedIds.has(hero.id))||
+    (status==='unowned'&&!ownedIds.has(hero.id))||(status==='offer'&&todayIds.has(hero.id));
+}
+
+let nativeCityTab='guide';
+function organizeNativeCity(scene) {
+  const content=scene.querySelector('.city-drawer-content');
+  if(content&&!content.querySelector('.native-city-tabs')){
+    // Keep original panels, forms, buttons, and IDs; only reorganize their presentation.
+    const sections=[...content.children];
+    const known=[
+      ['guide','Chỉ dẫn',sections.find(s=>s.classList.contains('tutorial-panel'))],
+      ['satellites','Thành phụ',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Quản lý thành phụ'))],
+      ['policy','Quốc sách',sections.find(s=>s.matches('details')&&s.querySelector('summary')?.textContent.includes('Quốc sách'))],
+      ['queue','Hàng chờ',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Mệnh lệnh trong thành'))],
+      ['governor','Phủ quan',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Phủ quan'))],
+      ['production','Sản xuất',sections.find(s=>s.classList.contains('production-list'))]
+    ].filter(row=>row[2]);
+    const handled=new Set(known.map(row=>row[2]));
+    const unknown=sections.filter(s=>!handled.has(s));
+    if(known.length>1){
+      const tabs=node('div','native-city-tabs');tabs.role='tablist';tabs.setAttribute('aria-label','Quản thành');
+      const pages=node('div','native-city-pages');
+      const items=known.map(([key,label,section])=>{
+        const tab=node('button','native-deck-tab',label);tab.type='button';tab.role='tab';tab.id='native-city-tab-'+key;
+        const page=node('section','native-city-page');page.role='tabpanel';page.id='native-city-page-'+key;
+        tab.setAttribute('aria-controls',page.id);page.setAttribute('aria-labelledby',tab.id);
+        page.append(section);pages.append(page);tabs.append(tab);
+        if(section.matches('details'))section.open=true;
+        return {key,tab,page};
+      });
+      if(unknown.length){
+        const page=node('section','native-city-page');page.role='tabpanel';page.id='native-city-page-other';
+        const tab=node('button','native-deck-tab','Khác');tab.type='button';tab.role='tab';tab.id='native-city-tab-other';
+        tab.setAttribute('aria-controls',page.id);page.setAttribute('aria-labelledby',tab.id);page.append(...unknown);tabs.append(tab);pages.append(page);
+        items.push({key:'other',tab,page});
+      }
+      function select(key,focus=false){
+        const selected=items.find(item=>item.key===key)||items[0];nativeCityTab=selected.key;
+        for(const item of items){const active=item===selected;item.tab.setAttribute('aria-selected',String(active));item.tab.tabIndex=active?0:-1;item.page.hidden=!active;}
+        if(focus)selected.tab.focus();
+      }
+      for(const item of items)item.tab.addEventListener('click',()=>select(item.key));
+      tabs.addEventListener('keydown',event=>{
+        const index=items.findIndex(item=>item.tab===event.target);if(index<0)return;
+        const next=event.key==='Home'?0:event.key==='End'?items.length-1:event.key==='ArrowLeft'?(index+items.length-1)%items.length:event.key==='ArrowRight'?(index+1)%items.length:-1;
+        if(next<0)return;event.preventDefault();select(items[next].key,true);
+      });
+      content.replaceChildren(tabs,pages);select(nativeCityTab);
+    }
+  }
+  const directory=scene.querySelector('.art01-directory-body');
+  if(directory&&!directory.querySelector('.native-city-search')){
+    const sections=[...directory.querySelectorAll(':scope > section')],buttons=[...directory.querySelectorAll('[data-action="cityLocate"]')];
+    if(!buttons.length)return;
+    const form=node('div','native-city-search'),input=node('input','input');
+    input.type='search';input.placeholder='Tìm công trình';input.setAttribute('aria-label','Tìm công trình trong thành');
+    const count=node('small','native-search-count');count.role='status';
+    form.append(input,count);directory.prepend(form);
+    function filter(){
+      let total=0;
+      for(const button of buttons){button.hidden=!nativeMatches(input.value,button.textContent,button.dataset.building);if(!button.hidden)total++;}
+      for(const section of sections)section.hidden=![...section.querySelectorAll('[data-action="cityLocate"]')].some(button=>!button.hidden);
+      count.textContent=total+'/'+buttons.length+' công trình';
+    }
+    input.addEventListener('input',filter);filter();
+  }
+}
+
+function organizeNativeMarket(scene){
+  const search=scene.querySelector(':scope > .native-market-search');
+  const deck=scene.querySelector(':scope > .native-deck');
+  if(search&&deck){deck.classList.add('native-market-deck');deck.prepend(search);}
+}
+
 export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!nativePreview) return;
   const scene = document.querySelector('#scene');
@@ -344,6 +435,8 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!liveBattle) installDeck(scene,view);
   if (!liveBattle && view==='tech') organizeResearch(scene);
   if (!liveBattle) decorateR3(scene,view,troops);
+  if (!liveBattle && view==='city') organizeNativeCity(scene);
+  if (!liveBattle && view==='market') organizeNativeMarket(scene);
   for (const button of scene.querySelectorAll(
     '[data-live-hero-tab],[data-bag-tab],[data-event-tab],[data-bag-item],[data-army-tab],[data-bag-filter]'
   )) {

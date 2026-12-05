@@ -96,7 +96,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Native search forms and section navigation reuse existing real views.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "A04",
@@ -321,7 +324,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Native city production tab exposes existing real productionPerHour data.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "B07",
@@ -346,7 +352,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Native city governor/policy tabs retain existing economy actions.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "B08",
@@ -396,7 +405,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Native city satellite tab retains local economy and convoy forms.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "B10",
@@ -419,7 +431,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Native queue tab retains live data-queue-time nodes.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "B11",
@@ -442,7 +457,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Native policy tab retains national policy and specialization actions.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "B12",
@@ -491,7 +509,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Full owned roster name/ID/faction/assignment search before pagination.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "C02",
@@ -771,7 +792,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Recruit catalogue filters by ownership and current daily offers before pagination; original quote/action retained.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "C14",
@@ -825,7 +849,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Full owned inventory query before pagination.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "D02",
@@ -978,7 +1005,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Market filter matches gem recipe inputs/outputs and real combineGemD04 controls.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "D09",
@@ -1004,7 +1034,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Bag and market filters match artifact source IDs and existing quotes.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "D10",
@@ -1106,7 +1139,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Search across full owned, merchant, forge and equipped data; no new lock or bulk actions.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "D14",
@@ -1967,7 +2003,10 @@
       "art": "PENDING_USER_REVIEW",
       "userAccepted": false,
       "evidence": null,
-      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending.",
+      "r4Implementation": "Market full-catalogue query across Xu, earned items, artifacts and gem recipes.",
+      "r4Technical": "SOURCE_IMPLEMENTED_CI_PENDING",
+      "r4Art": "PENDING_USER_REVIEW"
     },
     {
       "id": "H04",
@@ -2041,5 +2080,25 @@
       "evidence": null,
       "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
     }
-  ]
+  ],
+  "r4": {
+    "baseline": "4357949ff071473a6105349320dac36bf717266e",
+    "status": "PARTIAL_RUNTIME_IMPLEMENTATION",
+    "updatedMockupIds": [
+      "A03",
+      "B06",
+      "B07",
+      "B09",
+      "B10",
+      "B11",
+      "C01",
+      "C13",
+      "D01",
+      "D08",
+      "D09",
+      "D13",
+      "H03"
+    ],
+    "note": "R4 updates real data search and city navigation; not equivalent to all locked layouts. Browser smoke includes a separate native preview path. No artwork acceptance or gameplay changes."
+  }
 }

@@ -532,6 +532,60 @@ try {
 
   }
 
+
+  // R4 exercises the opt-in preview against a new isolated real Save v4.
+  // Keep the canonical smoke path above intact; do not bypass its assertions.
+  if(!portraitOnly&&!landscapeOnly){
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+    const previewUrl=new URL(baseUrl);previewUrl.searchParams.set('ui','native');previewUrl.hash='';
+    await cdp('Page.navigate',{url:previewUrl.href});
+    await waitFor('document.readyState==="complete"&&document.body.classList.contains("native-ui")&&!!document.querySelector("form[data-form=new-game]")',30000);
+    await evaluate('(()=>{document.querySelector("#new-city-name").value="Nghiệm thu R4";document.querySelector("form[data-form=new-game]").requestSubmit();return true})()');
+    await waitFor('location.hash==="#city"&&!!document.querySelector(".city-management-drawer")');
+    await click('.city-management-drawer>summary');
+    await waitFor('document.querySelectorAll(".native-city-tabs [role=tab]").length>=6');
+    await click('#native-city-tab-queue');
+    check(await evaluate('!document.querySelector("#native-city-page-queue").hidden&&document.querySelector("#native-city-page-queue").textContent.includes("Mệnh lệnh trong thành")'));
+    await click('#native-city-tab-production');
+    check(await evaluate('!document.querySelector("#native-city-page-production").hidden&&document.querySelectorAll("#native-city-page-production .city-production").length>0'));
+    await shot('native-r4-city-production');
+    await click('.city-management-drawer>summary');
+    await click('.art01-camera-tools [data-action="cityDirectory"]');
+    check(await evaluate('(()=>{const input=document.querySelector(".native-city-search input");if(!input)return false;input.value="zzzz-not-a-building";input.dispatchEvent(new Event("input",{bubbles:true}));return [...document.querySelectorAll(".art01-directory-item")].every(x=>x.hidden)})()'));
+    check(await evaluate('(()=>{const input=document.querySelector(".native-city-search input");input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));return [...document.querySelectorAll(".art01-directory-item")].some(x=>!x.hidden)})()'));
+    await click('#primary-nav [data-view="heroes"]');
+    await waitFor('!!document.querySelector("form[data-form=native-hero-roster]")');
+    const searchForm=async (kind,value)=>{
+      const selector='form[data-form="'+kind+'"]';
+      check(await evaluate('(()=>{const form=document.querySelector('+JSON.stringify(selector)+');if(!form)return false;form.elements.query.value='+JSON.stringify(value)+';form.requestSubmit();return true})()'));
+    };
+    await searchForm('native-hero-roster','zzzz-no-hero');
+    await waitFor('document.querySelector(".hero-vacant")?.textContent.includes("Không có thần tiên phù hợp")');
+    await searchForm('native-hero-roster','');
+    await waitFor('document.querySelectorAll(".hero-roster-choice").length>0');
+    await shot('native-r4-heroes');
+    await click('[data-open-hero-support]');
+    await waitFor('!!document.querySelector("#native-recruit-status")');
+    check(await evaluate('(()=>{document.querySelector("#native-recruit-status").value="owned";document.querySelector("[data-hero-recruit-search]").click();return true})()'));
+    await waitFor('document.querySelector("#native-recruit-status")?.value==="owned"');
+    await shot('native-r4-recruit');
+    await click('#primary-nav [data-view="inventory"]');
+    await waitFor('!!document.querySelector("form[data-form=native-bag-search]")');
+    await searchForm('native-bag-search','zzzz-no-item');
+    await waitFor('document.querySelectorAll("[data-bag-item]").length===0');
+    await searchForm('native-bag-search','');
+    await waitFor('document.querySelectorAll("[data-bag-item]").length>0');
+    await shot('native-r4-inventory');
+    await click('#primary-nav [data-view="market"]');
+    await waitFor('!!document.querySelector(".native-market-deck form[data-form=native-market-search]")');
+    await searchForm('native-market-search','zzzz-no-offer');
+    await waitFor('document.querySelectorAll("[data-action=buyXu],[data-action=buyEarnedItem],[data-action=combineGemD04],[data-action=buyArtifact]").length===0');
+    await searchForm('native-market-search','');
+    await waitFor('document.querySelectorAll("[data-action=buyXu],[data-action=buyEarnedItem],[data-action=combineGemD04],[data-action=buyArtifact]").length>0');
+    await shot('native-r4-market');
+    console.log('PASS Native R4 isolated city tabs, full-catalogue hero/item/market filters and real recruit state.');
+  }
+
   if(errors.length)throw new Error('Browser console/runtime errors: '+errors.join(' | '));
   if(new URL(baseUrl).pathname.endsWith('/offline.html'))check(externalRequests.size===0);
   if(new URL(baseUrl).pathname.endsWith('/offline.html'))console.log('PASS single-file page made no cross-origin HTTP requests.');
