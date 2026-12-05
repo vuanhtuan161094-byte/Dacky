@@ -93,7 +93,7 @@ try {
   const singleFileRequestStart=requests.length;
   if(!fileOnly)await call('Page.navigate',{url:singleFileUrl});
   if(singleFileUrl.startsWith('http:'))await until('document.readyState==="complete"&&document.querySelector("#scene")?.innerText.includes("Khai mở cơ đồ")',30000);
-  else await pause(1200);
+  else {try{await until('document.readyState==="complete"&&document.querySelector("#scene")?.innerText.includes("Khai mở cơ đồ")',30000);}catch{/* Preserve the existing file URL diagnostic below. */}}
   const filePage=await value('({url:location.href,title:document.title,ready:document.readyState,scene:!!document.querySelector("#scene"),sceneText:document.querySelector("#scene")?.innerText.slice(0,220),bodyText:document.body?.innerText.slice(0,500)})');
   console.log('Offline HTML diagnostic:',JSON.stringify(filePage));
   if(errors.length)console.log('Offline HTML browser errors:',errors.slice(0,8).join(' | '));

@@ -6,3 +6,9 @@ Baseline 14a595d5bbab698ac7f6687e16348aaabc89630d. No combat engine, catalog, pr
 - Canonical and native roster expose recorded HP/MP where maxima exist. Portrait cues use actual events.
 - New focused event tests; full CI and real screenshots pending.
 - HOLD: HERO STATIC FINAL ZIP/HTML absent from supplied files and repository. Do not reconstruct approved WebP or remap hero identities. B08 full scenario acceptance, full B01–B10 coverage and final offline release remain pending. No ImageGen, no gameplay changes, no main merge.
+
+## Follow-up to f3ef7468
+- Exact HEAD CI: 312/312 regression; five of seven workflows green. Integration failed at obsolete critical-impact fixture; canonical publish failed because public HTML was 105390839 bytes. Public candidate itself built and launched successfully.
+- Fix the fixture to require an ordinary recorded strike effect and zero fabricated criticals. Add event identity to the presentation element. HP-only recorded damage drives Canvas attack/hit motion as well.
+- Losslessly gzip the JS/catalog payload with build-time exact byte round-trip check; browser uses native DecompressionStream with no external fetch. CSS and existing image lookup retained. Enforce public file size limit at build. Add new presentation dependencies to service-worker shell; adjust file smoke wait for compressed startup.
+- Full new CI, browser screenshots, actual size and public deployment remain pending. HERO STATIC FINAL original package still absent; no new art, no gameplay change.

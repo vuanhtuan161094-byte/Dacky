@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -117,7 +118,33 @@ const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},look
 html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
 html = html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>\n${css}\n</style>`);
-html = html.replace('<script type="module" src="./src/main.js"></script>',()=>`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>\n<script>\n${bundle}\n</script>`);
+// Lossless compression of the very large generated JS/catalog bundle.
+// Assets and game data are unchanged. Chromium decodes locally; no fetch or CDN.
+const sourceBytes=Buffer.from(bundle,'utf8'),packed=gzipSync(sourceBytes,{level:9});
+if(!gunzipSync(packed).equals(sourceBytes))throw Error('Offline bundle round-trip mismatch');
+const chunks=[];for(let i=0;i<packed.length;i+=192*1024)chunks.push(packed.subarray(i,i+192*1024).toString('base64'));
+const boot=`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>
+<script>
+(async()=>{
+ const root=document.documentElement;root.dataset.offlineBoot='loading';
+ try{
+  const chunks=${JSON.stringify(chunks)};
+  const compressed=new Blob(chunks.map(encoded=>Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))));
+  const decoded=await new Response(compressed.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const script=document.createElement('script');script.textContent=decoded;
+  document.body.appendChild(script);script.remove();root.dataset.offlineBoot='loaded';
+ }catch(error){
+  root.dataset.offlineBoot='failed';
+  const scene=document.getElementById('scene');if(scene)scene.textContent='Không thể mở dữ liệu offline. Vui lòng sử dụng Chrome hoặc Edge phiên bản mới.';
+  console.error('Offline boot failed',error);
+ }
+})();
+</script>`;
+html = html.replace('<script type="module" src="./src/main.js"></script>',()=>boot);
+console.log('Offline JS gzip: '+sourceBytes.length+' -> '+packed.length+' bytes; exact round-trip verified.');
+const offlineSize=Buffer.byteLength(html,'utf8');
+console.log('Offline HTML: '+offlineSize+' bytes.');
+if(process.env.DACKY_SOURCE_V3_INTERNAL!=='1'&&offlineSize>=100*1024*1024)throw Error('Public offline HTML exceeds GitHub file limit');
 await writeFile(path.join(dist,'offline.html'),html);
 if(process.env.DACKY_COMBAT_PREVIEW==='1')await writeFile(path.join(dist,'combat-product.html'),html.replace('<head>','<head><script>globalThis.__DACKY_COMBAT_PREVIEW__=true;</script>'));
 console.log(`Web assets copied to ${dist}`);

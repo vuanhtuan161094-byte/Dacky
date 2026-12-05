@@ -64,7 +64,7 @@ function paint(canvas,ctx,model,images,scene,elapsed){
  const t=elapsed*speed,active=model.effects&&model.active;
  // Feet and shadows share the same projected coordinates. Paint back to front.
  for(const u of units){
-  const {s,side,key}=u,dir=side===0?1:-1,attacks=model.losses[1-side]>0,hit=model.losses[side]>0;
+  const {s,side,key}=u,dir=side===0?1:-1,attacks=model.losses[1-side]>0||(model.hpDamage?.[1-side]??0)>0,hit=model.losses[side]>0||(model.hpDamage?.[side]??0)>0;
   const front=u.front&&u.line===0;
   let frame=s.idle,move=0,flash=false;
   if(active&&(attacks||hit)){
