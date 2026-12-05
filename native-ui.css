@@ -573,3 +573,59 @@ body.native-ui .b16-barracks .native-rank-legend{font-size:10px;line-height:1.2;
 .native-ui .native-save-notice{padding:6px 8px;margin:5px 0}
 .native-ui:is(.reduce-motion,.effects-off) .battle-result-ribbon::after{animation:none!important;display:none}
 @media(prefers-reduced-motion:reduce){.native-ui .battle-result-ribbon::after{animation:none!important;display:none}}
+
+
+/* Final acceptance: preserve the existing assets and mechanics. Bring the opt-in
+   native chrome closer to the U16 indigo / jade design family. */
+body.native-ui,body.native-ui.p4-paper-mode{
+  --dk-panel:linear-gradient(145deg,#29364b,#192336);
+  --dk-inset:linear-gradient(125deg,#26344a,#131e31);
+  --dk-bronze:#8999b8;--dk-rule:#586781;--dk-title:#f5dfa7;
+  --dk-text:#ebe8e0;--dk-muted:#bcc8da;
+  --hp-panel:linear-gradient(145deg,#26344b,#182236);
+  --hp-line:#7484a5;--hp-gold:#f5dfa7;
+  --native-edge:#8393b0a0;--native-paper:#eae9e9;
+  --native-action:#56528d;--native-panel:#202d43;
+}
+body.native-ui.hud-ready .app-frame > :is(.topbar,.status-row,.game-dock){
+  background:linear-gradient(110deg,#263751,#182235 60%,#283448);
+  border-color:#8594b1;
+}
+body.native-ui.hud-ready #primary-nav .nav-item{
+  background:linear-gradient(#2a3852,#1a2437);border-color:#6b7893;color:#e9e9ec;
+}
+body.native-ui.hud-ready #primary-nav .nav-item[aria-current="page"]{
+  background:linear-gradient(#8279bd,#534c86 58%,#303750);
+  border-color:#e5c98e;box-shadow:inset 0 -2px #e5c98e,0 0 9px #8f88d344;
+}
+body.native-ui .native-deck{background:#192539;border-color:#7284a0}
+body.native-ui :is(.native-deck-tabs,.native-city-tabs,.native-search-form,.native-r3-toolbar){background:linear-gradient(120deg,#2e3c56,#202c42);border-color:#7182a1}
+body.native-ui .native-deck-tab{background:#283750;color:#e4e9f3;border-color:#677b9b}
+body.native-ui .native-deck-tab[aria-selected=true]{background:linear-gradient(#706aa6,#484575);border-color:#d2b982;color:#fff1d2;box-shadow:inset 0 -2px #d2b982}
+body.native-ui .native-deck-page > .panel > .panel-title{background:linear-gradient(100deg,#354564,#22304a);border-color:#788baa;color:#f6e6bf}
+body.native-ui.p4-paper-mode .hero-premium-view .hero-dossier>.hero-card-info,
+body.native-ui.p4-paper-mode .hero-premium-view .hero-roster-panel{
+  background:linear-gradient(145deg,#2b3a54,#182439);border-color:#8193ad;box-shadow:inset 0 0 0 2px #1d293e;
+}
+body.native-ui.p4-paper-mode .hero-premium-view .hero-roster-panel>header{background:#354460;border-color:#7284a0;color:#f4e4c3}
+body.native-ui .b16-barracks .b9-inspect{background:linear-gradient(125deg,#2e4058,#19283d);border-color:#8494ad}
+body.native-ui .b16-barracks .b9-stats span{min-width:0;flex-wrap:wrap;column-gap:3px;row-gap:0}
+body.native-ui .b16-barracks .b9-stats b{overflow-wrap:anywhere;min-width:0}
+body.native-ui .b16-barracks .b9-unit-head small,body.native-ui .b16-barracks .b9-unit-head span{color:#c6d2e4}
+body.native-ui .native-military-transit{padding:5px 6px;background:#202e44;border:1px solid #6b7e9d;font-size:11px;color:#e7e9ef;overflow:auto}
+body.native-ui .native-military-transit summary{cursor:pointer;color:#f1d79d;font-weight:600}
+body.native-ui .native-military-transit-body{display:grid;gap:4px;margin-top:4px}
+body.native-ui .native-military-transit-body>div{display:flex;flex-wrap:wrap;gap:5px;align-items:baseline;padding:3px;border-bottom:1px solid #65758a55}
+body.native-ui .native-military-transit-body>div small{margin-left:auto}
+body.native-ui :is(.native-stat-dossier,.native-specialty-panel,.native-growth-path,.native-set-ledger,.native-skill-preview){background:linear-gradient(135deg,#2c3c54,#192539);border-color:#8290ac}
+body.native-ui .native-fact{border-bottom-color:#7c8ba74d}
+body.native-ui .native-fact small{color:#c6d0e1}
+body.native-ui :is(.native-growth-card,.native-forge-actions>article){background:linear-gradient(145deg,#26374c,#1a283b)}
+body.native-ui .native-forge-workshop{background:#22314a!important}
+body.native-ui .native-modal{background:linear-gradient(145deg,#344360,#1c2940);border-color:#a5b0cd}
+@media (min-width:1024px) and (max-height:760px){
+  body.native-ui.p4-paper-mode .hero-premium-view .hero-dossier>.hero-card-info{padding:7px;gap:5px}
+  body.native-ui .native-growth-card{gap:3px;padding:5px}
+  body.native-ui .native-deck-pages{padding:5px}
+  body.native-ui .native-final-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
