@@ -612,6 +612,38 @@ try {
     if(saveTab)await click('#'+saveTab);
     await shot('native-r5-save');
     console.log('PASS Native R5 army search with no-match guard, all 624 mountain choices, territory filter and isolated save notice.');
+    await click('#primary-nav [data-view="heroes"]');
+    if(await evaluate('!!document.querySelector(".hero-support-drawer > summary")'))await click('.hero-support-drawer > summary');
+    await click('[data-live-hero-tab="stats"]');
+    await waitFor('!!document.querySelector(".native-stat-dossier")');
+    check(await evaluate('document.querySelectorAll(".native-final-stats .native-fact").length>=5&&document.querySelectorAll(".native-stat-dossier progress").length>=1'));
+    await shot('native-r6-hero-stats');
+    await click('[data-live-hero-tab="growth"]');
+    await waitFor('!document.querySelector("[data-live-hero-panel=growth]").hidden&&document.querySelectorAll(".native-growth-card").length===4');
+    check(await evaluate('["ascendHero","deifyHero","rebirthHero","trainDivine"].every(action=>document.querySelectorAll(".native-growth-grid [data-action="+action+"]").length===1)'));
+    await shot('native-r6-growth');
+    await click('[data-live-hero-tab="artifacts"]');
+    await waitFor('!document.querySelector("[data-live-hero-panel=artifacts]").hidden&&document.querySelectorAll("[data-live-hero-panel=artifacts] .v4-artifact-dock article").length===4');
+    await shot('native-r6-artifacts');
+    await click('[data-live-hero-tab="specialty"]');
+    await waitFor('!document.querySelector("[data-live-hero-panel=specialty]").hidden&&!!document.querySelector(".native-specialty-panel")');
+    await shot('native-r6-specialty');
+    await click('[data-live-hero-tab="skills"]');
+    await waitFor('!document.querySelector("[data-live-hero-panel=skills]").hidden&&!!document.querySelector(".native-skill-preview")');
+    if(await evaluate('!!document.querySelector("[data-native-skill-preview]")')){
+      await click('[data-native-skill-preview]');
+      await waitFor('document.querySelector(".native-skill-preview [role=status]").textContent.includes("xem thử")||document.querySelector(".native-skill-preview [role=status]").textContent.includes("xem xong")');
+    }
+    await shot('native-r6-skill-preview');
+    await click('#primary-nav [data-view="pve"]');
+    await waitFor('document.querySelectorAll(".pve-challenge-selector .native-meter progress").length===2');
+    const pveTab=await evaluate('document.querySelector(".pve-challenge-selector")?.closest("[role=tabpanel]")?.getAttribute("aria-labelledby")||""');
+    if(pveTab)await click('#'+pveTab);
+    await shot('native-r6-pve');
+    await click('#primary-nav [data-view="quests"]');
+    await waitFor('document.querySelectorAll(".native-quest-objectives .native-meter").length>0');
+    await shot('native-r6-quests');
+    console.log('PASS Native R6 real hero stats, growth actions, artifact slots, specialty, skill preview and progression meters.');
 
   }
 
