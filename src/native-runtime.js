@@ -246,12 +246,104 @@ function installDeck(scene, view) {
   }
 }
 
-export function decorateNativeScreen(view, liveBattle) {
+// R3: local presentation state only; never change a report, quest, troop or save.
+const r3ReportState={query:'',outcome:'all',page:0};
+const r3QuestState={query:'',claimable:false};
+const r3Normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u0111/g,'d').trim();
+
+function r3Toolbar(label){
+  const toolbar=node('div','native-r3-toolbar');
+  toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label',label);
+  return toolbar;
+}
+function r3Search(label,value){
+  const input=node('input','input native-r3-search');input.type='search';
+  input.setAttribute('aria-label',label);input.placeholder=label;input.value=value;return input;
+}
+function r3Status(){const status=node('small','native-r3-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');return status;}
+function r3PageButton(label){const button=node('button','button ghost small',label);button.type='button';return button;}
+
+function organizeR3Reports(scene){
+  const list=scene.querySelector('.report-list');if(!list||list.previousElementSibling?.classList.contains('native-r3-report-tools'))return;
+  const cards=[...list.querySelectorAll(':scope > .report-card')];if(!cards.length)return;
+  const toolbar=r3Toolbar('Loc chien bao');toolbar.classList.add('native-r3-report-tools');
+  const search=r3Search('T\u00ecm chi\u1ebfn b\u00e1o',r3ReportState.query);
+  const outcome=node('select','input native-r3-select');outcome.setAttribute('aria-label','K\u1ebft qu\u1ea3 chi\u1ebfn \u0111\u1ea5u');
+  for(const [value,label] of [['all','M\u1ecdi k\u1ebft qu\u1ea3'],['win','\u0110\u1ea1i th\u1eafng'],['loss','R\u00fat lui']]){const opt=node('option','',label);opt.value=value;outcome.append(opt);}
+  outcome.value=r3ReportState.outcome;
+  const prev=r3PageButton('Trang tr\u01b0\u1edbc'),next=r3PageButton('Trang sau'),status=r3Status();
+  toolbar.setAttribute('aria-label','L\u1ecdc chi\u1ebfn b\u00e1o');toolbar.append(search,outcome,prev,next,status);list.before(toolbar);
+  const empty=node('div','empty-state native-r3-empty','Kh\u00f4ng c\u00f3 chi\u1ebfn b\u00e1o ph\u00f9 h\u1ee3p b\u1ed9 l\u1ecdc.');list.after(empty);
+  const pageSize=4;
+  const rows=cards.map(card=>({card,text:r3Normalize(card.textContent),outcome:card.querySelector('.report-result.win')?'win':card.querySelector('.report-result.loss')?'loss':'unknown'}));
+  function render(){
+    const matched=rows.filter(row=>(r3ReportState.outcome==='all'||row.outcome===r3ReportState.outcome)&&row.text.includes(r3Normalize(r3ReportState.query)));
+    const pages=Math.max(1,Math.ceil(matched.length/pageSize));r3ReportState.page=Math.max(0,Math.min(r3ReportState.page,pages-1));
+    const visible=new Set(matched.slice(r3ReportState.page*pageSize,(r3ReportState.page+1)*pageSize).map(row=>row.card));
+    for(const card of cards)card.hidden=!visible.has(card);
+    empty.hidden=matched.length>0;prev.disabled=r3ReportState.page===0;next.disabled=r3ReportState.page+1>=pages;
+    status.textContent=`${matched.length}/${cards.length} chi\u1ebfn b\u00e1o \u00b7 ${r3ReportState.page+1}/${pages}`;
+  }
+  search.addEventListener('input',()=>{r3ReportState.query=search.value;r3ReportState.page=0;render();});
+  outcome.addEventListener('change',()=>{r3ReportState.outcome=outcome.value;r3ReportState.page=0;render();});
+  prev.addEventListener('click',()=>{r3ReportState.page--;render();});next.addEventListener('click',()=>{r3ReportState.page++;render();});render();
+}
+
+function organizeR3Quests(scene){
+  const section=[...scene.querySelectorAll('.panel')].find(panel=>panel.querySelector(':scope > .panel-title')?.textContent.includes('Ch\u00ednh tuy\u1ebfn D07'));
+  const body=section?.querySelector(':scope > .panel-body');if(!body||body.querySelector('.native-r3-quest-tools'))return;
+  const groups=[...body.querySelectorAll(':scope > details')],cards=groups.flatMap(group=>[...group.querySelectorAll('.quest-card')]);if(!cards.length)return;
+  const toolbar=r3Toolbar('L\u1ecdc nhi\u1ec7m v\u1ee5');toolbar.classList.add('native-r3-quest-tools');
+  const search=r3Search('T\u00ecm nhi\u1ec7m v\u1ee5',r3QuestState.query),label=node('label','native-r3-toggle'),checkbox=node('input');checkbox.type='checkbox';checkbox.checked=r3QuestState.claimable;label.append(checkbox,node('span','','C\u00f3 th\u1ec3 nh\u1eadn'));
+  const status=r3Status();toolbar.append(search,label,status);body.prepend(toolbar);
+  const empty=node('div','empty-state native-r3-empty','Kh\u00f4ng c\u00f3 nhi\u1ec7m v\u1ee5 ph\u00f9 h\u1ee3p b\u1ed9 l\u1ecdc.');body.append(empty);
+  let savedOpen=null;
+  function render(){
+    const query=r3Normalize(r3QuestState.query),filtering=Boolean(query||r3QuestState.claimable);
+    if(filtering&&!savedOpen)savedOpen=groups.map(group=>group.open);
+    let count=0;
+    for(const card of cards){const action=card.querySelector('[data-action="claimD07Task"],[data-action="claimD07Cycle"]');const visible=r3Normalize(card.textContent).includes(query)&&(!r3QuestState.claimable||Boolean(action&&!action.disabled));card.hidden=!visible;if(visible)count++;}
+    for(const [i,group] of groups.entries()){
+      const visible=[...group.querySelectorAll('.quest-card')].some(card=>!card.hidden);group.hidden=!visible;
+      if(filtering&&visible)group.open=true;else if(!filtering&&savedOpen)group.open=savedOpen[i];
+    }
+    if(!filtering)savedOpen=null;empty.hidden=count>0;status.textContent=`${count}/${cards.length} nhi\u1ec7m v\u1ee5`;
+  }
+  search.addEventListener('input',()=>{r3QuestState.query=search.value;render();});checkbox.addEventListener('change',()=>{r3QuestState.claimable=checkbox.checked;render();});render();
+}
+
+// Comparative display only, based on the exact mobile-source roster and actual numeric fields.
+// Shared rank for ties: SSS = rank 1, SS = rank 2-3, S = rank 4-5. No changes to combat.
+function r3TroopRank(troop,roster,key){
+  if(!troop?.mobileSourceId||troop[key]==null||!Number.isFinite(Number(troop[key])))return null;
+  const peers=roster.filter(row=>row.mobileSourceId&&row[key]!=null&&Number.isFinite(Number(row[key])));
+  if(peers.length<5||!peers.some(row=>row.id===troop.id))return null;
+  const rank=1+peers.filter(row=>Number(row[key])>Number(troop[key])).length;
+  return {rank,total:peers.length,grade:rank===1?'SSS':rank<=3?'SS':rank<=5?'S':null};
+}
+function decorateR3Troops(scene,troops){
+  const id=scene.querySelector('.b14-detail-art[data-army-troop]')?.dataset.armyTroop;
+  const troop=troops.find(row=>row.id===id),stats=scene.querySelector('.b9-stats');if(!troop||!stats||stats.dataset.nativeRanked)return;
+  const keys=new Map([['C\u00f4ng','attack'],['Th\u1ee7','defense'],['T\u1ea7m','range'],['T\u1ed1c','speed'],['Sinh l\u1ef1c','mobileLife']]);
+  let count=0;
+  for(const entry of stats.children){const key=keys.get(entry.firstChild?.textContent.trim());if(!key)continue;const result=r3TroopRank(troop,troops,key);if(!result?.grade)continue;
+    const badge=node('small','native-stat-grade',result.grade);badge.dataset.grade=result.grade;badge.title=`H\u1ea1ng ${result.rank}/${result.total} trong danh m\u1ee5c Mobile c\u00f3 ch\u1ec9 s\u1ed1 n\u00e0y`;badge.setAttribute('aria-label',badge.title);entry.append(badge);count++;
+  }
+  stats.dataset.nativeRanked='true';if(count){const legend=node('p','native-rank-legend','Th\u1ebf m\u1ea1nh t\u01b0\u01a1ng \u0111\u1ed1i trong danh m\u1ee5c Mobile: SSS h\u1ea1ng 1, SS h\u1ea1ng 2\u20133, S h\u1ea1ng 4\u20135. Kh\u00f4ng ph\u1ea3i ph\u1ea9m ch\u1ea5t hay buff.');stats.after(legend);}
+}
+function decorateR3(scene,view,troops=[]){
+  if(view==='reports')organizeR3Reports(scene);
+  if(view==='quests')organizeR3Quests(scene);
+  if(view==='army')decorateR3Troops(scene,troops);
+}
+
+export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!nativePreview) return;
   const scene = document.querySelector('#scene');
   scene.dataset.nativeView = liveBattle ? 'battle' : view;
   if (!liveBattle) installDeck(scene,view);
   if (!liveBattle && view==='tech') organizeResearch(scene);
+  if (!liveBattle) decorateR3(scene,view,troops);
   for (const button of scene.querySelectorAll(
     '[data-live-hero-tab],[data-bag-tab],[data-event-tab],[data-bag-item],[data-army-tab],[data-bag-filter]'
   )) {

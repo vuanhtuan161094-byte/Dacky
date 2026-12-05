@@ -303,3 +303,18 @@ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native
 @media(prefers-reduced-motion:reduce) {
   .native-ui :is(.native-modal,.native-deck-tab,.button,.nav-item,.battle-result-ribbon) { animation:none!important; transition:none; }
 }
+
+/* Native R3: presentation-only filters and source-backed troop strength. */
+.native-ui .native-r3-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;margin:0 0 10px;background:#263b37;border:1px solid #a99262;border-radius:5px;color:#f2e4c5;position:sticky;top:0;z-index:2;}
+.native-ui .native-r3-toolbar .native-r3-search{flex:1 1 180px;min-width:0;max-width:420px;}
+.native-ui .native-r3-toolbar .native-r3-select{flex:0 1 155px;min-width:100px;}
+.native-ui .native-r3-toolbar .button{flex:0 0 auto;margin:0;white-space:nowrap;}
+.native-ui .native-r3-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;}
+.native-ui .native-r3-toggle input{accent-color:#c6a86c;}
+.native-ui .native-r3-status{margin-left:auto;color:#f4ddaa;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.native-ui :is(.report-card,.quest-card,.native-r3-empty)[hidden],.native-ui .native-deck-page details[hidden]{display:none!important;}
+.native-ui .native-r3-empty{padding:18px;text-align:center;color:inherit;}
+.native-ui .b9-stats .native-stat-grade{display:inline-block;margin-left:5px;padding:1px 5px;border:1px solid #d8aa75;border-radius:3px;color:#fff4d8;background:#8b4b2f;font:700 11px/1.4 var(--native-copy);letter-spacing:.04em;vertical-align:middle;}
+.native-ui .b9-stats .native-stat-grade[data-grade="SSS"]{color:#fff5df;background:#a32832;border-color:#f0ad8d;text-shadow:0 1px #5a1820;}
+.native-ui .b9-stats .native-stat-grade[data-grade="SS"]{background:#a66a2c;border-color:#f1c985;}
+.native-ui .native-rank-legend{font:11px/1.4 var(--native-copy);color:inherit;margin:5px 0 0;opacity:.9;}
