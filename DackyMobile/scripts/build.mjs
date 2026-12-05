@@ -105,16 +105,19 @@ css=css.replace(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g,(_,url)=>{
   if(!offlineCssImages.has(value))offlineCssImages.set(value,`--dacky-offline-image-${offlineCssImages.size}`);
   return `var(${offlineCssImages.get(value)})`;
 });
-const offlineImageProperties=[...offlineCssImages].map(([value,name])=>`${name}:url('${value}');`).join('\n');
-css+=`\n:root {\n${offlineImageProperties}\n}\n`;
+// Reuse the existing binary table for CSS-only and shared images as well.
+// Keep all original URLs available; only the storage representation changes.
+for(const [assetPath,url] of cssAssets)if(url)sourceAssetUrls.set(assetPath,url);
 const assetData=[],assetDataIndex=new Map(),assetIndexes={};
 for(const [assetPath,url] of sourceAssetUrls){let index=assetDataIndex.get(url);if(index===undefined){index=assetData.length;assetData.push(url);assetDataIndex.set(url,index);}assetIndexes[assetPath]=index;}
-const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData});
-const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];return lookup})()`;
+const cssImageIndexes=[...offlineCssImages].map(([url,name])=>[name,url?assetDataIndex.get(url):null]);
+if(cssImageIndexes.some(([,index])=>index===undefined))throw Error('Offline CSS asset index missing');
+const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData,css:cssImageIndexes});
+const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];for(const [name,index] of table.css)document.documentElement.style.setProperty(name,"url('"+(index===null?'':table.data[index])+"')");return lookup})()`;
 html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
-html = html.replace('<link rel="stylesheet" href="./styles.css">',`<style>\n${css}\n</style>`);
-html = html.replace('<script type="module" src="./src/main.js"></script>',`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>\n<script>\n${bundle}\n</script>`);
+html = html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>\n${css}\n</style>`);
+html = html.replace('<script type="module" src="./src/main.js"></script>',()=>`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>\n<script>\n${bundle}\n</script>`);
 await writeFile(path.join(dist,'offline.html'),html);
 if(process.env.DACKY_COMBAT_PREVIEW==='1')await writeFile(path.join(dist,'combat-product.html'),html.replace('<head>','<head><script>globalThis.__DACKY_COMBAT_PREVIEW__=true;</script>'));
 console.log(`Web assets copied to ${dist}`);

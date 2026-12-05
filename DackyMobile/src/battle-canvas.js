@@ -45,7 +45,7 @@ function layout(model,w,h){
     const rows=Math.min(3,company.length-col*3),d=row-(rows-1)/2;
     const y=cy+d*stepY+col*3;
     const x=center+direction*(front+col*stepX+Math.abs(d)*5+(row%2)*9+noise(key)*2);
-    const height=s.role==='cavalry'?86:s.role==='siege'?83:69;
+    const height=s.role==='cavalry'?98:s.role==='siege'?91:80;
     const z=clamp((y-top)/fieldHeight,0,1);
     units.push({side,s,x:clamp(x,45,W-45),y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.90+z*.14),front:col===0,line:rear?1:0,key,company:group});
    }
@@ -61,16 +61,16 @@ function paint(canvas,ctx,model,images,scene,elapsed){
  const {scale,W,H,units,labels}=scene.value;
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
  const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
- const t=elapsed*speed,active=model.effects&&model.active,advance=active?Math.min(1,t/420):1;
+ const t=elapsed*speed,active=model.effects&&model.active;
  // Feet and shadows share the same projected coordinates. Paint back to front.
  for(const u of units){
   const {s,side,key}=u,dir=side===0?1:-1,attacks=model.losses[1-side]>0,hit=model.losses[side]>0;
   const front=u.front&&u.line===0;
   let frame=s.idle,move=0,flash=false;
   if(active&&(attacks||hit)){
-   if(t<420&&u.line===0){frame=s.run;move=dir*(-(front?31:17)*(1-advance));}
-   else if(t<1270&&attacks&&(front||u.line===1)){frame=s.attack;move=front?dir*22*Math.sin(clamp((t-420)/850,0,1)*Math.PI):0;}
-   if(hit&&t>=780&&t<980&&front&&key%3===0){frame=s.hit;flash=true;move=-dir*5;}
+   if(attacks&&t<420&&u.line===0){frame=s.run;move=dir*(front?15:7)*clamp(t/420,0,1);}
+   else if(attacks&&t<1270&&(front||u.line===1)){frame=s.attack;move=front?dir*(15*(1-clamp((t-420)/850,0,1))+22*Math.sin(clamp((t-420)/850,0,1)*Math.PI)):0;}
+   if(hit&&t>=780&&t<1100&&front&&key%3===0){frame=s.hit;flash=t<980;move=-dir*9*Math.sin(clamp((t-780)/320,0,1)*Math.PI);}
   }
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
@@ -106,7 +106,8 @@ export function battleCanvasMarkup(model,assetUrl){
     if(!canvas.isConnected)return;
     const w=canvas.clientWidth,h=canvas.clientHeight,resized=w!==lastW||h!==lastH;
     if(resized){scene.value=null;lastW=w;lastH=h;}
-    if(resized||canvas.dataset.ready!=='1'||(model.effects&&now-previous>=32)){
+    if(!w||!h){requestAnimationFrame(tick);return;}
+    if(resized||canvas.dataset.ready!=='1'||(model.effects&&now-previous>=(model.active?32:100))){
      previous=now;const drawn=paint(canvas,ctx,model,images,scene,model.effects?now-start:0);
      if(w&&h){canvas.dataset.drawn=String(drawn);canvas.dataset.ready='1';}
     }

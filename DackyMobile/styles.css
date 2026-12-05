@@ -3071,3 +3071,18 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
  .r3-inventory .r3-bag-tile,.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card{transition:border-color .15s ease,box-shadow .15s ease;}
  .r3-inventory .r3-bag-tile:hover,.p4-paper-mode .hero-premium-view .hero-recruit-grid>.hero-recruit-card:hover{border-color:#e2c083;box-shadow:0 0 0 1px #e2c08355;}
 }
+
+
+/* F01/F02: recorded combat feedback, shared by manual play and replay. */
+.r10-canvas-field .native-battle-vitals{display:grid;gap:3px;margin:3px 0;color:#f0e8d3}
+.r10-canvas-field .native-battle-vitals progress{height:5px;width:100%;accent-color:#93bba4}
+.r10-canvas-field .fidelity-hero-portrait{position:relative;isolation:isolate}
+.r10-canvas-field:not(.fidelity-static) .fidelity-roster[data-cast="1"] .fidelity-hero-portrait{animation:f02-cast-glow 900ms ease-out 1}
+.r10-canvas-field:not(.fidelity-static) .fidelity-roster[data-hit="1"] .fidelity-hero-portrait img{animation:f02-hit-flash 360ms ease-out 1}
+.r10-canvas-field:not(.fidelity-static) .fidelity-roster[data-switch="1"] .fidelity-hero-portrait{animation:f02-enter 650ms ease-out 1}
+.r10-canvas-field .r3-damage{max-width:38%;white-space:normal;text-align:center;pointer-events:none;font-size:clamp(11px,1.25vw,16px)}
+.r10-canvas-field .r3-damage[data-recovery="1"]{color:#b9f5ba}
+@keyframes f02-cast-glow{0%{box-shadow:0 0 0 transparent}35%{box-shadow:0 0 18px 3px #8ddacb}100%{box-shadow:0 0 0 transparent}}
+@keyframes f02-hit-flash{0%,100%{filter:none}35%{filter:brightness(1.65) saturate(.5)}}
+@keyframes f02-enter{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.r10-canvas-field .fidelity-hero-portrait,.r10-canvas-field .fidelity-hero-portrait img{animation:none!important}}
