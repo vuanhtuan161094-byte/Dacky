@@ -1,0 +1,41 @@
+name: Dacky native visual acceptance
+on:
+  push:
+    branches: [integration/dacky-total-finalization]
+    paths:
+      - 'DackyMobile/native-ui.css'
+      - 'DackyMobile/src/ui.js'
+      - 'DackyMobile/src/native-runtime.js'
+      - 'DackyMobile/qa/native-visual-acceptance.mjs'
+      - '.github/workflows/dacky-native-visual-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm run build
+      - name: Capture exact native runtime at 1280x720
+        shell: bash
+        run: |
+          npm run serve > /tmp/dacky-native-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node qa/native-visual-acceptance.mjs
+      - name: Upload native screenshots and ID evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-native-visual-acceptance-${{ github.sha }}
+          path: |
+            DackyMobile/qa/native-visual-acceptance
+            /tmp/dacky-native-http.log
+          if-no-files-found: warn

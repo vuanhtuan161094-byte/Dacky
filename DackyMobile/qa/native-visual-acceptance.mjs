@@ -1,0 +1,218 @@
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, mkdir, writeFile, rm } from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+
+const baseUrl = process.env.DACKY_REVIEW_URL || 'http://127.0.0.1:4173/';
+const baseOrigin = new URL(baseUrl).origin;
+const landscapeOnly = process.env.DACKY_LANDSCAPE_ONLY === '1';
+const portraitOnly = process.env.DACKY_PORTRAIT_ONLY === '1';
+const desktopOnly=process.env.DACKY_DESKTOP_ONLY==='1';
+const outDir = path.resolve(process.env.DACKY_SCREENSHOT_DIR || 'qa/native-visual-acceptance');
+const recordGameplay = process.env.DACKY_RECORD_GAMEPLAY === '1';
+const videoFps = Math.min(15,Math.max(4,Number(process.env.DACKY_VIDEO_FPS)||8));
+const videoPath = path.resolve(process.env.DACKY_VIDEO_PATH || 'qa/one-game/gameplay-visual-remake.mp4');
+const chromiumPath = process.env.DACKY_CHROMIUM_PATH || ['/usr/bin/chromium','/usr/bin/google-chrome'].find(existsSync) || 'chromium';
+const ffmpegPath = process.env.DACKY_FFMPEG_PATH || 'ffmpeg';
+await mkdir(outDir,{recursive:true});
+const profile = await mkdtemp(path.join(os.tmpdir(),'dacky-chromium-'));
+const browser = spawn(chromiumPath,[
+  '--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking',
+  '--disable-extensions','--disable-default-apps','--no-first-run','--remote-debugging-port=0',
+  '--remote-allow-origins=*','--user-data-dir='+profile,'--window-size=1280,720',baseUrl
+],{stdio:'ignore'});
+let socket;
+let recorder;
+let frameCapture;
+let recordingActive=false;
+let recordingStartedAt=0;
+const pending=new Map();
+const errors=[];
+const externalRequests=new Set();
+let nextId=0;
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const check=condition=>{if(!condition)throw new Error('QA assertion failed');};
+
+async function endpoint() {
+  for(let n=0;n<100;n++) {
+    try {
+      const active=await readFile(path.join(profile,'DevToolsActivePort'),'utf8');
+      const port=active.split(/\r?\n/)[0].trim();
+      const pages=await fetch('http://127.0.0.1:'+port+'/json/list').then(r=>r.json());
+      const page=pages.find(x=>x.type==='page'&&x.webSocketDebuggerUrl);
+      if(page)return page.webSocketDebuggerUrl;
+    } catch {}
+    if(browser.exitCode!==null)throw new Error('Chromium exited before DevTools became ready.');
+    await delay(100);
+  }
+  throw new Error('DevTools endpoint did not become ready.');
+}
+
+function cdp(method,params={}) {
+  const id=++nextId;
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{pending.delete(id);reject(new Error('CDP timeout: '+method));},10000);
+    pending.set(id,{resolve,reject,timer});
+    socket.send(JSON.stringify({id,method,params}));
+  });
+}
+
+async function evaluate(expression) {
+  const reply=await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+  if(reply.exceptionDetails)throw new Error(reply.exceptionDetails.text||'Browser evaluation failed');
+  return reply.result?.value;
+}
+
+async function waitFor(expression,timeout=8000) {
+  const start=Date.now();
+  while(Date.now()-start<timeout) {
+    const value=await evaluate(expression);
+    if(value)return value;
+    await delay(150);
+  }
+  const visible=await evaluate('document.querySelector("#scene")?.innerText||""');
+  throw new Error('Browser condition timed out: '+expression+'; visible scene: '+JSON.stringify(visible.slice(-700)));
+}
+
+async function click(selector) {
+  const found=await evaluate('(function(){var x=document.querySelector('+JSON.stringify(selector)+');if(!x||x.disabled)return false;x.click();return true})()');
+  check(found);
+}
+
+async function selectWorldTarget(id) {
+  const action = '.map-side [data-action="scout"][data-node="'+id+'"]';
+  const choice = JSON.stringify(id);
+  check(await evaluate(`(() => {
+    const search = document.querySelector('[data-map-search]');
+    const option = search && [...search.options].find(opt => opt.value === ${choice});
+    if (!option || option.disabled) return false;
+    search.value = option.value;
+    search.dispatchEvent(new Event('change', {bubbles:true}));
+    return true;
+  })()`));
+  await waitFor(`Boolean(document.querySelector(${JSON.stringify(action)}))`);
+}
+
+async function advanceToScheduledTime(finishAt) {
+  check(Number.isFinite(finishAt) && finishAt>0);
+  // Advance the browser clock to the confirmed queue deadline. The real runtime settles the action.
+  await evaluate(`(() => {
+    window.__qaWallClock ||= Date.now.bind(Date);
+    const target = ${finishAt + 50};
+    if (target > Date.now()) {
+      const offset = target - window.__qaWallClock();
+      Date.now = () => window.__qaWallClock()+offset;
+    }
+    return true;
+  })()`);
+}
+
+async function shot(name) {
+  const result=await cdp('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true});
+  await writeFile(path.join(outDir,name+'.png'),Buffer.from(result.data,'base64'));
+}
+
+try {
+  socket=new WebSocket(await endpoint());
+  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
+  socket.addEventListener('message',event=>{
+    const message=JSON.parse(event.data);
+    if(message.id&&pending.has(message.id)) {
+      const item=pending.get(message.id);pending.delete(message.id);clearTimeout(item.timer);
+      if(message.error)item.reject(new Error(message.error.message));else item.resolve(message.result||{});
+    }
+    if(message.method==='Network.responseReceived'&&message.params.response?.status>=400) {
+      errors.push(`HTTP ${message.params.response.status} ${message.params.response.url}`);
+    }
+    if(message.method==='Network.requestWillBeSent') {
+      const requested=message.params.request?.url||'';
+      if(/^https?:/i.test(requested)&&new URL(requested).origin!==baseOrigin)externalRequests.add(requested);
+    }
+    if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails?.text||'Runtime exception');
+    if(message.method==='Log.entryAdded'&&message.params.entry?.level==='error')errors.push(message.params.entry.text);
+    if(message.method==='Runtime.consoleAPICalled'&&message.params.type==='error')errors.push(message.params.args?.map(x=>x.value||x.description).join(' '));
+  });
+  await cdp('Page.enable');
+  await cdp('Runtime.enable');
+  await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+  await cdp('Log.enable');
+  await cdp('Network.enable');
+  await cdp('Page.setLifecycleEventsEnabled',{enabled:true});
+
+  const previewUrl=new URL(baseUrl);previewUrl.searchParams.set('ui','native');previewUrl.hash='';
+  await cdp('Page.navigate',{url:previewUrl.href});
+  await waitFor('document.readyState==="complete"&&document.body.classList.contains("native-ui")&&!!document.querySelector("form[data-form=new-game]")',30000);
+  const catalog=JSON.parse(await readFile('docs/visual-u16/MOCKUP_CATALOGUE.json','utf8'));
+  const records=new Map(catalog.rows.map(r=>[r.id,{id:r.id,title:r.title,status:'NOT_CAPTURED',candidate:null,notes:'No matching state captured; no visual approval.'}]));
+  const states=[];
+  const visible=selector=>'Array.from(document.querySelectorAll('+JSON.stringify(selector)+')).some(e=>!e.closest("[hidden]")&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility!=="hidden")';
+  const settle=()=>delay(250);
+  async function capture(name,ids,selector){
+    await settle();
+    if(selector&&!await evaluate(visible(selector)))throw Error('Visible element not found: '+selector);
+    const metrics=await evaluate('({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,native:document.body.classList.contains("native-ui"),view:document.querySelector("#scene")?.dataset.nativeView||null})');
+    if(!metrics.native||metrics.width!==1280||metrics.height!==720)throw Error('Not 1280x720 native runtime: '+JSON.stringify(metrics));
+    await shot(name);
+    states.push({name,ids,metrics});
+    for(const id of ids){const row=records.get(id);if(row){row.candidate=name+'.png';row.status='RUNTIME_CANDIDATE';row.notes='Actual native screenshot at 1280x720; required field and visual review remain separate.';}}
+  }
+  async function attempt(name,ids,operation,selector){
+    try{if(operation)await operation();await capture(name,ids,selector);}
+    catch(error){states.push({name,ids,error:String(error)});for(const id of ids){const row=records.get(id);if(row&&row.status==='NOT_CAPTURED')row.notes=String(error);}}
+  }
+  async function nav(view){
+    await click('#primary-nav [data-view="'+view+'"]');
+    await waitFor('document.querySelector("#scene")?.dataset.nativeView==='+JSON.stringify(view),12000);
+  }
+  const tap=selector=>()=>click(selector);
+  const go=view=>()=>nav(view);
+  async function openPaneByText(needle){
+    const found=await evaluate('(()=>{const x=[...document.querySelectorAll(".native-deck-tabs button")].find(e=>e.textContent.toLocaleLowerCase("vi").includes('+JSON.stringify(needle.toLocaleLowerCase("vi"))+'));if(!x)return false;x.click();return true})()');
+    if(!found)throw Error('No native tab: '+needle);
+  }
+  await capture('startup',[],'form[data-form=new-game]');
+  await evaluate('(()=>{document.querySelector("#new-city-name").value="Nghiệm thu R7";document.querySelector("form[data-form=new-game]").requestSubmit();return true})()');
+  await waitFor('location.hash==="#city"&&document.querySelector("#scene")?.dataset.nativeView==="city"',20000);
+  await attempt('city',['A01','A02','B01'],null,'.city-building');
+  await attempt('city-directory',['B02'],tap('.art01-camera-tools [data-action="cityDirectory"]'),'.art01-directory');
+  await attempt('city-building',['B03','B04'],async()=>{await click('.art01-directory [data-action="cityLocate"]');},'.art07-command-head');
+  await attempt('city-management',['A04'],async()=>{await click('.city-management-drawer>summary');},'.native-city-tabs');
+  for(const [key,ids] of [['production',['B06']],['governor',['B07']],['satellites',['B09']],['queue',['B10']],['policy',['B11']]])await attempt('city-'+key,ids,tap('#native-city-tab-'+key),'#native-city-page-'+key);
+  await attempt('hero-stats',['C01','C02','C03'],async()=>{await nav('heroes');await click('[data-live-hero-tab="stats"]');},'.native-stat-dossier');
+  await attempt('hero-stat-inputs',[],async()=>{await click('.native-r7-input-details summary');},'.native-input-stats');
+  for(const [key,ids,sel] of [['growth',['C04','C05','C06'],'.native-growth-grid'],['skills',['C07'],'.native-skill-preview'],['gear',['C09','D06'],'.native-set-ledger'],['artifacts',['C10','D09'],'.v4-artifact-dock'],['specialty',['C11'],'.native-specialty-panel'],['formation',['C12','E06','E07'],'[data-live-hero-panel="formation"]']])await attempt('hero-'+key,ids,tap('[data-live-hero-tab="'+key+'"]'),sel);
+  await attempt('hero-recruit',['C13'],tap('[data-open-hero-support]'),'.hero-recruit-grid');
+  await attempt('inventory',['A03','D01','D02','D13'],go('inventory'),'.r3-bag-layout');
+  await attempt('item-source',['D12'],tap('.native-r7-source summary'),'.native-r7-source-body');
+  await attempt('item-forge',[],tap('[data-bag-tab="forge"]'),'.r3-bag-catalog');
+  await attempt('item-equipped',[],tap('[data-bag-tab="equipped"]'),'.r3-bag-catalog');
+  await attempt('army-train',['E01','E03','E04'],go('army'),'.b9-stats');
+  await attempt('army-roster',['E05'],tap('[data-army-tab="roster"]'),'.b9-body');
+  await attempt('army-catalog',['E02'],tap('[data-army-tab="catalog"]'),'.b9-troop');
+  await attempt('army-clinic',['E08'],tap('[data-army-tab="queue"]'),'.b9-detail');
+  await attempt('army-transit',['E10'],tap('.native-military-transit summary'),'.native-military-transit-body');
+  await attempt('world',['F01','F10'],go('world'),'.map02-minimap');
+  await attempt('world-selected-city',['F04'],async()=>{await click('.map-node.map02-city-site');},'.map-side');
+  await attempt('world-land',['F02'],async()=>{await click('[data-action="mapFindLand"]');},'.map-side');
+  await attempt('world-territory',['F03'],tap('[data-action="mapManageLand"]'),'.map02-land-ledger');
+  await attempt('challenge',['G01'],go('pve'),'.native-deck');
+  for(const [key,ids] of [['Tiên Sơn',['G02']],['Bất Chu Sơn',['G03']],['Phong Thần Tháp',['G04']],['Đại trận',['G05']]])await attempt('pve-'+ids[0],ids,()=>openPaneByText(key),'.native-deck-page:not([hidden])');
+  await attempt('tech',['B08'],go('tech'),'.native-research-list');
+  await attempt('library',['C14','H04'],go('library'),'.source-library-toolbar');
+  await attempt('quests',['H01'],go('quests'),'.quest-list');
+  await attempt('events',['H02'],go('events'),'.p2-event-screen');
+  await attempt('market',['H03'],go('market'),'.native-market-deck');
+  await attempt('market-trade',['B12'],()=>openPaneByText('Giao dịch'),'.native-deck-page:not([hidden])');
+  await attempt('market-gem',['D08'],()=>openPaneByText('Ghép ngọc'),'.native-deck-page:not([hidden])');
+  await attempt('reports',[],go('reports'),'#scene');
+  await attempt('settings',['H05'],go('settings'),'#scene');
+  await attempt('settings-save',['H06'],async()=>{const tab=await evaluate('document.querySelector(".native-save-notice")?.closest("[role=tabpanel]")?.getAttribute("aria-labelledby")');if(tab)await click('#'+tab);},'.native-save-notice');
+  const result={head:process.env.GITHUB_SHA||null,scope:'NATIVE_RUNTIME_CANDIDATES_NOT_ART_APPROVAL',viewport:[1280,720],total:records.size,captured:[...records.values()].filter(r=>r.candidate).length,rows:[...records.values()],states,errors,externalRequests:[...externalRequests]};
+  await writeFile(path.join(outDir,'acceptance.json'),JSON.stringify(result,null,2));
+  console.log(JSON.stringify({head:result.head,total:result.total,captured:result.captured,states:states.length,errors:errors.length}));
+  if(records.size!==80||!states.some(s=>s.name==='city'&&!s.error)||errors.length)throw Error('Native visual runtime gate failed; see acceptance.json');
+} finally {
+  try{socket?.close();}catch{}
+  browser.kill('SIGTERM');await delay(300);await rm(profile,{recursive:true,force:true}).catch(()=>{});
+}

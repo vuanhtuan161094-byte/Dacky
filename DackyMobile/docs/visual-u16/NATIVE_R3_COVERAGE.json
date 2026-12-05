@@ -2405,5 +2405,18 @@
     "status": "SOURCE_IMPLEMENTED_RUNTIME_ACCEPTANCE_PENDING",
     "scope": "Native-only compact presentation and targeted source-bound details. No engine or save changes.",
     "verification": "CI and screenshots must be checked at exact R7 SHA. Mockup equivalence not asserted."
+  },
+  "finalVisualAcceptance": {
+    "baseline": "4acd00319b2c7fb852f45f6a51005da9f6fe2352",
+    "ci": "R7 finalization #543 and integration #356 succeeded; 310 tests passed. Artifacts show canonical default skin, not native preview.",
+    "status": "NATIVE_RUNTIME_CANDIDATES_REQUIRED",
+    "decisions": "Match U16 indigo/slate chrome without replacing existing artwork, preserve isolated preview Save v4, compact facts, expose actual march/convoy queue ledger. Do not assert per-ID equivalence.",
+    "evidenceWorkflow": "Dacky native visual acceptance",
+    "viewport": [
+      1280,
+      720
+    ],
+    "staticMockups": 80,
+    "canonicalEvidence": "Barracks #95 (1280x720), MAP02 #88 (1280x720), hero runtime (1440x900), integration #356; not native proof."
   }
 }
