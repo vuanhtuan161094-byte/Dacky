@@ -428,6 +428,42 @@ function organizeNativeMarket(scene){
   if(search&&deck){deck.classList.add('native-market-deck');deck.prepend(search);}
 }
 
+
+/** R5 presentation filters: use source values and existing quotes. */
+export function nativeArmyFilter(rows,query,availability,quote){
+  return rows.filter(row=>nativeMatches(query,row.id,row.mobileSourceId,row.name,row.role,row.mobileFaction,row.tier)&&
+    (availability==='all'||(availability==='open'&&!quote(row).locked)||(availability==='locked'&&!!quote(row).locked)));
+}
+export function nativeLandFilter(rows,query,resource,readView,resourceName){
+  return rows.filter(row=>{
+    const view=readView(row);
+    return (resource==='all'||view.resource===resource)&&nativeMatches(query,row.id,row.name,row.kind,
+      row.mapCol+','+row.mapRow,row.mapCol,row.mapRow,view.level,resourceName(view.resource));
+  });
+}
+/** Filter real location options without silently switching the selected target. */
+function organizeNativeMountain(scene){
+  for(const select of scene.querySelectorAll('select[data-change="elflandSource"]')){
+    if(select.previousElementSibling?.classList.contains('native-mountain-search'))continue;
+    const options=[...select.options].map(option=>({element:option.cloneNode(true),text:option.textContent,value:option.value}));
+    const selected=select.value;
+    const bar=node('div','native-mountain-search native-search-form');
+    const input=node('input','input');input.type='search';input.placeholder='Tìm Tiên Sơn theo tên, ID, cấp';input.setAttribute('aria-label','Tìm Tiên Sơn');
+    const count=node('small','native-search-count');count.setAttribute('role','status');
+    const clear=node('button','button ghost small','Xóa');clear.type='button';
+    bar.append(input,clear,count);select.before(bar);
+    function filter(){
+      const matches=options.filter(option=>nativeMatches(input.value,option.text,option.value));
+      const selectedRow=options.find(option=>option.value===selected);
+      const rows=matches.some(option=>option.value===selected)||!selectedRow?matches:[selectedRow,...matches];
+      select.replaceChildren(...rows.map(option=>option.element.cloneNode(true)));
+      select.value=selected;
+      count.textContent=matches.length+'/'+options.length+' địa điểm'+(matches.some(row=>row.value===selected)?'':' · Giữ mục tiêu hiện tại');
+    }
+    input.addEventListener('input',filter);clear.addEventListener('click',()=>{input.value='';filter();input.focus()});filter();
+  }
+}
+
 export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!nativePreview) return;
   const scene = document.querySelector('#scene');
@@ -437,6 +473,7 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!liveBattle) decorateR3(scene,view,troops);
   if (!liveBattle && view==='city') organizeNativeCity(scene);
   if (!liveBattle && view==='market') organizeNativeMarket(scene);
+  if (!liveBattle && view==='pve') organizeNativeMountain(scene);
   for (const button of scene.querySelectorAll(
     '[data-live-hero-tab],[data-bag-tab],[data-event-tab],[data-bag-item],[data-army-tab],[data-bag-filter]'
   )) {
