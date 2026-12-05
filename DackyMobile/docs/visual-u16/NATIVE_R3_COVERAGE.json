@@ -1,0 +1,2045 @@
+{
+  "baseline": "7fa08c6fc61bc9f55082932fbf9730405eab6e0e",
+  "status": "R3_PARTIAL",
+  "source": "MOCKUP_CATALOGUE.json",
+  "total": 80,
+  "notes": [
+    "Candidate runtime route is a source inspection, not mockup equivalence.",
+    "Component checks used engine-rendered HTML in a Chromium harness; full application navigation was blocked and full-HTML loading timed out.",
+    "No artwork accepted or generated. No user approval recorded.",
+    "Rank definition is a presentation proposal: source Mobile roster only, SSS rank 1, SS rank 2–3, S rank 4–5; tied scores share rank. Legacy/non-Mobile stats not ranked."
+  ],
+  "rows": [
+    {
+      "id": "A01",
+      "title": "Global HUD",
+      "mockup": "mockups/A/A01.svg",
+      "requiredFields": [
+        "Tài nguyên",
+        "Chủ quân",
+        "Tiến trình"
+      ],
+      "runtimeViewCandidate": "shell",
+      "componentCandidate": "renderShell / renderStartup / native-runtime.js",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "A02",
+      "title": "Điều hướng chính",
+      "mockup": "mockups/A/A02.svg",
+      "requiredFields": [
+        "Thành trì",
+        "Thần tiên",
+        "Quân sự",
+        "Bảo vật",
+        "Thế giới",
+        "Chinh chiến",
+        "Sự vụ",
+        "Khác"
+      ],
+      "runtimeViewCandidate": "shell",
+      "componentCandidate": "renderShell / renderStartup / native-runtime.js",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "A03",
+      "title": "Menu cấp hai",
+      "mockup": "mockups/A/A03.svg",
+      "requiredFields": [
+        "Túi đồ",
+        "Trang bị",
+        "Pháp bảo",
+        "Cường hóa"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "A04",
+      "title": "Window & Panel",
+      "mockup": "mockups/A/A04.svg",
+      "requiredFields": [
+        "Tiêu đề",
+        "Tab ngọc",
+        "Thông tin",
+        "Hành động"
+      ],
+      "runtimeViewCandidate": "shell",
+      "componentCandidate": "panel / openNativeDialog",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "A05",
+      "title": "Tooltip và so sánh",
+      "mockup": "mockups/A/A05.svg",
+      "requiredFields": [
+        "Thuộc tính",
+        "Phẩm chất",
+        "Điều kiện",
+        "Nguồn nhận"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "addEquipmentComparison",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "A06",
+      "title": "Popup và thông báo",
+      "mockup": "mockups/A/A06.svg",
+      "requiredFields": [
+        "Hoàn thành",
+        "Cảnh báo",
+        "Lỗi",
+        "Nhận thưởng"
+      ],
+      "runtimeViewCandidate": "shell",
+      "componentCandidate": "showToast / openNativeDialog",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "A07",
+      "title": "HUD và phím tắt",
+      "mockup": "mockups/A/A07.svg",
+      "requiredFields": [
+        "Tài nguyên",
+        "Menu chính",
+        "Tiến trình",
+        "Camera",
+        "F2 / ESC"
+      ],
+      "runtimeViewCandidate": "shell",
+      "componentCandidate": "renderShell / renderStartup / native-runtime.js",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B01",
+      "title": "Nội thành",
+      "mockup": "mockups/B/B01.svg",
+      "requiredFields": [
+        "Tử Vi Thành",
+        "Công trình",
+        "Tiến trình"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "cityScreen / queuePanel / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B02",
+      "title": "Ngoại thành",
+      "mockup": "mockups/B/B02.svg",
+      "requiredFields": [
+        "Ruộng lúa",
+        "Sản xuất",
+        "Khai thác"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "cityScreen / queuePanel / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/farm.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B03",
+      "title": "Đại điện",
+      "mockup": "mockups/B/B03.svg",
+      "requiredFields": [
+        "Cấp hiện tại",
+        "Điều kiện",
+        "Sức chứa",
+        "Thành sở hữu"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "cityScreen / queuePanel / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B04",
+      "title": "Chi tiết & nâng cấp công trình",
+      "mockup": "mockups/B/B04.svg",
+      "requiredFields": [
+        "Cấp hiện tại",
+        "Cấp tiếp theo",
+        "Chi phí",
+        "Thời gian"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "cityScreen / queuePanel / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/academy.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B06",
+      "title": "Sản xuất tài nguyên",
+      "mockup": "mockups/B/B06.svg",
+      "requiredFields": [
+        "Lương thực",
+        "Gỗ",
+        "Đá",
+        "Sắt",
+        "Vàng"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "cityScreen / queuePanel / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/farm.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B07",
+      "title": "Dân số, thuế và bổng lộc",
+      "mockup": "mockups/B/B07.svg",
+      "requiredFields": [
+        "Dân số",
+        "Lao động",
+        "Thuế",
+        "Bổng lộc"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "cityScreen / queuePanel / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B08",
+      "title": "Khoa kỹ",
+      "mockup": "mockups/B/B08.svg",
+      "requiredFields": [
+        "Canh tác thuật",
+        "Điều kiện",
+        "Chi phí",
+        "Nghiên cứu"
+      ],
+      "runtimeViewCandidate": "tech",
+      "componentCandidate": "techScreen / organizeResearch",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/tech/n_tech_31.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B09",
+      "title": "Quản lý đa thành",
+      "mockup": "mockups/B/B09.svg",
+      "requiredFields": [
+        "Thành sở hữu",
+        "Tài nguyên",
+        "Công trình",
+        "Hàng chờ"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "satelliteManagementPanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B10",
+      "title": "Hàng chờ xây dựng",
+      "mockup": "mockups/B/B10.svg",
+      "requiredFields": [
+        "Xây dựng",
+        "Nâng cấp",
+        "Nghiên cứu",
+        "Hoàn thành"
+      ],
+      "runtimeViewCandidate": "city",
+      "componentCandidate": "cityScreen / queuePanel / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B11",
+      "title": "Chính sách quốc gia",
+      "mockup": "mockups/B/B11.svg",
+      "requiredFields": [
+        "Chính sách",
+        "Điều kiện",
+        "Hiệu lực",
+        "Chi phí"
+      ],
+      "runtimeViewCandidate": "market",
+      "componentCandidate": "marketScreen / governancePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "B12",
+      "title": "Giao dịch tài nguyên",
+      "mockup": "mockups/B/B12.svg",
+      "requiredFields": [
+        "Nguồn",
+        "Đích",
+        "Số lượng",
+        "Chi phí"
+      ],
+      "runtimeViewCandidate": "market",
+      "componentCandidate": "marketScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C01",
+      "title": "Danh sách thần tiên",
+      "mockup": "mockups/C/C01.svg",
+      "requiredFields": [
+        "Tìm kiếm",
+        "Giáo phái",
+        "Nghề",
+        "Sở hữu"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C02",
+      "title": "Chi tiết thần tiên",
+      "mockup": "mockups/C/C02.svg",
+      "requiredFields": [
+        "Thuộc tính",
+        "Kỹ năng",
+        "Trang bị",
+        "Pháp bảo",
+        "Phối binh"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C03",
+      "title": "Thuộc tính chuyên sâu",
+      "mockup": "mockups/C/C03.svg",
+      "requiredFields": [
+        "Căn cốt",
+        "Dũng vũ",
+        "Đạo pháp",
+        "Mưu lược",
+        "Nguồn cộng"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C04",
+      "title": "Bồi dưỡng",
+      "mockup": "mockups/C/C04.svg",
+      "requiredFields": [
+        "Cấp hiện tại",
+        "Chi phí",
+        "Điều kiện",
+        "Chỉ số sau"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C05",
+      "title": "Phi thăng",
+      "mockup": "mockups/C/C05.svg",
+      "requiredFields": [
+        "Tiến trình phi thăng",
+        "Điều kiện",
+        "Chi phí",
+        "Hiệu quả"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C06",
+      "title": "Chuyển sinh",
+      "mockup": "mockups/C/C06.svg",
+      "requiredFields": [
+        "Tiến trình chuyển sinh",
+        "Điều kiện",
+        "Chi phí",
+        "Hiệu quả"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C07",
+      "title": "Kỹ năng & xem thử",
+      "mockup": "mockups/C/C07.svg",
+      "requiredFields": [
+        "Kỹ năng",
+        "Điều kiện",
+        "Hiệu ứng",
+        "Xem thử VFX"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C09",
+      "title": "Trang bị thần tiên",
+      "mockup": "mockups/C/C09.svg",
+      "requiredFields": [
+        "Ô trang bị",
+        "Pháp bảo",
+        "Cộng hưởng",
+        "So sánh"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen / inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C10",
+      "title": "Pháp bảo thần tiên",
+      "mockup": "mockups/C/C10.svg",
+      "requiredFields": [
+        "Pháp bảo",
+        "Chủ sở hữu",
+        "Điều kiện",
+        "Hiệu ứng"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C11",
+      "title": "Chuyên tinh",
+      "mockup": "mockups/C/C11.svg",
+      "requiredFields": [
+        "Binh chủng",
+        "Bậc chuyên tinh",
+        "Hiệu quả chỉ huy"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C12",
+      "title": "Phối binh",
+      "mockup": "mockups/C/C12.svg",
+      "requiredFields": [
+        "Thần tiên",
+        "Quân số",
+        "Sức tải",
+        "Quân dự bị"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C13",
+      "title": "Chiêu mộ",
+      "mockup": "mockups/C/C13.svg",
+      "requiredFields": [
+        "Danh mục",
+        "Nguồn nhận",
+        "Điều kiện",
+        "Đã sở hữu"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "C14",
+      "title": "Thư viện thần tiên",
+      "mockup": "mockups/C/C14.svg",
+      "requiredFields": [
+        "482 hồ sơ",
+        "Giáo phái",
+        "Nghề",
+        "Pháp bảo"
+      ],
+      "runtimeViewCandidate": "library",
+      "componentCandidate": "sourceLibraryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D01",
+      "title": "Túi đồ",
+      "mockup": "mockups/D/D01.svg",
+      "requiredFields": [
+        "Tất cả",
+        "Trang bị",
+        "Pháp bảo",
+        "Ngọc",
+        "Nguyên liệu"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D02",
+      "title": "Chi tiết vật phẩm",
+      "mockup": "mockups/D/D02.svg",
+      "requiredFields": [
+        "Thuộc tính",
+        "Phẩm chất",
+        "Điều kiện",
+        "Nguồn nhận"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D03",
+      "title": "So sánh trang bị",
+      "mockup": "mockups/D/D03.svg",
+      "requiredFields": [
+        "Hiện tại",
+        "Sau thay đổi",
+        "Cộng hưởng",
+        "Hiệu ứng"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "addEquipmentComparison",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D04",
+      "title": "Cường hóa & tăng sao",
+      "mockup": "mockups/D/D04.svg",
+      "requiredFields": [
+        "Cường hóa",
+        "Tăng sao",
+        "Chi phí",
+        "Tỷ lệ",
+        "Hiệu quả"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D06",
+      "title": "Đồ bộ",
+      "mockup": "mockups/D/D06.svg",
+      "requiredFields": [
+        "Món đã có",
+        "Mốc kích hoạt",
+        "Hiệu quả",
+        "Nguồn nhận"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D07",
+      "title": "Khảm ngọc",
+      "mockup": "mockups/D/D07.svg",
+      "requiredFields": [
+        "Lỗ khảm",
+        "Ngọc tương thích",
+        "Hiệu quả",
+        "Chi phí"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D08",
+      "title": "Ghép ngọc",
+      "mockup": "mockups/D/D08.svg",
+      "requiredFields": [
+        "Nguyên liệu",
+        "Công thức",
+        "Kết quả",
+        "Điều kiện"
+      ],
+      "runtimeViewCandidate": "market",
+      "componentCandidate": "marketScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D09",
+      "title": "Pháp bảo",
+      "mockup": "mockups/D/D09.svg",
+      "requiredFields": [
+        "Pháp bảo",
+        "Nghề",
+        "MP",
+        "Chuyên thuộc"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D10",
+      "title": "Tiến hóa pháp bảo",
+      "mockup": "mockups/D/D10.svg",
+      "requiredFields": [
+        "Nhánh tiến hóa",
+        "Điều kiện",
+        "Chi phí",
+        "Hiệu quả"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D11",
+      "title": "Chuyên tinh pháp bảo",
+      "mockup": "mockups/D/D11.svg",
+      "requiredFields": [
+        "Nhánh chuyên tinh",
+        "Tiến trình",
+        "Điều kiện"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D12",
+      "title": "Nguồn nhận vật phẩm",
+      "mockup": "mockups/D/D12.svg",
+      "requiredFields": [
+        "Nguồn nhận",
+        "Điều kiện",
+        "Trạng thái",
+        "Đi tới"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D13",
+      "title": "Quản lý kho",
+      "mockup": "mockups/D/D13.svg",
+      "requiredFields": [
+        "Tìm kiếm",
+        "Lọc",
+        "Khóa",
+        "Chọn nhiều",
+        "Xem trước"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "D14",
+      "title": "Mở rương và nhận thưởng",
+      "mockup": "mockups/D/D14.svg",
+      "requiredFields": [
+        "Vật phẩm",
+        "Số lượng",
+        "Nguồn nhận"
+      ],
+      "runtimeViewCandidate": "inventory",
+      "componentCandidate": "inventoryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E01",
+      "title": "Binh doanh",
+      "mockup": "mockups/E/E01.svg",
+      "requiredFields": [
+        "Huấn luyện",
+        "Binh chủng",
+        "Quân dự bị",
+        "Tiến trình"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/art09-buildings/academy.webp",
+        "assets/art09-buildings/barracks.webp",
+        "assets/art09-buildings/clinic.webp",
+        "assets/art09-buildings/farm.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E02",
+      "title": "Danh mục binh chủng",
+      "mockup": "mockups/E/E02.svg",
+      "requiredFields": [
+        "25 binh chủng",
+        "Loại quân",
+        "Sở hữu"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E03",
+      "title": "Chi tiết binh chủng",
+      "mockup": "mockups/E/E03.svg",
+      "requiredFields": [
+        "Công kích",
+        "Phòng thủ",
+        "Máu",
+        "Tốc độ",
+        "Sức tải"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen / decorateR3Troops / r3TroopRank",
+      "dataBinding": "TROOPS: 25 mobileSourceId records; numeric attack, defense, range, speed, mobileLife; tied ranks",
+      "actionBinding": "existing data-army-unit; rank presentation has no gameplay action",
+      "assetCandidates": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "assetBinding": null,
+      "status": "IMPLEMENTED_PARTIAL",
+      "technical": "COMPONENT_CHECK_ONLY",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": "Actual catalog and engine-rendered army DOM tested in Chromium component harness",
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E04",
+      "title": "Huấn luyện",
+      "mockup": "mockups/E/E04.svg",
+      "requiredFields": [
+        "Số lượng",
+        "Chi phí",
+        "Thời gian",
+        "Sức chứa"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E05",
+      "title": "Quân dự bị",
+      "mockup": "mockups/E/E05.svg",
+      "requiredFields": [
+        "Thành",
+        "Dự bị",
+        "Đã phối",
+        "Hành quân"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E06",
+      "title": "Phân bổ quân",
+      "mockup": "mockups/E/E06.svg",
+      "requiredFields": [
+        "Đội",
+        "Binh chủng",
+        "Số lượng",
+        "Sức chứa"
+      ],
+      "runtimeViewCandidate": "heroes",
+      "componentCandidate": "heroScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E07",
+      "title": "Đội xuất chiến",
+      "mockup": "mockups/E/E07.svg",
+      "requiredFields": [
+        "6 đội",
+        "Quân số",
+        "Sức tải",
+        "Lương thực"
+      ],
+      "runtimeViewCandidate": "heroes / pve",
+      "componentCandidate": "heroScreen / pveMarchPanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E08",
+      "title": "Quân y viện",
+      "mockup": "mockups/E/E08.svg",
+      "requiredFields": [
+        "Chờ điều trị",
+        "Đang điều trị",
+        "Chi phí",
+        "Thời gian"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/clinic.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E09",
+      "title": "Binh chủng đặc biệt",
+      "mockup": "mockups/E/E09.svg",
+      "requiredFields": [
+        "Binh chủng đặc biệt",
+        "Điều kiện",
+        "Nguồn nhận"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "E10",
+      "title": "Hàng chờ quân sự",
+      "mockup": "mockups/E/E10.svg",
+      "requiredFields": [
+        "Huấn luyện",
+        "Điều trị",
+        "Hành quân",
+        "Vận chuyển"
+      ],
+      "runtimeViewCandidate": "army",
+      "componentCandidate": "armyScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F01",
+      "title": "Bản đồ thế giới",
+      "mockup": "mockups/F/F01.svg",
+      "requiredFields": [
+        "512×512",
+        "Địa hình",
+        "Lãnh địa",
+        "Tọa độ"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F02",
+      "title": "Chi tiết ô đất",
+      "mockup": "mockups/F/F02.svg",
+      "requiredFields": [
+        "Tọa độ",
+        "Địa hình",
+        "Cấp đất",
+        "Hành động"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F03",
+      "title": "Lãnh địa",
+      "mockup": "mockups/F/F03.svg",
+      "requiredFields": [
+        "Chủ sở hữu",
+        "Đường biên",
+        "Đồn trú",
+        "Thu hồi"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F04",
+      "title": "Danh thành",
+      "mockup": "mockups/F/F04.svg",
+      "requiredFields": [
+        "Tây Kì",
+        "Tọa độ 264,252",
+        "Footprint 5×5",
+        "Sở hữu"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F05",
+      "title": "Cứ điểm",
+      "mockup": "mockups/F/F05.svg",
+      "requiredFields": [
+        "Đồng Quan",
+        "Tọa độ 321,306",
+        "Đồn trú",
+        "Điều kiện"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F06",
+      "title": "Hành quân",
+      "mockup": "mockups/F/F06.svg",
+      "requiredFields": [
+        "Điểm đi",
+        "Đích",
+        "Tuyến",
+        "Thể lực",
+        "Lương thực"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F07",
+      "title": "Vận chuyển",
+      "mockup": "mockups/F/F07.svg",
+      "requiredFields": [
+        "Thành gửi",
+        "Thành nhận",
+        "Sức tải",
+        "Hộ tống"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F08",
+      "title": "Trinh sát",
+      "mockup": "mockups/F/F08.svg",
+      "requiredFields": [
+        "Mục tiêu",
+        "Đội trinh sát",
+        "Chi phí",
+        "Báo cáo"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F09",
+      "title": "Chiếm đóng",
+      "mockup": "mockups/F/F09.svg",
+      "requiredFields": [
+        "Ô đất",
+        "Chủ sở hữu",
+        "Sức chứa",
+        "Đồn trú"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "F10",
+      "title": "Minimap và điều hướng",
+      "mockup": "mockups/F/F10.svg",
+      "requiredFields": [
+        "Minimap",
+        "Tìm địa danh",
+        "Tọa độ",
+        "Zoom"
+      ],
+      "runtimeViewCandidate": "world",
+      "componentCandidate": "worldScreen / renderTerritoryManagement",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/art09-buildings/citadel.webp",
+        "assets/mobile-source/assets/map-ng/thanh/map00901.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G01",
+      "title": "Danh mục thử thách",
+      "mockup": "mockups/G/G01.svg",
+      "requiredFields": [
+        "Tiên Sơn",
+        "Bất Chu Sơn",
+        "Đại trận",
+        "Phong Thần Tháp"
+      ],
+      "runtimeViewCandidate": "pve",
+      "componentCandidate": "pveScreen / manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G02",
+      "title": "Tiên Sơn",
+      "mockup": "mockups/G/G02.svg",
+      "requiredFields": [
+        "Địa danh",
+        "Đội hình địch",
+        "Điều kiện",
+        "Phần thưởng"
+      ],
+      "runtimeViewCandidate": "pve",
+      "componentCandidate": "pveScreen / manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G03",
+      "title": "Bất Chu Sơn",
+      "mockup": "mockups/G/G03.svg",
+      "requiredFields": [
+        "Đợt thử thách",
+        "Đội hình",
+        "Điều kiện",
+        "Phần thưởng"
+      ],
+      "runtimeViewCandidate": "pve",
+      "componentCandidate": "pveScreen / manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G04",
+      "title": "Phong Thần Tháp",
+      "mockup": "mockups/G/G04.svg",
+      "requiredFields": [
+        "Tầng",
+        "Điều kiện",
+        "Tiến trình",
+        "Phần thưởng"
+      ],
+      "runtimeViewCandidate": "pve",
+      "componentCandidate": "pveScreen / manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G05",
+      "title": "Đại trận",
+      "mockup": "mockups/G/G05.svg",
+      "requiredFields": [
+        "Đại trận",
+        "Mục tiêu",
+        "Điều kiện",
+        "Phần thưởng"
+      ],
+      "runtimeViewCandidate": "pve",
+      "componentCandidate": "pveScreen / manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G06",
+      "title": "Chuẩn bị xuất chiến",
+      "mockup": "mockups/G/G06.svg",
+      "requiredFields": [
+        "Đội xuất chiến",
+        "Đội địch",
+        "Sức tải",
+        "Điều kiện"
+      ],
+      "runtimeViewCandidate": "pve",
+      "componentCandidate": "pveScreen / manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/hero-hd/1/123.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G07",
+      "title": "Combat HUD",
+      "mockup": "mockups/G/G07.svg",
+      "requiredFields": [
+        "HP",
+        "MP",
+        "Quân số",
+        "Hiệp"
+      ],
+      "runtimeViewCandidate": "battle",
+      "componentCandidate": "manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png",
+        "assets/mobile-source/assets/hero-hd/1/123.webp",
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G08",
+      "title": "Pháp bảo trong chiến đấu",
+      "mockup": "mockups/G/G08.svg",
+      "requiredFields": [
+        "Pháp bảo",
+        "MP",
+        "Điều kiện",
+        "Hành động"
+      ],
+      "runtimeViewCandidate": "battle",
+      "componentCandidate": "manualBattlePanel",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png",
+        "assets/mobile-source/assets/hero-hd/1/123.webp",
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G09",
+      "title": "Kết quả chiến đấu",
+      "mockup": "mockups/G/G09.svg",
+      "requiredFields": [
+        "Kết quả",
+        "Quân tổn thất",
+        "Thương binh",
+        "Phần thưởng"
+      ],
+      "runtimeViewCandidate": "reports",
+      "componentCandidate": "reportsScreen / organizeR3Reports",
+      "dataBinding": "state.reports via reportsScreen; report-result win/loss",
+      "actionBinding": "local search/outcome/pages; existing report actions retained",
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "IMPLEMENTED_PARTIAL",
+      "technical": "COMPONENT_CHECK_ONLY",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": "One report created by real march + advance; search hide/restore and action retention tested in Chromium component harness",
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "G10",
+      "title": "Chiến báo & xem lại",
+      "mockup": "mockups/G/G10.svg",
+      "requiredFields": [
+        "Hiệp",
+        "Hành động",
+        "Pháp bảo",
+        "Tổn thất"
+      ],
+      "runtimeViewCandidate": "reports",
+      "componentCandidate": "reportsScreen / organizeR3Reports",
+      "dataBinding": "state.reports rounds and existing data-report",
+      "actionBinding": "battleReplay preserved; no new replay engine",
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp",
+        "assets/mobile-source/assets/barback/icon-soldier-1011.png",
+        "assets/mobile-source/assets/hero-hd/1/123.webp",
+        "assets/mobile-source/assets/items/n_item_95901.jpg"
+      ],
+      "assetBinding": null,
+      "status": "IMPLEMENTED_PARTIAL",
+      "technical": "COMPONENT_CHECK_ONLY",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": "Existing report action retained; replay interaction itself not re-run",
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "H01",
+      "title": "Nhiệm vụ",
+      "mockup": "mockups/H/H01.svg",
+      "requiredFields": [
+        "Nhiệm vụ",
+        "Điều kiện",
+        "Tiến độ",
+        "Phần thưởng"
+      ],
+      "runtimeViewCandidate": "quests",
+      "componentCandidate": "questScreen / organizeR3Quests",
+      "dataBinding": "D07_CHAPTERS / D07_CYCLES; real quest-card text and button.disabled",
+      "actionBinding": "claimD07Task / claimD07Cycle retained; local search and claimable filter",
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "IMPLEMENTED_PARTIAL",
+      "technical": "COMPONENT_CHECK_ONLY",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": "130 real quest cards rendered; search and enabled-claim filtering tested in Chromium component harness",
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "H02",
+      "title": "Sự kiện",
+      "mockup": "mockups/H/H02.svg",
+      "requiredFields": [
+        "Sự kiện",
+        "Điều kiện",
+        "Thời hạn",
+        "Phần thưởng"
+      ],
+      "runtimeViewCandidate": "events",
+      "componentCandidate": "eventScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "H03",
+      "title": "Thương Thành",
+      "mockup": "mockups/H/H03.svg",
+      "requiredFields": [
+        "Xu",
+        "Vật phẩm",
+        "Giá",
+        "Giới hạn",
+        "Xác nhận"
+      ],
+      "runtimeViewCandidate": "market",
+      "componentCandidate": "marketScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/items/n_item_7232.jpg",
+        "assets/mobile-source/assets/items/n_item_95901.jpg",
+        "assets/mobile-source/assets/items/n_item_7634.jpg"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "H04",
+      "title": "Thư viện",
+      "mockup": "mockups/H/H04.svg",
+      "requiredFields": [
+        "Thần tiên",
+        "Binh chủng",
+        "Vật phẩm",
+        "Khoa kỹ"
+      ],
+      "runtimeViewCandidate": "library",
+      "componentCandidate": "sourceLibraryScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [
+        "assets/mobile-source/assets/hero-hd/0/3001.webp"
+      ],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "H05",
+      "title": "Thiết lập game",
+      "mockup": "mockups/H/H05.svg",
+      "requiredFields": [
+        "Âm thanh",
+        "Hiệu ứng",
+        "HUD",
+        "Chất lượng",
+        "Phím tắt"
+      ],
+      "runtimeViewCandidate": "settings",
+      "componentCandidate": "settingsScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    },
+    {
+      "id": "H06",
+      "title": "Lưu và khôi phục Save v4",
+      "mockup": "mockups/H/H06.svg",
+      "requiredFields": [
+        "Save v4",
+        "Xuất dữ liệu",
+        "Nhập dữ liệu",
+        "Xác nhận"
+      ],
+      "runtimeViewCandidate": "settings",
+      "componentCandidate": "settingsScreen",
+      "dataBinding": null,
+      "actionBinding": null,
+      "assetCandidates": [],
+      "assetBinding": null,
+      "status": "SOURCE_ROUTE_CANDIDATE",
+      "technical": "NOT_VERIFIED_AT_R3",
+      "art": "PENDING_USER_REVIEW",
+      "userAccepted": false,
+      "evidence": null,
+      "blocker": "Full 80-mockup equivalence and actual browser runtime acceptance not established; artwork binding/approval pending."
+    }
+  ]
+}

@@ -966,7 +966,7 @@ export function renderScreen(state, activeView, uiState = {}) {
     if(support&&formRow)formRow.insertAdjacentHTML('beforebegin','<details class="march-support"><summary>Thêm binh chủng hỗ trợ · '+(Object.keys(state.army).length-1)+'</summary><div class="march-support-list">'+support+'</div><small class="muted">Đạo quân kết hợp tận dụng tương khắc giữa các vai trò.</small></details>');
     if(formRow)formRow.insertAdjacentHTML('afterend',`<div class="field-row"><label for="combat-mode">Điều khiển trận</label><select class="input" id="combat-mode"><option value="squad-auto" ${!['auto','manual','squad'].includes(uiState.combatMode)?'selected':''}>Tiểu đội tự động</option><option value="squad" ${uiState.combatMode==='squad'?'selected':''}>Tiểu đội từng hiệp</option><option value="auto" ${uiState.combatMode==='auto'?'selected':''}>Đội chung (cũ)</option><option value="manual" ${uiState.combatMode==='manual'?'selected':''}>Từng hiệp (cũ)</option></select></div>`);
   }
-  decorateNativeScreen(activeView,liveBattle);
+  decorateNativeScreen(activeView,liveBattle,TROOPS);
   if(nativePreview && activeView==='inventory' && !liveBattle){
     const detail=document.querySelector('.r3-bag-detail .inventory-item');
     const itemId=detail?.querySelector('[data-equip-select]')?.dataset.equipSelect;
