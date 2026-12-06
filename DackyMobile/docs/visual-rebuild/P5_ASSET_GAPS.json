@@ -1,0 +1,668 @@
+{
+  "baseline": "a8518cd2fdb28da95ce08f43b39ddb50b94d7e41",
+  "sourceCategories": [
+    {
+      "id": "than-tien",
+      "total": 482,
+      "sourceImageRows": 482,
+      "uniqueSourceImages": 187
+    },
+    {
+      "id": "phap-bao",
+      "total": 151,
+      "sourceImageRows": 151,
+      "uniqueSourceImages": 151
+    },
+    {
+      "id": "vat-pham",
+      "total": 1885,
+      "sourceImageRows": 1808,
+      "uniqueSourceImages": 1808
+    },
+    {
+      "id": "binh-chung",
+      "total": 25,
+      "sourceImageRows": 25,
+      "uniqueSourceImages": 20
+    },
+    {
+      "id": "cong-trinh",
+      "total": 21,
+      "sourceImageRows": 20,
+      "uniqueSourceImages": 20
+    },
+    {
+      "id": "khoa-ky",
+      "total": 19,
+      "sourceImageRows": 19,
+      "uniqueSourceImages": 19
+    },
+    {
+      "id": "danh-thanh",
+      "total": 73,
+      "sourceImageRows": 73,
+      "uniqueSourceImages": 4
+    }
+  ],
+  "missingItemOriginalIllustrations": [
+    {
+      "id": "6196",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6196.svg",
+      "name": "Hộp Loạn Thế Thông Thiên",
+      "quality": "Cam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6080",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6080.svg",
+      "name": "Rương Báu Thần Tiên",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6091",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6091.svg",
+      "name": "Hộp Quý Khách Bang Hội",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6149",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6149.svg",
+      "name": "Quốc Khánh Vui Vẻ",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6162",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6162.svg",
+      "name": "Gói Quỹ Bang Hội",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6194",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6194.svg",
+      "name": "Thất Thái Nữ Oa Thạch",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6195",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6195.svg",
+      "name": "Túi Phúc Thọ Thiên Tôn",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6197",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6197.svg",
+      "name": "Gói Quà Lớn Tiên Quan",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6264",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6264.svg",
+      "name": "Gói Trải Nghiệm Cao Cấp",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6265",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6265.svg",
+      "name": "Gói Trải Nghiệm Sơ Cấp",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6268",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6268.svg",
+      "name": "Gói Quà Thạch Vô Song",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6269",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6269.svg",
+      "name": "Gói Quà Gỗ Vô Song",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6292",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6292.svg",
+      "name": "Phù Phá Phong Ấn",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6315",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6315.svg",
+      "name": "Gói Lương Thực",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "7078",
+      "kind": "item-icon",
+      "path": "assets/premium/items/7078.svg",
+      "name": "Rương Thần Khí 40",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "7079",
+      "kind": "item-icon",
+      "path": "assets/premium/items/7079.svg",
+      "name": "Rương Thần Khí 80",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "8892",
+      "kind": "item-icon",
+      "path": "assets/premium/items/8892.svg",
+      "name": "Rương Mũ Giáp Tinh Tú",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "8893",
+      "kind": "item-icon",
+      "path": "assets/premium/items/8893.svg",
+      "name": "Rương Áo Bào Tinh Tú",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "8894",
+      "kind": "item-icon",
+      "path": "assets/premium/items/8894.svg",
+      "name": "Rương Đai Tinh Tú",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "8895",
+      "kind": "item-icon",
+      "path": "assets/premium/items/8895.svg",
+      "name": "Rương Giày Tinh Tú",
+      "quality": "Tím",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4405",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4405.svg",
+      "name": "Đan Kinh Nghiệm Treo Máy",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6045",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6045.svg",
+      "name": "Rương Báu Đoan Ngọ",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6100",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6100.svg",
+      "name": "Hộp Quà Tân Thủ",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6140",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6140.svg",
+      "name": "Hộp Quà Bạch Kim",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6148",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6148.svg",
+      "name": "Hộp Kỳ Diệu",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6150",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6150.svg",
+      "name": "Tết Trung Thu",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6159",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6159.svg",
+      "name": "Gói Tân Thủ Chí Tôn",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6160",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6160.svg",
+      "name": "Gói Vinh Dự Chia Sẻ Phong Thần",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6161",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6161.svg",
+      "name": "Gói Quà Liên Minh Bang Hội",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6184",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6184.svg",
+      "name": "Đại Gói Quà Tân Thủ",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6192",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6192.svg",
+      "name": "Gói Quà Thú Vị",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6193",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6193.svg",
+      "name": "Gói Quà Sina",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6263",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6263.svg",
+      "name": "Gói Trải Nghiệm Trung Cấp",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6266",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6266.svg",
+      "name": "Gói Quà Nhỏ Đặc Biệt",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6267",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6267.svg",
+      "name": "Gói Quà Lớn Đặc Biệt",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6311",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6311.svg",
+      "name": "Gói Quà Chiến Sĩ Vàng",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6312",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6312.svg",
+      "name": "Gói Quà Chiến Sĩ Bạc",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6313",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6313.svg",
+      "name": "Rương Báu Tam Giáo",
+      "quality": "Lam",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4404",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4404.svg",
+      "name": "Đan Hoãn Thời Gian",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4831",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4831.svg",
+      "name": "Phù Dũng Khí Cao Cấp",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4832",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4832.svg",
+      "name": "Phù Trấn Định Cao Cấp",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4833",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4833.svg",
+      "name": "Phù Nhiễu Loạn Cao Cấp",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4834",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4834.svg",
+      "name": "Phù Hiến Tế Cao Cấp",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6090",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6090.svg",
+      "name": "Hộp Báu Bang Hội",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6198",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6198.svg",
+      "name": "Gói Tài Nguyên Trác Hiệt",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6318",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6318.svg",
+      "name": "Lệnh Tiên Binh",
+      "quality": "Lục",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4406",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4406.svg",
+      "name": "Bùa May Mắn",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4820",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4820.svg",
+      "name": "Cự Nỏ",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4822",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4822.svg",
+      "name": "Phù Dũng Khí",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4823",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4823.svg",
+      "name": "Phù Trấn Định",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4824",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4824.svg",
+      "name": "Phù Nhiễu Loạn",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4825",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4825.svg",
+      "name": "Phù Hiến Tế",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4826",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4826.svg",
+      "name": "Phù Cao Hiệu",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4827",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4827.svg",
+      "name": "Phù Giảm Hiệu Suất",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4828",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4828.svg",
+      "name": "Phù Địa Mệnh",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4829",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4829.svg",
+      "name": "Phù Phong Ấn",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "4830",
+      "kind": "item-icon",
+      "path": "assets/premium/items/4830.svg",
+      "name": "Phù Thiên Mệnh",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6102",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6102.svg",
+      "name": "Rương Quyển Thần Bí 1",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6103",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6103.svg",
+      "name": "Rương Quyển Thần Bí 2",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6104",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6104.svg",
+      "name": "Rương Quyển Thần Bí 3",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6105",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6105.svg",
+      "name": "Rương Quyển Thần Bí 4",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6106",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6106.svg",
+      "name": "Rương Quyển Thần Bí 5",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6107",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6107.svg",
+      "name": "Rương Quyển Thần Bí 6",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6108",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6108.svg",
+      "name": "Rương Quyển Thần Bí 7",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6109",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6109.svg",
+      "name": "Rương Quyển Thần Bí 8",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6110",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6110.svg",
+      "name": "Rương Quyển Thần Bí 9",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6166",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6166.svg",
+      "name": "Gói Quà Đăng Nhập",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6242",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6242.svg",
+      "name": "Quốc",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6243",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6243.svg",
+      "name": "Khánh",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6244",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6244.svg",
+      "name": "Khoái",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6245",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6245.svg",
+      "name": "Lạc",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6246",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6246.svg",
+      "name": "Trung",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6247",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6247.svg",
+      "name": "Thu",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6248",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6248.svg",
+      "name": "Giai",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6249",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6249.svg",
+      "name": "Phù Tiết",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6297",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6297.svg",
+      "name": "Hộp Thần Mai Sơn",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "6317",
+      "kind": "item-icon",
+      "path": "assets/premium/items/6317.svg",
+      "name": "Bộ Kích Hoạt Tiên Binh",
+      "quality": "Phàm",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    }
+  ],
+  "portraitStatus": "482 records, 187 unique image paths: shared portraits not resolved; no identity invented",
+  "wallStatus": "Mobile wall record missing image; native 27 building set already has wall illustration",
+  "qa": "actual engine-derived manual and replay fixtures, no fake event or player-save modification"
+}

@@ -1,0 +1,25 @@
+// QA only: a real arrived battle and a completed report from existing engine.
+import {migrateSave,doAction,advance,marchTroopCapacity,inspectManualBattle} from '../src/engine.js';
+import {readFile,writeFile} from 'node:fs/promises';
+import {premiumCombatNumbers} from '../src/premium-art.js';
+const s0=JSON.parse(await readFile('qa/playtest/visual-product.json','utf8'));
+const now=s0.lastTickAt+1000;
+let s=migrateSave(s0,now);s.settings.effects=true;s.settings.reducedMotion=false;s.profile.name='QA Chiến Trường';
+const troopId=Object.entries(s.army).sort((a,b)=>b[1]-a[1])[0]?.[0],count=Math.min(s.army[troopId],marchTroopCapacity(s),1200);
+if(!troopId||count<1)throw Error('Missing legal troops');
+s=doAction(s,{type:'march',nodeId:'node-001',troopId,count,combatMode:'squad'},now);
+if(!s.queues.march)throw Error('No actual march');
+s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+const q=s.queues.march;
+if(!q?.arrivedAt||!inspectManualBattle(s))throw Error('No real manual battle');
+await writeFile('qa/playtest/p5-arrived.json',JSON.stringify(s));
+const done=doAction(s,{type:'battleAuto'},s.lastTickAt);
+const report=done.reports.find(r=>r.combatBattleId===q.battleId);
+if(!report?.rounds?.some(r=>r.sides?.length===2&&r.events?.length))throw Error('No real report');
+done.profile.name='QA Chiến Báo';
+await writeFile('qa/playtest/p5-replay.json',JSON.stringify(done));
+const rounds=report.rounds.filter(r=>r.sides?.length===2).map(r=>({events:(r.events||[]).map(e=>e.type),numbers:premiumCombatNumbers(r.events||[]),vitals:r.sides.map(x=>({hp:x.vitality,maxHp:x.maxVitality,mp:x.mana,maxMp:x.maxMana}))}));
+const meta={reportId:report.id,battleId:q.battleId,troopId,count,rounds,fixtureOnly:true,saveVersion:done.version};
+if(!rounds.some(r=>r.numbers.some(n=>n.hp>0||n.loss>0||n.heal>0)))throw Error('No recorded numerical damage');
+await writeFile('qa/playtest/p5-combat-meta.json',JSON.stringify(meta,null,2));
+console.log('P5 REAL ENGINE FIXTURE '+JSON.stringify(meta));

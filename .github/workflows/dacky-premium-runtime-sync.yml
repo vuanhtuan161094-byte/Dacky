@@ -36,6 +36,9 @@ jobs:
           node qa/p3-built-fixture.mjs
           npm run serve > /tmp/dacky-p3-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node qa/playtest-fixtures.mjs
+          node qa/p5-combat-fixture.mjs
+          python qa/p5-premium-combat.py
           python qa/p3-runtime-sync.py
       - name: Preserve evidence (no release or deployment)
         if: always()
@@ -44,5 +47,6 @@ jobs:
           name: dacky-p3-runtime-sync-${{ github.sha }}
           path: |
             DackyMobile/qa/p3-runtime-sync
+            DackyMobile/qa/p5-premium-combat
             /tmp/dacky-p3-http.log
           if-no-files-found: warn

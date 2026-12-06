@@ -775,3 +775,12 @@ body.native-ui .p5-premium-field .r5-cast-banner b{font-size:clamp(14px,1.7vw,20
 body.native-ui .p5-premium-field .r5-cast-banner .premium-cast-icon{width:42px;height:42px;object-fit:contain}
 body.native-ui .fidelity-static .p5-combat-number,body.native-ui.effects-off .p5-combat-number,body.native-ui.reduce-motion .p5-combat-number{animation:none!important;opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){body.native-ui .p5-fx,body.native-ui .p5-status-fx,body.native-ui .p5-projectile{display:none!important}body.native-ui .p5-combat-number{animation:none!important;opacity:1;transform:none}}
+
+body.native-ui .premium-original-item{object-fit:contain!important}
+body.native-ui .p5-skill-stage{position:relative;min-height:135px!important;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#334f79,#152139 56%,#0e172a)!important;border:1px solid #728cb0!important}
+body.native-ui .p5-skill-sprite{position:relative!important;display:block;width:125px;height:125px;background:none!important;opacity:.7;transform:none;animation:none}
+body.native-ui .p5-skill-sprite img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 9px #68cfff)}
+body.native-ui .p5-skill-sprite.playing{animation:p5-preview 1.35s ease-out both!important}
+body.native-ui .p5-skill-sprite.playing img{animation:p5-core 1.35s ease-out both}
+body.native-ui .p5-skill-sprite.playing i{position:absolute;inset:25%;border:2px solid #8ce7ff;border-radius:50%;box-shadow:0 0 14px #97dbff;animation:p5-ring 1.35s ease-out both}
+@keyframes p5-preview{0%{opacity:.3;transform:scale(.4)}19%{opacity:1;transform:scale(1.16)}100%{opacity:.7;transform:scale(1)}}
