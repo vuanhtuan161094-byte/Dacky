@@ -910,3 +910,11 @@ body.native-ui .p7-architecture-scene>.p7-arch-ornament{position:absolute;inset:
 body.native-ui .p7-architecture-scene .p7-architecture-annex{inset:0}
 body.native-ui .p7-architecture-card figcaption{font-size:9px;padding:4px 2px;text-align:center;color:#f8e6bd;background:#101c2b;line-height:1.3}
 body.native-ui .p7-building-preview>small{display:block;margin-top:5px;font-size:9px;line-height:1.25;color:#aebed0}
+
+/* HERO STATIC FINAL: the approved full silhouettes must never be cropped into the old portraits. */
+body.native-ui .p6-celestial-portrait .hero-static-final-full img{object-fit:contain!important;object-position:center bottom!important;max-width:100%;max-height:100%;filter:drop-shadow(0 4px 6px #080d17a0)!important}
+body.native-ui .hero-recruit-card .hero-static-final-image{object-fit:contain!important;object-position:center bottom!important;background:radial-gradient(ellipse at 50% 63%,#56758b55,transparent 70%),#152235!important}
+body.native-ui .hero-roster-choice img.hero-static-final-image,body.native-ui .battle-commander-choice img.hero-static-final-image,body.native-ui .p5-premium-field .fidelity-hero-portrait img.hero-static-final-image{object-fit:contain!important;object-position:center!important}
+body.native-ui .hero-static-final-full{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 66%,#5b9bc23a,transparent 68%),linear-gradient(150deg,#253c51,#11192a)!important}
+body.native-ui .hero-static-final-full::after{content:"";position:absolute;pointer-events:none;z-index:0;bottom:4%;left:17%;right:17%;height:10%;border:1px solid #b9dba577;border-radius:50%;box-shadow:0 0 13px #a2e7c645,inset 0 0 10px #86b6ef38}
+body.native-ui .hero-static-final-full img{position:relative;z-index:1}

@@ -35,6 +35,8 @@ def battle_ready(page, replay=False):
     counts=page.locator('.r10-battle-canvas').evaluate('(e)=>({ally:Number(e.dataset.ally),enemy:Number(e.dataset.enemy),drawn:Number(e.dataset.drawn)})')
     require(counts['ally']<=9 and counts['enemy']<=9 and counts['drawn']<=18,'Representative formation overflow: '+str(counts))
     result['checks']['formation']=counts
+    page.wait_for_function('''()=>{const a=[...document.querySelectorAll('.fidelity-roster img[data-hero-art-path]')];return a.length>=1&&a.every(i=>i.complete&&i.naturalWidth>0&&i.src.endsWith(i.dataset.heroArtPath.slice(1))&&i.dataset.heroArtVariant==="avatar")}''',timeout=30000)
+    result['checks'].setdefault('heroFinalBattle',[]).append(page.locator('.fidelity-roster img[data-hero-art-path]').evaluate_all('a=>a.map(i=>({side:i.closest(".fidelity-roster").classList.contains("enemy")?"enemy":"ally",id:i.dataset.heroSourceId,key:i.dataset.heroArtKey,kind:i.dataset.heroArtKind,path:i.dataset.heroArtPath}))'))
     require(page.locator('.p5-vital[data-vital="hp"]').count()==2,'Missing HP panels')
     require(page.locator('.p5-vital[data-vital="mp"]').count()==2,'Missing MP panels')
     if not replay:

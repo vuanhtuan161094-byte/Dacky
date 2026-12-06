@@ -1,0 +1,560 @@
+{
+  "sourceArchive": "Dacky_Hero_Static_FINAL_Source_Patch(1).zip",
+  "archiveSHA256": "ff41b4783b559d96a4b9c30e073ce68f5709c7c0dd59dccbb1dee165f8473abe",
+  "approvedMapping": {
+    "direct": 29,
+    "substitute": 7,
+    "classFallback": 446,
+    "total": 482
+  },
+  "files": [
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ba-trieu-avatar.webp",
+      "bytes": 30934,
+      "gitSha": "ac617c822eca561eebc4618ec8def348c56e638c",
+      "sha256": "0a37e760401d578f83f5423cc50a1ebcb2a3e3ef8a42adf097cf66dfcd04b7b2",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ba-trieu.webp",
+      "bytes": 142528,
+      "gitSha": "9b47459cea3b6aed2cb6acd94cc2c5cc004d16fd",
+      "sha256": "1ddea6b4c87fa0eefc61da72e183d67ec227335dac21b7d408506bc538fa14d3",
+      "width": 461,
+      "height": 792
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ba-trung-avatar.webp",
+      "bytes": 33584,
+      "gitSha": "4b3e24fb5254bbce363168a8f674305a7c382bd1",
+      "sha256": "4d76e84b23cc8208941830a069469986ced245ae22c5eace2314eab28ae8350e",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ba-trung.webp",
+      "bytes": 115430,
+      "gitSha": "fea8a3e0f0f4ec53f0132dc40fe557eb3d834bea",
+      "sha256": "636e532a0bd5ff0e1a6620a1d7ea03bdb703da8208e6fdaceb66c57c3beea287",
+      "width": 467,
+      "height": 792
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/bich-tieu-tien-tu-avatar.webp",
+      "bytes": 25806,
+      "gitSha": "31c0e2c2c64166dea9bdb3756f83976dc5b6dd6e",
+      "sha256": "966f9396af3e81dcb164f5c1ddcd524ca211ad81f35f55988f07887c9714a98c",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/bich-tieu-tien-tu.webp",
+      "bytes": 103398,
+      "gitSha": "ca9df1bfc79719dd3674e217d9f51397cf24b992",
+      "sha256": "745073b58c0de3b8cf6c6d082a1f3fa37ecb73fbda75a1a2921dfb62f0606184",
+      "width": 495,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/chuc-dung-avatar.webp",
+      "bytes": 37420,
+      "gitSha": "f115a3e40ff30ac1ba044e01446d7f1769f66594",
+      "sha256": "169c0638985e6eca90e15ef80af18c8e68bf4b4876258436f836152dfbb440b0",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/chuc-dung.webp",
+      "bytes": 177480,
+      "gitSha": "abdeeb5c6e933b0cca467cd241c7085c77056085",
+      "sha256": "42a0ef44c43f827105f08d7feeb5b71942029f94cd79734bcae41873a728aa07",
+      "width": 610,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/class-chan-nhan-avatar.webp",
+      "bytes": 36060,
+      "gitSha": "e1370333cbc536f4f2691202c1ad19832f2889cb",
+      "sha256": "1ae40efaca4108eb51fd054390ac0d51826307b87d828a684db42864740c8e53",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/class-chan-nhan.webp",
+      "bytes": 169636,
+      "gitSha": "545754fd104613cbe6ecd7f8232181878c69bded",
+      "sha256": "dd3533aed58fd9a77b46c3e07192f3fb9e04b08389a2e1a67b95320f0627f288",
+      "width": 603,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/class-dao-si-avatar.webp",
+      "bytes": 29208,
+      "gitSha": "0f59d1611efedc29cdb08024b48cea0a806eb05c",
+      "sha256": "5b33ceee83aa5abf0e91a34d4f23586aecc138be2128442e5229d2fd13facf62",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/class-dao-si.webp",
+      "bytes": 148690,
+      "gitSha": "cdd63b46ab1c78d3057ffc64d29b863ce9c22499",
+      "sha256": "6fb836e101263db6e0c7ad98850560bf8afccf7fd0f6a2d3bbfd029d186ff51c",
+      "width": 610,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/class-giap-si-avatar.webp",
+      "bytes": 28854,
+      "gitSha": "1ca6aac55737f566c51b4f5bd6de92b6ca140665",
+      "sha256": "085fde86209bff45d25352982ccabeb97e48b4621ff0c18e1738e3c2c4fd97ae",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/class-giap-si.webp",
+      "bytes": 171214,
+      "gitSha": "f5c335a233fe2037407b087a31cda0b6d0a874f0",
+      "sha256": "483d72ecb9cba64083fa1a7cdf6931d8216c54c6a7f7cb16f990160f9aa64fab",
+      "width": 612,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/cong-cong-avatar.webp",
+      "bytes": 27232,
+      "gitSha": "087d6a09ce2def795dd1f014688bb50a6da2a776",
+      "sha256": "5311c191b9c89d05dcd8b6efc1e8625642e597b92311be1a36cfab811d9e0916",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/cong-cong.webp",
+      "bytes": 169494,
+      "gitSha": "57016dfda7839936e5cf3c29e8d909484aa86d88",
+      "sha256": "ced317c8af0d8ded908bcfe4873992ea044a9324375501150b589f050a1507e7",
+      "width": 520,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/dang-thien-ngoc-avatar.webp",
+      "bytes": 28596,
+      "gitSha": "5cf0a1472ca3be533ecb3ef2f14c2174f5e1ac45",
+      "sha256": "7e8e8f06341b06adcd94fe7457ecd41841f7af76f4694fad0219166adc026a67",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/dang-thien-ngoc.webp",
+      "bytes": 71834,
+      "gitSha": "683ce149f34905b9dc692e56ef64bca4669bb198",
+      "sha256": "50a4642dc9476fb46c0cb40e952070ed1e159b137e69eaaa67f15b28f21ceb38",
+      "width": 414,
+      "height": 784
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/dat-ky-avatar.webp",
+      "bytes": 33716,
+      "gitSha": "4e85b143bacdf9667dc4ba984387a2c6e80f7d93",
+      "sha256": "58eac035e0dac79acbba9b294bbb7a998bfccb30e396678c494cafb3d085d831",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/dat-ky.webp",
+      "bytes": 167488,
+      "gitSha": "e1681ca6f7a3aa5d73defd3deecbe325b8e8de57",
+      "sha256": "c226a9dfb3f60845a9ce9a0519c77fab8fa1c32b65dc89623dfe3829b6c1442c",
+      "width": 605,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hau-tho-avatar.webp",
+      "bytes": 30424,
+      "gitSha": "59453b5bd92257b7dc829173b0056058a2b25237",
+      "sha256": "6634a38060eec980ef7fda656eed85e0b4b90ded97802d227cd9156aba7e981c",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hau-tho.webp",
+      "bytes": 148906,
+      "gitSha": "1acc101ab26ae459d26ef8cc69ed0260e9ee29b3",
+      "sha256": "364bbe50229bba14d454b30f8def4a63694d80a265497ece2cb2bcc8bcc4c441",
+      "width": 545,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hoang-phi-ho-avatar.webp",
+      "bytes": 19958,
+      "gitSha": "033ec2149e9bb0d24dd9892e0e8193ccb7546dc1",
+      "sha256": "70ebd192f187c7e683a60745098f0f33e07b55ab54f3873d700be1ec55a51f13",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hoang-phi-ho.webp",
+      "bytes": 70304,
+      "gitSha": "cf14389ff29d5bfcf5bbd6965bcb0358642f11d8",
+      "sha256": "94829db5a0930ac7e3af7005765a4a0e67bef50ee51da8a516563f6c6587ad91",
+      "width": 493,
+      "height": 784
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hoang-thien-hoa-avatar.webp",
+      "bytes": 28360,
+      "gitSha": "2078bd74906f8f2c7176f0ecb23fbdab51b96f4f",
+      "sha256": "b187946b115242563d6ca09a662e9183d170b9cd42ccb1fc8c47369bb20ef12e",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hoang-thien-hoa.webp",
+      "bytes": 73012,
+      "gitSha": "932104ffc6990cdd7765f27d41fb98c054c91644",
+      "sha256": "08397c60099edcdcaf5332c002e1e8134573bf8ddee1160debf7ef533c13af15",
+      "width": 447,
+      "height": 784
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hung-dao-vuong-avatar.webp",
+      "bytes": 29472,
+      "gitSha": "b259b23a020f03a259cfe3f2ac22a0120e610f82",
+      "sha256": "c279a6bb4127ce9860d2deddbf5600322293be5107e0877d3b496c00a5c10191",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/hung-dao-vuong.webp",
+      "bytes": 110032,
+      "gitSha": "b230677d8decc4304728d95fad96435f6a79ed0f",
+      "sha256": "091ccd04ce05a165aa28e4b0ba8ee6d71e998f86ae3ad95012d77e859bf186c4",
+      "width": 536,
+      "height": 792
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/khong-tuyen-avatar.webp",
+      "bytes": 33834,
+      "gitSha": "c4f03c965516bdd085cacaba58db317c85fa9618",
+      "sha256": "0ea5b45d39e3a6896594441393e9aa2685ee578c52936d44acda7a2ae83f0ea6",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/khong-tuyen.webp",
+      "bytes": 122380,
+      "gitSha": "1f8fac97c5d6d9873a31ae8be604dde8d056873f",
+      "sha256": "d9b9f18f84a274d695cee6b4c388b344c3baba9ce61ed1e0995f07313ff12d79",
+      "width": 480,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/loi-chan-tu-avatar.webp",
+      "bytes": 31560,
+      "gitSha": "2b8bf397163e1a96e3ab31604c83fdf5468fcdd3",
+      "sha256": "28f78a505a6c7fde9f37bcf7713fe67dd3d2478ffd47af8c87c490a8558dc182",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/loi-chan-tu.webp",
+      "bytes": 147422,
+      "gitSha": "5e9dfea8893ed42f591f54d95b4b5c306f307382",
+      "sha256": "5c88865e327728e2550f083118df500066dcc293ce5fc99e5ceb40ac1445505e",
+      "width": 616,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/long-cat-cong-chua-avatar.webp",
+      "bytes": 28406,
+      "gitSha": "6d5805eb158c099c8ebe06fd866c05c7b268cc17",
+      "sha256": "a350e9e7bf26e22a09c150c0dc29b011544436e7679cf8908ceb21270acb20c7",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/long-cat-cong-chua.webp",
+      "bytes": 160000,
+      "gitSha": "3d859a9e3ef2e2f671f05b000b55c278f9d61116",
+      "sha256": "4b7acbc09945cd0e4bf9fbf8d6b7e04e8cd4b8a6ebdbb49e51965e3e9afe444f",
+      "width": 603,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ly-tinh-avatar.webp",
+      "bytes": 22422,
+      "gitSha": "1e431ae379743ef3609428cb9f821243a13c8ed5",
+      "sha256": "b3171ed162d119750053f128e8ffec395ab9bb83c374defa3e2546c940e5c1fb",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ly-tinh.webp",
+      "bytes": 87544,
+      "gitSha": "540bc9e5694badb931bfd2ffa91c1f7748102daf",
+      "sha256": "8577d538dacea714ecbdf885be65470f38ca7bd27f1920c29f772f40498b59f1",
+      "width": 454,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/na-tra-avatar.webp",
+      "bytes": 36462,
+      "gitSha": "92e6e94a1fb9f2321f67f80ab5990e85568912ab",
+      "sha256": "67f82b32241f33bf5f84212b3569431adc001fed366817857c4d7f04ae3befde",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/na-tra.webp",
+      "bytes": 158946,
+      "gitSha": "87dde762f2ef94bbfd38f50766072e8739645cff",
+      "sha256": "dbad3369ae65cb05fcd001434b6dae97080d0be5cb532cc7087f4acea7c46921",
+      "width": 616,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ngao-binh-avatar.webp",
+      "bytes": 27448,
+      "gitSha": "d9e340e894caf1aad12dda29aedc55e2eef3ade0",
+      "sha256": "8ae579a43246fe5db39600f953a10f1e07ea5ad523439d03e2a690647bd26353",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ngao-binh.webp",
+      "bytes": 81902,
+      "gitSha": "6ac23bf6e760c04dee74faf294f72fb12c3a0184",
+      "sha256": "6257a17269e1b73c45f64d2986a1cc8b843b11d177fe75fa37487eb39f15c683",
+      "width": 415,
+      "height": 792
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ngao-quang-avatar.webp",
+      "bytes": 34564,
+      "gitSha": "58abd67489313e6632182fe005ea1ad98b68e30d",
+      "sha256": "c1e4dce77713f8731fe6762996720c9349a9610b8be98af06e7c1d6ea76de400",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ngao-quang.webp",
+      "bytes": 110860,
+      "gitSha": "22e232dc167bff3516edfc3f34afee7a7c2eec7b",
+      "sha256": "561d05da47906a4b61d906cdcbccc4c5436bc9291ff67783b96049e5cde61954",
+      "width": 390,
+      "height": 792
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ngoc-dinh-chan-nhan-avatar.webp",
+      "bytes": 28532,
+      "gitSha": "ac5476b2d4962becb041be6d68592f7f04da9192",
+      "sha256": "6d2daa6a197d1ccde1b62d0684a6eaa477be00f14b7c5840e9da01daeeaab1f2",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/ngoc-dinh-chan-nhan.webp",
+      "bytes": 88322,
+      "gitSha": "cfbcc4e87394b8e83aca068d3a6df21ec535b8a7",
+      "sha256": "b3cf4ba9db65a7cb3a9fa36f4a82f4b4f2b946ea7be543ec473cc8c59a341361",
+      "width": 353,
+      "height": 792
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/quynh-tieu-tien-tu-avatar.webp",
+      "bytes": 28030,
+      "gitSha": "3bf87095537448b1687785b8e982b5b2afe0e624",
+      "sha256": "a47efbe78ac737c1c7d8898f71df1d4b2bfd0d6d57ecaed1b32f2da6363403fd",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/quynh-tieu-tien-tu.webp",
+      "bytes": 155908,
+      "gitSha": "962f120dcc0fd919c2f36d2c458c782291ba2812",
+      "sha256": "0e59b47b23df0d0fe23414d27bf3441317f4815ff2edd7ce264ce06631c203ad",
+      "width": 595,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/registry.json",
+      "bytes": 22054,
+      "gitSha": "3bbcc9f5ecc57f6acdb163867cab573e20037551",
+      "sha256": "f41557450fde0153c602ea29bb2555b47cf0e8ceeafb67384e149ce79eda73d8"
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/thai-at-chan-nhan-avatar.webp",
+      "bytes": 26712,
+      "gitSha": "9f35fc3c911b84432bf7fde6f8a694f17a2127bb",
+      "sha256": "4490ef3222fe59da4f04242d77e287151b0045e045d9a498ac9ca3eb0541b499",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/thai-at-chan-nhan.webp",
+      "bytes": 122570,
+      "gitSha": "ed0c14526fca1057e360089a58b1aae091cdb50d",
+      "sha256": "f4fe7310e9c4be4aa72a1ac303d8b5026b9de8fe68435772ae716fe66ec22354",
+      "width": 546,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/thai-thuong-lao-quan-avatar.webp",
+      "bytes": 28882,
+      "gitSha": "31a0a2d913b02cce4c1e8a3c04402c55195ae2de",
+      "sha256": "dda369a42be389aae709e67f21e77a87c2d2720f45ad44a5f5eb1f5edb3932da",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/thai-thuong-lao-quan.webp",
+      "bytes": 163610,
+      "gitSha": "dc81df93821cdb53cfcb4dc9a6193d15009fbad2",
+      "sha256": "94ca9081ea47bf3c0d77d28734fb346ed6d8b21fc1278d4c93c2893650b1a08b",
+      "width": 562,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/than-cong-bao-avatar.webp",
+      "bytes": 26874,
+      "gitSha": "4f118b3e90e8696a3a298d41a37144747352c252",
+      "sha256": "3b33f9df9b0920917b3b2e8c5e99995646d856f804f7c0e97cda9400af362bbd",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/than-cong-bao.webp",
+      "bytes": 162364,
+      "gitSha": "d5af0c701f6aa67f8649140445ee3ade016e477d",
+      "sha256": "83afaacc43ef26b64bc526324d7594440dad673ce7c50ecbffa48a6c2dc290ad",
+      "width": 555,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/thanh-giong-avatar.webp",
+      "bytes": 28758,
+      "gitSha": "dd343c369d9a5890475cf486c34c741a55a58dd5",
+      "sha256": "137029ae9a57a26da6c9089ea280309a34662014029b9032d418b39de3b35f21",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/thanh-giong.webp",
+      "bytes": 120832,
+      "gitSha": "a058316410e8fca464ab285b20a36abac749538d",
+      "sha256": "d960fa31995bccf239cd10457f757584f360afa771fc762885525f8c17aae9ae",
+      "width": 430,
+      "height": 791
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/trieu-cong-minh-avatar.webp",
+      "bytes": 26992,
+      "gitSha": "26aa8a6427124a81f9e3d3ec927a2d6cf9007eac",
+      "sha256": "3ced6477624b0021655aabcb6080275e2fb58bde04eb41b14a2ef1dc28c87db6",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/trieu-cong-minh.webp",
+      "bytes": 111828,
+      "gitSha": "10c95963b59ee4ee4fc2e03b7ff3d91e74bdc1c1",
+      "sha256": "680297a67193a7afafdff5bf4c66eb4cd8f34664209083565395ff10576b2615",
+      "width": 448,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/tu-hang-dao-nhan-avatar.webp",
+      "bytes": 25316,
+      "gitSha": "e915a07ac369832c1f122d8b166fbd5247406165",
+      "sha256": "00b3afd1bcebb8be31c26ff1732a119b183efbe87764890e81ca64b7c94e7da6",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/tu-hang-dao-nhan.webp",
+      "bytes": 83830,
+      "gitSha": "41cc1531c59d2b936367c018fbf7c2f2034c9d6b",
+      "sha256": "c36fda5ef5caf64f02ab0aa068264834583b4b9ad3fde64f3edd9fc38bf1a7d9",
+      "width": 348,
+      "height": 792
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/van-tieu-tien-tu-avatar.webp",
+      "bytes": 24736,
+      "gitSha": "7aef0ceb0a41faddaeaf593d2e4095c3cbc7bff0",
+      "sha256": "a29a122bc82ff37bdfd812ce609fe4f0caeb80d9ba171ec89e3f6f9d11a9a26f",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/van-tieu-tien-tu.webp",
+      "bytes": 133776,
+      "gitSha": "ac62c8e1780613c05db39a510323ade94f29bf8a",
+      "sha256": "77bc5db2c2066300c82b186f4561abc9df8abf7ea937d73c361ce37b7e3a6fd8",
+      "width": 616,
+      "height": 916
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/vi-ho-avatar.webp",
+      "bytes": 30444,
+      "gitSha": "368809e66385f612b93c0dcf6dc729ebfcd4820e",
+      "sha256": "a0ec6667ae93f145fda40e9ea73252adef4fede975b3cf191d2e68590e5a6df2",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/vi-ho.webp",
+      "bytes": 70824,
+      "gitSha": "b714cd6ab3484d8450285024ebefb34c20afb90e",
+      "sha256": "520aa36efc305901975b5c2c47f6aeae7d6f96be77abad99b72f59fed1cca17b",
+      "width": 331,
+      "height": 784
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/vo-dang-thanh-mau-avatar.webp",
+      "bytes": 25600,
+      "gitSha": "a550365dbb38f28ab468f9e84513c459d33e1d11",
+      "sha256": "432b62644ed8c393ace337c6affff0b3028b1babb808cad0294f97835482ac16",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "path": "DackyMobile/assets/hero-static-r1/vo-dang-thanh-mau.webp",
+      "bytes": 55236,
+      "gitSha": "10a3025c1d04bf02e1f12870edb445eb48f82896",
+      "sha256": "86ddf214b5bdc6700f6a17884a24783bfafe377569ac29f6ac0c43a57eba16dc",
+      "width": 322,
+      "height": 784
+    }
+  ],
+  "historicQA": {
+    "status": "ART_SCOPE_CLOSED_WITH_SUBSTITUTES",
+    "sourceRoster": 482,
+    "direct": 29,
+    "substitute": 7,
+    "classFallback": 446,
+    "uniqueNamedArt": 29,
+    "classArt": 3,
+    "assetCount": 64,
+    "decodedAssets": 64,
+    "resolverNode": "PASS",
+    "reversibleOfflineDiff": "PASS: substitute declaration and lookup only",
+    "gameplayChanged": false,
+    "saveChanged": false,
+    "githubCommit": "NOT_DONE",
+    "chromium": {
+      "status": "PASS_TARGETED",
+      "scope": "actual delivered R4 resolver and decoding 14 full/avatar references in Chromium; R3 actual renderer fixture PASS; R4 full runtime renderer attempt timed out before bundle load",
+      "testedIds": [
+        "le-son-lao-mau",
+        "nam-cuc-tien-ong",
+        "thien-bong-nguyen-soai",
+        "chung-quy",
+        "duong-tien",
+        "khuong-tu-nha",
+        "thach-co-nuong-nuong"
+      ]
+    },
+    "sha256": "16caecedb8785e97c79623cf36f884c32f7fb0b6a6c885513640b0286fdc2aa3"
+  }
+}

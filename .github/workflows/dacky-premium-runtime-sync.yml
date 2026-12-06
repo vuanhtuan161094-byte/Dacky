@@ -31,6 +31,7 @@ jobs:
           node --check src/battle-canvas.js
           node --check src/premium-art.js
           node qa/p7-art-contract.mjs
+          node qa/hero-static-final-contract.mjs
       - run: python -m pip install Pillow playwright fonttools
       - run: npm ci
       - run: npm run build
@@ -51,5 +52,6 @@ jobs:
           path: |
             DackyMobile/qa/p3-runtime-sync
             DackyMobile/qa/p5-premium-combat
+            DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn

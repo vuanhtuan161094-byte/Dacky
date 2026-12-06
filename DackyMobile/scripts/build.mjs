@@ -84,6 +84,17 @@ for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${na
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json'].map(async file=>JSON.parse(await readFile(path.join(root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
+// HERO STATIC FINAL is mandatory for every official build; verify archive-derived SHA256s.
+const heroFinalLock=JSON.parse(await readFile(path.join(root,'assets/hero-static-r1/source-lock.json'),'utf8'));
+const finalRegistry=JSON.parse(await readFile(path.join(root,'assets/hero-static-r1/registry.json'),'utf8'));
+if(finalRegistry.assets.length!==32||heroFinalLock.files.length!==65)throw Error('HERO STATIC FINAL inventory changed');
+for(const row of heroFinalLock.files){
+ const relative=row.path.replace(/^DackyMobile\//,''),bytes=await readFile(path.join(root,relative));
+ if(bytes.length!==row.bytes||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO STATIC FINAL original bytes changed: '+row.path);
+ if(relative.endsWith('.webp'))sourceAssetUrls.set('./'+relative,await dataUrlFile(path.join(root,relative)));
+}
+for(const row of finalRegistry.assets)for(const variant of ['full','avatar'])if(!sourceAssetUrls.has(row[variant]))throw Error('Missing HERO STATIC FINAL embedded path: '+row[variant]);
+console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved registry intact.');
 const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/manifest.json'),'utf8'));
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.

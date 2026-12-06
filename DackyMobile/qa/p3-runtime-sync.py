@@ -132,6 +132,29 @@ def check_font_files():
         evidence['fontFiles'].append({'name':name,'checked':len(codepoints),'missing':[hex(x) for x in missing]})
         require(not missing,'Missing Vietnamese glyphs '+name)
     require((ROOT/'dist/assets/fonts/OFL.txt').is_file(),'OFL license missing')
+def check_hero_final(page,stage):
+    page.locator('#primary-nav [data-view="heroes"]').click(timeout=15000)
+    page.locator('.hero-premium-view').wait_for(timeout=20000)
+    def visible_art(selector,minimum=1):
+        page.wait_for_function('''([selector,minimum])=>{const a=[...document.querySelectorAll(selector)].filter(i=>i.getClientRects().length>0);return a.length>=minimum&&a.every(i=>i.complete&&i.naturalWidth>0&&i.dataset.heroArtPath&&(i.src===globalThis.__DACKY_EMBEDDED_ASSETS__?.[i.dataset.heroArtPath]||i.src.endsWith(i.dataset.heroArtPath.slice(1))))}''',arg=[selector,minimum],timeout=30000)
+        return page.locator(selector+':visible').evaluate_all('a=>a.map(i=>({id:i.dataset.heroSourceId,key:i.dataset.heroArtKey,kind:i.dataset.heroArtKind,variant:i.dataset.heroArtVariant,path:i.dataset.heroArtPath,width:i.naturalWidth,height:i.naturalHeight}))')
+    owned=visible_art('.hero-roster-choice img[data-hero-art-path]')
+    full=visible_art('.hero-portrait-stage img[data-hero-art-path]')
+    require(all(x['variant']=='avatar' for x in owned) and all(x['variant']=='full' for x in full),'Incorrect approved variant in owned hero UI')
+    page.screenshot(path=str(OUT/(stage+'-hero-final.png')),animations='disabled')
+    page.locator('[data-open-hero-support]').click(timeout=15000)
+    page.locator('.hero-recruit-view').wait_for(timeout=15000)
+    tested=[]
+    for name,source,key,kind in [('Na Tra','na-tra','na-tra','direct'),('Khương Tử Nha','khuong-tu-nha','thai-at-chan-nhan','substitute'),('Lý Thượng Tiên','ly-thuong-tien',None,'classFallback')]:
+        page.locator('#hero-recruit-query').fill(name)
+        page.locator('[data-hero-recruit-search]').click()
+        rows=visible_art('.hero-recruit-card img[data-hero-source-id="'+source+'"]')
+        require(len(rows)==1 and rows[0]['kind']==kind and rows[0]['variant']=='full' and (key is None or rows[0]['key']==key),'Wrong approved recruitment mapping '+source+' '+str(rows))
+        tested.extend(rows)
+        page.screenshot(path=str(OUT/(stage+'-recruit-'+source+'.png')),animations='disabled')
+    page.locator('.hero-recruit-window summary').click(timeout=15000)
+    return {'owned':owned,'full':full,'recruit':tested}
+
 def run():
     attempt('font glyph coverage',check_font_files)
     with sync_playwright() as p:
@@ -152,6 +175,7 @@ def run():
             session['save']=attempt('web Save v4',lambda:wait_save(page,'QA Đồng Bộ'))
             attempt('all fresh building inspectors',lambda:inspect_buildings(page,session,'fresh'))
             attempt('all 13 screens',lambda:screens(page,session))
+            session['heroFinal']=attempt('web approved hero art',lambda:check_hero_final(page,'web'))
             attempt('web runtime errors',lambda:verify_session(session))
         finally:
             ctx.close();save_evidence()
@@ -182,6 +206,8 @@ def run():
             session['font']=attempt('standalone offline fonts',lambda:font_check(page))
             session['premiumIcons']=attempt('offline icons',icon_check)
             session['save']=attempt('offline Save v4',lambda:wait_save(page,'QA Offline'))
+            session['heroFinal']=attempt('offline approved hero art',lambda:check_hero_final(page,'offline'))
+            page.locator('#primary-nav [data-view="city"]').click(timeout=15000)
             page.screenshot(path=str(OUT/'offline-city.png'),animations='disabled')
             page.reload(wait_until='domcontentloaded',timeout=90000)
             page.wait_for_function('document.body.classList.contains("native-ui") && document.querySelector("#realm-title")?.textContent.trim()==="QA Offline" && !!document.querySelector(".city-building")',timeout=90000)
