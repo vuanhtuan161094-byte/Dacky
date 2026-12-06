@@ -1,42 +1,34 @@
 # Thiết kế tổng thể · Mưu Định Phong Thần
 
-## Định vị
+Game chiến thuật 2D tiếng Việt, đơn người chơi, offline-first. Phạm vi phát hành hiện hành là Web Desktop, ONE GAME, Save v4. D01–D08 và code consumer là cơ sở đối chiếu; không dùng thông số prototype cũ thay cho runtime.
 
-Game chiến thuật 2D chơi đơn, offline-first, tiếng Việt; dùng bối cảnh thần thoại Phong Thần với nội dung và hình ảnh tự tạo. Đây là một dự án độc lập lấy cảm hứng từ thể loại; các cơ chế chưa đối chiếu nguồn chính thức được ghi SIMULATED.
+## Mốc thông tin D01–D08 hiện hành (P2, 06/12/2026)
 
-## Vòng chơi
+Đây là các thông tin đã đối chiếu tĩnh với source hiện hành, không phải chứng nhận mọi chức năng đã nghiệm thu runtime. Khi dữ liệu thiết kế và consumer khác nhau, Engine quyết định hành vi thực tế; sai lệch được giữ trong audit, không sửa Engine ở nhánh mỹ thuật.
 
-1. Thu tài nguyên theo giờ và quản lý giới hạn kho.
-2. Xây/nâng công trình; công trình kinh tế tăng sản xuất, học viện mở nghiên cứu, doanh trại mở huấn luyện, phủ/đàn mở chiêu mộ, lò luyện mở chế tạo.
-3. Tuyển thần tiên theo phẩm chất, tăng cấp, tu luyện linh căn, phân công tối đa ba vị trí và trang bị vũ khí/giáp/pháp bảo; vũ khí tăng sát thương, giáp giảm thương và pháp bảo khuếch đại kỹ năng. Nhân/Địa/Thiên nhân lực chiến cơ bản ×1/×1,12/×1,28 (SIMULATED).
-4. Huấn luyện quân, trinh sát một tọa độ, chọn đơn vị và số lượng, hành quân đánh NPC.
-5. Combat tính tuyến trước/tuyến sau/công thành, tầm đánh và chủ động, tương khắc theo vai trò địch, đội hình hỗ trợ, sĩ khí và kỹ năng thần tiên. Bốn pháp môn có nội tại theo đội hình và lượt thi triển chủ động: hộ thể/đánh mở đầu hiệp 1, hỏa công hiệp 2, hồi phục hiệp 3; báo cáo phân biệt sát thương thường, sát thương kỹ năng, lượng chặn và hồi phục. Đối thủ NPC có 3–5 stack, một ngũ hành cùng đấu pháp theo địa hình. Vòng SIMULATED Hỏa khắc Kim, Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa tạo ±2,5% sát thương và ±1,5% sát thương nhận mỗi thần tiên thuận/nghịch hệ; Phong trung tính. Kết quả seeded ghi thương vong hai bên, loot và chiến báo đúng một lần.
-6. Dùng phần thưởng mở cấp thành, công nghệ, địa điểm và tầng PvE cao hơn; claim nhiệm vụ chính tuyến.
+| Hệ | Nguồn sự thật / thông số |
+|---|---|
+| Thần tiên | 482 hồ sơ D08; cấp tối đa 300; 5 thuộc tính physical, arcane, strategy, vitality, spirit; sức chứa min(100, 5 + 5 × cấp manor); triển khai min(6, 1 + floor(cấp citadel / 4)) theo bộ quy tắc D01. Điều kiện phi thăng 80/120/160/200/250; trùng sinh tối đa 5, thần hóa 20, kỹ năng 50. Kiểm tra nhánh combat thực tế trước khi hiển thị giới hạn. |
+| Chiêu mộ | Khách Dịch Quán 8/ngày; làm mới 1 lần/ngày, giá 50 đồng. D08 và điều kiện trực tiếp phải đọc qua consumer. |
+| Quân đội | 25 binh chủng huấn luyện; đội tuần tự, chuyên tinh và điều kiện binh chủng theo runtime. Không lấy số stack/hiệp của mô hình legacy làm mặc định. |
+| Vật phẩm | 2.036 dòng D08; số dòng thiết kế không đồng nghĩa số vật phẩm có consumer hoạt động, số catalog tổng hay số asset duy nhất. |
+| Thành trì | 27 loại × 30 cấp = 810 dòng D08. Nâng cấp theo quoteBuilding/quoteCityPlot và hàng đợi; effects chỉ là chỉ số cơ sở, lockedEffectOverride và consumer có thể ưu tiên dữ liệu khác. Tiên Gia Phủ cấp 1 chứa 10; Hồi Xuân Đường dùng sức chứa dân số, năng suất, chi phí điều trị 30% chi phí luyện, thời gian cơ sở 30% chia năng suất. |
+| Khoa kỹ | 19 nhánh; điều kiện/cấp/chi phí lấy dữ liệu và quote thực tế. |
+| Thế giới | 512×512; hành quân, chiếm đóng, đóng giữ, vận tải, thương binh và thành phụ theo D06. |
+| Tiến trình | D07: 8 chương × 6 nhiệm vụ = 48 chính tuyến, 16 ngày, 5 tuần, 61 thành tựu. 1.158 hồ sơ legacy không phải số nhiệm vụ chính tuyến D07. |
+| Phong Thần Tháp | 9.999 dòng D07; điều kiện thành cấp 5, thần tiên cao nhất cấp 20; 10 lượt/ngày UTC, trừ lượt khi trận hợp lệ bắt đầu. |
+| Sản phẩm | ONE GAME · Web Desktop · Save v4 · Premium mặc định; preview QA native tách biệt. Không merge main. |
 
-## Kinh tế và thời gian
+Nguồn kiểm tra: `src/d08-runtime-data.js`, `src/d08-content-data.js`, `src/hero-rules-d01.js`, `src/d05-runtime.js`, `src/d05-governance.js`, `src/d06-treatment.js`, `src/d06-world.js`, `src/engine.js` và các quote/consumer tương ứng. Xem [ma trận P2](docs/visual-rebuild/P2_FULL_GAME_SYNC_AUDIT.md) (từ thư mục gốc DackyMobile).
 
-- Sáu loại tài nguyên: lương thực, gỗ, đá, sắt, đồng, linh ngọc. Sản lượng được sinh từ cấp công trình và công nghệ.
-- Mỗi loại thường bị giới hạn bởi dung lượng kho; linh ngọc có mức trần riêng. Hành động kiểm tra đủ tài nguyên trước khi trừ.
-- Xây dựng, huấn luyện, nghiên cứu và hành quân lưu mốc bắt đầu/kết thúc; không tự hoàn tất hai lần.
-- Khi mở lại, thời gian offline được tính tối đa 8 giờ. Không yêu cầu đồng hồ mạng hoặc máy chủ.
-- Giao thương đổi tài nguyên qua NPC với phí mô phỏng; không có giao dịch tiền thật.
-- Chiếm danh thành NPC tạo thành phụ lưu trong save. Mỗi thành phụ tăng sản lượng tài nguyên; minh hội NPC và minh ước qua Bát Phương Quán giảm phí/độ khó theo hệ số mô phỏng.
+## Vòng chơi hiện hành
 
-## Chiến đấu và thế giới
+Phát triển thành trì và sản xuất → chiêu mộ, tu luyện và trang bị → huấn luyện và phối quân → trinh sát, hành quân, chiến đấu → chiến lợi phẩm, hậu cần, thành phụ → tiến trình D07. Điều kiện mở, giá, thời gian và kết quả sử dụng quote và state thật; dữ liệu chưa đủ căn cứ phải ghi HOLD. Không mở rộng gameplay trong P2.
 
-- Thế giới local có danh thành kiểu NPC, dã địa, tiên sơn, Phong Thần Tháp và Bất Chu Sơn. Tám chương có cửa ải chính tuyến riêng; thắng dã địa/Tiên Sơn mới mở vùng tiếp theo, nhiệm vụ chưa mở không nhận thưởng.
-- Mỗi điểm thế giới có chỉ huy, đội hình/tuyến quân, chiến thuật và ngũ hành; trinh sát mở thông tin trước khi hành quân. Các tọa độ, đội quân, ngũ hành và công thức hiện mô phỏng.
-- Hành quân sử dụng số quân thật trong save; combat có nhiều hiệp, tỷ lệ thương vong, thương binh và loot. Thần tiên tăng linh căn khi tu luyện/đấu trận; chỉ số này cùng cộng hưởng nguyên tố đội hình gia tăng lực chiến và pháp môn.
-- Chiến dịch có 8 chương, 1.158 mục tiêu và Boss Trụ Vương tại Triều Ca; yêu cầu 20 trận thắng và chiếm 7 danh thành. Lần thắng đầu ghi kết cục Phong Thần và thưởng một lần.
-- Sau kết cục vẫn có thể tái chiến NPC và tiếp tục endgame: Tháp procedural có cap mô phỏng 9.999 tầng (số tầng theo nguồn chưa xác minh), Bất Chu năm cửa, kinh tế thành phụ và nâng cấp thành trì.
-- Không có PvP trực tuyến, bang hội người thật hoặc kết nối game gốc trong bản này. Hoạt động liên quan người chơi khác được mô hình hóa như NPC và phải tiếp tục được hoàn thiện.
+## Mỹ thuật
 
-## UX và mỹ thuật
+Premium mặc định trên desktop; bảng màu ngũ sắc, font tiếng Việt đóng gói offline, panel công trình theo D08. P2 là runtime candidate chưa nghiệm thu hình ảnh, không phải FINAL. Chân dung, VFX và hình thái nâng cấp còn mở.
 
-- Responsive desktop và mobile; màn hình ngang ưu tiên trên mobile. Điều hướng gồm thành, thần tiên, túi đồ, quân, thế giới, thử thách, khoa kỹ, nhiệm vụ, chợ, chiến báo và cài đặt.
-- Hình thành trì, huy hiệu và bộ chân dung là SVG tự tạo; game không tải ảnh/asset qua mạng.
-- Save local IndexedDB, bản dự phòng localStorage, tệp JSON import/export; không gửi save lên server.
+## Lịch sử
 
-## Phần chưa khóa bằng dữ liệu
-
-Các số lượng runtime mô phỏng bao gồm 540 thần tiên, 2.155 vật phẩm, 1.158 nhiệm vụ và 624 Tiên Sơn. Nội dung gốc, delta Mobile, roster, công thức combat và dữ liệu NPC vẫn chưa được tải hoặc xác minh; DATA_COVERAGE.json phân biệt rõ SIMULATED với nguồn chưa nhập.
+[Tài liệu prototype trước đồng bộ P2](https://github.com/vuanhtuan161094-byte/Dacky/blob/487bfe9fd727bdec0190225fc3e9b3f5225907a6/DackyMobile/GAME_DESIGN.md) được lưu nguyên vẹn trong Git. Các số 540, 2.155, ba vị trí, công thức nguyên tố và mô phỏng cũ không còn là tài liệu thiết kế hiện hành.

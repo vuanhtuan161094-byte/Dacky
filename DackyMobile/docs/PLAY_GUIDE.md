@@ -1,13 +1,13 @@
-# Hướng dẫn chơi nhanh
+# Hướng dẫn chơi nhanh — ONE GAME / Save v4
 
-1. Đặt tên thành rồi vào màn hình Thành trì. Nguồn tài nguyên tăng theo giờ; mở hàng công trình để xem giá và thời gian trước khi xây.
-2. Nâng Tử Vi Thành để mở khóa công trình và binh chủng bậc cao. Nâng Thái Học Viện để nghiên cứu; nâng Ngũ Cốc Viên, Phong Mộc Trường, Địa Mạch Khoáng và Xích Kim Quặng để tăng sản xuất.
-3. Xây Phong Thần Đàn nếu muốn chiêu mộ; Tiên Gia Phủ giữ roster; Huyền Thiết Lò mở chế tạo trang bị.
-4. Mở Thần tiên để mời hiền sĩ bằng đồng và linh ngọc; bấm Vào đội hình. Tu luyện dùng lương thực và đồng.
-5. Mở Túi đồ, trang bị vật phẩm cho thần tiên hoặc dùng vật phẩm tiêu hao. Rèn trang bị tại Lò Luyện nếu đã có công trình.
-6. Trong Binh doanh, chọn đơn vị và số lượng rồi huấn luyện. Quân mới chỉ sẵn sàng sau khi bộ đếm kết thúc.
-7. Mở Thế giới, chọn dã địa/danh thành trên bản đồ, trinh sát nếu muốn, chọn số quân rồi hành quân. Quân điều động có thể tử trận hoặc bị thương; chiến báo ghi kết quả.
-8. Nhận nhiệm vụ, chữa thương, nâng cấp, rồi vào Phong Thần để leo tháp hoặc đánh Bất Chu.
-9. Game tự lưu trên thiết bị. Cài đặt → Xuất tệp lưu JSON để sao lưu, hoặc nhập file save đã xuất trên thiết bị khác.
+1. Mở bản Web Desktop đã nghiệm thu. Premium là giao diện mặc định trong nhánh P2; không cần thêm tham số URL. Tạo thành hoặc nhập bản lưu Save v4.
+2. Mở Thành trì, chọn công trình hoặc ô đất. Panel cho biết chức năng, cấp hiện tại/kế tiếp, chi phí và điều kiện thực tế. Chỉ số cơ sở chưa xác minh tác dụng được đánh dấu thiết kế; sản lượng thực nhận đọc tại Quản thành.
+3. Xây dựng công trình kinh tế, học viện, cơ sở chiêu mộ và quân sự theo chỉ dẫn nhập môn và điều kiện trên nút; đợi hàng xây dựng hoàn thành.
+4. Mở Thần tiên. Xem điều kiện chiêu mộ, khách Dịch Quán, sức chứa phủ và đội hình theo cấp thành. D01 có cấp tối đa 300, tối đa 100 thần tiên và tối đa 6 vị trí triển khai theo điều kiện.
+5. Mở Túi đồ, trang bị và dùng vật phẩm khi đủ điều kiện. Không suy diễn chức năng từ tên hoặc hình ảnh vật phẩm.
+6. Mở Binh doanh, xem chi phí, thời gian và điều kiện binh chủng; quân sẵn sàng sau khi huấn luyện xong. Theo dõi thương binh tại chức năng điều trị.
+7. Mở Thế giới, trinh sát, phối quân, chọn mục tiêu và hành quân. Dùng chiến báo và trạng thái quân/đất/vận tải thực tế, không dùng công thức prototype cũ.
+8. Theo chính tuyến D07 (48 nhiệm vụ), ngày/tuần và thành tựu. Phong Thần Tháp yêu cầu thành cấp 5, thần tiên cao nhất cấp 20 và còn lượt trong ngày UTC.
+9. Cài đặt → Xuất tệp lưu JSON để sao lưu. Dùng Save v4; không dùng preview QA làm bản chơi chính.
 
-Mọi chỉ số chưa có nguồn xác minh được đánh dấu SIMULATED; đối thủ là NPC, không có người chơi trực tuyến.
+Xem [Wiki hiện hành](GAMEPLAY_WIKI.md) và [kiểm toán P2](visual-rebuild/P2_FULL_GAME_SYNC_AUDIT.md). P2 chưa có nghiệm thu Chromium exact HEAD, không coi nhánh candidate là bản phát hành mới.

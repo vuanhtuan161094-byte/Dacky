@@ -1,5 +1,7 @@
 # Hướng dẫn build
 
+Phạm vi hiện hành: Web Desktop, ONE GAME, Save v4. P2 tích hợp font Be Vietnam Pro Regular/Bold cục bộ vào Web và HTML độc lập; kiểm tra offline và font bằng Chromium tại đúng HEAD trước khi phát hành.
+
 ## Yêu cầu
 
 - Node.js 24 và npm 11 trong môi trường cloud hiện tại; `package-lock.json` ghim Capacitor 8.6.2.
@@ -18,9 +20,9 @@ npm run build
 npm run serve
 ```
 
-Mở `http://127.0.0.1:4173/`. Build xuất database mô phỏng, PWA và `dist/offline.html`. Service worker cần HTTPS hoặc localhost. Chromium trong môi trường này mở URL localhost được; URL `file://.../offline.html` hiện trả `chrome-error://chromewebdata/`.
+Mở `http://127.0.0.1:4173/`. Build xuất database mô phỏng, PWA và `dist/offline.html`. Service worker cần HTTPS hoặc localhost. Kiểm tra localhost và `file://.../offline.html` tại đúng HEAD; kết quả lỗi Chromium của môi trường prototype không phải kết luận hiện hành.
 
-## Android debug
+## Android debug — lịch sử, không thuộc phạm vi P2
 
 Project Capacitor native đã tạo. APK debug gần nhất nằm tại `android/app/build/outputs/apk/debug/app-debug.apk`. Build và sync lại nội dung Web:
 
