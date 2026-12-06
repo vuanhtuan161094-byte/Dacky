@@ -8,7 +8,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, FALLBACK_KEY, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, refreshTradeQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -518,7 +518,8 @@ function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b1
 document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]'))refreshTradeQuote(game);});
 document.body.addEventListener('change', async event => {
   const target=event.target;
-  if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
+  if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){refreshEquipQuote(game);}
+  else if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
   else if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}
   else if (target.id==='combat-mode') {
     uiState.combatMode=['auto','manual','squad','squad-auto'].includes(target.value)?target.value:'squad-auto';

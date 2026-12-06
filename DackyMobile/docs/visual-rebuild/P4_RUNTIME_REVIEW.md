@@ -1,0 +1,95 @@
+# P4 — Actual Chromium review and consumer synchronization
+Baseline: 8beffe2441dde817f00dcd3906abeee64b32ab55; CI #1, run 47674073537, artifact 15998410404. SHA-256 2299e64b24294c97bcd86863a580c76ee75751d00a2f1175a60c47faaafc1269 verified against uploaded ZIP. 68 actual PNGs, 54 inspector captures, 13 screens plus offline city; Chromium PASS, 119 Vietnamese codepoints per font, zero missing; Save v4 verified Web/offline. Visual review identified low contrast in settings/library/quests/reports, mismatched resource labels, static-only building panels. CI PASS does not establish full art/semantic acceptance.
+
+## P4 changes
+- population consumer
+- highest building consumer
+- XP consumer
+- D08 anchor
+- combat research consumer
+- population exact function
+- XP threshold
+- market currency
+- altar role
+- forge role
+- mine role
+- hostel unit
+- gold unit
+- iron unit
+- wall repair unit
+- storage scope
+- hostel discount actual
+- discount label
+- verified discount
+- 27 live building facts
+- render live building state
+- direct building state
+- plot building state
+- empty building state
+- building action route
+- route labels
+- explicit provenance
+- blueprint currency
+- ascension currency
+- recruit currency
+- recruit discount currency
+- refresh currency
+- tower reward currency
+- sale currency
+- sale unit no-op
+- official seal currency
+- forge currency
+- official currency
+- market tax currency
+- tech currency
+- training arrears and march
+- training label anchor
+- legacy item
+- typed item effect
+- cross-project stale label
+- block D08 HOLD item
+- item refresh UTC
+- event bag gate
+- trade voucher real consumer
+- protection context
+- protection unavailable
+- protection consumption
+- sale capacity
+- exchange quantity/cap
+- forge source
+- merchant quote null
+- blueprint condition
+- equip preview adapter
+- equip conditions
+- equip initial preview
+- equip import
+- equip selection update
+- troop source stats
+- six D08 troop stats
+- army provenance
+- training requirements
+- training localized requirements
+- training exact population/material
+- tech actual vs design
+- research label
+- plot quote preserved
+- source dynamic count
+- tower gate preserved
+- world spell phrasing
+- events preserved
+- actual screenshot readability across eight views
+- live panel smoke
+- actual contrast surface regression
+
+## Nonessential anchors not changed
+- obsolete cap anchor
+- sale anchor optional
+- sale label optional
+- training max count
+
+## HOLD / boundaries
+- Preserve Engine, Store, D01–D08 and Save v4. D08 training productivity override differs from existing training consumer; no gameplay change.
+- Combat V13 tech-10/11/12 use Mobile effect rate; present consumer rate separately from D08 design value. Other unverified tech effects are marked, not silently replaced.
+- Visual screen capture does not certify every interaction, every skill, all item IDs or 482 hero identities. No recovered missing portraits or new VFX.
+- World, event and report provenance remains mixed; no fabricated rewards, source identity or mappings.
+- Actual screenshot quality remains subject to user review; new CI gate must validate P4 exact HEAD. No deployment or main merge.

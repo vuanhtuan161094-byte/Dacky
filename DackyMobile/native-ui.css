@@ -669,3 +669,36 @@ body.native-ui :is(button,input,select,textarea){font-family:var(--native-copy)}
 
 body.native-ui .p3-hold{color:#f0c294;font-size:11px}
 body.native-ui [data-p3-trade-quote]{line-height:1.5;overflow-wrap:anywhere}
+
+/* P4 actual Chromium #1: coherent dark surfaces and legible text, not a new mockup.
+   Override old parchment rules ONLY inside official runtime presentation. */
+body.native-ui #scene:is([data-native-view="settings"],[data-native-view="library"],[data-native-view="reports"],[data-native-view="quests"],[data-native-view="events"],[data-native-view="market"],[data-native-view="tech"],[data-native-view="pve"]) :is(.panel-body,.native-deck-page,.source-entry,.quest-card,.report-card,.empty-state,.overview-card,.activity-card,.tech-card){
+  color:#f2eadb!important;background-color:#202d41!important;border-color:#708096!important;
+}
+body.native-ui #scene:is([data-native-view="settings"],[data-native-view="library"],[data-native-view="reports"],[data-native-view="quests"],[data-native-view="events"]) :is(.panel-body,.source-entry,.quest-card,.report-card,.empty-state,.overview-card){
+  background-image:none!important;
+}
+body.native-ui #scene:is([data-native-view="settings"],[data-native-view="library"],[data-native-view="reports"],[data-native-view="quests"],[data-native-view="events"],[data-native-view="market"],[data-native-view="tech"],[data-native-view="pve"]) :is(.hint,.source-description,.source-fact-group,.source-data-table,.source-provenance,.setting-row,.quest-desc,.report-body,.report-tactics,.empty-state,.progress-note,.tiny,.muted,.eyebrow,.label,label,p,small,summary){
+ color:#cdd8e7!important;
+}
+body.native-ui #scene:is([data-native-view="settings"],[data-native-view="library"],[data-native-view="reports"],[data-native-view="quests"],[data-native-view="events"],[data-native-view="market"],[data-native-view="tech"],[data-native-view="pve"]) :is(.source-entry h3,.quest-title,.empty-state strong,.setting-row b,.report-head b,.overview-card strong,.activity-card h3,.tech-card h3,.source-fact-group>b,.panel-title){
+ color:#f8e3ad!important;
+}
+body.native-ui #scene:is([data-native-view="settings"],[data-native-view="library"],[data-native-view="reports"],[data-native-view="quests"],[data-native-view="events"],[data-native-view="market"],[data-native-view="tech"],[data-native-view="pve"]) :is(.hint,.source-fact-group,.source-data-table,.source-provenance,.source-tags span,.source-fact-group span,.tag,.quest-mark,.report-tactics .tag,.empty-state){
+ background:#182638!important;border-color:#718096!important;
+}
+body.native-ui #scene[data-native-view="events"] :is(.panel-body .event-card,.panel-body .collection-card,.panel-body .inventory-item,.panel-body .setting-row,.panel-body .live-growth){background:#26374a!important;color:#f2eadb!important;border-color:#788ba3!important}
+body.native-ui #scene[data-native-view="quests"] .quest-card{padding:9px;min-height:0;gap:7px}
+body.native-ui #scene[data-native-view="quests"] .quest-desc{font-size:12px!important;line-height:1.45}
+body.native-ui #scene[data-native-view="library"] .source-entry :is(h3,.source-description,.source-tags,.source-fact-group,.source-provenance){font-size:12px;line-height:1.45}
+body.native-ui #scene[data-native-view="settings"] .setting-row{padding:9px 8px;font-size:13px}
+body.native-ui #scene[data-native-view="reports"] .empty-state{min-height:110px;font-size:13px;line-height:1.5}
+body.native-ui #scene[data-native-view="pve"] .activity-crest{color:#f9dc9a!important;background:#203247e8!important;font-size:25px;text-shadow:0 1px 2px #101624}
+body.native-ui #scene .p4-source-note{color:#c9d5df;font-size:11px;line-height:1.35}
+body.native-ui .p4-live-building{display:grid;gap:5px;border-top:1px solid #67788b;margin-top:9px;padding-top:9px}
+body.native-ui .p4-live-building h4{font:700 11px/1.35 var(--native-copy);color:#f5d89a;margin:0 0 2px;letter-spacing:.04em}
+body.native-ui .p4-live-building>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:7px;align-items:start}
+body.native-ui .p4-live-building small{color:#c6d5e6;font-size:11px}
+body.native-ui .p4-live-building b{font-size:12px;color:#a1dfc7;text-align:right;overflow-wrap:anywhere}
+body.native-ui .p2-building-panel td:last-child{color:#a1dfc7}
+body.native-ui #scene [data-p4-equip-quote]{display:block;color:#325a49;line-height:1.45}

@@ -73,7 +73,7 @@ def inspect_buildings(page,session,stage):
         def check():
             p=select_building(page,id)
             data=p.evaluate("""el=>({text:el.innerText,headers:[...el.querySelectorAll('th')].map(x=>x.innerText),rows:el.querySelectorAll('tbody tr').length,width:el.clientWidth,scrollWidth:el.scrollWidth,html:el.outerHTML})""")
-            require(data['rows']>0 and 'CHỨC NĂNG CÔNG TRÌNH' in data['text'] and data['width']>0,'Empty inspector '+id)
+            require(data['rows']>0 and 'CHỨC NĂNG CÔNG TRÌNH' in data['text'] and data['width']>0 and ('TRẠNG THÁI THÀNH CHÍNH' in data['text'] or 'Chưa xây' in data['text']),'Empty inspector '+id)
             require(data['scrollWidth']<=data['width']+2,'Horizontal clipping '+id)
             require('undefined' not in data['text'] and 'NaN' not in data['text'],'Invalid value '+id)
             file=stage+'-building-'+id+'.png'
@@ -102,6 +102,11 @@ def screens(page,session):
                     form.locator('[name="to"]').select_option('timber')
                     form.locator('[name="amount"]').fill('1')
                     require(form.locator('[data-p3-trade-quote]').inner_text().strip(),'Missing live trade preview')
+            if view in ('settings','library','quests','reports'):
+                evidence_style=page.locator('#scene .panel-body:visible').first
+                if evidence_style.count():
+                    colors=evidence_style.evaluate('(e)=>({fg:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor})')
+                    require(colors['bg']=='rgb(32, 45, 65)' and colors['fg']=='rgb(242, 234, 219)','Unexpected legacy pale-on-pale surface: '+str(colors))
             shot='screen-'+view+'.png'
             page.screenshot(path=str(OUT/shot),animations='disabled')
             rows.append({'view':view,'screenshot':shot,'contentLength':len(content)})
