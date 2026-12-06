@@ -145,6 +145,10 @@ def run():
         try:
             open_game(page,origin,'QA Đồng Bộ')
             session['font']=attempt('web fonts',lambda:font_check(page))
+            def icon_check():
+                page.wait_for_function('Array.from(document.querySelectorAll("#primary-nav [data-premium-icon],#resource-strip [data-premium-icon]")).length>=19 && Array.from(document.querySelectorAll("#primary-nav [data-premium-icon],#resource-strip [data-premium-icon]")).every(i=>i.complete&&i.naturalWidth>0)',timeout=20000)
+                return page.locator('#primary-nav [data-premium-icon],#resource-strip [data-premium-icon]').count()
+            session['premiumIcons']=attempt('13 navigation and 6 resource icons',icon_check)
             session['save']=attempt('web Save v4',lambda:wait_save(page,'QA Đồng Bộ'))
             attempt('all fresh building inspectors',lambda:inspect_buildings(page,session,'fresh'))
             attempt('all 13 screens',lambda:screens(page,session))
@@ -176,6 +180,7 @@ def run():
         try:
             open_game(page,(ROOT/'dist/offline.html').resolve().as_uri(),'QA Offline')
             session['font']=attempt('standalone offline fonts',lambda:font_check(page))
+            session['premiumIcons']=attempt('offline icons',icon_check)
             session['save']=attempt('offline Save v4',lambda:wait_save(page,'QA Offline'))
             page.screenshot(path=str(OUT/'offline-city.png'),animations='disabled')
             page.reload(wait_until='domcontentloaded',timeout=90000)

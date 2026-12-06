@@ -1,0 +1,251 @@
+{
+  "version": "P5",
+  "provenance": "Original procedurally authored vector game art. No downloaded assets. Category fallback is explicitly not exact item or hero identity.",
+  "assets": [
+    {
+      "id": "city",
+      "kind": "icon",
+      "path": "assets/premium/icons/city.svg"
+    },
+    {
+      "id": "heroes",
+      "kind": "icon",
+      "path": "assets/premium/icons/heroes.svg"
+    },
+    {
+      "id": "inventory",
+      "kind": "icon",
+      "path": "assets/premium/icons/inventory.svg"
+    },
+    {
+      "id": "army",
+      "kind": "icon",
+      "path": "assets/premium/icons/army.svg"
+    },
+    {
+      "id": "world",
+      "kind": "icon",
+      "path": "assets/premium/icons/world.svg"
+    },
+    {
+      "id": "pve",
+      "kind": "icon",
+      "path": "assets/premium/icons/pve.svg"
+    },
+    {
+      "id": "tech",
+      "kind": "icon",
+      "path": "assets/premium/icons/tech.svg"
+    },
+    {
+      "id": "library",
+      "kind": "icon",
+      "path": "assets/premium/icons/library.svg"
+    },
+    {
+      "id": "quests",
+      "kind": "icon",
+      "path": "assets/premium/icons/quests.svg"
+    },
+    {
+      "id": "events",
+      "kind": "icon",
+      "path": "assets/premium/icons/events.svg"
+    },
+    {
+      "id": "market",
+      "kind": "icon",
+      "path": "assets/premium/icons/market.svg"
+    },
+    {
+      "id": "reports",
+      "kind": "icon",
+      "path": "assets/premium/icons/reports.svg"
+    },
+    {
+      "id": "settings",
+      "kind": "icon",
+      "path": "assets/premium/icons/settings.svg"
+    },
+    {
+      "id": "food",
+      "kind": "icon",
+      "path": "assets/premium/icons/food.svg"
+    },
+    {
+      "id": "timber",
+      "kind": "icon",
+      "path": "assets/premium/icons/timber.svg"
+    },
+    {
+      "id": "stone",
+      "kind": "icon",
+      "path": "assets/premium/icons/stone.svg"
+    },
+    {
+      "id": "iron",
+      "kind": "icon",
+      "path": "assets/premium/icons/iron.svg"
+    },
+    {
+      "id": "gold",
+      "kind": "icon",
+      "path": "assets/premium/icons/gold.svg"
+    },
+    {
+      "id": "jade",
+      "kind": "icon",
+      "path": "assets/premium/icons/jade.svg"
+    },
+    {
+      "id": "hp",
+      "kind": "icon",
+      "path": "assets/premium/icons/hp.svg"
+    },
+    {
+      "id": "mp",
+      "kind": "icon",
+      "path": "assets/premium/icons/mp.svg"
+    },
+    {
+      "id": "damage",
+      "kind": "icon",
+      "path": "assets/premium/icons/damage.svg"
+    },
+    {
+      "id": "critical",
+      "kind": "icon",
+      "path": "assets/premium/icons/critical.svg"
+    },
+    {
+      "id": "heal",
+      "kind": "icon",
+      "path": "assets/premium/icons/heal.svg"
+    },
+    {
+      "id": "guard",
+      "kind": "icon",
+      "path": "assets/premium/icons/guard.svg"
+    },
+    {
+      "id": "artifact",
+      "kind": "icon",
+      "path": "assets/premium/icons/artifact.svg"
+    },
+    {
+      "id": "skill",
+      "kind": "icon",
+      "path": "assets/premium/icons/skill.svg"
+    },
+    {
+      "id": "armor",
+      "kind": "icon",
+      "path": "assets/premium/icons/armor.svg"
+    },
+    {
+      "id": "helmet",
+      "kind": "icon",
+      "path": "assets/premium/icons/helmet.svg"
+    },
+    {
+      "id": "mount",
+      "kind": "icon",
+      "path": "assets/premium/icons/mount.svg"
+    },
+    {
+      "id": "gem",
+      "kind": "icon",
+      "path": "assets/premium/icons/gem.svg"
+    },
+    {
+      "id": "scroll",
+      "kind": "icon",
+      "path": "assets/premium/icons/scroll.svg"
+    },
+    {
+      "id": "potion",
+      "kind": "icon",
+      "path": "assets/premium/icons/potion.svg"
+    },
+    {
+      "id": "chest",
+      "kind": "icon",
+      "path": "assets/premium/icons/chest.svg"
+    },
+    {
+      "id": "unit",
+      "kind": "icon",
+      "path": "assets/premium/icons/unit.svg"
+    },
+    {
+      "id": "unknown",
+      "kind": "icon",
+      "path": "assets/premium/icons/unknown.svg"
+    },
+    {
+      "id": "auto",
+      "kind": "icon",
+      "path": "assets/premium/icons/auto.svg"
+    },
+    {
+      "id": "balanced",
+      "kind": "icon",
+      "path": "assets/premium/icons/balanced.svg"
+    },
+    {
+      "id": "siege",
+      "kind": "icon",
+      "path": "assets/premium/icons/siege.svg"
+    },
+    {
+      "id": "normal",
+      "kind": "vfx",
+      "path": "assets/premium/fx/normal.svg"
+    },
+    {
+      "id": "critical",
+      "kind": "vfx",
+      "path": "assets/premium/fx/critical.svg"
+    },
+    {
+      "id": "artifact",
+      "kind": "vfx",
+      "path": "assets/premium/fx/artifact.svg"
+    },
+    {
+      "id": "skill",
+      "kind": "vfx",
+      "path": "assets/premium/fx/skill.svg"
+    },
+    {
+      "id": "magic",
+      "kind": "vfx",
+      "path": "assets/premium/fx/magic.svg"
+    },
+    {
+      "id": "recovery",
+      "kind": "vfx",
+      "path": "assets/premium/fx/recovery.svg"
+    },
+    {
+      "id": "guard",
+      "kind": "vfx",
+      "path": "assets/premium/fx/guard.svg"
+    },
+    {
+      "id": "wall",
+      "kind": "vfx",
+      "path": "assets/premium/fx/wall.svg"
+    },
+    {
+      "id": "matrix",
+      "kind": "vfx",
+      "path": "assets/premium/fx/matrix.svg"
+    },
+    {
+      "id": "projectile",
+      "kind": "vfx",
+      "path": "assets/premium/fx/projectile.svg"
+    }
+  ]
+}
