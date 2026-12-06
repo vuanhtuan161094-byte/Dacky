@@ -629,3 +629,7 @@ body.native-ui .native-modal{background:linear-gradient(145deg,#344360,#1c2940);
   body.native-ui .native-deck-pages{padding:5px}
   body.native-ui .native-final-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Product closure: expose the actual artifact branch progression without changing its rules. */
+.native-ui .v4-artifact-dock .native-artifact-branch{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;width:100%;box-sizing:border-box;padding:7px;background:rgba(11,18,28,.78);border:1px solid rgba(201,161,90,.35);border-radius:5px;text-align:left}
+.native-ui .v4-artifact-dock .native-artifact-branch>b{color:#edcf86;font-size:12px;line-height:1.3;overflow-wrap:anywhere}.native-ui .v4-artifact-dock .native-artifact-branch>small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}.native-ui .native-artifact-branch progress{width:100%;height:7px;accent-color:#d8aa59}.native-ui .native-artifact-state{color:#b8cbd2}.native-ui .native-artifact-branch>.button{white-space:normal;min-height:28px;font-size:11px}

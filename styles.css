@@ -3108,7 +3108,9 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
 @keyframes battle-cue-pulse{0%{opacity:0;scale:.65}25%{opacity:.85}100%{opacity:0;scale:1.18}}
 .r10-canvas-field .battle-energy-projectile{width:48px;height:3px;background:linear-gradient(90deg,transparent,#c2efff,#fff);box-shadow:0 0 5px #9de8ff;border-radius:50%;animation-duration:calc(.48s / var(--battle-speed,1))}
 .r10-canvas-field .battle-energy-projectile.enemy{background:linear-gradient(90deg,transparent,#f7b283,#fff)}
-.r10-canvas-field .r3-impact{max-width:32%;max-height:52%;background-repeat:no-repeat;filter:none;animation:battle-fx-visible calc(min(var(--sprite-duration,1000ms),1450ms) / var(--battle-speed,1)) ease-out var(--r4-vfx-delay,0ms) both;transform:translate(-50%,-50%)}
+.r10-canvas-field .r3-impact{max-width:32%;max-height:52%;background-repeat:no-repeat;filter:none;animation:battle-fx-frames calc(min(var(--sprite-duration,1000ms),1450ms) / var(--battle-speed,1)) steps(var(--battle-sheet-steps,1),end) var(--r4-vfx-delay,0ms) both,battle-fx-visible calc(min(var(--sprite-duration,1000ms),1450ms) / var(--battle-speed,1)) ease-out var(--r4-vfx-delay,0ms) both;transform:translate(-50%,-50%)}
+@keyframes battle-fx-frames{from{background-position:0% 0}to{background-position:100% 0}}
+.product-ui-switch{display:block;text-align:center;text-decoration:none;color:var(--gold,#e6c674);border:1px solid #806743;border-radius:5px;padding:6px 10px;background:#161924;font-size:12px;white-space:nowrap}.product-ui-switch:hover,.product-ui-switch:focus-visible{border-color:#e6c674;outline:1px solid #e6c674}
 @keyframes battle-fx-visible{0%{opacity:0}12%{opacity:.88}76%{opacity:.7}100%{opacity:0}}
 .r10-canvas-field .r3-impact[data-effect-recovery="1"]{filter:hue-rotate(65deg) saturate(.8)}
 .r10-canvas-field .r3-damage{max-width:30%;line-height:1.3}
