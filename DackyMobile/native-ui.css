@@ -702,3 +702,11 @@ body.native-ui .p4-live-building small{color:#c6d5e6;font-size:11px}
 body.native-ui .p4-live-building b{font-size:12px;color:#a1dfc7;text-align:right;overflow-wrap:anywhere}
 body.native-ui .p2-building-panel td:last-child{color:#a1dfc7}
 body.native-ui #scene [data-p4-equip-quote]{display:block;color:#325a49;line-height:1.45}
+
+/* P4.1: actual CI #2 event cards retained an independent old parchment style. */
+body.native-ui #scene[data-native-view="events"] .p2-event-card{background:#202d41!important;background-image:none!important;border-color:#8a9bb0!important;color:#f2eadb!important;box-shadow:inset 0 0 0 1px #263b50!important}
+body.native-ui #scene[data-native-view="events"] .p2-event-card :is(h2,h3,h4,b,strong){color:#f8e3ad!important}
+body.native-ui #scene[data-native-view="events"] .p2-event-card :is(p,small,.p2-summary,.p2-collection-row,.r4-line,.event-matrix-effect){color:#d3dfef!important}
+body.native-ui #scene[data-native-view="events"] .p2-event-card :is(.p2-board span,.p2-collection-row,.r4-line,.p2-summary){background:#182638!important;color:#e5edf7!important;border-color:#718096!important}
+body.native-ui #scene[data-native-view="events"] .p2-event-card .p2-board span.current{background:#36584f!important;color:#fff1cf!important;border-color:#bca56c!important}
+body.native-ui #scene[data-native-view="events"] .p2-event-card .p2-event-illustration{opacity:.7}
