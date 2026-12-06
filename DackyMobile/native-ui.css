@@ -784,3 +784,27 @@ body.native-ui .p5-skill-sprite.playing{animation:p5-preview 1.35s ease-out both
 body.native-ui .p5-skill-sprite.playing img{animation:p5-core 1.35s ease-out both}
 body.native-ui .p5-skill-sprite.playing i{position:absolute;inset:25%;border:2px solid #8ce7ff;border-radius:50%;box-shadow:0 0 14px #97dbff;animation:p5-ring 1.35s ease-out both}
 @keyframes p5-preview{0%{opacity:.3;transform:scale(.4)}19%{opacity:1;transform:scale(1.16)}100%{opacity:.7;transform:scale(1)}}
+
+/* P5.2: actual Chromium review, not mockup. Keep 13 icons fully inside their row. */
+body.native-ui.hud-ready:not(.startup-mode) .resource-pill{grid-template-columns:22px minmax(0,1fr)!important;column-gap:5px!important;min-width:69px!important;padding-inline:5px!important}
+body.native-ui.hud-ready:not(.startup-mode) .resource-pill .premium-resource-glyph{width:22px!important;height:22px!important;align-self:center;grid-row:1/3}
+body.native-ui .premium-resource-glyph .premium-icon{width:22px;height:22px}
+body.native-ui.hud-ready:not(.startup-mode) .resource-pill .resource-value{white-space:nowrap;overflow:visible;font-variant-numeric:tabular-nums}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated{grid-template-rows:minmax(0,1fr) 13px!important;padding:2px 4px!important;gap:1px!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .premium-nav-art{min-height:0!important;height:100%!important;overflow:hidden!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .premium-nav-art .premium-icon{width:auto!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;border:0!important;border-radius:0!important;transform:none!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-illustrated .nav-label{font-family:var(--native-copy)!important;font-size:clamp(9px,.85vw,12px)!important;line-height:1.2!important}
+body.native-ui .native-vitality-grid .p5-vital{padding:5px 6px;border:1px solid #697c8f;border-radius:4px;background:#132238}
+body.native-ui .native-vitality-grid .p5-vital .premium-icon{width:24px;height:24px}
+body.native-ui .p5-vital-unknown{font-size:9px;color:#b9c9d6;line-height:1.25}
+body.native-ui .empty-gear-reference>i{font-size:0!important;position:absolute;right:2px;bottom:2px;width:11px;height:11px;border-radius:2px;background:#1d2e40;border:1px solid #cbb17c}
+body.native-ui .empty-gear-reference>i::before,body.native-ui .empty-gear-reference>i::after{content:"";position:absolute;left:50%;top:50%;background:#fff1b5;transform:translate(-50%,-50%)}
+body.native-ui .empty-gear-reference>i::before{width:7px;height:1px}
+body.native-ui .empty-gear-reference>i::after{width:1px;height:7px}
+body.native-ui .p5-premium-field .fidelity-arena{background:#15233b!important}
+body.native-ui .p5-premium-field .fidelity-arena>.battle-scenery{filter:saturate(.92) brightness(.86) contrast(1.08)!important}
+body.native-ui .p5-premium-field .fidelity-arena::after{background:linear-gradient(180deg,#1c325776 0%,#678da21c 24%,transparent 50%,#132b3a30 90%,#182338a0 100%),linear-gradient(90deg,#274c6b42,transparent 42%,transparent 58%,#7a344340)!important}
+body.native-ui .battle-theater .battle-header{background:linear-gradient(100deg,#1d2d42,#162238 46%,#322637)!important;border-color:#bca16c!important;box-shadow:0 2px 9px #0b142580}
+body.native-ui .battle-theater .battle-control-deck{background:linear-gradient(115deg,#19283d,#101b2c)!important;border-top-color:#b9a06e}
+body.native-ui .battle-theater .battle-order{background:radial-gradient(ellipse at 50% 20%,#42516a,#212d3e 60%,#152236)!important;border-color:#a68e60!important}
+body.native-ui .battle-theater .battle-order.active{background:radial-gradient(ellipse at 50% 20%,#a6905d,#4f4550 60%,#1e2d40)!important;box-shadow:0 0 6px #ddba7a78}

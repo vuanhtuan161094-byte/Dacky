@@ -27,13 +27,16 @@ def load_fixture(browser,filename,hash=''):
     page.reload(wait_until='domcontentloaded',timeout=90000)
     page.wait_for_function('(name)=>document.querySelector("#realm-title")?.textContent.trim()===name',arg=save['profile']['name'],timeout=90000)
     return ctx,page
-def battle_ready(page):
+def battle_ready(page, replay=False):
     page.locator('.p5-premium-field').wait_for(state='visible',timeout=30000)
     page.wait_for_function('document.querySelector(".r10-battle-canvas")?.dataset.ready==="1"',timeout=30000)
     page.wait_for_function('Array.from(document.querySelectorAll(".p5-premium-field .premium-icon")).every(i=>i.complete&&i.naturalWidth>0)',timeout=20000)
     require(page.locator('.p5-vital[data-vital="hp"]').count()==2,'Missing HP panels')
     require(page.locator('.p5-vital[data-vital="mp"]').count()==2,'Missing MP panels')
-    require(page.locator('.p5-vital-track').count()>=2,'No actual vital values')
+    if not replay:
+        require(page.locator('.p5-vital-track').count()>=2,'No actual vital bars in live battle')
+    else:
+        require(page.locator('.p5-vital-track,.p5-vital-unknown').count()==4,'Replay must distinguish known and unknown maxima')
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -44,10 +47,10 @@ try:
         result['checks']['manual']='PASS'
         ctx.close()
         ctx,page=load_fixture(browser,'p5-replay.json','#reports')
-        button=page.locator('[data-action="battleReplay"][data-report="'+meta['reportId']+'"]')
+        button=page.locator('[data-action="battleReplay"][data-report="'+str(meta['reportId'])+'"]')
         button.wait_for(state='visible',timeout=30000)
         button.click()
-        battle_ready(page)
+        battle_ready(page,replay=True)
         result['checks']['replay']='PASS'
         frames=[]
         found=False
