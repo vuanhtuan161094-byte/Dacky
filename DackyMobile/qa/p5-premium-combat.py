@@ -50,6 +50,16 @@ try:
         screenshot(page,'manual-real-start')
         result['checks']['manual']='PASS'
         ctx.close()
+        dense=json.loads(Path('qa/playtest/p7-dense-meta.json').read_text())
+        result['checks']['denseCandidate']=dense['dense']
+        require(dense['dense'] is not None,'No legal 9x9 real encounter found; do not fabricate soldiers')
+        ctx,page=load_fixture(browser,'p7-dense.json')
+        battle_ready(page)
+        counts=result['checks']['formation'].copy()
+        require(counts=={'ally':9,'enemy':9,'drawn':18},'Real 3x3 vs 3x3 not drawn: '+str(counts))
+        result['checks']['denseFormation']=counts
+        screenshot(page,'p7-real-3x3-vs-3x3')
+        ctx.close()
         ctx,page=load_fixture(browser,'p5-replay.json','#reports')
         button=page.locator('[data-action="battleReplay"][data-report="'+str(meta['reportId'])+'"]')
         button.wait_for(state='visible',timeout=30000)

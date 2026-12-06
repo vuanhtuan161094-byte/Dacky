@@ -36,3 +36,41 @@ export const PREMIUM_BUILDING_IDS=Object.freeze(["citadel","wall","government","
 export const buildingArtTier=level=>level>=30?4:level>=20?3:level>=10?2:level>=5?1:0;
 export function buildingUpgradeArt(id,level){const tier=buildingArtTier(Number(level)||0);return tier&&PREMIUM_BUILDING_IDS.includes(id)?'./assets/premium/buildings/'+id+'-'+tier+'.svg':null;}
 export function rarityTier(item){if(!item)return 0;const q=String(item.mobileQuality||'').trim();return ({'Phàm':1,'Lục':2,'Lam':3,'Tím':4,'Cam':5,'Đỏ':6})[q]||Math.min(6,Math.max(1,Number(item.tier)||1));}
+
+/* P7: role-specific architectural compositions, not extra gameplay sites.
+ * Each tier adds real existing architecture art in a new spatial composition.
+ * Original art and P6 ornament layers remain intact. No inferred stats. */
+export const P7_ARCHITECTURE=Object.freeze({
+ citadel:['government','watch','manor','altar'],
+ wall:['watch','watch','wall','watch'],
+ government:['embassy','academy','manor','watch'],
+ academy:['government','manor','academy','altar'],
+ altar:['manor','altar','academy','watch'],
+ manor:['housing','altar','manor','grove'],
+ hostel:['housing','hostel','market','manor'],
+ embassy:['government','hostel','embassy','watch'],
+ clinic:['housing','clinic','grove','storehouse'],
+ housing:['housing','housing','manor','housing'],
+ market:['caravan','storehouse','market','hostel'],
+ granary:['farm','storehouse','granary','caravan'],
+ storehouse:['granary','caravan','storehouse','watch'],
+ caravan:['stable','storehouse','market','caravan'],
+ foundry:['mine','workshop','foundry','storehouse'],
+ barracks:['training','watch','barracks','stable'],
+ training:['barracks','skirmisher','training','watch'],
+ workshop:['foundry','storehouse','workshop','watch'],
+ watch:['wall','barracks','watch','watch'],
+ skirmisher:['training','barracks','skirmisher','watch'],
+ stable:['housing','training','stable','caravan'],
+ lumber:['grove','storehouse','lumber','workshop'],
+ quarry:['storehouse','workshop','quarry','watch'],
+ farm:['farm','granary','farm','storehouse'],
+ grove:['grove','lumber','grove','manor'],
+ mine:['quarry','storehouse','mine','foundry'],
+ foundryfield:['mine','workshop','foundryfield','storehouse']
+});
+export function buildingArchitecture(id,level){
+ const tier=buildingArtTier(Number(level)||0),plan=P7_ARCHITECTURE[id];
+ if(!plan||!PREMIUM_BUILDING_IDS.includes(id))return [];
+ return plan.slice(0,tier).map((buildingId,index)=>({id:buildingId,slot:index+1,path:'./assets/art09-buildings/'+buildingId+'.webp'}));
+}

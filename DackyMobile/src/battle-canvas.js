@@ -31,40 +31,77 @@ export function visualCompanies(stacks){
 // Do not invent extra formations for small armies. No combat/grid rule changes.
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- const top=H*.53,bottom=H*.89,fieldHeight=bottom-top;
+ const top=H*.51,bottom=H*.88,fieldHeight=bottom-top;
  for(let side=0;side<2;side++){
   const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
   const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
   for(let k=0;k<figures.length;k++){
    const s=figures[k],row=Math.floor(k/3),col=k%3,used=Math.min(3,figures.length-row*3),d=col-(used-1)/2;
-   const x=W*(side===0?.33:.67)+(side===0?1:-1)*d*W*.087+(row%2?W*.008:0);
+   const x=W*(side===0?.31:.69)+(side===0?1:-1)*d*W*(.080+row*.009)+(side===0?1:-1)*(row-1)*W*.013;
    const y=top+row*fieldHeight/2;
-   const height=Math.min(H*.154,s.role==='cavalry'?101:s.role==='siege'?92:84);
+   const height=Math.min(H*.165,s.role==='cavalry'?109:s.role==='siege'?99:93);
    const z=row/2,key=k+side*911;
    units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.93+z*.13),front:side===0?col===used-1:col===used-1,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
   }
  }
  return {scale,W,H,units:units.sort((a,b)=>a.y-b.y||a.x-b.x),labels};
 }
+// P7: decorative five-color seals. Color does not claim elemental damage or a buff.
+const FIVE=['#ffe8a3','#75e8a9','#80dfff','#ff9069','#d3b2ff'];
+const TAU=Math.PI*2;
+function circle(ctx,r){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}
 function paintSeal(ctx,x,y,r,color,t,enabled,enhanced){
- ctx.save();ctx.translate(x,y);ctx.scale(1,.30);
- ctx.strokeStyle=color;ctx.fillStyle=color;ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
- ctx.globalAlpha=enhanced?.87:.56;ctx.lineWidth=1.6;ctx.shadowColor=color;ctx.shadowBlur=enhanced?15:5;
- ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
- ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(0,0,r*.75,0,Math.PI*2);ctx.stroke();
+ ctx.save();ctx.translate(x,y);ctx.scale(1,.34);
+ const g=ctx.createRadialGradient(0,0,0,0,0,r*1.1);
+ g.addColorStop(0,'#ffffff00');g.addColorStop(.66,color+'12');g.addColorStop(.91,color+'45');g.addColorStop(1,'#ffffff00');
+ ctx.fillStyle=g;ctx.globalAlpha=enhanced?.95:.60;ctx.beginPath();ctx.arc(0,0,r*1.1,0,TAU);ctx.fill();
+ ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=enhanced?19:8;ctx.lineWidth=enhanced?2.6:1.6;circle(ctx,r);
+ ctx.strokeStyle='#fff2ce';ctx.globalAlpha=enhanced?.85:.45;ctx.lineWidth=.95;circle(ctx,r*.88);circle(ctx,r*.62);
  ctx.rotate(enabled?t*.00045:0);
- ctx.lineWidth=1.4;for(let j=0;j<8;j++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(r*.79,-2);ctx.lineTo(r*.99,-2);ctx.lineTo(r*.99,2);ctx.lineTo(r*.79,2);ctx.stroke();}
- if(enhanced){ctx.beginPath();for(let j=0;j<=6;j++){const a=j*Math.PI/3;ctx.lineTo(Math.cos(a)*r*.63,Math.sin(a)*r*.63);}ctx.stroke();}
+ for(let j=0;j<5;j++){
+  const a=j*TAU/5;ctx.strokeStyle=FIVE[j];ctx.shadowColor=FIVE[j];ctx.lineWidth=enhanced?3.3:1.45;
+  ctx.beginPath();ctx.arc(0,0,r*.77,a+.10,a+.65);ctx.stroke();
+  ctx.save();ctx.rotate(a);ctx.translate(r*.97,0);ctx.fillStyle=FIVE[j];ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(0,-5);ctx.lineTo(4,0);ctx.lineTo(0,5);ctx.closePath();ctx.fill();ctx.restore();
+ }
+ if(enhanced){ctx.beginPath();for(let j=0;j<=5;j++){const a=j*TAU*2/5;ctx.lineTo(Math.cos(a)*r*.67,Math.sin(a)*r*.67);}ctx.closePath();ctx.strokeStyle='#fff1be';ctx.lineWidth=1.4;ctx.stroke();}
+ ctx.restore();
+}
+function lightBurst(ctx,x,y,r,color,p){
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha=Math.sin(Math.PI*p)*.9;ctx.globalCompositeOperation='lighter';
+ const grad=ctx.createRadialGradient(0,0,0,0,0,r);grad.addColorStop(0,'#fff6dd');grad.addColorStop(.13,color);grad.addColorStop(.46,color+'44');grad.addColorStop(1,color+'00');
+ ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
+ for(let j=0;j<14;j++){const a=j*TAU/14+noise(j)*.4,L=r*(.45+.9*p+noise(j+4)*.5);ctx.strokeStyle=j%4===0?'#fffbe4':color;ctx.lineWidth=j%4===0?2.2:1.1;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.22,Math.sin(a)*r*.22);ctx.lineTo(Math.cos(a)*L,Math.sin(a)*L);ctx.stroke();}
  ctx.restore();
 }
 function paintArc(ctx,from,to,color,t,kind,W,H){
- const begin=kind==='artifact'?220:kind==='wallHit'?430:520,duration=1250;
+ const cast=kind==='artifact'||kind==='skill',begin=cast?80:kind==='wallHit'?450:340,duration=cast?1700:1450;
  const p=(t-begin)/duration;if(p<0||p>1)return;
- const opacity=Math.min(1,p*8,(1-p)*3),sx=W*(from===0?.34:.66),tx=W*(to===0?.35:.65),sy=H*.47,ty=H*.63;
- ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=18;ctx.lineCap='round';
- if(kind==='artifact'){ctx.translate(sx,H*.58);ctx.scale(1,.35);for(let i=0;i<3;i++){ctx.lineWidth=2.5-i*.5;ctx.beginPath();ctx.arc(0,0,65+i*24+p*24,p*3+i,Math.PI*1.72+p*3+i);ctx.stroke();}ctx.restore();return;}
- for(let i=0;i<3;i++){ctx.lineWidth=6-i*1.5;ctx.globalAlpha=opacity*(1-i*.24);ctx.beginPath();ctx.moveTo(sx,sy+i*12);ctx.quadraticCurveTo((sx+tx)/2,H*(.23+i*.04),tx,ty+i*11);ctx.stroke();}
- ctx.globalAlpha=opacity*.9;ctx.strokeStyle='#fff5d2';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+tx)/2,H*.23,tx,ty);ctx.stroke();ctx.restore();
+ const opacity=Math.min(1,p*9,(1-p)*4),sx=W*(from===0?.31:.69),tx=W*(to===0?.31:.69),sy=H*.49,ty=H*.61;
+ ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=21;ctx.lineCap='round';
+ if(cast){
+  // Cast aura is drawn on the actual caster, not an invented damage target.
+  const cx=sx,cy=H*.48,R=Math.min(W*.082,H*.18);
+  ctx.translate(cx,cy);ctx.scale(1,.48);
+  for(let i=0;i<5;i++){ctx.strokeStyle=FIVE[i];ctx.shadowColor=FIVE[i];ctx.lineWidth=3.1-i*.25;ctx.beginPath();ctx.arc(0,0,R*(.62+i*.11+p*.28),p*3+i*TAU/5,p*3+i*TAU/5+TAU*.76);ctx.stroke();}
+  ctx.strokeStyle='#fff8d6';ctx.lineWidth=1.6;circle(ctx,R*(.75+p*.18));
+  ctx.restore();
+  ctx.save();ctx.globalAlpha=opacity*.82;
+  const beam=ctx.createLinearGradient(cx,cy-H*.22,cx,cy+H*.08);beam.addColorStop(0,color+'00');beam.addColorStop(.55,color+'77');beam.addColorStop(1,'#fff8d699');
+  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(cx-R*.13,cy-H*.22);ctx.lineTo(cx+R*.13,cy-H*.22);ctx.lineTo(cx+R*.45,cy+H*.06);ctx.lineTo(cx-R*.45,cy+H*.06);ctx.closePath();ctx.fill();
+  for(let j=0;j<20;j++){const a=j*2.399963+p*TAU,rr=R*(.25+.65*((j%7)/7)),py=cy-H*.18*p+Math.sin(a)*rr*.55;ctx.fillStyle=FIVE[j%5];ctx.globalAlpha=opacity*(.35+.55*(j%4)/3);ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,py,1.4+j%3*.6,0,TAU);ctx.fill();}
+  ctx.restore();lightBurst(ctx,cx,cy-H*.05,R*.53,color,p);return;
+ }
+ // Strike/pursuit/siege: one curved blade ribbon and an impact only for recorded positive damage.
+ const hitX=kind==='wallHit'?W*.86:tx,hitY=kind==='wallHit'?H*.65:ty,dir=from===0?1:-1;
+ const cx=(sx+hitX)/2,cy=H*.20;
+ const q=Math.min(1,p*1.65),point=u=>({x:(1-u)*(1-u)*sx+2*(1-u)*u*cx+u*u*hitX,y:(1-u)*(1-u)*sy+2*(1-u)*u*cy+u*u*hitY});
+ for(let i=0;i<4;i++){
+  ctx.globalAlpha=opacity*(.65-i*.11);ctx.strokeStyle=i===3?'#fff8de':i===1?'#ffdf9a':color;ctx.lineWidth=i===0?15:i===1?7:i===2?3:1.6;ctx.shadowBlur=i===0?25:12;
+  ctx.beginPath();for(let j=0;j<=18;j++){const u=Math.max(0,q-.43)+Math.min(q,.43)*j/18,a=point(u);if(j===0)ctx.moveTo(a.x,a.y+i*dir*3);else ctx.lineTo(a.x,a.y+i*dir*3);}ctx.stroke();
+ }
+ const a=point(q);ctx.fillStyle='#fff9dd';ctx.globalAlpha=opacity;ctx.beginPath();ctx.arc(a.x,a.y,4,0,TAU);ctx.fill();
+ ctx.restore();
+ if(p>.52)lightBurst(ctx,hitX,hitY,Math.min(W*.11,H*.21)*(kind==='wallHit'?1.2:1),(kind==='wallHit'?'#ffb957':color),(p-.52)/.48);
 }
 
 function paint(canvas,ctx,model,images,scene,elapsed){
@@ -78,7 +115,7 @@ function paint(canvas,ctx,model,images,scene,elapsed){
  const t=elapsed*speed,active=model.effects&&model.active;
  const motion=model.motion||{};
  const colors=model.colors||['#80d6ff','#f58c7b'];
- const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill'].includes(e.type)));
+ const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
  for(const u of units)paintSeal(ctx,u.x,u.y+3,Math.min(42,W*.035),colors[u.side],t,model.effects,Boolean(model.effects&&active&&casts[u.side]&&t<1900));
 
  // Feet and shadows share the same projected coordinates. Paint back to front.
@@ -111,7 +148,14 @@ function paint(canvas,ctx,model,images,scene,elapsed){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();
  }
- if(active){const seen=new Set();for(const e of model.events||[]){if(!['artifactCast','hpDamage','pursuit','wallHit'].includes(e.type)||!(e.side===0||e.side===1))continue;const key=e.type+':'+e.side;if(seen.has(key))continue;seen.add(key);if(e.type==='artifactCast'||Number(e.amount)>0)paintArc(ctx,e.side,e.targetSide===0||e.targetSide===1?e.targetSide:1-e.side,e.type==='wallHit'?'#ffd47c':colors[e.side],t,e.type==='artifactCast'?'artifact':e.type,W,H);}}
+ if(active){const seen=new Set();for(const e of model.events||[]){
+  if(!['artifactCast','combatSkill','divineSkill','commanderDuel','strikeLoss','hpDamage','pursuit','wallHit'].includes(e.type)||!(e.side===0||e.side===1))continue;
+  const cast=['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type),strike=e.type==='strikeLoss',from=strike?1-e.side:e.side,to=strike?e.side:e.targetSide===0||e.targetSide===1?e.targetSide:1-from;
+  if(!cast&&!(Number(strike?e.actual:e.amount)>0))continue;
+  const kind=e.type==='artifactCast'?'artifact':cast?'skill':e.type==='wallHit'?'wallHit':'strike',key=kind+':'+from+':'+to;
+  if(seen.has(key))continue;seen.add(key);
+  paintArc(ctx,from,to,kind==='wallHit'?'#ffd47c':colors[from],t,kind,W,H);
+ }}
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;
 }
