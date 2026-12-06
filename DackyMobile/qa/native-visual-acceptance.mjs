@@ -261,15 +261,14 @@ try {
       await waitFor('('+readSave+')?.profile?.name==='+JSON.stringify(savedName),15000);
       // Check the actual IndexedDB campaign record; localStorage alone is insufficient.
       await waitFor(`new Promise(resolve=>{const request=indexedDB.open('dacky-mobile-local',1);request.onerror=()=>resolve(false);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('saves')){db.close();resolve(false);return}const tx=db.transaction('saves','readonly');const get=tx.objectStore('saves').get('campaign');get.onsuccess=()=>resolve(get.result?.payload?.profile?.name===${JSON.stringify(savedName)});get.onerror=()=>resolve(false);tx.oncomplete=()=>db.close()}})`,15000);
-      const classicHref=await evaluate('document.querySelector("a.product-ui-switch")?.href');check(Boolean(classicHref));
-      await cdp('Page.navigate',{url:classicHref});
-      await waitFor('document.readyState==="complete"&&!document.body.classList.contains("native-ui")&&document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(savedName),30000);
-      check(await evaluate('('+readSave+')?.profile?.name==='+JSON.stringify(savedName)));
-      const premiumHref=await evaluate('document.querySelector("a.product-ui-switch")?.href');check(Boolean(premiumHref));
-      await cdp('Page.navigate',{url:premiumHref});
+      const canonicalUrl=new URL(productUrl.href);canonicalUrl.searchParams.delete('ui');
+      await cdp('Page.navigate',{url:canonicalUrl.href});
       await waitFor('document.readyState==="complete"&&document.body.classList.contains("native-ui")&&document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(savedName),30000);
-      states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,fixtureName,fixtureMeta,savedName,verified:true});
-    }catch(error){states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,error:String(error),verified:false});
+      check(await evaluate('('+readSave+')?.profile?.name==='+JSON.stringify(savedName)));
+      await cdp('Page.navigate',{url:productUrl.href});
+      await waitFor('document.readyState==="complete"&&document.body.classList.contains("native-ui")&&document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(savedName),30000);
+      states.push({name:'product-shared-save-canonical-return',ids:[],profile:evidenceProfile,fixtureName,fixtureMeta,savedName,verified:true});
+    }catch(error){states.push({name:'product-shared-save-canonical-return',ids:[],profile:evidenceProfile,error:String(error),verified:false});
       await cdp('Page.navigate',{url:productUrl.href});await waitFor('document.readyState==="complete"&&document.body.classList.contains("native-ui")&&document.querySelector("#scene")?.dataset.nativeView==="city"',30000);}
     async function persistedMarch(){return await evaluate('('+readSave+')?.queues?.march||null')}
     async function settleReturn(){
@@ -380,7 +379,7 @@ try {
   await writeFile(path.join(outDir,'acceptance.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify({head:result.head,total:result.total,captured:result.captured,states:states.length,errors:errors.length}));
   console.log('MISSING_IDS='+JSON.stringify(result.rows.filter(r=>!r.candidate).map(r=>({id:r.id,notes:r.notes}))));
-  if(records.size!==80||result.captured!==80||!states.some(s=>s.name==='city'&&!s.error)||!states.some(s=>s.name==='product-shared-save-classic-return'&&s.verified)||errors.length)throw Error('Native visual runtime gate failed; see acceptance.json');
+  if(records.size!==80||result.captured!==80||!states.some(s=>s.name==='city'&&!s.error)||!states.some(s=>s.name==='product-shared-save-canonical-return'&&s.verified)||errors.length)throw Error('Native visual runtime gate failed; see acceptance.json');
 } finally {
   try{socket?.close();}catch{}
   browser.kill('SIGTERM');await delay(300);await writeFile(path.join(outDir,'chromium-stderr.log'),browserStderr).catch(()=>{});await rm(profile,{recursive:true,force:true}).catch(()=>{});

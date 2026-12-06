@@ -1,6 +1,6 @@
 /** Desktop presentation profile. Product skin shares the canonical Save; QA stays isolated. */
 export function resolveUiProfile(mode, desktop) {
-  return {native: Boolean(desktop && (mode === 'native' || mode === 'product')),
+  return {native: Boolean(desktop),
     isolated: Boolean(desktop && mode === 'native')};
 }
 const desktop = globalThis.matchMedia?.('(min-width: 1024px) and (min-height: 600px)').matches ?? false;
@@ -22,16 +22,14 @@ function node(tag, className, text) {
 
 export function initNativePreview() {
   if (!desktop) return;
-  const canonical = new URL(location.href);
-  if (nativePreview) canonical.searchParams.delete('ui');
-  else canonical.searchParams.set('ui','product');
-  const link = node('a', nativePreview ? 'native-exit product-ui-switch' : 'product-ui-switch', isolatedNativePreview ? 'Thoát xem trước' : nativePreview ? 'Giao diện cổ điển' : 'Giao diện Premium');
-  link.href = canonical.href;
-  link.addEventListener('click',()=>{
-    canonical.hash = location.hash;
-    link.href = canonical.href;
-  });
-  document.querySelector(nativePreview ? '.topbar' : '#hud-menu')?.append(link);
+  if (isolatedNativePreview) {
+    const canonical = new URL(location.href);
+    canonical.searchParams.delete('ui');
+    const link = node('a','native-exit','Thoát xem trước QA');
+    link.href=canonical.href;
+    link.addEventListener('click',()=>{canonical.hash=location.hash;link.href=canonical.href;});
+    document.querySelector('.topbar')?.append(link);
+  }
   if (!nativePreview) return;
   document.body.classList.add('native-ui');
 

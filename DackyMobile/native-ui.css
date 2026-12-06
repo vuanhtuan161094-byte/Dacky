@@ -645,3 +645,19 @@ body.native-ui .native-market-deck .native-deck-page>.panel:has(form[data-form="
 /* Actual #9 capture: the fourth child of the result grid was confined to the dot column. */
 body.native-ui .manual-battle-panel .battle-result-ribbon>.native-combat-events{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;flex-wrap:nowrap;align-items:center;overflow-x:auto;overflow-y:hidden;margin:0;padding:3px 0;max-height:28px}
 body.native-ui .native-combat-events>span,body.native-ui .native-combat-events>small{flex:0 0 auto;white-space:nowrap;line-height:1.2}
+
+/* P2: restrained five-colour foundation, reading hierarchy before ornament. */
+body.native-ui{--p2-kim:#e7c88b;--p2-moc:#6cbfa0;--p2-thuy:#79b9ea;--p2-hoa:#e28a87;--p2-tho:#c9a483;--p2-ink:#101b2b;--p2-paper:#f2e9d7}
+body.native-ui .art07-command-content{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.native-ui .p2-building-panel{box-sizing:border-box;min-width:0;margin:8px 0;padding:10px;border:1px solid #796d57;border-top:2px solid var(--p2-kim);border-radius:6px;background:linear-gradient(145deg,#24364a,#152536);color:var(--p2-paper);font-size:12px;line-height:1.45;text-align:left}
+body.native-ui .p2-building-kicker{font-size:10px;letter-spacing:.08em;color:var(--p2-kim);font-weight:700}
+body.native-ui .p2-building-panel p{margin:5px 0 8px;color:#ecdfc9}
+body.native-ui .p2-building-panel table{width:100%;border-collapse:collapse;table-layout:fixed}
+body.native-ui .p2-building-panel th,body.native-ui .p2-building-panel td{padding:5px 3px;border-bottom:1px solid #536478;vertical-align:top;overflow-wrap:anywhere}
+body.native-ui .p2-building-panel th:first-child{width:52%;text-align:left;font-weight:500}
+body.native-ui .p2-building-panel td{text-align:right;font-variant-numeric:tabular-nums}
+body.native-ui .p2-building-panel td:last-child{color:var(--p2-moc)}
+body.native-ui .p2-building-panel thead th{color:var(--p2-kim)}
+body.native-ui .p2-building-panel small{display:block;font-size:10px;color:#b8c8d8;line-height:1.35}
+body.native-ui .p2-building-panel>small{margin-top:7px}
+body.native-ui .p2-plan summary{color:var(--p2-thuy);cursor:pointer;padding:5px}
