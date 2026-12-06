@@ -70,7 +70,7 @@ await writeFile(path.join(dist,'sw.js'),worker.replace('dacky-mobile-shell-relea
 const dataUrlCache=new Map();
 const dataUrlFile=async file=>{
   const ext=path.extname(file).toLowerCase();
-  const mime=({'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.avif':'image/avif','.mp3':'audio/mpeg'})[ext]||'application/octet-stream';
+  const mime=({'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.avif':'image/avif','.mp3':'audio/mpeg','.ttf':'font/ttf'})[ext]||'application/octet-stream';
   const bytes=await readFile(file),key=mime+':'+createHash('sha256').update(bytes).digest('hex');
   // Reuse byte-identical catalog art in the offline page's path lookup table.
   if(!dataUrlCache.has(key))dataUrlCache.set(key,`data:${mime};base64,${bytes.toString('base64')}`);
@@ -95,6 +95,14 @@ for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
   const inline=await dataUrlFile(path.join(root,asset.path));
   sourceAssetUrls.set(`./${asset.path}`,inline);
 }
+// Fonts must be literal URLs in @font-face, not CSS custom-property references.
+for(const font of ['BeVietnamPro-Regular.ttf','BeVietnamPro-Bold.ttf']){
+ const relative='./assets/fonts/'+font;
+ if(!css.includes(relative))throw Error('Missing bundled font reference '+font);
+ css=css.replaceAll(relative,await dataUrl('fonts/'+font));
+}
+const fontLicense=await readFile(path.join(root,'assets/fonts/OFL.txt'),'utf8');
+html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-font-license">'+fontLicense.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // Preserve every relative CSS image; the old early replacement erased non-inline URLs.
 const cssAssets=new Map([...inlineImages.map(([name,url])=>['./assets/'+name,url]),...sourceAssetUrls]);
 for(const match of css.matchAll(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g)){const url=match[1];if(cssAssets.has(url))continue;try{cssAssets.set(url,await dataUrl(url.slice('./assets/'.length)));}catch(err){if(err.code!=='ENOENT')throw err;console.warn('Unresolved optional CSS asset:',url);cssAssets.set(url,'');}}
