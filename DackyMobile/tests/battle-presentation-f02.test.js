@@ -28,3 +28,8 @@ test('horizontal battle sheets show individual frames at responsive scale',()=>{
   assert.equal(battleSpriteGeometry({...frame,frames:0}),null);
   assert.deepEqual(battleVisualEvents([{type:'damage',amount:12}],0),[]);
 });
+
+test('verified animated WebP uses a single intact viewport rather than sprite strip offsets',()=>{
+ const f={format:'animated-webp',width:510,height:512,frames:24,durationMs:1999};
+ assert.deepEqual(battleSpriteGeometry(f,.5),{width:255,height:256,frames:24,durationMs:1999,steps:1,backgroundSize:'contain',animated:true});
+});

@@ -3130,3 +3130,10 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
 .r10-canvas-field .fidelity-battle-note>span{color:#d7c18a;letter-spacing:.07em}.r10-canvas-field .fidelity-battle-note>b{font-weight:500}
 .r10-canvas-field .fidelity-arena .battle-scenery{filter:saturate(.82) brightness(.89)}
 @media(max-height:750px){.r10-canvas-field .fidelity-hero{grid-template-columns:44px minmax(0,1fr)}.r10-canvas-field .fidelity-hero-portrait{height:58px}}
+
+/* Existing fallback WebP images are animated containers, not horizontal atlases. */
+.r10-canvas-field .r3-impact[data-effect-format="animated-webp"]{background-size:contain!important;background-position:center!important;background-repeat:no-repeat;animation:battle-fx-visible calc(min(var(--sprite-duration,1000ms),1450ms) / var(--battle-speed,1)) ease-out var(--r4-vfx-delay,0ms) both;max-width:32%;max-height:52%}
+@media(prefers-reduced-motion:reduce){.r10-canvas-field .r3-impact[data-effect-format="animated-webp"]{animation:none!important;display:none!important}}
+.r10-canvas-field .r5-cast-banner{left:50%;right:auto;top:16%;transform:translateX(-50%);max-width:45%;display:flex;align-items:center;gap:8px;text-align:left;pointer-events:none}
+.r10-canvas-field .r5-cast-banner img{width:36px;height:36px;object-fit:contain;flex:0 0 36px}.r10-canvas-field .r5-cast-banner span{min-width:0}.r10-canvas-field .r5-cast-banner small,.r10-canvas-field .r5-cast-banner b{display:block;overflow-wrap:anywhere}
+.r10-canvas-field .fidelity-wall small{display:grid;gap:2px;text-align:center;white-space:normal;line-height:1.25}

@@ -83,7 +83,7 @@ async function click(selector) {
   check(found);
 }
 
-async function selectWorldTarget(id) {
+async function selectWorldTarget(id, {occupation=false}={}) {
   const action = '.map-side [data-action="scout"][data-node="'+id+'"]';
   const choice = JSON.stringify(id);
   check(await evaluate(`(() => {
@@ -94,7 +94,8 @@ async function selectWorldTarget(id) {
     search.dispatchEvent(new Event('change', {bubbles:true}));
     return true;
   })()`));
-  await waitFor(`Boolean(document.querySelector(${JSON.stringify(action)}))`);
+  if(occupation)await waitFor(`Boolean(document.querySelector(".map02-land-actions #occupation-unit"))`);
+  else await waitFor(`Boolean(document.querySelector(${JSON.stringify(action)}))`);
 }
 
 async function advanceToScheduledTime(finishAt) {
@@ -275,7 +276,7 @@ try {
       for(let i=0;i<5;i++){
         const q=await persistedMarch();if(!q)return;
         if(q.phase==='OCCUPYING'&&q.occupation?.status==='SELECT_GARRISON'){
-          await nav('world');await selectWorldTarget(q.nodeId);await click('.map02-land-actions [data-action="cancelOccupation"]');
+          await nav('world');await selectWorldTarget(q.nodeId,{occupation:true});await click('.map02-land-actions [data-action="cancelOccupation"]');
           await waitFor('('+readSave+')?.queues?.march?.phase==="RETURNING"',15000);await delay(500);continue;
         }
         if(!['RETURNING','OCCUPYING'].includes(q.phase))throw Error('Unsettled non-return march: '+q.phase);
@@ -370,7 +371,7 @@ try {
         await waitFor('('+readSave+')?.queues?.march?.phase==="OCCUPYING"',30000);
       }
       q=await persistedMarch();check(q?.occupation?.status==='SELECT_GARRISON');
-      await selectWorldTarget(q.nodeId);await focusTarget('.map02-land-actions #occupation-unit');
+      await selectWorldTarget(q.nodeId,{occupation:true});await focusTarget('.map02-land-actions #occupation-unit');
     },'.map02-land-actions #occupation-unit');
   }catch(error){
     states.push({name:'product-advanced-gate',ids:[],profile:evidenceProfile,error:String(error)});

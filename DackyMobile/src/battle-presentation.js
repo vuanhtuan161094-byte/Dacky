@@ -66,9 +66,10 @@ export function battleEventLabel(e){
  return ({commanderSwitch:'Đổi chỉ huy',commanderExhausted:'Chỉ huy kiệt sức',commanderFatigue:'Tổn hao thể lực',wallBreached:'Phá thành',wallHit:'Công thành',commanderDuel:'Đấu pháp',artifactCast:'Pháp bảo',artifactCanceled:'Pháp bảo bị vô hiệu',artifactEvolutionGuard:'Pháp bảo hộ thể',gemBlock:'Đỡ đòn',gemProc:'Kích hoạt ngọc',retreat:'Rút lui',pursuit:'Truy kích',hpDamage:'Giao phong',strikeLoss:'Thương vong',troopDelta:Number(e.actual)>0?'Hồi phục quân':'Tổn thất quân',absorbedRecovery:'Hấp thu hồi phục',combatSkillRecoverySuppression:'Ức chế hồi phục'})[e.type]||'';
 }
 
-/** Geometry for horizontal sprite strips. One frame is the element's viewport. */
+/** Geometry for actual animated WebP or horizontal sprite strips. WebP already contains its own frame sequence. */
 export function battleSpriteGeometry(frame,scale=1){
   const width=Number(frame?.width),height=Number(frame?.height),frames=Math.floor(Number(frame?.frames)),durationMs=Number(frame?.durationMs);
   if(![width,height,frames,durationMs,scale].every(n=>Number.isFinite(n)&&n>0))return null;
+  if(frame.format==='animated-webp')return {width:width*scale,height:height*scale,frames,durationMs,steps:1,backgroundSize:'contain',animated:true};
   return {width:width*scale,height:height*scale,frames,durationMs,steps:Math.max(1,frames-1),backgroundSize:(frames*100)+'% 100%'};
 }
