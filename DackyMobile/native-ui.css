@@ -1,6 +1,6 @@
 /* Local Vietnamese type family — SIL OFL 1.1; see assets/fonts/OFL.txt. */
-@font-face{font-family:"Dacky Be Vietnam Pro";src:url('./assets/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:100 500;font-display:swap}
-@font-face{font-family:"Dacky Be Vietnam Pro";src:url('./assets/fonts/BeVietnamPro-Bold.ttf') format('truetype');font-style:normal;font-weight:600 900;font-display:swap}
+@font-face{font-family:"Dacky Be Vietnam Pro";src:url('./assets/fonts/BeVietnamPro-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Dacky Be Vietnam Pro";src:url('./assets/fonts/BeVietnamPro-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
 /* H01–H16 presentation tokens. Art URLs here can change independently of layout. */
 body.native-ui {
   --native-ink:#101318;
@@ -666,3 +666,6 @@ body.native-ui .p2-building-panel>small{margin-top:7px}
 body.native-ui .p2-plan summary{color:var(--p2-thuy);cursor:pointer;padding:5px}
 
 body.native-ui :is(button,input,select,textarea){font-family:var(--native-copy)}
+
+body.native-ui .p3-hold{color:#f0c294;font-size:11px}
+body.native-ui [data-p3-trade-quote]{line-height:1.5;overflow-wrap:anywhere}

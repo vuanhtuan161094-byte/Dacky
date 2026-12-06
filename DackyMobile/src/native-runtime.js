@@ -268,7 +268,7 @@ function r3PageButton(label){const button=node('button','button ghost small',lab
 function organizeR3Reports(scene){
   const list=scene.querySelector('.report-list');if(!list||list.previousElementSibling?.classList.contains('native-r3-report-tools'))return;
   const cards=[...list.querySelectorAll(':scope > .report-card')];if(!cards.length)return;
-  const toolbar=r3Toolbar('Loc chien bao');toolbar.classList.add('native-r3-report-tools');
+  const toolbar=r3Toolbar('Lọc chiến báo');toolbar.classList.add('native-r3-report-tools');
   const search=r3Search('T\u00ecm chi\u1ebfn b\u00e1o',r3ReportState.query);
   const outcome=node('select','input native-r3-select');outcome.setAttribute('aria-label','K\u1ebft qu\u1ea3 chi\u1ebfn \u0111\u1ea5u');
   for(const [value,label] of [['all','M\u1ecdi k\u1ebft qu\u1ea3'],['win','\u0110\u1ea1i th\u1eafng'],['loss','R\u00fat lui']]){const opt=node('option','',label);opt.value=value;outcome.append(opt);}

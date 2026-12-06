@@ -8,7 +8,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, FALLBACK_KEY, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, refreshTradeQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -263,8 +263,8 @@ document.body.addEventListener('click', async event => {
     case 'cityLocate': {
       const zone=CITY_OUTER_IDS.includes(button.dataset.building)?'outer':'inner';if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}
       const id=button.dataset.building,site=cityPrimarySite(game,id);
-      if(!site&&!['citadel','wall'].includes(id)){showToast('Không còn ô đất trống phù hợp.','warning');return;}
-      uiState.cityPlotId=site;uiState.cityBuildingId=site?null:id;uiState.cityDirectoryOpen=false;renderCurrent();
+      const occupied=Boolean(site&&game.levels[id]>0);
+      uiState.cityPlotId=occupied?site:null;uiState.cityBuildingId=occupied?null:id;uiState.cityDirectoryOpen=false;renderCurrent();
       const camera=document.querySelector('.art01-camera'),marker=Array.from(camera?.querySelectorAll('.city-building')||[]).find(el=>site?el.dataset.plot===site:el.dataset.building===id);
       if(camera&&marker){const a=camera.getBoundingClientRect(),b=marker.getBoundingClientRect();camera.scrollLeft+=b.left+b.width/2-a.left-a.width/2;camera.scrollTop+=b.top+b.height/2-a.top-a.height/2;}
       return;
@@ -515,10 +515,11 @@ document.body.addEventListener('submit', async event => {
 });
 
 function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armySelected=id;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTrainingOrder(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]'),max=document.querySelector('[data-army-count="max"]');if(btn)btn.disabled=!q?.ready||Number(count)<1||Number(count)>500;if(max)max.disabled=!q?.maxCount;}
-document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();});
+document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]'))refreshTradeQuote(game);});
 document.body.addEventListener('change', async event => {
   const target=event.target;
-  if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}
+  if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
+  else if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}
   else if (target.id==='combat-mode') {
     uiState.combatMode=['auto','manual','squad','squad-auto'].includes(target.value)?target.value:'squad-auto';
   } else if (target.matches('[data-source-category]')) {
