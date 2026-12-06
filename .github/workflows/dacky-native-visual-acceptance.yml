@@ -34,6 +34,7 @@ jobs:
         run: |
           npm run serve > /tmp/dacky-native-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node qa/playtest-fixtures.mjs
           node qa/native-visual-acceptance.mjs
       - name: Upload native screenshots and ID evidence
         if: always()

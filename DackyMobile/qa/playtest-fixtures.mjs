@@ -1,7 +1,8 @@
-import {createNewGame,migrateSave,storageCapacity,quoteGearGemSocket} from '../src/engine.js';
+import {createNewGame,migrateSave,storageCapacity,quoteGearGemSocket,quoteArtifactEvolution} from '../src/engine.js';
 import {HEROES,ITEMS,TROOPS,WORLD_NODES} from '../src/catalog.js';
 import {itemUseRule} from '../src/gameplay-p15.js';
 import {ascensionItem,matrixCatalog} from '../src/live-source-p1.js';
+import {ARTIFACT_SLOTS} from '../src/source-v4.js';
 import {writeFile,mkdir} from 'node:fs/promises';
 import {D07_CHAPTERS,d07ChapterOpen,recordD07} from '../src/d07-runtime.js';
 const now=Date.UTC(2026,10,28,9);
@@ -41,6 +42,20 @@ p2.gameplay.liveProduct.travelDue=0;p2.gameplay.liveProduct.starterDay=2;p2.game
 p2.gameplay.liveProduct.warBase=0;p2.gameplay.liveProduct.registered=true;
 await writeFile(dest+'/advanced-p2.json',JSON.stringify(p2));
 await writeFile(dest+'/p2-meta.json',JSON.stringify({gear:gear.id,gem:candidate.id,exchange:exchange?.id,flag:voucher?.id,cosmetic:cosmetic?.id,city:city.id,boss:WORLD_NODES.find(n=>n.isBoss)?.id,uncaptured:WORLD_NODES.find(n=>n.kind==='Danh thành'&&n.id!==city.id)?.id}));
+// Dedicated disposable visual fixture: only equip a catalog artifact with a real evolution definition.
+// Never synthesize cast receipts, branch unlocks, battle outcomes, or player-save changes.
+const visual=structuredClone(p2);const vh=visual.heroes[0],slot=ARTIFACT_SLOTS.find(k=>!vh.equipment[k]);
+let artifact=null;
+if(slot){for(const item of ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourceId)){
+  vh.equipment[slot]=item.id;
+  if(['insight','guard'].some(branch=>quoteArtifactEvolution(visual,vh,item,branch)?.name)){artifact=item;break;}
+  delete vh.equipment[slot];
+}}
+if(artifact){const deployed=visual.heroes.find(hero=>hero.assigned);if(deployed&&deployed!==vh){delete vh.equipment[slot];deployed.equipment={...deployed.equipment,[slot]:artifact.id};}visual.items.push(artifact.id);}
+// Gear evolution is captured on hero 0; the actual combat artifact is on the deployed hero.
+if(artifact&&slot)vh.equipment[slot]=artifact.id;
+await writeFile(dest+'/visual-product.json',JSON.stringify(visual));
+await writeFile(dest+'/visual-meta.json',JSON.stringify({artifact:artifact?.id||null,hero:vh.id,gear:gear.id,city:city.id,uncaptured:WORLD_NODES.find(n=>n.kind==='Danh thành'&&n.id!==city.id)?.id}));
 
 // QA-only historical preconditions for the independent final-boss browser action.
 // No production save, reward, victory report or boss completion is generated here.

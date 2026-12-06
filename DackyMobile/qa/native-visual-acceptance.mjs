@@ -146,6 +146,7 @@ try {
   const catalog=JSON.parse(await readFile('docs/visual-u16/MOCKUP_CATALOGUE.json','utf8'));
   const records=new Map(catalog.rows.map(r=>[r.id,{id:r.id,title:r.title,status:'NOT_CAPTURED',candidate:null,notes:'No matching state captured; no visual approval.'}]));
   const states=[];
+  let evidenceProfile='fresh-isolated-native';
   const visible=selector=>'Array.from(document.querySelectorAll('+JSON.stringify(selector)+')).some(e=>!e.closest("[hidden]")&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility!=="hidden")';
   const settle=()=>delay(250);
   async function capture(name,ids,selector){
@@ -154,8 +155,8 @@ try {
     const metrics=await evaluate('({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,native:document.body.classList.contains("native-ui"),view:document.querySelector("#scene")?.dataset.nativeView||null})');
     if(!metrics.native||metrics.width!==1280||metrics.height!==720)throw Error('Not 1280x720 native runtime: '+JSON.stringify(metrics));
     await shot(name);
-    states.push({name,ids,metrics});
-    for(const id of ids){const row=records.get(id);if(row){row.candidate=name+'.png';row.status='RUNTIME_CANDIDATE';row.notes='Actual native screenshot at 1280x720; required field and visual review remain separate.';}}
+    states.push({name,ids,metrics,profile:evidenceProfile});
+    for(const id of ids){const row=records.get(id);if(row){row.candidate=name+'.png';row.status='RUNTIME_CANDIDATE';row.notes='Actual native screenshot at 1280x720 ('+evidenceProfile+'); required field and visual review remain separate.';}}
   }
   async function attempt(name,ids,operation,selector){
     try{if(operation)await operation();await capture(name,ids,selector);}
@@ -174,7 +175,16 @@ try {
   await capture('startup',[],'form[data-form=new-game]');
   await evaluate('(()=>{document.querySelector("#new-city-name").value="Nghiệm thu R7";document.querySelector("form[data-form=new-game]").requestSubmit();return true})()');
   await waitFor('location.hash==="#city"&&document.querySelector("#scene")?.dataset.nativeView==="city"',20000);
+  await attempt('new-game-notice',['A06'],null,'#toast-stack .toast');
   await attempt('city',['A01','A02','B01'],null,'.city-building');
+  await attempt('hud-tooltip',['A05'],async()=>{
+    check(await evaluate('(()=>{const el=[...document.querySelectorAll("[data-native-tip]")].find(e=>!e.closest("[hidden]")&&e.getBoundingClientRect().width>0&&e.getAttribute("aria-current")!=="page");if(!el)return false;el.dispatchEvent(new PointerEvent("pointerover",{bubbles:true}));return true})()'));
+  },'.native-tooltip:not([hidden])');
+  await attempt('hud-controls',['A07'],async()=>{
+    await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');
+    await click('.hud-open');
+  },'#hud-menu:not([hidden])');
+  if(await evaluate('!!document.querySelector("#hud-menu:not([hidden])")'))await click('.hud-open');
   await attempt('city-directory',['B02'],tap('.art01-camera-tools [data-action="cityDirectory"]'),'.art01-directory');
   await attempt('city-building',['B03','B04'],async()=>{await click('.art01-directory [data-action="cityLocate"]');},'.art07-command-head');
   await attempt('city-management',['A04'],async()=>{await click('.city-management-drawer>summary');},'.native-city-tabs');
@@ -208,6 +218,79 @@ try {
   await attempt('reports',[],go('reports'),'#scene');
   await attempt('settings',['H05'],go('settings'),'#scene');
   await attempt('settings-save',['H06'],async()=>{const tab=await evaluate('document.querySelector(".native-save-notice")?.closest("[role=tabpanel]")?.getAttribute("aria-labelledby")');if(tab)await click('#'+tab);},'.native-save-notice');
+  // The browser profile is disposable. Seed only the existing QA prerequisites into the canonical store.
+  // No report, reward, occupation result, cast receipt, or game-state outcome is injected.
+  try {
+    const fixture=JSON.parse(await readFile('qa/playtest/visual-product.json','utf8'));
+    const fixtureMeta=JSON.parse(await readFile('qa/playtest/visual-meta.json','utf8'));
+    const fixtureName=fixture.profile?.name||'QA advanced';
+    check(await evaluate('(()=>{localStorage.setItem("dacky-mobile-save-v1",'+JSON.stringify(JSON.stringify(fixture))+');return true})()'));
+    const productUrl=new URL(baseUrl);productUrl.searchParams.set('ui','product');productUrl.hash='city';
+    await cdp('Page.navigate',{url:productUrl.href});
+    await waitFor('document.body.classList.contains("native-ui")&&document.querySelector("#scene")?.dataset.nativeView==="city"',30000);
+    evidenceProfile='advanced-disposable-canonical-save';
+    const readSave='JSON.parse(localStorage.getItem("dacky-mobile-save-v1")||"null")';
+    check(await evaluate('Boolean('+readSave+')'));
+    await capture('product-canonical-city',[],'.city-building');
+    await attempt('product-comparison',['D03'],async()=>{
+      await nav('inventory');
+      const item=await evaluate('document.querySelector("[data-bag-item=item-01]")?.dataset.bagItem');
+      if(item)await click('[data-bag-item="item-01"]');
+      await waitFor('!!document.querySelector(".native-comparison-card")');
+    },'.native-comparison[open] .native-comparison-card');
+    await attempt('hero-enhancement',['D04'],async()=>{
+      await nav('heroes');await click('[data-live-hero-tab="gear"]');
+    },'.native-forge-actions [data-action="enhanceGear"]');
+    await attempt('hero-socket',['D07'],null,'.native-forge-socket [data-gem-select]');
+    await attempt('artifact-evolution',['D10'],async()=>{
+      await click('[data-live-hero-tab="artifacts"]');
+    },'.native-artifact-branch [data-action="evolveArtifact"]');
+    await attempt('artifact-specialty',['D11'],null,'.native-artifact-branch progress');
+    await attempt('city-convoy',['F07'],async()=>{
+      await nav('city');await click('.city-management-drawer>summary');await click('#native-city-tab-satellites');
+    },'#native-city-page-satellites form[data-form="convoy"]');
+    await attempt('world-scout',['F08'],async()=>{
+      await nav('world');await selectWorldTarget('node-001');
+      await click('.map-side [data-action="scout"]');
+      await waitFor('!!document.querySelector(".map-side .recon-intel")',12000);
+    },'.map-side .recon-intel');
+    await attempt('world-prepare',['G06'],async()=>{
+      await nav('world');await selectWorldTarget('node-001');
+    },'.map-side #march-count');
+    await attempt('world-march-active',['F06'],async()=>{
+      check(await evaluate('(()=>{const x=document.querySelector("#march-count");if(!x)return false;x.value=String(Math.min(18,Number(x.max)||18));x.dispatchEvent(new Event("input",{bubbles:true}));return true})()'));
+      const mode=await evaluate('document.querySelector("#combat-mode")?.tagName');
+      if(mode==='SELECT')await evaluate('(()=>{const x=document.querySelector("#combat-mode");x.value="squad";x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+      await click('.map-side [data-action="march"]');
+      await waitFor('Boolean(('+readSave+')?.queues?.march)',15000);
+    },'.map-side .recon-intel');
+    await attempt('battle-live',['G07'],async()=>{
+      const finish=await evaluate('('+readSave+')?.queues?.march?.finishAt');
+      await advanceToScheduledTime(Number(finish));
+      await waitFor('!!document.querySelector(".manual-battle-panel [data-action=battleCommand]")',30000);
+      await waitFor('document.querySelector(".r10-battle-canvas")?.dataset.ready==="1"',20000);
+    },'.manual-battle-panel .battle-header');
+    await attempt('battle-artifact-controls',['G08'],null,'.manual-battle-panel .battle-artifacts [data-battle-choice="artifact"]:not([data-value="auto"]):not([data-value="none"])');
+    await attempt('battle-settled-report',['G09'],async()=>{
+      if(await evaluate('!!document.querySelector(".manual-battle-panel [data-action=battleCommand]")'))await click('.manual-battle-panel [data-action="battleCommand"]');
+      if(await evaluate('!!document.querySelector(".manual-battle-panel [data-action=battleAuto]")'))await click('.manual-battle-panel [data-action="battleAuto"]');
+      const finish=await evaluate('('+readSave+')?.queues?.march?.finishAt');
+      if(Number.isFinite(finish))await advanceToScheduledTime(finish);
+      await nav('reports');await waitFor('!!document.querySelector(".report-card [data-action=battleReplay]")',20000);
+    },'.report-card .native-report-summary');
+    await attempt('battle-replay',['G10'],async()=>{
+      await click('.report-card [data-action="battleReplay"]');
+      await waitFor('!!document.querySelector(".replay-theater")',12000);
+    },'.replay-theater');
+    // Verify switching back to the canonical Classic presentation does not create a different campaign.
+    const classicUrl=new URL(baseUrl);classicUrl.hash='city';
+    await cdp('Page.navigate',{url:classicUrl.href});
+    await waitFor('!!document.querySelector(".city-building")&&!document.body.classList.contains("native-ui")',30000);
+    check(await evaluate('!!document.querySelector("a.product-ui-switch")&&Boolean('+readSave+')'));
+    states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,fixtureName,fixtureMeta,verified:true});
+  }catch(error){
+    states.push({name:'product-advanced-gate',ids:[],profile:evidenceProfile,error:String(error)});
+  }
   const result={head:process.env.GITHUB_SHA||null,scope:'NATIVE_RUNTIME_CANDIDATES_NOT_ART_APPROVAL',viewport:[1280,720],total:records.size,captured:[...records.values()].filter(r=>r.candidate).length,rows:[...records.values()],states,errors,externalRequests:[...externalRequests]};
   await writeFile(path.join(outDir,'acceptance.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify({head:result.head,total:result.total,captured:result.captured,states:states.length,errors:errors.length}));
