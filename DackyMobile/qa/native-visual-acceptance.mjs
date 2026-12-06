@@ -20,8 +20,10 @@ const profile = await mkdtemp(path.join(os.tmpdir(),'dacky-chromium-'));
 const browser = spawn(chromiumPath,[
   '--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking',
   '--disable-extensions','--disable-default-apps','--no-first-run','--remote-debugging-port=0',
-  '--remote-allow-origins=*','--user-data-dir='+profile,'--window-size=1280,720',baseUrl
-],{stdio:'ignore'});
+  '--remote-allow-origins=*','--user-data-dir='+profile,'--window-size=1280,720','about:blank'
+],{stdio:['ignore','ignore','pipe']});
+let browserStderr='';browser.stderr?.on('data',chunk=>{browserStderr=(browserStderr+chunk).slice(-18000)});
+let browserError=null;browser.on('error',error=>{browserError=error});
 let socket;
 let recorder;
 let frameCapture;
@@ -35,7 +37,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const check=condition=>{if(!condition)throw new Error('QA assertion failed');};
 
 async function endpoint() {
-  for(let n=0;n<100;n++) {
+  for(let n=0;n<600;n++) {
     try {
       const active=await readFile(path.join(profile,'DevToolsActivePort'),'utf8');
       const port=active.split(/\r?\n/)[0].trim();
@@ -43,16 +45,17 @@ async function endpoint() {
       const page=pages.find(x=>x.type==='page'&&x.webSocketDebuggerUrl);
       if(page)return page.webSocketDebuggerUrl;
     } catch {}
-    if(browser.exitCode!==null)throw new Error('Chromium exited before DevTools became ready.');
+    if(browserError)throw browserError;
+    if(browser.exitCode!==null)throw new Error('Chromium exited before DevTools became ready: '+browserStderr);
     await delay(100);
   }
-  throw new Error('DevTools endpoint did not become ready.');
+  throw new Error('DevTools endpoint did not become ready: '+browserStderr);
 }
 
 function cdp(method,params={}) {
   const id=++nextId;
   return new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>{pending.delete(id);reject(new Error('CDP timeout: '+method));},10000);
+    const timer=setTimeout(()=>{pending.delete(id);reject(new Error('CDP timeout: '+method));},30000);
     pending.set(id,{resolve,reject,timer});
     socket.send(JSON.stringify({id,method,params}));
   });
@@ -149,6 +152,14 @@ try {
   let evidenceProfile='fresh-isolated-native';
   const visible=selector=>'Array.from(document.querySelectorAll('+JSON.stringify(selector)+')).some(e=>!e.closest("[hidden]")&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility!=="hidden")';
   const settle=()=>delay(250);
+  async function openPaneFor(selector){
+    const id=await evaluate('(()=>{const el=document.querySelector('+JSON.stringify(selector)+');return el?.closest(".native-deck-page")?.getAttribute("aria-labelledby")||null})()');
+    if(id)await click('#'+id);
+    await waitFor(visible(selector));
+  }
+  async function focusTarget(selector){
+    check(await evaluate('(()=>{const x=[...document.querySelectorAll('+JSON.stringify(selector)+')].find(e=>!e.closest("[hidden]")&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);if(!x)return false;x.scrollIntoView({block:"nearest",inline:"nearest"});return true})()'));
+  }
   async function capture(name,ids,selector){
     await settle();
     if(selector&&!await evaluate(visible(selector)))throw Error('Visible element not found: '+selector);
@@ -200,6 +211,7 @@ try {
   await attempt('army-train',['E01','E03','E04'],go('army'),'.b9-stats');
   await attempt('army-roster',['E05'],tap('[data-army-tab="roster"]'),'.b9-body');
   await attempt('army-catalog',['E02'],tap('[data-army-tab="catalog"]'),'.b9-troop');
+  await attempt('army-special',['E09'],tap('[data-army-tab="special"]'),'.native-special-troop-gate');
   await attempt('army-clinic',['E08'],tap('[data-army-tab="queue"]'),'.b9-detail');
   await attempt('army-transit',['E10'],tap('.native-military-transit summary'),'.native-military-transit-body');
   await attempt('world',['F01','F10'],go('world'),'.map02-minimap');
@@ -207,14 +219,20 @@ try {
   await attempt('world-land',['F02'],async()=>{await click('[data-action="mapFindLand"]');},'.map-side');
   await attempt('world-territory',['F03'],tap('[data-action="mapManageLand"]'),'.map02-land-ledger');
   await attempt('challenge',['G01'],go('pve'),'.native-deck');
-  for(const [key,ids] of [['Tiên Sơn',['G02']],['Bất Chu Sơn',['G03']],['Phong Thần Tháp',['G04']],['Đại trận',['G05']]])await attempt('pve-'+ids[0],ids,()=>openPaneByText(key),'.native-deck-page:not([hidden])');
+  await attempt('pve-mountain',['G02'],async()=>{await openPaneFor('#elfland-source-select');await focusTarget('#elfland-source-select')},'#elfland-source-select');
+  await attempt('pve-tower',['G04'],async()=>{await openPaneFor('[data-action="duel"][data-mode="tower"]');await focusTarget('[data-action="duel"][data-mode="tower"]')},'[data-action="duel"][data-mode="tower"]');
+  await attempt('pve-buzhou',['G03'],async()=>{await openPaneFor('.buzhou-door-list');await focusTarget('.buzhou-door-list')},'.buzhou-door-list');
+  for(const [group,id] of [['strongpoint','F05'],['advanced','G05']]){
+    const root='[data-endgame-group="'+group+'"]';
+    await attempt('pve-'+group,[id],async()=>{await openPaneFor(root);await click(root+' > summary');await focusTarget(root+' [data-action="pveMarch"]')},root+'[open] [data-action="pveMarch"]');
+  }
   await attempt('tech',['B08'],go('tech'),'.native-research-list');
   await attempt('library',['C14','H04'],go('library'),'.source-library-toolbar');
   await attempt('quests',['H01'],go('quests'),'.quest-list');
   await attempt('events',['H02'],go('events'),'.p2-event-screen');
   await attempt('market',['H03'],go('market'),'.native-market-deck');
-  await attempt('market-trade',['B12'],()=>openPaneByText('Giao dịch'),'.native-deck-page:not([hidden])');
-  await attempt('market-gem',['D08'],()=>openPaneByText('Ghép ngọc'),'.native-deck-page:not([hidden])');
+  await attempt('market-trade',['B12'],()=>openPaneFor('form[data-form="trade"]'),'form[data-form="trade"]');
+  await attempt('market-gem',['D08'],()=>openPaneFor('[data-action="combineGemD04"]'),'[data-action="combineGemD04"]');
   await attempt('reports',[],go('reports'),'#scene');
   await attempt('settings',['H05'],go('settings'),'#scene');
   await attempt('settings-save',['H06'],async()=>{const tab=await evaluate('document.querySelector(".native-save-notice")?.closest("[role=tabpanel]")?.getAttribute("aria-labelledby")');if(tab)await click('#'+tab);},'.native-save-notice');
@@ -231,7 +249,9 @@ try {
     evidenceProfile='advanced-disposable-canonical-save';
     const readSave='JSON.parse(localStorage.getItem("dacky-mobile-save-v1")||"null")';
     check(await evaluate('Boolean('+readSave+')'));
+    check(await evaluate('document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(fixtureName)));
     await capture('product-canonical-city',[],'.city-building');
+    await attempt('reward-choice',['D14'],async()=>{await nav('events');await click('[data-event-tab="offers"]');if(!await evaluate('!!document.querySelector(".p2-choices")'))await click('[data-action="claimStarterDay"]');await waitFor(visible('.p2-choices [data-action="chooseEventReward"]'),12000);},'.p2-choices [data-action="chooseEventReward"]');
     await attempt('product-comparison',['D03'],async()=>{
       await nav('inventory');
       const item=await evaluate('document.querySelector("[data-bag-item=item-01]")?.dataset.bagItem');
@@ -282,20 +302,45 @@ try {
       await click('.report-card [data-action="battleReplay"]');
       await waitFor('!!document.querySelector(".replay-theater")',12000);
     },'.replay-theater');
-    // Verify switching back to the canonical Classic presentation does not create a different campaign.
+    // Occupation is only evidence when a real march reaches the occupation state.
+    await attempt('world-occupation',['F09'],async()=>{
+      if(await evaluate('!!document.querySelector("[data-replay-close]")'))await click('[data-replay-close]');
+      await nav('world');
+      const previous=await evaluate('('+readSave+')?.queues?.march');
+      if(previous?.finishAt&&previous.phase!=='OCCUPYING'){await advanceToScheduledTime(Number(previous.finishAt));await waitFor('!('+readSave+')?.queues?.march',20000);}
+      if(!await evaluate('('+readSave+')?.queues?.march?.phase==="OCCUPYING"')){
+        await selectWorldTarget(fixtureMeta.uncaptured);
+        check(await evaluate('(()=>{const x=document.querySelector("#march-count");if(!x)return false;x.value=x.max;return true})()'));
+        await evaluate('(()=>{const x=document.querySelector("#combat-mode");if(!x)return false;x.value="squad-auto";x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+        await click('.map-side [data-action="march"]');
+        await waitFor('Boolean(('+readSave+')?.queues?.march)',15000);
+        const finish=await evaluate('('+readSave+')?.queues?.march?.finishAt');
+        await advanceToScheduledTime(Number(finish));
+        await waitFor('('+readSave+')?.queues?.march?.phase==="OCCUPYING"',20000);
+      }
+    },'.map02-land-actions #occupation-unit');
+    // Switch after a real rename via the canonical UI, and compare the persisted campaign identity.
+    if(await evaluate('!!document.querySelector("[data-replay-close]")'))await click('[data-replay-close]');
+    const savedName='QA Premium Save';
+    await nav('settings');
+    await openPaneFor('#rename-city');
+    check(await evaluate('(()=>{const x=document.querySelector("#rename-city");if(!x)return false;x.value='+JSON.stringify(savedName)+';return true})()'));
+    await click('[data-action="rename"]');
+    await waitFor('('+readSave+')?.profile?.name==='+JSON.stringify(savedName),15000);
     const classicUrl=new URL(baseUrl);classicUrl.hash='city';
     await cdp('Page.navigate',{url:classicUrl.href});
     await waitFor('!!document.querySelector(".city-building")&&!document.body.classList.contains("native-ui")',30000);
-    check(await evaluate('!!document.querySelector("a.product-ui-switch")&&Boolean('+readSave+')'));
-    states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,fixtureName,fixtureMeta,verified:true});
+    check(await evaluate('!!document.querySelector("a.product-ui-switch")&&document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(savedName)+'&&('+readSave+')?.profile?.name==='+JSON.stringify(savedName)));
+    states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,fixtureName,fixtureMeta,savedName,verified:true});
   }catch(error){
     states.push({name:'product-advanced-gate',ids:[],profile:evidenceProfile,error:String(error)});
   }
   const result={head:process.env.GITHUB_SHA||null,scope:'NATIVE_RUNTIME_CANDIDATES_NOT_ART_APPROVAL',viewport:[1280,720],total:records.size,captured:[...records.values()].filter(r=>r.candidate).length,rows:[...records.values()],states,errors,externalRequests:[...externalRequests]};
   await writeFile(path.join(outDir,'acceptance.json'),JSON.stringify(result,null,2));
   console.log(JSON.stringify({head:result.head,total:result.total,captured:result.captured,states:states.length,errors:errors.length}));
-  if(records.size!==80||!states.some(s=>s.name==='city'&&!s.error)||errors.length)throw Error('Native visual runtime gate failed; see acceptance.json');
+  console.log('MISSING_IDS='+JSON.stringify(result.rows.filter(r=>!r.candidate).map(r=>({id:r.id,notes:r.notes}))));
+  if(records.size!==80||result.captured!==80||!states.some(s=>s.name==='city'&&!s.error)||!states.some(s=>s.name==='product-shared-save-classic-return'&&s.verified)||errors.length)throw Error('Native visual runtime gate failed; see acceptance.json');
 } finally {
   try{socket?.close();}catch{}
-  browser.kill('SIGTERM');await delay(300);await rm(profile,{recursive:true,force:true}).catch(()=>{});
+  browser.kill('SIGTERM');await delay(300);await writeFile(path.join(outDir,'chromium-stderr.log'),browserStderr).catch(()=>{});await rm(profile,{recursive:true,force:true}).catch(()=>{});
 }

@@ -633,3 +633,11 @@ body.native-ui .native-modal{background:linear-gradient(145deg,#344360,#1c2940);
 /* Product closure: expose the actual artifact branch progression without changing its rules. */
 .native-ui .v4-artifact-dock .native-artifact-branch{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;width:100%;box-sizing:border-box;padding:7px;background:rgba(11,18,28,.78);border:1px solid rgba(201,161,90,.35);border-radius:5px;text-align:left}
 .native-ui .v4-artifact-dock .native-artifact-branch>b{color:#edcf86;font-size:12px;line-height:1.3;overflow-wrap:anywhere}.native-ui .v4-artifact-dock .native-artifact-branch>small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}.native-ui .native-artifact-branch progress{width:100%;height:7px;accent-color:#d8aa59}.native-ui .native-artifact-state{color:#b8cbd2}.native-ui .native-artifact-branch>.button{white-space:normal;min-height:28px;font-size:11px}
+
+/* Preserve native panel art; fix the pale-on-pale text seen in the trade capture. */
+body.native-ui .native-market-deck .native-deck-page>.panel:has(form[data-form="trade"])>.panel-body{background:#202d43;color:#e8e7df;border-color:#7182a1}
+body.native-ui .native-market-deck form[data-form="trade"] :is(label,.label){color:#f1e3bd;font-weight:600}
+body.native-ui .native-market-deck .native-deck-page>.panel:has(form[data-form="trade"]) .hint{background:#26374c;color:#e5e8ed;border-color:#8b9bb5}
+.native-ui .native-special-troop-gate{padding:8px;display:grid;gap:5px;background:#202d43;color:#e6e7ec;border:1px solid #ac8e59;border-radius:5px;max-height:205px;overflow:auto}
+.native-ui .native-special-troop-gate h4{margin:0;color:#f2d393}.native-ui .native-special-troop-gate .native-fact{min-width:0}
+.native-ui .native-endgame-group{margin:8px 0;border:1px solid #7182a1;background:#1b293c;color:#e6e7ec;border-radius:4px;padding:6px}.native-ui .native-endgame-group>summary{color:#f0d8a0;cursor:pointer;padding:6px;font-weight:600}

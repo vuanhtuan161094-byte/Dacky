@@ -51,9 +51,8 @@ if(slot){for(const item of ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourc
   if(['insight','guard'].some(branch=>quoteArtifactEvolution(visual,vh,item,branch)?.name)){artifact=item;break;}
   delete vh.equipment[slot];
 }}
-if(artifact){const deployed=visual.heroes.find(hero=>hero.assigned);if(deployed&&deployed!==vh){delete vh.equipment[slot];deployed.equipment={...deployed.equipment,[slot]:artifact.id};}visual.items.push(artifact.id);}
-// Gear evolution is captured on hero 0; the actual combat artifact is on the deployed hero.
-if(artifact&&slot)vh.equipment[slot]=artifact.id;
+// One equipped copy on the actual assigned commander. No duplicate equipment identity.
+if(artifact&&slot){vh.equipment[slot]=artifact.id;for(const hero of visual.heroes)hero.assigned=hero===vh;}
 await writeFile(dest+'/visual-product.json',JSON.stringify(visual));
 await writeFile(dest+'/visual-meta.json',JSON.stringify({artifact:artifact?.id||null,hero:vh.id,gear:gear.id,city:city.id,uncaptured:WORLD_NODES.find(n=>n.kind==='Danh thành'&&n.id!==city.id)?.id}));
 
