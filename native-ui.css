@@ -641,3 +641,7 @@ body.native-ui .native-market-deck .native-deck-page>.panel:has(form[data-form="
 .native-ui .native-special-troop-gate{padding:8px;display:grid;gap:5px;background:#202d43;color:#e6e7ec;border:1px solid #ac8e59;border-radius:5px;max-height:205px;overflow:auto}
 .native-ui .native-special-troop-gate h4{margin:0;color:#f2d393}.native-ui .native-special-troop-gate .native-fact{min-width:0}
 .native-ui .native-endgame-group{margin:8px 0;border:1px solid #7182a1;background:#1b293c;color:#e6e7ec;border-radius:4px;padding:6px}.native-ui .native-endgame-group>summary{color:#f0d8a0;cursor:pointer;padding:6px;font-weight:600}
+
+/* Actual #9 capture: the fourth child of the result grid was confined to the dot column. */
+body.native-ui .manual-battle-panel .battle-result-ribbon>.native-combat-events{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;flex-wrap:nowrap;align-items:center;overflow-x:auto;overflow-y:hidden;margin:0;padding:3px 0;max-height:28px}
+body.native-ui .native-combat-events>span,body.native-ui .native-combat-events>small{flex:0 0 auto;white-space:nowrap;line-height:1.2}
