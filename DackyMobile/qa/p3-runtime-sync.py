@@ -1,0 +1,189 @@
+"""P3 Chromium acceptance: real desktop UI, read-only disposable fixtures and offline Save v4."""
+import json, os, pathlib, re, time, traceback
+from fontTools.ttLib import TTFont
+from playwright.sync_api import sync_playwright
+
+ROOT=pathlib.Path.cwd()
+OUT=ROOT/'qa/p3-runtime-sync'
+OUT.mkdir(parents=True,exist_ok=True)
+BUILDINGS={'citadel','wall','government','academy','altar','manor','hostel','embassy','clinic','housing','market','granary','storehouse','caravan','foundry','barracks','training','workshop','watch','skirmisher','stable','lumber','quarry','farm','grove','mine','foundryfield'}
+VIEWS=['city','heroes','inventory','army','world','pve','tech','library','quests','events','market','reports','settings']
+FAMILY='Dacky Be Vietnam Pro'
+TEXT='Đắc Kỷ · Tử Vi Thành · Hồi Xuân Đường · Phong Thần Đàn · ngũ sắc · Ỹ ỵ Ệ ệ Ắ ằ Ữ ự'
+evidence={'head':os.environ.get('GITHUB_SHA'),'expectedBuildings':len(BUILDINGS),'expectedViews':len(VIEWS),'fontFiles':[],'sessions':[],'failures':[],'status':'RUNNING'}
+def require(ok,msg):
+    if not ok: raise AssertionError(msg)
+def save_evidence():
+    (OUT/'acceptance.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding='utf-8')
+def attempt(name,fn):
+    try: return fn()
+    except Exception as exc:
+        evidence['failures'].append({'check':name,'error':str(exc),'trace':traceback.format_exc()})
+        save_evidence()
+        print('FAIL',name,str(exc),flush=True)
+        return None
+def open_game(page,url,name):
+    page.goto(url,wait_until='domcontentloaded',timeout=90000)
+    page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+    page.locator('#new-city-name').fill(name)
+    page.locator('form[data-form="new-game"] button').click()
+    page.wait_for_function('document.body.classList.contains("native-ui") && !!document.querySelector(".city-building")',timeout=60000)
+def font_check(page):
+    result=page.evaluate("""async ({family,text})=>{
+      const a=await document.fonts.load('400 16px "'+family+'"',text);
+      const b=await document.fonts.load('700 16px "'+family+'"',text);
+      await document.fonts.ready;
+      const body=getComputedStyle(document.body).fontFamily;
+      return {body,regular:a.map(x=>({family:x.family,status:x.status,weight:x.weight})),bold:b.map(x=>({family:x.family,status:x.status,weight:x.weight})),check400:document.fonts.check('400 16px "'+family+'"',text),check700:document.fonts.check('700 16px "'+family+'"',text)};
+    }""",{'family':FAMILY,'text':TEXT})
+    require(FAMILY in result['body'] and result['regular'] and result['bold'] and result['check400'] and result['check700'] and all(f['status']=='loaded' for f in result['regular']+result['bold']),'Font not loaded: '+str(result))
+    return result
+def read_save(page):
+    return page.evaluate("""()=>new Promise(resolve=>{
+      const r=indexedDB.open('dacky-mobile-local',1);r.onerror=()=>resolve(null);
+      r.onsuccess=()=>{const db=r.result;if(!db.objectStoreNames.contains('saves')){db.close();resolve(null);return}
+      const tx=db.transaction('saves','readonly'),g=tx.objectStore('saves').get('campaign');
+      g.onerror=()=>resolve(null);g.onsuccess=()=>resolve(g.result?.payload??null);tx.oncomplete=()=>db.close()}
+    })""")
+def wait_save(page,name):
+    for _ in range(30):
+        s=read_save(page)
+        if s and s.get('profile',{}).get('name')==name:
+            require(s.get('version')==4,'Not Save v4: '+str(s.get('version')))
+            return {'version':s['version'],'name':name}
+        page.wait_for_timeout(300)
+    raise AssertionError('Canonical IndexedDB Save not persisted')
+def select_building(page,id):
+    if not page.locator('.art01-directory').is_visible():
+        page.locator('.art07-command-head [data-action="cityDirectory"]').click()
+    locator=page.locator('.art01-directory [data-action="cityLocate"][data-building="'+id+'"]')
+    locator.click(timeout=15000)
+    panel=page.locator('[data-building-function="'+id+'"]')
+    panel.wait_for(state='visible',timeout=15000)
+    panel.scroll_into_view_if_needed(timeout=15000)
+    return panel
+def inspect_buildings(page,session,stage):
+    page.locator('.art07-command-head [data-action="cityDirectory"]').click()
+    directory=page.locator('.art01-directory')
+    directory.wait_for(state='visible')
+    ids=directory.locator('[data-action="cityLocate"]').evaluate_all('(nodes)=>nodes.map(x=>x.dataset.building)')
+    require(len(ids)==27 and set(ids)==BUILDINGS,'Directory IDs mismatch: '+str(ids))
+    rows=session.setdefault('buildings',[])
+    for id in ids:
+        def check():
+            p=select_building(page,id)
+            data=p.evaluate("""el=>({text:el.innerText,headers:[...el.querySelectorAll('th')].map(x=>x.innerText),rows:el.querySelectorAll('tbody tr').length,width:el.clientWidth,scrollWidth:el.scrollWidth,html:el.outerHTML})""")
+            require(data['rows']>0 and 'CHỨC NĂNG CÔNG TRÌNH' in data['text'] and data['width']>0,'Empty inspector '+id)
+            require(data['scrollWidth']<=data['width']+2,'Horizontal clipping '+id)
+            require('undefined' not in data['text'] and 'NaN' not in data['text'],'Invalid value '+id)
+            file=stage+'-building-'+id+'.png'
+            page.screenshot(path=str(OUT/file),animations='disabled')
+            (OUT/(stage+'-building-'+id+'.html')).write_text(data.pop('html'),encoding='utf-8')
+            rows.append({'id':id,'stage':stage,'screenshot':file,**data})
+        attempt(stage+':building:'+id,check)
+        save_evidence()
+    require(len([r for r in rows if r['stage']==stage])==27,'Not all 27 panels accepted '+stage)
+def screens(page,session):
+    rows=session.setdefault('screens',[])
+    for view in VIEWS:
+        def check():
+            page.locator('#primary-nav [data-view="'+view+'"]').click(timeout=15000)
+            page.wait_for_function('(v)=>document.querySelector("#scene")?.dataset.nativeView===v',arg=view,timeout=20000)
+            page.locator('#scene').wait_for(state='visible')
+            content=page.locator('#scene').inner_text()
+            require(len(content.strip())>10,'Empty screen '+view)
+            if view=='market':
+                form=page.locator('form[data-form="trade"]')
+                if not form.is_visible():
+                    tab=page.locator('[role=tab]').filter(has_text=re.compile('Giao thương|Thị trường',re.I))
+                    if tab.count(): tab.first.click()
+                if form.is_visible():
+                    form.locator('[name="from"]').select_option('food')
+                    form.locator('[name="to"]').select_option('timber')
+                    form.locator('[name="amount"]').fill('1')
+                    require(form.locator('[data-p3-trade-quote]').inner_text().strip(),'Missing live trade preview')
+            shot='screen-'+view+'.png'
+            page.screenshot(path=str(OUT/shot),animations='disabled')
+            rows.append({'view':view,'screenshot':shot,'contentLength':len(content)})
+        attempt('screen:'+view,check)
+        save_evidence()
+    require(len(rows)==13,'Not all 13 screens opened')
+def attach(page,session,local):
+    session['pageErrors']=[];session['externalRequests']=[];session['requestFailures']=[]
+    page.on('pageerror',lambda err:session['pageErrors'].append(str(err)))
+    page.on('request',lambda req:session['externalRequests'].append(req.url) if req.url.startswith(('http://','https://')) and not req.url.startswith(local) else None)
+    page.on('requestfailed',lambda req:session['requestFailures'].append({'url':req.url[:400],'reason':req.failure}))
+def verify_session(session):
+    require(not session['pageErrors'],'Runtime page errors: '+str(session['pageErrors'][:4]))
+    require(not session['externalRequests'],'External requests: '+str(session['externalRequests'][:4]))
+    font_errors=[x for x in session['requestFailures'] if '/fonts/' in x['url']]
+    require(not font_errors,'Font request failures: '+str(font_errors))
+def check_font_files():
+    codepoints=set(ord(c) for c in TEXT if c!=' ')|set(range(0x1ea0,0x1efa))|{0x102,0x103,0x110,0x111,0x128,0x129,0x168,0x169,0x1a0,0x1a1,0x1af,0x1b0}
+    for name in ['BeVietnamPro-Regular.ttf','BeVietnamPro-Bold.ttf']:
+        path=ROOT/'dist/assets/fonts'/name
+        font=TTFont(path)
+        missing=sorted(codepoints-set(font.getBestCmap()))
+        evidence['fontFiles'].append({'name':name,'checked':len(codepoints),'missing':[hex(x) for x in missing]})
+        require(not missing,'Missing Vietnamese glyphs '+name)
+    require((ROOT/'dist/assets/fonts/OFL.txt').is_file(),'OFL license missing')
+def run():
+    attempt('font glyph coverage',check_font_files)
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])
+        origin='http://127.0.0.1:4173/'
+        ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
+        page=ctx.new_page()
+        session={'kind':'web-fresh-save'}
+        evidence['sessions'].append(session)
+        attach(page,session,origin)
+        try:
+            open_game(page,origin,'QA Đồng Bộ')
+            session['font']=attempt('web fonts',lambda:font_check(page))
+            session['save']=attempt('web Save v4',lambda:wait_save(page,'QA Đồng Bộ'))
+            attempt('all fresh building inspectors',lambda:inspect_buildings(page,session,'fresh'))
+            attempt('all 13 screens',lambda:screens(page,session))
+            attempt('web runtime errors',lambda:verify_session(session))
+        finally:
+            ctx.close();save_evidence()
+        # Disposable fixture only: completed building levels are prepared in a separate browser context.
+        advanced=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
+        page=advanced.new_page()
+        session={'kind':'web-disposable-built-fixture'}
+        evidence['sessions'].append(session)
+        attach(page,session,origin)
+        try:
+            fixture=json.loads((ROOT/'qa/p3-built-fixture.json').read_text())
+            page.goto(origin,wait_until='domcontentloaded',timeout=90000)
+            page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+            page.evaluate('(s)=>localStorage.setItem("dacky-mobile-save-v1",JSON.stringify(s))',fixture)
+            page.reload(wait_until='domcontentloaded',timeout=90000)
+            page.wait_for_function('document.querySelector("#realm-title")?.textContent.trim()==="QA Công Trình" && !!document.querySelector(".city-building")',timeout=90000)
+            attempt('all built building inspectors',lambda:inspect_buildings(page,session,'built'))
+            attempt('built fixture runtime errors',lambda:verify_session(session))
+        finally:
+            advanced.close();save_evidence()
+        ctx=browser.new_context(viewport={'width':1280,'height':720},offline=True,service_workers='block')
+        page=ctx.new_page()
+        session={'kind':'standalone-file-offline'}
+        evidence['sessions'].append(session)
+        attach(page,session,'file://')
+        try:
+            open_game(page,(ROOT/'dist/offline.html').resolve().as_uri(),'QA Offline')
+            session['font']=attempt('standalone offline fonts',lambda:font_check(page))
+            session['save']=attempt('offline Save v4',lambda:wait_save(page,'QA Offline'))
+            page.screenshot(path=str(OUT/'offline-city.png'),animations='disabled')
+            page.reload(wait_until='domcontentloaded',timeout=90000)
+            page.wait_for_function('document.body.classList.contains("native-ui") && document.querySelector("#realm-title")?.textContent.trim()==="QA Offline" && !!document.querySelector(".city-building")',timeout=90000)
+            session['reload']=True
+            attempt('offline runtime errors',lambda:verify_session(session))
+        finally:
+            ctx.close();browser.close();save_evidence()
+
+try:
+    attempt('Chromium execution',run)
+finally:
+    evidence['status']='FAIL' if evidence['failures'] else 'PASS'
+    save_evidence()
+    print(json.dumps({'head':evidence['head'],'status':evidence['status'],'sessions':[{k:v for k,v in x.items() if k not in ('buildings','screens','requestFailures')}|{'buildingCount':len(x.get('buildings',[])),'screenCount':len(x.get('screens',[]))} for x in evidence['sessions']],'failures':evidence['failures']},ensure_ascii=False),flush=True)
+if evidence['failures']:raise SystemExit(1)

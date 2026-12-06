@@ -1,0 +1,48 @@
+name: Dacky premium runtime synchronization
+on:
+  push:
+    branches: [review/dacky-premium-visual-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify frozen engine and save
+        run: |
+          git diff --exit-code 001e8b8de47d0b1a66c761ca021537ebdc0ac2bd HEAD -- DackyMobile/src/engine.js DackyMobile/src/store.js DackyMobile/src/d08-runtime.js DackyMobile/src/d08-runtime-data.js DackyMobile/src/d08-content-runtime.js DackyMobile/src/d08-content-data.js DackyMobile/src/d07-runtime.js DackyMobile/src/hero-rules-d01.js DackyMobile/src/d05-runtime.js DackyMobile/src/d05-governance.js DackyMobile/src/combat
+          node --check src/ui.js
+          node --check src/main.js
+          node --check src/native-runtime.js
+      - run: python -m pip install Pillow playwright fonttools
+      - run: npm ci
+      - run: npm run build
+      - name: Capture actual 27 building panels, screens and offline fonts
+        run: |
+          node qa/p3-built-fixture.mjs
+          npm run serve > /tmp/dacky-p3-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          python qa/p3-runtime-sync.py
+      - name: Preserve evidence (no release or deployment)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-p3-runtime-sync-${{ github.sha }}
+          path: |
+            DackyMobile/qa/p3-runtime-sync
+            /tmp/dacky-p3-http.log
+          if-no-files-found: warn
