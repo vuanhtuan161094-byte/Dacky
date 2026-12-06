@@ -315,7 +315,10 @@ function heroScreen(state, _now, uiState={}) {
     const equipped = Object.values(save.equipment || {}).filter(Boolean).map(id => ITEMS.find(x => x.id === id)?.name).filter(Boolean);
     const towerBook=ITEMS.find(item=>String(item.mobileSourceId)===String(save.towerBookSourceId||''));
     const ownedGems=[...new Set(state.items)].map(id=>ITEMS.find(item=>item.id===id)).filter(item=>item&&(item.mobileGroup==='Châu báu'||['7642','7671','7672','7673'].includes(String(item.mobileSourceId))||sourceGearGemRule(item)));
-    const gearPage=paged(Object.entries(save.equipment||{}).filter(([,id])=>id),'heroGearPage',1);
+    const gearRows=Object.entries(save.equipment||{}).filter(([,id])=>id);
+    // Native gear workshop opens conventional equipment first; keep every existing forge target accessible.
+    if(nativePreview)gearRows.sort(([a],[b])=>Number(ARTIFACT_SLOTS.includes(a))-Number(ARTIFACT_SLOTS.includes(b)));
+    const gearPage=paged(gearRows,'heroGearPage',1);
     const gearActions=gearPage.rows.map(([slot,id])=>{
       const item=ITEMS.find(row=>row.id===id);if(!item)return '';
       const gems=ownedGems.filter(g=>quoteGearGemSocket(state,save.id,id,g.id,true)?.available),gem=gems[0];

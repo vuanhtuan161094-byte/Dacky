@@ -54,7 +54,7 @@ if(slot){for(const item of ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourc
 // One equipped copy on the actual assigned commander. No duplicate equipment identity.
 if(artifact&&slot){vh.equipment[slot]=artifact.id;for(const hero of visual.heroes)hero.assigned=hero===vh;}
 await writeFile(dest+'/visual-product.json',JSON.stringify(visual));
-await writeFile(dest+'/visual-meta.json',JSON.stringify({artifact:artifact?.id||null,hero:vh.id,gear:gear.id,city:city.id,uncaptured:WORLD_NODES.find(n=>n.kind==='Danh thành'&&n.id!==city.id)?.id}));
+await writeFile(dest+'/visual-meta.json',JSON.stringify({artifact:artifact?.id||null,hero:vh.id,gear:gear.id,gem:candidate.id,city:city.id,uncaptured:WORLD_NODES.filter(n=>n.kind==='Danh thành'&&n.mobileCityId&&!visual.world.captures.includes(n.id)&&Number.isInteger(Number(n.mobileWallLevel??n.wallLevel))&&Number(n.mobileWallLevel??n.wallLevel)>0).sort((a,b)=>a.chapter-b.chapter||a.level-b.level)[0]?.id}));
 
 // QA-only historical preconditions for the independent final-boss browser action.
 // No production save, reward, victory report or boss completion is generated here.

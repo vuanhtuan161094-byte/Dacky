@@ -251,6 +251,39 @@ try {
     check(await evaluate('Boolean('+readSave+')'));
     check(await evaluate('document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(fixtureName)));
     await capture('product-canonical-city',[],'.city-building');
+    // Independent shared-Save gate: finish a real canonical write before starting combat.
+    try{
+      const savedName='QA Premium Save';
+      await nav('settings');await openPaneFor('#rename-city');
+      check(await evaluate('(()=>{const x=document.querySelector("#rename-city");if(!x)return false;x.value='+JSON.stringify(savedName)+';return true})()'));
+      await click('[data-action="rename"]');
+      await waitFor('('+readSave+')?.profile?.name==='+JSON.stringify(savedName),15000);
+      // Check the actual IndexedDB campaign record; localStorage alone is insufficient.
+      await waitFor(`new Promise(resolve=>{const request=indexedDB.open('dacky-mobile-local',1);request.onerror=()=>resolve(false);request.onsuccess=()=>{const db=request.result;if(!db.objectStoreNames.contains('saves')){db.close();resolve(false);return}const tx=db.transaction('saves','readonly');const get=tx.objectStore('saves').get('campaign');get.onsuccess=()=>resolve(get.result?.payload?.profile?.name===${JSON.stringify(savedName)});get.onerror=()=>resolve(false);tx.oncomplete=()=>db.close()}})`,15000);
+      const classicHref=await evaluate('document.querySelector("a.product-ui-switch")?.href');check(Boolean(classicHref));
+      await cdp('Page.navigate',{url:classicHref});
+      await waitFor('document.readyState==="complete"&&!document.body.classList.contains("native-ui")&&document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(savedName),30000);
+      check(await evaluate('('+readSave+')?.profile?.name==='+JSON.stringify(savedName)));
+      const premiumHref=await evaluate('document.querySelector("a.product-ui-switch")?.href');check(Boolean(premiumHref));
+      await cdp('Page.navigate',{url:premiumHref});
+      await waitFor('document.readyState==="complete"&&document.body.classList.contains("native-ui")&&document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(savedName),30000);
+      states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,fixtureName,fixtureMeta,savedName,verified:true});
+    }catch(error){states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,error:String(error),verified:false});
+      await cdp('Page.navigate',{url:productUrl.href});await waitFor('document.readyState==="complete"&&document.body.classList.contains("native-ui")&&document.querySelector("#scene")?.dataset.nativeView==="city"',30000);}
+    async function persistedMarch(){return await evaluate('('+readSave+')?.queues?.march||null')}
+    async function settleReturn(){
+      for(let i=0;i<5;i++){
+        const q=await persistedMarch();if(!q)return;
+        if(q.phase==='OCCUPYING'&&q.occupation?.status==='SELECT_GARRISON'){
+          await nav('world');await selectWorldTarget(q.nodeId);await click('.map02-land-actions [data-action="cancelOccupation"]');
+          await waitFor('('+readSave+')?.queues?.march?.phase==="RETURNING"',15000);await delay(500);continue;
+        }
+        if(!['RETURNING','OCCUPYING'].includes(q.phase))throw Error('Unsettled non-return march: '+q.phase);
+        await advanceToScheduledTime(Number(q.finishAt));
+        await waitFor('!('+readSave+')?.queues?.march||('+readSave+')?.queues?.march?.phase!=='+JSON.stringify(q.phase),20000);
+      }
+      await waitFor('!('+readSave+')?.queues?.march',20000);
+    }
     await attempt('reward-choice',['D14'],async()=>{await nav('events');await click('[data-event-tab="offers"]');if(!await evaluate('!!document.querySelector(".p2-choices")'))await click('[data-action="claimStarterDay"]');await waitFor(visible('.p2-choices [data-action="chooseEventReward"]'),12000);},'.p2-choices [data-action="chooseEventReward"]');
     await attempt('product-comparison',['D03'],async()=>{
       await nav('inventory');
@@ -258,10 +291,18 @@ try {
       if(item)await click('[data-bag-item="item-01"]');
       await waitFor('!!document.querySelector(".native-comparison-card")');
     },'.native-comparison[open] .native-comparison-card');
+    const forgeSelector='[data-action="enhanceGear"][data-item="'+fixtureMeta.gear+'"]';
+    const socketSelector='[data-gem-select="'+fixtureMeta.hero+':'+fixtureMeta.gear+'"]';
     await attempt('hero-enhancement',['D04'],async()=>{
       await nav('heroes');await click('[data-live-hero-tab="gear"]');
-    },'.native-forge-actions [data-action="enhanceGear"]');
-    await attempt('hero-socket',['D07'],null,'.native-forge-socket [data-gem-select]');
+      for(let i=0;i<12&&!await evaluate(visible(forgeSelector));i++)await click('[data-action="catalogPage"][data-page-key="heroGearPage"]:not([disabled]):last-child');
+      await waitFor(visible(forgeSelector));await focusTarget(forgeSelector);
+    },forgeSelector);
+    await attempt('hero-socket',['D07'],async()=>{
+      await waitFor(visible(socketSelector));
+      check(await evaluate('(()=>{const x=document.querySelector('+JSON.stringify(socketSelector)+');if(!x||![...x.options].some(o=>o.value==='+JSON.stringify(fixtureMeta.gem)+'))return false;x.value='+JSON.stringify(fixtureMeta.gem)+';x.dispatchEvent(new Event("change",{bubbles:true}));return true})()'));
+      await focusTarget(socketSelector);
+    },socketSelector);
     await attempt('artifact-evolution',['D10'],async()=>{
       await click('[data-live-hero-tab="artifacts"]');
     },'.native-artifact-branch [data-action="evolveArtifact"]');
@@ -292,46 +333,45 @@ try {
     },'.manual-battle-panel .battle-header');
     await attempt('battle-artifact-controls',['G08'],null,'.manual-battle-panel .battle-artifacts [data-battle-choice="artifact"]:not([data-value="auto"]):not([data-value="none"])');
     await attempt('battle-settled-report',['G09'],async()=>{
-      if(await evaluate('!!document.querySelector(".manual-battle-panel [data-action=battleCommand]")'))await click('.manual-battle-panel [data-action="battleCommand"]');
-      if(await evaluate('!!document.querySelector(".manual-battle-panel [data-action=battleAuto]")'))await click('.manual-battle-panel [data-action="battleAuto"]');
-      const finish=await evaluate('('+readSave+')?.queues?.march?.finishAt');
-      if(Number.isFinite(finish))await advanceToScheduledTime(finish);
-      await nav('reports');await waitFor('!!document.querySelector(".report-card [data-action=battleReplay]")',20000);
+      const q=await persistedMarch(),old=Number(await evaluate('('+readSave+')?.stats?.battles')||0),rounds=q?.battleCommands?.length||0;
+      if(await evaluate('!!document.querySelector(".manual-battle-panel [data-action=battleCommand]")')){
+        await click('.manual-battle-panel [data-action="battleCommand"]');
+        await waitFor('('+readSave+')?.stats?.battles>'+old+'|| (('+readSave+')?.queues?.march?.battleCommands?.length||0)>'+rounds,15000);
+        await delay(750); // Let the in-flight IndexedDB transaction release the production action lock.
+        if(await evaluate('!!document.querySelector(".manual-battle-panel .r3-impact, .manual-battle-panel .battle-code-cue")'))await shot('battle-event-vfx');
+      }
+      if(Number(await evaluate('('+readSave+')?.stats?.battles')||0)===old){
+        await click('.manual-battle-panel [data-action="battleAuto"]');
+        await waitFor('('+readSave+')?.stats?.battles==='+ (old+1),30000);
+      }
+      await waitFor('!document.querySelector(".manual-battle-panel")',20000);
+      const reportId=await evaluate('('+readSave+')?.reports?.find(r=>r.combatBattleId==='+JSON.stringify(q?.battleId)+')?.id');
+      check(Boolean(reportId));await nav('reports');
+      const replaySelector='[data-action="battleReplay"][data-report="'+reportId+'"]';
+      await waitFor(visible(replaySelector),20000);await focusTarget(replaySelector);
     },'.report-card .native-report-summary');
     await attempt('battle-replay',['G10'],async()=>{
-      await click('.report-card [data-action="battleReplay"]');
+      const report=await evaluate('('+readSave+')?.reports?.find(r=>r.rounds?.some(x=>x.sides?.length===2))?.id');
+      check(Boolean(report));await click('[data-action="battleReplay"][data-report="'+report+'"]');
       await waitFor('!!document.querySelector(".replay-theater")',12000);
     },'.replay-theater');
-    // Occupation is only evidence when a real march reaches the occupation state.
+    // Capture the real occupation state before issuing a return or garrison order.
     await attempt('world-occupation',['F09'],async()=>{
       if(await evaluate('!!document.querySelector("[data-replay-close]")'))await click('[data-replay-close]');
-      await nav('world');
-      const previous=await evaluate('('+readSave+')?.queues?.march');
-      if(previous?.finishAt&&previous.phase!=='OCCUPYING'){await advanceToScheduledTime(Number(previous.finishAt));await waitFor('!('+readSave+')?.queues?.march',20000);}
-      if(!await evaluate('('+readSave+')?.queues?.march?.phase==="OCCUPYING"')){
-        await selectWorldTarget(fixtureMeta.uncaptured);
-        check(await evaluate('(()=>{const x=document.querySelector("#march-count");if(!x)return false;x.value=x.max;return true})()'));
-        await evaluate('(()=>{const x=document.querySelector("#combat-mode");if(!x)return false;x.value="squad-auto";x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
+      await nav('world');let q=await persistedMarch();
+      if(q?.phase!=='OCCUPYING'){
+        await settleReturn();await nav('world');
+        check(Boolean(fixtureMeta.uncaptured));await selectWorldTarget(fixtureMeta.uncaptured);
+        check(await evaluate('(()=>{const x=document.querySelector("#march-count");if(!x||Number(x.max)<1)return false;x.value=x.max;return true})()'));
+        check(await evaluate('(()=>{const x=document.querySelector("#combat-mode");if(!x)return false;x.value="squad-auto";x.dispatchEvent(new Event("change",{bubbles:true}));return true})()'));
         await click('.map-side [data-action="march"]');
         await waitFor('Boolean(('+readSave+')?.queues?.march)',15000);
-        const finish=await evaluate('('+readSave+')?.queues?.march?.finishAt');
-        await advanceToScheduledTime(Number(finish));
-        await waitFor('('+readSave+')?.queues?.march?.phase==="OCCUPYING"',20000);
+        q=await persistedMarch();await advanceToScheduledTime(Number(q.finishAt));
+        await waitFor('('+readSave+')?.queues?.march?.phase==="OCCUPYING"',30000);
       }
+      q=await persistedMarch();check(q?.occupation?.status==='SELECT_GARRISON');
+      await selectWorldTarget(q.nodeId);await focusTarget('.map02-land-actions #occupation-unit');
     },'.map02-land-actions #occupation-unit');
-    // Switch after a real rename via the canonical UI, and compare the persisted campaign identity.
-    if(await evaluate('!!document.querySelector("[data-replay-close]")'))await click('[data-replay-close]');
-    const savedName='QA Premium Save';
-    await nav('settings');
-    await openPaneFor('#rename-city');
-    check(await evaluate('(()=>{const x=document.querySelector("#rename-city");if(!x)return false;x.value='+JSON.stringify(savedName)+';return true})()'));
-    await click('[data-action="rename"]');
-    await waitFor('('+readSave+')?.profile?.name==='+JSON.stringify(savedName),15000);
-    const classicUrl=new URL(baseUrl);classicUrl.hash='city';
-    await cdp('Page.navigate',{url:classicUrl.href});
-    await waitFor('!!document.querySelector(".city-building")&&!document.body.classList.contains("native-ui")',30000);
-    check(await evaluate('!!document.querySelector("a.product-ui-switch")&&document.querySelector("#realm-title")?.textContent.trim()==='+JSON.stringify(savedName)+'&&('+readSave+')?.profile?.name==='+JSON.stringify(savedName)));
-    states.push({name:'product-shared-save-classic-return',ids:[],profile:evidenceProfile,fixtureName,fixtureMeta,savedName,verified:true});
   }catch(error){
     states.push({name:'product-advanced-gate',ids:[],profile:evidenceProfile,error:String(error)});
   }

@@ -4,3 +4,6 @@ Baseline e4d0cedf: 6/7 CI green, 316/316 unit tests; native #7 did not reach CDP
 - E09 reads exact D08 rare requirements, F05/G05 group existing strongpoint/advanced encounters by canonical ID. No new rewards or engine rules.
 - Improve Chromium startup diagnostics and exact element selectors. Capture actual occupation and battle/replay states only from recorded engine actions. Missing IDs explicitly fail the native gate, with matrix and diagnostics uploaded even on failure.
 - No final acceptance until exact-HEAD CI, 80 actual runtime candidate IDs and visual review; no render, gameplay change, Save migration, main merge or Codex Cloud.
+
+## Release gate R2
+Exact HEAD 41728ec4, Native #8: 76/80 IDs captured, 0 runtime console/network errors, no external requests. Real combat screenshot verifies the portrait crop fix. Remaining D07 was the artifact-first forge pagination (actual screenshot); G09/G10/F09 were blocked by an immediately repeated asynchronous combat action before the first write completed. Correct only native forge ordering, persisted action sequencing, occupation capture, and independent canonical IndexedDB rename/reload gate. Preserve all existing forge targets and engine rules. No PASS inferred from screenshots alone; require next exact-head results.
