@@ -917,4 +917,9 @@ body.native-ui .hero-recruit-card .hero-static-final-image{object-fit:contain!im
 body.native-ui .hero-roster-choice img.hero-static-final-image,body.native-ui .battle-commander-choice img.hero-static-final-image,body.native-ui .p5-premium-field .fidelity-hero-portrait img.hero-static-final-image{object-fit:contain!important;object-position:center!important}
 body.native-ui .hero-static-final-full{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 66%,#5b9bc23a,transparent 68%),linear-gradient(150deg,#253c51,#11192a)!important}
 body.native-ui .hero-static-final-full::after{content:"";position:absolute;pointer-events:none;z-index:0;bottom:4%;left:17%;right:17%;height:10%;border:1px solid #b9dba577;border-radius:50%;box-shadow:0 0 13px #a2e7c645,inset 0 0 10px #86b6ef38}
-body.native-ui .hero-static-final-full img{position:relative;z-index:1}
+/* The absolute image box must fill the portrait viewport, rather than inherit
+   the legacy grid's indefinite percentage height or an off-stage image position. */
+body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait.hero-static-final-full{z-index:1;isolation:isolate;display:block!important}
+body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait.hero-static-final-full>img.hero-static-final-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;transform:none!important;opacity:1!important;visibility:visible;object-fit:contain!important;object-position:center bottom!important;z-index:2!important;filter:drop-shadow(0 4px 6px #080d17a0)!important}
+body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.hero-equipment-dock{z-index:3}
+body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.hero-portrait-heading,body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.p4-portrait-caption{z-index:4}

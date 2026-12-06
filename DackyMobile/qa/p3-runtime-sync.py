@@ -141,6 +141,26 @@ def check_hero_final(page,stage):
     owned=visible_art('.hero-roster-choice img[data-hero-art-path]')
     full=visible_art('.hero-portrait-stage img[data-hero-art-path]')
     require(all(x['variant']=='avatar' for x in owned) and all(x['variant']=='full' for x in full),'Incorrect approved variant in owned hero UI')
+    # Check actually painted pixels, not merely successful image decoding.
+    # The CI #9 dossier screenshot was blank even though naturalWidth was valid.
+    from PIL import Image, ImageChops
+    from io import BytesIO
+    pane=page.locator('.hero-static-final-full')
+    image=pane.locator('img[data-hero-art-path]')
+    image.scroll_into_view_if_needed()
+    bounds=image.bounding_box(); parent_bounds=pane.bounding_box()
+    require(bounds and parent_bounds and bounds['width']>=parent_bounds['width']*.9 and bounds['height']>=parent_bounds['height']*.9,'Full portrait outside viewport')
+    painted=Image.open(BytesIO(pane.screenshot(animations='disabled'))).convert('RGB')
+    try:
+        image.evaluate("i=>i.style.setProperty('visibility','hidden','important')")
+        hidden=Image.open(BytesIO(pane.screenshot(animations='disabled'))).convert('RGB')
+    finally:
+        image.evaluate("i=>i.style.removeProperty('visibility')")
+    delta=ImageChops.difference(painted,hidden)
+    changed=sum(max(p)>24 for p in delta.getdata())
+    fraction=changed/(painted.width*painted.height)
+    require(fraction>.025,'Portrait decoded but not visibly painted: '+str(fraction))
+    painted.save(OUT/(stage+'-hero-painted.png'))
     page.screenshot(path=str(OUT/(stage+'-hero-final.png')),animations='disabled')
     page.locator('[data-open-hero-support]').click(timeout=15000)
     page.locator('.hero-recruit-view').wait_for(timeout=15000)
