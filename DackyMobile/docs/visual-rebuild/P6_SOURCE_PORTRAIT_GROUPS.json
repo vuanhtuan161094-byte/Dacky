@@ -1,0 +1,2309 @@
+{
+  "source": "mobile-source-catalog.js",
+  "policy": "Preserve all source ID-to-image paths; shared assets are not gaps",
+  "rows": 482,
+  "groups": {
+    "./assets/mobile-source/assets/hero-hd/0/803.webp": [
+      {
+        "id": "le-son-lao-mau",
+        "name": "Lê Sơn Lão Mẫu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/801.webp": [
+      {
+        "id": "nam-cuc-tien-ong",
+        "name": "Nam Cực Tiên Ông"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/802.webp": [
+      {
+        "id": "thien-bong-nguyen-soai",
+        "name": "Thiên Bồng Nguyên Soái"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/65.webp": [
+      {
+        "id": "bien-dai-tien",
+        "name": "Biện Đại Tiên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/35.webp": [
+      {
+        "id": "dien-tieu-tien",
+        "name": "Điền Tiểu Tiên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/1.webp": [
+      {
+        "id": "ly-thuong-tien",
+        "name": "Lý Thượng Tiên"
+      },
+      {
+        "id": "tien-dai-tien",
+        "name": "Tiền Đại Tiên"
+      },
+      {
+        "id": "thai-thich-ngoc-long",
+        "name": "Thái Thích Ngọc Long"
+      },
+      {
+        "id": "muc-kien-lien",
+        "name": "Mục Kiền Liên"
+      },
+      {
+        "id": "ung-long",
+        "name": "Ứng Long"
+      },
+      {
+        "id": "cach-cao",
+        "name": "Cách Cao"
+      },
+      {
+        "id": "ngo-tu-ngoc",
+        "name": "Ngô Tứ Ngọc"
+      },
+      {
+        "id": "khong-thien-trieu",
+        "name": "Khổng Thiên Triệu"
+      },
+      {
+        "id": "tat-nguyet-o",
+        "name": "Tất Nguyệt Ô"
+      },
+      {
+        "id": "tham-tieu",
+        "name": "Thẩm Tiêu"
+      },
+      {
+        "id": "bach-ho-tinh-quan",
+        "name": "Bạch Hổ Tinh Quân"
+      },
+      {
+        "id": "trieu-khai",
+        "name": "Triệu Khải"
+      },
+      {
+        "id": "pha-quan-tinh-quan",
+        "name": "Phá Quân Tinh Quân"
+      },
+      {
+        "id": "tieu-ngan",
+        "name": "Tiêu Ngân"
+      },
+      {
+        "id": "vuong-van-khanh",
+        "name": "Vương Văn Khanh"
+      },
+      {
+        "id": "ba-quat",
+        "name": "Bá Quát"
+      },
+      {
+        "id": "han-doc-long",
+        "name": "Hàn Độc Long"
+      },
+      {
+        "id": "mao-cong-toai",
+        "name": "Mao Công Toại"
+      },
+      {
+        "id": "tu-hanh",
+        "name": "Từ Hành"
+      },
+      {
+        "id": "minh-nguyet-dong-tu",
+        "name": "Minh Nguyệt Đồng Tử"
+      },
+      {
+        "id": "man-toc-tuong-quan",
+        "name": "Man Tộc Tướng Quân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/800.webp": [
+      {
+        "id": "thai-thuong-lao-quan",
+        "name": "Thái Thượng Lão Quân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/17.webp": [
+      {
+        "id": "thai-tieu-tien",
+        "name": "Thái Tiểu Tiên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/3002.webp": [
+      {
+        "id": "ba-trieu",
+        "name": "Bà Triệu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/3001.webp": [
+      {
+        "id": "ba-trung",
+        "name": "Bà Trưng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/10.webp": [
+      {
+        "id": "bach-giam",
+        "name": "Bách Giám"
+      },
+      {
+        "id": "long-bien-pham-do",
+        "name": "Long Biến Phạm Độ"
+      },
+      {
+        "id": "a-nan-da",
+        "name": "A Nan Đà"
+      },
+      {
+        "id": "dieu-nhan",
+        "name": "Diệu Nhãn"
+      },
+      {
+        "id": "my-am",
+        "name": "Mỹ Âm"
+      },
+      {
+        "id": "kim-dai-thang",
+        "name": "Kim Đại Thăng"
+      },
+      {
+        "id": "cao-chan",
+        "name": "Cao Chấn"
+      },
+      {
+        "id": "khao-cach",
+        "name": "Khảo Cách"
+      },
+      {
+        "id": "lo-tu-duc",
+        "name": "Lỗ Tu Đức"
+      },
+      {
+        "id": "khuong-ngoc",
+        "name": "Khuông Ngọc"
+      },
+      {
+        "id": "dao-si-thien-dinh",
+        "name": "Đạo Sĩ Thiên Đình"
+      },
+      {
+        "id": "ho-thang",
+        "name": "Hồ Thăng"
+      },
+      {
+        "id": "khuong-van-hoan",
+        "name": "Khương Văn Hoán"
+      },
+      {
+        "id": "truong-nguyet-loc",
+        "name": "Trương Nguyệt Lộc"
+      },
+      {
+        "id": "linh-bao-phap-su",
+        "name": "Linh Bảo Pháp Sư"
+      },
+      {
+        "id": "sung-hau-ho",
+        "name": "Sùng Hầu Hổ"
+      },
+      {
+        "id": "tu-ma-khanh",
+        "name": "Tư Mã Khanh"
+      },
+      {
+        "id": "trong-hot",
+        "name": "Trọng Hốt"
+      },
+      {
+        "id": "vien-dinh-tuong",
+        "name": "Viên Đỉnh Tương"
+      },
+      {
+        "id": "du-tien",
+        "name": "Dư Tiên"
+      },
+      {
+        "id": "ly-duoc",
+        "name": "Lý Dược"
+      },
+      {
+        "id": "tan-nghi-sinh",
+        "name": "Tán Nghi Sinh"
+      },
+      {
+        "id": "te-cong",
+        "name": "Tề Công"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/957.webp": [
+      {
+        "id": "cau-mang",
+        "name": "Câu Mang"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/938.webp": [
+      {
+        "id": "chuc-cuu-am",
+        "name": "Chúc Cửu Âm"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/913.webp": [
+      {
+        "id": "chuc-dung",
+        "name": "Chúc Dung"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/228.webp": [
+      {
+        "id": "chung-quy",
+        "name": "Chung Quỳ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/959.webp": [
+      {
+        "id": "cong-cong",
+        "name": "Cộng Công"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/990.webp": [
+      {
+        "id": "cuong-luong",
+        "name": "Cường Lương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/137.webp": [
+      {
+        "id": "duong-tien",
+        "name": "Dương Tiễn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/972.webp": [
+      {
+        "id": "de-giang",
+        "name": "Đế Giang"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/922.webp": [
+      {
+        "id": "hap-tu",
+        "name": "Hấp Tư"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/910.webp": [
+      {
+        "id": "hau-tho",
+        "name": "Hậu Thổ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/3003.webp": [
+      {
+        "id": "ho-xuan-huong",
+        "name": "Hồ Xuân Hương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/908.webp": [
+      {
+        "id": "huyen-minh",
+        "name": "Huyền Minh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/3004.webp": [
+      {
+        "id": "hung-dao-vuong",
+        "name": "Hưng Đạo Vương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/227.webp": [
+      {
+        "id": "khong-tuyen",
+        "name": "Khổng Tuyên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/221.webp": [
+      {
+        "id": "khuong-tu-nha",
+        "name": "Khương Tử Nha"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/225.webp": [
+      {
+        "id": "long-khanh",
+        "name": "Long Khanh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/139.webp": [
+      {
+        "id": "lu-nhac",
+        "name": "Lữ Nhạc"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/123.webp": [
+      {
+        "id": "na-tra",
+        "name": "Na Tra"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/917.webp": [
+      {
+        "id": "nhuc-thu",
+        "name": "Nhục Thu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/3005.webp": [
+      {
+        "id": "thanh-giong",
+        "name": "Thánh Gióng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/222.webp": [
+      {
+        "id": "than-cong-bao",
+        "name": "Thân Công Báo"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/965.webp": [
+      {
+        "id": "thien-hao",
+        "name": "Thiên Hạo"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/219.webp": [
+      {
+        "id": "trieu-cong-minh",
+        "name": "Triệu Công Minh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/111.webp": [
+      {
+        "id": "van-tieu-tien-tu",
+        "name": "Vân Tiêu Tiên Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/226.webp": [
+      {
+        "id": "vien-hong",
+        "name": "Viên Hồng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/974.webp": [
+      {
+        "id": "xa-ty-thi",
+        "name": "Xa Tỷ Thi"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/956.webp": [
+      {
+        "id": "con-bang",
+        "name": "Côn Bằng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/960.webp": [
+      {
+        "id": "de-tuan",
+        "name": "Đế Tuấn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/942.webp": [
+      {
+        "id": "thai-nhat",
+        "name": "Thái Nhất"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/937.webp": [
+      {
+        "id": "bien-thanh-vuong-tat",
+        "name": "Biện Thành Vương Tất"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/980.webp": [
+      {
+        "id": "binh-dang-vuong-luc",
+        "name": "Bình Đẳng Vương Lục"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/986.webp": [
+      {
+        "id": "chuyen-luan-vuong-tiet",
+        "name": "Chuyển Luân Vương Tiết"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/975.webp": [
+      {
+        "id": "cu-luu-ton",
+        "name": "Cụ Lưu Tôn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/964.webp": [
+      {
+        "id": "diem-la-thien-tu-bao",
+        "name": "Diêm La Thiên Tử Bao"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/961.webp": [
+      {
+        "id": "dao-hanh-thien-ton",
+        "name": "Đạo Hạnh Thiên Tôn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/936.webp": [
+      {
+        "id": "do-thi-vuong-hoang",
+        "name": "Đô Thị Vương Hoàng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/926.webp": [
+      {
+        "id": "hao-dinh-tieu-do",
+        "name": "Hạo Đình Tiêu Độ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/994.webp": [
+      {
+        "id": "hoang-long-chan-nhan",
+        "name": "Hoàng Long Chân Nhân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/944.webp": [
+      {
+        "id": "linh-bao-dai-phap-su",
+        "name": "Linh Bảo Đại Pháp Sư"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/224.webp": [
+      {
+        "id": "long-cat-cong-chua",
+        "name": "Long Cát Công Chúa"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/140.webp": [
+      {
+        "id": "ngoc-dinh-chan-nhan",
+        "name": "Ngọc Đỉnh Chân Nhân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/952.webp": [
+      {
+        "id": "ngu-quan-vuong-lu",
+        "name": "Ngũ Quan Vương Lữ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/939.webp": [
+      {
+        "id": "nguyen-tai-khong-thang",
+        "name": "Nguyên Tái Khổng Thăng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/21.webp": [
+      {
+        "id": "pho-hien-chan-nhan",
+        "name": "Phổ Hiền Chân Nhân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/933.webp": [
+      {
+        "id": "quang-thanh-tu",
+        "name": "Quảng Thành Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/984.webp": [
+      {
+        "id": "so-giang-vuong-lich",
+        "name": "Sở Giang Vương Lịch"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/943.webp": [
+      {
+        "id": "tan-quang-vuong-tuong",
+        "name": "Tần Quảng Vương Tưởng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/131.webp": [
+      {
+        "id": "thai-at-chan-nhan",
+        "name": "Thái Ất Chân Nhân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/977.webp": [
+      {
+        "id": "thai-hoang-hoang-tang",
+        "name": "Thái Hoàng Hoàng Tăng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/923.webp": [
+      {
+        "id": "thai-son-vuong-dong",
+        "name": "Thái Sơn Vương Đổng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/998.webp": [
+      {
+        "id": "thanh-hu-dao-duc-chan-quan",
+        "name": "Thanh Hư Đạo Đức Chân Quân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/966.webp": [
+      {
+        "id": "tong-de-vuong-du",
+        "name": "Tống Đế Vương Dư"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/948.webp": [
+      {
+        "id": "tu-hang-dao-nhan",
+        "name": "Từ Hàng Đạo Nhân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/134.webp": [
+      {
+        "id": "van-thu-quang-phap-thien-ton",
+        "name": "Văn Thù Quảng Pháp Thiên Tôn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/120.webp": [
+      {
+        "id": "vi-ho",
+        "name": "Vi Hộ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/200.webp": [
+      {
+        "id": "vo-dang-thanh-mau",
+        "name": "Vô Đang Thánh Mẫu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/203.webp": [
+      {
+        "id": "vu-duc-tien",
+        "name": "Vũ Dực Tiên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/979.webp": [
+      {
+        "id": "xa-loi-phat",
+        "name": "Xá Lợi Phất"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/912.webp": [
+      {
+        "id": "xich-minh-hoa-duong",
+        "name": "Xích Minh Hòa Dương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/928.webp": [
+      {
+        "id": "xich-tinh-tu",
+        "name": "Xích Tinh Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/207.webp": [
+      {
+        "id": "banh-to-tho",
+        "name": "Bành Tổ Thọ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/920.webp": [
+      {
+        "id": "dieu-minh-tong-phieu",
+        "name": "Diệu Minh Tông Phiêu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/999.webp": [
+      {
+        "id": "dai-minh-ngoc-hoan",
+        "name": "Đại Minh Ngọc Hoàn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/217.webp": [
+      {
+        "id": "dat-ky",
+        "name": "Đát Kỷ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/106.webp": [
+      {
+        "id": "dang-cuu-cong",
+        "name": "Đặng Cửu Công"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/201.webp": [
+      {
+        "id": "dia-linh-thanh-mau",
+        "name": "Địa Linh Thánh Mẫu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/941.webp": [
+      {
+        "id": "hien-dinh-cuc-phong",
+        "name": "Hiển Định Cực Phong"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/223.webp": [
+      {
+        "id": "hoang-thien-hoa",
+        "name": "Hoàng Thiên Hóa"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/989.webp": [
+      {
+        "id": "huyen-minh-cung-hoa",
+        "name": "Huyền Minh Cung Hoa"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/914.webp": [
+      {
+        "id": "huyen-thai-binh-duc",
+        "name": "Huyền Thai Bình Dục"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/213.webp": [
+      {
+        "id": "ngo-long",
+        "name": "Ngô Long"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/205.webp": [
+      {
+        "id": "phong-canh-nguyen",
+        "name": "Phòng Cảnh Nguyên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/953.webp": [
+      {
+        "id": "thai-an-hoang-nhai",
+        "name": "Thái An Hoàng Nhai"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/987.webp": [
+      {
+        "id": "thai-to-tu-lac",
+        "name": "Thái Tố Tú Lạc"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/976.webp": [
+      {
+        "id": "thai-van-han-sung",
+        "name": "Thái Văn Hàn Sủng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/924.webp": [
+      {
+        "id": "thanh-minh-ha-dong",
+        "name": "Thanh Minh Hà Đồng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/978.webp": [
+      {
+        "id": "thuy-hoang-hieu-mang",
+        "name": "Thủy Hoàng Hiếu Mang"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/202.webp": [
+      {
+        "id": "thuong-hao",
+        "name": "Thường Hạo"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/962.webp": [
+      {
+        "id": "truc-lac-hoang-gia",
+        "name": "Trúc Lạc Hoàng Già"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/929.webp": [
+      {
+        "id": "uyen-thong-vien-dong",
+        "name": "Uyên Thông Viên Động"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/916.webp": [
+      {
+        "id": "vuong-bien",
+        "name": "Vương Biến"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/963.webp": [
+      {
+        "id": "dieu-ban",
+        "name": "Diêu Bân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/102.webp": [
+      {
+        "id": "dang-thien-ngoc",
+        "name": "Đặng Thiền Ngọc"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/958.webp": [
+      {
+        "id": "hoang-thien-tuong",
+        "name": "Hoàng Thiên Tường"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/8.webp": [
+      {
+        "id": "hu-minh-linh-dieu",
+        "name": "Hư Minh Linh Diệu"
+      },
+      {
+        "id": "dieu-than",
+        "name": "Diệu Thán"
+      },
+      {
+        "id": "loi-am",
+        "name": "Lôi Âm"
+      },
+      {
+        "id": "thien-co",
+        "name": "Thiên Cổ"
+      },
+      {
+        "id": "co-thuc-khon",
+        "name": "Cơ Thúc Khôn"
+      },
+      {
+        "id": "tong-loc",
+        "name": "Tống Lộc"
+      },
+      {
+        "id": "tu-cat",
+        "name": "Từ Cát"
+      },
+      {
+        "id": "co-thuy-bao",
+        "name": "Cơ Thủy Báo"
+      },
+      {
+        "id": "dieu-trung",
+        "name": "Diêu Trung"
+      },
+      {
+        "id": "dau-kim-nguu",
+        "name": "Đẩu Kim Ngưu"
+      },
+      {
+        "id": "dau-moc-giai",
+        "name": "Đẩu Mộc Giải"
+      },
+      {
+        "id": "de-tho-lac",
+        "name": "Đê Thổ Lạc"
+      },
+      {
+        "id": "khue-moc-lang",
+        "name": "Khuê Mộc Lang"
+      },
+      {
+        "id": "ngo-khiem",
+        "name": "Ngô Khiêm"
+      },
+      {
+        "id": "phong-nhat-tho",
+        "name": "Phòng Nhật Thố"
+      },
+      {
+        "id": "tam-nguyet-ho",
+        "name": "Tâm Nguyệt Hồ"
+      },
+      {
+        "id": "trac-cong",
+        "name": "Trác Công"
+      },
+      {
+        "id": "tran-ngo",
+        "name": "Trần Ngô"
+      },
+      {
+        "id": "bao-long",
+        "name": "Bão Long"
+      },
+      {
+        "id": "cong-ton-dac",
+        "name": "Công Tôn Đạc"
+      },
+      {
+        "id": "moc-thien-la",
+        "name": "Mộc Thiên La"
+      },
+      {
+        "id": "cau-thu-tien",
+        "name": "Cầu Thủ Tiên"
+      },
+      {
+        "id": "diep-trung",
+        "name": "Diệp Trung"
+      },
+      {
+        "id": "dia-quan",
+        "name": "Địa Quan"
+      },
+      {
+        "id": "ho-loi",
+        "name": "Hồ Lôi"
+      },
+      {
+        "id": "tu-phuong",
+        "name": "Từ Phương"
+      },
+      {
+        "id": "ha-tuong",
+        "name": "Hạ Tường"
+      },
+      {
+        "id": "dieu-thieu-ty",
+        "name": "Diêu Thiếu Ty"
+      },
+      {
+        "id": "mai-duc",
+        "name": "Mai Đức"
+      },
+      {
+        "id": "mon-dao-chinh",
+        "name": "Môn Đạo Chính"
+      },
+      {
+        "id": "chan-nhan-nha-chu",
+        "name": "Chân Nhân Nhà Chu"
+      },
+      {
+        "id": "giap-si-nha-thuong",
+        "name": "Giáp Sĩ Nhà Thương"
+      },
+      {
+        "id": "ly-cam",
+        "name": "Lý Cẩm"
+      },
+      {
+        "id": "man-hoang-chan-nhan",
+        "name": "Man Hoang Chân Nhân"
+      },
+      {
+        "id": "man-hoang-dao-si",
+        "name": "Man Hoang Đạo Sĩ"
+      },
+      {
+        "id": "phi-liem",
+        "name": "Phi Liêm"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/11.webp": [
+      {
+        "id": "hu-vo-ngoc-hanh",
+        "name": "Hư Vô Ngọc Hành"
+      },
+      {
+        "id": "phu-lau-na",
+        "name": "Phú Lâu Na"
+      },
+      {
+        "id": "tran-ky",
+        "name": "Trần Kỳ"
+      },
+      {
+        "id": "uu-ba-ly",
+        "name": "Ưu Ba Ly"
+      },
+      {
+        "id": "dai-le",
+        "name": "Đái Lễ"
+      },
+      {
+        "id": "hoang-canh",
+        "name": "Hoàng Canh"
+      },
+      {
+        "id": "truong-ky",
+        "name": "Trương Kỳ"
+      },
+      {
+        "id": "tran-nguyen",
+        "name": "Trần Nguyên"
+      },
+      {
+        "id": "co-cong-minh",
+        "name": "Cơ Công Minh"
+      },
+      {
+        "id": "ton-bao",
+        "name": "Tôn Bảo"
+      },
+      {
+        "id": "vi-hoa-ho",
+        "name": "Vĩ Hỏa Hổ"
+      },
+      {
+        "id": "ich-toan-tinh-quan",
+        "name": "Ích Toán Tinh Quân"
+      },
+      {
+        "id": "thach-thuc-thong",
+        "name": "Thạch Thục Thông"
+      },
+      {
+        "id": "tham-khiem",
+        "name": "Thẩm Khiêm"
+      },
+      {
+        "id": "thuc-te",
+        "name": "Thúc Tề"
+      },
+      {
+        "id": "trieu-thang",
+        "name": "Triệu Thăng"
+      },
+      {
+        "id": "ve-ngoc-khanh",
+        "name": "Vệ Ngọc Khanh"
+      },
+      {
+        "id": "phuong-bat",
+        "name": "Phương Bật"
+      },
+      {
+        "id": "thai-van-dong-tu",
+        "name": "Thái Vân Đồng Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/992.webp": [
+      {
+        "id": "kim-quang-thanh-mau",
+        "name": "Kim Quang Thánh Mẫu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/210.webp": [
+      {
+        "id": "ma-le-hai",
+        "name": "Ma Lễ Hải"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/209.webp": [
+      {
+        "id": "ma-le-hong",
+        "name": "Ma Lễ Hồng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/208.webp": [
+      {
+        "id": "ma-le-thanh",
+        "name": "Ma Lễ Thanh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/211.webp": [
+      {
+        "id": "ma-le-tho",
+        "name": "Ma Lễ Thọ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/951.webp": [
+      {
+        "id": "nguyen-minh-van-cu",
+        "name": "Nguyên Minh Văn Cử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/967.webp": [
+      {
+        "id": "nu-mi",
+        "name": "Nữ Mị"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/204.webp": [
+      {
+        "id": "phap-gioi",
+        "name": "Pháp Giới"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/982.webp": [
+      {
+        "id": "phong-ba",
+        "name": "Phong Bá"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/216.webp": [
+      {
+        "id": "tat-dung",
+        "name": "Tát Dũng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/9.webp": [
+      {
+        "id": "thai-cuc-binh-duc",
+        "name": "Thái Cực Bình Dục"
+      },
+      {
+        "id": "vo-cuc-uan-the",
+        "name": "Vô Cực Uẩn Thệ"
+      },
+      {
+        "id": "quang-muc",
+        "name": "Quảng Mục"
+      },
+      {
+        "id": "triet-thinh",
+        "name": "Triệt Thính"
+      },
+      {
+        "id": "van-sinh",
+        "name": "Văn Sính"
+      },
+      {
+        "id": "ly-toai",
+        "name": "Lý Toại"
+      },
+      {
+        "id": "chu-chieu",
+        "name": "Chu Chiêu"
+      },
+      {
+        "id": "cung-thien",
+        "name": "Cung Thiến"
+      },
+      {
+        "id": "dong-trinh",
+        "name": "Đồng Trinh"
+      },
+      {
+        "id": "hoang-o",
+        "name": "Hoàng Ô"
+      },
+      {
+        "id": "thai-cong",
+        "name": "Thái Công"
+      },
+      {
+        "id": "bich-thuy-du",
+        "name": "Bích Thủy Du"
+      },
+      {
+        "id": "cang-kim-long",
+        "name": "Cang Kim Long"
+      },
+      {
+        "id": "chan-nhan-thien-dinh",
+        "name": "Chân Nhân Thiên Đình"
+      },
+      {
+        "id": "chuy-hoa-hau",
+        "name": "Chủy Hỏa Hầu"
+      },
+      {
+        "id": "giac-moc-giao",
+        "name": "Giác Mộc Giao"
+      },
+      {
+        "id": "nguy-bi",
+        "name": "Ngụy Bí"
+      },
+      {
+        "id": "trien-tu-giang",
+        "name": "Triển Tử Giang"
+      },
+      {
+        "id": "truong-son",
+        "name": "Trương Sơn"
+      },
+      {
+        "id": "tu-thanh",
+        "name": "Tu Thành"
+      },
+      {
+        "id": "uong-tuong",
+        "name": "Uông Tường"
+      },
+      {
+        "id": "khuong-van-le",
+        "name": "Khương Văn Lễ"
+      },
+      {
+        "id": "loi-khai",
+        "name": "Lôi Khai"
+      },
+      {
+        "id": "truong-thien-quan",
+        "name": "Trương Thiên Quân"
+      },
+      {
+        "id": "hoang-nguyen-te",
+        "name": "Hoàng Nguyên Tế"
+      },
+      {
+        "id": "lo-chi",
+        "name": "Lỗ Chi"
+      },
+      {
+        "id": "trong-dot",
+        "name": "Trọng Đột"
+      },
+      {
+        "id": "kim-co-tien",
+        "name": "Kim Cô Tiên"
+      },
+      {
+        "id": "vuong-ta",
+        "name": "Vương Tá"
+      },
+      {
+        "id": "xich-van-dong-tu",
+        "name": "Xích Vân Đồng Tử"
+      },
+      {
+        "id": "ho-bach-nhan",
+        "name": "Hô Bách Nhan"
+      },
+      {
+        "id": "nam-cung-quat",
+        "name": "Nam Cung Quát"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/6.webp": [
+      {
+        "id": "thai-cuc-mong-e",
+        "name": "Thái Cực Mông Ế"
+      },
+      {
+        "id": "thai-hoang-ong-trong",
+        "name": "Thái Hoàng Ông Trọng"
+      },
+      {
+        "id": "thuong-diep-vien-lac",
+        "name": "Thượng Điệp Viên Lạc"
+      },
+      {
+        "id": "ca-chien-dien",
+        "name": "Ca Chiên Diên"
+      },
+      {
+        "id": "nhan-am",
+        "name": "Nhân Âm"
+      },
+      {
+        "id": "pham-am",
+        "name": "Phạm Âm"
+      },
+      {
+        "id": "tung-duc",
+        "name": "Tụng Đức"
+      },
+      {
+        "id": "vien-giac",
+        "name": "Viên Giác"
+      },
+      {
+        "id": "kim-to",
+        "name": "Kim Tố"
+      },
+      {
+        "id": "long-thanh",
+        "name": "Long Thành"
+      },
+      {
+        "id": "du-tri",
+        "name": "Dư Tri"
+      },
+      {
+        "id": "dong-trung",
+        "name": "Đổng Trung"
+      },
+      {
+        "id": "tat-hoan",
+        "name": "Tất Hoàn"
+      },
+      {
+        "id": "chan-thuy-dan",
+        "name": "Chẩn Thủy Dẫn"
+      },
+      {
+        "id": "giap-si-thien-dinh",
+        "name": "Giáp Sĩ Thiên Đình"
+      },
+      {
+        "id": "lau-kim-cau",
+        "name": "Lâu Kim Cẩu"
+      },
+      {
+        "id": "ma-trung",
+        "name": "Mã Trung"
+      },
+      {
+        "id": "tinh-moc-han",
+        "name": "Tỉnh Mộc Hãn"
+      },
+      {
+        "id": "tinh-nhat-ma",
+        "name": "Tinh Nhật Mã"
+      },
+      {
+        "id": "trieu-thien-quan",
+        "name": "Triệu Thiên Quân"
+      },
+      {
+        "id": "vi-tho-tri",
+        "name": "Vị Thổ Trĩ"
+      },
+      {
+        "id": "au-duong-thuan",
+        "name": "Âu Dương Thuần"
+      },
+      {
+        "id": "dieu-kim-tu",
+        "name": "Diêu Kim Tú"
+      },
+      {
+        "id": "dong-thien-quan",
+        "name": "Đổng Thiên Quân"
+      },
+      {
+        "id": "than-le",
+        "name": "Thân Lễ"
+      },
+      {
+        "id": "thoi-cu-khanh",
+        "name": "Thôi Cự Khanh"
+      },
+      {
+        "id": "tran-canh",
+        "name": "Trần Canh"
+      },
+      {
+        "id": "tran-ke-chan",
+        "name": "Trần Kế Chân"
+      },
+      {
+        "id": "hoac-chi-nguyen",
+        "name": "Hoắc Chi Nguyên"
+      },
+      {
+        "id": "kim-thai",
+        "name": "Kim Thái"
+      },
+      {
+        "id": "ly-can",
+        "name": "Lý Cấn"
+      },
+      {
+        "id": "thieu-cong",
+        "name": "Thiệu Công"
+      },
+      {
+        "id": "bach-van-thai",
+        "name": "Bạch Văn Thái"
+      },
+      {
+        "id": "gia-thanh",
+        "name": "Giả Thành"
+      },
+      {
+        "id": "ton-hop",
+        "name": "Tôn Hợp"
+      },
+      {
+        "id": "xa-khon",
+        "name": "Xa Khôn"
+      },
+      {
+        "id": "chu-thang",
+        "name": "Chu Thăng"
+      },
+      {
+        "id": "phuong-tuong",
+        "name": "Phương Tướng"
+      },
+      {
+        "id": "thu-ly",
+        "name": "Thu Ly"
+      },
+      {
+        "id": "giap-si-yeu-toc",
+        "name": "Giáp Sĩ Yêu Tộc"
+      },
+      {
+        "id": "ngan-giac-dong-tu",
+        "name": "Ngân Giác Đồng Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/7.webp": [
+      {
+        "id": "thai-hoan-cuc-dieu",
+        "name": "Thái Hoán Cực Diêu"
+      },
+      {
+        "id": "vo-tu-giang-du",
+        "name": "Vô Tư Giang Du"
+      },
+      {
+        "id": "a-na-luat",
+        "name": "A Na Luật"
+      },
+      {
+        "id": "dai-ca-diep",
+        "name": "Đại Ca Diếp"
+      },
+      {
+        "id": "ly-duc",
+        "name": "Lý Đức"
+      },
+      {
+        "id": "ma-dieu",
+        "name": "Ma Diệu"
+      },
+      {
+        "id": "phat-no",
+        "name": "Phật Nô"
+      },
+      {
+        "id": "su-tu",
+        "name": "Sư Tử"
+      },
+      {
+        "id": "bach-le",
+        "name": "Bách Lễ"
+      },
+      {
+        "id": "quan-ban",
+        "name": "Quan Bân"
+      },
+      {
+        "id": "trieu-giang",
+        "name": "Triệu Giang"
+      },
+      {
+        "id": "phan-hoan",
+        "name": "Phàn Hoán"
+      },
+      {
+        "id": "quach-ti",
+        "name": "Quách Tị"
+      },
+      {
+        "id": "duc-hoa-xa",
+        "name": "Dực Hỏa Xà"
+      },
+      {
+        "id": "ho-ve-thien-dinh",
+        "name": "Hộ Vệ Thiên Đình"
+      },
+      {
+        "id": "ma-thien",
+        "name": "Mã Thiện"
+      },
+      {
+        "id": "nguy-nguyet-yen",
+        "name": "Nguy Nguyệt Yến"
+      },
+      {
+        "id": "ninh-tam-ich",
+        "name": "Ninh Tam Ích"
+      },
+      {
+        "id": "nu-tho-buc",
+        "name": "Nữ Thổ Bức"
+      },
+      {
+        "id": "phuong-cat",
+        "name": "Phương Cát"
+      },
+      {
+        "id": "sam-thuy-vien",
+        "name": "Sâm Thủy Viên"
+      },
+      {
+        "id": "thuy-quan",
+        "name": "Thủy Quan"
+      },
+      {
+        "id": "thuong-sinh-tinh-quan",
+        "name": "Thượng Sinh Tinh Quân"
+      },
+      {
+        "id": "do-nguyen-tien",
+        "name": "Đỗ Nguyên Tiển"
+      },
+      {
+        "id": "ho-thien-bang",
+        "name": "Hồ Thiên Bằng"
+      },
+      {
+        "id": "kim-quang-tien",
+        "name": "Kim Quang Tiên"
+      },
+      {
+        "id": "tien-bao",
+        "name": "Tiền Bảo"
+      },
+      {
+        "id": "hoang-canh-nguyen",
+        "name": "Hoàng Cảnh Nguyên"
+      },
+      {
+        "id": "to-lam",
+        "name": "Tổ Lâm"
+      },
+      {
+        "id": "vien-thien-quan",
+        "name": "Viên Thiên Quân"
+      },
+      {
+        "id": "thuong-le",
+        "name": "Thường Lễ"
+      },
+      {
+        "id": "du-hue",
+        "name": "Dư Huệ"
+      },
+      {
+        "id": "kim-nam-dao",
+        "name": "Kim Nam Đạo"
+      },
+      {
+        "id": "ly-binh",
+        "name": "Lý Bình"
+      },
+      {
+        "id": "chan-nhan-nha-thuong",
+        "name": "Chân Nhân Nhà Thương"
+      },
+      {
+        "id": "dao-si-nha-thuong",
+        "name": "Đạo Sĩ Nhà Thương"
+      },
+      {
+        "id": "ha-chieu",
+        "name": "Hạ Chiêu"
+      },
+      {
+        "id": "ho-ve-yeu-toc",
+        "name": "Hộ Vệ Yêu Tộc"
+      },
+      {
+        "id": "man-toc-ho-ve",
+        "name": "Man Tộc Hộ Vệ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/4.webp": [
+      {
+        "id": "thai-hu-vo-thuong",
+        "name": "Thái Hư Vô Thượng"
+      },
+      {
+        "id": "pham-huong",
+        "name": "Phạm Hưởng"
+      },
+      {
+        "id": "triet-thi",
+        "name": "Triệt Thị"
+      },
+      {
+        "id": "vuong-giao",
+        "name": "Vương Giao"
+      },
+      {
+        "id": "an-pha-bai",
+        "name": "Ân Phá Bại"
+      },
+      {
+        "id": "bach-huu-hoan",
+        "name": "Bách Hữu Hoạn"
+      },
+      {
+        "id": "tiet-phong",
+        "name": "Tiết Phong"
+      },
+      {
+        "id": "tieu-dien",
+        "name": "Tiêu Điện"
+      },
+      {
+        "id": "khong-thanh",
+        "name": "Khổng Thành"
+      },
+      {
+        "id": "phuong-nghia-chan",
+        "name": "Phương Nghĩa Chân"
+      },
+      {
+        "id": "ba-dat",
+        "name": "Bá Đạt"
+      },
+      {
+        "id": "ton-tuong",
+        "name": "Tôn Tường"
+      },
+      {
+        "id": "bach-hien-trung",
+        "name": "Bách Hiển Trung"
+      },
+      {
+        "id": "canh-nhan",
+        "name": "Cảnh Nhan"
+      },
+      {
+        "id": "dieu-thu-luong",
+        "name": "Diêu Thứ Lương"
+      },
+      {
+        "id": "khuong-trung",
+        "name": "Khương Trung"
+      },
+      {
+        "id": "tran-canh-2",
+        "name": "Trần Canh"
+      },
+      {
+        "id": "man-hoang-giap-si",
+        "name": "Man Hoang Giáp Sĩ"
+      },
+      {
+        "id": "tuong-quan-nha-thuong",
+        "name": "Tướng Quân Nhà Thương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/954.webp": [
+      {
+        "id": "that-dieu-ma-di",
+        "name": "Thất Diệu Ma Di"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/12.webp": [
+      {
+        "id": "thien-minh-cung-khanh",
+        "name": "Thiên Minh Cung Khánh"
+      },
+      {
+        "id": "dong-toan",
+        "name": "Đổng Toàn"
+      },
+      {
+        "id": "la-hau-la",
+        "name": "La Hầu La"
+      },
+      {
+        "id": "than-my",
+        "name": "Thán Mỹ"
+      },
+      {
+        "id": "truong-thieu",
+        "name": "Trương Thiệu"
+      },
+      {
+        "id": "tang-thanh-dao",
+        "name": "Tang Thành Đạo"
+      },
+      {
+        "id": "chu-ky-2",
+        "name": "Chu Ký"
+      },
+      {
+        "id": "kieu-khon",
+        "name": "Kiều Khôn"
+      },
+      {
+        "id": "quy-kim-duong",
+        "name": "Quỷ Kim Dương"
+      },
+      {
+        "id": "tu-menh-tinh-quan",
+        "name": "Tư Mệnh Tinh Quân"
+      },
+      {
+        "id": "ho-van-truong",
+        "name": "Hỗ Văn Trường"
+      },
+      {
+        "id": "ly-xuong",
+        "name": "Lý Xương"
+      },
+      {
+        "id": "ngac-sung-vu",
+        "name": "Ngạc Sùng Vũ"
+      },
+      {
+        "id": "tran-quy-trinh",
+        "name": "Trần Quý Trinh"
+      },
+      {
+        "id": "trinh-xuan",
+        "name": "Trịnh Xuân"
+      },
+      {
+        "id": "cu-mon-tinh-quan",
+        "name": "Cự Môn Tinh Quân"
+      },
+      {
+        "id": "truong-phuong",
+        "name": "Trương Phượng"
+      },
+      {
+        "id": "tiet-ac-ho",
+        "name": "Tiết Ác Hổ"
+      },
+      {
+        "id": "bach-hac-dong-tu",
+        "name": "Bạch Hạc Đồng Tử"
+      },
+      {
+        "id": "dao-si-nha-chu",
+        "name": "Đạo Sĩ Nhà Chu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/5.webp": [
+      {
+        "id": "thuyet-minh-doan-tinh",
+        "name": "Thuyết Minh Đoan Tĩnh"
+      },
+      {
+        "id": "than-dieu",
+        "name": "Thán Diệu"
+      },
+      {
+        "id": "cao-giac",
+        "name": "Cao Giác"
+      },
+      {
+        "id": "co-tong",
+        "name": "Cố Tông"
+      },
+      {
+        "id": "luu-hoan",
+        "name": "Lưu Hoàn"
+      },
+      {
+        "id": "lam-ho",
+        "name": "Lam Hổ"
+      },
+      {
+        "id": "luu-hanh",
+        "name": "Lưu Hành"
+      },
+      {
+        "id": "co-thuc-duc",
+        "name": "Cơ Thúc Đức"
+      },
+      {
+        "id": "lieu-tho-chuong",
+        "name": "Liễu Thổ Chương"
+      },
+      {
+        "id": "trieu-dien",
+        "name": "Triều Điền"
+      },
+      {
+        "id": "bien-kim-long",
+        "name": "Biện Kim Long"
+      },
+      {
+        "id": "chi-ton-ngoc",
+        "name": "Chí Tôn Ngọc"
+      },
+      {
+        "id": "doan-thanh",
+        "name": "Đoàn Thanh"
+      },
+      {
+        "id": "hoang-binh-khanh",
+        "name": "Hoàng Bính Khánh"
+      },
+      {
+        "id": "minh-van-chuong",
+        "name": "Minh Văn Chương"
+      },
+      {
+        "id": "du-thanh",
+        "name": "Dư Thành"
+      },
+      {
+        "id": "tu-trung",
+        "name": "Từ Trung"
+      },
+      {
+        "id": "vu-vinh",
+        "name": "Vũ Vinh"
+      },
+      {
+        "id": "chu-ky",
+        "name": "Chu Kỷ"
+      },
+      {
+        "id": "co-thuc-thang",
+        "name": "Cơ Thúc Thăng"
+      },
+      {
+        "id": "kim-thanh",
+        "name": "Kim Thành"
+      },
+      {
+        "id": "tong-di-nhan",
+        "name": "Tống Dị Nhân"
+      },
+      {
+        "id": "lam-thien",
+        "name": "Lâm Thiện"
+      },
+      {
+        "id": "thien-quan",
+        "name": "Thiên Quan"
+      },
+      {
+        "id": "an-thanh-tu",
+        "name": "Ân Thành Tú"
+      },
+      {
+        "id": "giap-si-nha-chu",
+        "name": "Giáp Sĩ Nhà Chu"
+      },
+      {
+        "id": "phi-trong",
+        "name": "Phí Trọng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/931.webp": [
+      {
+        "id": "ton-luong",
+        "name": "Tôn Lương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/3.webp": [
+      {
+        "id": "bien-thi",
+        "name": "Biến Thị"
+      },
+      {
+        "id": "vuong-binh",
+        "name": "Vương Bình"
+      },
+      {
+        "id": "truong-nhi-dinh-quang-tien",
+        "name": "Trường Nhĩ Định Quang Tiên"
+      },
+      {
+        "id": "vuong-ho",
+        "name": "Vương Hổ"
+      },
+      {
+        "id": "loi-bang",
+        "name": "Lôi Bằng"
+      },
+      {
+        "id": "manh-phi-khanh",
+        "name": "Mạnh Phi Khanh"
+      },
+      {
+        "id": "ton-diem-hong",
+        "name": "Tôn Diễm Hồng"
+      },
+      {
+        "id": "tran-cuu-cong",
+        "name": "Trần Cửu Công"
+      },
+      {
+        "id": "ba-cam",
+        "name": "Bá Cầm"
+      },
+      {
+        "id": "hinh-tam-loan",
+        "name": "Hình Tam Loan"
+      },
+      {
+        "id": "ac-lai",
+        "name": "Ác Lai"
+      },
+      {
+        "id": "tuong-quan-nha-chu",
+        "name": "Tướng Quân Nhà Chu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/981.webp": [
+      {
+        "id": "han-bien",
+        "name": "Hàn Biến"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/988.webp": [
+      {
+        "id": "han-thang",
+        "name": "Hàn Thăng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/108.webp": [
+      {
+        "id": "hoa-linh-thanh-mau",
+        "name": "Hỏa Linh Thánh Mẫu"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/109.webp": [
+      {
+        "id": "hoang-phi-ho",
+        "name": "Hoàng Phi Hổ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/907.webp": [
+      {
+        "id": "kim-tra",
+        "name": "Kim Tra"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/969.webp": [
+      {
+        "id": "luu-phu",
+        "name": "Lưu Phủ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/122.webp": [
+      {
+        "id": "moc-tra",
+        "name": "Mộc Tra"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/900.webp": [
+      {
+        "id": "ngao-nhuan",
+        "name": "Ngao Nhuận"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/109.webp": [
+      {
+        "id": "quynh-tieu-tien-tu",
+        "name": "Quỳnh Tiêu Tiên Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/927.webp": [
+      {
+        "id": "sung-hac-ho",
+        "name": "Sùng Hắc Hổ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/949.webp": [
+      {
+        "id": "trinh-luan",
+        "name": "Trịnh Luân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/2.webp": [
+      {
+        "id": "tu-bo-de",
+        "name": "Tu Bồ Đề"
+      },
+      {
+        "id": "hu-nhat-thu",
+        "name": "Hư Nhật Thử"
+      },
+      {
+        "id": "mao-nhat-ke",
+        "name": "Mão Nhật Kê"
+      },
+      {
+        "id": "that-hoa-tru",
+        "name": "Thất Hỏa Trư"
+      },
+      {
+        "id": "tu-loc-tinh-quan",
+        "name": "Tư Lộc Tinh Quân"
+      },
+      {
+        "id": "tu-cai",
+        "name": "Từ Cái"
+      },
+      {
+        "id": "ma-phuong",
+        "name": "Mã Phương"
+      },
+      {
+        "id": "phuong-thanh",
+        "name": "Phương Thanh"
+      },
+      {
+        "id": "chu-canh",
+        "name": "Chu Canh"
+      },
+      {
+        "id": "tan-phi",
+        "name": "Tần Phi"
+      },
+      {
+        "id": "vuong-bao",
+        "name": "Vương Báo"
+      },
+      {
+        "id": "kim-giac-dong-tu",
+        "name": "Kim Giác Đồng Tử"
+      },
+      {
+        "id": "vuu-hon",
+        "name": "Vưu Hồn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/206.webp": [
+      {
+        "id": "vu-cat",
+        "name": "Vũ Cát"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/2.webp": [
+      {
+        "id": "vu-su",
+        "name": "Vũ Sư"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/218.webp": [
+      {
+        "id": "ba-ap-khao",
+        "name": "Bá Ấp Khảo"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/955.webp": [
+      {
+        "id": "bang-hong",
+        "name": "Bàng Hồng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/947.webp": [
+      {
+        "id": "cao-ke-nang",
+        "name": "Cao Kế Năng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/993.webp": [
+      {
+        "id": "cat-lap",
+        "name": "Cát Lập"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/940.webp": [
+      {
+        "id": "du-hoa-long",
+        "name": "Dư Hóa Long"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/919.webp": [
+      {
+        "id": "du-khanh",
+        "name": "Dư Khánh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/215.webp": [
+      {
+        "id": "tat-cuong",
+        "name": "Tát Cường"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/995.webp": [
+      {
+        "id": "tan-hoan",
+        "name": "Tần Hoàn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/983.webp": [
+      {
+        "id": "thoi-anh",
+        "name": "Thôi Anh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/932.webp": [
+      {
+        "id": "tuong-hung",
+        "name": "Tưởng Hùng"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/212.webp": [
+      {
+        "id": "cao-lan-anh",
+        "name": "Cao Lan Anh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/946.webp": [
+      {
+        "id": "cao-the-can",
+        "name": "Cao Thể Càn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/973.webp": [
+      {
+        "id": "duong-sam",
+        "name": "Dương Sâm"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/925.webp": [
+      {
+        "id": "ly-hung-ba",
+        "name": "Lý Hưng Bá"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/904.webp": [
+      {
+        "id": "ngao-kham",
+        "name": "Ngao Khâm"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/905.webp": [
+      {
+        "id": "ngao-quang",
+        "name": "Ngao Quang"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/902.webp": [
+      {
+        "id": "ngao-thuan",
+        "name": "Ngao Thuận"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/997.webp": [
+      {
+        "id": "quach-than",
+        "name": "Quách Thần"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/133.webp": [
+      {
+        "id": "tho-hanh-ton",
+        "name": "Thổ Hành Tôn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/107.webp": [
+      {
+        "id": "triet-dia-phu-nhan",
+        "name": "Triệt Địa Phu Nhân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/930.webp": [
+      {
+        "id": "vuong-ma",
+        "name": "Vương Ma"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/104.webp": [
+      {
+        "id": "ham-chi-tien",
+        "name": "Hạm Chi Tiên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/935.webp": [
+      {
+        "id": "phuong-quy",
+        "name": "Phương Quý"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/214.webp": [
+      {
+        "id": "tat-kien",
+        "name": "Tát Kiên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/110.webp": [
+      {
+        "id": "bich-tieu-tien-tu",
+        "name": "Bích Tiêu Tiên Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/911.webp": [
+      {
+        "id": "cao-minh",
+        "name": "Cao Minh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/934.webp": [
+      {
+        "id": "cau-chuong",
+        "name": "Cẩu Chương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/915.webp": [
+      {
+        "id": "on-luong",
+        "name": "Ôn Lương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/106.webp": [
+      {
+        "id": "thach-co-nuong-nuong",
+        "name": "Thạch Cơ Nương Nương"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/6.webp": [
+      {
+        "id": "thai-van-tien-tu",
+        "name": "Thái Vân Tiên Tử"
+      },
+      {
+        "id": "hac-moc-lan",
+        "name": "Hắc Mộc Lan"
+      },
+      {
+        "id": "cam-xao-van",
+        "name": "Cầm Xảo Vân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/991.webp": [
+      {
+        "id": "mai-ba",
+        "name": "Mai Bá"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/101.webp": [
+      {
+        "id": "ngao-binh",
+        "name": "Ngao Bính"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/3.webp": [
+      {
+        "id": "truong-linh-nguyet",
+        "name": "Trương Linh Nguyệt"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/921.webp": [
+      {
+        "id": "tu-khon",
+        "name": "Từ Khôn"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/9.webp": [
+      {
+        "id": "cuu-mo",
+        "name": "Cưu Mỗ"
+      },
+      {
+        "id": "chan-nhan-yeu-toc",
+        "name": "Chân Nhân Yêu Tộc"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/918.webp": [
+      {
+        "id": "dau-vinh",
+        "name": "Đậu Vinh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/950.webp": [
+      {
+        "id": "truong-tiet",
+        "name": "Trương Tiết"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/985.webp": [
+      {
+        "id": "ba-di",
+        "name": "Bá Di"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/968.webp": [
+      {
+        "id": "loc-ton-tinh-quan",
+        "name": "Lộc Tồn Tinh Quân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/12.webp": [
+      {
+        "id": "tuyet-linh-lung",
+        "name": "Tuyết Linh Lung"
+      },
+      {
+        "id": "dao-si-yeu-toc",
+        "name": "Đạo Sĩ Yêu Tộc"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/945.webp": [
+      {
+        "id": "liem-trinh-tinh-quan",
+        "name": "Liêm Trinh Tinh Quân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/909.webp": [
+      {
+        "id": "long-tu-ho",
+        "name": "Long Tu Hổ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/971.webp": [
+      {
+        "id": "ngac-thuan",
+        "name": "Ngạc Thuận"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/8.webp": [
+      {
+        "id": "thuy-hoa-dong-nhi",
+        "name": "Thủy Hỏa Đồng Nhi"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/970.webp": [
+      {
+        "id": "cuu-dau-tri-ke-tinh",
+        "name": "Cửu Đầu Trĩ Kê Tinh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/996.webp": [
+      {
+        "id": "nhat-khi-tien-ma-nguyen",
+        "name": "Nhất Khí Tiên Mã Nguyên"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/105.webp": [
+      {
+        "id": "ti-ba-tinh",
+        "name": "Tì Bà Tinh"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/98.webp": [
+      {
+        "id": "bach-tuoc-dong-tu",
+        "name": "Bạch Tước Đồng Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/7.webp": [
+      {
+        "id": "cuu-le",
+        "name": "Cửu Lê"
+      },
+      {
+        "id": "kim-ha-dong-nhi",
+        "name": "Kim Hà Đồng Nhi"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/99.webp": [
+      {
+        "id": "kim-tuoc-dong-tu",
+        "name": "Kim Tước Đồng Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/0/97.webp": [
+      {
+        "id": "linh-tuoc-dong-tu",
+        "name": "Linh Tước Đồng Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/115.webp": [
+      {
+        "id": "loi-chan-tu",
+        "name": "Lôi Chấn Tử"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/19.webp": [
+      {
+        "id": "man-toc-chan-nhan",
+        "name": "Man Tộc Chân Nhân"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/23.webp": [
+      {
+        "id": "man-toc-dao-si",
+        "name": "Man Tộc Đạo Sĩ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/14.webp": [
+      {
+        "id": "man-toc-giap-si",
+        "name": "Man Tộc Giáp Sĩ"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/220.webp": [
+      {
+        "id": "tieu-tai-than",
+        "name": "Tiểu Tài Thần"
+      }
+    ],
+    "./assets/mobile-source/assets/hero-hd/1/116.webp": [
+      {
+        "id": "ly-tinh",
+        "name": "Lý Tịnh"
+      }
+    ]
+  }
+}

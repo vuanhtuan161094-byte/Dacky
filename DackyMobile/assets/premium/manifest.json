@@ -1,5 +1,5 @@
 {
-  "version": "P5",
+  "version": "P6",
   "provenance": "Original procedurally authored vector game art. No downloaded assets. Category fallback is explicitly not exact item or hero identity.",
   "assets": [
     {
@@ -862,6 +862,870 @@
       "name": "Bộ Kích Hoạt Tiên Binh",
       "quality": "Phàm",
       "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
+    },
+    {
+      "id": "citadel-tier-1",
+      "building": "citadel",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/citadel-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "citadel-tier-2",
+      "building": "citadel",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/citadel-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "citadel-tier-3",
+      "building": "citadel",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/citadel-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "citadel-tier-4",
+      "building": "citadel",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/citadel-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "wall-tier-1",
+      "building": "wall",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/wall-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "wall-tier-2",
+      "building": "wall",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/wall-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "wall-tier-3",
+      "building": "wall",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/wall-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "wall-tier-4",
+      "building": "wall",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/wall-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "government-tier-1",
+      "building": "government",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/government-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "government-tier-2",
+      "building": "government",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/government-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "government-tier-3",
+      "building": "government",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/government-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "government-tier-4",
+      "building": "government",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/government-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "academy-tier-1",
+      "building": "academy",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/academy-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "academy-tier-2",
+      "building": "academy",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/academy-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "academy-tier-3",
+      "building": "academy",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/academy-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "academy-tier-4",
+      "building": "academy",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/academy-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "altar-tier-1",
+      "building": "altar",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/altar-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "altar-tier-2",
+      "building": "altar",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/altar-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "altar-tier-3",
+      "building": "altar",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/altar-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "altar-tier-4",
+      "building": "altar",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/altar-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "manor-tier-1",
+      "building": "manor",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/manor-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "manor-tier-2",
+      "building": "manor",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/manor-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "manor-tier-3",
+      "building": "manor",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/manor-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "manor-tier-4",
+      "building": "manor",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/manor-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "hostel-tier-1",
+      "building": "hostel",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/hostel-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "hostel-tier-2",
+      "building": "hostel",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/hostel-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "hostel-tier-3",
+      "building": "hostel",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/hostel-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "hostel-tier-4",
+      "building": "hostel",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/hostel-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "embassy-tier-1",
+      "building": "embassy",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/embassy-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "embassy-tier-2",
+      "building": "embassy",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/embassy-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "embassy-tier-3",
+      "building": "embassy",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/embassy-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "embassy-tier-4",
+      "building": "embassy",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/embassy-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "clinic-tier-1",
+      "building": "clinic",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/clinic-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "clinic-tier-2",
+      "building": "clinic",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/clinic-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "clinic-tier-3",
+      "building": "clinic",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/clinic-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "clinic-tier-4",
+      "building": "clinic",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/clinic-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "housing-tier-1",
+      "building": "housing",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/housing-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "housing-tier-2",
+      "building": "housing",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/housing-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "housing-tier-3",
+      "building": "housing",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/housing-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "housing-tier-4",
+      "building": "housing",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/housing-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "market-tier-1",
+      "building": "market",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/market-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "market-tier-2",
+      "building": "market",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/market-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "market-tier-3",
+      "building": "market",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/market-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "market-tier-4",
+      "building": "market",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/market-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "granary-tier-1",
+      "building": "granary",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/granary-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "granary-tier-2",
+      "building": "granary",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/granary-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "granary-tier-3",
+      "building": "granary",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/granary-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "granary-tier-4",
+      "building": "granary",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/granary-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "storehouse-tier-1",
+      "building": "storehouse",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/storehouse-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "storehouse-tier-2",
+      "building": "storehouse",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/storehouse-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "storehouse-tier-3",
+      "building": "storehouse",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/storehouse-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "storehouse-tier-4",
+      "building": "storehouse",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/storehouse-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "caravan-tier-1",
+      "building": "caravan",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/caravan-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "caravan-tier-2",
+      "building": "caravan",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/caravan-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "caravan-tier-3",
+      "building": "caravan",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/caravan-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "caravan-tier-4",
+      "building": "caravan",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/caravan-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundry-tier-1",
+      "building": "foundry",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundry-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundry-tier-2",
+      "building": "foundry",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundry-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundry-tier-3",
+      "building": "foundry",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundry-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundry-tier-4",
+      "building": "foundry",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundry-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "barracks-tier-1",
+      "building": "barracks",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/barracks-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "barracks-tier-2",
+      "building": "barracks",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/barracks-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "barracks-tier-3",
+      "building": "barracks",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/barracks-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "barracks-tier-4",
+      "building": "barracks",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/barracks-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "training-tier-1",
+      "building": "training",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/training-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "training-tier-2",
+      "building": "training",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/training-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "training-tier-3",
+      "building": "training",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/training-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "training-tier-4",
+      "building": "training",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/training-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "workshop-tier-1",
+      "building": "workshop",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/workshop-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "workshop-tier-2",
+      "building": "workshop",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/workshop-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "workshop-tier-3",
+      "building": "workshop",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/workshop-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "workshop-tier-4",
+      "building": "workshop",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/workshop-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "watch-tier-1",
+      "building": "watch",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/watch-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "watch-tier-2",
+      "building": "watch",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/watch-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "watch-tier-3",
+      "building": "watch",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/watch-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "watch-tier-4",
+      "building": "watch",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/watch-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "skirmisher-tier-1",
+      "building": "skirmisher",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/skirmisher-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "skirmisher-tier-2",
+      "building": "skirmisher",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/skirmisher-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "skirmisher-tier-3",
+      "building": "skirmisher",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/skirmisher-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "skirmisher-tier-4",
+      "building": "skirmisher",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/skirmisher-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "stable-tier-1",
+      "building": "stable",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/stable-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "stable-tier-2",
+      "building": "stable",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/stable-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "stable-tier-3",
+      "building": "stable",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/stable-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "stable-tier-4",
+      "building": "stable",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/stable-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "lumber-tier-1",
+      "building": "lumber",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/lumber-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "lumber-tier-2",
+      "building": "lumber",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/lumber-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "lumber-tier-3",
+      "building": "lumber",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/lumber-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "lumber-tier-4",
+      "building": "lumber",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/lumber-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "quarry-tier-1",
+      "building": "quarry",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/quarry-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "quarry-tier-2",
+      "building": "quarry",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/quarry-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "quarry-tier-3",
+      "building": "quarry",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/quarry-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "quarry-tier-4",
+      "building": "quarry",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/quarry-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "farm-tier-1",
+      "building": "farm",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/farm-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "farm-tier-2",
+      "building": "farm",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/farm-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "farm-tier-3",
+      "building": "farm",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/farm-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "farm-tier-4",
+      "building": "farm",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/farm-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "grove-tier-1",
+      "building": "grove",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/grove-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "grove-tier-2",
+      "building": "grove",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/grove-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "grove-tier-3",
+      "building": "grove",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/grove-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "grove-tier-4",
+      "building": "grove",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/grove-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "mine-tier-1",
+      "building": "mine",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/mine-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "mine-tier-2",
+      "building": "mine",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/mine-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "mine-tier-3",
+      "building": "mine",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/mine-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "mine-tier-4",
+      "building": "mine",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/mine-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundryfield-tier-1",
+      "building": "foundryfield",
+      "stage": 1,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundryfield-1.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundryfield-tier-2",
+      "building": "foundryfield",
+      "stage": 2,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundryfield-2.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundryfield-tier-3",
+      "building": "foundryfield",
+      "stage": 3,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundryfield-3.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
+    },
+    {
+      "id": "foundryfield-tier-4",
+      "building": "foundryfield",
+      "stage": 4,
+      "kind": "building-upgrade-overlay",
+      "path": "assets/premium/buildings/foundryfield-4.svg",
+      "provenance": "Original layered decorative architecture; existing approved base art unchanged"
     }
   ]
 }

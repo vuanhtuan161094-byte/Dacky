@@ -662,7 +662,7 @@
       "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image"
     }
   ],
-  "portraitStatus": "482 records, 187 unique image paths: shared portraits not resolved; no identity invented",
+  "portraitStatus": "482 source records; 187 source image paths. Shared paths are intentional or source-defined, not missing assets. Preserve all mappings. Prior HERO STATIC FINAL archive recovery pending.",
   "wallStatus": "Mobile wall record missing image; native 27 building set already has wall illustration",
   "qa": "actual engine-derived manual and replay fixtures, no fake event or player-save modification"
 }

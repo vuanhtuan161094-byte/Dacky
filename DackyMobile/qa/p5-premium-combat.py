@@ -31,6 +31,10 @@ def battle_ready(page, replay=False):
     page.locator('.p5-premium-field').wait_for(state='visible',timeout=30000)
     page.wait_for_function('document.querySelector(".r10-battle-canvas")?.dataset.ready==="1"',timeout=30000)
     page.wait_for_function('Array.from(document.querySelectorAll(".p5-premium-field .premium-icon")).every(i=>i.complete&&i.naturalWidth>0)',timeout=20000)
+    require(page.locator('.r10-battle-canvas[data-formation="3x3"]').count()==1,'Missing 3x3 renderer')
+    counts=page.locator('.r10-battle-canvas').evaluate('(e)=>({ally:Number(e.dataset.ally),enemy:Number(e.dataset.enemy),drawn:Number(e.dataset.drawn)})')
+    require(counts['ally']<=9 and counts['enemy']<=9 and counts['drawn']<=18,'Representative formation overflow: '+str(counts))
+    result['checks']['formation']=counts
     require(page.locator('.p5-vital[data-vital="hp"]').count()==2,'Missing HP panels')
     require(page.locator('.p5-vital[data-vital="mp"]').count()==2,'Missing MP panels')
     if not replay:
@@ -66,6 +70,9 @@ try:
                 found=True
                 result['checks']['eventNumbers']=data
                 result['checks']['eventEffects']=fx
+                page.wait_for_function('Array.from(document.querySelectorAll(".p5-fx-core,.p6-valley-backdrop")).every(i=>i.complete&&i.naturalWidth>0)',timeout=15000)
+                # Replay animation only; re-time existing CSS effects to capture the actual event after decoding.
+                page.evaluate('''()=>{for(const e of document.querySelectorAll(".p5-fx,.p5-fx-core,.p5-fx-wave,.p5-fx-ring,.p5-fx-rays,.p5-combat-number")){for(const a of e.getAnimations()){a.currentTime=0;a.play()}}}''')
                 for i in range(9):
                     f=screenshot(page,'replay-frame-%02d'%i)
                     frames.append(Image.open(f).convert('RGB').resize((960,540)))

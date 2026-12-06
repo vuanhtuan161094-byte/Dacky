@@ -24,7 +24,7 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen engine and save
         run: |
-          git diff --exit-code 001e8b8de47d0b1a66c761ca021537ebdc0ac2bd HEAD -- DackyMobile/src/engine.js DackyMobile/src/store.js DackyMobile/src/d08-runtime.js DackyMobile/src/d08-runtime-data.js DackyMobile/src/d08-content-runtime.js DackyMobile/src/d08-content-data.js DackyMobile/src/d07-runtime.js DackyMobile/src/hero-rules-d01.js DackyMobile/src/d05-runtime.js DackyMobile/src/d05-governance.js DackyMobile/src/combat
+          git diff --exit-code 001e8b8de47d0b1a66c761ca021537ebdc0ac2bd HEAD -- src/engine.js src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/d07-runtime.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat
           node --check src/ui.js
           node --check src/main.js
           node --check src/native-runtime.js
