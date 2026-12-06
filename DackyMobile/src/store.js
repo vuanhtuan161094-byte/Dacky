@@ -1,7 +1,7 @@
 import { migrateSave } from './engine.js';
-import { nativePreview } from './native-runtime.js';
+import { isolatedNativePreview } from './native-runtime.js';
 
-const storeProfile = globalThis.__DACKY_COMBAT_PREVIEW__ ? 'combat-integration' : nativePreview ? 'native-preview' : 'mobile';
+const storeProfile = globalThis.__DACKY_COMBAT_PREVIEW__ ? 'combat-integration' : isolatedNativePreview ? 'native-preview' : 'mobile';
 const DB_NAME = storeProfile==='mobile' ? 'dacky-mobile-local' : 'dacky-'+storeProfile+'-dev';
 const DB_VERSION = 1;
 const SAVE_KEY = 'campaign';

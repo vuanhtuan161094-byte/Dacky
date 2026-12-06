@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel} from '../src/battle-presentation.js';
+import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel,battleSpriteGeometry} from '../src/battle-presentation.js';
 test('combat presentation preserves recorded outcomes and does not mutate events',()=>{
  const events=Object.freeze([Object.freeze({type:'strikeLoss',side:0,actual:12}),Object.freeze({type:'hpDamage',side:1,targetSide:0,amount:45}),Object.freeze({type:'troopDelta',side:1,actual:7}),Object.freeze({type:'troopDelta',side:0,actual:-3}),Object.freeze({type:'combatSkill',side:1,recovery:4}),Object.freeze({type:'commanderSwitch',side:0})]);
  assert.deepEqual(battleFeedback(events),{losses:[15,0],hpDamage:[45,0],recovery:[0,11],cast:[false,true],switched:[true,false]});
@@ -19,4 +19,12 @@ test('defense, retreat, exhaustion and divine mana recovery use recorded events'
 test('bounded cues do not duplicate HP and casualty effects for the same target',()=>{
  const e=[{type:'hpDamage',side:0,targetSide:1,amount:40},{type:'strikeLoss',side:1,actual:2},{type:'artifactCast',side:0,name:'Pháp bảo'},{type:'divineSkill',side:1,name:'Hộ Thần'},{type:'strikeLoss',side:0,actual:1}];
  const selected=battleVisualEvents(e,4);assert.equal(selected.length,4);assert.ok(selected.includes(e[1]));assert.ok(!selected.includes(e[0]));assert.ok(selected.includes(e[2]));
+});
+
+test('horizontal battle sheets show individual frames at responsive scale',()=>{
+  const frame={width:362,height:432,frames:21,durationMs:1100};
+  assert.deepEqual(battleSpriteGeometry(frame,0.5),{width:181,height:216,frames:21,durationMs:1100,steps:20,backgroundSize:'2100% 100%'});
+  assert.equal(battleSpriteGeometry({...frame,frames:1}).steps,1);
+  assert.equal(battleSpriteGeometry({...frame,frames:0}),null);
+  assert.deepEqual(battleVisualEvents([{type:'damage',amount:12}],0),[]);
 });

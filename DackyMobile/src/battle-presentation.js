@@ -47,6 +47,8 @@ export function battleMotion(events=[]){
  return {attacks,guard,retreat,exhausted,manaRecovery};
 }
 export function battleVisualEvents(events=[],cap=4){
+  cap=Math.max(0,Math.floor(Number(cap)||0));
+  if(!cap)return [];
  const ranked=events.map((e,index)=>({e,index,cue:battleEffectCue(e)})).filter(x=>x.cue&&x.cue.target!==null);
  const priority={artifactCast:0,combatSkill:1,divineSkill:1,commanderDuel:1,wallBreached:2,wallHit:3,absorbedRecovery:3,troopDelta:3,strikeLoss:4,hpDamage:5,pursuit:5};
  ranked.sort((a,b)=>(priority[a.e.type]??3)-(priority[b.e.type]??3)||a.index-b.index);
@@ -62,4 +64,11 @@ export function battleEventLabel(e){
  if(!e||['initiative','stance','artifactRejected','switchRejected','retreatRejected','duelRejected'].includes(e.type))return '';
  if(e.name)return String(e.name);
  return ({commanderSwitch:'Đổi chỉ huy',commanderExhausted:'Chỉ huy kiệt sức',commanderFatigue:'Tổn hao thể lực',wallBreached:'Phá thành',wallHit:'Công thành',commanderDuel:'Đấu pháp',artifactCast:'Pháp bảo',artifactCanceled:'Pháp bảo bị vô hiệu',artifactEvolutionGuard:'Pháp bảo hộ thể',gemBlock:'Đỡ đòn',gemProc:'Kích hoạt ngọc',retreat:'Rút lui',pursuit:'Truy kích',hpDamage:'Giao phong',strikeLoss:'Thương vong',troopDelta:Number(e.actual)>0?'Hồi phục quân':'Tổn thất quân',absorbedRecovery:'Hấp thu hồi phục',combatSkillRecoverySuppression:'Ức chế hồi phục'})[e.type]||'';
+}
+
+/** Geometry for horizontal sprite strips. One frame is the element's viewport. */
+export function battleSpriteGeometry(frame,scale=1){
+  const width=Number(frame?.width),height=Number(frame?.height),frames=Math.floor(Number(frame?.frames)),durationMs=Number(frame?.durationMs);
+  if(![width,height,frames,durationMs,scale].every(n=>Number.isFinite(n)&&n>0))return null;
+  return {width:width*scale,height:height*scale,frames,durationMs,steps:Math.max(1,frames-1),backgroundSize:(frames*100)+'% 100%'};
 }

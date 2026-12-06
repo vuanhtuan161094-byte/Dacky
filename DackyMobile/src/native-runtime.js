@@ -1,10 +1,12 @@
-/** Presentation for the opt-in desktop Web preview. Uses the canonical screen DOM. */
-const requestedPreview = globalThis.location
-  ? new URLSearchParams(globalThis.location.search).get('ui') === 'native'
-  : false;
-
-export const nativePreview = requestedPreview
-  && (globalThis.matchMedia?.('(min-width: 1024px) and (min-height: 600px)').matches ?? false);
+/** Desktop presentation profile. Product skin shares the canonical Save; QA stays isolated. */
+export function resolveUiProfile(mode, desktop) {
+  return {native: Boolean(desktop && (mode === 'native' || mode === 'product')),
+    isolated: Boolean(desktop && mode === 'native')};
+}
+const desktop = globalThis.matchMedia?.('(min-width: 1024px) and (min-height: 600px)').matches ?? false;
+const profile = resolveUiProfile(globalThis.location ? new URLSearchParams(globalThis.location.search).get('ui') : null, desktop);
+export const nativePreview = profile.native;
+export const isolatedNativePreview = profile.isolated;
 
 const positions = new Map();
 const panelsByView = new Map();
@@ -19,17 +21,19 @@ function node(tag, className, text) {
 }
 
 export function initNativePreview() {
-  if (!nativePreview) return;
-  document.body.classList.add('native-ui');
-  const link = node('a', 'native-exit', 'Thoát xem trước');
+  if (!desktop) return;
   const canonical = new URL(location.href);
-  canonical.searchParams.delete('ui');
+  if (nativePreview) canonical.searchParams.delete('ui');
+  else canonical.searchParams.set('ui','product');
+  const link = node('a', nativePreview ? 'native-exit product-ui-switch' : 'product-ui-switch', isolatedNativePreview ? 'Thoát xem trước' : nativePreview ? 'Giao diện cổ điển' : 'Giao diện Premium');
   link.href = canonical.href;
   link.addEventListener('click',()=>{
     canonical.hash = location.hash;
     link.href = canonical.href;
   });
-  document.querySelector('.topbar')?.append(link);
+  document.querySelector(nativePreview ? '.topbar' : '#hud-menu')?.append(link);
+  if (!nativePreview) return;
+  document.body.classList.add('native-ui');
 
   tooltip = node('div', 'native-tooltip');
   tooltip.role = 'tooltip';
