@@ -15,7 +15,7 @@ try:
   page.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(data,ensure_ascii=False))+");")
   page.goto('http://127.0.0.1:4173/#world',wait_until='domcontentloaded',timeout=90000)
   panel=page.locator('[data-g03-panel]');panel.wait_for(timeout=90000)
-  panel.locator('summary').click();page.locator('[data-g03-order]').first.wait_for()
+  panel.locator(':scope > summary').click();page.locator('[data-g03-order]').first.wait_for()
   assert page.locator('[data-g03-order]').count()==2,'Two actual orders must be visible'
   assert page.locator('[data-g03-route]').count()==2,'Both actual map routes required'
   rows=page.locator('[data-g03-order]').all_inner_texts()
@@ -29,7 +29,7 @@ try:
    page.wait_for_function("""id=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return s.d08Runtime.g03.selected===id}""",arg=id,timeout=30000)
   for id in ids:
    loc=panel.locator('[data-action="g03Select"][data-army-id="'+id+'"]')
-   if not loc.is_visible():panel.locator('summary').click()
+   if not loc.is_visible():panel.locator(':scope > summary').click()
    click(loc);selected(id)
   page.reload(wait_until='domcontentloaded');panel.wait_for(timeout=90000)
   assert page.locator('[data-g03-order]').count()==2

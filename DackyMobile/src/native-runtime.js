@@ -169,8 +169,8 @@ function installDeck(scene, view) {
   nav.setAttribute('aria-label','Chức năng trong màn');
   deck.append(nav,pages);
   if (view==='tech') parent.insertBefore(deck,sections[0]);
-  else if (view==='pve' && scene.firstElementChild.matches('.march-journey')) {
-    scene.firstElementChild.after(deck);
+  else if (view==='pve' && scene.querySelector(':scope > .march-journey')) {
+    scene.querySelector(':scope > .march-journey').after(deck);
   } else parent.prepend(deck);
 
   const tabs = [];

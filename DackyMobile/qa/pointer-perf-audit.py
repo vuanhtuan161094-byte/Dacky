@@ -63,9 +63,43 @@ def tabset(page,selector,name,limit=32):
   loc=visible(page,'['+selector+'='+json.dumps(value)+']')
   if loc is not None:click(page,loc,name+'/'+str(value))
 def hit_audit(page,view):
- # Onscreen enabled buttons only; offscreen items need scrolling, not defects.
- rows=page.evaluate("""()=>[...document.querySelectorAll('#scene button:not(:disabled),#scene summary,#scene select:not(:disabled),#scene input:not(:disabled)')].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&s.visibility==='visible'&&s.display!=='none'&&!e.closest('[aria-hidden=true]')}).map(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);return {label:(e.innerText||e.getAttribute('aria-label')||e.title||e.id||'').trim().slice(0,80),action:e.dataset.action||e.tagName,hit:!!h&&(h===e||e.contains(h)),blocker:h?.className?.baseVal||String(h?.className||'').slice(0,100)}})""")
- result['inputAudits'].append({'view':view,'onscreen':len(rows),'centerBlocked':[r for r in rows if not r['hit']][:60]})
+ # Classify the legacy center-hit candidates without counting clipped/closed
+ # scroll content as a dead button. Intersect all actual overflow clips.
+ rows=page.evaluate("""()=>[...document.querySelectorAll('#scene button:not(:disabled),#scene summary,#scene select:not(:disabled),#scene input:not(:disabled)')].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(!r.width||!r.height||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||s.visibility!=='visible'||s.display==='none'||e.closest('[aria-hidden=true]'))return null;const cx=r.left+r.width/2,cy=r.top+r.height/2,h=document.elementFromPoint(cx,cy),hit=!!h&&(h===e||e.contains(h));let l=r.left,t=r.top,rr=r.right,b=r.bottom,reason='';for(let p=e;p;p=p.parentElement){const c=getComputedStyle(p);if(p.hidden||c.display==='none'||c.visibility==='hidden'||c.opacity==='0'){reason='hidden';break;}if(p.tagName==='DETAILS'&&!p.open&&!p.querySelector(':scope > summary')?.contains(e)){reason='closed-details';break;}if(p===e)continue;const pr=p.getBoundingClientRect();if(/hidden|clip|auto|scroll/.test(c.overflowX)){l=Math.max(l,pr.left);rr=Math.min(rr,pr.right);}if(/hidden|clip|auto|scroll/.test(c.overflowY)){t=Math.max(t,pr.top);b=Math.min(b,pr.bottom);}}if(!reason&&(rr<=l||b<=t))reason='clipped';let usable=false;if(!reason){for(const [x,y] of [[.5,.5],[.2,.2],[.8,.2],[.2,.8],[.8,.8]]){const a=document.elementFromPoint(l+(rr-l)*x,t+(b-t)*y);if(a&&(a===e||e.contains(a))){usable=true;break;}}if(!hit&&usable)reason='partial-hit';if(!hit&&!usable&&!reason)reason='covered';}return {label:(e.innerText||e.getAttribute('aria-label')||e.title||e.id||'').trim().slice(0,80),action:e.dataset.action||e.tagName,hit,reason,blocker:h?.className?.baseVal||String(h?.className||'').slice(0,100)};}).filter(Boolean)""")
+ result['inputAudits'].append({'view':view,'onscreen':len(rows),'centerBlocked':[r for r in rows if not r['hit']][:100],'covered':[r for r in rows if r['reason']=='covered']})
+def select_native_tabs(page,view):
+ tabs=page.locator('#scene .native-deck-tabs [role=tab]')
+ for i in range(tabs.count()):
+  loc=tabs.nth(i)
+  if not loc.is_visible():continue
+  label=(loc.inner_text() or str(i)).strip()
+  if click(page,loc,view+'/native-tab/'+label):
+   if loc.get_attribute('aria-selected')!='true':issue(view+'/native-tab/'+label,'Tab selection did not update')
+def soak(page):
+ # Real clock, repeated navigation + map drag; no virtual-time FPS claims.
+ start=time.perf_counter();rounds=0;before=len(result['clicks'])
+ while time.perf_counter()-start<60:
+  for view in ['world','city','heroes','army','inventory','pve','quests']:
+   if not nav(page,view):continue
+   if view=='world':
+    panel=visible(page,'[data-g03-panel]')
+    if panel and panel.evaluate('el=>el.open'):click(page,panel.locator(':scope > summary'),'soak/close-armies')
+    vp=visible(page,'[data-world-map]')
+    if vp:
+     xy=vp.evaluate("""el=>{const r=el.getBoundingClientRect();for(const [a,b] of [[.50,.42],[.60,.35],[.40,.35],[.70,.5]]){const x=r.left+r.width*a,y=r.top+r.height*b,h=document.elementFromPoint(x,y);if(h?.closest('.world-map-content'))return [x,y]}return null}""")
+     if xy:
+      page.mouse.move(*xy);page.mouse.down();page.mouse.move(xy[0]-100,xy[1]+30,steps=12);page.mouse.up()
+   page.wait_for_timeout(180)
+  rounds+=1
+ raw=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null')")
+ if not raw or raw.get('version')!=4:issue('soak/save','Save v4 missing')
+ else:
+  ids=sorted(raw.get('d08Runtime',{}).get('g03',{}).get('active',{}))
+  page.reload(wait_until='domcontentloaded',timeout=90000)
+  page.locator('#primary-nav [data-view="city"]').wait_for(timeout=60000)
+  again=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null')")
+  if again.get('version')!=4 or sorted(again.get('d08Runtime',{}).get('g03',{}).get('active',{}))!=ids:issue('soak/reload','Active registry changed on reload')
+ result['soak']={'seconds':round(time.perf_counter()-start,1),'rounds':rounds,'clicks':len(result['clicks'])-before,'save':raw.get('version') if raw else None}
 def fixture_context(browser,raw=None):
  ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
  page=ctx.new_page();page.on('pageerror',lambda ex:result['errors'].append(str(ex)))
@@ -107,7 +141,7 @@ def map_moves(page):
   if loc:click(page,loc,'world/'+action)
  # Collapse command panel while moving, to avoid deliberately open overlay.
  panel=visible(page,'[data-g03-panel]')
- if panel and panel.evaluate('el=>el.open'):click(page,panel.locator('summary'),'world/close-armies')
+ if panel and panel.evaluate('el=>el.open'):click(page,panel.locator(':scope > summary'),'world/close-armies')
  loc=visible(page,'[data-world-map]')
  if not loc:return
  r=loc.bounding_box();x=r['x']+r['width']*.5;y=r['y']+r['height']*.45
@@ -121,14 +155,14 @@ def map_moves(page):
  click(page,visible(page,'[data-action="territoryHome"]'),'world/home')
  panel=visible(page,'[data-g03-panel]')
  if panel:
-  if not panel.evaluate('el=>el.open'):click(page,panel.locator('summary'),'world/army-panel')
+  if not panel.evaluate('el=>el.open'):click(page,panel.locator(':scope > summary'),'world/army-panel')
   ids=panel.locator('[data-g03-order]').evaluate_all("els=>els.map(e=>e.dataset.g03Order)")
   result['fiveVisible']=len(ids)
   for id in ids:
-   if not panel.evaluate('el=>el.open'):click(page,panel.locator('summary'),'world/army-panel/reopen')
+   if not panel.evaluate('el=>el.open'):click(page,panel.locator(':scope > summary'),'world/army-panel/reopen')
    click(page,visible(page,'[data-action="g03Select"][data-army-id='+json.dumps(id)+']'),'world/select/'+id)
   snap(page,'world-five-armies')
-  if panel.evaluate('el=>el.open'):click(page,panel.locator('summary'),'world/army-panel/close')
+  if panel.evaluate('el=>el.open'):click(page,panel.locator(':scope > summary'),'world/army-panel/close')
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -147,6 +181,9 @@ try:
    elif view=='army':tabset(page,'data-army-tab','army/tab');tabset(page,'data-army-family','army/family',8)
    elif view=='world':map_moves(page)
    elif view=='events':tabset(page,'data-event-tab','event/tab')
+  for view in ['pve','tech','library','quests','market','settings']:
+   if nav(page,view):select_native_tabs(page,view)
+  soak(page)
   result['lateGameImageErrors']=page.evaluate("window.__audit.images")
   result['lateGameLongTasks']=page.evaluate("window.__audit.long")
   ctx.close()
@@ -172,5 +209,5 @@ except Exception as ex:
 finally:
  (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
  summary={k:result[k] for k in ['head','status','mode','views','findings','errors','samples','buildings']}
- summary.update(clicks=len(result['clicks']),centerBlocked=sum(len(x['centerBlocked']) for x in result['inputAudits']),fiveVisible=result.get('fiveVisible'),worldPointer=result.get('worldPointer'),cityDrag=result.get('cityDrag'),startup=result.get('startup'))
+ summary.update(clicks=len(result['clicks']),centerBlocked=sum(len(x['centerBlocked']) for x in result['inputAudits']),fiveVisible=result.get('fiveVisible'),worldPointer=result.get('worldPointer'),cityDrag=result.get('cityDrag'),startup=result.get('startup'),covered=sum(len(x.get('covered',[])) for x in result['inputAudits']),soak=result.get('soak'))
  print('DACKY_POINTER_PERF '+json.dumps(summary,ensure_ascii=False))

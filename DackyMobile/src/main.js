@@ -600,20 +600,20 @@ setInterval(()=>{
   const oldThreat=game.world?.territoryThreat?.nodeId,oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;
   const result=advance(game,now); game=result.state;
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
-  if(periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events')){renderCurrent();dirty=true;persist(true).catch(()=>{});}
-  if(document.visibilityState==='visible'&&seconds>0&&seconds<=5){const prior=game.gameplay.r4.onlineSeconds;addForegroundTime(game,seconds);dirty=true;if(activeView==='events'&&uiState.eventTab==='honors'&&Math.floor(prior/60)!==Math.floor(game.gameplay.r4.onlineSeconds/60))renderCurrent();}
+  let refresh=periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events');
+  if(refresh)dirty=true;
+  if(document.visibilityState==='visible'&&seconds>0&&seconds<=5){const prior=game.gameplay.r4.onlineSeconds;addForegroundTime(game,seconds);dirty=true;if(activeView==='events'&&uiState.eventTab==='honors'&&Math.floor(prior/60)!==Math.floor(game.gameplay.r4.onlineSeconds/60))refresh=true;}
   const queueChanged=queueStamp(game)!==before;
   const treatmentChanged=JSON.stringify(game.d08Runtime?.treatment)!==oldTreatment;
-  if(treatmentChanged&&!queueChanged){dirty=true;if(activeView==='army')renderCurrent();persist(true).catch(()=>{});}
+  if(treatmentChanged){dirty=true;if(activeView==='army')refresh=true;}
   updateClock(game,Date.now());
   for(const q of g03Orders(game)){const cell=g03Cell(q,now),marker=document.querySelector('[data-g03-route="'+q.armyId+'"] [data-g03-marker]');if(cell&&marker)marker.setAttribute('transform','translate('+(cell.col*120+(cell.row&1?60:0)+60)+' '+(cell.row*36+36)+')');for(const [key,val] of [['food',Math.floor(q.foodCarried||0).toLocaleString('vi-VN')],['shortage',Number(q.shortageHours||0).toFixed(1).replace('.',',')],['eta',g03FormatDuration(Math.max(0,q.finishAt-now))]]){const el=document.querySelector('[data-g03-'+key+'="'+q.armyId+'"]');if(el)el.textContent=val;}}
+  if(queueChanged||refresh){dirty=true;renderCurrent();}
   if (queueChanged) {
-    dirty=true;
-    renderCurrent();
     const latest=game.notifications[0]; if (latest) showToast(latest);
     if(game.queues.march?.combatMode==='manual'&&game.queues.march.arrivedAt)document.querySelector('.manual-battle-panel')?.scrollIntoView({behavior:'smooth',block:'center'});
-    persist(true).catch(()=>{});
   }
+  if(queueChanged||refresh||treatmentChanged)persist(true).catch(()=>{});
   if (Date.now()-lastHud>9000) {
     document.querySelector('#realm-title').textContent=game.profile.name;
     document.querySelector('#fame-value').textContent=new Intl.NumberFormat('vi-VN').format(game.fame);

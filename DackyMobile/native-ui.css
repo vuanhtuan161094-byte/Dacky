@@ -1117,3 +1117,13 @@ body.native-ui .p2-building-panel tbody tr:nth-child(even){background:#9bb0c008}
 body.native-ui .hero-static-final-full{background:radial-gradient(ellipse at 50% 64%,#41617961,#22384c 51%,#142235 89%)!important}
 body.native-ui .r3-inventory .r3-bag-list{box-shadow:inset 0 0 18px #0c172755}
 @media(prefers-reduced-motion:reduce){body.native-ui .combat-order-deck [data-action="battleCommand"]:hover{filter:none}}
+
+/* Pointer closure: the march banner participates in layout, not an overflowing
+   fixed-height deck; army search and result count occupy separate grid rows. */
+body.native-ui.hud-ready:not(.battle-mode) #scene[data-native-view="pve"]{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+body.native-ui.hud-ready:not(.battle-mode) #scene[data-native-view="pve"]>.march-journey{flex:0 0 auto;min-height:0;margin:0 0 4px}
+body.native-ui.hud-ready:not(.battle-mode) #scene[data-native-view="pve"]>.native-deck{flex:1 1 0;height:auto;min-height:0}
+body.native-ui .b9-list:has(.native-army-search){grid-template-rows:auto auto minmax(0,1fr) auto}
+body.native-ui .native-army-search{position:relative;z-index:1;min-height:max-content}
+body.native-ui .native-result-count{position:relative;pointer-events:none;min-height:max-content}
+body.native-ui .city-management-drawer:not([open]) .city-drawer-content{display:none!important}

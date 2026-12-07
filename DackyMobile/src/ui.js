@@ -61,7 +61,7 @@ const nativeSearchForm=(name,query,label,extra='',className='')=>`<form class="n
 const nativeItemMatch=(query,item)=>nativeMatches(query,item?.id,item?.mobileSourceId,item?.name,item?.type,item?.mobileGroup,item?.mobileQuality,item?.mobileEquipmentSlot,item?.effect);
 
 const assetUrl = value => globalThis.__DACKY_EMBEDDED_ASSETS__?.[value] || value;
-const mapAssetCache=new Map(),mapChunkCache=new Map();
+const mapAssetCache=new Map(),mapChunkCache=new Map(),mapOverviewCache=new Map();
 function mapAssetUrl(path){
  const source=assetUrl(path);if(typeof source!=='string'||!source.startsWith('data:')||typeof URL.createObjectURL!=='function')return source;
  if(mapAssetCache.has(path))return mapAssetCache.get(path);
@@ -776,10 +776,11 @@ function worldScreen(state, uiState) {
   // A geographic overview uses low-frequency terrain regions and actual river cells.
   const overviewPalette={flat:[139,155,100],veld:[166,170,118],forest:[67,109,75],hill:[149,120,80],mount:[143,139,120],lake:[93,137,147],water:[66,116,133],bog:[100,125,98],wonderland:[136,127,147],city:[151,142,108]};
   const pos=n=>[n.mapX/MAP02_WORLD.width*100,n.mapY/MAP02_WORLD.height*100];
-  const river=[],terrainRegions=[],ownership=[],relief=[];
-  for(let row=0;row<MAP02_WORLD.rows;row+=4){const col=230+Math.round(20*Math.sin(row/38));if(d06Fixed(col,row)==='river'){const n=territoryAt(col,row,state);river.push(pos(n));}}
+  const overviewKey=map02TerrainKey(state,null),cachedOverview=mapOverviewCache.get(overviewKey);
+  const river=cachedOverview?.river||[],terrainRegions=cachedOverview?.terrainRegions||[],ownership=[],relief=cachedOverview?.relief||[];
+  if(!cachedOverview)for(let row=0;row<MAP02_WORLD.rows;row+=4){const col=230+Math.round(20*Math.sin(row/38));if(d06Fixed(col,row)==='river'){const n=territoryAt(col,row,state);river.push(pos(n));}}
   for(const id of [...ownIds,'capital']){const n=territorySite(id,state);if(n){const [x,y]=pos(n);ownership.push('<path d="M '+x+' '+(y-.35)+' l .4 .35 -.4 -.35 -.4 -.35 Z" fill="#e8d988" stroke="#413c29" stroke-width=".08"/>');}}
-  for(let ry=0;ry<12;ry++)for(let rx=0;rx<12;rx++){
+  if(!cachedOverview)for(let ry=0;ry<12;ry++)for(let rx=0;rx<12;rx++){
    const sums=[0,0,0],kinds={};let count=0;
    for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const y=Math.min(511,Math.floor((ry+(sy+.5)/4)*512/12)),x=Math.min(511,Math.floor((rx+(sx+.5)/4)*512/12));
     const n=territoryAt(x,y,state),rgb=overviewPalette[n.mapTerrain]||overviewPalette.flat;
@@ -790,6 +791,7 @@ function worldScreen(state, uiState) {
    terrainRegions.push('<ellipse cx="'+((rx+.5)*100/12)+'" cy="'+((ry+.5)*100/12)+'" rx="7.5" ry="7.5" fill="'+fill+'"/>');
    if((rx+ry)%3===0){const group=Object.entries(kinds).sort((a,b)=>b[1].length-a[1].length)[0];if(group?.[1]?.length){const n=group[1][Math.floor(group[1].length/2)];relief.push({kind:group[0],p:pos(n)});}}
   }
+  if(!cachedOverview){mapOverviewCache.set(overviewKey,{river,terrainRegions,relief});while(mapOverviewCache.size>4)mapOverviewCache.delete(mapOverviewCache.keys().next().value);}
   // Smooth coastal outline extends outside the playable rectangle. All selectable cells stay inside.
   const coast='M -4 -1 Q 0 -5 9 -4 T 26 -4 T 43 -3 T 60 -4 T 78 -3 T 95 -4 Q 105 -4 104 5 T 104 25 T 103 45 T 105 65 T 104 85 Q 106 104 98 104 T 78 103 T 58 105 T 38 103 T 18 104 Q -4 106 -4 96 T -5 76 T -3 56 T -5 36 T -4 16 Z';
   const smoothRiver=river.filter((_,i)=>i%3===0||i===river.length-1);
@@ -1206,6 +1208,36 @@ function g03Panel(state,uiState){
  return '<details data-g03-panel class="target-card g03-command-panel"'+(uiState.g03Open?' open':'')+'><summary><b>ĐẠO QUÂN '+orders.length+'/'+g03Slots(state)+'</b></summary><div class="g03-orders-list">'+rows+'</div><details data-g03-dispatch class="g03-dispatch"'+(uiState.g03DispatchOpen?' open':'')+'><summary>Điều quân / tiếp tế / liên thành</summary><div class="field-row"><label>Thành xuất phát<select class="input" id="g03-origin">'+options+'</select></label><label>Thần tiên (Ctrl để chọn nhiều)<select multiple class="input" id="g03-hero">'+heroes.map((h,i)=>'<option value="'+esc(h.id)+'"'+((uiState.g03Heroes?.length?uiState.g03Heroes.includes(h.id):!i)?' selected':'')+'>'+esc(HEROES.find(x=>x.id===h.id)?.name||h.id)+'</option>').join('')+'</select></label></div><div class="field-row"><label>Binh chủng<select id="g03-unit" class="input">'+units+'</select></label><label>Số quân<input class="input" id="g03-count" type="number" min="1" value="'+(uiState.g03Count||1)+'"></label><label>Lương dự phòng / hàng tiếp tế<input class="input" id="g03-extra" type="number" min="0" value="'+(uiState.g03Extra||0)+'"></label></div><small>Lương kho: '+fmt(stock.food)+' · Mục tiêu: '+esc(node?.name||g03SiteName(state,target))+'</small><div class="field-row">'+button('g03March','Xuất quân tự động',blocked,'button small','data-node="'+esc(target)+'" data-order="'+(node?.territoryGenerated?'capture':'')+'"')+button('g03Manual','Xuất quân thủ công',blocked,'button ghost small','data-node="'+esc(target)+'" data-order="'+(node?.territoryGenerated?'capture':'')+'"')+button('g03Raid','Cướp đất/thành',blocked||!node?.territoryGenerated&&node?.kind!=='Danh thành','button ghost small','data-node="'+esc(target)+'" data-order="raid"')+button('g03Owned','Quân đã phối',orders.length>=g03Slots(state)||!heroes.some(h=>Object.values(h.sourceSquad||{}).some(n=>n>0)),'button ghost small','data-node="'+esc(target)+'" data-order="'+(node?.territoryGenerated?'capture':'')+'"')+'</div><div class="field-row"><label>Thành đích<select id="g03-destination" class="input">'+cities.filter(c=>c.id!==origin.id).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select></label>'+button('g03Redeploy','Điều động liên thành',cities.length<2||!units||!heroes.length||orders.length>=g03Slots(state),'button ghost small')+'</div></details></details>';
 }
 
+// Reconcile the world shell without detaching the camera or its terrain SVG.
+// A full render is still used when entering/leaving the map or opening battle.
+function updateWorldScene(scene,markup){
+ const oldRoot=scene.querySelector('.map02-r4'),oldMap=oldRoot?.querySelector('[data-world-map]');
+ if(!oldMap){scene.innerHTML=markup;return;}
+ const template=document.createElement('template');template.innerHTML=markup;
+ const fresh=template.content,newRoot=fresh.querySelector('.map02-r4'),newMap=newRoot?.querySelector('[data-world-map]');
+ if(!newMap){scene.replaceChildren(fresh);return;}
+ const reconcile=(parent,other,selector)=>{
+  const a=[...parent.querySelectorAll(selector)],b=[...other.querySelectorAll(selector)];
+  for(let i=0;i<Math.max(a.length,b.length);i++){if(!b[i])a[i]?.remove();else if(!a[i])parent.append(b[i]);else if(!a[i].isEqualNode(b[i]))a[i].replaceWith(b[i]);}
+ };
+ for(const name of ['data-world-pane','data-inspector'])oldRoot.setAttribute(name,newRoot.getAttribute(name));
+ const oc=oldMap.querySelector('.world-map-content'),nc=newMap.querySelector('.world-map-content');
+ oc.dataset.showLevels=nc.dataset.showLevels;
+ for(const selector of [':scope > .map02-strategy-layer',':scope > .map02-cell-grid',':scope > [data-g03-route]',':scope > .map02-picked'])reconcile(oc,nc,selector);
+ for(const selector of [':scope > .map02-minimap',':scope > .map02-terrain-dock',':scope > .map02-threat'])reconcile(oldMap,newMap,selector);
+ // Preserve form focus/values only when the same form and target remain valid.
+ const oldSide=oldRoot.querySelector('.map-side'),side=newRoot.querySelector('.map-side'),scroll=oldSide?.scrollTop||0;
+ oldSide?.replaceWith(side);if(side)side.scrollTop=scroll;
+ const oldToolbar=oldRoot.querySelector('.world-map-toolbar'),toolbar=newRoot.querySelector('.world-map-toolbar');
+ if(oldToolbar&&!oldToolbar.isEqualNode(toolbar))oldToolbar.replaceWith(toolbar);
+ reconcile(oldRoot,newRoot,':scope > .map02-open-inspector');
+ oldRoot.querySelector('.map02-management')?.remove();
+ const panel=scene.querySelector('[data-g03-panel]'),nextPanel=fresh.querySelector('[data-g03-panel]');
+ if(panel&&nextPanel){const scroll=panel.scrollTop,orders=panel.querySelector('.g03-orders-list')?.scrollTop||0;panel.replaceWith(nextPanel);nextPanel.scrollTop=scroll;const list=nextPanel.querySelector('.g03-orders-list');if(list)list.scrollTop=orders;}else if(nextPanel)scene.prepend(nextPanel);else panel?.remove();
+ const journey=scene.querySelector(':scope > .march-journey'),newJourney=fresh.querySelector(':scope > .march-journey');
+ if(journey&&newJourney){if(!journey.isEqualNode(newJourney))journey.replaceWith(newJourney);}else if(newJourney)oldRoot.before(newJourney);else journey?.remove();
+}
+
 export function renderScreen(state, activeView, uiState = {}) {
   const [name, description] = screenMap[activeView] || screenMap.city;
   const aside = activeView === 'city' ? `TỬ VI THÀNH · CẤP ${state.levels.citadel}` : activeView === 'world' ? `KHU VỰC ${Math.min(unlockedChapter(state),uiState.chapter||1)} · ${state.world.storyStage} CHẶNG` : `DANH VỌNG · ${fmt(state.fame)}`;
@@ -1213,9 +1245,7 @@ export function renderScreen(state, activeView, uiState = {}) {
   const screen = ({ city:cityScreen, heroes:heroScreen, inventory:inventoryScreen, army:armyScreen, world:worldScreen, pve:pveScreen, tech:techScreen, library:sourceLibraryScreen, quests:questScreen, events:eventScreen, market:marketScreen, reports:reportsScreen, settings:settingsScreen })[activeView] || cityScreen;
   const battle=manualBattlePanel(state,Date.now(),uiState);
   const liveBattle=Boolean(state.queues.march?.combatMode==='manual'&&state.queues.march?.combatV13&&state.queues.march?.arrivedAt);
-  const previousContent=document.querySelector('.world-map-content'),keepMap=activeView==='world'&&!liveBattle&&previousContent;
-  const preservedGround=keepMap?previousContent.querySelector('.map02-ground'):null,preservedMarkers=keepMap?previousContent.querySelector('.map02-markers'):null,preservedKey=keepMap?previousContent.dataset.chunk:null;
-  if(preservedGround)preservedGround.remove();if(preservedMarkers)preservedMarkers.remove();
+  const keepMap=activeView==='world'&&!liveBattle&&document.querySelector('.world-map-content');
   const previousPanel=document.querySelector('[data-g03-panel]'),panelScroll=previousPanel?.scrollTop||0;
   const prevCamera=document.querySelector('.art01-camera');
   if(prevCamera){if(!uiState.cityResetCamera)uiState.cityScroll={left:prevCamera.scrollLeft,top:prevCamera.scrollTop};const drawer=document.querySelector('.city-management-drawer');if(drawer)uiState.cityManagementOpen=drawer.open;}
@@ -1225,9 +1255,9 @@ export function renderScreen(state, activeView, uiState = {}) {
   document.body.classList.toggle('hero-view-mode',activeView==='heroes'&&!liveBattle);
   document.body.classList.toggle('r3-focus-mode',['world','inventory'].includes(activeView)&&!liveBattle);
   document.body.classList.toggle('p4-paper-mode',['heroes','events','inventory','army','world','pve','tech','quests','market','reports','settings','library'].includes(activeView)&&!liveBattle);
-  document.querySelector('#scene').innerHTML = liveBattle ? battle+(state.levels.citadel>=8?g03Panel(state,uiState):'') : (['world','army','pve'].includes(activeView)&&state.levels.citadel>=8?g03Panel(state,uiState):'')+battle+screen(state, activeView === 'world' ? uiState : Date.now(), uiState)+(['city','world'].includes(activeView)?'':renderGameplayExpansion(state,activeView,uiState)+(activeView==='quests'?liveEventPanel(state):''));
-  const nextContent=document.querySelector('.world-map-content');if(nextContent){if(preservedGround)nextContent.prepend(preservedGround);if(preservedMarkers)nextContent.querySelector('.map02-markers')?.replaceWith(preservedMarkers);if(preservedKey)nextContent.dataset.chunk=preservedKey;}
-  const nextPanel=document.querySelector('[data-g03-panel]');if(nextPanel&&previousPanel)nextPanel.scrollTop=panelScroll;
+  const scene=document.querySelector('#scene'),markup = liveBattle ? battle+(state.levels.citadel>=8?g03Panel(state,uiState):'') : (['world','army','pve'].includes(activeView)&&state.levels.citadel>=8?g03Panel(state,uiState):'')+battle+screen(state, activeView === 'world' ? uiState : Date.now(), uiState)+(['city','world'].includes(activeView)?'':renderGameplayExpansion(state,activeView,uiState)+(activeView==='quests'?liveEventPanel(state):''));
+  if(keepMap)updateWorldScene(scene,markup);else scene.innerHTML=markup;
+  const nextPanel=document.querySelector('[data-g03-panel]');if(nextPanel&&previousPanel&&!keepMap)nextPanel.scrollTop=panelScroll;
   if(activeView==='city'&&!liveBattle){const camera=document.querySelector('.art01-camera');if(camera){const pos=uiState.cityResetCamera?null:uiState.cityScroll;uiState.cityResetCamera=false;camera.scrollLeft=pos?pos.left:(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=pos?pos.top:(camera.scrollHeight-camera.clientHeight)/2;}}
   if(activeView==='world'){
     const side=document.querySelector('.map-side');

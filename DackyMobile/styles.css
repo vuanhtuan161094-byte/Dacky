@@ -3185,3 +3185,6 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
 .map02-r4 .world-map.is-panning,.map02-r4 .world-map.is-panning button{cursor:grabbing}
 .native-deck-pages,.native-research-detail,.native-research-list{min-height:0;overscroll-behavior:contain}
 .native-deck-page[hidden],.native-research-detail>[hidden]{display:none!important}
+
+/* The command summary is an overlay, not a document-flow item. */
+.g03-command-panel .g03-orders-list{scrollbar-width:thin;scrollbar-color:#b28a51 #33271e}
