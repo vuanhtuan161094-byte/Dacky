@@ -85,7 +85,7 @@ const imageUrls = Object.fromEntries(inlineImages);
 // Resolve CSS asset URLs only after the full source map is available.
 for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${name}`,url);
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
-const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json'].map(async file=>JSON.parse(await readFile(path.join(root,'assets',file),'utf8'))));
+const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
 // HERO STATIC FINAL is mandatory for every official build; verify archive-derived SHA256s.
 const heroFinalLock=JSON.parse(await readFile(path.join(root,'assets/hero-static-r1/source-lock.json'),'utf8'));

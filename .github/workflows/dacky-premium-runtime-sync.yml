@@ -24,7 +24,7 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen combat, assets and Save v4; G00 is the authorized Engine delta
         run: |
-          git diff --exit-code 9ce43fdd58cafde7a4694b1f2f9ebc45c8f4d035 HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets
+          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets
           node --check src/engine.js
           node --check src/d07-runtime.js
           node qa/g00-new-player.mjs

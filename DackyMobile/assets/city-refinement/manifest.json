@@ -1,0 +1,59 @@
+{
+  "assets": [
+    {
+      "id": "foundryfield",
+      "name": "Mỏ đồng",
+      "purpose": "Sprite khai trường và vỉa quặng đồng",
+      "width": 256,
+      "height": 192,
+      "format": "SVG",
+      "style": "Isometric jade-and-gilt fantasy strategy scenery, clean original vector art",
+      "source": "assets/city-refinement/foundryfield.svg",
+      "runtimeBinding": "src/ui.js → cityBuildingArtPath(\"foundryfield\") → ./assets/city-refinement/foundryfield.svg"
+    },
+    {
+      "id": "storehouse",
+      "name": "Càn Khôn Khố",
+      "purpose": "Sprite kho chứa lương thực, vật tư và chiến lợi phẩm",
+      "width": 256,
+      "height": 192,
+      "format": "SVG",
+      "style": "Isometric jade-and-gilt fantasy strategy scenery, clean original vector art",
+      "source": "assets/city-refinement/storehouse.svg",
+      "runtimeBinding": "src/ui.js → cityBuildingArtPath(\"storehouse\") → ./assets/city-refinement/storehouse.svg"
+    },
+    {
+      "id": "grove",
+      "name": "Thanh Long Lâm",
+      "purpose": "Sprite rừng linh mộc ngoại thành",
+      "width": 256,
+      "height": 192,
+      "format": "SVG",
+      "style": "Isometric jade-and-gilt fantasy strategy scenery, clean original vector art",
+      "source": "assets/city-refinement/grove.svg",
+      "runtimeBinding": "src/ui.js → cityBuildingArtPath(\"grove\") → ./assets/city-refinement/grove.svg"
+    },
+    {
+      "id": "caravan",
+      "name": "Trạm dịch",
+      "purpose": "Sprite trạm trung chuyển và xe hàng",
+      "width": 256,
+      "height": 192,
+      "format": "SVG",
+      "style": "Isometric jade-and-gilt fantasy strategy scenery, clean original vector art",
+      "source": "assets/city-refinement/caravan.svg",
+      "runtimeBinding": "src/ui.js → cityBuildingArtPath(\"caravan\") → ./assets/city-refinement/caravan.svg"
+    },
+    {
+      "id": "granary",
+      "name": "Linh Thương",
+      "purpose": "Sprite kho lương và bó lúa",
+      "width": 256,
+      "height": 192,
+      "format": "SVG",
+      "style": "Isometric jade-and-gilt fantasy strategy scenery, clean original vector art",
+      "source": "assets/city-refinement/granary.svg",
+      "runtimeBinding": "src/ui.js → cityBuildingArtPath(\"granary\") → ./assets/city-refinement/granary.svg"
+    }
+  ]
+}
