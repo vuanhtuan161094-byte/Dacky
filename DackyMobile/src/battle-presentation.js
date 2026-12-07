@@ -97,7 +97,7 @@ export function battleEventDetail(e){
  if(e.type==='artifactRejected')return side+' · Không thể thi triển #'+e.artifactId+' · '+(e.reason||'');
  if(e.type==='artifactCanceled')return side+' · Pháp bảo #'+e.artifactId+' bị vô hiệu (MP đã tiêu nếu có sự kiện thi triển)';
  if(e.type==='switchRejected'||e.type==='retreatRejected'||e.type==='duelRejected')return side+' · Lệnh bị từ chối · '+(e.reason||'');
- if(e.type==='commanderSwitch')return side+' · Đổi '+e.from+' → '+e.to;
+ if(e.type==='commanderSwitch')return side+' · Đổi chỉ huy · '+(e.from||'—')+' → '+(e.to||e.instanceId||'—');
  if(e.type==='hpDamage'||e.type==='pursuit')return side+' → '+target+' · −'+nf(e.amount)+' HP quân · '+nf(e.casualties)+' thương vong';
  if(e.type==='wallHit')return side+' · −'+nf(e.amount)+' HP thành · '+nf(e.hp)+' / '+nf(e.maxHp);
  if(e.type==='strikeLoss')return side+' · −'+nf(e.actual)+' quân';

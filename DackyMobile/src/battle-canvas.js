@@ -93,7 +93,7 @@ function paintArc(ctx,from,to,color,t,kind,W,H,family='boost'){
   ctx.restore();lightBurst(ctx,cx,cy-H*.05,R*.53,color,p);return;
  }
  // Strike/pursuit/siege: one curved blade ribbon and an impact only for recorded positive damage.
- const hitX=kind==='wallHit'?W*.86:tx,hitY=kind==='wallHit'?H*.65:ty,dir=from===0?1:-1;
+ const hitX=kind==='wallHit'?W*.805:tx,hitY=kind==='wallHit'?H*.38:ty,dir=from===0?1:-1;
  const cx=(sx+hitX)/2,cy=H*.20;
  const q=Math.min(1,p*1.65),point=u=>({x:(1-u)*(1-u)*sx+2*(1-u)*u*cx+u*u*hitX,y:(1-u)*(1-u)*sy+2*(1-u)*u*cy+u*u*hitY});
  for(let i=0;i<4;i++){
@@ -114,6 +114,17 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const field=canvas.closest('.p5-premium-field'),step=String(frame?.index??-1);
  if(field&&field.dataset.timelineStep!==step){
   field.dataset.timelineStep=step;field.dataset.timelineSeq=frame?String(frame.event.seq??frame.index+1):'';
+  const hud=field.querySelector('.siege-integrated-hud'),architecture=field.querySelector('.siege-architecture');
+  if(hud&&architecture){
+   const e=frame?.event,hit=e?.type==='wallHit',breach=e?.type==='wallBreached',max=Number(hud.dataset.siegeMax);
+   const hp=hit&&Number.isFinite(Number(e.hp))?Number(e.hp):breach?0:!frame?Number(hud.dataset.siegeFinal):Number(hud.dataset.siegeHp);
+   if(Number.isFinite(hp)&&max>0){
+    hud.dataset.siegeHp=String(hp);const status=hp<=0?'breached':'standing';hud.dataset.wallState=status;architecture.dataset.wallState=status;
+    hud.querySelector('[data-wall-label]').textContent=(status==='breached'?'Đã phá thành':'HP thành')+' · '+new Intl.NumberFormat('vi-VN').format(hp)+' / '+new Intl.NumberFormat('vi-VN').format(max);
+    hud.querySelector('.siege-hp-track>i').style.width=Math.max(0,Math.min(100,hp/max*100))+'%';
+   }
+   architecture.classList.toggle('wall-impact-active',Boolean(hit&&Number(e.amount)>0||breach));
+  }
   field.querySelectorAll('[data-timeline-index]').forEach(el=>el.dataset.timelineActive=String(el.dataset.timelineIndex===step?1:0));
   field.querySelectorAll('.r5-field-commander').forEach(el=>{
    const i=Number(el.dataset.fieldSide),e=frame?.event;
@@ -158,7 +169,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.fillStyle='rgba(26,34,20,.25)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(26,sw*.18),4.1,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
   if(frame.art==='master-hd'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
-  ctx.save();ctx.translate(x,y);if(side===1)ctx.scale(-1,1);if(flash)ctx.globalAlpha=.78;
+  ctx.save();ctx.translate(x,y);if(side===1&&frame.art!=='r123')ctx.scale(-1,1);if(flash)ctx.globalAlpha=.78;
   if(active&&motion.guard?.[side]&&t<1000&&!attacks)ctx.rotate(-dir*.025*Math.sin(t/1000*Math.PI));
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
   if(stable&&side===0)ctx.filter='saturate(1.06)';

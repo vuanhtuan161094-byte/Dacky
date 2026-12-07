@@ -1031,3 +1031,54 @@ body.native-ui .p5-premium-field .p5-vital-body{gap:1px}
 body.native-ui .p5-premium-field .p5-vital-track{height:10px}
 body.native-ui .p5-premium-field .p5-vital-numbers{line-height:1.12}
 body.native-ui .p5-premium-field .r10-roster-details summary{padding:2px 0!important;line-height:1.25}
+
+/* Exact CI14 visual defect fixes: scenery is background, never a map tile on top of troops. */
+body.native-ui .p5-premium-field .siege-architecture{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+body.native-ui .p5-premium-field .siege-panorama{position:absolute;inset:0 0 auto;width:100%;height:58%;object-fit:fill;filter:saturate(.78) brightness(.78) contrast(1.06);mask-image:linear-gradient(#000 0%,#000 67%,#000d 80%,transparent 100%)}
+body.native-ui .p5-premium-field[data-battle-scene="siege"] .battle-scenery{filter:saturate(.58) brightness(.64) contrast(1.04)!important;object-position:center 85%}
+body.native-ui .p5-premium-field[data-battle-scene="siege"] .p6-formation-field{opacity:.24}
+body.native-ui .p5-premium-field[data-battle-scene="immortal"] .immortal-backdrop{height:65%;object-position:center 42%;opacity:.85;filter:saturate(.85) brightness(.8);mask-image:linear-gradient(#000 0%,#000 50%,transparent 100%)}
+body.native-ui .p5-premium-field .siege-integrated-hud{position:absolute;z-index:6;top:9%;left:50%;transform:translateX(-50%);width:min(300px,40%);display:flex;gap:8px;align-items:center;background:#111e2eea;border:1px solid #c3ac7a;border-radius:5px;padding:5px 10px;color:#ffedcb;box-shadow:0 2px 9px #0008;pointer-events:none}
+body.native-ui .siege-integrated-hud>div{flex:1;min-width:0;display:grid;gap:2px}
+body.native-ui .siege-integrated-hud b{font-size:12px;line-height:1.2;white-space:normal}
+body.native-ui .siege-integrated-hud small{font-size:11px;line-height:1.2;color:#e7d5ac}
+body.native-ui .siege-hud-icon img{width:30px;height:30px}
+body.native-ui .siege-hp-track{height:6px;overflow:hidden;border-radius:3px;background:#090f18;border:1px solid #8e7755}
+body.native-ui .siege-hp-track>i{display:block;height:100%;background:linear-gradient(#ffdda0,#d58045);transition:width .2s}
+body.native-ui .siege-integrated-hud[data-wall-state="breached"]{border-color:#ff9972}
+body.native-ui .siege-gate-impact,body.native-ui .siege-breach-dust{position:absolute;left:80.5%;top:38%;width:15%;height:16%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+body.native-ui .siege-gate-impact{background:radial-gradient(ellipse,#fff5c9d9,#ef924960 28%,transparent 65%);mix-blend-mode:screen}
+body.native-ui .siege-breach-dust{background:radial-gradient(ellipse at 34% 60%,#c9b5a37a,transparent 50%),radial-gradient(ellipse at 62% 50%,#d1b29390,transparent 60%);filter:blur(7px)}
+body.native-ui .siege-architecture.wall-impact-active .siege-gate-impact{animation:siege-gate-flare .7s ease-out both}
+body.native-ui .siege-architecture[data-wall-state="breached"] .siege-breach-dust{opacity:.8}
+@keyframes siege-gate-flare{0%,100%{opacity:0}24%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}}
+body.native-ui .p5-premium-field[data-battle-scene="siege"] .combat-event-stage{top:23%;max-width:43%}
+body.native-ui .p5-premium-field .fidelity-active-count{font-size:15px;line-height:1.2;white-space:normal}
+body.native-ui .p5-premium-field .fidelity-active-count small{font-size:9px;letter-spacing:0}
+body.native-ui .p5-premium-field .fidelity-total-force{font-size:10px!important;line-height:1.1;color:#c7d9e7!important}
+body.native-ui .battle-theater .battle-result-ribbon:has(.combat-event-ledger){display:grid;grid-template-columns:10px minmax(0,1fr) minmax(0,auto) minmax(145px,auto);gap:8px;align-items:center;padding:6px 12px;min-height:32px}
+body.native-ui .battle-result-ribbon>.combat-event-ledger{grid-column:4;min-width:145px;max-width:220px;justify-self:end;margin:0;white-space:nowrap}
+body.native-ui .battle-result-ribbon>.combat-event-ledger summary{font-size:12px;white-space:nowrap;color:#ffe0a0}
+body.native-ui .battle-result-ribbon>.combat-event-ledger ol{white-space:normal;z-index:30}
+body.native-ui .battle-result-ribbon>b{font-size:11px;min-width:0}
+body.native-ui .battle-result-ribbon>small{font-size:10px;max-width:370px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.native-ui .p5-premium-field .p5-combat-number[data-number-kind="mp-cost"] strong{color:#9fdaff;-webkit-text-stroke:1px #153562;text-shadow:0 0 10px #549aff}
+body.native-ui .p5-premium-field .p5-combat-number[data-number-kind="hero-hp"] strong{color:#ffaaa6}
+body.native-ui .p5-premium-field .p5-combat-numbers{top:31%;max-width:36%}
+body.native-ui .p5-premium-field[data-battle-scene="siege"] .p5-combat-numbers{top:41%}
+body.native-ui .p5-premium-field .fidelity-battle-note{max-width:56%;font-size:11px}
+body.native-ui .combat-artifact-card:disabled{opacity:.6}
+body.native-ui .combat-artifact-effect{font-size:10px!important}
+body.native-ui .combat-artifact-card{min-height:78px}
+body.native-ui .r3-inventory .r3-bag-detail .inventory-item{background:linear-gradient(145deg,#263a50,#19283c)!important;color:#f3e8d5!important;border-color:#8f9fb0!important}
+body.native-ui .r3-inventory .r3-bag-detail :is(.equipment-comparison,details,.native-compare-panel){background:#202d41!important;color:#f2eadb!important;border-color:#8f9fb0!important}
+body.native-ui .r3-inventory .r3-bag-detail :is(summary,.native-compare-panel strong,details b){color:#ffe1a5!important}
+body.native-ui .r3-inventory .r3-bag-detail .inventory-item :is(small,p,label){color:#d5e3f0!important}
+body.native-ui .r3-inventory .r3-bag-detail .r3-bag-count{color:#cdddec!important}
+body.native-ui #scene[data-native-view="pve"] .activity-crest{display:grid;place-items:center}
+body.native-ui #scene[data-native-view="pve"] .activity-crest .premium-icon{width:42px;height:42px;object-fit:contain}
+body.native-ui #scene[data-native-view="pve"] .activity-card>div>small{display:block;line-height:1.35;margin:4px 0}
+body.native-ui .r3-inventory .r3-bag-list{background:linear-gradient(145deg,#25364b,#142235)!important}
+body.native-ui .r3-inventory .r3-bag-filters{background:transparent!important}
+body.native-ui .hero-static-final-full:has(img.hero-static-final-image)::before{content:"";position:absolute;inset:10% 12%;z-index:0;background:radial-gradient(ellipse,#7495b025,transparent 68%);pointer-events:none}
+@media(prefers-reduced-motion:reduce){body.native-ui .siege-gate-impact{animation:none!important}}

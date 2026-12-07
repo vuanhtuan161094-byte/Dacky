@@ -53,7 +53,16 @@ try:
         ctx,page=load_fixture(browser,'p5-arrived.json')
         battle_ready(page)
         require(page.locator('.manual-battle-panel [data-battle-choice="stance"] [data-premium-icon]').count()>=5,'Stance icon missing')
+        require(page.locator('.p5-premium-field[data-battle-scene="siege"]').count()==1,'Actual siege did not select siege environment')
+        require(page.locator('.fidelity-wall').count()==0,'Old floating map-tile wall remains')
+        page.wait_for_function("document.querySelector('.siege-panorama')?.complete&&document.querySelector('.siege-panorama')?.naturalWidth>0",timeout=20000)
+        fixture=json.loads(Path('qa/playtest/p5-arrived.json').read_text())
+        hp=fixture['queues']['march']['battleInput']['siege']['hp']
+        require(page.locator('.siege-integrated-hud').get_attribute('data-siege-hp')==str(hp),'Siege HP not from actual frozen input')
+        require(page.locator('.fidelity-active-count').count()==2,'Active troop totals missing')
+        result['checks']['siegeScene']={'hp':hp,'mapTile':False,'panorama':True,'counts':page.locator('.fidelity-active-count').evaluate_all('a=>a.map(e=>Number(e.dataset.activeTroops))')}
         screenshot(page,'manual-real-start')
+        screenshot(page,'siege-runtime-before-order')
         result['checks']['manual']='PASS'
         ctx.close()
         dense=json.loads(Path('qa/playtest/p7-dense-meta.json').read_text())
@@ -64,6 +73,8 @@ try:
         counts=result['checks']['formation'].copy()
         require(counts=={'ally':9,'enemy':9,'drawn':18},'Real 3x3 vs 3x3 not drawn: '+str(counts))
         result['checks']['denseFormation']=counts
+        require(page.locator('.p5-premium-field[data-battle-scene="field"]').count()==1,'Field battle has wrong environment')
+        require(page.locator('.siege-architecture,.siege-integrated-hud,.fidelity-wall').count()==0,'Wall leaked into field battle')
         page.wait_for_function('''()=>['ally','enemy'].every((side,i)=>{const hud=document.querySelector('.fidelity-roster.'+side),hero=document.querySelector('.r5-field-commander[data-field-side="'+i+'"] img.r5-commander-art');if(!hud||!hero)return false;const a=hud.getBoundingClientRect(),b=hero.getBoundingClientRect();return b.top>=a.bottom+4&&b.height>=100})''',timeout=20000)
         result['checks']['fullCommanderHeadroom']=page.locator('.r5-field-commander img.r5-commander-art').evaluate_all('a=>a.map((e,i)=>({side:i,top:e.getBoundingClientRect().top,height:e.getBoundingClientRect().height,hudBottom:document.querySelector(".fidelity-roster."+(i?"enemy":"ally")).getBoundingClientRect().bottom}))')
         # Actual visible pixel gate on both full-body commanders in the dense battle.
@@ -99,6 +110,14 @@ try:
         button.click()
         battle_ready(page,replay=True)
         result['checks']['replay']='PASS'
+        ledger=page.locator('.combat-event-ledger summary')
+        require(ledger.count()==1 and ledger.bounding_box()['width']>=100,'Ledger text squeezed into dot column')
+        result['checks']['ledgerWidth']=ledger.bounding_box()['width']
+        ledger.click()
+        screenshot(page,'replay-ledger-open')
+        ledger.click()
+        require(page.locator('.siege-architecture').count()==1,'Siege replay lost architecture')
+        if page.locator('.siege-integrated-hud').count():screenshot(page,'siege-replay-runtime')
         frames=[]
         found=False
         for index,round in enumerate(meta['rounds']):

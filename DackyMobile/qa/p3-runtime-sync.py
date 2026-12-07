@@ -107,6 +107,17 @@ def screens(page,session):
                 if evidence_style.count():
                     colors=evidence_style.evaluate('(e)=>({fg:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor})')
                     require(colors['bg']=='rgb(32, 45, 65)' and colors['fg']=='rgb(242, 234, 219)','Unexpected legacy pale-on-pale surface: '+str(colors))
+            # Capture painted images, not an intermediate asynchronous decode.
+            page.evaluate("""async()=>{await document.fonts.ready;const imgs=[...document.querySelectorAll('#scene img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth&&getComputedStyle(i).visibility!=='hidden'});await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}""")
+            if view=='heroes':
+                page.wait_for_function("document.querySelector('.hero-static-final-full img')?.complete&&document.querySelector('.hero-static-final-full img')?.naturalWidth>0",timeout=30000)
+            if view=='pve':
+                require(page.locator('.activity-crest .premium-icon').count()==3,'PvE badges missing')
+            if view=='inventory':
+                item=page.locator('.r3-bag-detail .inventory-item').first
+                if item.count():
+                    color=item.evaluate("(e)=>({bg:getComputedStyle(e).backgroundImage,color:getComputedStyle(e).color})")
+                    require('rgb(38, 58, 80)' in color['bg'],'Inventory item pale surface not corrected: '+str(color))
             shot='screen-'+view+'.png'
             page.screenshot(path=str(OUT/shot),animations='disabled')
             rows.append({'view':view,'screenshot':shot,'contentLength':len(content)})
