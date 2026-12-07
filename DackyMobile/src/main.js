@@ -5,7 +5,7 @@ import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} fro
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
-import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide } from './engine.js';
+import { cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide } from './engine.js';
 import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
@@ -224,6 +224,8 @@ document.body.addEventListener('click', async event => {
   const bagItemChoice=event.target.closest('[data-bag-item]');if(bagItemChoice){uiState.bagSelected=bagItemChoice.dataset.bagItem;renderCurrent();return;}
   const eventTabChoice=event.target.closest('[data-event-tab]');
   if(eventTabChoice){uiState.eventTab=eventTabChoice.dataset.eventTab;renderCurrent();return;}
+  const growthChoice=event.target.closest('[data-p02-growth-tab]');
+  if(growthChoice){uiState.p02GrowthTab=growthChoice.dataset.p02GrowthTab;renderCurrent();document.querySelector('[data-p02-growth-tab="'+CSS.escape(uiState.p02GrowthTab)+'"]')?.focus({preventScroll:true});return;}
   const heroTabChoice=event.target.closest('[data-live-hero-tab]');
   if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;renderCurrent();document.querySelector('[data-live-hero-tab="'+CSS.escape(uiState.heroTab)+'"]')?.focus({preventScroll:true});return;}
   const heroChoice=event.target.closest('[data-select-hero]');
@@ -281,12 +283,12 @@ document.body.addEventListener('click', async event => {
     case 'mapZoomOut': uiState.mapZoom=Math.max(.1,(Number(uiState.mapZoom)||.85)-.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
     case 'mapOverview':{const v=document.querySelector('[data-world-map]');if(v){uiState.mapZoom=Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height);uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;applyWorldCamera(v);}return;}
     case 'mapReset':{const n=(uiState.mapTile&&territoryAt(uiState.mapTile.col,uiState.mapTile.row,game))||map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
-    case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
+    case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;const page=cityInnerPage(id);if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
     case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCitySelection();return;
-    case 'cityZone': {const zone=button.dataset.zone==='outer'?'outer':'inner';if(uiState.cityZone===zone)return;uiState.cityZone=zone;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();return;}
+    case 'cityZone': {const zone=button.dataset.zone==='outer'?'outer':'inner',page=button.dataset.zone==='inner2'?2:1;if((uiState.cityZone||'inner')===zone&&(zone==='outer'||(uiState.cityInnerPage||1)===page))return;uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();return;}
     case 'cityLocate': {
-      const zone=CITY_OUTER_IDS.includes(button.dataset.building)?'outer':'inner';if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}
-      const id=button.dataset.building,site=cityPrimarySite(game,id);
+      const id=button.dataset.building,site=cityPrimarySite(game,id),zone=CITY_OUTER_IDS.includes(id)?'outer':'inner',page=cityInnerPage(site);
+      if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}
       const occupied=Boolean(site&&game.levels[id]>0);
       uiState.cityPlotId=occupied?site:null;uiState.cityBuildingId=occupied?null:id;uiState.cityDirectoryOpen=false;renderCitySelection();
       const camera=document.querySelector('.art01-camera'),marker=Array.from(camera?.querySelectorAll('.city-building')||[]).find(el=>site?el.dataset.plot===site:el.dataset.building===id);

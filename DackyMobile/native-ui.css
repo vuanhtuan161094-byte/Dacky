@@ -1504,3 +1504,35 @@ body.native-ui .p02-hero-screen .p02-recruit-actions .button{width:100%;min-widt
   body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-rank{top:6px;left:6px;right:auto;z-index:2;font-size:10px}
   body.native-ui.p4-paper-mode .p02-hero-screen .p02-recruit-actions>.button{min-height:25px;font-size:11px;padding:3px}
 }
+
+
+/* Two independent districts in one capital; P02 observed layout corrections. */
+body.native-ui .p01-living-city .art06-zone-tabs{gap:3px}
+body.native-ui .p01-living-city .art06-zone-tabs button{min-width:0;padding-inline:10px;white-space:nowrap;font-family:var(--native-copy)}
+body.native-ui .p01-living-city .art06-zone-tabs button[data-zone="inner2"]{border-color:#a6bba6}
+body.native-ui .p01-living-city[data-p01-zone="inner"][data-inner-page="2"] .art07-identity small{color:#a7e0c4}
+body.native-ui .p01-living-city[data-p01-zone="inner"][data-inner-page="2"] .city-building[data-unlocked="false"] .city-building-level{opacity:.48}
+body.native-ui .p01-living-city[data-p01-zone="inner"][data-inner-page="2"] .city-building[data-unlocked="true"][data-building-state="foundation"] .city-building-level{background:#254b46;border-color:#c7cf94}
+body.native-ui .p02-hero-screen .p02-growth-tabs{display:grid;grid-template-columns:1fr 1fr;flex:none;gap:4px}
+body.native-ui .p02-hero-screen .p02-growth-tabs .button{min-height:30px;font-size:11px}
+body.native-ui .p02-hero-screen .p02-growth-tabs .active{background:#345746;color:#f4dfaf;border-color:#c2ad77}
+body.native-ui .p02-hero-screen .p02-growth-panel[hidden]{display:none!important}
+body.native-ui .p02-hero-screen .p02-growth-panel{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px;overflow:auto;scrollbar-width:thin}
+body.native-ui .p02-hero-screen [data-live-hero-panel="growth"]>.hero-affinity{flex:none;margin:0;padding:5px}
+body.native-ui .p02-hero-screen [data-live-hero-panel="growth"]>.hero-affinity progress{flex:none;height:7px;min-height:7px;margin:3px 0}
+body.native-ui .p02-hero-screen .p02-potential-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+body.native-ui .p02-hero-screen .p02-potential-stat{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px;gap:5px;align-items:center;padding:3px 6px;background:#1c3442;border:1px solid #6c838966}
+body.native-ui .p02-hero-screen .p02-potential-stat>b{font-size:12px;color:#eadbb9}
+body.native-ui .p02-hero-screen .p02-potential-stat .button{min-height:27px}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-content{grid-template-rows:44px 36px minmax(0,1fr) 34px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-filters{display:grid;grid-template-columns:minmax(160px,1fr) minmax(110px,190px) minmax(110px,190px) 88px;grid-template-rows:minmax(0,1fr);gap:6px;align-items:center;min-height:0;overflow:hidden}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-filters>*{grid-row:1!important;grid-column:auto!important;width:100%;min-width:0;min-height:32px!important;height:32px!important;padding:4px 7px!important;font:600 12px/1.25 var(--native-copy)}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-filters .input{background:#1b2b38;color:#e8dfca;border-color:#a58d61}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-window[open]{background:linear-gradient(140deg,#263c49,#162633)!important;box-shadow:none!important}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel .native-growth-card{gap:2px;padding:5px;min-height:0}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel .native-growth-card small{font-size:11px;line-height:1.2}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel .native-growth-card .button{min-height:26px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel .native-growth-path{padding:5px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier [data-live-hero-panel="stats"] .hero-source-reference{flex:none}
+}

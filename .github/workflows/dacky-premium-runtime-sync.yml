@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify frozen combat, assets and Save v4; G00 is the authorized Engine delta
+      - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
           git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
           # Only the three reviewed P02 paths are exempt from the older asset baseline.
@@ -30,6 +30,7 @@ jobs:
           git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-refinement/manifest.json assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
           node --check src/engine.js
           node --check src/d07-runtime.js
+          node --test --test-name-pattern="second inner page" tests/city-land.test.js
           node qa/g00-new-player.mjs
           node qa/g01-local-loot.mjs
           node --check src/g02-factions.js

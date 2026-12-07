@@ -120,12 +120,24 @@ def fixture_context(browser,raw=None):
 def city(page):
  tabset(page,'data-zone','city/zone')
  # Capture both actual city zones and ensure all canonical plot IDs survive the new presentation anchors.
- for zone,expected in [('inner',28),('outer',37)]:
+ inner_ids=set()
+ for zone,expected in [('inner',28),('inner2',28),('outer',37)]:
   if click(page,visible(page,'[data-zone="'+zone+'"]'),'city/p01/'+zone):
    ids=page.locator('.p01-living-city [data-plot]').evaluate_all("els=>els.filter(e=>e.classList.contains('city-extra-plot')).map(e=>e.dataset.plot)")
    result.setdefault('p01Plots',{})[zone]=len(set(ids))
    if len(ids)!=expected or len(set(ids))!=expected:issue('city/p01/'+zone,'Canonical plot count changed: '+str(len(ids)))
+   if zone!='outer':
+    if inner_ids.intersection(ids):issue('city/p01/'+zone,'Inner districts duplicate plot identity')
+    inner_ids.update(ids)
    snap(page,'p01-'+zone)
+ if len(inner_ids)!=56:issue('city/p01','Expected 56 distinct inner plots')
+ result['p01InnerDistinct']=len(inner_ids)
+ if click(page,visible(page,'[data-zone="inner2"]'),'city/second-district'):
+  if click(page,visible(page,'.city-extra-plot[data-plot="i10"]'),'city/second-plot'):
+   panel=page.locator('.art10-plot-inspector')
+   if not panel.count() or not panel.locator('[data-action="upgradePlot"][data-plot="i10"]').count():issue('city/p01/i10','New district plot has no actual build controls')
+   snap(page,'p01-inner2-inspector')
+   page.keyboard.press('Escape')
  if click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory'):
   ids=page.locator('.art01-directory-item').evaluate_all("els=>els.map(e=>e.dataset.building)")
   for id in ids:
@@ -204,7 +216,11 @@ try:
     hits=[bool(point(slots.nth(i),False)['usable']) for i in range(slots.count())]
     result['p02GearHits']={'count':len(hits),'usable':sum(hits)}
     if len(hits)!=9 or not all(hits):issue('P02/equipment','Clipped or obstructed equipment slots: '+str(hits))
-    tabset(page,'data-live-hero-tab','hero/tab');tabset(page,'data-select-hero','hero/roster',6)
+    hero_tabs=page.locator('[data-live-hero-tab]').evaluate_all("els=>els.map(e=>e.dataset.liveHeroTab)")
+    for tab in hero_tabs:
+     if click(page,visible(page,'[data-live-hero-tab='+json.dumps(tab)+']'),'hero/tab/'+tab):
+      snap(page,'p02-tab-'+tab)
+    tabset(page,'data-select-hero','hero/roster',6)
     if click(page,visible(page,'[data-select-hero="hero-06"]'),'hero/p02/reserve'):
      click(page,visible(page,'[data-live-hero-tab="growth"]'),'hero/p02/growth')
      train=visible(page,'[data-action="trainHero"][data-hero="hero-06"]')
@@ -217,6 +233,8 @@ try:
       except Exception as ex:issue('P02/training','No persisted XP and affinity increase: '+str(ex))
      else:issue('P02/training','Reserve fixture hero cannot train')
      snap(page,'p02-growth')
+     if click(page,visible(page,'[data-p02-growth-tab="potential"]'),'hero/p02/potential'):
+      snap(page,'p02-potential');click(page,visible(page,'[data-p02-growth-tab="path"]'),'hero/p02/growth-path')
     if click(page,visible(page,'[data-open-hero-support]'),'hero/p02/recruit'):
      cards=page.locator('.p02-recruit-card')
      result['p02RecruitCards']=cards.count()

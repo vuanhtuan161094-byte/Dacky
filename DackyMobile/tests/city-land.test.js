@@ -1,7 +1,7 @@
 import { TROOPS } from '../src/catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, migrateSave, doAction, advance, quoteCityPlot, outerLandCapacity, cityPlotUnlocked, productionPerHour, storageCapacity, extraBuildingLevels, cityPlotRecord, cityPrimarySite, cityPlotChoices, trainingSites, trainingQueue, allTrainingQueues } from '../src/engine.js';
+import { createNewGame, migrateSave, doAction, advance, quoteCityPlot, outerLandCapacity, cityPlotUnlocked, productionPerHour, storageCapacity, extraBuildingLevels, cityPlotRecord, cityPrimarySite, cityPlotChoices, cityPlotIds, cityInnerPage, cityInnerRequiredLevel, innerLandCapacity, trainingSites, trainingQueue, allTrainingQueues } from '../src/engine.js';
 import { populationCapacity } from '../src/gameplay-p15.js';
 const T=1700000000000;
 function state(){const s=createNewGame('Land QA',T);s.levels.citadel=10;s.levels.storehouse=20;s.levels.government=2;s.levels.training=1;for(const k of Object.keys(s.resources))s.resources[k]=15000;s.resources.jade=5000;return s;}
@@ -29,4 +29,32 @@ test('two barracks train simultaneously and settle once after reload',()=>{
  s=migrateSave(s,t);const finish=Math.max(...allTrainingQueues(s).map(q=>q.finishAt));
  s=advance(s,finish).state;assert.equal(s.army[troop.id],before+5);assert.equal(s.stats.troopsTrained,n+5);assert.equal(allTrainingQueues(s).length,0);
  s=advance(s,finish+1000).state;assert.equal(s.army[troop.id],before+5);s=doAction(s,{type:'demolishPlot',plotId:'i1'},s.lastTickAt);assert.equal(trainingSites(s).length,1);
+});
+
+test('second inner page uses real independent slots with progressive unlock and Save v4',()=>{
+ const fresh=createNewGame('Old capital',T);
+ assert.equal(cityPlotIds('inner').length,56);
+ assert.equal(innerLandCapacity(fresh),28);
+ assert.equal(cityPlotUnlocked(fresh,'i10'),false);
+ assert.equal(cityInnerPage('b-housing'),1);
+ assert.equal(cityInnerPage('i10'),2);
+ assert.equal(cityInnerRequiredLevel('i37'),30);
+ assert.equal(cityPlotUnlocked(fresh,'i38'),false);
+ assert.throws(()=>doAction(fresh,{type:'upgradePlot',plotId:'i10',buildingId:'housing'},T),/chưa mở/i);
+ let s=state();
+ assert.equal(innerLandCapacity(s),36);
+ assert.equal(cityPlotUnlocked(s,'i17'),true);
+ assert.equal(cityPlotUnlocked(s,'i18'),false);
+ const first=cityPlotRecord(s,'b-housing'),cap=populationCapacity(s);
+ s=build(s,'i10','housing');
+ assert.equal(cityPlotRecord(s,'i10').level,1);
+ assert.deepEqual(cityPlotRecord(s,'b-housing'),first);
+ assert.ok(populationCapacity(s)>cap);
+ const restored=migrateSave(JSON.parse(JSON.stringify(s)),s.lastTickAt);
+ assert.equal(restored.version,4);
+ assert.deepEqual(cityPlotRecord(restored,'i10'),cityPlotRecord(s,'i10'));
+ assert.deepEqual(cityPlotRecord(restored,'b-housing'),first);
+ restored.levels.citadel=30;
+ assert.equal(innerLandCapacity(restored),56);
+ assert.equal(cityPlotUnlocked(restored,'i37'),true);
 });

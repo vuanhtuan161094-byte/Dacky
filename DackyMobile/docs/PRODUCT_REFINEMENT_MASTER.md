@@ -82,6 +82,11 @@ New source PNGs are in `docs/refinement/source-art/`; manifest rows record objec
 - Exact HEAD `162dd671`: CI50 PASS, 366 real pointer clicks, 27 distinct building panels, 28 inner / 37 outer plots, 13 screens, Save v4 and 64.4 seconds continuous use. Actual `p01-inner.png` and `p01-outer.png` confirm the gold blueprint overlay is gone and corrected farm/plot placements and hidden empty-lot footprints are visible. Startup 2.94–2.99 s, city 60 FPS. Preserve all 27 sprites.
 - Accept the existing city UI/art and exercised live functions, not every frozen D08 design consumer. Full dense-city occupation and all individual D08 effects are not proven by this fixture; keep prior HOLD decisions. Global startup long task still reached 971 ms, so the whole game is not certified lag-free.
 
+### P01 owner extension — second inner-city page
+
+- Owner explicitly requested two inner-city pages. Retain all 28 page-I IDs and placements; add 28 actual independent `i10..i37` plots for 56 total plus citadel/wall. Same capital, inventory, construction queues, production consumers and Save v4. Keep existing repeatable/unique restrictions and costs. Extra real buildings can increase capacity/output.
+- Chosen unlock schedule: one new plot per citadel level from 3 through 30; existing 28 always open. Page II reuses approved terrain and 27 sprites provisionally; no second ground painting or cloned buildings. Directory and queue navigation select the correct page. Focused city-land test verifies actual construction, capacity and migration; existing pointer route verifies all 56 distinct IDs and page-II build panel. Exact-head acceptance pending.
+
 ## P02 · Immortals — IN PROGRESS
 
 ### P02 celestial heroes — first native refinement
@@ -101,6 +106,12 @@ The live 1280×720 roster showed a clear identity mismatch: Khương Tử Nha di
 | `hero-02` · Na Tra | Exact direct source portrait | KEEP | `hero-static-r1/na-tra.webp` |
 
 The 1280×720 Chromium smoke now checks the live Khương Tử Nha portrait path and confirms the source reference starts closed. A real tu luyện click spent 195 food and 255 gold, granted 128 XP and 3 affinity, and the XP progress remained visible after reload. The QA fixture restores its pre-action save afterward so unrelated construction tests retain their resources. Native R4–R6 previews still cover roster search, combat stats, growth, artifact slots, specialty and skill preview. P02 remains open for a full roster art audit and live validation of skill effects and formation changes. Evidence: `docs/refinement/hero-identity-after.png`.
+
+### P02 CI51 observed corrections
+
+- CI51 `2953e0a5` PASS, 351 pointer clicks, 9/9 gear slots, 58.5 FPS hero screen, no findings/runtime/image errors, 64.2 s soak, Save v4. Hero-06 level 40 paid cultivation: XP 0 to 720, affinity 0 to 3, food -2600 and gold -3400. G00 recruitment PASS. Actual screenshots show recruitment filter row collapsed and growth potential/talent below scroll.
+- Fix four-control filter grid and growth XP spacing; split evolution and talent/potential with grouped real +1/+10 actions. Preserve all nine tabs and source art. Capture nine tab images within existing pointer route; no broad QA or mass portrait regeneration. Generic class art remains a limitation. No new missing path or specific mismatch shown in CI51.
+- P02 remains OPEN pending matching images of corrected screens and all nine tabs. Do not start P03 or release HTML.
 
 ## Combat VFX — IN PROGRESS
 

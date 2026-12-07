@@ -156,15 +156,22 @@ const combat=()=>combatService??=createProductCombat({storageCapacity});
 // The original 25 named site anchors are now ordinary land parcels; only palace/wall are fixed.
 export const CITY_PLOT_TYPES=Object.freeze({inner:Object.freeze(["government","academy","altar","manor","hostel","embassy","clinic","housing","market","granary","storehouse","caravan","foundry","barracks","training","workshop","watch","skirmisher","stable"]),outer:Object.freeze(["lumber","quarry","farm","grove","mine","foundryfield"])});
 export const CITY_REPEATABLE=Object.freeze(["housing","storehouse","granary","barracks","training","market","foundry","workshop","farm","grove","mine","foundryfield"]);
-export const CITY_PLOT_LIMITS=Object.freeze({inner:28,outer:37});
+// Owner-requested expansion. Old plot identities and Save v4 stay intact.
+export const CITY_PLOT_LIMITS=Object.freeze({inner:56,outer:37});
+export function cityInnerPage(id){return /^i(?:1[0-9]|2[0-9]|3[0-7])$/.test(String(id))?2:1;}
+export function cityInnerRequiredLevel(id){return cityInnerPage(id)===2?Number(id.slice(1))-7:1;}
+export function innerLandCapacity(state){return 28+Math.max(0,Math.min(28,Math.floor(Number(state.levels?.citadel)||1)-2));}
 export function cityPlotZone(id){
  if(typeof id!=='string')return null;
  if(id.startsWith('b-')){const type=id.slice(2);return CITY_PLOT_TYPES.inner.includes(type)?'inner':CITY_PLOT_TYPES.outer.includes(type)?'outer':null;}
- return /^i[1-9]$/.test(id)?'inner':/^o(?:[1-9]|[12][0-9]|3[01])$/.test(id)?'outer':null;
+ return /^i(?:[1-9]|[12][0-9]|3[0-7])$/.test(id)?'inner':/^o(?:[1-9]|[12][0-9]|3[01])$/.test(id)?'outer':null;
 }
-export function cityPlotIds(zone){return [...CITY_PLOT_TYPES[zone].map(id=>'b-'+id),...Array.from({length:zone==='inner'?9:31},(_,i)=>(zone==='inner'?'i':'o')+(i+1))];}
+export function cityPlotIds(zone){return [...CITY_PLOT_TYPES[zone].map(id=>'b-'+id),...Array.from({length:zone==='inner'?37:31},(_,i)=>(zone==='inner'?'i':'o')+(i+1))];}
 export function outerLandCapacity(state){return Math.min(37,8+Math.max(0,Math.floor(Number(state.levels?.citadel)||1)-1));}
-export function cityPlotUnlocked(state,id){const zone=cityPlotZone(id);return zone==='inner'||(zone==='outer'&&(id.startsWith('b-')||Number(id.slice(1))<=outerLandCapacity(state)-6));}
+export function cityPlotUnlocked(state,id){
+ const zone=cityPlotZone(id);
+ return zone==='inner'?(cityInnerPage(id)===1||Number(state.levels?.citadel)>=cityInnerRequiredLevel(id)):(zone==='outer'&&(id.startsWith('b-')||Number(id.slice(1))<=outerLandCapacity(state)-6));
+}
 export function extraBuildingLevels(state,id){return Object.values(state.cityPlots||{}).reduce((n,p)=>n+(p?.buildingId===id?Math.max(0,Number(p.level)||0):0),0);}
 export function highestBuildingLevel(state,id){return Math.max(Number(state.levels?.[id])||0,...Object.values(state.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>Number(p.level)||0));}
 export function cityPlotRecord(state,id){
