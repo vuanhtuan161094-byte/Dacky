@@ -31,7 +31,7 @@ export function settleOccupation(s,now,canOwn){
  const q=s.queues.march,o=q?.occupation;
  if(q?.phase!=='OCCUPYING'||o?.status!=='OCCUPYING'||now<q.finishAt)return false;
  const r=s.world.territory[q.nodeId],at=q.finishAt,report=s.reports?.find(x=>x.combatBattleId===q.battleId);
- if(!r||r.owned||(o.named?namedCityCount(s)>=namedCityCap(s)||s.world.captures.includes(q.nodeId):!canOwn(s,q.nodeId))){if(report)report.occupationStatus='REJECTED';startReturn(s,q,at);return true;}
+ if(!r||r.owned||r.occupation?.battleId!==q.battleId||q.targetOwnerVersion!==undefined&&q.targetOwnerVersion!==(r.ownerVersion||0)||(o.named?namedCityCount(s)>=namedCityCap(s)||s.world.captures.includes(q.nodeId):!canOwn(s,q.nodeId))){if(report)report.occupationStatus='REJECTED';startReturn(s,q,at);return true;}
  for(const [id,n] of Object.entries(o.garrison)){
   if((q.returnPayload.remaining[id]||0)<n)throw Error('OCCUPATION_TROOP_MISMATCH');
   q.returnPayload.remaining[id]-=n;

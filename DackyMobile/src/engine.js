@@ -1,5 +1,5 @@
 import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g03View,g03Writable,normalizeG03,g03Select,g03Order} from './g03-ledger.js';
-import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
+import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot} from './g01-pve-reward.js';
 import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,governorBonus} from './d05-governance.js';
@@ -965,7 +965,7 @@ export function quoteGearEnhancement(state,heroId,itemId){
  const row=d04Gear(item.mobileSourceId),upgrade=hero.gearEnhancements?.[itemId]||{},rank=upgrade.rank||0,need=gearNeed(row,upgrade,'enhance');
  if(!need||need.maxed)return {rank,maxed:!!need?.maxed,available:false,cost:{},evidence:need?'D04_FINAL':'HOLD'};
  const material=gearMaterial(state,need),cost={gold:need.gold};
- return {rank,nextRank:need.target,cost,material,failureChance:need.failureChance,guarantee:need.guarantee,failures:need.failures,available:!state.queues.march&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
+ return {rank,nextRank:need.target,cost,material,failureChance:need.failureChance,guarantee:need.guarantee,failures:need.failures,available:!g03Busy(state,heroId)&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
 }
 
 export function quoteGearGemSocket(state,heroId,itemId,gemId,replace=false){
@@ -974,13 +974,13 @@ export function quoteGearGemSocket(state,heroId,itemId,gemId,replace=false){
  const q=socketQuote(hero,gear,d04Gear(gear.mobileSourceId),gem,ITEMS,replace);
  const rule=sourceGearGemRule(gem),slot=Object.entries(hero.equipment||{}).find(([,id])=>id===itemId)?.[0];
  if(rule?.requiredSlot&&slot!==rule.requiredSlot)return {...q,available:false,evidence:'VERIFIED_MOBILE_SLOT_REQUIREMENT',requiredSlot:rule.requiredSlot};
- return {...q,available:q.available&&!state.queues.march&&highestBuildingLevel(state,'foundry')>=1&&canAfford(state,q.cost)};
+ return {...q,available:q.available&&!g03Busy(state,heroId)&&highestBuildingLevel(state,'foundry')>=1&&canAfford(state,q.cost)};
 }
 export function quoteGearGemRemoval(state,heroId,itemId,gemId){
  const h=state.heroes.find(x=>x.id===heroId),i=ITEMS.find(x=>x.id===itemId);
  if(!h||!i||!Object.values(h.equipment||{}).includes(itemId))return null;
  const q=removalQuote(h,i,d04Gear(i.mobileSourceId),gemId);
- return q?{...q,available:!state.queues.march&&highestBuildingLevel(state,'foundry')>=1&&state.items.length<500&&canAfford(state,q.cost)}:null;
+ return q?{...q,available:!g03Busy(state,heroId)&&highestBuildingLevel(state,'foundry')>=1&&state.items.length<500&&canAfford(state,q.cost)}:null;
 }
 
 export function quoteGearStar(state,heroId,itemId){
@@ -989,7 +989,7 @@ export function quoteGearStar(state,heroId,itemId){
  const row=d04Gear(item.mobileSourceId),upgrade=hero.gearEnhancements?.[itemId]||{},current=upgrade.stars||0,need=gearNeed(row,upgrade,'star');
  if(!need||need.maxed)return {current,maxed:!!need?.maxed,available:false,evidence:need?'D04_FINAL':'HOLD'};
  const material=gearMaterial(state,need),cost={gold:need.gold};
- return {current,next:need.target,stoneSourceId:material.sourceId,material,cost,available:!state.queues.march&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&(upgrade.rank||0)>=need.minEnhancement&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
+ return {current,next:need.target,stoneSourceId:material.sourceId,material,cost,available:!g03Busy(state,heroId)&&!d08Item(item.mobileSourceId)?.hold&&highestBuildingLevel(state,'foundry')>=need.forge&&(upgrade.rank||0)>=need.minEnhancement&&material.available&&canAfford(state,cost),evidence:'D04_FINAL'};
 }
 function spendGearMaterial(s,material){
  if(!material?.id||s.items.filter(id=>id===material.id).length<material.count)throw Error('Thiếu nguyên liệu cường hóa');
@@ -1569,10 +1569,12 @@ export function advance(state, now = Date.now()) {
     next.items.push(...Array(job.count).fill(item.id));delete craft.job;note(next,cityId+' · hoàn thành '+job.count+' bản vẽ.');
   }
   const defendNpc=({sent,enemy,seed,battleId,shortage=0})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[{...side(Object.entries(sent).map(([id,count])=>({id,count}))),armyAttack:-.3*shortage,armyDefense:-.3*shortage},side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});};
+  // Process already-due ownership loss before simultaneous expedition arrivals.
   for(let i=0;i<64;i++){
-    const at=Math.min(Infinity,...Object.values(next.d08Runtime?.convoys||{}).filter(q=>q.supplyArmyId&&q.status==='MOVING'&&q.arriveAt<=now).map(q=>q.arriveAt));
-    if(!Number.isFinite(at))break;
-    if(next.world.territoryThreat?.finishAt<=at){const hit=interceptConvoy(next,at,storageCapacity,TROOPS,defendNpc);if(hit)report(next,hit);}
+    const threat=next.world.territoryThreat,defenseAt=threat?.finishAt<=now?threat.finishAt:Infinity;
+    const supplyAt=Math.min(Infinity,...Object.values(next.d08Runtime?.convoys||{}).filter(q=>q.supplyArmyId&&q.status==='MOVING'&&q.arriveAt<=now).map(q=>q.arriveAt));
+    const at=Math.min(defenseAt,supplyAt);if(!Number.isFinite(at))break;
+    if(defenseAt===at){advanceG03(next,at-1);const hit=interceptConvoy(next,at,storageCapacity,TROOPS,defendNpc);if(hit)report(next,hit);else{const defense=territoryThreatTick(next,at,defendNpc,(s,site,force,wounds,when)=>stageDefenseReturn(s,site,force,wounds,when,TROOPS));if(defense){report(next,defense);note(next,defense.territoryOutcome+' · '+defense.target);}}}
     advanceG03(next,at);settleConvoys(next,at,storageCapacity,TROOPS);
   }
   advanceG03(next,now);registerWounds(next,TROOPS,now);
@@ -1616,14 +1618,15 @@ function advanceG03(s,now){
   const pending=g03Orders(s).filter(q=>g03Due(q,now)).sort((a,b)=>a.finishAt-b.finishAt||a.armyId.localeCompare(b.armyId));if(!pending.length)break;
   const q=pending[0],at=q.finishAt;g03Consume(q,at);if(q.finishAt>at)continue;
   if(q.phase==='REDEPLOYING'){g03SettleRedeploy(s,q,at);continue;}
+  if(g03CancelStaleOccupation(s,q,at))continue;
   if(g03OriginLost(s,q,at)){g03View(s);continue;}
   const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId)))){q.phase='STRANDED';continue;}
-  if(q.phase==='MOVING'&&(s.world.captures.includes(q.nodeId)||q.targetOwnerVersion!==undefined&&q.targetOwnerVersion!==armyOwnerVersion(s,q.nodeId))){g03Recall(s,q,at);continue;}
+  if(q.phase==='MOVING'&&g03TargetChanged(s,q)){g03Recall(s,q,at);continue;}
   const before={...q},out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>completeQueue(x,'march',at));g03Finish(s,before,out,at);
  }
- for(const q of g03Orders(s)){g03OriginLost(s,q,now);g03Consume(q,now);}return g03View(s);
+ for(const q of g03Orders(s)){g03Consume(q,now);if(!g03CancelStaleOccupation(s,q,now))g03OriginLost(s,q,now);}return g03View(s);
 }
-const scopedHeroActions=new Set(['equip','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGem','removeGem','starGear','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
+const scopedHeroActions=new Set(['equip','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGearGem','removeGearGem','starUpGear','trainHero','evolveArtifact','advanceCombatSkill','selectCombatSkill','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
 function doG03Action(base,a,now){
  const s=advance(base,now).state;
  if(a.type==='selectArmy')return g03Select(s,a.armyId);
@@ -1631,14 +1634,15 @@ function doG03Action(base,a,now){
  if(a.type==='redeployArmy')return g03Redeploy(s,a,now,deploymentCapacity(s));
  if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');return g03Begin(s,q,origin,now,a.extraRations);}
  if(['battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
-  const q=g03Order(s,a.armyId,a.armyVersion);g03OriginLost(s,q,now);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
+  const q=g03Order(s,a.armyId,a.armyVersion);if(g03CancelStaleOccupation(s,q,now))return g03View(s);g03OriginLost(s,q,now);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
   g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now);
  }
  if(a.heroId&&g03Busy(s,a.heroId))throw Error('Thần tiên đang thuộc đạo quân khác');
- if(a.type==='strategicCast'&&g03Target(s,a.nodeId))throw Error('Mục tiêu đang được giữ bởi đạo quân');
+ if(a.heroId&&s.heroes.some(h=>h.id===a.heroId)&&!s.cities.some(c=>c.id===g03Station(s,a.heroId)&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thần tiên đang ở thành đã mất; chưa thể sử dụng');
+ if((a.type==='strategicCast'||a.type==='useItem')&&a.nodeId&&g03Target(s,a.nodeId))throw Error('Mục tiêu đang được giữ bởi đạo quân');
  if(a.type==='assignGovernor'&&a.heroId&&g03Station(s,a.heroId)!==String(a.cityId))throw Error('Thần tiên không ở thành này');
  if(a.type==='setSourceTroops'&&a.heroId){g03Scope(s,{origin:g03Station(s,a.heroId)},x=>{doActionCore(x,a,now,true);});return g03View(s);}
- if(a.heroId&&scopedHeroActions.has(a.type)&&g03Orders(s).length){g03Writable(s,null);doActionCore(s,a,now,true);return g03View(s);}
+ if(a.heroId&&(scopedHeroActions.has(a.type)||a.type==='useItem'&&s.heroes.some(h=>h.id===a.heroId))&&g03Orders(s).length){g03Writable(s,null);doActionCore(s,a,now,true);return g03View(s);}
  return g03View(doActionCore(s,a,now,true));
 }
 function doActionCore(state, action, now, prepared=false) {
@@ -2569,7 +2573,7 @@ function doActionCore(state, action, now, prepared=false) {
       const h = s.heroes.find(x => x.id === action.heroId);
       if (!h) throw new Error('Không tìm thấy thần tiên.');
       if(!h.assigned&&governorCity(s,h.id))throw Error('Cần thôi chức quản thành trước khi xuất chiến');
-      const assigned = s.heroes.filter(x => x.assigned).length;
+      const assigned = s.heroes.filter(x => x.assigned&&!g03Busy(s,x.id)&&g03Station(s,x.id)===g03Station(s,h.id)).length;
       if (!h.assigned && assigned >= (s.settings.combatV13?deploymentCapacity(s):Math.min(3,deploymentCapacity(s)))) throw new Error('Tử Vi Thành chưa mở thêm vị trí đội hình.');
       h.assigned = !h.assigned;
       note(s, `${HEROES.find(x => x.id === h.id)?.name} ${h.assigned ? 'đã vào đội hình' : 'đã nghỉ tại Tiên Gia Phủ'}.`);

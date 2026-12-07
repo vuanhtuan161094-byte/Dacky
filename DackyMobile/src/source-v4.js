@@ -25,13 +25,14 @@ export function normalizeSourceSquads(s,troops,heroes){
  const valid=new Set(troops.map(t=>t.id));
  for(const h of s.heroes){h.sourceSquad=Object.fromEntries(Object.entries(h.sourceSquad||{}).filter(([id,n])=>valid.has(id)&&int(n)>0).map(([id,n])=>[id,int(n)]));
   // A level reset can reduce a locally simulated command limit. Return overflow, never delete it.
-  if(!heroes||g03Busy(s,h.id)||g03Station(s,h.id)!=='capital')continue;
+  if(!heroes||g03Busy(s,h.id))continue;
+  const station=g03Station(s,h.id),reserve=station==='capital'?s.army:s.cities?.find(c=>c.id===station&&s.world.captures.includes(c.nodeId))?.army;if(!reserve)continue;
   let remaining=leadership(h,heroes).value;
-  for(const [id,count] of Object.entries(h.sourceSquad)){const pop=populationCost(troops.find(t=>t.id===id)).value;const keep=Math.min(count,Math.floor(remaining/pop));remaining-=keep*pop;if(keep)h.sourceSquad[id]=keep;else delete h.sourceSquad[id];if(count>keep)s.army[id]=(s.army[id]||0)+count-keep;}
+  for(const [id,count] of Object.entries(h.sourceSquad)){const pop=populationCost(troops.find(t=>t.id===id)).value;const keep=Math.min(count,Math.floor(remaining/pop));remaining-=keep*pop;if(keep)h.sourceSquad[id]=keep;else delete h.sourceSquad[id];if(count>keep)reserve[id]=(reserve[id]||0)+count-keep;}
  }
 }
 export function sourceParty(s){
- return s.heroes.filter(h=>h.assigned&&h.combatVitality!==0&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,deploymentCapacity(s));
+ return s.heroes.filter(h=>h.assigned&&h.combatVitality!==0&&!g03Busy(s,h.id)&&g03Station(s,h.id)===(s._g03City||'capital')&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,deploymentCapacity(s));
 }
 export function sourcePlan(s){
  const party=sourceParty(s),stacks=party.map(h=>Object.entries(h.sourceSquad).map(([id,count])=>({id,count}))),total={};
