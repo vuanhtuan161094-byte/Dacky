@@ -3342,3 +3342,7 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
   .map02-r4 .map-side .map02-march-mini { gap: 10px; padding: 10px; font-size: 13px; }
   .map02-r4 .map02-locked-note { padding: 9px; font-size: 13px; line-height: 1.45; }
 }
+
+/* P02 dedicated portraits: keep cutouts whole and scenic portraits framed. */
+.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait img.hero-fit-contain { object-fit: contain; object-position: center center; }
+.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait img.hero-fit-cover { object-fit: cover; object-position: center 28%; }

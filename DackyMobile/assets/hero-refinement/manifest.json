@@ -1,0 +1,41 @@
+{
+  "screen": "P02",
+  "assets": [
+    {
+      "objectId": "hero-01",
+      "name": "Khương Tử Nha · chân dung đầy đủ",
+      "purpose": "Chân dung chính cho thẻ thần tiên và đội hình",
+      "path": "assets/portraits/jiang-zia.webp",
+      "dimensions": "768×1024",
+      "format": "WebP",
+      "style": "Chân dung game tiên hiệp có cảnh núi và ánh hoàng hôn",
+      "source": "Tệp đã có trong repo: assets/portraits/jiang-zia.webp",
+      "runtimeBinding": "src/premium-art.js · namedPortraits.hero-01.path",
+      "audit": "RECOVERED WRONG: replaces the approved but identity-mismatched Thái Ất portrait at runtime"
+    },
+    {
+      "objectId": "hero-03",
+      "name": "Dương Tiễn · chân dung đầy đủ",
+      "purpose": "Chân dung chính cho thẻ thần tiên và đội hình",
+      "path": "assets/hero-static-r1/duong-tien.webp",
+      "dimensions": "610×915",
+      "format": "WebP RGBA",
+      "style": "Nhân vật game 3D tiên hiệp, giáp xanh bạc, cutout nền trong suốt",
+      "source": "docs/refinement/source-art/yang-jian.png",
+      "runtimeBinding": "src/premium-art.js · namedPortraits.hero-03.path",
+      "audit": "REPLACED WRONG: Dương Tiễn was bound to the Ngao Bính portrait"
+    },
+    {
+      "objectId": "hero-03",
+      "name": "Dương Tiễn · ảnh đại diện",
+      "purpose": "Thu nhỏ vùng mặt cho danh sách thần tiên",
+      "path": "assets/hero-static-r1/duong-tien-avatar.webp",
+      "dimensions": "512×512",
+      "format": "WebP RGBA",
+      "style": "Cùng tranh nguồn, cắt vùng đầu và vai",
+      "source": "docs/refinement/source-art/yang-jian.png",
+      "runtimeBinding": "src/premium-art.js · namedPortraits.hero-03.avatarPath",
+      "audit": "NEW dedicated avatar derivative"
+    }
+  ]
+}

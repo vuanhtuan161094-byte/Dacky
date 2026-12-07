@@ -238,11 +238,31 @@ try {
     if(view==='heroes'){
       await waitFor('document.querySelector(".hero-dossier .portrait img")?.complete&&document.querySelector(".hero-dossier .portrait img").naturalWidth>0');
       check(await evaluate('document.querySelector(".hero-dossier .hero-name")?.innerText==="Khương Tử Nha"&&document.querySelector(".hero-dossier .hero-equipment-dock .hero-equipment-slot")&&document.querySelector(".hero-dossier .hero-skill-panel")'));
+      check(await evaluate('document.querySelector(".hero-dossier .portrait img")?.src.includes("jiang-zia.webp")&&!document.querySelector(".hero-source-reference")?.open'));
     }
     await shot(String(index++).padStart(2,'0')+'-'+view+'-desktop');
     await recordingHold(6500);
   }
   console.log('PASS all 12 primary menu screens render with source artwork.');
+
+  await click('#primary-nav [data-view="heroes"]');
+  await click('[data-live-hero-tab="growth"]');
+  await waitFor('!document.querySelector("[data-live-hero-panel=growth]").hidden&&!!document.querySelector(".hero-potential-row")');
+  const heroGrowthSaveBefore=await evaluate('localStorage.getItem("dacky-mobile-save-v1")');
+  const heroGrowthIndexedBefore=await indexedSave();
+  const heroGrowthBefore=await evaluate('(()=>{const s=JSON.parse(localStorage.getItem("dacky-mobile-save-v1"));const h=s.heroes.find(x=>x.id==="hero-01");return {level:h.level,xp:h.xp,affinity:h.affinity,food:s.resources.food,gold:s.resources.gold}})()');
+  check(await evaluate('(()=>{const b=document.querySelector("[data-action=trainHero][data-hero=hero-01]");return !!b&&!b.disabled})()'));
+  await click('[data-action="trainHero"][data-hero="hero-01"]');
+  await waitFor(`JSON.parse(localStorage.getItem("dacky-mobile-save-v1")).heroes.find(x=>x.id==="hero-01").xp>${heroGrowthBefore.xp}`);
+  const heroGrowthAfter=await evaluate('(()=>{const s=JSON.parse(localStorage.getItem("dacky-mobile-save-v1"));const h=s.heroes.find(x=>x.id==="hero-01");return {level:h.level,xp:h.xp,affinity:h.affinity,food:s.resources.food,gold:s.resources.gold}})()');
+  check(heroGrowthAfter.xp>heroGrowthBefore.xp&&heroGrowthAfter.affinity===heroGrowthBefore.affinity+3&&heroGrowthAfter.food<heroGrowthBefore.food&&heroGrowthAfter.gold<heroGrowthBefore.gold);
+  await cdp('Page.reload',{ignoreCache:true});
+  await waitFor(`location.hash==="#heroes"&&!!document.querySelector(".hero-dossier")&&document.querySelector("[data-live-hero-panel=growth] .hero-affinity-head b")?.textContent.includes("${heroGrowthAfter.xp} /")`);
+  console.log('PASS P02 portrait binding, growth XP/cost/affinity and saved progress: '+JSON.stringify({before:heroGrowthBefore,after:heroGrowthAfter}));
+  const heroRestore=await evaluate(`(()=>{localStorage.setItem("dacky-mobile-save-v1",${JSON.stringify(heroGrowthSaveBefore)});return new Promise(resolve=>{const r=indexedDB.open("dacky-mobile-local",1);r.onsuccess=()=>{const db=r.result,tx=db.transaction("saves","readwrite");tx.objectStore("saves").put({id:"campaign",payload:${JSON.stringify(heroGrowthIndexedBefore)},savedAt:Date.now()});tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();resolve(false)}};r.onerror=()=>resolve(false)})})()`);
+  check(heroRestore===true);
+  await cdp('Page.reload',{ignoreCache:true});
+  await waitFor(`location.hash==="#heroes"&&!!document.querySelector(".hero-dossier")&&JSON.parse(localStorage.getItem("dacky-mobile-save-v1")).heroes.find(x=>x.id==="hero-01").xp===${heroGrowthBefore.xp}`);
 
   await click('#primary-nav [data-view="library"]');
   await evaluate('(function(){var s=document.querySelector("[data-source-category]");s.value="legacy-quest";s.dispatchEvent(new Event("change",{bubbles:true}));return true})()');

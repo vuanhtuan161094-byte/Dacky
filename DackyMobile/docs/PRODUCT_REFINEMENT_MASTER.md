@@ -47,6 +47,18 @@ The previous interior map was dominated by repeated stone rows; the outer map wa
 
 New source PNGs are in `docs/refinement/source-art/`; manifest rows record object ID, purpose, size, format, source, audit finding and runtime binding. Runtime WebPs use transparent 520×320 cutout canvases. In a fresh local QA save, building outer plot 22 as a farm deducted its listed costs; after the 55-second queue, the farm appeared, the outer count changed from 1/9 to 2/9 and food production rose from +106 to +194 per hour. Reload preserved the built farm. A farm upgrade deducted the shown 126 food, 315 wood, 140 stone and 210 copper and entered its 2m50s queue; after completion, reload restored the farm at level 2 with 272 food/hour shown in its stat table. Locked plot 50 explains that the citadel must be upgraded first. A desktop smoke save built and completed the altar, then demolished it and confirmed the plot remained clear after reload. Build, upgrade, production, pan, overview, demolition and save/reload paths are exercised. The remaining nine sprites passed full-size visual review and are listed as KEEP in the audit.
 
+## P02 · Immortals — IN PROGRESS
+
+The live 1280×720 roster showed a clear identity mismatch: Khương Tử Nha displayed a female portrait, and Dương Tiễn displayed Ngao Bính. The approved static archive remains untouched; two runtime bindings now use dedicated portraits. Khương Tử Nha reuses the existing `assets/portraits/jiang-zia.webp`. Dương Tiễn has a new transparent full-body portrait plus a square roster crop; source art and runtime paths are recorded in `assets/hero-refinement/manifest.json` and `docs/refinement/source-art/yang-jian.png`. The original-statistics reference now starts collapsed so the live combat values and growth controls are visible first.
+
+| Hero asset | Previous binding | Status | Runtime art |
+|---|---|---|---|
+| `hero-01` · Khương Tử Nha | `hero-static-r1/thai-at-chan-nhan.webp` — wrong identity and gender | WRONG → REPLACED | Existing dedicated `portraits/jiang-zia.webp` |
+| `hero-03` · Dương Tiễn | `hero-static-r1/ngao-binh.webp` — wrong character and gender | WRONG → REPLACED | New `hero-static-r1/duong-tien.webp` plus `duong-tien-avatar.webp` |
+| `hero-02` · Na Tra | Exact direct source portrait | KEEP | `hero-static-r1/na-tra.webp` |
+
+The 1280×720 Chromium smoke now checks the live Khương Tử Nha portrait path and confirms the source reference starts closed. A real tu luyện click spent 195 food and 255 gold, granted 128 XP and 3 affinity, and the XP progress remained visible after reload. The QA fixture restores its pre-action save afterward so unrelated construction tests retain their resources. Native R4–R6 previews still cover roster search, combat stats, growth, artifact slots, specialty and skill preview. P02 remains open for a full roster art audit and live validation of skill effects and formation changes. Evidence: `docs/refinement/hero-identity-after.png`.
+
 ## Combat VFX — IN PROGRESS
 
 Normal and critical damage now recolor the source SVG as well as its impact ring and floating HP/loss numbers. Damage uses vermilion (`#f04438` / `#ff453b`); healing stays jade (`#57e58b`).
@@ -59,7 +71,7 @@ The asset manifest now supplies a runtime path for every listed file. Offline pa
 
 The desktop menu smoke review also found two Chinese heading fragments on the Vietnamese Khoa kỹ screen; both are now localized. Its assertion now checks the actual 19 research branches and 570-level limit instead of an absent `UNKNOWN` label.
 
-The Web/PWA and offline build now passes: MAP02 sliced 215 tiles, ART13 verified two scenes and 27 sprites, the pinned R3 source asset passed its Git blob check, and the latest offline HTML is 61,380,674 bytes with 88 bundled modules. The build launcher now passes the configured proxy option to its Node child importer. The 1280×720 browser smoke completed all 12 main screens, live construction, demolition, recruitment, equipment, troop training, a real march and saved battle report; it also passed the R4–R6 preview checks with zero browser runtime or console errors. Its recorded PvE outcome is a retreat and is documented below. The staging copy must include `art-source/`; the saved onboarding install script has been updated to include it. Its draft still requires publication for future environments.
+The Web/PWA and offline build now passes: MAP02 sliced 215 tiles, ART13 verified two scenes and 27 sprites, the pinned R3 source asset passed its Git blob check, and the latest offline HTML is 61,729,876 bytes with 88 bundled modules. The build launcher now passes the configured proxy option to its Node child importer. The 1280×720 browser smoke completed all 12 main screens, hero growth and saved XP, live construction, demolition, recruitment, equipment, troop training, a real march and saved battle report; it also passed the R4–R6 preview checks with zero browser runtime or console errors. Its recorded PvE outcome is a retreat and is documented below. The staging copy must include `art-source/`; the saved onboarding install script has been updated to include it. Its draft still requires publication for future environments.
 
 ## Commits on the review branch
 
@@ -71,11 +83,13 @@ The Web/PWA and offline build now passes: MAP02 sliced 215 tiles, ART13 verified
 - `eed6bee` widen city controls and color damage feedback.
 - `51e28fb` replace five duplicated city building sprites.
 - `576fd66` upgrade inner and outer city terrain and replace weak building art.
+- `2384604` add five city sprite replacements and widen the world-map inspector.
+- `9edc062` correct two mismatched immortal portraits and record P02 assets.
 
 ## Remaining acceptance work
 
 - Verify the jade healing effect in a recorded replay containing an actual recovery event; check VFX cadence and reduced-motion behavior.
-- Finish P01 acceptance, then continue through P02 onward in order.
+- Finish P01 acceptance and P02; continue through P03–P16 in order.
 
 ## Runtime finding to carry forward
 

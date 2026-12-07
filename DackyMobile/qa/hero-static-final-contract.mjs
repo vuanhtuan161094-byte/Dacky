@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {HEROES} from '../src/catalog.js';
-import {heroStaticBinding,premiumHeroPortrait,HERO_STATIC_IDS,HERO_STATIC_SUBSTITUTES,HERO_STATIC_CLASS} from '../src/premium-art.js';
+import {heroStaticBinding,premiumHeroPortrait,premiumHeroPresentation,HERO_STATIC_IDS,HERO_STATIC_SUBSTITUTES,HERO_STATIC_CLASS} from '../src/premium-art.js';
 const registry=JSON.parse(readFileSync('assets/hero-static-r1/registry.json','utf8'));
 const lock=JSON.parse(readFileSync('assets/hero-static-r1/source-lock.json','utf8'));
 const expected=Object.fromEntries(registry.substituteBindings.map(r=>[r.heroId,r.assetKey]));
@@ -18,7 +18,13 @@ for(const h of roster){
  const key=kind==='direct'?id:kind==='substitute'?expected[id]:HERO_STATIC_CLASS[h.mobileOccupation];
  assert.ok(key,'Missing approved binding '+id);
  const row=registry.assets.find(a=>a.assetKey===key);assert.ok(row,id);
+ const presentation=premiumHeroPresentation(h);
  for(const variant of ['full','avatar']){
+  if(presentation){
+   assert.equal(heroStaticBinding(h,variant),null);
+   assert.equal(premiumHeroPortrait(h,variant),variant==='avatar'?(presentation.avatarPath||presentation.path):presentation.path);
+   continue;
+  }
   const binding=heroStaticBinding(h,variant);
   assert.deepEqual(binding,{sourceId:id,key,kind,variant,path:row[variant]});
   assert.equal(premiumHeroPortrait(h,variant),row[variant]);
