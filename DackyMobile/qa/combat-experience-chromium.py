@@ -144,64 +144,59 @@ try:
             capture(page,'06-four-equipped-'+str(mana)+'mp')
             result['checks']['fourSlotControls'].append({'initialMp':mana,'selection':json.loads(deck.get_attribute('data-selection')),'projectedMp':deck.get_attribute('data-projected-mp'),'thirdBlocked':card('5001').is_disabled()})
             ctx.close()
-        # Capture all five choreography families while the corresponding real artifact event is active.
-        # Step the original presentation clock; screenshots must stay on the actual receipt.
+        # Capture real Engine receipts using a paused Playwright presentation clock.
+        # RAF and performance.now advance by deterministic increments; PNG encoding
+        # cannot consume any of the 1250ms artifact event. No runtime instrumentation.
+        import base64
         reports=json.loads(Path('qa/playtest/visual-family-reports.json').read_text())
         need(set(reports)=={'seal','recovery','guard','strike','boost'},'Five real visual families required')
         ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',reduced_motion='no-preference')
         page=ctx.new_page()
         page.on('pageerror',lambda e:result['errors'].append(str(e)))
+        page.clock.install()
         page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
         page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
         page.evaluate("""async()=>{const {createNewGame}=await import('/src/engine.js');const s=createNewGame('QA Năm Pháp Trận',Date.now());s.settings.effects=true;s.settings.reducedMotion=false;localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s));}""")
         page.reload(wait_until='domcontentloaded',timeout=90000)
         page.wait_for_function("document.querySelector('#realm-title')?.textContent.trim()==='QA Năm Pháp Trận'",timeout=90000)
+        page.clock.pause_at(page.evaluate('Date.now()')+1000)
+        cdp=ctx.new_cdp_session(page)
         result['checks']['fiveVfxCaptures']=[]
+        def phase():
+            return page.evaluate("""()=>{const f=document.querySelector('.replay-theater .p5-premium-field'),c=f?.querySelector('.r10-battle-canvas');return {ready:c?.dataset.ready||'',id:f?.dataset.visualArtifact||'',family:f?.dataset.visualFamily||'',seq:f?.dataset.timelineSeq||'',clock:performance.now()};}""")
         for family,case in reports.items():
-            # Freeze the real Canvas playhead near the start of the genuine cast using
-            # its existing presentation-speed property (zero would invoke the default 1x).
-            # Screenshot encoding may take seconds; step animation between screenshots,
-            # rather than allowing the event to expire while PNG encoding is running.
-            page.evaluate("""async(r)=>{const {showBattleReplay}=await import('/src/ui.js');showBattleReplay(r,true,false);document.querySelector('.replay-theater').style.setProperty('--battle-speed','.5','important');}""",case['report'])
-            field=page.locator('.replay-theater .p5-premium-field')
-            page.wait_for_function("document.querySelector('.replay-theater .r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
-            page.evaluate("""({id,family,seq})=>new Promise((resolve,reject)=>{
-                const theater=document.querySelector('.replay-theater'),f=theater.querySelector('.p5-premium-field'),start=performance.now();
-                function watch(){
-                    if(f.dataset.visualArtifact===id&&f.dataset.visualFamily===family&&f.dataset.timelineSeq===String(seq)){
-                        theater.style.setProperty('--battle-speed','.001','important');
-                        resolve(Number(getComputedStyle(theater).getPropertyValue('--battle-speed')));return;
-                    }
-                    if(performance.now()-start>30000){reject(Error('Active real cast not reached: '+family));return;}
-                    requestAnimationFrame(watch);
-                }
-                watch();
-            })""",{'id':case['id'],'family':family,'seq':case['event']['seq']})
-            frames=[];captures=[]
-            for i,step_ms in enumerate([100,200,200,200,200]):
-                # Let the actual renderer advance by this much, then slow it down
-                # again in a browser RAF callback before the screenshot is taken.
-                observed=page.evaluate("""ms=>new Promise(resolve=>{
-                    const theater=document.querySelector('.replay-theater'),f=theater.querySelector('.p5-premium-field'),start=performance.now();
-                    theater.style.setProperty('--battle-speed','1','important');
-                    function step(now){
-                        if(now-start<ms){requestAnimationFrame(step);return;}
-                        theater.style.setProperty('--battle-speed','.001','important');
-                        requestAnimationFrame(()=>resolve({id:f.dataset.visualArtifact,family:f.dataset.visualFamily,seq:f.dataset.timelineSeq,speed:Number(getComputedStyle(theater).getPropertyValue('--battle-speed'))}));
-                    }
-                    requestAnimationFrame(step);
-                })""",step_ms)
-                need(observed=={'id':case['id'],'family':family,'seq':str(case['event']['seq']),'speed':.001},'Cast phase moved or speed not applied: '+str(observed))
+            page.evaluate("""async(r)=>{const {showBattleReplay}=await import('/src/ui.js');showBattleReplay(r,true,false);document.querySelector('.replay-theater').style.setProperty('--battle-speed','1','important');}""",case['report'])
+            # Decode/network work continues normally. Advance RAF in small increments
+            # until the existing real receipt is first displayed.
+            expected={'id':case['id'],'family':family,'seq':str(case['event']['seq'])}
+            observed=None
+            for _ in range(600):
+                page.clock.run_for(32)
+                observed=phase()
+                if observed['ready']=='1' and all(observed[k]==v for k,v in expected.items()):break
+            need(observed and observed['ready']=='1' and all(observed[k]==v for k,v in expected.items()),'Real cast phase not reached: '+family+' '+str(observed))
+            frames=[];captures=[];sample_clock=[]
+            for i,step_ms in enumerate([120,190,220,220,170]):
+                page.clock.run_for(step_ms)
+                before=phase()
+                need(all(before[k]==v for k,v in expected.items()),'Unexpected event while stepping controlled clock: '+str(before))
+                # Chromium compositor screenshot, not a synthetic canvas drawing.
+                # Unlike screenshot automation's frame waits, CDP works while RAF is paused.
                 target=OUT/('vfx-'+family+'-%02d.png'%i)
-                page.screenshot(path=str(target),animations='allow')
-                need(field.get_attribute('data-visual-artifact')==case['id'] and field.get_attribute('data-timeline-seq')==str(case['event']['seq']),'Capture left real cast phase: '+family)
+                target.write_bytes(base64.b64decode(cdp.send('Page.captureScreenshot',{'format':'png','fromSurface':True,'captureBeyondViewport':False})['data']))
+                after=phase()
+                need(after==before,'Presentation clock or event advanced during capture: '+family)
+                sample_clock.append(before['clock'])
                 with Image.open(target) as im:frames.append(im.convert('RGB').resize((960,540)))
                 captures.append(target.name)
             need(len(frames)==5,'Five actual active-event frames required: '+family)
             need(len({im.tobytes() for im in frames})==5,'Repeated frozen image: '+family)
+            need(all(b>a for a,b in zip(sample_clock,sample_clock[1:])),'Controlled clock did not advance: '+family)
             frames[0].save(OUT/('vfx-'+family+'.gif'),save_all=True,append_images=frames[1:],duration=200,loop=0,optimize=True)
-            result['checks']['fiveVfxCaptures'].append({'family':family,'artifactId':case['id'],'name':case['name'],'receipt':case['event'],'signature':case['profile']['signature'],'sampleStepsMs':[100,200,200,200,200],'frames':captures})
-            page.locator('.replay-theater [data-replay-close]').click()
+            result['checks']['fiveVfxCaptures'].append({'family':family,'artifactId':case['id'],'name':case['name'],'receipt':case['event'],'signature':case['profile']['signature'],'sampleStepsMs':[120,190,220,220,170],'sampleClock':sample_clock,'frames':captures})
+            page.evaluate("document.querySelector('.replay-theater [data-replay-close]').click()")
+            page.clock.run_for(32)
+        cdp.detach()
         ctx.close()
         need(not result['errors'],'Runtime errors '+str(result['errors']))
         browser.close();result['status']='PASS'
