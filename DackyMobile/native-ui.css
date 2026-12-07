@@ -1016,3 +1016,6 @@ body.native-ui .combat-event-ledger summary{cursor:pointer;color:#f1d394}
 body.native-ui .combat-event-ledger ol{position:absolute;right:0;bottom:100%;width:min(530px,75vw);max-height:300px;overflow:auto;background:#132032f7;border:1px solid #bca36e;padding:10px 12px 10px 32px;color:#ffe9c1;box-shadow:0 8px 24px #0009;line-height:1.45}
 body.native-ui .combat-event-ledger li{margin:4px 0}
 @media(max-width:1050px){body.native-ui .battle-control-deck.combat-order-deck{grid-template-columns:minmax(170px,23%) minmax(0,1fr) minmax(100px,13%);gap:4px;padding:5px!important}body.native-ui .combat-artifact-card{grid-template-columns:32px minmax(0,1fr);min-height:64px}body.native-ui .combat-artifact-icon img{height:36px!important}}
+
+body.hud-hide-battleControls.native-ui .battle-control-deck.combat-order-deck{display:none!important}
+body.native-ui .combat-order-deck .combat-artifact-card:focus-visible{outline:2px solid #99dbff!important}

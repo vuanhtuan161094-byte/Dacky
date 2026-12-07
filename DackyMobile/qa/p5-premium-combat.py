@@ -112,12 +112,13 @@ try:
                 result['checks']['eventNumbers']=data
                 result['checks']['eventEffects']=fx
                 page.wait_for_function('Array.from(document.querySelectorAll(".p5-fx-core,.p6-valley-backdrop")).every(i=>i.complete&&i.naturalWidth>0)',timeout=15000)
-                # Replay animation only; re-time existing CSS effects to capture the actual event after decoding.
-                page.evaluate('''()=>{for(const e of document.querySelectorAll(".p5-fx,.p5-fx-core,.p5-fx-wave,.p5-fx-ring,.p5-fx-rays,.p5-combat-number")){for(const a of e.getAnimations()){a.currentTime=0;a.play()}}}''')
-                for i in range(9):
+                # The original animation now follows recorded event order, not forced simultaneous CSS.
+                page.wait_for_function('document.querySelector(".r10-battle-canvas")?.dataset.ready==="1"',timeout=30000)
+                duration=int(page.locator('.p5-premium-field').get_attribute('data-playback-ms') or '900')
+                for i in range(16):
                     f=screenshot(page,'replay-frame-%02d'%i)
                     frames.append(Image.open(f).convert('RGB').resize((960,540)))
-                    page.wait_for_timeout(120)
+                    page.wait_for_timeout(max(100,min(650,duration//16)))
             if index==0 and not found:screenshot(page,'replay-first-round')
         require(found,'No captured round with actual numeric damage and effects')
         if frames:

@@ -107,8 +107,10 @@ function paintArc(ctx,from,to,color,t,kind,W,H,family='boost'){
 
 function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
- const frame=fullModel.effects?battleTimelineFrame(fullModel.timeline||[],elapsed*speed):null;
- const events=frame?[frame.event]:[],feedback=battleFeedback(events),model={...fullModel,...feedback,motion:battleMotion(events),events,active:!!frame};
+ const frame=fullModel.effects?battleTimelineFrame(fullModel.timeline||[],elapsed):null;
+ // Native HP receipts are followed by casualty receipts; don't animate a second imaginary strike.
+ const casualtyOnly=frame?.event.type==='strikeLoss'&&fullModel.events.some(e=>e.type==='hpDamage'||e.type==='pursuit');
+ const events=frame&&!casualtyOnly?[frame.event]:[],feedback=battleFeedback(events),model={...fullModel,...feedback,motion:battleMotion(events),events,active:!!frame&&!casualtyOnly};
  const field=canvas.closest('.p5-premium-field'),step=String(frame?.index??-1);
  if(field&&field.dataset.timelineStep!==step){
   field.dataset.timelineStep=step;field.dataset.timelineSeq=frame?String(frame.event.seq??frame.index+1):'';
@@ -127,7 +129,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  if(!scene.value)scene.value=layout(model,rect.width,rect.height);
  const {scale,W,H,units,labels}=scene.value;
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
- const t=frame?frame.elapsed/frame.duration*1850:elapsed*speed,active=model.effects&&model.active;
+ const t=frame?frame.elapsed/frame.duration*1850:elapsed,active=model.effects&&model.active;
  const motion=model.motion||{};
  const colors=model.colors||['#80d6ff','#f58c7b'];
  const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
@@ -182,14 +184,16 @@ export function battleCanvasMarkup(model,assetUrl){
   const frames=model.sides.flat().flatMap(s=>[s.idle,s.run,s.attack,s.hit]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
   Promise.all(unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))])).then(entries=>{
    if(!canvas.isConnected)return;
-   const images=new Map(entries),scene={value:null},start=performance.now();let previous=-1000,lastW=0,lastH=0;
+   const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=performance.now(),playhead=0;
    function tick(now){
     if(!canvas.isConnected)return;
     const w=canvas.clientWidth,h=canvas.clientHeight,resized=w!==lastW||h!==lastH;
+    const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
+    playhead+=Math.max(0,now-lastTick)*speed;lastTick=now;
     if(resized){scene.value=null;lastW=w;lastH=h;}
     if(!w||!h){requestAnimationFrame(tick);return;}
     if(resized||canvas.dataset.ready!=='1'||(model.effects&&now-previous>=(model.active?32:100))){
-     previous=now;const drawn=paint(canvas,ctx,model,images,scene,model.effects?now-start:0);
+     previous=now;const drawn=paint(canvas,ctx,model,images,scene,model.effects?playhead:0);
      if(w&&h){canvas.dataset.drawn=String(drawn);canvas.dataset.ready='1';}
     }
     requestAnimationFrame(tick);

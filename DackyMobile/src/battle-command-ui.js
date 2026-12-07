@@ -67,6 +67,8 @@ export function syncBattleDeck(root,draft){
  if(challenge){draft.selected=[];draft.mode='none';}
  const blocked=switching||challenge||deck.dataset.exhausted==='1';
  draft.selected=draft.selected.filter((id,i,a)=>by.get(id)?.dataset.eligible==='1'&&a.indexOf(id)===i).slice(0,2);
+ // A saved UI draft is not authoritative if the live snapshot changed.
+ while(draft.selected.reduce((n,id)=>n+Number(by.get(id).dataset.cost),0)>mp)draft.selected.pop();
  const selected=draft.mode==='manual'&&!blocked?draft.selected:[];
  const sum=selected.reduce((n,id)=>n+Number(by.get(id).dataset.cost),0);
  for(const b of cards(deck)){

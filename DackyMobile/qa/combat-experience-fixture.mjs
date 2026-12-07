@@ -1,0 +1,87 @@
+// QA only. Supply legal inventory/army preconditions, use actual Engine actions and real NPC catalog.
+// Select a comparable native encounter; never manufacture opponent troops or receipts.
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {migrateSave,doAction,advance,marchTroopCapacity,inspectManualBattle,heroCombatDetails} from '../src/engine.js';
+import {HEROES,ITEMS,TROOPS,WORLD_NODES,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
+import {d08Troop} from '../src/d08-runtime.js';
+import {d08Item} from '../src/d08-content-runtime.js';
+import {ARTIFACT_SLOTS} from '../src/source-v4.js';
+import {buildSourceIndex} from '../src/combat/source-rules.js';
+import {canEquip,artifactManaCost} from '../src/combat/army-artifacts.js';
+import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
+import {quoteBattleArtifacts} from '../src/battle-command-ui.js';
+import {battleTimeline,battlePlaybackMs} from '../src/battle-presentation.js';
+const original=JSON.parse(await readFile('qa/playtest/visual-product.json','utf8'));
+const now=original.lastTickAt+1000,idx=buildSourceIndex(MOBILE_SOURCE_DATABASE);
+let prep=migrateSave(original,now);
+const ids=prep.heroes.filter(h=>HEROES.find(d=>d.id===h.id)?.mobileSourceId).slice(0,2).map(h=>h.id);
+assert.equal(ids.length,2,'Two real source commanders required');
+for(const h of prep.heroes){
+ h.assigned=ids.includes(h.id);h.squadWeight=50;
+ if(h.assigned){
+  for(const slot of ARTIFACT_SLOTS){const item=h.equipment?.[slot];if(item){prep.items.push(item);h.equipment[slot]=null;}}
+  const c=heroCombatDetails(h,prep).commander;h.combatMana=c.maxMana;h.combatVitality=c.maxVitality;h.combatUpdatedAt=now;
+ }
+}
+prep=migrateSave(prep,now);
+const main=()=>prep.heroes.find(h=>h.id===ids[0]),profile=idx.heroes[String(HEROES.find(h=>h.id===ids[0]).mobileSourceId)];
+const c0=heroCombatDetails(main(),prep).commander;
+const candidates=ITEMS.filter(item=>{
+ const a=idx.artifacts[String(item.mobileSourceId)],cost=artifactManaCost(a,PRODUCT_POLICY);
+ return item.type==='pháp bảo'&&a?.status==='MAPPED'&&String(a.id)!=='8906'&&!d08Item(item.mobileSourceId)?.hold&&a.ops.length>0&&a.ops.every(o=>o.kind==='modifier')&&canEquip(a,profile,{level:main().level}).ok&&Number.isFinite(cost)&&cost>0&&cost<=c0.maxMana/2;
+}).sort((a,b)=>artifactManaCost(idx.artifacts[String(a.mobileSourceId)],PRODUCT_POLICY)-artifactManaCost(idx.artifacts[String(b.mobileSourceId)],PRODUCT_POLICY));
+assert.ok(candidates.length>=2,'No legal affordable two-artifact fixture');
+const items=candidates.slice(0,2);
+for(let i=0;i<items.length;i++){
+ prep.items.push(items[i].id);
+ prep=doAction(prep,{type:'equip',heroId:ids[0],itemId:items[i].id,slot:ARTIFACT_SLOTS[i]},now);
+}
+let commander=heroCombatDetails(main(),prep).commander;
+main().combatMana=commander.maxMana;main().combatVitality=commander.maxVitality;
+commander=heroCombatDetails(main(),prep).commander;
+const quotes=quoteBattleArtifacts(main(),commander),chosen=quotes.filter(q=>q.item&&q.eligible).slice(0,2);
+assert.equal(chosen.length,2);assert.ok(chosen.reduce((n,q)=>n+q.cost,0)<=commander.mana);
+const byTroop=new Map(TROOPS.map(t=>[t.id,t]));
+const metrics=stacks=>stacks.reduce((o,t)=>{
+ const d=byTroop.get(t.id),s=d08Troop(d?.mobileSourceId)?.stats;
+ o.count+=t.count;o.attack+=t.count*(s?.['Công']??d?.attack??0);o.hp+=t.count*(s?.['Máu']??d?.life??0);return o;
+},{count:0,attack:0,hp:0});
+const active=row=>row.squadStacks?.[0]||row.stacks;
+const cap=marchTroopCapacity(prep), attempts=[];
+let selected=null;
+const nodes=WORLD_NODES.filter(n=>!n.isBoss&&!prep.world.captures.includes(n.id)&&!['Danh thành','Thành trì NPC'].includes(n.kind)&&n.enemy?.formation?.length&&n.enemy.formation.every(t=>byTroop.has(t.unitId))).sort((a,b)=>new Set(b.enemy.formation.map(t=>t.commander)).size-new Set(a.enemy.formation.map(t=>t.commander)).size||a.chapter-b.chapter);
+for(const node of nodes.slice(0,100)){
+ try{
+  const all=node.enemy.formation,first=all[0].commander,rows=first&&all.every(t=>t.commander)?all.filter(t=>t.commander===first):all;
+  const sent=Object.fromEntries(rows.reduce((m,t)=>m.set(t.unitId,(m.get(t.unitId)||0)+t.count*2),new Map()));
+  const count=Object.values(sent).reduce((n,v)=>n+v,0);
+  if(count<40||count>cap)continue;
+  let s=structuredClone(prep);s.profile.name='QA Combat Điều Khiển';s.settings.effects=true;s.settings.reducedMotion=false;s.settings.autosave=true;
+  for(const [id,n] of Object.entries(sent))s.army[id]=Math.max(s.army[id]||0,n);
+  s=doAction(s,{type:'march',nodeId:node.id,troops:sent,combatMode:'squad'},now);
+  if(!s.queues.march)continue;
+  s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+  const snap=inspectManualBattle(s),initial=snap?.initialSides;
+  if(!initial||initial[0].squadStacks?.length!==2||initial[0].instanceId!==ids[0])continue;
+  const [own,enemy]=initial.map(x=>metrics(active(x))),ratios={attack:own.attack/enemy.attack,hp:own.hp/enemy.hp};
+  if(!Object.values(ratios).every(r=>Number.isFinite(r)&&r>=.67&&r<=1.5)||own.count<9||enemy.count<9)continue;
+  const inputQuote=quoteBattleArtifacts(main(),initial[0]),a=inputQuote.find(x=>x.id===chosen[0].id),b=inputQuote.find(x=>x.id===chosen[1].id);
+  if(!a?.eligible||!b?.eligible||a.cost+b.cost>initial[0].mana)continue;
+  let next=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:a.id,artifactId2:b.id},s.lastTickAt);
+  let one=inspectManualBattle(next)?.result?.rounds?.[0],casts=one?.events.filter(e=>e.type==='artifactCast'&&e.side===0)||[];
+  if(casts.length!==2||casts[0].artifactId!==a.id||casts[1].artifactId!==b.id||casts[0].manaCost!==a.cost||casts[1].manaCost!==b.cost)continue;
+  if(one.sides[0].instanceId!==ids[0]||one.sides[0].switchLocked||one.sides[0].squads?.find(x=>x.instanceId===ids[1])?.vitality===0)continue;
+  next=doAction(next,{type:'battleCommand',round:2,stance:'auto',switchTo:ids[1],artifactId:null,artifactId2:null},next.lastTickAt);
+  const two=inspectManualBattle(next)?.result?.rounds?.[1];
+  if(!two?.events.some(e=>e.type==='commanderSwitch'&&e.side===0&&e.instanceId===ids[1])||two.events.some(e=>e.type==='artifactCast'&&e.side===0)||two.sides[0].instanceId!==ids[1])continue;
+  next=doAction(next,{type:'battleCommand',round:3,stance:'auto',challenge:true,artifactId:null,artifactId2:null},next.lastTickAt);
+  const three=inspectManualBattle(next)?.result?.rounds?.[2];
+  if(!three?.events.some(e=>e.type==='commanderDuel'&&e.side===0))continue;
+  selected={node:node.id,name:node.name,battleId:s.queues.march.battleId,commanders:ids,own,enemy,ratios,squads:initial.map(x=>x.squadStacks?.length??1),mp:initial[0].mana,artifacts:[a,b].map(x=>({id:x.id,name:x.item.name,cost:x.cost})),round1:one.events.filter(e=>e.type==='artifactCast'&&e.side===0),round2:two.events.filter(e=>e.type==='commanderSwitch'&&e.side===0),round3:three.events.filter(e=>e.type==='commanderDuel'&&e.side===0),timeline: battleTimeline(one.events).map(x=>({seq:x.event.seq,type:x.event.type})),playbackMs:battlePlaybackMs(one.events)};
+  await writeFile('qa/playtest/combat-experience.json',JSON.stringify(s));break;
+ }catch(e){attempts.push({node:node.id,error:String(e.message||e)});}
+}
+await writeFile('qa/playtest/combat-experience-meta.json',JSON.stringify({selected,attempts,cap},null,2));
+assert.ok(selected,'No comparable real multi-squad battle with two casts, switch and duel; inspect attempts '+JSON.stringify(attempts.slice(0,15)));
+console.log('COMBAT EXPERIENCE REAL FIXTURE '+JSON.stringify(selected));
