@@ -1405,7 +1405,7 @@ export function updateClock(state, now = Date.now()) {
     el.textContent = remaining > 0 ? formatDuration(remaining) : 'đang hoàn tất…';
     const progress = el.closest('.queue-card')?.querySelector('[data-progress]');
     if (progress) {
-      const q = [state.queues.construction,...Object.values(state.queues.extraConstruction||{}),...allTrainingQueues(state),state.queues.research,state.queues.march].find(x=>x&&x.finishAt===finishAt);
+      const q = [state.queues.construction,...Object.values(state.queues.extraConstruction||{}),...allTrainingQueues(state),state.queues.research,...g03Orders(state)].find(x=>x&&x.finishAt===finishAt);
       if (q) progress.style.width = `${Math.max(0,Math.min(100,(1-Math.max(0,remaining)/(q.finishAt-q.startAt))*100))}%`;
     }
   });

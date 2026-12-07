@@ -1,3 +1,4 @@
+import {g03Orders,g03Ledger} from './g03-ledger.js';
 import {renderMap02Chunk} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
@@ -569,25 +570,26 @@ window.addEventListener('beforeunload',()=>{
   try { localStorage.setItem(FALLBACK_KEY,JSON.stringify(game)); } catch { /* IndexedDB checkpoint continues asynchronously. */ }
   saveGame(game).catch(()=>{});
 });
+const queueStamp=s=>JSON.stringify([s.queues,g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
 document.addEventListener('visibilitychange',()=>{
   if (document.visibilityState!=='visible'||!game) return;
-  const oldQueues=JSON.stringify(game.queues);
+  const oldQueues=queueStamp(game);
   const result=advance(game,Date.now()); game=result.state;
   renderCurrent();
-  if (JSON.stringify(game.queues)!==oldQueues||result.elapsedSeconds>0) { dirty=true; persist(true).catch(()=>{}); }
+  if (queueStamp(game)!==oldQueues||result.elapsedSeconds>0) { dirty=true; persist(true).catch(()=>{}); }
   if (result.offlineCapped) showToast('Tiến trình offline đã tính tối đa 8 giờ.');
 });
 
 let lastHud=0, lastSave=0,lastForeground=Date.now();
 setInterval(()=>{
   if (!game) return;
-  const before=JSON.stringify(game.queues),oldTreatment=JSON.stringify(game.d08Runtime?.treatment),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
+  const before=queueStamp(game),oldTreatment=JSON.stringify(game.d08Runtime?.treatment),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
   const oldThreat=game.world?.territoryThreat?.nodeId,oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;
   const result=advance(game,now); game=result.state;
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
   if(periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events')){renderCurrent();dirty=true;persist(true).catch(()=>{});}
   if(document.visibilityState==='visible'&&seconds>0&&seconds<=5){const prior=game.gameplay.r4.onlineSeconds;addForegroundTime(game,seconds);dirty=true;if(activeView==='events'&&uiState.eventTab==='honors'&&Math.floor(prior/60)!==Math.floor(game.gameplay.r4.onlineSeconds/60))renderCurrent();}
-  const queueChanged=JSON.stringify(game.queues)!==before;
+  const queueChanged=queueStamp(game)!==before;
   const treatmentChanged=JSON.stringify(game.d08Runtime?.treatment)!==oldTreatment;
   if(treatmentChanged&&!queueChanged){dirty=true;if(activeView==='army')renderCurrent();persist(true).catch(()=>{});}
   updateClock(game,Date.now());
