@@ -1357,3 +1357,29 @@ body.native-ui .p01-living-city .city-building:is(:hover,:focus-visible,[aria-pr
 }
 body.native-ui .p01-living-city .city-building[data-building-state="built"] .city-building-info small{display:none}
 body.native-ui .p01-living-city .city-building:is(:hover,:focus-visible,[aria-pressed="true"]) .city-building-info small{display:block}
+
+
+/* P01 exact-head visual correction: CI49 level-30 city showed luminous
+   blueprint outlines masking the real roofs. Keep the existing five-tier
+   architectural annex composition and level badges, not the wireframe.
+   Never alter the saved plot or upgrade level. */
+body.native-ui .p01-living-city.art09-city .city-building-art>img.p6-building-upgrade{
+  display:none!important;
+}
+body.native-ui .p01-living-city .p7-architecture-scene>.p7-arch-ornament{
+  display:none!important;
+}
+body.native-ui .p01-living-city.art09-city .city-building[data-art-tier="4"] .city-building-level{
+  background:#503e27!important;border-color:#e0b36b!important;color:#fff0c9!important;
+  box-shadow:none!important;
+}
+/* Show a plot footprint only when the player is inspecting that plot.
+   The old always-on translucent trapezoid grid hid the painted valley. */
+body.native-ui .p01-living-city.art09-city.art06-outer .city-extra-plot[data-unlocked="true"][data-building-state="foundation"]::before{
+  opacity:0;
+}
+body.native-ui .p01-living-city.art09-city.art06-outer .city-extra-plot[data-unlocked="true"][data-building-state="foundation"]:is(:hover,:focus-visible,[aria-pressed="true"])::before{
+  opacity:1;
+  background:#b8b87c28;
+  border-color:#d5b675;
+}
