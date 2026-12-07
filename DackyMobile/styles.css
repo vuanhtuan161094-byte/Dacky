@@ -3149,3 +3149,17 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
  .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide>div>span{display:block;font-size:11px;line-height:1.4;white-space:normal;overflow-wrap:break-word}
  .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide>.button{width:100%;min-height:34px;white-space:normal;transition:none;animation:none}
 }
+
+/* G00 handoff: compact post-introduction guide retains a readable action.
+   No change to the approved city scenery, portrait or combat art. */
+@media(min-width:901px) and (min-height:541px){
+ .art09-city .art07-commands[data-g00-active="0"]:not(.art07-expanded) .art01-guide{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:start}
+ .art09-city .art07-commands[data-g00-active="0"]:not(.art07-expanded) .art01-guide b{overflow-wrap:break-word;line-height:1.3}
+ .art09-city .art07-commands[data-g00-active="0"]:not(.art07-expanded) .art01-guide>.button{width:100%;min-height:29px;white-space:normal;overflow-wrap:break-word}
+}
+.g01-reward-route{margin-block:10px}
+.g01-reward-route .panel-body{display:grid;gap:7px}
+.g01-reward-route .setting-row{justify-content:flex-start;gap:10px}
+.g01-reward-route .setting-row>div{min-width:0}
+.g01-reward-route .setting-row small{display:block}
+.g01-reward-route .setting-row img{width:52px;height:52px;object-fit:contain;flex:none}
