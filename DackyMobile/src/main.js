@@ -11,8 +11,8 @@ import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territor
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, FALLBACK_KEY, importSaveFile, loadGame, saveGame } from './store.js';
-import { initNativePreview, nativePreview } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { initNativePreview, nativePreview, organizeNativeCity } from './native-runtime.js';
+import { CITY_OUTER_IDS, NAV, cityManagementContent, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -426,6 +426,17 @@ document.body.addEventListener('click', async event => {
     default: showToast('Mệnh lệnh chưa được nối vào hệ thống.', 'warning');
   }
 });
+
+document.addEventListener('toggle', event => {
+  const drawer = event.target;
+  if (!game || !drawer.matches('.city-management-drawer') || !drawer.isConnected) return;
+  uiState.cityManagementOpen = drawer.open;
+  const content = drawer.querySelector('.city-drawer-content');
+  if (drawer.open && !content.childElementCount) {
+    content.innerHTML = cityManagementContent(game, Date.now());
+    if (nativePreview) organizeNativeCity(drawer);
+  }
+}, true);
 
 let cityDrag=null,cityDragSuppress=false;
 document.body.addEventListener('pointerdown',event=>{

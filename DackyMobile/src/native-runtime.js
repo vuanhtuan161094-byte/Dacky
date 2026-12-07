@@ -360,7 +360,7 @@ export function nativeRecruitFilter(hero,status,ownedIds,todayIds) {
 }
 
 let nativeCityTab='guide';
-function organizeNativeCity(scene) {
+export function organizeNativeCity(scene) {
   const content=scene.querySelector('.city-drawer-content');
   if(content&&!content.querySelector('.native-city-tabs')){
     // Keep original panels, forms, buttons, and IDs; only reorganize their presentation.

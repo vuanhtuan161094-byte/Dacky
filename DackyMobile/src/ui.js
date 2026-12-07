@@ -350,11 +350,19 @@ function p2BuildingPanel(b,level,state,now){
  return '<section class="p2-building-panel" data-building-function="'+esc(b.id)+'"><div class="p2-building-kicker">CHỨC NĂNG CÔNG TRÌNH</div><p>'+esc(P2_BUILDING_ROLES[b.id]||b.name)+'</p>'+p7BuildingPreview(b,lv)+'<table><thead><tr><th>Chỉ số</th><th>Cấp '+lv+'</th><th>'+(canAdvance?'Cấp '+(lv+1):'Tối đa')+'</th></tr></thead><tbody>'+rows+'</tbody></table><small>Chỉ số cơ sở D08; tổng sản lượng còn phụ thuộc lao động, dân tâm, khoa kỹ và hiệu ứng.</small>'+p4BuildingLive(state,b.id,lv,now)+'</section>';
 }
 
+function cityProductionRows(state) {
+  const prod=productionPerHour(state);
+  return Object.entries(RESOURCE_INFO).map(([key,r])=>`<div class="city-production"><span class="resource-glyph">${r.glyph}</span><span>${r.name}</span><b>+${fmt(prod[key])}/giờ</b></div>`).join('');
+}
+
+export function cityManagementContent(state, now) {
+  return `${tutorialPanel(state)}${satelliteManagementPanel(state)}${governancePanel(state,now)}${queuePanel(state,now)}${renderGameplayExpansion(state,'city',{})}<div class="production-list">${cityProductionRows(state)}</div>`;
+}
+
 function cityScreen(state, now, uiState={}) {
-  const active=activeQuest(state),prod=productionPerHour(state),capacity=storageCapacity(state);
+  const capacity=storageCapacity(state);
   const constructionRows=allConstructionQueues(state),constructionCount=constructionRows.filter(({queue})=>!queue.cityId).length,constructionCap=constructionQueueCapacity(state,now),constructionFull=constructionCount>=constructionCap;
   const cityZone=uiState.cityZone==='outer'?'outer':'inner';
-  const inZone=b=>CITY_OUTER_IDS.includes(b.id)===(cityZone==='outer');
   const selectedPlot=uiState.cityPlotId;
   const markers=BUILDINGS.filter(b=>cityZone==='inner'&&['citadel','wall'].includes(b.id)).map((b,i)=>{
     const level=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);
@@ -374,17 +382,14 @@ function cityScreen(state, now, uiState={}) {
     const title=b?b.name+' · cấp '+lv:unlocked?'Đất trống':'Đất chưa mở';
     return `<button class="city-building building-card city-extra-plot" data-action="cityPlotSelect" data-plot="${id}" ${p?.primary?`data-building="${esc(p.buildingId)}"`:''} data-occupied="${!!p}" data-type="${esc(kind||'')}" data-building-state="${pending?'building':lv?'built':'foundation'}" data-unlocked="${unlocked}" data-art-tier="${buildingArtTier(lv)}" aria-pressed="${selectedPlot===id}" style="--bx:${x/14.4}%;--by:${y/7.6}%;--depth:${Math.round(y)};--lot-w:${w/14.4}%;--lot-h:${h/7.6}%" title="${esc(title)}" aria-label="${esc(title)}">${b?`<span class="city-building-art"><img src="${esc(assetUrl('./assets/art09-buildings/'+b.id+'.webp'))}" alt="" loading="eager">${premiumBuildingLayer(b.id,lv)}</span>`:''}<span class="city-building-info"><b>${esc(title)}</b></span><span class="city-building-level">${lv|| (unlocked?'+':'·')}</span>${pending?`<span class="art09-build-timer" data-queue-time="${plotQueue.finishAt}">${formatDuration(Math.max(0,plotQueue.finishAt-now))}</span>`:''}</button>`;
   }).join('');
-  const resources=Object.entries(RESOURCE_INFO).map(([key,r])=>`<div class="city-production"><span class="resource-glyph">${r.glyph}</span><span>${r.name}</span><b>+${fmt(prod[key])}/giờ</b></div>`).join('');
-  const queue=state.queues.construction?`${BUILDINGS.find(b=>b.id===state.queues.construction.buildingId)?.name||'Công trình'} đang tu sửa · ${formatDuration(Math.max(0,state.queues.construction.finishAt-now))}`:'Thợ xây đang nghỉ';
-  const chapter=active?`<div class="city-quest"><span>CHÍNH TUYẾN · HỒI ${active.chapter}</span><b>${esc(active.title)}</b><small>${fmt(questProgress(state,active))}/${fmt(active.goal)} · thưởng ${costText(active.reward)}</small>${button('view-quests','Mở sổ lệnh',false,'button small')}</div>`:'<div class="city-quest"><span>THIÊN HẠ THÁI BÌNH</span><b>Chọn một công trình để phát triển cơ đồ.</b></div>';
-  const overview=`<div class="city-game-hud"><span>軍 ${fmt(armyPower(state))} lực chiến · ${fmt(armyCount(state))} quân</span><span>民心 ${Math.round(state.morale)}%</span><span>民 ${fmt(Math.floor(state.population))} dân</span><span>倉 Kho ${fmt(capacity)}</span></div>`;
+  const resources=cityZone==='outer' ? cityProductionRows(state) : '';
 
   const guide=newPlayerGuide(state);
   const construction=constructionRows[0]?.queue;
   const queueLabel=construction?(BUILDINGS.find(b=>b.id===construction.buildingId)?.name||state.cities?.find(c=>c.id===construction.cityId)?.name||'Thành phụ'):'Thợ xây rảnh';
   const guideHud='<div class="art01-guide" data-g00-progress="'+guide.progress+'"><div><small>'+esc(guide.complete?'CHÍNH TUYẾN':'TÂN THỦ · D07 '+guide.progress+'/'+guide.total)+'</small><b>'+esc(guide.title)+'</b><span>'+esc(guide.description)+'</span>'+ (g00GuideDetail(guide)?'<span title="'+esc(g00GuideDetail(guide))+'">'+esc(g00GuideDetail(guide))+'</span>':'')+'</div>'+g00GuideButton(guide)+'</div>';
   const queueHud=`<div class="art01-queue"><span class="art01-queue-icon" aria-hidden="true">⚒</span><div><small>XÂY DỰNG</small><b>${esc(queueLabel)}</b>${construction?`<span data-queue-time="${construction.finishAt}">${esc(formatDuration(Math.max(0,construction.finishAt-now)))}</span>`:'<span>Có thể xây hoặc nâng cấp</span>'}</div>${construction?.plotId?button('cityPlotSelect','Xem',false,'button small',`data-plot="${esc(construction.plotId)}"`):construction?.buildingId?button('cityLocate','Xem',false,'button small',`data-building="${esc(construction.buildingId)}"`):''}</div>`;
-  const directory=Object.entries(BUILDINGS.reduce((groups,b)=>{(groups[b.zone||'Khác']??=[]).push(b);return groups;},{})).map(([zone,rows])=>`<section><h4>${esc(zone)}</h4><div class="art01-directory-grid">${rows.map(b=>{const lv=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);return `<button data-action="cityLocate" data-building="${esc(b.id)}" class="art01-directory-item"><span>${esc(b.name)}</span><small>${lv?'Cấp '+lv:quote.locked?'Chưa mở':'Có thể xây'}</small></button>`;}).join('')}</div></section>`).join('');
+  const directory=!uiState.cityDirectoryOpen ? '' : Object.entries(BUILDINGS.reduce((groups,b)=>{(groups[b.zone||'Khác']??=[]).push(b);return groups;},{})).map(([zone,rows])=>`<section><h4>${esc(zone)}</h4><div class="art01-directory-grid">${rows.map(b=>{const lv=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);return `<button data-action="cityLocate" data-building="${esc(b.id)}" class="art01-directory-item"><span>${esc(b.name)}</span><small>${lv?'Cấp '+lv:quote.locked?'Chưa mở':'Có thể xây'}</small></button>`;}).join('')}</div></section>`).join('');
   const directoryPane=uiState.cityDirectoryOpen?`<aside class="art01-directory" role="region" aria-label="Danh sách công trình"><header><b>Công trình trong thành</b><button class="art01-close" data-action="cityDirectory" aria-label="Đóng danh sách">×</button></header><div class="art01-directory-body">${directory}</div></aside>`:'';
   const selected=BUILDINGS.find(b=>b.id===uiState.cityBuildingId);
   const q=selected?p3BuildingQuote(state,quoteBuilding(state,selected.id),now):null;
@@ -410,7 +415,7 @@ function cityScreen(state, now, uiState={}) {
     <header class="art07-toolbar">
       <div class="art07-identity"><small>${cityZone==='outer'?'NGOẠI THÀNH':'NỘI THÀNH'}</small><b>${esc(state.profile.name)}</b><span>Cấp ${fmt(state.levels.citadel||0)} · ${Object.keys(allPlots).filter(id=>cityPlotZone(id)===cityZone&&cityPlotRecord(state,id)).length}/${cityZone==='outer'?outerLandCapacity(state):28} đất đã xây</span></div>
       <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" aria-pressed="${cityZone==='inner'}">Nội thành</button><button data-action="cityZone" data-zone="outer" aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>
-      <details class="city-management-drawer" ${uiState.cityManagementOpen?'open':''}><summary>Quản thành</summary><div class="city-drawer-content">${tutorialPanel(state)}${satelliteManagementPanel(state)}${governancePanel(state,now)}${queuePanel(state,now)}${renderGameplayExpansion(state,'city',{})}<div class="production-list">${resources}</div></div></details>
+      <details class="city-management-drawer" ${uiState.cityManagementOpen?'open':''}><summary>Quản thành</summary><div class="city-drawer-content">${uiState.cityManagementOpen ? cityManagementContent(state, now) : ''}</div></details>
     </header>
     <div class="art07-body">
       <div class="art07-map">
