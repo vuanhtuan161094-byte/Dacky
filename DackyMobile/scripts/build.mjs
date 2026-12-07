@@ -80,7 +80,7 @@ const dataUrlFile=async file=>{
   return dataUrlCache.get(key);
 };
 const dataUrl=name=>dataUrlFile(path.join(root,'assets',name));
-const inlineImages = await Promise.all(['art01-city-ground.svg','art01-outer-ground.svg','crest.svg','city-panorama.jpg','heroes-atlas.svg','portraits/jiang-zia.webp','portraits/na-tra.webp','buildings/tuvithanh.webp','mobile-source/assets/map-ng/thanh/map008.webp','mobile-source/assets/map-ng/thanh/map00401.webp'].map(async name=>[name,await dataUrl(name)]));
+const inlineImages = await Promise.all(['crest.svg','city-panorama.jpg','heroes-atlas.svg','portraits/jiang-zia.webp','portraits/na-tra.webp','buildings/tuvithanh.webp','mobile-source/assets/map-ng/thanh/map008.webp','mobile-source/assets/map-ng/thanh/map00401.webp'].map(async name=>[name,await dataUrl(name)]));
 const imageUrls = Object.fromEntries(inlineImages);
 // Resolve CSS asset URLs only after the full source map is available.
 for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${name}`,url);
@@ -106,7 +106,8 @@ sourceAssetUrls.set('./assets/r3/hog-open-field.webp',await dataUrl('r3/hog-open
 for(const family of ['camp','commander','infantry','archer','cavalry','siege','elephant']){const name='dacky-b14-'+family+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 if(process.env.DACKY_SOURCE_V3_INTERNAL==='1'){const m=JSON.parse(await readFile(path.join(root,'assets/v4-internal/manifest.json'),'utf8'));for(const a of m.assets)sourceAssetUrls.set('./'+a.path,await dataUrl(a.path.replace(/^assets\//,'')));}
 const art09=JSON.parse(await readFile(path.join(root,'assets/art09-buildings/manifest.json'),'utf8'));
-for(const id of Object.keys(art09)){const name='art09-buildings/'+id+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
+const cityArtReplacements=new Set(['foundryfield','storehouse','grove','caravan','granary','farm','lumber','quarry','mine','manor','watch','workshop','stable']);
+for(const id of Object.keys(art09)){if(cityArtReplacements.has(id))continue;const name='art09-buildings/'+id+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
   const inline=await dataUrlFile(path.join(root,asset.path));
   sourceAssetUrls.set(`./${asset.path}`,inline);

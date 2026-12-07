@@ -360,11 +360,17 @@ function p2BuildingPanel(b,level,state,now){
  return '<section class="p2-building-panel" data-building-function="'+esc(b.id)+'"><div class="p2-building-kicker">CHỨC NĂNG CÔNG TRÌNH</div><p>'+esc(P2_BUILDING_ROLES[b.id]||b.name)+'</p>'+p7BuildingPreview(b,lv)+'<table><thead><tr><th>Chỉ số</th><th>Cấp '+lv+'</th><th>'+(canAdvance?'Cấp '+(lv+1):'Tối đa')+'</th></tr></thead><tbody>'+rows+'</tbody></table><small>Chỉ số cơ sở D08; tổng sản lượng còn phụ thuộc lao động, dân tâm, khoa kỹ và hiệu ứng.</small>'+p4BuildingLive(state,b.id,lv,now)+'</section>';
 }
 
-const CITY_ART_REPLACEMENTS = new Set(['foundryfield','storehouse','grove','caravan','granary']);
+const CITY_ART_REPLACEMENTS = new Set(['foundryfield','storehouse','grove','caravan','granary','farm','lumber','quarry','mine','manor','watch','workshop','stable']);
 export function cityBuildingArtPath(id) {
   return CITY_ART_REPLACEMENTS.has(id)
-    ? './assets/city-refinement/' + id + '.svg'
+    ? './assets/city-refinement/' + id + '.webp'
     : './assets/art09-buildings/' + id + '.webp';
+}
+
+export function cityTerrainArtPath(zone) {
+  return zone === 'outer'
+    ? './assets/city-refinement/outer-city-ground.webp'
+    : './assets/city-refinement/inner-city-ground.webp';
 }
 
 function cityProductionRows(state) {
@@ -442,7 +448,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
     </header>
     <div class="art07-body">
       <div class="art07-map">
-        <div class="city-landscape art01-camera ${uiState.cityOverview?'art01-overview':''}" aria-label="Bản đồ thành trì, kéo để di chuyển"><div class="art01-world"><img class="art01-terrain" src="${esc(assetUrl(cityZone==='outer'?'./assets/art01-outer-ground.svg':'./assets/art01-city-ground.svg'))}" alt="" draggable="false"><div class="city-building-grid">${markers}${freeMarkers}</div></div></div>
+        <div class="city-landscape art01-camera ${uiState.cityOverview?'art01-overview':''}" aria-label="Bản đồ thành trì, kéo để di chuyển"><div class="art01-world"><img class="art01-terrain" src="${esc(assetUrl(cityTerrainArtPath(cityZone)))}" alt="" draggable="false"><div class="city-building-grid">${markers}${freeMarkers}</div></div></div>
         <div class="art01-camera-tools"><button data-action="cityZoom" class="button small">${uiState.cityOverview?'Phóng to':'Toàn cảnh'}</button><button data-action="cityCenter" class="button small">Trung tâm</button><button data-action="cityDirectory" class="button small">Công trình</button></div>
         ${cityZone==='outer'?`<div class="art06-production">${resources}</div>`:''}
       </div>

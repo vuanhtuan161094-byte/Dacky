@@ -1118,6 +1118,29 @@ body.native-ui .hero-static-final-full{background:radial-gradient(ellipse at 50%
 body.native-ui .r3-inventory .r3-bag-list{box-shadow:inset 0 0 18px #0c172755}
 @media(prefers-reduced-motion:reduce){body.native-ui .combat-order-deck [data-action="battleCommand"]:hover{filter:none}}
 
+/* Combat damage is vermilion, recovery is jade. Tint the source glyph as well
+   as its rings so the effect color remains clear in both native and replay UI. */
+body.native-ui .p5-premium-field .p5-fx:is([data-effect-kind="normal"],[data-effect-kind="critical"]){--p5-tint:#f04438!important}
+body.native-ui .p5-premium-field .p5-fx:is([data-effect-kind="normal"],[data-effect-kind="critical"]) .p5-fx-core{
+ filter:invert(19%) sepia(96%) saturate(5968%) hue-rotate(356deg) brightness(104%) contrast(112%) drop-shadow(0 0 14px #ff443b)!important
+}
+body.native-ui .p5-premium-field .p5-fx[data-effect-recovery="1"]{--p5-tint:#57e58b!important}
+body.native-ui .p5-premium-field .p5-fx[data-effect-recovery="1"] .p5-fx-core{
+ filter:invert(69%) sepia(60%) saturate(582%) hue-rotate(90deg) brightness(102%) contrast(104%) drop-shadow(0 0 14px #49e98c)!important
+}
+body.native-ui .p5-premium-field .p5-fx:is([data-effect-kind="normal"],[data-effect-kind="critical"]) .p5-fx-wave{
+ border-color:#ff453b;box-shadow:0 0 25px #f04438dd,inset 0 0 16px #f0443855
+}
+body.native-ui .p5-premium-field .p5-fx[data-effect-recovery="1"] .p5-fx-wave{
+ border-color:#57e58b;box-shadow:0 0 24px #3ee885c9,inset 0 0 16px #3ee88549
+}
+body.native-ui .p5-combat-number:is([data-number-kind="hp"],[data-number-kind="loss"],[data-number-kind="hero-hp"]) strong{
+ color:#ff6255!important;-webkit-text-stroke:.6px #5d161c;text-shadow:0 0 11px #f04438a8,0 2px #3e1218!important
+}
+body.native-ui .p5-combat-number[data-number-kind="heal"] strong{
+ color:#75f2a4!important;-webkit-text-stroke:.5px #123d2c;text-shadow:0 0 11px #3ee885a8,0 2px #0c3528!important
+}
+
 /* Pointer closure: the march banner participates in layout, not an overflowing
    fixed-height deck; army search and result count occupy separate grid rows. */
 body.native-ui.hud-ready:not(.battle-mode) #scene[data-native-view="pve"]{display:flex;flex-direction:column;min-height:0;overflow:hidden}

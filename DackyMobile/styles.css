@@ -3256,3 +3256,46 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
   .art07-city .art07-expanded .art01-building-detail p { font-size: 14px; line-height: 1.45; }
   .art07-city .art07-expanded .art01-upgrade { min-height: 38px; font-size: 14px; }
 }
+/* The building inspector opens toward the map with enough width for its art,
+   readable costs and full-size function panel. */
+@media (min-width: 1024px) {
+  .art07-city .art07-expanded { width: min(760px, 56vw); max-height: calc(100% - 24px); }
+  .art07-city .art07-expanded .art07-command-head { min-height: 46px; font-size: 20px; }
+  .art07-city .art07-expanded .art07-command-head .button { min-height: 42px; padding: 8px 14px; font-size: 16px; }
+  .art07-city .art07-expanded .art01-inspector { grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 17px; }
+  .art07-city .art07-expanded .art01-inspector > img { width: 112px; height: 112px; }
+  .art07-city .art07-expanded .art01-inspector small { font-size: 15px; }
+  .art07-city .art07-expanded .art01-inspector h3 { margin: 4px 34px 10px 0; font-size: 26px; }
+  .art07-city .art07-expanded .art01-building-detail p,
+  .art07-city .art07-expanded .art07-reason { font-size: 17px; line-height: 1.55; }
+  .art07-city .art07-expanded .art01-upgrade { min-height: 50px; font-size: 18px; }
+  .art07-city .art07-expanded .city-upgrade-budget { font-size: 16px; }
+  .art07-city .art07-expanded .city-upgrade-budget th,
+  .art07-city .art07-expanded .city-upgrade-budget td { padding: 6px 5px; }
+  .art07-city .art07-expanded .p2-building-panel { font-size: 15px; }
+}
+@media (min-width: 681px) and (max-width: 1023px) {
+  .art07-city .art07-expanded { width: min(86vw, 680px); max-height: calc(100% - 18px); }
+  .art07-city .art07-expanded .art07-command-head { font-size: 18px; }
+  .art07-city .art07-expanded .art01-inspector h3 { font-size: 23px; }
+  .art07-city .art07-expanded .art01-building-detail p { font-size: 16px; line-height: 1.5; }
+}
+@media (max-width: 680px) {
+  .art07-city .art07-expanded { width: calc(100% - 12px); max-height: 70%; }
+  .art07-city .art07-expanded .art07-command-head { font-size: 16px; }
+  .art07-city .art07-expanded .art01-inspector { grid-template-columns: 50px minmax(0, 1fr); min-width: 0; width: 100%; }
+  .art07-city .art07-expanded .art01-building-detail,
+  .art07-city .art07-expanded .p2-building-panel { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+  .art07-city .art07-expanded .p7-building-preview,
+  .art07-city .art07-expanded .p7-building-comparison { width: 100%; min-width: 0; box-sizing: border-box; }
+  .art07-city .art07-expanded .p7-building-comparison { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .art07-city .art07-expanded .p7-architecture-card,
+  .art07-city .art07-expanded .p7-architecture-scene { min-width: 0; width: 100%; box-sizing: border-box; }
+  .art07-city .art07-expanded .city-upgrade-budget { width: 100%; table-layout: fixed; font-size: 11px; }
+  .art07-city .art07-expanded .city-upgrade-budget th,
+  .art07-city .art07-expanded .city-upgrade-budget td { padding: 4px 2px; overflow-wrap: anywhere; }
+  .art07-city .art07-expanded .city-upgrade-budget th:first-child,
+  .art07-city .art07-expanded .city-upgrade-budget td:first-child { width: 32%; text-align: left; }
+  .art07-city .art07-expanded .art01-inspector h3 { font-size: 19px; }
+  .art07-city .art07-expanded .art01-building-detail p { font-size: 15px; line-height: 1.5; }
+}
