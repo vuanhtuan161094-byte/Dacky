@@ -144,6 +144,39 @@ try:
             capture(page,'06-four-equipped-'+str(mana)+'mp')
             result['checks']['fourSlotControls'].append({'initialMp':mana,'selection':json.loads(deck.get_attribute('data-selection')),'projectedMp':deck.get_attribute('data-projected-mp'),'thirdBlocked':card('5001').is_disabled()})
             ctx.close()
+        # Capture all five choreography families while the corresponding real artifact event is active.
+        # Half speed changes presentation time only and prevents the sampler missing the short event.
+        reports=json.loads(Path('qa/playtest/visual-family-reports.json').read_text())
+        need(set(reports)=={'seal','recovery','guard','strike','boost'},'Five real visual families required')
+        ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',reduced_motion='no-preference')
+        page=ctx.new_page()
+        page.on('pageerror',lambda e:result['errors'].append(str(e)))
+        page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+        page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+        page.evaluate("""async()=>{const {createNewGame}=await import('/src/engine.js');const s=createNewGame('QA Năm Pháp Trận',Date.now());s.settings.effects=true;s.settings.reducedMotion=false;localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s));}""")
+        page.reload(wait_until='domcontentloaded',timeout=90000)
+        page.wait_for_function("document.querySelector('#realm-title')?.textContent.trim()==='QA Năm Pháp Trận'",timeout=90000)
+        result['checks']['fiveVfxCaptures']=[]
+        for family,case in reports.items():
+            page.evaluate("""async(r)=>{const {showBattleReplay}=await import('/src/ui.js');showBattleReplay(r,true,false);document.querySelector('.replay-theater').style.setProperty('--battle-speed','.5');}""",case['report'])
+            field=page.locator('.replay-theater .p5-premium-field')
+            page.wait_for_function("document.querySelector('.replay-theater .r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
+            page.wait_for_function("""({id,family})=>{const d=document.querySelector('.replay-theater .p5-premium-field')?.dataset;return d?.visualArtifact===id&&d?.visualFamily===family;}""",arg={'id':case['id'],'family':family},timeout=30000)
+            frames=[];captures=[]
+            for i in range(6):
+                page.wait_for_timeout(150)
+                if field.get_attribute('data-visual-artifact')!=case['id']:break
+                target=OUT/('vfx-'+family+'-%02d.png'%i)
+                page.screenshot(path=str(target),animations='allow')
+                if field.get_attribute('data-visual-artifact')!=case['id']:
+                    target.unlink(missing_ok=True);break
+                frames.append(Image.open(target).convert('RGB').resize((960,540)))
+                captures.append(target.name)
+            need(len(frames)>=3,'Not enough actual active-event frames: '+family)
+            frames[0].save(OUT/('vfx-'+family+'.gif'),save_all=True,append_images=frames[1:],duration=150,loop=0,optimize=True)
+            result['checks']['fiveVfxCaptures'].append({'family':family,'artifactId':case['id'],'name':case['name'],'receipt':case['event'],'signature':case['profile']['signature'],'captureSpeed':.5,'frames':captures})
+            page.locator('.replay-theater [data-replay-close]').click()
+        ctx.close()
         need(not result['errors'],'Runtime errors '+str(result['errors']))
         browser.close();result['status']='PASS'
 except Exception as e:

@@ -10,7 +10,7 @@ import {ARTIFACT_SLOTS} from '../src/source-v4.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
 import {canEquip,artifactManaCost} from '../src/combat/army-artifacts.js';
 import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
-import {quoteBattleArtifacts} from '../src/battle-command-ui.js';
+import {quoteBattleArtifacts,artifactVfxProfile} from '../src/battle-command-ui.js';
 import {battleTimeline,battlePlaybackMs} from '../src/battle-presentation.js';
 const original=JSON.parse(await readFile('qa/playtest/visual-product.json','utf8'));
 const now=original.lastTickAt+1000,idx=buildSourceIndex(MOBILE_SOURCE_DATABASE);
@@ -112,3 +112,37 @@ for(const mana of [700,300]){
  await writeFile('qa/playtest/combat-experience-four-'+mana+'.json',JSON.stringify(s));
  console.log('FOUR ARTIFACT ENGINE '+JSON.stringify({mana,ids:fourIds,events}));
 }
+
+
+// CI16 acceptance follow-up: real receipts for all five existing visual families.
+// IDs were exercised locally against the exact CI16 offline Engine, not fabricated events.
+const visualCases={seal:'5117',recovery:'5004',guard:'5010',strike:'5005',boost:'5007'},visualReports={};
+for(const [family,aid] of Object.entries(visualCases)){
+ const time=1796608365918;
+ let s=createNewGame('QA VFX '+family,time);
+ const h=s.heroes[0];h.level=40;h.highestLevel=40;h.combatMana=100000;
+ s.resources.food=100000;s.levels.granary=10;s.levels.manor=10;s.levels.altar=10;s.levels.citadel=10;
+ const second=HEROES.find(x=>x.id==='hero-02');
+ s.heroes.push({id:second.id,level:40,assigned:true,xp:0,equipment:{},skillLevel:1,affinity:0});
+ const item=ITEMS.find(x=>String(x.mobileSourceId)===aid&&x.type==='pháp bảo');
+ assert.ok(item,'Missing actual source artifact '+aid);
+ s.items.push(item.id);s=doAction(s,{type:'equip',heroId:h.id,itemId:item.id,slot:ARTIFACT_SLOTS[0]},time);
+ const c=heroCombatDetails(s.heroes[0],s).commander;
+ s.heroes[0].combatMana=c.maxMana;s.heroes[0].combatVitality=c.maxVitality;
+ const node=WORLD_NODES.find(x=>x.id==='node-013');
+ const sent=Object.fromEntries(node.enemy.formation.map(t=>[t.unitId,t.count*2]));
+ for(const [id,count] of Object.entries(sent))s.army[id]=count;
+ s.settings.autosave=false;s.settings.effects=true;s.settings.reducedMotion=false;
+ s=doAction(s,{type:'march',nodeId:node.id,troops:sent,combatMode:'squad'},time);
+ s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+ const initial=inspectManualBattle(s).initialSides,quote=quoteBattleArtifacts(s.heroes[0],initial[0]).find(x=>x.id===aid);
+ assert.ok(quote?.eligible&&quote.cost<=initial[0].mana,'Unavailable artifact '+aid);
+ const next=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:aid,artifactId2:null},s.lastTickAt);
+ const round=inspectManualBattle(next)?.result?.rounds?.[0];
+ const event=round?.events.find(e=>e.type==='artifactCast'&&e.side===0&&String(e.artifactId)===aid);
+ assert.ok(event&&event.manaCost===quote.cost,'Missing genuine cast receipt '+aid);
+ const profile=artifactVfxProfile(aid);assert.equal(profile.family,family);
+ visualReports[family]={id:aid,name:item.name,event,profile,report:{target:node.name,rounds:[round]}};
+}
+await writeFile('qa/playtest/visual-family-reports.json',JSON.stringify(visualReports));
+console.log('FIVE REAL VFX RECEIPTS '+JSON.stringify(Object.fromEntries(Object.entries(visualReports).map(([k,v])=>[k,{id:v.id,name:v.name,mp:v.event.manaCost,seq:v.event.seq}]))));
