@@ -639,3 +639,5 @@ if(globalThis.__DACKY_COMBAT_PREVIEW__&&new URLSearchParams(location.search).get
 }else initialize();
 
 document.addEventListener('change',event=>{if(event.target.id==='g03-origin'){uiState.g03Origin=event.target.value;renderCurrent();}});
+
+document.addEventListener('toggle',event=>{if(event.target.matches?.('[data-g03-panel]')&&event.target.isConnected)uiState.g03Open=event.target.open;},true);

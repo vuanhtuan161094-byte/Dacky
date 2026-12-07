@@ -1,3 +1,5 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {g03Cell} from '../src/g03-armies.js';
 import assert from 'node:assert/strict';
 import {createNewGame,advance,doAction,migrateSave,inspectManualBattle} from '../src/engine.js';
 import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Station} from '../src/g03-ledger.js';
@@ -26,6 +28,7 @@ assert.throws(()=>doAction(a,{type:'march',nodeId:targets[1].id,originCityId:nam
 a=doAction(a,{type:'march',nodeId:targets[1].id,originCityId:named.id,commanderIds:[HEROES[1].id],troops:{[unit]:1000},combatMode:'squad-auto'},at);
 assert.equal(g03Orders(a).length,2);assert.ok(a.resources.food<food);assert.ok(a.cities.find(c=>c.id===named.id).resources.food<local);assert.equal(a.army[unit],7000);assert.equal(a.cities.find(c=>c.id===named.id).army[unit],3000);
 const serialized=JSON.parse(JSON.stringify(a));assert.ok(!serialized.queues.march);assert.equal(Object.keys(serialized.d08Runtime.g03.active).length,2);
+await mkdir('qa/g03-evidence',{recursive:true});await writeFile('qa/g03-evidence/two-armies.json',JSON.stringify(serialized));
 a=migrateSave(serialized,at);assert.equal(g03Orders(a).length,2);
 const second=g03Orders(a).find(x=>x.armyId!==first.armyId);
 assert.throws(()=>doAction(a,{type:'march',nodeId:targets[1].id,commanderIds:[HEROES[0].id],troops:{[unit]:1}},at));
@@ -33,9 +36,18 @@ a=advance(a,Math.max(first.finishAt,second.finishAt)).state;
 assert.ok(a.reports.some(r=>r.combatBattleId===second.battleId&&r.rounds?.length),'native automatic battle');
 const manual=g03Ledger(a).active[first.armyId];assert.ok(manual?.arrivedAt);
 a=doAction(a,{type:'selectArmy',armyId:first.armyId},a.lastTickAt);assert.ok(inspectManualBattle(a));
-a=doAction(a,{type:'battleAuto',armyId:first.armyId,armyVersion:manual.version},a.lastTickAt);
+const supplyBefore=a.resources.food,supplyAt=a.lastTickAt;
+a=doAction(a,{type:'dispatchConvoy',supplyArmyId:first.armyId,armyVersion:manual.version,fromCity:'capital',kind:'resource',troopId:unit,count:10,amount:10},supplyAt);
+const convoy=Object.values(a.d08Runtime.convoys).find(x=>x.supplyArmyId===first.armyId);assert.ok(convoy&&convoy.cargo===10);assert.ok(Math.abs(supplyBefore-a.resources.food-convoy.food-10)<1e-6);
+a=advance(a,convoy.arriveAt).state;assert.equal(a.d08Runtime.convoys[convoy.id]?.delivered,10);assert.ok(g03Ledger(a).active[first.armyId].foodCarried>=10);console.log('G03_SUPPLY '+JSON.stringify({id:convoy.id,amount:10,rations:convoy.food,arrival:convoy.arriveAt,army:first.armyId}));
+a=doAction(a,{type:'battleAuto',armyId:first.armyId,armyVersion:g03Ledger(a).active[first.armyId].version},a.lastTickAt);
 assert.ok(a.reports.some(r=>r.combatBattleId===first.battleId&&r.rounds?.length),'native manual completion');
 assert.ok(a.combatReceipts.includes(first.battleId)&&a.combatReceipts.includes(second.battleId));
 for(let i=0;i<8&&g03Orders(a).length;i++){const end=Math.max(...g03Orders(a).map(q=>q.finishAt));a=advance(a,Math.max(end,a.lastTickAt)).state;}
 assert.equal(g03Orders(a).length,0);assert.equal(g03Station(a,HEROES[1].id),named.id);assert.equal(a.version,4);assert.ok(g02Conservation(a).balanced);
 console.log('G03_NATIVE_MULTI '+JSON.stringify({orders:[first.armyId,second.armyId],origins:[first.originCityId,second.originCityId],reports:a.reports.filter(r=>[first.battleId,second.battleId].includes(r.combatBattleId)).map(r=>({id:r.combatBattleId,victory:r.victory,rounds:r.rounds.length,dead:r.dead,wounded:r.wounded})),capital:a.army[unit],satellite:a.cities.find(c=>c.id===named.id).army[unit],save:a.version,receipts:Object.keys(g03Ledger(a).receipts)}));
+
+// Recall from actual current route cell; no combat receipt or instant return.
+const recallAt=a.lastTickAt,stock=a.army[unit];a=doAction(a,{type:'march',nodeId:targets[0].id,commanderIds:[HEROES[0].id],troops:{[unit]:100}},recallAt);let moving=a.queues.march;
+a=advance(a,Math.floor((moving.startAt+moving.finishAt)/2)).state;moving=a.queues.march;const cell=g03Cell(moving,a.lastTickAt),id=moving.armyId,battleId=moving.battleId;
+a=doAction(a,{type:'recallArmy',armyId:id,armyVersion:moving.version},a.lastTickAt);assert.equal(a.queues.march.phase,'RETURNING');assert.deepEqual(a.queues.march.route.cells[0],[cell.col,cell.row]);assert.equal(a.army[unit],stock-100);a=advance(a,a.queues.march.finishAt).state;assert.equal(a.army[unit],stock);assert.ok(!a.combatReceipts.includes(battleId));console.log('G03_RECALL '+JSON.stringify({id,cell,returned:100}));

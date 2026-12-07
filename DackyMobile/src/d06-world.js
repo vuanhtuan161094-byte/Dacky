@@ -21,3 +21,10 @@ export function d06Route(from,to,epoch=0){
  }
  return null;
 }
+
+// Shared weighted route timing; no dependency on either logistics consumer.
+const weight=(x,y,epoch)=>{const q=d06Terrain(x,y,epoch);return q.fixed==='road'?.75:q.fixed==='ridge'?1.6:({flat:1,forest:1.25,mount:1.35,hill:1.35,lake:1.5,veld:1,bog:1.5}[q.kind]||1);};
+export function routeClock(route,epoch){
+ let total=0;const offsets=[0];for(const [x,y] of route.cells.slice(1)){total+=weight(x,y,epoch);offsets.push(total);}
+ return offsets.map(n=>total?n/total:0);
+}

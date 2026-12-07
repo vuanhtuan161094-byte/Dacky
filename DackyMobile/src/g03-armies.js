@@ -1,7 +1,6 @@
 import {TROOPS} from './catalog.js';
 import {d08Troop,d08Level} from './d08-runtime.js';
-import {d06Route} from './d06-world.js';
-import {routeClock} from './d06-logistics.js';
+import {d06Route,routeClock} from './d06-world.js';
 import {territorySite,TERRITORY_HOME,territoryShrines} from './territory-r5.js';
 import {ownedCity,cityReserve,cityStock} from './d06-city-services.js';
 import {satelliteCapacity} from './d05-runtime.js';
@@ -36,16 +35,17 @@ export function g03ValidateDispatch(s,a,cap){
 // consumer. No older full-state result is merged over another army.
 export function g03Scope(s,{origin='capital',party=null,order=null,buffs=null},fn){
  const g=g03Ledger(s),c=ownedCity(s,origin);if(!c)throw Error('G03_ORIGIN_LOST');
- const capital={army:s.army,resources:s.resources,wounded:s.wounded,morale:s.morale},assigned=new Map(s.heroes.map(h=>[h.id,h.assigned])),oldBuffs=s.gameplay.nextBattleBuffs||[];
+ const capital={army:s.army,resources:s.resources,wounded:s.wounded,morale:s.morale},heroOrder=s.heroes.map(h=>h.id),assigned=new Map(s.heroes.map(h=>[h.id,h.assigned])),oldBuffs=s.gameplay.nextBattleBuffs||[];
  const others=Object.fromEntries(Object.entries(g.active).filter(([id])=>id!==order?.armyId).map(([id,q])=>[id,JSON.stringify(q)]));
  g03Writable(s,order);s._g03City=origin;
  if(origin!=='capital'){s.army=c.army;s.resources=c.resources;s.wounded={};s.morale=c.morale;}
- if(party)for(const h of s.heroes)h.assigned=party.includes(h.id);
+ if(party){for(const h of s.heroes)h.assigned=party.includes(h.id);const ordered=party.map(id=>s.heroes.find(h=>h.id===id));s.heroes=[...ordered,...s.heroes.filter(h=>!party.includes(h.id))];}
  if(buffs!==null)s.gameplay.nextBattleBuffs=structuredClone(buffs);
  fn(s);const q=s.queues.march;
  for(const [id,v] of Object.entries(others))if(JSON.stringify(g03Ledger(s).active[id])!==v)throw Error('G03_OTHER_ARMY_CHANGED');
  if(origin!=='capital'){const city=s.cities.find(x=>x.id===origin);city.army=s.army;city.resources=s.resources;city.morale=s.morale;const arr=(s.d08Runtime.satelliteWounds??={})[origin]??=[];for(const [unitId,count] of Object.entries(s.wounded))if(count>0){const at=order?.finishAt??s.lastTickAt;arr.push({unitId,count,arrivedAt:at,availableAt:at,deadline:city.clinicLevel?null:at+DAY,status:'WAITING'});}Object.assign(s,capital);}
  for(const h of s.heroes)if(assigned.has(h.id))h.assigned=assigned.get(h.id);
+ s.heroes=[...heroOrder.map(id=>s.heroes.find(h=>h.id===id)).filter(Boolean),...s.heroes.filter(h=>!assigned.has(h.id))];
  if(buffs!==null)s.gameplay.nextBattleBuffs=oldBuffs;
  delete s._g03City;g03View(s);return q;
 }
@@ -66,7 +66,7 @@ export function g03Consume(q,at){
  q.foodClock=at;q.carriedFood=q.foodCarried;
 }
 export function g03Freeze(s,q,build){if(q.battleInput)return;const input=structuredClone(build(s,q).input),loss=.3*Math.min(1,(q.shortageHours||0)/12);input.sides[0].armyAttack=(input.sides[0].armyAttack||0)-loss;input.sides[0].armyDefense=(input.sides[0].armyDefense||0)-loss;q.battleInput=input;}
-function routeDuration(s,q,route){const ids=Object.keys(living(q)||{}),speed=ids.length?Math.min(...ids.map(id=>unit(id)?.stats?.['Tốc']||0)):1,tech=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;if(!speed)throw Error('Thiếu tốc độ D02');return Math.max(1000,Math.ceil(route.weightedEdges*60*100/speed/Math.max(.1,1+tech)*1000));}
+function routeDuration(s,q,route){const ids=Object.keys(living(q)||{}).filter(id=>living(q)[id]>0),speed=ids.length?Math.min(...ids.map(id=>unit(id)?.stats?.['Tốc']||0)):1,tech=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;if(!speed)throw Error('Thiếu tốc độ D02');return Math.max(1000,Math.ceil(route.weightedEdges*60*100/speed/Math.max(.1,1+tech)*1000));}
 function safeCity(s,q){return ownedCity(s,q.returnCityId)&&(q.returnCityId!=='capital'&&q.returnCityId===q.originCityId?armyOwnerVersion(s,q.returnCityId)===q.originOwnerVersion:true);}
 function chooseHome(s,q,cell,preferred=null){const routes=(s.cities||[]).filter(c=>ownedCity(s,c.id)&&(!preferred||c.id===preferred)).map(c=>({id:c.id,route:cell&&d06Route(cell,armyCitySite(s,c.id),s.world.territoryEpoch)})).filter(x=>x.route);return routes.sort((a,b)=>a.route.weightedEdges-b.route.weightedEdges||a.id.localeCompare(b.id))[0]||null;}
 export function g03Return(s,q,at,from=null,preferred=null){

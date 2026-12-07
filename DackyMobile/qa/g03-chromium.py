@@ -1,0 +1,41 @@
+"""Fixture-backed real UI check of two canonical marches (no fake combat)."""
+import json,os,traceback
+from pathlib import Path
+from datetime import datetime,timezone
+from playwright.sync_api import sync_playwright
+OUT=Path('qa/g03-evidence');OUT.mkdir(exist_ok=True,parents=True)
+data=json.loads((OUT/'two-armies.json').read_text());at=data['lastTickAt'];ids=list(data['d08Runtime']['g03']['active'])
+result={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[]}
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  page=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
+  page.on('pageerror',lambda e:result['errors'].append(str(e)))
+  page.clock.install(time=datetime.fromtimestamp(at/1000,tz=timezone.utc))
+  page.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(data,ensure_ascii=False))+");")
+  page.goto('http://127.0.0.1:4173/#world',wait_until='domcontentloaded',timeout=90000)
+  panel=page.locator('[data-g03-panel]');panel.wait_for(timeout=90000)
+  panel.locator('summary').click();page.locator('[data-g03-order]').first.wait_for()
+  assert page.locator('[data-g03-order]').count()==2,'Two actual orders must be visible'
+  assert page.locator('[data-g03-route]').count()==2,'Both actual map routes required'
+  page.screenshot(path=str(OUT/'01-two-armies.png'))
+  def click(loc):
+   loc.evaluate("el=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})")
+   p=loc.evaluate("""el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);return {x,y,ok:!el.disabled&&!!h&&(h===el||el.contains(h))};}""")
+   assert p['ok'],str(p);page.mouse.click(p['x'],p['y'])
+  def selected(id):
+   page.wait_for_function("""id=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return s.d08Runtime.g03.selected===id}""",arg=id,timeout=30000)
+  for id in ids:
+   loc=panel.locator('[data-action="g03Select"][data-army-id="'+id+'"]')
+   if not loc.is_visible():panel.locator('summary').click()
+   click(loc);selected(id)
+  page.reload(wait_until='domcontentloaded');panel.wait_for(timeout=90000)
+  assert page.locator('[data-g03-order]').count()==2
+  assert not result['errors'],result['errors']
+  result.update(status='PASS',armies=ids,selected=ids[-1]);browser.close()
+except Exception as ex:
+ result['errors'].append(str(ex));result['trace']=traceback.format_exc()
+finally:
+ (OUT/'chromium.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+ print('G03 CHROMIUM '+json.dumps(result,ensure_ascii=False))
+if result['status']!='PASS':raise SystemExit(1)

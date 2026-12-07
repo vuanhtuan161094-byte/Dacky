@@ -1,7 +1,7 @@
 import {g03Ledger,g03Order} from './g03-ledger.js';
 import {g03Cell,g03SupplyAt} from './g03-armies.js';
 import {governanceEffect} from './d05-governance.js';
-import {d06Route,d06Terrain} from './d06-world.js';
+import {d06Route,d06Terrain,routeClock as sharedRouteClock} from './d06-world.js';
 import {territorySite,TERRITORY_HOME} from './territory-r5.js';
 import {d08Troop,d08Level} from './d08-runtime.js';
 import {satelliteCapacity} from './d05-runtime.js';
@@ -17,11 +17,7 @@ const unitRow=(troops,id)=>d08Troop(troops.find(t=>t.id===id)?.mobileSourceId);
 const countWounds=a=>(a||[]).reduce((n,b)=>n+b.count,0);
 const ledger=s=>{const r=s.d08Runtime??={};r.convoys??={};r.satelliteWounds??={};r.convoyLog??=[];return r;};
 const logReceipt=(s,q,at,detail)=>{const r=ledger(s);r.convoyLog.unshift({id:q.id,at,from:q.from,to:q.to,...detail});r.convoyLog=r.convoyLog.slice(0,100);};
-const weight=(x,y,epoch)=>{const q=d06Terrain(x,y,epoch);return q.fixed==='road'?.75:q.fixed==='ridge'?1.6:({flat:1,forest:1.25,mount:1.35,hill:1.35,lake:1.5,veld:1,bog:1.5}[q.kind]||1);};
-export function routeClock(route,epoch){
- let total=0;const offsets=[0];for(const [x,y] of route.cells.slice(1)){total+=weight(x,y,epoch);offsets.push(total);}
- return offsets.map(n=>total?n/total:0);
-}
+export function routeClock(route,epoch){return sharedRouteClock(route,epoch);}
 export function convoyWounds(s,city){return city==='capital'?(s.d08Runtime?.treatment?.batches||[]).filter(b=>b.status==='WAITING'):(s.d08Runtime?.satelliteWounds?.[city]||[]).filter(b=>b.status!=='ADMITTED');}
 export function convoyQuote(s,action,troops){
  const aq=action.supplyArmyId?g03Order(s,action.supplyArmyId,action.armyVersion):null;

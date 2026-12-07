@@ -27,10 +27,12 @@ await mkdir(path.join(dist,'docs'),{recursive:true});
 for (const name of publicDocs) await cp(path.join(root,'docs',name),path.join(dist,'docs',name));
 
 const modules = new Map();
+const loading=new Set();
 function cleanId(file) { return '/' + path.relative(root, file).split(path.sep).join('/'); }
 async function loadModule(file) {
   const id = cleanId(file);
   if (modules.has(id)) return;
+  if(loading.has(id))throw Error('Circular offline dependency: '+[...loading,id].join(' -> '));loading.add(id);
   let source = await readFile(file, 'utf8');
   const imports = [...source.matchAll(/import\s+\{([\s\S]*?)\}\s+from\s+['"]([^'"]+)['"];?/g)];
   for (const match of imports) {
@@ -55,6 +57,7 @@ async function loadModule(file) {
   const exportBindings = [...new Set(exported)].map(name => [name,name]).concat(exportListBindings);
   if (exportBindings.length) source += `\nObject.assign(__exports,{${exportBindings.map(([name,local])=>`${JSON.stringify(name)}:${local}`).join(',')}});\n`;
   modules.set(id, `function(__require,__exports){\n${source}\nreturn __exports;\n}`);
+  loading.delete(id);
 }
 
 const entry = path.join(root, 'src/main.js');

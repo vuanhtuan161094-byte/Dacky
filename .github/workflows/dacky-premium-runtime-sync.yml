@@ -52,6 +52,7 @@ jobs:
           npm run serve > /tmp/dacky-p3-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           python qa/g00-chromium.py
+          python qa/g03-chromium.py
       - name: Preserve evidence (no release or deployment)
         if: always()
         uses: actions/upload-artifact@v4
@@ -60,6 +61,7 @@ jobs:
           path: |
             DackyMobile/qa/g00-evidence
             DackyMobile/qa/g01-evidence
+            DackyMobile/qa/g03-evidence
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn
