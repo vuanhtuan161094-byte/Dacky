@@ -1,3 +1,4 @@
+import {g03Station} from './g03-ledger.js';
 import {buildingPolicyCost,governanceEffect} from './d05-governance.js';
 import {d08Level,d08Troop} from './d08-runtime.js';
 import {tickTreatment,cancelTreatment} from './d06-treatment.js';
@@ -25,7 +26,7 @@ export function tickCityTreatment(s,troops,now){
 export function cancelCityTreatment(s,id,batchId,now){const c=ownedCity(s,id);if(!c||c.isCapital)throw Error('Thành không hợp lệ');const v=localView(s,c,now);cancelTreatment(v,batchId,now);persist(s,c,v);}
 export function cityUpkeep(s,troops,id){
  const u=key=>(d08Troop(troops.find(t=>t.id===key)?.mobileSourceId)?.stats?.['Lương']||0)*.25/24;
- return Object.entries(cityReserve(s,id)||{}).reduce((n,[k,v])=>n+u(k)*v,0)+(s.d08Runtime?.satelliteWounds?.[id]||[]).reduce((n,b)=>n+u(b.unitId)*b.count*.25,0);
+ return [cityReserve(s,id)||{},...(s.heroes||[]).filter(h=>g03Station(s,h.id)===id).map(h=>h.sourceSquad||{})].flatMap(x=>Object.entries(x)).reduce((n,[k,v])=>n+u(k)*v,0)+(s.d08Runtime?.satelliteWounds?.[id]||[]).reduce((n,b)=>n+u(b.unitId)*b.count*.25,0);
 }
 
 export function revokeCity(s,id,at){

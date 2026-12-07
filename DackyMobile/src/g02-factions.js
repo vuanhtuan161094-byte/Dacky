@@ -1,3 +1,4 @@
+import {g03Target} from './g03-ledger.js';
 // G02 source identity is verified; strategic and economic rules are local gameplay design.
 // No direct Combat Engine changes. All armies, training and expeditions are saved.
 import {WORLD_NODES,TROOPS} from './catalog.js';
@@ -34,7 +35,7 @@ const strength=o=>Object.entries(o||{}).reduce((v,[id,n])=>v+n*Math.max(1,(troop
 const upkeep=o=>Object.entries(o||{}).reduce((v,[id,n])=>v+n*(unit(id)?.stats?.['Lương']||0)*.25/24,0);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const playerOwns=(s,id)=>s.world.captures?.includes(id)===true;
-const locked=(s,id)=>s.queues?.march?.nodeId===id||s.world.territoryThreat?.nodeId===id;
+const locked=(s,id)=>g03Target(s,id)||s.world.territoryThreat?.nodeId===id;
 const log=(s,event)=>{const g=ledger(s);g.log.unshift(event);g.log=g.log.slice(0,80);};
 export function g02Owner(s,id){const c=rowOf(s,id);return c?(playerOwns(s,id)?'self':c.faction):null;}
 export function g02Counts(s){const out={'Tiên tộc':0,'Yêu tộc':0,'Man tộc':0,self:0};for(const id of Object.keys(ledger(s)?.cities||{})){const owner=g02Owner(s,id);out[owner]++;}return out;}

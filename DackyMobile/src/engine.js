@@ -1,3 +1,5 @@
+import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g03View,g03Writable,normalizeG03,g03Select,g03Order} from './g03-ledger.js';
+import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot} from './g01-pve-reward.js';
 import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,governorBonus} from './d05-governance.js';
@@ -293,7 +295,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
   normalizeGameplay(state);
   normalizeG02(state,now);
   state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES);normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
-  return state;
+  return normalizeG03(state);
 }
 
 export function migrateSave(input, now = Date.now()) {
@@ -409,6 +411,7 @@ export function migrateSave(input, now = Date.now()) {
   s.world.mountainWins=Array.isArray(s.world.mountainWins)?[...new Set(s.world.mountainWins.filter(id=>mountainIds.has(id)))]:[];
   const validNodeIds=new Set(WORLD_NODES.map(n=>n.id));
   for(const key of ['captures','scouted','treaties'])s.world[key]=Array.isArray(s.world[key])?s.world[key].filter(id=>validNodeIds.has(id)): [];
+  normalizeG03(s);
   normalizeTerritory(s,now);
   const oldScoutKinds=s.world.scoutedKinds&&typeof s.world.scoutedKinds==='object'?s.world.scoutedKinds:{};
   s.world.scoutedKinds=Object.fromEntries(s.world.scouted.map(id=>[id,['resources','immortals','army'].includes(oldScoutKinds[id])?oldScoutKinds[id]:'army']));
@@ -471,7 +474,7 @@ export function migrateSave(input, now = Date.now()) {
   s.version = SAVE_VERSION;
   normalizeLocalPveLoot(s);
   normalizeG02(s,now);
-  return normalizeArtifactProgress(normalizeD08State(s),ITEMS);
+  return g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS));
 }
 
 export function productionPerHour(state){
@@ -487,6 +490,7 @@ export function productionPerHour(state){
  return out;
 }
 export function storageCapacity(state,key='gold'){
+ if(state._g03City&&state._g03City!=='capital')return Math.floor(satelliteCapacity(state.cities.find(c=>c.id===state._g03City),key,state));
  const boost=state.settings?.combatV13?Math.max(0,Math.min(1,itemBuff(state,'storageCapacity',state.lastTickAt??0))):0;
  return key==='jade'?99999:Math.floor(capitalStorage(state,key)*(1+boost));
 }
@@ -496,7 +500,7 @@ export function storageCapacity(state,key='gold'){
 // factor; treating it as literal food per troop per day made endgame armies
 // impossible to sustain under the documented farm/storage caps.
 export function foodUpkeepPerHour(state) {
-  return [state.army||{},...state.heroes.map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{}),Object.fromEntries(Object.entries(state.wounded||{}).map(([id,n])=>[id,n*.25]))].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
+  return [state.army||{},...state.heroes.filter(h=>g03Station(state,h.id)==='capital').map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{}),Object.fromEntries(Object.entries(state.wounded||{}).map(([id,n])=>[id,n*.25]))].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
     const troop=TROOPS.find(row=>row.id===id),sourceRate=Number(troop?.mobileUpkeep);
     const daily=Number.isFinite(sourceRate)&&sourceRate>0?sourceRate*MOBILE_UPKEEP_RUNTIME_SCALE:2;
     return sum+Math.max(0,Number(count)||0)*daily/24;
@@ -1121,6 +1125,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
     return;
   }
   if(key==='march'&&q.combatV13===true){
+    if(q.phase==='MOVING')delete q.phase;
     if(g02Empty(state,q.nodeId)&&!q.battleInput&&q.territoryOrder!=='raid'){
       const duration=Math.max(1000,q.finishAt-q.startAt),site=territorySite(q.nodeId,state);
       q.returnPayload={remaining:{...q.troops},wounded:{},cargo:{},squads:q.sourceOwned?q.commanderIds.map((id,i)=>({id,stacks:(q.squadAllocation[i]||[]).map(t=>({...t}))})):[]};
@@ -1130,11 +1135,12 @@ function completeQueue(state, key, now, extraConstructionId=null) {
       return;
     }
     if(q.combatMode==='manual'){
-      if(!q.arrivedAt){q.arrivedAt=now;freezeManualBattle(state,q,combat().marchInput);note(state,'Đội quân đã tới nơi · chọn mệnh lệnh cho từng hiệp.');}
+      if(!q.arrivedAt){q.arrivedAt=now;g03Freeze(state,q,combat().marchInput);note(state,'Đội quân đã tới nơi · chọn mệnh lệnh cho từng hiệp.');}
       else if(!q.battleInput)freezeManualBattle(state,q,combat().marchInput);
       return;
     }
     // Resolve from pending queue; only replace state on successful atomic settlement.
+    if(!q.battleInput)g03Freeze(state,q,combat().marchInput);
     const result=finishProductMarch(state,now);
     Object.assign(state,result.state);
     return;
@@ -1538,6 +1544,7 @@ export function advance(state, now = Date.now()) {
     next.world.marketDay += elapsed / 86_400;
   }
   if(next.settings.combatV13&&rawElapsed>0)settleSalary(next,Math.min(24,rawElapsed/3600));
+  for(const [city,id] of Object.entries(next.d08Runtime?.governors||{}))if(g03Busy(next,id))delete next.d08Runtime.governors[city];
   normalizeGovernors(next);
   next.lastTickAt = now;
   normalizeD08State(next);
@@ -1561,9 +1568,8 @@ export function advance(state, now = Date.now()) {
     const item=ITEMS.find(i=>i.id===job.itemId&&String(i.mobileSourceId)==='4906');if(!item)continue;
     next.items.push(...Array(job.count).fill(item.id));delete craft.job;note(next,cityId+' · hoàn thành '+job.count+' bản vẽ.');
   }
-  const arrival=next.queues.march?.phase==='RETURNING'&&next.queues.march.finishAt<=now?next.queues.march.finishAt:now;
-  completeQueue(next, 'march', now);
-  registerWounds(next,TROOPS,arrival);
+  advanceG03(next,now);
+  registerWounds(next,TROOPS,now);
   const defendNpc=({sent,enemy,seed,battleId,shortage=0})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[{...side(Object.entries(sent).map(([id,count])=>({id,count}))),armyAttack:-.3*shortage,armyDefense:-.3*shortage},side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});};
   if(next.settings.combatV13)tickG02(next,now,defendNpc);
   if(next.settings.combatV13){const intercept=interceptConvoy(next,now,storageCapacity,TROOPS,defendNpc);if(intercept){report(next,intercept);note(next,'Đoàn vận tải giao chiến · '+(intercept.victory?'thắng':'thua'));}}
@@ -1574,16 +1580,17 @@ export function advance(state, now = Date.now()) {
   settleLandMoves(next,now,TROOPS);
   tickTreatment(next,TROOPS,now);
   tickCityTreatment(next,TROOPS,now);
-  if(next.settings.combatV13&&!next.queues.march)Object.assign(next,combat().recover(next,now));
+  if(next.settings.combatV13){const busy=new Map(next.heroes.filter(h=>g03Busy(next,h.id)||!next.cities.some(c=>c.id===g03Station(next,h.id)&&(c.isCapital||next.world.captures.includes(c.nodeId)))).map(h=>[h.id,{combatMana:h.combatMana,combatVitality:h.combatVitality,combatUpdatedAt:now}]));const recovered=combat().recover(next,now);for(const h of recovered.heroes)if(busy.has(h.id))Object.assign(h,busy.get(h.id));Object.assign(next,recovered);g03View(next);}
+  g03SettleCargo(next,storageCapacity);
   updateTutorial(next);
-  return { state: next, elapsedSeconds: elapsed, offlineCapped: rawElapsed > OFFLINE_CAP_SECONDS };
+  return { state: g03View(next), elapsedSeconds: elapsed, offlineCapped: rawElapsed > OFFLINE_CAP_SECONDS };
 }
 
 export function doAction(state, action, now = Date.now()) {
- const id=d08CommandId(action),base=normalizeD08State(clone(state));
+ const id=d08CommandId(action),base=g03View(normalizeD08State(clone(state)));
  if(id&&Object.hasOwn(base.d08Runtime.receipts,id))return base;
  now=Math.max(now,base.lastTickAt);
- const next=doActionCore(base,action,now);
+ const next=doG03Action(base,action,now);
  if(['recruit','recruitEarned'].includes(action.type)&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited');
  if(action.type==='ascendHero')recordD07(next,'heroAscended');
  if(action.type==='equip'&&ITEMS.find(i=>i.id===action.itemId)?.mobileSourceId)recordD07(next,'eligibleGearEquipped');
@@ -1597,11 +1604,42 @@ export function doAction(state, action, now = Date.now()) {
  recordXuMilestones(next,Math.max(0,...base.heroes.map(h=>h.highestLevel||h.level||0)));
  updateTutorial(next);
  if(id){normalizeD08State(next);Object.defineProperty(next.d08Runtime.receipts,id,{value:{type:action.type,at:now},enumerable:true,writable:true,configurable:true});}
- return next;
+ return g03View(next);
 }
-function doActionCore(state, action, now) {
-  let s = advance(state, now).state;
-  if(R4_ACTIONS.includes(action.type)){r4Action(s,action,now,{troops:TROOPS,credit:r=>credit(s,r),debit:r=>debit(s,r)});trackAction(s,action);return migrateSave(s,now);}
+function advanceG03(s,now){
+ for(let i=0;i<64;i++){
+  const pending=g03Orders(s).filter(q=>g03Due(q,now)).sort((a,b)=>a.finishAt-b.finishAt||a.armyId.localeCompare(b.armyId));if(!pending.length)break;
+  const q=pending[0],at=q.finishAt;g03Consume(q,at);if(q.finishAt>at)continue;
+  if(q.phase==='REDEPLOYING'){g03SettleRedeploy(s,q,at);continue;}
+  if(g03OriginLost(s,q,at)){g03View(s);continue;}
+  const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId)))){q.phase='STRANDED';continue;}
+  if(q.phase==='MOVING'&&(s.world.captures.includes(q.nodeId)||q.targetOwnerVersion!==undefined&&q.targetOwnerVersion!==armyOwnerVersion(s,q.nodeId))){g03Recall(s,q,at);continue;}
+  const before={...q},out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>completeQueue(x,'march',at));g03Finish(s,before,out,at);
+ }
+ for(const q of g03Orders(s)){if(['RETURNING','MOVING'].includes(q.phase))g03OriginLost(s,q,now);g03Consume(q,now);}return g03View(s);
+}
+const scopedHeroActions=new Set(['equip','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGem','removeGem','starGear','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
+function doG03Action(base,a,now){
+ const s=advance(base,now).state;
+ if(a.type==='selectArmy')return g03Select(s,a.armyId);
+ if(a.type==='recallArmy'){const q=g03Order(s,a.armyId,a.armyVersion);g03Recall(s,q,now,a.destinationCityId||null);return g03View(s);}
+ if(a.type==='redeployArmy')return g03Redeploy(s,a,now,deploymentCapacity(s));
+ if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');return g03Begin(s,q,origin,now,a.extraRations);}
+ if(['battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
+  const q=g03Order(s,a.armyId,a.armyVersion),before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
+  g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now);
+ }
+ if(a.heroId&&g03Busy(s,a.heroId))throw Error('Thần tiên đang thuộc đạo quân khác');
+ if(a.type==='strategicCast'&&g03Target(s,a.nodeId))throw Error('Mục tiêu đang được giữ bởi đạo quân');
+ if(a.type==='assignGovernor'&&a.heroId&&g03Station(s,a.heroId)!==String(a.cityId))throw Error('Thần tiên không ở thành này');
+ if(a.type==='setSourceTroops'&&a.heroId){g03Scope(s,{origin:g03Station(s,a.heroId)},x=>{doActionCore(x,a,now,true);});return g03View(s);}
+ if(a.heroId&&scopedHeroActions.has(a.type)&&g03Orders(s).length){g03Writable(s,null);doActionCore(s,a,now,true);return g03View(s);}
+ return g03View(doActionCore(s,a,now,true));
+}
+function doActionCore(state, action, now, prepared=false) {
+  let s = prepared?state:advance(state, now).state;
+  const finish=()=>prepared?s:migrateSave(s,now);
+  if(R4_ACTIONS.includes(action.type)){r4Action(s,action,now,{troops:TROOPS,credit:r=>credit(s,r),debit:r=>debit(s,r)});trackAction(s,action);return finish();}
   if(PRODUCT_ACTIONS.includes(action.type)){
     productAction(s,action,now,{items:ITEMS,debit:cost=>debit(s,cost),grant:reward=>{
       const {token,treasure,...resources}=reward;credit(s,resources);
@@ -1611,7 +1649,7 @@ function doActionCore(state, action, now) {
       if(kind==='hero'){const d=HEROES.find(x=>x.id===id&&x.mobileSourceId);if(!d)throw Error('Thần tiên không hợp lệ');const existing=s.heroes.find(h=>h.id===id);if(existing){normalizeHeroProgress(existing);existing.shards+=10;return;}if(s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ đầy');s.heroes.push({id,level:clamp(combat().runtime.index.heroes[String(d.mobileSourceId)]?.baseLevel??1,1,HERO_LEVEL_CAP),xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
       else {const d=ITEMS.find(x=>x.id===id&&x.type==='pháp bảo'&&x.mobileSourceId);if(!d||s.items.length>=500)throw Error('Bảo vật không hợp lệ hoặc túi đồ đầy');s.items.push(id);}
     }});
-    note(s,'Đã cập nhật hoạt động sự kiện.');return migrateSave(s,now);
+    note(s,'Đã cập nhật hoạt động sự kiện.');return finish();
   }
   switch (action.type) {
     case 'territoryScout': {const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(site.kind==='Dã địa')recordD07(s,'landScoutSettled',{level:site.level,target:site.id});note(s,site.name+' · đã trinh sát');break;}
@@ -2343,7 +2381,7 @@ function doActionCore(state, action, now) {
         + (s.technologies['tech-16'] || 0) * technologyRate('tech-16',0.02)
         + (s.levels.watch || 0) * 0.015;
       const targetSite=territorySite(node.id,s)||(node.id.startsWith('elfland:')?territoryShrines(s).find(x=>x.legacySourceId===Number(node.id.split(':')[1])):null);
-      const route=targetSite?d06Route(TERRITORY_HOME,targetSite,s.world.territoryEpoch):null;if(targetSite&&!route)throw Error('Không có tuyến hành quân hợp lệ');
+      const route=targetSite?d06Route(armyCitySite(s,s._g03City||'capital'),targetSite,s.world.territoryEpoch):null;if(targetSite&&!route)throw Error('Không có tuyến hành quân hợp lệ');
       const sourceSpeeds=plan?plan.stacks.flatMap((group,i)=>{const h=s.heroes.find(x=>x.id===plan.ids[i]),c=h?combat().commander(h,s):null;return group.map(t=>{const unit=TROOPS.find(u=>u.id===t.id),speed=d08Troop(unit?.mobileSourceId)?.stats?.['Tốc'];return speed==null?null:speed*specialtyMultiplier(c,unit)*(1+mountMarchBonus(h,ITEMS,d04Gear));});}):Object.keys(troops).map(id=>d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.stats?.['Tốc']);
       const slowest=sourceSpeeds.every(v=>Number.isFinite(v)&&v>0)?Math.min(...sourceSpeeds):null;
       const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+(s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0)+Math.min(.75,plan?0:mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
@@ -2543,7 +2581,7 @@ function doActionCore(state, action, now) {
   trackAction(s,action);
   if(action.type==='duel'&&action.mode==='mountain')s.gameplay.actions.mountainMeeting=(s.gameplay.actions.mountainMeeting||0)+1;
   updateTutorial(s);
-  return migrateSave(s, now);
+  return finish();
 }
 
 export function formatNumber(n) {

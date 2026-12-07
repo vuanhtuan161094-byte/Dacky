@@ -33,7 +33,7 @@ try:
         need(guide_check['width']>=220 and guide_check['copyWidth']>=180 and guide_check['description']!='none' and not guide_check['overflow'],'Guide must be readable: '+str(guide_check))
         result['guideLayout']=guide_check
         def save():
-            return page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null')""")
+            return page.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');if(s){const g=s.d08Runtime?.g03;s.queues.march=g?.active?.[g.selected]||Object.values(g?.active||{})[0]||s.queues.march||null;}return s;}""")
         page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1')!==null",timeout=30000)
         def advance_job(s):
             q=s['queues'].get('march') or s['queues'].get('construction') or s['queues'].get('training')
@@ -61,7 +61,7 @@ try:
                     click_visible(page.locator('.battle-issue'))
                     result['actions'].append('first-two-casts')
                 else:click_visible(page.locator('.battle-auto[data-action="battleAuto"]'))
-                page.wait_for_function("""old=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&JSON.stringify(s.queues.march)!==old;}""",arg=json.dumps(s['queues']['march'],ensure_ascii=False,separators=(',',':')),timeout=30000)
+                page.wait_for_function("""old=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&JSON.stringify(s.d08Runtime?.g03?.active?.[s.d08Runtime?.g03?.selected]||null)!==old;}""",arg=json.dumps(s['queues']['march'],ensure_ascii=False,separators=(',',':')),timeout=30000)
                 if page.locator('[data-replay-close]').count():page.locator('[data-replay-close]').click()
                 continue
             if advance_job(s):continue

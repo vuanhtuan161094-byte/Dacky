@@ -1,3 +1,4 @@
+import {g03Busy,g03Station} from './g03-ledger.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
 // V4 source fidelity: research/live-client/database/combat.json.
 // The capacity divisor is observed; missing leadership and population values are local policies.
@@ -24,7 +25,7 @@ export function normalizeSourceSquads(s,troops,heroes){
  const valid=new Set(troops.map(t=>t.id));
  for(const h of s.heroes){h.sourceSquad=Object.fromEntries(Object.entries(h.sourceSquad||{}).filter(([id,n])=>valid.has(id)&&int(n)>0).map(([id,n])=>[id,int(n)]));
   // A level reset can reduce a locally simulated command limit. Return overflow, never delete it.
-  if(!heroes||s.queues?.march)continue;
+  if(!heroes||g03Busy(s,h.id)||g03Station(s,h.id)!=='capital')continue;
   let remaining=leadership(h,heroes).value;
   for(const [id,count] of Object.entries(h.sourceSquad)){const pop=populationCost(troops.find(t=>t.id===id)).value;const keep=Math.min(count,Math.floor(remaining/pop));remaining-=keep*pop;if(keep)h.sourceSquad[id]=keep;else delete h.sourceSquad[id];if(count>keep)s.army[id]=(s.army[id]||0)+count-keep;}
  }

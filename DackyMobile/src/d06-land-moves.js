@@ -1,3 +1,4 @@
+import {g03Target,g03Orders,g03Station} from './g03-ledger.js';
 import {d06Route} from './d06-world.js';
 import {d08Troop} from './d08-runtime.js';
 import {territorySite,TERRITORY_HOME,territoryView} from './territory-r5.js';
@@ -20,9 +21,9 @@ function quote(s,site,city,force,troops,shortage=0){
 }
 export function landMove(s,a,now,troops){
  const site=territorySite(a.nodeId,s),r=s.world.territory?.[a.nodeId],city=String(a.cityId||'capital'),reserve=cityReserve(s,city),stock=cityStock(s,city),all=ledger(s);
- if(!site||!r?.owned||site.capital||!reserve||!stock||s.queues?.march?.nodeId===site.id||Object.values(all).some(q=>q.nodeId===site.id&&q.status!=='STRANDED'))throw Error('Không thể điều quân tại ô đất này');
+ if(!site||!r?.owned||site.capital||!reserve||!stock||g03Target(s,site.id)||Object.values(all).some(q=>q.nodeId===site.id&&q.status!=='STRANDED'))throw Error('Không thể điều quân tại ô đất này');
  const v=territoryView(s,site,now),mode=a.type==='territoryGarrison'?'GARRISON':a.type==='territoryRecall'?'RECALL':'ABANDON',unit=String(a.troopId||''),n=Number(a.count);
- if(mode==='ABANDON'&&site.kind==='Danh thành'){const c=ownedCity(s,site.id),w=s.d08Runtime?.satelliteWounds?.[site.id]||[],active=Object.values(s.d08Runtime?.convoys||{}).some(q=>[q.from,q.to,q.home].includes(site.id));const jobs=[s.queues?.construction,...Object.values(s.queues?.extraConstruction||{})].some(q=>q?.cityId===site.id);if(!c||city===site.id||entries(c.army).length||w.length||active||jobs)throw Error('Cần di tản quân, thương binh và hoàn tất vận tải/xây dựng trước bàn giao danh thành');}
+ if(mode==='ABANDON'&&site.kind==='Danh thành'){const c=ownedCity(s,site.id),w=s.d08Runtime?.satelliteWounds?.[site.id]||[],active=Object.values(s.d08Runtime?.convoys||{}).some(q=>[q.from,q.to,q.home].includes(site.id));const jobs=[s.queues?.construction,...Object.values(s.queues?.extraConstruction||{})].some(q=>q?.cityId===site.id);if(!c||city===site.id||entries(c.army).length||w.length||active||jobs||g03Orders(s).some(q=>q.originCityId===site.id||q.returnCityId===site.id)||s.heroes.some(h=>g03Station(s,h.id)===site.id))throw Error('Cần di tản quân, thương binh và hoàn tất vận tải/xây dựng trước bàn giao danh thành');}
  const force=mode==='ABANDON'?Object.fromEntries(entries(r.garrison)):{[unit]:n};
  if(mode!=='ABANDON'&&(!row(troops,unit)||!Number.isSafeInteger(n)||n<1))throw Error('Chọn binh chủng và quân số hợp lệ');
  if(mode==='GARRISON'&&(!v.connected||r.withdrawing||total(r.garrison,troops)+total(force,troops)>1000+1000*v.level||entries(force).some(([id,k])=>(reserve[id]||0)<k)))throw Error('Đồn trú vượt giới hạn hoặc ngoài phạm vi');

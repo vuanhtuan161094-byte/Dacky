@@ -1,3 +1,5 @@
+import {cityStock,ownedCity} from './d06-city-services.js';
+import {satelliteCapacity} from './d05-runtime.js';
 // R7: retain the original march lock until the surviving force physically returns.
 const entries=x=>Object.entries(x||{});
 const positive=n=>Number.isSafeInteger(n)&&n>=0;
@@ -31,20 +33,21 @@ export function settleMarchReturn(s,now,capacity,reassign){
  for(const [id,n] of entries(p.wounded)){if(!positive(n))throw Error('INVALID_RETURN_WOUNDED');s.wounded[id]=(s.wounded[id]||0)+n;}
  reassign(s,q,{sides:[{squads:p.squads}]});
  const r=s.d08Runtime??={};r.returnCargo??={};
- if(entries(p.cargo).length)r.returnCargo[q.battleId]={cargo:{...p.cargo}};
+ if(entries(p.cargo).length)r.returnCargo[q.battleId]={cityId:q.returnCityId||'capital',cargo:{...p.cargo}};
  s.queues.march=null;
  const report=s.reports?.find(x=>x.combatBattleId===q.battleId);
  if(report){report.returnStatus='ARRIVED';report.returnReceiptAt=q.finishAt;}
- settleReturnCargo(s,capacity);
+ if(!s._g03City)settleReturnCargo(s,capacity);
  return true;
 }
 export function settleReturnCargo(s,capacity){
  const all=s.d08Runtime?.returnCargo||{};
  for(const [id,p] of entries(all)){
+  const city=p.cityId||'capital',stock=cityStock(s,city);if(!stock)continue;
   for(const [key,n] of entries(p.cargo)){
    if(!Number.isFinite(n)||n<0)throw Error('INVALID_RETURN_CARGO');
-   const delivered=Math.min(n,Math.max(0,capacity(s,key)-(s.resources[key]||0)));
-   if(delivered){s.resources[key]=(s.resources[key]||0)+delivered;p.cargo[key]-=delivered;}
+   const cap=city==='capital'?capacity(s,key):satelliteCapacity(ownedCity(s,city),key,s),delivered=Math.min(n,Math.max(0,cap-(stock[key]||0)));
+   if(delivered){stock[key]=(stock[key]||0)+delivered;p.cargo[key]-=delivered;}
    if(p.cargo[key]<=0)delete p.cargo[key];
   }
   const report=s.reports?.find(x=>x.combatBattleId===id);
