@@ -179,8 +179,12 @@ try:
   fresh.close()
   data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
   ctx,page=fixture_context(browser,data)
+  page.evaluate("window.__p00Dock=Array.from(document.querySelectorAll('#primary-nav .nav-item'));window.__p00Resources=Array.from(document.querySelectorAll('#resource-strip .resource-pill'))")
   for view in NAV:
    if not nav(page,view):continue
+   shell=page.evaluate("""view=>{const dock=Array.from(document.querySelectorAll('#primary-nav .nav-item')),res=Array.from(document.querySelectorAll('#resource-strip .resource-pill'));return {dock:dock.length===13&&dock.every((el,i)=>el===window.__p00Dock[i]),resources:res.length===6&&res.every((el,i)=>el===window.__p00Resources[i]),active:dock.filter(el=>el.getAttribute('aria-current')==='page').map(el=>el.dataset.view).join(',')===view}}""",view)
+   if not all(shell.values()):issue('P00/'+view,'Persistent shell or active destination changed: '+str(shell))
+   result.setdefault('p00Shell',{})[view]=shell
    result['views'].append(view);sample(page,view);snap(page,'view-'+view);hit_audit(page,view)
    if view=='city':city(page)
    elif view=='heroes':tabset(page,'data-live-hero-tab','hero/tab');tabset(page,'data-select-hero','hero/roster',6)

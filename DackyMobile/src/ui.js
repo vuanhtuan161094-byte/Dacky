@@ -195,24 +195,54 @@ function updateMarchHud(state,now=Date.now()){
  if(line.textContent!==label)line.textContent=label;
  line.title=q?g03ArmyName(q)+' · '+name+' · '+orders.length+'/'+g03Slots(state)+' đạo quân':'Thiên hạ · Mùa 1';
 }
+// Shell nodes are persistent across navigation; never reconstruct icons on a tick.
+function syncNavigation(nav, activeView) {
+  if (!nav) return;
+  const changed=nav.dataset.activeView!==activeView;
+  if(nav.children.length!==NAV.length)nav.innerHTML=navMarkup(activeView);
+  else if(changed){
+    for(const item of nav.children){
+      const selected=item.dataset.view===activeView;
+      item.classList.toggle('active',selected);
+      const current=selected?'page':'false';
+      if(item.getAttribute('aria-current')!==current)item.setAttribute('aria-current',current);
+    }
+  }
+  nav.dataset.activeView=activeView;
+  if(changed){
+    const active=nav.querySelector('.nav-item.active');
+    if(active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2);
+  }
+}
+function syncResourceValues(state, production=null) {
+  const strip=document.querySelector('#resource-strip'),entries=Object.entries(RESOURCE_INFO);
+  if(!strip||strip.children.length!==entries.length)return;
+  entries.forEach(([key,resource],i)=>{
+    const node=strip.children[i],v=node.querySelector('.resource-value'),value=fmt(state.resources[key]);
+    if(v&&v.textContent!==value)v.textContent=value;
+    if(production)node.dataset.production=fmt(production[key]);
+    const tip=resource.name+' · '+value+(node.dataset.production?' · '+node.dataset.production+'/giờ':'');
+    if(node.hasAttribute('data-native-tip')){
+      if(node.dataset.nativeTip!==tip){
+        node.dataset.nativeTip=tip;
+        const visibleTip=document.querySelector('#native-tooltip:not([hidden])');
+        if(visibleTip&&node.getAttribute('aria-describedby')?.split(/\s+/).includes('native-tooltip'))visibleTip.textContent=tip;
+      }
+    }else if(node.title!==tip)node.title=tip;
+  });
+}
 export function renderShell(state, activeView) {
   updateMarchHud(state);
-  document.querySelector('#realm-title').textContent = state.profile.name;
-  document.querySelector('#fame-value').textContent = fmt(state.fame);
-  const prod = productionPerHour(state);
-  const strip=document.querySelector('#resource-strip');if(strip.children.length===Object.keys(RESOURCE_INFO).length){Object.entries(RESOURCE_INFO).forEach(([key,resource],i)=>{const node=strip.children[i],v=node.querySelector('.resource-value'),value=fmt(state.resources[key]);if(v&&v.textContent!==value)v.textContent=value;node.title=resource.name+' · '+value+' · +'+fmt(prod[key])+'/giờ';});}else strip.innerHTML = Object.entries(RESOURCE_INFO).map(([key, resource]) => `<div class="resource-pill" title="${resource.name} · ${fmt(state.resources[key])} · +${fmt(prod[key])}/giờ"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${fmt(state.resources[key])}</span><span class="resource-name">${resource.name}</span></div>`).join('');
-  const nav=document.querySelector('#primary-nav');
-  const viewChanged = nav.dataset.activeView !== activeView || !nav.children.length;
-  if(viewChanged){nav.innerHTML=navMarkup(activeView);nav.dataset.activeView=activeView;}
-  const activeNav=nav.querySelector('.nav-item.active');
-  if(viewChanged&&activeNav&&nav.scrollWidth>nav.clientWidth){
-    nav.scrollLeft=Math.max(0,activeNav.offsetLeft-(nav.clientWidth-activeNav.offsetWidth)/2);
-  }
-  const mobileNav=document.querySelector('#mobile-nav');
-  if(mobileNav&&(mobileNav.dataset.activeView!==activeView||!mobileNav.children.length)){mobileNav.innerHTML=navMarkup(activeView);mobileNav.dataset.activeView=activeView;}
-  const quest = activeQuest(state);
-  const activeQuestButton = document.querySelectorAll('#primary-nav [data-view="quests"],#mobile-nav [data-view="quests"]');
-  activeQuestButton.forEach(el => { const badge = el.querySelector('.nav-counter'); if (badge) badge.textContent = quest ? '!' : '✓'; });
+  const realm=document.querySelector('#realm-title'),fame=document.querySelector('#fame-value'),fameText=fmt(state.fame);
+  if(realm.textContent!==state.profile.name)realm.textContent=state.profile.name;
+  if(fame.textContent!==fameText)fame.textContent=fameText;
+  const strip=document.querySelector('#resource-strip');
+  if(strip.children.length!==Object.keys(RESOURCE_INFO).length)strip.innerHTML=Object.entries(RESOURCE_INFO).map(([key,resource])=>`<div class="resource-pill" data-resource-key="${esc(key)}"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${fmt(state.resources[key])}</span><span class="resource-name">${esc(resource.name)}</span></div>`).join('');
+  syncResourceValues(state,productionPerHour(state));
+  syncNavigation(document.querySelector('#primary-nav'),activeView);
+  syncNavigation(document.querySelector('#mobile-nav'),activeView);
+  const badgeText=activeQuest(state)?'!':'✓';
+  document.querySelectorAll('#primary-nav [data-view="quests"] .nav-counter,#mobile-nav [data-view="quests"] .nav-counter').forEach(badge=>{if(badge.textContent!==badgeText)badge.textContent=badgeText;});
   decorateNativeShell();
 }
 
@@ -1302,7 +1332,8 @@ function updateWorldScene(scene,markup){
 export function renderScreen(state, activeView, uiState = {}) {
   const [name, description] = screenMap[activeView] || screenMap.city;
   const aside = activeView === 'city' ? `TỬ VI THÀNH · CẤP ${state.levels.citadel}` : activeView === 'world' ? `KHU VỰC ${Math.min(unlockedChapter(state),uiState.chapter||1)} · ${state.world.storyStage} CHẶNG` : `DANH VỌNG · ${fmt(state.fame)}`;
-  document.querySelector('#page-heading').innerHTML = title(name, description, aside);
+  const heading=document.querySelector('#page-heading'),headingKey=JSON.stringify([name,description,aside]);
+  if(!heading.children.length||heading.dataset.p00Key!==headingKey){heading.innerHTML=title(name,description,aside);heading.dataset.p00Key=headingKey;}
   const screen = ({ city:cityScreen, heroes:heroScreen, inventory:inventoryScreen, army:armyScreen, world:worldScreen, pve:pveScreen, tech:techScreen, library:sourceLibraryScreen, quests:questScreen, events:eventScreen, market:marketScreen, reports:reportsScreen, settings:settingsScreen })[activeView] || cityScreen;
   const battle=manualBattlePanel(state,Date.now(),uiState);
   const liveBattle=Boolean(state.queues.march?.combatMode==='manual'&&state.queues.march?.combatV13&&state.queues.march?.arrivedAt);
@@ -1527,24 +1558,35 @@ export function renderStartup() {
 
 export function updateClock(state, now = Date.now()) {
   updateMarchHud(state,now);
-  document.querySelectorAll('[data-queue-time]').forEach(el => {
-    const finishAt = Number(el.dataset.queueTime);
-    const remaining = finishAt - now;
-    el.textContent = remaining > 0 ? formatDuration(remaining) : 'đang hoàn tất…';
-    const progress = el.closest('.queue-card')?.querySelector('[data-progress]');
-    if (progress) {
-      const q = [state.queues.construction,...Object.values(state.queues.extraConstruction||{}),...allTrainingQueues(state),state.queues.research,...g03Orders(state)].find(x=>x&&x.finishAt===finishAt);
-      if (q) progress.style.width = `${Math.max(0,Math.min(100,(1-Math.max(0,remaining)/(q.finishAt-q.startAt))*100))}%`;
+  syncResourceValues(state);
+  let byFinish;
+  document.querySelectorAll('[data-queue-time]').forEach(el=>{
+    const finishAt=Number(el.dataset.queueTime),remaining=finishAt-now;
+    const label=remaining>0?formatDuration(remaining):'đang hoàn tất…';
+    if(el.textContent!==label)el.textContent=label;
+    const progress=el.closest('.queue-card')?.querySelector('[data-progress]');
+    if(!progress)return;
+    if(!byFinish){
+      byFinish=new Map();
+      for(const q of [state.queues.construction,...Object.values(state.queues.extraConstruction||{}),...allTrainingQueues(state),state.queues.research,...g03Orders(state)])if(q&&!byFinish.has(q.finishAt))byFinish.set(q.finishAt,q);
+    }
+    const q=byFinish.get(finishAt);
+    if(q){
+      const pct=Math.max(0,Math.min(100,(1-Math.max(0,remaining)/Math.max(1,q.finishAt-q.startAt))*100));
+      const width=(Math.round(pct*10)/10)+'%';
+      if(progress.style.width!==width)progress.style.width=width;
     }
   });
 }
 
 export function showToast(message, tone='normal') {
-  const stack = document.querySelector('#toast-stack');
-  if (!stack) return;
-  const toast = document.createElement('div');
-  toast.className = `toast ${tone}`;
-  toast.textContent = message;
+  const stack=document.querySelector('#toast-stack');
+  if(!stack)return;
+  const toast=document.createElement('div');
+  toast.className='toast '+tone;
+  toast.textContent=message;
+  // Keep transient feedback readable without accumulating overlays over controls.
+  while(stack.children.length>=3)stack.firstElementChild.remove();
   stack.append(toast);
   setTimeout(()=>toast.remove(),4000);
 }

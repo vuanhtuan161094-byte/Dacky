@@ -1156,3 +1156,89 @@ body.native-ui .realm-name small{display:block;max-width:175px;white-space:nowra
 body.native-ui .b9-list.b15-family-list:has(.native-army-search){grid-template-rows:auto auto auto minmax(0,1fr) auto}
 body.native-ui .b9-list:has(.native-army-search)>.native-result-count{margin:0 4px;line-height:1.2}
 body.native-ui .native-research-list{max-height:100%;overflow:auto}
+
+
+/* P00 — one coherent desktop shell. Preserve the existing scene and 13 real
+   destinations; avoid expensive blur/filter transitions on the persistent HUD. */
+@media (min-width:1024px) and (min-height:600px) {
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .app-frame > :is(.topbar,.status-row,.game-dock){
+    background:linear-gradient(180deg,#203042,#131f2a);
+    border-color:#9c8358;
+    color:#f2e7d2;
+    box-shadow:none;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .brand-copy strong{
+    font-family:var(--native-heading);letter-spacing:.035em;color:#f5daa0;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .brand-copy small{
+    font-family:var(--native-copy);font-size:9px;color:#c7bba0;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .realm-name{
+    border-color:#9c83585e;color:#f2e7d2;font-family:var(--native-copy);
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .realm-name small{
+    color:#c0cbd0;font-size:10px;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .resource-pill{
+    border:1px solid #82919a60;border-radius:5px;
+    background:#101c26;box-shadow:none;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .resource-value{
+    font-family:var(--native-copy);font-size:clamp(13px,1.2vw,18px);
+    color:#fff1cb;font-variant-numeric:tabular-nums;letter-spacing:0;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .resource-name{
+    color:#c8d0d2;font-family:var(--native-copy);font-size:10px;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .status-row{
+    background:#15212b;color:#c4d1d7;border-bottom-color:#9c83585c;
+    font-family:var(--native-copy);
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .build-revision{
+    color:#afbec5;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .hud-controller :is(.hud-open,.hud-restore),
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .settings-shortcut{
+    background:#273848;border-color:#9c8358;color:#f5daa0;box-shadow:none;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .hud-menu{
+    background:#1b2b38;border-color:#b89b65;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .hud-menu button{
+    background:#263a48;border-color:#6c8290;color:#f0e9d9;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .page-heading{
+    background:linear-gradient(90deg,#203342,#172732 65%,transparent);
+    border-bottom-color:#9c83585c;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .page-heading h1{
+    font-family:var(--native-heading);color:#f2d9a1;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock{
+    grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;padding-inline:7px;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated{
+    margin-left:0;min-width:0;border:1px solid #87929b40;
+    border-radius:5px;background:#1c2a37;box-shadow:none;
+    grid-template-rows:minmax(0,1fr) 15px!important;
+    transition:background-color 100ms,border-color 100ms;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated[data-nav-group="campaign"]{background:#23373c}
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated[data-nav-group="service"]{background:#242b3d}
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated .nav-label{
+    color:#e6dfd0;font-family:var(--native-copy)!important;
+    font-size:clamp(10px,.95vw,13px)!important;line-height:1.15!important;
+    text-shadow:none;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated[aria-current="page"]{
+    border-color:#e5c383;background:linear-gradient(180deg,#55492d,#30392f);
+    box-shadow:inset 0 -3px #e5c383;
+  }
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated[aria-current="page"] .nav-label{color:#ffe3a6}
+  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated:hover:not(.active){
+    background:#364958;border-color:#bda16b;filter:none;
+  }
+}
+body.native-ui #toast-stack,body.native-ui #toast-stack .toast{pointer-events:none}
+body.native-ui #toast-stack .toast{max-width:min(420px,80vw);overflow-wrap:anywhere}
+body.native-ui #toast-stack .toast.warning{border-color:#d9976a;background:#432a24;color:#fff0d9}

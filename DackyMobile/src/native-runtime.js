@@ -89,9 +89,8 @@ function transferTooltip(element) {
 
 export function decorateNativeShell() {
   if (!nativePreview) return;
-  tooltip && (tooltip.hidden = true);
+  // A periodic HUD refresh must not hide an open tooltip or discard keyboard focus.
   const nav = document.querySelector('#primary-nav');
-  nav?.querySelector('.nav-item.active')?.setAttribute('aria-current','page');
   for (const first of ['domain','campaign','service']) {
     nav?.querySelector(`[data-nav-group="${first}"]`)?.classList.add('native-group-start');
   }

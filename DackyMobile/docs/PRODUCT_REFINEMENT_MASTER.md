@@ -4,6 +4,13 @@ Branch under review: `review/dacky-premium-visual-rebuild`
 
 ## P00 · Shared UI — IN PROGRESS
 
+### Total game experience rebuild — 2026-12-08
+
+- Owner selected the existing review branch and a screen-by-screen product closure. P00 covers the shared shell only; P01 city, P02 heroes, P03 inventory/artifacts, P04 armies, P05 world/factions, P06 battle/VFX/audio, P07 PvE, P08 research/economy/market, P09 quests/events, P10 reports/library/settings, P11 full playthrough follow in that order. No new game, engine, Save or release branch.
+- CI46 stopped before build on the three already-reviewed P02 asset files. The old freeze now excludes exactly those paths and separately pins them to `9f5b8b43`; all other original lock checks and hero source-lock assertions remain.
+- Shared shell: reuse existing 13 nav nodes and six resource nodes across screen transitions; tick resource amounts from actual state, cache production quote labels, avoid unchanged clock/heading writes; preserve tooltips during refresh. Desktop shell uses a single blue-black, gold and jade palette, existing Vietnamese Be Vietnam Pro font and existing icon assets. Transient messages no longer intercept pointer events. No additional asset is needed for this P00 increment.
+- Extend the existing pointer audit with a persistent-shell identity/active-view check during its existing 13-screen route. Exact-head CI and matching screenshots are pending; do not claim P00 visual acceptance before reviewing them. The local sandbox cannot access GitHub clone or navigate file/localhost Chromium (administrator policy); use the already configured CI, not a duplicate QA system.
+
 - City-only HUD keeps battle controls off the city screen. The navigation dock stays put during resource updates. Selecting a building updates the command rail without recreating the city scene or moving the map camera.
 - At 1440×900 the building inspector opens to 760 px, with a 26 px title, larger resource text, and a full construction budget. Tablet width scales to 680 px; phone width fills the 390 px viewport. The phone budget table now fits inside the panel without page-level horizontal scrolling.
 - The city pan handler batches pointer movement to one camera update per animation frame.

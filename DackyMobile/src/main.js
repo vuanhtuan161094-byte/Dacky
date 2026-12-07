@@ -55,7 +55,7 @@ let uiSound, battleMusic;
 function setSaveStatus(text, saved=false) {
   const node = document.querySelector('#save-status');
   if (!node) return;
-  node.textContent = text;
+  if(node.textContent!==text)node.textContent=text;
   node.parentElement?.classList.toggle('is-saving', !saved);
 }
 
@@ -649,8 +649,6 @@ setInterval(()=>{
   }
   if(queueChanged||refresh||treatmentChanged)persist(true).catch(()=>{});
   if (Date.now()-lastHud>9000) {
-    document.querySelector('#realm-title').textContent=game.profile.name;
-    document.querySelector('#fame-value').textContent=new Intl.NumberFormat('vi-VN').format(game.fame);
     renderShell(game,activeView);
     lastHud=Date.now();
   }

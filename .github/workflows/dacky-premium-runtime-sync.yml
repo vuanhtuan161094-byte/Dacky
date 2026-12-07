@@ -24,7 +24,10 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen combat, assets and Save v4; G00 is the authorized Engine delta
         run: |
-          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)assets/city-refinement/**'
+          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
+          # Only the three reviewed P02 paths are exempt from the older asset baseline.
+          # Freeze them to the exact owner-corrected female portrait revision.
+          git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-refinement/manifest.json assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
           node --check src/engine.js
           node --check src/d07-runtime.js
           node qa/g00-new-player.mjs
