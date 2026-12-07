@@ -923,3 +923,51 @@ body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait.hero
 body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait.hero-static-final-full>img.hero-static-final-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;transform:none!important;opacity:1!important;visibility:visible;object-fit:contain!important;object-position:center bottom!important;z-index:2!important;filter:drop-shadow(0 4px 6px #080d17a0)!important}
 body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.hero-equipment-dock{z-index:3}
 body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.hero-portrait-heading,body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.p4-portrait-caption{z-index:4}
+
+/* P7 commander closure: full-body FINAL art on the battlefield itself.
+   Dedicated rear/flank positions preserve all nine representative soldiers on each side. */
+body.native-ui .p5-premium-field .r5-field-commander{
+ --commander-accent:#83dfff;position:absolute!important;left:10.6%;bottom:5.5%;
+ width:19%;height:53%;z-index:4;transform:translateX(-50%);display:flex;flex-direction:column;
+ align-items:center;justify-content:flex-end;gap:2px;pointer-events:none;min-height:0;text-align:center;
+}
+body.native-ui .p5-premium-field .r5-field-commander.enemy{--commander-accent:#ffad9b;left:89.4%}
+body.native-ui .p5-premium-field .r5-commander-seal{position:relative;width:100%;min-height:0;flex:1;isolation:isolate;display:grid;place-items:center;overflow:visible}
+body.native-ui .p5-premium-field .r5-commander-seal::before{
+ content:"";position:absolute;z-index:0;inset:15% 0 0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--commander-accent) 22%,transparent),transparent 65%);
+}
+body.native-ui .p5-premium-field .r5-commander-seal>i{
+ position:absolute;z-index:1;bottom:1%;left:12%;width:76%;height:13%;border-radius:50%;
+ border:2px solid var(--commander-accent);box-shadow:0 0 13px var(--commander-accent),inset 0 0 12px color-mix(in srgb,var(--commander-accent) 50%,transparent);
+ background:repeating-conic-gradient(from 12deg,#ffeab588 0deg 1.4deg,transparent 1.4deg 30deg);
+ mask-image:radial-gradient(ellipse,transparent 24%,#000 26%,#000 94%,transparent 100%);pointer-events:none;
+}
+body.native-ui .p5-premium-field .r5-commander-seal>img.r5-commander-art{
+ position:absolute!important;inset:0!important;margin:0!important;transform:none;
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ display:block!important;visibility:visible;opacity:1;object-fit:contain!important;object-position:center bottom!important;
+ z-index:2!important;filter:drop-shadow(0 5px 4px #081320bd) drop-shadow(0 0 4px color-mix(in srgb,var(--commander-accent) 45%,transparent));transform-origin:50% 96%;
+}
+body.native-ui .p5-premium-field .r5-field-commander>b{
+ position:relative;z-index:3;max-width:98%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ padding:3px 9px;border:1px solid #b99a6b;border-radius:3px;background:#101c2ae6;
+ font-size:clamp(10px,1.2vw,16px);line-height:1.2;color:#fff0cb!important;text-shadow:0 1px 3px #000;
+}
+body.native-ui .p5-premium-field .r5-field-commander>small{font-size:clamp(8px,.8vw,11px);line-height:1.1;letter-spacing:.08em;color:var(--commander-accent)!important;text-shadow:0 1px 3px #07121c}
+body.native-ui .p5-premium-field .r5-commander-monogram{position:absolute;inset:auto 8% 8%;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.85;color:#eee4c4;background:#101c2aad;border:1px solid #a89467;padding:8px;border-radius:6px}
+body.native-ui .p5-premium-field .r5-commander-monogram img{width:56px;height:56px;object-fit:contain}
+body.native-ui .p5-premium-field .r5-commander-monogram small{font-size:9px}
+body.native-ui .p5-premium-field .r5-field-commander.is-casting .r5-commander-art{animation:commander-cast calc(1.7s / var(--battle-speed,1)) ease-out both}
+body.native-ui .p5-premium-field .r5-field-commander.is-casting .r5-commander-seal>i{animation:commander-ring calc(1.7s / var(--battle-speed,1)) ease-out both}
+body.native-ui .p5-premium-field .r5-field-commander.is-hit:not(.is-casting) .r5-commander-art{animation:commander-hit calc(.7s / var(--battle-speed,1)) ease-out both}
+body.native-ui .p5-premium-field .r5-field-commander.is-entering:not(.is-casting) .r5-commander-art{animation:commander-enter calc(.65s / var(--battle-speed,1)) ease-out both}
+body.native-ui .p5-premium-field .r5-field-commander.is-exhausted .r5-commander-art{opacity:.52;filter:grayscale(.55) drop-shadow(0 3px 4px #080e18)}
+body.native-ui .p5-premium-field .r5-field-commander.is-retreating .r5-commander-art{opacity:.75}
+@keyframes commander-cast{0%,100%{transform:translateY(0) scale(1)}25%,45%{transform:translateY(-5%) scale(1.07);filter:drop-shadow(0 0 15px #fff4c1) drop-shadow(0 0 15px var(--commander-accent))}}
+@keyframes commander-ring{0%,100%{transform:scale(1);opacity:.9}40%{transform:scale(1.13);opacity:1;box-shadow:0 0 22px var(--commander-accent)}}
+@keyframes commander-hit{0%,100%{transform:translateX(0)}20%,55%{transform:translateX(-3%);filter:brightness(1.45) drop-shadow(0 0 9px #ff5c5c)}}
+@keyframes commander-enter{from{opacity:.25;transform:translateY(7%) scale(.91)}to{opacity:1;transform:translateY(0) scale(1)}}
+body.native-ui .fidelity-static .r5-commander-art,body.native-ui .fidelity-static .r5-commander-seal>i,body.native-ui.effects-off .r5-commander-art,body.native-ui.reduce-motion .r5-commander-art{animation:none!important}
+@media(max-height:600px){body.native-ui .p5-premium-field .r5-field-commander{height:46%;bottom:5%}}
+@media(prefers-reduced-motion:reduce){body.native-ui .p5-premium-field .r5-commander-art,body.native-ui .p5-premium-field .r5-commander-seal>i{animation:none!important}}

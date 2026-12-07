@@ -80,7 +80,7 @@ function paintArc(ctx,from,to,color,t,kind,W,H){
  ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=21;ctx.lineCap='round';
  if(cast){
   // Cast aura is drawn on the actual caster, not an invented damage target.
-  const cx=sx,cy=H*.48,R=Math.min(W*.082,H*.18);
+  const cx=W*(from===0?.106:.894),cy=H*.73,R=Math.min(W*.067,H*.145);
   ctx.translate(cx,cy);ctx.scale(1,.48);
   for(let i=0;i<5;i++){ctx.strokeStyle=FIVE[i];ctx.shadowColor=FIVE[i];ctx.lineWidth=3.1-i*.25;ctx.beginPath();ctx.arc(0,0,R*(.62+i*.11+p*.28),p*3+i*TAU/5,p*3+i*TAU/5+TAU*.76);ctx.stroke();}
   ctx.strokeStyle='#fff8d6';ctx.lineWidth=1.6;circle(ctx,R*(.75+p*.18));

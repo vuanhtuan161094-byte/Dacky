@@ -1,4 +1,4 @@
-const CACHE = 'dacky-mobile-shell-premium-p7-hero-final-visible';
+const CACHE = 'dacky-mobile-shell-premium-p7-hero-final-field';
 const SHELL = [
   "./assets/hero-static-r1/ba-trieu-avatar.webp",
   "./assets/hero-static-r1/ba-trieu.webp",

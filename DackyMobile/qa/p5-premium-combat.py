@@ -37,6 +37,10 @@ def battle_ready(page, replay=False):
     result['checks']['formation']=counts
     page.wait_for_function('''()=>{const a=[...document.querySelectorAll('.fidelity-roster img[data-hero-art-path]')];return a.length>=1&&a.every(i=>i.complete&&i.naturalWidth>0&&i.src.endsWith(i.dataset.heroArtPath.slice(1))&&i.dataset.heroArtVariant==="avatar")}''',timeout=30000)
     result['checks'].setdefault('heroFinalBattle',[]).append(page.locator('.fidelity-roster img[data-hero-art-path]').evaluate_all('a=>a.map(i=>({side:i.closest(".fidelity-roster").classList.contains("enemy")?"enemy":"ally",id:i.dataset.heroSourceId,key:i.dataset.heroArtKey,kind:i.dataset.heroArtKind,path:i.dataset.heroArtPath}))'))
+    # A HUD avatar is not an on-field commander. Match each real approved active
+    # portrait to its full-body counterpart in the arena, for live and replay.
+    page.wait_for_function('''()=>{const hud=[...document.querySelectorAll('.fidelity-roster img[data-hero-art-path]')];return hud.length>=1&&hud.every(a=>{const side=a.closest('.fidelity-roster').classList.contains('enemy')?'1':'0';const f=document.querySelector('.fidelity-arena [data-field-side="'+side+'"] img[data-hero-art-path]');return f&&f.complete&&f.naturalWidth>0&&f.dataset.heroArtVariant==='full'&&f.dataset.heroSourceId===a.dataset.heroSourceId&&f.dataset.heroArtKey===a.dataset.heroArtKey&&f.src.endsWith(f.dataset.heroArtPath.slice(1))&&f.getBoundingClientRect().height>50})}''',timeout=30000)
+    result['checks'].setdefault('onFieldCommanders',[]).append(page.locator('.fidelity-arena .r5-field-commander').evaluate_all('a=>a.map(e=>({side:e.dataset.fieldSide,id:e.dataset.fieldHeroId,art:e.dataset.fieldArt,key:e.querySelector("img[data-hero-art-key]")?.dataset.heroArtKey||null}))'))
     require(page.locator('.p5-vital[data-vital="hp"]').count()==2,'Missing HP panels')
     require(page.locator('.p5-vital[data-vital="mp"]').count()==2,'Missing MP panels')
     if not replay:
@@ -60,6 +64,31 @@ try:
         counts=result['checks']['formation'].copy()
         require(counts=={'ally':9,'enemy':9,'drawn':18},'Real 3x3 vs 3x3 not drawn: '+str(counts))
         result['checks']['denseFormation']=counts
+        # Actual visible pixel gate on both full-body commanders in the dense battle.
+        from PIL import ImageChops
+        from io import BytesIO
+        field=page.locator('.fidelity-arena .r5-field-commander img[data-hero-art-path]')
+        require(field.count()==2,'Missing full-body ally or enemy in the real dense encounter')
+        canvas=page.locator('.r10-battle-canvas')
+        canvas.evaluate("e=>e.style.setProperty('visibility','hidden','important')")
+        try:
+            paint_evidence=[]
+            for side in range(2):
+                pane=page.locator('.r5-field-commander[data-field-side="'+str(side)+'"] .r5-commander-seal')
+                img=pane.locator('img[data-hero-art-path]')
+                before=Image.open(BytesIO(pane.screenshot(animations='disabled'))).convert('RGB')
+                try:
+                    img.evaluate("i=>i.style.setProperty('visibility','hidden','important')")
+                    hidden=Image.open(BytesIO(pane.screenshot(animations='disabled'))).convert('RGB')
+                finally:
+                    img.evaluate("i=>i.style.removeProperty('visibility')")
+                delta=ImageChops.difference(before,hidden)
+                fraction=sum(max(p)>24 for p in delta.getdata())/(before.width*before.height)
+                require(fraction>.025,'Commander not visibly painted on side '+str(side)+': '+str(fraction))
+                paint_evidence.append({'side':side,'paintedFraction':fraction,'sourceId':img.get_attribute('data-hero-source-id')})
+            result['checks']['denseCommanderPixels']=paint_evidence
+        finally:
+            canvas.evaluate("e=>e.style.removeProperty('visibility')")
         screenshot(page,'p7-real-3x3-vs-3x3')
         ctx.close()
         ctx,page=load_fixture(browser,'p5-replay.json','#reports')
