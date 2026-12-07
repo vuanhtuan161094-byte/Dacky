@@ -1,3 +1,4 @@
+import {g02PlayerCapture} from './g02-factions.js';
 import {d08Troop} from './d08-runtime.js';
 import {recordD07} from './d07-runtime.js';
 import {namedCityCount,namedCityCap} from './d06-geography.js';
@@ -37,7 +38,7 @@ export function settleOccupation(s,now,canOwn){
   let left=n;for(const squad of q.returnPayload.squads||[])for(const stack of squad.stacks||[])if(stack.id===id&&left){const take=Math.min(left,stack.count);stack.count-=take;left-=take;}
  }
  r.owned=true;r.scouted=true;r.garrison={...o.garrison};r.ownerVersion=(r.ownerVersion||0)+1;
- if(o.named){const rt=s.d08Runtime??={};rt.namedCityHistory??={};const existing=s.cities.find(c=>c.nodeId===q.nodeId),first=!rt.namedCityHistory[q.nodeId]&&!existing;s.world.captures.push(q.nodeId);rt.namedCityHistory[q.nodeId]??={firstAt:at};if(first){s.stats.citiesCaptured++;const ch=s.world.chapterProgress[String(o.chapter)]??={wins:0,fieldWins:0,citiesCaptured:0};ch.citiesCaptured++;if(s.gameplay?.actions)s.gameplay.actions.capture=(s.gameplay.actions.capture||0)+1;recordD07(s,'namedCitySiegeWon',{at,target:o.sourceId});recordD07(s,'secondaryCityFounded',{at,target:q.nodeId});}s.world.treaties=(s.world.treaties||[]).filter(id=>id!==q.nodeId);if(existing){delete existing.lostAt;}else s.cities.push({id:q.nodeId,nodeId:q.nodeId,name:o.name,level:1,population:0,resources:{food:0,timber:0,stone:0,iron:0,gold:0,jade:0},morale:82,taxRate:20,isCapital:false,army:{},clinicLevel:0});}
+ if(o.named){const rt=s.d08Runtime??={};rt.namedCityHistory??={};const existing=s.cities.find(c=>c.nodeId===q.nodeId),first=!rt.namedCityHistory[q.nodeId]&&!existing;s.world.captures.push(q.nodeId);g02PlayerCapture(s,q.nodeId,at);rt.namedCityHistory[q.nodeId]??={firstAt:at};if(first){s.stats.citiesCaptured++;const ch=s.world.chapterProgress[String(o.chapter)]??={wins:0,fieldWins:0,citiesCaptured:0};ch.citiesCaptured++;if(s.gameplay?.actions)s.gameplay.actions.capture=(s.gameplay.actions.capture||0)+1;recordD07(s,'namedCitySiegeWon',{at,target:o.sourceId});recordD07(s,'secondaryCityFounded',{at,target:q.nodeId});}s.world.treaties=(s.world.treaties||[]).filter(id=>id!==q.nodeId);if(existing){delete existing.lostAt;}else s.cities.push({id:q.nodeId,nodeId:q.nodeId,name:o.name,level:1,population:0,resources:{food:0,timber:0,stone:0,iron:0,gold:0,jade:0},morale:82,taxRate:20,isCapital:false,army:{},clinicLevel:0});}
  else {recordD07(s,'landCaptureSettled',{at,target:q.nodeId,level:o.level});recordD07(s,'garrisonSettled',{at,target:q.nodeId});}
  if(report)report.occupationStatus='OWNED';startReturn(s,q,at);return true;
 }

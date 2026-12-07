@@ -137,7 +137,7 @@ export function interceptConvoy(s,now,capacity,troops,resolveBattle){
  if(stolen){r.npcCapturedCargo??=[];r.npcCapturedCargo.push({battleId,nodeId:q.nodeId,resource:order.resource,amount:stolen});}
  const excess=Math.max(0,order.cargo-Math.floor(survivors*order.carryPerUnit));
  if(excess){r.fieldCargo??={};r.fieldCargo[battleId]={nodeId:q.nodeId,resource:order.resource,amount:excess,at};order.cargo-=excess;}
- releaseNpcForce(s,q,foe.remaining);
+ releaseNpcForce(s,q,foe);
  if(!won||!survivors){order.pickupPending=false;order.status='RETURNING';order.aborted=true;if(position.outbound)order.returnAt=at+Math.max(1000,at-order.createdAt);}
  else order.status=position.outbound?'MOVING':'RETURNING';
  s.world.territoryThreat=null;s.world.territoryNextThreatAt=at+6*3600000;s.world.territoryDefenseLog??=[];
