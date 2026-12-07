@@ -26,7 +26,7 @@ The previous interior map was dominated by repeated stone rows; the outer map wa
 - Interior terrain: `assets/city-refinement/inner-city-ground.webp` — walled stone courtyard, water, gardens, bridges and a central axis.
 - Outer terrain: `assets/city-refinement/outer-city-ground.webp` — valley, hills, river and connected paths.
 - Map captures: `docs/refinement/map-inner-after.jpg` and `map-outer-after.jpg`.
-- All 27 runtime building sprites were checked at full size. Eighteen sprites with wrong bindings, weak detail, low resolution or unclear function were replaced; the remaining nine have distinct, usable silhouettes. The updated contact sheet is `docs/refinement/city-assets-after.jpg`.
+- All 27 runtime building sprites were reviewed again from the CI48 HTML asset table. The earlier 18 refined sprites stay unchanged. Nine legacy sprites failed style consistency and were replaced by the original P01 atlas cutouts. The previous contact sheet is historical evidence only.
 
 ### Asset audit
 
@@ -50,9 +50,9 @@ The previous interior map was dominated by repeated stone rows; the outer map wa
 | `housing` | Empty-looking courtyard did not read as a residential area | `city-refinement/housing.webp` | REWORK → REPLACED |
 | `skirmisher` | Dark tent with unclear scouting function | `city-refinement/skirmisher.webp` | REWORK → REPLACED |
 | `market` | 161×114 px source was too small and visually indistinct | `city-refinement/market.webp` | REWORK → REPLACED |
-| `citadel`, `wall`, `government`, `altar`, `hostel`, `clinic`, `foundry`, `barracks`, `training` | Full-size review found a clear building silhouette and no duplicate or role mismatch | `assets/art09-buildings/<id>.webp` | KEEP · reviewed |
+| `citadel`, `wall`, `government`, `altar`, `hostel`, `clinic`, `foundry`, `barracks`, `training` | CI48 audit: inconsistent legacy art style and resolution | `assets/city-refinement/<id>.webp` | REPLACED · pending runtime review |
 
-New source PNGs are in `docs/refinement/source-art/`; manifest rows record object ID, purpose, size, format, source, audit finding and runtime binding. Runtime WebPs use transparent 520×320 cutout canvases. In a fresh local QA save, building outer plot 22 as a farm deducted its listed costs; after the 55-second queue, the farm appeared, the outer count changed from 1/9 to 2/9 and food production rose from +106 to +194 per hour. Reload preserved the built farm. A farm upgrade deducted the shown 126 food, 315 wood, 140 stone and 210 copper and entered its 2m50s queue; after completion, reload restored the farm at level 2 with 272 food/hour shown in its stat table. Locked plot 50 explains that the citadel must be upgraded first. A desktop smoke save built and completed the altar, then demolished it and confirmed the plot remained clear after reload. Build, upgrade, production, pan, overview, demolition and save/reload paths are exercised. The remaining nine sprites passed full-size visual review and are listed as KEEP in the audit.
+New source PNGs are in `docs/refinement/source-art/`; manifest rows record object ID, purpose, size, format, source, audit finding and runtime binding. Runtime WebPs use transparent 520×320 cutout canvases. In a fresh local QA save, building outer plot 22 as a farm deducted its listed costs; after the 55-second queue, the farm appeared, the outer count changed from 1/9 to 2/9 and food production rose from +106 to +194 per hour. Reload preserved the built farm. A farm upgrade deducted the shown 126 food, 315 wood, 140 stone and 210 copper and entered its 2m50s queue; after completion, reload restored the farm at level 2 with 272 food/hour shown in its stat table. Locked plot 50 explains that the citadel must be upgraded first. A desktop smoke save built and completed the altar, then demolished it and confirmed the plot remained clear after reload. Build, upgrade, production, pan, overview, demolition and save/reload paths are exercised. The earlier nine KEEP decisions were superseded after CI48 visual review.
 
 ### P01 living city — 2026-12-08
 
@@ -61,6 +61,14 @@ New source PNGs are in `docs/refinement/source-art/`; manifest rows record objec
 - Existing 27 building sprites and two terrain paintings are present; no new image files required for this integration batch. Nine original sprites still need art-quality review on the new runtime screenshots; do not label them final. Keep exact source assets and previous CI locks.
 - Show actual queue count, countdown and progress from the existing queue; use true resource production with existing premium icons; show live building facts before architectural comparison, accurate budget and verified function shortcut. Shortcuts route into existing management, army, hero, inventory, technology, market and world views; no invented consumer. Unverified D08 effects remain unverified.
 - Existing Chromium audit captures both zones and verifies canonical plot counts; P01 remains OPEN pending matching runtime screenshots and interaction acceptance.
+
+### P01 final visual/function closure — CI48 correction
+
+- CI48 at `cff7cb29`: build and frozen-state checks PASS, real Chromium G00 FAIL because guide width was 205.59 px and description hidden. Only fresh city image was captured, so no new outer-city or 27-building runtime acceptance is claimed.
+- Restore readable new-player descriptions and guide width while preserving the existing G00 assertions. Shorten city nameplates so architecture is visible; align gate anchor with foreground road; filter satellite construction queues out of capital plot timers.
+- The exact CI48 embedded sprite table was visually compared. Retain all 18 refined images; generate nine original matching RGBA sprites from ImageGen atlas 398490fa-d6bd-49a6-9b55-725b5bfb6fb2. Split/crop and normalize to 520x320. Nine blob hashes verified against the exported WebPs; manifest records source, cell, bytes and SHA256. Bind all 27 city types, including tier annex art, to the refined path. Original art09 and premium locks stay intact.
+- Existing P7 contract checks the 27 refined paths and new hashes. Existing 27-building pointer loop records the actual function panel; no new workflow. Actual building actions, 65 plot IDs and existing progression/save gates remain canonical. No claim that the unverified D08 effects are implemented.
+- P01 is OPEN until exact-head CI and both zone screenshots are accepted. Do not advance P02 or release the HTML yet.
 
 ## P02 · Immortals — IN PROGRESS
 

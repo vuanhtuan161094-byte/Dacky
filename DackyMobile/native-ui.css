@@ -1316,10 +1316,11 @@ body.reduce-motion .p01-ambient,body.effects-off .p01-ambient{display:none}
 @media(prefers-reduced-motion:reduce){body.native-ui .p01-ambient{display:none}}
 @media(min-width:1024px) and (min-height:600px){
   body.native-ui .p01-living-city .art07-commands:not(.art07-expanded){
-    top:auto;bottom:48px;left:8px;right:auto;width:clamp(188px,17vw,260px);
-    max-width:260px;padding:5px;background:#182b2de8;border:1px solid #bba07280;
+    top:auto;bottom:48px;left:8px;right:auto;width:clamp(248px,20vw,282px);
+    max-width:282px;padding:5px;background:#182b2de8;border:1px solid #bba07280;
   }
-  body.native-ui .p01-living-city .art07-commands:not(.art07-expanded) .art01-guide>div>span{display:none}
+  body.native-ui .p01-living-city .art07-commands[data-g00-active="0"]:not(.art07-expanded) .art01-guide>div>span{display:none}
+  body.native-ui .p01-living-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide>div>span{display:block;font-size:11px;line-height:1.4;white-space:normal;overflow-wrap:break-word}
   body.native-ui .p01-living-city .art07-commands:not(.art07-expanded) .art01-guide{padding:5px;gap:3px}
   body.native-ui .p01-living-city .art07-commands:not(.art07-expanded) .art01-guide>.button{min-height:29px}
   body.native-ui .p01-living-city .art07-commands:not(.art07-expanded) .art01-queue{padding:5px}
@@ -1332,3 +1333,27 @@ body.reduce-motion .p01-ambient,body.effects-off .p01-ambient{display:none}
   body.native-ui .p01-living-city .art10-plot-choice .button{min-height:36px}
   body.native-ui .p01-living-city .art06-production{background:#152b2edc;border:1px solid #bba07280;gap:3px;padding:5px}
 }
+
+
+/* P01 visual acceptance delta: show architecture rather than oversized name plates. */
+body.native-ui:not(.hud-hide-cityLabels) .p01-living-city .city-building[data-building-state="built"] .city-building-info{
+  bottom:-9px!important;left:50%;right:auto;transform:translateX(-50%);
+  max-width:calc(100% + 18px)!important;padding:1px 4px!important;
+  background:#15282ad9!important;border:0!important;box-shadow:none!important;
+}
+body.native-ui:not(.hud-hide-cityLabels) .p01-living-city .city-building[data-building-state="built"] .city-building-info b{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 10px/1.2 var(--native-copy);
+}
+body.native-ui .p01-living-city .city-building[data-building-state="built"] .city-building-level{
+  right:1%;bottom:2%;width:15px;height:15px;min-width:15px;
+  font:700 9px/1 var(--native-copy);pointer-events:none;
+}
+body.native-ui .p01-living-city .city-building:is(:hover,:focus-visible,[aria-pressed="true"]) .city-building-info{
+  z-index:8;max-width:180%!important;overflow:visible!important;
+  background:#15282af5!important;border:1px solid #c2aa71!important;
+}
+body.native-ui .p01-living-city .city-building:is(:hover,:focus-visible,[aria-pressed="true"]) .city-building-info b{
+  white-space:normal;overflow:visible;line-height:1.3;
+}
+body.native-ui .p01-living-city .city-building[data-building-state="built"] .city-building-info small{display:none}
+body.native-ui .p01-living-city .city-building:is(:hover,:focus-visible,[aria-pressed="true"]) .city-building-info small{display:block}

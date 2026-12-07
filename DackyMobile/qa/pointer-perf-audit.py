@@ -133,6 +133,9 @@ def city(page):
     click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory/reopen')
    if click(page,visible(page,'.art01-directory-item[data-building='+json.dumps(id)+']'),'building/'+id):
     result['buildings'].append(id)
+    panel=page.locator('.art01-inspector [data-building-function='+json.dumps(id)+']')
+    if panel.count()!=1:issue('city/p01/'+id,'Missing unique building function panel')
+    else:result.setdefault('p01BuildingFunctions',[]).append(id)
     page.keyboard.press('Escape')
   if visible(page,'.art01-directory .art01-close'):click(page,visible(page,'.art01-directory .art01-close'),'city/directory/close')
  click(page,visible(page,'[data-action="cityZoom"]'),'city/zoom')

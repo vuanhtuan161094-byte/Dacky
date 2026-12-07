@@ -1,6 +1,7 @@
 // Presentation contract. Exact source art paths, 27 role-specific plans, unchanged P5 entries.
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {PREMIUM_BUILDING_IDS,P7_ARCHITECTURE,buildingArchitecture,buildingUpgradeArt} from '../src/premium-art.js';
 assert.equal(PREMIUM_BUILDING_IDS.length,27);
@@ -18,4 +19,12 @@ const old=JSON.parse(execFileSync('git',['show','498471308ce1359b1ed250a9b3cf120
 const now=JSON.parse(readFileSync('assets/premium/manifest.json','utf8'));
 assert.equal(old.assets.length,126);
 for(const row of old.assets){assert.ok(now.assets.some(a=>JSON.stringify(a)===JSON.stringify(row)),row.id);assert.ok(existsSync(row.path),row.path);}
-console.log('P7 art contract PASS: 27 x 5 appearances; 126 original entries retained.');
+const refined=JSON.parse(readFileSync('assets/city-refinement/manifest.json','utf8')).assets;
+const citySprites=refined.filter(a=>PREMIUM_BUILDING_IDS.includes(a.id));
+assert.equal(citySprites.length,27);
+assert.equal(new Set(citySprites.map(a=>a.id)).size,27);
+for(const a of citySprites){
+ assert.ok(existsSync(a.path),a.path);
+ if(a.sha256){const bytes=readFileSync(a.path);assert.equal(bytes.length,a.bytes,a.path);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256,a.path);}
+}
+console.log('P7 art contract PASS: 27 x 5 appearances; 126 original entries retained; 27 refined city sprite paths.');
