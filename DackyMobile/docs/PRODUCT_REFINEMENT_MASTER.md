@@ -19,7 +19,7 @@ Branch under review: `review/dacky-premium-visual-rebuild`
 - Earlier Chromium profile at 1440×900, fresh save, 27 building selections: DOM count 532 → 352; click-to-two-paints P95 41.1 → 31.7 ms; observed P95 frame time 33.3 → 16.8 ms. Short windows still recorded occasional frames over 100 ms. These local headless samples are not GPU or long-session memory acceptance.
 - Evidence: `docs/refinement/hud-art-before.jpg`, `hud-art-after.jpg`, `city-art-before.jpg`, `city-art-after.jpg`, `city-inspector-after.jpg`, `city-inspector-mobile-after.jpg`, and `profile-before.json` / `profile-after.json`.
 
-## P01 · Citadel and city maps — IN PROGRESS
+## P01 · Citadel and city maps — ACCEPTED (CI50 / 162dd671; current live scope)
 
 The previous interior map was dominated by repeated stone rows; the outer map was a field of flat green blocks. Both now use dedicated 1440×760 painted terrain, with buildings and available plots layered above them. The inspector opens horizontally from the right and uses the available desktop width.
 
@@ -77,7 +77,20 @@ New source PNGs are in `docs/refinement/source-art/`; manifest rows record objec
 - CI49 timings: fresh/city 58.5 FPS, established city 59.2 FPS, city P95 frame 16.7 ms; building selections median 34.6 ms, max 78.8 ms. Startup 4.12–4.34 s and max recorded late-game long task 1315 ms remain an overall performance concern. Do not call the whole game lag-free.
 - No asset regeneration, no new QA workflow or expanded test suite. P01 remains OPEN until the correction is confirmed by matching Chromium images. Unverified D08 functions stay unverified; no false consumer claims. Do not advance P02 or publish an HTML before P01 is accepted.
 
+### P01 acceptance checkpoint — CI50
+
+- Exact HEAD `162dd671`: CI50 PASS, 366 real pointer clicks, 27 distinct building panels, 28 inner / 37 outer plots, 13 screens, Save v4 and 64.4 seconds continuous use. Actual `p01-inner.png` and `p01-outer.png` confirm the gold blueprint overlay is gone and corrected farm/plot placements and hidden empty-lot footprints are visible. Startup 2.94–2.99 s, city 60 FPS. Preserve all 27 sprites.
+- Accept the existing city UI/art and exercised live functions, not every frozen D08 design consumer. Full dense-city occupation and all individual D08 effects are not proven by this fixture; keep prior HOLD decisions. Global startup long task still reached 971 ms, so the whole game is not certified lag-free.
+
 ## P02 · Immortals — IN PROGRESS
+
+### P02 celestial heroes — first native refinement
+
+- CI50 actual hero screenshot: nine equipment controls are not all fully readable because bottom rows and portrait caption overlap. Reallocate portrait, five equipment rows, caption and action footer; fit six roster entries, unify navy/jade/gold palette with P00.
+- Canonical art contract covers 482 source hero IDs (29 direct, seven approved substitute entries, 446 profession fallbacks; the two dedicated identity corrections override two of the seven substitutes). All existing bindings retained; show dedicated/direct, substitute and profession fallback provenance explicitly, not 482 unique portraits. No missing path demonstrated; no new image generation in this batch.
+- Show actual G03 busy status, reserve/ready/governor filters and page-consistent selection; use the engine's existing training costs (65 food and 85 gold per current level), resource shortfall, capacity, station and busy gates. Keep the current stat values, XP, affinity, potential, talent and growth actions; no invented progression or change to Engine/Save. At cap, show complete XP meter. Recruitment shows gold/jade quote, real locked reason, ownership and portrait provenance, preserves direct/Dịch Quán and earned routes. Successful train/recruit shows action feedback from returned state. Avoid expensive hidden gear/matrix/recruit work when not needed.
+- Extend only the existing hero pointer route with nine slot hit checks, actual reserve hero-06 paid cultivation and persisted XP/affinity evidence, growth/recruit screenshots and portrait provenance labels. G00 already exercises real recruitment. P02 remains OPEN pending exact-head CI and actual images. No asset files, combat, source lock, Save or workflow changes.
+
 
 The live 1280×720 roster showed a clear identity mismatch: Khương Tử Nha displayed a female portrait, and Dương Tiễn displayed Ngao Bính. The approved static archive remains untouched; two runtime bindings use dedicated portraits. Khương Tử Nha reuses the existing `assets/portraits/jiang-zia.webp`. Dương Tiễn is explicitly depicted as a woman per the owner's direction. A first male replacement was wrong and has been replaced by a transparent full-body female portrait and square roster crop. Source art and runtime paths are recorded in `assets/hero-refinement/manifest.json` and `docs/refinement/source-art/yang-jian.png`. The original-statistics reference now starts collapsed so the live combat values and growth controls are visible first.
 

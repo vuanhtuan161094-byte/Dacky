@@ -133,6 +133,8 @@ async function perform(action, data={}) {
   busy = true;
   try {
     const combatId=action==='battleAuto'?game.queues?.march?.battleId:null;
+    const previousHero=['trainHero','recruit','recruitEarned'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
+    const hadHero=Boolean(previousHero);
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
@@ -141,6 +143,14 @@ async function perform(action, data={}) {
     await persist();
     if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report)showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
+    if(action==='trainHero'){
+      const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
+      if(hero)showToast(name+' · Tu luyện thành công · Cấp '+hero.level+' · Tiên căn '+hero.affinity+'/100');
+    }
+    if(['recruit','recruitEarned'].includes(action)){
+      const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
+      if(hero)showToast(name+(hadHero?' · Đã nhận mảnh':' · Đã gia nhập Tiên Gia Phủ'));
+    }
   } catch (error) {
     showToast(error?.message || 'Không thực hiện được mệnh lệnh.', 'warning');
   } finally { busy = false; }
@@ -215,9 +225,9 @@ document.body.addEventListener('click', async event => {
   const eventTabChoice=event.target.closest('[data-event-tab]');
   if(eventTabChoice){uiState.eventTab=eventTabChoice.dataset.eventTab;renderCurrent();return;}
   const heroTabChoice=event.target.closest('[data-live-hero-tab]');
-  if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;renderCurrent();return;}
+  if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;renderCurrent();document.querySelector('[data-live-hero-tab="'+CSS.escape(uiState.heroTab)+'"]')?.focus({preventScroll:true});return;}
   const heroChoice=event.target.closest('[data-select-hero]');
-  if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();return;}
+  if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();document.querySelector('[data-select-hero="'+CSS.escape(uiState.selectedHeroId)+'"]')?.focus({preventScroll:true});return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
   if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';if(nativePreview)uiState.nativeRecruitStatus=document.querySelector('#native-recruit-status')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
@@ -497,6 +507,7 @@ function endCityDrag(event) {
 document.body.addEventListener('pointerup',endCityDrag);document.body.addEventListener('pointercancel',endCityDrag);
 document.body.addEventListener('keydown',event=>{
  if(!game)return;
+ if(event.key==='Enter'&&event.target?.id==='hero-recruit-query'){event.preventDefault();document.querySelector('[data-hero-recruit-search]')?.click();return;}
  if(event.key==='F2'&&!event.repeat){event.preventDefault();setHud('focus');return;}
  if(event.key==='Escape'&&hudMenuOpen){hudMenuOpen=false;applyHud();return;}
  if(event.key==='Escape'&&hudFocus){setHud('focus');return;}

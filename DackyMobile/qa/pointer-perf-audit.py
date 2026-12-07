@@ -197,7 +197,33 @@ try:
    result.setdefault('p00Shell',{})[view]=shell
    result['views'].append(view);sample(page,view);snap(page,'view-'+view);hit_audit(page,view)
    if view=='city':city(page)
-   elif view=='heroes':tabset(page,'data-live-hero-tab','hero/tab');tabset(page,'data-select-hero','hero/roster',6)
+   elif view=='heroes':
+    # Existing hero route: capture the exact native profile and nine real
+    # equipment hit targets; no separate suite or synthetic hero state.
+    slots=page.locator('.hero-equipment-dock [data-gear-slot]')
+    hits=[bool(point(slots.nth(i),False)['usable']) for i in range(slots.count())]
+    result['p02GearHits']={'count':len(hits),'usable':sum(hits)}
+    if len(hits)!=9 or not all(hits):issue('P02/equipment','Clipped or obstructed equipment slots: '+str(hits))
+    tabset(page,'data-live-hero-tab','hero/tab');tabset(page,'data-select-hero','hero/roster',6)
+    if click(page,visible(page,'[data-select-hero="hero-06"]'),'hero/p02/reserve'):
+     click(page,visible(page,'[data-live-hero-tab="growth"]'),'hero/p02/growth')
+     train=visible(page,'[data-action="trainHero"][data-hero="hero-06"]')
+     before=page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06')""")
+     if train and train.is_enabled() and click(page,train,'hero/p02/train'):
+      try:
+       page.wait_for_function("""old=>{const h=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06');return h&&(h.xp>old.xp||h.level>old.level)&&h.affinity>old.affinity}""",arg=before,timeout=10000)
+       after=page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06')""")
+       result['p02Training']={'hero':'hero-06','before':{k:before[k] for k in ['level','xp','affinity']},'after':{k:after[k] for k in ['level','xp','affinity']}}
+      except Exception as ex:issue('P02/training','No persisted XP and affinity increase: '+str(ex))
+     else:issue('P02/training','Reserve fixture hero cannot train')
+     snap(page,'p02-growth')
+    if click(page,visible(page,'[data-open-hero-support]'),'hero/p02/recruit'):
+     cards=page.locator('.p02-recruit-card')
+     result['p02RecruitCards']=cards.count()
+     if not cards.count() or cards.locator('.p02-recruit-art-label').count()!=cards.count():issue('P02/recruit','Missing recruitment cards or art provenance')
+     snap(page,'p02-recruit')
+     click(page,visible(page,'.hero-support-drawer > summary'),'hero/p02/recruit-back')
+    click(page,visible(page,'[data-live-hero-tab="stats"]'),'hero/p02/stats')
    elif view=='inventory':tabset(page,'data-bag-tab','bag/tab');tabset(page,'data-bag-filter','bag/filter',12)
    elif view=='army':
     tabset(page,'data-army-tab','army/tab');tabset(page,'data-army-family','army/family',8)
