@@ -8,23 +8,24 @@ def need(x,m):
     if not x:raise AssertionError(m)
 try:
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(headless=True,channel='chromium',args=['--no-sandbox'])
+        browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
         page=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
         page.on('pageerror',lambda e:result['errors'].append(str(e)))
         page.clock.install()
         page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+        page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
         page.locator('#new-city-name').fill('QA Tân Chủ G00')
         page.locator('form[data-form="new-game"] button').click()
         page.locator('.art01-guide [data-g00-action="claimD07Task"]').wait_for(timeout=90000)
         page.screenshot(path=str(OUT/'00-fresh.png'))
         def save():
-            return page.evaluate("""async()=>{const {loadGame}=await import('/src/store.js');return await loadGame();}""")
+            return page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null')""")
         page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1')!==null",timeout=30000)
         def advance_job(s):
             q=s['queues'].get('march') or s['queues'].get('construction') or s['queues'].get('training')
             if q and q.get('finishAt',0)>s['lastTickAt']:
                 page.clock.fast_forward(max(1000,int(q['finishAt']-s['lastTickAt'])+2000))
-                page.wait_for_timeout(1000)
+                page.wait_for_function("""old=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&s.lastTickAt>old;}""",arg=s['lastTickAt'],timeout=30000)
                 return True
             return False
         for i in range(75):
@@ -35,14 +36,18 @@ try:
             if live.count():
                 deck=live.first
                 if not s['queues']['march'].get('battleCommands'):
+                    page.wait_for_function("document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
                     page.screenshot(path=str(OUT/'01-first-battle.png'))
                     deck.locator('[data-battle-choice="artifact-card"][data-value="5061"]').click()
                     deck.locator('[data-battle-choice="artifact-card"][data-value="5040"]').click()
-                    need(deck.get_attribute('data-projected-mp')=='20','Starter MP quote')
+                    need(json.loads(deck.get_attribute('data-selection'))==['5061','5040'],'Ordered two starter artifacts')
+                    need(int(deck.get_attribute('data-projected-mp'))==int(deck.get_attribute('data-mp'))-270,'Starter MP quote')
+                    deck.locator('[data-battle-choice="stance"][data-value="balanced"]').click()
+                    page.screenshot(path=str(OUT/'01b-two-casts-selected.png'))
                     page.locator('.battle-issue').click()
                     result['actions'].append('first-two-casts')
                 else:page.locator('.battle-auto[data-action="battleAuto"]').click()
-                page.wait_for_timeout(800)
+                page.wait_for_function("""old=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&JSON.stringify(s.queues.march)!==old;}""",arg=json.dumps(s['queues']['march'],ensure_ascii=False,separators=(',',':')),timeout=30000)
                 if page.locator('[data-replay-close]').count():page.locator('[data-replay-close]').click()
                 continue
             if advance_job(s):continue
@@ -51,8 +56,9 @@ try:
             need(action.count()==1 and action.is_enabled(),'Guide unavailable: '+guide.inner_text())
             name=action.get_attribute('data-g00-action')
             result['actions'].append(name)
+            previous=len(s.get('d08Runtime',{}).get('receipts',{}))
             action.click()
-            page.wait_for_timeout(750)
+            page.wait_for_function("""n=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&Object.keys(s.d08Runtime?.receipts||{}).length>n;}""",arg=previous,timeout=30000)
         s=save()
         need(s['levels']['citadel']==3 and s['tutorialStep']==6,'Chapter I not completed in actual UI')
         need(any(h['id']=='hero-02' for h in s['heroes']),'Na Tra not recruited')
