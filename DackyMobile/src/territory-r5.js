@@ -83,7 +83,7 @@ export function territoryCapacity(s){return Math.min(150,8+2*positive(s.levels?.
 export function territoryCount(s){return Object.entries(s.world?.territory||{}).filter(([id,r])=>r.owned&&territorySite(id,s)?.kind!=='Danh thành').length;}
 export function territoryView(s,site,now=s.lastTickAt||Date.now(),reach=null){
  if(!site)return null;
- const r=s.world?.territory?.[site.id]||{},owned=site.capital||!!r.owned||s.world?.captures?.includes(site.id),resource=resources[site.mapTerrain]||'food',level=site.capital?positive(s.levels?.citadel,30):site.level??1;
+ const r=s.world?.territory?.[site.id]||{},owned=site.capital||(g02Owner(s,site.id)!==null?g02Owner(s,site.id)==='self':!!r.owned||s.world?.captures?.includes(site.id)),resource=resources[site.mapTerrain]||'food',level=site.capital?positive(s.levels?.citadel,30):site.level??1;
  const stockMax=D06_LAND_ROWS[level-1]?.stock??0,regen=Math.max(0,(now-(r.raidAt||0))/3600000);
  const connected=!site.territoryGenerated||!owned||landReachable(reach||landReach(s,TERRITORY_HOME,territorySite),site);
  const stock=g02RaidStock(s,site.id)??Math.min(stockMax,(r.stock==null?stockMax:positive(r.stock,stockMax))+Math.floor(regen*Math.ceil(stockMax/24)));
@@ -103,7 +103,7 @@ export function normalizeTerritory(s,now,fresh=false){
  const records={...s.world.territory};for(const id of s.world.captures||[])if(territorySite(id,s)?.kind==='Danh thành')records[id]??={owned:true};if(active&&!records[active])records[active]={};
  for(const [id,r] of Object.entries(records)){
   const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
-  const owned=!!r.owned||!!s.world.captures?.includes(id);
+  const owned=g02Owner(s,id)!==null?g02Owner(s,id)==='self':!!r.owned||!!s.world.captures?.includes(id);
   if(elapsed&&site.territoryGenerated&&!owned&&id!==active){const view=territoryView(s,site,now,reach);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
   const max=territoryView(s,site,now,reach).stockMax;
   const garrison=owned?Object.fromEntries(Object.entries(r.garrison||{}).filter(([k,v])=>TROOPS.some(t=>t.id===k)&&positive(v)>0).map(([k,v])=>[k,positive(v)])):{};
