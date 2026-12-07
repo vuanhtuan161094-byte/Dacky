@@ -70,7 +70,7 @@ function mapAssetUrl(path){
 }
 export function map02RenderBounds(x,y,width,height,zoom){
  const hx=width/(2*zoom),hy=height/(2*zoom),clamp=v=>Math.max(0,Math.min(511,v));
- return {left:clamp(Math.floor((x-hx)/120/4)*4-4),right:clamp(Math.ceil((x+hx)/120/4)*4+3),top:clamp(Math.floor((y-hy)/36/8)*8-8),bottom:clamp(Math.ceil((y+hy)/36/8)*8+7)};
+ return {left:clamp(Math.floor((x-hx)/120/4)*4-2),right:clamp(Math.ceil((x+hx)/120/4)*4+2),top:clamp(Math.floor((y-hy)/36/4)*4-4),bottom:clamp(Math.ceil((y+hy)/36/4)*4+4)};
 }
 export function map02TerrainKey(state,b){
  const w=state.world;
@@ -170,7 +170,16 @@ function navMarkup(active) {
   return NAV.map(([id,glyph,label,description]) => `<button type="button" class="nav-item nav-illustrated ${id === active ? 'active' : ''}" data-nav-group="${NAV_GROUP[id]}" data-view="${id}" title="${esc(description?label+' · '+description:label)}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-art premium-nav-art">${premiumIcon(id)}</span><span class="nav-label">${esc(label)}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
 }
 
+function updateMarchHud(state,now=Date.now()){
+ const line=document.querySelector('.realm-name small');if(!line)return;
+ const q=state.queues.march,orders=g03Orders(state);
+ const name=q&&(territorySite(q.nodeId,state)?.name||getPveEncounter(q.nodeId)?.name||'Ngoại vực');
+ const label=q?g03PhaseName(q)+' · '+(q.arrivedAt&&!q.phase?'Chờ lệnh':formatDuration(Math.max(0,q.finishAt-now))):'Thiên hạ · Mùa 1';
+ if(line.textContent!==label)line.textContent=label;
+ line.title=q?g03ArmyName(q)+' · '+name+' · '+orders.length+'/'+g03Slots(state)+' đạo quân':'Thiên hạ · Mùa 1';
+}
 export function renderShell(state, activeView) {
+  updateMarchHud(state);
   document.querySelector('#realm-title').textContent = state.profile.name;
   document.querySelector('#fame-value').textContent = fmt(state.fame);
   const prod = productionPerHour(state);
@@ -1387,7 +1396,7 @@ function fidelityBattlefield({sides,events=[],wall=null,effects=true,enemyLabel=
 function manualBattlePanel(state,now,uiState={}){
  const q=state.queues.march;if(!q||q.combatMode!=='manual'||!q.combatV13)return '';
  const node=WORLD_NODES.find(x=>x.id===q.nodeId)??getPveEncounter(q.nodeId)??territorySite(q.nodeId,state),commands=q.battleCommands??[],round=commands.length+1;
- if(!q.arrivedAt)return `<section class="march-journey"><span class="journey-seal">騎</span><div><small>ĐANG HÀNH QUÂN</small><b>${esc(node?.name??q.nodeId)}</b><span>Còn ${formatDuration(Math.max(0,q.finishAt-now))} · Trận sẽ mở tại chiến trường.</span></div></section>`;
+ if(!q.arrivedAt)return nativePreview?'':`<section class="march-journey"><span class="journey-seal">騎</span><div><small>ĐANG HÀNH QUÂN</small><b>${esc(node?.name??q.nodeId)}</b><span>Còn ${formatDuration(Math.max(0,q.finishAt-now))} · Trận sẽ mở tại chiến trường.</span></div></section>`;
  const snapshot=inspectManualBattle(state),result=snapshot?.result,lastRound=result?.rounds?.at(-1),latestEvents=lastRound?.events||[],eventKinds=[...new Set(latestEvents.map(x=>x.type))].join(' ');
  const projectInitial=row=>{if(!row?.squadStacks)return row;const roster=[row,...(row.reserves||[])];const active=roster.findIndex((c,i)=>c.vitality>0&&row.squadStacks[i].some(t=>t.count>0));const a=roster[Math.max(0,active)];const squads=roster.map((c,i)=>({id:c.instanceId,instanceId:c.instanceId,heroId:c.heroId,name:c.name,mana:c.mana,vitality:c.vitality,stacks:row.squadStacks[i],troops:row.squadStacks[i].reduce((n,t)=>n+t.count,0),status:!c.vitality||!row.squadStacks[i].length?'defeated':i===active?'active':'reserve'}));return {...a,stacks:active<0?[]:row.squadStacks[active],squads,totalTroops:squads.reduce((n,t)=>n+t.troops,0),activeSquadId:active<0?null:a.instanceId};};
  const initialVitals=(snapshot?.initialSides||[]).map(row=>[row,...(row.reserves||[])]);
@@ -1465,6 +1474,7 @@ export function renderStartup() {
 }
 
 export function updateClock(state, now = Date.now()) {
+  updateMarchHud(state,now);
   document.querySelectorAll('[data-queue-time]').forEach(el => {
     const finishAt = Number(el.dataset.queueTime);
     const remaining = finishAt - now;

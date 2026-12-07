@@ -1127,3 +1127,9 @@ body.native-ui .b9-list:has(.native-army-search){grid-template-rows:auto auto mi
 body.native-ui .native-army-search{position:relative;z-index:1;min-height:max-content}
 body.native-ui .native-result-count{position:relative;pointer-events:none;min-height:max-content}
 body.native-ui .city-management-drawer:not([open]) .city-drawer-content{display:none!important}
+
+/* Final desktop height closure: keep the real march status in the realm HUD. */
+body.native-ui .realm-name small{display:block;max-width:175px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui .b9-list.b15-family-list:has(.native-army-search){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+body.native-ui .b9-list:has(.native-army-search)>.native-result-count{margin:0 4px;line-height:1.2}
+body.native-ui .native-research-list{max-height:100%;overflow:auto}

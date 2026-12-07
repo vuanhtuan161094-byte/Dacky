@@ -152,6 +152,13 @@ def map_moves(page):
  if old==zoomed:issue('world/wheel','Wheel did not change camera')
  if zoomed==dragged:issue('world/drag','Drag did not change camera')
  sample(page,'world/after-pan')
+ for kind in ['veld','flat','forest','lake','mount','hill','bog','wonderland']:
+  loc=visible(page,'[data-action="mapLandKind"][data-kind='+json.dumps(kind)+']')
+  if click(page,loc,'world/terrain/'+kind):
+   if not page.locator('[data-action="mapLandKind"][data-kind='+json.dumps(kind)+']').evaluate("el=>el.classList.contains('active')"):issue('world/terrain/'+kind,'Terrain filter did not select')
+ result['terrainFilters']=len([x for x in result['clicks'] if x['where'].startswith('world/terrain/')])
+ loc=visible(page,'[data-action="mapFindLand"]')
+ if loc:click(page,loc,'world/find-land')
  click(page,visible(page,'[data-action="territoryHome"]'),'world/home')
  panel=visible(page,'[data-g03-panel]')
  if panel:
@@ -178,7 +185,13 @@ try:
    if view=='city':city(page)
    elif view=='heroes':tabset(page,'data-live-hero-tab','hero/tab');tabset(page,'data-select-hero','hero/roster',6)
    elif view=='inventory':tabset(page,'data-bag-tab','bag/tab');tabset(page,'data-bag-filter','bag/filter',12)
-   elif view=='army':tabset(page,'data-army-tab','army/tab');tabset(page,'data-army-family','army/family',8)
+   elif view=='army':
+    tabset(page,'data-army-tab','army/tab');tabset(page,'data-army-family','army/family',8)
+    click(page,visible(page,'[data-army-tab="train"]'),'army/return-train')
+    train=visible(page,'[data-action="train"]')
+    if train and train.is_enabled():
+     hit=point(train);result['trainButtonHit']=bool(hit['usable'])
+     if not hit['usable']:issue('army/train','Enabled training button blocked')
    elif view=='world':map_moves(page)
    elif view=='events':tabset(page,'data-event-tab','event/tab')
   for view in ['pve','tech','library','quests','market','settings']:
@@ -203,11 +216,13 @@ try:
    if visible(bp,'[data-replay-close]'):click(bp,visible(bp,'[data-replay-close]'),'combat/close-replay')
    result['combatImageErrors']=bp.evaluate("window.__audit.images");bc.close()
   browser.close()
-  result['status']='AUDITED'
+  result['status']='PASS' if not result['findings'] and not result['errors'] and len(result['views'])==13 and len(set(result['buildings']))==27 and result.get('fiveVisible')==5 and result.get('terrainFilters')==8 and result.get('soak',{}).get('seconds',0)>=60 else 'FAIL'
 except Exception as ex:
  issue('harness',ex,'test');result['trace']=traceback.format_exc()
 finally:
  (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
  summary={k:result[k] for k in ['head','status','mode','views','findings','errors','samples','buildings']}
- summary.update(clicks=len(result['clicks']),centerBlocked=sum(len(x['centerBlocked']) for x in result['inputAudits']),fiveVisible=result.get('fiveVisible'),worldPointer=result.get('worldPointer'),cityDrag=result.get('cityDrag'),startup=result.get('startup'),covered=sum(len(x.get('covered',[])) for x in result['inputAudits']),soak=result.get('soak'))
+ summary.update(clicks=len(result['clicks']),centerBlocked=sum(len(x['centerBlocked']) for x in result['inputAudits']),fiveVisible=result.get('fiveVisible'),worldPointer=result.get('worldPointer'),cityDrag=result.get('cityDrag'),startup=result.get('startup'),terrainFilters=result.get('terrainFilters'),trainButtonHit=result.get('trainButtonHit'),covered=sum(len(x.get('covered',[])) for x in result['inputAudits']),soak=result.get('soak'))
  print('DACKY_POINTER_PERF '+json.dumps(summary,ensure_ascii=False))
+
+if result['status']!='PASS':raise SystemExit(1)
