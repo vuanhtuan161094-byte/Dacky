@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createNewGame,advance,doAction,migrateSave,inspectManualBattle} from '../src/engine.js';
+import {g03Ledger,g03Orders,g03Busy,g03Station} from '../src/g03-ledger.js';
+import {g03Consume,g03Cell} from '../src/g03-armies.js';
+import {g02Conservation,g02Owner} from '../src/g02-factions.js';
+import {revokeCity} from '../src/d06-city-services.js';
+import {WORLD_NODES,HEROES,TROOPS} from '../src/catalog.js';
+const t=Date.UTC(2026,11,7),H=3600000,DAY=24*H,unit=TROOPS.find(x=>x.mobileSourceId==='1000').id,sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const fields=WORLD_NODES.filter(n=>n.chapter===1&&n.kind!=='Danh thành'&&!n.isBoss&&n.enemy?.formation?.length);
+const cities=WORLD_NODES.filter(n=>n.chapter===1&&n.mobileCityId&&Number(n.mobileWallLevel)>0);
+assert.ok(fields.length>=3&&cities.length>=2);
+const make=(name='G03 final fixture')=>{let s=createNewGame(name,t);s.levels.citadel=30;s.levels.granary=30;s.resources.food=1000000;s.resources.gold=1000000;s.army[unit]=15000;s.heroes[0].level=40;for(const h of HEROES.slice(1,6))s.heroes.push({id:h.id,level:40,xp:0,assigned:false,equipment:{},skillLevel:1,affinity:0});s.world.g02.nextAt=t+7*DAY;return migrateSave(s,t);};
+const reload=s=>migrateSave(JSON.parse(JSON.stringify(s)),s.lastTickAt);
+const command=(s,q,type,more={})=>doAction(s,{type,armyId:q.armyId,armyVersion:q.version,...more},s.lastTickAt);
+const legacy=(s,q)=>{const raw=JSON.parse(JSON.stringify(s)),order=structuredClone(q);for(const k of ['armyId','version','originCityId','returnCityId','originOwnerVersion','returnOwnerVersion','targetOwnerVersion','targetNpcVersion','foodCarried','foodClock','foodSpent','shortageHours','legDuration','legRemaining','legClock','routeClock','boundBattleBuffs','carriedFood'])delete order[k];delete raw.d08Runtime.g03;raw.queues.march=order;const x=migrateSave(raw,s.lastTickAt);assert.equal(g03Orders(x).length,1);const y=g03Orders(x)[0];assert.equal(y.battleId,q.battleId);assert.equal(y.finishAt,q.finishAt);assert.deepEqual(y.battleCommands,q.battleCommands);assert.deepEqual(y.returnPayload,q.returnPayload);assert.deepEqual(y.battleInput,q.battleInput);assert.equal(y.legacyPrepaid,true);assert.deepEqual(x.army,s.army);assert.deepEqual(x.resources,s.resources);assert.equal(g03Orders(reload(x)).length,1);return x;};
+let s=make();const empty=cities[0],c=s.world.g02.cities[empty.id];s.world.g02.dead+=sum(c.army);c.army={};
+const targets=[...fields.slice(0,3),empty,cities[1]],initial=s.army[unit],orders=[];
+for(const [i,node] of targets.entries()){s=doAction(s,{type:'march',nodeId:node.id,commanderIds:[HEROES[i].id],troops:{[unit]:i===2?1:1000},combatMode:'squad'},t);orders.push(s.queues.march.armyId);}
+assert.equal(g03Orders(s).length,5);assert.equal(s.army[unit],initial-4001);assert.equal(new Set(g03Orders(s).flatMap(q=>q.commanderIds)).size,5);
+const same=JSON.stringify(s);assert.throws(()=>doAction(s,{type:'march',nodeId:fields[3]?.id||cities[2]?.id||empty.id,commanderIds:[HEROES[5].id],troops:{[unit]:1}},t));assert.equal(JSON.stringify(s),same);
+assert.throws(()=>doAction(s,{type:'trainHero',heroId:HEROES[0].id},t));
+s=doAction(s,{type:'setSquadWeight',heroId:HEROES[5].id,weight:60},t);assert.equal(s.heroes.find(h=>h.id===HEROES[5].id).squadWeight,60);
+assert.throws(()=>doAction(s,{type:'battleAuto'},t));
+s=reload(s);assert.equal(g03Orders(s).length,5);assert.equal(s.version,4);
+await mkdir('qa/g03-evidence',{recursive:true});await writeFile('qa/g03-evidence/five-armies.json',JSON.stringify(s));
+const arrivals=g03Orders(s).map(q=>q.finishAt);s=advance(s,Math.max(...arrivals)).state;
+assert.equal(g03Orders(s).length,5);
+let accepted=0;
+for(const id of orders){let q=g03Ledger(s).active[id];if(q.phase==='OCCUPYING'){s=command(s,q,'confirmOccupation',{troopId:unit,count:1});accepted++;continue;}
+ if(q.arrivedAt){s=command(s,q,'battleAuto');q=g03Ledger(s).active[id];if(q?.phase==='OCCUPYING')s=command(s,q,'cancelOccupation');}}
+assert.equal(accepted,1);s=reload(s);
+const native=s.reports.filter(r=>r.rounds?.length&&r.combatBattleId?.startsWith('march:'));assert.equal(native.length,4);
+for(let i=0;i<24&&g03Orders(s).length;i++){const end=Math.max(...g03Orders(s).map(q=>q.finishAt));s=advance(s,Math.max(end,s.lastTickAt)).state;}
+assert.equal(g03Orders(s).length,0);assert.equal(g02Owner(s,empty.id),'self');assert.equal(s.world.territory[empty.id].garrison[unit],1);
+const dead=native.reduce((n,r)=>n+(r.dead?.[unit]||0),0),wounded=native.reduce((n,r)=>n+(r.wounded?.[unit]||0),0);
+const healed=s.d08Runtime.treatment?.recovered||0,treatmentDead=s.d08Runtime.treatment?.dead||0;
+assert.equal(s.army[unit]+(s.wounded[unit]||0)+dead+treatmentDead+1,initial);
+assert.equal(Object.keys(g03Ledger(s).receipts).length,5);assert.ok(g02Conservation(s).balanced);
+console.log('G03_FIVE '+JSON.stringify({orders,native:native.length,occupied:empty.id,dead,wounded,healed,treatmentDead,stationed:s.army[unit],garrison:1,receipts:Object.keys(g03Ledger(s).receipts).length}));
+let a=make('G03 legacy and food');const h=HEROES[0].id;
+a=doAction(a,{type:'march',nodeId:fields[0].id,commanderIds:[h],troops:{[unit]:100},combatMode:'squad'},t);legacy(a,a.queues.march);
+a=advance(a,a.queues.march.finishAt).state;legacy(a,a.queues.march);assert.ok(inspectManualBattle(a));
+const initialFood=a.queues.march.foodCarried;a=advance(a,a.lastTickAt+48*H).state;assert.equal(a.queues.march.foodCarried,0);assert.equal(a.queues.march.shortageHours,12);assert.ok(a.queues.march.foodSpent>=initialFood);
+const wait=a.queues.march,at=a.lastTickAt;
+a=doAction(a,{type:'dispatchConvoy',supplyArmyId:wait.armyId,armyVersion:wait.version,fromCity:'capital',kind:'resource',troopId:unit,count:10,amount:10},at);const convoy=Object.values(a.d08Runtime.convoys).find(q=>q.supplyArmyId===wait.armyId);
+a=advance(a,convoy.arriveAt).state;assert.equal(a.queues.march.shortageHours,0);assert.equal(a.queues.march.foodCarried,10);
+a=command(a,a.queues.march,'battleAuto');legacy(a,a.queues.march);console.log('G03_SHORTAGE '+JSON.stringify({shortageHours:12,food:0,supply:10,reset:a.queues.march.shortageHours}));
+let occ=make('G03 legacy occupation');const d=occ.world.g02.cities[empty.id];occ.world.g02.dead+=sum(d.army);d.army={};occ=doAction(occ,{type:'march',nodeId:empty.id,commanderIds:[h],troops:{[unit]:100},combatMode:'auto'},t);occ=advance(occ,occ.queues.march.finishAt).state;legacy(occ,occ.queues.march);assert.equal(occ.queues.march.phase,'OCCUPYING');occ=command(occ,occ.queues.march,'confirmOccupation',{troopId:unit,count:1});legacy(occ,occ.queues.march);occ.world.territory[empty.id].ownerVersion=(occ.world.territory[empty.id].ownerVersion||0)+1;occ=advance(occ,occ.queues.march.finishAt).state;assert.notEqual(g02Owner(occ,empty.id),'self');assert.equal(occ.queues.march.phase,'RETURNING');assert.equal(occ.queues.march.returnPayload.remaining[unit],100);console.log('G03_MIGRATION '+JSON.stringify({phases:['MOVING','MANUAL','OCCUPYING_SELECT','OCCUPYING_TIMER','RETURNING'],staleOccupation:'REJECTED',remaining:100}));
+let lost=make('G03 lost origin fixture');lost.world.captures.push(empty.id);lost.world.territory[empty.id]={owned:true,scouted:true,garrison:{},ownerVersion:1};lost.cities.push({id:empty.id,nodeId:empty.id,name:empty.name,level:8,population:2000,resources:{food:100000,timber:0,stone:0,iron:0,gold:10000,jade:0},army:{},morale:82,taxRate:20,clinicLevel:1,buildings:{granary:8}});lost=reload(lost);
+lost=doAction(lost,{type:'redeployArmy',originCityId:'capital',destinationCityId:empty.id,commanderIds:[h],troops:{[unit]:1000}},t);lost=advance(lost,lost.queues.march.finishAt).state;assert.equal(g03Station(lost,h),empty.id);lost=doAction(lost,{type:'march',originCityId:empty.id,nodeId:fields[0].id,commanderIds:[h],troops:{[unit]:100}},lost.lastTickAt);
+const prior=lost.queues.march;lost=advance(lost,Math.floor((prior.startAt+prior.finishAt)/2)).state;
+const cell=g03Cell(lost.queues.march,lost.lastTickAt),locked=lost.cities.find(c=>c.id===empty.id).army[unit],capital=lost.army[unit];
+assert.equal(revokeCity(lost,empty.id,lost.lastTickAt),true);lost.world.territory[empty.id].owned=false;lost.world.territory[empty.id].ownerVersion++;
+lost=advance(lost,lost.lastTickAt).state;assert.equal(lost.queues.march.phase,'RETURNING');assert.equal(lost.queues.march.returnCityId,'capital');assert.deepEqual(lost.queues.march.route.cells[0],[cell.col,cell.row]);lost=reload(lost);lost=advance(lost,lost.queues.march.finishAt).state;assert.equal(lost.army[unit],capital+100);assert.equal(lost.cities.find(c=>c.id===empty.id).army[unit],locked);assert.equal(g03Station(lost,h),'capital');assert.equal(g03Orders(lost).length,0);console.log('G03_LOST_ORIGIN '+JSON.stringify({fixture:'native revokeCity ownership transition; not fake battle victory',origin:empty.id,cell,locked,returned:100,dest:'capital'}));

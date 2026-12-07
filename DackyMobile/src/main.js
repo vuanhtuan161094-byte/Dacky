@@ -1,3 +1,5 @@
+import {g03Cell} from './g03-armies.js';
+import {formatDuration as g03FormatDuration} from './engine.js';
 import {g03Orders,g03Ledger} from './g03-ledger.js';
 import {renderMap02Chunk} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
@@ -593,6 +595,7 @@ setInterval(()=>{
   const treatmentChanged=JSON.stringify(game.d08Runtime?.treatment)!==oldTreatment;
   if(treatmentChanged&&!queueChanged){dirty=true;if(activeView==='army')renderCurrent();persist(true).catch(()=>{});}
   updateClock(game,Date.now());
+  for(const q of g03Orders(game)){const cell=g03Cell(q,now),marker=document.querySelector('[data-g03-route="'+q.armyId+'"] [data-g03-marker]');if(cell&&marker)marker.setAttribute('transform','translate('+(cell.col*120+(cell.row&1?60:0)+60)+' '+(cell.row*36+36)+')');for(const [key,val] of [['food',Math.floor(q.foodCarried||0).toLocaleString('vi-VN')],['shortage',Number(q.shortageHours||0).toFixed(1).replace('.',',')],['eta',g03FormatDuration(Math.max(0,q.finishAt-now))]]){const el=document.querySelector('[data-g03-'+key+'="'+q.armyId+'"]');if(el)el.textContent=val;}}
   if (queueChanged) {
     dirty=true;
     renderCurrent();
@@ -643,3 +646,5 @@ if(globalThis.__DACKY_COMBAT_PREVIEW__&&new URLSearchParams(location.search).get
 document.addEventListener('change',event=>{if(event.target.id==='g03-origin'){uiState.g03Origin=event.target.value;renderCurrent();}});
 
 document.addEventListener('toggle',event=>{if(event.target.matches?.('[data-g03-panel]')&&event.target.isConnected)uiState.g03Open=event.target.open;},true);
+
+document.addEventListener('input',e=>{if(e.target.id==='g03-count')uiState.g03Count=Math.max(1,Number(e.target.value)||1);if(e.target.id==='g03-extra')uiState.g03Extra=Math.max(0,Number(e.target.value)||0);});

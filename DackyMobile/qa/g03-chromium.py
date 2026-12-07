@@ -18,6 +18,8 @@ try:
   panel.locator('summary').click();page.locator('[data-g03-order]').first.wait_for()
   assert page.locator('[data-g03-order]').count()==2,'Two actual orders must be visible'
   assert page.locator('[data-g03-route]').count()==2,'Both actual map routes required'
+  rows=page.locator('[data-g03-order]').all_inner_texts()
+  assert all('Đạo quân' in row and 'Chỉ huy:' in row and 'MOVING' not in row and 'capital' not in row for row in rows),rows
   page.screenshot(path=str(OUT/'01-two-armies.png'))
   def click(loc):
    loc.evaluate("el=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})")

@@ -34,6 +34,7 @@ jobs:
           node --check src/g03-ledger.js
           node --check src/g03-armies.js
           node qa/g03-multi-army.mjs
+          node qa/g03-final.mjs
           node --check src/ui.js
           node --check src/main.js
           node --check src/native-runtime.js
