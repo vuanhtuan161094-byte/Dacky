@@ -3188,3 +3188,24 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
 
 /* The command summary is an overlay, not a document-flow item. */
 .g03-command-panel .g03-orders-list{scrollbar-width:thin;scrollbar-color:#b28a51 #33271e}
+
+.art07-city .city-upgrade-budget {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  font: 12px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.city-upgrade-budget caption { text-align: left; font-weight: 700; padding: 0 0 4px; }
+.city-upgrade-budget th, .city-upgrade-budget td { text-align: right; padding: 3px 2px; }
+.city-upgrade-budget th:first-child { text-align: left; font-weight: 500; }
+.city-upgrade-budget thead { color: #c8d3c6; border-bottom: 1px solid #68796c; }
+.city-upgrade-budget tbody tr + tr { border-top: 1px solid #87947838; }
+.city-upgrade-budget .budget-short { color: #ffcf96; }
+@media (min-width: 1024px) {
+  .art07-city .art01-building-detail p { font-size: 13px; line-height: 1.45; }
+  .art07-city .art01-inspector:has(> img) { grid-template-columns: minmax(0, 1fr); }
+  .art07-city .art01-inspector > img { position: absolute; left: 10px; top: 7px; margin: 0; width: 48px; height: 48px; object-fit: contain; }
+  .art07-city .art01-inspector:has(> img) .art01-building-detail > :is(small, h3) { display: block; margin-left: 56px; }
+  .art07-city .art01-inspector:has(> img) .art07-reason { margin-top: 14px; }
+}

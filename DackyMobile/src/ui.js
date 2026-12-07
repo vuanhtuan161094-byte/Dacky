@@ -142,6 +142,16 @@ function cityShortfall(state, cost) {
   ).filter(([, amount]) => amount > 0);
   return missing.length ? 'Còn thiếu ' + cityCostText(Object.fromEntries(missing)) : '';
 }
+function cityUpgradeBudget(state, cost) {
+  const rows = Object.entries(cost || {}).filter(([, amount]) => amount > 0);
+  if (!rows.length) return '<p>Miễn phí xây dựng</p>';
+  return `<table class="city-upgrade-budget"><caption>Vật tư xây dựng</caption>
+    <thead><tr><th>Tài nguyên</th><th>Cần</th><th>Còn thiếu</th></tr></thead>
+    <tbody>${rows.map(([key, amount]) => {
+      const missing = Math.max(0, Math.ceil(amount - (state.resources[key] || 0)));
+      return `<tr><th scope="row">${esc(RESOURCE_INFO[key]?.name || key)}</th><td>${fmt(amount)}</td><td class="${missing ? 'budget-short' : ''}">${missing ? fmt(missing) : 'Đủ'}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
 const isAffordable = (state, cost) => Object.entries(cost || {}).every(([key,n]) => (state.resources[key] || 0) >= n);
 const button = (action, text, disabled = false, cls = 'button', extra = '') => `<button class="${cls}" data-action="${esc(action)}" ${disabled ? 'disabled' : ''} ${extra}>${text}</button>`;
 const title = (name, description, aside='') => `<div class="heading-copy"><h1>${name}</h1><p>${description}</p></div><div class="heading-aside">${aside}</div>`;
@@ -398,11 +408,11 @@ function cityScreen(state, now, uiState={}) {
   const busy=constructionFull;
   const selectedPending=selected&&constructionRows.some(({queue:r})=>!r.cityId&&r.buildingId===selected.id&&(!r.plotId||r.primary));
   const block=q&&(busy||selectedPending||q.maxed||q.locked||!isAffordable(state,q.cost));
-  const reason=q?(selectedPending?'Đang thi công':busy?'Thợ xây đang bận':q.maxed?'Đã đạt cấp tối đa':q.locked?'Chưa đủ điều kiện':cityShortfall(state,q.cost)||'Sẵn sàng'):'';
+  const reason=q?(selectedPending?'Đang thi công':busy?'Thợ xây đang bận':q.maxed?'Đã đạt cấp tối đa':q.locked?'Chưa đủ điều kiện':!isAffordable(state,q.cost)?'Chưa đủ vật tư để nâng cấp':'Sẵn sàng'):'';
   const buildingView={barracks:'army',training:'army',clinic:'army',stable:'army',skirmisher:'army',workshop:'inventory',foundry:'inventory',embassy:'world',watch:'world',wall:'world',academy:'tech',altar:'heroes',manor:'heroes',hostel:'heroes',market:'market',storehouse:'inventory',caravan:'market'};
   const shortcutLabel={army:'Quân sự',tech:'Nghiên cứu',heroes:'Thần tiên',market:'Giao dịch',inventory:'Kho / chế tạo',world:'Bản đồ / quản lý'};
   const shortcut=selected&&selectedLevel>0&&buildingView[selected.id]?button('view-'+buildingView[selected.id],shortcutLabel[buildingView[selected.id]],false,'button art07-shortcut'):'';
-  const legacyInspector=selected?`<aside class="art01-inspector" role="region" aria-label="Công trình đã chọn"><button data-action="cityClose" class="art01-close" aria-label="Đóng">×</button><img src="${esc(assetUrl(selectedArt))}" alt=""><div class="art01-building-detail"><small>${CITY_OUTER_IDS.includes(selected.id)?'Ngoại thành':'Nội thành'} · Cấp ${selectedLevel}/${selected.maxLevel}</small><h3>${esc(selected.name)}</h3><p class="art07-reason">${esc(reason)}</p><p>Thời gian: <b>${q.maxed?'—':esc(formatDuration(q.seconds*1000))}</b></p><p class="art07-cost">Chi phí: ${q.maxed?'—':esc(cityCostText(q.cost))}</p>${q.requirementText&&q.requirementText!=='—'?`<p>${esc(q.requirementText)}</p>`:''}${button('upgrade',selectedLevel?'Nâng cấp':'Xây dựng',Boolean(block),'button art01-upgrade',`data-building="${esc(selected.id)}"`)}${shortcut}${p2BuildingPanel(selected,selectedLevel,state,now)}</div></aside>`:'';
+  const legacyInspector=selected?`<aside class="art01-inspector" role="region" aria-label="Công trình đã chọn"><button data-action="cityClose" class="art01-close" aria-label="Đóng">×</button><img src="${esc(assetUrl(selectedArt))}" alt=""><div class="art01-building-detail"><small>${CITY_OUTER_IDS.includes(selected.id)?'Ngoại thành':'Nội thành'} · Cấp ${selectedLevel}/${selected.maxLevel}</small><h3>${esc(selected.name)}</h3><p class="art07-reason">${esc(reason)}</p><p>Thời gian: <b>${q.maxed?'—':esc(formatDuration(q.seconds*1000))}</b></p>${q.maxed?'':cityUpgradeBudget(state,q.cost)}${q.requirementText&&q.requirementText!=='—'?`<p>${esc(q.requirementText)}</p>`:''}${button('upgrade',selectedLevel?'Nâng cấp':'Xây dựng',Boolean(block),'button art01-upgrade',`data-building="${esc(selected.id)}"`)}${shortcut}${p2BuildingPanel(selected,selectedLevel,state,now)}</div></aside>`:'';
   const chosenPlot=selectedPlot&&Object.hasOwn(allPlots,selectedPlot)?selectedPlot:null;
   const plotRecord=chosenPlot?cityPlotRecord(state,chosenPlot):null;
   const plotOrdinal=chosenPlot?Object.keys(allPlots).indexOf(chosenPlot)+1:0;
