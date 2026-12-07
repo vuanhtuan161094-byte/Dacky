@@ -2,7 +2,7 @@
 
 Branch under review: `review/dacky-premium-visual-rebuild`
 
-## P00 · Shared UI — IN PROGRESS
+## P00 · Shared UI — TECHNICAL PASS (CI47 / 2c0e5f91)
 
 ### Total game experience rebuild — 2026-12-08
 
@@ -53,6 +53,14 @@ The previous interior map was dominated by repeated stone rows; the outer map wa
 | `citadel`, `wall`, `government`, `altar`, `hostel`, `clinic`, `foundry`, `barracks`, `training` | Full-size review found a clear building silhouette and no duplicate or role mismatch | `assets/art09-buildings/<id>.webp` | KEEP · reviewed |
 
 New source PNGs are in `docs/refinement/source-art/`; manifest rows record object ID, purpose, size, format, source, audit finding and runtime binding. Runtime WebPs use transparent 520×320 cutout canvases. In a fresh local QA save, building outer plot 22 as a farm deducted its listed costs; after the 55-second queue, the farm appeared, the outer count changed from 1/9 to 2/9 and food production rose from +106 to +194 per hour. Reload preserved the built farm. A farm upgrade deducted the shown 126 food, 315 wood, 140 stone and 210 copper and entered its 2m50s queue; after completion, reload restored the farm at level 2 with 272 food/hour shown in its stat table. Locked plot 50 explains that the citadel must be upgraded first. A desktop smoke save built and completed the altar, then demolished it and confirmed the plot remained clear after reload. Build, upgrade, production, pan, overview, demolition and save/reload paths are exercised. The remaining nine sprites passed full-size visual review and are listed as KEEP in the audit.
+
+### P01 living city — 2026-12-08
+
+- CI47 exact HEAD `2c0e5f91`: artifact audit PASS, 13/13 persistent HUD/navigation, 350 clicks, 27 buildings, 8 filters, five armies, Save v4; 63.5 seconds soak, no findings or runtime errors. Chromium city showed legacy grid anchors on refined painted scenery, oversized tier decorations and command overlay.
+- Re-anchor all 28 inner and 37 outer plots plus citadel/wall as presentation-only data; original plot keys/occupancy/unlocks stay in the engine. Update architecture annex paths to the already-refined building assets and retain original five tier milestone plans. Use lightweight grounded shadows and ambient shimmer respecting effects/reduced motion.
+- Existing 27 building sprites and two terrain paintings are present; no new image files required for this integration batch. Nine original sprites still need art-quality review on the new runtime screenshots; do not label them final. Keep exact source assets and previous CI locks.
+- Show actual queue count, countdown and progress from the existing queue; use true resource production with existing premium icons; show live building facts before architectural comparison, accurate budget and verified function shortcut. Shortcuts route into existing management, army, hero, inventory, technology, market and world views; no invented consumer. Unverified D08 effects remain unverified.
+- Existing Chromium audit captures both zones and verifies canonical plot counts; P01 remains OPEN pending matching runtime screenshots and interaction acceptance.
 
 ## P02 · Immortals — IN PROGRESS
 

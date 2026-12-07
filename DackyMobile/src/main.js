@@ -98,9 +98,9 @@ async function persist(force=false) {
   }
 }
 
-function setView(view, updateHash=true) {
+function setView(view, updateHash=true, intent=null) {
   if (!validViews.has(view)) return;
-  if(view!==activeView&&view==='heroes'){uiState.heroSupportOpen=false;}
+  if(view==='heroes'&&(view!==activeView||intent==='recruit')){uiState.heroSupportOpen=intent==='recruit';if(intent==='recruit')uiState.heroPage=0;}
   const changed=activeView!==view;activeView = view;
   if(changed){const scene=document.querySelector('#scene');if(scene)scene.scrollTop=0;window.scrollTo(0,0);}
   if(view!=='world')uiState.mapManagement=null;
@@ -281,6 +281,23 @@ document.body.addEventListener('click', async event => {
       uiState.cityPlotId=occupied?site:null;uiState.cityBuildingId=occupied?null:id;uiState.cityDirectoryOpen=false;renderCitySelection();
       const camera=document.querySelector('.art01-camera'),marker=Array.from(camera?.querySelectorAll('.city-building')||[]).find(el=>site?el.dataset.plot===site:el.dataset.building===id);
       if(camera&&marker){const a=camera.getBoundingClientRect(),b=marker.getBoundingClientRect();camera.scrollLeft+=b.left+b.width/2-a.left-a.width/2;camera.scrollTop+=b.top+b.height/2-a.top-a.height/2;}
+      return;
+    }
+    case 'cityUseBuilding': {
+      const view=button.dataset.cityView,tab=button.dataset.cityTab||'';
+      if(view==='manage'){
+        uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;renderCitySelection();
+        const drawer=document.querySelector('.city-management-drawer'),content=drawer?.querySelector('.city-drawer-content');
+        if(drawer&&content){
+          drawer.open=true;uiState.cityManagementOpen=true;
+          if(!content.childElementCount){content.innerHTML=cityManagementContent(game,Date.now());if(nativePreview)organizeNativeCity(drawer);}
+          if(tab)drawer.querySelector('#native-city-tab-'+CSS.escape(tab))?.click();
+        }
+        return;
+      }
+      if(view==='army'&&['train','roster','catalog','queue'].includes(tab)){uiState.armyTab=tab;uiState.armyPage=0;}
+      if(view==='inventory'&&tab==='forge')uiState.bagTab='forge';
+      if(validViews.has(view))setView(view,true,tab);
       return;
     }
     case 'cityDirectory': uiState.cityDirectoryOpen=!uiState.cityDirectoryOpen;uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;

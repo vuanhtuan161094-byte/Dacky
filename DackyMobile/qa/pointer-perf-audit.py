@@ -119,6 +119,13 @@ def fixture_context(browser,raw=None):
  return ctx,page
 def city(page):
  tabset(page,'data-zone','city/zone')
+ # Capture both actual city zones and ensure all canonical plot IDs survive the new presentation anchors.
+ for zone,expected in [('inner',28),('outer',37)]:
+  if click(page,visible(page,'[data-zone="'+zone+'"]'),'city/p01/'+zone):
+   ids=page.locator('.p01-living-city [data-plot]').evaluate_all("els=>els.filter(e=>e.classList.contains('city-extra-plot')).map(e=>e.dataset.plot)")
+   result.setdefault('p01Plots',{})[zone]=len(set(ids))
+   if len(ids)!=expected or len(set(ids))!=expected:issue('city/p01/'+zone,'Canonical plot count changed: '+str(len(ids)))
+   snap(page,'p01-'+zone)
  if click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory'):
   ids=page.locator('.art01-directory-item').evaluate_all("els=>els.map(e=>e.dataset.building)")
   for id in ids:
