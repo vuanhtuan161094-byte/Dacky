@@ -20,10 +20,10 @@
       "path": "assets/hero-static-r1/duong-tien.webp",
       "dimensions": "610×915",
       "format": "WebP RGBA",
-      "style": "Nhân vật game 3D tiên hiệp, giáp xanh bạc, cutout nền trong suốt",
-      "source": "docs/refinement/source-art/yang-jian.png",
+      "style": "Nữ tướng tiên hiệp trưởng thành, giáp vảy bạc, áo tím đỏ, thần binh Tam Tiêm Lưỡng Nhận; cutout trong suốt",
+      "source": "docs/refinement/source-art/yang-jian.png · ảnh nữ được tạo lại theo yêu cầu",
       "runtimeBinding": "src/premium-art.js · namedPortraits.hero-03.path",
-      "audit": "REPLACED WRONG: Dương Tiễn was bound to the Ngao Bính portrait"
+      "audit": "OWNER CORRECTION: nữ như chủ sản phẩm yêu cầu; thay bản nam đã làm sai; không dùng Ngao Bính làm ảnh thay thế."
     },
     {
       "objectId": "hero-03",
@@ -32,10 +32,10 @@
       "path": "assets/hero-static-r1/duong-tien-avatar.webp",
       "dimensions": "512×512",
       "format": "WebP RGBA",
-      "style": "Cùng tranh nguồn, cắt vùng đầu và vai",
-      "source": "docs/refinement/source-art/yang-jian.png",
+      "style": "Nữ tướng tiên hiệp trưởng thành, giáp vảy bạc, áo tím đỏ, thần binh Tam Tiêm Lưỡng Nhận; cutout trong suốt",
+      "source": "docs/refinement/source-art/yang-jian.png · ảnh nữ được tạo lại theo yêu cầu",
       "runtimeBinding": "src/premium-art.js · namedPortraits.hero-03.avatarPath",
-      "audit": "NEW dedicated avatar derivative"
+      "audit": "OWNER CORRECTION: nữ như chủ sản phẩm yêu cầu; thay bản nam đã làm sai; không dùng Ngao Bính làm ảnh thay thế."
     }
   ]
 }

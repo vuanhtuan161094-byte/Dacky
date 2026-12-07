@@ -49,12 +49,12 @@ New source PNGs are in `docs/refinement/source-art/`; manifest rows record objec
 
 ## P02 · Immortals — IN PROGRESS
 
-The live 1280×720 roster showed a clear identity mismatch: Khương Tử Nha displayed a female portrait, and Dương Tiễn displayed Ngao Bính. The approved static archive remains untouched; two runtime bindings now use dedicated portraits. Khương Tử Nha reuses the existing `assets/portraits/jiang-zia.webp`. Dương Tiễn has a new transparent full-body portrait plus a square roster crop; source art and runtime paths are recorded in `assets/hero-refinement/manifest.json` and `docs/refinement/source-art/yang-jian.png`. The original-statistics reference now starts collapsed so the live combat values and growth controls are visible first.
+The live 1280×720 roster showed a clear identity mismatch: Khương Tử Nha displayed a female portrait, and Dương Tiễn displayed Ngao Bính. The approved static archive remains untouched; two runtime bindings use dedicated portraits. Khương Tử Nha reuses the existing `assets/portraits/jiang-zia.webp`. Dương Tiễn is explicitly depicted as a woman per the owner's direction. A first male replacement was wrong and has been replaced by a transparent full-body female portrait and square roster crop. Source art and runtime paths are recorded in `assets/hero-refinement/manifest.json` and `docs/refinement/source-art/yang-jian.png`. The original-statistics reference now starts collapsed so the live combat values and growth controls are visible first.
 
 | Hero asset | Previous binding | Status | Runtime art |
 |---|---|---|---|
 | `hero-01` · Khương Tử Nha | `hero-static-r1/thai-at-chan-nhan.webp` — wrong identity and gender | WRONG → REPLACED | Existing dedicated `portraits/jiang-zia.webp` |
-| `hero-03` · Dương Tiễn | `hero-static-r1/ngao-binh.webp` — wrong character and gender | WRONG → REPLACED | New `hero-static-r1/duong-tien.webp` plus `duong-tien-avatar.webp` |
+| `hero-03` · Dương Tiễn | `hero-static-r1/ngao-binh.webp` — wrong character; first replacement was also wrong because it depicted a man | WRONG → REPLACED | Female `hero-static-r1/duong-tien.webp` plus `duong-tien-avatar.webp` |
 | `hero-02` · Na Tra | Exact direct source portrait | KEEP | `hero-static-r1/na-tra.webp` |
 
 The 1280×720 Chromium smoke now checks the live Khương Tử Nha portrait path and confirms the source reference starts closed. A real tu luyện click spent 195 food and 255 gold, granted 128 XP and 3 affinity, and the XP progress remained visible after reload. The QA fixture restores its pre-action save afterward so unrelated construction tests retain their resources. Native R4–R6 previews still cover roster search, combat stats, growth, artifact slots, specialty and skill preview. P02 remains open for a full roster art audit and live validation of skill effects and formation changes. Evidence: `docs/refinement/hero-identity-after.png`.
