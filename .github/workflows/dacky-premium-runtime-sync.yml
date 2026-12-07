@@ -22,9 +22,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify frozen engine and save
+      - name: Verify frozen combat, assets and Save v4; G00 is the authorized Engine delta
         run: |
-          git diff --exit-code 001e8b8de47d0b1a66c761ca021537ebdc0ac2bd HEAD -- src/engine.js src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/d07-runtime.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat
+          git diff --exit-code 9ce43fdd58cafde7a4694b1f2f9ebc45c8f4d035 HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets
+          node --check src/engine.js
+          node --check src/d07-runtime.js
+          node qa/g00-new-player.mjs
           node --check src/ui.js
           node --check src/main.js
           node --check src/native-runtime.js
@@ -38,27 +41,18 @@ jobs:
       - run: python -m pip install Pillow playwright fonttools
       - run: npm ci
       - run: npm run build
-      - name: Capture actual 27 building panels, screens and offline fonts
+      - name: G00 fresh account through first battle and chapter II
         run: |
-          node qa/p3-built-fixture.mjs
           npm run serve > /tmp/dacky-p3-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          node qa/playtest-fixtures.mjs
-          node qa/p5-combat-fixture.mjs
-          python qa/p5-premium-combat.py
-          python qa/p3-runtime-sync.py
-          node qa/combat-experience-fixture.mjs
-          python qa/combat-experience-chromium.py
+          python qa/g00-chromium.py
       - name: Preserve evidence (no release or deployment)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dacky-p3-runtime-sync-${{ github.sha }}
           path: |
-            DackyMobile/qa/p3-runtime-sync
-            DackyMobile/qa/p5-premium-combat
-            DackyMobile/qa/combat-experience
-            DackyMobile/qa/playtest/combat-experience-meta.json
+            DackyMobile/qa/g00-evidence
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn

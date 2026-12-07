@@ -2,7 +2,7 @@ import {renderMap02Chunk} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
-import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
+import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide } from './engine.js';
 import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
@@ -271,9 +271,17 @@ document.body.addEventListener('click', async event => {
     }
     case 'cityDirectory': uiState.cityDirectoryOpen=!uiState.cityDirectoryOpen;uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;
     case 'cityGuide': {
-      const guide=TUTORIAL_STEPS[game.tutorialStep],view={research:'tech',recruit:'heroes',equip:'inventory',train:'army',march:'world'}[guide?.action]||'quests';
-      if(guide?.action==='march')uiState.nodeId=guide.data.nodeId;
-      setView(view);return;
+      const guide=newPlayerGuide(game);
+      if(!guide.action||guide.blocked){showToast(guide.reason||'Đang chờ tác vụ hoàn thành.','warning');return;}
+      if(guide.action.startsWith('view-')){setView(guide.action.slice(5));return;}
+      if(guide.target){
+        const n=territorySite(guide.target,game);
+        if(n){uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};uiState.mapInspector=true;}
+      }
+      // Stay on the city so the next objective is visible immediately after
+      // any queued action or manual battle has settled.
+      if(activeView!=='city')setView('city');
+      return perform(guide.action,guide.data);
     }
     case 'cityClose': uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;
     case 'cityZoom': uiState.cityOverview=!uiState.cityOverview;renderCurrent();{const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;

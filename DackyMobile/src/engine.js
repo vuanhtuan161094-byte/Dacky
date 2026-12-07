@@ -8,7 +8,7 @@ import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d
 import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy} from './d06-logistics.js';
 import {landMove,settleLandMoves,tickLandSupply,stageDefenseReturn} from './d06-land-moves.js';
 import {localClinicQuote,tickCityTreatment,cancelCityTreatment} from './d06-city-services.js';
-import {TERRITORY_HOME,territoryShrines} from './territory-r5.js';
+import {TERRITORY_HOME,territoryShrines,territoryAt} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings,normalizeSatellitePlots,satelliteView,satelliteQueueCapacity} from './d05-runtime.js';
 import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
@@ -49,15 +49,101 @@ export const TAX_POLICIES=Object.freeze({
   balanced:Object.freeze({label:'Trung dung',income:1,moralePerHour:0}),
   heavy:Object.freeze({label:'Thuế nặng',income:1.3,moralePerHour:-0.24})
 });
-export const TUTORIAL_STEPS=Object.freeze([
-  Object.freeze({title:'Mở rộng sản xuất',description:'Xây Phong Mộc Trường để tạo thêm gỗ mỗi giờ.',action:'upgrade',data:{buildingId:'lumber'},complete:s=>(s.levels.lumber||0)>0}),
-  Object.freeze({title:'Khai mở khoa kỹ',description:'Nghiên cứu Nông Chính tại Thái Học Viện.',action:'research',data:{techId:'tech-01'},complete:s=>(s.technologies['tech-01']||0)>0}),
-  Object.freeze({title:'Dựng Phong Thần Đàn',description:'Mở nơi chiêu mộ thần tiên trong cơ đồ.',action:'upgrade',data:{buildingId:'altar'},complete:s=>(s.levels.altar||0)>0}),
-  Object.freeze({title:'Chiêu mộ đồng hành',description:'Mời một thần tiên nhập phủ.',action:'recruit',data:{heroId:'hero-02'},complete:s=>s.stats.heroesRecruited>0}),
-  Object.freeze({title:'Trang bị thần tiên',description:'Trang bị Bạch Ngọc Kiếm cho đội hình.',action:'equip',data:{itemId:'item-01',heroId:'hero-01'},complete:s=>s.stats.itemsEquipped>0}),
-  Object.freeze({title:'Bổ sung quân đội',description:`Huấn luyện thêm ${STARTER_TROOP.name}.`,action:'train',data:{troopId:STARTER_TROOP.id,count:1},complete:s=>s.stats.troopsTrained>0}),
-  Object.freeze({title:'Mở đường chiến dịch',description:'Hành quân tới Vân Mộng Đài và thắng trận đầu.',action:'march',data:{nodeId:'node-011',troopId:STARTER_TROOP.id},complete:s=>s.stats.victories>0})
-]);
+// G00: D07 is the only source of tutorial completion. No second objective ledger.
+const G00_ORDER=[0,1,3,4,5,2];
+export const G00_ARTIFACTS=Object.freeze(['5061','5040']);
+const starterArtifactItems=()=>G00_ARTIFACTS.map(id=>ITEMS.find(i=>String(i.mobileSourceId)===id&&i.type==='pháp bảo'&&!d08Item(id)?.hold)).filter(Boolean);
+export const TUTORIAL_STEPS=Object.freeze(G00_ORDER.map(i=>{
+ const task=D07_CHAPTERS[0].tasks[i];
+ return Object.freeze({title:task.title,description:'Hoàn thành mục tiêu chính tuyến D07.',action:'claimD07Task',data:{questId:task.id},complete:s=>d07TaskQuote(s,task).done});
+}));
+const g00Task=i=>D07_CHAPTERS[0].tasks[i];
+function g00Target(s,preferScouted){
+ const {col,row}=TERRITORY_HOME,candidates=[];
+ for(let y=row-7;y<=row+7;y++)for(let x=col-7;x<=col+7;x++){
+  const n=territoryAt(x,y,s);
+  if(n?.kind!=='Dã địa'||!n.territoryGenerated||n.level!==1||n.mapTerrain==='water'||n.landmarkReserved)continue;
+  const v=territoryView(s,n,s.lastTickAt);
+  if(v.owned||v.stock<=0||v.raidReadyAt>s.lastTickAt)continue;
+  const dx=(n.mapX-TERRITORY_HOME.x)/120,dy=(n.mapY-TERRITORY_HOME.y)/72;
+  candidates.push({n,v,d:Math.hypot(dx,dy)});
+ }
+ candidates.sort((a,b)=>(preferScouted?Number(b.v.scouted)-Number(a.v.scouted):Number(a.v.scouted)-Number(b.v.scouted))||a.d-b.d||a.n.id.localeCompare(b.n.id));
+ for(const {n,v} of candidates){
+  try{validateTerritoryOrder(s,n.id,'raid',s.lastTickAt,unlockedChapter(s));if(d06Route(TERRITORY_HOME,n,s.world.territoryEpoch))return {node:n,view:v};}catch{}
+ }
+ return null;
+}
+// All buttons dispatch ordinary Engine actions; guide state is derived, never a grant path.
+export function newPlayerGuide(s){
+ const progress=D07_CHAPTERS[0].tasks.filter(t=>d07TaskQuote(s,t).done).length;
+ const make=(title,description,action=null,data={},extra={})=>({title,description,action,data,progress,total:6,...extra});
+ const task=(i)=>d07TaskQuote(s,g00Task(i)),done=i=>task(i).done,claimed=i=>task(i).claimed;
+ const building=id=>{
+  const name=BUILDINGS.find(b=>b.id===id)?.name||id,q=quoteBuilding(s,id);
+  const jobs=allConstructionQueues(s).filter(({queue})=>!queue.cityId);
+  if(jobs.some(({queue})=>queue.buildingId===id))return make('Đang xây '+name,'Chờ hoàn thành công trình. Chỉ dẫn tự chuyển sang mục tiêu kế tiếp.',null,{}, {wait:true});
+  const blocked=q.locked||q.maxed||!canAfford(s,q.cost)||jobs.length>=constructionQueueCapacity(s);
+  return make('Xây / nâng '+name,id==='citadel'?'Tăng cấp thành để mở rộng khoa kỹ và lãnh thổ.':'Tạo nền kinh tế và điều kiện cho mục tiêu chính tuyến.', 'upgrade',{buildingId:id},{cost:q.cost,blocked,reason:blocked?'Kiểm tra điều kiện, tài nguyên hoặc hàng đợi xây dựng.':'',label:'Xây / nâng ngay'});
+ };
+ const claim=i=>{
+  const t=g00Task(i),full=Object.entries(t.reward.resources||{}).some(([k,v])=>(s.resources[k]||0)+v>storageCapacity(s,k));
+  return make('Nhận thưởng · '+t.title,i===5?'Trận đầu đã thắng. Nhận viện trợ để củng cố thành cấp 3.':'Mục tiêu đã đạt. Nhận tài nguyên để tiếp tục.', 'claimD07Task',{questId:t.id},{reward:t.reward.resources,blocked:full,reason:full?'Kho không đủ chỗ. Thưởng vẫn được giữ.':'',label:'Nhận thưởng'});
+ };
+ if(d07LegacyHold(s))return make('Chính tuyến','Save cũ có thưởng chờ đối chiếu; không cấp trùng.', 'view-quests',{}, {label:'Mở nhiệm vụ',complete:true});
+ if(!claimed(0)&&done(0))return claim(0);
+ if(!done(0)){const o=task(0).objectives.find(o=>o.current<o.goal);return building(o.id);}
+ if(!done(1)){const o=task(1).objectives.find(o=>o.current<o.goal);return building(o.id);}
+ if(!claimed(1))return claim(1);
+ // A fresh starter kit can be equipped with one deliberate click per item.
+ // Existing saves keep all previously owned/equipped items; no mandatory new kit.
+ const h=s.heroes.find(h=>h.id==='hero-01')||s.heroes.find(h=>h.assigned);
+ if(!done(5)&&h&&!s.queues.march){
+  const desired=[['item-01','weapon'],['item-04','armor'],...starterArtifactItems().map((i,k)=>[i.id,k===0?'artifact':'artifact2'])];
+  for(const [itemId,slot] of desired){
+   if(h.equipment?.[slot]||Object.values(h.equipment||{}).includes(itemId)||!s.items.includes(itemId))continue;
+   const i=ITEMS.find(x=>x.id===itemId);
+   if(!i||i.mobileRequiredLevel>h.level||i.mobileOccupation&&i.mobileOccupation!=='Mọi nghề'&&i.mobileOccupation!==HEROES.find(x=>x.id===h.id)?.mobileOccupation)continue;
+   return make('Trang bị '+i.name,'Chuẩn bị chỉ huy cho trận đầu. Pháp bảo được chọn trong chiến đấu và tiêu hao MP thật.','equip',{heroId:h.id,itemId,slot},{label:'Trang bị ngay'});
+  }
+ }
+ if(!done(3)){
+  const o=task(3).objectives[0],n=Math.max(1,o.goal-o.current),q=quoteTrainingOrder(s,STARTER_TROOP.id,n,null,s.lastTickAt);
+  if(allTrainingQueues(s).some(j=>j.troopId===STARTER_TROOP.id))return make('Đang luyện thân vệ','Chờ quân được huấn luyện hoàn tất.',null,{}, {wait:true});
+  return make('Huấn luyện '+n+' '+STARTER_TROOP.name,'Luyện đủ 20 quân theo nhiệm vụ D07; không cần chiêu mộ thêm tướng trước trận đầu.','train',{troopId:STARTER_TROOP.id,count:n,...(q?.siteId?{barracksId:q.siteId}:{})},{cost:q?.cost,blocked:!q?.ready,reason:q?.reason||'',label:'Luyện quân'});
+ }
+ if(!claimed(3))return claim(3);
+ if(s.queues.march&&!claimed(5))return make(s.queues.march.phase==='RETURNING'?'Đang hồi quân':'Đạo quân đang làm nhiệm vụ','Chờ hành quân, chiến đấu và hồi quân hoàn tất. Không điều quân trùng.',null,{}, {wait:true});
+ if(!done(4)||!done(5)){
+  const assigned=s.heroes.find(x=>x.assigned&&x.combatVitality!==0),unit=STARTER_TROOP.id;
+  if(!assigned)return make('Chọn chủ tướng','Phân công một thần tiên đang khỏe mạnh.', 'view-heroes',{}, {label:'Mở thần tiên'});
+  const squad=Object.values(assigned.sourceSquad||{}).reduce((a,b)=>a+b,0),reserve=s.army[unit]||0;
+  if((!task(4).objectives[0].current||!squad)&&reserve>0)return make('Phối quân cho '+(HEROES.find(x=>x.id===assigned.id)?.name||'chủ tướng'),'Chuyển quân dự bị vào đội hình. Đây là cùng một số quân, không sinh thêm quân.','setSourceTroops',{heroId:assigned.id,troopId:unit,count:reserve+(assigned.sourceSquad?.[unit]||0)},{label:'Phối quân'});
+  if(!squad)return make('Bổ sung quân dự bị','Cần quân khỏe mạnh để tiếp tục.','view-army',{}, {label:'Mở quân đội'});
+  const target=g00Target(s,true);
+  if(!target)return make('Chọn dã địa cấp 1','Chưa tìm được ô gần thành đủ điều kiện. Dùng bản đồ để chọn mục tiêu.','view-world',{}, {label:'Mở thế giới'});
+  const n=target.node;
+  if(!target.view.scouted||!task(4).objectives[1].current)return make('Trinh sát '+n.name,'Xem trước quân thủ và tài nguyên tại ô đất cấp 1.','territoryScout',{nodeId:n.id},{cost:{gold:3+n.level},blocked:s.resources.gold<3+n.level,label:'Trinh sát',target:n.id});
+  if(!claimed(4)&&done(4))return claim(4);
+  const equipped=Object.values(assigned.equipment||{}).map(id=>String(ITEMS.find(i=>i.id===id)?.mobileSourceId||''));
+  const canTeach=G00_ARTIFACTS.every(id=>equipped.includes(id));
+  return make('Xuất quân · '+n.name,canTeach?'Trận đầu điều khiển từng hiệp. Chọn Thần Oanh Kim Nhãn và Đôi Cánh Phong Lôi, rồi Ra lệnh.':'Đánh dã địa đã trinh sát bằng đội quân đã phối.','march',{nodeId:n.id,territoryOrder:'raid',sourceOwned:true,combatMode:canTeach?'squad':'squad-auto'},{label:'Xuất quân',target:n.id});
+ }
+ if(!claimed(4)&&done(4))return claim(4);
+ if(!claimed(5)&&done(5))return claim(5);
+ // The recruitment task is optional in D07; never block the chapter if a player
+ // already invested in a different path or cannot currently afford recruitment.
+ if(!done(2)&&s.levels.citadel<3){
+  if(!s.levels.altar){const g=building('altar');if(!g.blocked)return g;}
+  else if(!task(2).objectives[1].current){const g=building('manor');if(!g.blocked)return g;}
+  else {const hero=HEROES.find(x=>x.id==='hero-02'),q=recruitmentQuote(s,hero,HEROES,s.lastTickAt);
+   if(q.available&&!s.heroes.some(x=>x.id===hero.id))return make('Mời '+hero.name,'Chiêu mộ đồng hành. Có thể triển khai thêm chỉ huy khi Tử Vi Thành đạt cấp 4.','recruit',{heroId:hero.id},{cost:{gold:q.gold,jade:q.jade},label:'Chiêu mộ'});
+  }
+ }
+ if(done(2)&&!claimed(2))return claim(2);
+ if(s.levels.citadel<3){const g=building('citadel');return {...g,title:'Chương II · Củng cố Tử Vi Thành',description:'Dùng tài nguyên viện trợ để nâng thành cấp 3. '+g.description};}
+ return make('Chương II · Thanh Khâu huyết chiến','Đã hoàn thành nhập môn. Nhận nhiệm vụ chương II, nghiên cứu Canh tác thuật / Chinh binh thuật và chiếm đất.','view-quests',{}, {label:'Mở chính tuyến',complete:true});
+}
 const clone = value => structuredClone(value);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let combatService;
@@ -187,7 +273,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
     legacyResearchArchive: {},
     heroes: [{ id: hero.id, level: 3, xp: 0, assigned: true, equipment: { weapon: null, armor: null, artifact: null }, skillLevel: 1, affinity: 0 }],
     cities: [{ id: 'capital', nodeId: null, name: String(name || 'Triều Ca').slice(0,22), level: 2, population: 180, isCapital: true }],
-    items: ['item-01','item-02','item-04','item-07','item-13','item-14','item-15'],
+    items: ['item-01','item-02','item-04',...starterArtifactItems().map(i=>i.id),'item-13','item-14','item-15'],
     army: { [troop.id]: 18 },
     wounded: {},
     queues: { construction: null, training: null, research: null, march: null },
@@ -376,7 +462,7 @@ export function migrateSave(input, now = Date.now()) {
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   if (sourceVersion < 3) s.settings.combatV13 = true;
   for(const key of Object.keys(DEFAULT_SETTINGS))if(typeof s.settings[key]!=='boolean')s.settings[key]=DEFAULT_SETTINGS[key];
-  s.tutorialStep=clamp(Number(s.tutorialStep)||0,0,TUTORIAL_STEPS.length);
+  s.tutorialStep=TUTORIAL_STEPS.filter(t=>t.complete(s)).length;
   s.nextReportId=Math.max(Number(s.nextReportId)||1,...s.reports.map(r=>(Number(r.id)||0)+1));
   s.lastTickAt = Number(s.lastTickAt) || now;
   s.version = SAVE_VERSION;
@@ -927,13 +1013,9 @@ function note(state, message) {
 }
 
 function updateTutorial(state) {
-  let step=0;
-  while(step<TUTORIAL_STEPS.length&&TUTORIAL_STEPS[step].complete(state))step++;
-  if(step>state.tutorialStep){
-    const message=step===TUTORIAL_STEPS.length?'Tân chủ đã hoàn tất chỉ dẫn nhập môn; hãy tiếp tục chính tuyến và chinh phục thiên hạ.':`Chỉ dẫn nhập môn hoàn thành. ${TUTORIAL_STEPS[step].title} là bước tiếp theo.`;
-    note(state,message);
-  }
-  state.tutorialStep=step;
+ const step=TUTORIAL_STEPS.filter(t=>t.complete(state)).length;
+ if(step>state.tutorialStep)note(state,step===TUTORIAL_STEPS.length?'Đã hoàn thành các mục tiêu chương I. Nhận thưởng và củng cố thành cấp 3.':'Chính tuyến chương I · '+step+'/6 mục tiêu hoàn thành.');
+ state.tutorialStep=step;
 }
 
 function report(state, entry) {
@@ -1497,6 +1579,7 @@ export function doAction(state, action, now = Date.now()) {
  if(action.type==='duel'&&action.mode==='tower'&&next.world.towerFloor>base.world.towerFloor)recordD07(next,'towerFloorWon',{level:next.world.towerFloor});
  if(action.type==='duel'&&action.mode==='tower'&&next.world.towerFloor>base.world.towerFloor)recordXu(next,'xu-campaign-victory','tower:'+next.world.towerFloor,true);
  recordXuMilestones(next,Math.max(0,...base.heroes.map(h=>h.highestLevel||h.level||0)));
+ updateTutorial(next);
  if(id){normalizeD08State(next);Object.defineProperty(next.d08Runtime.receipts,id,{value:{type:action.type,at:now},enumerable:true,writable:true,configurable:true});}
  return next;
 }
