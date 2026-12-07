@@ -1,0 +1,11 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {migrateSave,advance,doAction} from '../src/engine.js';
+import {g03Orders} from '../src/g03-ledger.js';
+const raw=JSON.parse(await readFile('qa/g03-evidence/five-armies.json','utf8'));
+let s=migrateSave(raw,raw.lastTickAt);
+s=advance(s,Math.max(...g03Orders(s).map(q=>q.finishAt))).state;
+const q=g03Orders(s).find(q=>q.arrivedAt&&q.combatMode==='manual'&&!q.phase);
+if(!q)throw Error('No real manual battle');
+s=doAction(s,{type:'selectArmy',armyId:q.armyId},s.lastTickAt);
+await mkdir('qa/perf-evidence',{recursive:true});
+await writeFile('qa/perf-evidence/manual-battle.json',JSON.stringify(s));
