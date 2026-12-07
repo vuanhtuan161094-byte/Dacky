@@ -7,6 +7,8 @@ Branch under review: `review/dacky-premium-visual-rebuild`
 - City-only HUD keeps battle controls off the city screen. The navigation dock stays put during resource updates. Selecting a building updates the command rail without recreating the city scene or moving the map camera.
 - At 1440×900 the building inspector opens to 760 px, with a 26 px title, larger resource text, and a full construction budget. Tablet width scales to 680 px; phone width fills the 390 px viewport. The phone budget table now fits inside the panel without page-level horizontal scrolling.
 - The city pan handler batches pointer movement to one camera update per animation frame.
+- Live Chromium review at a 1200 px viewport confirmed the inspector opens across the right side at about 660 px with readable headings, costs and status. The outer-city overview toggle, pan gesture and build panel also responded.
+- The world-map target window was also widened on desktop after finding its inspector was only 285 px with 10–11 px text. At 1280×720 it now opens at 550 px, with a 25 px target name and 14 px action controls; the map remains visible beside it. Evidence: `docs/refinement/map-inspector-after.png`.
 - Earlier Chromium profile at 1440×900, fresh save, 27 building selections: DOM count 532 → 352; click-to-two-paints P95 41.1 → 31.7 ms; observed P95 frame time 33.3 → 16.8 ms. Short windows still recorded occasional frames over 100 ms. These local headless samples are not GPU or long-session memory acceptance.
 - Evidence: `docs/refinement/hud-art-before.jpg`, `hud-art-after.jpg`, `city-art-before.jpg`, `city-art-after.jpg`, `city-inspector-after.jpg`, `city-inspector-mobile-after.jpg`, and `profile-before.json` / `profile-after.json`.
 
@@ -17,7 +19,7 @@ The previous interior map was dominated by repeated stone rows; the outer map wa
 - Interior terrain: `assets/city-refinement/inner-city-ground.webp` — walled stone courtyard, water, gardens, bridges and a central axis.
 - Outer terrain: `assets/city-refinement/outer-city-ground.webp` — valley, hills, river and connected paths.
 - Map captures: `docs/refinement/map-inner-after.jpg` and `map-outer-after.jpg`.
-- All 27 runtime building sprites were checked in one contact sheet; 13 assets with wrong bindings, weak detail or conflicting perspective were replaced. The sheet loaded with zero broken images: `docs/refinement/city-assets-after.jpg`.
+- All 27 runtime building sprites were checked at full size. Eighteen sprites with wrong bindings, weak detail, low resolution or unclear function were replaced; the remaining nine have distinct, usable silhouettes. The updated contact sheet is `docs/refinement/city-assets-after.jpg`.
 
 ### Asset audit
 
@@ -36,9 +38,14 @@ The previous interior map was dominated by repeated stone rows; the outer map wa
 | `watch` | Low-detail tower lacked a clear lookout | `city-refinement/watch.webp` | REWORK → REPLACED |
 | `workshop` | Small, dark sprite was difficult to identify | `city-refinement/workshop.webp` | REWORK → REPLACED |
 | `stable` | Dark roof mass lacked a clear stable silhouette | `city-refinement/stable.webp` | REWORK → REPLACED |
-| `citadel`, `wall`, `government`, `academy`, `altar`, `hostel`, `embassy`, `clinic`, `housing`, `market`, `foundry`, `barracks`, `training`, `skirmisher` | Individually bound assets look coherent in the contact sheet; keep for now | `assets/art09-buildings/<id>.webp` | KEEP · provisional |
+| `academy` | 203×136 px source was blurred and hard to identify | `city-refinement/academy.webp` | REWORK → REPLACED |
+| `embassy` | Low red platform did not read as a guild hall | `city-refinement/embassy.webp` | REWORK → REPLACED |
+| `housing` | Empty-looking courtyard did not read as a residential area | `city-refinement/housing.webp` | REWORK → REPLACED |
+| `skirmisher` | Dark tent with unclear scouting function | `city-refinement/skirmisher.webp` | REWORK → REPLACED |
+| `market` | 161×114 px source was too small and visually indistinct | `city-refinement/market.webp` | REWORK → REPLACED |
+| `citadel`, `wall`, `government`, `altar`, `hostel`, `clinic`, `foundry`, `barracks`, `training` | Full-size review found a clear building silhouette and no duplicate or role mismatch | `assets/art09-buildings/<id>.webp` | KEEP · reviewed |
 
-New source PNGs and their generation sheets are in `docs/refinement/source-art/`; manifest rows record object ID, purpose, size, format, source, audit finding and runtime binding. Runtime WebPs use transparent 520×320 cutout canvases. The 14 KEEP assets still need a full-size audit in their actual map placements. P01 gameplay, build/demolish, plot unlock, save/reload, production and upgrade interaction acceptance remains open.
+New source PNGs are in `docs/refinement/source-art/`; manifest rows record object ID, purpose, size, format, source, audit finding and runtime binding. Runtime WebPs use transparent 520×320 cutout canvases. In a fresh local QA save, building outer plot 22 as a farm deducted its listed costs; after the 55-second queue, the farm appeared, the outer count changed from 1/9 to 2/9 and food production rose from +106 to +194 per hour. Reload preserved the built farm. A farm upgrade deducted the shown 126 food, 315 wood, 140 stone and 210 copper and entered its 2m50s queue; after completion, reload restored the farm at level 2 with 272 food/hour shown in its stat table. Locked plot 50 explains that the citadel must be upgraded first. A desktop smoke save built and completed the altar, then demolished it and confirmed the plot remained clear after reload. Build, upgrade, production, pan, overview, demolition and save/reload paths are exercised. The remaining nine sprites passed full-size visual review and are listed as KEEP in the audit.
 
 ## Combat VFX — IN PROGRESS
 
@@ -48,9 +55,11 @@ Chromium replayed a real saved manual battle from the G03 multi-army fixture. Ac
 
 ## Build and review boundary
 
-The asset manifest now supplies a runtime path for every listed file. Offline packaging embeds the new city terrain and replacement sprites and skips their superseded `art09-buildings` copies. The review workflow permits changes only inside the scoped `assets/city-refinement/` folder; it continues to freeze combat rules, save migration and all other source assets relative to `eed6bee`.
+The asset manifest now supplies a runtime path for every listed file. Offline packaging embeds the new city terrain and replacement sprites and skips their superseded `art09-buildings` copies. Combat Engine rules, save migration and runtime data remain unchanged; the only non-art source change in this increment passes Node's configured proxy option to the pinned R3 importer during builds.
 
-The full production build remains blocked at `scripts/prepare-map02.py`: its remote source returned HTTP 403 during the earlier build attempt. The onboarding draft allows `dackytruvuong.com`, but it has not been published or applied yet.
+The desktop menu smoke review also found two Chinese heading fragments on the Vietnamese Khoa kỹ screen; both are now localized. Its assertion now checks the actual 19 research branches and 570-level limit instead of an absent `UNKNOWN` label.
+
+The Web/PWA and offline build now passes: MAP02 sliced 215 tiles, ART13 verified two scenes and 27 sprites, the pinned R3 source asset passed its Git blob check, and the latest offline HTML is 61,380,674 bytes with 88 bundled modules. The build launcher now passes the configured proxy option to its Node child importer. The 1280×720 browser smoke completed all 12 main screens, live construction, demolition, recruitment, equipment, troop training, a real march and saved battle report; it also passed the R4–R6 preview checks with zero browser runtime or console errors. Its recorded PvE outcome is a retreat and is documented below. The staging copy must include `art-source/`; the saved onboarding install script has been updated to include it. Its draft still requires publication for future environments.
 
 ## Commits on the review branch
 
@@ -61,10 +70,13 @@ The full production build remains blocked at `scripts/prepare-map02.py`: its rem
 - `a1e9329` keep the camera mounted and add pointer profiling.
 - `eed6bee` widen city controls and color damage feedback.
 - `51e28fb` replace five duplicated city building sprites.
+- `576fd66` upgrade inner and outer city terrain and replace weak building art.
 
 ## Remaining acceptance work
 
-- Complete the full-size audit and map-placement review of the remaining 14 building assets.
 - Verify the jade healing effect in a recorded replay containing an actual recovery event; check VFX cadence and reduced-motion behavior.
-- Finish P01 interaction and save/reload acceptance, then continue through P02 onward in order.
-- Re-run production build after the map source access is available.
+- Finish P01 acceptance, then continue through P02 onward in order.
+
+## Runtime finding to carry forward
+
+In the desktop smoke path, an 18-unit dispatch against Tây Kì produced an actual 50-round retreat, seven dead, four wounded and no loot. The PvE screen and saved report render that outcome correctly. Combat Engine remains LOCK, so this refinement does not change the combat balance or turn that result into a win; retain it as an open gameplay acceptance finding.

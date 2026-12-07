@@ -2408,6 +2408,7 @@ body.reduce-motion .b16-barracks *{animation:none!important;transition:none!impo
 .map02-r4 .map-side .target-stat{background:none}
 .map02-r4 .map-side .button:not(.ghost){background:linear-gradient(#9d7841,#644923);border-color:#9f7e49;color:#fff1d1}
 .map02-r4 .map-side .input{background:#f6e8cc;color:#35291d;border-color:#a99163}
+
 .map02-r4 .map-side .map02-land-info .tiny{color:#35291d}
 .map02-r4 .map02-march-mini.queue-card{min-height:0;margin:0;padding:4px 6px;box-shadow:none}
 .map02-threat{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3400;padding:6px 12px;background:#602f25e8;color:#ffe2b2;border:1px solid #e4ac70;border-radius:3px;font-weight:600;font-size:12px}
@@ -3298,4 +3299,46 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
   .art07-city .art07-expanded .city-upgrade-budget td:first-child { width: 32%; text-align: left; }
   .art07-city .art07-expanded .art01-inspector h3 { font-size: 19px; }
   .art07-city .art07-expanded .art01-building-detail p { font-size: 15px; line-height: 1.5; }
+}
+
+/* Desktop map target inspector: open as a readable, wide work surface. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .r3-world.map02-r4 .map-side,
+  .r3-world.map02-r4 .map-side:has(.map02-land-info) {
+    top: 52px;
+    right: 16px;
+    bottom: auto;
+    width: clamp(440px, 43vw, 620px);
+    max-height: calc(100% - 92px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    gap: 12px;
+    padding: 18px 20px;
+    border-radius: 9px;
+    box-shadow: 0 12px 36px #171b18a8, inset 0 1px #fff7df66;
+  }
+  .map02-r4 .map02-inspector-heading { font-size: 17px; letter-spacing: .08em; }
+  .map02-r4 .map02-inspector-close { right: 9px; top: 9px; width: 36px; height: 36px; font-size: 24px; }
+  .map02-r4 .map-side .target-card { padding: 10px 8px 8px; }
+  .map02-r4 .map-side .target-name { margin: 8px 0; font-size: 25px; line-height: 1.2; }
+  .map02-r4 .map-side .target-kind { font-size: 14px; }
+  .map02-r4 .map-side .r3-target-title { gap: 12px; margin: 8px 0; }
+  .map02-r4 .map-side .r3-target-title img { width: 72px; height: 60px; }
+  .map02-r4 .map-side .target-card > p { display: block; font-size: 14px; line-height: 1.5; }
+  .map02-r4 .map-side .target-stats { gap: 8px; margin: 10px 0; }
+  .map02-r4 .map-side .target-stat { padding: 9px 10px; }
+  .map02-r4 .map-side .target-stat b { font-size: 16px; }
+  .map02-r4 .map-side .target-stat small { font-size: 12px; }
+  .map02-r4 .map-side .field-row { gap: 8px; margin: 8px 0 !important; }
+  .map02-r4 .map-side .field-row label,
+  .map02-r4 .map-side .field label { font-size: 13px; }
+  .map02-r4 .map-side .input { min-height: 40px; padding: 7px 10px; font-size: 14px; }
+  .map02-r4 .map-side .button { min-height: 42px; padding: 8px 12px; font-size: 14px; }
+  .map02-r4 .map-side .target-card .tiny,
+  .map02-r4 .map-side .map02-land-info,
+  .map02-r4 .map-side .recon-intel { font-size: 13px; line-height: 1.45; }
+  .map02-r4 .map-side .map02-land-info { gap: 10px; padding: 10px 8px; }
+  .map02-r4 .map-side .map02-land-head { font-size: 15px; }
+  .map02-r4 .map-side .map02-march-mini { gap: 10px; padding: 10px; font-size: 13px; }
+  .map02-r4 .map02-locked-note { padding: 9px; font-size: 13px; line-height: 1.45; }
 }
