@@ -3141,7 +3141,7 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
 /* G00: readable desktop onboarding, only while its D07 guide is active.
    Retain city artwork, hide/expand controls, camera and all ordinary panels. */
 @media(min-width:901px) and (min-height:541px){
- .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded){width:min(272px,24%);padding:6px;background:#182c24eb;border:1px solid #b3a37280;border-radius:5px}
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded){width:272px;max-width:min(272px,35%);box-sizing:border-box;padding:6px;background:#182c24eb;border:1px solid #b3a37280;border-radius:5px}
  .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art07-command-head{font-size:11px}
  .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start;padding:8px}
  .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide>div{min-width:0;gap:4px}

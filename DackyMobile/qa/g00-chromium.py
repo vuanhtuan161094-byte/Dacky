@@ -23,7 +23,9 @@ try:
         # center to hit the visible enabled button and a persisted receipt.
         def click_visible(locator):
             locator.wait_for(state='visible',timeout=30000)
-            locator.scroll_into_view_if_needed(timeout=30000)
+            # scroll_into_view_if_needed also waits for RAF stability. Scroll without
+            # animation, then verify the actual hit target before the real pointer click.
+            locator.evaluate("el=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})")
             point=locator.evaluate("""el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y),css=getComputedStyle(el);return {x,y,w:r.width,h:r.height,valid:!el.disabled&&r.width>0&&r.height>0&&css.visibility==='visible'&&css.display!=='none'&&!!hit&&(hit===el||el.contains(hit)),hit:hit?.outerHTML.slice(0,250)};}""")
             need(point['valid'],'Button is obstructed or disabled: '+str(point))
             page.mouse.click(point['x'],point['y'])
