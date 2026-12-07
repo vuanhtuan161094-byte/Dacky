@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {createNewGame,migrateSave,advance} from '../src/engine.js';
-import {G02_SOURCE,G02_POLICY,g02Counts,g02Conservation,g02Site,normalizeG02} from '../src/g02-factions.js';
+import {createNewGame,migrateSave,advance,doAction} from '../src/engine.js';
+import {G02_SOURCE,G02_POLICY,g02Counts,g02Conservation,g02Site,g02Owner,g02Empty,normalizeG02} from '../src/g02-factions.js';
 import {WORLD_NODES} from '../src/catalog.js';
 const t=Date.UTC(2026,11,7,0,0),s=createNewGame('G02 QA',t);
 assert.equal(G02_SOURCE.length,73);assert.equal(new Set(G02_SOURCE.map(c=>c.id)).size,73);
@@ -18,3 +18,20 @@ const again=advance(next,t+6*3600000).state;
 assert.equal(JSON.stringify(again.world.g02),JSON.stringify(next.world.g02));
 assert.ok(g02Conservation(again).balanced);
 console.log(JSON.stringify({gate:'G02_BASELINE',counts:g02Counts(again),conservation:g02Conservation(again),orders:again.world.g02.orders.length,training:Object.values(again.world.g02.cities).filter(c=>c.training).length}));
+
+// Deliberately exhausted defender fixture: use actual engine orders, not a fake combat victory.
+const empty=createNewGame('G02 occupation',t),target=WORLD_NODES.find(n=>n.mobileCityId&&n.chapter===1&&Number(n.mobileWallLevel??n.wallLevel)>0);
+assert.ok(target,'source chapter-one city');
+const defender=empty.world.g02.cities[target.id];
+empty.world.g02.dead+=Object.values(defender.army).reduce((a,b)=>a+b,0);defender.army={};
+assert.equal(g02Site(null,target),target);assert.ok(g02Empty(empty,target.id));assert.ok(g02Conservation(empty).balanced);
+const [troopId,available]=Object.entries(empty.army).find(([,n])=>n>0);
+let march=doAction(empty,{type:'march',nodeId:target.id,troopId,count:Math.min(5,available),combatMode:'auto'},t);
+const arrived=advance(march,march.queues.march.finishAt).state;
+assert.equal(arrived.queues.march.phase,'OCCUPYING');assert.equal(arrived.queues.march.uncontested,true);
+assert.equal(arrived.stats.victories,empty.stats.victories,'no artificial combat victory');
+const chosen=doAction(arrived,{type:'confirmOccupation',troopId,count:1},arrived.lastTickAt);
+const captured=advance(chosen,chosen.queues.march.finishAt).state;
+assert.equal(g02Owner(captured,target.id),'self');assert.ok(captured.world.captures.includes(target.id));assert.ok(g02Conservation(captured).balanced);
+assert.equal(g02Owner(migrateSave(captured,captured.lastTickAt),target.id),'self');
+console.log('G02 uncontested source city occupation and Save v4 ownership verified');

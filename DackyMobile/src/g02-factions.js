@@ -25,7 +25,7 @@ const byNode=new Map(WORLD_NODES.filter(n=>n.mobileCityId&&defs.has(String(n.mob
 if(byNode.size!==73||new Set([...byNode.values()].map(n=>String(n.mobileCityId))).size!==73||[...byNode.values()].some(n=>n.mobileFaction!==defs.get(String(n.mobileCityId)).faction))throw Error('G02_SOURCE_JOIN');
 const tech={}; // No assumed player research, rare material or source progression unlocks.
 const neutral={technologies:tech,heroes:[],queues:{},gameplay:{},d08Runtime:{}};
-const ledger=s=>s.world?.g02;
+const ledger=s=>s?.world?.g02;
 const rowOf=(s,id)=>ledger(s)?.cities?.[id];
 const meta=id=>{const n=byNode.get(id);return n&&defs.get(String(n.mobileCityId));};
 const strength=o=>Object.entries(o||{}).reduce((v,[id,n])=>v+n*Math.max(1,(troops.get(id)?.attack||0)+(troops.get(id)?.defense||0)*.85),0);
@@ -127,7 +127,7 @@ function completeTraining(s,c,at){
 function economy(s,c,at){
  const rates=satelliteProduction(c,neutral),cost=upkeep(c.army)+.25*upkeep(c.wounded);
  for(const k of keys)c.resources[k]=Math.max(0,Math.min(satelliteCapacity(c,k,neutral),c.resources[k]+(rates[k]-(k==='food'?cost:0))*6));
- const cap=capitalPopulationCapacity(satelliteView(c,neutral)),growth=(1+c.population*.002+d08Level('building','housing',c.buildings.housing)?.effects?.growthPerHour||1)*(.6+.4*c.morale/100)*Math.max(0,1-c.population/Math.max(1,cap));
+ const cap=capitalPopulationCapacity(satelliteView(c,neutral)),growth=(1+c.population*.002+(d08Level('building','housing',c.buildings.housing)?.effects?.growthPerHour||0))*(.6+.4*c.morale/100)*Math.max(0,1-c.population/Math.max(1,cap));
  c.population=Math.min(cap,c.population+6*growth);
  if(c.training||sum(c.army)>=c.cap||locked(s,c.id))return;
  const candidates=[...new Set([...Object.keys(c.army),...Object.keys(c.wounded),...Object.keys(aggregate(byNode.get(c.id).enemy.formation)),...TROOPS.map(t=>t.id)])].filter(id=>eligibleUnit(c,id,s));
@@ -143,6 +143,7 @@ function economy(s,c,at){
 function reserve(c,target,epoch,at){
  const p=G02_POLICY[c.faction],force=Object.fromEntries(Object.entries(c.army).map(([id,n])=>[id,Math.floor(n*(1-p.keep))]).filter(([,n])=>n>0));
  if(!sum(force)||sum(c.army)-sum(force)<Math.ceil(c.cap*p.keep))return null;
+ if(c.resources.food<upkeep(c.army)*p.foodHours)return null;
  const a=meta(c.id),b=target,route=d06Route({col:a.x,row:a.y},{col:b.x,row:b.y},epoch);
  if(!route)return null;
  const speed=Math.min(...Object.keys(force).map(id=>unit(id)?.stats?.['Tốc']||0));if(speed<=0)return null;

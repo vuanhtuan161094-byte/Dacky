@@ -8,3 +8,8 @@ Baseline 6d38860a948192f473507c9752c0ae1e359ee60d; CI26 success. Owner-approved 
 - G02.05 player battle uses current actual faction garrison through existing territory adapter, consumes actual loot stock, actual losses, and existing timed player occupation. Existing warning/protection/treaty/24h cap preserved; NPC attacks reserve actual city forces and travel food; old simulated warning retired on migration. Empty player-target city currently HOLD with explicit error rather than fake defender or fake combat; needs uncontested player occupation consumer before final acceptance. Legacy non-V13 path not expanded.
 - G02.06 existing map inspector shows current owner, faction counts, recent battles and actual current garrison after scout; no art changes.
 - G02.07 Save v4 extension world.g02, no store or combat engine changes; initial registry saved once and army conservation audit. CI test is focused baseline only; actual NPC victory/defense/capture/reload and empty-city occupation are outstanding acceptance gates. No offline HTML until exact-head acceptance.
+
+### Candidate correction after CI27
+- Map lookup accepts absent state. Food check precedes pathfinding. Population growth default repaired.
+- Uncontested named cities now follow the normal march, select-garrison and timed occupation path without manufacturing defenders, combat victory, loot, or siege quest credit. Source-owned survivors retain their original squad allocation. Empty-city raiding is explicitly held.
+- A depleted-garrison fixture verifies actual player occupation and persisted ownership. NPC battle and recruitment economy still require direct acceptance evidence.

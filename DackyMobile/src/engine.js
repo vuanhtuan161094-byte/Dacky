@@ -1121,6 +1121,14 @@ function completeQueue(state, key, now, extraConstructionId=null) {
     return;
   }
   if(key==='march'&&q.combatV13===true){
+    if(g02Empty(state,q.nodeId)&&!q.battleInput&&q.territoryOrder!=='raid'){
+      const duration=Math.max(1000,q.finishAt-q.startAt),site=territorySite(q.nodeId,state);
+      q.returnPayload={remaining:{...q.troops},wounded:{},cargo:{},squads:q.sourceOwned?q.commanderIds.map((id,i)=>({id,stacks:(q.squadAllocation[i]||[]).map(t=>({...t}))})):[]};
+      q.startAt=now;q.finishAt=now+duration;q.phase='RETURNING';q.combatMode='auto';q.uncontested=true;
+      report(state,{type:'occupation',nodeId:q.nodeId,target:site.name,combatBattleId:q.battleId,at:now,uncontested:true,loot:{},returnStatus:'RETURNING',returnAt:q.finishAt});
+      if(beginOccupation(state,q,site,now))note(state,'Thành không có quân thủ. Chọn quân đồn trú để tiếp quản.');
+      return;
+    }
     if(q.combatMode==='manual'){
       if(!q.arrivedAt){q.arrivedAt=now;freezeManualBattle(state,q,combat().marchInput);note(state,'Đội quân đã tới nơi · chọn mệnh lệnh cho từng hiệp.');}
       else if(!q.battleInput)freezeManualBattle(state,q,combat().marchInput);
@@ -2323,8 +2331,8 @@ function doActionCore(state, action, now) {
           const progress=pveAssaultProgress(s,node,leadLimit);if(!progress?.wave.length)throw Error('Đã vượt toàn bộ đợt của cửa này');
           pveAssault={waveIndex:progress.waveIndex,waveCount:progress.waveCount,formation:progress.formation};
         }
-        if(g02Empty(s,node.id))throw Error('Thành không còn quân thủ: chờ lệnh chiếm thành không giao chiến G02; chưa trừ quân.');
-        combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(plan?{commanderIds:plan.ids,squadMode:true,squadAllocation:plan.stacks}:{})});
+        if(g02Empty(s,node.id)&&order==='raid')throw Error('Thành trống quân thủ: hãy chiếm đóng thay vì cướp bóc.');
+        if(!g02Empty(s,node.id))combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(plan?{commanderIds:plan.ids,squadMode:true,squadAllocation:plan.stacks}:{})});
       }
       for(const [id,n] of Object.entries(troops)){s.army[id]-=n;if(!s.army[id])delete s.army[id];}
       const averageSpeed=Object.entries(troops).reduce((sum,[id,n])=>sum+(TROOPS.find(t=>t.id===id)?.speed||0)*n,0)/count;
@@ -2342,7 +2350,7 @@ function doActionCore(state, action, now) {
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
       s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + (routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
-      if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=!!plan||['squad','squad-auto'].includes(action.combatMode);s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=plan?plan.ids:s.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(s)).map(h=>h.id);if(plan){s.queues.march.sourceOwned=true;s.queues.march.squadAllocation=plan.stacks;}if(s.queues.march.squadMode){s.queues.march.squadCap=Math.ceil(leadLimit/s.queues.march.commanderIds.length);const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads=Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]));}}
+      if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=!!plan||['squad','squad-auto'].includes(action.combatMode);s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=plan?plan.ids:s.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(s)).map(h=>h.id);if(plan){s.queues.march.sourceOwned=true;s.queues.march.squadAllocation=plan.stacks;}if(s.queues.march.squadMode&&!g02Empty(s,node.id)){s.queues.march.squadCap=Math.ceil(leadLimit/s.queues.march.commanderIds.length);const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads=Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]));}}
       if(s.settings.combatV13&&node.pveEncounter){const q=s.queues.march,ctx=g01RewardContext(s,node,q.commanderIds,q.squadMode?q.squadAllocation:null);if(ctx)q.g01RewardContext=ctx;}
       note(s, `Đội quân rời thành hướng ${node.name}.`);
       break;
