@@ -1,0 +1,99 @@
+{
+  "browser": "156.0.8078.79",
+  "viewport": [
+    1440,
+    900
+  ],
+  "buildings": [
+    "citadel",
+    "storehouse",
+    "government",
+    "housing",
+    "hostel",
+    "workshop",
+    "skirmisher",
+    "stable",
+    "barracks",
+    "training",
+    "clinic",
+    "granary",
+    "lumber",
+    "quarry",
+    "foundry",
+    "market",
+    "academy",
+    "altar",
+    "manor",
+    "wall",
+    "watch",
+    "farm",
+    "grove",
+    "mine",
+    "foundryfield",
+    "embassy",
+    "caravan"
+  ],
+  "clickCount": 58,
+  "clickToTwoFramesMs": {
+    "median": 26.9,
+    "p95": 31.7,
+    "max": 64.6
+  },
+  "frameMs": {
+    "median": 16.7,
+    "p95": 16.8,
+    "max": 99.9
+  },
+  "longTasksMs": [
+    99,
+    62
+  ],
+  "heapBytes": [
+    53668288,
+    62281256
+  ],
+  "domNodes": 352,
+  "cpuTopSamples": [
+    [
+      "getBoundingClientRect",
+      95
+    ],
+    [
+      "norm",
+      88
+    ],
+    [
+      "renderScreen",
+      55
+    ],
+    [
+      "refreshCityCommands",
+      47
+    ],
+    [
+      "elementsFromPoint",
+      45
+    ],
+    [
+      "clone",
+      30
+    ],
+    [
+      "query",
+      24
+    ],
+    [
+      "itemUseRule",
+      18
+    ],
+    [
+      "copy",
+      18
+    ],
+    [
+      "strategicCatalog",
+      13
+    ]
+  ],
+  "pageErrors": []
+}

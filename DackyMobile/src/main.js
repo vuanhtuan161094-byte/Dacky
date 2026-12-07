@@ -12,7 +12,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, FALLBACK_KEY, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, cityManagementContent, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -111,6 +111,10 @@ function setView(view, updateHash=true) {
   applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));
 }
 
+function renderCitySelection() {
+  if (!refreshCityCommands(game, uiState)) renderCurrent();
+}
+
 function renderCurrent() {
   if (game) { applyHud();renderScreen(game, activeView, uiState);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic(); }
   else {renderStartup();applyHud();}
@@ -187,7 +191,7 @@ document.body.addEventListener('click', async event => {
   if(hudMenuOpen&&!event.target.closest('#hud-controller')){hudMenuOpen=false;applyHud();}
   if(worldDragSuppress&&event.target.closest('[data-world-map]')){event.preventDefault();return;}
   if(cityDragSuppress&&event.target.closest('.art01-camera')){event.preventDefault();return;}
-  if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;}
+  if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;}
   const heroSupportSummary=event.target.closest('.hero-support-drawer > summary');
   if(heroSupportSummary){event.preventDefault();uiState.heroSupportOpen=false;renderCurrent();return;}
   const countButton=event.target.closest('[data-army-count]');if(countButton){const input=document.querySelector('#train-count'),id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,site=document.querySelector('#train-barracks')?.value;if(input&&id&&game){const q=quoteTrainingOrder(game,id,1,site||null),next=countButton.dataset.armyCount==='max'?(q?.maxCount||0):(Number(input.value)||0)+(countButton.dataset.armyCount==='plus'?1:-1);input.value=String(Math.max(0,Math.min(500,next)));refreshArmyQuote();playChime();}return;}
@@ -267,19 +271,19 @@ document.body.addEventListener('click', async event => {
     case 'mapZoomOut': uiState.mapZoom=Math.max(.1,(Number(uiState.mapZoom)||.85)-.15);applyWorldCamera(document.querySelector('[data-world-map]'));return;
     case 'mapOverview':{const v=document.querySelector('[data-world-map]');if(v){uiState.mapZoom=Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height);uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;applyWorldCamera(v);}return;}
     case 'mapReset':{const n=(uiState.mapTile&&territoryAt(uiState.mapTile.col,uiState.mapTile.row,game))||map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
-    case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCurrent();return;}
-    case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCurrent();return;
+    case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
+    case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCitySelection();return;
     case 'cityZone': {const zone=button.dataset.zone==='outer'?'outer':'inner';if(uiState.cityZone===zone)return;uiState.cityZone=zone;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();return;}
     case 'cityLocate': {
       const zone=CITY_OUTER_IDS.includes(button.dataset.building)?'outer':'inner';if((uiState.cityZone||'inner')!==zone){uiState.cityZone=zone;uiState.cityResetCamera=true;}
       const id=button.dataset.building,site=cityPrimarySite(game,id);
       const occupied=Boolean(site&&game.levels[id]>0);
-      uiState.cityPlotId=occupied?site:null;uiState.cityBuildingId=occupied?null:id;uiState.cityDirectoryOpen=false;renderCurrent();
+      uiState.cityPlotId=occupied?site:null;uiState.cityBuildingId=occupied?null:id;uiState.cityDirectoryOpen=false;renderCitySelection();
       const camera=document.querySelector('.art01-camera'),marker=Array.from(camera?.querySelectorAll('.city-building')||[]).find(el=>site?el.dataset.plot===site:el.dataset.building===id);
       if(camera&&marker){const a=camera.getBoundingClientRect(),b=marker.getBoundingClientRect();camera.scrollLeft+=b.left+b.width/2-a.left-a.width/2;camera.scrollTop+=b.top+b.height/2-a.top-a.height/2;}
       return;
     }
-    case 'cityDirectory': uiState.cityDirectoryOpen=!uiState.cityDirectoryOpen;uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;
+    case 'cityDirectory': uiState.cityDirectoryOpen=!uiState.cityDirectoryOpen;uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;
     case 'cityGuide': {
       const guide=newPlayerGuide(game);
       if(!guide.action||guide.blocked){showToast(guide.reason||'Đang chờ tác vụ hoàn thành.','warning');return;}
@@ -293,7 +297,7 @@ document.body.addEventListener('click', async event => {
       if(activeView!=='city')setView('city');
       return perform(guide.action,guide.data);
     }
-    case 'cityClose': uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCurrent();return;
+    case 'cityClose': uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;
     case 'cityZoom': uiState.cityOverview=!uiState.cityOverview;renderCurrent();{const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'cityCenter': {const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'demolishPlot': if(window.confirm('Phá dỡ công trình này? Không hoàn trả tài nguyên; sức chứa và sản lượng có thể giảm.'))return perform('demolishPlot',{plotId:button.dataset.plot});return;
@@ -443,7 +447,7 @@ document.body.addEventListener('pointerdown',event=>{
   const camera=event.target.closest('.art01-camera');
   if(!camera||event.pointerType!=='mouse'||event.button!==0)return;
   cityDragSuppress=false;
-  cityDrag={id:event.pointerId,camera,x:event.clientX,y:event.clientY,left:camera.scrollLeft,top:camera.scrollTop,moved:false};
+  cityDrag={id:event.pointerId,camera,x:event.clientX,y:event.clientY,left:camera.scrollLeft,top:camera.scrollTop,moved:false,frame:0};
 });
 document.body.addEventListener('pointermove',event=>{
   if(!cityDrag||cityDrag.id!==event.pointerId)return;
@@ -451,9 +455,28 @@ document.body.addEventListener('pointermove',event=>{
   const dx=event.clientX-cityDrag.x,dy=event.clientY-cityDrag.y;
   if(!cityDrag.moved&&Math.hypot(dx,dy)<6)return;
   if(!cityDrag.moved){cityDrag.moved=true;cityDrag.camera.classList.add('is-panning');try{cityDrag.camera.setPointerCapture(event.pointerId);}catch{}}
-  event.preventDefault();cityDrag.camera.scrollLeft=cityDrag.left-dx;cityDrag.camera.scrollTop=cityDrag.top-dy;
+  event.preventDefault();
+  const drag = cityDrag;
+  drag.nextLeft = drag.left - dx;
+  drag.nextTop = drag.top - dy;
+  if (!drag.frame) drag.frame = requestAnimationFrame(() => {
+    drag.frame = 0;
+    if (drag.camera.isConnected) drag.camera.scrollTo(drag.nextLeft, drag.nextTop);
+  });
 });
-const endCityDrag=event=>{if(!cityDrag||cityDrag.id!==event.pointerId)return;cityDrag.camera.classList.remove('is-panning');if(cityDrag.moved){cityDragSuppress=true;setTimeout(()=>{cityDragSuppress=false;},150);}cityDrag=null;};
+function endCityDrag(event) {
+  if (!cityDrag || cityDrag.id !== event.pointerId) return;
+  if (cityDrag.frame) {
+    cancelAnimationFrame(cityDrag.frame);
+    cityDrag.camera.scrollTo(cityDrag.nextLeft, cityDrag.nextTop);
+  }
+  cityDrag.camera.classList.remove('is-panning');
+  if (cityDrag.moved) {
+    cityDragSuppress = true;
+    setTimeout(() => { cityDragSuppress = false; }, 150);
+  }
+  cityDrag = null;
+}
 document.body.addEventListener('pointerup',endCityDrag);document.body.addEventListener('pointercancel',endCityDrag);
 document.body.addEventListener('keydown',event=>{
  if(!game)return;
@@ -463,7 +486,7 @@ document.body.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||activeView!=='city')return;
  const drawer=document.querySelector('.city-management-drawer');
  if(drawer?.open){drawer.open=false;uiState.cityManagementOpen=false;return;}
- if(uiState.cityBuildingId||uiState.cityPlotId||uiState.cityDirectoryOpen){uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;renderCurrent();}
+ if(uiState.cityBuildingId||uiState.cityPlotId||uiState.cityDirectoryOpen){uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;renderCitySelection();}
 });
 function applyWorldCamera(viewport){
  if(!viewport)return;

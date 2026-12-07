@@ -2593,9 +2593,13 @@ function doActionCore(state, action, now, prepared=false) {
   return finish();
 }
 
+const wholeNumberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
+const decimalNumberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+
 export function formatNumber(n) {
   const value = Number(n) || 0;
-  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: value < 10 && value % 1 ? 1 : 0 }).format(value);
+  const formatter = value < 10 && value % 1 ? decimalNumberFormat : wholeNumberFormat;
+  return formatter.format(value);
 }
 
 export function formatDuration(milliseconds) {

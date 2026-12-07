@@ -1,7 +1,7 @@
 import {g03Orders,g03Slots,g03Busy,g03Station,g03Target} from './g03-ledger.js';
 import {g03Cell} from './g03-armies.js';
 import {g02Site,g02Owner,g02Counts} from './g02-factions.js';
-import { addEquipmentComparison, decorateNativeScreen, decorateNativeShell, nativeArmyFilter, nativeLandFilter, nativeMeterModel, nativeMatches, nativeRosterFilter, nativeRecruitFilter, nativePreview, isolatedNativePreview, openNativeDialog } from './native-runtime.js';
+import { organizeNativeCity, addEquipmentComparison, decorateNativeScreen, decorateNativeShell, nativeArmyFilter, nativeLandFilter, nativeMeterModel, nativeMatches, nativeRosterFilter, nativeRecruitFilter, nativePreview, isolatedNativePreview, openNativeDialog } from './native-runtime.js';
 import {equipmentSlot} from './gameplay-p15.js';
 import {premiumIconPath,premiumFxPath,itemIconKey,premiumItemPath,premiumCue,premiumCombatNumbers,premiumHeroPortrait,buildingArtTier,buildingUpgradeArt,rarityTier,buildingArchitecture,heroStaticBinding} from './premium-art.js';
 import {mobileEffectRate} from './mobile-effect-rate.js';
@@ -369,31 +369,12 @@ export function cityManagementContent(state, now) {
   return `${tutorialPanel(state)}${satelliteManagementPanel(state)}${governancePanel(state,now)}${queuePanel(state,now)}${renderGameplayExpansion(state,'city',{})}<div class="production-list">${cityProductionRows(state)}</div>`;
 }
 
-function cityScreen(state, now, uiState={}) {
+function cityScreen(state, now, uiState={}, commandsOnly=false) {
   const capacity=storageCapacity(state);
   const constructionRows=allConstructionQueues(state),constructionCount=constructionRows.filter(({queue})=>!queue.cityId).length,constructionCap=constructionQueueCapacity(state,now),constructionFull=constructionCount>=constructionCap;
   const cityZone=uiState.cityZone==='outer'?'outer':'inner';
   const selectedPlot=uiState.cityPlotId;
-  const markers=BUILDINGS.filter(b=>cityZone==='inner'&&['citadel','wall'].includes(b.id)).map((b,i)=>{
-    const level=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);
-    const artPath='./assets/art09-buildings/'+b.id+'.webp';
-    const art=`<img src="${esc(assetUrl(artPath))}" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
-    const construction=constructionRows.find(({queue:q})=>q.buildingId===b.id&&(!q.plotId||q.primary))?.queue;
-    const visualState=construction?'building':level?'built':'foundation';
-    const status=construction?'Đang thi công':quote.maxed?'Đã tối đa':quote.locked?'Chưa mở':constructionFull?'Đã dùng hết hàng đợi':!isAffordable(state,quote.cost)?'Thiếu tài nguyên':level?'Nâng cấp':'Đặt nền móng';
-    const tip=`${b.name} · Cấp ${level}/${b.maxLevel} · ${costText(quote.cost)} · ${formatDuration(quote.seconds*1000)}${quote.requirementText&&quote.requirementText!=='—'?` · ${quote.requirementText}`:''}`;
-    const [x,y,w,h]=CITY_R9_LAYOUT[b.id]||[720,380,140,100];
-    const tier=buildingArtTier(level);
-    return `<button class="city-building building-card" data-action="citySelect" data-building="${esc(b.id)}" data-building-state="${visualState}" data-art-tier="${tier}" data-unlocked="${level>0||!quote.locked}" aria-pressed="${uiState.cityBuildingId===b.id}" style="--slot:${i};--bx:${x/14.4}%;--by:${y/7.6}%;--depth:${Math.round(y)};--lot-w:${w/14.4}%;--lot-h:${h/7.6}%" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="city-building-art">${art}${premiumBuildingLayer(b.id,level)}</span><span class="city-building-info"><b>${esc(b.name)}</b><small>C.${level} · ${status}</small></span><span class="city-building-level">${level|| (quote.locked ? '·' : '+')}</span>${construction?`<span class="art09-build-timer" data-queue-time="${construction.finishAt}">${formatDuration(Math.max(0,construction.finishAt-now))}</span>`:''}</button>`;
-  }).join('');
   const allPlots={...Object.fromEntries(Object.entries(CITY_R9_LAYOUT).filter(([id])=>!['citadel','wall'].includes(id)).map(([id,v])=>['b-'+id,v])),...CITY_EXTRA_LAYOUT};
-  const freeMarkers=Object.entries(allPlots).filter(([id])=>cityPlotZone(id)===cityZone).map(([id,[x,y,w,h]],i)=>{
-    const p=cityPlotRecord(state,id),plotQueue=constructionRows.map(row=>row.queue).find(q=>q.plotId===id||q.primarySite===id||Boolean(p?.primary&&q.buildingId===p.buildingId&&!q.plotId)),pending=Boolean(plotQueue),kind=p?.buildingId||(pending?plotQueue.buildingId:null),b=BUILDINGS.find(b=>b.id===kind),lv=p?.level||0,unlocked=cityPlotUnlocked(state,id);
-    const title=b?b.name+' · cấp '+lv:unlocked?'Đất trống':'Đất chưa mở';
-    return `<button class="city-building building-card city-extra-plot" data-action="cityPlotSelect" data-plot="${id}" ${p?.primary?`data-building="${esc(p.buildingId)}"`:''} data-occupied="${!!p}" data-type="${esc(kind||'')}" data-building-state="${pending?'building':lv?'built':'foundation'}" data-unlocked="${unlocked}" data-art-tier="${buildingArtTier(lv)}" aria-pressed="${selectedPlot===id}" style="--bx:${x/14.4}%;--by:${y/7.6}%;--depth:${Math.round(y)};--lot-w:${w/14.4}%;--lot-h:${h/7.6}%" title="${esc(title)}" aria-label="${esc(title)}">${b?`<span class="city-building-art"><img src="${esc(assetUrl('./assets/art09-buildings/'+b.id+'.webp'))}" alt="" loading="eager">${premiumBuildingLayer(b.id,lv)}</span>`:''}<span class="city-building-info"><b>${esc(title)}</b></span><span class="city-building-level">${lv|| (unlocked?'+':'·')}</span>${pending?`<span class="art09-build-timer" data-queue-time="${plotQueue.finishAt}">${formatDuration(Math.max(0,plotQueue.finishAt-now))}</span>`:''}</button>`;
-  }).join('');
-  const resources=cityZone==='outer' ? cityProductionRows(state) : '';
-
   const guide=newPlayerGuide(state);
   const construction=constructionRows[0]?.queue;
   const queueLabel=construction?(BUILDINGS.find(b=>b.id===construction.buildingId)?.name||state.cities?.find(c=>c.id===construction.cityId)?.name||'Thành phụ'):'Thợ xây rảnh';
@@ -421,6 +402,31 @@ function cityScreen(state, now, uiState={}) {
   const plotChoices=chosenPlot?(plotRecord?[plotRecord.buildingId]:plotPending?[selectedPlotQueue.buildingId]:cityPlotChoices(state,chosenPlot)):[];
   const plotInspector=chosenPlot?`<aside class="art01-inspector art10-plot-inspector" role="region" aria-label="Ô xây dựng"><button data-action="cityClose" class="art01-close" aria-label="Đóng">×</button><div class="art01-building-detail"><small>Lô ${plotOrdinal} · ${cityZone==='outer'?'Ngoại thành':'Nội thành'} · ${plotOpen?'Đã mở':'Chưa mở'}</small><h3>${plotRecord?esc(BUILDINGS.find(b=>b.id===plotRecord.buildingId)?.name||'Công trình'):'Đất xây dựng'}</h3>${plotPending?'<p>Đang thi công</p>':''}${!plotOpen?'<p>Nâng cấp Tử Vi Thành để mở thêm đất ngoại thành.</p>':plotChoices.map(id=>{const b=BUILDINGS.find(b=>b.id===id),q=p3BuildingQuote(state,quoteCityPlot(state,chosenPlot,id),now);if(!b||!q)return '';return `<div class="art10-plot-choice"><img src="${esc(assetUrl('./assets/art09-buildings/'+id+'.webp'))}" alt=""><div><b>${esc(b.name)}${plotRecord?' · cấp '+plotRecord.level:''}</b><small>${q.maxed?'Đã tối đa':esc(cityCostText(q.cost))}</small><small>${q.maxed?'—':esc(formatDuration(q.seconds*1000))}${!q.maxed&&q.locked?' · Chưa đủ điều kiện':''}</small>${!q.maxed&&!q.locked&&!isAffordable(state,q.cost)?`<small>${esc(cityShortfall(state,q.cost))}</small>`:''}${q.requirementText&&q.requirementText!=='—'?`<small>${esc(q.requirementText)}</small>`:''}</div>${button('upgradePlot',plotRecord?'Nâng':'Xây',busy||Boolean(selectedPlotQueue)||q.maxed||q.locked||!isAffordable(state,q.cost),'button small',`data-plot="${esc(chosenPlot)}" data-building="${esc(id)}"`)}</div>${plotRecord?p2BuildingPanel(b,plotRecord.level,state,now):`<details class="p2-plan"><summary>Chức năng · ${esc(b.name)}</summary>${p2BuildingPanel(b,0,state,now)}</details>`}`;}).join('')}${plotRecord?`<div class="art11-plot-actions">${buildingView[plotRecord.buildingId]?button('view-'+buildingView[plotRecord.buildingId],shortcutLabel[buildingView[plotRecord.buildingId]],false,'button small'):''}${button('demolishPlot','Phá dỡ',!canDemolishPlot(state,chosenPlot),'button small art11-demolish',`data-plot="${esc(chosenPlot)}"`)}</div>`:''}</div></aside>`:'';
   const inspector=plotInspector||legacyInspector;
+  const commands = `<aside class="art07-commands ${selected||chosenPlot||uiState.cityDirectoryOpen?'art07-expanded':''}" data-g00-active="${guide.complete?'0':'1'}" aria-label="Điều khiển thành trì">
+        <div class="art07-command-head"><b>${selected||chosenPlot?'Công trình':uiState.cityDirectoryOpen?'Danh sách':'Điều lệnh'}</b><button data-action="cityDirectory" class="button small" aria-expanded="${!!uiState.cityDirectoryOpen}">Công trình</button><button class="button small art08-hide-commands" data-hud-key="cityCommands" aria-label="Ẩn điều lệnh">−</button></div>
+        <div class="art01-status-hud">${queueHud}${guideHud}</div>
+        <div class="art07-command-content">${directoryPane||inspector||`<div class="art07-idle"><b>${cityZone==='outer'?'Sản xuất tài nguyên':'Phát triển thành trì'}</b><p>Chọn một công trình trên bản đồ hoặc mở danh sách để xây dựng, nâng cấp và sử dụng chức năng.</p><div class="art07-summary"><span>Quân đội <b>${fmt(armyCount(state))}</b></span><span>Dân tâm <b>${Math.round(state.morale)}%</b></span><span>Dân số <b>${fmt(Math.floor(state.population))}</b></span><span>Sức chứa <b>${fmt(capacity)}</b></span></div></div>`}</div>
+      </aside>`;
+  if (commandsOnly) return commands;
+  const markers=BUILDINGS.filter(b=>cityZone==='inner'&&['citadel','wall'].includes(b.id)).map((b,i)=>{
+    const level=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);
+    const artPath='./assets/art09-buildings/'+b.id+'.webp';
+    const art=`<img src="${esc(assetUrl(artPath))}" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
+    const construction=constructionRows.find(({queue:q})=>q.buildingId===b.id&&(!q.plotId||q.primary))?.queue;
+    const visualState=construction?'building':level?'built':'foundation';
+    const status=construction?'Đang thi công':quote.maxed?'Đã tối đa':quote.locked?'Chưa mở':constructionFull?'Đã dùng hết hàng đợi':!isAffordable(state,quote.cost)?'Thiếu tài nguyên':level?'Nâng cấp':'Đặt nền móng';
+    const tip=`${b.name} · Cấp ${level}/${b.maxLevel} · ${costText(quote.cost)} · ${formatDuration(quote.seconds*1000)}${quote.requirementText&&quote.requirementText!=='—'?` · ${quote.requirementText}`:''}`;
+    const [x,y,w,h]=CITY_R9_LAYOUT[b.id]||[720,380,140,100];
+    const tier=buildingArtTier(level);
+    return `<button class="city-building building-card" data-action="citySelect" data-building="${esc(b.id)}" data-building-state="${visualState}" data-art-tier="${tier}" data-unlocked="${level>0||!quote.locked}" aria-pressed="${uiState.cityBuildingId===b.id}" style="--slot:${i};--bx:${x/14.4}%;--by:${y/7.6}%;--depth:${Math.round(y)};--lot-w:${w/14.4}%;--lot-h:${h/7.6}%" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="city-building-art">${art}${premiumBuildingLayer(b.id,level)}</span><span class="city-building-info"><b>${esc(b.name)}</b><small>C.${level} · ${status}</small></span><span class="city-building-level">${level|| (quote.locked ? '·' : '+')}</span>${construction?`<span class="art09-build-timer" data-queue-time="${construction.finishAt}">${formatDuration(Math.max(0,construction.finishAt-now))}</span>`:''}</button>`;
+  }).join('');
+  const freeMarkers=Object.entries(allPlots).filter(([id])=>cityPlotZone(id)===cityZone).map(([id,[x,y,w,h]],i)=>{
+    const p=cityPlotRecord(state,id),plotQueue=constructionRows.map(row=>row.queue).find(q=>q.plotId===id||q.primarySite===id||Boolean(p?.primary&&q.buildingId===p.buildingId&&!q.plotId)),pending=Boolean(plotQueue),kind=p?.buildingId||(pending?plotQueue.buildingId:null),b=BUILDINGS.find(b=>b.id===kind),lv=p?.level||0,unlocked=cityPlotUnlocked(state,id);
+    const title=b?b.name+' · cấp '+lv:unlocked?'Đất trống':'Đất chưa mở';
+    return `<button class="city-building building-card city-extra-plot" data-action="cityPlotSelect" data-plot="${id}" ${p?.primary?`data-building="${esc(p.buildingId)}"`:''} data-occupied="${!!p}" data-type="${esc(kind||'')}" data-building-state="${pending?'building':lv?'built':'foundation'}" data-unlocked="${unlocked}" data-art-tier="${buildingArtTier(lv)}" aria-pressed="${selectedPlot===id}" style="--bx:${x/14.4}%;--by:${y/7.6}%;--depth:${Math.round(y)};--lot-w:${w/14.4}%;--lot-h:${h/7.6}%" title="${esc(title)}" aria-label="${esc(title)}">${b?`<span class="city-building-art"><img src="${esc(assetUrl('./assets/art09-buildings/'+b.id+'.webp'))}" alt="" loading="eager">${premiumBuildingLayer(b.id,lv)}</span>`:''}<span class="city-building-info"><b>${esc(title)}</b></span><span class="city-building-level">${lv|| (unlocked?'+':'·')}</span>${pending?`<span class="art09-build-timer" data-queue-time="${plotQueue.finishAt}">${formatDuration(Math.max(0,plotQueue.finishAt-now))}</span>`:''}</button>`;
+  }).join('');
+  const resources=cityZone==='outer' ? cityProductionRows(state) : '';
+
   return `<section class="city-board art01-city art07-city art09-city art06-${cityZone}">
     <header class="art07-toolbar">
       <div class="art07-identity"><small>${cityZone==='outer'?'NGOẠI THÀNH':'NỘI THÀNH'}</small><b>${esc(state.profile.name)}</b><span>Cấp ${fmt(state.levels.citadel||0)} · ${Object.keys(allPlots).filter(id=>cityPlotZone(id)===cityZone&&cityPlotRecord(state,id)).length}/${cityZone==='outer'?outerLandCapacity(state):28} đất đã xây</span></div>
@@ -433,14 +439,24 @@ function cityScreen(state, now, uiState={}) {
         <div class="art01-camera-tools"><button data-action="cityZoom" class="button small">${uiState.cityOverview?'Phóng to':'Toàn cảnh'}</button><button data-action="cityCenter" class="button small">Trung tâm</button><button data-action="cityDirectory" class="button small">Công trình</button></div>
         ${cityZone==='outer'?`<div class="art06-production">${resources}</div>`:''}
       </div>
-      <aside class="art07-commands ${selected||chosenPlot||uiState.cityDirectoryOpen?'art07-expanded':''}" data-g00-active="${guide.complete?'0':'1'}" aria-label="Điều khiển thành trì">
-        <div class="art07-command-head"><b>${selected||chosenPlot?'Công trình':uiState.cityDirectoryOpen?'Danh sách':'Điều lệnh'}</b><button data-action="cityDirectory" class="button small" aria-expanded="${!!uiState.cityDirectoryOpen}">Công trình</button><button class="button small art08-hide-commands" data-hud-key="cityCommands" aria-label="Ẩn điều lệnh">−</button></div>
-        <div class="art01-status-hud">${queueHud}${guideHud}</div>
-        <div class="art07-command-content">${directoryPane||inspector||`<div class="art07-idle"><b>${cityZone==='outer'?'Sản xuất tài nguyên':'Phát triển thành trì'}</b><p>Chọn một công trình trên bản đồ hoặc mở danh sách để xây dựng, nâng cấp và sử dụng chức năng.</p><div class="art07-summary"><span>Quân đội <b>${fmt(armyCount(state))}</b></span><span>Dân tâm <b>${Math.round(state.morale)}%</b></span><span>Dân số <b>${fmt(Math.floor(state.population))}</b></span><span>Sức chứa <b>${fmt(capacity)}</b></span></div></div>`}</div>
-      </aside>
+      ${commands}
     </div>
   </section>`;
 }
+export function refreshCityCommands(state, uiState) {
+  const rail = document.querySelector('.art07-commands');
+  if (!rail || uiState.cityResetCamera) return false;
+  rail.outerHTML = cityScreen(state, Date.now(), uiState, true);
+  for (const marker of document.querySelectorAll('.art01-camera .city-building')) {
+    const selected = marker.dataset.plot
+      ? marker.dataset.plot === uiState.cityPlotId
+      : marker.dataset.building === uiState.cityBuildingId;
+    marker.setAttribute('aria-pressed', String(selected));
+  }
+  if (nativePreview) organizeNativeCity(document.querySelector('.art07-commands'));
+  return true;
+}
+
 function heroScreen(state, _now, uiState={}) {
   const owned = state.heroes.map(h => ({ data:HEROES.find(def => def.id === h.id), save:h })).filter(h => h.data);
   const rosterQuery=nativePreview?String(uiState.nativeRosterQuery||''):'';

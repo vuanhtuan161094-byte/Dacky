@@ -1,0 +1,101 @@
+{
+  "browser": "156.0.8078.79",
+  "viewport": [
+    1440,
+    900
+  ],
+  "buildings": [
+    "citadel",
+    "storehouse",
+    "government",
+    "housing",
+    "hostel",
+    "workshop",
+    "skirmisher",
+    "stable",
+    "barracks",
+    "training",
+    "clinic",
+    "granary",
+    "lumber",
+    "quarry",
+    "foundry",
+    "market",
+    "academy",
+    "altar",
+    "manor",
+    "wall",
+    "watch",
+    "farm",
+    "grove",
+    "mine",
+    "foundryfield",
+    "embassy",
+    "caravan"
+  ],
+  "clickCount": 58,
+  "clickToTwoFramesMs": {
+    "median": 27.9,
+    "p95": 41.1,
+    "max": 84.3
+  },
+  "frameMs": {
+    "median": 16.7,
+    "p95": 33.3,
+    "max": 100
+  },
+  "longTasksMs": [
+    103,
+    113,
+    111,
+    84
+  ],
+  "heapBytes": [
+    54159976,
+    73013672
+  ],
+  "domNodes": 532,
+  "cpuTopSamples": [
+    [
+      "renderScreen",
+      733
+    ],
+    [
+      "formatNumber",
+      184
+    ],
+    [
+      "norm",
+      88
+    ],
+    [
+      "renderShell",
+      76
+    ],
+    [
+      "elementsFromPoint",
+      51
+    ],
+    [
+      "matrixStats",
+      45
+    ],
+    [
+      "clone",
+      28
+    ],
+    [
+      "query",
+      27
+    ],
+    [
+      "getBoundingClientRect",
+      19
+    ],
+    [
+      "landReach",
+      18
+    ]
+  ],
+  "pageErrors": []
+}
