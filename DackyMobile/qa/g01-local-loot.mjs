@@ -4,6 +4,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import * as E from '../src/engine.js';
 import {ITEMS,HEROES,TROOPS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
 import {d04Gear} from '../src/d04-runtime.js';
+import {mountMarchBonus} from '../src/combat/gem-d04.js';
 import {d08Item} from '../src/d08-content-runtime.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
 import {equipmentSlot} from '../src/gameplay-p15.js';
@@ -38,9 +39,14 @@ const reward=report.localLoot;assert.equal(reward.status,'DELIVERED');assert.equ
 const item=reward.items[0],def=ITEMS.find(i=>i.id===item.itemId),slot=equipmentSlot(def);
 assert.ok(P.gearIds.includes(item.sourceId)&&item.bound);assert.ok(s.items.includes(item.itemId));assert.equal(g01BoundBagCount(s,item.itemId),1);assert.equal(g01UnboundBagCount(s,item.itemId),0);assert.equal(E.quoteItemSale(s,item.itemId),null);
 const receiptBefore=JSON.stringify(s.d08Runtime.g01Loot.receipts[battleId]);s=home(s);
-const before=E.heroCombatDetails(s.heroes[0],s);s=action(s,'equip',{heroId:'hero-01',itemId:item.itemId,slot});
+const before=E.heroCombatDetails(s.heroes[0],s),beforeMount=mountMarchBonus(s.heroes[0],ITEMS,d04Gear),beforeEquip=structuredClone(s);s=action(s,'equip',{heroId:'hero-01',itemId:item.itemId,slot});
 assert.equal(s.heroes[0].equipment[slot],item.itemId);assert.ok(g01BoundEquipment(s,'hero-01',slot,item.itemId));assert.equal(g01BoundBagCount(s,item.itemId),0);
-const after=E.heroCombatDetails(s.heroes[0],s);assert.notDeepEqual(after,before,'Real equipped combat consumer must change');
+const after=E.heroCombatDetails(s.heroes[0],s),afterMount=mountMarchBonus(s.heroes[0],ITEMS,d04Gear);
+assert.equal(item.sourceId,'8995','Approved deterministic reward seed');
+assert.equal(afterMount-beforeMount,.05,'Mount must affect the actual movement consumer');
+const nextNode='elfland:496:4',travel=x=>{const n=action(x,'march',{nodeId:nextNode,troopId:troop.id,count:1000,combatMode:'squad-auto'});return n.queues.march.finishAt-n.queues.march.startAt;};
+const travelBefore=travel(beforeEquip),travelAfter=travel(s);assert.ok(travelAfter<travelBefore,'Real route must shorten after equipping mount');
+console.log('G01 MOUNT USE '+JSON.stringify({sourceId:item.sourceId,mountBonus:afterMount,travelBefore,travelAfter}));
 s=E.migrateSave(JSON.parse(JSON.stringify(s)),s.lastTickAt);assert.equal(s.version,4);assert.ok(g01BoundEquipment(s,'hero-01',slot,item.itemId));assert.equal(JSON.stringify(s.d08Runtime.g01Loot.receipts[battleId]),receiptBefore);
 assert.throws(()=>action(s,'claimG01Reward',{battleId}),'Delivered award cannot be claimed twice');
 // Full bag branch: real battle, exact selection retained, claim blocked until
@@ -49,18 +55,37 @@ assert.throws(()=>action(s,'claimG01Reward',{battleId}),'Delivered award cannot 
 let full=fight(fixture(start,{full:true}));assert.ok(full.report.victory);assert.equal(full.report.localLoot.status,'PENDING');assert.deepEqual(full.report.localLoot.items,reward.items);
 let f=home(full.s);assert.equal(g01PendingRewards(f).length,1);
 assert.throws(()=>action(f,'claimG01Reward',{battleId:full.battleId}));
-// Remove a consumable in the test fixture, not by granting a fake receipt;
-// production claim still checks exact capacity and genuine combat receipt.
-f.items.pop();f=E.migrateSave(f,f.lastTickAt);
+// Free the bag slot using an actual item consumer; never modify the pending selection.
+f=action(f,'useItem',{itemId:'item-13',heroId:'hero-01'});assert.equal(f.items.length,499);
 f=action(f,'claimG01Reward',{battleId:full.battleId});assert.equal(f.items.length,500);assert.equal(g01BoundBagCount(f,item.itemId),1);assert.equal(g01PendingRewards(f).length,0);
 assert.throws(()=>action(f,'claimG01Reward',{battleId:full.battleId}));
 const loss=fight(fixture(start+1,{army:1}));assert.equal(loss.report.victory,false);assert.equal(loss.report.localLoot,undefined);assert.equal(g01RewardBudget(loss.s).mountain,6);
 const old=fixture(start+2);old.items.push(item.itemId);const migrated=E.migrateSave(old,old.lastTickAt);assert.equal(g01UnboundBagCount(migrated,item.itemId),1);assert.equal(g01BoundBagCount(migrated,item.itemId),0);
-// Existing unbound copies retain their rights when the same definition has
-// a bound copy. Use a focused origin ledger fixture, explicitly not a loot grant.
-const saleId=P.gearIds.find(id=>d08Item(id)?.sale?.gold&&bySource(id).mobileRequiredLevel<=40),saleItem=bySource(saleId);
-let dup=fixture(start+3);dup.items.push(saleItem.id,saleItem.id);dup.d08Runtime.g01Loot={version:P.version,first:{},receipts:{},daily:{day:-1,mountain:0,boss:0,nodes:{}},boundBag:{[saleItem.id]:1},boundEquipped:{}};dup=E.migrateSave(dup,dup.lastTickAt);
-assert.equal(g01UnboundBagCount(dup,saleItem.id),1);assert.ok(E.quoteItemSale(dup,saleItem.id));const gold=E.quoteItemSale(dup,saleItem.id).gold;
-if(dup.resources.gold+gold<=E.storageCapacity(dup,'gold')){dup=action(dup,'sellItem',{itemId:saleItem.id});assert.equal(g01UnboundBagCount(dup,saleItem.id),0);assert.equal(g01BoundBagCount(dup,saleItem.id),1);assert.equal(E.quoteItemSale(dup,saleItem.id),null);}
-const result={status:'PASS',head:process.env.GITHUB_SHA||'local',pool:629,target:target.id,fixture:'Prepared level40/30000 troops/prior unlocks, actual combat and commands',victory:report.victory,rounds:report.rounds.length,battleId,reward,equipped:{itemId:item.itemId,slot,consumerChanged:true,bound:true},fullBag:'PENDING_EXACT_THEN_CLAIM',loss:'NO_REWARD',save:4,oldCopy:'UNBOUND',duplicate:'QUOTE_PRESERVED',budget:g01RewardBudget(s),legacy:report.sourceLoot};
+// Second genuine battle: deterministic approved seed yields sellable D04 belt.
+let second=fight(fixture(start+9));assert.ok(second.report.victory);
+const belt=second.report.localLoot.items[0];assert.equal(belt.sourceId,'7102');assert.equal(d08Item(belt.sourceId).sale.gold,1000);assert.equal(belt.bound,true);
+let dup=home(second.s);assert.equal(E.quoteItemSale(dup,belt.itemId),null);
+assert.throws(()=>action(dup,'sellItem',{itemId:belt.itemId}),'Bound gear cannot be sold');
+// Inject one separately owned copy only as an explicit mixed-origin migration
+// fixture; the first bound copy was obtained from a genuine victory.
+dup.items.push(belt.itemId);dup=E.migrateSave(dup,dup.lastTickAt);
+assert.equal(g01UnboundBagCount(dup,belt.itemId),1);assert.equal(g01BoundBagCount(dup,belt.itemId),1);
+assert.equal(E.quoteItemSale(dup,belt.itemId).gold,1000);
+const gold=dup.resources.gold;assert.ok(gold+1000<=E.storageCapacity(dup,'gold'));dup=action(dup,'sellItem',{itemId:belt.itemId});
+assert.equal(dup.resources.gold,gold+1000);assert.equal(g01UnboundBagCount(dup,belt.itemId),0);assert.equal(g01BoundBagCount(dup,belt.itemId),1);assert.equal(E.quoteItemSale(dup,belt.itemId),null);
+const beltBefore=E.heroCombatDetails(dup.heroes[0],dup);dup=action(dup,'equip',{heroId:'hero-01',itemId:belt.itemId,slot:'belt'});const beltAfter=E.heroCombatDetails(dup.heroes[0],dup);
+assert.notDeepEqual(beltAfter,beltBefore,'Belt has a real combat consumer');assert.ok(g01BoundEquipment(dup,'hero-01','belt',belt.itemId));
+// Replacing a bound equipped item must return its binding to the bag.
+const replacement=bySource('7106');dup.items.push(replacement.id);dup=E.migrateSave(dup,dup.lastTickAt);dup=action(dup,'equip',{heroId:'hero-01',itemId:replacement.id,slot:'belt'});
+assert.equal(g01BoundBagCount(dup,belt.itemId),1);assert.equal(E.quoteItemSale(dup,belt.itemId),null);
+dup=E.migrateSave(JSON.parse(JSON.stringify(dup)),dup.lastTickAt);assert.equal(g01BoundBagCount(dup,belt.itemId),1);
+// A genuine victory when the account's daily budget is already spent.
+let capped=fixture(start+11);capped.d08Runtime.g01Loot={version:P.version,first:{},receipts:{},daily:{day:Math.floor(start/86400000),mountain:6,boss:0,nodes:{}},boundBag:{},boundEquipped:{}};
+// The fixture's arrival can cross midnight; seed the cap for the actual
+// settlement UTC day after legally issuing the march, not its dispatch day.
+capped=action(capped,'march',{nodeId:target.id,troopId:troop.id,count:30000,combatMode:'squad-auto'});
+const capId=capped.queues.march.battleId,capAt=Math.ceil(capped.queues.march.finishAt);
+capped.d08Runtime.g01Loot.daily.day=Math.floor(capAt/86400000);capped=E.advance(capped,capAt).state;const capReport=capped.reports.find(x=>x.combatBattleId===capId);
+assert.equal(capReport.victory,true);assert.equal(capReport.localLoot.reason,'DAILY_LIMIT');assert.equal(capped.d08Runtime.g01Loot.first[target.id],undefined);assert.equal(Object.keys(capped.d08Runtime.g01Loot.receipts).length,0);
+const result={status:'PASS',head:process.env.GITHUB_SHA||'local',pool:629,target:target.id,fixture:'Prepared level40/30000 troops/prior unlocks, real combat/commands; mixed-origin and cap setup explicitly fixtures',victory:report.victory,rounds:report.rounds.length,battleId,reward,equipped:{itemId:item.itemId,slot,mountBonus:afterMount,travelBefore,travelAfter,bound:true},belt:{sourceId:belt.sourceId,name:belt.name,battleId:second.battleId,bound:true,consumerChanged:true,unboundSaleGold:1000,bindingReturnedOnReplace:true},fullBag:'PENDING_EXACT_THEN_REAL_USE_AND_CLAIM',loss:'NO_REWARD',dailyCap:'REAL_WIN_NO_LOOT_FIRST_UNCONSUMED',save:4,oldCopy:'UNBOUND',budget:g01RewardBudget(s),legacy:report.sourceLoot};
 await mkdir('qa/g01-evidence',{recursive:true});await writeFile('qa/g01-evidence/loot-playthrough.json',JSON.stringify(result,null,2));console.log('G01 REAL LOOT '+JSON.stringify(result));
