@@ -73,3 +73,39 @@ export function battleSpriteGeometry(frame,scale=1){
   if(frame.format==='animated-webp')return {width:width*scale,height:height*scale,frames,durationMs,steps:1,backgroundSize:'contain',animated:true};
   return {width:width*scale,height:height*scale,frames,durationMs,steps:Math.max(1,frames-1),backgroundSize:(frames*100)+'% 100%'};
 }
+
+// Recorded event order is authoritative. These durations affect display only.
+const timelineTypes=new Set(['commanderSwitch','switchRejected','retreat','retreatRejected','initiative','artifactCast','artifactRejected','artifactCanceled','modifier','troopDelta','troopEffect','hpDamage','pursuit','strikeLoss','wallHit','wallBreached','commanderDuel','duelRejected','commanderFatigue','commanderExhausted','combatSkill','divineSkill','absorbedRecovery','gemBlock','gemProc','battleAttack','battleGuard','battleSeal','cancelSpell','silenceSpell','dispelSpells','switchLock','artifactEvolutionGuard','convert','setVitality','reflectLethal']);
+export function battleTimeline(events=[]){
+ let at=0;
+ return events.filter(e=>e&&timelineTypes.has(e.type)&&!(e.type==='strikeLoss'&&!Number(e.actual))&&!(e.type==='commanderFatigue'&&!Number(e.damage))).map((event,index)=>{
+  const duration=event.type==='artifactCast'||event.type==='commanderDuel'?1250:['hpDamage','wallHit','pursuit'].includes(event.type)?950:['initiative','modifier','troopEffect'].includes(event.type)?340:650;
+  const step={event,index,start:at,duration};at+=duration;return step;
+ });
+}
+export function battlePlaybackMs(events=[]){const t=battleTimeline(events),end=t.at(-1);return end?end.start+end.duration+500:900;}
+export function battleTimelineFrame(timeline,ms){
+ const x=timeline.find(x=>ms>=x.start&&ms<x.start+x.duration);
+ return x?{...x,elapsed:ms-x.start}:null;
+}
+const nf=x=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Number(x)||0);
+export function battleEventDetail(e){
+ if(!e)return '';
+ const side=e.side===0?'Quân ta':e.side===1?'Quân địch':'',target=e.targetSide===0?'quân ta':e.targetSide===1?'quân địch':'mục tiêu';
+ if(e.type==='initiative')return 'Thứ tự: '+(e.order||[]).map(i=>i===0?'Ta':'Địch').join(' → ')+' · Tốc '+(e.speeds||[]).map(nf).join(' / ');
+ if(e.type==='artifactCast')return side+' · Lần '+(e.castSlot||1)+' · '+(e.name||e.artifactId)+' · −'+nf(e.manaCost)+' MP';
+ if(e.type==='artifactRejected')return side+' · Không thể thi triển #'+e.artifactId+' · '+(e.reason||'');
+ if(e.type==='artifactCanceled')return side+' · Pháp bảo #'+e.artifactId+' bị vô hiệu (MP đã tiêu nếu có sự kiện thi triển)';
+ if(e.type==='switchRejected'||e.type==='retreatRejected'||e.type==='duelRejected')return side+' · Lệnh bị từ chối · '+(e.reason||'');
+ if(e.type==='commanderSwitch')return side+' · Đổi '+e.from+' → '+e.to;
+ if(e.type==='hpDamage'||e.type==='pursuit')return side+' → '+target+' · −'+nf(e.amount)+' HP quân · '+nf(e.casualties)+' thương vong';
+ if(e.type==='wallHit')return side+' · −'+nf(e.amount)+' HP thành · '+nf(e.hp)+' / '+nf(e.maxHp);
+ if(e.type==='strikeLoss')return side+' · −'+nf(e.actual)+' quân';
+ if(e.type==='troopDelta')return side+' · '+(e.actual>0?'+':'')+nf(e.actual)+' quân';
+ if(e.type==='troopEffect')return side+' · '+target+' · yêu cầu '+nf(e.requested)+' quân';
+ if(e.type==='modifier')return side+' · '+target+' · '+(e.stat==='attack'?'công':'thủ')+' '+(e.ratio>0?'+':'')+nf(e.ratio*100)+'%';
+ if(e.type==='commanderFatigue')return side+' · −'+nf(e.damage)+' HP tướng · còn '+nf(e.vitality);
+ if(e.type==='commanderDuel')return side+' · Đấu pháp · '+(e.winner===0?'Ta thắng':e.winner===1?'Địch thắng':'Kết quả theo Engine')+(Array.isArray(e.resources)?' · '+e.resources.map((r,i)=>(i?'Địch':'Ta')+' HP '+nf(r.vitality)+' / MP '+nf(r.mana)).join(' · '):'');
+ if(e.type==='convert')return side+' · '+e.from+' −'+nf(e.spend)+' → '+e.to+' +'+nf(e.gain);
+ return [side,battleEventLabel(e)||({battleAttack:'Công kích đến hết trận',battleGuard:'Bảo hộ đến hết trận',battleSeal:'Phong ấn',cancelSpell:'Hấp thụ pháp thuật',silenceSpell:'Phong ấn pháp thuật',dispelSpells:'Giải hiệu ứng',switchLock:'Khóa đổi tướng',setVitality:'Đổi HP tướng',reflectLethal:'Phản tổn thất'})[e.type]||e.type].filter(Boolean).join(' · ');
+}

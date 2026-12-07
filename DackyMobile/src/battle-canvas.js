@@ -1,4 +1,5 @@
 // R10: presentation only. No mutation of combat snapshots, saves or battle rules.
+import {battleFeedback,battleMotion,battleTimelineFrame} from './battle-presentation.js';
 let serial=0;
 const artCache=new Map();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -73,7 +74,7 @@ function lightBurst(ctx,x,y,r,color,p){
  for(let j=0;j<14;j++){const a=j*TAU/14+noise(j)*.4,L=r*(.45+.9*p+noise(j+4)*.5);ctx.strokeStyle=j%4===0?'#fffbe4':color;ctx.lineWidth=j%4===0?2.2:1.1;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.22,Math.sin(a)*r*.22);ctx.lineTo(Math.cos(a)*L,Math.sin(a)*L);ctx.stroke();}
  ctx.restore();
 }
-function paintArc(ctx,from,to,color,t,kind,W,H){
+function paintArc(ctx,from,to,color,t,kind,W,H,family='boost'){
  const cast=kind==='artifact'||kind==='skill',begin=cast?80:kind==='wallHit'?450:340,duration=cast?1700:1450;
  const p=(t-begin)/duration;if(p<0||p>1)return;
  const opacity=Math.min(1,p*9,(1-p)*4),sx=W*(from===0?.31:.69),tx=W*(to===0?.31:.69),sy=H*.49,ty=H*.61;
@@ -88,7 +89,7 @@ function paintArc(ctx,from,to,color,t,kind,W,H){
   ctx.save();ctx.globalAlpha=opacity*.82;
   const beam=ctx.createLinearGradient(cx,cy-H*.22,cx,cy+H*.08);beam.addColorStop(0,color+'00');beam.addColorStop(.55,color+'77');beam.addColorStop(1,'#fff8d699');
   ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(cx-R*.13,cy-H*.22);ctx.lineTo(cx+R*.13,cy-H*.22);ctx.lineTo(cx+R*.45,cy+H*.06);ctx.lineTo(cx-R*.45,cy+H*.06);ctx.closePath();ctx.fill();
-  for(let j=0;j<20;j++){const a=j*2.399963+p*TAU,rr=R*(.25+.65*((j%7)/7)),py=cy-H*.18*p+Math.sin(a)*rr*.55;ctx.fillStyle=FIVE[j%5];ctx.globalAlpha=opacity*(.35+.55*(j%4)/3);ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,py,1.4+j%3*.6,0,TAU);ctx.fill();}
+  for(let j=0;j<(family==='seal'?12:family==='recovery'?28:20);j++){const a=j*2.399963+(family==='seal'?-p:p)*TAU,rr=R*(.25+.65*((j%7)/7)),py=cy-H*.18*p+Math.sin(a)*rr*.55;ctx.fillStyle=FIVE[j%5];ctx.globalAlpha=opacity*(.35+.55*(j%4)/3);ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,py,1.4+j%3*.6,0,TAU);ctx.fill();}
   ctx.restore();lightBurst(ctx,cx,cy-H*.05,R*.53,color,p);return;
  }
  // Strike/pursuit/siege: one curved blade ribbon and an impact only for recorded positive damage.
@@ -104,15 +105,29 @@ function paintArc(ctx,from,to,color,t,kind,W,H){
  if(p>.52)lightBurst(ctx,hitX,hitY,Math.min(W*.11,H*.21)*(kind==='wallHit'?1.2:1),(kind==='wallHit'?'#ffb957':color),(p-.52)/.48);
 }
 
-function paint(canvas,ctx,model,images,scene,elapsed){
+function paint(canvas,ctx,fullModel,images,scene,elapsed){
+ const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
+ const frame=fullModel.effects?battleTimelineFrame(fullModel.timeline||[],elapsed*speed):null;
+ const events=frame?[frame.event]:[],feedback=battleFeedback(events),model={...fullModel,...feedback,motion:battleMotion(events),events,active:!!frame};
+ const field=canvas.closest('.p5-premium-field'),step=String(frame?.index??-1);
+ if(field&&field.dataset.timelineStep!==step){
+  field.dataset.timelineStep=step;field.dataset.timelineSeq=frame?String(frame.event.seq??frame.index+1):'';
+  field.querySelectorAll('[data-timeline-index]').forEach(el=>el.dataset.timelineActive=String(el.dataset.timelineIndex===step?1:0));
+  field.querySelectorAll('.r5-field-commander').forEach(el=>{
+   const i=Number(el.dataset.fieldSide),e=frame?.event;
+   el.classList.toggle('is-casting',!!e&&e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type));
+   el.classList.toggle('is-hit',!!e&&((e.side===i&&e.type==='commanderFatigue')||e.type==='commanderDuel'));
+   el.classList.toggle('is-entering',!!e&&e.side===i&&e.type==='commanderSwitch');
+  });
+ }
+
  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return 0;
  const ratio=Math.min(2,window.devicePixelRatio||1),width=Math.round(rect.width*ratio),height=Math.round(rect.height*ratio);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;scene.value=null;}
  if(!scene.value)scene.value=layout(model,rect.width,rect.height);
  const {scale,W,H,units,labels}=scene.value;
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
- const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
- const t=elapsed*speed,active=model.effects&&model.active;
+ const t=frame?frame.elapsed/frame.duration*1850:elapsed*speed,active=model.effects&&model.active;
  const motion=model.motion||{};
  const colors=model.colors||['#80d6ff','#f58c7b'];
  const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
@@ -154,7 +169,7 @@ function paint(canvas,ctx,model,images,scene,elapsed){
   if(!cast&&!(Number(strike?e.actual:e.amount)>0))continue;
   const kind=e.type==='artifactCast'?'artifact':cast?'skill':e.type==='wallHit'?'wallHit':'strike',key=kind+':'+from+':'+to;
   if(seen.has(key))continue;seen.add(key);
-  paintArc(ctx,from,to,kind==='wallHit'?'#ffd47c':colors[from],t,kind,W,H);
+  paintArc(ctx,from,to,kind==='wallHit'?'#ffd47c':frame?.tint||colors[from],t,kind,W,H,frame?.family);
  }}
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;

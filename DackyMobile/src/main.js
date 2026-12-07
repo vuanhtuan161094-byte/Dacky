@@ -1,4 +1,5 @@
 import {renderMap02Chunk} from './ui.js';
+import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
 import { cityPlotZone, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, TUTORIAL_STEPS } from './engine.js';
@@ -123,11 +124,13 @@ async function perform(action, data={}) {
   if (!game || busy) return;
   busy = true;
   try {
+    const combatId=action==='battleAuto'?game.queues?.march?.battleId:null;
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     renderCurrent();
     playChime();
     await persist();
+    if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report)showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
   } catch (error) {
     showToast(error?.message || 'Không thực hiện được mệnh lệnh.', 'warning');
@@ -210,14 +213,11 @@ document.body.addEventListener('click', async event => {
   if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';if(nativePreview)uiState.nativeRecruitStatus=document.querySelector('#native-recruit-status')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
   const battleChoice=event.target.closest('[data-battle-choice]');
   if(battleChoice){
-    const root=battleChoice.closest('.battle-theater'),kind=battleChoice.dataset.battleChoice,value=battleChoice.dataset.value;
-    const controls={stance:'#battle-stance',switch:'#battle-switch',artifact:'#battle-artifact'};
-    const field=root?.querySelector(controls[kind]);if(field)field.value=value;
-    root?.querySelectorAll(`[data-battle-choice="${kind}"]`).forEach(node=>{const selected=node===battleChoice;node.classList.toggle('active',selected);node.setAttribute('aria-pressed',String(selected));});
+    chooseBattleDeck(battleChoice.closest('.battle-theater'),uiState.battleDraft,battleChoice);
     return;
   }
   const speedButton=event.target.closest('[data-action="battleSpeed"]');
-  if(speedButton){uiState.battleSpeed=uiState.battleSpeed===1?2:1;const stage=speedButton.closest('.battle-theater');stage?.style.setProperty('--battle-speed',uiState.battleSpeed);stage?.querySelectorAll('[data-anim-ms]:not([data-effect-event])').forEach(node=>{node.style.animationDuration=`${Number(node.dataset.animMs)/uiState.battleSpeed}ms`;});speedButton.textContent=`${uiState.battleSpeed}× tốc độ`;return;}
+  if(speedButton){uiState.battleSpeed=uiState.battleSpeed===1?2:uiState.battleSpeed===2?4:1;const stage=speedButton.closest('.battle-theater');stage?.style.setProperty('--battle-speed',uiState.battleSpeed);stage?.querySelectorAll('[data-anim-ms]:not([data-effect-event])').forEach(node=>{node.style.animationDuration=`${Number(node.dataset.animMs)/uiState.battleSpeed}ms`;});speedButton.textContent=`${uiState.battleSpeed}× tốc độ`;return;}
   const viewButton = event.target.closest('[data-view]');
   if (viewButton) { setView(viewButton.dataset.view); return; }
   const button = event.target.closest('[data-action]');
@@ -333,9 +333,8 @@ document.body.addEventListener('click', async event => {
       return perform('march',{nodeId:button.dataset.node,troops,replenish:true,combatMode:document.querySelector('#combat-mode')?.value||'auto'});
     }
     case 'battleCommand': {
-      const artifact=document.querySelector('#battle-artifact')?.value||'auto',artifact2=document.querySelector('#battle-artifact2')?.value||'auto',switchTo=document.querySelector('#battle-switch')?.value||'';
-      if(artifact!=='auto'&&artifact!=='none'&&artifact===artifact2){window.alert('Hai ô thi triển phải dùng pháp bảo khác nhau.');return;}
-      return perform('battleCommand',{round:Number(button.dataset.round),stance:document.querySelector('#battle-stance')?.value||'auto',artifactId:artifact==='auto'?undefined:artifact==='none'?null:artifact,artifactId2:artifact2==='auto'?undefined:artifact2==='none'?null:artifact2,switchTo:switchTo||undefined,challenge:Boolean(document.querySelector('#battle-challenge')?.checked)});
+      try{return perform('battleCommand',{round:Number(button.dataset.round),...readBattleDeck(button.closest('.battle-theater'),uiState.battleDraft)});}
+      catch(error){showToast(error.message,'warning');return;}
     }
     case 'battleAuto': return perform('battleAuto',{});
     case 'battleRetreat': return perform('battleCommand',{round:Number(button.dataset.round),retreat:true});
