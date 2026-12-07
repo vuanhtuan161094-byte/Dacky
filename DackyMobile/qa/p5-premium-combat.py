@@ -64,6 +64,8 @@ try:
         counts=result['checks']['formation'].copy()
         require(counts=={'ally':9,'enemy':9,'drawn':18},'Real 3x3 vs 3x3 not drawn: '+str(counts))
         result['checks']['denseFormation']=counts
+        page.wait_for_function('''()=>['ally','enemy'].every((side,i)=>{const hud=document.querySelector('.fidelity-roster.'+side),hero=document.querySelector('.r5-field-commander[data-field-side="'+i+'"] img.r5-commander-art');if(!hud||!hero)return false;const a=hud.getBoundingClientRect(),b=hero.getBoundingClientRect();return b.top>=a.bottom+4&&b.height>=100})''',timeout=20000)
+        result['checks']['fullCommanderHeadroom']=page.locator('.r5-field-commander img.r5-commander-art').evaluate_all('a=>a.map((e,i)=>({side:i,top:e.getBoundingClientRect().top,height:e.getBoundingClientRect().height,hudBottom:document.querySelector(".fidelity-roster."+(i?"enemy":"ally")).getBoundingClientRect().bottom}))')
         # Actual visible pixel gate on both full-body commanders in the dense battle.
         from PIL import ImageChops
         from io import BytesIO

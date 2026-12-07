@@ -111,7 +111,36 @@ try:
         page.wait_for_function("document.querySelector('#realm-title')?.textContent.trim()==='QA Combat Điều Khiển'",timeout=90000)
         need(len([r for r in state(page)['reports'] if r['combatBattleId']==meta['battleId']])==1,'Reload duplicated settlement')
         need(not result['errors'],'Runtime errors '+str(result['errors']))
-        ctx.close();browser.close();result['status']='PASS'
+        ctx.close()
+        # Separate real four-slot fixtures; the live player's save is never modified.
+        result['checks']['fourSlotControls']=[]
+        for mana in [700,300]:
+            ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
+            page=ctx.new_page()
+            page.on('pageerror',lambda e:result['errors'].append(str(e)))
+            page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+            page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+            save=json.loads(Path('qa/playtest/combat-experience-four-'+str(mana)+'.json').read_text())
+            page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",save)
+            page.reload(wait_until='domcontentloaded',timeout=90000)
+            deck=page.locator('.combat-order-deck');deck.wait_for(timeout=90000)
+            need(deck.locator('[data-battle-choice="artifact-card"][data-eligible="1"]').count()==4,'Four equipped cards required')
+            def card(id):return deck.locator('[data-battle-choice="artifact-card"][data-value="'+id+'"]')
+            card('95901').click()
+            if mana==700:
+                card('95902').click()
+                need(card('5001').is_disabled() and card('5002').is_disabled(),'Third cast can be selected')
+                need(deck.get_attribute('data-projected-mp')=='250','Four-card projected MP wrong')
+            else:
+                need(card('95902').is_disabled() and card('5001').is_disabled(),'Insufficient MP selection not blocked')
+                card('5002').click()
+                need(deck.get_attribute('data-projected-mp')=='10','Low-MP two-cast quote wrong')
+                need(json.loads(deck.get_attribute('data-selection'))==['95901','5002'],'Low-MP legal cast order wrong')
+            capture(page,'06-four-equipped-'+str(mana)+'mp')
+            result['checks']['fourSlotControls'].append({'initialMp':mana,'selection':json.loads(deck.get_attribute('data-selection')),'projectedMp':deck.get_attribute('data-projected-mp'),'thirdBlocked':card('5001').is_disabled()})
+            ctx.close()
+        need(not result['errors'],'Runtime errors '+str(result['errors']))
+        browser.close();result['status']='PASS'
 except Exception as e:
     result['status']='FAIL';result['errors'].append(str(e));result['trace']=traceback.format_exc()
 finally:

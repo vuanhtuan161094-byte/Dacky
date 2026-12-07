@@ -1019,3 +1019,15 @@ body.native-ui .combat-event-ledger li{margin:4px 0}
 
 body.hud-hide-battleControls.native-ui .battle-control-deck.combat-order-deck{display:none!important}
 body.native-ui .combat-order-deck .combat-artifact-card:focus-visible{outline:2px solid #99dbff!important}
+
+/* Exact screenshot correction: reserve full-body headroom below the real HUD. */
+body.native-ui .p5-premium-field .fidelity-roster{padding:5px 8px!important}
+body.native-ui .p5-premium-field .fidelity-side-title{padding:2px 3px!important;line-height:1.1}
+body.native-ui .p5-premium-field .fidelity-hero{grid-template-columns:45px minmax(0,1fr)!important;gap:6px!important;padding:4px 0!important}
+body.native-ui .p5-premium-field .fidelity-hero-portrait{height:49px!important;width:45px!important}
+body.native-ui .p5-premium-field .native-battle-vitals{gap:3px!important;padding:2px 0!important;margin:2px 0!important}
+body.native-ui .p5-premium-field .p5-vital>.premium-icon{width:20px;height:20px}
+body.native-ui .p5-premium-field .p5-vital-body{gap:1px}
+body.native-ui .p5-premium-field .p5-vital-track{height:10px}
+body.native-ui .p5-premium-field .p5-vital-numbers{line-height:1.12}
+body.native-ui .p5-premium-field .r10-roster-details summary{padding:2px 0!important;line-height:1.25}

@@ -185,12 +185,27 @@ export function battleCanvasMarkup(model,assetUrl){
   Promise.all(unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))])).then(entries=>{
    if(!canvas.isConnected)return;
    const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=performance.now(),playhead=0;
+   const field=canvas.closest('.p5-premium-field'),arena=canvas.closest('.fidelity-arena');
+   function fitCommanders(){
+    if(!canvas.isConnected||!field||!arena)return;
+    const a=arena.getBoundingClientRect();
+    for(const [i,side] of ['ally','enemy'].entries()){
+     const hud=field.querySelector('.fidelity-roster.'+side),actor=arena.querySelector('[data-field-side="'+i+'"]');
+     if(!hud||!actor||hud.querySelector('details[open]'))continue;
+     const room=Math.floor(a.bottom-hud.getBoundingClientRect().bottom-a.height*.055-8);
+     actor.style.maxHeight=Math.max(40,room)+'px';
+    }
+   }
+   const observer=typeof ResizeObserver==='function'?new ResizeObserver(fitCommanders):null;
+   if(observer){observer.observe(arena);field.querySelectorAll('.fidelity-roster').forEach(h=>observer.observe(h));}
+   fitCommanders();
+   document.fonts?.ready.then(fitCommanders);
    function tick(now){
-    if(!canvas.isConnected)return;
+    if(!canvas.isConnected){observer?.disconnect();return;}
     const w=canvas.clientWidth,h=canvas.clientHeight,resized=w!==lastW||h!==lastH;
     const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
     playhead+=Math.max(0,now-lastTick)*speed;lastTick=now;
-    if(resized){scene.value=null;lastW=w;lastH=h;}
+    if(resized){scene.value=null;lastW=w;lastH=h;fitCommanders();}
     if(!w||!h){requestAnimationFrame(tick);return;}
     if(resized||canvas.dataset.ready!=='1'||(model.effects&&now-previous>=(model.active?32:100))){
      previous=now;const drawn=paint(canvas,ctx,model,images,scene,model.effects?playhead:0);

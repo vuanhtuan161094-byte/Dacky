@@ -1,4 +1,4 @@
-const CACHE = 'dacky-mobile-shell-premium-combat-experience';
+const CACHE = 'dacky-mobile-shell-premium-combat-experience-headroom';
 const SHELL = [
   "./assets/hero-static-r1/ba-trieu-avatar.webp",
   "./assets/hero-static-r1/ba-trieu.webp",

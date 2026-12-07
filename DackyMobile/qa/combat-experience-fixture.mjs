@@ -2,7 +2,7 @@
 // Select a comparable native encounter; never manufacture opponent troops or receipts.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
-import {migrateSave,doAction,advance,marchTroopCapacity,inspectManualBattle,heroCombatDetails} from '../src/engine.js';
+import {createNewGame,migrateSave,doAction,advance,marchTroopCapacity,inspectManualBattle,heroCombatDetails} from '../src/engine.js';
 import {HEROES,ITEMS,TROOPS,WORLD_NODES,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
 import {d08Troop} from '../src/d08-runtime.js';
 import {d08Item} from '../src/d08-content-runtime.js';
@@ -85,3 +85,30 @@ for(const node of nodes.slice(0,100)){
 await writeFile('qa/playtest/combat-experience-meta.json',JSON.stringify({selected,attempts,cap},null,2));
 assert.ok(selected,'No comparable real multi-squad battle with two casts, switch and duel; inspect attempts '+JSON.stringify(attempts.slice(0,15)));
 console.log('COMBAT EXPERIENCE REAL FIXTURE '+JSON.stringify(selected));
+
+
+// Exact reproduced legal encounter, four source artifacts equipped via the real action.
+// The separate 300-MP case proves that insufficient MP is disabled in the deck,
+// and the engine also rejects the second cast if a raw command reaches it.
+const fourIds=['95901','95902','5001','5002'],fixed=1796608365918;
+for(const mana of [700,300]){
+ let s=createNewGame('QA Bốn Pháp Bảo '+mana,fixed);
+ const h=s.heroes[0];h.level=40;h.highestLevel=40;h.combatMana=mana;
+ s.resources.food=100000;s.levels.granary=10;s.levels.manor=10;s.levels.altar=10;s.levels.citadel=10;
+ const second=HEROES.find(x=>x.id==='hero-02');assert.ok(second);
+ s.heroes.push({id:second.id,level:40,assigned:true,xp:0,equipment:{},skillLevel:1,affinity:0});
+ for(let i=0;i<fourIds.length;i++){const item=ITEMS.find(x=>String(x.mobileSourceId)===fourIds[i]);assert.ok(item);s.items.push(item.id);s=doAction(s,{type:'equip',heroId:h.id,itemId:item.id,slot:ARTIFACT_SLOTS[i]},fixed);}
+ const node=WORLD_NODES.find(x=>x.id==='node-013'),sent=Object.fromEntries(node.enemy.formation.map(t=>[t.unitId,t.count*2]));
+ for(const [id,count] of Object.entries(sent))s.army[id]=count;
+ s.settings.autosave=true;s.settings.effects=true;s.settings.reducedMotion=false;
+ s=doAction(s,{type:'march',nodeId:node.id,troops:sent,combatMode:'squad'},fixed);s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+ const initial=inspectManualBattle(s).initialSides;assert.equal(initial[0].mana,mana);assert.deepEqual(initial[0].squadStacks[0],initial[1].squadStacks[0]);
+ const q=quoteBattleArtifacts(s.heroes.find(x=>x.id==='hero-01'),initial[0]);assert.deepEqual(q.map(x=>x.id),fourIds);assert.deepEqual(q.map(x=>x.cost),[200,250,120,90]);assert.ok(q.every(x=>x.eligible));
+ const next=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:fourIds[0],artifactId2:fourIds[1]},s.lastTickAt);
+ const events=inspectManualBattle(next).result.rounds[0].events.filter(e=>e.side===0&&['artifactCast','artifactRejected'].includes(e.type));
+ assert.equal(events[0].manaCost,200);
+ if(mana===300){assert.equal(events[1].type,'artifactRejected');assert.equal(events[1].reason,'MANA');}
+ else assert.equal(events[1].manaCost,250);
+ await writeFile('qa/playtest/combat-experience-four-'+mana+'.json',JSON.stringify(s));
+ console.log('FOUR ARTIFACT ENGINE '+JSON.stringify({mana,ids:fourIds,events}));
+}
