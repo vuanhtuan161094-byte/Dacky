@@ -3168,3 +3168,20 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
 .g03-command-panel{position:fixed;top:105px;left:12px;z-index:66;width:max-content;max-width:min(410px,calc(100vw - 24px));max-height:calc(100dvh - 200px);overflow:auto;visibility:visible!important;background:#30251d;color:#f0d6a6;border:1px solid #b28a51;box-shadow:0 6px 22px #150d07b0;padding:8px}.g03-command-panel[open]{width:min(410px,calc(100vw - 24px))}.g03-command-panel summary{cursor:pointer;padding:5px}.g03-command-panel .target-card{padding:5px;margin:4px 0;background:#403023;color:#f0d6a6}.g03-command-panel small{display:block;line-height:1.45;color:#e1c89b}.g03-command-panel .field-row{flex-wrap:wrap;gap:5px}.g03-command-panel label{min-width:90px;flex:1;color:#efd6a7}.g03-command-panel select,.g03-command-panel input{width:100%;min-height:25px}.battle-mode .g03-command-panel{top:52px;max-height:calc(100dvh - 190px)}
 
 .g03-command-panel [data-g03-selected="true"]{border-color:#e6be70;box-shadow:inset 3px 0 #e6be70}.g03-command-panel [data-g03-order] b{color:#ffe1a7}.g03-command-panel [data-g03-order] small{overflow-wrap:anywhere}
+
+/* Performance/mouse closure: same assets, bounded overlays and clipping. */
+.g03-command-panel{top:auto;bottom:86px;left:12px;max-height:min(420px,calc(100dvh - 185px));max-width:min(330px,calc(100vw - 24px));padding:5px;z-index:66}
+.g03-command-panel[open]{width:min(330px,calc(100vw - 24px))}
+.g03-command-panel:not([open])>:not(summary),.g03-dispatch:not([open])>:not(summary){display:none!important}
+.g03-orders-list{display:grid;gap:3px;max-height:260px;overflow:auto;overscroll-behavior:contain}
+.g03-orders-list [data-g03-order]{margin:0;padding:5px 7px;min-height:0}
+.g03-orders-list [data-g03-order] small{font-size:11px}
+.g03-dispatch{margin-top:5px;border-top:1px solid #967447;padding-top:3px}
+.battle-mode .g03-command-panel{top:42px;bottom:auto;left:12px;max-height:40vh}
+.battle-mode .g03-orders-list{max-height:28vh}
+.map02-markers{display:contents}
+.map02-active[data-detail="overview"] .map02-ground{display:none}
+.map02-r4 .world-map-content img,.map02-r4 .world-map-content svg{user-select:none;-webkit-user-drag:none}
+.map02-r4 .world-map.is-panning,.map02-r4 .world-map.is-panning button{cursor:grabbing}
+.native-deck-pages,.native-research-detail,.native-research-list{min-height:0;overscroll-behavior:contain}
+.native-deck-page[hidden],.native-research-detail>[hidden]{display:none!important}
