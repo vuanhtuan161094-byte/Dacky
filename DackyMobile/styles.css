@@ -3209,3 +3209,50 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
   .art07-city .art01-inspector:has(> img) .art01-building-detail > :is(small, h3) { display: block; margin-left: 56px; }
   .art07-city .art01-inspector:has(> img) .art07-reason { margin-top: 14px; }
 }
+
+/* City selection opens a readable, horizontal work panel on desktop. */
+@media (min-width: 1024px) {
+  .art07-city .art07-expanded {
+    width: clamp(420px, 36vw, 560px);
+    max-height: calc(100% - 24px);
+    padding: 14px;
+    gap: 9px;
+    background: linear-gradient(155deg, #213b31fa, #132b26fc);
+    border-color: #d5b36e;
+    box-shadow: 0 10px 36px #071711bb, inset 0 1px #fff2c31c;
+  }
+  .art07-city .art07-command-head { font-size: 17px; }
+  .art07-city .art07-command-head .button { min-height: 38px; padding: 7px 11px; font-size: 14px; }
+  .art07-city .art01-inspector { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; padding: 14px; }
+  .art07-city .art01-inspector > img { position: static; width: 96px; height: 96px; margin: 0; grid-row: span 2; }
+  .art07-city .art01-inspector small { font-size: 13px; }
+  .art07-city .art01-inspector h3 { margin: 3px 30px 8px 0; font-size: 22px; }
+  .art07-city .art01-inspector .art07-reason,
+  .art07-city .art01-inspector .art01-building-detail > p { font-size: 15px; line-height: 1.5; }
+  .art07-city .art01-inspector .art01-upgrade { min-height: 44px; font-size: 16px; }
+  .art07-city .city-upgrade-budget { font-size: 14px; margin: 12px 0; }
+  .art07-city .p2-building-panel { grid-column: 1 / -1; }
+  .art07-city .city-management-drawer > summary { min-height: 38px; padding: 9px 15px; font-size: 15px; }
+}
+.art01-city.art09-city .art01-terrain { filter: saturate(1.12) contrast(1.04) brightness(.95); }
+.art01-city.art09-city.art06-outer .art01-terrain { filter: saturate(1.22) contrast(1.06) brightness(.92); }
+@media (prefers-reduced-motion: no-preference) {
+  .art01-city .city-building-art img { transition: transform 180ms ease, filter 180ms ease; }
+  .art01-city .city-building:is(:hover, :focus-visible, [aria-pressed="true"]) .city-building-art img { transform: translateY(-4px) scale(1.08); filter: drop-shadow(0 8px 5px #07180fd0) drop-shadow(0 0 8px #e5c27099); }
+}
+/* Healing remains jade. Recorded damage receives a decisive vermilion impact flash. */
+.p5-fx[data-effect-kind="normal"], .p5-fx[data-effect-kind="critical"] { --p5-tint: #f04438 !important; }
+.p5-fx[data-effect-kind="normal"] .p5-fx-wave,
+.p5-fx[data-effect-kind="critical"] .p5-fx-wave { border-color: #ff4b3e; box-shadow: 0 0 24px #ed332bcc, inset 0 0 14px #f04a3633; }
+.p5-combat-number[data-number-kind="hp"] strong,
+.p5-combat-number[data-number-kind="loss"] strong,
+.p5-combat-number[data-number-kind="hero-hp"] strong { color: #ff5d50; text-shadow: 0 1px 8px #e9312766; }
+.p5-combat-number[data-number-kind="heal"] strong,
+.p5-fx[data-effect-recovery="1"] { --p5-tint: #57e58b !important; }
+@media (max-width: 1023px) {
+  .art07-city .art07-expanded { width: min(72vw, 500px); }
+  .art07-city .art07-expanded .art07-command-head { font-size: 15px; }
+  .art07-city .art07-expanded .art01-inspector h3 { font-size: 19px; }
+  .art07-city .art07-expanded .art01-building-detail p { font-size: 14px; line-height: 1.45; }
+  .art07-city .art07-expanded .art01-upgrade { min-height: 38px; font-size: 14px; }
+}
