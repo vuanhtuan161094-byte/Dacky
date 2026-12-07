@@ -28,6 +28,7 @@ jobs:
           node --check src/engine.js
           node --check src/d07-runtime.js
           node qa/g00-new-player.mjs
+          node qa/g01-local-loot.mjs
           node --check src/ui.js
           node --check src/main.js
           node --check src/native-runtime.js
@@ -53,6 +54,7 @@ jobs:
           name: dacky-p3-runtime-sync-${{ github.sha }}
           path: |
             DackyMobile/qa/g00-evidence
+            DackyMobile/qa/g01-evidence
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn

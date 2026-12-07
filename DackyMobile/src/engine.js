@@ -1,3 +1,4 @@
+import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot} from './g01-pve-reward.js';
 import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,governorBonus} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
@@ -466,6 +467,7 @@ export function migrateSave(input, now = Date.now()) {
   s.nextReportId=Math.max(Number(s.nextReportId)||1,...s.reports.map(r=>(Number(r.id)||0)+1));
   s.lastTickAt = Number(s.lastTickAt) || now;
   s.version = SAVE_VERSION;
+  normalizeLocalPveLoot(s);
   return normalizeArtifactProgress(normalizeD08State(s),ITEMS);
 }
 
@@ -943,7 +945,7 @@ export function quoteItemSale(state,itemId){
  const item=ITEMS.find(i=>i.id===itemId),row=item&&d08Item(item.mobileSourceId);
  if(!item||!row?.sale||row.hold||!state.items.includes(itemId)||state.queues.march)return null;
  if(state.heroes.some(h=>Object.values(h.equipment||{}).includes(itemId)||h.activeMatrix===itemId))return null;
- if(state.items.filter(id=>id===itemId).length<=reservedQuestItemCount(state,itemId))return null;
+ if(g01UnboundBagCount(state,itemId)<=reservedQuestItemCount(state,itemId))return null;
  return {gold:row.sale.gold,evidence:'D04_FINAL'};
 }
 function gearMaterial(state,need){
@@ -1046,9 +1048,9 @@ function finishProductMarch(state,now,commands=null){
   if(result.battle.victory&&node?.pveEncounter&&finalEncounterClear){
     result.state.world.pveLastClearDay={...(result.state.world.pveLastClearDay||{}),[node.id]:Math.floor(now/86400000)};
     const report=result.state.reports?.[0];
-    // Source-rule Tiên Sơn floors have one item reward path. The combat module's
-    // generic 30% gear roll remains available for encounters without a source
-    // rule, but must not stack with this floor's interpreted source candidate.
+    // Legacy source loot remains quarantined. G01 local Mobile rewards below
+    // use a separate approved policy and never infer a legacy item identity.
+    // Combat V13 has no generic gear drop.
     if(node.lootRuleCandidates?.length&&report){
       if(report.itemDrop&&result.state.items.at(-1)===report.itemDrop)result.state.items.pop();
       report.itemDrop=null;
@@ -1064,6 +1066,7 @@ function finishProductMarch(state,now,commands=null){
       if(report)report.sourceLoot={...drop,itemId:award?.item?.id??null,itemJoinEvidence:award?.join?.itemJoinEvidence??(award?.kind==='held'?'HOLD_LEGACY_SEMANTIC_JOIN':'NO_ELIGIBLE_DROP'),granted:award?.granted??0,skippedReason:award?.reason??null,fallbackResources:award?.fallbackResources??null,fallbackEvidence:award?.fallbackEvidence??null};
     }else if(report&&node.lootRuleCandidates?.length)report.sourceLoot={evidence:'HOLD_LEGACY_SELECTOR',granted:0,skippedReason:'UNVERIFIED_OR_AMBIGUOUS_SELECTOR',itemId:null,fallbackResources:null};
   }
+  if(result.battle.victory&&node?.pveEncounter&&finalEncounterClear){const local=settleLocalPveLoot(result.state,node,q,result.battle,now);if(local&&result.state.reports[0])result.state.reports[0].localLoot=local;}
   // Legacy route bonuses have no D08 reward entitlement; keep route in report, no invented grant.
   if(q?.sourceRoute&&result.state.reports[0])result.state.reports[0].sourceRoute={name:q.sourceRoute,evidence:'HOLD_UNVERIFIED_REWARD'};
   if(result.battle.victory&&q?.territoryOrder==='raid'){const site=territorySite(q.nodeId,result.state);if(site?.kind==='Dã địa'){recordD07(result.state,'landRaidWon',{level:site.level,target:site.id});recordXu(result.state,'xu-field-victory',site.id,false);}}
@@ -1865,6 +1868,7 @@ function doActionCore(state, action, now) {
       const slot=baseSlot==='artifact'&&s.settings.combatV13?(ARTIFACT_SLOTS.includes(action.slot)?action.slot:ARTIFACT_SLOTS.find(k=>!hero.equipment[k])||'artifact'):baseSlot;
       if(baseSlot==='artifact'&&Object.values(hero.equipment).includes(item.id)&&hero.equipment[slot]!==item.id)throw Error('Pháp bảo này đã trang bị cho thần tiên.');
       if(baseSlot==='artifact')equipArtifactCopy(s,hero,slot,item.id,ITEMS,action.copyId);
+      moveG01BindingOnEquip(s,hero,slot,item.id);
       if (hero.equipment[slot]) s.items.push(hero.equipment[slot]);
       hero.equipment[slot] = item.id;
       s.items.splice(itemIndex, 1);
@@ -1986,6 +1990,7 @@ function doActionCore(state, action, now) {
       note(s,`Thỉnh ${item.name} tại thương hội · giá SIMULATED, dữ kiện pháp bảo Mobile giữ nguyên.`);
       break;
     }
+    case 'claimG01Reward': {const rec=claimLocalPveLoot(s,action.battleId,now);note(s,'Đã nhận chiến lợi phẩm bảo lưu · '+rec.items.map(x=>x.name+' × '+x.qty).join(', '));break;}
     case 'sellItem': {const quote=quoteItemSale(s,action.itemId);if(!quote)throw Error('Vật phẩm đang trang bị hoặc còn dành cho nhiệm vụ chưa nhận nên không thể bán.');const index=s.items.indexOf(action.itemId);if(index<0)throw Error('Không còn vật phẩm để bán.');if(s.resources.gold+quote.gold>storageCapacity(s,'gold'))throw Error('Kho Vàng chưa đủ chỗ');if(ITEMS.find(i=>i.id===action.itemId)?.type==='pháp bảo')sellArtifactCopy(s,action.itemId,ITEMS);s.items.splice(index,1);credit(s,{gold:quote.gold});note(s,`Đã bán vật phẩm theo D04 · ${quote.gold} Vàng.`);break;}
     case 'exchangeItem': {
       const index=s.items.indexOf(action.itemId),item=ITEMS.find(row=>row.id===action.itemId),rule=itemUseRule(item);
@@ -2332,6 +2337,7 @@ function doActionCore(state, action, now) {
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
       s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + (routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
       if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=!!plan||['squad','squad-auto'].includes(action.combatMode);s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=plan?plan.ids:s.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(s)).map(h=>h.id);if(plan){s.queues.march.sourceOwned=true;s.queues.march.squadAllocation=plan.stacks;}if(s.queues.march.squadMode){s.queues.march.squadCap=Math.ceil(leadLimit/s.queues.march.commanderIds.length);const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads=Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]));}}
+      if(s.settings.combatV13&&node.pveEncounter){const q=s.queues.march,ctx=g01RewardContext(s,node,q.commanderIds,q.squadMode?q.squadAllocation:null);if(ctx)q.g01RewardContext=ctx;}
       note(s, `Đội quân rời thành hướng ${node.name}.`);
       break;
     }

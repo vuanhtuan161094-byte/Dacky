@@ -1,4 +1,4 @@
-const CACHE = 'dacky-mobile-shell-g01-earned-route';
+const CACHE = 'dacky-mobile-shell-g01-local-loot';
 const SHELL = [
   "./assets/hero-static-r1/ba-trieu-avatar.webp",
   "./assets/hero-static-r1/ba-trieu.webp",
