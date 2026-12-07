@@ -74,24 +74,71 @@ function lightBurst(ctx,x,y,r,color,p){
  for(let j=0;j<14;j++){const a=j*TAU/14+noise(j)*.4,L=r*(.45+.9*p+noise(j+4)*.5);ctx.strokeStyle=j%4===0?'#fffbe4':color;ctx.lineWidth=j%4===0?2.2:1.1;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.22,Math.sin(a)*r*.22);ctx.lineTo(Math.cos(a)*L,Math.sin(a)*L);ctx.stroke();}
  ctx.restore();
 }
-function paintArc(ctx,from,to,color,t,kind,W,H,family='boost'){
+// Premium spell choreography, keyed by the source artifact and its existing effect family.
+// All ornaments are symbolic; actual damage, healing and targets are separate Engine receipts.
+const smooth=(a,b,p)=>{const u=clamp((p-a)/(b-a),0,1);return u*u*(3-2*u);};
+function rune(ctx,x,y,size,a,color){
+ ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=color;ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.62,0);ctx.lineTo(0,size);ctx.lineTo(-size*.62,0);ctx.closePath();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-size*.27,0);ctx.lineTo(size*.27,0);ctx.moveTo(0,-size*.45);ctx.lineTo(0,size*.45);ctx.stroke();ctx.restore();
+}
+function orbit(ctx,x,y,r,ry,start,span,color,width,glow=12){
+ ctx.beginPath();ctx.ellipse(x,y,r,ry,0,start,start+span);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.shadowColor=color;ctx.shadowBlur=glow;ctx.stroke();
+}
+function luminous(ctx,x,y,r,color,alpha){
+ ctx.save();ctx.globalAlpha*=alpha;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff9e4');g.addColorStop(.18,color);g.addColorStop(.42,color+'50');g.addColorStop(1,color+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.restore();
+}
+function paintCast(ctx,from,color,p,W,H,family,signature){
+ const cx=W*(from===0?.106:.894),foot=H*.83,cy=H*.66,R=Math.min(W*.078,H*.205);
+ const charge=smooth(0,.27,p),release=smooth(.26,.49,p),fade=1-smooth(.74,1,p),a=charge*fade;
+ const seed=Number(signature)||0,phase=(seed%101)/101*TAU,dir=from===0?1:-1;
+ ctx.save();ctx.globalAlpha=a;ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+ // Common foundation: ground inscriptions gather in five elemental colors, then disperse.
+ const r=R*(.58+.35*charge+.14*release);
+ for(let j=0;j<5;j++){const angle=phase+j*TAU/5+dir*p*1.9;orbit(ctx,cx,foot,r*(1+j*.023),r*.24,angle,TAU*.135,FIVE[j],2.2,11);}
+ orbit(ctx,cx,foot,r*.83,r*.20,0,TAU,'#fff3c7',1.15,6);
+ for(let j=0;j<10;j++){const k=phase+j*TAU/10-dir*p*1.4;rune(ctx,cx+Math.cos(k)*r,foot+Math.sin(k)*r*.24,3.2,k,FIVE[j%5]);}
+ if(family==='seal'){
+  // Violet concentric binding sigils: converging diamond seals and an orderly lock.
+  const rr=R*(1.08-.24*release),y=cy-H*.055*release;
+  for(let j=0;j<3;j++)orbit(ctx,cx,y,rr*(1-j*.22),rr*(1-j*.22),phase+dir*p*(j%2?3:-2)+j,TAU*.78,j===1?'#e9caff':color,2.2-j*.4,14);
+  for(let j=0;j<8;j++){const k=phase+j*TAU/8+dir*p*2.2;const x=cx+Math.cos(k)*rr,y2=y+Math.sin(k)*rr;rune(ctx,x,y2,7+2*release,k,color);if(j%2===0){ctx.strokeStyle='#e7cfff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y2);ctx.lineTo(cx+Math.cos(k+TAU/2)*rr*.6,y+Math.sin(k+TAU/2)*rr*.6);ctx.stroke();}}
+  luminous(ctx,cx,y,R*.56,color,release*.38);
+ }else if(family==='recovery'){
+  // Emerald lotus: ascending petals, soft gold core, then scattered pollen.
+  const yy=foot-H*.05;
+  for(let j=0;j<7;j++){const k=phase+j*TAU/7,dx=Math.cos(k)*R*(.32+.45*release),dy=Math.sin(k)*R*.23;
+   ctx.strokeStyle=j%3===0?'#f7e6a0':color;ctx.shadowColor=color;ctx.shadowBlur=13;ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(cx,yy);ctx.quadraticCurveTo(cx+dx*1.5,yy+dy-R*.33*charge,cx+dx,yy-R*(.54+.48*release)+dy);ctx.quadraticCurveTo(cx+dx*.25,yy-R*.43,cx,yy);ctx.stroke();}
+  for(let j=0;j<26;j++){const k=phase+j*2.399963+p*3,rr=R*(.22+.67*(j%9)/8),rise=(p*1.1+j*.053)%1;const x=cx+Math.cos(k)*rr*(1-.4*rise),y=yy-H*.27*rise;ctx.fillStyle=j%4===0?'#fff3a8':'#8cffc0';ctx.beginPath();ctx.arc(x,y,1.3+(j%3)*.7,0,TAU);ctx.fill();}
+  luminous(ctx,cx,cy,R*.62,color,.42*release);
+ }else if(family==='guard'){
+  // Azure protective shell: hexagonal facets, vertical arcs and restrained surface glints.
+  const rr=R*(.57+.43*charge),yy=cy;
+  for(let j=0;j<6;j++){const k=phase+j*TAU/6+dir*p*.6,k2=k+TAU/6;ctx.strokeStyle=j%2?'#b8edff':color;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(cx+Math.cos(k)*rr,yy+Math.sin(k)*rr);ctx.lineTo(cx+Math.cos(k2)*rr,yy+Math.sin(k2)*rr);ctx.lineTo(cx+Math.cos(k2)*rr*.65,yy+Math.sin(k2)*rr*.65);ctx.stroke();}
+  for(let j=0;j<3;j++)orbit(ctx,cx,yy,rr*(.95+j*.08),rr*(.67+j*.13),phase+j*1.8+dir*p*2,TAU*.66,j===1?'#e7f9ff':color,1.8,13);
+  luminous(ctx,cx,yy,rr,color,.24*release);
+ }else if(family==='strike'){
+  // Red-gold blade fan: blades form above the caster and sweep outwards, never inventing a hit.
+  for(let j=0;j<7;j++){const k=-Math.PI*.86+j*Math.PI*.12,rr=R*(.44+.46*charge+.42*release),x=cx+Math.cos(k)*rr,y=cy+Math.sin(k)*rr;ctx.save();ctx.translate(x,y);ctx.rotate(k+Math.PI/2+dir*release*.55);const len=R*(.27+.15*(j%3));ctx.strokeStyle=j%2?'#ffb187':'#fff2be';ctx.shadowColor=color;ctx.shadowBlur=17;ctx.lineWidth=1.7;ctx.fillStyle='#fbb76d55';ctx.beginPath();ctx.moveTo(0,-len);ctx.lineTo(len*.13,len*.32);ctx.lineTo(0,len*.48);ctx.lineTo(-len*.13,len*.32);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-len*.24,len*.37);ctx.lineTo(len*.24,len*.37);ctx.stroke();ctx.restore();}
+  orbit(ctx,cx,cy,R*(.65+.48*release),R*.52,Math.PI+dir*p,Math.PI*.92,'#ffbe89',3,18);luminous(ctx,cx,cy,R*.65,color,.38*release);
+ }else{
+  // Gold amplifier: layered crown, five jewel rays and an expanding celestial ring.
+  const yy=cy-H*.07,rr=R*(.5+.46*charge);
+  for(let j=0;j<5;j++){const k=phase+j*TAU/5+dir*p*.8,x=cx+Math.cos(k)*rr,y=yy+Math.sin(k)*rr;ctx.strokeStyle=FIVE[j];ctx.shadowColor=FIVE[j];ctx.shadowBlur=16;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(cx,yy);ctx.lineTo(x,y);ctx.stroke();rune(ctx,x,y,8,k,FIVE[j]);}
+  for(let j=0;j<3;j++)orbit(ctx,cx,yy,rr*(.74+.23*j+.25*release),rr*(.74+.23*j+.25*release)*.8,phase+j*1.1+dir*p,TAU*.68,j===1?'#fff2c1':color,2.5-j*.55,16);
+  luminous(ctx,cx,yy,R*.7,color,.47*release);
+ }
+ ctx.restore();
+}
+
+function paintArc(ctx,from,to,color,t,kind,W,H,family='boost',signature=0){
  const cast=kind==='artifact'||kind==='skill',begin=cast?80:kind==='wallHit'?450:340,duration=cast?1700:1450;
  const p=(t-begin)/duration;if(p<0||p>1)return;
  const opacity=Math.min(1,p*9,(1-p)*4),sx=W*(from===0?.31:.69),tx=W*(to===0?.31:.69),sy=H*.49,ty=H*.61;
  ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=21;ctx.lineCap='round';
- if(cast){
-  // Cast aura is drawn on the actual caster, not an invented damage target.
-  const cx=W*(from===0?.106:.894),cy=H*.73,R=Math.min(W*.067,H*.145);
-  ctx.translate(cx,cy);ctx.scale(1,.48);
-  for(let i=0;i<5;i++){ctx.strokeStyle=FIVE[i];ctx.shadowColor=FIVE[i];ctx.lineWidth=3.1-i*.25;ctx.beginPath();ctx.arc(0,0,R*(.62+i*.11+p*.28),p*3+i*TAU/5,p*3+i*TAU/5+TAU*.76);ctx.stroke();}
-  ctx.strokeStyle='#fff8d6';ctx.lineWidth=1.6;circle(ctx,R*(.75+p*.18));
-  ctx.restore();
-  ctx.save();ctx.globalAlpha=opacity*.82;
-  const beam=ctx.createLinearGradient(cx,cy-H*.22,cx,cy+H*.08);beam.addColorStop(0,color+'00');beam.addColorStop(.55,color+'77');beam.addColorStop(1,'#fff8d699');
-  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(cx-R*.13,cy-H*.22);ctx.lineTo(cx+R*.13,cy-H*.22);ctx.lineTo(cx+R*.45,cy+H*.06);ctx.lineTo(cx-R*.45,cy+H*.06);ctx.closePath();ctx.fill();
-  for(let j=0;j<(family==='seal'?12:family==='recovery'?28:20);j++){const a=j*2.399963+(family==='seal'?-p:p)*TAU,rr=R*(.25+.65*((j%7)/7)),py=cy-H*.18*p+Math.sin(a)*rr*.55;ctx.fillStyle=FIVE[j%5];ctx.globalAlpha=opacity*(.35+.55*(j%4)/3);ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,py,1.4+j%3*.6,0,TAU);ctx.fill();}
-  ctx.restore();lightBurst(ctx,cx,cy-H*.05,R*.53,color,p);return;
- }
+ if(cast){ctx.restore();paintCast(ctx,from,color,p,W,H,family,signature);return;}
  // Strike/pursuit/siege: one curved blade ribbon and an impact only for recorded positive damage.
  const hitX=kind==='wallHit'?W*.805:tx,hitY=kind==='wallHit'?H*.38:ty,dir=from===0?1:-1;
  const cx=(sx+hitX)/2,cy=H*.20;
@@ -114,6 +161,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const field=canvas.closest('.p5-premium-field'),step=String(frame?.index??-1);
  if(field&&field.dataset.timelineStep!==step){
   field.dataset.timelineStep=step;field.dataset.timelineSeq=frame?String(frame.event.seq??frame.index+1):'';
+  field.dataset.visualFamily=frame?.family||'';field.dataset.visualArtifact=frame?.event.type==='artifactCast'?String(frame.event.artifactId):'';
+  field.dataset.visualSignature=frame?.signature==null?'':String(frame.signature);
   const hud=field.querySelector('.siege-integrated-hud'),architecture=field.querySelector('.siege-architecture');
   if(hud&&architecture){
    const e=frame?.event,hit=e?.type==='wallHit',breach=e?.type==='wallBreached',max=Number(hud.dataset.siegeMax);
@@ -144,7 +193,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const motion=model.motion||{};
  const colors=model.colors||['#80d6ff','#f58c7b'];
  const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
- for(const u of units)paintSeal(ctx,u.x,u.y+3,Math.min(42,W*.035),colors[u.side],t,model.effects,Boolean(model.effects&&active&&casts[u.side]&&t<1900));
+ for(const u of units)paintSeal(ctx,u.x,u.y+3,Math.min(33,W*.028),colors[u.side],t,model.effects,Boolean(model.effects&&active&&casts[u.side]&&t<1900));
 
  // Feet and shadows share the same projected coordinates. Paint back to front.
  for(const u of units){
@@ -182,7 +231,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(!cast&&!(Number(strike?e.actual:e.amount)>0))continue;
   const kind=e.type==='artifactCast'?'artifact':cast?'skill':e.type==='wallHit'?'wallHit':'strike',key=kind+':'+from+':'+to;
   if(seen.has(key))continue;seen.add(key);
-  paintArc(ctx,from,to,kind==='wallHit'?'#ffd47c':frame?.tint||colors[from],t,kind,W,H,frame?.family);
+  paintArc(ctx,from,to,kind==='wallHit'?'#ffd47c':frame?.tint||colors[from],t,kind,W,H,frame?.family,frame?.signature);
  }}
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;

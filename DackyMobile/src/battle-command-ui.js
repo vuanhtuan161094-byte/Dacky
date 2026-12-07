@@ -26,11 +26,13 @@ function opLabel(o){
 }
 export function artifactVfxProfile(id){
  const a=source().artifacts[String(id)],ops=a?.ops||[],has=(...k)=>ops.some(o=>k.includes(o.kind));
- if(has('cancelArtifact','cancelSpell','silenceSpell','battleSeal','dispelSpells','lockSwitch'))return {family:'seal',tint:'#c7a1ff',fx:'magic'};
- if(has('troopRecover','recoverEnemyLoss','convert'))return {family:'recovery',tint:'#73f2b5',fx:'recovery'};
- if(has('blockAttack','floorOne','battleGuard','reflectLethal')||ops.some(o=>o.kind==='modifier'&&o.stat==='defense'&&o.side==='own'))return {family:'guard',tint:'#92cfff',fx:'guard'};
- if(has('troopLoss','setVitalityBoth'))return {family:'strike',tint:'#ff9771',fx:'critical'};
- return {family:'boost',tint:'#ffdb8a',fx:'artifact'};
+ // Stable visual motif phase: source ID only, never a gameplay modifier.
+ const signature=[...String(id??'')].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,17);
+ if(has('cancelArtifact','cancelSpell','silenceSpell','battleSeal','dispelSpells','lockSwitch'))return {signature,family:'seal',tint:'#c7a1ff',fx:'magic'};
+ if(has('troopRecover','recoverEnemyLoss','convert'))return {signature,family:'recovery',tint:'#73f2b5',fx:'recovery'};
+ if(has('blockAttack','floorOne','battleGuard','reflectLethal')||ops.some(o=>o.kind==='modifier'&&o.stat==='defense'&&o.side==='own'))return {signature,family:'guard',tint:'#92cfff',fx:'guard'};
+ if(has('troopLoss','setVitalityBoth'))return {signature,family:'strike',tint:'#ff9771',fx:'critical'};
+ return {signature,family:'boost',tint:'#ffdb8a',fx:'artifact'};
 }
 export function quoteBattleArtifacts(hero,commander,rounds=[]){
  const idx=source(),id=String(commander?.heroId??''),mp=Number(commander?.mana??0),equipped=commander?.equippedArtifactIds||[];

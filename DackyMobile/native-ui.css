@@ -1082,3 +1082,38 @@ body.native-ui .r3-inventory .r3-bag-list{background:linear-gradient(145deg,#253
 body.native-ui .r3-inventory .r3-bag-filters{background:transparent!important}
 body.native-ui .hero-static-final-full:has(img.hero-static-final-image)::before{content:"";position:absolute;inset:10% 12%;z-index:0;background:radial-gradient(ellipse,#7495b025,transparent 68%);pointer-events:none}
 @media(prefers-reduced-motion:reduce){body.native-ui .siege-gate-impact{animation:none!important}}
+
+
+/* Premium polish: preserve layout geometry and actual source image bindings. */
+body.native-ui .p5-premium-field .fidelity-arena{isolation:isolate}
+body.native-ui .p5-premium-field .fidelity-arena::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,transparent 34%,#0b14232e 72%,#0b142362 100%),linear-gradient(0deg,#0d182731,transparent 25%);mix-blend-mode:multiply}
+body.native-ui .p5-premium-field .p6-formation-field{opacity:.42;background:radial-gradient(ellipse,#e9cd8730,transparent 66%)}
+body.native-ui .p5-premium-field .p6-formation-field i{border-color:#dfc7839c;box-shadow:0 0 15px #d9b86c36,inset 0 0 12px #dfc78326}
+body.native-ui .p5-premium-field .fidelity-roster{border-color:#b5a070!important;border-radius:6px!important;box-shadow:0 5px 20px #07111c88,inset 0 0 0 1px #e9cb8b22!important}
+body.native-ui .p5-premium-field .fidelity-roster.enemy{border-color:#c18c7c!important}
+body.native-ui .p5-premium-field .combat-event-stage{border-radius:8px;box-shadow:0 6px 22px #080f1a99,0 0 12px color-mix(in srgb,var(--event-tint) 32%,transparent)}
+body.native-ui .p5-premium-field[data-visual-family]:not([data-visual-family=""]) .p5-fx[data-effect-event="artifactCast"]{width:clamp(65px,10%,128px);opacity:.65}
+body.native-ui .p5-premium-field[data-visual-family]:not([data-visual-family=""]) .p5-fx[data-effect-event="artifactCast"] :is(.p5-fx-wave,.p5-fx-ring,.p5-fx-rays){display:none}
+body.native-ui .combat-order-deck{background:linear-gradient(105deg,#17283d,#202c41 49%,#26263c)!important;box-shadow:inset 0 1px #d8b46b30}
+body.native-ui .combat-order-deck .battle-order{border:1px solid #847559;border-radius:4px;background:linear-gradient(160deg,#344457,#1a2a3b)!important;color:#f0e3ca}
+body.native-ui .combat-order-deck .battle-order.active{background:linear-gradient(155deg,#62563c,#303647)!important}
+body.native-ui .combat-order-deck .combat-artifact-card:not([data-tier="0"]){box-shadow:inset 0 0 0 1px #ead29a26,0 2px 5px #0a14264f}
+body.native-ui .combat-order-deck .combat-artifact-card.active{background:radial-gradient(ellipse at 20% 35%,#b788463d,#15283c 82%)!important;outline:2px solid #f5d491!important}
+body.native-ui .combat-order-deck .combat-artifact-copy>b{font-size:12px;line-height:1.2;color:#fff0ce}
+body.native-ui .combat-order-deck .combat-artifact-icon i{font-size:10px}
+body.native-ui .combat-order-deck [data-action="battleCommand"]{background:linear-gradient(145deg,#a96832,#693b44 70%,#343b59)!important;color:#fff6dc!important;border:1px solid #e1bc7e!important;border-radius:5px;box-shadow:inset 0 1px #fff4ca44,0 3px 7px #10131b66}
+body.native-ui .combat-order-deck [data-action="battleCommand"]:hover{filter:brightness(1.13)}
+body.native-ui .p5-premium-field .siege-panorama{filter:saturate(.86) brightness(.83) contrast(1.10);object-position:center}
+body.native-ui .p5-premium-field .siege-integrated-hud{box-shadow:0 4px 14px #06101a99,inset 0 0 0 1px #d8b87528}
+body.native-ui .p7-architecture-card{border-color:#b6a27291;border-radius:5px;background:#172b3a}
+body.native-ui .p7-architecture-scene{height:102px;background:radial-gradient(ellipse at 50% 84%,#7b8a5b,#2d4a50 53%,#152736 89%)}
+body.native-ui .p7-architecture-scene::before{content:"";position:absolute;inset:60% 5% 3%;background:radial-gradient(ellipse,#d2bd7752,transparent 66%);pointer-events:none}
+body.native-ui .p7-architecture-level{position:absolute;z-index:4;top:3px;left:4px;padding:2px 4px;background:#142335e8;border:1px solid #bda16b8c;color:#f1dda8;font-size:9px;line-height:1.1;border-radius:3px;pointer-events:none}
+body.native-ui .p7-architecture-card[data-p7-stage="2"],body.native-ui .p7-architecture-card[data-p7-stage="3"],body.native-ui .p7-architecture-card[data-p7-stage="4"]{border-color:#ddbb74;box-shadow:inset 0 0 8px #d2ad4930}
+body.native-ui .p7-architecture-card figcaption{min-height:24px;display:grid;place-items:center;font-size:10px;color:#f5e2b6}
+body.native-ui .p2-building-panel{border-radius:7px;background:linear-gradient(155deg,#263b50,#182b3e 65%,#122337);box-shadow:0 3px 12px #0b17265e,inset 0 0 0 1px #c8b38314}
+body.native-ui .p2-building-panel thead{background:#17283b}
+body.native-ui .p2-building-panel tbody tr:nth-child(even){background:#9bb0c008}
+body.native-ui .hero-static-final-full{background:radial-gradient(ellipse at 50% 64%,#41617961,#22384c 51%,#142235 89%)!important}
+body.native-ui .r3-inventory .r3-bag-list{box-shadow:inset 0 0 18px #0c172755}
+@media(prefers-reduced-motion:reduce){body.native-ui .combat-order-deck [data-action="battleCommand"]:hover{filter:none}}
