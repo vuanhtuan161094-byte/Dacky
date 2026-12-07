@@ -145,7 +145,7 @@ try:
             result['checks']['fourSlotControls'].append({'initialMp':mana,'selection':json.loads(deck.get_attribute('data-selection')),'projectedMp':deck.get_attribute('data-projected-mp'),'thirdBlocked':card('5001').is_disabled()})
             ctx.close()
         # Capture all five choreography families while the corresponding real artifact event is active.
-        # Half speed changes presentation time only and prevents the sampler missing the short event.
+        # Step the original presentation clock; screenshots must stay on the actual receipt.
         reports=json.loads(Path('qa/playtest/visual-family-reports.json').read_text())
         need(set(reports)=={'seal','recovery','guard','strike','boost'},'Five real visual families required')
         ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',reduced_motion='no-preference')
@@ -158,23 +158,49 @@ try:
         page.wait_for_function("document.querySelector('#realm-title')?.textContent.trim()==='QA Năm Pháp Trận'",timeout=90000)
         result['checks']['fiveVfxCaptures']=[]
         for family,case in reports.items():
-            page.evaluate("""async(r)=>{const {showBattleReplay}=await import('/src/ui.js');showBattleReplay(r,true,false);document.querySelector('.replay-theater').style.setProperty('--battle-speed','.5');}""",case['report'])
+            # Freeze the real Canvas playhead near the start of the genuine cast using
+            # its existing presentation-speed property (zero would invoke the default 1x).
+            # Screenshot encoding may take seconds; step animation between screenshots,
+            # rather than allowing the event to expire while PNG encoding is running.
+            page.evaluate("""async(r)=>{const {showBattleReplay}=await import('/src/ui.js');showBattleReplay(r,true,false);document.querySelector('.replay-theater').style.setProperty('--battle-speed','.5','important');}""",case['report'])
             field=page.locator('.replay-theater .p5-premium-field')
             page.wait_for_function("document.querySelector('.replay-theater .r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
-            page.wait_for_function("""({id,family})=>{const d=document.querySelector('.replay-theater .p5-premium-field')?.dataset;return d?.visualArtifact===id&&d?.visualFamily===family;}""",arg={'id':case['id'],'family':family},timeout=30000)
+            page.evaluate("""({id,family,seq})=>new Promise((resolve,reject)=>{
+                const theater=document.querySelector('.replay-theater'),f=theater.querySelector('.p5-premium-field'),start=performance.now();
+                function watch(){
+                    if(f.dataset.visualArtifact===id&&f.dataset.visualFamily===family&&f.dataset.timelineSeq===String(seq)){
+                        theater.style.setProperty('--battle-speed','.001','important');
+                        resolve(Number(getComputedStyle(theater).getPropertyValue('--battle-speed')));return;
+                    }
+                    if(performance.now()-start>30000){reject(Error('Active real cast not reached: '+family));return;}
+                    requestAnimationFrame(watch);
+                }
+                watch();
+            })""",{'id':case['id'],'family':family,'seq':case['event']['seq']})
             frames=[];captures=[]
-            for i in range(6):
-                page.wait_for_timeout(150)
-                if field.get_attribute('data-visual-artifact')!=case['id']:break
+            for i,step_ms in enumerate([100,200,200,200,200]):
+                # Let the actual renderer advance by this much, then slow it down
+                # again in a browser RAF callback before the screenshot is taken.
+                observed=page.evaluate("""ms=>new Promise(resolve=>{
+                    const theater=document.querySelector('.replay-theater'),f=theater.querySelector('.p5-premium-field'),start=performance.now();
+                    theater.style.setProperty('--battle-speed','1','important');
+                    function step(now){
+                        if(now-start<ms){requestAnimationFrame(step);return;}
+                        theater.style.setProperty('--battle-speed','.001','important');
+                        requestAnimationFrame(()=>resolve({id:f.dataset.visualArtifact,family:f.dataset.visualFamily,seq:f.dataset.timelineSeq,speed:Number(getComputedStyle(theater).getPropertyValue('--battle-speed'))}));
+                    }
+                    requestAnimationFrame(step);
+                })""",step_ms)
+                need(observed=={'id':case['id'],'family':family,'seq':str(case['event']['seq']),'speed':.001},'Cast phase moved or speed not applied: '+str(observed))
                 target=OUT/('vfx-'+family+'-%02d.png'%i)
                 page.screenshot(path=str(target),animations='allow')
-                if field.get_attribute('data-visual-artifact')!=case['id']:
-                    target.unlink(missing_ok=True);break
-                frames.append(Image.open(target).convert('RGB').resize((960,540)))
+                need(field.get_attribute('data-visual-artifact')==case['id'] and field.get_attribute('data-timeline-seq')==str(case['event']['seq']),'Capture left real cast phase: '+family)
+                with Image.open(target) as im:frames.append(im.convert('RGB').resize((960,540)))
                 captures.append(target.name)
-            need(len(frames)>=3,'Not enough actual active-event frames: '+family)
-            frames[0].save(OUT/('vfx-'+family+'.gif'),save_all=True,append_images=frames[1:],duration=150,loop=0,optimize=True)
-            result['checks']['fiveVfxCaptures'].append({'family':family,'artifactId':case['id'],'name':case['name'],'receipt':case['event'],'signature':case['profile']['signature'],'captureSpeed':.5,'frames':captures})
+            need(len(frames)==5,'Five actual active-event frames required: '+family)
+            need(len({im.tobytes() for im in frames})==5,'Repeated frozen image: '+family)
+            frames[0].save(OUT/('vfx-'+family+'.gif'),save_all=True,append_images=frames[1:],duration=200,loop=0,optimize=True)
+            result['checks']['fiveVfxCaptures'].append({'family':family,'artifactId':case['id'],'name':case['name'],'receipt':case['event'],'signature':case['profile']['signature'],'sampleStepsMs':[100,200,200,200,200],'frames':captures})
             page.locator('.replay-theater [data-replay-close]').click()
         ctx.close()
         need(not result['errors'],'Runtime errors '+str(result['errors']))
