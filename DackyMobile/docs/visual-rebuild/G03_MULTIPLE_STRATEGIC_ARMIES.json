@@ -1,0 +1,195 @@
+{
+  "version": "G03_DESIGN_V1",
+  "status": "CANDIDATE_AWAITING_OWNER_LOCK",
+  "base": "79c448ec54e152993650dd4f26ea1152ef17f62a",
+  "acceptedCI": {
+    "number": 29,
+    "runId": 47767498291
+  },
+  "scope": "player strategic multi-army only; preserve G00/G01/G02, D01–D08, ONE GAME",
+  "precedence": {
+    "strategicSlots": "G00 proposed later strategic cap, candidate overrides conflicting D06 six-army-slot sentence only upon owner approval; no change to D01 per-army deployment, D02 leadership, convoy limits",
+    "combat": "Frozen src/combat and existing D01/D02/D03 formulas",
+    "economy": "existing D05/D06/D08; no economy rebalance",
+    "source": "local design, not original Mobile server rule"
+  },
+  "slots": {
+    "table": [
+      {
+        "citadelMin": 1,
+        "max": 1
+      },
+      {
+        "citadelMin": 8,
+        "max": 2
+      },
+      {
+        "citadelMin": 16,
+        "max": 3
+      },
+      {
+        "citadelMin": 24,
+        "max": 4
+      },
+      {
+        "citadelMin": 30,
+        "max": 5
+      }
+    ],
+    "startingCitadel": 2,
+    "scope": "global account",
+    "occupied": [
+      "MOVING",
+      "ENGAGED",
+      "SELECT_GARRISON",
+      "OCCUPYING",
+      "RETURNING",
+      "REDEPLOYING",
+      "STRANDED"
+    ],
+    "notCounted": [
+      "DRAFT",
+      "SETTLED",
+      "GARRISON",
+      "CONVOY",
+      "HELD_CARGO_AT_CITY"
+    ],
+    "perArmyCommanderCap": "existing deploymentCapacity: min(6,1+floor(capital citadel/4)); never sum global assigned list",
+    "convoy": "unchanged D06 slot and supply"
+  },
+  "ownership": {
+    "player": "world.captures for named cities; cityReserve/cityStock for reserve and stock; g02Owner and ownerVersion for NPC",
+    "hero": "one actual hero instance, station or active army; governor exclusion; only compatible existing idle assignment",
+    "troopBuckets": [
+      "capital army",
+      "owned satellite army",
+      "hero.sourceSquad escrow at hero station",
+      "active army force or returnPayload, not both",
+      "land garrison",
+      "land move",
+      "convoy",
+      "city/field wound cohort",
+      "death"
+    ],
+    "lostOrigin": "never credit inaccessible city or silently redirect; real route to selected legal owned city (default nearest weighted reachable, stable city ID tie-break); if none STRANDED, same slot; no teleport or confiscation",
+    "cityLoss": "respect current revokeCity frozen assets; no renewed owner rights on loss; returned force never credited to lost city"
+  },
+  "movement": {
+    "map": [
+      512,
+      512
+    ],
+    "route": "D06 A*, actual source anchor, freeze dispatched route/epoch; routeClock weighted progress; reroute from current cell with new quote; no instant recall",
+    "speed": "60*weightedEdges*100/slowestEffectiveD02Speed; existing tech/mount/specialty bonuses once; retain current native route formula as adapter, no duplicated modifier",
+    "fallback": "missing verified anchor: retain existing capital-only legacy timing, no invented satellite route; HOLD new dispatch if route unreachable",
+    "orders": [
+      "raid",
+      "capture",
+      "pve",
+      "existing sourceEvent",
+      "redeploy"
+    ],
+    "redeploy": "friendly owned city, actual troops + heroes, timed one-way, no combat reward; at least one troop, existing convoy for troops-only alternative",
+    "targetLock": "one contested target key across all player armies, land/occupation, G02 and interception; PvE floor key plus wave; reserve on commit, release once safe terminal/return, no second raid/claim or fake win"
+  },
+  "supply": {
+    "hourly": "sum(count*D08 troop stats Lương*0.25/24)",
+    "multipliers": {
+      "city": 1,
+      "moving": 1.5,
+      "stationed": 2
+    },
+    "dispatch": "ceil(outbound moving cost + estimated return moving cost + explicitly selected station reserve + extra); quote and atomic debit actual origin food; 0 extra default, no free supply",
+    "carry": "reuse D02 Tải and specialty, food/other physical cargo share; reject capacity exceed",
+    "clock": "consume per segment once; calculate actual transition time; city production pays only city-owned troops, not deployed; physical convoy receipt to armyId with route/current cell and version; no remote debit",
+    "shortage": {
+      "maxHours": 12,
+      "speedReduction": 0.4,
+      "attackDefenseReduction": 0.3,
+      "reset": "valid delivered rations, consume for subsequent interval; no troop deletion"
+    },
+    "settlement": "unused carried food returns physically; D06 cargo holds overflow, no duplicate resource; raid bounded by existing stock/weight; preserve existing non-raid grant entitlement and G01 local item policy"
+  },
+  "state": {
+    "canonical": "d08Runtime.g03={version:1,serial,active:{[armyId]:order},heroStation:{[heroId]:cityId},receipts:{...},cargoHolds:{...}}",
+    "orderFields": [
+      "armyId",
+      "version",
+      "battleId",
+      "originCityId",
+      "originOwnerVersion",
+      "destinationId",
+      "destinationOwnerVersion",
+      "phase",
+      "commandMode",
+      "commanderIds",
+      "squadAllocation",
+      "troops|returnPayload",
+      "route",
+      "routeClock",
+      "routeEpoch",
+      "startAt",
+      "finishAt",
+      "foodCarried",
+      "foodSpent",
+      "foodClock",
+      "shortageHours",
+      "targetLockKey",
+      "g01RewardContext",
+      "battleInput",
+      "battleCommands",
+      "boundBattleBuffs",
+      "settlementReceipts"
+    ],
+    "legacy": "migrate existing queues.march exactly once with same battleId/input/prefix/troops/returnPayload/occupation/finishAt, origin capital; no re-debit, no retrospective food debt; legacy prepaid existing route only; keep Save v4, queues.march null in persistent G03, transient adapter only; old executable not safe for newly written multi-army saves",
+    "idempotency": "armyId+version+phase event+receipt, existing combatSequence and combatReceipts; bounded sorted events, apply transaction once; stale command rejected before resource mutation"
+  },
+  "combat": {
+    "adapter": "existing V13 invoked via isolated projection of latest state with only selected queues.march, explicit hero IDs, origin city balance/reserve/morale, frozen input and army-bound buffs; do not persist projection or overwrite whole world; allowlisted actual deltas and one settlement receipt, preserve unrelated armies, cities, heroes, queues and buffs",
+    "freeze": "manual input freezes at arrival; per-army command prefix + round + armyId; replay read-only; auto for selected army only; recover only idle heroes at valid owned station, no recovery backfill for time deployed",
+    "buffs": "single-use nextBattleBuffs reserved/consumed once by selected army at dispatch, no copy to other armies; non-army global effects retain prior scope; cancellation policy candidate no refund consumed one-use item, unconsumed reserved buffs released only when safe once",
+    "shortage": "outside frozen combat folder: existing input adapter applies bounded D06 shortage adjustment once to native armyAttack/armyDefense; if frozen finishMarch cannot safely consume input without changing contract HOLD rather than fork Combat",
+    "loot": "G01 629 ID and global caps unchanged; first-clear/claim serialized by target and battleId; legacy HOLD; existing physical raid cargo delivered to actual return city; no extra payout to replace capacity clipping"
+  },
+  "ui": {
+    "surfaces": [
+      "existing queue rail",
+      "world map route/marker and inspector",
+      "existing military panel",
+      "existing march dialog",
+      "existing manual battle panel",
+      "reports/occupation",
+      "hero/convoy panels"
+    ],
+    "controls": [
+      "select origin",
+      "select actual idle local commander(s)",
+      "pick troops or local source squad",
+      "quote route and ration cost",
+      "select manual/auto",
+      "recall selected army",
+      "redeploy",
+      "supply selected army",
+      "confirm occupation selected army",
+      "switch independent battle"
+    ],
+    "appearance": "reuse existing assets and styles; no new art"
+  },
+  "acceptance": [
+    "G00 first account at level 2 unchanged; G01 rewards use/binding/caps and legacy HOLD; G02 73 cities and finite NPC army regression",
+    "At capital levels 2/8/16/24/30 assert 1/2/3/4/5 cap; legal simultaneous two armies with distinct commanders and origins; reject same hero/duplicate troop/same target/locked governor/slot overflow without debit",
+    "Real two different native battles, one manual + one auto; interleaved prefix and receipts, distinct return/occupation, no cross-settlement or global buff theft",
+    "Supply debit from actual origin, no remote refill, route recall from current cell, shortage and delivered supply, cargo overflow, origin loss redirect/stranded",
+    "Migration of old idle/moving/manual/occupation/returning saves; save/reload with multiple active armies; same-time deterministic settlement; one global first-clear and no double loot; actual city return treatment/wounds",
+    "Existing city loss, G02 target locks, D07 credit, convoy, source squad, governor, equipment locks; focused Chromium with two visible marches and selected manual battle; one exact-head artifact only"
+  ],
+  "exclusions": [
+    "No new Combat Engine or balance change",
+    "No art rebuild",
+    "No online PvP",
+    "No G04 economy redesign, G05 profession redesign, G06 diplomacy",
+    "No simultaneous joint assault on same target, free hero teleport or autonomous player attack",
+    "No new stamina balance: D06 stamina deferred if not currently active",
+    "No main merge, CI cancel or new branch"
+  ]
+}
