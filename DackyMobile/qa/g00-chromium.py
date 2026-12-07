@@ -18,6 +18,18 @@ try:
         page.locator('form[data-form="new-game"] button').click()
         page.locator('.art01-guide [data-g00-action="claimD07Task"]').wait_for(timeout=90000)
         page.screenshot(path=str(OUT/'00-fresh.png'))
+        # Keep a real pointer click, but avoid Playwright's two-RAF stability
+        # heuristic when its own virtual clock has just jumped. Require the
+        # center to hit the visible enabled button and a persisted receipt.
+        def click_visible(locator):
+            locator.wait_for(state='visible',timeout=30000)
+            locator.scroll_into_view_if_needed(timeout=30000)
+            point=locator.evaluate("""el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y),css=getComputedStyle(el);return {x,y,w:r.width,h:r.height,valid:!el.disabled&&r.width>0&&r.height>0&&css.visibility==='visible'&&css.display!=='none'&&!!hit&&(hit===el||el.contains(hit)),hit:hit?.outerHTML.slice(0,250)};}""")
+            need(point['valid'],'Button is obstructed or disabled: '+str(point))
+            page.mouse.click(point['x'],point['y'])
+        guide_check=page.locator('.art01-guide').evaluate("""el=>{const box=el.getBoundingClientRect(),copy=el.querySelector('div'),b=el.querySelector('b'),btn=el.querySelector('button');return {width:box.width,copyWidth:copy.getBoundingClientRect().width,description:getComputedStyle(copy.querySelector('span')).display,overflow:b.scrollWidth>b.clientWidth,button:btn.getBoundingClientRect().width};}""")
+        need(guide_check['width']>=220 and guide_check['copyWidth']>=180 and guide_check['description']!='none' and not guide_check['overflow'],'Guide must be readable: '+str(guide_check))
+        result['guideLayout']=guide_check
         def save():
             return page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null')""")
         page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1')!==null",timeout=30000)
@@ -38,15 +50,15 @@ try:
                 if not s['queues']['march'].get('battleCommands'):
                     page.wait_for_function("document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
                     page.screenshot(path=str(OUT/'01-first-battle.png'))
-                    deck.locator('[data-battle-choice="artifact-card"][data-value="5061"]').click()
-                    deck.locator('[data-battle-choice="artifact-card"][data-value="5040"]').click()
+                    click_visible(deck.locator('[data-battle-choice="artifact-card"][data-value="5061"]'))
+                    click_visible(deck.locator('[data-battle-choice="artifact-card"][data-value="5040"]'))
                     need(json.loads(deck.get_attribute('data-selection'))==['5061','5040'],'Ordered two starter artifacts')
                     need(int(deck.get_attribute('data-projected-mp'))==int(deck.get_attribute('data-mp'))-270,'Starter MP quote')
-                    deck.locator('[data-battle-choice="stance"][data-value="balanced"]').click()
+                    click_visible(deck.locator('[data-battle-choice="stance"][data-value="balanced"]'))
                     page.screenshot(path=str(OUT/'01b-two-casts-selected.png'))
-                    page.locator('.battle-issue').click()
+                    click_visible(page.locator('.battle-issue'))
                     result['actions'].append('first-two-casts')
-                else:page.locator('.battle-auto[data-action="battleAuto"]').click()
+                else:click_visible(page.locator('.battle-auto[data-action="battleAuto"]'))
                 page.wait_for_function("""old=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&JSON.stringify(s.queues.march)!==old;}""",arg=json.dumps(s['queues']['march'],ensure_ascii=False,separators=(',',':')),timeout=30000)
                 if page.locator('[data-replay-close]').count():page.locator('[data-replay-close]').click()
                 continue
@@ -57,7 +69,8 @@ try:
             name=action.get_attribute('data-g00-action')
             result['actions'].append(name)
             previous=len(s.get('d08Runtime',{}).get('receipts',{}))
-            action.click()
+            if name=='territoryScout':page.screenshot(path=str(OUT/'00b-scout-guide.png'))
+            click_visible(action)
             page.wait_for_function("""n=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&Object.keys(s.d08Runtime?.receipts||{}).length>n;}""",arg=previous,timeout=30000)
         s=save()
         need(s['levels']['citadel']==3 and s['tutorialStep']==6,'Chapter I not completed in actual UI')

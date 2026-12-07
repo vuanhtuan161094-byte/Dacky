@@ -3137,3 +3137,15 @@ body.hud-ready.hero-view-mode:not(.battle-mode) .page-heading{display:none}
 .r10-canvas-field .r5-cast-banner{left:50%;right:auto;top:16%;transform:translateX(-50%);max-width:45%;display:flex;align-items:center;gap:8px;text-align:left;pointer-events:none}
 .r10-canvas-field .r5-cast-banner img{width:36px;height:36px;object-fit:contain;flex:0 0 36px}.r10-canvas-field .r5-cast-banner span{min-width:0}.r10-canvas-field .r5-cast-banner small,.r10-canvas-field .r5-cast-banner b{display:block;overflow-wrap:anywhere}
 .r10-canvas-field .fidelity-wall small{display:grid;gap:2px;text-align:center;white-space:normal;line-height:1.25}
+
+/* G00: readable desktop onboarding, only while its D07 guide is active.
+   Retain city artwork, hide/expand controls, camera and all ordinary panels. */
+@media(min-width:901px) and (min-height:541px){
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded){width:min(272px,24%);padding:6px;background:#182c24eb;border:1px solid #b3a37280;border-radius:5px}
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art07-command-head{font-size:11px}
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start;padding:8px}
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide>div{min-width:0;gap:4px}
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide b{font-size:13px;line-height:1.35;overflow-wrap:break-word}
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide>div>span{display:block;font-size:11px;line-height:1.4;white-space:normal;overflow-wrap:break-word}
+ .art09-city .art07-commands[data-g00-active="1"]:not(.art07-expanded) .art01-guide>.button{width:100%;min-height:34px;white-space:normal;transition:none;animation:none}
+}
