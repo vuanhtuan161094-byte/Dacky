@@ -1009,7 +1009,7 @@ body.hud-focus .hud-controller .hud-restore{display:flex}
 .hud-menu .hud-options button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:#182d24;border-color:#87947870}
 .hud-menu .hud-options button:after{content:"Ẩn";color:#a5b1a1;font-size:10px}
 .hud-menu .hud-options button[aria-pressed="true"]:after{content:"Hiện";color:#d9e4a9}
-.hud-menu [data-hud-scope]{display:none}
+.hud-menu .hud-options [data-hud-scope]{display:none}
 body.art01-city-mode .hud-menu [data-hud-scope="city"],body.battle-mode .hud-menu [data-hud-scope="battle"]{display:flex}
 body.battle-mode .hud-menu [data-hud-key]:not([data-hud-scope]){display:none}
 body.hud-focus .hud-menu{max-height:calc(100dvh - 64px)}

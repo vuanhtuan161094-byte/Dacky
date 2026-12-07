@@ -185,9 +185,10 @@ export function renderShell(state, activeView) {
   const prod = productionPerHour(state);
   const strip=document.querySelector('#resource-strip');if(strip.children.length===Object.keys(RESOURCE_INFO).length){Object.entries(RESOURCE_INFO).forEach(([key,resource],i)=>{const node=strip.children[i],v=node.querySelector('.resource-value'),value=fmt(state.resources[key]);if(v&&v.textContent!==value)v.textContent=value;node.title=resource.name+' · '+value+' · +'+fmt(prod[key])+'/giờ';});}else strip.innerHTML = Object.entries(RESOURCE_INFO).map(([key, resource]) => `<div class="resource-pill" title="${resource.name} · ${fmt(state.resources[key])} · +${fmt(prod[key])}/giờ"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${fmt(state.resources[key])}</span><span class="resource-name">${resource.name}</span></div>`).join('');
   const nav=document.querySelector('#primary-nav');
-  if(nav.dataset.activeView!==activeView||!nav.children.length){nav.innerHTML=navMarkup(activeView);nav.dataset.activeView=activeView;}
+  const viewChanged = nav.dataset.activeView !== activeView || !nav.children.length;
+  if(viewChanged){nav.innerHTML=navMarkup(activeView);nav.dataset.activeView=activeView;}
   const activeNav=nav.querySelector('.nav-item.active');
-  if(activeNav&&nav.scrollWidth>nav.clientWidth){
+  if(viewChanged&&activeNav&&nav.scrollWidth>nav.clientWidth){
     nav.scrollLeft=Math.max(0,activeNav.offsetLeft-(nav.clientWidth-activeNav.offsetWidth)/2);
   }
   const mobileNav=document.querySelector('#mobile-nav');
