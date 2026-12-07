@@ -1568,9 +1568,14 @@ export function advance(state, now = Date.now()) {
     const item=ITEMS.find(i=>i.id===job.itemId&&String(i.mobileSourceId)==='4906');if(!item)continue;
     next.items.push(...Array(job.count).fill(item.id));delete craft.job;note(next,cityId+' · hoàn thành '+job.count+' bản vẽ.');
   }
-  advanceG03(next,now);
-  registerWounds(next,TROOPS,now);
   const defendNpc=({sent,enemy,seed,battleId,shortage=0})=>{const rt=combat().runtime,h=Object.values(rt.index.heroes)[0],side=(stacks)=>({heroId:h.id,level:Math.max(1,h.baseLevel||1),mana:0,maxMana:0,vitality:100,maxVitality:100,commandAttack:0,commandDefense:0,equippedArtifactIds:[],stacks});return rt.army({battleId,seed,sides:[{...side(Object.entries(sent).map(([id,count])=>({id,count}))),armyAttack:-.3*shortage,armyDefense:-.3*shortage},side(enemy)],policy:{maxRounds:50,damageScale:.24,enableBalanceV12:true,nativeHp:true,exactD02:true,defenderSide:0,defenderWinsTimeout:true}});};
+  for(let i=0;i<64;i++){
+    const at=Math.min(Infinity,...Object.values(next.d08Runtime?.convoys||{}).filter(q=>q.supplyArmyId&&q.status==='MOVING'&&q.arriveAt<=now).map(q=>q.arriveAt));
+    if(!Number.isFinite(at))break;
+    if(next.world.territoryThreat?.finishAt<=at){const hit=interceptConvoy(next,at,storageCapacity,TROOPS,defendNpc);if(hit)report(next,hit);}
+    advanceG03(next,at);settleConvoys(next,at,storageCapacity,TROOPS);
+  }
+  advanceG03(next,now);registerWounds(next,TROOPS,now);
   if(next.settings.combatV13)tickG02(next,now,defendNpc);
   if(next.settings.combatV13){const intercept=interceptConvoy(next,now,storageCapacity,TROOPS,defendNpc);if(intercept){report(next,intercept);note(next,'Đoàn vận tải giao chiến · '+(intercept.victory?'thắng':'thua'));}}
   settleConvoys(next,now,storageCapacity,TROOPS);
@@ -1616,7 +1621,7 @@ function advanceG03(s,now){
   if(q.phase==='MOVING'&&(s.world.captures.includes(q.nodeId)||q.targetOwnerVersion!==undefined&&q.targetOwnerVersion!==armyOwnerVersion(s,q.nodeId))){g03Recall(s,q,at);continue;}
   const before={...q},out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>completeQueue(x,'march',at));g03Finish(s,before,out,at);
  }
- for(const q of g03Orders(s)){if(['RETURNING','MOVING'].includes(q.phase))g03OriginLost(s,q,now);g03Consume(q,now);}return g03View(s);
+ for(const q of g03Orders(s)){g03OriginLost(s,q,now);g03Consume(q,now);}return g03View(s);
 }
 const scopedHeroActions=new Set(['equip','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGem','removeGem','starGear','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
 function doG03Action(base,a,now){
@@ -1626,7 +1631,7 @@ function doG03Action(base,a,now){
  if(a.type==='redeployArmy')return g03Redeploy(s,a,now,deploymentCapacity(s));
  if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');return g03Begin(s,q,origin,now,a.extraRations);}
  if(['battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
-  const q=g03Order(s,a.armyId,a.armyVersion),before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
+  const q=g03Order(s,a.armyId,a.armyVersion);g03OriginLost(s,q,now);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
   g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now);
  }
  if(a.heroId&&g03Busy(s,a.heroId))throw Error('Thần tiên đang thuộc đạo quân khác');

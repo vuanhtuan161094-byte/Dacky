@@ -25,7 +25,7 @@ const target=getPveEncounter('elfland:496:3'),troop=TROOPS.find(t=>String(t.mobi
 assert.equal(rollPveLoot(target,123),null);
 const start=1796608365920;
 function fixture(at=start,{full=false,army=30000}={}){
- let s=E.createNewGame('G01 QA mid-game fixture',at);s.heroes[0].level=40;s.heroes[0].highestLevel=40;s.army[troop.id]=army;
+ let s=E.createNewGame('G01 QA mid-game fixture',at);s.heroes[0].level=40;s.heroes[0].highestLevel=40;s.army[troop.id]=army;s.levels.granary=30;s.resources.food=1000000; // Explicit midgame G03 ration fixture; no player runtime gift.
  s.world.pveWins={};for(let p=target.previousId;p;p=getPveEncounter(p).previousId)s.world.pveWins[p]=true;
  if(full)s.items=Array(500).fill('item-13');
  return E.migrateSave(s,at);
@@ -87,5 +87,5 @@ capped=action(capped,'march',{nodeId:target.id,troopId:troop.id,count:30000,comb
 const capId=capped.queues.march.battleId,capAt=Math.ceil(capped.queues.march.finishAt);
 capped.d08Runtime.g01Loot.daily.day=Math.floor(capAt/86400000);capped=E.advance(capped,capAt).state;const capReport=capped.reports.find(x=>x.combatBattleId===capId);
 assert.equal(capReport.victory,true);assert.equal(capReport.localLoot.reason,'DAILY_LIMIT');assert.equal(capped.d08Runtime.g01Loot.first[target.id],undefined);assert.equal(Object.keys(capped.d08Runtime.g01Loot.receipts).length,0);
-const result={status:'PASS',head:process.env.GITHUB_SHA||'local',pool:629,target:target.id,fixture:'Prepared level40/30000 troops/prior unlocks, real combat/commands; mixed-origin and cap setup explicitly fixtures',victory:report.victory,rounds:report.rounds.length,battleId,reward,equipped:{itemId:item.itemId,slot,mountBonus:afterMount,travelBefore,travelAfter,bound:true},belt:{sourceId:belt.sourceId,name:belt.name,battleId:second.battleId,bound:true,consumerChanged:true,unboundSaleGold:1000,bindingReturnedOnReplace:true},fullBag:'PENDING_EXACT_THEN_REAL_USE_AND_CLAIM',loss:'NO_REWARD',dailyCap:'REAL_WIN_NO_LOOT_FIRST_UNCONSUMED',save:4,oldCopy:'UNBOUND',budget:g01RewardBudget(s),legacy:report.sourceLoot};
+const result={status:'PASS',head:process.env.GITHUB_SHA||'local',pool:629,target:target.id,fixture:'Prepared level40/30000 troops/prior unlocks and G03 food stock, real combat/commands; mixed-origin and cap setup explicitly fixtures',victory:report.victory,rounds:report.rounds.length,battleId,reward,equipped:{itemId:item.itemId,slot,mountBonus:afterMount,travelBefore,travelAfter,bound:true},belt:{sourceId:belt.sourceId,name:belt.name,battleId:second.battleId,bound:true,consumerChanged:true,unboundSaleGold:1000,bindingReturnedOnReplace:true},fullBag:'PENDING_EXACT_THEN_REAL_USE_AND_CLAIM',loss:'NO_REWARD',dailyCap:'REAL_WIN_NO_LOOT_FIRST_UNCONSUMED',save:4,oldCopy:'UNBOUND',budget:g01RewardBudget(s),legacy:report.sourceLoot};
 await mkdir('qa/g01-evidence',{recursive:true});await writeFile('qa/g01-evidence/loot-playthrough.json',JSON.stringify(result,null,2));console.log('G01 REAL LOOT '+JSON.stringify(result));

@@ -62,7 +62,7 @@ function forecast(q,at){if(!moving(q)||!Number.isFinite(q.legRemaining))return;i
 export function g03Consume(q,at){
  if(q.legacyPrepaid||at<=q.foodClock)return;const ms=at-q.foodClock;
  if(moving(q)&&Number.isFinite(q.legRemaining)){const x=travel(q,ms);q.foodCarried=Math.max(0,q.foodCarried-x.spent);q.foodSpent+=x.spent;q.shortageHours=x.shortage;q.legRemaining=Math.max(0,q.legRemaining-x.covered);q.legClock=at;forecast(q,at);}
- else{const r=rate(q,2),h=ms/H,fed=r>0?Math.min(h,q.foodCarried/r):h,spent=Math.min(q.foodCarried,r*h);q.foodCarried-=spent;q.foodSpent+=spent;q.shortageHours=Math.min(12,(fed>0?0:q.shortageHours||0)+h-fed);}
+ else{const r=rate(q,2),h=ms/H,fed=r>0?Math.min(h,q.foodCarried/r):h,spent=Math.min(q.foodCarried,r*h);q.foodCarried=Math.max(0,q.foodCarried-spent);q.foodSpent+=spent;q.shortageHours=Math.min(12,(fed>0?0:q.shortageHours||0)+h-fed);}
  q.foodClock=at;q.carriedFood=q.foodCarried;
 }
 export function g03Freeze(s,q,build){if(q.battleInput)return;const input=structuredClone(build(s,q).input),loss=.3*Math.min(1,(q.shortageHours||0)/12);input.sides[0].armyAttack=(input.sides[0].armyAttack||0)-loss;input.sides[0].armyDefense=(input.sides[0].armyDefense||0)-loss;q.battleInput=input;}
@@ -78,15 +78,15 @@ export function g03Return(s,q,at,from=null,preferred=null){
  setLeg(q,home.route,at,duration,s.world.territoryEpoch);if(!q.legacyPrepaid)forecast(q,at);return true;
 }
 export function g03Recall(s,q,at,preferred=null){if(q.arrivedAt&&q.combatMode==='manual'&&!q.phase||q.phase==='OCCUPYING')throw Error('Kết thúc giao chiến hoặc hủy chiếm đóng trước khi hồi quân');g03Consume(q,at);const cell=q.strandedCell||g03Cell(q,at);if(!q.returnPayload)q.returnPayload={remaining:{...q.troops},wounded:{},cargo:{},squads:q.sourceOwned?q.commanderIds.map((id,i)=>({id,stacks:(q.squadAllocation[i]||[]).map(t=>({...t}))})):[]};delete q.battleInput;q.battleCommands=[];q.arrivedAt=null;if(!g03Return(s,q,at,cell,preferred)&&preferred)throw Error('Không có đường hồi quân tới thành đã chọn');}
-export function g03OriginLost(s,q,at){if(safeCity(s,q))return false;if(['RETURNING','MOVING','STRANDED'].includes(q.phase)){g03Recall(s,q,at);return true;}return false;}
+export function g03OriginLost(s,q,at){if(safeCity(s,q))return false;if(['RETURNING','MOVING','STRANDED'].includes(q.phase)){g03Recall(s,q,at);return true;}const home=chooseHome(s,q,g03Cell(q,at)||armyTargetSite(s,q.nodeId));if(home){q.returnCityId=home.id;q.version++;return false;}return false;}
 export function g03Finish(s,old,q,at){
- if(q){q.armyId=old.armyId;q.version=old.version;q.originCityId=old.originCityId;q.returnCityId=old.returnCityId;if(q.phase==='RETURNING'&&old.phase!=='RETURNING')g03Return(s,q,at,armyTargetSite(s,q.nodeId));if(q.phase==='OCCUPYING'||q.arrivedAt)q.foodClock=at;}
+ if(q){q.armyId=old.armyId;q.version=old.version;q.originCityId=old.originCityId;q.returnCityId=old.returnCityId;if(q.phase==='RETURNING'&&old.phase!=='RETURNING')g03Return(s,q,at,armyTargetSite(s,q.nodeId));if(q.phase==='OCCUPYING'||q.arrivedAt)q.foodClock=at;if(q.phase==='RETURNING'){const report=s.reports.find(r=>r.combatBattleId===q.battleId);if(report)report.returnAt=q.finishAt;}}
  else{const city=old.returnCityId,stock=cityStock(s,city);if(!stock)throw Error('G03_RETURN_CITY_LOST');for(const id of old.commanderIds||[]){g03Ledger(s).heroStation[id]=city;const h=s.heroes.find(x=>x.id===id);if(h)h.combatUpdatedAt=at;}if(old.foodCarried>0){const h=g03Ledger(s).cargoHolds[old.armyId]??={cityId:city,cargo:{}};h.cargo.food=(h.cargo.food||0)+old.foodCarried;}}
  return g03CommitOrder(s,old,q);
 }
 export function g03SettleCargo(s,capacity){for(const [id,p] of Object.entries(g03Ledger(s).cargoHolds)){const stock=cityStock(s,p.cityId);if(!stock)continue;for(const [k,n] of Object.entries(p.cargo)){const cap=p.cityId==='capital'?capacity(s,k):satelliteCapacity(ownedCity(s,p.cityId),k,s),v=Math.min(n,Math.max(0,cap-stock[k]));stock[k]+=v;p.cargo[k]-=v;if(p.cargo[k]<1e-8)delete p.cargo[k];}if(!Object.keys(p.cargo).length)delete g03Ledger(s).cargoHolds[id];}}
 export const g03Due=(q,now)=>!wait(q)&&q.finishAt<=now;
-export function g03SupplyAt(s,q,at,amount,version,cell){if(q.version!==version||!Number.isFinite(amount)||amount<=0||!cell)return 0;const p=g03Cell(q,at);if(!p||p.col!==cell.col||p.row!==cell.row||moving(q)||at<q.foodClock)return 0;g03Consume(q,at);const n=Math.min(amount,Math.max(0,armyCarry(q)-q.foodCarried));q.foodCarried+=n;q.carriedFood=q.foodCarried;if(n>0)q.shortageHours=0;return n;}
+export function g03SupplyAt(s,q,at,amount,version,cell){if(q.version!==version||!Number.isFinite(amount)||amount<=0||!cell)return 0;const p=g03Cell(q,at);if(!p||p.col!==cell.col||p.row!==cell.row||moving(q)||at<q.foodClock)return 0;g03Consume(q,at);const n=Math.min(amount,Math.max(0,armyCarry(q)-q.foodCarried-sum(q.returnPayload?.cargo)));q.foodCarried+=n;q.carriedFood=q.foodCarried;if(n>0)q.shortageHours=0;return n;}
 export function g03Redeploy(s,a,at,cap){
  const dest=String(a.destinationCityId||''),origin=String(a.originCityId||'capital');if(dest===origin||!ownedCity(s,dest))throw Error('Chọn thành đích thuộc quyền sở hữu');
  const {party}=g03ValidateDispatch(s,{...a,nodeId:dest},cap),stock=cityStock(s,origin),reserve=cityReserve(s,origin),troops={...a.troops};if(!sum(troops)||Object.entries(troops).some(([id,n])=>!Number.isSafeInteger(n)||n<=0||n>(reserve[id]||0)))throw Error('Thiếu quân tái bố trí');

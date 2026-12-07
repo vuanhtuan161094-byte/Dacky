@@ -1,3 +1,5 @@
+import {g03Ledger,g03Order} from './g03-ledger.js';
+import {g03Cell,g03SupplyAt} from './g03-armies.js';
 import {governanceEffect} from './d05-governance.js';
 import {d06Route,d06Terrain} from './d06-world.js';
 import {territorySite,TERRITORY_HOME} from './territory-r5.js';
@@ -22,10 +24,12 @@ export function routeClock(route,epoch){
 }
 export function convoyWounds(s,city){return city==='capital'?(s.d08Runtime?.treatment?.batches||[]).filter(b=>b.status==='WAITING'):(s.d08Runtime?.satelliteWounds?.[city]||[]).filter(b=>b.status!=='ADMITTED');}
 export function convoyQuote(s,action,troops){
+ const aq=action.supplyArmyId?g03Order(s,action.supplyArmyId,action.armyVersion):null;
+ const rendezvous=aq&&g03Cell(aq,s.lastTickAt);if(aq&&(!rendezvous||!(aq.phase==='OCCUPYING'||aq.combatMode==='manual'&&aq.arrivedAt&&!aq.phase||aq.phase==='STRANDED')))throw Error('Đạo quân cần dừng tại điểm tiếp tế');
  const supply=action.supplyLandId?territorySite(action.supplyLandId,s):null;if(action.supplyLandId&&(!supply||!s.world.territory?.[supply.id]?.owned))throw Error('Đất tiếp tế không thuộc quyền quản lý');
  const field=action.recoveryId?s.d08Runtime?.fieldCargo?.[action.recoveryId]:null;if(action.recoveryId&&!field)throw Error('Không còn hàng thu hồi');
- const from=field?'field:'+action.recoveryId:String(action.fromCity||''),to=field?'capital':supply?'land:'+supply.id:String(action.toCity||''),kind=!field&&!supply&&['wounded','troops'].includes(action.kind)?action.kind:'resource',resource=field?field.resource:supply?'food':String(action.resource||''),woundUnit=String(action.woundUnit||''),amount=Number(action.amount),unit=troops.find(t=>t.id===action.troopId),count=Number(action.count);
- if(from===to||(!field&&!ownedCity(s,from))||(field&&!s.world.territory?.[field.nodeId]?.owned)||(!supply&&!ownedCity(s,to))||kind==='resource'&&!convoyResources.includes(resource)||kind==='wounded'&&!unitRow(troops,woundUnit)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(count)||count<1||!unit)throw Error('Chọn thành, hàng hoặc thương binh và quân vận chuyển hợp lệ');
+ const from=field?'field:'+action.recoveryId:String(action.fromCity||''),to=field?'capital':aq?'army:'+aq.armyId:supply?'land:'+supply.id:String(action.toCity||''),kind=!field&&!supply&&!aq&&['wounded','troops'].includes(action.kind)?action.kind:'resource',resource=field?field.resource:supply||aq?'food':String(action.resource||''),woundUnit=String(action.woundUnit||''),amount=Number(action.amount),unit=troops.find(t=>t.id===action.troopId),count=Number(action.count);
+ if(from===to||(!field&&!ownedCity(s,from))||(field&&!s.world.territory?.[field.nodeId]?.owned)||(!supply&&!aq&&!ownedCity(s,to))||kind==='resource'&&!convoyResources.includes(resource)||kind==='wounded'&&!unitRow(troops,woundUnit)||!Number.isSafeInteger(amount)||amount<1||!Number.isSafeInteger(count)||count<1||!unit)throw Error('Chọn thành, hàng hoặc thương binh và quân vận chuyển hợp lệ');
  const tech=s.technologies?.['tech-07']||0,limit=Math.min(6,1+Math.floor(tech/10)),all=Object.values(s.d08Runtime?.convoys||{}),active=all.filter(q=>['MOVING','RETURNING','ENGAGED'].includes(q.status)).length;
  if(active>=limit)throw Error('Đã hết đội vận chuyển');
  const row=unitRow(troops,unit.id),speed=row?.stats?.['Tốc'],carry=row?.stats?.['Tải'],upkeep=row?.stats?.['Lương'];if(!speed||!carry||!Number.isFinite(upkeep))throw Error('Thiếu dữ liệu vận tải D02');
@@ -33,11 +37,11 @@ export function convoyQuote(s,action,troops){
  const reserved=all.filter(q=>q.status==='MOVING'&&q.pickupPending&&q.from===from&&q.kind===kind&&(kind==='wounded'?q.woundUnit===woundUnit:q.resource===resource)).reduce((n,q)=>n+q.amount,0);
  const available=kind==='troops'?(reserve?.[unit.id]||0):kind==='wounded'?countWounds(convoyWounds(s,from).filter(b=>b.unitId===woundUnit&&(b.deadline==null||b.deadline>s.lastTickAt))):(field?field.amount:balance(s,from)?.[resource]||0);
  if(amount>available-reserved)throw Error('Kho xuất thiếu hàng hoặc thương binh đang chờ');
- const site=field?territorySite(field.nodeId,s):supply||citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
+ const site=field?territorySite(field.nodeId,s):rendezvous||supply||citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
  const bonus=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;
  const foodRate=count*upkeep*.25/24*1.5*(1+governanceEffect(s,'convoyCost',false));
  const seconds=Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus))),food=Math.ceil(foodRate*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
- return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate};
+ return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(aq?{supplyArmyId:aq.armyId,armyVersion:aq.version,rendezvous}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate};
 }
 export function dispatchConvoy(s,a,now,troops){
  const q=convoyQuote(s,a,troops),r=ledger(s);r.convoySerial=(r.convoySerial||0)+1;const id='convoy:'+r.convoySerial,fromHome=!q.recoveryId;
@@ -69,6 +73,7 @@ function settleConvoysAt(s,now,capitalCapacity,troops=[]){
    const at=q.arriveAt,remote=q.version===3?q.to:q.from==='capital'?q.to:q.from;q.wounds=expire(s,q.wounds,at);
    const field=q.recoveryId?s.d08Runtime.fieldCargo?.[q.recoveryId]:null;
    if(q.recoveryId){if(field&&s.world.territory?.[field.nodeId]?.owned){const n=Math.min(q.amount,field.amount,Math.floor(q.count*q.carryPerUnit));q.cargo=n;field.amount-=n;if(!field.amount)delete s.d08Runtime.fieldCargo[q.recoveryId];}}
+   else if(q.supplyArmyId){const army=g03Ledger(s)?.active[q.supplyArmyId];if(army){const n=g03SupplyAt(s,army,at,q.cargo,q.armyVersion,q.rendezvous);q.cargo-=n;delivered(s,q,at,n);}}
    else if(q.supplyLandId){const land=s.world.territory?.[q.supplyLandId];if(land?.owned){const n=q.cargo;land.supplyFood=(land.supplyFood||0)+n;land.shortageHours=0;q.cargo=0;delivered(s,q,at,n);}}
    else if(ownedCity(s,remote)){
     if(q.pickupPending){

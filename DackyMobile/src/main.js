@@ -15,7 +15,7 @@ let game = null;
 let activeView = 'city';
 let dirty = false;
 let busy = false;
-const uiState = { chapter: 1, nodeId: 'node-001', combatMode: 'squad-auto', cityOverview:window.innerWidth>900 };
+const uiState = { g03Origin:'capital',chapter: 1, nodeId: 'node-001', combatMode: 'squad-auto', cityOverview:window.innerWidth>900 };
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
 let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;
@@ -125,6 +125,7 @@ async function perform(action, data={}) {
   busy = true;
   try {
     const combatId=action==='battleAuto'?game.queues?.march?.battleId:null;
+    if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     renderCurrent();
@@ -232,6 +233,10 @@ document.body.addEventListener('click', async event => {
     }
     case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
     case 'territoryHome':uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;renderCurrent();return;
+    case 'g03Select': uiState.battleDraft=null;return perform('selectArmy',{armyId:button.dataset.armyId});
+    case 'g03Recall':return perform('recallArmy',{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
+    case 'g03Supply':return perform('dispatchConvoy',{supplyArmyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion),fromCity:document.querySelector('#g03-origin')?.value,kind:'resource',troopId:document.querySelector('#g03-unit')?.value,count:Number(document.querySelector('#g03-count')?.value),amount:Number(document.querySelector('#g03-extra')?.value)});
+    case 'g03March':case 'g03Manual':case 'g03Raid':case 'g03Owned':case 'g03Redeploy': {const originCityId=document.querySelector('#g03-origin')?.value,commanderIds=[...document.querySelector('#g03-hero').selectedOptions].map(o=>o.value),troop=document.querySelector('#g03-unit')?.value,count=Number(document.querySelector('#g03-count')?.value),extraRations=Number(document.querySelector('#g03-extra')?.value)||0;const data={originCityId,commanderIds,extraRations,...(action==='g03Owned'?{sourceOwned:true}:{troops:{[troop]:count}})};if(action==='g03Redeploy')return perform('redeployArmy',{...data,destinationCityId:document.querySelector('#g03-destination')?.value});return perform('march',{...data,nodeId:button.dataset.node,...(button.dataset.order?{territoryOrder:button.dataset.order}:{}),combatMode:action==='g03Manual'?'squad':'squad-auto'});}
     case 'confirmOccupation': return perform(action,{troopId:document.querySelector('#occupation-unit')?.value,count:Number(document.querySelector('#occupation-count')?.value)});
     case 'cancelOccupation': return perform(action,{});
     case 'supplyLand': {const troopId=document.querySelector('#territory-unit')?.value,count=Number(document.querySelector('#territory-count')?.value)||0;return perform('dispatchConvoy',{supplyLandId:button.dataset.node,fromCity:'capital',kind:'resource',troopId,count,amount:count*10});}
@@ -632,3 +637,5 @@ if(globalThis.__DACKY_COMBAT_PREVIEW__&&new URLSearchParams(location.search).get
     document.body.dataset.productSmoke='PASS';
   }catch(error){document.body.dataset.productSmoke='FAIL';document.body.dataset.productError=error.message;}
 }else initialize();
+
+document.addEventListener('change',event=>{if(event.target.id==='g03-origin'){uiState.g03Origin=event.target.value;renderCurrent();}});
