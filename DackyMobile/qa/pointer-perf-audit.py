@@ -176,6 +176,15 @@ def city(page):
   result['cityDrag']={'before':prev,'after':cam.evaluate("el=>[el.scrollLeft,el.scrollTop]")}
  click(page,visible(page,'[data-action="cityCenter"]'),'city/center')
 def map_moves(page):
+ # Check real map controls with the inspector open, not just after hiding it.
+ if visible(page,'[data-action="mapOpen"]'):click(page,visible(page,'[data-action="mapOpen"]'),'world/open-inspector')
+ dock=page.locator('.map02-terrain-dock [data-action="mapLandKind"]')
+ terrain_hits=[point(dock.nth(i),False) for i in range(dock.count())]
+ level=visible(page,'[data-map-land-level]')
+ find=visible(page,'[data-action="mapFindLand"]')
+ result['p05OpenInspectorHits']={'filters':len(terrain_hits),'center':sum(bool(h['center']['ok']) for h in terrain_hits),'level':bool(level and point(level,False)['center']['ok']),'find':bool(find and point(find,False)['center']['ok'])}
+ if len(terrain_hits)!=8 or not all(h['center']['ok'] for h in terrain_hits) or not result['p05OpenInspectorHits']['level'] or not result['p05OpenInspectorHits']['find']:issue('P05/terrain','Terrain controls covered with inspector open')
+ snap(page,'p05-inspector-open')
  for action in ['mapClose','mapZoomIn','mapZoomOut','mapOverview','mapReset']:
   loc=visible(page,'[data-action="'+action+'"]')
   if loc:click(page,loc,'world/'+action)
@@ -338,7 +347,16 @@ try:
    elif view=='inventory':
     # Reuse the existing route; capture actual tabs and check all visible bag filters.
     for tab in ['bag','merchant','forge','equipped']:
-     if click(page,visible(page,'[data-bag-tab='+json.dumps(tab)+']'),'bag/tab/'+tab):snap(page,'p03-'+tab)
+     if click(page,visible(page,'[data-bag-tab='+json.dumps(tab)+']'),'bag/tab/'+tab):
+      snap(page,'p03-'+tab)
+      if tab in ('merchant','forge'):
+       key='consumablePage' if tab=='merchant' else 'forgePage'
+       nxt=visible(page,'[data-action="catalogPage"][data-page-key="'+key+'"][data-page="1"]')
+       if nxt and nxt.is_enabled():
+        if not point(nxt,False)['center']['ok']:issue('P03/'+tab,'Pagination center obscured')
+        if click(page,nxt,'bag/'+tab+'/next'):
+         back=visible(page,'[data-action="catalogPage"][data-page-key="'+key+'"][data-page="0"]')
+         click(page,back,'bag/'+tab+'/previous')
     if click(page,visible(page,'[data-bag-tab="bag"]'),'bag/return'):
      filters=page.locator('[data-bag-filter]')
      hits=[point(filters.nth(i),False) for i in range(filters.count())]
@@ -347,8 +365,23 @@ try:
      tabset(page,'data-bag-filter','bag/filter',12)
      click(page,visible(page,'[data-bag-filter="all"]'),'bag/filter/all-return')
    elif view=='army':
-    tabset(page,'data-army-tab','army/tab');tabset(page,'data-army-family','army/family',8)
-    click(page,visible(page,'[data-army-tab="train"]'),'army/return-train')
+    for tab in ['train','roster','queue','catalog','special']:
+     loc=visible(page,'[data-army-tab='+json.dumps(tab)+']')
+     if loc and click(page,loc,'army/tab/'+tab):snap(page,'p04-'+tab)
+    if click(page,visible(page,'[data-army-tab="train"]'),'army/return-train'):
+     tabset(page,'data-army-family','army/family',8)
+     click(page,visible(page,'[data-army-family="all"]'),'army/family/all-return')
+     troops=page.locator('.b15-family-list .b9-troop')
+     hits=[point(troops.nth(i),False) for i in range(troops.count())]
+     result['p04TroopHits']={'count':len(hits),'center':sum(bool(h['center']['ok']) for h in hits),'usable':sum(bool(h['usable']) for h in hits)}
+     if not hits or not all(h['center']['ok'] for h in hits):issue('P04/troops','Binh chung cards clipped')
+     if troops.count()>1:
+      original=troops.first.get_attribute('data-army-unit')
+      second=troops.nth(1).get_attribute('data-army-unit')
+      if click(page,troops.nth(1),'army/select/second'):
+       if not page.locator('[data-army-unit='+json.dumps(second)+']').evaluate("el=>el.getAttribute('aria-pressed')==='true'"):issue('P04/troops','Selected troop not reflected')
+      click(page,visible(page,'[data-army-unit='+json.dumps(original)+']'),'army/select/first')
+     snap(page,'p04-train-selected')
     train=visible(page,'[data-action="train"]')
     if train and train.is_enabled():
      hit=point(train);result['trainButtonHit']=bool(hit['usable'])
