@@ -330,7 +330,7 @@ try:
     if click(page,visible(page,'[data-open-hero-support]'),'hero/p02/recruit'):
      cards=page.locator('.p02-recruit-card')
      result['p02RecruitCards']=cards.count()
-    result['p02RecruitDistinctPortraits']=cards.locator('.hero-recruit-art').evaluate_all("els=>new Set(els.map(e=>e.currentSrc||e.getAttribute('src'))).size")
+     result['p02RecruitDistinctPortraits']=cards.locator('.hero-recruit-art').evaluate_all("els=>new Set(els.map(e=>e.currentSrc||e.getAttribute('src'))).size")
      if not cards.count() or cards.locator('.p02-recruit-art-label').count()!=cards.count():issue('P02/recruit','Missing recruitment cards or art provenance')
      snap(page,'p02-recruit')
      click(page,visible(page,'.hero-support-drawer > summary'),'hero/p02/recruit-back')
