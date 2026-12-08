@@ -335,7 +335,17 @@ try:
      snap(page,'p02-recruit')
      click(page,visible(page,'.hero-support-drawer > summary'),'hero/p02/recruit-back')
     click(page,visible(page,'[data-live-hero-tab="stats"]'),'hero/p02/stats')
-   elif view=='inventory':tabset(page,'data-bag-tab','bag/tab');tabset(page,'data-bag-filter','bag/filter',12)
+   elif view=='inventory':
+    # Reuse the existing route; capture actual tabs and check all visible bag filters.
+    for tab in ['bag','merchant','forge','equipped']:
+     if click(page,visible(page,'[data-bag-tab='+json.dumps(tab)+']'),'bag/tab/'+tab):snap(page,'p03-'+tab)
+    if click(page,visible(page,'[data-bag-tab="bag"]'),'bag/return'):
+     filters=page.locator('[data-bag-filter]')
+     hits=[point(filters.nth(i),False) for i in range(filters.count())]
+     result['p03FilterHits']={'count':len(hits),'center':sum(bool(h['center']['ok']) for h in hits),'usable':sum(bool(h['usable']) for h in hits)}
+     if len(hits)!=9 or not all(h['center']['ok'] for h in hits):issue('P03/filters','Nine inventory filters must be fully accessible')
+     tabset(page,'data-bag-filter','bag/filter',12)
+     click(page,visible(page,'[data-bag-filter="all"]'),'bag/filter/all-return')
    elif view=='army':
     tabset(page,'data-army-tab','army/tab');tabset(page,'data-army-family','army/family',8)
     click(page,visible(page,'[data-army-tab="train"]'),'army/return-train')
