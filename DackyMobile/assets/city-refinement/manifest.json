@@ -573,6 +573,25 @@
       "bytes": 58888,
       "sha256": "671d177f845e06014ce02d616898c935f6083564eafd66ab15c33e6741f0e6df",
       "gitBlob": "96bee028e65c860a8f546da0c97382e7772ac3d1"
+    },
+    {
+      "id": "inner-city-2-ground",
+      "name": "Nội thành II",
+      "purpose": "Separate second capital district ground with 28 independent painted pads",
+      "width": 1440,
+      "height": 760,
+      "format": "WebP RGB",
+      "style": "Original painted 2.5D xianxia district, warm stone and gardens",
+      "source": "ImageGen d50fe790-8c7b-436e-8902-a3040ef55ca6; original PNG retained in conversation",
+      "sourceWidth": 1923,
+      "sourceHeight": 818,
+      "sourceFormat": "PNG RGB",
+      "path": "assets/city-refinement/inner-city-2-ground.webp",
+      "runtimeBinding": "src/ui.js cityTerrainArtPath('inner',2)",
+      "generation": "Resize to native city terrain aspect 1440x760, WebP quality 87; measured 28 plot anchors i10..i37",
+      "bytes": 354290,
+      "sha256": "f3ed3b18ab482a651410732611ef1ef745685351c9da02d9082c8387af3b7e0c",
+      "gitBlob": "747a57c093d1b3345e449e6356129de8297b34ce"
     }
   ]
 }

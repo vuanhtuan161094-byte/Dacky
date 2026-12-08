@@ -27,4 +27,7 @@ for(const a of citySprites){
  assert.ok(existsSync(a.path),a.path);
  if(a.sha256){const bytes=readFileSync(a.path);assert.equal(bytes.length,a.bytes,a.path);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256,a.path);}
 }
-console.log('P7 art contract PASS: 27 x 5 appearances; 126 original entries retained; 27 refined city sprite paths.');
+const ground=refined.find(a=>a.id==='inner-city-2-ground');
+assert.ok(ground&&existsSync(ground.path));
+assert.equal(createHash('sha256').update(readFileSync(ground.path)).digest('hex'),ground.sha256);
+console.log('P7 art contract PASS: 27 x 5 appearances; 126 original entries retained; 27 refined city sprites and separate second district ground.');

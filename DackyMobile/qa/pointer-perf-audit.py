@@ -121,10 +121,12 @@ def city(page):
  tabset(page,'data-zone','city/zone')
  # Capture both actual city zones and ensure all canonical plot IDs survive the new presentation anchors.
  inner_ids=set()
+ grounds={}
  for zone,expected in [('inner',28),('inner2',28),('outer',37)]:
   if click(page,visible(page,'[data-zone="'+zone+'"]'),'city/p01/'+zone):
    ids=page.locator('.p01-living-city [data-plot]').evaluate_all("els=>els.filter(e=>e.classList.contains('city-extra-plot')).map(e=>e.dataset.plot)")
    result.setdefault('p01Plots',{})[zone]=len(set(ids))
+   grounds[zone]=page.locator('.art01-terrain').evaluate("el=>el.currentSrc")
    if len(ids)!=expected or len(set(ids))!=expected:issue('city/p01/'+zone,'Canonical plot count changed: '+str(len(ids)))
    if zone!='outer':
     if inner_ids.intersection(ids):issue('city/p01/'+zone,'Inner districts duplicate plot identity')
@@ -132,6 +134,8 @@ def city(page):
    snap(page,'p01-'+zone)
  if len(inner_ids)!=56:issue('city/p01','Expected 56 distinct inner plots')
  result['p01InnerDistinct']=len(inner_ids)
+ result['p01DistinctGrounds']=len(set(grounds.values()))
+ if result['p01DistinctGrounds']!=3:issue('city/p01','Expected three distinct embedded grounds')
  if click(page,visible(page,'[data-zone="inner2"]'),'city/second-district'):
   if click(page,visible(page,'.city-extra-plot[data-plot="i10"]'),'city/second-plot'):
    panel=page.locator('.art10-plot-inspector')
@@ -220,6 +224,11 @@ try:
     for tab in hero_tabs:
      if click(page,visible(page,'[data-live-hero-tab='+json.dumps(tab)+']'),'hero/tab/'+tab):
       snap(page,'p02-tab-'+tab)
+      if tab=='skills':
+       skill=visible(page,'[data-live-hero-panel="skills"] .live-skill-grid')
+       if not skill or not skill.locator('button').count():issue('P02/skills','Missing real skill actions')
+       else:
+        cards=skill.locator(':scope > div');result['p02SkillCards']=cards.count()
     tabset(page,'data-select-hero','hero/roster',6)
     if click(page,visible(page,'[data-select-hero="hero-06"]'),'hero/p02/reserve'):
      click(page,visible(page,'[data-live-hero-tab="growth"]'),'hero/p02/growth')

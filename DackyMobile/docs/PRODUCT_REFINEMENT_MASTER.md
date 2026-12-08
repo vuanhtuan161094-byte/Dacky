@@ -113,6 +113,13 @@ The 1280×720 Chromium smoke now checks the live Khương Tử Nha portrait path
 - Fix four-control filter grid and growth XP spacing; split evolution and talent/potential with grouped real +1/+10 actions. Preserve all nine tabs and source art. Capture nine tab images within existing pointer route; no broad QA or mass portrait regeneration. Generic class art remains a limitation. No new missing path or specific mismatch shown in CI51.
 - P02 remains OPEN pending matching images of corrected screens and all nine tabs. Do not start P03 or release HTML.
 
+### CI52 review and final visible deltas
+
+- Exact HEAD `6253fb85` CI52 PASS. Read audit, G00 receipt and actual three city areas, nine hero tabs and growth/potential/recruit screenshots. 56 distinct inner plots (28+28), 37 outer, 27 function panels, 378 pointer actions, 9/9 gear hits, 8 recruit cards, 63.7 s soak, Save 4, zero findings/errors/image errors, city and heroes 60 FPS, startup 2.95–2.99 s. The existing focused engine test passed actual page-II housing construction/capacity and save reload. Browser clicked the new plot and opened real build choices, not a completed second-district building.
+- Page II had visibly duplicated page-I ground. Create separate painted 4 x 7 district ground, normalized 1440x760, SHA256 f3ed3b18ab482a651410732611ef1ef745685351c9da02d9082c8387af3b7e0c. Keep all 27 sprites, original plot identities/unlock rules, common queues and Save v4. Measured 28 anchors on the new art; suppress duplicate decorative foundations and use page-local plot number. Manifest makes the new asset part of the existing offline build. No changes to engine or economy.
+- P02 recruitment filter now fits, XP and cultivation work, all nine tabs render. Actual skill screenshot shows preview pushing real skill cards out of view; move the real controls above a collapsed, clearly labeled shared VFX preview. Potential screenshot shows fifth row clipped: two-column compact grid for five attributes. No fake skill or new portrait claims. Generic class art remains visible and limited.
+- Existing test now also upgrades page-II housing, builds page-II market, checks increased real gold production and both records after reload. Existing pointer route checks three distinct grounds and real skill cards. No extra workflow. P01 expanded and P02 stay open until exact-head screenshots and results confirm these deltas. Do not advance P03 before acceptance.
+
 ## Combat VFX — IN PROGRESS
 
 Normal and critical damage now recolor the source SVG as well as its impact ring and floating HP/loss numbers. Damage uses vermilion (`#f04438` / `#ff453b`); healing stays jade (`#57e58b`).

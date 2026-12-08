@@ -1536,3 +1536,26 @@ body.native-ui .p02-hero-screen .p02-potential-stat .button{min-height:27px}
  body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel .native-growth-path{padding:5px}
  body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier [data-live-hero-panel="stats"] .hero-source-reference{flex:none}
 }
+
+
+/* P01 II: the painted pads are already the permanent plot outlines.
+   Use the actual lot anchors, not the previous city foundation overlay. */
+body.native-ui .p01-living-city[data-p01-zone="inner"][data-inner-page="2"] .city-extra-plot[data-building-state="foundation"]::before,
+body.native-ui .p01-living-city[data-p01-zone="inner"][data-inner-page="2"] .city-extra-plot[data-building-state="foundation"]::after{display:none}
+body.native-ui .p01-living-city[data-p01-zone="inner"][data-inner-page="2"] .city-extra-plot[data-building-state="foundation"] .city-building-level{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:25px;height:25px;min-width:25px;font-size:15px;line-height:23px}
+body.native-ui .p01-living-city[data-p01-zone="inner"][data-inner-page="2"] .city-extra-plot[data-building-state="foundation"]:is(:hover,:focus-visible,[aria-pressed="true"]){outline:1px solid #d7bd7f;outline-offset:2px;border-radius:4px;background:#e1c68722}
+body.native-ui .p02-hero-screen [data-live-hero-panel="skills"]>.live-growth{flex:none}
+body.native-ui .p02-hero-screen .p02-skill-preview-drawer{flex:none;background:#20333e;border:1px solid #748c97;border-radius:4px}
+body.native-ui .p02-hero-screen .p02-skill-preview-drawer>summary{cursor:pointer;padding:5px 8px;font:600 12px var(--native-copy);color:#e0c992}
+body.native-ui .p02-hero-screen .p02-skill-preview-drawer:not([open])>.native-skill-preview{display:none}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-potential-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-potential-grid>b{grid-column:1/-1}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-potential-stat{grid-template-columns:minmax(0,1fr) 34px 36px;padding:3px 4px;gap:3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-potential-stat .button{min-height:26px;padding:2px 3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel[data-p02-growth-panel="potential"]>.live-growth{flex:none;padding:4px 6px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel[data-p02-growth-panel="potential"]>.live-growth h4{font-size:13px;margin:0 0 3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel[data-p02-growth-panel="potential"]>.live-growth small{font-size:11px;line-height:1.25}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel[data-p02-growth-panel="potential"]>.live-growth .button{min-height:26px}
+ body.native-ui.p4-paper-mode .p02-hero-screen [data-live-hero-panel="skills"] .live-skill-grid>div{min-height:70px}
+}
