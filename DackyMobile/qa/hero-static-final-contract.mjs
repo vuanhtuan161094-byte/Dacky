@@ -38,4 +38,14 @@ for(const f of lock.files){
  const bytes=readFileSync(f.path.replace(/^DackyMobile\//,''));
  assert.equal(bytes.length,f.bytes,f.path);assert.equal(createHash('sha256').update(bytes).digest('hex'),f.sha256,f.path);
 }
+const ownerPortraits=JSON.parse(readFileSync('assets/hero-refinement/manifest.json','utf8')).assets.filter(a=>a.objectId==='hero-01');
+assert.equal(ownerPortraits.length,2);
+const kh=HEROES.find(h=>h.id==='hero-01');
+for(const variant of ['full','avatar']){
+ const path=premiumHeroPortrait(kh,variant);
+ assert.equal(path,'./assets/hero-refinement/khuong-tu-nha'+(variant==='avatar'?'-avatar':'')+'.webp');
+ const row=ownerPortraits.find(a=>'./'+a.path===path),bytes=readFileSync(path);
+ assert.ok(row);assert.equal(bytes.length,row.bytes);
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256);
+}
 console.log('HERO STATIC FINAL CONTRACT PASS '+JSON.stringify({counts,sourceHeroes:roster.length,webp:64,registry:1,archiveSHA256:lock.archiveSHA256}));

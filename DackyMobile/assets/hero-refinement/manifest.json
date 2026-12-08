@@ -3,15 +3,33 @@
   "assets": [
     {
       "objectId": "hero-01",
-      "name": "Khương Tử Nha · chân dung đầy đủ",
-      "purpose": "Chân dung chính cho thẻ thần tiên và đội hình",
-      "path": "assets/portraits/jiang-zia.webp",
-      "dimensions": "768×1024",
-      "format": "WebP",
-      "style": "Chân dung game tiên hiệp có cảnh núi và ánh hoàng hôn",
-      "source": "Tệp đã có trong repo: assets/portraits/jiang-zia.webp",
-      "runtimeBinding": "src/premium-art.js · namedPortraits.hero-01.path",
-      "audit": "RECOVERED WRONG: replaces the approved but identity-mismatched Thái Ất portrait at runtime"
+      "name": "Khương Tử Nha · toàn thân",
+      "purpose": "Chân dung nữ riêng theo owner",
+      "path": "assets/hero-refinement/khuong-tu-nha.webp",
+      "dimensions": "640×960",
+      "format": "WebP RGBA",
+      "style": "Nữ đạo sĩ Xiển giáo hệ Thủy, tóc bạc, đạo bào lam ngọc, thẻ tre và pháp trượng",
+      "source": "ImageGen 32c19177-1726-47f7-9b5b-c6259da25415; full and avatar already produced before resuming",
+      "runtimeBinding": "src/premium-art.js namedPortraits.hero-01.path",
+      "audit": "OWNER CORRECTION: female; no dedicated female file located in existing R1 registry or current repository; pending owner visual acceptance",
+      "bytes": 214900,
+      "sha256": "438aa9645fded29fa6eb9bb9c293f905cc25056695537cc17b7d1e52b6186b8b",
+      "gitBlob": "83ea0984a437366c90db859a952adba817f9bd60"
+    },
+    {
+      "objectId": "hero-01",
+      "name": "Khương Tử Nha · ảnh đại diện",
+      "purpose": "Danh sách và đội hình",
+      "path": "assets/hero-refinement/khuong-tu-nha-avatar.webp",
+      "dimensions": "256×256",
+      "format": "WebP RGBA",
+      "style": "Nữ đạo sĩ Xiển giáo hệ Thủy, tóc bạc, đạo bào lam ngọc, thẻ tre và pháp trượng",
+      "source": "ImageGen 32c19177-1726-47f7-9b5b-c6259da25415; full and avatar already produced before resuming",
+      "runtimeBinding": "src/premium-art.js namedPortraits.hero-01.avatarPath",
+      "audit": "OWNER CORRECTION: female; no dedicated female file located in existing R1 registry or current repository; pending owner visual acceptance",
+      "bytes": 24714,
+      "sha256": "bf725a258a354265c2f3cc92b243c566ac309bd06d142394eeaa5f7085fd87fb",
+      "gitBlob": "059b7d28d6fb047179eb62b90ebeec53007ee587"
     },
     {
       "objectId": "hero-03",

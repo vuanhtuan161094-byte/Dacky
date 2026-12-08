@@ -2,7 +2,8 @@
 Fresh account and explicit five-army late-game fixtures in isolated contexts.
 No virtual clock during performance samples; no mutation of production saves.
 """
-import json,os,time,statistics,traceback,re
+import json,os,time,statistics,traceback,re,io
+from PIL import Image
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/perf-evidence');OUT.mkdir(parents=True,exist_ok=True)
@@ -19,6 +20,13 @@ def issue(where,message,kind='functional'):
 def snap(page,name):
  try:page.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
  except Exception as ex:issue(name,'Screenshot: '+str(ex),'test')
+def motion(page,name,frames=5):
+ # Real browser pixels only; this is not an image-generation animation.
+ imgs=[]
+ for _ in range(frames):
+  imgs.append(Image.open(io.BytesIO(page.screenshot(timeout=20000,animations='allow'))).convert('RGB'))
+  page.wait_for_timeout(120)
+ imgs[0].save(OUT/(name+'.gif'),save_all=True,append_images=imgs[1:],duration=160,loop=0,optimize=True)
 def visible(page,selector):
  loc=page.locator(selector)
  for i in range(min(loc.count(),80)):
@@ -203,6 +211,31 @@ try:
   fresh,page=fixture_context(browser)
   sample(page,'fresh/city');snap(page,'fresh-city')
   fresh.close()
+  # Separate visual review route: real prebuilt district, actual pointer
+  # upgrade, virtual clock only for its construction completion (not FPS).
+  district_path=OUT/'district-review.json'
+  if district_path.exists():
+   dc,dp=fixture_context(browser,json.loads(district_path.read_text()))
+   dp.clock.install()
+   if nav(dp,'city') and click(dp,visible(dp,'[data-zone="inner2"]'),'city/district-review'):
+    snap(dp,'p01-inner2-populated')
+    if click(dp,visible(dp,'.city-extra-plot[data-plot="i10"]'),'city/district-housing'):
+     up=visible(dp,'.art10-plot-inspector [data-action="upgradePlot"][data-plot="i10"][data-building="housing"]')
+     if click(dp,up,'city/district-upgrade'):
+      dp.wait_for_function("""()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.plotId==='i10')}""",timeout=10000)
+      snap(dp,'p01-inner2-building')
+      motion(dp,'p01-construction')
+      queue=dp.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].find(q=>q?.plotId==='i10')}""")
+      dp.clock.fast_forward(max(1000,int(queue['finishAt']-dp.evaluate('Date.now()'))+2000))
+      dp.wait_for_function("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).cityPlots?.i10?.level===2""",timeout=10000)
+      snap(dp,'p01-inner2-upgraded')
+      motion(dp,'p01-upgrade-complete',4)
+      dp.reload(wait_until='domcontentloaded',timeout=90000)
+      dp.locator('#primary-nav [data-view="city"]').wait_for(timeout=60000)
+      saved=dp.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))""")
+      result['p01DistrictUpgrade']={'plot':'i10','level':saved['cityPlots']['i10']['level'],'save':saved['version']}
+      if saved['cityPlots']['i10']['level']!=2 or saved['version']!=4:issue('P01/district','Upgrade or Save reload not retained')
+   dc.close()
   data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
   ctx,page=fixture_context(browser,data)
   page.evaluate("window.__p00Dock=Array.from(document.querySelectorAll('#primary-nav .nav-item'));window.__p00Resources=Array.from(document.querySelectorAll('#resource-strip .resource-pill'))")
@@ -217,6 +250,7 @@ try:
     # Existing hero route: capture the exact native profile and nine real
     # equipment hit targets; no separate suite or synthetic hero state.
     slots=page.locator('.hero-equipment-dock [data-gear-slot]')
+    if page.locator('.hero-dossier[data-p02-hero="hero-01"]').count():snap(page,'p02-khuong-tu-nha-female')
     hits=[bool(point(slots.nth(i),False)['usable']) for i in range(slots.count())]
     result['p02GearHits']={'count':len(hits),'usable':sum(hits)}
     if len(hits)!=9 or not all(hits):issue('P02/equipment','Clipped or obstructed equipment slots: '+str(hits))
@@ -242,8 +276,18 @@ try:
       except Exception as ex:issue('P02/training','No persisted XP and affinity increase: '+str(ex))
      else:issue('P02/training','Reserve fixture hero cannot train')
      snap(page,'p02-growth')
+     motion(page,'p02-cultivation',4)
      if click(page,visible(page,'[data-p02-growth-tab="potential"]'),'hero/p02/potential'):
-      snap(page,'p02-potential');click(page,visible(page,'[data-p02-growth-tab="path"]'),'hero/p02/growth-path')
+      snap(page,'p02-potential')
+      potential=visible(page,'[data-p02-growth-panel="potential"] [data-action="allocatePotential"][data-stat="physical"]')
+      old=page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06').potential?.physical||0""")
+      if potential and potential.is_enabled() and click(page,potential,'hero/p02/allocate'):
+       page.wait_for_function("""old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06').potential.physical===old+1""",arg=old,timeout=10000)
+       result['p02Potential']={'hero':'hero-06','stat':'physical','before':old,'after':old+1}
+       snap(page,'p02-potential-allocated')
+       motion(page,'p02-potential-feedback',4)
+      else:issue('P02/potential','Reserve hero cannot allocate available point')
+      click(page,visible(page,'[data-p02-growth-tab="path"]'),'hero/p02/growth-path')
     if click(page,visible(page,'[data-open-hero-support]'),'hero/p02/recruit'):
      cards=page.locator('.p02-recruit-card')
      result['p02RecruitCards']=cards.count()

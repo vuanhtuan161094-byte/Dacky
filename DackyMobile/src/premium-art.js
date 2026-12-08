@@ -35,7 +35,7 @@ export const HERO_STATIC_IDS=new Set(["dat-ky","na-tra","than-cong-bao","loi-cha
 export const HERO_STATIC_SUBSTITUTES=Object.freeze({"le-son-lao-mau":"hau-tho","nam-cuc-tien-ong":"thai-thuong-lao-quan","thien-bong-nguyen-soai":"hoang-phi-ho","chung-quy":"than-cong-bao","duong-tien":"ngao-binh","khuong-tu-nha":"thai-at-chan-nhan","thach-co-nuong-nuong":"vo-dang-thanh-mau"});
 export const HERO_STATIC_CLASS=Object.freeze({'Chân nhân':'class-chan-nhan','Đạo sĩ':'class-dao-si','Giáp sĩ':'class-giap-si'});
 const namedPortraits=Object.freeze({
- 'hero-01':{name:'Khương Tử Nha',path:'./assets/portraits/jiang-zia.webp',override:true,fit:'cover'},
+ 'hero-01':{name:'Khương Tử Nha',path:'./assets/hero-refinement/khuong-tu-nha.webp',avatarPath:'./assets/hero-refinement/khuong-tu-nha-avatar.webp',override:true,fit:'contain'},
  'hero-02':{name:'Na Tra',path:'./assets/portraits/na-tra.webp'},
  'hero-03':{name:'Dương Tiễn',path:'./assets/hero-static-r1/duong-tien.webp',avatarPath:'./assets/hero-static-r1/duong-tien-avatar.webp',override:true,fit:'contain'}
 });

@@ -24,10 +24,11 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
-          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
-          # Only the three reviewed P02 paths are exempt from the older asset baseline.
-          # Freeze them to the exact owner-corrected female portrait revision.
-          git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-refinement/manifest.json assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
+          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
+          # Keep Yang Jian's two approved images and manifest entries exactly frozen.
+          # Only the two new Jiang Ziya files and her manifest rows are authorized.
+          git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
+          node --input-type=module -e "import assert from 'node:assert/strict'; import {execFileSync} from 'node:child_process'; import {readFileSync} from 'node:fs'; const path='assets/hero-refinement/manifest.json'; const old=JSON.parse(execFileSync('git',['show','9f5b8b4317eec28418f59acdffd6cccc3976a7ef:DackyMobile/'+path],{encoding:'utf8'}));const next=JSON.parse(readFileSync(path,'utf8'));assert.deepEqual(next.assets.filter(x=>x.objectId!=='hero-01'),old.assets.filter(x=>x.objectId!=='hero-01'));"
           node --check src/engine.js
           node --check src/d07-runtime.js
           node --test --test-name-pattern="second inner page" tests/city-land.test.js

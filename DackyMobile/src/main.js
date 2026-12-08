@@ -5,8 +5,8 @@ import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} fro
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
-import { cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide } from './engine.js';
-import { QUESTS, HEROES, WORLD_NODES } from './catalog.js';
+import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide } from './engine.js';
+import { BUILDINGS, QUESTS, HEROES, WORLD_NODES } from './catalog.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
@@ -128,18 +128,40 @@ function markChanged(message) {
   persist().catch(()=>{});
 }
 
+// Visual-only feedback tied to successful real actions/settled construction.
+function p01p02Cue(target,text,tone='gold'){
+  if(!target||!target.isConnected)return;
+  target.querySelector(':scope > .p01p02-action-cue')?.remove();
+  const cue=document.createElement('span');cue.className='p01p02-action-cue';cue.dataset.tone=tone;cue.textContent=text;cue.setAttribute('aria-hidden','true');
+  target.append(cue);setTimeout(()=>cue.remove(),1600);
+}
+function p01PlotCue(plotId,buildingId,text,tone){
+  if(activeView!=='city')return;
+  const target=plotId?document.querySelector('.city-building[data-plot="'+CSS.escape(plotId)+'"]'):document.querySelector('.city-building[data-building="'+CSS.escape(buildingId||'')+'"]');
+  p01p02Cue(target,text,tone);
+}
+function p02HeroCue(heroId,text,tone='jade'){
+  if(activeView!=='heroes'||!heroId)return;
+  const card=document.querySelector('.hero-dossier[data-p02-hero="'+CSS.escape(heroId)+'"] .p4-hero-portrait');
+  p01p02Cue(card,text,tone);
+}
 async function perform(action, data={}) {
   if (!game || busy) return;
   busy = true;
   try {
     const combatId=action==='battleAuto'?game.queues?.march?.battleId:null;
-    const previousHero=['trainHero','recruit','recruitEarned'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
+    const previousHero=['trainHero','recruit','recruitEarned','allocatePotential','upgradeTalent'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
+    const beforePotential=Number(previousHero?.potential?.[data.stat]||0);
     const hadHero=Boolean(previousHero);
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     renderCurrent();
     playChime();
+    if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
+    if(action==='trainHero')p02HeroCue(data.heroId,'Tu luyện thành công');
+    if(action==='allocatePotential'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
+    if(['upgradeTalent','ascendHero','deifyHero','rebirthHero','trainDivine','useMatrix','switchMatrix','learnCombatSkill','upgradeCombatSkill','advanceCombatSkill','claimHeroTitle','setSourceTroops'].includes(action))p02HeroCue(data.heroId,'Đã cập nhật');
     await persist();
     if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report)showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
@@ -211,6 +233,8 @@ document.body.addEventListener('click', async event => {
   const armyPage=event.target.closest('[data-army-page]');if(armyPage){uiState.armyPage=Math.max(0,Number(armyPage.dataset.armyPage)||0);if(armyPage.dataset.armyFirstUnit)uiState.armySelected=armyPage.dataset.armyFirstUnit;playChime();renderCurrent();return;}
   const worldPaneChoice=event.target.closest('[data-world-pane-choice]');if(worldPaneChoice){uiState.worldPane=worldPaneChoice.dataset.worldPaneChoice;renderCurrent();return;}
   const bagTabChoice=event.target.closest('[data-bag-tab]');if(bagTabChoice){uiState.bagTab=bagTabChoice.dataset.bagTab;renderCurrent();return;}
+  const troopFocus=event.target.closest('[data-p02-troop-focus]');
+  if(troopFocus){const input=document.querySelector('[data-source-troop="'+CSS.escape(troopFocus.dataset.p02TroopFocus)+'"]');input?.focus({preventScroll:true});input?.select();return;}
   const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
   if(heroGearSlotChoice){
     const slot=heroGearSlotChoice.dataset.heroGearSlot;
@@ -662,6 +686,7 @@ setInterval(()=>{
   if (!game) return;
   const before=queueStamp(game),oldTreatment=JSON.stringify(game.d08Runtime?.treatment),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
   const oldThreat=game.world?.territoryThreat?.nodeId,oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;
+  const dueConstruction=activeView==='city'?allConstructionQueues(game).map(x=>x.queue).filter(q=>!q.cityId&&q.finishAt<=now).map(q=>({plotId:q.plotId||q.primarySite,buildingId:q.buildingId,before:q.plotId?cityPlotRecord(game,q.plotId)?.level||0:game.levels[q.buildingId]||0})):[];
   const result=advance(game,now); game=result.state;
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
   let refresh=periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events');
@@ -673,6 +698,7 @@ setInterval(()=>{
   updateClock(game,Date.now());
   for(const q of g03Orders(game)){const cell=g03Cell(q,now),marker=document.querySelector('[data-g03-route="'+q.armyId+'"] [data-g03-marker]');if(cell&&marker)marker.setAttribute('transform','translate('+(cell.col*120+(cell.row&1?60:0)+60)+' '+(cell.row*36+36)+')');for(const [key,val] of [['food',Math.floor(q.foodCarried||0).toLocaleString('vi-VN')],['shortage',Number(q.shortageHours||0).toFixed(1).replace('.',',')],['eta',g03FormatDuration(Math.max(0,q.finishAt-now))]]){const el=document.querySelector('[data-g03-'+key+'="'+q.armyId+'"]');if(el)el.textContent=val;}}
   if(queueChanged||refresh){dirty=true;renderCurrent();}
+  for(const q of dueConstruction){const level=q.plotId?cityPlotRecord(game,q.plotId)?.level||0:game.levels[q.buildingId]||0;if(level>q.before)p01PlotCue(q.plotId,q.buildingId,'Cấp '+level+' · Hoàn thành','jade');}
   if (queueChanged) {
     const latest=game.notifications[0]; if (latest) showToast(latest);
     if(game.queues.march?.combatMode==='manual'&&game.queues.march.arrivedAt)document.querySelector('.manual-battle-panel')?.scrollIntoView({behavior:'smooth',block:'center'});
