@@ -50,7 +50,40 @@ function setHud(action,key){
 const validViews = new Set(NAV.map(x=>x[0]));
 const fmtFileDate = () => new Date().toISOString().slice(0,10);
 const soundAsset = path => globalThis.__DACKY_EMBEDDED_ASSETS__?.[path] || path;
-let uiSound, battleMusic;
+let uiSound, battleMusic, marchSound, combatAudio, combatAudioObserver;
+let combatAudioBattle='',combatAudioSeen=new Set();
+function unlockCombatAudio(){
+ if(!game?.settings?.sound)return;
+ try{const Context=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Context)return;combatAudio ||= new Context();if(combatAudio.state==='suspended')combatAudio.resume().catch(()=>{});}catch{}
+}
+function playMarchSound(){
+ if(!game?.settings?.sound||document.hidden)return;
+ try{marchSound ||= new Audio(soundAsset('./assets/visual/assets/am-thanh/tieng/hanh-quan.mp3'));marchSound.volume=.24;marchSound.currentTime=0;marchSound.play().catch(()=>{});}catch{}
+}
+// Original short procedural cues; actual live timeline events are the sole trigger.
+function syncCombatCues(){
+ combatAudioObserver?.disconnect();combatAudioObserver=null;
+ const field=document.querySelector('.manual-battle-panel .p5-premium-field');
+ if(!field||!game?.settings?.sound||document.hidden||!combatAudio)return;
+ const battle=String(game.queues?.march?.battleId||'');
+ if(battle!==combatAudioBattle){combatAudioBattle=battle;combatAudioSeen.clear();}
+ const emit=()=>{
+  if(!field.isConnected||!game?.settings?.sound||document.hidden||combatAudio?.state!=='running')return;
+  const step=Number(field.dataset.timelineStep);
+  if(!Number.isInteger(step)||step<0)return;
+  const event=field.querySelector('.combat-event-stage[data-timeline-index="'+step+'"]');
+  const kind=event?.dataset.eventType,round=field.closest('.battle-theater')?.querySelector('.battle-header-tools span')?.textContent||'';
+  if(!kind)return;
+  const key=round+':'+(event.dataset.eventSeq||step);
+  if(combatAudioSeen.has(key))return;
+  combatAudioSeen.add(key);if(combatAudioSeen.size>256)combatAudioSeen.delete(combatAudioSeen.values().next().value);
+  const cue=['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(kind)?[620,1120,.17,'sine']:['wallHit','wallBreached','hpDamage','strikeLoss','pursuit'].includes(kind)?[155,52,.12,'triangle']:['gemBlock','battleGuard','artifactEvolutionGuard','absorbedRecovery'].includes(kind)?[440,720,.14,'sine']:null;
+  if(!cue)return;
+  try{const [from,to,duration,type]=cue,t=combatAudio.currentTime,o=combatAudio.createOscillator(),g=combatAudio.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.065,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(combatAudio.destination);o.onended=()=>{o.disconnect();g.disconnect();};o.start(t);o.stop(t+duration+.01);field.dataset.p06AudioCue=kind;}catch{}
+ };
+ combatAudioObserver=new MutationObserver(emit);
+ combatAudioObserver.observe(field,{attributes:true,attributeFilter:['data-timeline-step']});emit();
+}
 
 function setSaveStatus(text, saved=false) {
   const node = document.querySelector('#save-status');
@@ -70,8 +103,10 @@ function playChime() {
 }
 
 function syncBattleMusic() {
-  const battle = Boolean(game?.settings?.sound && game.queues?.march?.combatMode === 'manual' && game.queues?.march?.combatV13 && game.queues?.march?.arrivedAt);
+  const battle = Boolean(!document.hidden && game?.settings?.sound && game.queues?.march?.combatMode === 'manual' && game.queues?.march?.combatV13 && game.queues?.march?.arrivedAt);
   try {
+    if ((!game?.settings?.sound||document.hidden||battle)&&marchSound&&!marchSound.paused){marchSound.pause();marchSound.currentTime=0;}
+    if ((!game?.settings?.sound||document.hidden)&&uiSound&&!uiSound.paused)uiSound.pause();
     if (battle) {
       battleMusic ||= new Audio(soundAsset('./assets/visual/assets/am-thanh/nhac/tran.mp3'));
       battleMusic.loop = true;
@@ -116,7 +151,7 @@ function renderCitySelection() {
 }
 
 function renderCurrent() {
-  if (game) { applyHud();renderScreen(game, activeView, uiState);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic(); }
+  if (game) { applyHud();renderScreen(game, activeView, uiState);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic();syncCombatCues(); }
   else {renderStartup();applyHud();}
 }
 
@@ -160,8 +195,9 @@ async function perform(action, data={}) {
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
+    if(action==='battleCommand')unlockCombatAudio();
     renderCurrent();
-    playChime();
+    if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
     if(action==='trainHero')p02HeroCue(data.heroId,'Tu luyện thành công');
     if(action==='allocatePotential'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
@@ -681,7 +717,8 @@ window.addEventListener('beforeunload',()=>{
 });
 const queueStamp=s=>JSON.stringify([s.queues,g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
 document.addEventListener('visibilitychange',()=>{
-  if (document.visibilityState!=='visible'||!game) return;
+  if (document.visibilityState!=='visible'){syncBattleMusic();syncCombatCues();return;}
+  if(!game)return;
   const oldQueues=queueStamp(game);
   const result=advance(game,Date.now()); game=result.state;
   renderCurrent();

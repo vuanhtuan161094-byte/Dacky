@@ -188,6 +188,13 @@ def map_moves(page):
  for action in ['mapClose','mapZoomIn','mapZoomOut','mapOverview','mapReset']:
   loc=visible(page,'[data-action="'+action+'"]')
   if loc:click(page,loc,'world/'+action)
+ # Reopen control and terrain dock must coexist when the inspector is closed.
+ closed=page.locator('.map02-terrain-dock [data-action="mapLandKind"]')
+ hits=[point(closed.nth(i),False) for i in range(closed.count())]
+ reopen=visible(page,'[data-action="mapOpen"]')
+ result['p05ClosedInspectorHits']={'filters':len(hits),'center':sum(bool(h['center']['ok']) for h in hits),'reopen':bool(reopen and point(reopen,False)['center']['ok'])}
+ if len(hits)!=8 or not all(h['center']['ok'] for h in hits) or not result['p05ClosedInspectorHits']['reopen']:issue('P05/closed','Terrain or reopen control blocked with inspector closed')
+ snap(page,'p05-inspector-closed')
  # Collapse command panel while moving, to avoid deliberately open overlay.
  panel=visible(page,'[data-g03-panel]')
  if panel and panel.evaluate('el=>el.open'):click(page,panel.locator(':scope > summary'),'world/close-armies')
@@ -381,12 +388,23 @@ try:
       if click(page,troops.nth(1),'army/select/second'):
        if not page.locator('[data-army-unit='+json.dumps(second)+']').evaluate("el=>el.getAttribute('aria-pressed')==='true'"):issue('P04/troops','Selected troop not reflected')
       click(page,visible(page,'[data-army-unit='+json.dumps(original)+']'),'army/select/first')
+     ready=visible(page,'.b15-family-list .b9-troop[data-troop-locked="false"]')
+     if ready:click(page,ready,'army/select/unlocked')
      snap(page,'p04-train-selected')
     train=visible(page,'[data-action="train"]')
     if train and train.is_enabled():
      hit=point(train);result['trainButtonHit']=bool(hit['usable'])
      if not hit['usable']:issue('army/train','Enabled training button blocked')
    elif view=='world':map_moves(page)
+   elif view=='pve':
+    selectors=['.p07-tower [data-action="duel"]','.p07-buzhou .buzhou-door-row.current [data-action="pveMarch"]','.p07-endgame [data-action="view-world"]']
+    hits={}
+    for selector in selectors:
+     control=visible(page,selector)
+     hits[selector]=bool(control and point(control,False)['center']['ok'])
+    result['p07ChallengeHits']=hits
+    if not all(hits.values()):issue('P07/challenge','Challenge action clipped or covered')
+    snap(page,'p07-challenge')
    elif view=='events':tabset(page,'data-event-tab','event/tab')
   for view in ['pve','tech','library','quests','market','settings']:
    if nav(page,view):select_native_tabs(page,view)
@@ -404,7 +422,8 @@ try:
     if loc:click(bp,loc,'combat/stance/'+value)
    click(bp,visible(bp,'[data-action="battleSpeed"]'),'combat/speed',False)
    if click(bp,visible(bp,'.battle-issue'),'combat/issue'):
-    bp.wait_for_timeout(300);sample(bp,'combat/after-command',1500);snap(bp,'combat-after-command')
+    motion(bp,'p06-live-command',6)
+    sample(bp,'combat/after-command',1500);snap(bp,'combat-after-command')
    loc=visible(bp,'.battle-auto[data-action="battleAuto"]')
    if loc:click(bp,loc,'combat/auto');bp.wait_for_timeout(500);sample(bp,'combat/replay',1800)
    if visible(bp,'[data-replay-close]'):click(bp,visible(bp,'[data-replay-close]'),'combat/close-replay')
