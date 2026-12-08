@@ -84,6 +84,39 @@ try:
         page.reload(wait_until='domcontentloaded')
         page.locator('.art01-guide').wait_for(timeout=90000)
         again=save();need(again['version']==4 and again['levels']['citadel']==3 and again['tutorialStep']==6,'Save reload')
+        # Continue the earned account into chapter II; no late-game fixture or grants.
+        guide=page.locator('.art01-guide [data-g00-action="claimD07Task"]')
+        click_visible(guide)
+        page.wait_for_function("()=>Boolean(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.questClaims?.['d07-c2-q1'])",timeout=30000)
+        result['chapterTwoClaim']='d07-c2-q1'
+        page.screenshot(path=str(OUT/'p11-chapter-two-claimed.png'))
+        # Real first-win report, not the empty report view of the five-army fixture.
+        click_visible(page.locator('#primary-nav [data-view="reports"]'))
+        page.locator('.p10-record-detail .report-card:visible').wait_for(timeout=30000)
+        replay=page.locator('.p10-record-detail .report-card:visible [data-action="battleReplay"]').first
+        page.screenshot(path=str(OUT/'p10-earned-report.png'))
+        click_visible(replay)
+        page.locator('.replay-theater').wait_for(timeout=30000)
+        page.screenshot(path=str(OUT/'p10-earned-replay.png'))
+        click_visible(page.locator('[data-replay-close]').first)
+        result['earnedReportReplay']=True
+        click_visible(page.locator('#primary-nav [data-view="library"]'))
+        cards=page.locator('.p10-record-rail [data-p10-source-choice]')
+        cards.nth(1).wait_for(timeout=30000)
+        click_visible(cards.nth(1))
+        need(cards.nth(1).get_attribute('aria-pressed')=='true','Source record did not select')
+        page.screenshot(path=str(OUT/'p10-source-record.png'))
+        result['sourceRecord']=page.locator('.p10-record-detail .source-entry:visible').get_attribute('data-p10-source-id')
+        click_visible(page.locator('#primary-nav [data-view="settings"]'))
+        toggle=page.locator('[data-setting="reducedMotion"]')
+        old=save()['settings']['reducedMotion']
+        click_visible(toggle)
+        page.wait_for_function("old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).settings.reducedMotion!==old",arg=old,timeout=30000)
+        page.screenshot(path=str(OUT/'p10-settings.png'))
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function("old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).settings.reducedMotion!==old",arg=old,timeout=30000)
+        result['settingsPersisted']=True
+        need(save()['version']==4,'Save version changed')
         need(not result['errors'],str(result['errors']))
         result.update(status='PASS',save=4,city=3,progress=6,casts=casts[:2])
         browser.close()

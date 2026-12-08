@@ -146,7 +146,36 @@ export function newPlayerGuide(s){
  }
  if(done(2)&&!claimed(2))return claim(2);
  if(s.levels.citadel<3){const g=building('citadel');return {...g,title:'Chương II · Củng cố Tử Vi Thành',description:'Dùng tài nguyên viện trợ để nâng thành cấp 3. '+g.description};}
- return make('Chương II · Thanh Khâu huyết chiến','Đã hoàn thành nhập môn. Nhận nhiệm vụ chương II, nghiên cứu Canh tác thuật / Chinh binh thuật và chiếm đất.','view-quests',{}, {label:'Mở chính tuyến',complete:true});
+ // Continue the real D07 guide beyond the six starter objectives. No change
+ // to quest eligibility, rewards, unlock conditions or automatic settlement.
+ let active=1;const open=[];
+ for(let i=1;i<D07_CHAPTERS.length;i++){
+  if(!d07ChapterOpen(s,i))break;
+  const chapter=D07_CHAPTERS[i],rows=chapter.tasks.map(t=>({t,q:d07TaskQuote(s,t)}));
+  open.push({i,chapter,rows});active=i;
+  if(rows.some(({t,q})=>t.required&&!q.done))break;
+ }
+ const current=open.at(-1);
+ const chapterInfo=entry=>({complete:true,chapterLabel:'Chương '+(entry.i+1)+' · '+entry.chapter.title,chapterProgress:entry.rows.filter(({q})=>q.done).length,chapterTotal:entry.rows.length});
+ const full=t=>Object.entries(t.reward.resources||{}).some(([k,v])=>(s.resources[k]||0)+v>storageCapacity(s,k));
+ for(const entry of open){
+  const ready=entry.rows.find(({t,q})=>t.required&&q.done&&!q.claimed&&!full(t));
+  if(ready)return make('Nhận thưởng · '+ready.t.title,'Mục tiêu chính tuyến đã đạt. Nhận thưởng trước khi tiếp tục.','claimD07Task',{questId:ready.t.id},{...chapterInfo(entry),reward:ready.t.reward.resources,label:'Nhận thưởng'});
+ }
+ if(current){
+  const row=current.rows.find(({t,q})=>t.required&&!q.done),info=chapterInfo(current);
+  if(row){
+   const o=row.q.objectives.find(o=>o.current<o.goal);
+   const name=BUILDINGS.find(b=>b.id===o.id)?.name||TECHNOLOGIES.find(t=>t.id===o.id)?.name||o.label;
+   const view=o.kind==='building'?'city':o.kind==='technology'?'tech':o.kind==='highestOwnedHeroLevel'?'heroes':({trainingCompleted:'army',squadAssigned:'heroes',heroRecruited:'heroes',eligibleGearEquipped:'heroes',gearEnhanceSucceeded:'heroes',heroAscended:'heroes',landScoutSettled:'world',landRaidWon:'world',landCaptureSettled:'world',garrisonSettled:'world',armyDispatchSettled:'world',namedCitySiegeWon:'world',secondaryCityFounded:'world',convoyDelivered:'world',allianceJoined:'city',marketTradeSettled:'market',mountainFloorWon:'pve',towerFloorWon:'pve',buzhouFloorWon:'pve',bossWon:'pve'}[o.event]||'quests');
+   const labels={city:'Mở thành trì',tech:'Mở khoa kỹ',heroes:'Mở thần tiên',army:'Mở binh doanh',world:'Mở thế giới',market:'Mở thị trường',pve:'Mở thử thách',quests:'Mở nhiệm vụ'};
+   return make(row.t.title,'Mục tiêu: '+name+' · '+formatNumber(Math.min(o.current,o.goal))+'/'+formatNumber(o.goal)+'.','view-'+view,{}, {...info,label:labels[view]});
+  }
+  const pending=open.flatMap(entry=>entry.rows).find(({q})=>q.done&&!q.claimed);
+  if(pending)return make('Kiểm tra thưởng chính tuyến','Còn nhiệm vụ đã hoàn thành chưa nhận thưởng. Kho đầy sẽ giữ nguyên quyền nhận.','view-quests',{}, {...info,label:'Mở nhiệm vụ'});
+  return make('Đã đạt các mục tiêu chính tuyến','Tiếp tục phát triển thành trì, thần tiên, lãnh thổ và thử thách.','view-quests',{}, {...info,label:'Mở nhiệm vụ'});
+ }
+ return make('Chương II · Thanh Khâu huyết chiến','Xem điều kiện chính tuyến và hoàn thành mục tiêu còn thiếu.','view-quests',{}, {label:'Mở chính tuyến',complete:true});
 }
 const clone = value => structuredClone(value);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
