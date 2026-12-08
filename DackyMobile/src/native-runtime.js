@@ -137,7 +137,7 @@ function organizeResearch(scene) {
     const title = card.querySelector('.tag')?.textContent;
     const key = card.querySelector('[data-action="research"]')?.dataset.tech || String(index);
     const button = node('button','native-research-choice');
-    button.type = 'button';
+    button.type = 'button';button.dataset.researchChoice=key;
     const artwork = card.querySelector('img');
     if (artwork) button.append(artwork.cloneNode());
     button.append(node('b','',name),node('small','',title));
@@ -486,6 +486,26 @@ function installNativeSkillPreview(scene){
     timer=setTimeout(()=>{sprite.classList.remove('playing');status.textContent='Đã xem xong. Không tiêu hao hoặc thay đổi Save.';},Number(sprite.dataset.duration)||856);
   };
 }
+// P09: one selected activity; retain each real card and delegated actions.
+const eventChoices=new Map();
+function organizeNativeEvents(scene){
+  const grid=scene.querySelector('.p2-event-grid');if(!grid)return;
+  const cards=[...grid.children].filter(el=>el.classList.contains('p2-event-card'));if(!cards.length)return;
+  const tab=scene.querySelector('[data-event-tab].active')?.dataset.eventTab||'activities';
+  const list=node('nav','p09-event-list'),detail=node('div','p09-event-detail');
+  list.setAttribute('aria-label','Danh sách hoạt động');
+  const options=cards.map((card,i)=>{
+    const name=card.querySelector('h3')?.textContent||'Hoạt động '+(i+1);
+    const key=name+'#'+i,btn=node('button','p09-event-choice');btn.type='button';btn.dataset.eventChoice=String(i);
+    const art=card.querySelector('.p2-event-illustration img');if(art)btn.append(art.cloneNode());else btn.append(node('span','p09-event-glyph','◆'));
+    const copy=node('span','p09-event-choice-copy');copy.append(node('b','',name),node('small','',card.querySelectorAll('button:not(:disabled)').length+' thao tác khả dụng'));
+    btn.append(copy);btn.onclick=()=>choose(key);list.append(btn);detail.append(card);return {card,key,btn};
+  });
+  function choose(key){eventChoices.set(tab,key);for(const opt of options){const active=opt.key===key;opt.card.hidden=!active;opt.btn.setAttribute('aria-pressed',String(active));}detail.scrollTop=0;}
+  grid.classList.add('p09-event-workspace');grid.append(list,detail);
+  const pending=options.find(o=>o.card.querySelector('[data-action="chooseEventReward"]'));
+  choose(pending?.key||options.find(o=>o.key===eventChoices.get(tab))?.key||options[0].key);
+}
 export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!nativePreview) return;
   const scene = document.querySelector('#scene');
@@ -495,6 +515,7 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!liveBattle) decorateR3(scene,view,troops);
   if (!liveBattle && view==='city') organizeNativeCity(scene);
   if (!liveBattle && view==='market') organizeNativeMarket(scene);
+  if (!liveBattle && view==='events') organizeNativeEvents(scene);
   if (!liveBattle && view==='pve') organizeNativeMountain(scene);
   if (!liveBattle && view==='heroes') installNativeSkillPreview(scene);
   for (const button of scene.querySelectorAll(

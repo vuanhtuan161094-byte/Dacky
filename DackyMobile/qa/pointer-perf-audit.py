@@ -290,6 +290,48 @@ try:
        snap(dp,'p02-matrix-active');result['p02MatrixActivated']={'id':review['matrix'],'expected':review['matrixExpected']}
       else:issue('P02/matrix','Activation action unavailable')
     if not all(k in result for k in ['p02Comparison','p02GearReplace','p02ArtifactEquipped','p02MatrixActivated']):issue('P02/consumers','Missing real consumer receipt')
+   # Reuse district's real resources/market/academy and the normal action pipeline.
+   if nav(dp,'tech'):
+    tech_tab=dp.get_by_role('tab',name='Các ngành khoa kỹ',exact=True)
+    if tech_tab.count():click(dp,tech_tab.first,'p08/research/tab')
+    click(dp,visible(dp,'[data-research-choice="tech-01"]'),'p08/research/select')
+    snap(dp,'p08-research-before')
+    research=visible(dp,'[data-action="research"][data-tech="tech-01"]')
+    if research and research.is_enabled() and click(dp,research,'p08/research/start'):
+     dp.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.research?.techId==='tech-01'",timeout=10000)
+     result['p08Research']=dp.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.research")
+     snap(dp,'p08-research-started')
+    else:issue('P08/research','Expected legal research action in district fixture')
+   if nav(dp,'market'):
+    trade_tab=dp.get_by_role('tab',name='Thị trường Triều Ca',exact=False)
+    if trade_tab.count():click(dp,trade_tab.first,'p08/trade/tab')
+    form=dp.locator('form[data-form="trade"]')
+    if form.is_visible():
+     form.locator('[name="from"]').select_option('food')
+     form.locator('[name="to"]').select_option('timber')
+     form.locator('[name="amount"]').fill('100')
+     snap(dp,'p08-trade-quote')
+     before=dp.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).stats.tradeCount||0")
+     submit=form.locator('button[type="submit"]')
+     if submit.is_enabled() and click(dp,submit,'p08/trade/settle'):
+      dp.wait_for_function("n=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).stats.tradeCount===n+1",arg=before,timeout=10000)
+      result['p08Trade']=dp.evaluate("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {tradeCount:s.stats.tradeCount,used:s.d08Runtime.trade?.used,version:s.version}}")
+      snap(dp,'p08-trade-settled')
+     else:issue('P08/trade','Expected legal 100-food quote in district fixture')
+    else:issue('P08/trade','Trade form not visible')
+   if nav(dp,'quests'):snap(dp,'p09-guide')
+   if nav(dp,'events'):
+    click(dp,visible(dp,'[data-event-tab="activities"]'),'p09/activities')
+    click(dp,visible(dp,'[data-event-choice="0"]'),'p09/spin-select')
+    spin=visible(dp,'[data-action="spinPrize"]')
+    before=dp.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.liveProduct.totalSpins||0")
+    if spin and spin.is_enabled() and click(dp,spin,'p09/spin'):
+     dp.wait_for_function("n=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.liveProduct.totalSpins===n+1",arg=before,timeout=10000)
+     result['p09Spin']=dp.evaluate("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {spins:s.gameplay.liveProduct.spins,total:s.gameplay.liveProduct.totalSpins,version:s.version}}")
+     snap(dp,'p09-spin-receipt')
+    else:issue('P09/spin','Expected unused free spin')
+    click(dp,visible(dp,'[data-event-choice="1"]'),'p09/travel-select')
+    snap(dp,'p09-travel')
    dc.close()
   data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
   ctx,page=fixture_context(browser,data)
@@ -405,7 +447,12 @@ try:
     result['p07ChallengeHits']=hits
     if not all(hits.values()):issue('P07/challenge','Challenge action clipped or covered')
     snap(page,'p07-challenge')
-   elif view=='events':tabset(page,'data-event-tab','event/tab')
+   elif view=='events':
+    for tab in ['activities','collection','offers','ranking','honors','war']:
+     if click(page,visible(page,'[data-event-tab='+json.dumps(tab)+']'),'event/tab/'+tab):
+      options=page.locator('.p09-event-list [data-event-choice]')
+      if not options.count():issue('P09/'+tab,'Missing real activity navigation')
+      snap(page,'p09-'+tab)
   for view in ['pve','tech','library','quests','market','settings']:
    if nav(page,view):select_native_tabs(page,view)
   soak(page)
@@ -414,7 +461,8 @@ try:
   ctx.close()
   battle=Path('qa/perf-evidence/manual-battle.json')
   if battle.exists():
-   bc,bp=fixture_context(browser,json.loads(battle.read_text()))
+   audio_fixture=json.loads(battle.read_text());audio_fixture['settings']['sound']=True
+   bc,bp=fixture_context(browser,audio_fixture)
    live=bp.locator('.manual-battle-panel')
    live.wait_for(timeout=30000);sample(bp,'combat/live',2500);snap(bp,'combat-live')
    for value in ['balanced','attack','defense']:
@@ -423,6 +471,7 @@ try:
    click(bp,visible(bp,'[data-action="battleSpeed"]'),'combat/speed',False)
    if click(bp,visible(bp,'.battle-issue'),'combat/issue'):
     motion(bp,'p06-live-command',6)
+    result['p06AudioCue']=bp.locator('.manual-battle-panel .p5-premium-field').get_attribute('data-p06-audio-cue',timeout=3000)
     sample(bp,'combat/after-command',1500);snap(bp,'combat-after-command')
    loc=visible(bp,'.battle-auto[data-action="battleAuto"]')
    if loc:click(bp,loc,'combat/auto');bp.wait_for_timeout(500);sample(bp,'combat/replay',1800)
