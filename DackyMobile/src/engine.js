@@ -148,19 +148,22 @@ export function newPlayerGuide(s){
  if(s.levels.citadel<3){const g=building('citadel');return {...g,title:'Chương II · Củng cố Tử Vi Thành',description:'Dùng tài nguyên viện trợ để nâng thành cấp 3. '+g.description};}
  // Continue the real D07 guide beyond the six starter objectives. No change
  // to quest eligibility, rewards, unlock conditions or automatic settlement.
- let active=1;const open=[];
+ const open=[];
  for(let i=1;i<D07_CHAPTERS.length;i++){
   if(!d07ChapterOpen(s,i))break;
   const chapter=D07_CHAPTERS[i],rows=chapter.tasks.map(t=>({t,q:d07TaskQuote(s,t)}));
-  open.push({i,chapter,rows});active=i;
+  open.push({i,chapter,rows});
   if(rows.some(({t,q})=>t.required&&!q.done))break;
  }
  const current=open.at(-1);
  const chapterInfo=entry=>({complete:true,chapterLabel:'Chương '+(entry.i+1)+' · '+entry.chapter.title,chapterProgress:entry.rows.filter(({q})=>q.done).length,chapterTotal:entry.rows.length});
  const full=t=>Object.entries(t.reward.resources||{}).some(([k,v])=>(s.resources[k]||0)+v>storageCapacity(s,k));
  for(const entry of open){
-  const ready=entry.rows.find(({t,q})=>t.required&&q.done&&!q.claimed&&!full(t));
-  if(ready)return make('Nhận thưởng · '+ready.t.title,'Mục tiêu chính tuyến đã đạt. Nhận thưởng trước khi tiếp tục.','claimD07Task',{questId:ready.t.id},{...chapterInfo(entry),reward:ready.t.reward.resources,label:'Nhận thưởng'});
+  // An already earned optional reward can fund the next mandatory objective.
+  // Never require completion of an optional task or alter reward amounts.
+  const claimable=({t,q})=>q.done&&!q.claimed&&!full(t);
+  const ready=entry.rows.find(row=>row.t.required&&claimable(row))||entry.rows.find(claimable);
+  if(ready)return make('Nhận thưởng · '+ready.t.title,ready.t.required?'Mục tiêu chính tuyến đã đạt. Nhận thưởng trước khi tiếp tục.':'Mục tiêu tùy chọn đã đạt. Nhận tài nguyên đã kiếm được trước khi tiếp tục.','claimD07Task',{questId:ready.t.id},{...chapterInfo(entry),reward:ready.t.reward.resources,label:'Nhận thưởng'});
  }
  if(current){
   const row=current.rows.find(({t,q})=>t.required&&!q.done),info=chapterInfo(current);
