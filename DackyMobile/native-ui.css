@@ -1698,3 +1698,22 @@ body.native-ui .p01p02-action-fx i{
 body.native-ui .p01p02-action-cue{animation-duration:2s}
 body.effects-off .p01p02-action-fx,body.reduce-motion .p01p02-action-fx{display:none!important}
 @media(prefers-reduced-motion:reduce){body.native-ui .p01p02-action-fx{display:none!important}}
+
+/* CI56 owner visual review: real comparison contrast and fifth potential row.
+   Scope to existing native UI; no gameplay, asset, or Save changes. */
+body.native-ui .native-comparison .native-comparison-card{
+ background:#192b3b;border-color:#a99469;color:#e6eef3;
+}
+body.native-ui .native-comparison .native-comparison-card :is(p,small,span){color:#d6e4ec}
+body.native-ui .native-comparison .native-comparison-card :is(b,strong){color:#f5d899}
+@media(min-width:1200px) and (min-height:680px){
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel[data-p02-growth-panel="potential"] .p02-potential-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));flex:none;align-content:start;
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel[data-p02-growth-panel="potential"] .p02-potential-stat{
+  grid-template-columns:minmax(0,1fr) 30px 32px;min-width:0;gap:2px;
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-panel[data-p02-growth-panel="potential"] .p02-potential-stat>b{
+  min-width:0;overflow-wrap:anywhere;
+ }
+}
