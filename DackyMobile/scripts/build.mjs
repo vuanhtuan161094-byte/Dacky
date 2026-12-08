@@ -150,16 +150,20 @@ html = html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>\n
 const sourceBytes=Buffer.from(bundle,'utf8'),packed=gzipSync(sourceBytes,{level:9});
 if(!gunzipSync(packed).equals(sourceBytes))throw Error('Offline bundle round-trip mismatch');
 const chunks=[];for(let i=0;i<packed.length;i+=192*1024)chunks.push(packed.subarray(i,i+192*1024).toString('base64'));
-const boot=`<script>globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};</script>
+const boot=`<script>performance.mark('dacky:assets-start');globalThis.__DACKY_EMBEDDED_ASSETS__=${embeddedSourceAssetMap};performance.mark('dacky:assets-ready');</script>
 <script>
 (async()=>{
  const root=document.documentElement;root.dataset.offlineBoot='loading';
  try{
   const chunks=${JSON.stringify(chunks)};
-  const compressed=new Blob(chunks.map(encoded=>Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))));
+  performance.mark('dacky:decode-start');
+  const decode=encoded=>{if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(encoded);const raw=atob(encoded),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;};
+  const compressed=new Blob(chunks.map(decode));
+  performance.mark('dacky:base64-ready');
   const decoded=await new Response(compressed.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  performance.mark('dacky:inflate-ready');
   const script=document.createElement('script');script.textContent=decoded;
-  document.body.appendChild(script);script.remove();root.dataset.offlineBoot='loaded';
+  document.body.appendChild(script);script.remove();performance.mark('dacky:bundle-executed');root.dataset.offlineBoot='loaded';
  }catch(error){
   root.dataset.offlineBoot='failed';
   const scene=document.getElementById('scene');if(scene)scene.textContent='Không thể mở dữ liệu offline. Vui lòng sử dụng Chrome hoặc Edge phiên bản mới.';

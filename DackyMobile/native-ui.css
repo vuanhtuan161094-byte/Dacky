@@ -1629,3 +1629,72 @@ body.native-ui .p02-hero-screen .p02-recruit-art-label{font-style:normal}
  body.native-ui.p4-paper-mode .p02-hero-screen .p02-potential-stat>b{font-size:11px;line-height:1.15}
  body.native-ui.p4-paper-mode .p02-hero-screen .hero-title-grid article{gap:3px;padding:5px}
 }
+
+
+/* CI54 F01/F02: normal command panel is a dedicated side rail, not
+   a floating obstacle. Expanded inspectors keep their existing modal area.
+   All plot IDs, world anchors, engine state and assets are preserved. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) .p01-living-city .art07-body:has(>.art07-commands:not(.art07-expanded))>.art07-map{
+  left:clamp(260px,21vw,282px);right:0;
+ }
+ body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) .p01-living-city .art07-commands:not(.art07-expanded){
+  left:6px;right:auto;top:6px;bottom:6px;width:calc(clamp(260px,21vw,282px) - 12px);
+  max-width:none;max-height:none;overflow:auto;align-content:start;
+  background:linear-gradient(160deg,#24403c,#142a2c);
+ }
+ body.native-ui .p01-living-city .art07-map>.art01-camera{bottom:43px}
+ body.native-ui .p01-living-city.art06-outer .art07-map>.art01-camera{bottom:72px}
+ body.native-ui .p01-living-city .art01-camera-tools{bottom:7px}
+ body.native-ui .p01-living-city.art06-outer .art06-production{top:auto;bottom:5px;right:8px}
+ body.native-ui.hud-focus .p01-living-city .art07-map>.art01-camera{bottom:0}
+ body.native-ui .p01-living-city.art09-city .city-extra-plot[data-building-state="foundation"]{
+  top:calc(var(--by) - 12px);width:28px;height:28px;min-width:28px;min-height:28px;
+  transform:translate(-50%,-50%);z-index:900;border-radius:50%;
+ }
+ body.native-ui .p01-living-city.art09-city[data-p01-zone="inner"][data-inner-page="2"] .city-extra-plot[data-building-state="foundation"]{
+  top:calc(var(--by) - var(--lot-h)/2);
+ }
+ body.native-ui .p01-living-city.art09-city .city-extra-plot[data-building-state="foundation"]::before,
+ body.native-ui .p01-living-city.art09-city .city-extra-plot[data-building-state="foundation"]::after{display:none!important}
+ body.native-ui .p01-living-city.art09-city .city-extra-plot[data-building-state="foundation"] .city-building-level{
+  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:24px;height:24px;min-width:24px;line-height:22px;pointer-events:none;
+ }
+ body.native-ui .p01-living-city.art09-city .city-extra-plot[data-building-state="foundation"] .city-building-info{display:none}
+ body.native-ui .p01-living-city.art09-city .city-extra-plot[data-building-state="foundation"]:is(:hover,:focus-visible,[aria-pressed="true"]){outline:2px solid #d9bf83;outline-offset:1px;background:#233e35bb}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier>.hero-card-info{min-height:0;overflow:hidden;gap:4px;padding:7px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier [data-live-hero-panel]:not([hidden]){
+  flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding-bottom:5px;
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier [data-live-hero-panel="stats"]>.native-stat-dossier{flex:none;padding:5px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .native-final-stats .native-fact{padding:3px 5px;gap:3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .native-final-stats{gap:3px;margin:3px 0}
+ body.native-ui.p4-paper-mode .p02-hero-screen .native-vitality-grid{margin:3px 0}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-stat-exp{flex:none;margin:3px 0;padding:4px 6px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-stat-summary{flex:none;margin:0;padding:3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-gear-summary{flex:none}
+ body.native-ui.p4-paper-mode .p02-hero-screen .native-set-ledger{flex:none}
+ body.native-ui.p4-paper-mode .p02-hero-screen .gear-upgrade-list{flex:none;overflow:visible}
+}
+/* Lightweight feedback for verified state changes: no generated assets and
+   no recurring animation. Gold for construction; jade for completion/growth. */
+body.native-ui .p01p02-action-fx{
+ position:absolute;z-index:17;left:50%;top:57%;width:min(82%,150px);aspect-ratio:1;
+ color:#eac575;transform:translate(-50%,-50%);pointer-events:none;
+}
+body.native-ui .p01p02-action-fx[data-tone="jade"]{color:#a9efd0}
+body.native-ui .p01p02-action-fx::before,body.native-ui .p01p02-action-fx::after{
+ content:"";position:absolute;inset:12%;border:2px solid currentColor;border-radius:50%;
+ opacity:0;animation:p01p02-ring 1.8s ease-out both;
+}
+body.native-ui .p01p02-action-fx::after{inset:23%;animation-delay:.18s}
+body.native-ui .p01p02-action-fx i{
+ position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:1px;background:currentColor;opacity:0;
+ transform:rotate(var(--spark-angle)) translateX(12px) rotate(45deg);animation:p01p02-spark 1.7s ease-out both;
+}
+@keyframes p01p02-ring{0%{transform:scale(.4);opacity:0}18%{opacity:.82}100%{transform:scale(1.55);opacity:0}}
+@keyframes p01p02-spark{0%{opacity:0}16%{opacity:1}100%{opacity:0;transform:rotate(var(--spark-angle)) translateX(72px) rotate(135deg) scale(.4)}}
+body.native-ui .p01p02-action-cue{animation-duration:2s}
+body.effects-off .p01p02-action-fx,body.reduce-motion .p01p02-action-fx{display:none!important}
+@media(prefers-reduced-motion:reduce){body.native-ui .p01p02-action-fx{display:none!important}}

@@ -21,12 +21,14 @@ def snap(page,name):
  try:page.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
  except Exception as ex:issue(name,'Screenshot: '+str(ex),'test')
 def motion(page,name,frames=5):
- # Real browser pixels only; this is not an image-generation animation.
- imgs=[]
- for _ in range(frames):
+ # Actual browser pixels and measured capture intervals, not synthetic animation.
+ imgs=[];times=[]
+ for _ in range(max(6,frames)):
+  times.append(time.perf_counter())
   imgs.append(Image.open(io.BytesIO(page.screenshot(timeout=20000,animations='allow'))).convert('RGB'))
-  page.wait_for_timeout(120)
- imgs[0].save(OUT/(name+'.gif'),save_all=True,append_images=imgs[1:],duration=160,loop=0,optimize=True)
+  page.wait_for_timeout(65)
+ durations=[max(60,min(800,round((b-a)*1000))) for a,b in zip(times,times[1:])]
+ imgs[0].save(OUT/(name+'.gif'),save_all=True,append_images=imgs[1:],duration=durations+[durations[-1]],loop=0,optimize=True)
 def visible(page,selector):
  loc=page.locator(selector)
  for i in range(min(loc.count(),80)):
@@ -123,7 +125,7 @@ def fixture_context(browser,raw=None):
   click(page,page.locator('form[data-form="new-game"] button').first,'fresh/create')
   page.locator('.art01-guide').wait_for(timeout=60000)
  page.wait_for_timeout(400)
- result.setdefault('startup',[]).append({'fixture':'late-game' if raw else 'fresh','seconds':round(time.perf_counter()-start,2)})
+ result.setdefault('startup',[]).append({'fixture':'late-game' if raw else 'fresh','seconds':round(time.perf_counter()-start,2),'marks':page.evaluate("()=>Object.fromEntries(performance.getEntriesByType('mark').filter(e=>e.name.startsWith('dacky:')).map(e=>[e.name,Math.round(e.startTime)]))")})
  return ctx,page
 def city(page):
  tabset(page,'data-zone','city/zone')
@@ -139,6 +141,10 @@ def city(page):
    if zone!='outer':
     if inner_ids.intersection(ids):issue('city/p01/'+zone,'Inner districts duplicate plot identity')
     inner_ids.update(ids)
+   plot_buttons=page.locator('.p01-living-city .city-extra-plot')
+   hits=[point(plot_buttons.nth(i),False) for i in range(plot_buttons.count())]
+   result.setdefault('p01PlotHits',{})[zone]={'total':len(hits),'center':sum(bool(h['center']['ok']) for h in hits),'usable':sum(bool(h['usable']) for h in hits)}
+   if not all(h['usable'] for h in hits):issue('P01/plot/'+zone,'Plot with no usable pointer target')
    snap(page,'p01-'+zone)
  if len(inner_ids)!=56:issue('city/p01','Expected 56 distinct inner plots')
  result['p01InnerDistinct']=len(inner_ids)
@@ -235,6 +241,39 @@ try:
       saved=dp.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))""")
       result['p01DistrictUpgrade']={'plot':'i10','level':saved['cityPlots']['i10']['level'],'save':saved['version']}
       if saved['cityPlots']['i10']['level']!=2 or saved['version']!=4:issue('P01/district','Upgrade or Save reload not retained')
+   # Reuse the completed district context for the three observed P02 consumer gaps.
+   review_path=OUT/'hero-review-items.json'
+   if review_path.exists():
+    review=json.loads(review_path.read_text());hero=review['heroId']
+    if nav(dp,'heroes'):
+     click(dp,visible(dp,'[data-live-hero-tab="gear"]'),'hero/review/gear')
+     snap(dp,'p02-gear-equipped')
+     if click(dp,visible(dp,'.p02-gear-cell[data-hero-gear-slot="weapon"]'),'hero/review/compare-slot'):
+      if click(dp,visible(dp,'[data-bag-item='+json.dumps(review['candidate'])+']'),'hero/review/compare-item'):
+       comp=visible(dp,'.native-comparison')
+       if comp and comp.locator('.native-comparison-card').count()==2:
+        comp.scroll_into_view_if_needed(timeout=5000);snap(dp,'p02-gear-comparison')
+        result['p02Comparison']={'current':review['current'],'candidate':review['candidate'],'cards':2}
+       else:issue('P02/compare','Missing two real comparison cards')
+       equip=visible(dp,'[data-action="equip"][data-item='+json.dumps(review['candidate'])+']')
+       if click(dp,equip,'hero/review/replace-gear'):
+        dp.wait_for_function("""r=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===r.heroId).equipment.weapon===r.candidate""",arg=review,timeout=10000)
+        result['p02GearReplace']=review['candidate']
+       else:issue('P02/compare','Replacement action unavailable')
+     if nav(dp,'heroes') and click(dp,visible(dp,'[data-live-hero-tab="artifacts"]'),'hero/review/artifact-tab'):
+      if click(dp,visible(dp,'.artifact-slot-empty[data-artifact-slot='+json.dumps(review['slot'])+']'),'hero/review/artifact-slot'):
+       if click(dp,visible(dp,'[data-bag-item='+json.dumps(review['artifact'])+']'),'hero/review/artifact-item'):
+        if click(dp,visible(dp,'[data-action="equip"][data-item='+json.dumps(review['artifact'])+']'),'hero/review/equip-artifact'):
+         dp.wait_for_function("""r=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===r.heroId).equipment[r.slot]===r.artifact""",arg=review,timeout=10000)
+         result['p02ArtifactEquipped']={'id':review['artifact'],'slot':review['slot']}
+         if nav(dp,'heroes') and click(dp,visible(dp,'[data-live-hero-tab="artifacts"]'),'hero/review/artifact-equipped'):snap(dp,'p02-artifact-equipped')
+        else:issue('P02/artifact','Equip action unavailable')
+     if nav(dp,'heroes') and click(dp,visible(dp,'[data-live-hero-tab="matrix"]'),'hero/review/matrix'):
+      if click(dp,visible(dp,'[data-action="useMatrix"][data-item='+json.dumps(review['matrix'])+']'),'hero/review/activate-matrix'):
+       dp.wait_for_function("""r=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')),h=s.heroes.find(h=>h.id===r.heroId);return h.activeMatrix===r.matrix&&h.matrices.includes(r.matrix)&&!s.items.includes(r.matrix)}""",arg=review,timeout=10000)
+       snap(dp,'p02-matrix-active');result['p02MatrixActivated']={'id':review['matrix'],'expected':review['matrixExpected']}
+      else:issue('P02/matrix','Activation action unavailable')
+    if not all(k in result for k in ['p02Comparison','p02GearReplace','p02ArtifactEquipped','p02MatrixActivated']):issue('P02/consumers','Missing real consumer receipt')
    dc.close()
   data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
   ctx,page=fixture_context(browser,data)
@@ -291,6 +330,7 @@ try:
     if click(page,visible(page,'[data-open-hero-support]'),'hero/p02/recruit'):
      cards=page.locator('.p02-recruit-card')
      result['p02RecruitCards']=cards.count()
+    result['p02RecruitDistinctPortraits']=cards.locator('.hero-recruit-art').evaluate_all("els=>new Set(els.map(e=>e.currentSrc||e.getAttribute('src'))).size")
      if not cards.count() or cards.locator('.p02-recruit-art-label').count()!=cards.count():issue('P02/recruit','Missing recruitment cards or art provenance')
      snap(page,'p02-recruit')
      click(page,visible(page,'.hero-support-drawer > summary'),'hero/p02/recruit-back')

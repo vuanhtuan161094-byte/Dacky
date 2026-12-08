@@ -133,7 +133,11 @@ function p01p02Cue(target,text,tone='gold'){
   if(!target||!target.isConnected)return;
   target.querySelector(':scope > .p01p02-action-cue')?.remove();
   const cue=document.createElement('span');cue.className='p01p02-action-cue';cue.dataset.tone=tone;cue.textContent=text;cue.setAttribute('aria-hidden','true');
-  target.append(cue);setTimeout(()=>cue.remove(),1600);
+  // One transient ring and six CSS sparks. No canvas, filter loop, or timer per particle.
+  const fx=document.createElement('span');fx.className='p01p02-action-fx';fx.dataset.tone=tone;fx.setAttribute('aria-hidden','true');
+  for(let i=0;i<6;i++){const spark=document.createElement('i');spark.style.setProperty('--spark-angle',(i*60)+'deg');fx.append(spark);}
+  target.querySelector(':scope > .p01p02-action-fx')?.remove();
+  target.append(fx,cue);setTimeout(()=>{cue.remove();fx.remove();},2100);
 }
 function p01PlotCue(plotId,buildingId,text,tone){
   if(activeView!=='city')return;
@@ -193,11 +197,14 @@ function startGame(name) {
 }
 
 async function initialize() {
+  performance.mark('dacky:init-start');
   initNativePreview();
   document.body.classList.add('startup-mode');
   try { game = await loadGame(); } catch (error) { showToast(`Không đọc được save: ${error.message}`, 'warning'); }
+  performance.mark('dacky:save-loaded');
   if (game) {
     const result = advance(game, Date.now());
+    performance.mark('dacky:save-advanced');
     game = result.state;
     activeView = location.hash.slice(1);
     if (!validViews.has(activeView)) activeView = 'city';
@@ -209,6 +216,7 @@ async function initialize() {
     }
     renderCurrent();
   } else renderStartup();
+  performance.mark('dacky:first-view-rendered');
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
       reg.update().catch(()=>{});
