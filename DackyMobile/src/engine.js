@@ -1055,6 +1055,16 @@ function credit(state, rewards) {
   }
 }
 
+// Explicit reward claims must be all-or-nothing. Production and return cargo still use credit().
+function creditReward(state,rewards){
+ for(const [key,amount] of Object.entries(rewards)){
+  if(!RESOURCE_KEYS.includes(key)||!(Number(amount)>0))continue;
+  const value=Number(amount),room=storageCapacity(state,key)-state.resources[key];
+  if(value>room)throw Error('Kho chưa đủ chỗ nhận '+(RESOURCE_INFO[key]?.name||key)+' ('+formatNumber(Math.ceil(value-room))+' thiếu). Chưa tiêu hao chi phí hoặc lượt nhận.');
+ }
+ credit(state,rewards);
+}
+
 function note(state, message) {
   state.notifications.unshift(message);
   state.notifications = state.notifications.slice(0, 12);
@@ -1687,10 +1697,10 @@ function doG03Action(base,a,now){
 function doActionCore(state, action, now, prepared=false) {
   let s = prepared?state:advance(state, now).state;
   const finish=()=>prepared?s:migrateSave(s,now);
-  if(R4_ACTIONS.includes(action.type)){r4Action(s,action,now,{troops:TROOPS,credit:r=>credit(s,r),debit:r=>debit(s,r)});trackAction(s,action);return finish();}
+  if(R4_ACTIONS.includes(action.type)){r4Action(s,action,now,{troops:TROOPS,credit:r=>creditReward(s,r),debit:r=>debit(s,r)});trackAction(s,action);return finish();}
   if(PRODUCT_ACTIONS.includes(action.type)){
     productAction(s,action,now,{items:ITEMS,debit:cost=>debit(s,cost),grant:reward=>{
-      const {token,treasure,...resources}=reward;credit(s,resources);
+      const {token,treasure,...resources}=reward;creditReward(s,resources);
       if(token)s.gameplay.liveProduct.tokens+=token;
       if(treasure){const pool=ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourceId);if(!pool.length||s.items.length>=500)throw Error('Túi đồ đầy hoặc chưa có bảo vật');s.items.push(pool[(Math.floor(now/86400000)+s.gameplay.liveProduct.totalSpins)%pool.length].id);}
     },grantChoice:(kind,id)=>{
@@ -1751,7 +1761,8 @@ function doActionCore(state, action, now, prepared=false) {
         }
         for(const row of rewards||[]){if(row.itemId){if(!ITEMS.some(i=>i.id===row.itemId)||!Number.isSafeInteger(row.count)||row.count<1)throw Error('Phần thưởng không hợp lệ');for(let n=0;n<row.count;n++)grants.push(row.itemId);}}
         if(s.items.length+grants.length>500)throw Error('Túi đồ đã đầy');
-        debit(s,def.cost||{});for(const row of rewards||[])if(row.resource)credit(s,{[row.resource]:row.count});
+        const resourceRewards={};for(const row of rewards||[])if(row.resource)resourceRewards[row.resource]=(resourceRewards[row.resource]||0)+row.count;
+        debit(s,def.cost||{});creditReward(s,resourceRewards);
         s.items.push(...grants);
         if(def.streak){const ev=normalizeLiveEvents(s),day=Math.floor(now/86400000),old=ev.progress[def.id]||{},streak=old.lastDay===day-1?(old.streak||0)%8+1:1;ev.progress[def.id]={lastDay:day,streak};if(streak===7||streak===8){if(s.gameplay.liveProduct.choice)throw Error('Hãy mở rương lựa chọn hiện có trước');s.gameplay.liveProduct.choice=streak===7?'hero':'treasure';}}
       });note(s,'Đã tham gia '+def.name);break;
