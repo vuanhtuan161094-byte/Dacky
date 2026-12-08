@@ -5,6 +5,8 @@ import {g03Ledger,g03Orders,g03Busy,g03Station} from '../src/g03-ledger.js';
 import {g03Consume,g03Cell} from '../src/g03-armies.js';
 import {g02Conservation,g02Owner} from '../src/g02-factions.js';
 import {revokeCity} from '../src/d06-city-services.js';
+import {territorySite} from '../src/territory-r5.js';
+import {D07_CHAPTERS,d07TaskQuote} from '../src/d07-runtime.js';
 import {WORLD_NODES,HEROES,TROOPS} from '../src/catalog.js';
 const t=Date.UTC(2026,11,7),H=3600000,DAY=24*H,unit=TROOPS.find(x=>x.mobileSourceId==='1000').id,sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 const fields=WORLD_NODES.filter(n=>n.chapter===1&&n.kind!=='Danh thành'&&!n.isBoss&&n.enemy?.formation?.length);
@@ -53,3 +55,26 @@ const prior=lost.queues.march;lost=advance(lost,Math.floor((prior.startAt+prior.
 const cell=g03Cell(lost.queues.march,lost.lastTickAt),locked=lost.cities.find(c=>c.id===empty.id).army[unit],capital=lost.army[unit];
 assert.equal(revokeCity(lost,empty.id,lost.lastTickAt),true);lost.world.territory[empty.id].owned=false;lost.world.territory[empty.id].ownerVersion++;
 lost=advance(lost,lost.lastTickAt).state;assert.equal(lost.queues.march.phase,'RETURNING');assert.equal(lost.queues.march.returnCityId,'capital');assert.deepEqual(lost.queues.march.route.cells[0],[cell.col,cell.row]);lost=reload(lost);lost=advance(lost,lost.queues.march.finishAt).state;assert.equal(lost.army[unit],capital+100);assert.equal(lost.cities.find(c=>c.id===empty.id).army[unit],locked);assert.equal(g03Station(lost,h),'capital');assert.equal(g03Orders(lost).length,0);console.log('G03_LOST_ORIGIN '+JSON.stringify({fixture:'native revokeCity ownership transition; not fake battle victory',origin:empty.id,cell,locked,returned:100,dest:'capital'}));
+
+// D06 freeze-on-active-march lock: two generated targets across one 6h refresh.
+// Reuse the existing isolated G03 fixture; never use it as an earned campaign.
+let refreshSave=make('G03 active land refresh fixture');
+const refresh=refreshSave.world.territoryRefreshAt,landIds=['land-59-280','land-71-280'];
+refreshSave=advance(refreshSave,refresh-60000).state;
+const landInfo=(state,id)=>{const site=territorySite(id,state);return {terrain:site.mapTerrain,level:site.level,guards:site.enemy.formation[0].count};};
+const original=landIds.map(id=>landInfo(refreshSave,id));assert.ok(original.every(x=>x.level===15));
+refreshSave=doAction(refreshSave,{type:'territoryScout',nodeId:landIds[0]},refreshSave.lastTickAt);
+for(const [i,id] of landIds.entries())refreshSave=doAction(refreshSave,{type:'march',nodeId:id,territoryOrder:'raid',commanderIds:[HEROES[i].id],troops:{[unit]:1000},combatMode:'auto'},refreshSave.lastTickAt);
+assert.equal(g03Orders(refreshSave).length,2);assert.ok(g03Orders(refreshSave).every(q=>q.finishAt>refresh+1000));
+const landBattles=g03Orders(refreshSave).map(q=>q.battleId);
+refreshSave=reload(advance(refreshSave,refresh+1000).state);
+assert.deepEqual(landIds.map(id=>landInfo(refreshSave,id)),original);
+for(let i=0;i<12;i++){const moving=g03Orders(refreshSave).filter(q=>landIds.includes(q.nodeId)&&q.phase==='MOVING');if(!moving.length)break;refreshSave=advance(refreshSave,Math.ceil(Math.min(...moving.map(q=>q.finishAt)))+10).state;}
+const landReports=landBattles.map(id=>refreshSave.reports.find(r=>r.combatBattleId===id));
+assert.ok(landReports.every((r,i)=>r?.victory&&r.enemyFormation[0].count===original[i].guards));
+const landEvents=refreshSave.d08Runtime.events.filter(x=>x.event==='landRaidWon'&&landIds.includes(x.target));
+assert.equal(landEvents.length,2);assert.ok(landEvents.every(x=>x.level===15));
+const landTask=D07_CHAPTERS[6].tasks.find(t=>t.objectives.some(o=>o.event==='landRaidWon'&&o.minTargetLevel===15));
+assert.ok(d07TaskQuote(refreshSave,landTask).done);assert.equal(refreshSave.version,4);
+const refreshProof={status:'PASS',head:process.env.GITHUB_SHA||'local',fixture:'Existing G03 isolated dispatch fixture; not earned campaign',refresh,targets:landIds,original,events:landEvents,save:refreshSave.version};
+await writeFile('qa/g03-evidence/active-land-refresh.json',JSON.stringify(refreshProof,null,2));console.log('G03_ACTIVE_LAND_REFRESH '+JSON.stringify(refreshProof));

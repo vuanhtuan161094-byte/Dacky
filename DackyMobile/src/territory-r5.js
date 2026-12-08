@@ -101,11 +101,11 @@ export function normalizeTerritory(s,now,fresh=false){
  const rawNext=Number(s.world.territoryRefreshAt),next=Number.isFinite(rawNext)&&rawNext>0?Math.min(rawNext,now+TERRITORY_REFRESH_MS):now+TERRITORY_REFRESH_MS;
  const elapsed=now>=next?1+Math.floor((now-next)/TERRITORY_REFRESH_MS):0;
  const reach=landReach(s,TERRITORY_HOME,territorySite),result={},active=new Set(g03Orders(s).filter(q=>q.territoryOrder||q.phase==='OCCUPYING').map(q=>q.nodeId));
- const records={...s.world.territory};for(const id of s.world.captures||[])if(territorySite(id,s)?.kind==='Danh thành')records[id]??={owned:true};if(active&&!records[active])records[active]={};
+ const records={...s.world.territory};for(const id of s.world.captures||[])if(territorySite(id,s)?.kind==='Danh thành')records[id]??={owned:true};for(const id of active)records[id]??={};
  for(const [id,r] of Object.entries(records)){
   const site=territorySite(id,s);if(!site||site.capital||site.landmarkReserved||site.specialMountain||site.isBoss||!r||typeof r!=='object')continue;
   const owned=g02Owner(s,id)!==null?g02Owner(s,id)==='self':!!r.owned||!!s.world.captures?.includes(id);
-  if(elapsed&&site.territoryGenerated&&!owned&&id!==active){const view=territoryView(s,site,now,reach);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
+  if(elapsed&&site.territoryGenerated&&!owned&&!active.has(id)){const view=territoryView(s,site,now,reach);if(r.stock==null||view.stock>=view.stockMax&&now>=view.raidReadyAt)continue;}
   const max=territoryView(s,site,now,reach).stockMax;
   const garrison=owned?Object.fromEntries(Object.entries(r.garrison||{}).filter(([k,v])=>TROOPS.some(t=>t.id===k)&&positive(v)>0).map(([k,v])=>[k,positive(v)])):{};
   result[id]={owned,scouted:!!r.scouted,...(r.occupation&&active.has(id)?{occupation:r.occupation}:{}),...(r.ownerVersion?{ownerVersion:positive(r.ownerVersion,Number.MAX_SAFE_INTEGER)}:{}),...(r.withdrawing?{withdrawing:true}:{}),supplyFood:Math.max(0,Number(r.supplyFood)||0),shortageHours:Math.min(12,Math.max(0,Number(r.shortageHours)||0)),...(r.stock!=null?{stock:positive(r.stock,max),raidAt:Math.min(now,positive(r.raidAt,Number.MAX_SAFE_INTEGER))}:{}),garrison,...(site.territoryGenerated&&(owned||active.has(id)||r.terrain)?snapshot(site):{})};
