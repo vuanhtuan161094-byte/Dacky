@@ -145,6 +145,29 @@ const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},look
 html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
 html = html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>\n${css}\n</style>`);
+// CI57 measured: two catalog constants repeat the same two already embedded
+// map image URLs 96 times. Keep the exact string values, but reference the
+// asset table that is installed before the bundle executes. Restrict the
+// transformation to the two generated JSON-shaped constants and exact keys.
+const catalogImageRefs=[];
+for(const name of ['mobile-source/assets/map-ng/thanh/map008.webp','mobile-source/assets/map-ng/thanh/map00401.webp']){
+ const assetPath='./assets/'+name,url=imageUrls[name];
+ if(!url||sourceAssetUrls.get(assetPath)!==url||assetData[assetIndexes[assetPath]]!==url)throw Error('Catalog image reference mismatch: '+assetPath);
+ for(const key of ['localImage','value']){
+  const prefix=JSON.stringify(key)+':';
+  catalogImageRefs.push([prefix+JSON.stringify(url),prefix+'globalThis.__DACKY_EMBEDDED_ASSETS__['+JSON.stringify(assetPath)+']']);
+ }
+}
+const catalogBundleBefore=Buffer.byteLength(bundle,'utf8');let catalogRefCount=0;
+bundle=bundle.replace(/^const (?:APPROVED_SOURCE_FACTS|MOBILE_SOURCE_DATABASE) = Object\.freeze\(.*\);$/gm,line=>{
+ let next=line;
+ for(const [literal,ref] of catalogImageRefs){const parts=next.split(literal);catalogRefCount+=parts.length-1;next=parts.join(ref);}
+ let restored=next;
+ for(const [literal,ref] of catalogImageRefs)restored=restored.split(ref).join(literal);
+ if(restored!==line)throw Error('Catalog image reference round-trip mismatch');
+ return next;
+});
+console.log('Offline catalog image references: '+catalogRefCount+'; decoded bundle '+catalogBundleBefore+' -> '+Buffer.byteLength(bundle,'utf8')+' bytes. Exact asset values preserved.');
 // Lossless compression of the very large generated JS/catalog bundle.
 // Assets and game data are unchanged. Chromium decodes locally; no fetch or CDN.
 const sourceBytes=Buffer.from(bundle,'utf8'),packed=gzipSync(sourceBytes,{level:9});
