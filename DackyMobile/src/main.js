@@ -436,6 +436,7 @@ document.body.addEventListener('click', async event => {
     case 'evolveArtifact': return perform('evolveArtifact',{heroId:button.dataset.hero,itemId:button.dataset.item,branch:button.dataset.branch});
     case 'removeGearGem': return perform('removeGearGem',{heroId:button.dataset.hero,itemId:button.dataset.item,gemId:button.dataset.gem});
     case 'socketGearGem': return perform('socketGearGem',{heroId:button.dataset.hero,itemId:button.dataset.item,gemId:document.querySelector('[data-gem-select="'+button.dataset.hero+':'+button.dataset.item+'"]')?.value||button.dataset.gem,replace:true,protectionItemId:document.querySelector('[data-gear-socket-protection="'+button.dataset.hero+':'+button.dataset.item+'"]')?.value||null});
+    case 'claimTowerReward': return perform(action);
     case 'claimG01Reward': return perform(action,{battleId:button.dataset.battleId});
     case 'sellItem': return perform('sellItem',{itemId:button.dataset.item});
     case 'research': return perform('research',{techId:button.dataset.tech});

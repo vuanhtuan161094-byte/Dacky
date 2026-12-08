@@ -18,7 +18,7 @@ import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
 import {mountMarchBonus} from './combat/gem-d04.js';
 import {socketQuote,removalQuote} from './d04-sockets.js';
-import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry} from './d08-content-runtime.js';
+import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry,towerRow} from './d08-content-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
@@ -1059,6 +1059,35 @@ function credit(state, rewards) {
 // Explicit reward claims must be all-or-nothing. Production and return cargo still use credit().
 export function questRewardShortage(state,task){return Object.fromEntries(Object.entries(task.reward.resources||{}).map(([k,v])=>[k,Math.ceil((state.resources[k]||0)+v-storageCapacity(state,k))]).filter(([,n])=>n>0));}
 function eligibleMountMarchBonus(hero){if(!hero?.equipment?.mount)return 0;const item=ITEMS.find(i=>i.id===hero.equipment.mount);return mountEligibilityReason(item,hero)?0:mountMarchBonus(hero,ITEMS,d04Gear);}
+// D03-10: preserve only new, earned tower reward overflow. Historic receipts remain immutable.
+function towerPendingRows(s){
+ const out=[],seen=new Set(),receipts=new Set(s.combatReceipts||[]);
+ for(const [id,r] of Object.entries(s.d08Runtime?.towerPending||{})){
+  if(!id.startsWith('duel:')||!receipts.has(id)||!Number.isInteger(r?.floor)||r.floor<1||r.floor>s.world.towerFloor||seen.has(r.floor))continue;
+  const row=towerRow(r.floor);if(!row)continue;
+  const resources={};for(const [k,cap] of [['gold',row[8]],['food',row[9]]]){const n=r.resources?.[k];if(Number.isFinite(n)&&n>0&&n<=cap)resources[k]=n;}
+  if(Object.keys(resources).length){seen.add(r.floor);out.push({id,floor:r.floor,resources});}
+ }
+ return out.sort((a,b)=>a.floor-b.floor);
+}
+export function towerPendingTotals(s){const totals={gold:0,food:0};for(const r of towerPendingRows(s))for(const [k,n] of Object.entries(r.resources))totals[k]+=n;return totals;}
+function settleTowerReward(s,before,row,battleId){
+ const report=s.reports[0];if(report?.combatBattleId!==battleId||!report.victory||s.world.towerFloor!==row[0])throw Error('Chiến báo tháp không khớp');
+ const expected={gold:row[8],food:row[9]},delivered={},pending={};
+ for(const [k,n] of Object.entries(expected)){const received=Math.min(n,Math.max(0,storageCapacity(s,k)-before[k]));s.resources[k]=before[k]+received;delivered[k]=received;if(n>received)pending[k]=n-received;}
+ report.loot=delivered;report.towerReward={expected,delivered,pending};
+ if(Object.keys(pending).length){const ledger=s.d08Runtime.towerPending;if(!ledger||typeof ledger!=='object'||Array.isArray(ledger))s.d08Runtime.towerPending={};s.d08Runtime.towerPending[battleId]={floor:row[0],resources:pending};note(s,'Thưởng tháp vượt sức chứa được bảo lưu.');}
+}
+function claimTowerReward(s){
+ const received={gold:0,food:0};
+ for(const r of towerPendingRows(s)){
+  for(const [k,n] of Object.entries(r.resources)){const amount=Math.min(n,Math.max(0,storageCapacity(s,k)-s.resources[k]));if(amount<=0)continue;s.resources[k]+=amount;received[k]+=amount;if(amount===n)delete r.resources[k];else r.resources[k]=n-amount;}
+  if(Object.keys(r.resources).length)s.d08Runtime.towerPending[r.id]={floor:r.floor,resources:r.resources};else delete s.d08Runtime.towerPending[r.id];
+ }
+ if(!received.gold&&!received.food)throw Error('Không có thưởng tháp chờ nhận hoặc kho chưa đủ chỗ');
+ note(s,'Nhận thưởng tháp bảo lưu · '+formatNumber(received.gold)+' vàng · '+formatNumber(received.food)+' lương');
+}
+
 function creditReward(state,rewards){
  for(const [key,amount] of Object.entries(rewards)){
   if(!RESOURCE_KEYS.includes(key)||!(Number(amount)>0))continue;
@@ -2104,6 +2133,7 @@ function doActionCore(state, action, now, prepared=false) {
       note(s,`Thỉnh ${item.name} tại thương hội · giá SIMULATED, dữ kiện pháp bảo Mobile giữ nguyên.`);
       break;
     }
+    case 'claimTowerReward': {claimTowerReward(s);break;}
     case 'claimG01Reward': {const rec=claimLocalPveLoot(s,action.battleId,now);note(s,'Đã nhận chiến lợi phẩm bảo lưu · '+rec.items.map(x=>x.name+' × '+x.qty).join(', '));break;}
     case 'sellItem': {const quote=quoteItemSale(s,action.itemId);if(!quote)throw Error('Vật phẩm đang trang bị hoặc còn dành cho nhiệm vụ chưa nhận nên không thể bán.');const index=s.items.indexOf(action.itemId);if(index<0)throw Error('Không còn vật phẩm để bán.');if(s.resources.gold+quote.gold>storageCapacity(s,'gold'))throw Error('Kho Vàng chưa đủ chỗ');if(ITEMS.find(i=>i.id===action.itemId)?.type==='pháp bảo')sellArtifactCopy(s,action.itemId,ITEMS);s.items.splice(index,1);credit(s,{gold:quote.gold});note(s,`Đã bán vật phẩm theo D04 · ${quote.gold} Vàng.`);break;}
     case 'exchangeItem': {
@@ -2458,7 +2488,7 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'duel': {
       const mode=action.mode==='buzhou'?'buzhou':action.mode==='mountain'?'mountain':'tower';
-      if(s.settings.combatV13){if(mode==='buzhou')throw new Error('Bất Chu Sơn cần điều quân tới cửa ải từ danh sách chiến trường.');if(s.queues.march)throw new Error('Thần tiên đang hành quân.');if(mode==='tower'){const entry=towerEntry(s,now);if(!entry.unlocked||!entry.remaining)throw Error('Phong Thần Tháp cần thành cấp 5, thần tiên cấp 20 và lượt ngày');if(!s.heroes.some(h=>h.assigned&&h.combatVitality!==0))throw Error('Không có thần tiên đủ điều kiện');s.d08Runtime.tower={day:entry.day,used:entry.used+1};}const battleId='duel:'+s.profile.createdAt+':'+(++s.combatSequence);const r=combat().runDuel(s,{battleId,mode,mountainId:action.mountainId,seed:(Number(now)^s.combatSequence)>>>0,now});s=r.state;break;}
+      if(s.settings.combatV13){if(mode==='buzhou')throw new Error('Bất Chu Sơn cần điều quân tới cửa ải từ danh sách chiến trường.');if(s.queues.march)throw new Error('Thần tiên đang hành quân.');if(mode==='tower'){const entry=towerEntry(s,now);if(!entry.unlocked||!entry.remaining)throw Error('Phong Thần Tháp cần thành cấp 5, thần tiên cấp 20 và lượt ngày');if(!s.heroes.some(h=>h.assigned&&h.combatVitality!==0))throw Error('Không có thần tiên đủ điều kiện');s.d08Runtime.tower={day:entry.day,used:entry.used+1};}const towerRewardRow=mode==='tower'?towerRow(s.world.towerFloor+1):null,beforeReward=towerRewardRow?{...s.resources}:null;const battleId='duel:'+s.profile.createdAt+':'+(++s.combatSequence);const r=combat().runDuel(s,{battleId,mode,mountainId:action.mountainId,seed:(Number(now)^s.combatSequence)>>>0,now});s=r.state;if(towerRewardRow&&r.battle.victory)settleTowerReward(s,beforeReward,towerRewardRow,battleId);break;}
       const mountain=mode==='mountain'?IMMORTAL_MOUNTAINS.find(x=>x.id===action.mountainId):null;
       if(mode==='mountain'&&!mountain)throw new Error('Không tìm thấy Tiên Sơn này.');
       const floor=mode==='tower'?s.world.towerFloor+1:mode==='buzhou'?s.world.buzhouFloor+1:mountain.rank;
