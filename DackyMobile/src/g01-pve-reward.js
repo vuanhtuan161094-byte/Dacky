@@ -4,7 +4,7 @@ import {ITEMS,HEROES} from './catalog.js';
 import {d04Gear} from './d04-runtime.js';
 import {d08Item} from './d08-content-runtime.js';
 import {PVE_TROOPS} from './pve-campaign.js';
-import {equipmentSlot} from './gameplay-p15.js';
+import {equipmentSlot,mountEligibilityReason} from './gameplay-p15.js';
 const bySource=new Map(ITEMS.filter(i=>i.mobileSourceId!=null).map(i=>[String(i.mobileSourceId),i]));
 const byId=new Map(ITEMS.map(i=>[i.id,i]));
 const gearIds=new Set(P.gearIds),artifactIds=new Set(P.artifactIds),matIds=new Set(P.materialIds);
@@ -49,7 +49,7 @@ export function g01RewardContext(s,node,commanderIds,allocation=null){
  const party=(commanderIds||[]).map((id,i)=>{
   const h=s.heroes.find(x=>x.id===id),def=HEROES.find(x=>x.id===id);
   if(!h||!def||h.combatVitality===0||allocation&&!(allocation[i]||[]).some(t=>Number(t.count)>0))return null;
-  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null};
+  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
  }).filter(Boolean);
  return {version:P.version,nodeId:node.id,kind,difficulty,population,party};
 }
@@ -64,7 +64,7 @@ export function g01LootPreview(s,node,commanderIds,now=s.lastTickAt){
 }
 function rng(key){let x=2166136261;for(const c of key){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0;}x=x||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
 function weighted(weights,random){let n=random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<weights.length;i++){n-=weights[i];if(n<0)return i;}return weights.length-1;}
-const eligible=(i,party,lv)=>party.some(h=>h.level>=lv&&(!i.mobileOccupation||i.mobileOccupation==='Mọi nghề'||h.occupation===i.mobileOccupation));
+const eligible=(i,party,lv)=>party.some(h=>h.level>=lv&&(!i.mobileOccupation||i.mobileOccupation==='Mọi nghề'||h.occupation===i.mobileOccupation)&&!mountEligibilityReason(i,h));
 function owned(s,r){const set=new Set([...s.items,...(s.d08Runtime?.itemEscrow||[]),...s.heroes.flatMap(h=>Object.values(h.equipment||{}))]);for(const rec of Object.values(r.receipts))if(rec?.status==='PENDING')for(const x of rec.items||[])set.add(x.itemId);return set;}
 function itemRow(id,qty=1){const i=bySource.get(String(id));if(!i)throw Error('G01 thiếu định nghĩa Mobile '+id);return {sourceId:String(id),itemId:i.id,name:i.name,qty,bound:gearIds.has(String(id)),quality:gearIds.has(String(id))?d04Gear(id)?.sourceQuality:i.mobileQuality||null,level:gearIds.has(String(id))?d04Gear(id)?.sourceLevel:i.mobileRequiredLevel||null};}
 function gearPool(ctx,L,has){const hi=Math.min(L,P.gearCap),lo=Math.max(1,hi-P.window);return P.gearIds.map(id=>({id,g:d04Gear(id),i:bySource.get(id)})).filter(({g,i,id})=>g&&i&&g.sourceLevel>=lo&&g.sourceLevel<=hi&&Number(i.mobileRequiredLevel||1)===g.sourceLevel&&equipmentSlot(i)&&!d08Item(id)?.hold&&!has.has(i.id)&&eligible(i,ctx.party,g.sourceLevel));}

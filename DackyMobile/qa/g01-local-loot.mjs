@@ -7,7 +7,7 @@ import {d04Gear} from '../src/d04-runtime.js';
 import {mountMarchBonus} from '../src/combat/gem-d04.js';
 import {d08Item} from '../src/d08-content-runtime.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
-import {equipmentSlot} from '../src/gameplay-p15.js';
+import {equipmentSlot,mountEligibilityReason} from '../src/gameplay-p15.js';
 import {getPveEncounter,rollPveLoot,resolvePveLootItem} from '../src/pve-campaign.js';
 import {G01_POLICY as P} from '../src/g01-pve-reward-data.js';
 import {g01BoundBagCount,g01BoundEquipment,g01UnboundBagCount,g01PendingRewards,g01RewardBudget} from '../src/g01-pve-reward.js';
@@ -33,6 +33,18 @@ function fixture(at=start,{full=false,army=30000}={}){
 function action(s,type,data={},now=s.lastTickAt){return E.doAction(s,{type,...data,commandId:'g01-'+type+'-'+(route.length++)},now);}
 function fight(s){s=action(s,'march',{nodeId:target.id,troopId:troop.id,count:s.army[troop.id],combatMode:'squad-auto'});const ctx=s.queues.march.g01RewardContext;assert.equal(ctx.party[0].level,40);assert.equal(ctx.party[0].id,'hero-01');const battleId=s.queues.march.battleId,at=Math.ceil(s.queues.march.finishAt);s=E.advance(s,at).state;const report=s.reports.find(x=>x.combatBattleId===battleId);assert.ok(report);return {s,report,battleId};}
 function home(s){if(s.queues.march?.phase==='RETURNING')s=E.advance(s,Math.ceil(s.queues.march.finishAt)).state;assert.ok(!s.queues.march);return s;}
+// Targeted gate regression; test-only fixtures never enter the earned campaign.
+for(const [id,owner,name,stage] of [["8807","hero-01","Khương Tử Nha","deified"],["8808","hero-16","Thân Công Báo","deified"],["8809","hero-14","Triệu Công Minh","ascended"],["8810","hero-06","Đặng Thiền Ngọc","level"],["8811","hero-162","Sùng Hắc Hổ","level"],["8812","hero-15","Văn Trọng","level"],["8813","hero-107","Hoàng Thiên Tường","level"],["8814","hero-244","Thái Vân Tiên Tử","level"],["8815","hero-145","Kim Tra","level"],["8816","hero-151","Mộc Tra","level"],["8817","hero-05","Lôi Chấn Tử","deified"],["8818","hero-04","Hoàng Phi Hổ","deified"],["8819","hero-49","Vân Tiêu Tiên Tử","deified"],["8820","hero-02","Na Tra","deified"],["8944","hero-43","Khổng Tuyên","deified"],["8946","hero-488","Lý Tịnh","deified"],["8947","hero-07","Long Cát Công Chúa","deified"]]){
+ const mount=bySource(id);assert.ok(mount.mobileDescription.includes('chuyên thuộc tọa kỵ: '+name));
+ assert.match(mountEligibilityReason(mount,{id:'hero-227'}),/chuyên thuộc/);
+ assert.equal(mountEligibilityReason(mount,{id:owner,deified:true,ascended:true}),'');
+ if(stage!=='level')assert.ok(mountEligibilityReason(mount,{id:owner}));
+}
+for(const id of ['8947','8944']){
+ const test=fixture();test.items.push(bySource(id).id);
+ assert.throws(()=>action(test,'equip',{heroId:'hero-01',itemId:bySource(id).id,slot:'mount'}),/chuyên thuộc/);
+}
+// Use the original deterministic victory seeds below; no loot RNG change.
 let {s,report,battleId}=fight(fixture());
 assert.ok(report.victory,'Real V13 victory required');assert.equal(report.sourceLoot.granted,0);assert.equal(report.sourceLoot.evidence,'HOLD_LEGACY_SELECTOR');
 const reward=report.localLoot;assert.equal(reward.status,'DELIVERED');assert.equal(reward.category,'gear');assert.equal(reward.items.length,1);

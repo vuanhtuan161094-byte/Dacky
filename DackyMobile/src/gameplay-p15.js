@@ -67,6 +67,17 @@ const speedups={'4001':['construction',900],'4002':['construction',3600],'4003':
 const prodItems={'4101':['food',86400],'4102':['food',604800],'4111':['timber',86400],'4112':['timber',604800],'4121':['stone',86400],'4122':['stone',604800],'4131':['iron',86400],'4132':['iron',604800],'4141':['gold',86400],'4142':['gold',604800]};
 export function itemBuff(s,key,now){return (s.gameplay?.itemBuffs??[]).filter(x=>x.key===key&&x.expiresAt>now).reduce((n,x)=>Math.max(n,x.ratio),0);}
 export function pendingBattleBuff(s,key){return (s.gameplay?.nextBattleBuffs??[]).filter(x=>x.key===key).reduce((n,x)=>Math.max(n,Number(x.ratio)||0),0);}
+// Exact source mount owner and cultivation gates. Artifacts with similar names are separate items.
+const MOUNT_RESTRICTIONS=new Map([["8807",["hero-01","Khương Tử Nha","deified"]],["8808",["hero-16","Thân Công Báo","deified"]],["8809",["hero-14","Triệu Công Minh","ascended"]],["8810",["hero-06","Đặng Thiền Ngọc","level"]],["8811",["hero-162","Sùng Hắc Hổ","level"]],["8812",["hero-15","Văn Trọng","level"]],["8813",["hero-107","Hoàng Thiên Tường","level"]],["8814",["hero-244","Thái Vân Tiên Tử","level"]],["8815",["hero-145","Kim Tra","level"]],["8816",["hero-151","Mộc Tra","level"]],["8817",["hero-05","Lôi Chấn Tử","deified"]],["8818",["hero-04","Hoàng Phi Hổ","deified"]],["8819",["hero-49","Vân Tiêu Tiên Tử","deified"]],["8820",["hero-02","Na Tra","deified"]],["8944",["hero-43","Khổng Tuyên","deified"]],["8946",["hero-488","Lý Tịnh","deified"]],["8947",["hero-07","Long Cát Công Chúa","deified"]]]);
+export function mountEligibilityReason(item,hero){
+ if(item?.mobileEquipmentSlot!=='Ngựa')return '';
+ const gate=MOUNT_RESTRICTIONS.get(String(item.mobileSourceId));if(!gate)return '';
+ const [ownerId,ownerName,stage]=gate;
+ if(hero?.id!==ownerId)return 'Tọa kỵ chuyên thuộc '+ownerName;
+ if(stage==='deified'&&!hero.deified)return 'Cần Phong thần';
+ if(stage==='ascended'&&!(hero.ascended||hero.ascensionCount>0))return 'Cần Phi thăng';
+ return '';
+}
 export function equipmentSlot(item){const slots={'Mũ':'helmet','Giáp':'armor','Đai':'belt','Giày':'boots','Tay':'gloves','Vũ Khí':'weapon','Cổ Khí':'relic','Cấm Khí':'relic2','Ngựa':'mount','Kiếm':'weapon','Áo':'armor','Hộ Uyển':'gloves','Hài':'boots'};return slots[item?.mobileEquipmentSlot]??(item?.type==='vũ khí'?'weapon':item?.type==='giáp'?'armor':'artifact');}
 const setBySource=new Map(MOBILE_SOURCE_DATABASE.categories['vat-pham'].filter(x=>x.details.some(d=>d.k==='kn'&&String(d.t).startsWith('Bộ '))).map(x=>{const b=x.details.find(d=>d.k==='kn'&&String(d.t).startsWith('Bộ '));return [String(x.id),{name:b.ds?.[0]?.t??b.t,thresholds:b.ds?.[0]?.n??[]}];}));
 export function equipmentSets(h){const counts=new Map();for(const id of new Set(Object.values(h.equipment??{}).filter(Boolean))){if((h.combatDurability?.[id]??100)<=0)continue;const it=ITEMS.find(x=>x.id===id),s=it?.localSet?{name:it.localSet,thresholds:['2 món +10% rơi đồ','4 món +15% rơi đồ','6 món +30% rơi đồ']}:setBySource.get(String(it?.mobileSourceId));if(s){const name=/hoan h[ỉỷi]/i.test(s.name)?'Hoan Hỉ':s.name;const v=counts.get(name)??{...s,name,count:0};v.count++;counts.set(name,v)}}return [...counts.values()].map(s=>({...s,active:s.thresholds.filter(x=>Number(String(x).match(/^\d+/)?.[0]??Infinity)<=s.count)}));}

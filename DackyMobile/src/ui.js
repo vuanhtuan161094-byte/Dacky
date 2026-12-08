@@ -2,12 +2,12 @@ import {g03Orders,g03Slots,g03Busy,g03Station,g03Target} from './g03-ledger.js';
 import {g03Cell} from './g03-armies.js';
 import {g02Site,g02Owner,g02Counts} from './g02-factions.js';
 import { organizeNativeCity, addEquipmentComparison, decorateNativeScreen, decorateNativeShell, nativeArmyFilter, nativeLandFilter, nativeMeterModel, nativeMatches, nativeRosterFilter, nativeRecruitFilter, nativePreview, isolatedNativePreview, openNativeDialog } from './native-runtime.js';
-import {equipmentSlot} from './gameplay-p15.js';
+import {equipmentSlot,mountEligibilityReason} from './gameplay-p15.js';
 import {premiumIconPath,premiumFxPath,itemIconKey,premiumItemPath,premiumCue,premiumCombatNumbers,premiumHeroPortrait,premiumHeroPresentation,buildingArtTier,buildingUpgradeArt,rarityTier,buildingArchitecture,heroStaticBinding} from './premium-art.js';
 import {mobileEffectRate} from './mobile-effect-rate.js';
 import {SPECIALTY_THRESHOLDS,SPECIALTY_BONUSES} from './combat/specialty-d02.js';
 import {NATIONAL_POLICIES,CAPITAL_ROLES,governanceEffect,governanceQuote,cityRoleQuote,governorEligible,governorCity,salaryRate} from './d05-governance.js';
-import {earnedItemQuotes,quoteEarnedItem} from './engine.js';
+import {earnedItemQuotes,quoteEarnedItem,questRewardShortage} from './engine.js';
 import {g01BoundBagCount,g01RewardBudget,g01LootPreview,g01PendingRewards} from './g01-pve-reward.js';
 import {treatmentSummary} from './d06-treatment.js';
 import {convoyWounds} from './d06-logistics.js';
@@ -272,7 +272,7 @@ function g00GuideButton(guide){
 function g00GuideDetail(guide){
  const task=guide.action==='claimD07Task'?D07_CHAPTERS.flatMap(c=>c.tasks).find(t=>t.id===guide.data?.questId):null;
  const vouchers=task?.reward?.questVouchers||0;
- return [guide.cost?'Chi phí: '+cityCostText(guide.cost):'',guide.reward?'Thưởng: '+cityCostText(guide.reward)+(vouchers?' · '+fmt(vouchers)+' thẻ nhiệm vụ':''):'',guide.reason||''].filter(Boolean).join(' · ');
+ return [guide.cost?'Chi phí: '+cityCostText(guide.cost):'',guide.reward?'Thưởng: '+cityCostText(guide.reward)+(vouchers?' · '+fmt(vouchers)+' thẻ nhiệm vụ':''):'',guide.reason||'',guide.pendingStorageClaims?guide.pendingStorageClaims+' thưởng chờ chỗ kho; xem Nhiệm vụ':''].filter(Boolean).join(' · ');
 }
 function tutorialPanel(state) {
  const g=newPlayerGuide(state);
@@ -832,7 +832,7 @@ export function refreshEquipQuote(state){
  const occupation=HEROES.find(h=>h.id===hero?.id)?.mobileOccupation;
  const base=state.settings.combatV13?equipmentSlot(item):item.type==='vũ khí'?'weapon':item.type==='giáp'?'armor':'artifact';
  const slotSelect=box.querySelector('[data-artifact-slot]'),slot=base==='artifact'&&state.settings.combatV13?(ARTIFACT_SLOTS.includes(slotSelect?.value)?slotSelect.value:ARTIFACT_SLOTS.find(k=>!hero?.equipment?.[k])||'artifact'):base;
- const reason=!hero?'Chọn thần tiên':!state.items.includes(item.id)?'Không còn trong túi':d08Item(item.mobileSourceId)?.hold?'Đang bảo lưu D08':g03Busy(state,hero.id)?'Đang hành quân':hero.level<(item.mobileRequiredLevel||0)?'Cần cấp '+item.mobileRequiredLevel:item.mobileOccupation&&item.mobileOccupation!=='Mọi nghề'&&occupation!==item.mobileOccupation?'Cần nghề '+item.mobileOccupation:base==='artifact'&&Object.values(hero.equipment||{}).includes(item.id)&&hero.equipment?.[slot]!==item.id?'Pháp bảo này đã dùng ở ô khác':'Có thể trang bị';
+ const reason=!hero?'Chọn thần tiên':!state.items.includes(item.id)?'Không còn trong túi':d08Item(item.mobileSourceId)?.hold?'Đang bảo lưu D08':g03Busy(state,hero.id)?'Đang hành quân':hero.level<(item.mobileRequiredLevel||0)?'Cần cấp '+item.mobileRequiredLevel:item.mobileOccupation&&item.mobileOccupation!=='Mọi nghề'&&occupation!==item.mobileOccupation?'Cần nghề '+item.mobileOccupation:mountEligibilityReason(item,hero)?mountEligibilityReason(item,hero):base==='artifact'&&Object.values(hero.equipment||{}).includes(item.id)&&hero.equipment?.[slot]!==item.id?'Pháp bảo này đã dùng ở ô khác':'Có thể trang bị';
  const previous=ITEMS.find(i=>i.id===hero?.equipment?.[slot]);hint.textContent=(ARTIFACT_SLOTS.includes(slot)?'Pháp bảo '+(ARTIFACT_SLOTS.indexOf(slot)+1):GEAR_SLOT_LABELS[slot]||slot)+' · '+reason+(previous?' · Trả '+previous.name+' vào túi':' · Ô trống');btn.disabled=reason!=='Có thể trang bị';
 }
 
@@ -1220,13 +1220,13 @@ function p4ObjectiveLabel(o){
 function questScreen(state,_now,uiState={}){
  const hold=d07LegacyHold(state);
  const sections=D07_CHAPTERS.map((ch,i)=>{
-  const open=d07ChapterOpen(state,i);let received=0,available=0;const rows=ch.tasks.map(task=>{
-   const q=d07TaskQuote(state,task),full=Object.entries(task.reward.resources||{}).some(([k,v])=>(state.resources[k]||0)+v>storageCapacity(state,k)),desc=q.objectives.map(o=>esc(p4ObjectiveLabel(o))+' '+fmt(Math.min(o.current,o.goal))+'/'+fmt(o.goal)).join(' · ');
-   const ready=!q.claimed&&!hold&&open&&q.done&&!full,status=q.claimed?'received':ready?'ready':hold?'hold':!open?'locked':full&&q.done?'full':'active';if(q.claimed)received++;if(ready)available++;
+  const open=d07ChapterOpen(state,i);let received=0,available=0,blockedCount=0;const rows=ch.tasks.map(task=>{
+   const q=d07TaskQuote(state,task),shortage=questRewardShortage(state,task),full=Object.keys(shortage).length>0,desc=q.objectives.map(o=>esc(p4ObjectiveLabel(o))+' '+fmt(Math.min(o.current,o.goal))+'/'+fmt(o.goal)).join(' · ');
+   const ready=!q.claimed&&!hold&&open&&q.done&&!full,status=q.claimed?'received':ready?'ready':hold?'hold':!open?'locked':full&&q.done?'full':'active';if(q.claimed)received++;if(ready)available++;if(status==='full')blockedCount++;
    const meters=nativePreview?'<div class="native-quest-objectives">'+q.objectives.map(o=>nativeMeter(p4ObjectiveLabel(o),o.current,o.goal,'jade')).join('')+'</div>':'';
-   return '<article class="quest-card p09-quest" data-p09-status="'+status+'"><div class="quest-mark">'+(q.claimed?'✓':i+1)+'</div><div><div class="quest-title">'+esc(task.title)+'</div><div class="quest-desc">'+desc+'</div><div class="quest-desc">'+(task.required?'Chính tuyến':'Tùy chọn')+' · '+[cityCostText(task.reward.resources),task.reward.questVouchers?fmt(task.reward.questVouchers)+' thẻ nhiệm vụ':''].filter(Boolean).join(' · ')+'</div>'+meters+'</div>'+button('claimD07Task',q.claimed?'Đã nhận':hold?'Chờ đối chiếu':!open?'Chưa mở':q.done?(full?'Kho đầy · giữ thưởng':'Nhận thưởng'):'Chưa xong',q.claimed||hold||!open||!q.done||full,'button small','data-quest="'+task.id+'"')+'</article>';
+   return '<article class="quest-card p09-quest" data-p09-status="'+status+'"><div class="quest-mark">'+(q.claimed?'✓':i+1)+'</div><div><div class="quest-title">'+esc(task.title)+'</div><div class="quest-desc">'+desc+'</div><div class="quest-desc">'+(task.required?'Chính tuyến':'Tùy chọn')+' · '+[cityCostText(task.reward.resources),task.reward.questVouchers?fmt(task.reward.questVouchers)+' thẻ nhiệm vụ':''].filter(Boolean).join(' · ')+'</div>'+meters+(status==='full'?'<div class="quest-desc">Cần thêm chỗ kho: '+esc(cityCostText(shortage))+'</div>':'')+'</div>'+button('claimD07Task',q.claimed?'Đã nhận':hold?'Chờ đối chiếu':!open?'Chưa mở':q.done?(full?'Kho đầy · giữ thưởng':'Nhận thưởng'):'Chưa xong',q.claimed||hold||!open||!q.done||full,'button small','data-quest="'+task.id+'"')+'</article>';
   }).join('');
-  return '<details class="p09-chapter" '+(open?'open':'')+'><summary><span>'+esc(ch.title)+'</span><small>'+received+'/'+ch.tasks.length+' đã nhận · '+(available?available+' có thể nhận':open?'Đã mở':'Chưa mở')+'</small></summary>'+nativeMeter('Thưởng đã nhận',received,ch.tasks.length,'jade')+'<div class="quest-list">'+rows+'</div></details>';
+  return '<details class="p09-chapter" '+(open?'open':'')+'><summary><span>'+esc(ch.title)+'</span><small>'+received+'/'+ch.tasks.length+' đã nhận · '+(available?available+' có thể nhận':open?'Đã mở':'Chưa mở')+(blockedCount?' · '+blockedCount+' chờ kho':'')+'</small></summary>'+nativeMeter('Thưởng đã nhận',received,ch.tasks.length,'jade')+'<div class="quest-list">'+rows+'</div></details>';
  }).join('');
  const cycles=D07_CYCLES.map(row=>{const q=d07CycleQuote(state,row,_now),rewards=[],held=[];let grants=0;for(const x of row.knownSourceRewards||[]){if(x.kind==='fame')rewards.push(fmt(x.quantity)+' danh vọng');else if(x.kind==='item'){const item=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(item&&!d08Item(x.id)?.hold){grants+=x.quantity;rewards.push(item.name+' × '+fmt(x.quantity));}else held.push(x);}}const full=state.items.length+grants>500,escrow=held.length+(row.escrowSourceRewardRows||[]).length;return '<article class="quest-card"><div><b>'+esc(row.title||row.id)+'</b><div class="quest-desc">'+fmt(Math.min(q.count,q.need))+'/'+fmt(q.need)+' · Quan '+(row.rank||0)+' · '+esc(({UTC_DAY:'Ngày UTC',UTC_ISO_WEEK:'Tuần UTC',ONCE:'Một lần'})[row.cycle]||row.cycle)+'</div><div class="quest-desc">'+esc([fmt(row.reward.questVouchers||0)+' thẻ',...rewards].join(' · '))+(escrow?' · '+escrow+' dòng bảo lưu':'')+'</div></div>'+button('claimD07Cycle',q.claimed?'Đã nhận':!q.ready?'Chưa đủ':full?'Túi đầy · giữ thưởng':'Nhận thưởng',q.claimed||!q.ready||full,'button small','data-quest="'+row.id+'"')+'</article>';}).join('');
  return tutorialPanel(state)+g01RewardPanel(state,_now,'quests')+'<section class="panel">'+subheading('Chính tuyến D07',D07_CHAPTERS.length+' chương · '+D07_CHAPTERS.reduce((n,c)=>n+c.tasks.length,0)+' nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'<details><summary>Nhiệm vụ ngày, tuần và thành tựu · '+D07_CYCLES.length+' mục</summary><div class="quest-list">'+cycles+'</div></details></div></section>';

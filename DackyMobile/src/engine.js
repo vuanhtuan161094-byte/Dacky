@@ -31,7 +31,7 @@ import { experienceForLevel, recruitmentPromotion, worldOffer } from './simulate
 import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot, resolvePveLootAward } from './pve-campaign.js';
 import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
-import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets } from './gameplay-p15.js';
+import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets,mountEligibilityReason } from './gameplay-p15.js';
 import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress} from './combat/artifact-evolution.js';
 import {equipArtifactCopy,unequipArtifactCopy,sellArtifactCopy} from './combat/artifact-copies.js';
 import {specialtyMultiplier} from './combat/specialty-d02.js';
@@ -156,8 +156,9 @@ export function newPlayerGuide(s){
   if(rows.some(({t,q})=>t.required&&!q.done))break;
  }
  const current=open.at(-1);
- const chapterInfo=entry=>({complete:true,chapterLabel:'Chương '+(entry.i+1)+' · '+entry.chapter.title,chapterProgress:entry.rows.filter(({q})=>q.done).length,chapterTotal:entry.rows.length});
- const full=t=>Object.entries(t.reward.resources||{}).some(([k,v])=>(s.resources[k]||0)+v>storageCapacity(s,k));
+ const full=t=>Object.keys(questRewardShortage(s,t)).length>0;
+ const pendingStorageClaims=open.flatMap(entry=>entry.rows).filter(({t,q})=>q.done&&!q.claimed&&full(t)).length;
+ const chapterInfo=entry=>({complete:true,chapterLabel:'Chương '+(entry.i+1)+' · '+entry.chapter.title,chapterProgress:entry.rows.filter(({q})=>q.done).length,chapterTotal:entry.rows.length,pendingStorageClaims});
  for(const entry of open){
   // An already earned optional reward can fund the next mandatory objective.
   // Never require completion of an optional task or alter reward amounts.
@@ -1056,6 +1057,8 @@ function credit(state, rewards) {
 }
 
 // Explicit reward claims must be all-or-nothing. Production and return cargo still use credit().
+export function questRewardShortage(state,task){return Object.fromEntries(Object.entries(task.reward.resources||{}).map(([k,v])=>[k,Math.ceil((state.resources[k]||0)+v-storageCapacity(state,k))]).filter(([,n])=>n>0));}
+function eligibleMountMarchBonus(hero){if(!hero?.equipment?.mount)return 0;const item=ITEMS.find(i=>i.id===hero.equipment.mount);return mountEligibilityReason(item,hero)?0:mountMarchBonus(hero,ITEMS,d04Gear);}
 function creditReward(state,rewards){
  for(const [key,amount] of Object.entries(rewards)){
   if(!RESOURCE_KEYS.includes(key)||!(Number(amount)>0))continue;
@@ -1974,6 +1977,7 @@ function doActionCore(state, action, now, prepared=false) {
         const occupation=HEROES.find(def=>def.id===hero.id)?.mobileOccupation;
         if(!occupation||occupation!==item.mobileOccupation)throw new Error(`Trang bị này dành cho nghề ${item.mobileOccupation}; nghề thần tiên hiện tại ${occupation||'UNKNOWN'}.`);
       }
+      const mountLock=mountEligibilityReason(item,hero);if(mountLock)throw Error(mountLock);
       const baseSlot = s.settings.combatV13?equipmentSlot(item):item.type === 'vũ khí' ? 'weapon' : item.type === 'giáp' ? 'armor' : 'artifact';
       const slot=baseSlot==='artifact'&&s.settings.combatV13?(ARTIFACT_SLOTS.includes(action.slot)?action.slot:ARTIFACT_SLOTS.find(k=>!hero.equipment[k])||'artifact'):baseSlot;
       if(baseSlot==='artifact'&&Object.values(hero.equipment).includes(item.id)&&hero.equipment[slot]!==item.id)throw Error('Pháp bảo này đã trang bị cho thần tiên.');
@@ -2434,14 +2438,14 @@ function doActionCore(state, action, now, prepared=false) {
       for(const [id,n] of Object.entries(troops)){s.army[id]-=n;if(!s.army[id])delete s.army[id];}
       const averageSpeed=Object.entries(troops).reduce((sum,[id,n])=>sum+(TROOPS.find(t=>t.id===id)?.speed||0)*n,0)/count;
       const marchHeroes=plan?plan.ids.map(id=>s.heroes.find(h=>h.id===id)).filter(Boolean):s.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,s.settings.combatV13?deploymentCapacity(s):3);
-      const mountGemSpeed=marchHeroes.length?Math.min(...marchHeroes.map(h=>mountMarchBonus(h,ITEMS,d04Gear))):0;
+      const mountGemSpeed=marchHeroes.length?Math.min(...marchHeroes.map(h=>eligibleMountMarchBonus(h))):0;
       const marchSpeed = 1 + (s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0) + Math.min(.75,mountGemSpeed) + averageSpeed*.012
         + (s.technologies['tech-07'] || 0) * technologyRate('tech-07',0.02)
         + (s.technologies['tech-16'] || 0) * technologyRate('tech-16',0.02)
         + (s.levels.watch || 0) * 0.015;
       const targetSite=territorySite(node.id,s)||(node.id.startsWith('elfland:')?territoryShrines(s).find(x=>x.legacySourceId===Number(node.id.split(':')[1])):null);
       const route=targetSite?d06Route(armyCitySite(s,s._g03City||'capital'),targetSite,s.world.territoryEpoch):null;if(targetSite&&!route)throw Error('Không có tuyến hành quân hợp lệ');
-      const sourceSpeeds=plan?plan.stacks.flatMap((group,i)=>{const h=s.heroes.find(x=>x.id===plan.ids[i]),c=h?combat().commander(h,s):null;return group.map(t=>{const unit=TROOPS.find(u=>u.id===t.id),speed=d08Troop(unit?.mobileSourceId)?.stats?.['Tốc'];return speed==null?null:speed*specialtyMultiplier(c,unit)*(1+mountMarchBonus(h,ITEMS,d04Gear));});}):Object.keys(troops).map(id=>d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.stats?.['Tốc']);
+      const sourceSpeeds=plan?plan.stacks.flatMap((group,i)=>{const h=s.heroes.find(x=>x.id===plan.ids[i]),c=h?combat().commander(h,s):null;return group.map(t=>{const unit=TROOPS.find(u=>u.id===t.id),speed=d08Troop(unit?.mobileSourceId)?.stats?.['Tốc'];return speed==null?null:speed*specialtyMultiplier(c,unit)*(1+eligibleMountMarchBonus(h));});}):Object.keys(troops).map(id=>d08Troop(TROOPS.find(t=>t.id===id)?.mobileSourceId)?.stats?.['Tốc']);
       const slowest=sourceSpeeds.every(v=>Number.isFinite(v)&&v>0)?Math.min(...sourceSpeeds):null;
       const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+(s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0)+Math.min(.75,plan?0:mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
@@ -2595,7 +2599,7 @@ function doActionCore(state, action, now, prepared=false) {
       if(d07LegacyHold(s))throw Error('Save có thưởng chính tuyến cũ chưa đối chiếu; giữ nguyên, không cấp trùng');
       if(q.claimed||!q.done||!d07ChapterOpen(s,i))throw Error('Chưa đủ điều kiện hoặc đã nhận');
       const reward=task.reward.resources||{};
-      if(Object.entries(reward).some(([k,v])=>s.resources[k]+v>storageCapacity(s,k)))throw Error('Kho chưa đủ chỗ nhận thưởng; quyền nhận được giữ nguyên');
+      if(Object.keys(questRewardShortage(s,task)).length)throw Error('Kho chưa đủ chỗ nhận thưởng; quyền nhận được giữ nguyên');
       credit(s,reward);s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+(task.reward.questVouchers||0);(s.d08Runtime.questClaims??={})[task.id]={at:now};note(s,'Hoàn thành '+task.title);break;
     }
     case 'claimQuest': {
