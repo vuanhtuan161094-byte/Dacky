@@ -74,11 +74,17 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const multiplier=(side,t)=>cfg.exactD02?specialtyMultiplier(side,troops[t.id]):1;
  const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'};return (cfg.exactD02?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];};
  const speed=side=>{const v=side.stacks.filter(t=>t.count>0).map(t=>baseStat(t,'speed')*multiplier(side,t));return v.length?Math.min(...v):0;};
+ // Only new snapshots opt in; old Save v4 battle inputs keep both legacy caps.
+ const commandRatio=(value,knee)=>{
+  if(!cfg.nativeHp||cfg.commandGrowthModel!=='soft-v1')return clamp(value,0,knee);
+  if(!Number.isFinite(value))throw Error('Invalid command ratio');
+  return Math.max(0,value);
+ };
  const power=(side,other,mods,tactical,passive,enemyPassive,stances=['balanced','balanced'])=>{
   const own=side.stacks,enemy=other.stacks,total=sum(own),enemyTotal=sum(enemy);
   const avgDef=enemy.reduce((n,t)=>n+baseStat(t,'defense')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal),avgLife=enemy.reduce((n,t)=>n+baseStat(t,'life')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal);
-  const hero=index.heroes[side.heroId],command=1+clamp(cfg.nativeHp&&!side.vitality?0:side.commandAttack??(hero?.physical??0)*cfg.heroCommandScale,0,1);
-  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+clamp(cfg.nativeHp&&!other.vitality?0:other.commandDefense??0,0,.3)+clamp(other.armyDefense??0,0,1))*TACTICAL_STANCES[stances[1]].defense),attack=own.reduce((n,t)=>n+baseStat(t,'attack')*multiplier(side,t)*t.count,0)*Math.max(.05,1+mods[0].attack+passive.attack)*command*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+(cfg.nativeHp?0:clamp(side.armyMorale??0,0,.2)))*(cfg.nativeHp?(Number(side.morale??80)<=80?.5+.5*clamp(side.morale??80,0,100)/80:1+.2*(clamp(side.morale??80,0,100)-80)/20):1)*(cfg.exactD02?Math.max(0,1+tactical.counter):Math.max(.05,1+tactical.counter+tactical.formation))*TACTICAL_STANCES[stances[0]].attack;
+  const hero=index.heroes[side.heroId],command=1+commandRatio(cfg.nativeHp&&!side.vitality?0:side.commandAttack??(hero?.physical??0)*cfg.heroCommandScale,1);
+  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+commandRatio(cfg.nativeHp&&!other.vitality?0:other.commandDefense??0,.3)+clamp(other.armyDefense??0,0,1))*TACTICAL_STANCES[stances[1]].defense),attack=own.reduce((n,t)=>n+baseStat(t,'attack')*multiplier(side,t)*t.count,0)*Math.max(.05,1+mods[0].attack+passive.attack)*command*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+(cfg.nativeHp?0:clamp(side.armyMorale??0,0,.2)))*(cfg.nativeHp?(Number(side.morale??80)<=80?.5+.5*clamp(side.morale??80,0,100)/80:1+.2*(clamp(side.morale??80,0,100)-80)/20):1)*(cfg.exactD02?Math.max(0,1+tactical.counter):Math.max(.05,1+tactical.counter+tactical.formation))*TACTICAL_STANCES[stances[0]].attack;
   if(nativeRound())return total&&enemyTotal&&attack>0?Math.max(1,attack*100/(100+defense)*cfg.damageScale*(.9+random()*.2)):0;
   return total&&enemyTotal?Math.min(enemyTotal,Math.max(cfg.enableBalanceV12&&attack>0?1:0,Math.floor(attack/(Math.max(1,avgLife*(1+clamp(other.armyLife??0,0,1)))+defense)*cfg.damageScale*(.9+random()*.2)))):0;
  };

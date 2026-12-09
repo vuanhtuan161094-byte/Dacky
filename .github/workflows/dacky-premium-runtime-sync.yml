@@ -25,10 +25,10 @@ jobs:
       - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
           git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/product-v13.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
-          # Owner-selected A: exact authorized siege HP changes only, no broad combat unlock.
+          # Owner-selected A: exact siege HP and soft-v1 command growth blobs; no broad combat unlock.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "bf48f785ca33119ad8960a534aaa47f3bb25cd0b"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "f90807d4553440f611ee27d3129bad257a174448"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "aaebd42af21fa68309d03d444e2bbdb94982cf3f"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "6dcca4344fa25b1305aaed781be2b862da2f38c0"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "5a66de494b9437a2c4ea9ba8a616816abdbfd5e9"
           # Keep Yang Jian's two approved images and manifest entries exactly frozen.
           # Only the two new Jiang Ziya files and her manifest rows are authorized.
           git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp

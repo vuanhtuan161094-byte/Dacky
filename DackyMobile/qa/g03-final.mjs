@@ -105,3 +105,31 @@ for(const [wallLevel,count,guards] of [[1,100,20],[10,2500,250],[25,10000,1000]]
 }
 await writeFile('qa/g03-evidence/siege-hp-balance.json',JSON.stringify({status:'PASS',head:process.env.GITHUB_SHA||'local',model:PRODUCT_POLICY.siegeDamageModel,results:siegeResults,oldSnapshots:'DETERMINISTIC',nonSiege:'IDENTICAL',save:4},null,2));
 console.log('G03_SIEGE_HP_BALANCE '+JSON.stringify(siegeResults));
+
+
+// Owner-selected soft-v1: same troop and seed, actual commander stats, legacy snapshot preserved.
+const growthSave=createNewGame('G03 command growth fixture',t),growthBase=growthSave.heroes[0];
+const growthTroop=TROOPS.find(x=>String(x.mobileSourceId)==='1001').id;
+const growthHero=(id,level,late=false)=>({...structuredClone(growthBase),id,level,highestLevel:level,ascensionCount:late?5:0,ascended:late,rebirths:late?5:0,deified:late,divineLevel:late?20:0,specialtyXp:late?7500:0,potential:late?{...growthBase.potential,physical:750,arcane:750}:growthBase.potential});
+const growthCombat=balanceCombat,growthLegacy={...PRODUCT_POLICY};delete growthLegacy.commandGrowthModel;
+const growthSide=(cmd,id)=>({...cmd,instanceId:id,stacks:[{id:growthTroop,count:100000}],stance:'balanced',morale:80});
+const growthEnemy=growthSide(growthCombat.commander(growthHero('hero-04',100),growthSave),'growth-npc');
+const growthRows=[];
+for(const level of [100,300])for(const id of ['hero-01','hero-02','hero-03','hero-04']){
+ const c=growthCombat.commander(growthHero(id,level,level===300),growthSave),input={battleId:'growth-'+id+'-'+level,seed:99,sides:[growthSide(c,id),growthEnemy]};
+ const base=growthCombat.runtime.army({...input,policy:growthLegacy}),next=growthCombat.runtime.army({...input,policy:PRODUCT_POLICY});
+ const hp=o=>o.rounds[0].events.filter(e=>e.type==='hpDamage'&&e.side===0).reduce((sum,e)=>sum+e.amount,0);
+ if(level===100){assert.deepEqual(base,next);assert.ok(c.commandAttack<=1&&c.commandDefense<=.3);}
+ else {assert.ok(c.commandAttack>1&&c.commandDefense>.3);assert.ok(hp(next)>hp(base));}
+ // Replaying an unchanged old snapshot, without opt-in, still uses old caps.
+ const frozen=JSON.parse(JSON.stringify({...input,policy:growthLegacy,sides:[{...input.sides[0],commandAttack:Math.min(1,c.commandAttack),commandDefense:Math.min(.3,c.commandDefense)},growthEnemy]}));
+ const replay=growthCombat.runtime.army(frozen);
+ assert.equal(hp(replay),hp(base));assert.deepEqual(replay.losses,base.losses);
+ assert.deepEqual(growthCombat.runtime.army(JSON.parse(JSON.stringify(frozen))),replay);
+ for(let i=0;i<2;i++)assert.equal(next.settlement[i].remaining[growthTroop]+next.settlement[i].dead[growthTroop]+next.settlement[i].wounded[growthTroop],100000);
+ growthRows.push({id,level,attack:c.commandAttack,defense:c.commandDefense,oldHp:hp(base),newHp:hp(next),oldLosses:base.losses,newLosses:next.losses});
+}
+assert.equal(new Set(growthRows.filter(r=>r.level===300).map(r=>r.newHp)).size,4);
+assert.equal(growthSave.version,4);
+await writeFile('qa/g03-evidence/command-growth.json',JSON.stringify({status:'PASS',head:process.env.GITHUB_SHA||'local',fixture:'Isolated prepared stats, not earned campaign',model:PRODUCT_POLICY.commandGrowthModel,rows:growthRows,legacy:'DETERMINISTIC',save:4},null,2));
+console.log('G03_COMMAND_GROWTH '+JSON.stringify(growthRows));
