@@ -2,7 +2,7 @@
 Fresh account and explicit five-army late-game fixtures in isolated contexts.
 No virtual clock during performance samples; no mutation of production saves.
 """
-import json,os,time,statistics,traceback,re,io
+import json,os,time,statistics,traceback,re,io,hashlib
 from PIL import Image
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -268,6 +268,7 @@ try:
       if click(dp,visible(dp,'[data-bag-item='+json.dumps(review['candidate'])+']'),'hero/review/compare-item'):
        comp=visible(dp,'.native-comparison')
        if comp and comp.locator('.native-comparison-card').count()==2:
+        if not comp.evaluate('el=>el.open'):click(dp,comp.locator('summary'),'hero/review/open-compare')
         comp.scroll_into_view_if_needed(timeout=5000);snap(dp,'p02-gear-comparison')
         result['p02Comparison']={'current':review['current'],'candidate':review['candidate'],'cards':2}
        else:issue('P02/compare','Missing two real comparison cards')
@@ -333,6 +334,79 @@ try:
     click(dp,visible(dp,'[data-event-choice="1"]'),'p09/travel-select')
     snap(dp,'p09-travel')
    dc.close()
+  # Full-bag/full-equipment visual acceptance, separate from the earned run.
+  full=json.loads((OUT/'equipment-full-receipt.json').read_text())
+  ec,ep=fixture_context(browser,json.loads((OUT/'equipment-full.json').read_text()))
+  high=full['high'];receipt={'slots':full['slots'],'heroes':full['heroes'],'equipped':len(full['equipped']),'high':high,'grades':full['grades'],'captures':[]}
+  def item_motion(loc,name,progress=False):
+   if loc is None:issue(name,'Expected real item target');return
+   loc.evaluate("el=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})")
+   loc.hover(timeout=5000)
+   tip=ep.locator('#native-tooltip.gear-tooltip')
+   tip.wait_for(state='visible',timeout=5000)
+   rect=tip.bounding_box()
+   if not rect or rect['x']<0 or rect['y']<0 or rect['x']+rect['width']>1281 or rect['y']+rect['height']>721:issue(name,'Tooltip out of viewport')
+   if not tip.locator('.gear-tip-icon').count():issue(name,'Missing real item icon')
+   if progress and (not tip.locator('.gear-tip-stars').count() or not tip.locator('.gear-tip-sockets .gear-socket').count() or tip.get_attribute('data-item-rank')!=str(high['progress']['rank'])):issue(name,'Actual rank/star/gem state missing')
+   grade=tip.get_attribute('data-item-tier')
+   snap(ep,name)
+   motion(ep,name,12)
+   with Image.open(OUT/(name+'.gif')) as im:
+    box=(max(0,int(rect['x'])),max(0,int(rect['y'])),min(1280,int(rect['x']+rect['width'])),min(720,int(rect['y']+rect['height'])))
+    distinct=set()
+    for idx in range(im.n_frames):
+     im.seek(idx);distinct.add(hashlib.sha256(im.convert('RGB').crop(box).tobytes()).hexdigest())
+    receipt['captures'].append({'name':name,'frames':im.n_frames,'distinctTooltipFrames':len(distinct),'box':rect,'grade':grade,'rank':tip.get_attribute('data-item-rank'),'stars':tip.get_attribute('data-item-stars'),'gems':tip.get_attribute('data-item-gems')})
+    if (progress or grade not in ('0','1',None)) and len(distinct)<2:issue(name,'No animation in actual tooltip pixels')
+   ep.mouse.move(4,4)
+   if tip.is_visible():issue(name,'Tooltip did not disappear')
+  if nav(ep,'inventory'):
+   snap(ep,'p03-full-bag-500')
+   if '500/500' not in ep.locator('.p03-capacity').inner_text() or ep.locator('.r3-bag-tile').count()!=36:issue('P03/full','Expected full bag and 36 real item cards')
+   receipt['pageGrades']=ep.locator('.r3-bag-tile').evaluate_all("els=>[...new Set(els.map(e=>e.dataset.itemTier))].sort()")
+   tile=visible(ep,'[data-bag-item='+json.dumps(high['itemId'])+']')
+   item_motion(tile,'p03-full-bag-vfx',True)
+   if tile is not None:
+    tile.hover();sample(ep,'equipment/full-bag/hover',1800);ep.mouse.move(4,4)
+    if click(ep,tile,'equipment/full/action'):
+     dialog=ep.locator('.gear-action-dialog[open]')
+     if not dialog.is_visible():issue('P03/full/action','Missing operation dialog')
+     else:
+      receipt['dialogBox']=dialog.bounding_box()
+      if receipt['dialogBox']['height']>566:issue('P03/full/action','Dialog exceeds compact limit')
+      snap(ep,'p03-full-bag-action')
+      ep.keyboard.press('Escape')
+   if click(ep,visible(ep,'[data-bag-tab="merchant"]'),'equipment/full/merchant'):
+    snap(ep,'p03-merchant-compact')
+    loc=visible(ep,'.gear-shop-tile[data-shop-kind="merchant"] .gear-shop-preview:not([data-item-tier="1"])')
+    if loc is None:loc=visible(ep,'.gear-shop-tile[data-shop-kind="merchant"] .gear-shop-preview')
+    item_motion(loc,'p03-merchant-tooltip')
+   if click(ep,visible(ep,'[data-bag-tab="forge"]'),'equipment/full/forge'):
+    snap(ep,'p03-forge-compact')
+    loc=visible(ep,'.gear-shop-tile[data-shop-kind="forge"] .gear-shop-preview:not([data-item-tier="1"])')
+    if loc is None:loc=visible(ep,'.gear-shop-tile[data-shop-kind="forge"] .gear-shop-preview')
+    if loc is not None:item_motion(loc,'p03-forge-tooltip')
+  if nav(ep,'heroes'):
+   hero=visible(ep,'[data-select-hero='+json.dumps(high['heroId'])+']')
+   if hero is not None:click(ep,hero,'equipment/full/hero')
+   snap(ep,'p02-fully-equipped-heroes')
+   item_motion(visible(ep,'.hero-equipment-dock [data-gear-slot='+json.dumps(high['slot'])+']'),'p02-hero-gear-vfx',True)
+   if click(ep,visible(ep,'[data-live-hero-tab="artifacts"]'),'equipment/full/artifacts'):snap(ep,'p02-full-artifact-dock')
+  if nav(ep,'market'):
+   for title,kind in [('Thương Thành','xu'),('Đổi vật phẩm','earned'),('Thương hội pháp bảo','artifact')]:
+    tabs=ep.get_by_role('tab',name=re.compile(title))
+    if tabs.count():click(ep,tabs.first,'equipment/full/shop/'+kind)
+    selector='.gear-shop-tile[data-shop-kind='+json.dumps(kind)+'] .gear-shop-preview'
+    loc=visible(ep,selector+':not([data-item-tier="1"])')
+    if loc is None:loc=visible(ep,selector)
+    if loc is not None:
+     snap(ep,'p08-shop-'+kind+'-compact')
+     item_motion(loc,'p08-shop-'+kind+'-vfx')
+    else:issue('P08/shop/'+kind,'No actual shop item visible')
+  receipt['imageErrors']=ep.evaluate('window.__audit.images')
+  result['equipmentFull']=receipt
+  (OUT/'equipment-visual-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+  ec.close()
   data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
   ctx,page=fixture_context(browser,data)
   page.evaluate("window.__p00Dock=Array.from(document.querySelectorAll('#primary-nav .nav-item'));window.__p00Resources=Array.from(document.querySelectorAll('#resource-strip .resource-pill'))")
@@ -502,7 +576,7 @@ except Exception as ex:
 finally:
  (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
  summary={k:result[k] for k in ['head','status','mode','views','findings','errors','samples','buildings']}
- summary.update(clicks=len(result['clicks']),centerBlocked=sum(len(x['centerBlocked']) for x in result['inputAudits']),fiveVisible=result.get('fiveVisible'),worldPointer=result.get('worldPointer'),cityDrag=result.get('cityDrag'),startup=result.get('startup'),terrainFilters=result.get('terrainFilters'),trainButtonHit=result.get('trainButtonHit'),covered=sum(len(x.get('covered',[])) for x in result['inputAudits']),soak=result.get('soak'))
+ summary.update(equipmentFull=result.get('equipmentFull'),clicks=len(result['clicks']),centerBlocked=sum(len(x['centerBlocked']) for x in result['inputAudits']),fiveVisible=result.get('fiveVisible'),worldPointer=result.get('worldPointer'),cityDrag=result.get('cityDrag'),startup=result.get('startup'),terrainFilters=result.get('terrainFilters'),trainButtonHit=result.get('trainButtonHit'),covered=sum(len(x.get('covered',[])) for x in result['inputAudits']),soak=result.get('soak'))
  print('DACKY_POINTER_PERF '+json.dumps(summary,ensure_ascii=False))
 
 if result['status']!='PASS':raise SystemExit(1)

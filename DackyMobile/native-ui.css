@@ -2073,3 +2073,75 @@ body.native-ui:not(.effects-off):not(.reduce-motion) [data-gear-tip]:is(:hover,:
 @keyframes gear-spirit-pulse{0%{opacity:0;transform:scale(.95)}50%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
 @keyframes gear-badge-light{50%{transform:translateY(-1px);color:#fff;text-shadow:0 0 6px currentColor}}
 @media(prefers-reduced-motion:reduce){body.native-ui .gear-ref-badges em{animation:none!important}}
+
+/* P03-C: treasure cards with exact item art and one active animated tooltip. */
+body.native-ui .gear-tooltip{width:max-content;max-width:min(380px,calc(100vw - 20px));max-height:calc(100vh - 20px);box-sizing:border-box;padding:12px;border:1px solid var(--gear-color,#bba06d);border-radius:7px;isolation:isolate;background:radial-gradient(ellipse at 15% 0,color-mix(in srgb,var(--gear-color,#cdb37a) 20%,#101925),transparent 55%),linear-gradient(155deg,#192435f7,#0b111cfb 75%);box-shadow:inset 0 0 0 3px #0a111e,inset 0 0 0 4px color-mix(in srgb,var(--gear-color,#bba06d) 27%,transparent),0 10px 30px #000b;overflow:hidden;color:#ecdfc9;font:12px/1.37 var(--native-copy)}
+body.native-ui .gear-tooltip::before{content:"";position:absolute;inset:2px;border-radius:5px;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 29%,color-mix(in srgb,var(--gear-color,#ddc899) 21%,transparent) 48%,transparent 66%);opacity:0}
+body.native-ui .gear-tooltip::after{content:"";position:absolute;inset:4px;pointer-events:none;z-index:2;background:linear-gradient(var(--gear-color),var(--gear-color)) left top/15px 1px no-repeat,linear-gradient(var(--gear-color),var(--gear-color)) left top/1px 15px no-repeat,linear-gradient(var(--gear-color),var(--gear-color)) right top/15px 1px no-repeat,linear-gradient(var(--gear-color),var(--gear-color)) right top/1px 15px no-repeat,linear-gradient(var(--gear-color),var(--gear-color)) left bottom/15px 1px no-repeat,linear-gradient(var(--gear-color),var(--gear-color)) left bottom/1px 15px no-repeat,linear-gradient(var(--gear-color),var(--gear-color)) right bottom/15px 1px no-repeat,linear-gradient(var(--gear-color),var(--gear-color)) right bottom/1px 15px no-repeat}
+body.native-ui .gear-tip-header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:11px;padding:3px 2px 10px;border-bottom:1px solid color-mix(in srgb,var(--gear-color,#cdb37a) 48%,transparent)}
+body.native-ui .gear-tip-icon-frame{position:relative;display:grid;place-items:center;width:62px;height:62px;border:1px solid var(--gear-color,#cdb37a);border-radius:6px;background:radial-gradient(ellipse,color-mix(in srgb,var(--gear-color,#cdb37a) 30%,#101827),#0d1520 76%);box-shadow:inset 0 0 12px color-mix(in srgb,var(--gear-color,#cdb37a) 30%,transparent),0 0 12px color-mix(in srgb,var(--gear-color,#cdb37a) 40%,transparent)}
+body.native-ui .gear-tip-icon{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 5px var(--gear-color,#dbc99a))}
+body.native-ui .gear-tooltip .gear-tip-name{font-size:16px;line-height:1.25;color:var(--gear-color,#ffe7bd);margin:0 0 4px;padding:0;border:0;text-shadow:0 0 9px color-mix(in srgb,var(--gear-color,#ffe7bd) 55%,transparent)}
+body.native-ui .gear-tip-meta{font-size:11px;color:#c6c4bb;overflow-wrap:anywhere}
+body.native-ui .gear-tip-progress{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}
+body.native-ui .gear-tip-rank{font-weight:800;color:#ffdb8f;border:1px solid #ae8753;border-radius:3px;padding:1px 5px;background:#47351b}
+body.native-ui .gear-tip-stars{color:#ffd766;font-size:14px;letter-spacing:1px;text-shadow:0 0 8px #ffb727}
+body.native-ui .gear-tip-sockets{display:inline-flex;gap:3px;align-items:center}
+body.native-ui .gear-socket{font-style:normal;color:#b8d3de;text-shadow:0 0 5px currentColor}
+body.native-ui .gear-socket[data-gem-color="gold"]{color:#ffd873}
+body.native-ui .gear-socket[data-gem-color="blue"]{color:#6fd8ff}
+body.native-ui .gear-socket[data-gem-color="red"]{color:#ff7c88}
+body.native-ui .gear-tip-content{padding-top:5px;overflow:hidden}
+body.native-ui .gear-tip-section{margin:7px 0 3px;font-weight:700;color:#b8c8ff;border-top:1px solid #9eacdf30;padding-top:5px}
+body.native-ui .gear-tip-row{margin:3px 0;white-space:pre-line;overflow-wrap:anywhere}
+body.native-ui .gear-tip-row[data-group="stats"]{color:#98edb7;font-weight:600}
+body.native-ui .gear-tip-row[data-group="effect"]{color:#f0d394}
+body.native-ui .gear-tip-row[data-group="source"]{color:#bcc4cf}
+body.native-ui .gear-tip-row[data-group="compare"]{color:#d8c8ff}
+body.native-ui .gear-tip-dense{font-size:11px;line-height:1.24}
+body.native-ui .gear-tip-dense .gear-tip-row{margin:2px 0}
+body.native-ui .gear-tip-dense .gear-tip-section{margin:4px 0 2px;padding-top:3px}
+body.native-ui .gear-tip-dense .gear-tip-icon-frame{width:46px;height:46px}
+body.native-ui .gear-tip-dense .gear-tip-icon{width:40px;height:40px}
+body.native-ui .gear-tooltip[data-item-rank-band="3"] .gear-tip-icon-frame{outline:3px double #ffdfa0;outline-offset:-4px}
+body.native-ui:not(.effects-off):not(.reduce-motion) .gear-tooltip[data-item-tier]:not([data-item-tier="1"])::before{animation:gear-tooltip-glint 2.6s ease-in-out infinite}
+body.native-ui:not(.effects-off):not(.reduce-motion) .gear-tooltip[data-item-tier]:not([data-item-tier="1"]) .gear-tip-icon{animation:gear-tooltip-aura 2.1s ease-in-out infinite}
+body.native-ui:not(.effects-off):not(.reduce-motion) .gear-tooltip .gear-tip-stars,body.native-ui:not(.effects-off):not(.reduce-motion) .gear-tooltip .gear-tip-sockets{animation:gear-tooltip-stars 1.7s ease-in-out infinite}
+@keyframes gear-tooltip-glint{0%,100%{transform:translateX(-15%);opacity:.08}45%{opacity:.9}70%{transform:translateX(15%);opacity:.12}}
+@keyframes gear-tooltip-aura{50%{transform:scale(1.035);filter:drop-shadow(0 0 9px var(--gear-color)) brightness(1.12)}}
+@keyframes gear-tooltip-stars{50%{opacity:.72;transform:translateY(-1px)}}
+body.native-ui .gear-ref-badges .gear-gems{display:inline-flex;align-items:center;gap:2px}
+body.native-ui .gear-ref-badges .gear-socket{display:inline!important;position:static!important;font:inherit!important;padding:0!important;background:none!important}
+body.native-ui :is(.r3-bag-tile,.hero-equipment-slot,.p02-gear-cell,.p03-equipped-slot,.gear-shop-preview)[data-gear-tip]{background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--gear-color) 19%,#152333),#111d2d 82%)!important;border:1px solid color-mix(in srgb,var(--gear-color) 80%,#273a4f)!important}
+body.native-ui :is(.r3-bag-tile,.hero-equipment-slot,.gear-shop-preview)[data-gear-tip] img{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--gear-color) 60%,transparent))}
+body.native-ui :is(.r3-bag-tile,.hero-equipment-slot,.p02-gear-cell,.p03-equipped-slot,.gear-shop-preview)[data-item-tier="6"],body.native-ui :is(.r3-bag-tile,.hero-equipment-slot,.p02-gear-cell,.p03-equipped-slot,.gear-shop-preview)[data-item-tier="7"],body.native-ui :is(.r3-bag-tile,.hero-equipment-slot,.p02-gear-cell,.p03-equipped-slot,.gear-shop-preview)[data-item-tier="8"]{box-shadow:inset 0 0 0 3px #101a28,inset 0 0 0 4px color-mix(in srgb,var(--gear-color) 45%,transparent),0 0 8px color-mix(in srgb,var(--gear-color) 45%,transparent)!important}
+body.native-ui:not(.effects-off):not(.reduce-motion) [data-gear-tip]:is(:hover,:focus-visible)[data-item-tier]:not([data-item-tier="1"])::after{animation:gear-tooltip-glint 2s ease-in-out infinite}
+body.native-ui .r3-inventory .r3-bag-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))!important;gap:6px!important}
+body.native-ui .r3-bag-tile[data-gear-tip]{min-height:82px;padding:4px 3px 6px;grid-template-rows:43px auto}
+body.native-ui .r3-bag-tile[data-gear-tip] img{width:43px;height:43px;object-fit:contain}
+body.native-ui .r3-bag-tile[data-gear-tip] b{color:var(--gear-color)!important;font-size:10px;line-height:1.16;white-space:nowrap;max-width:100%;text-overflow:ellipsis;overflow:hidden}
+body.native-ui .gear-shop-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(114px,1fr))!important;gap:7px!important;align-items:stretch}
+body.native-ui .gear-shop-tile{display:grid!important;grid-template-columns:1fr!important;align-content:start;gap:4px!important;min-width:0!important;min-height:0!important;padding:4px!important;background:#132131!important;border:1px solid #516273!important;border-radius:5px!important;overflow:visible!important}
+body.native-ui .gear-shop-preview{display:grid;justify-items:center;align-content:start;gap:4px;padding:6px 4px;position:relative;isolation:isolate;border-radius:4px;min-width:0;cursor:help}
+body.native-ui .gear-shop-preview img{width:48px!important;height:48px!important;max-width:100%;object-fit:contain;margin:0!important}
+body.native-ui .gear-shop-preview b{font-size:11px!important;line-height:1.2;color:var(--gear-color,#e9d6b8)!important;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.native-ui .gear-shop-preview .gear-shop-price{font-size:10px!important;line-height:1.18;color:#efd29c!important;text-align:center;white-space:normal}
+body.native-ui .gear-shop-tile>.button{min-height:26px!important;font-size:11px!important;margin:0!important;padding:4px 6px!important;width:100%}
+body.native-ui .gear-shop-tile>label{font-size:10px}
+body.native-ui .gear-shop-tile>.input{min-width:0;width:100%;padding:3px 6px}
+body.native-ui .gear-action-dialog{width:min(520px,calc(100vw - 36px))!important;max-width:520px!important;height:max-content!important;max-height:min(565px,calc(100vh - 44px))!important;min-height:0!important;padding:9px!important}
+body.native-ui .gear-action-dialog .p03-detail-heading{top:-9px;padding:5px 8px}
+body.native-ui .gear-action-dialog .p03-detail-heading h3{margin:0;font-size:15px}
+body.native-ui .gear-action-dialog .p03-detail-heading .r3-bag-count{margin:2px 0;font-size:11px}
+body.native-ui .gear-action-dialog .inventory-item{padding:8px!important;min-height:0!important;gap:5px!important;display:block!important}
+body.native-ui .gear-dialog-preview{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--gear-color,#7d91a1);border-radius:4px;background:linear-gradient(145deg,#223144,#121c2a)}
+body.native-ui .gear-dialog-preview img{width:48px!important;height:48px!important;margin:0!important;object-fit:contain}
+body.native-ui .gear-dialog-preview b{display:block;color:var(--gear-color)!important}
+body.native-ui .gear-dialog-preview .gear-ref-badges{position:static!important;justify-content:flex-start}
+body.native-ui .gear-dialog-description,body.native-ui .gear-action-dialog .native-comparison,body.native-ui .gear-action-dialog .native-r7-source{margin:5px 0!important;padding:4px 6px!important}
+body.native-ui .gear-action-dialog :is(label,.field){margin:3px 0!important}
+body.native-ui .gear-action-dialog :is(select,input){min-height:30px!important;padding:4px 7px!important}
+body.native-ui .native-comparison-card[data-item-tier] b{color:var(--gear-color)!important}
+body.native-ui .gear-artifact-evolution{margin:3px 0!important;padding:4px 5px!important}
+body.native-ui .gear-artifact-evolution summary{font-size:11px;color:#eed29b;cursor:pointer}
+@media(prefers-reduced-motion:reduce){body.native-ui .gear-tooltip::before,body.native-ui .gear-tooltip .gear-tip-icon,body.native-ui .gear-tooltip .gear-tip-stars,body.native-ui .gear-tooltip .gear-tip-sockets{animation:none!important}}

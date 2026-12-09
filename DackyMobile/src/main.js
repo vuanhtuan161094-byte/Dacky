@@ -684,7 +684,7 @@ document.body.addEventListener('change', async event => {
     const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
     if(input){input.max=String(max);input.value=String(Math.min(max,Math.max(1,Number(input.value)||1)));const label=document.querySelector('label[for="'+id+'"]');if(label)label.textContent=(id==='pve-count'?'Quân số':'Số quân điều động')+' · tối đa '+max.toLocaleString('vi-VN');}
   }
-  else if(game&&target.matches('[data-gear-copy]')){uiState.bagCopyId=target.value;}
+  else if(game&&target.matches('[data-gear-copy]')){uiState.bagCopyId=target.value;renderCurrent();document.querySelector('[data-gear-copy]')?.focus({preventScroll:true});}
   else if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){if(target.matches('[data-equip-select]'))uiState.equipHeroId=target.value;else uiState.equipArtifactSlot=target.value;refreshEquipQuote(game);}
   else if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
   else if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}

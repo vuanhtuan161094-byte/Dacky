@@ -49,7 +49,8 @@ export function initNativePreview() {
     owner = null;
     tooltip.hidden = true;
     tooltip.classList.remove('gear-tooltip');
-    delete tooltip.dataset.itemTier;
+    for(const key of ['itemTier','itemRank','itemRankBand','itemStars','itemGems'])delete tooltip.dataset[key];
+    tooltip.classList.remove('gear-tip-dense');
     if(tooltip.parentNode!==document.body)document.body.append(tooltip);
   };
   clearDetachedTooltip=()=>{if(owner&&!owner.isConnected)close()};
@@ -62,11 +63,33 @@ export function initNativePreview() {
     const itemText=target.dataset.gearTip||target.dataset.itemTip;
     if(itemText){
       tooltip.classList.add('gear-tooltip');tooltip.dataset.itemTier=target.dataset.itemTier||'1';
-      const [name,...rows]=itemText.split('\n');
-      tooltip.replaceChildren(node('strong','gear-tip-name',name),...rows.map(row=>node('div','gear-tip-row',row)));
+      for(const key of ['itemRank','itemRankBand','itemStars','itemGems'])if(target.dataset[key]!=null)tooltip.dataset[key]=target.dataset[key];
+      const [name,meta,...rows]=itemText.split('\n'),header=node('div','gear-tip-header'),identity=node('div','gear-tip-identity');
+      const art=target.matches('img')?target:target.querySelector('img[data-item-art-id]');
+      if(art){const frame=node('span','gear-tip-icon-frame'),image=node('img','gear-tip-icon');image.src=art.currentSrc||art.src;image.alt='';frame.append(image);header.append(frame);}
+      identity.append(node('strong','gear-tip-name',name),node('div','gear-tip-meta',meta||''));
+      const rank=Number(target.dataset.itemRank||0),stars=Number(target.dataset.itemStars||0),colors=(target.dataset.itemGemColors||'').split(' ').filter(Boolean);
+      if(rank||stars||colors.length){
+        const progress=node('div','gear-tip-progress');
+        if(rank)progress.append(node('span','gear-tip-rank','+'+rank));
+        if(stars){const s=node('span','gear-tip-stars','★'.repeat(Math.min(stars,15)));s.setAttribute('aria-label',stars+' sao');progress.append(s);}
+        if(colors.length){const gems=node('span','gear-tip-sockets');for(const color of colors){const g=node('i','gear-socket','◆');g.dataset.gemColor=color;gems.append(g);}progress.append(gems);}
+        identity.append(progress);
+      }
+      header.append(identity);
+      const content=node('div','gear-tip-content');
+      let group='facts';for(const row of rows){if(!row)continue;
+        if(['Chỉ số gốc:','Công dụng:','Hồ sơ nguồn:'].includes(row)){group=row==='Chỉ số gốc:'?'stats':row==='Công dụng:'?'effect':'source';content.append(node('div','gear-tip-section',row));continue;}
+        if(row.startsWith('Đang dùng · ')){group='compare';content.append(node('div','gear-tip-section',row));continue;}
+        if(row.startsWith('Nhấp')||row.startsWith('Giá:')||row.startsWith('Điều kiện:')||row.startsWith('D08')){group='facts';}
+        const r=node('div','gear-tip-row',row);r.dataset.group=group;content.append(r);
+      }
+      tooltip.replaceChildren(header,content);
+      if(rows.length>12)tooltip.classList.add('gear-tip-dense');
     }else tooltip.textContent = target.dataset.nativeTip;
     const dialog=target.closest('dialog[open]');if(dialog)dialog.append(tooltip);
     tooltip.hidden = false;
+    if(itemText&&tooltip.scrollHeight>innerHeight-20)tooltip.classList.add('gear-tip-dense');
     const bounds = target.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight;
     const clamp=(v,limit)=>Math.max(10,Math.min(v,limit-10));
     const side=itemText&&bounds.right+w+9<=innerWidth;
@@ -577,14 +600,14 @@ export function addEquipmentComparison(container, readSelection) {
   const details = node('details','native-comparison');
   const content = node('div','native-comparison-content');
   const heading = node('summary','','So sánh trang bị · hồ sơ gốc');
-  details.open = true;
+  details.open = false;
   const render = () => {
     const selection = readSelection(hero.value,slot?.value);
     if (!selection) {content.replaceChildren();return}
     const {current,candidate,slotLabel,heroName} = selection;
     const comparison = [{label:'Đang dùng', item:current},{label:'Đang chọn',item:candidate}];
     const cards = comparison.map(({label,item})=>{
-      const row = node('article','native-comparison-card');
+      const row = node('article','native-comparison-card');if(item?.visualTier)row.dataset.itemTier=item.visualTier;
       row.append(node('small','',label));
       if(item?.art){const img=node('img','native-comparison-art');img.src=item.art;img.alt='';img.decoding='async';row.append(img);}
       row.append(node('b','',item?.name || 'Ô trống'));

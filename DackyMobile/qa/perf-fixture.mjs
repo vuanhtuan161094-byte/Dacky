@@ -3,7 +3,11 @@ import {createNewGame,migrateSave,advance,doAction,quoteCityPlot,cityPlotRecord,
 import {g03Orders} from '../src/g03-ledger.js';
 import {HEROES,ITEMS} from '../src/catalog.js';
 import {ARTIFACT_SLOTS} from '../src/source-v4.js';
-import {equipmentSlot,itemUseRule} from '../src/gameplay-p15.js';
+import {equipmentSlot,itemUseRule,mountEligibilityReason} from '../src/gameplay-p15.js';
+import {inventorySlots,gearBagCopies} from '../src/inventory-d04.js';
+import {d04Gear,gearNeed} from '../src/d04-runtime.js';
+import {gemRow} from '../src/combat/gem-d04.js';
+import {quoteGearGemSocket} from '../src/engine.js';
 import {matrixCatalog,matrixStats} from '../src/live-source-p1.js';
 import {d08Item} from '../src/d08-content-runtime.js';
 const raw=JSON.parse(await readFile('qa/g03-evidence/five-armies.json','utf8'));
@@ -53,3 +57,80 @@ if(checkMatrix.heroes.find(h=>h.id===heroId).activeMatrix!==matrix.id)throw Erro
 await writeFile('qa/perf-evidence/hero-review-items.json',JSON.stringify({kind:'isolated seeded inventory, actual pointer actions',heroId,current:current.id,candidate:candidate.id,artifact:artifact.id,slot:ARTIFACT_SLOTS[0],matrix:matrix.id,matrixBefore:matrixStats(district.heroes.find(h=>h.id===heroId),ITEMS),matrixExpected:matrixStats(checkMatrix.heroes.find(h=>h.id===heroId),ITEMS)},null,2));
 await writeFile('qa/perf-evidence/district-review.json',JSON.stringify(district));
 await writeFile('qa/perf-evidence/district-receipt.json',JSON.stringify({kind:'isolated engine-action fixture',built,production:productionPerHour(district),save:district.version},null,2));
+
+// P03-C: isolated FULL visual fixture. Inventory and advancement are seeded for QA;
+// every equipped slot passes the real equip action, not a synthetic UI card.
+let visual=createNewGame('QA Bảo vật đầy túi',raw.lastTickAt);
+visual.levels.citadel=30;visual.levels.manor=20;visual.levels.storehouse=30;visual.levels.foundry=30;
+Object.assign(visual.resources,{food:100000,iron:100000,stone:100000,timber:100000,gold:100000,jade:5000});
+visual.settings.effects=true;visual.settings.reducedMotion=false;
+visual.heroes[0].level=100;visual.heroes[0].highestLevel=100;
+for(const id of ['hero-02','hero-04'])if(HEROES.some(h=>h.id===id)&&!visual.heroes.some(h=>h.id===id))visual.heroes.push({id,level:100,highestLevel:100,xp:0,skillLevel:1,affinity:0,assigned:false,equipment:{}});
+visual.d08Runtime.xu=300;visual.gameplay.questVouchers=10000;
+const grade=i=>({'Phàm':1,'Lục':2,'Lam':3,'Tím':4,'Cam':5,'Đỏ':6,'Kim':7,'Thần':8})[i?.mobileQuality]||Math.min(6,i?.tier||1);
+const gearSlots=['helmet','armor','belt','boots','gloves','mount','weapon','relic','relic2'];
+const eligible=(i,h)=>!d08Item(i.mobileSourceId)?.hold&&(i.mobileRequiredLevel||0)<=h.level&&(!i.mobileOccupation||i.mobileOccupation==='Mọi nghề'||i.mobileOccupation===HEROES.find(d=>d.id===h.id)?.mobileOccupation)&&!mountEligibilityReason(i,h);
+const byGear=ITEMS.filter(i=>['vũ khí','giáp'].includes(i.type)&&i.mobileSourceId);
+const byArtifact=ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourceId&&!i.mobileOwner);
+const plans=[];
+for(const h of visual.heroes){
+ const list=[];
+ for(const [j,slot] of gearSlots.entries()){
+  const pool=byGear.filter(i=>equipmentSlot(i)===slot&&eligible(i,h)).sort((a,b)=>Number(!!d04Gear(b.mobileSourceId)?.local)-Number(!!d04Gear(a.mobileSourceId)?.local)||grade(b)-grade(a));
+  const item=pool[0];if(!item)throw Error('FULL gear fixture missing '+h.id+' '+slot);
+  list.push({slot,itemId:item.id,rank:[20,15,12,10,8,5,18,3,0][j]});
+ }
+ const artifacts=byArtifact.filter(i=>eligible(i,h)).sort((a,b)=>grade(b)-grade(a));
+ if(artifacts.length<ARTIFACT_SLOTS.length)throw Error('FULL artifact fixture insufficient');
+ for(const [j,slot] of ARTIFACT_SLOTS.entries())list.push({slot,itemId:artifacts[j].id,rank:0});
+ for(const p of list){visual.items.push(p.itemId);plans.push({...p,heroId:h.id});}
+}
+visual=migrateSave(visual,visual.lastTickAt);
+for(const p of plans)visual=doAction(visual,{type:'equip',heroId:p.heroId,itemId:p.itemId,slot:p.slot},visual.lastTickAt);
+const gemPool=ITEMS.filter(i=>gemRow(i.mobileSourceId)&&!d08Item(i.mobileSourceId)?.hold);
+const equipped=[];
+for(const p of plans){
+ const h=visual.heroes.find(h=>h.id===p.heroId),item=ITEMS.find(i=>i.id===p.itemId),local=d04Gear(item.mobileSourceId)?.local;
+ if(h.equipment[p.slot]!==item.id)throw Error('FULL actual equip failed '+p.slot);
+ if(local&&p.rank>0){
+  h.gearEnhancements??={};const up=h.gearEnhancements[item.id]??={rank:0,stars:0,gems:[],pity:{}};
+  up.rank=Math.min(p.rank,local.enhancementCap);up.stars=0;up.gems=[];
+  while(up.stars<local.starCap){const need=gearNeed(d04Gear(item.mobileSourceId),up,'star');if(!need||need.maxed||up.rank<need.minEnhancement)break;up.stars++;}
+  for(const g of gemPool){
+   if(up.gems.length>=3)break;
+   const added=!visual.items.includes(g.id);if(added)visual.items.push(g.id);
+   const quote=quoteGearGemSocket(visual,h.id,item.id,g.id,false);
+   if(quote?.available)up.gems.push(g.id);
+   if(added)visual.items.splice(visual.items.indexOf(g.id),1);
+  }
+  h.combatDurability??={};h.combatDurability[item.id]=p.rank===3?67:100;
+ }
+ equipped.push({...p,progress:structuredClone(h.gearEnhancements?.[item.id]||null),grade:grade(item)});
+}
+visual=migrateSave(visual,visual.lastTickAt);
+// Page one deliberately covers rank, stars, sockets, source grades and all slots.
+// Fill the remaining 500-slot bag with actual distinct catalog definitions.
+const first=equipped.filter(x=>x.heroId===visual.heroes[0].id&&gearSlots.includes(x.slot)),priority=[];
+for(const row of first)priority.push(row.itemId);
+for(let k=1;k<=8;k++){
+ const item=ITEMS.find(i=>grade(i)===k&&i.mobileSourceId&&!d08Item(i.mobileSourceId)?.hold&&i.type!=='pháp bảo'&&!priority.includes(i.id));
+ if(item)priority.push(item.id);
+}
+for(const i of gemPool.slice(0,9))priority.push(i.id);
+visual.items=[...new Set([...priority,...visual.items])];
+const unique=new Set(visual.items);
+for(const i of [...byGear,...ITEMS.filter(i=>i.type==='vật phẩm'&&i.mobileSourceId)]){
+ if(inventorySlots(visual)>=500)break;
+ if(!unique.has(i.id)&&!d08Item(i.mobileSourceId)?.hold){visual.items.push(i.id);unique.add(i.id);}
+}
+if(inventorySlots(visual)!==500)throw Error('FULL fixture must fill 500 actual slots');
+visual=migrateSave(visual,visual.lastTickAt);
+for(const row of first){
+ const copy=gearBagCopies(visual,row.itemId)[0];if(copy&&row.progress){copy.progress=structuredClone(row.progress);copy.durability=visual.heroes[0].combatDurability?.[row.itemId]??100;}
+}
+const high=first.filter(x=>x.progress?.rank>=10&&x.progress?.stars&&x.progress?.gems?.length).sort((a,b)=>b.progress.rank-a.progress.rank)[0];
+if(!high)throw Error('FULL fixture missing high rank, stars and compatible gems');
+const manifest={kind:'isolated seeded progression, actual equip consumers; not earned or shipped',slots:inventorySlots(visual),unique:new Set(visual.items).size,heroes:visual.heroes.length,equipped,high,grades:[...new Set(visual.items.map(id=>grade(ITEMS.find(i=>i.id===id))))].sort((a,b)=>a-b),version:visual.version};
+await writeFile('qa/perf-evidence/equipment-full.json',JSON.stringify(visual));
+await writeFile('qa/perf-evidence/equipment-full-receipt.json',JSON.stringify(manifest,null,2));
+console.log('EQUIPMENT_FULL_FIXTURE '+JSON.stringify({slots:manifest.slots,unique:manifest.unique,heroes:manifest.heroes,equipped:equipped.length,high,grades:manifest.grades,save:manifest.version}));
