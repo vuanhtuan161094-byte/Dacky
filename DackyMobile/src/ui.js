@@ -1241,8 +1241,9 @@ function pveMarchPanel(state, uiState) {
     const lock = pveLock(state, node, chapter);
     const units = node.enemy.formation.reduce((sum, row) => sum + row.count, 0);
     const loot=g01LootPreview(state,node,deployed),lootText=loot?'<small>Thưởng G01 · cấp dự kiến '+loot.level+' · '+(loot.kind==='buzhou'?'chỉ nhận khi vượt cả cửa':loot.pendingFull?'đang đầy kho thưởng bảo lưu':loot.alreadyToday?'đã xét loot hôm nay':loot.remaining===0?'hết lượt loot hôm nay':(loot.first?'lần đầu: ':'đánh lại: ')+loot.category[0]+'% trang bị · '+loot.category[1]+'% pháp bảo · '+loot.category[2]+'% nguyên liệu')+'</small>':'';
+    const focusText=loot?.focus?'<small>Ưu tiên '+esc(loot.focus.slot)+' · '+esc(loot.focus.stat)+' nếu phù hợp</small>':'';
     const assault=pveAssaultProgress(state,node,limit),assaultText=assault?`<small>Đội hình nguồn ${fmt(assault.total)} · đã phá ${fmt(assault.cleared)} · còn ${fmt(assault.remaining)} · còn ${fmt(assault.sortiesRemaining)} đợt nguồn</small>`:'';
-    return `<article class="inventory-item"><b>${esc(node.name)}</b><small>Cấp ${node.level} · ${fmt(units)} quân</small>${assaultText}${lootText}
+    return `<article class="inventory-item"><b>${esc(node.name)}</b><small>Cấp ${node.level} · ${fmt(units)} quân</small>${assaultText}${lootText}${focusText}
       ${button('pveMarch', lock || 'Hành quân', !!lock || !army.length || !!state.queues.march, 'button small', `data-node="${esc(node.id)}"`)}${button('marchOwned','Quân đã phối',!!lock||!sourcePlan(state).ids.length||!!state.queues.march,'button ghost small',`data-node="${esc(node.id)}"`)}</article>`;
   }).join('');
   return panel('Chinh phạt', `<div class="field-row"><label for="elfland-source-select">Tiên Sơn</label>
@@ -1297,7 +1298,9 @@ function pveScreen(state, _now, uiState={}) {
   const buzhouRow=node=>{
     const cleared=node.buzhouFloor<=bz,current=node.buzhouFloor===bz+1,lock=cleared?'':pveLock(state,node,unlockedChapter(state));
     const label=cleared?'Đã vượt':current&&!lock?'Điều quân':'Khóa';
-    return `<div class="buzhou-door-row ${cleared?'cleared':''} ${current?'current':''}"><span class="door-seal">${cleared?'✓':node.buzhouFloor}</span><div><b>Cửa ${node.buzhouFloor}</b><small>${cleared?'Chiến công đã ghi':lock||'Khiên thành đang chờ lệnh'}</small></div>${button('pveMarch',label,!current||!!lock||!Object.values(state.army).some(n=>n>0)||!!state.queues.march,'button ghost',`data-node="${esc(node.id)}"`)}${button('marchOwned','Quân đã phối',!current||!!lock||!sourcePlan(state).ids.length||!!state.queues.march,'button ghost small',`data-node="${esc(node.id)}"`)}</div>`;
+    const loot=g01LootPreview(state,node,state.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(state)).map(h=>h.id));
+    const reward=loot?.focus?'<small>Ưu tiên '+esc(loot.focus.slot)+' · '+esc(loot.focus.stat)+' nếu phù hợp</small><small>'+esc(loot.gateBonus.map(x=>x.qty+' × '+x.name).join(' · '))+'</small>':'';
+    return `<div class="buzhou-door-row ${cleared?'cleared':''} ${current?'current':''}"><span class="door-seal">${cleared?'✓':node.buzhouFloor}</span><div><b>Cửa ${node.buzhouFloor}</b><small>${cleared?'Chiến công đã ghi':lock||'Khiên thành đang chờ lệnh'}</small>${reward}</div>${button('pveMarch',label,!current||!!lock||!Object.values(state.army).some(n=>n>0)||!!state.queues.march,'button ghost',`data-node="${esc(node.id)}"`)}${button('marchOwned','Quân đã phối',!current||!!lock||!sourcePlan(state).ids.length||!!state.queues.march,'button ghost small',`data-node="${esc(node.id)}"`)}</div>`;
   };
   const currentBuzhouDoor=buzhouDoors.find(node=>node.buzhouFloor===bz+1);
   const buzhouCurrentRow=currentBuzhouDoor?buzhouRow(currentBuzhouDoor):'';

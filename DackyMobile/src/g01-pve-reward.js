@@ -5,7 +5,8 @@ import {ITEMS,HEROES} from './catalog.js';
 import {d04Gear} from './d04-runtime.js';
 import {d08Item} from './d08-content-runtime.js';
 import {PVE_TROOPS} from './pve-campaign.js';
-import {equipmentSlot,mountEligibilityReason} from './gameplay-p15.js';
+import {equipmentSlot,mountEligibilityReason,equipmentSets} from './gameplay-p15.js';
+import {dropBonusForHeroes} from './live-source-p1.js';
 const bySource=new Map(ITEMS.filter(i=>i.mobileSourceId!=null).map(i=>[String(i.mobileSourceId),i]));
 const byId=new Map(ITEMS.map(i=>[i.id,i]));
 const gearIds=new Set(P.gearIds),artifactIds=new Set(P.artifactIds),matIds=new Set(P.materialIds);
@@ -18,6 +19,58 @@ const own=(o,k)=>Object.hasOwn(o,k);
 const count=(s,id)=>s.items.filter(x=>x===id).length;
 const gearItem=id=>{const i=byId.get(id);return !!i&&gearIds.has(String(i.mobileSourceId));};
 const category=node=>node?.id?.startsWith('elfland:')?'mountain':node?.id?.startsWith('advanced:')?'boss':node?.buzhouFloor?'buzhou':null;
+// E01 local endgame targeting: only prefer candidates already in the legal G01
+// quality/level/occupation pool. Never join Legacy equipment IDs to Mobile IDs.
+const E01_SLOTS=[
+ {label:'Vũ khí',slots:['Vũ Khí']},
+ {label:'Mũ / Giáp',slots:['Mũ','Giáp']},
+ {label:'Tay / Đai / Giày',slots:['Tay','Đai','Giày']},
+ {label:'Cổ Khí',slots:['Cổ Khí']},
+ {label:'Cấm Khí / Ngựa',slots:['Cấm Khí','Ngựa']}
+];
+const E01_STATS=[
+ {label:'Công kích',target:'personal.physicalAttack.flat'},
+ {label:'Phòng thủ',target:'personal.defense.flat'},
+ {label:'Vũ lực',target:'hero.dungVu.flat'},
+ {label:'Đạo pháp',target:'hero.daoPhap.flat'},
+ {label:'Thể lực',target:'hero.theLuc.flat'}
+];
+export function endgameRewardFocus(node){
+ const id=String(node?.id||''),boss=/^advanced:(\d+)$/.exec(id);
+ if(boss){
+  const n=Number(boss[1]);if(n<1||n>25)return null;
+  const slot=E01_SLOTS[(n-1)%5],stat=E01_STATS[Math.floor((n-1)/5)];
+  return {id,slot:slot.label,slots:[...slot.slots],stat:stat.label,target:stat.target};
+ }
+ const gate=Number(node?.buzhouFloor);
+ if(id==='buzhou:'+gate&&Number.isInteger(gate)&&gate>=1&&gate<=5){
+  const slot=E01_SLOTS[gate-1],stat=E01_STATS[gate-1];
+  return {id,slot:slot.label,slots:[...slot.slots],stat:stat.label,target:stat.target};
+ }
+ return null;
+}
+export function focusedGearCandidates(choices,focus){
+ if(!focus)return choices;
+ const slots=choices.filter(x=>focus.slots.includes(x.g.slot));
+ if(!slots.length)return choices;
+ const matches=slots.filter(x=>(x.g.sourceStats||[]).some(t=>t.target===focus.target&&Number(t.value)>0));
+ return matches.length?matches:slots;
+}
+// Relative chance of ANY G01 item on a repeat mountain win. No quality or
+// daily-cap changes. An old dispatch without this snapshot receives base odds.
+export function g01CategoryWeights(kind,first,party=[]){
+ const base=P.category[kind+(first?'First':'Repeat')];
+ if(!base)return null;
+ const bonus=kind==='mountain'&&!first?Math.max(0,...party.map(h=>[.10,.15,.30].includes(h.dropBonus)?h.dropBonus:0)):0;
+ if(!bonus)return [...base];
+ const result=base.slice(0,3).map(w=>w*(1+bonus));
+ return [...result,Math.max(0,100-result.reduce((n,w)=>n+w,0))];
+}
+export function effectiveGateQuality(gate,tier){
+ const maxQ=tier.reduce((v,n,i)=>n>0?i:v,0),weights=tier.map(()=>0);
+ gate.forEach((w,i)=>{weights[Math.min(i,maxQ)]+=w});
+ return weights;
+}
 const fresh=()=>({version:P.version,daily:{day:-1,mountain:0,boss:0,nodes:{}},first:{},receipts:{},boundBag:{},boundEquipped:{}});
 function ledger(s){const d=s.d08Runtime??={};return d.g01Loot??=fresh();}
 const readLedger=s=>s.d08Runtime?.g01Loot||fresh();
@@ -50,7 +103,7 @@ export function g01RewardContext(s,node,commanderIds,allocation=null){
  const party=(commanderIds||[]).map((id,i)=>{
   const h=s.heroes.find(x=>x.id===id),def=HEROES.find(x=>x.id===id);
   if(!h||!def||h.combatVitality===0||allocation&&!(allocation[i]||[]).some(t=>Number(t.count)>0))return null;
-  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
+  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(kind==='mountain'?{dropBonus:dropBonusForHeroes([h],equipmentSets,'Tiên Sơn')}:{}),...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
  }).filter(Boolean);
  return {version:P.version,nodeId:node.id,kind,difficulty,population,party};
 }
@@ -61,7 +114,8 @@ function pendingCounts(r){let ordinary=0,buzhou=0;for(const x of Object.values(r
 export function g01RewardBudget(s,now=s.lastTickAt){const d=dailyView(s,now),pending=pendingCounts(readLedger(s));return {day:d.day,mountain:Math.max(0,P.daily.mountain-int(d.mountain)),boss:Math.max(0,P.daily.boss-int(d.boss)),pending};}
 export function g01LootPreview(s,node,commanderIds,now=s.lastTickAt){
  const ctx=g01RewardContext(s,node,commanderIds);if(!ctx)return null;const L=levelFor(ctx),r=readLedger(s),b=g01RewardBudget(s,now),first=!own(r.first,node.id);
- return {kind:ctx.kind,level:L,difficulty:ctx.difficulty,population:ctx.population,first,remaining:ctx.kind==='buzhou'?null:b[ctx.kind],pendingFull:ctx.kind==='buzhou'?b.pending.buzhou>=P.pendingBuzhou:b.pending.ordinary>=P.pendingOrdinary,alreadyToday:own(dailyView(s,now).nodes||{},node.id),category:ctx.kind==='buzhou'?null:P.category[ctx.kind+(first?'First':'Repeat')],quality:tierFor(Math.max(1,L)).quality};
+ const gate=P.buzhou.find(x=>x.gate===node.buzhouFloor),tier=tierFor(Math.max(1,L));
+ return {kind:ctx.kind,level:L,difficulty:ctx.difficulty,population:ctx.population,first,remaining:ctx.kind==='buzhou'?null:b[ctx.kind],pendingFull:ctx.kind==='buzhou'?b.pending.buzhou>=P.pendingBuzhou:b.pending.ordinary>=P.pendingOrdinary,alreadyToday:own(dailyView(s,now).nodes||{},node.id),category:gate?null:g01CategoryWeights(ctx.kind,first,ctx.party),quality:gate?effectiveGateQuality(gate.quality,tier.quality):tier.quality,focus:endgameRewardFocus(node),gateBonus:gate?gate.bonus.map(([id,qty])=>itemRow(id,qty)):[]};
 }
 function rng(key){let x=2166136261;for(const c of key){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0;}x=x||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
 function weighted(weights,random){let n=random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<weights.length;i++){n-=weights[i];if(n<0)return i;}return weights.length-1;}
@@ -72,20 +126,21 @@ function gearPool(ctx,L,has){const hi=Math.min(L,P.gearCap),lo=Math.max(1,hi-P.w
 function artifactPool(ctx,L,has){const hi=Math.min(L,P.artifactCap),lo=Math.max(1,hi-P.window);return P.artifactIds.map(id=>bySource.get(id)).filter(i=>i&&i.type==='pháp bảo'&&!i.mobileOwner&&!d08Item(i.mobileSourceId)?.hold&&!has.has(i.id)&&Number(i.mobileRequiredLevel||1)>=lo&&Number(i.mobileRequiredLevel||1)<=hi&&eligible(i,ctx.party,Number(i.mobileRequiredLevel||1)));}
 function selectReward(s,ctx,battleId,first,buzhouGate){
  const r=ledger(s),L=levelFor(ctx);if(L<1)return null;
- const tier=tierFor(L),random=rng(P.version+'|'+battleId),has=owned(s,r),gate=P.buzhou.find(b=>b.gate===buzhouGate),categoryWeights=gate?null:P.category[ctx.kind+(first?'First':'Repeat')],cat=gate?'gear':P.category.order[weighted(categoryWeights,random)];
+ const tier=tierFor(L),random=rng(P.version+'|'+battleId),has=owned(s,r),gate=P.buzhou.find(b=>b.gate===buzhouGate),categoryWeights=gate?null:g01CategoryWeights(ctx.kind,first,ctx.party),cat=gate?'gear':P.category.order[weighted(categoryWeights,random)];
+ const focus=endgameRewardFocus({id:ctx.nodeId,buzhouFloor:buzhouGate});
  let chosen=cat,selected=null,qualityIndex=null;
  if(chosen==='artifact'){const pool=artifactPool(ctx,L,has);if(pool.length){selected=itemRow(String(pool[Math.floor(random()*pool.length)].mobileSourceId));}else chosen='gear';}
  if(chosen==='gear'){
   const pool=gearPool(ctx,L,has),maxQ=tier.quality.reduce((v,n,i)=>n>0?i:v,0);
   qualityIndex=Math.min(maxQ,weighted(gate?gate.quality:tier.quality,random));
-  for(let k=qualityIndex;k>=0;k--){const choices=pool.filter(x=>x.g.sourceQuality===P.quality[k]);if(choices.length){selected=itemRow(choices[Math.floor(random()*choices.length)].id);break;}}
+  for(let k=qualityIndex;k>=0;k--){const choices=focusedGearCandidates(pool.filter(x=>x.g.sourceQuality===P.quality[k]),focus);if(choices.length){selected=itemRow(choices[Math.floor(random()*choices.length)].id);break;}}
   if(!selected)chosen='material';
  }
  if(chosen==='material')selected=itemRow(tier.mat[weighted(tier.mat.map(x=>x[1]),random)][0]);
  const items=selected?[selected]:[];
  if(gate)for(const [id,n] of gate.bonus){const found=items.find(x=>x.sourceId===id);if(found)found.qty+=n;else items.push(itemRow(id,n));}
  if(!items.every(validRow))throw Error('G01 phần thưởng không còn hợp lệ trong danh mục đã chốt');
- return {level:L,difficulty:ctx.difficulty,population:ctx.population,party:ctx.party,first,category:cat,resolvedCategory:chosen,categoryWeights,qualityWeights:gate?.quality||tier.quality,qualityIndex,items};
+ return {level:L,difficulty:ctx.difficulty,population:ctx.population,party:ctx.party,first,category:cat,resolvedCategory:chosen,categoryWeights,qualityWeights:gate?.quality||tier.quality,qualityIndex,items,...(focus?{focus:focus.id}:{})};
 }
 function deliver(s,rec,now){
  const r=ledger(s),need=rec.items.reduce((n,x)=>n+x.qty,0);
