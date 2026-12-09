@@ -2486,3 +2486,15 @@ body.native-ui .p09-rare-card{display:grid;grid-template-columns:44px minmax(0,1
 body.native-ui .p09-rare-card img{max-width:42px;max-height:42px;object-fit:contain}
 body.native-ui .p09-rare-card small{display:block;overflow-wrap:anywhere;color:#cfd8e7}
 @media(max-width:850px){body.native-ui .p09-rare-grid{grid-template-columns:1fr}}
+
+/* CI97 observed clipped recruitment copy after adding hunt action. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(195px,1fr));overflow:auto;align-content:start;scrollbar-width:thin}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-grid>.p02-recruit-card{grid-template-columns:minmax(0,34%) minmax(0,1fr);min-height:195px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-grid>.p02-recruit-card>.hero-recruit-caption{justify-content:flex-start;gap:3px;overflow:auto;scrollbar-width:thin}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-caption>*{flex-shrink:0;min-height:fit-content}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-recruit-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin-top:auto}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-recruit-actions :is(.p02-earned-reason,[data-action="selectHeroHunt"]){grid-column:1/-1}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-recruit-actions>.button{min-height:25px;padding:2px 3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-caption>small{overflow:visible;line-height:1.25}
+}

@@ -868,7 +868,7 @@ function heroScreen(state, _now, uiState={}) {
   const filteredHeroes=uiState.heroSupportOpen?allUnowned.filter(h=>(quality==='all'||String(h.mobileQuality??h.quality)===quality)&&normHero([h.name,h.mobileFaction,h.mobileOccupation,h.role,nativePreview?h.mobileSourceId:''].join(' ')).includes(normHero(query))&&nativeRecruitFilter(h,recruitStatus,ownedIds,todayOfferIds)):allUnowned;
   const unowned=uiState.heroSupportOpen?p02DistinctPortraitOrder(filteredHeroes,todayOfferIds):filteredHeroes;
   const recruitStatusControl=nativePreview?'<select class="input" id="native-recruit-status" aria-label="Trạng thái chiêu mộ">'+[['all','Tất cả ứng viên'],['unowned','Chưa sở hữu'],['owned','Đã sở hữu'],['offer','Khách hôm nay']].map(([id,label])=>'<option value="'+id+'" '+(id===recruitStatus?'selected':'')+'>'+label+'</option>').join('')+'</select>':'';
-  const recruitPageSize=compact?4:8,recruitPageCount=Math.max(1,Math.ceil(unowned.length/recruitPageSize));
+  const recruitPageSize=compact?4:6,recruitPageCount=Math.max(1,Math.ceil(unowned.length/recruitPageSize));
   const recruitPage=Math.min(recruitPageCount-1,Math.max(0,Number(uiState.heroPage)||0));
   const recruitCap=rosterCapacity(state);
   const canRecruit=(state.levels.altar||0)>=1&&(state.levels.manor||0)>=1&&state.heroes.length<recruitCap;
