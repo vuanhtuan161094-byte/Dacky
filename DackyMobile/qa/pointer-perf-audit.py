@@ -576,6 +576,14 @@ try:
      cards=fp.locator('.p03-equipped-hero')
      fo['equippedOverview']=[c.locator('.p03-equipped-slot').count() for c in cards.all()]
      if len(fo['equippedOverview'])!=len(fo['heroes']) or any(n!=13 for n in fo['equippedOverview']):issue('full-options/equipped','Missing canonical 9+4 slots')
+     fo['equippedLayout']=fp.locator('.p03-equipped-slot').evaluate_all("els=>({count:els.length,minNameWidth:Math.min(...els.map(e=>e.querySelector('b').getBoundingClientRect().width)),overflow:els.filter(e=>e.scrollWidth>e.clientWidth+2).length})")
+     if fo['equippedLayout']['minNameWidth']<72 or fo['equippedLayout']['overflow']:issue('full-options/equipped','Item name squeezed or slot overflow: '+str(fo['equippedLayout']))
+   elif view=='world':
+    panel=visible(fp,'[data-g03-panel]')
+    if panel and not panel.evaluate('el=>el.open'):click(fp,panel.locator(':scope > summary'),'full-options/world/open-armies')
+    fo['activeArmiesVisible']=fp.locator('[data-action="g03Select"][data-army-id]').count()
+    if fo['activeArmiesVisible']!=5:issue('full-options/world','Expected five active orders in unified fixture')
+    full_snap('world-armies')
    elif view=='army':
     unit=fp.locator('.b14-unit-data').first
     if unit.count():
