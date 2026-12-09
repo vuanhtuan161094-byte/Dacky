@@ -290,8 +290,8 @@ document.body.addEventListener('click', async event => {
   }
   const clearBagSlot=event.target.closest('[data-clear-bag-slot]');if(clearBagSlot){uiState.bagDetailOpen=false;uiState.bagSlot=null;uiState.bagFilter='all';uiState.bagPage=0;uiState.bagSelected=null;uiState.equipArtifactSlot=null;renderCurrent();return;}
   const bagFilterChoice=event.target.closest('[data-bag-filter]');if(bagFilterChoice){uiState.bagDetailOpen=false;uiState.bagFilter=bagFilterChoice.dataset.bagFilter;uiState.bagSlot=null;uiState.equipArtifactSlot=null;uiState.bagPage=0;uiState.bagSelected=null;renderCurrent();return;}
-  if(event.target.closest('[data-bag-close]')){const id=uiState.bagSelected;uiState.bagDetailOpen=false;renderCurrent();document.querySelector('[data-bag-item="'+CSS.escape(id||'')+'"]')?.focus({preventScroll:true});return;}
-  const bagItemChoice=event.target.closest('[data-bag-item]');if(bagItemChoice){uiState.bagSelected=bagItemChoice.dataset.bagItem;uiState.bagDetailOpen=true;renderCurrent();return;}
+  if(event.target.closest('[data-bag-close]')){const id=uiState.bagSelected;uiState.bagDetailOpen=false;renderCurrent();if(event.detail===0)document.querySelector('[data-bag-item="'+CSS.escape(id||'')+'"]')?.focus({preventScroll:true});return;}
+  const bagItemChoice=event.target.closest('[data-bag-item]');if(bagItemChoice){uiState.bagSelected=bagItemChoice.dataset.bagItem;uiState.bagCopyId=null;uiState.bagDetailOpen=true;renderCurrent();return;}
   const eventTabChoice=event.target.closest('[data-event-tab]');
   if(eventTabChoice){uiState.eventTab=eventTabChoice.dataset.eventTab;renderCurrent();return;}
   const growthChoice=event.target.closest('[data-p02-growth-tab]');
@@ -684,6 +684,7 @@ document.body.addEventListener('change', async event => {
     const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
     if(input){input.max=String(max);input.value=String(Math.min(max,Math.max(1,Number(input.value)||1)));const label=document.querySelector('label[for="'+id+'"]');if(label)label.textContent=(id==='pve-count'?'Quân số':'Số quân điều động')+' · tối đa '+max.toLocaleString('vi-VN');}
   }
+  else if(game&&target.matches('[data-gear-copy]')){uiState.bagCopyId=target.value;}
   else if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){if(target.matches('[data-equip-select]'))uiState.equipHeroId=target.value;else uiState.equipArtifactSlot=target.value;refreshEquipQuote(game);}
   else if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
   else if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}

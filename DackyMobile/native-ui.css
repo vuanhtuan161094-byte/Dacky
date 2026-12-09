@@ -2052,3 +2052,24 @@ body.native-ui:not(.effects-off):not(.reduce-motion) img[data-item-tip]:is(:hove
 @keyframes gear-hover-sweep{0%{opacity:0;transform:translateX(-25%)}45%{opacity:.85}100%{opacity:0;transform:translateX(25%)}}
 @keyframes gear-icon-surge{50%{transform:scale(1.055)}}
 @media(prefers-reduced-motion:reduce){body.native-ui [data-gear-tip]::after,body.native-ui img[data-item-tip]{animation:none!important}}
+
+/* P03-B rarity identity: use source Kim/Thần grades when present, never alter gameplay tiers. */
+body.native-ui [data-item-tier="5"]{--gear-color:#ffb15c}
+body.native-ui [data-item-tier="7"]{--gear-color:#ffe791}
+body.native-ui [data-item-tier="8"]{--gear-color:#f0b9ff}
+body.native-ui [data-gear-tip]:is([data-item-tier="7"],[data-item-tier="8"]){border-color:var(--gear-color)!important;box-shadow:inset 0 0 0 1px var(--gear-color),0 0 9px color-mix(in srgb,var(--gear-color) 48%,transparent)!important}
+body.native-ui img[data-item-tip]:is([data-item-tier="7"],[data-item-tier="8"]){box-shadow:0 0 9px var(--gear-color)}
+body.native-ui [data-gear-tip][data-item-rank-band="2"]{outline:1px solid color-mix(in srgb,var(--gear-color) 80%,white);outline-offset:-3px}
+body.native-ui [data-gear-tip][data-item-rank-band="3"]{outline:3px double color-mix(in srgb,var(--gear-color) 70%,#fff4d2);outline-offset:-4px}
+body.native-ui :is(.r3-bag-tile,.hero-equipment-slot):is([data-item-stars]:not([data-item-stars="0"]),[data-item-gems]:not([data-item-gems="0"])){padding-bottom:16px!important}
+body.native-ui [data-gear-tip][data-item-tier="2"]::after{background:radial-gradient(ellipse at 50% 60%,#78e5a547,transparent 68%)}
+body.native-ui [data-gear-tip][data-item-tier="4"]::after{background:radial-gradient(circle at 15% 15%,#f0d5ff 0 1px,transparent 4px),radial-gradient(circle at 85% 18%,#cb8fff 0 1px,transparent 5px),radial-gradient(circle at 22% 80%,#dba2ff 0 2px,transparent 6px),radial-gradient(circle at 80% 78%,#f1d6ff 0 1px,transparent 5px)}
+body.native-ui [data-gear-tip][data-item-tier="5"]::after{background:linear-gradient(105deg,transparent 30%,#ffc4729c 47%,#fff3be8c 50%,#ffad5c66 54%,transparent 70%)}
+body.native-ui [data-gear-tip][data-item-tier="6"]::after{background:radial-gradient(ellipse at center,transparent 50%,#ff676777 72%,transparent 95%);border:2px solid #ff8a8a6e}
+body.native-ui [data-gear-tip]:is([data-item-tier="7"],[data-item-tier="8"])::after{content:"";position:absolute;inset:1px;z-index:1;pointer-events:none;border-radius:inherit;opacity:0;background:linear-gradient(115deg,transparent 20%,#f9edaf88 43%,#e7c6ff99 50%,#a9e8ed77 56%,transparent 80%)}
+body.native-ui:not(.effects-off):not(.reduce-motion) [data-gear-tip]:is(:hover,:focus-visible):is([data-item-tier="2"],[data-item-tier="4"],[data-item-tier="6"])::after{animation:gear-spirit-pulse .95s ease-out 1}
+body.native-ui:not(.effects-off):not(.reduce-motion) [data-gear-tip]:is(:hover,:focus-visible):is([data-item-tier="7"],[data-item-tier="8"])::after{animation:gear-hover-sweep 1.4s ease-out 1}
+body.native-ui:not(.effects-off):not(.reduce-motion) [data-gear-tip]:is(:hover,:focus-visible) .gear-ref-badges em{animation:gear-badge-light .6s ease-out 1}
+@keyframes gear-spirit-pulse{0%{opacity:0;transform:scale(.95)}50%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
+@keyframes gear-badge-light{50%{transform:translateY(-1px);color:#fff;text-shadow:0 0 6px currentColor}}
+@media(prefers-reduced-motion:reduce){body.native-ui .gear-ref-badges em{animation:none!important}}
