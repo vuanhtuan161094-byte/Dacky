@@ -296,6 +296,7 @@ function syncResourceValues(state, production=null) {
       }
     }else if(node.title!==tip)node.title=tip;
   });
+  if(production)syncCapitalEconomyPanel(state,production);
 }
 export function renderShell(state, activeView) {
   updateMarchHud(state);
@@ -549,13 +550,39 @@ function cityProductionRows(state) {
   return Object.entries(RESOURCE_INFO).map(([key,r])=>`<div class="city-production"><span class="resource-glyph">${premiumIcon(key)}</span><span>${esc(r.name)}</span><b data-city-production="${esc(key)}">+${fmt(prod[key])}/giờ</b></div>`).join('');
 }
 
-function capitalEconomyPanel(state){
- const f=capitalEconomyFlow(state),rate=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(n),signed=n=>(n>0?'+':'')+rate(n);
+const g04Rate=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(n);
+const g04Signed=n=>(n>0?'+':'')+g04Rate(n);
+function g04Facts(state,f){
  const demand=['farm','grove','lumber','mine','quarry','foundryfield','foundry','market'].reduce((n,id)=>n+d08Effect(state,id,'laborDemand'),0);
  const available=Math.floor(Math.max(0,state.population)*.6*Math.max(0,Math.min(100,Number(state.gameplay?.laborRate??100)))/100);
- const rows=Object.entries(RESOURCE_INFO).map(([k,r])=>'<tr data-g04-resource="'+k+'"><th scope="row">'+premiumIcon(k)+' '+esc(r.short)+'</th><td>'+rate(f.gross[k])+'</td><td>'+rate(f.recurring[k])+'</td><td class="'+(f.net[k]<0?'g04-deficit':'g04-surplus')+'" data-g04-net="'+esc(f.net[k])+'">'+signed(f.net[k])+'</td><td>'+fmt(state.resources[k])+' / '+fmt(storageCapacity(state,k))+'</td></tr>').join('');
- return '<div class="production-list g04-economy"><h3>Thu chi thành chính · mỗi giờ</h3><div class="g04-economy-facts">'+nativeFact('Dân số',fmt(state.population)+' / '+fmt(capitalPopulationCapacity(state)))+nativeFact('Lao động',fmt(available)+' / '+fmt(demand)+' cần')+nativeFact('Thuế thực',f.tax+'%')+nativeFact('Dân tâm',Math.round(state.morale)+'% · '+signed(f.moralePerHour)+'/giờ')+'</div><table class="g04-flow-table"><thead><tr><th>Tài nguyên</th><th>Thu/giờ</th><th>Chi/giờ</th><th>Ròng/giờ</th><th>Kho hiện tại / giới hạn</th></tr></thead><tbody>'+rows+'</tbody></table><p class="tiny">Chi thường xuyên: lương nuôi quân '+rate(f.recurring.food)+'/giờ; bổng lộc '+rate(f.recurring.gold)+' vàng/giờ. Nợ bổng lộc '+rate(f.salaryArrears)+' vàng. Chưa tính lệnh xây, mua, giao thương, chiến lợi phẩm; kho đầy ngừng cộng thêm.</p></div>';
+ return {population:['Dân số',fmt(state.population)+' / '+fmt(capitalPopulationCapacity(state))],labor:['Lao động',fmt(available)+' / '+fmt(demand)+' cần'],tax:['Thuế thực',f.tax+'%'],morale:['Dân tâm',Math.round(state.morale)+'% · '+g04Signed(f.moralePerHour)+'/giờ']};
 }
+function g04Note(f){return 'Chi thường xuyên: lương nuôi quân '+g04Rate(f.recurring.food)+'/giờ; bổng lộc '+g04Rate(f.recurring.gold)+' vàng/giờ. Nợ bổng lộc '+g04Rate(f.salaryArrears)+' vàng. Chưa tính lệnh xây, mua, giao thương, chiến lợi phẩm; kho đầy ngừng cộng thêm.';}
+function capitalEconomyPanel(state){
+ const f=capitalEconomyFlow(state);
+ const rows=Object.entries(RESOURCE_INFO).map(([k,r])=>'<tr data-g04-resource="'+k+'"><th scope="row">'+premiumIcon(k)+' '+esc(r.short)+'</th><td data-g04-gross="'+f.gross[k]+'">'+g04Rate(f.gross[k])+'</td><td data-g04-recurring="'+f.recurring[k]+'">'+g04Rate(f.recurring[k])+'</td><td class="'+(f.net[k]<0?'g04-deficit':'g04-surplus')+'" data-g04-net="'+f.net[k]+'">'+g04Signed(f.net[k])+'</td><td data-g04-stock>'+fmt(state.resources[k])+' / '+fmt(storageCapacity(state,k))+'</td></tr>').join('');
+ const facts=Object.entries(g04Facts(state,f)).map(([key,[label,value]])=>'<div class="native-fact" data-g04-fact="'+key+'"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>').join('');
+ return '<div class="production-list g04-economy"><h3>Thu chi thành chính · mỗi giờ</h3><div class="g04-economy-facts">'+facts+'</div><table class="g04-flow-table"><thead><tr><th>Tài nguyên</th><th>Thu/giờ</th><th>Chi/giờ</th><th>Ròng/giờ</th><th>Kho hiện tại / giới hạn</th></tr></thead><tbody>'+rows+'</tbody></table><p class="tiny" data-g04-note>'+esc(g04Note(f))+'</p></div>';
+}
+// Existing shell refresh cadence (9s). Do not rebuild a drawer, move focus, or run a second simulation.
+function syncCapitalEconomyPanel(state,gross){
+ const panel=document.querySelector('.g04-economy');
+ if(!panel||!panel.getClientRects().length)return;
+ const f=capitalEconomyFlow(state,gross),set=(el,value)=>{if(el&&el.textContent!==value)el.textContent=value;};
+ for(const [key,[,value]] of Object.entries(g04Facts(state,f)))set(panel.querySelector('[data-g04-fact="'+key+'"] b'),value);
+ for(const k of Object.keys(RESOURCE_INFO)){
+  const row=panel.querySelector('[data-g04-resource="'+k+'"]');if(!row)continue;
+  for(const [field,value] of [['gross',f.gross[k]],['recurring',f.recurring[k]],['net',f.net[k]]]){
+   const cell=row.querySelector('[data-g04-'+field+']');if(!cell)continue;
+   const attr='data-g04-'+field;if(cell.getAttribute(attr)!==String(value))cell.setAttribute(attr,String(value));
+   set(cell,field==='net'?g04Signed(value):g04Rate(value));
+   if(field==='net'){cell.classList.toggle('g04-deficit',value<0);cell.classList.toggle('g04-surplus',value>=0);}
+  }
+  set(row.querySelector('[data-g04-stock]'),fmt(state.resources[k])+' / '+fmt(storageCapacity(state,k)));
+ }
+ set(panel.querySelector('[data-g04-note]'),g04Note(f));
+}
+
 export function cityManagementContent(state, now) {
  return `${tutorialPanel(state)}${satelliteManagementPanel(state)}${governancePanel(state,now)}${queuePanel(state,now)}${renderGameplayExpansion(state,'city',{})}${capitalEconomyPanel(state)}`;
 }

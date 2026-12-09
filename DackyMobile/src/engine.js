@@ -557,8 +557,8 @@ export function foodUpkeepPerHour(state) {
 }
 
 // Read-only running rate. Excludes one-off construction/trade/combat and existing salary arrears.
-export function capitalEconomyFlow(state){
- const gross=productionPerHour(state),upkeep=foodUpkeepPerHour(state)*(1+governanceEffect(state,'foodUpkeep')),salary=state.settings?.combatV13?salaryRate(state):0;
+export function capitalEconomyFlow(state,gross=productionPerHour(state)){
+ const upkeep=foodUpkeepPerHour(state)*(1+governanceEffect(state,'foodUpkeep')),salary=state.settings?.combatV13?salaryRate(state):0;
  const recurring={food:upkeep,timber:0,stone:0,iron:0,gold:salary,jade:0};
  return {gross,recurring,net:Object.fromEntries(RESOURCE_KEYS.map(k=>[k,gross[k]-recurring[k]])),tax:effectiveTax(state),moralePerHour:.12-.006*effectiveTax(state),salaryArrears:state.d08Runtime?.salaryArrears||0};
 }

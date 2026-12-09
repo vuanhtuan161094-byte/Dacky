@@ -333,6 +333,66 @@ try:
     else:issue('P09/spin','Expected unused free spin')
     click(dp,visible(dp,'[data-event-choice="1"]'),'p09/travel-select')
     snap(dp,'p09-travel')
+   # G04: reuse the prepared district and genuine clicks, no additional browser or long simulation.
+   city_save=lambda:dp.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+   def locate_building(id,tab):
+    if not nav(dp,'city'):return False
+    drawer=dp.locator('.city-management-drawer')
+    if drawer.count() and drawer.evaluate('el=>el.open'):
+     if not click(dp,drawer.locator(':scope > summary'),'g04/close-drawer'):return False
+    if not click(dp,visible(dp,'.art01-camera-tools [data-action="cityDirectory"]'),'g04/directory/'+id):return False
+    if not click(dp,visible(dp,'.art01-directory-item[data-building='+json.dumps(id)+']'),'g04/locate/'+id):return False
+    return click(dp,visible(dp,'.art01-inspector .p01-use-building[data-city-tab='+json.dumps(tab)+']'),'g04/shortcut/'+id)
+   def production_receipt():
+    return dp.locator('.g04-flow-table tr[data-g04-resource]').evaluate_all("""rows=>Object.fromEntries(rows.map(r=>[r.dataset.g04Resource,{gross:Number(r.querySelector('[data-g04-gross]').dataset.g04Gross),recurring:Number(r.querySelector('[data-g04-recurring]').dataset.g04Recurring),net:Number(r.querySelector('[data-g04-net]').dataset.g04Net)}]))""")
+   g04={}
+   if locate_building('government','governor'):
+    tax=dp.locator('#tax-rate');labor=dp.locator('#labor-rate')
+    initial=city_save()
+    if tax.input_value()!=str(initial['gameplay']['taxRate']) or labor.input_value()!=str(initial['gameplay']['laborRate']):issue('g04/initial','Tax/labor selection does not match save')
+    if click(dp,visible(dp,'#native-city-tab-production'),'g04/production-before'):
+     g04['before']=production_receipt();snap(dp,'g04-economy-before')
+    if click(dp,visible(dp,'#native-city-tab-governor'),'g04/governor'):
+     dp.locator('#tax-rate').select_option('35')
+     if click(dp,visible(dp,'[data-action="setTaxRate"]'),'g04/tax'):
+      dp.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.taxRate===35",timeout=10000)
+     if dp.locator('#tax-rate').input_value()!='35':issue('g04/tax','Selected tax not retained')
+     if click(dp,visible(dp,'#native-city-tab-production'),'g04/production-tax'):
+      g04['tax']=production_receipt()
+     if click(dp,visible(dp,'#native-city-tab-governor'),'g04/governor-labor'):
+      dp.locator('#labor-rate').select_option('0')
+      if click(dp,visible(dp,'[data-action="setLaborRate"]'),'g04/labor'):
+       dp.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.laborRate===0",timeout=10000)
+      if dp.locator('#labor-rate').input_value()!='0':issue('g04/labor','Selected labor not retained')
+      before_population=city_save()['population']
+      if click(dp,visible(dp,'[data-action="settlePopulation"]'),'g04/add-population'):
+       dp.wait_for_function("n=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).population>=n+9.99",arg=before_population,timeout=10000)
+       g04['population']={'before':before_population,'after':city_save()['population']}
+      else:issue('g04/population','Expected legal population action')
+      if click(dp,visible(dp,'#native-city-tab-production'),'g04/production-after'):
+       g04['after']=production_receipt();snap(dp,'g04-economy-after')
+       if len(g04['after'])!=6 or any(abs(r['gross']-r['recurring']-r['net'])>1e-7 for r in g04['after'].values()):issue('g04/economy','Running flow does not reconcile')
+       if g04.get('tax',{}).get('food',{}).get('gross',0)<=g04['after'].get('food',{}).get('gross',0):issue('g04/labor','Labor change did not lower actual production')
+       if g04.get('tax',{}).get('gold',{}).get('gross',0)<=g04.get('before',{}).get('gold',{}).get('gross',0):issue('g04/tax','Tax change did not raise actual gross gold')
+   if locate_building('workshop','merchant'):
+    if dp.locator('form[data-form="native-bag-search"] input[name="query"]').input_value()!='4906':issue('g04/workshop','Workshop did not open exact blueprint search')
+    item=visible(dp,'.gear-shop-tile [data-action="buyItem"]')
+    if item and item.is_enabled():
+     item_id=item.get_attribute('data-item');before=city_save()['items'].count(item_id)
+     snap(dp,'g04-workshop-order')
+     if click(dp,item,'g04/order-blueprint'):
+      dp.wait_for_function("()=>!!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.blueprintCraft?.job",timeout=10000)
+      job=city_save()['d08Runtime']['blueprintCraft']['job']
+      if job['itemId']!=item_id:issue('g04/workshop','Incorrect blueprint order')
+      snap(dp,'g04-workshop-running')
+      dp.clock.fast_forward(max(1000,int(job['finishAt']-dp.evaluate('Date.now()'))+2000))
+      dp.wait_for_function("a=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return !s.d08Runtime.blueprintCraft?.job&&s.items.filter(x=>x===a.id).length===a.before+1}",arg={'id':item_id,'before':before},timeout=12000)
+      dp.locator('.gear-shop-tile [data-action="buyItem"]:enabled').wait_for(timeout=10000)
+      g04['blueprint']={'id':item_id,'countBefore':before,'countAfter':city_save()['items'].count(item_id),'used':city_save()['d08Runtime']['blueprintCraft']['used'],'save':city_save()['version']}
+      snap(dp,'g04-workshop-complete')
+    else:issue('g04/workshop','No enabled blueprint order in prepared fixture')
+   if not all(k in g04 for k in ['before','tax','after','population','blueprint']):issue('G04','Missing direct city/economy receipt')
+   result['g04CityEconomy']=g04
    dc.close()
   # Full-bag/full-equipment visual acceptance, separate from the earned run.
   full=json.loads((OUT/'equipment-full-receipt.json').read_text())

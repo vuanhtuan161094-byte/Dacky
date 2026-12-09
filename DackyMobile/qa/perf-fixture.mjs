@@ -24,7 +24,7 @@ await writeFile('qa/perf-evidence/manual-battle.json',JSON.stringify(s));
 // Isolated review fixture. Every occupied page-II plot is constructed by
 // the real engine and clock, not injected plot records. Never shipped as a save.
 let district=createNewGame('Nội thành II · nghiệm thu',raw.lastTickAt);
-district.levels.citadel=30;district.levels.storehouse=20;district.levels.government=2;district.levels.training=1;
+district.levels.citadel=30;district.levels.storehouse=20;district.levels.government=2;district.levels.training=1;district.levels.workshop=5; // disclosed prepared G04 blueprint fixture
 for(const key of Object.keys(district.resources))district.resources[key]=15000;
 district.resources.jade=5000;
 const built=[];

@@ -723,7 +723,8 @@ window.addEventListener('beforeunload',()=>{
   try { localStorage.setItem(FALLBACK_KEY,JSON.stringify(game)); } catch { /* IndexedDB checkpoint continues asynchronously. */ }
   saveGame(game).catch(()=>{});
 });
-const queueStamp=s=>JSON.stringify([s.queues,g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
+// G04: blueprint orders live outside s.queues, but completion must refresh and persist just like construction.
+const queueStamp=s=>JSON.stringify([s.queues,s.d08Runtime?.blueprintCraft?.job||null,Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).filter(([,c])=>c.job).map(([id,c])=>[id,c.job]),g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
 document.addEventListener('visibilitychange',()=>{
   if (document.visibilityState!=='visible'){syncBattleMusic();syncCombatCues();return;}
   if(!game)return;
