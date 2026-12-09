@@ -48,6 +48,12 @@ test('E04 exact set governance contributes only through the existing city govern
  assert.equal(sourceSetEffects(sourceEquipmentSets(h)).internalGovernance,30);
  assert.equal(governorBonus(s,'capital'),.01);
  assert.equal(governorBonus(s,'other-city'),0);
+ // The existing D05 appointment contract permits an idle hero to govern a
+ // satellite; do not add an unapproved physical-station requirement.
+ s.d08Runtime.governors={'satellite-fixture':h.id};
+ assert.equal(governorBonus(s,'capital'),0);
+ assert.equal(governorBonus(s,'satellite-fixture'),.01);
+ s.d08Runtime.governors={capital:h.id};
  h.assigned=true;assert.equal(governorBonus(s,'capital'),0);
  h.assigned=false;h.combatDurability[h.equipment.helmet]=0;assert.equal(governorBonus(s,'capital'),0);
  assert.equal(sourceSetEffects([{sourceName:'Bộ Trang Bị Nữ Oa',count:6}]).internalGovernance,150);

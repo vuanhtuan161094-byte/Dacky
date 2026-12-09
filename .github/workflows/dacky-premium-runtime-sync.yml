@@ -33,7 +33,7 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-artifacts.js)" = "082763933f95c4d103d714d4def06ca18a0fa8a0"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-command-ui.js)" = "d2ebc96d515f7755b7a6f4969baa3aecc6027440"
           # E04 owner-selected remaining equipment effects: exact governance consumer only.
-          test "$(git rev-parse HEAD:DackyMobile/src/d05-governance.js)" = "c1eea388fd3f47c860b074799b937bfd382080cf"
+          test "$(git rev-parse HEAD:DackyMobile/src/d05-governance.js)" = "4e3e7e4c8ca73b3afdd453fe3f671f7e9ff226dc"
           # Keep Yang Jian's two approved images and manifest entries exactly frozen.
           # Only the two new Jiang Ziya files and her manifest rows are authorized.
           git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
