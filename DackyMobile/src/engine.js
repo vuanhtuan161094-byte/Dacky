@@ -3,7 +3,7 @@ import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g0
 import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot} from './g01-pve-reward.js';
-import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,governorBonus} from './d05-governance.js';
+import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
@@ -215,13 +215,15 @@ export function cityPlotRecord(state,id){
  if(!state.cityPrimarySites&&id.startsWith('b-')&&state.levels[id.slice(2)]>0)return {buildingId:id.slice(2),level:state.levels[id.slice(2)],primary:true};
  return null;
 }
+// G04: an empty lot is reserved from the instant a paid construction order is accepted.
+export function cityPlotReservation(state,id){return id?allConstructionQueues(state).find(({queue:q})=>!q.cityId&&(q.plotId===id||q.primarySite===id))?.queue||null:null;}
 export function cityPrimarySite(state,type){
  const zone=CITY_PLOT_TYPES.inner.includes(type)?'inner':CITY_PLOT_TYPES.outer.includes(type)?'outer':null;
  if(!zone)return null;
  const mapped=state.cityPrimarySites?.[type];if(mapped&&cityPlotRecord(state,mapped)?.buildingId===type)return mapped;
  const preferred='b-'+type;
- if(cityPlotUnlocked(state,preferred)&&!cityPlotRecord(state,preferred))return preferred;
- return cityPlotIds(zone).find(id=>cityPlotUnlocked(state,id)&&!cityPlotRecord(state,id))||null;
+ if(cityPlotUnlocked(state,preferred)&&!cityPlotRecord(state,preferred)&&!cityPlotReservation(state,preferred))return preferred;
+ return cityPlotIds(zone).find(id=>cityPlotUnlocked(state,id)&&!cityPlotRecord(state,id)&&!cityPlotReservation(state,id))||null;
 }
 function normalizeCityPlots(s){
  const clean={},previous=s.cityPrimarySites&&typeof s.cityPrimarySites==='object'?s.cityPrimarySites:{};
@@ -254,8 +256,8 @@ export function quoteCityPlot(state,plotId,buildingId){
  if(!zone||!CITY_PLOT_TYPES[zone].includes(id)||existing&&buildingId&&buildingId!==existing.buildingId)return null;
  const uniqueLocked=!existing&&!CITY_REPEATABLE.includes(id)&&highestBuildingLevel(state,id)>0;
  const q=quoteBuilding(state,id,existing?.level||0);
- const landLocked=!cityPlotUnlocked(state,plotId);
- return {...q,buildingId:id,plotId,primary:existing?existing.primary:!(state.levels[id]>0),uniqueLocked,landLocked,locked:q.locked||landLocked||uniqueLocked};
+ const landLocked=!cityPlotUnlocked(state,plotId),plotPending=Boolean(cityPlotReservation(state,plotId));
+ return {...q,buildingId:id,plotId,primary:existing?existing.primary:!(state.levels[id]>0),uniqueLocked,landLocked,plotPending,locked:q.locked||landLocked||uniqueLocked||plotPending};
 }
 export function trainingSites(state){
  return [...(state.levels.barracks>0?[{id:'primary',site:state.cityPrimarySites?.barracks||'b-barracks',level:state.levels.barracks}]:[]),...Object.entries(state.cityPlots||{}).filter(([,p])=>p.buildingId==='barracks'&&p.level>0).map(([id,p])=>({id,site:id,level:p.level}))];
@@ -552,6 +554,13 @@ export function foodUpkeepPerHour(state) {
     const daily=Number.isFinite(sourceRate)&&sourceRate>0?sourceRate*MOBILE_UPKEEP_RUNTIME_SCALE:2;
     return sum+Math.max(0,Number(count)||0)*daily/24;
   },0);
+}
+
+// Read-only running rate. Excludes one-off construction/trade/combat and existing salary arrears.
+export function capitalEconomyFlow(state){
+ const gross=productionPerHour(state),upkeep=foodUpkeepPerHour(state)*(1+governanceEffect(state,'foodUpkeep')),salary=state.settings?.combatV13?salaryRate(state):0;
+ const recurring={food:upkeep,timber:0,stone:0,iron:0,gold:salary,jade:0};
+ return {gross,recurring,net:Object.fromEntries(RESOURCE_KEYS.map(k=>[k,gross[k]-recurring[k]])),tax:effectiveTax(state),moralePerHour:.12-.006*effectiveTax(state),salaryArrears:state.d08Runtime?.salaryArrears||0};
 }
 
 export function armyCount(state) { return Object.values(state.army).reduce((a, n) => a + n, 0); }
@@ -1845,10 +1854,10 @@ function doActionCore(state, action, now, prepared=false) {
     case 'setLaborRate': {s.gameplay.laborRate=clamp(Math.floor(Number(action.rate)||0),0,100);break;}
     case 'bless': {debit(s,{gold:30});s.morale=clamp(s.morale+5,0,100);break;}
     case 'sacrifice': {debit(s,{food:50});s.fame+=3;break;}
-    case 'settlePopulation': {debit(s,{food:100,gold:50});s.population=Math.min(capitalPopulationCapacity(s),s.population+10);break;}
+    case 'settlePopulation': {const cap=capitalPopulationCapacity(s);if(s.population>=cap)throw Error('Dân số đã đạt sức chứa, cần thêm Nhà dân.');debit(s,{food:100,gold:50});s.population=Math.min(cap,s.population+10);break;}
     case 'worldChat': {const day=Math.floor(now/86400000);if(s.gameplay.worldDays.chat===day)throw Error('Hôm nay đã gửi thư truyền âm.');debit(s,{gold:5});s.gameplay.worldDays.chat=day;break;}
     case 'disciplineLabor': {debit(s,{gold:30});s.morale=clamp(s.morale-1,0,100);break;}
-    case 'relieveLabor': {debit(s,{food:100,gold:50});s.population=Math.min(capitalPopulationCapacity(s),s.population+10);s.morale=clamp(s.morale+1,0,100);break;}
+    case 'relieveLabor': {debit(s,{food:100,gold:50});s.population=Math.min(Math.max(s.population,capitalPopulationCapacity(s)),s.population+10);s.morale=clamp(s.morale+1,0,100);break;}
     case 'collectLaborTaxes': {const day=Math.floor(now/86400000);if(s.gameplay.worldDays.laborTax===day)throw Error('Đã trưng thu hôm nay.');if(s.morale<2)throw Error('Dân tâm quá thấp để trưng thu.');s.gameplay.worldDays.laborTax=day;credit(s,{gold:100+Math.floor(s.population*.02)});s.morale=clamp(s.morale-2,0,100);note(s,'Trưng thu một lần mỗi ngày (SIMULATED).');break;}
     case 'leaveMountain': {if((s.gameplay.mountainRank||0)<1)throw Error('Cần hoàn thành một chuyến Tiên Sơn trước khi rời núi.');break;}
     case 'changeFlag': {s.gameplay.flag=String(action.flag||'周').slice(0,4);break;}
@@ -1886,6 +1895,7 @@ function doActionCore(state, action, now, prepared=false) {
       const plotId=action.type==='upgradePlot'?String(action.plotId||''):null;
       const quote=plotId?quoteCityPlot(s,plotId,b.id):action.type==='upgradePlot'?null:quoteBuilding(s,b.id);
       if(!quote)throw Error('Loại công trình không phù hợp với ô đất.');
+      if(quote.plotPending)throw Error('Ô đất đã có lệnh xây dựng đang chờ.');
       if(quote.uniqueLocked)throw Error('Mỗi thành chỉ có một công trình loại này.');
       if(quote.landLocked)throw Error('Không còn đất trống hoặc ô đất chưa mở; hãy nâng cấp thành hoặc phá dỡ.');
       const nextLevel=quote.level;

@@ -378,7 +378,7 @@ document.body.addEventListener('click', async event => {
         return;
       }
       if(view==='army'&&['train','roster','catalog','queue'].includes(tab)){uiState.armyTab=tab;uiState.armyPage=0;}
-      if(view==='inventory'&&tab==='forge')uiState.bagTab='forge';
+      if(view==='inventory'&&['forge','merchant'].includes(tab)){uiState.bagTab=tab;uiState.bagDetailOpen=false;uiState.bagPage=0;uiState.forgePage=0;uiState.consumablePage=0;uiState.nativeBagQuery=button.dataset.cityItemQuery||'';}
       if(validViews.has(view))setView(view,true,tab);
       return;
     }

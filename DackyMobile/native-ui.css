@@ -2214,3 +2214,15 @@ body.native-ui .gear-recipe-items{display:flex;align-items:center;flex-wrap:wrap
 body.native-ui .gear-recipe-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:10px;color:var(--gear-color,#d3d8df);border:1px solid color-mix(in srgb,var(--gear-color,#8195a0) 55%,transparent);padding:4px;border-radius:4px;background:#142335}
 body.native-ui .gear-recipe-chip img{width:30px;height:30px;object-fit:contain}
 @media(prefers-reduced-motion:reduce){body.native-ui .gear-tip-sigil,body.native-ui .gear-tip-sparks{animation:none!important}}
+
+/* G04: compact running economy ledger, not a new economy system. */
+body.native-ui .g04-economy{display:block!important;padding:10px;overflow:auto}
+body.native-ui .g04-economy h3{font-size:16px;margin:0 0 8px;color:#ecd4a0}
+body.native-ui .g04-economy-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}
+body.native-ui .g04-flow-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+body.native-ui .g04-flow-table th,body.native-ui .g04-flow-table td{padding:6px 4px;border-bottom:1px solid #71899c45;text-align:right;white-space:normal}
+body.native-ui .g04-flow-table th:first-child{text-align:left}
+body.native-ui .g04-flow-table th img{width:20px;height:20px;vertical-align:middle;object-fit:contain}
+body.native-ui .g04-flow-table .g04-surplus{color:#90dfad;font-weight:700}
+body.native-ui .g04-flow-table .g04-deficit{color:#ff9187;font-weight:700}
+body.native-ui .g04-economy .tiny{line-height:1.45;color:#d1c1a4;margin:8px 0 0}
