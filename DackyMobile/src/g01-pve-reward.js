@@ -5,8 +5,8 @@ import {ITEMS,HEROES} from './catalog.js';
 import {d04Gear} from './d04-runtime.js';
 import {d08Item} from './d08-content-runtime.js';
 import {PVE_TROOPS} from './pve-campaign.js';
-import {equipmentSlot,mountEligibilityReason,equipmentSets} from './gameplay-p15.js';
-import {sourceSetEffects} from './combat/equipment-set-effects.js';
+import {equipmentSlot,mountEligibilityReason} from './gameplay-p15.js';
+import {actualHuntSetBonus} from './e02-equipment-plan.js';
 const bySource=new Map(ITEMS.filter(i=>i.mobileSourceId!=null).map(i=>[String(i.mobileSourceId),i]));
 const byId=new Map(ITEMS.map(i=>[i.id,i]));
 const gearIds=new Set(P.gearIds),artifactIds=new Set(P.artifactIds),matIds=new Set(P.materialIds);
@@ -104,7 +104,7 @@ export function g01RewardContext(s,node,commanderIds,allocation=null){
  const party=(commanderIds||[]).map((id,i)=>{
   const h=s.heroes.find(x=>x.id===id),def=HEROES.find(x=>x.id===id);
   if(!h||!def||h.combatVitality===0||allocation&&!(allocation[i]||[]).some(t=>Number(t.count)>0))return null;
-  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(kind==='mountain'?{dropBonus:sourceSetEffects(equipmentSets(h)).dropBonus}:{}),...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
+  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(kind==='mountain'?{dropBonus:actualHuntSetBonus(h)}:{}),...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
  }).filter(Boolean);
  return {version:P.version,nodeId:node.id,kind,difficulty,population,party};
 }

@@ -2498,3 +2498,27 @@ body.native-ui .p09-rare-card small{display:block;overflow-wrap:anywhere;color:#
  body.native-ui.p4-paper-mode .p02-hero-screen .p02-recruit-actions>.button{min-height:25px;padding:2px 3px}
  body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-caption>small{overflow:visible;line-height:1.25}
 }
+
+/* CI100 observed clipping: keep both recruitment rows within the viewport, and
+   collapse the source set reference rather than hiding important actions. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-grid{grid-template-rows:repeat(2,minmax(0,1fr));min-height:0;gap:5px;align-content:stretch}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-grid>.p02-recruit-card{min-height:0;height:100%;padding:3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-recruit-grid>.p02-recruit-card>.hero-recruit-caption{gap:2px;padding:2px;min-height:0}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-recruit-actions{gap:2px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-recruit-actions>.button{min-height:23px;padding:2px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-gear-cell{grid-template-columns:30px minmax(0,1fr);min-height:46px;padding:2px;gap:2px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-gear-cell>span:not(.gear-ref-badges){display:grid;min-width:0;gap:0}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-gear-cell .gear-ref-badges{grid-column:1/-1;margin:0}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-compact-set{padding:4px 6px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-compact-set h4{margin:0 0 3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-set-current{font-size:11px;color:#ecd8ab;margin-bottom:3px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-set-reference{font-size:11px;margin:2px 0}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-set-reference>summary{display:flex;justify-content:space-between;gap:5px;cursor:pointer}
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-set-reference>small{display:block;font-size:10px;padding:3px 0}
+ /* Expanded army management is a user-opened floating drawer, not a 200px
+    blank toolbar row; it closes through the original details summary. */
+ body.native-ui .p07-navigation:has(>.g03-command-panel){position:relative;min-height:36px;padding-right:130px;overflow:visible}
+ body.native-ui .p07-navigation>.g03-command-panel{position:absolute;top:3px;right:4px;left:auto;bottom:auto;z-index:24;margin:0;max-width:min(330px,40%)}
+ body.native-ui .p07-navigation>.g03-command-panel[open]{width:min(330px,40%);max-height:42vh;overflow:auto;box-shadow:0 5px 18px #0008}
+}

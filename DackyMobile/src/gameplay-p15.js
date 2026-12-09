@@ -81,21 +81,7 @@ export function mountEligibilityReason(item,hero){
 }
 export function equipmentSlot(item){const slots={'Mũ':'helmet','Giáp':'armor','Đai':'belt','Giày':'boots','Tay':'gloves','Vũ Khí':'weapon','Cổ Khí':'relic','Cấm Khí':'relic2','Ngựa':'mount','Kiếm':'weapon','Áo':'armor','Hộ Uyển':'gloves','Hài':'boots'};return slots[item?.mobileEquipmentSlot]??(item?.type==='vũ khí'?'weapon':item?.type==='giáp'?'armor':'artifact');}
 const setBySource=new Map(MOBILE_SOURCE_DATABASE.categories['vat-pham'].filter(x=>x.details.some(d=>d.k==='kn'&&String(d.t).startsWith('Bộ '))).map(x=>{const b=x.details.find(d=>d.k==='kn'&&String(d.t).startsWith('Bộ '));return [String(x.id),{name:b.ds?.[0]?.t??b.t,thresholds:b.ds?.[0]?.n??[]}];}));
-const setItemsById=new Map(ITEMS.map(i=>[i.id,i]));
-const setHeroesById=new Map(HEROES.map(h=>[h.id,h]));
-export function equipmentSets(h){
- const counts=new Map(),occupation=setHeroesById.get(h.id)?.mobileOccupation;
- for(const [slot,id] of Object.entries(h.equipment??{})){
-  if(!id||(h.combatDurability?.[id]??100)<=0)continue;
-  const it=setItemsById.get(id);if(!it||equipmentSlot(it)!==slot||Number.isFinite(h.level)&&h.level<Number(it.mobileRequiredLevel||1)||occupation&&it.mobileOccupation&&it.mobileOccupation!=='Mọi nghề'&&it.mobileOccupation!==occupation)continue;
-  const source=setBySource.get(String(it.mobileSourceId)),local=it.localSet==='Hoan Hỉ';
-  const s=local?{name:'Hoan Hỉ (offline)',thresholds:['2 món +10% rơi đồ','4 món +15% rơi đồ','6 món +30% rơi đồ'],local:true}:source?{...source,sourceName:source.name,local:false}:null;
-  if(!s)continue;
-  const key=local?'local:hoan-hi':s.sourceName;
-  const v=counts.get(key)??{...s,count:0,ids:new Set()};if(!v.ids.has(id)){v.ids.add(id);v.count++;}counts.set(key,v);
- }
- return [...counts.values()].map(({ids,...s})=>({...s,active:s.thresholds.filter(x=>Number(String(x).match(/^\d+/)?.[0]??Infinity)<=s.count)}));
-}
+export function equipmentSets(h){const counts=new Map();for(const id of new Set(Object.values(h.equipment??{}).filter(Boolean))){if((h.combatDurability?.[id]??100)<=0)continue;const it=ITEMS.find(x=>x.id===id),s=it?.localSet?{name:it.localSet,thresholds:['2 món +10% rơi đồ','4 món +15% rơi đồ','6 món +30% rơi đồ']}:setBySource.get(String(it?.mobileSourceId));if(s){const name=/hoan h[ỉỷi]/i.test(s.name)?'Hoan Hỉ':s.name;const v=counts.get(name)??{...s,name,count:0};v.count++;counts.set(name,v)}}return [...counts.values()].map(s=>({...s,active:s.thresholds.filter(x=>Number(String(x).match(/^\d+/)?.[0]??Infinity)<=s.count)}));}
 const sourceTimedBuffs=new Map([
   ['4405',{seconds:86400,effects:[{key:'heroXp',ratio:.25}],unsupported:[],simulated:['SIMULATED_IDLE_CULTIVATION_TO_HERO_XP_BOOST']}],
   ['4905',{seconds:72*3600,effects:[{key:'tradeThroughput',ratio:.05}],unsupported:[],simulated:['SIMULATED_SCHEDULED_CONVOY_TO_LOCAL_MARKET_THROUGHPUT']}],
