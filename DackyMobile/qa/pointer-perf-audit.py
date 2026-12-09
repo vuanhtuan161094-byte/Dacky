@@ -553,6 +553,40 @@ try:
   result['equipmentFull']=receipt
   (OUT/'equipment-visual-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
   ec.close()
+  # One maximum-capacity fixture across all 13 views; preserve the earned route and existing detailed checks.
+  fo=json.loads((OUT/'full-options-receipt.json').read_text())
+  fc,fp=fixture_context(browser,json.loads((OUT/'full-options.json').read_text()))
+  fo['views']=[];fo['screenshots']=[]
+  def full_snap(name):
+   snap(fp,'full-options-'+name);fo['screenshots'].append('full-options-'+name+'.png')
+  for view in NAV:
+   if not nav(fp,view):continue
+   fo['views'].append(view);full_snap(view)
+   if view=='city':
+    for zone in ['inner2','outer']:
+     if click(fp,visible(fp,'[data-zone='+json.dumps(zone)+']'),'full-options/city/'+zone):full_snap('city-'+zone)
+    click(fp,visible(fp,'[data-zone="inner"]'),'full-options/city/inner')
+   elif view=='heroes':
+    for tab in ['growth','gear','artifacts','formation']:
+     if click(fp,visible(fp,'[data-live-hero-tab='+json.dumps(tab)+']'),'full-options/heroes/'+tab):full_snap('heroes-'+tab)
+    click(fp,visible(fp,'[data-live-hero-tab="stats"]'),'full-options/heroes/stats')
+   elif view=='inventory':
+    if click(fp,visible(fp,'[data-bag-tab="equipped"]'),'full-options/inventory/equipped'):
+     full_snap('equipped')
+     cards=fp.locator('.p03-equipped-hero')
+     fo['equippedOverview']=[c.locator('.p03-equipped-slot').count() for c in cards.all()]
+     if len(fo['equippedOverview'])!=len(fo['heroes']) or any(n!=13 for n in fo['equippedOverview']):issue('full-options/equipped','Missing canonical 9+4 slots')
+   elif view=='army':
+    unit=fp.locator('.b14-unit-data').first
+    if unit.count():
+     fo['armyStats']=unit.evaluate("el=>({visible:el.clientHeight,content:el.scrollHeight,rows:el.querySelectorAll('.b9-stats>span').length})")
+     if fo['armyStats']['content']>fo['armyStats']['visible']+2:issue('full-options/army','Selected troop stats still clipped')
+    train=visible(fp,'[data-action="train"]')
+    if train and train.is_enabled() and not point(train,False)['usable']:issue('full-options/army','Training action not visible without scroll')
+  if len(fo['views'])!=13:issue('full-options','Expected 13 real views')
+  result['fullOptions']=fo
+  (OUT/'full-options-visual-receipt.json').write_text(json.dumps(fo,ensure_ascii=False,indent=2))
+  fc.close()
   data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
   ctx,page=fixture_context(browser,data)
   page.evaluate("window.__p00Dock=Array.from(document.querySelectorAll('#primary-nav .nav-item'));window.__p00Resources=Array.from(document.querySelectorAll('#resource-strip .resource-pill'))")

@@ -1,7 +1,9 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
-import {createNewGame,migrateSave,advance,doAction,quoteCityPlot,cityPlotRecord,productionPerHour} from '../src/engine.js';
+import {createNewGame,migrateSave,advance,doAction,quoteCityPlot,cityPlotRecord,productionPerHour,cityPlotIds,cityPlotChoices,CITY_REPEATABLE,storageCapacity} from '../src/engine.js';
 import {g03Orders} from '../src/g03-ledger.js';
-import {HEROES,ITEMS} from '../src/catalog.js';
+import {HEROES,ITEMS,BUILDINGS,TECHNOLOGIES,TROOPS} from '../src/catalog.js';
+import {HERO_RULES,deploymentCapacity,BASE_ATTRIBUTES} from '../src/hero-rules-d01.js';
+import {capitalPopulationCapacity} from '../src/d05-runtime.js';
 import {ARTIFACT_SLOTS,BAG_GROUPS,bagGroup} from '../src/source-v4.js';
 import {ITEM_VISUAL_FAMILIES,itemVisualFamily} from '../src/item-visual.js';
 import {equipmentSlot,itemUseRule,mountEligibilityReason} from '../src/gameplay-p15.js';
@@ -187,3 +189,65 @@ plan('xu',xu?.item,{type:'buyXu',skuId:xu?.sku.skuId},xu?.sku.skuId,xu?.sku.quan
 await writeFile('qa/perf-evidence/equipment-purchase.json',JSON.stringify(purchaseStart));
 await writeFile('qa/perf-evidence/equipment-purchase-plan.json',JSON.stringify({kind:'prepared QA only, legal engine transactions and independent actual UI purchase',slots:inventorySlots(purchaseStart),transactions},null,2));
 console.log('ITEM_VISUAL_FIXTURE '+JSON.stringify({groups:groupCounts,families:familyCounts,purchases:transactions}));
+
+
+// FINAL UI acceptance: one isolated full-options Save, in addition to the real earned route.
+// Seed advancement explicitly; equip every added hero using the actual engine.
+// Copy the real G01 battle report only as an identified visual sample, not a new earned victory.
+let fullOptions=structuredClone(visual);
+fullOptions.profile.name='QA cuối game đầy đủ';
+for(const b of BUILDINGS)fullOptions.levels[b.id]=b.maxLevel;
+for(const t of TECHNOLOGIES)fullOptions.technologies[t.id]=t.maxLevel;
+fullOptions.items=fullOptions.items.slice(0,440);
+fullOptions=migrateSave(fullOptions,fullOptions.lastTickAt);
+const plotFill={};
+for(const zone of ['inner','outer']){
+ let index=0;
+ for(const id of cityPlotIds(zone)){
+  if(cityPlotRecord(fullOptions,id))continue;
+  const options=cityPlotChoices(fullOptions,id).filter(k=>CITY_REPEATABLE.includes(k));
+  const type=options[index++%options.length],b=BUILDINGS.find(b=>b.id===type);
+  if(!b)throw Error('Full-options missing legal plot choice '+id);
+  fullOptions.cityPlots[id]={buildingId:type,level:b.maxLevel};
+ }
+ plotFill[zone]=cityPlotIds(zone).length;
+}
+const maxHero=h=>{Object.assign(h,{level:HERO_RULES.levelCap,highestLevel:HERO_RULES.levelCap,xp:0,affinity:100,skillLevel:10,ascensionCount:5,ascended:true,deified:true,rebirths:HERO_RULES.rebirthCap,divineLevel:HERO_RULES.divineCap,talentRank:5,specialtyXp:7500,shards:100,assigned:false});h.potential=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,Math.floor((HERO_RULES.levelCap*5+HERO_RULES.rebirthCap*10)/BASE_ATTRIBUTES.length)]));delete h.combatVitality;delete h.combatMana;return h;};
+fullOptions.heroes.forEach(maxHero);
+const newPlans=[],targetHeroes=deploymentCapacity(fullOptions),candidates=[...raw.heroes.map(h=>HEROES.find(d=>d.id===h.id)).filter(Boolean),...HEROES.filter(d=>d.mobileSourceId)];
+for(const def of candidates){
+ if(fullOptions.heroes.length>=targetHeroes)break;
+ if(fullOptions.heroes.some(h=>h.id===def.id))continue;
+ const h=maxHero({id:def.id,equipment:{}}),selected=gearSlots.map(slot=>byGear.find(i=>equipmentSlot(i)===slot&&eligible(i,h)));
+ const arts=byArtifact.filter(i=>eligible(i,h)).slice(0,ARTIFACT_SLOTS.length);
+ if(selected.some(i=>!i)||arts.length!==ARTIFACT_SLOTS.length)continue;
+ fullOptions.heroes.push(h);
+ for(const [j,slot] of gearSlots.entries())newPlans.push({heroId:h.id,slot,itemId:selected[j].id});
+ for(const [j,slot] of ARTIFACT_SLOTS.entries())newPlans.push({heroId:h.id,slot,itemId:arts[j].id});
+}
+if(fullOptions.heroes.length!==targetHeroes)throw Error('Full-options compatible heroes '+fullOptions.heroes.length+'/'+targetHeroes);
+for(const p of newPlans)fullOptions.items.push(p.itemId);
+fullOptions.population=Math.min(250000,capitalPopulationCapacity(fullOptions));
+fullOptions.morale=100;
+fullOptions.army=Object.fromEntries(TROOPS.filter(t=>t.mobileSourceId).map(t=>[t.id,500]));
+fullOptions.wounded=Object.fromEntries(TROOPS.filter(t=>t.mobileSourceId).map(t=>[t.id,25]));
+for(const k of Object.keys(fullOptions.resources))fullOptions.resources[k]=storageCapacity(fullOptions,k);
+fullOptions.world.storyStage=24;fullOptions.world.towerFloor=9998;fullOptions.world.buzhouFloor=4;fullOptions.world.campaignComplete=true;
+fullOptions=migrateSave(fullOptions,fullOptions.lastTickAt);
+for(const p of newPlans)fullOptions=doAction(fullOptions,{type:'equip',...p},fullOptions.lastTickAt);
+for(const h of [...fullOptions.heroes])if(!h.assigned)fullOptions=doAction(fullOptions,{type:'assignHero',heroId:h.id},fullOptions.lastTickAt);
+const fullBagIds=new Set(fullOptions.items);
+for(const id of [...visual.items,...available.map(i=>i.id)]){
+ if(fullBagIds.size>=500)break;
+ if(!fullBagIds.has(id)){fullBagIds.add(id);fullOptions.items.push(id);}
+}
+const actualReport=JSON.parse(await readFile('qa/g01-evidence/reward-visual-save.json','utf8')).reports[0];
+if(!actualReport)throw Error('Expected real G01 report for endgame visual fixture');
+fullOptions.reports=[structuredClone(actualReport)];fullOptions.nextReportId=(Number(actualReport.id)||1)+1;
+fullOptions=migrateSave(fullOptions,fullOptions.lastTickAt);
+const allPlotIds=[...cityPlotIds('inner'),...cityPlotIds('outer')];
+const receiptFull={kind:'prepared maximum-capacity UI fixture; actual equip/assign consumers; imported G01 report; not earned or shipped',save:fullOptions.version,buildings:BUILDINGS.length,maxBuildings:BUILDINGS.filter(b=>fullOptions.levels[b.id]===b.maxLevel).length,plots:allPlotIds.length,occupiedPlots:allPlotIds.filter(id=>cityPlotRecord(fullOptions,id)?.level>0).length,maxPlots:allPlotIds.filter(id=>{const p=cityPlotRecord(fullOptions,id);return p&&p.level===BUILDINGS.find(b=>b.id===p.buildingId)?.maxLevel;}).length,technologies:TECHNOLOGIES.length,maxTechnologies:TECHNOLOGIES.filter(t=>fullOptions.technologies[t.id]===t.maxLevel).length,heroLevel:HERO_RULES.levelCap,heroes:fullOptions.heroes.map(h=>({id:h.id,level:h.level,assigned:h.assigned,equipped:[...gearSlots,...ARTIFACT_SLOTS].filter(slot=>!!h.equipment?.[slot]).length})),bag:inventorySlots(fullOptions),troopTypes:Object.keys(fullOptions.army).filter(id=>fullOptions.army[id]>0).length,reserve:Object.values(fullOptions.army).reduce((n,v)=>n+v,0),wounded:Object.values(fullOptions.wounded).reduce((n,v)=>n+v,0),reportId:actualReport.id,reportOrigin:'G01 actual battle receipt'};
+if(receiptFull.maxBuildings!==receiptFull.buildings||receiptFull.maxPlots!==receiptFull.plots||receiptFull.maxTechnologies!==receiptFull.technologies||receiptFull.bag!==500||receiptFull.heroes.length!==targetHeroes||receiptFull.heroes.some(h=>h.level!==HERO_RULES.levelCap||!h.assigned||h.equipped!==gearSlots.length+ARTIFACT_SLOTS.length))throw Error('Full-options fixture mismatch '+JSON.stringify(receiptFull));
+await writeFile('qa/perf-evidence/full-options.json',JSON.stringify(fullOptions));
+await writeFile('qa/perf-evidence/full-options-receipt.json',JSON.stringify(receiptFull,null,2));
+console.log('FULL_OPTIONS_FIXTURE '+JSON.stringify(receiptFull));
