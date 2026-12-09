@@ -1,8 +1,8 @@
 // DEV simulation: commanders share the army but retain individual resources.
-import { canEquip } from './army-artifacts.js';
+import { canEquip,artifactManaCost } from './army-artifacts.js';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 export const TACTICAL_STANCES=Object.freeze({assault:{attack:1.18,defense:.86},balanced:{attack:1,defense:1},guard:{attack:.84,defense:1.22},siege:{attack:.90,defense:1.05}});
-const resourceKeys=['heroId','instanceId','level','mana','maxMana','vitality','maxVitality','equippedArtifactIds','ownedArtifactIds','legacyPassiveName','legacyDuelPassiveIds','commandAttack','commandDefense','troopRecoverySuppression','activeCombatSkill','activeCombatSkillLevel','activeMatrix','combatSkills','finalStats','gemEffects','duelGemTraits','specialty','artifactEvolution','artifactCopyIds','switchLocked','divineLevel','occupation'];
+const resourceKeys=['heroId','instanceId','level','mana','maxMana','vitality','maxVitality','equippedArtifactIds','ownedArtifactIds','legacyPassiveName','legacyDuelPassiveIds','commandAttack','commandDefense','troopRecoverySuppression','activeCombatSkill','activeCombatSkillLevel','activeMatrix','combatSkills','finalStats','gemEffects','duelGemTraits','specialty','artifactEvolution','artifactCopyIds','switchLocked','divineLevel','occupation','profession'];
 export function commanderSnapshot(s){return Object.fromEntries(resourceKeys.filter(k=>s[k]!==undefined).map(k=>[k,Array.isArray(s[k])?[...s[k]]:s[k]]))}
 export function prepareCommanders(side,index){
  const roster=[commanderSnapshot(side),...(side.reserves??[]).map(commanderSnapshot)].map(c=>({...c,instanceId:String(c.instanceId??c.heroId),equippedArtifactIds:[...(c.equippedArtifactIds??[])]}));
@@ -13,7 +13,7 @@ export function prepareCommanders(side,index){
  const gear=roster.flatMap(c=>c.equippedArtifactIds.map(id=>c.artifactCopyIds?.[id]||'legacy:'+id));if(new Set(gear).size!==gear.length)throw Error('Artifact allocated twice');
  return roster;
 }
-export function commanderChoice({side,roster,active,round,index,enemy,plan,mode='ordered'}){
+export function commanderChoice({side,roster,active,round,index,enemy,plan,mode='ordered',policy={}}){
  const current=roster[active],explicit=plan?.[round];
  if(explicit!==undefined){const next=roster.findIndex(c=>c.instanceId===String(explicit));if(next<0)return {next:active,reason:'UNKNOWN_COMMANDER'};if(side.switchLocked&&next!==active)return {next:active,reason:'SWITCH_LOCKED'};if(roster[next].vitality<=0)return {next:active,reason:'COMMANDER_EXHAUSTED'};return {next,reason:'MANUAL'};}
  if(side.switchLocked)return {next:active,reason:'LOCKED'};
@@ -22,7 +22,7 @@ export function commanderChoice({side,roster,active,round,index,enemy,plan,mode=
  if(current.vitality<=0)return {next:available[0].i,reason:'EXHAUSTED'};
  if(mode==='ordered')return current.mana<=current.maxMana*.20&&available[0].c.mana>current.mana?{next:available[0].i,reason:'ORDERED_RESERVE'}:{next:active,reason:'HOLD'};
  if(mode==='adaptive'){
-  const score=c=>{const p=index.heroes[c.heroId],usable=c.equippedArtifactIds.filter(id=>{const a=index.artifacts[id];return a?.status==='MAPPED'&&canEquip(a,p,{level:c.level,ownedArtifactIds:c.ownedArtifactIds}).ok&&a.manaCost!=null&&a.manaCost<=c.mana});
+  const score=c=>{const p=index.heroes[c.heroId],usable=c.equippedArtifactIds.filter(id=>{const a=index.artifacts[id];return a?.status==='MAPPED'&&canEquip(a,p,{level:c.level,ownedArtifactIds:c.ownedArtifactIds}).ok&&(policy.professionModel==='restore-v1'?(artifactManaCost(a,policy,c)??Infinity)<=c.mana:a.manaCost!=null&&a.manaCost<=c.mana)});
    return c.vitality/Math.max(1,c.maxVitality)*.5+c.mana/Math.max(1,c.maxMana)*.5+(p.physical??0)*.0002+usable.length*.35;
   };
   const best=available.sort((a,b)=>score(b.c)-score(a.c)||a.i-b.i)[0];

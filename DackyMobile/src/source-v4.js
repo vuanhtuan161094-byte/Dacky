@@ -1,35 +1,59 @@
 import {g03Busy,g03Station} from './g03-ledger.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
+import {d08Troop} from './d08-runtime.js';
 // V4 source fidelity: research/live-client/database/combat.json.
 // The capacity divisor is observed; missing leadership and population values are local policies.
 export const ARTIFACT_SLOTS=Object.freeze(['artifact','artifact2','artifact3','artifact4']);
 const int=(v)=>Math.min(9999999,Math.max(0,Math.floor(Number(v)||0)));
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
 function numberFrom(v){return Number(String(v??'').replace(/[.,\s]/g,''))||0;}
-export function leadership(h,heroes){
+export function leadership(h,heroes,state=null,stats=null){
+ if(state){
+  if(!Number.isFinite(stats?.commandStrategy))throw Error('D02_COMMAND_STRATEGY_REQUIRED');
+  const tech=Math.min(50,int(state.technologies?.['tech-13'])),asc=Math.min(5,Math.max(h.ascended?1:0,int(h.ascensionCount))),reb=Math.min(5,int(h.rebirths));
+  const raw=(1000+300*int(h.level)+30*Math.max(0,stats.commandStrategy))*(1+.02*tech)*(1+.10*asc+.05*reb)*(1+(stats.commandLeadBonus||0))*(1+(stats.commandCapacityBonus||0));
+  return {value:Math.min(300000,Math.floor(raw)),uncapped:Math.floor(raw),evidence:'D02_LOCKED_LOCAL'};
+ }
  const d=heroes.find(x=>x.id===h.id),row=d?.mobileBaseStats?.find(x=>norm(x.label).includes('thong suat'));
  const base=numberFrom(row?.value);
  return {value:base||Math.max(100,Math.floor(250+int(h.level)*115)),evidence:base?'SOURCE_BASE_STAT':'SIMULATED_LOCAL_POLICY'};
 }
 export function populationCost(t){
+ const exact=d08Troop(t?.mobileSourceId)?.population;if(Number.isSafeInteger(exact)&&exact>0)return {value:exact,evidence:'D08_EXACT_POPULATION'};
  const n=Number(t?.mobilePopulation??t?.populationCost??t?.mobilePopulationCost);
  if(Number.isSafeInteger(n)&&n>0)return {value:n,evidence:'SOURCE_FIELD'};
  const label=norm(t?.mobileClass)+' '+norm(t?.name)+' '+norm(t?.role);
  if(/cung tien|xa thu/.test(label))return {value:2,evidence:'LIVE_UI_ARCHER_CLASS'};
  return {value:/ky binh|cong thanh/.test(label)?3:1,evidence:'SIMULATED_LOCAL_POLICY'};
 }
-export function squadCapacity(h,t,heroes){return Math.floor(leadership(h,heroes).value/populationCost(t).value);}
+export function squadCapacity(h,t,heroes,state=null,stats=null){return Math.floor(leadership(h,heroes,state,stats).value/populationCost(t).value);}
 export function squadUsage(h,troops){return Object.entries(h?.sourceSquad||{}).reduce((sum,[id,n])=>sum+int(n)*populationCost(troops.find(t=>t.id===id)).value,0);}
-export function availableSquadCapacity(h,t,troops,heroes){const pop=populationCost(t).value;const other=squadUsage(h,troops)-int(h?.sourceSquad?.[t.id])*pop;return Math.max(0,Math.floor((leadership(h,heroes).value-other)/pop));}
-export function normalizeSourceSquads(s,troops,heroes){
+export function availableSquadCapacity(h,t,troops,heroes,state=null,stats=null){const pop=populationCost(t).value;return state?squadCapacity(h,t,heroes,state,stats):Math.max(0,Math.floor((leadership(h,heroes).value-(squadUsage(h,troops)-int(h?.sourceSquad?.[t.id])*pop))/pop));}
+export function normalizeSourceSquads(s,troops,heroes,statsFor=null){
  const valid=new Set(troops.map(t=>t.id));
  for(const h of s.heroes){h.sourceSquad=Object.fromEntries(Object.entries(h.sourceSquad||{}).filter(([id,n])=>valid.has(id)&&int(n)>0).map(([id,n])=>[id,int(n)]));
   // A level reset can reduce a locally simulated command limit. Return overflow, never delete it.
-  if(!heroes||g03Busy(s,h.id))continue;
+  if(!heroes||!Object.keys(h.sourceSquad).length||g03Busy(s,h.id))continue;
   const station=g03Station(s,h.id),reserve=station==='capital'?s.army:s.cities?.find(c=>c.id===station&&s.world.captures.includes(c.nodeId))?.army;if(!reserve)continue;
-  let remaining=leadership(h,heroes).value;
-  for(const [id,count] of Object.entries(h.sourceSquad)){const pop=populationCost(troops.find(t=>t.id===id)).value;const keep=Math.min(count,Math.floor(remaining/pop));remaining-=keep*pop;if(keep)h.sourceSquad[id]=keep;else delete h.sourceSquad[id];if(count>keep)reserve[id]=(reserve[id]||0)+count-keep;}
+  let remaining=leadership(h,heroes,statsFor?s:null,statsFor?.(h,s)).value;let chosen=false;
+  for(const [id,count] of Object.entries(h.sourceSquad)){const pop=populationCost(troops.find(t=>t.id===id)).value;const keep=statsFor&&chosen?0:Math.min(count,Math.floor(remaining/pop));if(keep)chosen=true;remaining-=keep*pop;if(keep)h.sourceSquad[id]=keep;else delete h.sourceSquad[id];if(count>keep)reserve[id]=(reserve[id]||0)+count-keep;}
  }
+}
+export function allocateCommandSquads(stacks,caps,troops,weights=[]){
+ const rows=Object.entries(stacks).filter(([,n])=>n>0).map(([id,count])=>({id,count,pop:populationCost(troops.find(t=>t.id===id)).value})).sort((a,b)=>b.count*b.pop-a.count*a.pop||a.id.localeCompare(b.id));
+ const out=caps.map(()=>[]),all=(1<<caps.length)-1;
+ function solve(k,mask){
+  if(k===rows.length)return true;
+  const row=rows[k],room=caps.map(c=>Math.floor(c/row.pop));
+  // Choose enough commanders for each homogeneous type; prefer spreading to more available leaders.
+  const options=[];for(let sub=mask;sub;sub=(sub-1)&mask){const ids=room.map((_,i)=>i).filter(i=>(sub>>i)&1);if(ids.some(i=>room[i]<1)||ids.length>row.count)continue;const total=ids.reduce((n,i)=>n+room[i],0);if(total>=row.count)options.push({sub,ids,total});}
+  options.sort((a,b)=>b.ids.length-a.ids.length||a.total-b.total||a.sub-b.sub);
+  for(const o of options){if(!solve(k+1,mask^o.sub))continue;let remaining=row.count-o.ids.length;const nums=o.ids.map(()=>1),left=o.ids.map(i=>room[i]-1);
+   while(remaining){const usable=o.ids.map((i,j)=>({i,j,w:Math.max(1,Math.min(100,Number(weights[i])||50))})).filter(x=>left[x.j]>0);const total=usable.reduce((n,x)=>n+x.w,0),start=remaining;for(const x of usable){const n=Math.min(left[x.j],remaining,Math.floor(start*x.w/total));nums[x.j]+=n;left[x.j]-=n;remaining-=n;}if(remaining===start){const j=usable[0].j;nums[j]++;left[j]--;remaining--;}}
+   o.ids.forEach((i,j)=>out[i]=[{id:row.id,count:nums[j]}]);return true;
+  }return false;
+ }
+ if(rows.length>caps.length||!solve(0,all))throw Error('Vượt thống suất hoặc cần thêm thần tiên cho mỗi loại binh');return out;
 }
 export function sourceParty(s){
  return s.heroes.filter(h=>h.assigned&&h.combatVitality!==0&&!g03Busy(s,h.id)&&g03Station(s,h.id)===(s._g03City||'capital')&&Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,deploymentCapacity(s));
@@ -39,20 +63,21 @@ export function sourcePlan(s){
  for(const rows of stacks)for(const t of rows)total[t.id]=(total[t.id]||0)+t.count;
  return {ids:party.map(h=>h.id),stacks,total};
 }
-export function setSourceTroops(s,heroId,troopId,count,troops,heroes){
+export function setSourceTroops(s,heroId,troopId,count,troops,heroes,statsFor=null){
  if(s.queues.march)throw Error('Không phối binh trong lúc hành quân');
  const h=s.heroes.find(h=>h.id===heroId),t=troops.find(t=>t.id===troopId);
  if(!h||!t||!Number.isSafeInteger(count)||count<0)throw Error('Phối binh không hợp lệ');
  const old=h.sourceSquad?.[troopId]||0,pool=(s.army[troopId]||0)+old;
- const cap=availableSquadCapacity(h,t,troops,heroes);
+ const cap=availableSquadCapacity(h,t,troops,heroes,statsFor?s:null,statsFor?.(h,s));
  if(count>pool||count>cap)throw Error('Vượt quân dự bị hoặc thống suất '+cap);
- h.sourceSquad={...h.sourceSquad};if(count)h.sourceSquad[troopId]=count;else delete h.sourceSquad[troopId];
+ h.sourceSquad={...h.sourceSquad};if(statsFor&&count)for(const [id,n] of Object.entries(h.sourceSquad))if(id!==troopId){s.army[id]=(s.army[id]||0)+n;delete h.sourceSquad[id];}
+ if(count)h.sourceSquad[troopId]=count;else delete h.sourceSquad[troopId];
  s.army[troopId]=pool-count;
 }
 export function releaseForMarch(s,plan){
  for(const id of plan.ids){const h=s.heroes.find(h=>h.id===id);for(const [unit,n] of Object.entries(h.sourceSquad))s.army[unit]=(s.army[unit]||0)+n;h.sourceSquad={};}
 }
-export function settleSourceSquads(s,q,battle,troops,heroes){
+export function settleSourceSquads(s,q,battle,troops,heroes,statsFor=null){
  if(!q.sourceOwned)return;
  // Settlement already returned survivors to reserve. Reassign survivors to original owners,
  // then top up from the real reserve if checkbox enabled. Never manufacture units.
@@ -70,7 +95,7 @@ export function settleSourceSquads(s,q,battle,troops,heroes){
   const h=s.heroes.find(x=>x.id===id);if(!h||!s.gameplay.r4.replenish[id])continue;
   for(const t of q.squadAllocation[i]||[]){
    const occupied=Object.entries(h.sourceSquad).reduce((n,[unit,c])=>n+c*populationCost(troops.find(t=>t.id===unit)).value,0),pop=populationCost(troops.find(x=>x.id===t.id)).value;
-   const room=Math.max(0,Math.floor((leadership(h,heroes).value-occupied)/pop)),n=Math.min(room,s.army[t.id]||0,t.count-(h.sourceSquad[t.id]||0));
+   const room=Math.max(0,Math.floor((leadership(h,heroes,statsFor?s:null,statsFor?.(h,s)).value-occupied)/pop)),n=Math.min(room,s.army[t.id]||0,t.count-(h.sourceSquad[t.id]||0));
    if(n>0){h.sourceSquad[t.id]=(h.sourceSquad[t.id]||0)+n;s.army[t.id]-=n;}
   }
  }

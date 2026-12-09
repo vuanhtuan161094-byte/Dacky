@@ -44,7 +44,7 @@ export function quoteBattleArtifacts(hero,commander,rounds=[]){
   if(a){
    const first=!prior.some(e=>String(e.artifactId)===aid),used=prior.some(e=>String(e.artifactId)===aid&&e.variant==='EXPANDED');
    const actual=expandedArtifact(exclusiveCast(a,evolveCast(a,commander?.artifactEvolution?.[aid],first),id),id,used);
-   cost=artifactManaCost(actual,PRODUCT_POLICY);
+   cost=artifactManaCost(actual,PRODUCT_POLICY,commander);
    effect=actual.ops.map(opLabel).join(' · ')||a.text||effect;
    const profile=idx.heroes[id],eligibility=profile?canEquip(a,profile,{level:commander?.level,ownedArtifactIds:commander?.ownedArtifactIds}):{ok:equipped.includes(aid),reason:'NOT_EQUIPPED'};
    reason=aid==='8906'?'Đang khóa theo D04':a.status!=='MAPPED'?'Hiệu ứng chưa mở':!eligibility.ok?rejectionText(eligibility.reason):!equipped.includes(aid)?'Không có trong bộ pháp bảo xuất trận':cost===null?'Chưa rõ MP':'';

@@ -177,3 +177,43 @@ assert.ok(attrRows.find(x=>x.attribute==='spirit').stats.maxMana>strongBase.fina
 const strongProof={status:'PASS',head:process.env.GITHUB_SHA||'local',model:PRODUCT_POLICY.commandGrowthModel,fixture:'prepared isolated actual runtime; not earned',sameHero:{before:strongBase.commandAttack,after:invested.commandAttack,multiplierGain,beforeHp:firstHp(noPoints),afterHp:firstHp(allPoints)},attributeRows:attrRows,softSnapshot:'RATIOS_PRESERVED',save:4};
 await writeFile('qa/g03-evidence/strong-command-growth.json',JSON.stringify(strongProof,null,2));
 console.log('G03_STRONG_COMMAND_GROWTH '+JSON.stringify(strongProof));
+
+
+// Owner: D02 command capacity and source-based profession restoration. Prepared fixtures only.
+const restoreSource=await import('../src/source-v4.js'),restoreArtifacts=await import('../src/combat/army-artifacts.js'),restoreCatalog=await import('../src/catalog.js');
+const restoreSave=createNewGame('D02 restore fixture',t),restoreBase=restoreSave.heroes[0];
+const restoreHero=(id,level,asc,reb,div,points={})=>({...structuredClone(restoreBase),id,level,highestLevel:level,ascensionCount:asc,ascended:!!asc,rebirths:reb,rootBonus:reb,deified:!!div,divineLevel:div,talentRank:div?5:1,specialtyXp:div?7500:0,potential:{physical:0,arcane:0,strategy:0,vitality:0,spirit:0,...points}});
+const capRows=[];
+for(const [level,asc,reb,div,tech] of [[20,0,0,0,0],[150,2,2,10,15],[300,5,5,20,30]]){
+ restoreSave.technologies['tech-13']=tech;const pts=level*5+reb*10;
+ for(const [key,allocation] of [['base',{}],['physical',{physical:pts}],['arcane',{arcane:pts}],['strategy',{strategy:pts}]]){
+  const h=restoreHero('hero-01',level,asc,reb,div,allocation),c=growthCombat.commander(h,restoreSave),cap=restoreSource.leadership(h,HEROES,restoreSave,c.finalStats);
+  assert.ok(cap.value<=300000);assert.equal(cap.value,Math.min(300000,Math.floor((1000+300*level+30*c.finalStats.commandStrategy)*(1+.02*tech)*(1+.1*asc+.05*reb)*(1+c.finalStats.commandLeadBonus)*(1+c.finalStats.commandCapacityBonus))));
+  capRows.push({level,key,cap:cap.value,uncapped:cap.uncapped,attack:c.commandAttack,defense:c.commandDefense,life:c.profession.armyLife,mana:c.maxMana});
+ }
+}
+for(const level of [20,150])assert.ok(capRows.find(x=>x.level===level&&x.key==='strategy').cap>capRows.find(x=>x.level===level&&x.key==='base').cap);
+assert.equal(capRows.find(x=>x.level===300&&x.key==='strategy').cap,300000);
+assert.ok(capRows.find(x=>x.level===300&&x.key==='arcane').life>capRows.find(x=>x.level===300&&x.key==='base').life);
+const restoreShield=TROOPS.find(x=>String(x.mobileSourceId)==='1001'),restoreSpear=TROOPS.find(x=>String(x.mobileSourceId)==='1000');
+assert.equal(restoreSource.populationCost(restoreShield).value,2);
+assert.deepEqual(restoreSource.allocateCommandSquads({[restoreSpear.id]:100,[restoreShield.id]:120},[150,300],TROOPS),[[{id:restoreSpear.id,count:100}],[{id:restoreShield.id,count:120}]]);
+assert.throws(()=>restoreSource.allocateCommandSquads({[restoreShield.id]:151},[300],TROOPS),/thống suất/i);
+let restoredFresh=createNewGame('D02 lossless type switch',t);restoredFresh.army[restoreSpear.id]=100000;restoredFresh.army[restoreShield.id]=100000;
+restoredFresh=doAction(restoredFresh,{type:'setSourceTroops',heroId:restoredFresh.heroes[0].id,troopId:restoreSpear.id,count:100},t);
+restoredFresh=doAction(restoredFresh,{type:'setSourceTroops',heroId:restoredFresh.heroes[0].id,troopId:restoreShield.id,count:100},t);
+assert.equal(restoredFresh.army[restoreSpear.id],100000);assert.equal(restoredFresh.heroes[0].sourceSquad[restoreShield.id],100);
+const promoted=restoreHero('hero-01',300,5,5,20,{arcane:1550});
+for(const [i,id] of ['8959','5043'].entries())promoted.equipment[restoreSource.ARTIFACT_SLOTS[i]]=restoreCatalog.ITEMS.find(x=>String(x.mobileSourceId)===id&&x.type==='pháp bảo').id;
+const promotedCmd=growthCombat.commander(promoted,restoreSave),restoreEnemy=growthCombat.commander(restoreHero('hero-04',300,5,5,20),restoreSave);
+assert.equal(promotedCmd.profession.artifactManaFactor,.5);
+assert.equal(restoreArtifacts.artifactManaCost(growthCombat.runtime.index.artifacts['8959'],PRODUCT_POLICY,promotedCmd),500);
+assert.equal(restoreArtifacts.artifactManaCost(growthCombat.runtime.index.artifacts['8959'],{...PRODUCT_POLICY,professionModel:undefined},promotedCmd),1000);
+const restoreInput={battleId:'restore-mp',seed:99,sides:[{...growthSide(promotedCmd,'restore-player'),mana:575,roundCommands:{1:{artifactId:'8959',artifactId2:'5043'}}},growthSide(restoreEnemy,'restore-npc')],policy:{...PRODUCT_POLICY,maxRounds:1}};
+const restoreBattle=growthCombat.runtime.army(restoreInput),restoreCasts=restoreBattle.events.filter(x=>x.type==='artifactCast'&&x.side===0);
+assert.deepEqual(restoreCasts.map(x=>x.manaCost),[500,75]);assert.deepEqual(restoreCasts.map(x=>x.baseManaCost),[1000,150]);
+const oldRestore=growthCombat.runtime.army({...restoreInput,policy:{...restoreInput.policy,professionModel:undefined}});
+assert.deepEqual(oldRestore.events.filter(x=>x.type==='artifactCast'&&x.side===0).map(x=>x.manaCost),[150]);
+assert.equal(restoredFresh.version,4);
+await writeFile('qa/g03-evidence/three-attribute-restoration.json',JSON.stringify({status:'PASS',head:process.env.GITHUB_SHA||'local',model:PRODUCT_POLICY.professionModel,capRows,casts:restoreCasts,save:4},null,2));
+console.log('G03_THREE_ATTRIBUTE_RESTORATION '+JSON.stringify({capRows,casts:restoreCasts}));

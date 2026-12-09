@@ -1,11 +1,9 @@
 // P2 artifact round engine. Troop counts are separate from hero vitality/mana.
 // Phase ordering and unverified formula choices are provisional simulation policies.
-export function artifactManaCost(artifact,policy={}){
+export function artifactManaCost(artifact,policy={},commander=null){
  if(!artifact)return null;
- if(artifact.manaCost!=null)return artifact.manaCost;
- const exact=policy.artifactManaOverrides?.[String(artifact.id)];
- if(Number.isSafeInteger(exact)&&exact>=0)return exact;
- return policy.unknownManaCost??null;
+ const exact=policy.artifactManaOverrides?.[String(artifact.id)],base=artifact.manaCost??(Number.isSafeInteger(exact)&&exact>=0?exact:policy.unknownManaCost??null);
+ return base!==null&&policy.nativeHp&&policy.professionModel==='restore-v1'&&commander?.profession?.artifactManaFactor===.5?Math.ceil(base*.5):base;
 }
 export function createArmyArtifactEngine(){
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -40,11 +38,11 @@ export function createArmyArtifactEngine(){
    if(!u.artifactId||!u.troops||!u.vitality)return null;
    const item=index.artifacts[u.artifactId];
    const eligible=canEquip(item,index.heroes[u.heroId],{level:u.level,ownedArtifactIds:u.ownedArtifactIds});
-   const cost=artifactManaCost(item,opts);
+   const baseCost=artifactManaCost(item,opts),cost=artifactManaCost(item,opts,sides[i]);
    let reason=!eligible.ok?eligible.reason:!u.equippedArtifactIds.includes(u.artifactId)?'NOT_EQUIPPED':item.status!=='MAPPED'?'UNMAPPED':cost===null?'UNKNOWN_MANA_COST':u.mana<cost?'MANA':null;
    if(reason){event('artifactRejected',i,{artifactId:u.artifactId,reason});return null}
    if(item.ops.some(o=>o.kind==='convert')&&!opts.enableSimulatedConversion){event('artifactRejected',i,{artifactId:item.id,reason:'CONVERSION_POLICY_REQUIRED'});return null}
-   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,manaEvidence:item.manaCost!=null?'VERIFIED_MOBILE':Object.hasOwn(opts.artifactManaOverrides??{},item.id)?'D04_OWNER_LOCK_LOCAL_COST':'SIMULATED',evidence:item.evidence});return item;
+   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,...(cost!==baseCost?{baseManaCost:baseCost,professionDiscount:'THIEN_QUAN_50'}:{}),manaEvidence:item.manaCost!=null?'VERIFIED_MOBILE':Object.hasOwn(opts.artifactManaOverrides??{},item.id)?'D04_OWNER_LOCK_LOCAL_COST':'SIMULATED',evidence:item.evidence});return item;
   });
   // Simultaneous cancellation phase: both spells spend mana; mutually cancelling artifacts both lose their effects.
   const canceled=plans.map((p,i)=>Boolean(p&&plans[1-i]?.ops.some(o=>o.kind==='cancelArtifact')));
