@@ -12,3 +12,25 @@ input-private/
 *.log
 __pycache__/
 *.py[cod]
+
+# Generated review artifacts; keep code, ledgers and original asset masters tracked.
+/qa/**/*.png
+/qa/**/*.jpg
+/qa/**/*.jpeg
+/qa/**/*.webp
+/qa/**/*.gif
+/qa/**/*.mp4
+/qa/*-evidence/
+/qa/playtest/
+/qa/integration-acceptance/
+/qa/map02-runtime/
+/qa/density-review/
+/qa/total-finalization/
+/qa/art01-review/
+/docs/refinement/*.png
+/docs/refinement/*.jpg
+/research/live-client/evidence/runtime-v6/*.png
+/research/live-client/evidence/runtime-v6/*.mp4
+/data/dacky-game-data.runtime*.json
+/data/dacky-game-data.runtime*.json.gz
+/combat-review-dist/

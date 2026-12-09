@@ -1,0 +1,2046 @@
+{
+  "schema": "DACKY_REPOSITORY_CLEANUP_V1",
+  "date": "2026-12-09",
+  "baseline": "fc350fcd2b5cbbdbb86f017496661a9b276abce5",
+  "branch": "review/dacky-premium-visual-rebuild",
+  "release": {
+    "run": 48223404250,
+    "artifact": 16247365338,
+    "htmlBytes": 51774741,
+    "htmlSha256": "8b004f76c90f642e939081e070edf605d0757f4627cd4965d00c93675e16b4d4",
+    "zipSha256": "9deba43ab2cbe93d3cb851db7461cbce07d856767f25a14b91798fc2af0896c6"
+  },
+  "baselineFiles": 4794,
+  "baselineBytes": 708195298,
+  "deletedFiles": 332,
+  "deletedBytes": 302069830,
+  "groups": {
+    "SUPERSEDED_DATABASE_EXPORT": {
+      "files": 1,
+      "bytes": 54013443
+    },
+    "OLD_REFINEMENT_PREVIEW": {
+      "files": 20,
+      "bytes": 6577612
+    },
+    "OLD_QA_RENDER": {
+      "files": 276,
+      "bytes": 223167495
+    },
+    "OLD_INTERNAL_RUNTIME_CAPTURE": {
+      "files": 35,
+      "bytes": 18311280
+    }
+  },
+  "scope": "Remove generated historical review media and superseded v1 export from current branch only; all original Git objects reachable through parent. No history rewriting, artifact deletion, force push, or main merge.",
+  "evidence": "All 28 workflow definitions and all 30 QA entry scripts inspected for historical output path references. Build copies src/assets and public docs, not these review outputs. v1 export superseded by scripts/export-database.mjs default compact v2 + gzip. Runtime-v6 README identifies captures as local Dacky QA, not original client evidence.",
+  "protected": [
+    "DackyMobile/src/**",
+    "DackyMobile/assets/**",
+    "DackyMobile/art-source/**",
+    "DackyMobile/docs/refinement/source-art/**",
+    "DackyMobile/research/live-client/** except runtime-v6 historical rendered media",
+    "DackyMobile/docs/art-production/**",
+    "DackyMobile/docs/visual-u16/**",
+    "DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md",
+    "DackyMobile/docs/PRODUCT_REFINEMENT_MASTER.md",
+    "DackyMobile/tests/**",
+    "All QA scripts and non-media ledgers",
+    "All GitHub workflows"
+  ],
+  "restore": "git restore --source=fc350fcd2b5cbbdbb86f017496661a9b276abce5 -- <path>",
+  "deleted": [
+    {
+      "path": "DackyMobile/data/dacky-game-data.runtime.v1.json",
+      "blob": "0e56140bff10fb81aaf1e79a57b60ffbe1a812ec",
+      "bytes": 54013443,
+      "reason": "SUPERSEDED_DATABASE_EXPORT"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-after.jpg",
+      "blob": "c9abcfb24859b5e455858c008db1d34285228bf9",
+      "bytes": 275609,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-art-after.jpg",
+      "blob": "c9abcfb24859b5e455858c008db1d34285228bf9",
+      "bytes": 275609,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-art-before.jpg",
+      "blob": "55ba6cbd8249435b04edd576b6f48c71264e5c2c",
+      "bytes": 275119,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-assets-after.jpg",
+      "blob": "55dc35f6e31a845a6e374615ca44a6c51adcb7fd",
+      "bytes": 402171,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-before.jpg",
+      "blob": "55ba6cbd8249435b04edd576b6f48c71264e5c2c",
+      "bytes": 275119,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-budget.jpg",
+      "blob": "30233d81b31e2448af6ea6c38934cdc1615239da",
+      "bytes": 276651,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-expanded-after.jpg",
+      "blob": "98cbb84f6287b61cc530d9ed9a2fb1aa01882190",
+      "bytes": 246819,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-inspector-after.jpg",
+      "blob": "110fcd16f3442951bf8eb9f2913813f98abb4898",
+      "bytes": 321248,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-inspector-mobile-after.jpg",
+      "blob": "da09b2dc8cb61a71c7e6fce4addf8afa57fb74e1",
+      "bytes": 93416,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-outer-after.jpg",
+      "blob": "aa3441e6445cdc92561c9a43fe190fa41b96ed88",
+      "bytes": 236528,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/city-sprites.jpg",
+      "blob": "c9dd5c7d50d1da76c6f01e2a7a1c6282a39cae83",
+      "bytes": 73532,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/hero-identity-after.png",
+      "blob": "4213f740221a601e52e0e5dca9a28442fe8b96f4",
+      "bytes": 678675,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/hud-after-hud.jpg",
+      "blob": "f523ff08a9f29b407123645a5f41b7d387dc1294",
+      "bytes": 273879,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/hud-art-after.jpg",
+      "blob": "f523ff08a9f29b407123645a5f41b7d387dc1294",
+      "bytes": 273879,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/hud-art-before.jpg",
+      "blob": "079f0cd8bbeefdcff6d4c49085bb4d78bbcea824",
+      "bytes": 273216,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/hud-before.jpg",
+      "blob": "079f0cd8bbeefdcff6d4c49085bb4d78bbcea824",
+      "bytes": 273216,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/map-inner-after.jpg",
+      "blob": "93969f6b8cfc2b924dd9086a9c6eaca98228f950",
+      "bytes": 435618,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/map-inspector-after.png",
+      "blob": "36ecc2fc08e474fa6873eb7b3c00d985ac2bf3f0",
+      "bytes": 965064,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/map-outer-after.jpg",
+      "blob": "2d8f529685ca48be6ab294d4b3c8b223d40b90f9",
+      "bytes": 379751,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/docs/refinement/replay-vfx-after.jpg",
+      "blob": "129353cec9cd4a84b19cee7dbc1640ad9105fd93",
+      "bytes": 272493,
+      "reason": "OLD_REFINEMENT_PREVIEW"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/barracks-interaction-fullhd.mp4",
+      "blob": "9f3a25eeca04894c743efc76aedd2ff80c60172a",
+      "bytes": 3623653,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-catalog.png",
+      "blob": "9be2df0660aee4b78b29bf6a1420abae9788e984",
+      "bytes": 957483,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-cavalry-filter.png",
+      "blob": "d15dd6bba66d73ecdbd60257e1370b9fbe873164",
+      "bytes": 936450,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-cavalry-filter.png",
+      "blob": "79a07eb733a355ea0c756b1375e32b3a8669a6e5",
+      "bytes": 1965632,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-healing-complete.png",
+      "blob": "1563bc053625c6a20ae7f7f0310c8111f07a62b8",
+      "bytes": 1730566,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-healing-ready.png",
+      "blob": "5f1e44ecdc94436434ba9f535fa0ae1221b3c4f4",
+      "bytes": 1723567,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-locked-unit.png",
+      "blob": "fa9caaf2e6af8a66c57c80c4c3b9361bf5fb692c",
+      "bytes": 1990435,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-queue-active.png",
+      "blob": "6d89a4018c7febfe194846eb1064142a0160aa44",
+      "bytes": 1729509,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-queue-complete.png",
+      "blob": "107f24f9284c7774870f4d494d38b2c77709eb74",
+      "bytes": 1731008,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-queue-progress.png",
+      "blob": "fbc2a71f0626cf72efb6b8a8fb02ce10c0cb0884",
+      "bytes": 1727451,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-roster-trained.png",
+      "blob": "8366af0c40e11e5609f82b710113028468537936",
+      "bytes": 2035140,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-fullhd-train.png",
+      "blob": "cd49836336bea8b212e7ad79a009552ac370ad7b",
+      "bytes": 1995413,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-locked-unit.png",
+      "blob": "acc7f4fbe9bd1116fc5bbae09c0dbe746990ddb8",
+      "bytes": 947500,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-queue.png",
+      "blob": "9424eb89ce283b72503ecfa682d99cb946b85d61",
+      "bytes": 863181,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-roster.png",
+      "blob": "cfcc508d5f5e3b1ddcd200d84228292cca8c4a39",
+      "bytes": 958387,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-train.png",
+      "blob": "542c8069e93cc11677af09687cdb846138da2995",
+      "bytes": 937248,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-wide-catalog.png",
+      "blob": "b85909bc6c7a0fbad38793879e57b620afbf41bf",
+      "bytes": 1649615,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-wide-cavalry-filter.png",
+      "blob": "966a27651f476ad1c873eece328afd635d37c32a",
+      "bytes": 1585221,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-wide-locked-unit.png",
+      "blob": "3511c51eac9524a685e7a1f19c3978a8584d441d",
+      "bytes": 1593075,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-wide-queue.png",
+      "blob": "f4ed10214e15f7f76e17b3038d565ccfbf5aae02",
+      "bytes": 1429743,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-wide-roster.png",
+      "blob": "9911e72d192648266e17f8a9f18e4711f1192f48",
+      "bytes": 1650899,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/barracks-final/desktop-wide-train.png",
+      "blob": "e36fdd198b66b0429be294e1644d5aa6064a219b",
+      "bytes": 1595400,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/00-start.png",
+      "blob": "0d599aaff477ef97145e1cabe794b1130dd47123",
+      "bytes": 884185,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/17-replay.png",
+      "blob": "86797d6e3e345aac2a6f2752d606fb518923180f",
+      "bytes": 230583,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/army.png",
+      "blob": "4128e273ce46034d7e9426ca3f3649a7ed7c41e3",
+      "bytes": 401530,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/battle-replay.mp4",
+      "blob": "92e8c296eeccc87fcddda3b5a423dd4e7a2d5422",
+      "bytes": 175684,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/city.png",
+      "blob": "427b72e4b544ece2ba590957cd5769290b297fc9",
+      "bytes": 725309,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/gameplay-visual-remake.mp4",
+      "blob": "2eb0babaa8adabb32d5e169fbb3bfbc382901abe",
+      "bytes": 9085593,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/gameplay-walkthrough-p41-p50.mp4",
+      "blob": "6e43e25c6b796564c50d652ea6cadff8015b7f64",
+      "bytes": 5653887,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/heroes.png",
+      "blob": "640fe5fa9cc98d9ea78bc388ebda6c9a29258b46",
+      "bytes": 424153,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/inventory.png",
+      "blob": "30f6881696cd1eaa78762876277e151ec1c19a91",
+      "bytes": 366001,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/library.png",
+      "blob": "1b1bd600f80ec39a490a0909517a512d4a4cce66",
+      "bytes": 342201,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/manual-battle.png",
+      "blob": "e1e2b4e5d458ab5b28e5dddf02a670ef2fe3d7f8",
+      "bytes": 530100,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/market.png",
+      "blob": "e8625a6cabc473bedc8f0186840f603763b25bcd",
+      "bytes": 552539,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/pve-landscape.png",
+      "blob": "2ed41a59cb1cc24ba4e4922bb9f6594fc07df049",
+      "bytes": 152874,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/pve-mobile.png",
+      "blob": "a54215b7b7f5a97028f4558ad2713f912f49a543",
+      "bytes": 192145,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/pve.png",
+      "blob": "c32a4aa41865b8e7809281a210ea6276e96c7785",
+      "bytes": 406916,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/pwa-offline.png",
+      "blob": "c01794729dd40c157fa76a1c91bae40caf7d8d6a",
+      "bytes": 407887,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/quests.png",
+      "blob": "d9c3d6b615059771e3d3f99eedc4574442329f21",
+      "bytes": 330808,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/reports.png",
+      "blob": "a665d431f27704108b77a05fe369112523ed751e",
+      "bytes": 283434,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/settings.png",
+      "blob": "a9a74df8c72ab02004eb64c2e3835c70d457e551",
+      "bytes": 369951,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/tech.png",
+      "blob": "83cf9a17bdad96aee8302755685069d59e927652",
+      "bytes": 458497,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/one-game/world.png",
+      "blob": "f7751d1d7efd68ce7fb0893a7d6d29bc1da56b5d",
+      "bytes": 590686,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/city-inspector-after.png",
+      "blob": "a898919ab47bb642d4826e00558d8d599529b179",
+      "bytes": 1077813,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/city-inspector-before.png",
+      "blob": "2d9d5b12c405b6de787067bf9777b99c1000d7a2",
+      "bytes": 1157341,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/gameplay-battle-report-v1.png",
+      "blob": "824fd713b1c2a20a6e552e89ccfe463b06c895d2",
+      "bytes": 214113,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/gameplay-build-complete-v1.png",
+      "blob": "883886ddb5beba41898549e1bfdfa3bcea21a168",
+      "bytes": 928938,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/gameplay-build-progress-v1.png",
+      "blob": "0bf146ce4aa846422207e1b0fbc9f042c5715036",
+      "bytes": 930467,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/gameplay-hero-recruited-v1.png",
+      "blob": "38b08b3ca53a5f77bc39bb3631c1fd6170d211f0",
+      "bytes": 267566,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/gameplay-manual-battle-v1.png",
+      "blob": "ae91d5ad299b6171de55c8bc335c03f81fe4bc73",
+      "bytes": 905489,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/gameplay-real-v1.mp4",
+      "blob": "da03aed11e73a6d8a2ecdd2f860f087dc7f3fce2",
+      "bytes": 3565259,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/gameplay-save-reload-v1.png",
+      "blob": "dc8e508af1405678ce5415d3f8bcd3a60ec584d1",
+      "bytes": 479784,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/inventory-category-offline.png",
+      "blob": "6d65a9b45835bca9e7dfd5aef95574a3217c3a62",
+      "bytes": 292949,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/inventory-category-web.png",
+      "blob": "6d65a9b45835bca9e7dfd5aef95574a3217c3a62",
+      "bytes": 292949,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/pwa-offline.png",
+      "blob": "b37cdc5a2137db08168c10f4ca1937908ad45782",
+      "bytes": 885905,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/01-heroes.png",
+      "blob": "ecb5952331c04fdc2f4f8e956607de2570e82681",
+      "bytes": 479250,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/02-army.png",
+      "blob": "458b14fa1ab220918554760506e3edbc1d655806",
+      "bytes": 345158,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/03-inventory.png",
+      "blob": "7282d7c63e1ccb04686dec35ab46c913af90b413",
+      "bytes": 286928,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/04-world.png",
+      "blob": "a03cefdb9557e57eede5694db38f23cafd4d237a",
+      "bytes": 773601,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/05-pve.png",
+      "blob": "d2b33db48e2ceed4387443222889d9196cc48dc6",
+      "bytes": 491215,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/06-tech.png",
+      "blob": "326fcd8bbcfb0a8ec149e4e6485b89a028a25ebe",
+      "bytes": 368225,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/07-quests.png",
+      "blob": "61737251c26ce6fd8335bab18cb79e605d21d1ed",
+      "bytes": 298227,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/08-market.png",
+      "blob": "41a5a8cc385f52d2d03f2434f47575a010fbc22d",
+      "bytes": 555508,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/09-reports.png",
+      "blob": "84606301d68745591c5d153f26c29a996f3f00b8",
+      "bytes": 288530,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/10-settings.png",
+      "blob": "e24f2eb3b2d4aa329fa0feec7d25711e48335471",
+      "bytes": 289442,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/11-library.png",
+      "blob": "e23a41a68696a5163779216054999718cff30f35",
+      "bytes": 253369,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/12-city-landscape.png",
+      "blob": "eccd8d22a2f29709123fb84ebbea65b12bd4ae8e",
+      "bytes": 332744,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/13-new-save.png",
+      "blob": "27c14bd8e2a0906178ff02e91aaf08737e52c399",
+      "bytes": 959406,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/14-building-complete.png",
+      "blob": "ba310ae6ec2b867820be3155453705823d470890",
+      "bytes": 929163,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/15-hero-recruited.png",
+      "blob": "4b6b7ccc4114fb4972b9880d214a08958f52a567",
+      "bytes": 273212,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/16-save-reload.png",
+      "blob": "dc8e508af1405678ce5415d3f8bcd3a60ec584d1",
+      "bytes": 479784,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/17-pwa-offline-relaunch.png",
+      "blob": "5665f086006359e453a5eed697c6d2ae0ea35b8d",
+      "bytes": 330378,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-completion/runtime-lot-e-2026-11-27/18-single-file-http.png",
+      "blob": "ad44e8c88882a0c6f5cc398aa3ef4d8a918c55f2",
+      "bytes": 380770,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/01-start-desktop.png",
+      "blob": "f143fd04e3ab5777a4ec843a75a98fc824d79c1d",
+      "bytes": 1151625,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/02-city-desktop.png",
+      "blob": "073c76a6b7d0619028b86b537cb4dd91d43d0d09",
+      "bytes": 1278115,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/03-heroes-desktop.png",
+      "blob": "33adacf44e388fa438e07a0049e5c3b36a97b49b",
+      "bytes": 474232,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/04-inventory-desktop.png",
+      "blob": "cd241e9bb436ac04e91a430418a6f2b508a5d48f",
+      "bytes": 394663,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/05-army-desktop.png",
+      "blob": "ea5156752a97f1aa0232e25563ff87422c244526",
+      "bytes": 532756,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/06-world-desktop.png",
+      "blob": "2bc33a77949a12d4e344e51393f64c8f601552bf",
+      "bytes": 999619,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/07-pve-desktop.png",
+      "blob": "6ce1859791c47663bd96e2cdadc9bd86336b7efb",
+      "bytes": 712573,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/08-tech-desktop.png",
+      "blob": "c8f784ed9274530cc4d3f530a319aa25aa159fa3",
+      "bytes": 585449,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/09-quests-desktop.png",
+      "blob": "e72f5e9e65b6d40d6d12a1c5a3bf7c70b2360a3a",
+      "bytes": 319637,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/10-market-desktop.png",
+      "blob": "c1fb95f14df59fc5c25b2a2718b3f7c2354f6a05",
+      "bytes": 631070,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/11-reports-desktop.png",
+      "blob": "41c755b4b50806cc06d317fa92fe8679ac0438a6",
+      "bytes": 245219,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/12-settings-desktop.png",
+      "blob": "1f8a26556a700e3e289aad303e14932b8d0e614c",
+      "bytes": 177108,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/13-city-mobile-390.png",
+      "blob": "4ad4099ba1c97b1f24965e4925169690f6030cc6",
+      "bytes": 277394,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/13-library-desktop.png",
+      "blob": "30ad1298d1d4e3f6784299842e4bbc29945ad0d1",
+      "bytes": 181497,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/14-world-mobile-390.png",
+      "blob": "9fcee5f65f26c92724791f437a6970b3e4059220",
+      "bytes": 275400,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/15-city-mobile-landscape-844.png",
+      "blob": "b5e79824ca5386d8a16b7d81cb24ae3cf7e59b03",
+      "bytes": 107934,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/16-heroes-mobile-landscape-844.png",
+      "blob": "2b7e03bbb341da45be0629ceb934a22912a11bc5",
+      "bytes": 140591,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/16-manual-army-battle.png",
+      "blob": "e6cd05385bcde83b16b97a05191509c9cbe3389f",
+      "bytes": 1136000,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/16-pwa-offline-relaunch.png",
+      "blob": "a31df879950e6121250cbbb2e752e9e8c2ce8151",
+      "bytes": 331099,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/16-single-file-offline.png",
+      "blob": "82cd8b9d3be58910c9ba0800e61806c546d7cbca",
+      "bytes": 380816,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/17-inventory-mobile-landscape-844.png",
+      "blob": "41fb3ef8b018293f49ca768317ff1f31cbda0258",
+      "bytes": 137166,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/17-settled-battle-report.png",
+      "blob": "fce9bb360160fac67c38eab22786f83b25e2454b",
+      "bytes": 207163,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/18-army-mobile-landscape-844.png",
+      "blob": "87f642a89fe84bf94cb8673dc697541df59e50aa",
+      "bytes": 187564,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/18-developed-city.png",
+      "blob": "78878230036d2ff79137816a2e75e0966934429e",
+      "bytes": 1253852,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/19-pve-mobile-landscape-844.png",
+      "blob": "755517bafa6c3cb50988bdecd9c4c9543fc587ec",
+      "bytes": 216147,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/20-tech-mobile-landscape-844.png",
+      "blob": "989c32ce5daaf8ea7e09e3dd0471304c54f03465",
+      "bytes": 184869,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-after/real-gameplay-v7.mp4",
+      "blob": "45579f2fe29e0091b8b16c1538b5d7be258ccdf1",
+      "bytes": 13534158,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/01-start-desktop.png",
+      "blob": "f143fd04e3ab5777a4ec843a75a98fc824d79c1d",
+      "bytes": 1151625,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/02-city-desktop.png",
+      "blob": "717bfe959b92b41a62872b1c621b6bc36948390c",
+      "bytes": 1273868,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/03-heroes-desktop.png",
+      "blob": "5a4d4c31c0e8b933aa44395c0d3b82fc8449eb7e",
+      "bytes": 479947,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/04-inventory-desktop.png",
+      "blob": "a133d089c5015b2cc904836222ec82a95c6d8e25",
+      "bytes": 398641,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/05-army-desktop.png",
+      "blob": "a0bd3438ad89eada2a06c96a8f2a4a4d6b6ef5a3",
+      "bytes": 405325,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/06-world-desktop.png",
+      "blob": "9a273668c74c4cecd1f1fae88b3e50a37d8eb4b3",
+      "bytes": 1006257,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/07-pve-desktop.png",
+      "blob": "7df48bdc280b87ad4d4668557dbbaf7773d30938",
+      "bytes": 557841,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/08-tech-desktop.png",
+      "blob": "04ffda9ca7184c4d66a7eede19644bfecc5e1d4e",
+      "bytes": 464810,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/09-quests-desktop.png",
+      "blob": "b4a30870b5b9f10a0f02a7c6edda4f8922e64a4a",
+      "bytes": 324772,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/10-market-desktop.png",
+      "blob": "e8f277513a15eb9657b5464552f429a20594a584",
+      "bytes": 634543,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/11-reports-desktop.png",
+      "blob": "de639f3ab841c55cf968fb31b4130e99fbf80bfb",
+      "bytes": 251661,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/12-settings-desktop.png",
+      "blob": "03c4d4e1a8fe860bae7c81ec828055916bf0fa16",
+      "bytes": 183112,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization-v7-before/13-library-desktop.png",
+      "blob": "4355b335163fd9c97018d40f456aa5fcade857f5",
+      "bytes": 188005,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/00-start.png",
+      "blob": "f17aa2d152bb7ff6acf43d2cd1b2861c312efee0",
+      "bytes": 1190623,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/17-replay.png",
+      "blob": "b53eb4799f6b2ac1bb18e515c65c3ebb06159b2f",
+      "bytes": 1091023,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/army.png",
+      "blob": "d1b346364570a1226aed96366f7ab0dec2a916f1",
+      "bytes": 404126,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/battle-replay.mp4",
+      "blob": "e239b1138a98981ae8ba6db8cffead64d6b49efb",
+      "bytes": 2244904,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/city-building-inspector.png",
+      "blob": "45958335e0b64f1c2743edc9de179326e8aac457",
+      "bytes": 1294372,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/city-outer.png",
+      "blob": "2b9df54d38971e75a2d2e5262f34ac98b637cc5e",
+      "bytes": 1692805,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/city.png",
+      "blob": "b4fcec7a9f3c3aa77d7d27d358d5deec4eb05d2d",
+      "bytes": 1353485,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/event-activities.png",
+      "blob": "cbaa6078badde6566fb37977e73fbd9c74d138f1",
+      "bytes": 531108,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/event-collection.png",
+      "blob": "11a5d188bbb274672eea852f9c5ece620784b41d",
+      "bytes": 312293,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/event-honors.png",
+      "blob": "dca5491164ed64e9429de36d567c4dfde190be04",
+      "bytes": 517635,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/event-offers.png",
+      "blob": "6b5e8ec74dfe3e805eaf099e2dc022ffb8fcad36",
+      "bytes": 537833,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/event-ranking.png",
+      "blob": "3bad16acac6cf1d5c18ace9aa7c7bdd1cc291096",
+      "bytes": 429716,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/event-war.png",
+      "blob": "ddf03e0467aa4f7b21aff1b604633afeea81042d",
+      "bytes": 590849,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/gear-slot-no-match.png",
+      "blob": "3e10a3a862c739b16bf9ecfc3b724158d7e0e044",
+      "bytes": 431914,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/hero-formation.png",
+      "blob": "c6d2d8c94b822e55884b791ad12ae31109313a4c",
+      "bytes": 531901,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/hero-growth.png",
+      "blob": "a1b11e0775a65f863e99eabcad468685de15583b",
+      "bytes": 503920,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/hero-skills.png",
+      "blob": "2c85423581648891391f2c6f4a1b4da9d7b067b1",
+      "bytes": 513474,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/hero-stats.png",
+      "blob": "fa66fca428c714ede5fe70af01708500c0a670aa",
+      "bytes": 498229,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/heroes.png",
+      "blob": "fa66fca428c714ede5fe70af01708500c0a670aa",
+      "bytes": 498229,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/inventory.png",
+      "blob": "2fa13f3e5138567e3623c0027c44db93718cdc95",
+      "bytes": 410803,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/library.png",
+      "blob": "192db21d176211b6919a7b3a2ad03c179c86d028",
+      "bytes": 185001,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/manual-battle.png",
+      "blob": "dc6980875d06042d8b8df11aa1432e6fdd33e352",
+      "bytes": 1151719,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/market.png",
+      "blob": "bb3161f97df3b1df4d1bc5e8d79c5772aef17101",
+      "bytes": 639900,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/pve-landscape.png",
+      "blob": "d20465353f2a148883c652052cb830847e661251",
+      "bytes": 97549,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/pve-mobile.png",
+      "blob": "9465d00f63083a2763e824257d482896d3f36d71",
+      "bytes": 186824,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/pve.png",
+      "blob": "439352430eefa2a8fe0c42a5c54bf5eb0bb24423",
+      "bytes": 611753,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/pwa-offline.png",
+      "blob": "bdb6768172ba0e9d23875fb69a9ff31f5e1e9bfd",
+      "bytes": 612071,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/quests.png",
+      "blob": "91b5baf14dd7afa35ec7ffae78278370d3141910",
+      "bytes": 335256,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/reports.png",
+      "blob": "ab027c6fb67a31becd3d39e8f4998cbc8d81a3ab",
+      "bytes": 215952,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/settings.png",
+      "blob": "24bcf010c7404d5a306224719ef5a028f6bd8f0c",
+      "bytes": 181295,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/tech.png",
+      "blob": "c5831d49d7d1ac4591a4302191e726382bb3f15f",
+      "bytes": 466670,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/product-finalization/world.png",
+      "blob": "f1021251f84710086a5edb7a93c81f8fec93d490",
+      "bytes": 1049351,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final-offline/16-pwa-offline-relaunch.png",
+      "blob": "710c099a96d4863fdd69326a5084158bbeef3aee",
+      "bytes": 329300,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final-offline/16-single-file-offline.png",
+      "blob": "5043b42032af4335f25c473cf1956248cac13ba6",
+      "bytes": 282011,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/01-start-desktop.png",
+      "blob": "855375c1a52b50ba6a3902fe2eb8023ab83d63d0",
+      "bytes": 967482,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/02-city-desktop.png",
+      "blob": "e666611596e9bf62a7181510fea86359712f78e0",
+      "bytes": 825746,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/03-heroes-desktop.png",
+      "blob": "6ac3f2772d4054725dc840671ca0b066de8c36fb",
+      "bytes": 486458,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/04-inventory-desktop.png",
+      "blob": "d4ad6648c7ef81e7f9cdc0b3111f50279702a91b",
+      "bytes": 410946,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/05-army-desktop.png",
+      "blob": "d78c7dd8a65108576f89d6b004439cacb5e74cba",
+      "bytes": 468023,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/06-world-desktop.png",
+      "blob": "8af86c2f077ae74bcdf684ba5737413e992310ce",
+      "bytes": 688839,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/07-pve-desktop.png",
+      "blob": "bb045e236f1fbd6b6c673df5602032bb2fe49bce",
+      "bytes": 453196,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/08-tech-desktop.png",
+      "blob": "1b02b76acf56b896b8fe6a56a84032d9c9634e38",
+      "bytes": 516305,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/09-quests-desktop.png",
+      "blob": "c5fbc9aac4f940b7773ae97e347c3012ad076650",
+      "bytes": 386742,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/10-market-desktop.png",
+      "blob": "b36e4ee2616e59e44104fa7ea6cda1cec0312453",
+      "bytes": 678196,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/11-reports-desktop.png",
+      "blob": "a5af47b12a410ca1588c6c375c5963e460233736",
+      "bytes": 401735,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/12-settings-desktop.png",
+      "blob": "eec226e5c6f79062f204307250ca2041da74ed09",
+      "bytes": 448372,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/13-city-mobile-390.png",
+      "blob": "fde2ecaad5f56c06b6ca32ff0f04edec9fd9b59e",
+      "bytes": 251162,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/13-library-desktop.png",
+      "blob": "92d009e94e05ca375627121005c6b7ea6bfce2a7",
+      "bytes": 403629,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/14-world-mobile-390.png",
+      "blob": "652f0a1c64478207d09e948fe8e5e56a72020e73",
+      "bytes": 229597,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/15-city-mobile-landscape-844.png",
+      "blob": "f0d948ca03a40fe91b76e2c8e7498e8866e87b13",
+      "bytes": 298393,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/16-manual-army-battle.png",
+      "blob": "243a4e75d5ee2bc827b6c86aa61f208bb82d0fff",
+      "bytes": 653646,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/17-settled-battle-report.png",
+      "blob": "c43dcd39660f2416d7ea4c3589d3d1cd8a3eaf76",
+      "bytes": 324985,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-p41-p50-final/18-developed-city.png",
+      "blob": "a0c0346eadcdac29d7468467872ee64fb4b0e993",
+      "bytes": 821297,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/01-start-desktop.png",
+      "blob": "2d2b8df12caebe859f7108d2e1a21626274d92d4",
+      "bytes": 1064131,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/02-city-desktop.png",
+      "blob": "00bd66faf51ad5c14fbb23bc2ff3466d8616dd74",
+      "bytes": 760233,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/03-heroes-desktop.png",
+      "blob": "1c5ee8ed60b0edb8bf3d74848b52b5bb33366443",
+      "bytes": 538379,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/04-inventory-desktop.png",
+      "blob": "9f64b1b1054e689843fd181907b01416b0fc3fe8",
+      "bytes": 344855,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/05-army-desktop.png",
+      "blob": "525b79338c7e5b35e705629c49a241a60eef5779",
+      "bytes": 428579,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/06-world-desktop.png",
+      "blob": "0d1609643811d07538c05409f3c42867a40bea03",
+      "bytes": 692661,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/07-pve-desktop.png",
+      "blob": "2e6b1b3194510de5399f5a0ef13cfa1047bdebd0",
+      "bytes": 673002,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/08-tech-desktop.png",
+      "blob": "84e94b19dd0adc6a1f1eade3f39fd04d54e3797c",
+      "bytes": 462902,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/09-quests-desktop.png",
+      "blob": "67828e31b56448d51257df6e3539203508512740",
+      "bytes": 364474,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/10-market-desktop.png",
+      "blob": "d7bade8ec2df3bdb014bd7e2231fce14ced94a2c",
+      "bytes": 668858,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/11-reports-desktop.png",
+      "blob": "f7f3c789800eb88ac359b96b7cb5e44580535ed2",
+      "bytes": 346568,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/12-settings-desktop.png",
+      "blob": "5e4ab0289864fe6fa41a3d584e1d95ceee4655bf",
+      "bytes": 392542,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/13-city-mobile-390.png",
+      "blob": "cfb3f9bf349aab739d2cc9950135530c22371885",
+      "bytes": 322583,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/13-library-desktop.png",
+      "blob": "f9dd1bef27353097bf1c8562205fcb9642126b81",
+      "bytes": 310368,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/14-world-mobile-390.png",
+      "blob": "55beff6d34d88f5e128a11e447868eabca5198be",
+      "bytes": 251074,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/15-city-mobile-landscape-844.png",
+      "blob": "b9d86ea60d9ff16179fa24de8a86ba676c0c6a33",
+      "bytes": 257248,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/16-manual-army-battle.png",
+      "blob": "23cf450b1af4bd998d3ddb4110bbfa672424781c",
+      "bytes": 1211841,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/16-pwa-offline-relaunch.png",
+      "blob": "4929fe13cfcc1bc5872a4c77a6a5ed587ee73075",
+      "bytes": 282043,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/16-single-file-offline.png",
+      "blob": "4341a3058c17bba8064e3756e4d453a9d50fada0",
+      "bytes": 304560,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/17-settled-battle-report.png",
+      "blob": "e87c1a28dd297c0ce0e6e58311f61c72ee6a33ce",
+      "bytes": 257303,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots-visual-remake-after/18-developed-city.png",
+      "blob": "697b3c246b041491d4277e767fb596272690c080",
+      "bytes": 1019205,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/01-start-desktop.png",
+      "blob": "4906869233543831a930c4f290d25738c633e034",
+      "bytes": 963811,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/02-city-desktop.png",
+      "blob": "66e44cea15c8abdc8e9cc4c2b01bcf1222976e7a",
+      "bytes": 825792,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/03-heroes-desktop.png",
+      "blob": "b036afaa0ea49aad849a0c93aa1ece986cde9398",
+      "bytes": 490115,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/04-inventory-desktop.png",
+      "blob": "4df788a780ecff79ba65ed0fcc97262ba7916dd0",
+      "bytes": 407734,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/05-army-desktop.png",
+      "blob": "7d2491e22930dd46d649fd9a73a14e3cc8d89741",
+      "bytes": 472437,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/06-world-desktop.png",
+      "blob": "0d5c2883acd108f3f167c3980cc1dfc2830c2da8",
+      "bytes": 692960,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/07-pve-desktop.png",
+      "blob": "8ded80ec28eba27ce16cfc844f7d73321a38e168",
+      "bytes": 495353,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/08-tech-desktop.png",
+      "blob": "41f761609407aacb6794551267e3e26334d9381f",
+      "bytes": 511030,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/09-quests-desktop.png",
+      "blob": "0b6c710cdbf7bd36bfd090604c2b388330df3d07",
+      "bytes": 398403,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/10-market-desktop.png",
+      "blob": "ecc7cc771f2627751e1d17339263b9b08931567c",
+      "bytes": 634249,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/11-reports-desktop.png",
+      "blob": "5982b586d81a9292f5edb2bd68f63e41d607803a",
+      "bytes": 406999,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/12-settings-desktop.png",
+      "blob": "f4da920cf436c1f835cb956f8fd01cb5a0124e67",
+      "bytes": 448460,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/13-city-mobile-390.png",
+      "blob": "e2d3f53c991db39495d5e2cfe0817490bf01d2ef",
+      "bytes": 251125,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/13-library-desktop.png",
+      "blob": "758b2dce7caac5fdcc764af0b32dcdcc89a62151",
+      "bytes": 404065,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/14-world-mobile-390.png",
+      "blob": "34390ec93d7218e58e06830b31d9cef2223db368",
+      "bytes": 237875,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/15-city-mobile-landscape-844.png",
+      "blob": "389eace01d78c308891b5c5da1e03071ebae2398",
+      "bytes": 298311,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/16-pwa-offline-relaunch.png",
+      "blob": "b92405f51a99d22a5d59e7e482d9e117f60d6e51",
+      "bytes": 329248,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/16-single-file-offline.png",
+      "blob": "cfa7420528a3ceb9acf8f894ed585819a0ecd683",
+      "bytes": 282286,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/17-citadel-art.png",
+      "blob": "dc6c6db41cb7a1b61140f1bdfef83a5012fd9007",
+      "bytes": 550343,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/screenshots/18-heroes-na-tra.png",
+      "blob": "87d54253f96e0225eea99c62655a787d7ca88eb1",
+      "bytes": 528339,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/combat/01-manual-command.png",
+      "blob": "d9ffc09df3f0678e7863dc02ecd6e341cb0676ba",
+      "bytes": 897362,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/combat/02-settled-report.png",
+      "blob": "74bc2950a95defddf59bbc34fdc461a61911133d",
+      "bytes": 158222,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/combat/03-replay-round-1.png",
+      "blob": "96670253935eccd91ad78ac0ec24d0681269b28c",
+      "bytes": 844981,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/combat/04-developed-city.png",
+      "blob": "46d3e55bef081909ce946a2b8d7df8c2d934eebe",
+      "bytes": 929162,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/combat/real-gameplay.mp4",
+      "blob": "15401f0a60a468f1bd4ecf849d0e9d11351eb3f2",
+      "bytes": 13205496,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/01-startup.png",
+      "blob": "2a0af33938d38cc656429ca2242ec44ec6d05aa1",
+      "bytes": 886730,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/02-city.png",
+      "blob": "e2e4b9be4d9f9c9f6a7019b9ca66224901c13513",
+      "bytes": 958868,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/03-heroes.png",
+      "blob": "a56d3d6ab1f84932c5abc926a7bf78fb284f165f",
+      "bytes": 360841,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/04-inventory.png",
+      "blob": "7b44f30a52163d95fc85574a8bf90c0dbcc247fb",
+      "bytes": 306816,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/05-army.png",
+      "blob": "af1bc6f8652f3c5f8db9874a85ead3ef027fdbaa",
+      "bytes": 464514,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/06-world.png",
+      "blob": "a253b606b876e34b60c765517e5f9406cb921703",
+      "bytes": 734955,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/07-challenges.png",
+      "blob": "8f46525984e74b4317871ab4c4071a61eedd6cb6",
+      "bytes": 591023,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/08-technology.png",
+      "blob": "d2f00822bf046d5406128677a61705c9db2501ce",
+      "bytes": 468853,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/09-quests.png",
+      "blob": "6045c7ec2b50e5130ce2db07dc22def5ab82a605",
+      "bytes": 255969,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/10-market.png",
+      "blob": "03580da8efdc4344ea813bbbeb2a3713eeba1c99",
+      "bytes": 520117,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/11-reports.png",
+      "blob": "a26f989f7e3219f38cabc208e5b9ce55b45ec66c",
+      "bytes": 194569,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/12-settings.png",
+      "blob": "a362caff0ee9d43e958d67b800d72f91a8d3a258",
+      "bytes": 144430,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/desktop/13-library.png",
+      "blob": "448eeb40c7a788f23c44ab449101264b8b1161c9",
+      "bytes": 150915,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/01-city-portrait-390.png",
+      "blob": "c1e7ed21d1b6b73027b2f9c8555e5f970782b63e",
+      "bytes": 296912,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/02-world-portrait-390.png",
+      "blob": "6554f6bfe8e2e6f0acd466bb8c93b6792c3fe260",
+      "bytes": 275963,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/03-city-landscape-844.png",
+      "blob": "e22202d28f4d09ed4dd490618d5eb84a481f2451",
+      "bytes": 331991,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/04-heroes-landscape-844.png",
+      "blob": "d838230e4fd5fda3e7b5d18411a1e2d1b16cd6fe",
+      "bytes": 143546,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/05-inventory-landscape-844.png",
+      "blob": "a31297e9d01b7eac26b689fc5ce599def10f59dd",
+      "bytes": 136008,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/06-army-landscape-844.png",
+      "blob": "2d16a9a016c273e4f8c582ce7cb9da220928a09e",
+      "bytes": 161898,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/07-pve-landscape-844.png",
+      "blob": "04f7cb23276db7e737ebce911e2c26fa906e3fd5",
+      "bytes": 214455,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/total-product-closure-v8/mobile/08-tech-landscape-844.png",
+      "blob": "2727231e3228e8391feef227fffc75fd233e7e64",
+      "bytes": 185504,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/01-start-desktop.png",
+      "blob": "2d2b8df12caebe859f7108d2e1a21626274d92d4",
+      "bytes": 1064131,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/02-city-desktop.png",
+      "blob": "b6aa3803a207f17fbd2c914a476bbfc6c6dfe197",
+      "bytes": 1481884,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/03-heroes-desktop.png",
+      "blob": "264af8ef2230f60042b5e510696a38a7b62bff8b",
+      "bytes": 607609,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/04-inventory-desktop.png",
+      "blob": "9f64b1b1054e689843fd181907b01416b0fc3fe8",
+      "bytes": 344855,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/05-army-desktop.png",
+      "blob": "4802faac769fad417348feebcc2c7f733dd44b55",
+      "bytes": 423519,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/06-world-desktop.png",
+      "blob": "bc4f93180d0cdb541550ff2944d95bf2c6729861",
+      "bytes": 952648,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/07-pve-desktop.png",
+      "blob": "2e6b1b3194510de5399f5a0ef13cfa1047bdebd0",
+      "bytes": 673002,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/08-tech-desktop.png",
+      "blob": "84e94b19dd0adc6a1f1eade3f39fd04d54e3797c",
+      "bytes": 462902,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/09-quests-desktop.png",
+      "blob": "67828e31b56448d51257df6e3539203508512740",
+      "bytes": 364474,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/10-market-desktop.png",
+      "blob": "b9bbf30648d026a1abe95de047c4115dd1d4707a",
+      "bytes": 656099,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/11-reports-desktop.png",
+      "blob": "f7f3c789800eb88ac359b96b7cb5e44580535ed2",
+      "bytes": 346568,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/12-settings-desktop.png",
+      "blob": "5e4ab0289864fe6fa41a3d584e1d95ceee4655bf",
+      "bytes": 392542,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/13-city-mobile-390.png",
+      "blob": "c19eb8e5a4bd07c3efc209c50c1bc0959a4ed130",
+      "bytes": 345809,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/13-library-desktop.png",
+      "blob": "f9dd1bef27353097bf1c8562205fcb9642126b81",
+      "bytes": 310368,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/14-world-mobile-390.png",
+      "blob": "2817c9ca7c197e72c1c3e5eb4b97d5338f5d04c7",
+      "bytes": 141732,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/15-city-mobile-landscape-844.png",
+      "blob": "9d7113b941988187066033c704952074ea831fe7",
+      "bytes": 286575,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/16-manual-army-battle.png",
+      "blob": "c7aa6108290c13e73b02b1f970c86f4565133f72",
+      "bytes": 1041778,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/16-manual-battle-effect-120s.png",
+      "blob": "2b19f6ff82aad024ddffd2df790bf525d7cc50d9",
+      "bytes": 1129548,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/17-settled-battle-report.png",
+      "blob": "e87c1a28dd297c0ce0e6e58311f61c72ee6a33ce",
+      "bytes": 257303,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/after/18-developed-city.png",
+      "blob": "c8ec1568f36cfb4bd70f910431706034dd4b8cf6",
+      "bytes": 1479126,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/01-start-desktop.png",
+      "blob": "855375c1a52b50ba6a3902fe2eb8023ab83d63d0",
+      "bytes": 967482,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/02-city-desktop.png",
+      "blob": "e666611596e9bf62a7181510fea86359712f78e0",
+      "bytes": 825746,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/03-heroes-desktop.png",
+      "blob": "6ac3f2772d4054725dc840671ca0b066de8c36fb",
+      "bytes": 486458,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/04-inventory-desktop.png",
+      "blob": "d4ad6648c7ef81e7f9cdc0b3111f50279702a91b",
+      "bytes": 410946,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/05-army-desktop.png",
+      "blob": "d78c7dd8a65108576f89d6b004439cacb5e74cba",
+      "bytes": 468023,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/06-world-desktop.png",
+      "blob": "8af86c2f077ae74bcdf684ba5737413e992310ce",
+      "bytes": 688839,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/07-pve-desktop.png",
+      "blob": "bb045e236f1fbd6b6c673df5602032bb2fe49bce",
+      "bytes": 453196,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/08-tech-desktop.png",
+      "blob": "1b02b76acf56b896b8fe6a56a84032d9c9634e38",
+      "bytes": 516305,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/09-quests-desktop.png",
+      "blob": "c5fbc9aac4f940b7773ae97e347c3012ad076650",
+      "bytes": 386742,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/10-market-desktop.png",
+      "blob": "b36e4ee2616e59e44104fa7ea6cda1cec0312453",
+      "bytes": 678196,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/11-reports-desktop.png",
+      "blob": "a5af47b12a410ca1588c6c375c5963e460233736",
+      "bytes": 401735,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/12-settings-desktop.png",
+      "blob": "eec226e5c6f79062f204307250ca2041da74ed09",
+      "bytes": 448372,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/13-city-mobile-390.png",
+      "blob": "fde2ecaad5f56c06b6ca32ff0f04edec9fd9b59e",
+      "bytes": 251162,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/13-library-desktop.png",
+      "blob": "92d009e94e05ca375627121005c6b7ea6bfce2a7",
+      "bytes": 403629,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/14-world-mobile-390.png",
+      "blob": "652f0a1c64478207d09e948fe8e5e56a72020e73",
+      "bytes": 229597,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/15-city-mobile-landscape-844.png",
+      "blob": "f0d948ca03a40fe91b76e2c8e7498e8866e87b13",
+      "bytes": 298393,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/16-manual-army-battle.png",
+      "blob": "243a4e75d5ee2bc827b6c86aa61f208bb82d0fff",
+      "bytes": 653646,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/17-settled-battle-report.png",
+      "blob": "c43dcd39660f2416d7ea4c3589d3d1cd8a3eaf76",
+      "bytes": 324985,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/18-developed-city.png",
+      "blob": "a0c0346eadcdac29d7468467872ee64fb4b0e993",
+      "bytes": 821297,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/battle.png",
+      "blob": "243a4e75d5ee2bc827b6c86aa61f208bb82d0fff",
+      "bytes": 653646,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/city.png",
+      "blob": "e666611596e9bf62a7181510fea86359712f78e0",
+      "bytes": 825746,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/before/heroes.png",
+      "blob": "6ac3f2772d4054725dc840671ca0b066de8c36fb",
+      "bytes": 486458,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/qa/visual-fidelity-v2/gameplay-v2.mp4",
+      "blob": "8dc0f1ff838193ceadfa12d6746909634e66823c",
+      "bytes": 12274192,
+      "reason": "OLD_QA_RENDER"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/accelerated-browser-battle-and-replay.mp4",
+      "blob": "e5090b8e916f13172cf4e014cd92ed96de4b57d6",
+      "bytes": 1122690,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/event-activities.png",
+      "blob": "372faa731afd54af386f7d0c600f6d33648ba43f",
+      "bytes": 457158,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/event-collection.png",
+      "blob": "ca1a14f1488c1fdc8c24e59d6c42d74b584cb41f",
+      "bytes": 315669,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/event-honors.png",
+      "blob": "4b27587f333df79bd9a479c832f07cb63c6005f8",
+      "bytes": 461884,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/event-offers.png",
+      "blob": "c90c6653f68728e678937a9a3d0120229511b522",
+      "bytes": 484871,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/event-ranking.png",
+      "blob": "de2b8169d214c357aefeac4610ea1dbf7ad14934",
+      "bytes": 445998,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/event-war.png",
+      "blob": "c9e7029b7ded72a75640d0fd42f5a51a5629743a",
+      "bytes": 551038,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/hero-formation.png",
+      "blob": "4e845ca2a15b1ac85847a47345d59456b8e2cd3a",
+      "bytes": 545101,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/hero-growth.png",
+      "blob": "ca7cc20b1a88e1803733748ce39396e9779c820b",
+      "bytes": 514978,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/hero-skills.png",
+      "blob": "8f88d065b02aa9b78e0b73094c15c4e26c9e7f9f",
+      "bytes": 523229,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/hero-stats.png",
+      "blob": "254189ad054a9b9924140b5e706b59eb9a9f68c5",
+      "bytes": 504586,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/mobile-city-landscape.png",
+      "blob": "dd444af7410338967c75bcf7afddb24c799b0d41",
+      "bytes": 363082,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/mobile-war-landscape.png",
+      "blob": "bd36a3040894bb8edfa60ad35a113cbf0d27673a",
+      "bytes": 166148,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-army.png",
+      "blob": "f886cd59b83e72f900928cf4d6fba738cb22d77d",
+      "bytes": 394699,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-city.png",
+      "blob": "53bd9255c6bac02930db41f2244dce5efe297d68",
+      "bytes": 1637070,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-events.png",
+      "blob": "78400687d30e5ed71483d15c61f72c0723c44a1d",
+      "bytes": 457164,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-heroes.png",
+      "blob": "bb974a77589c6fc21a4ca8acb4215d2b48b02859",
+      "bytes": 504668,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-inventory.png",
+      "blob": "595fb54843143f32264887ee5e71389eda093531",
+      "bytes": 452628,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-library.png",
+      "blob": "cc2335f080c098f57353582ff233287ed6523013",
+      "bytes": 186111,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-market.png",
+      "blob": "5dbda38ef5dfec428f60ae28719d8464010dc09d",
+      "bytes": 641290,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-pve.png",
+      "blob": "2212665277d4195c965744c00e5f3141c7bfcfa2",
+      "bytes": 612861,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-quests.png",
+      "blob": "40b0cc8152e8a0664b6f5b908e1aab21293a1dd2",
+      "bytes": 334357,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-reports.png",
+      "blob": "094cb44fee882624d898c410b8ca33f8553db30d",
+      "bytes": 258480,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-settings.png",
+      "blob": "013edafdb70a01a738db5f8befa4db243aa35f49",
+      "bytes": 183632,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-tech.png",
+      "blob": "0bf4beaf311782cdcf92afb143ddc4ffa2d1605f",
+      "bytes": 472360,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/screen-world.png",
+      "blob": "75c4d775dfffd8361ecd4683ce4452eea24f8583",
+      "bytes": 1051611,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-gate-selected.png",
+      "blob": "2763dbc188843e314716fd48747052a8d8c69c05",
+      "bytes": 527789,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-after-0.png",
+      "blob": "084b8c4bf9d5429ed161f5406d2150b2a486be38",
+      "bytes": 537201,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-after-1.png",
+      "blob": "264cf359761e8fbfae6de99e05d5aaa94207949e",
+      "bytes": 546798,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-before-0.png",
+      "blob": "2763dbc188843e314716fd48747052a8d8c69c05",
+      "bytes": 527789,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-before-1.png",
+      "blob": "bff1c1e904e0c068305d66d203500a54d32adb61",
+      "bytes": 543764,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-march.png",
+      "blob": "2aa012d38d2673e18967d79a2df03228dc69ab87",
+      "bytes": 556612,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-replay.png",
+      "blob": "2d555af780333eab999770366721f4a24110b586",
+      "bytes": 1095671,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-report-0.png",
+      "blob": "64e653d6c2d4ac37fc6afecc84e25198fad46e32",
+      "bytes": 163091,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    },
+    {
+      "path": "DackyMobile/research/live-client/evidence/runtime-v6/war-matrix-report-1.png",
+      "blob": "66a128b9425e97ce731de6c4049a13cd592a7bfc",
+      "bytes": 169202,
+      "reason": "OLD_INTERNAL_RUNTIME_CAPTURE"
+    }
+  ]
+}
