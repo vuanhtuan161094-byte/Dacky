@@ -106,7 +106,22 @@ export function g01RewardContext(s,node,commanderIds,allocation=null){
   if(!h||!def||h.combatVitality===0||allocation&&!(allocation[i]||[]).some(t=>Number(t.count)>0))return null;
   return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(kind==='mountain'?{dropBonus:actualHuntSetBonus(h)}:{}),...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
  }).filter(Boolean);
- return {version:P.version,nodeId:node.id,kind,difficulty,population,party};
+ return {version:P.version,nodeId:node.id,kind,difficulty,population,party,...(kind==='boss'?{endgameRoute:bossEndgameRoute(s,node)}:{})};
+}
+// E03 local repeat-Boss gear only. Original encounter, first clear, artifact
+// and material tiers remain untouched; use already-earned distinct clears.
+export function bossEndgameRoute(s,node){
+ const n=Number(/^advanced:(\d+)$/.exec(String(node?.id||''))?.[1]);
+ if(!Number.isInteger(n)||n<16||n>25)return null;
+ const tier=n<=19?{min:81,max:90,requiredWins:10}:n<=22?{min:91,max:100,requiredWins:15}:{min:101,max:108,requiredWins:20};
+ const wins=Object.entries(s.world?.pveWins||{}).filter(([id,v])=>v===true&&/^advanced:(?:[1-9]|1\d|2[0-5])$/.test(id)).length;
+ return {...tier,wins,priorClear:s.world?.pveWins?.[node.id]===true};
+}
+export function endgameGearBand(ctx,first){
+ const route=ctx.endgameRoute;
+ if(first||ctx.kind!=='boss'||!route?.priorClear||route.wins<route.requiredWins)return null;
+ const max=Math.min(route.max,Math.max(0,...ctx.party.map(h=>h.level)));
+ return max>=route.min?{min:route.min,max}:null;
 }
 function levelFor(ctx){return Math.min(150,ctx.difficulty,Math.max(0,...ctx.party.map(h=>h.level)));}
 const tierFor=L=>P.bands.find(b=>L<=b.hi)||P.bands.at(-1);
@@ -116,32 +131,47 @@ export function g01RewardBudget(s,now=s.lastTickAt){const d=dailyView(s,now),pen
 export function g01LootPreview(s,node,commanderIds,now=s.lastTickAt){
  const ctx=g01RewardContext(s,node,commanderIds);if(!ctx)return null;const L=levelFor(ctx),r=readLedger(s),b=g01RewardBudget(s,now),first=!own(r.first,node.id);
  const gate=P.buzhou.find(x=>x.gate===node.buzhouFloor),tier=tierFor(Math.max(1,L));
- return {kind:ctx.kind,level:L,difficulty:ctx.difficulty,population:ctx.population,first,remaining:ctx.kind==='buzhou'?null:b[ctx.kind],pendingFull:ctx.kind==='buzhou'?b.pending.buzhou>=P.pendingBuzhou:b.pending.ordinary>=P.pendingOrdinary,alreadyToday:own(dailyView(s,now).nodes||{},node.id),category:gate?null:g01CategoryWeights(ctx.kind,first,ctx.party),quality:gate?effectiveGateQuality(gate.quality,tier.quality):tier.quality,focus:endgameRewardFocus(node),gateBonus:gate?gate.bonus.map(([id,qty])=>itemRow(id,qty)):[]};
+ return {kind:ctx.kind,level:L,difficulty:ctx.difficulty,population:ctx.population,first,remaining:ctx.kind==='buzhou'?null:b[ctx.kind],pendingFull:ctx.kind==='buzhou'?b.pending.buzhou>=P.pendingBuzhou:b.pending.ordinary>=P.pendingOrdinary,alreadyToday:own(dailyView(s,now).nodes||{},node.id),category:gate?null:g01CategoryWeights(ctx.kind,first,ctx.party),quality:gate?effectiveGateQuality(gate.quality,tier.quality):tier.quality,focus:endgameRewardFocus(node),endgameRoute:ctx.endgameRoute??null,endgameBand:endgameGearBand(ctx,first),gateBonus:gate?gate.bonus.map(([id,qty])=>itemRow(id,qty)):[]};
 }
 function rng(key){let x=2166136261;for(const c of key){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0;}x=x||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
 function weighted(weights,random){let n=random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<weights.length;i++){n-=weights[i];if(n<0)return i;}return weights.length-1;}
 const eligible=(i,party,lv)=>party.some(h=>h.level>=lv&&(!i.mobileOccupation||i.mobileOccupation==='Mọi nghề'||h.occupation===i.mobileOccupation)&&!mountEligibilityReason(i,h));
 function owned(s,r){const set=new Set([...s.items,...(s.d08Runtime?.itemEscrow||[]),...s.heroes.flatMap(h=>Object.values(h.equipment||{}))]);for(const rec of Object.values(r.receipts))if(rec?.status==='PENDING')for(const x of rec.items||[])set.add(x.itemId);return set;}
 function itemRow(id,qty=1){const i=bySource.get(String(id));if(!i)throw Error('G01 thiếu định nghĩa Mobile '+id);return {sourceId:String(id),itemId:i.id,name:i.name,qty,bound:gearIds.has(String(id)),quality:gearIds.has(String(id))?d04Gear(id)?.sourceQuality:i.mobileQuality||null,level:gearIds.has(String(id))?d04Gear(id)?.sourceLevel:i.mobileRequiredLevel||null};}
-function gearPool(ctx,L,has){const hi=Math.min(L,P.gearCap),lo=Math.max(1,hi-P.window);return P.gearIds.map(id=>({id,g:d04Gear(id),i:bySource.get(id)})).filter(({g,i,id})=>g&&i&&g.sourceLevel>=lo&&g.sourceLevel<=hi&&Number(i.mobileRequiredLevel||1)===g.sourceLevel&&equipmentSlot(i)&&!d08Item(id)?.hold&&!has.has(i.id)&&eligible(i,ctx.party,g.sourceLevel));}
+function gearPool(ctx,L,has,min=1){const hi=Math.min(L,P.gearCap),lo=Math.max(min,hi-P.window);return P.gearIds.map(id=>({id,g:d04Gear(id),i:bySource.get(id)})).filter(({g,i,id})=>g&&i&&g.sourceLevel>=lo&&g.sourceLevel<=hi&&Number(i.mobileRequiredLevel||1)===g.sourceLevel&&equipmentSlot(i)&&!d08Item(id)?.hold&&!has.has(i.id)&&eligible(i,ctx.party,g.sourceLevel));}
 function artifactPool(ctx,L,has){const hi=Math.min(L,P.artifactCap),lo=Math.max(1,hi-P.window);return P.artifactIds.map(id=>bySource.get(id)).filter(i=>i&&i.type==='pháp bảo'&&!i.mobileOwner&&!d08Item(i.mobileSourceId)?.hold&&!has.has(i.id)&&Number(i.mobileRequiredLevel||1)>=lo&&Number(i.mobileRequiredLevel||1)<=hi&&eligible(i,ctx.party,Number(i.mobileRequiredLevel||1)));}
 function selectReward(s,ctx,battleId,first,buzhouGate){
  const r=ledger(s),L=levelFor(ctx);if(L<1)return null;
  const tier=tierFor(L),random=rng(P.version+'|'+battleId),has=owned(s,r),gate=P.buzhou.find(b=>b.gate===buzhouGate),categoryWeights=gate?null:g01CategoryWeights(ctx.kind,first,ctx.party),cat=gate?'gear':P.category.order[weighted(categoryWeights,random)];
  const focus=endgameRewardFocus({id:ctx.nodeId,buzhouFloor:buzhouGate});
- let chosen=cat,selected=null,qualityIndex=null;
+ let chosen=cat,selected=null,qualityIndex=null,gearBand=null,actualQualityWeights=gate?.quality||tier.quality;
  if(chosen==='artifact'){const pool=artifactPool(ctx,L,has);if(pool.length){selected=itemRow(String(pool[Math.floor(random()*pool.length)].mobileSourceId));}else chosen='gear';}
  if(chosen==='gear'){
-  const pool=gearPool(ctx,L,has),maxQ=tier.quality.reduce((v,n,i)=>n>0?i:v,0);
-  qualityIndex=Math.min(maxQ,weighted(gate?gate.quality:tier.quality,random));
-  for(let k=qualityIndex;k>=0;k--){const choices=focusedGearCandidates(pool.filter(x=>x.g.sourceQuality===P.quality[k]),focus);if(choices.length){selected=itemRow(choices[Math.floor(random()*choices.length)].id);break;}}
+  const high=endgameGearBand(ctx,first);
+  const chooseGear=(pool,weights,limitTier,highBand=false)=>{
+   const maxQ=limitTier.quality.reduce((v,n,i)=>n>0?i:v,0);
+   qualityIndex=Math.min(maxQ,weighted(weights,random));
+   for(let k=qualityIndex;k>=0;k--){
+    const legal=pool.filter(x=>x.g.sourceQuality===P.quality[k]);
+    // A 25% unfiltered path in the same quality lets every eligible
+    // high-level exact ID remain obtainable despite slot/stat preference.
+    const choices=highBand&&legal.length&&random()>=.75?legal:focusedGearCandidates(legal,focus);
+    if(choices.length)return itemRow(choices[Math.floor(random()*choices.length)].id);
+   }
+   return null;
+  };
+  if(high){
+   const pool=gearPool(ctx,high.max,has,high.min),t=tierFor(high.max);
+   if(pool.length){selected=chooseGear(pool,t.quality,t,true);if(selected){gearBand=high;actualQualityWeights=t.quality;}}
+  }
+  if(!selected){actualQualityWeights=gate?.quality||tier.quality;selected=chooseGear(gearPool(ctx,L,has),actualQualityWeights,tier);}
   if(!selected)chosen='material';
  }
  if(chosen==='material')selected=itemRow(tier.mat[weighted(tier.mat.map(x=>x[1]),random)][0]);
  const items=selected?[selected]:[];
  if(gate)for(const [id,n] of gate.bonus){const found=items.find(x=>x.sourceId===id);if(found)found.qty+=n;else items.push(itemRow(id,n));}
  if(!items.every(validRow))throw Error('G01 phần thưởng không còn hợp lệ trong danh mục đã chốt');
- return {level:L,difficulty:ctx.difficulty,population:ctx.population,party:ctx.party,first,category:cat,resolvedCategory:chosen,categoryWeights,qualityWeights:gate?.quality||tier.quality,qualityIndex,items,...(focus?{focus:focus.id}:{})};
+ return {level:L,difficulty:ctx.difficulty,population:ctx.population,party:ctx.party,first,category:cat,resolvedCategory:chosen,categoryWeights,qualityWeights:actualQualityWeights,qualityIndex,items,...(gearBand?{endgameBand:gearBand,gearLevel:gearBand.max}:{}),...(focus?{focus:focus.id}:{})};
 }
 function deliver(s,rec,now){
  const r=ledger(s),need=rec.items.reduce((n,x)=>n+x.qty,0);

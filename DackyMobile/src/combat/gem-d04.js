@@ -6,7 +6,7 @@ export const gemRow=id=>rows.get(String(id));
 export function gemEffects(hero,items){
  const byId=new Map(items.map(i=>[i.id,i])),seen=new Set(),out=[];
  for(const id of Object.values(hero.equipment||{})){
-  if(!id||seen.has(id)||(hero.combatDurability?.[id]??100)<=0)continue;seen.add(id);
+  if(!id||seen.has(id)||(hero.combatDurability?.[id]??100)<=0||(Number.isFinite(hero.level)&&hero.level<Number(byId.get(id)?.mobileRequiredLevel||1)))continue;seen.add(id);
   for(const gem of hero.gearEnhancements?.[id]?.gems||[]){
    const r=gemRow(byId.get(gem)?.mobileSourceId);if(r)out.push({...r.effect,id:r.id,itemId:id});
   }
@@ -49,3 +49,32 @@ export function mountMarchBonus(hero,items,gearLookup){
 
 // D04 adds percentage points, not a permanent defense modifier. Block applies to active matching shield stacks in round one.
 export function shieldGemChance(effects,family,round){return family==='Đao thuẫn'&&round===1?Math.min(1,effects.filter(e=>e.target==='shield_block_probability').reduce((n,e)=>n+e.value/100,0)):0;}
+
+// E03: use actual attack contributions of each family instead of letting
+// the first living stack's counter gem multiply every mixed attacker.
+// One global proc per hit, one counter-critical roll per eligible family pair.
+export function gemMixedHitProfile(effects,attackParts,round,random,emit=()=>{}){
+ let proc=0;
+ for(const e of effects)if(e.target==='army_damage_proc'&&random()<e.chance/100){proc+=e.bonusPct/100;emit(e.id,'damageProc');}
+ const total=attackParts.reduce((n,p)=>n+Math.max(0,p.weight||0),0),cache=new Map();
+ return defender=>{
+  if(cache.has(defender))return cache.get(defender);
+  let weighted=0;
+  for(const p of attackParts){
+   if(!(p.weight>0))continue;
+   const a=family[p.family],b=family[defender];let ratio=0,crit=0;
+   for(const e of effects){
+    if(e.target==='archer_attack'&&a==='archer'&&round===1)ratio+=e.value/100;
+    else if(e.target==='cavalry_attack'&&a==='cavalry')ratio+=e.value/100;
+    else if(a&&b&&e.attacker===a&&e.defender===b){
+     if(e.target==='counter_damage')ratio+=e.value/100;
+     if(e.target==='counter_crit_chance')crit+=e.value/100;
+    }
+   }
+   const critical=crit>0&&random()<Math.min(1,crit);
+   if(critical)emit(null,'counterCrit');
+   weighted+=p.weight*(1+ratio)*(critical?1.5:1);
+  }
+  const result=(1+Math.min(1,proc))*(total>0?weighted/total:1);cache.set(defender,result);return result;
+ };
+}

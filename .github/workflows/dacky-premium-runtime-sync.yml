@@ -24,11 +24,12 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
-          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
-          # Owner-selected exact restore-v1 profession and strong-v2 command blobs; no broad combat unlock.
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "0ee0554911dc096e9d77d350f001fed0600261c9"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "3dae89749cffb9828c358506201c55fbf9f03596"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "1af958d1b1a74d03353fcd7b9f4e7c7608895036"
+          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
+          # E03 owner-approved equipment-set/gem-only exception; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "7ce4d1e10821be86075c288fb91e6456e5c10dda"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "b1cd2b927cdc4ac62fc85d7611afabc967e631e9"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "412e59dce00173e5dd595241dcfce22225c2c091"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/gem-d04.js)" = "cf7df352021e4c98a302314d7a4bf127832dc45a"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-artifacts.js)" = "082763933f95c4d103d714d4def06ca18a0fa8a0"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-command-ui.js)" = "d2ebc96d515f7755b7a6f4969baa3aecc6027440"
           # Keep Yang Jian's two approved images and manifest entries exactly frozen.
@@ -40,6 +41,7 @@ jobs:
           node --test --test-name-pattern="second inner page" tests/city-land.test.js
           node qa/g00-new-player.mjs
           node qa/g01-local-loot.mjs
+          node --test tests/e01-endgame-reward.test.js tests/e02-equipment-sets.test.js tests/e03-specialization.test.js
           node --check src/g02-factions.js
           node qa/g02-factions.mjs
           node --check src/g03-ledger.js
