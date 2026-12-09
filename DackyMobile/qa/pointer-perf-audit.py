@@ -525,12 +525,12 @@ try:
   for tx in purchase['transactions']:
    kind=tx['kind'];view='inventory' if kind in ('merchant','forge') else 'market'
    if not nav(pp,view):continue
+   if view=='market':
+    tabs=pp.get_by_role('tab',name=re.compile(shop_titles[kind]))
+    if not tabs.count() or not click(pp,tabs.first,'purchase/tab/'+kind):continue
    if not search_item(pp,view,tx['query']):continue
    if view=='inventory':
     click(pp,visible(pp,'[data-bag-tab='+json.dumps(kind)+']'),'purchase/tab/'+kind)
-   else:
-    tabs=pp.get_by_role('tab',name=re.compile(shop_titles[kind]))
-    if tabs.count():click(pp,tabs.first,'purchase/tab/'+kind)
    selector='.gear-shop-tile[data-shop-kind='+json.dumps(kind)+']'
    shop_layout(pp,kind)
    card=pp.locator(selector).filter(has=pp.locator('.gear-shop-preview[data-item-id='+json.dumps(tx['itemId'])+']'))
