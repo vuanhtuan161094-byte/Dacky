@@ -2341,3 +2341,41 @@ body.native-ui .p09-reward-strip img{width:20px;height:20px;object-fit:contain}
 body.native-ui .p09-task-action .button{min-width:95px;white-space:normal}
 body.native-ui .p09-task-ticket[data-p09-status="received"] .p09-reward-strip{opacity:.75}
 @media(max-width:850px){body.native-ui #scene[data-native-view="tech"] .p08-study-screen .native-research-layout{grid-template-columns:minmax(200px,38%) minmax(0,1fr)!important}body.native-ui #scene[data-native-view="tech"] .p08-study-screen .native-research-list{grid-template-columns:1fr}.p08-study-header{flex-wrap:wrap}.p09-task-ticket{grid-template-columns:30px 1fr!important}.p09-task-action{grid-column:2}}
+
+/* R2: keep only the current hero tab live, make the upgrade/action area legible. */
+body.native-ui .p02-hero-screen .hero-portrait-heading>small{font-size:11px}
+body.native-ui .p02-hero-screen .native-final-stats .native-fact{padding:7px 8px!important;min-height:40px}
+body.native-ui .p02-hero-screen .native-final-stats .native-fact b{font-size:18px!important;font-variant-numeric:tabular-nums}
+body.native-ui .p02-hero-screen .native-final-stats .native-fact small{font-size:11px}
+body.native-ui .p02-hero-screen .native-final-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important}
+body.native-ui .p02-hero-screen .p02-training-quote span{font-size:13px!important;font-variant-numeric:tabular-nums}
+body.native-ui .p02-hero-screen .p02-training-quote img{width:20px!important;height:20px!important}
+body.native-ui .p02-hero-screen .p02-hero-footer [data-action="trainHero"]{background:linear-gradient(#987340,#654522)!important;border-color:#d7b673!important;color:#fff0c9!important;font-weight:700;min-width:88px}
+body.native-ui .p02-hero-screen .hero-stat-exp{padding:7px;background:#172c3b;border:1px solid #718d97;border-radius:4px}
+body.native-ui .r2-army-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:3px}
+body.native-ui .r2-army-presets .button{margin:0!important;font-size:11px!important;padding:3px!important;min-height:25px}
+body.native-ui .r2-army-order{display:grid;gap:4px;padding:6px;border:1px solid #6a8190;border-radius:6px;background:#142b39;color:#e8dfcc}
+body.native-ui .r2-army-order-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+body.native-ui .r2-army-order-top>div{display:grid;gap:3px;background:#213d49;padding:5px;border-radius:4px}
+body.native-ui .r2-army-order-top small{font-size:10px;color:#b9cdd4}
+body.native-ui .r2-army-order-top b{font-size:14px;color:#f3d9a4;font-variant-numeric:tabular-nums}
+body.native-ui .r2-army-cost-heading{font-size:11px;color:#c9d6d9}
+body.native-ui .r2-army-order .b9-cost{display:flex;flex-wrap:wrap;gap:4px}
+body.native-ui .r2-army-order .b9-cost>span{display:flex;align-items:center;gap:4px;background:#102531;border:1px solid #617b87;border-radius:4px;padding:4px 6px!important}
+body.native-ui .r2-army-order .b9-cost img{width:22px;height:22px;object-fit:contain}
+body.native-ui .r2-army-order[data-ready="true"] .b9-require{color:#afe3bd}
+body.native-ui .r2-army-order .b11-limit{font-size:11px}
+body.native-ui .b16-barracks .b9-detail:has(.r2-army-order){grid-template-rows:minmax(72px,1fr) auto auto auto;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .pve-selector-title{min-height:0;padding:5px 8px}
+body.native-ui #scene[data-native-view="pve"] .pve-selector-title h2{font-size:18px;margin:0}
+body.native-ui #scene[data-native-view="pve"] .activity-card{gap:5px}
+body.native-ui #scene[data-native-view="pve"] .activity-card h3{font-size:17px;margin:3px 0}
+body.native-ui #scene[data-native-view="pve"] .activity-card p{font-size:12px;margin:2px 0}
+body.native-ui #scene[data-native-view="pve"] .activity-card .overview-card{min-height:0;padding:6px}
+body.native-ui #scene[data-native-view="pve"] .activity-card .overview-card strong{font-size:24px}
+body.native-ui .r2-pve-rewards{display:grid;gap:4px;margin:5px 0;padding:6px;border:1px solid #6f877e;background:#18342e;border-radius:5px}
+body.native-ui .r2-pve-rewards>small{color:#c1d7ce;font-size:10px}
+body.native-ui .r2-pve-rewards>div{display:flex;flex-wrap:wrap;gap:5px 8px}
+body.native-ui .r2-pve-rewards span{display:flex;align-items:center;gap:3px;font-size:11px;color:#f0d6a0}
+body.native-ui .r2-pve-rewards img{width:20px;height:20px;object-fit:contain}
+@media(max-width:1000px){body.native-ui .p02-hero-screen .native-final-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
