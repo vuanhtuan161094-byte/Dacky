@@ -82,7 +82,10 @@ function g00Target(s,preferScouted){
 // All buttons dispatch ordinary Engine actions; guide state is derived, never a grant path.
 export function newPlayerGuide(s){
  const progress=D07_CHAPTERS[0].tasks.filter(t=>d07TaskQuote(s,t).done).length;
- const make=(title,description,action=null,data={},extra={})=>({title,description,action,data,progress,total:6,...extra});
+ const starterRows=D07_CHAPTERS[0].tasks.map(t=>({t,q:d07TaskQuote(s,t)}));
+ const starterFull=i=>Object.keys(questRewardShortage(s,g00Task(i))).length>0;
+ const starterPending=starterRows.filter(({t,q})=>q.done&&!q.claimed&&Object.keys(questRewardShortage(s,t)).length>0).length;
+ const make=(title,description,action=null,data={},extra={})=>({title,description,action,data,progress,total:6,pendingStorageClaims:starterPending,...extra});
  const task=(i)=>d07TaskQuote(s,g00Task(i)),done=i=>task(i).done,claimed=i=>task(i).claimed;
  const building=id=>{
   const name=BUILDINGS.find(b=>b.id===id)?.name||id,q=quoteBuilding(s,id);
@@ -96,10 +99,10 @@ export function newPlayerGuide(s){
   return make('Nhận thưởng · '+t.title,i===5?'Trận đầu đã thắng. Nhận viện trợ để củng cố thành cấp 3.':'Mục tiêu đã đạt. Nhận tài nguyên để tiếp tục.', 'claimD07Task',{questId:t.id},{reward:t.reward.resources,blocked:full,reason:full?'Kho không đủ chỗ. Thưởng vẫn được giữ.':'',label:'Nhận thưởng'});
  };
  if(d07LegacyHold(s))return make('Chính tuyến','Save cũ có thưởng chờ đối chiếu; không cấp trùng.', 'view-quests',{}, {label:'Mở nhiệm vụ',complete:true});
- if(!claimed(0)&&done(0))return claim(0);
+ if(!claimed(0)&&done(0)&&!starterFull(0))return claim(0);
  if(!done(0)){const o=task(0).objectives.find(o=>o.current<o.goal);return building(o.id);}
  if(!done(1)){const o=task(1).objectives.find(o=>o.current<o.goal);return building(o.id);}
- if(!claimed(1))return claim(1);
+ if(!claimed(1)&&!starterFull(1))return claim(1);
  // A fresh starter kit can be equipped with one deliberate click per item.
  // Existing saves keep all previously owned/equipped items; no mandatory new kit.
  const h=s.heroes.find(h=>h.id==='hero-01')||s.heroes.find(h=>h.assigned);
@@ -117,7 +120,7 @@ export function newPlayerGuide(s){
   if(allTrainingQueues(s).some(j=>j.troopId===STARTER_TROOP.id))return make('Đang luyện thân vệ','Chờ quân được huấn luyện hoàn tất.',null,{}, {wait:true});
   return make('Huấn luyện '+n+' '+STARTER_TROOP.name,'Luyện đủ 20 quân theo nhiệm vụ D07; không cần chiêu mộ thêm tướng trước trận đầu.','train',{troopId:STARTER_TROOP.id,count:n,...(q?.siteId?{barracksId:q.siteId}:{})},{cost:q?.cost,blocked:!q?.ready,reason:q?.reason||'',label:'Luyện quân'});
  }
- if(!claimed(3))return claim(3);
+ if(!claimed(3)&&!starterFull(3))return claim(3);
  if(s.queues.march&&!claimed(5))return make(s.queues.march.phase==='RETURNING'?'Đang hồi quân':'Đạo quân đang làm nhiệm vụ','Chờ hành quân, chiến đấu và hồi quân hoàn tất. Không điều quân trùng.',null,{}, {wait:true});
  if(!done(4)||!done(5)){
   const assigned=s.heroes.find(x=>x.assigned&&x.combatVitality!==0),unit=STARTER_TROOP.id;
@@ -129,13 +132,13 @@ export function newPlayerGuide(s){
   if(!target)return make('Chọn dã địa cấp 1','Chưa tìm được ô gần thành đủ điều kiện. Dùng bản đồ để chọn mục tiêu.','view-world',{}, {label:'Mở thế giới'});
   const n=target.node;
   if(!target.view.scouted||!task(4).objectives[1].current)return make('Trinh sát '+n.name,'Xem trước quân thủ và tài nguyên tại ô đất cấp 1.','territoryScout',{nodeId:n.id},{cost:{gold:3+n.level},blocked:s.resources.gold<3+n.level,label:'Trinh sát',target:n.id});
-  if(!claimed(4)&&done(4))return claim(4);
+  if(!claimed(4)&&done(4)&&!starterFull(4))return claim(4);
   const equipped=Object.values(assigned.equipment||{}).map(id=>String(ITEMS.find(i=>i.id===id)?.mobileSourceId||''));
   const canTeach=G00_ARTIFACTS.every(id=>equipped.includes(id));
   return make('Xuất quân · '+n.name,canTeach?'Trận đầu điều khiển từng hiệp. Chọn Thần Oanh Kim Nhãn và Đôi Cánh Phong Lôi, rồi Ra lệnh.':'Đánh dã địa đã trinh sát bằng đội quân đã phối.','march',{nodeId:n.id,territoryOrder:'raid',sourceOwned:true,combatMode:canTeach?'squad':'squad-auto'},{label:'Xuất quân',target:n.id});
  }
- if(!claimed(4)&&done(4))return claim(4);
- if(!claimed(5)&&done(5))return claim(5);
+ if(!claimed(4)&&done(4)&&!starterFull(4))return claim(4);
+ if(!claimed(5)&&done(5)&&!starterFull(5))return claim(5);
  // The recruitment task is optional in D07; never block the chapter if a player
  // already invested in a different path or cannot currently afford recruitment.
  if(!done(2)&&s.levels.citadel<3){
@@ -145,7 +148,7 @@ export function newPlayerGuide(s){
    if(q.available&&!s.heroes.some(x=>x.id===hero.id))return make('Mời '+hero.name,'Chiêu mộ đồng hành. Có thể triển khai thêm chỉ huy khi Tử Vi Thành đạt cấp 4.','recruit',{heroId:hero.id},{cost:{gold:q.gold,jade:q.jade},label:'Chiêu mộ'});
   }
  }
- if(done(2)&&!claimed(2))return claim(2);
+ if(done(2)&&!claimed(2)&&!starterFull(2))return claim(2);
  if(s.levels.citadel<3){const g=building('citadel');return {...g,title:'Chương II · Củng cố Tử Vi Thành',description:'Dùng tài nguyên viện trợ để nâng thành cấp 3. '+g.description};}
  // Continue the real D07 guide beyond the six starter objectives. No change
  // to quest eligibility, rewards, unlock conditions or automatic settlement.
@@ -158,7 +161,7 @@ export function newPlayerGuide(s){
  }
  const current=open.at(-1);
  const full=t=>Object.keys(questRewardShortage(s,t)).length>0;
- const pendingStorageClaims=open.flatMap(entry=>entry.rows).filter(({t,q})=>q.done&&!q.claimed&&full(t)).length;
+ const pendingStorageClaims=starterPending+open.flatMap(entry=>entry.rows).filter(({t,q})=>q.done&&!q.claimed&&full(t)).length;
  const chapterInfo=entry=>({complete:true,chapterLabel:'Chương '+(entry.i+1)+' · '+entry.chapter.title,chapterProgress:entry.rows.filter(({q})=>q.done).length,chapterTotal:entry.rows.length,pendingStorageClaims});
  for(const entry of open){
   // An already earned optional reward can fund the next mandatory objective.
@@ -172,7 +175,7 @@ export function newPlayerGuide(s){
   if(row){
    const o=row.q.objectives.find(o=>o.current<o.goal);
    const name=BUILDINGS.find(b=>b.id===o.id)?.name||TECHNOLOGIES.find(t=>t.id===o.id)?.name||o.label;
-   const view=o.kind==='building'?'city':o.kind==='technology'?'tech':o.kind==='highestOwnedHeroLevel'?'heroes':({trainingCompleted:'army',squadAssigned:'heroes',heroRecruited:'heroes',eligibleGearEquipped:'heroes',gearEnhanceSucceeded:'heroes',heroAscended:'heroes',landScoutSettled:'world',landRaidWon:'world',landCaptureSettled:'world',garrisonSettled:'world',armyDispatchSettled:'world',namedCitySiegeWon:'world',secondaryCityFounded:'world',convoyDelivered:'world',allianceJoined:'city',marketTradeSettled:'market',mountainFloorWon:'pve',towerFloorWon:'pve',buzhouFloorWon:'pve',bossWon:'pve'}[o.event]||'quests');
+   const view=o.kind==='building'?'city':o.kind==='technology'?'tech':o.kind==='highestOwnedHeroLevel'?'heroes':({trainingCompleted:'army',squadAssigned:'heroes',heroRecruited:'heroes',eligibleGearEquipped:'heroes',gearEnhanceSucceeded:'heroes',heroAscended:'heroes',landScoutSettled:'world',landRaidWon:'world',landCaptureSettled:'world',garrisonSettled:'world',armyDispatchSettled:'world',namedCitySiegeWon:'world',secondaryCityFounded:'world',convoyDelivered:'world',allianceJoined:'city',marketTradeSettled:'market',mountainFloorWon:'pve',towerFloorWon:'pve',buzhouFloorWon:'pve',advancedBossWon:'pve',bossWon:'pve'}[o.event]||'quests');
    const labels={city:'Mở thành trì',tech:'Mở khoa kỹ',heroes:'Mở thần tiên',army:'Mở binh doanh',world:'Mở thế giới',market:'Mở thị trường',pve:'Mở thử thách',quests:'Mở nhiệm vụ'};
    return make(row.t.title,'Mục tiêu: '+name+' · '+formatNumber(Math.min(o.current,o.goal))+'/'+formatNumber(o.goal)+'.','view-'+view,{}, {...info,label:labels[view]});
   }
