@@ -2470,3 +2470,10 @@ body.native-ui #scene[data-native-view="quests"] .p09-task-action{display:flex;f
 body.native-ui #scene[data-native-view="quests"] .p09-hero-target .native-meter{max-width:440px}
 body.native-ui .p02-hero-screen .p02-earned-reason{font-size:10px;line-height:1.25;overflow-wrap:anywhere;color:#eac98b;min-height:12px}
 body.native-ui .p02-hero-screen .p02-earned-reason[data-ready="true"]{color:#8ee0b0}
+
+/* Quest flex-v1: compact hunt stages, reuse canonical portraits and the existing meter style. */
+body.native-ui #scene[data-native-view="quests"] .p09-hunt-header{display:flex;align-items:center;gap:12px;padding:9px 12px}
+body.native-ui #scene[data-native-view="quests"] .p09-hunt-header img{width:64px;height:64px;object-fit:cover;border:1px solid #c5a46e;border-radius:5px}
+body.native-ui #scene[data-native-view="quests"] .p09-hunt-header h3{margin:0 0 4px}
+body.native-ui #scene[data-native-view="quests"] .p09-hunt-route>.panel-body{display:grid;gap:7px}
+body.native-ui #scene[data-native-view="quests"] .p09-hunt-route .native-meter{max-width:none}

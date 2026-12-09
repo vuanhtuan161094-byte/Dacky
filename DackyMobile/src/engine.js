@@ -19,7 +19,7 @@ import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
 import {mountMarchBonus} from './combat/gem-d04.js';
 import {socketQuote,removalQuote} from './d04-sockets.js';
-import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry,towerRow} from './d08-content-runtime.js';
+import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry,towerRow,heroHuntQuote,selectHeroHunt,completeHeroHunts} from './d08-content-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
@@ -629,6 +629,7 @@ function mobileEquipmentRating(item) {
 }
 
 export function quoteEarnedHero(state,heroId,now=state.lastTickAt){const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId);return earnedHeroQuote(state,def&&combat().runtime.index.heroes[String(def.mobileSourceId)],now);}
+export function quoteHeroHunt(state,heroId,now=state.lastTickAt){const def=HEROES.find(h=>h.id===heroId&&h.mobileSourceId);return def?heroHuntQuote(state,heroId,combat().runtime.index.heroes[String(def.mobileSourceId)],now):null;}
 export function quoteArtifactEvolution(state,hero,item,branch){return artifactEvolutionQuote(state,hero,item,branch,ITEMS,combat().runtime.index);}
 export function heroCombatDetails(hero,state){return {stats:combat().heroStats(hero,state),identity:combat().heroIdentity(hero),commander:combat().commander(hero,state)};}
 export function heroPower(hero, state) {
@@ -1252,6 +1253,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
   else state.queues[key] = null;
   const queueKind=extraConstructionId?'construction':key;
   if (queueKind === 'construction') {
+    const beforeUpgrades=state.stats.upgrades||0;
     if(q.cityId){
       const city=state.cities.find(row=>row.id===q.cityId&&!row.isCapital);
       if(city&&state.world.captures.includes(city.nodeId)){if(q.satelliteBuilding){city.buildings??={};city.plots??={};const old=q.satellitePlot?city.plots[q.satellitePlot]?.level||0:city.buildings[q.satelliteBuilding]||0;if(old+1===q.level&&normalizeSatelliteBuildings({[q.satelliteBuilding]:q.level})[q.satelliteBuilding]===q.level){if(q.satellitePlot)city.plots[q.satellitePlot]={buildingId:q.satelliteBuilding,level:q.level};else city.buildings[q.satelliteBuilding]=q.level;state.stats.upgrades++;note(state,city.name+' · '+q.satelliteBuilding+' cấp '+q.level);}}else if(q.satelliteClinic){city.clinicLevel=q.level;state.stats.upgrades++;note(state,city.name+' · Hồi Xuân Đường cấp '+q.level);}else {city.level=Math.min(30,q.level);state.stats.upgrades++;note(state,`${city.name} đã hoàn thành nâng cấp thành phụ cấp ${city.level}.`);}}
@@ -1267,6 +1269,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
       state.stats.upgrades++;
       note(state, `${BUILDINGS.find(b => b.id === q.buildingId)?.name || 'Công trình'} đã hoàn thành cấp ${state.levels[q.buildingId]}.`);
     }
+    if((state.stats.upgrades||0)>beforeUpgrades)recordD07(state,'developmentCompleted',{at:q.finishAt,kind:'construction'});
   } else if (queueKind === 'training') {
     state.army[q.troopId] = (state.army[q.troopId] || 0) + q.count;
     state.stats.troopsTrained += q.count;
@@ -1276,6 +1279,7 @@ function completeQueue(state, key, now, extraConstructionId=null) {
     if(q.cityId&&!state.cities.some(c=>c.id===q.cityId&&state.world.captures.includes(c.nodeId)))return;
     if((state.technologies[q.techId]||0)+1!==q.level)return;
     state.technologies[q.techId]++;
+    recordD07(state,'developmentCompleted',{at:q.finishAt,kind:'research'});
     note(state, `Khoa kỹ ${TECHNOLOGIES.find(t => t.id === q.techId)?.name || ''} tăng lên cấp ${state.technologies[q.techId]}.`);
   } else if (queueKind === 'march') {
     settleMarch(state, q, now);
@@ -1715,12 +1719,13 @@ export function doAction(state, action, now = Date.now()) {
  if(id&&Object.hasOwn(base.d08Runtime.receipts,id))return base;
  now=Math.max(now,base.lastTickAt);
  const next=migrateSave(doG03Action(base,action,now),now);
- if(['recruit','recruitEarned'].includes(action.type)&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited');
+ if(['recruit','recruitEarned','redeemHeroHunt'].includes(action.type)&&next.stats.heroesRecruited>base.stats.heroesRecruited)recordD07(next,'heroRecruited',{target:action.heroId});
+ completeHeroHunts(next,now,action.type);
  if(action.type==='ascendHero')recordD07(next,'heroAscended');
  if(action.type==='equip'&&ITEMS.find(i=>i.id===action.itemId)?.mobileSourceId)recordD07(next,'eligibleGearEquipped');
  if(action.type==='setSourceTroops'&&Number(action.count)>0){const a=base.heroes.find(h=>h.id===action.heroId),b=next.heroes.find(h=>h.id===action.heroId);if(JSON.stringify(a?.sourceSquad)!==JSON.stringify(b?.sourceSquad))recordD07(next,'squadAssigned');}
  if(action.type==='guild'&&!base.world.guildLevel&&next.world.guildLevel)recordD07(next,'allianceJoined');
- if(action.type==='guildDonate'&&next.gameplay.guildDonation>base.gameplay.guildDonation)recordD07(next,'allianceContributionSettled',{order:id||'donate:'+next.d08Runtime.eventSerial});
+ if(action.type==='guildDonate'&&next.gameplay.guildDonation>base.gameplay.guildDonation)recordD07(next,'allianceContributionSettled',{order:id||'donate:'+next.d08Runtime.eventSerial,volume:Math.max(0,next.gameplay.guildDonation-base.gameplay.guildDonation)});
  if(action.type==='enhanceGear'){const old=base.heroes.find(h=>h.id===action.heroId)?.gearEnhancements?.[action.itemId]?.rank||0,lv=next.heroes.find(h=>h.id===action.heroId)?.gearEnhancements?.[action.itemId]?.rank||0;if(lv>old)recordD07(next,'gearEnhanceSucceeded');}
 
  if(action.type==='duel'&&action.mode==='tower'&&next.world.towerFloor>base.world.towerFloor)recordD07(next,'towerFloorWon',{level:next.world.towerFloor});
@@ -2006,9 +2011,15 @@ function doActionCore(state, action, now, prepared=false) {
       s.gameplay.recruitmentRefresh = day;
       break;
     }
+    case 'selectHeroHunt': {
+      const def=HEROES.find(h=>h.id===action.heroId&&h.mobileSourceId);if(!def)throw Error('Thần tiên không hợp lệ');
+      selectHeroHunt(s,def.id,combat().runtime.index.heroes[String(def.mobileSourceId)],now);note(s,'Mục tiêu chiêu hiền: '+def.name);break;
+    }
+    case 'redeemHeroHunt':
     case 'recruitEarned': {
       const def=HEROES.find(h=>h.id===action.heroId&&h.mobileSourceId),profile=def&&combat().runtime.index.heroes[String(def.mobileSourceId)],q=earnedHeroQuote(s,profile,now);
       if(!def||!q.available)throw Error('Chưa đạt điều kiện đổi thần tiên bằng thẻ nhiệm vụ');
+      if(action.type==='redeemHeroHunt'&&!heroHuntQuote(s,def.id,profile,now)?.routeReady)throw Error('Chưa hoàn thành hành trình săn thần tiên');
       const existing=s.heroes.find(h=>h.id===def.id);if(!existing&&s.heroes.length>=rosterCapacity(s))throw Error('Tiên Gia Phủ đầy');
       s.gameplay.questVouchers-=q.offer.costVouchers;s.d08Runtime.earnedShop={...(s.d08Runtime.earnedShop?.day===q.day?s.d08Runtime.earnedShop:{}),day:q.day,used:q.used+1,heroUsed:true};
       if(existing){normalizeHeroProgress(existing);existing.shards+=10;}else{s.heroes.push({id:def.id,level:profile.baseLevel,xp:0,assigned:false,equipment:{},skillLevel:1,affinity:0});s.stats.heroesRecruited++;}
@@ -2075,6 +2086,7 @@ function doActionCore(state, action, now, prepared=false) {
       debit(s, cost);
       const levels=hero.level<HERO_LEVEL_CAP?awardHeroXp(hero,Math.floor((80+hero.level*16)*(1+itemBuff(s,'heroXp',now)))):0;
       awardHeroAffinity(hero,3);hero.combatSkillPoints=(hero.combatSkillPoints||0)+LOCAL_GROWTH.skillTraining;
+      recordD07(s,'cultivationCompleted',{target:hero.id});
       note(s, `${HEROES.find(def => def.id === hero.id)?.name} đã tu luyện${levels?` và tăng ${levels} cấp`:''} · cấp ${hero.level} · linh căn ${hero.affinity}/100${levels&&hero.level%4===0?` · kỹ năng ${hero.skillLevel}`:''}.`);
       break;
     }
@@ -2629,7 +2641,7 @@ function doActionCore(state, action, now, prepared=false) {
       if(quote.received<1||stock[to]+quote.received>(city?satelliteCapacity(city,to,s):storageCapacity(s,to)))throw Error('Lô hàng quá nhỏ hoặc kho đích không đủ chỗ');
       if(!old.extended&&old.used+amount>Math.floor(quote.baseVolume*(1+contract))){s.gameplay.tradeVouchers--;old.extended=true;}
       stock[from]-=amount;stock[to]+=quote.received;old.used+=amount;if(city)r.cityTrade[cityId]=old;else r.trade=old;s.stats.tradeCount++;
-      recordD07(s,'marketTradeSettled',{target:cityId});note(s,'Đổi '+amount+' '+RESOURCE_INFO[from].short+' lấy '+quote.received+' '+RESOURCE_INFO[to].short);break;
+      recordD07(s,'marketTradeSettled',{target:cityId,volume:amount});note(s,'Đổi '+amount+' '+RESOURCE_INFO[from].short+' lấy '+quote.received+' '+RESOURCE_INFO[to].short);break;
     }
     case 'guild': {
       if((s.levels.embassy||0)<1)throw new Error('Cần Bát Phương Quán cấp 1 để lập minh hội.');
@@ -2682,12 +2694,12 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'claimD07Cycle': {
       const row=D07_CYCLES.find(x=>x.id===action.questId);if(!row)throw Error('Nhiệm vụ không tồn tại');
-      const q=d07CycleQuote(s,row,now);if(q.claimed||!q.ready)throw Error('Chưa đủ điều kiện hoặc đã nhận');
+      const q=d07CycleQuote(s,row,now);if(q.claimed||!q.ready)throw Error(q.blocked||'Chưa đủ điều kiện hoặc đã nhận');
       const grants=[],escrow=[];let fame=0;
       for(const x of row.knownSourceRewards||[]){if(x.kind==='fame')fame+=x.quantity;else if(x.kind==='item'){const item=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(item&&!d08Item(x.id)?.hold)for(let i=0;i<x.quantity;i++)grants.push(item.id);else escrow.push(x);}}
       if(!bagFits(s,grants))throw Error('Túi đồ đầy, quyền nhận vẫn được giữ');
-      s.items.push(...grants);s.fame+=fame;s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+(row.reward.questVouchers||0);
-      (s.d08Runtime.cycleClaims??={})[q.key]={at:now,escrow:[...escrow,...(row.escrowSourceRewardRows||[])]};note(s,'Đã nhận thưởng '+(row.title||row.id));break;
+      s.items.push(...grants);s.fame+=fame;s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+q.vouchers;
+      (s.d08Runtime.cycleClaims??={})[q.key]={at:now,vouchers:q.vouchers,...(q.policy&&!q.policy.legacy?{policy:'flex-v1',tier:q.policy.tier}:{}),escrow:[...escrow,...(row.escrowSourceRewardRows||[])]};note(s,'Đã nhận thưởng '+(row.title||row.id));break;
     }
     case 'claimD07Task': {
       const task=D07_TASKS.find(t=>t.id===action.questId);if(!task)throw Error('Nhiệm vụ không tồn tại');

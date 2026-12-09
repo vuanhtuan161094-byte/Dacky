@@ -210,7 +210,8 @@ async function perform(action, data={}) {
       const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
       if(hero)showToast(name+' · Tu luyện thành công · Cấp '+hero.level+' · Tiên căn '+hero.affinity+'/100');
     }
-    if(['recruit','recruitEarned'].includes(action)){
+    if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
+    if(['recruit','recruitEarned','redeemHeroHunt'].includes(action)){
       const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
       if(hero)showToast(name+(hadHero?' · Đã nhận mảnh':' · Đã gia nhập Tiên Gia Phủ'));
     }
@@ -416,7 +417,7 @@ document.body.addEventListener('click', async event => {
     case 'setCosmetic': return perform('setCosmetic',{slot:button.dataset.slot,itemId:document.querySelector('[data-cosmetic="'+button.dataset.slot+'"]')?.value||null});
     case 'train': {const count=document.querySelector('#train-count')?.value||button.dataset.count;if(!Number.isInteger(Number(count))||Number(count)<1||Number(count)>500){showToast('Số lượng luyện quân phải từ 1 đến 500.','warning');return;}return perform('train',{troopId:button.dataset.troop||document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count,barracksId:document.querySelector('#train-barracks')?.value||undefined});}
     case 'trainHero': return perform('trainHero',{heroId:button.dataset.hero});
-    case 'recruit': case 'recruitEarned': return perform(action,{heroId:button.dataset.hero});
+    case 'selectHeroHunt': case 'redeemHeroHunt': case 'recruit': case 'recruitEarned': return perform(action,{heroId:button.dataset.hero});
     case 'assignHero': return perform('assignHero',{heroId:button.dataset.hero});
     case 'equip': return perform('equip',{itemId:button.dataset.item,heroId:document.querySelector(`[data-equip-select="${button.dataset.item}"]`)?.value||button.dataset.hero,slot:document.querySelector(`[data-artifact-slot="${button.dataset.item}"]`)?.value,copyId:document.querySelector(`[data-gear-copy="${button.dataset.item}"]`)?.value});
     case 'selectBuzhouRoute':return perform(action,{route:button.dataset.route});
