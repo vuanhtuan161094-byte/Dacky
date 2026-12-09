@@ -5,6 +5,7 @@ import { organizeNativeCity, addEquipmentComparison, decorateNativeScreen, decor
 import {equipmentSlot,mountEligibilityReason} from './gameplay-p15.js';
 import {premiumIconPath,premiumFxPath,itemIconKey,premiumItemPath,premiumCue,premiumCombatNumbers,premiumHeroPortrait,premiumHeroPresentation,buildingArtTier,buildingUpgradeArt,rarityTier,buildingArchitecture,heroStaticBinding} from './premium-art.js';
 import {mobileEffectRate} from './mobile-effect-rate.js';
+import {itemArtBinding} from './item-art-r1.js';
 import {SPECIALTY_THRESHOLDS,SPECIALTY_BONUSES} from './combat/specialty-d02.js';
 import {NATIONAL_POLICIES,CAPITAL_ROLES,governanceEffect,governanceQuote,cityRoleQuote,governorEligible,governorCity,salaryRate} from './d05-governance.js';
 import {earnedItemQuotes,quoteEarnedItem,questRewardShortage,towerPendingTotals} from './engine.js';
@@ -114,7 +115,31 @@ const GEAR_SLOT_PREVIEWS=Object.freeze(Object.fromEntries(Object.entries(GEAR_SL
   const item=slot==='artifact'?ITEMS.find(row=>row.type==='pháp bảo'&&row.mobileImage):ITEMS.find(row=>row.mobileEquipmentSlot===label&&row.mobileImage);
   return [slot,item||null];
 })));
-const itemArt = item => {const made=premiumItemPath(item);return item.mobileImage?premiumSourceImage(item.mobileImage,itemIconKey(item),'item-source-art'):made?'<img class="item-source-art premium-original-item" src="'+esc(assetUrl(made))+'" alt="" title="Minh họa mới theo tên và phẩm chất · ID '+esc(item.mobileSourceId??item.id)+'" loading="lazy" decoding="async">':premiumIcon(itemIconKey(item),'item-source-art item-category-art premium-category-icon');};
+const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
+ const art=itemArtBinding(item),id=String(item?.mobileSourceId??item?.id??'');
+ if(!art?.path)return '<img class="'+esc(cls)+' premium-category-icon" src="'+esc(assetUrl(premiumIconPath(art?.kind==='LEGACY_UNKNOWN'?'unknown':item?itemIconKey(item):emptyKey)))+'" alt="" data-item-art-kind="'+esc(art?.kind||'UNKNOWN')+'" data-item-art-id="'+esc(id)+'" title="'+esc(art?.label||'Chưa có ảnh xác minh')+'" loading="lazy" decoding="async">';
+ return '<img class="'+esc(cls)+(art.kind==='MOBILE_SOURCE'?'':' premium-original-item')+'" src="'+esc(assetUrl(art.path))+'" alt="" data-item-art-kind="'+esc(art.kind)+'" data-item-art-id="'+esc(id)+'" data-item-art-key="'+esc(art.key)+'" data-premium-fallback="'+esc(itemIconKey(item))+'" title="'+esc(art.label+' · ID '+id)+'"'+(art.filter?' style="filter:'+esc(art.filter)+'"':'')+' loading="lazy" decoding="async">';
+};
+const libraryHeroById=new Map(HEROES.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
+const libraryItemById=new Map(ITEMS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
+const libraryBuildingById=new Map(BUILDINGS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
+const libraryTroopById=new Map(TROOPS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
+function libraryArt(category,record){
+ const id=String(record.sourceId??record.id);
+ if(category==='than-tien'){
+  const hero=libraryHeroById.get(id);if(hero)return premiumHeroImage(hero,'avatar','library-hero-image',hero.name);
+ }
+ if(category==='vat-pham'||category==='phap-bao'){
+  const item=libraryItemById.get(id);if(item)return itemArt(item,'item-source-art library-item-image');
+ }
+ if(category==='cong-trinh'){
+  const building=libraryBuildingById.get(id);if(building)return premiumSourceImage(cityBuildingArtPath(building.id),'city','library-building-image');
+ }
+ if(category==='binh-chung'){
+  const troop=libraryTroopById.get(id);if(troop?.mobileImage)return premiumSourceImage(troop.mobileImage,'unit','library-troop-image');
+ }
+ return record.localImage?premiumSourceImage(record.localImage,category==='than-tien'?'heroes':category==='binh-chung'?'unit':category==='cong-trinh'?'city':'library'):premiumIcon(category==='cong-trinh'?'city':'library');
+}
 const emptyGearArt = slot => {
   const item=GEAR_SLOT_PREVIEWS[slot];
   return item?`<span class="empty-gear-reference" title="Ảnh minh họa danh mục · chưa được trang bị"><img src="${esc(assetUrl(item.mobileImage))}" alt="" loading="eager" decoding="async"><i>＋</i></span>`:`<span class="empty-gear-glyph empty-gear-${esc(slot)}" aria-hidden="true">＋</span>`;
@@ -175,7 +200,7 @@ const NAV_ART=Object.freeze({
   world:'./assets/art09-buildings/watch.webp',
   pve:'./assets/art09-buildings/altar.webp',
   tech:'./assets/mobile-source/assets/tech/n_tech_31.jpg',
-  library:navItemArt(/binh pháp|bí kíp|kinh thư/i,'./assets/art09-buildings/government.webp'),
+  library:premiumIconPath('library'),
   quests:navItemArt(/chiếu chỉ|quân lệnh|lệnh bài/i,'./assets/art09-buildings/embassy.webp'),
   events:navItemArt(/rương|hộp quà/i,'./assets/art09-buildings/hostel.webp'),
   market:'./assets/art09-buildings/market.webp',
@@ -1273,12 +1298,12 @@ function sourceLibraryScreen(_state,_now,uiState={}) {
       }
       return `${field}: ${path.sourceTable}#${path.sourceRowIndex}.${path.sourceField} · data ${path.dataHash} · schema ${path.schemaHash} · index ${path.indexHash}`;
     }).join(' · ');
-    const newArt=category==='vat-pham'?premiumItemPath(record):null,image=record.localImage?premiumSourceImage(record.localImage,category==='than-tien'?'heroes':category==='binh-chung'?'unit':'inventory'):newArt?'<img src="'+esc(assetUrl(newArt))+'" alt="" title="Minh họa mới theo ID, không phải ảnh Mobile" loading="lazy">':premiumIcon(category==='cong-trinh'?'city':'library');
+    const image=libraryArt(category,record);
     const legacyConditions=legacyQuestCategory&&record.conditions?.length?`<details class="source-data-table"><summary>Điều kiện nguồn · ${fmt(record.conditions.length)} dòng · UNKNOWN</summary><div class="table-scroll"><table class="data-table"><thead><tr><th>ID nguồn</th><th>Type</th><th>Tiêu đề</th><th>data0–data9 · nguyên trạng</th></tr></thead><tbody>${record.conditions.map(condition=>`<tr><td>${esc(condition.sourceId)}</td><td>${esc(condition.typeCode)}</td><td>${esc(condition.title||'—')}</td><td>${condition.data.map((value,index)=>`${esc(LEGACY_QUEST_SOURCE.conditionDataFields[index])}=${esc(value)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div><small>Provenance từng trường: questcondition ID nguồn và các cột ${esc(LEGACY_QUEST_SOURCE.conditionImportedFields.join(', '))}. Ý nghĩa mã type/data UNKNOWN; các bảng nhập không có trường phần thưởng.</small></details>`:'';
     const legacyText=legacyQuestCategory?`<p class="source-description"><b>Hướng dẫn tóm tắt:</b> ${esc(record.brief||'—')}</p><div class="source-fact-group"><b>Mục tiêu trong nguồn</b><div><span>${esc(record.target||'—')}</span><span>Mã loại ${esc(record.typeCode)} · điều kiện source ${fmt(record.conditions?.length||0)} dòng · điều kiện UNKNOWN; phần thưởng không có trường nguồn</span></div></div>`:'';
     const sourceVersion=legacyQuestCategory?LEGACY_QUEST_SOURCE.sourceVersion:legacyCityCategory?LEGACY_CITY_GARRISON_SOURCE.sourceVersion:MOBILE_SOURCE_DATABASE.source.version;
     const dataHash=legacyQuestCategory?LEGACY_QUEST_SOURCE.fieldSources.title.dataHash:legacyCityCategory?LEGACY_CITY_GARRISON_SOURCE.sourceTables.cities.fieldSources.GeneralName.dataHash:metadata.dataHash;
-    return `<article class="source-entry" data-p10-source-id="${esc(record.sourceId??record.id)}"><div class="source-entry-head"><div class="source-art">${image}</div><div><span class="eyebrow">${esc(SOURCE_CATEGORY_LABELS[category])} · ID ${esc(record.sourceId??record.id)}</span><h3>${esc(record.name)}</h3><div class="source-tags">${(record.tags||[]).slice(0,4).map(tag=>`<span>${esc(tag)}</span>`).join('')}</div></div><span class="tag">${legacyCategory?'VERIFIED_LEGACY':'VERIFIED_MOBILE'}</span></div>${record.description?`<p class="source-description">${esc(record.description)}</p>`:''}${legacyText}${legacyConditions}${stats}${tablePreview}<details class="source-provenance"><summary>Provenance theo trường</summary><p>${esc(fieldMap)}</p><small>Snapshot ${esc(sourceVersion)} · SHA-1 dữ liệu ${esc(dataHash)} · commit ${esc(legacyQuestCategory?LEGACY_QUEST_SOURCE.sourceCommit:legacyCityCategory?LEGACY_CITY_GARRISON_SOURCE.sourceCommit:'Mobile '+MOBILE_SOURCE_DATABASE.source.permission.evidenceDate)} · quyền runtime: chủ dự án xác nhận, không yêu cầu SPDX.</small></details></article>`;
+    return `<article class="source-entry" data-p10-source-id="${esc(record.sourceId??record.id)}"><div class="source-entry-head"><div class="source-art">${image}</div><div><span class="eyebrow">${esc(SOURCE_CATEGORY_LABELS[category])} · ID ${esc(record.sourceId??record.id)}</span><h3>${esc(record.name)}</h3><div class="source-tags">${(record.tags||[]).slice(0,4).map(tag=>`<span>${esc(tag)}</span>`).join('')}</div></div><span class="tag">${legacyCategory?'VERIFIED_LEGACY':'VERIFIED_MOBILE'}</span></div>${record.description?`<p class="source-description">${esc(record.description)}</p>`:''}${legacyText}${legacyConditions}${stats}${tablePreview}<details class="source-provenance"><summary>Provenance theo trường</summary>${category==='than-tien'&&record.localImage?'<div class="source-art">'+premiumSourceImage(record.localImage,'heroes')+'</div><small>Ảnh Mobile lưu trữ; chân dung phía trên đồng bộ với game.</small>':''}<p>${esc(fieldMap)}</p><small>Snapshot ${esc(sourceVersion)} · SHA-1 dữ liệu ${esc(dataHash)} · commit ${esc(legacyQuestCategory?LEGACY_QUEST_SOURCE.sourceCommit:legacyCityCategory?LEGACY_CITY_GARRISON_SOURCE.sourceCommit:'Mobile '+MOBILE_SOURCE_DATABASE.source.permission.evidenceDate)} · quyền runtime: chủ dự án xác nhận, không yêu cầu SPDX.</small></details></article>`;
   }).join('')||'<div class="empty-state"><strong>Không có kết quả</strong>Đổi từ khóa hoặc chọn danh mục khác.</div>';
   const options=Object.entries(SOURCE_CATEGORY_LABELS).map(([id,label])=>{
     const count=id==='legacy-quest'?LEGACY_QUEST_SOURCE.recordCount:id==='legacy-city-garrison'?LEGACY_CITY_GARRISON_SOURCE.legacyGuardRecordCount:MOBILE_SOURCE_DATABASE.source.categoryCounts[id];
@@ -1630,7 +1655,7 @@ function fidelityBattlefield({sides,events=[],wall=null,effects=true,enemyLabel=
  };
  const eventStage=timeline.map(step=>{
   const e=step.event,item=e.artifactId!=null?ITEMS.find(i=>String(i.mobileSourceId)===String(e.artifactId)):null,kind=e.type==='artifactCast'?'artifact':e.type.includes('Rejected')?'guard':e.type==='commanderDuel'?'skill':'damage';
-  return '<div class="combat-event-stage" data-timeline-index="'+step.index+'" data-timeline-active="0" data-event-type="'+esc(e.type)+'" data-event-seq="'+esc(e.seq??step.index+1)+'" style="--event-tint:'+esc(step.tint||'#e9c78a')+'">'+premiumSourceImage(item?.mobileImage||premiumItemPath(item),kind,'premium-cast-icon')+'<div><small>DIỄN BIẾN '+(step.index+1)+' / '+timeline.length+'</small><b>'+esc(eventText(e))+'</b></div></div>';
+  return '<div class="combat-event-stage" data-timeline-index="'+step.index+'" data-timeline-active="0" data-event-type="'+esc(e.type)+'" data-event-seq="'+esc(e.seq??step.index+1)+'" style="--event-tint:'+esc(step.tint||'#e9c78a')+'">'+(item?itemArt(item,'premium-cast-icon',kind):premiumIcon(kind,'premium-cast-icon'))+'<div><small>DIỄN BIẾN '+(step.index+1)+' / '+timeline.length+'</small><b>'+esc(eventText(e))+'</b></div></div>';
  }).join('');
  const vfx=effects?timeline.map(step=>{
   const e=step.event,cue=battleEffectCue(e);if(!cue||cue.target==null)return '';
@@ -1676,8 +1701,8 @@ function manualBattlePanel(state,now,uiState={}){
  }).join('');
  const quotes=quoteBattleArtifacts(activeHero,currentCommander,result?.rounds||[]);
  const artifactButtons=quotes.map(a=>{
-  const item=a.item,art=item?.mobileImage||premiumItemPath(item),tier=rarityTier(item),detail=a.effect||'Chưa trang bị';
-  return '<button class="battle-artifact-choice combat-artifact-card" type="button" data-battle-choice="artifact-card" data-value="'+esc(a.id)+'" data-name="'+esc(item?.name||'Trống')+'" data-slot="'+a.index+'" data-cost="'+esc(a.cost??'')+'" data-eligible="'+(a.eligible?'1':'0')+'" data-reason="'+esc(a.reason)+'" data-tier="'+tier+'" aria-label="'+esc((item?.name||'Ô trống')+' · '+(a.cost==null?'— MP':fmt(a.cost)+' MP')+' · '+detail)+'" aria-pressed="false" '+(!a.eligible?'disabled':'')+' title="'+esc(detail)+'"><span class="combat-artifact-icon">'+premiumSourceImage(art,'artifact','premium-artifact-icon')+'<i data-cast-order>Ô '+a.index+'</i></span><span class="combat-artifact-copy"><b>'+esc(item?.name||'Ô trống')+'</b><strong>'+esc(a.cost==null?'— MP':fmt(a.cost)+' MP')+'</strong><small class="combat-artifact-effect">'+esc(detail)+'</small><small data-cast-status>'+esc(a.reason||'Có thể chọn')+'</small></span></button>';
+  const item=a.item,tier=rarityTier(item),detail=a.effect||'Chưa trang bị';
+  return '<button class="battle-artifact-choice combat-artifact-card" type="button" data-battle-choice="artifact-card" data-value="'+esc(a.id)+'" data-name="'+esc(item?.name||'Trống')+'" data-slot="'+a.index+'" data-cost="'+esc(a.cost??'')+'" data-eligible="'+(a.eligible?'1':'0')+'" data-reason="'+esc(a.reason)+'" data-tier="'+tier+'" aria-label="'+esc((item?.name||'Ô trống')+' · '+(a.cost==null?'— MP':fmt(a.cost)+' MP')+' · '+detail)+'" aria-pressed="false" '+(!a.eligible?'disabled':'')+' title="'+esc(detail)+'"><span class="combat-artifact-icon">'+itemArt(item,'premium-artifact-icon','artifact')+'<i data-cast-order>Ô '+a.index+'</i></span><span class="combat-artifact-copy"><b>'+esc(item?.name||'Ô trống')+'</b><strong>'+esc(a.cost==null?'— MP':fmt(a.cost)+' MP')+'</strong><small class="combat-artifact-effect">'+esc(detail)+'</small><small data-cast-status>'+esc(a.reason||'Có thể chọn')+'</small></span></button>';
  }).join('');
  const challengeAvailable=Boolean(currentCommander.vitality>0&&enemyState?.vitality>0&&!result?.challengeUsed?.[0]);
  const eventLabels=latestEvents.filter(e=>!['stance','initiative','modifier','artifactRejected','switchRejected','retreatRejected','duelRejected'].includes(e.type)).map(e=>e.name||({commanderSwitch:'Đổi thần tiên chỉ huy',wallBreached:'Phá vỡ thành lũy',commanderDuel:'Đấu pháp thần tiên',artifactCast:'Pháp bảo xuất trận',strikeLoss:'Trúng đòn',wallHit:'Công thành',troopDelta:'Pháp bảo đổi quân',dispelSpells:'Giải trừ hiệu ứng',switchLock:'Khóa đổi tướng',silenceSpell:'Phong ấn pháp thuật',cancelSpell:'Hấp thụ pháp thuật',cancelArtifactIntent:'Triệt tiêu pháp bảo',floorOne:'Bảo hộ binh lực',blockAttack:'Chặn đòn',artifactRejected:'Không thể thi triển',battleAttack:'Công kích đến hết trận',battleGuard:'Bảo hộ đến hết trận',battleSeal:'Phong ấn đến hết trận',absorbedRecovery:'Hồi phục từ tổn thất',spellAbsorbed:'Pháp thuật bị hấp thụ',gemBlock:'Ngọc đao thuẫn chống đỡ',gemProc:'Ngọc kích hoạt',artifactAbsorbIntent:'Chờ hấp thụ pháp bảo',artifactCanceled:'Pháp bảo bị triệt tiêu'}[e.type]||battleEventLabel(e))).filter(Boolean);

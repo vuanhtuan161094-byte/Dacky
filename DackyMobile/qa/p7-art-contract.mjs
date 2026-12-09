@@ -31,3 +31,33 @@ const ground=refined.find(a=>a.id==='inner-city-2-ground');
 assert.ok(ground&&existsSync(ground.path));
 assert.equal(createHash('sha256').update(readFileSync(ground.path)).digest('hex'),ground.sha256);
 console.log('P7 art contract PASS: 27 x 5 appearances; 126 original entries retained; 27 refined city sprites and separate second district ground.');
+
+// Item/library art R1: full catalog classification, source priority and no false
+// legacy art. No gameplay behavior changes or additional test suite.
+import {ITEMS,HEROES,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
+import {itemArtBinding} from '../src/item-art-r1.js';
+import {LOCAL_ITEM_SPRITES} from '../src/item-art-r1-data.js';
+import {premiumHeroPortrait} from '../src/premium-art.js';
+import {readFileSync as readItemArtSource} from 'node:fs';
+const itemArtCounts={};
+for(const item of ITEMS){
+ const a=itemArtBinding(item);
+ assert.ok(a,'unbound catalog item '+item.id+' '+item.name);
+ itemArtCounts[a.kind]=(itemArtCounts[a.kind]||0)+1;
+ if(item.mobileImage)assert.equal(a.path,item.mobileImage);
+ if(item.legacySourceId){assert.equal(a.kind,'LEGACY_UNKNOWN');assert.equal(a.path,null);}
+ else assert.ok(a.path,'missing active art '+item.id);
+}
+assert.equal(Object.keys(LOCAL_ITEM_SPRITES).length,36);
+assert.equal(ITEMS.length,4333);
+assert.equal(itemArtCounts.MOBILE_SOURCE,1959);
+assert.equal(itemArtCounts.APPROVED_ORIGINAL,77);
+assert.equal(itemArtCounts.LOCAL_FORM_VARIANT,1986);
+assert.equal(itemArtCounts.LEGACY_UNKNOWN,250);
+for(const [id,key] of [['item-01','jade-sword'],['item-02','mountain-saber'],['item-13','lingzhi']])assert.equal(itemArtBinding(ITEMS.find(x=>x.id===id)).key,key);
+assert.equal(itemArtBinding(ITEMS.find(x=>x.id==='item-09')).key,'5019');
+const sourceHeroes=new Map(HEROES.filter(x=>x.mobileSourceId).map(x=>[String(x.mobileSourceId),x]));
+for(const row of MOBILE_SOURCE_DATABASE.categories['than-tien']){const h=sourceHeroes.get(String(row.sourceId??row.id));assert.ok(h&&premiumHeroPortrait(h,'avatar'),'hero binding '+row.id);}
+const presentation=readItemArtSource(new URL('../src/ui.js',import.meta.url),'utf8');
+for(const snippet of ["const image=libraryArt(category,record)","library:premiumIconPath('library')","itemArt(item,'premium-artifact-icon','artifact')","itemArt(item,'premium-cast-icon',kind)"])assert.ok(presentation.includes(snippet),snippet);
+console.log('ITEM_ART_R1 '+JSON.stringify({items:ITEMS.length,sprites:36,counts:itemArtCounts,sourceHeroes:sourceHeroes.size}));
