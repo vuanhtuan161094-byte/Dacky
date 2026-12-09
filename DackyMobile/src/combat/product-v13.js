@@ -25,7 +25,7 @@ import { matrixStats,isHoanHi,dropBonusForHeroes,LOCAL_GROWTH,skillBattlePolicy 
 import { mobileEffectRate } from '../mobile-effect-rate.js';
 // Three missing source costs use only the exact owner-locked D04 ID overrides.
 // Unlisted missing costs remain blocked; conversion remains the existing local policy.
-export const PRODUCT_POLICY=Object.freeze({maxRounds:50,damageScale:.24,heroCommandScale:.0005,enableTacticsV8:true,enableTacticsV10:true,enableBalanceV12:true,artifactCastsPerRound:2,unknownManaCost:null,artifactManaOverrides:Object.freeze({'8825':200,'8827':150,'8838':150}),recoverFromInitialDeployment:true,stopCastsOnElimination:true,defenderWinsTimeout:true,nativeHp:true,exactD02:true,enableSimulatedConversion:true,unknownManaEvidence:'D04_OWNER_LOCK_LOCAL_COST',conversionEvidence:'SIMULATED'});
+export const PRODUCT_POLICY=Object.freeze({maxRounds:50,damageScale:.24,siegeDamageModel:'hp-v1',heroCommandScale:.0005,enableTacticsV8:true,enableTacticsV10:true,enableBalanceV12:true,artifactCastsPerRound:2,unknownManaCost:null,artifactManaOverrides:Object.freeze({'8825':200,'8827':150,'8838':150}),recoverFromInitialDeployment:true,stopCastsOnElimination:true,defenderWinsTimeout:true,nativeHp:true,exactD02:true,enableSimulatedConversion:true,unknownManaEvidence:'D04_OWNER_LOCK_LOCAL_COST',conversionEvidence:'SIMULATED'});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const copy=x=>structuredClone(x);
 const integer=(n,k,min=0)=>{if(!Number.isSafeInteger(n)||n<min)throw Error('Invalid '+k);return n};

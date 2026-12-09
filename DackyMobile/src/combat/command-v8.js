@@ -41,9 +41,14 @@ export function createWall(siege){
  if(!Number.isSafeInteger(hp)||hp<1||!Number.isFinite(armor)||armor<0)throw Error('Invalid siege');
  return {hp,maxHp:hp,armor,evidence:'SIMULATED'};
 }
-export function hitWall(wall,stacks,dict,stance){
+export function hitWall(wall,stacks,dict,stance,policy=null){
  if(!wall?.hp)return 0;
  const attack=stacks.reduce((n,s)=>n+s.count*s.attack*(dict[s.id].lane==='siege'?3:dict[s.id].lane==='rear'?.45:.65),0);
+ // Native HP conversion. Preserve original coefficients and legacy snapshots.
+ if(policy?.nativeHp&&policy.siegeDamageModel==='hp-v1'){
+  const raw=attack*(stance==='siege'?1.35:1)*100/(100+wall.armor)*policy.damageScale;
+  return Math.min(wall.hp,raw>0?Math.max(1,Math.floor(raw)):0);
+ }
  return Math.min(wall.hp,Math.max(0,Math.floor(attack*(stance==='siege'?1.35:1)/(12+wall.armor))));
 }
 export function applyCommanderFatigue(commander,loss,initial){

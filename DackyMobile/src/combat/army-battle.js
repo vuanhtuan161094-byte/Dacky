@@ -272,7 +272,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     }
     if(!sum(army[i].stacks)||!sum(army[j].stacks)||phase.sides[i].flags.skipAttack)continue;
     if(i===0&&breaching){
-     const damage=hitWall(wall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)})),troops,stances[0]);
+     const damage=hitWall(wall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)})),troops,stances[0],cfg);
      wall.hp-=damage;log('wallHit',0,{amount:damage,hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);
     }else hit(i);
    }

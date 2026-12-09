@@ -8,6 +8,9 @@ import {revokeCity} from '../src/d06-city-services.js';
 import {territorySite} from '../src/territory-r5.js';
 import {D07_CHAPTERS,d07TaskQuote} from '../src/d07-runtime.js';
 import {WORLD_NODES,HEROES,TROOPS} from '../src/catalog.js';
+import {storageCapacity} from '../src/engine.js';
+import {PRODUCT_POLICY,createProductCombat} from '../src/combat/product-v13.js';
+import {d08Level} from '../src/d08-runtime.js';
 const t=Date.UTC(2026,11,7),H=3600000,DAY=24*H,unit=TROOPS.find(x=>x.mobileSourceId==='1000').id,sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 const fields=WORLD_NODES.filter(n=>n.chapter===1&&n.kind!=='Danh thành'&&!n.isBoss&&n.enemy?.formation?.length);
 const cities=WORLD_NODES.filter(n=>n.chapter===1&&n.mobileCityId&&Number(n.mobileWallLevel)>0);
@@ -78,3 +81,27 @@ const landTask=D07_CHAPTERS[6].tasks.find(t=>t.objectives.some(o=>o.event==='lan
 assert.ok(d07TaskQuote(refreshSave,landTask).done);assert.equal(refreshSave.version,4);
 const refreshProof={status:'PASS',head:process.env.GITHUB_SHA||'local',fixture:'Existing G03 isolated dispatch fixture; not earned campaign',refresh,targets:landIds,original,events:landEvents,save:refreshSave.version};
 await writeFile('qa/g03-evidence/active-land-refresh.json',JSON.stringify(refreshProof,null,2));console.log('G03_ACTIVE_LAND_REFRESH '+JSON.stringify(refreshProof));
+
+// Owner-selected combat balance A: actual native HP siege, not an earned save.
+const balanceCombat=createProductCombat({storageCapacity}),balanceSave=make('G03 siege HP calibration');
+const baseCommander=balanceCombat.commander(balanceSave.heroes[0],balanceSave);
+const oldPolicy={...PRODUCT_POLICY};delete oldPolicy.siegeDamageModel;
+const siegeResults=[];
+for(const [wallLevel,count,guards] of [[1,100,20],[10,2500,250],[25,10000,1000]]){
+ const sides=[count,guards].map((n,i)=>({...baseCommander,instanceId:i?'calibration-npc':'calibration-player',reserves:[],equippedArtifactIds:[],ownedArtifactIds:[],commandAttack:0,commandDefense:0,armyAttack:0,armyDefense:0,armyLife:0,morale:80,specialty:{families:[],ratio:0},stance:'auto',stacks:[{id:unit,count:n}],squadStacks:[[{id:unit,count:n}]]}));
+ const siege={hp:d08Level('building','wall',wallLevel).effects.wallHP,armor:10+2*wallLevel},input={battleId:'calibration-'+wallLevel,seed:3,sides,siege};
+ const prior=balanceCombat.runtime.army({...input,policy:oldPolicy}),next=balanceCombat.runtime.army({...input,policy:PRODUCT_POLICY});
+ const expected=Math.floor(count*10*.65*1.35*100/(100+siege.armor)*PRODUCT_POLICY.damageScale);
+ const priorHit=prior.events.find(e=>e.type==='wallHit'),nextHit=next.events.find(e=>e.type==='wallHit');
+ assert.ok(priorHit&&nextHit&&nextHit.amount>priorHit.amount);
+ // Defender may act first; compute from that actual first-round attacker stack.
+ assert.ok(nextHit.amount<=expected&&nextHit.amount>0);
+ assert.equal(next.wall.maxHp,siege.hp);assert.equal(next.wall.armor,siege.armor);
+ assert.ok(next.rounds.length<=50);
+ for(const o of [prior,next])for(let i=0;i<2;i++)assert.equal(o.settlement[i].remaining[unit]+o.settlement[i].dead[unit]+o.settlement[i].wounded[unit],sides[i].stacks[0].count);
+ assert.deepEqual(balanceCombat.runtime.army({...input,policy:oldPolicy}),prior);
+ assert.deepEqual(balanceCombat.runtime.army({...input,siege:null,policy:oldPolicy}),balanceCombat.runtime.army({...input,siege:null,policy:PRODUCT_POLICY}));
+ siegeResults.push({wallLevel,count,guards,priorHit:priorHit.amount,nextHit:nextHit.amount,priorWin:prior.victory,nextWin:next.victory,priorRounds:prior.rounds.length,nextRounds:next.rounds.length});
+}
+await writeFile('qa/g03-evidence/siege-hp-balance.json',JSON.stringify({status:'PASS',head:process.env.GITHUB_SHA||'local',model:PRODUCT_POLICY.siegeDamageModel,results:siegeResults,oldSnapshots:'DETERMINISTIC',nonSiege:'IDENTICAL',save:4},null,2));
+console.log('G03_SIEGE_HP_BALANCE '+JSON.stringify(siegeResults));
