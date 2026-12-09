@@ -179,6 +179,7 @@ function organizeResearch(scene) {
     const artwork = card.querySelector('img');
     if (artwork) button.append(artwork.cloneNode());
     button.append(node('b','',name),node('small','',title));
+    const state=card.dataset.studyStatus;if(state){button.dataset.studyStatus=state;button.append(node('span','p08-study-state',({ready:'Có thể nâng',locked:'Chưa đủ',running:'Đang chạy',max:'Tối đa'})[state]||''));}
     button.onclick = ()=>choose(key);
     return {card,button,key};
   });
@@ -228,7 +229,10 @@ function installDeck(scene, view) {
     pane.id = `native-${view}-panel-${index}`;
     pane.tabIndex = 0;
     const marketLabels=view==='market'?{'Thị trường Triều Ca':'Đổi tài nguyên','Thương hội pháp bảo':'Pháp bảo','Hợp ngọc D04':'Hợp ngọc','Chiến công → trang bị':'Chiến lợi phẩm'}:{};
-    const button = node('button','native-deck-tab',marketLabels[label]||label);
+    const questLabels=view==='quests'?{'Chỉ dẫn chính tuyến D07':'Việc cần làm','Chính tuyến D07':'Chính tuyến','Chiến công → trang bị':'Đổi thưởng','Hồ sơ nhiệm vụ legacy':'Tra cứu cũ','Sự kiện':'Hoạt động'}:{};
+    const displayLabel=marketLabels[label]||questLabels[label]||(view==='quests'&&label.startsWith('Hồ sơ nhiệm vụ legacy')?'Tra cứu cũ':label);
+    const button = node('button','native-deck-tab',displayLabel);
+    if(view==='quests')button.setAttribute('aria-label',label);
     if(view==='market'){button.setAttribute('aria-label',label);button.dataset.marketSearch=String(/Thương Thành|Đổi vật phẩm|Thương hội pháp bảo|Hợp ngọc/.test(label));}
     button.type = 'button';
     button.role = 'tab';

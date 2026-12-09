@@ -2283,3 +2283,61 @@ body.native-ui .p08-exchange-submit:disabled{opacity:.48}
 body.native-ui .p08-market-management .panel-body>details{margin:0 0 8px;padding:10px;background:#192e3c;border:1px solid #697b8a;border-radius:5px;color:#e5ddc8}
 body.native-ui .p08-market-management .panel-body>details>summary{cursor:pointer;font-weight:600}
 @media(max-width:760px){body.native-ui .p08-exchange-pair{grid-template-columns:1fr}body.native-ui .p08-exchange-header{flex-wrap:wrap}body.native-ui .p08-exchange-footer{grid-template-columns:1fr}body.native-ui .p08-swap{height:30px;width:40px;font-size:20px}}
+
+/* Visual simplification wave 1: readable research ticket and quest receipt. */
+body.native-ui #scene[data-native-view="tech"] .p08-study-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 12px;background:#1c3040;border:1px solid #687f8a;border-radius:6px;flex:0 0 auto}
+body.native-ui .p08-study-institute{display:flex;align-items:center;gap:10px;min-width:0}
+body.native-ui .p08-study-institute img{width:52px;height:52px;object-fit:contain}
+body.native-ui .p08-study-institute h2{font-size:18px;margin:0;color:#edd7a7}
+body.native-ui .p08-study-institute small,.p08-study-queue small{font-size:12px;color:#c4d4da}
+body.native-ui .p08-study-queue{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;border:1px solid #66867d;border-radius:5px;background:#142d2d;padding:6px 10px;min-width:260px}
+body.native-ui .p08-study-queue small{grid-column:1/-1}
+body.native-ui .p08-study-queue b{font-size:13px;color:#bde9cf}
+body.native-ui .p08-study-queue span{font-size:12px;color:#efdbac;font-variant-numeric:tabular-nums}
+body.native-ui #scene[data-native-view="tech"] .p08-study-heading{padding:5px 8px!important;min-height:0!important}
+body.native-ui .p08-study-heading h2{font-size:16px!important;margin:0!important}
+body.native-ui .p08-study-heading>span{font-size:11px!important}
+body.native-ui #scene[data-native-view="tech"] .p08-study-screen .native-research-layout{grid-template-columns:minmax(340px,39%) minmax(0,1fr)!important;gap:9px}
+body.native-ui #scene[data-native-view="tech"] .p08-study-screen .native-research-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start}
+body.native-ui .p08-study-screen .native-research-choice{grid-template-columns:34px minmax(0,1fr);padding:7px 6px;min-height:52px;text-align:left}
+body.native-ui .p08-study-screen .native-research-choice img{width:31px;height:31px;grid-row:span 3;object-fit:contain}
+body.native-ui .p08-study-screen .native-research-choice b{font-size:12px;line-height:1.15}
+body.native-ui .p08-study-screen .native-research-choice small{font-size:11px}
+body.native-ui .p08-study-state{font-size:10px;color:#b3bbc5;grid-column:2;line-height:1.1}
+body.native-ui [data-study-status="ready"] .p08-study-state{color:#a3e5ba}
+body.native-ui [data-study-status="running"] .p08-study-state{color:#f5d597}
+body.native-ui .p08-study-screen .p08-study-card{padding:11px!important;display:flex;flex-direction:column;gap:7px;min-width:0}
+body.native-ui .p08-study-screen .p08-study-card[hidden]{display:none!important}
+body.native-ui .p08-study-upgrade{display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;gap:8px}
+body.native-ui .p08-study-upgrade>div{display:grid;gap:2px;justify-items:center;background:#122636;border:1px solid #688493;border-radius:7px;padding:8px}
+body.native-ui .p08-study-upgrade>div:last-child{background:#203e36;border-color:#79af91}
+body.native-ui .p08-study-upgrade small{font-size:12px;color:#c3d4d9}
+body.native-ui .p08-study-upgrade strong{font-size:30px;line-height:1.1;color:#f0dfbd;font-variant-numeric:tabular-nums}
+body.native-ui .p08-study-upgrade b{font-size:15px;color:#aee6c3}
+body.native-ui .p08-study-arrow{text-align:center;font-size:23px;color:#e6c387}
+body.native-ui .p08-study-effect-label{margin:0!important;text-align:center;color:#c5cfd7;font-size:11px}
+body.native-ui .p08-study-cost-label{display:flex;justify-content:space-between;gap:5px;font-size:12px;color:#ead8ac;margin-top:2px}
+body.native-ui .p08-study-card .p08-research-cost>span{display:flex;align-items:center;gap:5px;padding:6px 8px}
+body.native-ui .p08-study-card .p08-research-cost>span>span{display:grid;gap:2px}
+body.native-ui .p08-study-card .p08-research-cost img{width:23px;height:23px;object-fit:contain}
+body.native-ui .p08-study-action{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#182f3b;border:1px solid #758b93;border-radius:6px;padding:8px 9px}
+body.native-ui .p08-study-action>div{display:grid;gap:3px}
+body.native-ui .p08-study-action small{font-size:11px;color:#c7d1d9}
+body.native-ui .p08-study-action b{font-size:13px;color:#f0d2a0}
+body.native-ui .p08-study-action[data-ready="true"] b{color:#a7e1bb}
+body.native-ui .p08-study-action .button{min-height:36px;font-size:13px;margin:0;white-space:normal}
+body.native-ui .p08-study-card .p08-source-note{font-size:11px;color:#c9d6dc}
+body.native-ui .p08-study-card .p08-source-note p{font-size:11px;margin:5px 0}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px}
+body.native-ui .p09-task-main{min-width:0}
+body.native-ui .p09-task-heading{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+body.native-ui .p09-task-heading .quest-title{font-size:15px;color:#eed6a7}
+body.native-ui .p09-task-heading>small{font-size:11px;color:#b9c7ce}
+body.native-ui .p09-task-ticket .native-quest-objectives{max-width:100%;margin:7px 0}
+body.native-ui .p09-reward-strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+body.native-ui .p09-reward-strip>small{font-size:11px;color:#c4d3da;margin-right:4px}
+body.native-ui .p09-reward-strip>span{display:flex;align-items:center;gap:3px;border:1px solid #71838b;padding:3px 5px;border-radius:4px;background:#1a303a;font-size:11px;color:#eed6ac}
+body.native-ui .p09-reward-strip img{width:20px;height:20px;object-fit:contain}
+body.native-ui .p09-task-action .button{min-width:95px;white-space:normal}
+body.native-ui .p09-task-ticket[data-p09-status="received"] .p09-reward-strip{opacity:.75}
+@media(max-width:850px){body.native-ui #scene[data-native-view="tech"] .p08-study-screen .native-research-layout{grid-template-columns:minmax(200px,38%) minmax(0,1fr)!important}body.native-ui #scene[data-native-view="tech"] .p08-study-screen .native-research-list{grid-template-columns:1fr}.p08-study-header{flex-wrap:wrap}.p09-task-ticket{grid-template-columns:30px 1fr!important}.p09-task-action{grid-column:2}}
