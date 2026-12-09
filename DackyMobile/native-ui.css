@@ -2379,3 +2379,66 @@ body.native-ui .r2-pve-rewards>div{display:flex;flex-wrap:wrap;gap:5px 8px}
 body.native-ui .r2-pve-rewards span{display:flex;align-items:center;gap:3px;font-size:11px;color:#f0d6a0}
 body.native-ui .r2-pve-rewards img{width:20px;height:20px;object-fit:contain}
 @media(max-width:1000px){body.native-ui .p02-hero-screen .native-final-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* R3: fix observed R2 late-game value wraps and keep the primary training action beside its receipt. */
+body.native-ui.p4-paper-mode .p02-hero-screen .native-final-stats .native-fact{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:center;align-items:start;gap:1px;padding:4px 6px!important;min-height:41px}
+body.native-ui.p4-paper-mode .p02-hero-screen .native-final-stats .native-fact b{font-size:clamp(12px,1.2vw,16px)!important;white-space:nowrap;overflow-wrap:normal;text-align:left;line-height:1.15}
+body.native-ui .p02-hero-screen .native-final-stats .native-fact small{line-height:1.1;white-space:nowrap}
+body.native-ui .p02-hero-screen .p02-recruit-art-label{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.native-ui .b16-barracks .b9-detail:has(.r3-training-commit){grid-template-rows:minmax(65px,1fr) auto auto!important;gap:4px}
+body.native-ui .r3-training-commit{display:grid;grid-template-columns:minmax(0,1fr) 135px;align-items:stretch;gap:7px;min-width:0}
+body.native-ui .r3-training-commit #b9-quote{min-width:0}
+body.native-ui .r3-training-commit .b9-primary{align-self:center;min-height:48px!important;width:100%;margin:0!important;white-space:normal}
+body.native-ui .r3-training-commit .r2-army-order{gap:3px;padding:4px}
+body.native-ui .r3-training-commit .r2-army-order-top>div{padding:3px 5px;gap:1px}
+body.native-ui .r3-training-commit .b9-cost>span{padding:2px 4px!important}
+body.native-ui .r3-training-commit .b9-cost img{width:20px;height:20px}
+body.native-ui .r3-training-commit .b9-require,body.native-ui .r3-training-commit .b11-limit{margin:0!important;font-size:10px}
+body.native-ui .r3-resource-chips{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+body.native-ui .r3-resource-chip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;background:#132b37;color:#f0dbb2;border:1px solid #687d87;border-radius:4px;padding:3px 5px;font-size:11px;min-width:0}
+body.native-ui .r3-resource-chip img,body.native-ui .p01-living-city .art10-plot-choice .r3-resource-chip img{width:20px!important;height:20px!important;object-fit:contain;flex:none}
+body.native-ui .r3-resource-chip b,body.native-ui .p01-living-city .art10-plot-choice .r3-resource-chip b{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.native-ui .r3-resource-chip[data-affordable="false"]{border-color:#c48175;color:#ffc0a8}
+body.native-ui .r3-resource-missing{font-size:10px!important;color:#ffc0a8!important}
+body.native-ui .r3-city-budget{margin:6px 0;padding:6px;background:#172b37;border:1px solid #617d86;border-radius:5px}
+body.native-ui .r3-city-budget>b{display:block;margin-bottom:5px;font-size:12px;color:#e8d9b2}
+body.native-ui .r3-building-choice{display:grid!important;grid-template-columns:38px minmax(0,1fr);column-gap:6px;align-items:center;text-align:left}
+body.native-ui .r3-building-choice img{width:36px;height:34px;object-fit:contain;grid-row:span 2}
+body.native-ui .r3-building-choice span{font-size:12px}
+body.native-ui .r3-building-choice small{font-size:10px;grid-column:2}
+body.native-ui .art10-plot-choice .r3-resource-chips{margin:4px 0}
+body.native-ui .r3-build-locked{color:#efbe99}
+body.native-ui .r3-building-effects{border-top:1px solid #6b8085;padding-top:5px;margin-top:6px}
+body.native-ui .r3-building-effects summary{font-size:12px;color:#e8d7ac;cursor:pointer}
+body.native-ui .r3-faction-details summary{cursor:pointer;font-size:12px;color:#e9d4a9}
+body.native-ui .r3-faction-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0}
+body.native-ui .r3-faction-summary>span{padding:4px;background:#213947;border:1px solid #657f8a;border-radius:4px}
+body.native-ui .r3-faction-summary b{font-size:14px;color:#f1d9a8}
+body.native-ui .r3-target-receipt{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)!important}
+body.native-ui .r3-target-receipt .target-stat{min-width:0}
+body.native-ui .r3-target-receipt .target-stat>b{font-size:19px;white-space:normal}
+body.native-ui .r3-target-receipt .r3-resource-chips{margin-top:4px}
+body.native-ui .r3-land-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:5px 0}
+body.native-ui .r3-land-facts .native-fact{display:grid;gap:2px;background:#203745;border:1px solid #5f7680;border-radius:4px;padding:5px}
+body.native-ui .r3-land-facts .native-fact b{text-align:left;font-size:12px}
+body.native-ui .p09-event-choice[data-event-ready="true"] .p09-event-status{color:#a9e6bf;font-weight:700}
+body.native-ui .r3-spin-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+body.native-ui .r3-spin-overview .native-fact{display:grid;gap:3px;background:#183b3a;border:1px solid #75998b;border-radius:5px;padding:9px}
+body.native-ui .r3-spin-overview .native-fact b{font-size:23px;text-align:left;color:#d0efcc}
+body.native-ui .r3-event-label{font-size:13px;color:#e7d0a0;margin:9px 0 5px}
+body.native-ui .r3-prize-pools .button[aria-pressed="true"]{opacity:1!important;background:#39564b!important;color:#e6f8d5!important;border-color:#a2cda9!important}
+body.native-ui .r3-event-selected{font-size:12px;color:#c4d6da}
+body.native-ui .r3-spin-action .button{min-height:42px;font-size:14px;padding:9px 25px;margin:6px 0;background:linear-gradient(#987340,#654522)!important;border-color:#d7b673!important}
+body.native-ui .p11-claim-capacity summary,body.native-ui .r3-report-note summary{cursor:pointer;font-size:11px;color:#c6d6dd}
+body.native-ui .p11-claim-capacity p,body.native-ui .r3-report-note p{font-size:11px;margin:5px 0}
+body.native-ui .r3-battle-summary{gap:5px;padding:7px}
+body.native-ui .r3-battle-kpi{background:#19313c;border:1px solid #73868b;border-radius:5px;padding:7px;min-width:0}
+body.native-ui .r3-battle-kpi .native-fact{display:grid;gap:4px;border:0;padding:0}
+body.native-ui .r3-battle-kpi .native-fact b{font-size:24px;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+body.native-ui .r3-battle-kpi.r3-dead .native-fact b{color:#ff9a92}
+body.native-ui .r3-battle-kpi.r3-wounded .native-fact b{color:#ffd18c}
+body.native-ui .r3-battle-summary .native-report-loot{display:grid;gap:5px;justify-content:stretch}
+body.native-ui .r3-report-details,body.native-ui .r3-report-note{border:1px solid #627a86;border-radius:5px;background:#172d3b;padding:7px;margin:7px 0}
+body.native-ui .r3-report-details>summary{font-size:12px;color:#e7d1a3;cursor:pointer}
+body.native-ui .r3-report-details p{font-size:12px;line-height:1.4}
+@media(max-width:900px){body.native-ui .r3-training-commit{grid-template-columns:1fr}body.native-ui .r3-battle-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

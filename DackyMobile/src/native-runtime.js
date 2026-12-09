@@ -549,7 +549,7 @@ function organizeNativeEvents(scene){
     const name=card.querySelector('h3')?.textContent||'Hoạt động '+(i+1);
     const key=name+'#'+i,btn=node('button','p09-event-choice');btn.type='button';btn.dataset.eventChoice=String(i);
     const art=card.querySelector('.p2-event-illustration img');if(art)btn.append(art.cloneNode());else btn.append(node('span','p09-event-glyph','◆'));
-    const copy=node('span','p09-event-choice-copy');copy.append(node('b','',name),node('small','',card.querySelectorAll('button:not(:disabled)').length+' thao tác khả dụng'));
+    const enabled=[...card.querySelectorAll('button[data-action]:not(:disabled)')],claimable=enabled.filter(b=>/^claim|^chooseEventReward$/.test(b.dataset.action)).length,free=enabled.some(b=>b.dataset.action==='spinPrize'&&b.textContent.includes('miễn phí'));const copy=node('span','p09-event-choice-copy'),label=claimable?claimable+' mục có thể nhận':free?'Có lượt miễn phí':enabled.length?'Có thể tham gia':'Chưa có thao tác';btn.dataset.eventReady=String(!!claimable||free);copy.append(node('b','',name),node('small','p09-event-status',label));
     btn.append(copy);btn.onclick=()=>choose(key);list.append(btn);detail.append(card);return {card,key,btn};
   });
   function choose(key){eventChoices.set(tab,key);for(const opt of options){const active=opt.key===key;opt.card.hidden=!active;opt.btn.setAttribute('aria-pressed',String(active));}detail.scrollTop=0;}
