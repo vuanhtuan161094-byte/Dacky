@@ -317,7 +317,7 @@ document.body.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
   const action = button.dataset.action;
-  if (action.startsWith('view-')) { setView(action.slice(5)); return; }
+  if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitQuality='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
   switch(action) {
     case 'catalogPage': {
       const key=button.dataset.pageKey;

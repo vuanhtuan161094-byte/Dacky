@@ -2461,3 +2461,12 @@ body.native-ui .r3-report-details p{font-size:12px;line-height:1.4}
  body.native-ui .b16-barracks .b9-detail:has(.r3-training-commit) .b9-stats span{padding:1px 0}
  body.native-ui .b16-barracks .b9-detail:has(.r3-training-commit) .p4-source-note{font-size:10px;line-height:1.2}
 }
+
+/* Product closure: real game icon, separate recurrence panes and clear earned gates. */
+body.native-ui #scene[data-native-view="quests"] :is(.p09-cycle-card,.p09-hero-target) .quest-mark{display:grid;place-items:center;width:34px;height:34px;padding:3px;overflow:hidden}
+body.native-ui #scene[data-native-view="quests"] :is(.p09-cycle-card,.p09-hero-target) .quest-mark .premium-icon{display:block;width:27px;height:27px;max-width:100%;object-fit:contain}
+body.native-ui #scene[data-native-view="quests"] .p09-cycle-panel>.panel-body{display:grid;gap:8px}
+body.native-ui #scene[data-native-view="quests"] .p09-task-action{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+body.native-ui #scene[data-native-view="quests"] .p09-hero-target .native-meter{max-width:440px}
+body.native-ui .p02-hero-screen .p02-earned-reason{font-size:10px;line-height:1.25;overflow-wrap:anywhere;color:#eac98b;min-height:12px}
+body.native-ui .p02-hero-screen .p02-earned-reason[data-ready="true"]{color:#8ee0b0}
