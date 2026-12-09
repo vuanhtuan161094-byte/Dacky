@@ -375,6 +375,7 @@ try:
    grade=tip.get_attribute('data-item-tier')
    family=tip.get_attribute('data-item-family')
    if not family or not tip.locator('.gear-tip-sigil').count():issue(name,'Missing visual family and animated ornament')
+   if loc.get_attribute('data-bag-item') and family in ('potion','gem','chest','material','speed','production','quest') and 'Đang dùng ·' in tip.inner_text():issue(name,'Non-equipment falsely compared with equipped item')
    snap(ep,name)
    motion(ep,name,12)
    with Image.open(OUT/(name+'.gif')) as im:

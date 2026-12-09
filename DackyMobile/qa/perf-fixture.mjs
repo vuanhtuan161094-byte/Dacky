@@ -120,6 +120,8 @@ for(let k=1;k<=8;k++){
 // Reserve real definitions for every existing bag group and visual family.
 // Keep HOLD definitions distinct; if no active representative exists, display the actual held item only.
 const available=ITEMS.filter(i=>i.mobileSourceId&&!d08Item(i.mobileSourceId)?.hold);
+const matrixVisual=ITEMS.find(i=>String(i.mobileSourceId)==='95130');
+if(!matrixVisual||itemVisualFamily(matrixVisual)!=='artifact')throw Error('Ảo Hóa 95130 must not be potion');
 const byId=new Map(ITEMS.map(i=>[i.id,i])),familyRepresentatives={},bagRepresentatives={};
 const choose=(predicate)=>available.find(predicate)||ITEMS.find(predicate);
 for(const [key] of BAG_GROUPS.filter(([key])=>key!=='all')){
@@ -127,7 +129,7 @@ for(const [key] of BAG_GROUPS.filter(([key])=>key!=='all')){
  bagRepresentatives[key]=i.id;priority.push(i.id);
 }
 for(const key of Object.keys(ITEM_VISUAL_FAMILIES)){
- const i=choose(i=>itemVisualFamily(i)===key);if(!i)throw Error('Missing real visual family '+key);
+ const i=key==='potion'?(available.find(i=>itemVisualFamily(i)==='potion')||ITEMS.find(i=>i.name==='Tụ Khí Đan'&&itemVisualFamily(i)==='potion')||choose(i=>itemVisualFamily(i)===key)):choose(i=>itemVisualFamily(i)===key);if(!i)throw Error('Missing real visual family '+key);
  familyRepresentatives[key]={id:i.id,name:i.name,hold:!!d08Item(i.mobileSourceId)?.hold};priority.push(i.id);
 }
 for(const i of gemPool.slice(0,6))priority.push(i.id);
