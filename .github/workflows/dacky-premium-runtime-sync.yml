@@ -24,7 +24,7 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
-          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
+          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/d05-governance.js' ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
           # E03 owner-approved equipment-set/gem-only exception; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "7ce4d1e10821be86075c288fb91e6456e5c10dda"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "b1cd2b927cdc4ac62fc85d7611afabc967e631e9"
@@ -32,6 +32,8 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/src/combat/gem-d04.js)" = "cf7df352021e4c98a302314d7a4bf127832dc45a"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-artifacts.js)" = "082763933f95c4d103d714d4def06ca18a0fa8a0"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-command-ui.js)" = "d2ebc96d515f7755b7a6f4969baa3aecc6027440"
+          # E04 owner-selected remaining equipment effects: exact governance consumer only.
+          test "$(git rev-parse HEAD:DackyMobile/src/d05-governance.js)" = "c1eea388fd3f47c860b074799b937bfd382080cf"
           # Keep Yang Jian's two approved images and manifest entries exactly frozen.
           # Only the two new Jiang Ziya files and her manifest rows are authorized.
           git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp

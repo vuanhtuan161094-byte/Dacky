@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SET_MILESTONES,sourceSetEffects,setThresholdLabels,sourceEquipmentSets} from '../src/e02-equipment-plan.js';
 import {ITEMS} from '../src/catalog.js';
+import {governorBonus} from '../src/d05-governance.js';
+import {createNewGame} from '../src/engine.js';
 import {g01CategoryWeights} from '../src/g01-pve-reward.js';
 const row=(sourceName,count)=>({sourceName,count});
 test('43 source sets, 129 exact thresholds; candidate roles are distinct',()=>{
@@ -35,4 +37,18 @@ test('real gear set requires level, live durability, correct slot and unique ite
  assert.equal(sourceSetEffects(sourceEquipmentSets({...hero,level:1})).physical,0);
  assert.equal(sourceSetEffects(sourceEquipmentSets({...hero,combatDurability:{[ids[0]]:0}})).physical,0);
  assert.equal(sourceSetEffects(sourceEquipmentSets({...hero,equipment:{helmet:ids[0],armor:ids[0]}})).physical,0);
+});
+
+test('E04 exact set governance contributes only through the existing city governor formula',()=>{
+ const s=createNewGame('E04 governance',1000),h=s.heroes[0];
+ h.level=120;h.assigned=false;h.sourceSquad={};h.equipment={};h.combatDurability={};
+ // Phuc Hy 2 pieces grant +30 each physical, strategy and internal governance.
+ for(const [slot,id] of [['helmet','7232'],['armor','7233']])h.equipment[slot]=ITEMS.find(i=>String(i.mobileSourceId)===id&&i.mobileEquipmentSlot).id;
+ s.d08Runtime.governors={capital:h.id};
+ assert.equal(sourceSetEffects(sourceEquipmentSets(h)).internalGovernance,30);
+ assert.equal(governorBonus(s,'capital'),.01);
+ assert.equal(governorBonus(s,'other-city'),0);
+ h.assigned=true;assert.equal(governorBonus(s,'capital'),0);
+ h.assigned=false;h.combatDurability[h.equipment.helmet]=0;assert.equal(governorBonus(s,'capital'),0);
+ assert.equal(sourceSetEffects([{sourceName:'Bộ Trang Bị Nữ Oa',count:6}]).internalGovernance,150);
 });

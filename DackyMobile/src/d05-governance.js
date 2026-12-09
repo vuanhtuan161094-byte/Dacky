@@ -1,4 +1,6 @@
 // Exact economic options from D05_03_CITY_ECONOMY_RULES_FINAL.
+import {sourceEquipmentSets,sourceSetEffects} from './e02-equipment-plan.js';
+import {g03Busy,g03Station} from './g03-ledger.js';
 export const NATIONAL_POLICIES=Object.freeze({
  'trong-nong':{name:'Trọng nông',food:10,trainingSpeed:-5},
  'trong-thuong':{name:'Trọng thương',tradeVolume:15,convoyCost:5},
@@ -45,9 +47,12 @@ export function governorEligible(s,h){
 }
 export function governorBonus(s,cityId){
  const h=s.heroes.find(h=>h.id===s.d08Runtime?.governors?.[cityId]);
- // No D01 internal-government stat is verified in the current five-base-stat profile.
- // Never substitute attack/strategy or invent a numerical rating.
- return h&&!h.assigned&&!s.queues.march?.commanderIds?.includes(h.id)?0:0;
+ // The source hero's base internal-governance stat is unknown and contributes
+ // zero. Only exact known set points contribute. D05: floor(points/20)%,
+ // cap 15%, local city's tax and population growth only. Never use strategy.
+ if(!h||h.assigned||Object.values(h.sourceSquad||{}).some(n=>n>0)||g03Busy(s,h.id)||g03Station(s,h.id)!==cityId)return 0;
+ const points=sourceSetEffects(sourceEquipmentSets(h)).internalGovernance;
+ return Math.min(15,Math.floor(Math.max(0,points)/20))/100;
 }
 export function assignGovernor(s,cityId,heroId){
  const c=s.cities.find(c=>c.id===cityId&&(c.isCapital||s.world.captures.includes(c.nodeId)));
