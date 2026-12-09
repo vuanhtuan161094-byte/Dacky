@@ -2451,7 +2451,23 @@ function doActionCore(state, action, now, prepared=false) {
         const troopId = action.troopId || Object.keys(s.army).find(id => s.army[id] > 0);
         if (troopId && s.army[troopId]) troops[troopId]=Math.min(requested,s.army[troopId]);
       }
-      if(!plan&&action.replenish===true){const desired={};for(const h of s.heroes.filter(h=>h.assigned&&s.gameplay.r4.replenish[h.id]))for(const [id,n] of Object.entries(s.gameplay.r4.lastSquads?.[h.id]||{}))desired[id]=(desired[id]||0)+n;for(const [id,n] of Object.entries(desired)){const room=s.settings.combatV13?Math.max(0,Math.floor((marchTroopCapacity(s)-Object.entries(troops).reduce((n,[id,count])=>n+count*populationCost(TROOPS.find(t=>t.id===id)).value,0))/populationCost(TROOPS.find(t=>t.id===id)).value)):marchTroopCapacity(s)-Object.values(troops).reduce((a,b)=>a+b,0);const extra=Math.min(Math.max(0,n-(troops[id]||0)),Math.max(0,(s.army[id]||0)-(troops[id]||0)),Math.max(0,room));if(extra>0)troops[id]=(troops[id]||0)+extra;}}
+      if(!plan&&action.replenish===true){
+        const desired={};for(const h of s.heroes.filter(h=>h.assigned&&s.gameplay.r4.replenish[h.id]))for(const [id,n] of Object.entries(s.gameplay.r4.lastSquads?.[h.id]||{}))desired[id]=(desired[id]||0)+n;
+        const caps=s.settings.combatV13?marchCommandCaps(s,marchCommandHeroes(s)):null;
+        for(const [id,n] of Object.entries(desired)){
+          if(!TROOPS.some(t=>t.id===id))continue;
+          const pop=populationCost(TROOPS.find(t=>t.id===id)).value;
+          const room=caps?Math.max(0,Math.floor((caps.reduce((a,b)=>a+b,0)-Object.entries(troops).reduce((sum,[unit,count])=>sum+count*populationCost(TROOPS.find(t=>t.id===unit)).value,0))/pop)):marchTroopCapacity(s)-Object.values(troops).reduce((a,b)=>a+b,0);
+          let extra=Math.min(Math.max(0,n-(troops[id]||0)),Math.max(0,(s.army[id]||0)-(troops[id]||0)),Math.max(0,room));
+          if(caps&&extra>0){
+            // Only top up if the explicitly selected formation stays legal. Never add a
+            // second troop family to a commander, replace explicit troops, or bypass D02.
+            let lo=0,hi=extra;while(lo<hi){const mid=Math.ceil((lo+hi)/2);try{allocateCommandSquads({...troops,[id]:(troops[id]||0)+mid},caps,TROOPS);lo=mid;}catch{hi=mid-1;}}
+            extra=lo;
+          }
+          if(extra>0)troops[id]=(troops[id]||0)+extra;
+        }
+      }
 
       const count=Object.values(troops).reduce((sum,n)=>sum+n,0);
       if(!count)throw new Error('Chưa có binh sĩ sẵn sàng hành quân.');

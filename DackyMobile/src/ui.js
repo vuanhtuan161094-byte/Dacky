@@ -1105,7 +1105,7 @@ function pveMarchPanel(state, uiState) {
   const army = TROOPS.filter(row => state.army[row.id] > 0);
   const troopOptions = army.map(row => `<option value="${row.id}">${esc(row.name)} · ${fmt(state.army[row.id])}</option>`).join('');
   const supportRows=army.map(row=>`<label class="march-support-row"><span>${esc(row.name)} · có ${fmt(state.army[row.id])}</span><input class="input" type="number" min="0" max="${state.army[row.id]}" value="0" data-pve-support="${esc(row.id)}" aria-label="Số ${esc(row.name)} hỗ trợ"></label>`).join('');
-  const limit = marchTroopCapacity(state);
+  const limit = Math.min(state.army[army[0]?.id]||0,marchTroopCapacity(state,army[0]?.id));
   const chapter = unlockedChapter(state);
   const deployed=state.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(state)).map(h=>h.id);
   const cards = nodes => nodes.map(node => {
@@ -1119,9 +1119,9 @@ function pveMarchPanel(state, uiState) {
   return panel('Chinh phạt', `<div class="field-row"><label for="elfland-source-select">Tiên Sơn</label>
     <select id="elfland-source-select" class="input" data-change="elflandSource">${locationsHtml}</select></div>
     <div class="field-row"><label for="pve-unit">Binh chủng</label><select class="input" id="pve-unit">${troopOptions}</select>
-      <label for="pve-count">Quân số</label><input class="input" id="pve-count" type="number" min="1" max="${limit}"
+      <label for="pve-count">Quân số · tối đa ${fmt(limit)}</label><input class="input" id="pve-count" type="number" min="1" max="${limit}"
         value="${Math.min(limit, state.army[army[0]?.id] || 1)}"><label for="combat-mode">Điều khiển trận</label><select class="input" id="combat-mode"><option value="squad-auto" ${!['auto','manual','squad'].includes(uiState.combatMode)?'selected':''}>Tiểu đội tự động</option><option value="squad" ${uiState.combatMode==='squad'?'selected':''}>Tiểu đội từng hiệp</option><option value="auto" ${uiState.combatMode==='auto'?'selected':''}>Đội chung (legacy)</option><option value="manual" ${uiState.combatMode==='manual'?'selected':''}>Từng hiệp (legacy)</option></select></div>
-    ${supportRows?`<details class="march-support"><summary>Ghép thêm binh chủng · ${supportRows.split('march-support-row').length-1}</summary><div class="march-support-list">${supportRows}</div><small class="muted">Đạo quân hỗn hợp sử dụng tương khắc của từng binh chủng.</small></details>`:''}
+    ${supportRows?`<details class="march-support"><summary>Ghép thêm binh chủng · ${supportRows.split('march-support-row').length-1}</summary><div class="march-support-list">${supportRows}</div><small class="muted">Mỗi thần tiên chỉ dẫn một loại binh; tổng điểm chỉ huy và trọng lượng từng binh chủng phải hợp lệ.</small></details>`:''}
     <div class="inventory-grid">${cards(getMountainBattles(selected.ElflandID))}</div>
     ${nativePreview?(()=>{const rows=getEndgameBattles(),groups=[['strongpoint','Cứ điểm',rows.filter(n=>n.id.startsWith('strongpoint:'))],['advanced','Đại trận',rows.filter(n=>n.id.startsWith('advanced:'))],['other','Bất Chu Sơn và các Boss khác',rows.filter(n=>!n.id.startsWith('strongpoint:')&&!n.id.startsWith('advanced:'))]];return groups.filter(([, ,r])=>r.length).map(([key,label,r])=>'<details class="native-endgame-group" data-endgame-group="'+key+'"><summary>'+esc(label)+' · '+r.length+'</summary><div class="inventory-grid">'+cards(r)+'</div></details>').join('')})():`<details><summary>Thành trì NPC và các khu Boss</summary><div class="inventory-grid">${cards(getEndgameBattles())}</div></details>`}`);
 }

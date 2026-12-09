@@ -5,7 +5,7 @@ import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} fro
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
-import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide } from './engine.js';
+import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity } from './engine.js';
 import { BUILDINGS, QUESTS, HEROES, WORLD_NODES } from './catalog.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
@@ -678,7 +678,11 @@ function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b1
 document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]'))refreshTradeQuote(game);});
 document.body.addEventListener('change', async event => {
   const target=event.target;
-  if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){refreshEquipQuote(game);}
+  if(game&&['pve-unit','march-unit'].includes(target.id)){
+    const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
+    if(input){input.max=String(max);input.value=String(Math.min(max,Math.max(1,Number(input.value)||1)));const label=document.querySelector('label[for="'+id+'"]');if(label)label.textContent=(id==='pve-count'?'Quân số':'Số quân điều động')+' · tối đa '+max.toLocaleString('vi-VN');}
+  }
+  else if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){refreshEquipQuote(game);}
   else if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
   else if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}
   else if (target.id==='combat-mode') {
