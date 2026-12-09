@@ -12,6 +12,7 @@ const positions = new Map();
 const panelsByView = new Map();
 let researchChoice;
 let tooltip;
+let clearDetachedTooltip=()=>{};
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -47,20 +48,33 @@ export function initNativePreview() {
     }
     owner = null;
     tooltip.hidden = true;
+    tooltip.classList.remove('gear-tooltip');
+    delete tooltip.dataset.itemTier;
+    if(tooltip.parentNode!==document.body)document.body.append(tooltip);
   };
+  clearDetachedTooltip=()=>{if(owner&&!owner.isConnected)close()};
   const open = event => {
-    const target = event.target.closest('[data-native-tip]');
+    const target = event.target.closest('[data-gear-tip]')||event.target.closest('[data-item-tip]')||event.target.closest('[data-native-tip]');
     if (!target || target === owner) return;
     if (target.matches('[aria-current="page"]') && event.type==='pointerover') return;
     close();
     owner = target;
-    tooltip.textContent = target.dataset.nativeTip;
+    const itemText=target.dataset.gearTip||target.dataset.itemTip;
+    if(itemText){
+      tooltip.classList.add('gear-tooltip');tooltip.dataset.itemTier=target.dataset.itemTier||'1';
+      const [name,...rows]=itemText.split('\n');
+      tooltip.replaceChildren(node('strong','gear-tip-name',name),...rows.map(row=>node('div','gear-tip-row',row)));
+    }else tooltip.textContent = target.dataset.nativeTip;
+    const dialog=target.closest('dialog[open]');if(dialog)dialog.append(tooltip);
     tooltip.hidden = false;
-    const bounds = target.getBoundingClientRect();
-    const left = Math.max(10, Math.min(bounds.left, innerWidth - tooltip.offsetWidth - 10));
-    const above = bounds.bottom + tooltip.offsetHeight + 8 > innerHeight;
-    tooltip.style.left = left + 'px';
-    tooltip.style.top = (above ? bounds.top - tooltip.offsetHeight - 7 : bounds.bottom + 7) + 'px';
+    const bounds = target.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight;
+    const clamp=(v,limit)=>Math.max(10,Math.min(v,limit-10));
+    const side=itemText&&bounds.right+w+9<=innerWidth;
+    const other=itemText&&bounds.left-w-9>=0;
+    const left=side?bounds.right+8:other?bounds.left-w-8:bounds.left;
+    const top=side||other?bounds.top:bounds.bottom+h+8>innerHeight?bounds.top-h-7:bounds.bottom+7;
+    tooltip.style.left=clamp(left,innerWidth-w)+'px';
+    tooltip.style.top=clamp(top,innerHeight-h)+'px';
     target.dataset.nativeDescription = target.getAttribute('aria-describedby') || '';
     const descriptions = [target.dataset.nativeDescription, tooltip.id].filter(Boolean).join(' ');
     target.setAttribute('aria-describedby', descriptions);
@@ -79,7 +93,7 @@ export function initNativePreview() {
 
 function transferTooltip(element) {
   if (!element?.title) return;
-  element.dataset.nativeTip = element.title;
+  if(!element.dataset.gearTip&&!element.dataset.itemTip)element.dataset.nativeTip = element.title;
   if (element.matches('button') && !element.textContent.trim() && !element.hasAttribute('aria-label')) {
     element.setAttribute('aria-label',element.title);
   }
@@ -533,6 +547,7 @@ function organizeNativeLibrary(scene){
 }
 export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!nativePreview) return;
+  clearDetachedTooltip();
   const scene = document.querySelector('#scene');
   scene.dataset.nativeView = liveBattle ? 'battle' : view;
   if (!liveBattle) installDeck(scene,view);
@@ -551,7 +566,7 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
       || button.classList.contains('chosen');
     if (!button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed',String(selected));
   }
-  scene.querySelectorAll('.r3-bag-tile,.hero-equipment-slot,.b9-troop').forEach(transferTooltip);
+  scene.querySelectorAll('.r3-bag-tile,.hero-equipment-slot,.b9-troop,[data-item-tip],[data-gear-tip]').forEach(transferTooltip);
 }
 
 export function addEquipmentComparison(container, readSelection) {

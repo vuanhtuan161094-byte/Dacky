@@ -136,7 +136,7 @@ async function persist(force=false) {
 function setView(view, updateHash=true, intent=null) {
   if (!validViews.has(view)) return;
   if(view==='heroes'&&(view!==activeView||intent==='recruit')){uiState.heroSupportOpen=intent==='recruit';if(intent==='recruit')uiState.heroPage=0;}
-  const changed=activeView!==view;activeView = view;
+  const changed=activeView!==view;if(changed)uiState.bagDetailOpen=false;activeView = view;
   if(changed){const scene=document.querySelector('#scene');if(scene)scene.scrollTop=0;window.scrollTo(0,0);}
   if(view!=='world')uiState.mapManagement=null;
   document.body.classList.remove('startup-mode');
@@ -196,6 +196,7 @@ async function perform(action, data={}) {
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     if(action==='battleCommand')unlockCombatAudio();
+    if(['equip','sellItem','useItem'].includes(action))uiState.bagDetailOpen=false;
     renderCurrent();
     if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
@@ -276,20 +277,21 @@ document.body.addEventListener('click', async event => {
   const armyUnit=event.target.closest('[data-army-unit]');if(armyUnit){uiState.armySelected=armyUnit.dataset.armyUnit;playChime();renderCurrent();document.querySelector('[data-army-unit="'+CSS.escape(uiState.armySelected)+'"]')?.focus({preventScroll:true});return;}
   const armyPage=event.target.closest('[data-army-page]');if(armyPage){uiState.armyPage=Math.max(0,Number(armyPage.dataset.armyPage)||0);if(armyPage.dataset.armyFirstUnit)uiState.armySelected=armyPage.dataset.armyFirstUnit;playChime();renderCurrent();return;}
   const worldPaneChoice=event.target.closest('[data-world-pane-choice]');if(worldPaneChoice){uiState.worldPane=worldPaneChoice.dataset.worldPaneChoice;renderCurrent();return;}
-  const bagTabChoice=event.target.closest('[data-bag-tab]');if(bagTabChoice){uiState.bagTab=bagTabChoice.dataset.bagTab;renderCurrent();return;}
+  const bagTabChoice=event.target.closest('[data-bag-tab]');if(bagTabChoice){uiState.bagDetailOpen=false;uiState.bagTab=bagTabChoice.dataset.bagTab;renderCurrent();return;}
   const troopFocus=event.target.closest('[data-p02-troop-focus]');
   if(troopFocus){const input=document.querySelector('[data-source-troop="'+CSS.escape(troopFocus.dataset.p02TroopFocus)+'"]');input?.focus({preventScroll:true});input?.select();return;}
   const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
   if(heroGearSlotChoice){
     const slot=heroGearSlotChoice.dataset.heroGearSlot;
-    uiState.bagTab='bag';uiState.bagSlot=slot;uiState.bagFilter=slot==='artifact'?'artifact':'gear';uiState.bagPage=0;uiState.bagSelected=null;if(nativePreview)uiState.nativeBagQuery='';
+    uiState.bagDetailOpen=false;uiState.bagTab='bag';uiState.bagSlot=slot;uiState.bagFilter=slot==='artifact'?'artifact':'gear';uiState.bagPage=0;uiState.bagSelected=null;if(nativePreview)uiState.nativeBagQuery='';
     uiState.equipHeroId=heroGearSlotChoice.dataset.hero||uiState.selectedHeroId||game?.heroes?.[0]?.id;
     uiState.equipArtifactSlot=heroGearSlotChoice.dataset.artifactSlot||null;
     setView('inventory');return;
   }
-  const clearBagSlot=event.target.closest('[data-clear-bag-slot]');if(clearBagSlot){uiState.bagSlot=null;uiState.bagFilter='all';uiState.bagPage=0;uiState.bagSelected=null;uiState.equipArtifactSlot=null;renderCurrent();return;}
-  const bagFilterChoice=event.target.closest('[data-bag-filter]');if(bagFilterChoice){uiState.bagFilter=bagFilterChoice.dataset.bagFilter;uiState.bagSlot=null;uiState.equipArtifactSlot=null;uiState.bagPage=0;uiState.bagSelected=null;renderCurrent();return;}
-  const bagItemChoice=event.target.closest('[data-bag-item]');if(bagItemChoice){uiState.bagSelected=bagItemChoice.dataset.bagItem;renderCurrent();return;}
+  const clearBagSlot=event.target.closest('[data-clear-bag-slot]');if(clearBagSlot){uiState.bagDetailOpen=false;uiState.bagSlot=null;uiState.bagFilter='all';uiState.bagPage=0;uiState.bagSelected=null;uiState.equipArtifactSlot=null;renderCurrent();return;}
+  const bagFilterChoice=event.target.closest('[data-bag-filter]');if(bagFilterChoice){uiState.bagDetailOpen=false;uiState.bagFilter=bagFilterChoice.dataset.bagFilter;uiState.bagSlot=null;uiState.equipArtifactSlot=null;uiState.bagPage=0;uiState.bagSelected=null;renderCurrent();return;}
+  if(event.target.closest('[data-bag-close]')){const id=uiState.bagSelected;uiState.bagDetailOpen=false;renderCurrent();document.querySelector('[data-bag-item="'+CSS.escape(id||'')+'"]')?.focus({preventScroll:true});return;}
+  const bagItemChoice=event.target.closest('[data-bag-item]');if(bagItemChoice){uiState.bagSelected=bagItemChoice.dataset.bagItem;uiState.bagDetailOpen=true;renderCurrent();return;}
   const eventTabChoice=event.target.closest('[data-event-tab]');
   if(eventTabChoice){uiState.eventTab=eventTabChoice.dataset.eventTab;renderCurrent();return;}
   const growthChoice=event.target.closest('[data-p02-growth-tab]');
@@ -317,7 +319,7 @@ document.body.addEventListener('click', async event => {
   switch(action) {
     case 'catalogPage': {
       const key=button.dataset.pageKey;
-      if(['heroRosterPage','heroGearPage','heroMatrixPage','heroSkillPage','heroTitlePage','heroTroopPage','heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
+      if(['heroRosterPage','heroGearPage','heroMatrixPage','heroSkillPage','heroTitlePage','heroTroopPage','heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){if(key==='bagPage')uiState.bagDetailOpen=false;uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
       return;
     }
     case 'selectNode': {const n=map02Nodes.find(n=>n.id===button.dataset.node);if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();return;}
@@ -643,7 +645,7 @@ document.body.addEventListener('submit', async event => {
       uiState.heroRosterPage=0;uiState.selectedHeroId=null;
       for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;
     }else if(form.dataset.form==='native-bag-search'){
-      uiState.nativeBagQuery=query;uiState.bagPage=0;uiState.bagSelected=null;uiState.forgePage=0;uiState.consumablePage=0;
+      uiState.bagDetailOpen=false;uiState.nativeBagQuery=query;uiState.bagPage=0;uiState.bagSelected=null;uiState.forgePage=0;uiState.consumablePage=0;
     }else if(form.dataset.form==='native-army-search'){
       uiState.nativeArmyQuery=query;uiState.nativeArmyAvailability=clear?'all':String(fields.get('availability')||'all');uiState.armyPage=0;uiState.armySelected=null;
     }else if(form.dataset.form==='native-land-search'){
@@ -682,7 +684,7 @@ document.body.addEventListener('change', async event => {
     const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
     if(input){input.max=String(max);input.value=String(Math.min(max,Math.max(1,Number(input.value)||1)));const label=document.querySelector('label[for="'+id+'"]');if(label)label.textContent=(id==='pve-count'?'Quân số':'Số quân điều động')+' · tối đa '+max.toLocaleString('vi-VN');}
   }
-  else if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){refreshEquipQuote(game);}
+  else if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){if(target.matches('[data-equip-select]'))uiState.equipHeroId=target.value;else uiState.equipArtifactSlot=target.value;refreshEquipQuote(game);}
   else if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
   else if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}
   else if (target.id==='combat-mode') {

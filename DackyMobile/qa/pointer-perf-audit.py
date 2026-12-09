@@ -407,6 +407,24 @@ try:
          back=visible(page,'[data-action="catalogPage"][data-page-key="'+key+'"][data-page="0"]')
          click(page,back,'bag/'+tab+'/previous')
     if click(page,visible(page,'[data-bag-tab="bag"]'),'bag/return'):
+     # P03-B: no permanent inspector; actual hover and click use the existing item.
+     tile=visible(page,'.r3-bag-tile[data-gear-tip]')
+     if tile:
+      if page.locator('.gear-action-dialog').count():issue('P03/dialog','Inspector visible before selection')
+      tile.hover(timeout=5000)
+      tip=page.locator('#native-tooltip.gear-tooltip')
+      if not tip.is_visible() or not tip.locator('.gear-tip-name').inner_text().strip():issue('P03/tooltip','Rich item hover missing')
+      else:snap(page,'p03-item-hover')
+      page.mouse.move(4,4)
+      if tip.is_visible():issue('P03/tooltip','Tooltip did not close on pointer leave')
+      if click(page,tile,'bag/item/dialog'):
+       dialog=page.locator('.gear-action-dialog[open]')
+       if not dialog.is_visible():issue('P03/dialog','Item operation dialog missing')
+       else:
+        snap(page,'p03-item-dialog')
+        page.keyboard.press('Escape')
+        if page.locator('.gear-action-dialog[open]').count():issue('P03/dialog','Escape did not close')
+        else:snap(page,'p03-full-width')
      filters=page.locator('[data-bag-filter]')
      hits=[point(filters.nth(i),False) for i in range(filters.count())]
      result['p03FilterHits']={'count':len(hits),'center':sum(bool(h['center']['ok']) for h in hits),'usable':sum(bool(h['usable']) for h in hits)}
