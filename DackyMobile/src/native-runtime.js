@@ -227,7 +227,9 @@ function installDeck(scene, view) {
     pane.role = 'tabpanel';
     pane.id = `native-${view}-panel-${index}`;
     pane.tabIndex = 0;
-    const button = node('button','native-deck-tab',label);
+    const marketLabels=view==='market'?{'Thị trường Triều Ca':'Đổi tài nguyên','Thương hội pháp bảo':'Pháp bảo','Hợp ngọc D04':'Hợp ngọc','Chiến công → trang bị':'Chiến lợi phẩm'}:{};
+    const button = node('button','native-deck-tab',marketLabels[label]||label);
+    if(view==='market'){button.setAttribute('aria-label',label);button.dataset.marketSearch=String(/Thương Thành|Đổi vật phẩm|Thương hội pháp bảo|Hợp ngọc/.test(label));}
     button.type = 'button';
     button.role = 'tab';
     button.id = `native-${view}-tab-${index}`;
@@ -470,9 +472,8 @@ export function organizeNativeCity(scene) {
 }
 
 function organizeNativeMarket(scene){
-  const search=scene.querySelector(':scope > .native-market-search');
-  const deck=scene.querySelector(':scope > .native-deck');
-  if(search&&deck){deck.classList.add('native-market-deck');deck.prepend(search);}
+  const search=scene.querySelector(':scope > .native-market-search'),deck=scene.querySelector(':scope > .native-deck');
+  if(search&&deck){deck.classList.add('native-market-deck');const nav=deck.querySelector('.native-deck-tabs');nav.after(search);const sync=()=>{search.hidden=nav.querySelector('[aria-selected="true"]')?.dataset.marketSearch!=='true';deck.classList.toggle('p08-with-search',!search.hidden);};nav.addEventListener('click',sync);nav.addEventListener('keydown',sync);sync();}
 }
 
 

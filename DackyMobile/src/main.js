@@ -271,6 +271,8 @@ document.body.addEventListener('click', async event => {
   if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;}
   const heroSupportSummary=event.target.closest('.hero-support-drawer > summary');
   if(heroSupportSummary){event.preventDefault();uiState.heroSupportOpen=false;renderCurrent();return;}
+  const tradeButton=event.target.closest('[data-trade-resource],[data-trade-amount],[data-trade-swap]');
+  if(game&&tradeButton){const form=tradeButton.closest('form[data-form="trade"]');if(!form)return;const from=form.elements.namedItem('from'),to=form.elements.namedItem('to'),amount=form.elements.namedItem('amount');if(tradeButton.hasAttribute('data-trade-swap')){[from.value,to.value]=[to.value,from.value];}else if(tradeButton.dataset.tradeResource){const field=tradeButton.dataset.tradeSide==='from'?from:to,other=field===from?to:from,old=field.value;field.value=tradeButton.dataset.tradeResource;if(other.value===field.value)other.value=old;}else{amount.value=tradeButton.dataset.tradeAmount==='max'?form.dataset.tradeMax:tradeButton.dataset.tradeAmount;}rememberTradeDraft(form);refreshTradeQuote(game);return;}
   const countButton=event.target.closest('[data-army-count]');if(countButton){const input=document.querySelector('#train-count'),id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,site=document.querySelector('#train-barracks')?.value;if(input&&id&&game){const q=quoteTrainingOrder(game,id,1,site||null),next=countButton.dataset.armyCount==='max'?(q?.maxCount||0):(Number(input.value)||0)+(countButton.dataset.armyCount==='plus'?1:-1);input.value=String(Math.max(0,Math.min(500,next)));refreshArmyQuote();playChime();}return;}
   const armyTab=event.target.closest('[data-army-tab]');if(armyTab){uiState.armyTab=armyTab.dataset.armyTab;uiState.armyPage=0;if(uiState.armyTab==='train'){uiState.armyFamily='all';uiState.armySelected=null;}playChime();renderCurrent();return;}
   const armyFamily=event.target.closest('[data-army-family]');if(armyFamily){uiState.armyFamily=armyFamily.dataset.armyFamily;uiState.armyPage=0;uiState.armySelected=armyFamily.dataset.armyFirstUnit||null;playChime();renderCurrent();document.querySelector('[data-army-unit][aria-pressed="true"]')?.focus({preventScroll:true});return;}
@@ -662,7 +664,7 @@ document.body.addEventListener('submit', async event => {
   } else if (form.dataset.form==='trade') {
     event.preventDefault();
     const data=Object.fromEntries(new FormData(form).entries());
-    await perform('trade',{...data,amount:Number(data.amount)});
+    rememberTradeDraft(form);await perform('trade',{...data,amount:Number(data.amount)});
   } else if(form.dataset.form==='satelliteBlueprint'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('craftSatelliteBlueprint',{...data,count:Number(data.count)});
   } else if(form.dataset.form==='satelliteResearch'){event.preventDefault();await perform('researchSatellite',Object.fromEntries(new FormData(form).entries()));
   } else if(form.dataset.form==='satelliteTrain'){event.preventDefault();const data=Object.fromEntries(new FormData(form).entries());await perform('trainSatellite',{...data,count:Number(data.count)});
@@ -677,7 +679,8 @@ document.body.addEventListener('submit', async event => {
 });
 
 function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armySelected=id;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTrainingOrder(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]'),max=document.querySelector('[data-army-count="max"]');if(btn)btn.disabled=!q?.ready||Number(count)<1||Number(count)>500;if(max)max.disabled=!q?.maxCount;}
-document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]'))refreshTradeQuote(game);});
+function rememberTradeDraft(form){uiState.tradeDraft=Object.fromEntries(new FormData(form).entries());}
+document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
 document.body.addEventListener('change', async event => {
   const target=event.target;
   if(game&&['pve-unit','march-unit'].includes(target.id)){
@@ -686,7 +689,7 @@ document.body.addEventListener('change', async event => {
   }
   else if(game&&target.matches('[data-gear-copy]')){uiState.bagCopyId=target.value;renderCurrent();document.querySelector('[data-gear-copy]')?.focus({preventScroll:true});}
   else if(game&&target.matches('[data-equip-select],[data-artifact-slot]')){if(target.matches('[data-equip-select]'))uiState.equipHeroId=target.value;else uiState.equipArtifactSlot=target.value;refreshEquipQuote(game);}
-  else if(game&&target.closest('form[data-form="trade"]')){refreshTradeQuote(game);}
+  else if(game&&target.closest('form[data-form="trade"]')){rememberTradeDraft(target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}
   else if(target.id==='train-barracks'||target.id==='train-count'){refreshArmyQuote();}
   else if (target.id==='combat-mode') {
     uiState.combatMode=['auto','manual','squad','squad-auto'].includes(target.value)?target.value:'squad-auto';
@@ -760,6 +763,7 @@ setInterval(()=>{
   if(queueChanged||refresh||treatmentChanged)persist(true).catch(()=>{});
   if (Date.now()-lastHud>9000) {
     renderShell(game,activeView);
+    if(activeView==='market')refreshTradeQuote(game);
     lastHud=Date.now();
   }
   if (game.settings.autosave && dirty && Date.now()-lastSave>25000) { lastSave=Date.now(); persist().catch(()=>{}); }

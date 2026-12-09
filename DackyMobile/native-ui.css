@@ -2226,3 +2226,60 @@ body.native-ui .g04-flow-table th img{width:20px;height:20px;vertical-align:midd
 body.native-ui .g04-flow-table .g04-surplus{color:#90dfad;font-weight:700}
 body.native-ui .g04-flow-table .g04-deficit{color:#ff9187;font-weight:700}
 body.native-ui .g04-economy .tiny{line-height:1.45;color:#d1c1a4;margin:8px 0 0}
+
+/* P08-D: readable NPC exchange, no banner and no unrelated search on this tab. */
+body.native-ui .native-market-deck{grid-template-rows:auto minmax(0,1fr)!important}
+body.native-ui .native-market-deck.p08-with-search{grid-template-rows:auto auto minmax(0,1fr)!important}
+body.native-ui .native-market-deck .native-market-search[hidden]{display:none!important}
+body.native-ui .native-market-deck .native-deck-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:7px}
+body.native-ui .native-market-deck .native-deck-tab{font-size:12px;flex:0 0 auto;padding:7px 14px}
+body.native-ui .native-market-deck .native-deck-page>.p08-trade-workspace>.panel-title{display:none}
+body.native-ui .native-market-deck .native-deck-page>.p08-trade-workspace{max-width:100%;border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important}
+body.native-ui .native-market-deck .native-deck-page>.p08-trade-workspace>.panel-body{padding:10px 16px!important;border:0!important;background:#142231!important;color:#ebe6d9}
+body.native-ui .p08-exchange-form{max-width:1010px;margin:0 auto;display:grid;gap:9px;color:#e9e3d7;min-width:0}
+body.native-ui .p08-exchange-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+body.native-ui .p08-exchange-header h3{margin:0;font-size:21px;color:#f0d9a5}
+body.native-ui .p08-exchange-header p{margin:3px 0;font-size:12px;color:#c4cbd0}
+body.native-ui .p08-exchange-header label{display:flex;align-items:center;gap:9px;font-size:12px;white-space:nowrap}
+body.native-ui .p08-exchange-header select{width:180px;margin:0;height:34px;font-size:13px}
+body.native-ui .p08-exchange-pair{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:10px;align-items:stretch}
+body.native-ui .p08-exchange-side{min-width:0;display:flex;flex-direction:column;gap:7px;border:1px solid #667889;border-radius:9px;background:linear-gradient(145deg,#23374a,#14202e);padding:11px 13px}
+body.native-ui .p08-receive-side{background:linear-gradient(145deg,#233a35,#152a29);border-color:#668d7e}
+body.native-ui .p08-exchange-side h4{margin:0 0 1px;display:flex;align-items:center;gap:8px;font-size:17px;color:#f5e6c7}
+body.native-ui .p08-exchange-side h4>span{border:1px solid #a99267;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font-size:12px;color:#e8cd96;background:#152431}
+body.native-ui .p08-resource-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+body.native-ui .p08-resource-choice{appearance:none;display:flex;align-items:center;justify-content:flex-start;gap:5px;border:1px solid #647282;border-radius:5px;background:#142330;color:#dbe1e3;padding:5px 7px;min-width:0;min-height:41px;cursor:pointer;font:600 12px/1.1 var(--native-copy);box-sizing:border-box;text-align:left}
+body.native-ui .p08-resource-choice img{width:28px;height:28px;object-fit:contain;flex:none}
+body.native-ui .p08-resource-choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.native-ui .p08-resource-choice[aria-pressed="true"]{background:#4a412b;border-color:#e4c179;box-shadow:inset 0 0 0 1px #d9b669;color:#fff1ce}
+body.native-ui .p08-receive-side .p08-resource-choice[aria-pressed="true"]{background:#285246;border-color:#a0dab5;box-shadow:inset 0 0 0 1px #a0dab5;color:#e5ffed}
+body.native-ui .p08-resource-choice:hover,body.native-ui .p08-resource-choice:focus-visible{border-color:#f3d29a}
+body.native-ui .p08-exchange-side select[hidden]{display:none!important}
+body.native-ui .p08-stock-line{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#b8c8ce;border-bottom:1px solid #778e9d40;padding:1px 0 5px}
+body.native-ui .p08-stock-line b{color:#f0dfb7;font-variant-numeric:tabular-nums}
+body.native-ui .p08-amount-label{font-size:12px;color:#d8c9a5;font-weight:600}
+body.native-ui .p08-amount-entry{display:flex;align-items:center;gap:10px;background:#0d1a26;border:1px solid #91805b;border-radius:6px;padding:3px 9px}
+body.native-ui .p08-amount-entry img{width:29px;height:29px;object-fit:contain}
+body.native-ui .p08-amount-entry input{min-width:0;width:100%;font-size:24px!important;height:39px!important;border:0!important;margin:0!important;background:transparent!important;color:#f5e8c8!important;font-variant-numeric:tabular-nums;padding:0!important}
+body.native-ui .p08-quick-amounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+body.native-ui .p08-quick-amounts button{margin:0!important;padding:4px!important;font-size:12px!important;min-height:29px}
+body.native-ui .p08-swap{align-self:center;justify-self:center;width:40px;height:40px;border-radius:50%;border:1px solid #c4a36c;background:#25384a;color:#f1d6a3;font-size:24px;cursor:pointer}
+body.native-ui .p08-receive-output{display:flex;align-items:center;justify-content:center;gap:14px;min-height:108px;flex:1;border:1px solid #78aa8c;border-radius:7px;background:radial-gradient(ellipse at 15% 50%,#457e6244,transparent 65%),#122a25}
+body.native-ui .p08-receive-output img{width:65px;height:65px;object-fit:contain;filter:drop-shadow(0 0 8px #95dcb550)}
+body.native-ui .p08-receive-output>div{display:grid;gap:1px}
+body.native-ui .p08-receive-output small{font-size:12px;color:#b5d4c2}
+body.native-ui .p08-receive-output strong{font-size:38px;line-height:1.1;color:#d2ffe3;font-variant-numeric:tabular-nums}
+body.native-ui .p08-receive-output b{color:#bce7c9;font-size:13px}
+body.native-ui .p08-exchange-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,auto);gap:12px;align-items:center;background:#182b39;border:1px solid #5b7586;border-radius:7px;padding:9px 12px}
+body.native-ui .p08-exchange-info{min-width:0;display:grid;gap:4px;font-size:12px}
+body.native-ui .p08-exchange-info>strong{color:#f7d3a2;font-size:13px}
+body.native-ui .p08-exchange-info[data-quote-state="ready"]>strong{color:#a8e7be}
+body.native-ui .p08-exchange-info[data-quote-state="blocked"]>strong{color:#ffc4ae}
+body.native-ui .p08-exchange-fee{display:flex;flex-wrap:wrap;gap:8px 18px;color:#c0cdd5}
+body.native-ui .p08-exchange-detail summary{color:#c4d7e6;cursor:pointer;font-size:11px}
+body.native-ui .p08-exchange-detail div{font-size:11px;margin-top:4px;line-height:1.45}
+body.native-ui .p08-exchange-submit{min-height:46px!important;padding:9px 14px!important;font-size:14px!important;line-height:1.2;white-space:normal!important;margin:0!important;color:#fff2d4!important;background:linear-gradient(#987340,#654522)!important;border:1px solid #d7b673!important}
+body.native-ui .p08-exchange-submit:disabled{opacity:.48}
+body.native-ui .p08-market-management .panel-body>details{margin:0 0 8px;padding:10px;background:#192e3c;border:1px solid #697b8a;border-radius:5px;color:#e5ddc8}
+body.native-ui .p08-market-management .panel-body>details>summary{cursor:pointer;font-weight:600}
+@media(max-width:760px){body.native-ui .p08-exchange-pair{grid-template-columns:1fr}body.native-ui .p08-exchange-header{flex-wrap:wrap}body.native-ui .p08-exchange-footer{grid-template-columns:1fr}body.native-ui .p08-swap{height:30px;width:40px;font-size:20px}}
