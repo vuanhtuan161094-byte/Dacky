@@ -64,8 +64,10 @@ export function g01CategoryWeights(kind,first,party=[]){
  const bonus=kind==='mountain'&&!first?Math.max(0,...party.map(h=>[.05,.10,.15,.30,.35].includes(h.dropBonus)?h.dropBonus:0)):0;
  if(!bonus)return [...base];
  const total=base.slice(0,3).reduce((a,b)=>a+b,0),scale=Math.min(1+bonus,100/total);
- const result=base.slice(0,3).map(w=>w*scale);
- return [...result,Math.max(0,100-result.reduce((n,w)=>n+w,0))];
+ const result=base.slice(0,3).map(w=>Math.round(w*scale*1e10)/1e10);
+ if(scale===100/total)result[2]=Math.round((100-result[0]-result[1])*1e10)/1e10;
+ const none=scale===100/total?0:Math.max(0,Math.round((100-result.reduce((n,w)=>n+w,0))*1e10)/1e10);
+ return [...result,none];
 }
 export function effectiveGateQuality(gate,tier){
  const maxQ=tier.reduce((v,n,i)=>n>0?i:v,0),weights=tier.map(()=>0);

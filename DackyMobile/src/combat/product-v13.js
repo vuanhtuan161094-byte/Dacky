@@ -23,7 +23,7 @@ import { canEquip } from './army-artifacts.js';
 import { distributeSquads, validateSquadAllocation,distributeWeightedSquads } from './squad-ownership.js';
 import { matrixStats,isHoanHi,dropBonusForHeroes,LOCAL_GROWTH,skillBattlePolicy } from '../live-source-p1.js';
 import { mobileEffectRate } from '../mobile-effect-rate.js';
-import {sourceEquipmentSets,sourceSetEffects} from '../e02-equipment-plan.js';
+import {sourceEquipmentSets,sourceSetEffects,spearCargoMultiplier} from '../e02-equipment-plan.js';
 // Three missing source costs use only the exact owner-locked D04 ID overrides.
 // Unlisted missing costs remain blocked; conversion remains the existing local policy.
 export const PRODUCT_POLICY=Object.freeze({maxRounds:50,damageScale:.24,siegeDamageModel:'hp-v1',commandGrowthModel:'strong-v2',professionModel:'restore-v1',equipmentSetModel:'source-v1',heroCommandScale:.0005,enableTacticsV8:true,enableTacticsV10:true,enableBalanceV12:true,artifactCastsPerRound:2,unknownManaCost:null,artifactManaOverrides:Object.freeze({'8825':200,'8827':150,'8838':150}),recoverFromInitialDeployment:true,stopCastsOnElimination:true,defenderWinsTimeout:true,nativeHp:true,exactD02:true,enableSimulatedConversion:true,unknownManaEvidence:'D04_OWNER_LOCK_LOCAL_COST',conversionEvidence:'SIMULATED'});
@@ -189,7 +189,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    if(q.territoryOrder==='raid'){
     const roster=battle.commanders?.[0]??[],squads=battle.sides[0].squads;
     const groups=squads?.length?squads.map(x=>({stacks:x.stacks,commander:roster.find(c=>c.instanceId===x.instanceId||c.instanceId===x.id)})):[{stacks:battle.sides[0].stacks,commander:roster[battle.activeCommanderIndices?.[0]??0]}];
-    let remaining=Math.max(0,Math.floor(groups.reduce((total,g)=>total+g.stacks.reduce((n,t)=>{const unit=rt.troops[t.id],carry=d08Troop(unit?.mobileSourceId)?.stats?.['Tải']??0;return n+t.count*carry*specialtyMultiplier(g.commander,unit);},0),0))-(q.carriedFood??0));
+    let remaining=Math.max(0,Math.floor(groups.reduce((total,g)=>total+g.stacks.reduce((n,t)=>{const unit=rt.troops[t.id],carry=d08Troop(unit?.mobileSourceId)?.stats?.['Tải']??0;return n+t.count*carry*specialtyMultiplier(g.commander,unit)*spearCargoMultiplier(g.commander?.equipmentSet,d08Troop(unit?.mobileSourceId)?.family);},0),0))-(q.carriedFood??0));
     const view=territoryView(s,node,now);
     for(const k of Object.keys(reward)){const available=k===view.resource?view.stock:0;reward[k]=Math.max(0,Math.min(reward[k],available,remaining));remaining-=reward[k];}
     loot=credit(s,reward);settleTerritory(s,q,node,true,now,loot);

@@ -28,7 +28,7 @@ jobs:
           # E03 owner-approved equipment-set/gem-only exception; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "7ce4d1e10821be86075c288fb91e6456e5c10dda"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "b1cd2b927cdc4ac62fc85d7611afabc967e631e9"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "412e59dce00173e5dd595241dcfce22225c2c091"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "a3566a803040dc6c4e1c95cf46b1c6fc1b79c79a"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/gem-d04.js)" = "cf7df352021e4c98a302314d7a4bf127832dc45a"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-artifacts.js)" = "082763933f95c4d103d714d4def06ca18a0fa8a0"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-command-ui.js)" = "d2ebc96d515f7755b7a6f4969baa3aecc6027440"
@@ -42,6 +42,7 @@ jobs:
           node qa/g00-new-player.mjs
           node qa/g01-local-loot.mjs
           node --test tests/e01-endgame-reward.test.js tests/e02-equipment-sets.test.js tests/e03-specialization.test.js
+          node qa/e04-endgame-playtest.mjs
           node --check src/g02-factions.js
           node qa/g02-factions.mjs
           node --check src/g03-ledger.js

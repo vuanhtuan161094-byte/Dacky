@@ -17,6 +17,7 @@ test('43 source sets, 129 exact thresholds; candidate roles are distinct',()=>{
  assert.equal(sourceSetEffects([row('Bộ Trang Bị Hoàng Đế',6)]).armyDefense,0);
  assert.equal(sourceSetEffects([row('Bộ Trang Bị Hoàng Đế',6)]).reflect75,.22);
  assert.ok(setThresholdLabels(row('Bộ Câu Mang',6)).some(x=>x.includes('HOLD')));
+ assert.equal(sourceSetEffects([row('Bộ Trang Bị Chu Tước',2)]).spearCargo,.25);
 });
 test('source and local Hoan Hi remain distinct, strongest bonus and bounded G01',()=>{
  assert.deepEqual([0,2,4,6].map(n=>sourceSetEffects([row('Bộ Hoan Hỉ',n)]).dropBonus),[0,.05,.15,.35]);

@@ -1,5 +1,6 @@
 import {TROOPS} from './catalog.js';
 import {d08Troop,d08Level} from './d08-runtime.js';
+import {sourceSetEffects,sourceEquipmentSets,spearCargoMultiplier} from './e02-equipment-plan.js';
 import {d06Route,routeClock} from './d06-world.js';
 import {territorySite,TERRITORY_HOME,territoryShrines} from './territory-r5.js';
 import {ownedCity,cityReserve,cityStock} from './d06-city-services.js';
@@ -12,7 +13,25 @@ const npcVersion=(s,id)=>s.world.g02?.cities?.[id]?.version??null;
 export const g03TargetChanged=(s,q)=>s.world.captures.includes(q.nodeId)||q.targetOwnerVersion!==undefined&&q.targetOwnerVersion!==armyOwnerVersion(s,q.nodeId)||q.targetNpcVersion!=null&&q.targetNpcVersion!==npcVersion(s,q.nodeId);
 export const armyTargetSite=(s,id)=>territorySite(id,s)||(id.startsWith('elfland:')?territoryShrines(s).find(x=>x.legacySourceId===Number(id.split(':')[1])):null);
 const living=q=>q.returnPayload?.remaining||q.troops;
-export const armyCarry=q=>Object.entries(living(q)||{}).reduce((n,[id,v])=>n+v*(unit(id)?.stats?.['Tải']||0),0);
+export function armyCarry(q){
+ const remaining=living(q)||{},base=Object.entries(remaining).reduce((n,[id,v])=>n+v*(unit(id)?.stats?.['Tải']||0),0);
+ if(!q.spearCargoByHero)return base;
+ // Return uses the actual surviving owned squads. A pre-battle recall can
+ // use dispatch allocation only if the full force is still present.
+ const original=q.squadAllocation?.map((stacks,i)=>({id:q.commanderIds?.[i],stacks}))||[];
+ const unchanged=!q.returnPayload||Object.entries(q.troops||{}).every(([id,n])=>remaining[id]===n);
+ const groups=q.returnPayload?.squads?.length?q.returnPayload.squads:unchanged?original:[];
+ const cap={...remaining},seen=new Set();let extra=0;
+ for(const group of groups){
+  const heroId=group.instanceId??group.id??group.squadId;
+  if(!heroId||seen.has(heroId))continue;seen.add(heroId);
+  for(const t of group.stacks||[]){
+   const row=unit(t.id),n=Math.min(Math.max(0,Number(t.count)||0),Math.max(0,cap[t.id]||0));cap[t.id]=(cap[t.id]||0)-n;
+   extra+=n*(row?.stats?.['Tải']||0)*(spearCargoMultiplier({spearCargo:q.spearCargoByHero[heroId]},row?.family)-1);
+  }
+ }
+ return base+extra;
+}
 const rate=(q,m)=>Object.entries(living(q)||{}).reduce((n,[id,v])=>n+v*(unit(id)?.stats?.['Lương']||0)*.25/24*m,0)+Object.entries(q.returnPayload?.wounded||{}).reduce((n,[id,v])=>n+v*(unit(id)?.stats?.['Lương']||0)*.25/24*m*.25,0);
 const moving=q=>['MOVING','RETURNING','REDEPLOYING'].includes(q.phase)||!q.arrivedAt&&!q.phase;
 const wait=q=>q.phase==='OCCUPYING'&&q.occupation?.status==='SELECT_GARRISON'||q.combatMode==='manual'&&q.arrivedAt&&!q.phase||q.phase==='STRANDED';
@@ -54,6 +73,11 @@ export function g03Scope(s,{origin='capital',party=null,order=null,buffs=null},f
 function setLeg(q,route,at,ms,epoch){q.route=route;q.routeEpoch=epoch;q.routeClock=route?routeClock(route,epoch):null;q.startAt=at;q.finishAt=at+Math.max(1000,ms);q.legDuration=Math.max(1000,ms);q.legRemaining=q.legDuration;q.legClock=at;q.foodClock=at;}
 export function g03Begin(s,q,origin,now,extra=0){
  const g=g03Ledger(s);Object.assign(q,{armyId:'army-'+(++g.serial),version:1,originCityId:origin,returnCityId:origin,originOwnerVersion:armyOwnerVersion(s,origin),targetOwnerVersion:armyOwnerVersion(s,q.nodeId),targetNpcVersion:npcVersion(s,q.nodeId),returnOwnerVersion:armyOwnerVersion(s,origin),phase:'MOVING',boundBattleBuffs:structuredClone(s.gameplay.nextBattleBuffs||[])});
+ // Only dispatched allocated squads can grant their source gear cargo bonus.
+ if(q.squadAllocation?.length){
+  const bonuses=Object.fromEntries((q.commanderIds||[]).map(id=>[id,sourceSetEffects(sourceEquipmentSets(s.heroes.find(h=>h.id===id)||{})).spearCargo]).filter(([,v])=>v>0));
+  if(Object.keys(bonuses).length)q.spearCargoByHero=bonuses;
+ }
  s.gameplay.nextBattleBuffs=[];const stock=cityStock(s,origin),duration=q.finishAt-q.startAt,food=Math.ceil(rate(q,1.5)*duration*2/H)+Math.max(0,Math.floor(Number(extra)||0));
  if(food>armyCarry(q)||food>stock.food)throw Error('Thiếu lương hành quân hoặc sức tải');
  stock.food-=food;Object.assign(q,{foodCarried:food,foodSpent:0,shortageHours:0,carriedFood:food});setLeg(q,q.route,now,duration,s.world.territoryEpoch);g.active[q.armyId]=q;g.selected=q.armyId;return g03View(s);
