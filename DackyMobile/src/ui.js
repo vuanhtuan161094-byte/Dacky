@@ -21,7 +21,8 @@ import {capitalPopulationCapacity,d05TradeQuote,satelliteProduction,satelliteCap
 import {d06ChunkBounds,d06Fixed} from './d06-world.js';
 import {xuShopQuotes,gemRecipeQuotes} from './engine.js';
 import {quoteEarnedHero,quoteHeroHunt} from './engine.js';
-import {D07_CYCLES,d07CycleQuote,towerEntry,towerRow,d08Item,questPeriodPolicy} from './d08-content-runtime.js';
+import {towerEntry,towerRow,d08Item} from './d08-content-runtime.js';
+import {D07_CYCLES,d07CycleQuote,questPeriodPolicy} from './d07-flex-runtime.js';
 import {D07_CHAPTERS,d07TaskQuote,d07ChapterOpen,d07LegacyHold} from './d07-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,potentialAvailable,talentCost,recruitmentOffers,recruitmentQuote} from './hero-rules-d01.js';
 import {heroCombatDetails,quoteArtifactEvolution} from './engine.js';
