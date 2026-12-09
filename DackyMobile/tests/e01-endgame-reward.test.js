@@ -21,7 +21,7 @@ test('E01 focus prefers actual stat and slot but falls back within passed legal 
  assert.deepEqual(focusedGearCandidates([],focus),[]);
 });
 test('Hoan Hi relative repeat mountain benefit is bounded, strongest participant only, no Boss change',()=>{
- for(const [bonus,expected] of [[0,75],[.10,82.5],[.15,86.25],[.30,97.5]]){
+ for(const [bonus,expected] of [[0,75],[.05,78.75],[.10,82.5],[.15,86.25],[.30,97.5],[.35,100]]){
   const weights=g01CategoryWeights('mountain',false,[{dropBonus:bonus},{dropBonus:0}]);
   assert.ok(Math.abs(weights.slice(0,3).reduce((a,b)=>a+b,0)-expected)<1e-8);
   assert.ok(Math.abs(weights.reduce((a,b)=>a+b,0)-100)<1e-8);

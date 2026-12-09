@@ -1,0 +1,2383 @@
+{
+  "baseline": "11071544291952a326b7e563fb33ff2f4d6da8e1",
+  "status": "STATIC_AUDIT_AND_TARGETED_RUNTIME_CANDIDATE_NOT_ACCEPTED",
+  "equipment": 534,
+  "sets": [
+    {
+      "name": "Bộ Phục Hy",
+      "quality": "Cam",
+      "levels": [
+        22,
+        28
+      ],
+      "members": [
+        "7232",
+        "7233",
+        "7234",
+        "7235",
+        "95234",
+        "95334"
+      ],
+      "gold": {
+        "min": 1389470,
+        "expected": 2064629,
+        "pity": 5006410
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực, Trí mưu, Nội chính +30",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 30,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Xuyên lợi thế tường thành +100%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Xuyên lợi thế tường thành +50%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Thần Nông",
+      "quality": "Cam",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7236",
+        "7237",
+        "7238",
+        "7239",
+        "95235",
+        "95335"
+      ],
+      "gold": {
+        "min": 1846220,
+        "expected": 2743309,
+        "pity": 6652060
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực, Trí mưu, Nội chính +50",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 50,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Xuyên lợi thế tường thành +100%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Xuyên lợi thế tường thành +50%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Nữ Oa",
+      "quality": "Cam",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7240",
+        "7241",
+        "7242",
+        "7243",
+        "95236",
+        "95336"
+      ],
+      "gold": {
+        "min": 3440270,
+        "expected": 5111908,
+        "pity": 12395460
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Tốc độ +50%",
+          "keys": [
+            "speedPct"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Vũ lực, Trí mưu, Nội chính +100",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 100,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Vũ lực, Trí mưu, Nội chính +50",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 50,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Nạp Phúc Tân Xuân",
+      "quality": "Cam",
+      "levels": [
+        62,
+        68
+      ],
+      "members": [
+        "7244",
+        "7245",
+        "7246",
+        "7247",
+        "95237",
+        "95337"
+      ],
+      "gold": {
+        "min": 2328670,
+        "expected": 3460178,
+        "pity": 8390310
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +70",
+          "keys": [
+            "strategy"
+          ],
+          "value": 70,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Vũ lực +70",
+          "keys": [
+            "physical"
+          ],
+          "value": 70,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Vũ lực +35",
+          "keys": [
+            "physical"
+          ],
+          "value": 35,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Hậu Nghệ",
+      "quality": "Cam",
+      "levels": [
+        72,
+        78
+      ],
+      "members": [
+        "7248",
+        "7249",
+        "7250",
+        "7251",
+        "95238",
+        "95338"
+      ],
+      "gold": {
+        "min": 2719810,
+        "expected": 4041369,
+        "pity": 9799580
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +30",
+          "keys": [
+            "strategy"
+          ],
+          "value": 30,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Vũ lực +150",
+          "keys": [
+            "physical"
+          ],
+          "value": 150,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Vũ lực +75",
+          "keys": [
+            "physical"
+          ],
+          "value": 75,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Ngọc Thanh",
+      "quality": "Cam",
+      "levels": [
+        22,
+        28
+      ],
+      "members": [
+        "8771",
+        "8772",
+        "8773",
+        "8774",
+        "95239",
+        "95339"
+      ],
+      "gold": {
+        "min": 3280990,
+        "expected": 4875226,
+        "pity": 11821520
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực, Trí mưu, Nội chính +200",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 200,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công kích quân +50%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công kích quân +25%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Thượng Thanh",
+      "quality": "Cam",
+      "levels": [
+        52,
+        58
+      ],
+      "members": [
+        "8775",
+        "8776",
+        "8777",
+        "8778",
+        "95240",
+        "95340"
+      ],
+      "gold": {
+        "min": 5169420,
+        "expected": 7681236,
+        "pity": 18625510
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực, Trí mưu, Nội chính +230",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 230,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công kích quân +50%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công kích quân +25%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Thái Thanh",
+      "quality": "Cam",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "8779",
+        "8780",
+        "8781",
+        "8782",
+        "95241",
+        "95341"
+      ],
+      "gold": {
+        "min": 4838140,
+        "expected": 7189007,
+        "pity": 17432020
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực, Trí mưu, Nội chính +160",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 160,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Phòng thủ quân +100%",
+          "keys": [
+            "armyDefense"
+          ],
+          "value": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Phòng thủ quân +50%",
+          "keys": [
+            "armyDefense"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Bàn Cổ",
+      "quality": "Cam",
+      "levels": [
+        100,
+        100
+      ],
+      "members": [
+        "8783",
+        "8784",
+        "8785",
+        "8786",
+        "95242",
+        "95342"
+      ],
+      "gold": {
+        "min": 7383000,
+        "expected": 10970434,
+        "pity": 26601250
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Phòng thủ quân +100%",
+          "keys": [
+            "armyDefense"
+          ],
+          "value": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công kích quân +100%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công kích quân +50%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Chiến Thần",
+      "quality": "Cam",
+      "levels": [
+        102,
+        108
+      ],
+      "members": [
+        "8961",
+        "8962",
+        "8963",
+        "8964",
+        "95245",
+        "95345"
+      ],
+      "gold": {
+        "min": 5052120,
+        "expected": 7506980,
+        "pity": 18203110
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Phòng thủ quân +50%",
+          "keys": [
+            "armyDefense"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công kích quân +50%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công kích quân +25%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Thiên Quân",
+      "quality": "Cam",
+      "levels": [
+        102,
+        108
+      ],
+      "members": [
+        "8965",
+        "8966",
+        "8967",
+        "8968",
+        "95246",
+        "95346"
+      ],
+      "gold": {
+        "min": 5081990,
+        "expected": 7551307,
+        "pity": 18310420
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Công kích quân +20%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.2,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Nội chính +100",
+          "keys": [],
+          "value": 100,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Nội chính +50",
+          "keys": [],
+          "value": 50,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Linh Tôn",
+      "quality": "Cam",
+      "levels": [
+        102,
+        108
+      ],
+      "members": [
+        "8969",
+        "8970",
+        "8971",
+        "8972",
+        "95247",
+        "95347"
+      ],
+      "gold": {
+        "min": 5236190,
+        "expected": 7780445,
+        "pity": 18866070
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Công kích quân +25%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Trí mưu +100",
+          "keys": [
+            "strategy"
+          ],
+          "value": 100,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Trí mưu +50",
+          "keys": [
+            "strategy"
+          ],
+          "value": 50,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Bá Vương",
+      "quality": "Cam",
+      "levels": [
+        1,
+        1
+      ],
+      "members": [
+        "9001",
+        "9002",
+        "9003",
+        "9004",
+        "95248",
+        "95348"
+      ],
+      "gold": {
+        "min": 4887890,
+        "expected": 7262930,
+        "pity": 17611270
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Phòng thủ quân +100%",
+          "keys": [
+            "armyDefense"
+          ],
+          "value": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công kích quân +100%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công kích quân +50%",
+          "keys": [
+            "armyAttack"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Hoan Hỉ",
+      "quality": "Cam",
+      "levels": [
+        5,
+        5
+      ],
+      "members": [
+        "95802",
+        "95803",
+        "95804",
+        "95805",
+        "95806",
+        "95807"
+      ],
+      "gold": {
+        "min": 1360720,
+        "expected": 2021905,
+        "pity": 4902810
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 78
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Tỷ lệ rơi đồ +5%",
+          "keys": [
+            "dropBonus"
+          ],
+          "value": 0.05,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ rơi đồ +10%",
+          "keys": [
+            "dropBonus"
+          ],
+          "value": 0.1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ rơi đồ +20%",
+          "keys": [
+            "dropBonus"
+          ],
+          "value": 0.2,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Đầu Rồng",
+      "quality": "Tím",
+      "levels": [
+        52,
+        58
+      ],
+      "members": [
+        "7156",
+        "7157",
+        "7158",
+        "7159",
+        "95215",
+        "95315"
+      ],
+      "gold": {
+        "min": 868240,
+        "expected": 1345223,
+        "pity": 3423540
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Xuyên lợi thế tường thành +25%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +25%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +12%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.12,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Tử Kim",
+      "quality": "Tím",
+      "levels": [
+        92,
+        98
+      ],
+      "members": [
+        "7200",
+        "7201",
+        "7202",
+        "7203",
+        "95226",
+        "95326"
+      ],
+      "gold": {
+        "min": 1357400,
+        "expected": 2103133,
+        "pity": 5352400
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Xuyên lợi thế tường thành +50%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.5,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Quân xe diệt thêm +20%",
+          "keys": [],
+          "value": 20,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Quân xe diệt thêm +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Huyền Minh",
+      "quality": "Tím",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7208",
+        "7209",
+        "7210",
+        "7211",
+        "95228",
+        "95328"
+      ],
+      "gold": {
+        "min": 792420,
+        "expected": 1227795,
+        "pity": 3124810
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực +40",
+          "keys": [
+            "physical"
+          ],
+          "value": 40,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +25%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +12%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.12,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Nhục Thu",
+      "quality": "Tím",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7216",
+        "7217",
+        "7218",
+        "7219",
+        "95230",
+        "95330"
+      ],
+      "gold": {
+        "min": 1365460,
+        "expected": 2115604,
+        "pity": 5384110
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Xuyên lợi thế tường thành +45%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.45,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Quân xe diệt thêm +20%",
+          "keys": [],
+          "value": 20,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Quân xe diệt thêm +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Nguyên Từ",
+      "quality": "Tím",
+      "levels": [
+        2,
+        8
+      ],
+      "members": [
+        "8878",
+        "8879",
+        "8880",
+        "8881",
+        "95243",
+        "95343"
+      ],
+      "gold": {
+        "min": 653440,
+        "expected": 1012410,
+        "pity": 2576520
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực, Trí mưu, Nội chính +10",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 10,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +30%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.3,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +15%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.15,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Tinh Tú",
+      "quality": "Tím",
+      "levels": [
+        12,
+        18
+      ],
+      "members": [
+        "8882",
+        "8883",
+        "8884",
+        "8885",
+        "95244",
+        "95344"
+      ],
+      "gold": {
+        "min": 814540,
+        "expected": 1262032,
+        "pity": 3211850
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực, Trí mưu, Nội chính +20",
+          "keys": [
+            "physical",
+            "strategy"
+          ],
+          "value": 20,
+          "status": "PARTIAL",
+          "note": "Nội chính chờ consumer"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +35%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.35,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +17%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.17,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Đầu Sư Tử",
+      "quality": "Lam",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7140",
+        "7141",
+        "7142",
+        "7143",
+        "95211",
+        "95311"
+      ],
+      "gold": {
+        "min": 508520,
+        "expected": 804685,
+        "pity": 2095160
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực +20",
+          "keys": [
+            "physical"
+          ],
+          "value": 20,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Xuyên lợi thế tường thành +25%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Xuyên lợi thế tường thành +12%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.12,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Thất Thái",
+      "quality": "Lam",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7144",
+        "7145",
+        "7146",
+        "7147",
+        "95212",
+        "95312"
+      ],
+      "gold": {
+        "min": 501800,
+        "expected": 794051,
+        "pity": 2067460
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Nội chính +20",
+          "keys": [],
+          "value": 20,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Xuyên lợi thế tường thành +25%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Xuyên lợi thế tường thành +12%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.12,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Linh Ngọc",
+      "quality": "Lam",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7148",
+        "7149",
+        "7150",
+        "7151",
+        "95213",
+        "95313"
+      ],
+      "gold": {
+        "min": 481880,
+        "expected": 762527,
+        "pity": 1985380
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +20",
+          "keys": [
+            "strategy"
+          ],
+          "value": 20,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Xuyên lợi thế tường thành +25%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Xuyên lợi thế tường thành +12%",
+          "keys": [
+            "wallPierce"
+          ],
+          "value": 0.12,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Hoàng Đế",
+      "quality": "Lam",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7188",
+        "7189",
+        "7190",
+        "7191",
+        "95223",
+        "95323"
+      ],
+      "gold": {
+        "min": 866230,
+        "expected": 1370771,
+        "pity": 3569160
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực +40",
+          "keys": [
+            "physical"
+          ],
+          "value": 40,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 75% quân của đao thuẫn +15%",
+          "keys": [],
+          "value": 15,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 75% quân của đao thuẫn +7%",
+          "keys": [],
+          "value": 7,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Phụng Vũ",
+      "quality": "Lam",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7192",
+        "7193",
+        "7194",
+        "7195",
+        "95224",
+        "95324"
+      ],
+      "gold": {
+        "min": 857080,
+        "expected": 1356303,
+        "pity": 3531520
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Nội chính +40",
+          "keys": [],
+          "value": 40,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 75% quân của đao thuẫn +15%",
+          "keys": [],
+          "value": 15,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 75% quân của đao thuẫn +7%",
+          "keys": [],
+          "value": 7,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Thanh Long",
+      "quality": "Lam",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7196",
+        "7197",
+        "7198",
+        "7199",
+        "95225",
+        "95325"
+      ],
+      "gold": {
+        "min": 813110,
+        "expected": 1286709,
+        "pity": 3350280
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +40",
+          "keys": [
+            "strategy"
+          ],
+          "value": 40,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 75% quân của đao thuẫn +15%",
+          "keys": [],
+          "value": 15,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 75% quân của đao thuẫn +7%",
+          "keys": [],
+          "value": 7,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Chúc Dung",
+      "quality": "Lam",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7204",
+        "7205",
+        "7206",
+        "7207",
+        "95227",
+        "95327"
+      ],
+      "gold": {
+        "min": 554920,
+        "expected": 878113,
+        "pity": 2286340
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +25",
+          "keys": [
+            "strategy"
+          ],
+          "value": 25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +25%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +12%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.12,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Câu Mang",
+      "quality": "Lam",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7212",
+        "7213",
+        "7214",
+        "7215",
+        "95229",
+        "95329"
+      ],
+      "gold": {
+        "min": 940890,
+        "expected": 1488897,
+        "pity": 3876660
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Tỷ lệ thạch hóa đao thuẫn +50%",
+          "keys": [],
+          "value": 50,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 75% quân của đao thuẫn +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 75% quân của đao thuẫn +12%",
+          "keys": [],
+          "value": 12,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Lục Ngô",
+      "quality": "Lam",
+      "levels": [
+        2,
+        8
+      ],
+      "members": [
+        "7220",
+        "7221",
+        "7222",
+        "7223",
+        "95231",
+        "95331"
+      ],
+      "gold": {
+        "min": 275270,
+        "expected": 435580,
+        "pity": 1134120
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực +25",
+          "keys": [
+            "physical"
+          ],
+          "value": 25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +20%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.2,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +10%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Ly Châu",
+      "quality": "Lam",
+      "levels": [
+        2,
+        8
+      ],
+      "members": [
+        "7224",
+        "7225",
+        "7226",
+        "7227",
+        "95232",
+        "95332"
+      ],
+      "gold": {
+        "min": 236160,
+        "expected": 373700,
+        "pity": 973020
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +25",
+          "keys": [
+            "strategy"
+          ],
+          "value": 25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +20%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.2,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +10%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.1,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Anh Chiêu",
+      "quality": "Lam",
+      "levels": [
+        2,
+        8
+      ],
+      "members": [
+        "7228",
+        "7229",
+        "7230",
+        "7231",
+        "95233",
+        "95333"
+      ],
+      "gold": {
+        "min": 271870,
+        "expected": 430200,
+        "pity": 1120100
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36,
+        "95603": 18
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Nội chính +25",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Nội chính thủ thành +20%",
+          "keys": [],
+          "value": 20,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Nội chính thủ thành +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Đầu Báo",
+      "quality": "Lục",
+      "levels": [
+        22,
+        28
+      ],
+      "members": [
+        "7112",
+        "7113",
+        "7114",
+        "7115",
+        "95204",
+        "95304"
+      ],
+      "gold": {
+        "min": 193650,
+        "expected": 312865,
+        "pity": 832350
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực +10",
+          "keys": [
+            "physical"
+          ],
+          "value": 10,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +10%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.1,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +5%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.05,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Vân Ty",
+      "quality": "Lục",
+      "levels": [
+        22,
+        28
+      ],
+      "members": [
+        "7116",
+        "7117",
+        "7118",
+        "7119",
+        "95205",
+        "95305"
+      ],
+      "gold": {
+        "min": 192730,
+        "expected": 311402,
+        "pity": 828500
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Nội chính +10",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Nội chính thủ thành +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Nội chính thủ thành +5%",
+          "keys": [],
+          "value": 5,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Bạch Ngọc",
+      "quality": "Lục",
+      "levels": [
+        22,
+        28
+      ],
+      "members": [
+        "7120",
+        "7121",
+        "7122",
+        "7123",
+        "95206",
+        "95306"
+      ],
+      "gold": {
+        "min": 177800,
+        "expected": 287286,
+        "pity": 764360
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +10",
+          "keys": [
+            "strategy"
+          ],
+          "value": 10,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 25% quân của đao thuẫn +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 25% quân của đao thuẫn +5%",
+          "keys": [],
+          "value": 5,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Đầu Hổ",
+      "quality": "Lục",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7128",
+        "7129",
+        "7130",
+        "7131",
+        "95208",
+        "95308"
+      ],
+      "gold": {
+        "min": 293190,
+        "expected": 473729,
+        "pity": 1260390
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực +15",
+          "keys": [
+            "physical"
+          ],
+          "value": 15,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Công cung khi vào sân +15%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.15,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Công cung khi vào sân +7%",
+          "keys": [
+            "archerOpening"
+          ],
+          "value": 0.07,
+          "status": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Ngũ Sắc",
+      "quality": "Lục",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7132",
+        "7133",
+        "7134",
+        "7135",
+        "95209",
+        "95309"
+      ],
+      "gold": {
+        "min": 290880,
+        "expected": 469999,
+        "pity": 1250480
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Nội chính +15",
+          "keys": [],
+          "value": 15,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Nội chính thủ thành +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Nội chính thủ thành +12%",
+          "keys": [],
+          "value": 12,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Bích Hà",
+      "quality": "Lục",
+      "levels": [
+        42,
+        48
+      ],
+      "members": [
+        "7136",
+        "7137",
+        "7138",
+        "7139",
+        "95210",
+        "95310"
+      ],
+      "gold": {
+        "min": 282260,
+        "expected": 456061,
+        "pity": 1213370
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +15",
+          "keys": [
+            "strategy"
+          ],
+          "value": 15,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 25% quân của đao thuẫn +20%",
+          "keys": [],
+          "value": 20,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 25% quân của đao thuẫn +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Xi Vưu",
+      "quality": "Lục",
+      "levels": [
+        62,
+        68
+      ],
+      "members": [
+        "7160",
+        "7161",
+        "7162",
+        "7163",
+        "95216",
+        "95316"
+      ],
+      "gold": {
+        "min": 395320,
+        "expected": 638757,
+        "pity": 1699480
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Vũ lực +25",
+          "keys": [
+            "physical"
+          ],
+          "value": 25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 50% quân của đao thuẫn +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 50% quân của đao thuẫn +5%",
+          "keys": [],
+          "value": 5,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Lông Hạc",
+      "quality": "Lục",
+      "levels": [
+        62,
+        68
+      ],
+      "members": [
+        "7164",
+        "7165",
+        "7166",
+        "7167",
+        "95217",
+        "95317"
+      ],
+      "gold": {
+        "min": 395320,
+        "expected": 638757,
+        "pity": 1699480
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Nội chính +25",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 50% quân của đao thuẫn +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 50% quân của đao thuẫn +5%",
+          "keys": [],
+          "value": 5,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Bạch Hổ",
+      "quality": "Lục",
+      "levels": [
+        62,
+        68
+      ],
+      "members": [
+        "7168",
+        "7169",
+        "7170",
+        "7171",
+        "95218",
+        "95318"
+      ],
+      "gold": {
+        "min": 378880,
+        "expected": 612194,
+        "pity": 1628820
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Trí mưu +25",
+          "keys": [
+            "strategy"
+          ],
+          "value": 25,
+          "status": "ACTIVE"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ phản 50% quân của đao thuẫn +10%",
+          "keys": [],
+          "value": 10,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ phản 50% quân của đao thuẫn +5%",
+          "keys": [],
+          "value": 5,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Viêm Đế",
+      "quality": "Lục",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7176",
+        "7177",
+        "7178",
+        "7179",
+        "95220",
+        "95320"
+      ],
+      "gold": {
+        "min": 494980,
+        "expected": 799801,
+        "pity": 2127980
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Uy lực binh chủng +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ thạch hóa đao thuẫn +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ thạch hóa đao thuẫn +12%",
+          "keys": [],
+          "value": 12,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Lông Ưng",
+      "quality": "Lục",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7180",
+        "7181",
+        "7182",
+        "7183",
+        "95221",
+        "95321"
+      ],
+      "gold": {
+        "min": 492610,
+        "expected": 795981,
+        "pity": 2117840
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Nội chính thủ thành +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ thạch hóa đao thuẫn +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ thạch hóa đao thuẫn +12%",
+          "keys": [],
+          "value": 12,
+          "status": "HOLD"
+        }
+      ]
+    },
+    {
+      "name": "Bộ Trang Bị Chu Tước",
+      "quality": "Lục",
+      "levels": [
+        82,
+        88
+      ],
+      "members": [
+        "7184",
+        "7185",
+        "7186",
+        "7187",
+        "95222",
+        "95322"
+      ],
+      "gold": {
+        "min": 477630,
+        "expected": 771768,
+        "pity": 2053390
+      },
+      "expectedMaterials": {
+        "4712": 24,
+        "4713": 523.83,
+        "95601": 18,
+        "95602": 36
+      },
+      "milestones": [
+        {
+          "pieces": 2,
+          "source": "2 món: Tải trọng trường kích +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 4,
+          "source": "4 món: Tỷ lệ thạch hóa đao thuẫn +25%",
+          "keys": [],
+          "value": 25,
+          "status": "HOLD"
+        },
+        {
+          "pieces": 6,
+          "source": "6 món: Tỷ lệ thạch hóa đao thuẫn +12%",
+          "keys": [],
+          "value": 12,
+          "status": "HOLD"
+        }
+      ]
+    }
+  ],
+  "milestones": 129,
+  "fullyMapped": 74,
+  "partial": 9,
+  "hold": 46,
+  "notes": [
+    "Gold and material calculations use per-ID D04 service quotes, truncated geometric attempts with locked pity; exclude item acquisition, gems, repairs, transfer, income and calendar time.",
+    "Separate source/local Hoan Hi counts; mixed source/offline pieces no longer falsely complete a source set. Old existing gear IDs and progress preserved.",
+    "Set coefficient groups derive from owner-approved D04-02 source mapping and R3 personal speed scope. Explicit source coefficients not claimed to reproduce original server formula.",
+    "Do not change strong-v2, restore-v1, existing G01 base odds or effective difficulty. No direct extra payout, no new quest or item.",
+    "41 original semantic-pending milestones, plus clear but unintegrated governance/cargo/etc remain labeled; exact counts reflect active scope not original mapping status."
+  ]
+}

@@ -6,7 +6,7 @@ import {d04Gear} from './d04-runtime.js';
 import {d08Item} from './d08-content-runtime.js';
 import {PVE_TROOPS} from './pve-campaign.js';
 import {equipmentSlot,mountEligibilityReason,equipmentSets} from './gameplay-p15.js';
-import {dropBonusForHeroes} from './live-source-p1.js';
+import {sourceSetEffects} from './combat/equipment-set-effects.js';
 const bySource=new Map(ITEMS.filter(i=>i.mobileSourceId!=null).map(i=>[String(i.mobileSourceId),i]));
 const byId=new Map(ITEMS.map(i=>[i.id,i]));
 const gearIds=new Set(P.gearIds),artifactIds=new Set(P.artifactIds),matIds=new Set(P.materialIds);
@@ -61,9 +61,10 @@ export function focusedGearCandidates(choices,focus){
 export function g01CategoryWeights(kind,first,party=[]){
  const base=P.category[kind+(first?'First':'Repeat')];
  if(!base)return null;
- const bonus=kind==='mountain'&&!first?Math.max(0,...party.map(h=>[.10,.15,.30].includes(h.dropBonus)?h.dropBonus:0)):0;
+ const bonus=kind==='mountain'&&!first?Math.max(0,...party.map(h=>[.05,.10,.15,.30,.35].includes(h.dropBonus)?h.dropBonus:0)):0;
  if(!bonus)return [...base];
- const result=base.slice(0,3).map(w=>w*(1+bonus));
+ const total=base.slice(0,3).reduce((a,b)=>a+b,0),scale=Math.min(1+bonus,100/total);
+ const result=base.slice(0,3).map(w=>w*scale);
  return [...result,Math.max(0,100-result.reduce((n,w)=>n+w,0))];
 }
 export function effectiveGateQuality(gate,tier){
@@ -103,7 +104,7 @@ export function g01RewardContext(s,node,commanderIds,allocation=null){
  const party=(commanderIds||[]).map((id,i)=>{
   const h=s.heroes.find(x=>x.id===id),def=HEROES.find(x=>x.id===id);
   if(!h||!def||h.combatVitality===0||allocation&&!(allocation[i]||[]).some(t=>Number(t.count)>0))return null;
-  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(kind==='mountain'?{dropBonus:dropBonusForHeroes([h],equipmentSets,'Tiên Sơn')}:{}),...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
+  return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(kind==='mountain'?{dropBonus:sourceSetEffects(equipmentSets(h)).dropBonus}:{}),...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
  }).filter(Boolean);
  return {version:P.version,nodeId:node.id,kind,difficulty,population,party};
 }
