@@ -107,7 +107,7 @@ await writeFile('qa/g03-evidence/siege-hp-balance.json',JSON.stringify({status:'
 console.log('G03_SIEGE_HP_BALANCE '+JSON.stringify(siegeResults));
 
 
-// Owner-selected soft-v1: same troop and seed, actual commander stats, legacy snapshot preserved.
+// Owner-selected strong-v2: same troop and seed, actual commander stats, legacy snapshot preserved.
 const growthSave=createNewGame('G03 command growth fixture',t),growthBase=growthSave.heroes[0];
 const growthTroop=TROOPS.find(x=>String(x.mobileSourceId)==='1001').id;
 const growthHero=(id,level,late=false)=>({...structuredClone(growthBase),id,level,highestLevel:level,ascensionCount:late?5:0,ascended:late,rebirths:late?5:0,deified:late,divineLevel:late?20:0,specialtyXp:late?7500:0,potential:late?{...growthBase.potential,physical:750,arcane:750}:growthBase.potential});
@@ -129,7 +129,51 @@ for(const level of [100,300])for(const id of ['hero-01','hero-02','hero-03','her
  for(let i=0;i<2;i++)assert.equal(next.settlement[i].remaining[growthTroop]+next.settlement[i].dead[growthTroop]+next.settlement[i].wounded[growthTroop],100000);
  growthRows.push({id,level,attack:c.commandAttack,defense:c.commandDefense,oldHp:hp(base),newHp:hp(next),oldLosses:base.losses,newLosses:next.losses});
 }
-assert.equal(new Set(growthRows.filter(r=>r.level===300).map(r=>r.newHp)).size,4);
+// Actual applied HP may saturate at living enemy HP; distinguish command coefficients, not artificial overkill.
+assert.equal(new Set(growthRows.filter(r=>r.level===300).map(r=>r.attack)).size,4);
 assert.equal(growthSave.version,4);
 await writeFile('qa/g03-evidence/command-growth.json',JSON.stringify({status:'PASS',head:process.env.GITHUB_SHA||'local',fixture:'Isolated prepared stats, not earned campaign',model:PRODUCT_POLICY.commandGrowthModel,rows:growthRows,legacy:'DETERMINISTIC',save:4},null,2));
 console.log('G03_COMMAND_GROWTH '+JSON.stringify(growthRows));
+
+
+// Same late hero, same troops, change only the entire earned potential budget allocation.
+// Prepared fixture, not earned account; no gear grant or NPC source change.
+const strongHero=growthHero('hero-01',300,true);
+strongHero.rootBonus=5;strongHero.talentRank=5;strongHero.potential={physical:0,arcane:0,strategy:0,vitality:0,spirit:0,attack:0,magic:0,defense:0};
+const strongBase=growthCombat.commander(strongHero,growthSave);
+const invested=growthCombat.commander({...strongHero,potential:{...strongHero.potential,physical:1550}},growthSave);
+const rawAttack=c=>(c.finalStats.attack+.3*c.finalStats.magic)*PRODUCT_POLICY.heroCommandScale;
+const rawDefense=c=>c.finalStats.defense*.0005;
+const curve=(r,k,s)=>r<=k?Math.max(0,r):k+s*(r-k);
+const oldCurve=(r,k)=>r<=k?Math.max(0,r):k+k*Math.log(r/k);
+for(const c of [strongBase,invested]){
+ assert.equal(c.commandAttack,curve(rawAttack(c),1,10));
+ assert.equal(c.commandDefense,curve(rawDefense(c),.3,4));
+}
+const multiplierGain=(1+invested.commandAttack)/(1+strongBase.commandAttack);
+assert.ok(multiplierGain>=3,'1550 physical must materially increase late army attack');
+const strongInput={battleId:'strong-v2-physical',seed:99,sides:[growthSide(strongBase,'growth-player'),growthEnemy]};
+const strongOneRound={...PRODUCT_POLICY,maxRounds:1};
+const investedInput={...strongInput,sides:[growthSide(invested,'growth-player'),growthEnemy]};
+const noPoints=growthCombat.runtime.army({...strongInput,policy:strongOneRound});
+const allPoints=growthCombat.runtime.army({...investedInput,policy:strongOneRound});
+const firstHp=r=>r.rounds[0].events.filter(e=>e.type==='hpDamage'&&e.side===0).reduce((n,e)=>n+e.amount,0);
+assert.ok(firstHp(allPoints)>firstHp(noPoints));
+for(const battle of [noPoints,allPoints])for(let i=0;i<2;i++)assert.equal(battle.settlement[i].remaining[growthTroop]+battle.settlement[i].dead[growthTroop]+battle.settlement[i].wounded[growthTroop],100000);
+// Frozen soft-v1 input already contains computed ratios: keep its values and opt-in resolver.
+const softCommander=c=>({...c,commandAttack:oldCurve(rawAttack(c),1),commandDefense:oldCurve(rawDefense(c),.3)});
+const softInput=JSON.parse(JSON.stringify({...investedInput,sides:[growthSide(softCommander(invested),'growth-player'),growthEnemy],policy:{...strongOneRound,commandGrowthModel:'soft-v1'}}));
+const softReplay=growthCombat.runtime.army(softInput);
+assert.deepEqual(growthCombat.runtime.army(JSON.parse(JSON.stringify(softInput))),softReplay);
+assert.deepEqual(growthCombat.runtime.army({...softInput,policy:{...softInput.policy,commandGrowthModel:'strong-v2'}}),softReplay);
+const attrRows=['physical','arcane','strategy','vitality','spirit'].map(key=>{
+ const c=growthCombat.commander({...strongHero,potential:{...strongHero.potential,[key]:1550}},growthSave);
+ return {attribute:key,attack:c.commandAttack,defense:c.commandDefense,stats:c.finalStats};
+});
+assert.ok(attrRows.find(x=>x.attribute==='arcane').stats.magic>strongBase.finalStats.magic);
+assert.ok(attrRows.find(x=>x.attribute==='strategy').defense>strongBase.commandDefense);
+assert.ok(attrRows.find(x=>x.attribute==='vitality').stats.maxHp>strongBase.finalStats.maxHp);
+assert.ok(attrRows.find(x=>x.attribute==='spirit').stats.maxMana>strongBase.finalStats.maxMana);
+const strongProof={status:'PASS',head:process.env.GITHUB_SHA||'local',model:PRODUCT_POLICY.commandGrowthModel,fixture:'prepared isolated actual runtime; not earned',sameHero:{before:strongBase.commandAttack,after:invested.commandAttack,multiplierGain,beforeHp:firstHp(noPoints),afterHp:firstHp(allPoints)},attributeRows:attrRows,softSnapshot:'RATIOS_PRESERVED',save:4};
+await writeFile('qa/g03-evidence/strong-command-growth.json',JSON.stringify(strongProof,null,2));
+console.log('G03_STRONG_COMMAND_GROWTH '+JSON.stringify(strongProof));

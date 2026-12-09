@@ -74,9 +74,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const multiplier=(side,t)=>cfg.exactD02?specialtyMultiplier(side,troops[t.id]):1;
  const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'};return (cfg.exactD02?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];};
  const speed=side=>{const v=side.stacks.filter(t=>t.count>0).map(t=>baseStat(t,'speed')*multiplier(side,t));return v.length?Math.min(...v):0;};
- // Only new snapshots opt in; old Save v4 battle inputs keep both legacy caps.
+ // Versioned snapshots store final command ratios; soft-v1 and strong-v2 consume them unchanged.
  const commandRatio=(value,knee)=>{
-  if(!cfg.nativeHp||cfg.commandGrowthModel!=='soft-v1')return clamp(value,0,knee);
+  if(!cfg.nativeHp||!['soft-v1','strong-v2'].includes(cfg.commandGrowthModel))return clamp(value,0,knee);
   if(!Number.isFinite(value))throw Error('Invalid command ratio');
   return Math.max(0,value);
  };
