@@ -28,7 +28,7 @@ jobs:
           # Owner-selected exact restore-v1 profession and strong-v2 command blobs; no broad combat unlock.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "0ee0554911dc096e9d77d350f001fed0600261c9"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "3dae89749cffb9828c358506201c55fbf9f03596"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "048ea2b161a9cf3759779c95efd5773630ae9328"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "1af958d1b1a74d03353fcd7b9f4e7c7608895036"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-artifacts.js)" = "082763933f95c4d103d714d4def06ca18a0fa8a0"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-command-ui.js)" = "d2ebc96d515f7755b7a6f4969baa3aecc6027440"
           # Keep Yang Jian's two approved images and manifest entries exactly frozen.
@@ -46,6 +46,7 @@ jobs:
           node --check src/g03-armies.js
           node qa/g03-multi-army.mjs
           node qa/g03-final.mjs
+          node qa/gameplay-logic-closure.mjs
           node --check src/ui.js
           node --check src/main.js
           node --check src/native-runtime.js

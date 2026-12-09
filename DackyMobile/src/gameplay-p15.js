@@ -1,3 +1,4 @@
+import {bagFits,copiesOf} from './inventory-d04.js';
 import { capitalPopulationCapacity } from './d05-runtime.js';
 import { BUILDINGS, HEROES, ITEMS, TROOPS, TECHNOLOGIES, LEGACY_QUESTS, MOBILE_SOURCE_DATABASE } from './catalog.js';
 import { LEGACY_TROOP_REQUIREMENT_FACTS } from './legacy-troop-requirement-catalog.js';
@@ -58,7 +59,7 @@ export function claimSourceQuest(s,id,production){
  for(const [k,n] of Object.entries(resource))if(s.resources[k]<n)throw Error('Thiếu tài nguyên dâng nộp');
  for(const [k,n] of Object.entries(items))if(s.items.filter(x=>x===k).length<n)throw Error('Thiếu vật phẩm dâng nộp');
  for(const [k,n] of Object.entries(troops))if((s.army[k]??0)<n)throw Error('Thiếu quân dâng nộp');
- const rewardSlots=q.rewardDetail.items.reduce((n,r)=>n+r.count,0);if(s.items.length-Object.values(items).reduce((n,v)=>n+v,0)+rewardSlots>500)throw Error('Túi đồ chưa đủ chỗ nhận thưởng nhiệm vụ.');
+ if(!bagFits(s,q.rewardDetail.items.flatMap(r=>copiesOf(r.id,r.count)),Object.entries(items).flatMap(([id,n])=>copiesOf(id,n))))throw Error('Túi đồ chưa đủ chỗ nhận thưởng nhiệm vụ.');
  for(const [k,n] of Object.entries(resource))s.resources[k]-=n;for(const [k,n] of Object.entries(items))for(let i=0;i<n;i++)s.items.splice(s.items.indexOf(k),1);for(const [k,n] of Object.entries(troops))s.army[k]-=n;
  if(q.repeatable){s.gameplay.questClaimDays={...(s.gameplay.questClaimDays||{}),[id]:Math.floor((Number(s.lastTickAt)||0)/86400000)};}else if(!s.gameplay.questClaims.includes(id))s.gameplay.questClaims.push(id);
  s.fame+=q.rewardDetail.fame;s.population=Math.min(populationCapacity(s),s.population+q.rewardDetail.population);s.gameplay.official=Math.max(s.gameplay.official,Math.min(19,q.rewardDetail.official));s.gameplay.questVouchers=num(s.gameplay.questVouchers)+q.rewardDetail.vouchers;s.morale=clamp(s.morale+q.rewardDetail.morale,0,100);for(const r of q.rewardDetail.items)for(let i=0;i<r.count;i++)s.items.push(r.id);for(const [id,count] of Object.entries(q.rewardDetail.troops))s.army[id]=(s.army[id]??0)+count;return q.reward;

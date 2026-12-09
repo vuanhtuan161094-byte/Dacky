@@ -1,3 +1,4 @@
+import {bagFits,copiesOf} from './inventory-d04.js';
 // LOCAL G01 reward settlement only. No changes to combat, encounter or source loot.
 import {G01_POLICY as P} from './g01-pve-reward-data.js';
 import {ITEMS,HEROES} from './catalog.js';
@@ -32,9 +33,9 @@ export function normalizeLocalPveLoot(s){
 export function g01BoundBagCount(s,id){return Math.min(count(s,id),int(readLedger(s).boundBag?.[id]));}
 export function g01UnboundBagCount(s,id){return count(s,id)-g01BoundBagCount(s,id);}
 export function g01BoundEquipment(s,heroId,slot,id){return readLedger(s).boundEquipped?.[heroId]?.[slot]===id&&!!id;}
-export function moveG01BindingOnEquip(s,hero,slot,itemId){
+export function moveG01BindingOnEquip(s,hero,slot,itemId,selectedBound=null){
  if(!s.d08Runtime?.g01Loot&&!gearItem(itemId))return;
- const r=ledger(s),slots=r.boundEquipped[hero.id]??={},old=hero.equipment?.[slot],incoming=g01BoundBagCount(s,itemId)>0;
+ const r=ledger(s),slots=r.boundEquipped[hero.id]??={},old=hero.equipment?.[slot],incoming=selectedBound===null?g01BoundBagCount(s,itemId)>0:selectedBound;
  // The legacy bag stores fungible definition IDs. Equip a bound copy first,
  // sell only an unbound copy; maintain exact quantities and the equipped slot.
  if(incoming){const n=int(r.boundBag[itemId])-1;if(n)r.boundBag[itemId]=n;else delete r.boundBag[itemId];}
@@ -89,7 +90,7 @@ function selectReward(s,ctx,battleId,first,buzhouGate){
 function deliver(s,rec,now){
  const r=ledger(s),need=rec.items.reduce((n,x)=>n+x.qty,0);
  if(!rec.items.every(validRow))throw Error('G01 vật phẩm đang bảo lưu vì định nghĩa không hợp lệ');
- if(s.items.length+need>P.inventory)throw Error('Túi đồ chưa đủ '+need+' chỗ trống; phần thưởng được giữ nguyên');
+ if(!bagFits(s,rec.items.flatMap(x=>copiesOf(x.itemId,x.qty))))throw Error('Túi đồ chưa đủ '+need+' chỗ trống; phần thưởng được giữ nguyên');
  for(const x of rec.items){for(let n=0;n<x.qty;n++)s.items.push(x.itemId);if(x.bound)r.boundBag[x.itemId]=int(r.boundBag[x.itemId])+x.qty;}
  rec.status=need?'DELIVERED':'NONE';rec.claimedAt=now;
 }
@@ -122,7 +123,7 @@ export function settleLocalPveLoot(s,node,q,battle,now){
  const rec={version:P.version,battleId:id,nodeId:node.id,kind,at:now,day,status:'PENDING',...reward};
  r.receipts[id]=rec;r.first[node.id]??=id;
  if(kind!=='buzhou'){r.daily[kind]++;r.daily.nodes[node.id]=id;}
- const need=rec.items.reduce((n,x)=>n+x.qty,0);if(s.items.length+need<=P.inventory)deliver(s,rec,now);
+ const need=rec.items.reduce((n,x)=>n+x.qty,0);if(bagFits(s,rec.items.flatMap(x=>copiesOf(x.itemId,x.qty))))deliver(s,rec,now);
  return rec;
 }
 export function g01PendingRewards(s){return Object.values(readLedger(s).receipts||{}).filter(x=>x?.status==='PENDING').sort((a,b)=>a.at-b.at);}

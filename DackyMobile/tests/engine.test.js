@@ -960,7 +960,7 @@ test('NPC consumable merchant enforces inventory and affordability limits', () =
   state.resources.gold=0;
   assert.throws(()=>doAction(state,{type:'buyItem',itemId:'item-0022'},now+1),/Tài nguyên chưa đủ/);
   state=createNewGame('Triều Ca',now);
-  state.items=Array(500).fill('item-13');
+  state.items=Array(499).fill('item-01').concat('item-13');
   assert.throws(()=>doAction(state,{type:'buyItem',itemId:'item-0022'},now+1),/Túi đồ đã đầy/);
   assert.throws(()=>doAction(createNewGame('Triều Ca',now),{type:'buyItem',itemId:'item-01'},now+1),/không bán vật phẩm/);
 });

@@ -263,7 +263,15 @@ const localHoanHiSlots=[['Mũ','giáp','helmet'],['Vũ Khí','vũ khí','weapon'
 const localHoanHi=localHoanHiSlots.map(([label,type,slot])=>({id:'offline-hoan-hi-'+slot,name:'Hoan Hỉ '+label,type,glyph:'福',tier:2,bonus:5,mobileEquipmentSlot:label,mobileRequiredLevel:5,mobileSourceId:null,mobileGroup:'Trang bị',mobileStats:[],mobileDescription:'Bộ Hoan Hỉ · phiên bản offline',evidence:'SIMULATED_LOCAL_POLICY',localSet:'Hoan Hỉ'}));
 const localMatrix=Array.from({length:37},(_,i)=>({id:'offline-matrix-'+(i+1),name:'Ảo Hóa '+(i<12?'Sử Thi':i<24?'Truyền Thuyết':'Thần Thánh')+' '+(i+1),type:'vật phẩm',glyph:'陣',tier:i<12?3:i<24?4:5,bonus:0,effect:'Kích hoạt Ma Trận',mobileDescription:'Mở Ma Trận '+(i<12?'Sử Thi':i<24?'Truyền Thuyết':'Thần Thánh'),mobileGroup:'Vật phẩm',mobileQuality:i<12?'Tím':i<24?'Cam':'Đỏ',mobileSourceId:null,evidence:'SIMULATED_LOCAL_POLICY',localMatrix:true}));
 export const ITEMS = Object.freeze([
-  ...adaptedItemRows.map(item => item.mobileSourceId ? { ...item, bonus: 0, bonusEvidence: 'SIMULATED' } : item),
+  ...adaptedItemRows.map(item => {
+    if(item.mobileSourceId)return {...item,bonus:0,bonusEvidence:'SIMULATED'};
+    const e=item.useEffect,resourceNames={food:'lương thực',gold:'vàng',jade:'linh ngọc',timber:'gỗ',stone:'đá',iron:'đồng'};
+    if(item.type==='vật phẩm'&&e)return {...item,effect:e.kind==='resource'?'+'+e.amount+' '+resourceNames[e.resource]:e.kind==='heroXp'?'+'+e.amount+' EXP mỗi thần tiên đang sở hữu':e.kind==='morale'?'+'+e.amount+' dân tâm':item.effect};
+    if(item.type==='pháp bảo'){const stat=item.effect.includes('phòng thủ')?'defense':'attack';return {...item,localPassiveStat:stat,effect:'Nội tại: +'+item.bonus+' '+(stat==='defense'?'phòng thủ':'công kích')+' cơ sở · không thi triển'};}
+    if(item.type==='giáp'){const slot=/Khôi|Mão/.test(item.name)?'Mũ':/Hộ Thủ/.test(item.name)?'Tay':/Ủng/.test(item.name)?'Giày':'Giáp';return {...item,mobileEquipmentSlot:slot,effect:'+'+item.bonus+' phòng thủ cơ sở'};}
+    if(item.type==='vũ khí')return {...item,effect:'+'+item.bonus+' công kích cơ sở'};
+    return item;
+  }),
   ...simulatedQuestGoods,
   ...localHoanHi,
   ...localMatrix,

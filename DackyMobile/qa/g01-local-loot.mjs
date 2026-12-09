@@ -27,7 +27,8 @@ const start=1796608365920;
 function fixture(at=start,{full=false,army=30000}={}){
  let s=E.createNewGame('G01 QA mid-game fixture',at);s.heroes[0].level=40;s.heroes[0].highestLevel=40;s.army[troop.id]=army;s.levels.granary=30;s.resources.food=1000000; // Explicit midgame G03 ration fixture; no player runtime gift.
  s.world.pveWins={};for(let p=target.previousId;p;p=getPveEncounter(p).previousId)s.world.pveWins[p]=true;
- if(full)s.items=Array(500).fill('item-13');
+ // D04: 499 distinct-copy slots + one consumable stack, not 500 units in one stack.
+ if(full)s.items=Array(499).fill('item-01').concat('item-13');
  return E.migrateSave(s,at);
 }
 function action(s,type,data={},now=s.lastTickAt){return E.doAction(s,{type,...data,commandId:'g01-'+type+'-'+(route.length++)},now);}

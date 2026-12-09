@@ -57,7 +57,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    if(!id||seen.has(id)||(save.combatDurability?.[id]??100)<=0)continue;
    seen.add(id);
    const item=byItem.get(id),row=d04Gear(item?.mobileSourceId);
-   if(!row||save.level<row.sourceLevel)continue;
+   if(!row){if(item?.type==='pháp bảo'&&!item.mobileSourceId&&['attack','defense'].includes(item.localPassiveStat))out[item.localPassiveStat]+=Math.max(0,Number(item.bonus)||0);continue;}if(save.level<row.sourceLevel)continue;
    const up=save.gearEnhancements?.[id],local=row.local;
    // Mount enhancement/stars affect movement only, not personal attributes.
    const scale=row.slot==='Ngựa'?1:1+clamp(Math.floor(Number(up?.rank)||0),0,local.enhancementCap)*D04_ENHANCEMENT.baseStatBonusPerLevel+clamp(Math.floor(Number(up?.stars)||0),0,local.starCap)*D04_STARS.baseStatBonusPerStar;
