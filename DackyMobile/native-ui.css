@@ -2477,3 +2477,12 @@ body.native-ui #scene[data-native-view="quests"] .p09-hunt-header img{width:64px
 body.native-ui #scene[data-native-view="quests"] .p09-hunt-header h3{margin:0 0 4px}
 body.native-ui #scene[data-native-view="quests"] .p09-hunt-route>.panel-body{display:grid;gap:7px}
 body.native-ui #scene[data-native-view="quests"] .p09-hunt-route .native-meter{max-width:none}
+
+/* Exact-source rare set hunt: compact 2-column cards on the existing quest deck. */
+body.native-ui .p09-rare-set{display:grid;gap:6px;margin-bottom:10px}
+body.native-ui .p09-rare-set>header{display:flex;justify-content:space-between;align-items:center;color:#ebd4a4}
+body.native-ui .p09-rare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body.native-ui .p09-rare-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:7px;align-items:center;padding:6px}
+body.native-ui .p09-rare-card img{max-width:42px;max-height:42px;object-fit:contain}
+body.native-ui .p09-rare-card small{display:block;overflow-wrap:anywhere;color:#cfd8e7}
+@media(max-width:850px){body.native-ui .p09-rare-grid{grid-template-columns:1fr}}

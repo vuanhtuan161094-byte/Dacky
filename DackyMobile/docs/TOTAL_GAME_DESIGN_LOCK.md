@@ -402,3 +402,7 @@ Owner A authorizes implementing prior D02-04/D02-07A command point lock and sour
 
 ### 2026-12-09 — Owner C flexible recurrence and named hero hunt supersession
 Owner selects C (B daily/weekly rebalance plus target-specific hero quests). Only recurrence voucher budget, R4 period and repeatable build alternative, and additive hero-hunt tracking are superseded as described in [QUEST_LONG_TERM_PRODUCT_CLOSURE_20261209.md](QUEST_LONG_TERM_PRODUCT_CLOSURE_20261209.md). Preserve source daily non-voucher awards, escrow, all old receipts, D01 recruitment prices/level and roster gates, no new hero reward route outside canonical earned transaction, ONE GAME, Save v4, strong-v2, restore-v1 and all other LOCKs.
+
+
+### 2026-12-09 — Owner C long-term acquisition supersession
+Owner C includes equipment acquisition, hero balance and endgame motivation. Narrow active overlay [LONG_TERM_PROGRESSION_C_20261209.md](LONG_TERM_PROGRESSION_C_20261209.md): exact twelve one-result chest routes, actual weekly clear gates, 150 existing vouchers, one/set/week, new reward gear bound, existing source stats/prices and rights unchanged; ordinary Cam shop at most one/day after actual PvE milestone; starter free hero and high-base rare Hostel gate consistent with canonical progression (source levels unchanged, common direct and tutorial retained). Do not activate other unsupported chest/reward holds. Preserve G01 odds, existing receipts, all other locks and Save v4.

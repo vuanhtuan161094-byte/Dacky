@@ -20,7 +20,8 @@ import {localClinicQuote} from './d06-city-services.js';
 import {capitalPopulationCapacity,d05TradeQuote,satelliteProduction,satelliteCapacity,satelliteBuildingIds,satelliteBuildingQuote,satelliteRepeatable,nextSatellitePlot,satelliteQueueCapacity} from './d05-runtime.js';
 import {d06ChunkBounds,d06Fixed} from './d06-world.js';
 import {xuShopQuotes,gemRecipeQuotes} from './engine.js';
-import {quoteEarnedHero,quoteHeroHunt} from './engine.js';
+import {quoteEarnedHero,quoteHeroHunt,quoteHeroRecruitment,quoteStarterHero} from './engine.js';
+import {RARE_SET_ROWS} from './d04-progression-runtime.js';
 import {towerEntry,towerRow,d08Item} from './d08-content-runtime.js';
 import {D07_CYCLES,d07CycleQuote,questPeriodPolicy} from './d07-flex-runtime.js';
 import {D07_CHAPTERS,d07TaskQuote,d07ChapterOpen,d07LegacyHold} from './d07-runtime.js';
@@ -725,6 +726,7 @@ function p02RecruitReason(state,hero,quote,cap){
   if(quote.owned&&g03Busy(state,hero.id))return 'Đang xuất chinh';
   if(!state.levels.altar||!state.levels.manor)return 'Cần Phong Thần Đàn và Tiên Gia Phủ';
   if(!quote.owned&&state.heroes.length>=cap)return 'Tiên Gia Phủ đã đầy';
+  if(quote.levelGate)return 'Cần thần tiên từng đạt cấp '+quote.levelGate;
   if(!quote.unlocked)return !state.levels.hostel?'Cần Dịch Quán':'Chưa ghé Dịch Quán';
   if(!quote.available)return cityShortfall(state,{gold:quote.gold,jade:quote.jade})||'Chưa đủ điều kiện';
   return quote.owned?'Đổi 10 mảnh':'Có thể chiêu mộ';
@@ -871,7 +873,7 @@ function heroScreen(state, _now, uiState={}) {
   const recruitCap=rosterCapacity(state);
   const canRecruit=(state.levels.altar||0)>=1&&(state.levels.manor||0)>=1&&state.heroes.length<recruitCap;
   const recruit=uiState.heroSupportOpen?unowned.slice(recruitPage*recruitPageSize,(recruitPage+1)*recruitPageSize).map(h=>{
-    const quote=recruitmentQuote(state,h,HEROES,_now),earned=quoteEarnedHero(state,h.id,_now),art=p02HeroArt(h),reason=p02RecruitReason(state,h,quote,recruitCap);
+    const quote=quoteHeroRecruitment(state,h,_now),earned=quoteEarnedHero(state,h.id,_now),art=p02HeroArt(h),reason=p02RecruitReason(state,h,quote,recruitCap);
     const ready=quote.available&&(!quote.owned||!g03Busy(state,h.id));
     const earnedReady=earned.available&&(quote.owned?!g03Busy(state,h.id):owned.length<recruitCap),earnedReason=p02EarnedReason(state,h,earned,recruitCap,_now);
     const rank=({'1':'Phàm','2':'Địa','3':'Thiên','4':'Thánh','5':'Thần'})[String(h.mobileQuality??h.quality)]||h.mobileQuality||h.quality;
@@ -1426,6 +1428,16 @@ function questHeroPanel(state,now){
  const info='<div class="p09-guide-condition"><b>'+fmt(balance)+' thẻ nhiệm vụ</b> · Đổi thần tiên '+(active&&shop.heroUsed?1:0)+'/1 hôm nay · Cửa hàng chung '+(active?shop.used||0:0)+'/10 lượt · Tiên Gia Phủ '+state.heroes.length+'/'+cap+'</div>';
  return '<section class="panel p09-cycle-panel">'+subheading('Săn thần tiên','Chọn mục tiêu · hoàn thành hành trình')+'<div class="panel-body">'+info+journey+'<p class="muted">Chọn một thần tiên. Tiến độ thử thách tính từ lúc chọn, lưu khi đổi mục tiêu. Đổi bằng đúng giá hiện hành; chiêu mộ trực tiếp và Dịch Quán vẫn hoạt động độc lập.</p><div class="quest-list">'+cards+'</div>'+questRecruitButton('Chọn trong toàn bộ thần tiên')+'</div></section>';
 }
+function rareGearPanel(state,now){
+ const bySet=[['hoan-hi','Bộ Hoan Hỉ','3 tầng Tiên Sơn khác nhau trong tuần'],['ba-vuong','Bộ Bá Vương','2 Boss khác nhau trong tuần']];
+ const sections=bySet.map(([key,name,task])=>{
+  const quotes=RARE_SET_ROWS.filter(r=>r.set===key).map(r=>quoteEarnedItem(state,r.chest,now)).filter(q=>q?.rare);
+  if(!quotes.length)return '';
+  const progress=quotes[0].rare,owned=quotes.filter(q=>q.rare.owned||q.rare.claimed).length;
+  return '<section class="p09-rare-set"><header><b>'+esc(name)+'</b><span>'+owned+'/6 món · 1 món/tuần</span></header>'+nativeMeter(task,Math.min(progress.progress,progress.need),progress.need,'jade')+'<div class="p09-rare-grid">'+quotes.map(q=>'<article class="quest-card p09-rare-card">'+itemArt(q.rare.target)+'<div><b>'+esc(q.rare.target.name)+'</b><small>'+fmt(q.row.offer.vouchers)+' thẻ · '+esc(q.reason||'Có thể đổi')+'</small></div>'+button('buyEarnedItem',q.rare.claimed?'Đã nhận':'Đổi & mở',!q.available,'button small','data-source-id="'+esc(q.row.id)+'"')+'</article>').join('')+'</div></section>';
+ }).join('');
+ return '<section class="panel p09-cycle-panel">'+subheading('Săn trang bị','Tiên Sơn · Boss · bộ Cam')+'<div class="panel-body"><div class="p09-guide-condition">'+fmt(state.gameplay.questVouchers||0)+' thẻ · Mỗi bộ tối đa một món mỗi tuần UTC. Rương nguồn mở đúng món, không quay ngẫu nhiên. Trang bị nhận từ đường này khóa bán.</div>'+sections+'<div class="field-row">'+button('view-pve','Tới thử thách',false,'button small')+button('view-market','Đổi đồ / nguyên liệu',false,'button ghost small')+button('view-inventory','Túi đồ / rèn',false,'button ghost small')+'</div></div></section>';
+}
 function questScreen(state,_now,uiState={}){
  const hold=d07LegacyHold(state);
  const focusIndex=D07_CHAPTERS.findIndex((ch,i)=>d07ChapterOpen(state,i)&&ch.tasks.some(t=>{const q=d07TaskQuote(state,t);return q.done&&!q.claimed&&!hold&&!Object.keys(questRewardShortage(state,t)).length||t.required&&!q.done;}));
@@ -1442,7 +1454,7 @@ function questScreen(state,_now,uiState={}){
  const dayPolicy=questPeriodPolicy(state,'UTC_DAY',_now),weekPolicy=questPeriodPolicy(state,'UTC_ISO_WEEK',_now);
  const models=D07_CYCLES.map(row=>questCycleModel(state,row,_now,row.cycle==='UTC_DAY'?dayPolicy:row.cycle==='UTC_ISO_WEEK'?weekPolicy:null));
  const cycles=questCyclePanels(models,state,_now);
- return tutorialPanel(state,questCycleOverview(models,state))+cycles+questHeroPanel(state,_now)+'<section class="panel">'+subheading('Chính tuyến D07',D07_CHAPTERS.length+' chương · '+D07_CHAPTERS.reduce((n,c)=>n+c.tasks.length,0)+' nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'</div></section>'+g01RewardPanel(state,_now,'quests');
+ return tutorialPanel(state,questCycleOverview(models,state))+cycles+questHeroPanel(state,_now)+rareGearPanel(state,_now)+'<section class="panel">'+subheading('Chính tuyến D07',D07_CHAPTERS.length+' chương · '+D07_CHAPTERS.reduce((n,c)=>n+c.tasks.length,0)+' nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'</div></section>'+g01RewardPanel(state,_now,'quests');
 }
 
 const SOURCE_CATEGORY_LABELS=Object.freeze({
@@ -1550,12 +1562,12 @@ export function refreshTradeQuote(state,now=state.lastTickAt){
 function marketScreen(state,_now,uiState={}) {
   const marketQuery=nativePreview?String(uiState.nativeMarketQuery||''):'';
   const match=(...values)=>!nativePreview||nativeMatches(marketQuery,...values);
-  const earned=earnedItemQuotes(state,_now).filter(q=>match(q.item.name,q.item.id,q.item.mobileSourceId,q.row.id)),page=Math.min(Math.max(0,Number(uiState.earnedItemPage)||0),Math.max(0,Math.ceil(earned.length/20)-1)),earnedHtml='<div class="gear-shop-grid">'+earned.slice(page*20,page*20+20).map(q=>shopTile(q.item,q.row.offer.vouchers+' thẻ',button('buyEarnedItem','Đổi',!q.available,'button small','data-source-id="'+q.row.id+'"'),{condition:q.available?'Có thể đổi':'Chưa đủ điều kiện'},'earned')).join('')+'</div>'+button('earnedItemPage','Trang trước',page===0,'button small','data-page="'+(page-1)+'"')+button('earnedItemPage','Trang sau',page+1>=Math.ceil(earned.length/20),'button small','data-page="'+(page+1)+'"');
+  const earned=earnedItemQuotes(state,_now).filter(q=>match(q.item.name,q.item.id,q.item.mobileSourceId,q.row.id)),page=Math.min(Math.max(0,Number(uiState.earnedItemPage)||0),Math.max(0,Math.ceil(earned.length/20)-1)),earnedHtml='<div class="gear-shop-grid">'+earned.slice(page*20,page*20+20).map(q=>shopTile(q.rare?.target||q.item,q.row.offer.vouchers+' thẻ',button('buyEarnedItem',q.rare?'Đổi & mở rương':'Đổi',!q.available,'button small','data-source-id="'+q.row.id+'"'),{condition:q.available?(q.rare?'Rương nguồn · khóa bán':'Có thể đổi'):q.reason||'Chưa đủ điều kiện'},'earned')).join('')+'</div>'+button('earnedItemPage','Trang trước',page===0,'button small','data-page="'+(page-1)+'"')+button('earnedItemPage','Trang sau',page+1>=Math.ceil(earned.length/20),'button small','data-page="'+(page+1)+'"');
   const xuOffers='<div class="gear-shop-grid">'+xuShopQuotes(state,_now).filter(q=>match(q.sku.name,q.sku.skuId)).map(q=>q.item?shopTile(q.item,q.sku.priceXu+' Xu · ×'+q.sku.quantity,button('buyXu','Mua',!q.available,'button small','data-sku="'+q.sku.skuId+'"'),{condition:'Cấp thần tiên tối thiểu '+q.sku.minimumHeroLevel+' · '+(q.available?'Có thể mua':'Chưa đủ điều kiện')},'xu'):'<div class="setting-row"><span>'+esc(q.sku.name)+' · '+q.sku.priceXu+' Xu</span>'+button('buyXu','Mua',!q.available,'button small','data-sku="'+q.sku.skuId+'"')+'</div>').join('')+'</div>';
   const gemOffers=gemRecipeQuotes(state).filter(q=>match(q.id,q.inputs.map(x=>x.item?.name||x.id),q.outputs.map(x=>x.item?.name||x.id))).map(q=>'<div class="setting-row gear-recipe-row"><span class="gear-recipe-items">'+q.inputs.map(recipeChip).join('')+' <b>→</b> '+q.outputs.map(recipeChip).join('')+'</span>'+button('combineGemD04','Hợp · '+q.goldFee+' Vàng',!q.available,'button small','data-recipe="'+q.id+'"')+'</div>').join('');
   const taxFlow=capitalEconomyFlow(state),taxPresets={relief:10,balanced:20,heavy:35},policies=Object.entries(TAX_POLICIES).map(([id,policy])=>{const rate=taxPresets[id],morale=.12-.006*rate,active=taxFlow.tax===rate;return '<div class="setting-row"><span><b>'+esc(policy.label)+'</b><small>Thuế '+rate+'% · dân tâm '+(morale>0?'+':'')+morale.toFixed(2)+'/giờ</small></span>'+button('setTaxPolicy',active?'Đang áp dụng':'Chọn',active,'button ghost small','data-policy="'+id+'"')+'</div>';}).join('');
   const heroLevel=Math.max(1,...state.heroes.map(hero=>hero.level));
-  const allArtifactOffers=ITEMS.filter(item=>item.type==='pháp bảo'&&item.mobileSourceId&&!item.mobileOwner&&(item.mobileRequiredLevel||1)<=heroLevel&&!state.items.includes(item.id)&&!state.heroes.some(hero=>Object.values(hero.equipment||{}).includes(item.id))&&match(item.name,item.id,item.mobileSourceId,item.mobileGroup,item.mobileQuality))
+  const allArtifactOffers=ITEMS.filter(item=>item.type==='pháp bảo'&&item.mobileSourceId&&!item.mobileOwner&&!d08Item(item.mobileSourceId)?.hold&&(item.mobileRequiredLevel||1)<=heroLevel&&!state.items.includes(item.id)&&!state.heroes.some(hero=>Object.values(hero.equipment||{}).includes(item.id))&&match(item.name,item.id,item.mobileSourceId,item.mobileGroup,item.mobileQuality))
     .sort((a,b)=>(a.tier||1)-(b.tier||1)||(a.mobileRequiredLevel||1)-(b.mobileRequiredLevel||1)||String(a.mobileSourceId).localeCompare(String(b.mobileSourceId)));
   const artifactPage=Math.min(Math.max(0,Number(uiState.artifactPage)||0),Math.max(0,Math.ceil(allArtifactOffers.length/12)-1));
   const artifactOffers=allArtifactOffers.slice(artifactPage*12,(artifactPage+1)*12);
@@ -1632,7 +1644,7 @@ function eventScreen(state,_now,uiState={}){
  const matrixHint=matrixStatus.active?`<p class="event-matrix-effect">Ma Trận đang giữ: công +20% · thủ +20% · hồi quân 3% mỗi 10 giây. Buff chỉ áp dụng một lần; stacking chưa xác minh. Quân chờ hồi: ${fmt(pendingWarRecovery)}.</p>`:'<p class="event-matrix-effect">Chiếm Ma Trận để mở buff công/thủ và hồi quân. Rate có bằng chứng live; điều kiện cộng dồn được mô phỏng.</p>';
  const war=(tab==='war'?(card('Loạn Chiến · 4 cổng, 12 Ma Trận',`<p>Chiến trường NPC offline · điểm ${fmt(vx.war.score)} · chiếm ${vx.war.secured.length}/12. Chọn một cổng trong ngày, tiến quân qua các mục tiêu tương ứng.</p>${matrixHint}<div class="p2-pools">`+[0,1,2,3].map(i=>act('selectWarGate','Cổng '+(i+1),vx.war.gate!==null||state.levels.citadel<10,'data-gate="'+i+'"')).join('')+'</div><div class="v4-war-grid">'+eventTiles('war')+'</div>'+act('claimSourceWar','Nhận chiến công',vx.war.claimed||!vx.war.secured.length)) +
  card('Cứ Điểm Chiến · 27 cứ điểm','<p>Minh hội offline · kiểm soát '+vx.stronghold.secured.length+' cứ điểm tuần này.</p>'+act('registerStronghold','Đăng ký minh hội',vx.stronghold.registered||!state.world.guildLevel)+'<div class="v4-war-grid">'+eventTiles('stronghold')+'</div>'+act('claimStronghold','Nhận thưởng',vx.stronghold.claimed||!vx.stronghold.secured.length))):'');
- const choices=p.choice?card(p.choice==='hero'?'Rương chọn thần tiên':'Rương chọn bảo vật','<div class="p2-choices">'+(p.choice==='hero'?HEROES.filter(x=>x.mobileSourceId&&!state.heroes.some(h=>h.id===x.id)).slice(0,30).map(h=>'<div>'+premiumHeroImage(h,'avatar','',h.name)+'<b>'+esc(h.name)+'</b>'+act('chooseEventReward','Chọn',false,'data-choice="'+esc(h.id)+'"')+'</div>'):ITEMS.filter(x=>x.type==='pháp bảo'&&x.mobileSourceId).slice(0,30).map(i=>'<div>'+itemArt(i)+'<b>'+esc(i.name)+'</b>'+act('chooseEventReward','Chọn',false,'data-choice="'+esc(i.id)+'"')+'</div>')).join('')+'</div>'):'';
+ const choices=p.choice?card(p.choice==='hero'?'Rương chọn thần tiên':'Rương chọn bảo vật',(p.choice==='hero'?'<p>Chọn thần tiên phù hợp cấp đã đạt và sức chứa Tiên Gia Phủ. Nếu chưa đủ điều kiện, quyền chọn được giữ nguyên.</p>':'')+'<div class="p2-choices">'+(p.choice==='hero'?HEROES.filter(x=>x.mobileSourceId&&!state.heroes.some(h=>h.id===x.id)).map(h=>({h,q:quoteStarterHero(state,h.id,now)})).filter(x=>x.q.available).slice(0,30).map(({h,q})=>'<div>'+premiumHeroImage(h,'avatar','',h.name)+'<b>'+esc(h.name)+'</b><small>Cấp gốc '+q.baseLevel+'</small>'+act('chooseEventReward','Chọn',false,'data-choice="'+esc(h.id)+'"')+'</div>'):ITEMS.filter(x=>x.type==='pháp bảo'&&x.mobileSourceId).slice(0,30).map(i=>'<div>'+itemArt(i)+'<b>'+esc(i.name)+'</b>'+act('chooseEventReward','Chọn',false,'data-choice="'+esc(i.id)+'"')+'</div>')).join('')+'</div>'):'';
  return '<section class="p2-event-screen"><nav class="p2-event-tabs">'+tabs.map(([id,label])=>'<button class="'+(tab===id?'active':'')+'" data-event-tab="'+id+'">'+label+'</button>').join('')+'</nav><details class="hint p11-claim-capacity"><summary>Điều kiện nhận thưởng: kho còn chỗ</summary><p>Nếu kho thiếu chỗ, không mất lượt hoặc chi phí; giải phóng kho rồi thử lại.</p></details><div class="p2-event-grid p2-tab-'+esc(tab)+'">'+choices+({activities,collection,offers,ranking,honors:honors+timedTitles,war}[tab]||activities)+'</div></section>';
 }
 function liveEventPanel(state){return '<section class="panel live-events"><h3>Sự kiện Đắc Kỷ</h3><p>12 hoạt động, phúc lợi và sưu tập vĩnh viễn.</p><button class="button" data-view="events">Mở hoạt động</button></section>';}

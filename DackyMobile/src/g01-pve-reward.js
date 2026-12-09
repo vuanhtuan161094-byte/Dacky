@@ -134,3 +134,10 @@ export function claimLocalPveLoot(s,battleId,now){
  const report=s.reports.find(x=>x.combatBattleId===battleId);if(report)report.localLoot=rec;
  return rec;
 }
+
+// Only used after a separately authorized, atomic exact-ID rare chest exchange.
+// Reuse the existing bound gear ledger; never reroll or modify prior battle receipts.
+export function grantBoundG01Gear(s,id){
+ if(!gearItem(id)||d08Item(byId.get(id)?.mobileSourceId)?.hold||!bagFits(s,[id]))throw Error('Trang bị không hợp lệ hoặc túi đồ đầy');
+ const r=ledger(s);s.items.push(id);r.boundBag[id]=int(r.boundBag[id])+1;
+}
