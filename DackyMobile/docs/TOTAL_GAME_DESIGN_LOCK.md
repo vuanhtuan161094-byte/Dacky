@@ -384,3 +384,8 @@ Owner directs completion of remaining design and immediate real gameplay impleme
 - State/transaction/UI implementation details: D08_02_RUNTIME_STATE_AND_UI_CONTRACT.json. These are additive design contracts, not gameplay edits. No unconditional source parity or runtime PASS declared.
 
 **Current status: D01–D08 offline design baseline handed off conditionally. Next: implementation of actual gameplay.**
+
+
+### 2026-12-09 — D01-01B narrow owner-approved command growth supersession
+
+Owner A ENDGAME POWER FANTASY authorizes replacing only the previous +100% command attack and +30% command defense hard saturation for new native battle inputs. The older D01-01B paragraphs above are historical. Implemented in `af481ce11affe8a051e890be3a5d4163b4eeb60e`, CI71 PASS: raw attack = .0005*(final attack + .3*final magic), raw defense = .0005*final defense; for nonnegative r and knee k, soft-v1 returns r when r<=k and k+k*ln(r/k) otherwise, k=1/.3 respectively. Apply to player and NPC commander stats; one consumer, no duplicate reset/divine multiplier. Frozen snapshots lacking the model flag retain original clamps. Preserve all other D01–D08 locks, source artifact percentages, troop/NPC formations, siege coefficients, common skill caps and Save v4. Owner B design research [D01_DIVINE_BUILD_DEPTH.md](D01_DIVINE_BUILD_DEPTH.md) is candidate guidance, not additional locked mechanics or runtime changes.
