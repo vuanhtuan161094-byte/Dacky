@@ -2,12 +2,13 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createNewGame,migrateSave,advance,doAction,quoteCityPlot,cityPlotRecord,productionPerHour} from '../src/engine.js';
 import {g03Orders} from '../src/g03-ledger.js';
 import {HEROES,ITEMS} from '../src/catalog.js';
-import {ARTIFACT_SLOTS} from '../src/source-v4.js';
+import {ARTIFACT_SLOTS,BAG_GROUPS,bagGroup} from '../src/source-v4.js';
+import {ITEM_VISUAL_FAMILIES,itemVisualFamily} from '../src/item-visual.js';
 import {equipmentSlot,itemUseRule,mountEligibilityReason} from '../src/gameplay-p15.js';
 import {inventorySlots,gearBagCopies} from '../src/inventory-d04.js';
 import {d04Gear,gearNeed} from '../src/d04-runtime.js';
 import {gemRow} from '../src/combat/gem-d04.js';
-import {quoteGearGemSocket} from '../src/engine.js';
+import {quoteGearGemSocket,quoteItemPurchase,quoteArtifactPurchase,earnedItemQuotes,xuShopQuotes} from '../src/engine.js';
 import {matrixCatalog,matrixStats} from '../src/live-source-p1.js';
 import {d08Item} from '../src/d08-content-runtime.js';
 const raw=JSON.parse(await readFile('qa/g03-evidence/five-armies.json','utf8'));
@@ -61,7 +62,7 @@ await writeFile('qa/perf-evidence/district-receipt.json',JSON.stringify({kind:'i
 // P03-C: isolated FULL visual fixture. Inventory and advancement are seeded for QA;
 // every equipped slot passes the real equip action, not a synthetic UI card.
 let visual=createNewGame('QA Bảo vật đầy túi',raw.lastTickAt);
-visual.levels.citadel=30;visual.levels.manor=20;visual.levels.storehouse=30;visual.levels.foundry=30;
+visual.levels.citadel=30;visual.levels.manor=20;visual.levels.storehouse=30;visual.levels.foundry=30;visual.levels.market=10;
 Object.assign(visual.resources,{food:100000,iron:100000,stone:100000,timber:100000,gold:100000,jade:5000});
 visual.settings.effects=true;visual.settings.reducedMotion=false;
 visual.heroes[0].level=100;visual.heroes[0].highestLevel=100;
@@ -116,13 +117,29 @@ for(let k=1;k<=8;k++){
  const item=ITEMS.find(i=>grade(i)===k&&i.mobileSourceId&&!d08Item(i.mobileSourceId)?.hold&&i.type!=='pháp bảo'&&!priority.includes(i.id));
  if(item)priority.push(item.id);
 }
-for(const i of gemPool.slice(0,9))priority.push(i.id);
-visual.items=[...new Set([...priority,...visual.items])];
-const unique=new Set(visual.items);
-for(const i of [...byGear,...ITEMS.filter(i=>i.type==='vật phẩm'&&i.mobileSourceId)]){
- if(inventorySlots(visual)>=500)break;
- if(!unique.has(i.id)&&!d08Item(i.mobileSourceId)?.hold){visual.items.push(i.id);unique.add(i.id);}
+// Reserve real definitions for every existing bag group and visual family.
+// Keep HOLD definitions distinct; if no active representative exists, display the actual held item only.
+const available=ITEMS.filter(i=>i.mobileSourceId&&!d08Item(i.mobileSourceId)?.hold);
+const byId=new Map(ITEMS.map(i=>[i.id,i])),familyRepresentatives={},bagRepresentatives={};
+const choose=(predicate)=>available.find(predicate)||ITEMS.find(predicate);
+for(const [key] of BAG_GROUPS.filter(([key])=>key!=='all')){
+ const i=choose(i=>bagGroup(i)===key);if(!i)throw Error('Missing real bag group '+key);
+ bagRepresentatives[key]=i.id;priority.push(i.id);
 }
+for(const key of Object.keys(ITEM_VISUAL_FAMILIES)){
+ const i=choose(i=>itemVisualFamily(i)===key);if(!i)throw Error('Missing real visual family '+key);
+ familyRepresentatives[key]={id:i.id,name:i.name,hold:!!d08Item(i.mobileSourceId)?.hold};priority.push(i.id);
+}
+for(const i of gemPool.slice(0,6))priority.push(i.id);
+visual.items=[...new Set([...priority,...visual.items])];
+const unique=new Set(visual.items),families=Object.keys(ITEM_VISUAL_FAMILIES);
+const pools=families.map(k=>available.filter(i=>itemVisualFamily(i)===k));
+let depth=0;
+while(unique.size<500&&pools.some(p=>depth<p.length)){
+ for(const pool of pools){if(unique.size>=500)break;const i=pool[depth];if(i&&!unique.has(i.id)){visual.items.push(i.id);unique.add(i.id);}}
+ depth++;
+}
+for(const i of ITEMS){if(unique.size>=500)break;if(!unique.has(i.id)&&!d08Item(i.mobileSourceId)?.hold){visual.items.push(i.id);unique.add(i.id);}}
 if(inventorySlots(visual)!==500)throw Error('FULL fixture must fill 500 actual slots');
 visual=migrateSave(visual,visual.lastTickAt);
 for(const row of first){
@@ -130,7 +147,41 @@ for(const row of first){
 }
 const high=first.filter(x=>x.progress?.rank>=10&&x.progress?.stars&&x.progress?.gems?.length).sort((a,b)=>b.progress.rank-a.progress.rank)[0];
 if(!high)throw Error('FULL fixture missing high rank, stars and compatible gems');
-const manifest={kind:'isolated seeded progression, actual equip consumers; not earned or shipped',slots:inventorySlots(visual),unique:new Set(visual.items).size,heroes:visual.heroes.length,equipped,high,grades:[...new Set(visual.items.map(id=>grade(ITEMS.find(i=>i.id===id))))].sort((a,b)=>a-b),version:visual.version};
+const groupCounts=Object.fromEntries(BAG_GROUPS.filter(([k])=>k!=='all').map(([k])=>[k,visual.items.filter(id=>bagGroup(byId.get(id))===k).length]));
+const familyCounts=Object.fromEntries(Object.keys(ITEM_VISUAL_FAMILIES).map(k=>[k,visual.items.filter(id=>itemVisualFamily(byId.get(id))===k).length]));
+if(Object.values(groupCounts).some(n=>!n)||Object.values(familyCounts).some(n=>!n))throw Error('Missing group after migration');
+const manifest={kind:'isolated seeded progression, actual equip consumers; not earned or shipped',groupCounts,familyCounts,familyRepresentatives,bagRepresentatives,slots:inventorySlots(visual),unique:new Set(visual.items).size,heroes:visual.heroes.length,equipped,high,grades:[...new Set(visual.items.map(id=>grade(ITEMS.find(i=>i.id===id))))].sort((a,b)=>a-b),version:visual.version};
 await writeFile('qa/perf-evidence/equipment-full.json',JSON.stringify(visual));
 await writeFile('qa/perf-evidence/equipment-full-receipt.json',JSON.stringify(manifest,null,2));
 console.log('EQUIPMENT_FULL_FIXTURE '+JSON.stringify({slots:manifest.slots,unique:manifest.unique,heroes:manifest.heroes,equipped:equipped.length,high,grades:manifest.grades,save:manifest.version}));
+
+// A separate prepared save leaves capacity for actual UI purchases; full 500-slot fixture stays unchanged.
+// All five actions are first validated through exact engine quotes, then independently repeated by Chromium.
+let purchase=structuredClone(visual);
+purchase.items=purchase.items.slice(0,450);
+purchase=migrateSave(purchase,purchase.lastTickAt);
+purchase.levels.market=10;purchase.d08Runtime.xu=300;purchase.gameplay.questVouchers=10000;
+const purchaseStart=structuredClone(purchase),transactions=[];
+const plan=(kind,item,action,query,qty=1)=>{
+ if(!item)throw Error('No legal '+kind+' purchase candidate');
+ const before=purchase.items.filter(id=>id===item.id).length;
+ const wallet={xu:purchase.d08Runtime.xu,vouchers:purchase.gameplay.questVouchers};
+ purchase=doAction(purchase,action,purchase.lastTickAt);
+ const after=purchase.items.filter(id=>id===item.id).length;
+ if(after-before!==qty)throw Error('Unexpected '+kind+' delivery '+item.id+' '+before+' -> '+after);
+ transactions.push({kind,itemId:item.id,name:item.name,action,query,qty,delta:after-before,xuSpent:wallet.xu-purchase.d08Runtime.xu,vouchersSpent:wallet.vouchers-purchase.gameplay.questVouchers});
+};
+const consumable=ITEMS.find(i=>i.type==='vật phẩm'&&!i.legacySourceId&&String(i.mobileSourceId)!=='4906'&&(!i.mobileSourceId||i.mobileAvailableAtMerchant&&i.useEffect)&&quoteItemPurchase(purchase,i.id,1)?.available);
+plan('merchant',consumable,{type:'buyItem',itemId:consumable?.id,count:1},consumable?.id);
+const equippedIds=new Set(purchase.heroes.flatMap(h=>Object.values(h.equipment||{})));
+const forgeItem=ITEMS.find(i=>i.type!=='vật phẩm'&&!i.mobileSourceId&&!purchase.items.includes(i.id)&&!equippedIds.has(i.id)&&purchase.resources.iron>=24*i.tier&&purchase.resources.gold>=55*i.tier&&purchase.resources.stone>=9*i.tier&&(i.tier<4||purchase.resources.jade>=1));
+plan('forge',forgeItem,{type:'forge',itemId:forgeItem?.id},forgeItem?.id);
+const artifactOffer=ITEMS.find(i=>i.type==='pháp bảo'&&i.mobileSourceId&&!i.mobileOwner&&(i.mobileRequiredLevel||1)<=100&&quoteArtifactPurchase(purchase,i.id)?.available);
+plan('artifact',artifactOffer,{type:'buyArtifact',itemId:artifactOffer?.id},artifactOffer?.id);
+const earned=earnedItemQuotes(purchase,purchase.lastTickAt).find(q=>q.available);
+plan('earned',earned?.item,{type:'buyEarnedItem',sourceId:earned?.row.id},earned?.row.id,earned?.row.offer.qty);
+const xu=xuShopQuotes(purchase,purchase.lastTickAt).find(q=>q?.available);
+plan('xu',xu?.item,{type:'buyXu',skuId:xu?.sku.skuId},xu?.sku.skuId,xu?.sku.quantity);
+await writeFile('qa/perf-evidence/equipment-purchase.json',JSON.stringify(purchaseStart));
+await writeFile('qa/perf-evidence/equipment-purchase-plan.json',JSON.stringify({kind:'prepared QA only, legal engine transactions and independent actual UI purchase',slots:inventorySlots(purchaseStart),transactions},null,2));
+console.log('ITEM_VISUAL_FIXTURE '+JSON.stringify({groups:groupCounts,families:familyCounts,purchases:transactions}));

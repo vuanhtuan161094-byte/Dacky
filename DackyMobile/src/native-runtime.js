@@ -49,8 +49,8 @@ export function initNativePreview() {
     owner = null;
     tooltip.hidden = true;
     tooltip.classList.remove('gear-tooltip');
-    for(const key of ['itemTier','itemRank','itemRankBand','itemStars','itemGems'])delete tooltip.dataset[key];
-    tooltip.classList.remove('gear-tip-dense');
+    for(const key of ['itemTier','itemRank','itemRankBand','itemStars','itemGems','itemFamily','itemOrigin'])delete tooltip.dataset[key];
+    tooltip.classList.remove('gear-tip-dense','gear-tip-long');
     if(tooltip.parentNode!==document.body)document.body.append(tooltip);
   };
   clearDetachedTooltip=()=>{if(owner&&!owner.isConnected)close()};
@@ -63,11 +63,11 @@ export function initNativePreview() {
     const itemText=target.dataset.gearTip||target.dataset.itemTip;
     if(itemText){
       tooltip.classList.add('gear-tooltip');tooltip.dataset.itemTier=target.dataset.itemTier||'1';
-      for(const key of ['itemRank','itemRankBand','itemStars','itemGems'])if(target.dataset[key]!=null)tooltip.dataset[key]=target.dataset[key];
+      for(const key of ['itemRank','itemRankBand','itemStars','itemGems','itemFamily','itemOrigin'])if(target.dataset[key]!=null)tooltip.dataset[key]=target.dataset[key];
       const [name,meta,...rows]=itemText.split('\n'),header=node('div','gear-tip-header'),identity=node('div','gear-tip-identity');
       const art=target.matches('img')?target:target.querySelector('img[data-item-art-id]');
-      if(art){const frame=node('span','gear-tip-icon-frame'),image=node('img','gear-tip-icon');image.src=art.currentSrc||art.src;image.alt='';frame.append(image);header.append(frame);}
-      identity.append(node('strong','gear-tip-name',name),node('div','gear-tip-meta',meta||''));
+      if(art){const frame=node('span','gear-tip-icon-frame'),image=node('img','gear-tip-icon');image.src=art.currentSrc||art.src;image.alt='';frame.append(node('span','gear-tip-sigil'),image,node('span','gear-tip-sparks'));header.append(frame);}
+      identity.append(node('div','gear-tip-family',target.dataset.itemFamilyLabel||'Bảo vật'),node('strong','gear-tip-name',name),node('div','gear-tip-meta',meta||''));
       const rank=Number(target.dataset.itemRank||0),stars=Number(target.dataset.itemStars||0),colors=(target.dataset.itemGemColors||'').split(' ').filter(Boolean);
       if(rank||stars||colors.length){
         const progress=node('div','gear-tip-progress');
@@ -90,6 +90,7 @@ export function initNativePreview() {
     const dialog=target.closest('dialog[open]');if(dialog)dialog.append(tooltip);
     tooltip.hidden = false;
     if(itemText&&tooltip.scrollHeight>innerHeight-20)tooltip.classList.add('gear-tip-dense');
+    if(itemText&&tooltip.scrollHeight>innerHeight-20){tooltip.classList.add('gear-tip-long');tooltip.append(node('div','gear-tip-overflow-note','Hồ sơ dài · xem chi tiết trong thao tác vật phẩm hoặc Thư tịch'));}
     const bounds = target.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight;
     const clamp=(v,limit)=>Math.max(10,Math.min(v,limit-10));
     const side=itemText&&bounds.right+w+9<=innerWidth;

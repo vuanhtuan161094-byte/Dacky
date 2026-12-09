@@ -337,7 +337,31 @@ try:
   # Full-bag/full-equipment visual acceptance, separate from the earned run.
   full=json.loads((OUT/'equipment-full-receipt.json').read_text())
   ec,ep=fixture_context(browser,json.loads((OUT/'equipment-full.json').read_text()))
-  high=full['high'];receipt={'slots':full['slots'],'heroes':full['heroes'],'equipped':len(full['equipped']),'high':high,'grades':full['grades'],'captures':[]}
+  high=full['high'];receipt={'slots':full['slots'],'heroes':full['heroes'],'equipped':len(full['equipped']),'high':high,'grades':full['grades'],'groupCounts':full['groupCounts'],'familyCounts':full['familyCounts'],'captures':[],'shopLayouts':[],'purchases':[]}
+  def shop_layout(pg,kind,check_buttons=True):
+   selector='.gear-shop-tile[data-shop-kind='+json.dumps(kind)+']'
+   cards=pg.locator(selector)
+   geometry=cards.evaluate_all("""els=>{
+     const records=els.map(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return null;const rect=x=>{const b=x.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,w:b.width,h:b.height}};const price=el.querySelector('.gear-shop-price'),preview=el.querySelector('.gear-shop-preview'),btn=el.querySelector('button[data-action]');return {id:preview?.dataset.itemId,card:rect(el),preview:preview?rect(preview):null,price:price?rect(price):null,priceClipped:price?price.scrollHeight>price.clientHeight+1:true,button:btn?rect(btn):null};}).filter(Boolean);
+     const overlap=(a,b)=>a.x<b.right-1&&a.right>b.x+1&&a.y<b.bottom-1&&a.bottom>b.y+1,inside=(a,b)=>a&&b&&a.x>=b.x-1&&a.right<=b.right+1&&a.y>=b.y-1&&a.bottom<=b.bottom+1;
+     const errors=[];for(let i=0;i<records.length;i++){const a=records[i];if(!inside(a.preview,a.card)||!inside(a.price,a.preview)||!inside(a.button,a.card)||a.priceClipped||overlap(a.preview,a.button))errors.push({id:a.id,reason:'price/button/card overflow'});for(let j=i+1;j<records.length;j++)if(overlap(a.card,records[j].card))errors.push({id:a.id,other:records[j].id,reason:'card overlap'});}
+     return {cards:records.length,errors,minHeight:records.length?Math.min(...records.map(x=>x.card.h)):0};
+   }""")
+   checked=0
+   if check_buttons:
+    for btn in pg.locator(selector+' button[data-action]:enabled').all():
+     if not btn.is_visible():continue
+     hit=point(btn)
+     if not hit['usable']:geometry['errors'].append({'reason':'purchase hit target blocked','item':btn.get_attribute('data-item')})
+     checked+=1
+   geometry['kind']=kind;geometry['enabledButtonsChecked']=checked
+   receipt['shopLayouts'].append(geometry)
+   if not geometry['cards'] or geometry['errors']:issue('P03/layout/'+kind,json.dumps(geometry,ensure_ascii=False)[:400])
+   return geometry
+  def search_item(pg,view,query):
+   form=pg.locator('form[data-form="native-'+('bag' if view=='inventory' else 'market')+'-search"]')
+   form.locator('input[name="query"]').fill(query)
+   return click(pg,form.locator('button[type=submit]').first,'item/search/'+query)
   def item_motion(loc,name,progress=False):
    if loc is None:issue(name,'Expected real item target');return
    loc.evaluate("el=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})")
@@ -349,6 +373,8 @@ try:
    if not tip.locator('.gear-tip-icon').count():issue(name,'Missing real item icon')
    if progress and (not tip.locator('.gear-tip-stars').count() or not tip.locator('.gear-tip-sockets .gear-socket').count() or tip.get_attribute('data-item-rank')!=str(high['progress']['rank'])):issue(name,'Actual rank/star/gem state missing')
    grade=tip.get_attribute('data-item-tier')
+   family=tip.get_attribute('data-item-family')
+   if not family or not tip.locator('.gear-tip-sigil').count():issue(name,'Missing visual family and animated ornament')
    snap(ep,name)
    motion(ep,name,12)
    with Image.open(OUT/(name+'.gif')) as im:
@@ -356,8 +382,8 @@ try:
     distinct=set()
     for idx in range(im.n_frames):
      im.seek(idx);distinct.add(hashlib.sha256(im.convert('RGB').crop(box).tobytes()).hexdigest())
-    receipt['captures'].append({'name':name,'frames':im.n_frames,'distinctTooltipFrames':len(distinct),'box':rect,'grade':grade,'rank':tip.get_attribute('data-item-rank'),'stars':tip.get_attribute('data-item-stars'),'gems':tip.get_attribute('data-item-gems')})
-    if (progress or grade not in ('0','1',None)) and len(distinct)<2:issue(name,'No animation in actual tooltip pixels')
+    receipt['captures'].append({'name':name,'frames':im.n_frames,'distinctTooltipFrames':len(distinct),'box':rect,'grade':grade,'family':family,'origin':tip.get_attribute('data-item-origin'),'rank':tip.get_attribute('data-item-rank'),'stars':tip.get_attribute('data-item-stars'),'gems':tip.get_attribute('data-item-gems')})
+    if len(distinct)<2:issue(name,'No animation in actual tooltip pixels')
    ep.mouse.move(4,4)
    if tip.is_visible():issue(name,'Tooltip did not disappear')
   if nav(ep,'inventory'):
@@ -376,12 +402,22 @@ try:
       if receipt['dialogBox']['height']>566:issue('P03/full/action','Dialog exceeds compact limit')
       snap(ep,'p03-full-bag-action')
       ep.keyboard.press('Escape')
+   # Every canonical visual family must be seen with its real item ID.
+   for family,entry in full['familyRepresentatives'].items():
+    if family=='gear':continue
+    if search_item(ep,'inventory',entry['id']):
+     group_tile=visible(ep,'[data-bag-item='+json.dumps(entry['id'])+']')
+     if group_tile is None or group_tile.get_attribute('data-item-family')!=family:issue('item/family/'+family,'Actual representative missing')
+     else:item_motion(group_tile,'p03-family-'+family)
+   search_item(ep,'inventory','')
    if click(ep,visible(ep,'[data-bag-tab="merchant"]'),'equipment/full/merchant'):
+    shop_layout(ep,'merchant')
     snap(ep,'p03-merchant-compact')
     loc=visible(ep,'.gear-shop-tile[data-shop-kind="merchant"] .gear-shop-preview:not([data-item-tier="1"])')
     if loc is None:loc=visible(ep,'.gear-shop-tile[data-shop-kind="merchant"] .gear-shop-preview')
     item_motion(loc,'p03-merchant-tooltip')
    if click(ep,visible(ep,'[data-bag-tab="forge"]'),'equipment/full/forge'):
+    shop_layout(ep,'forge')
     snap(ep,'p03-forge-compact')
     loc=visible(ep,'.gear-shop-tile[data-shop-kind="forge"] .gear-shop-preview:not([data-item-tier="1"])')
     if loc is None:loc=visible(ep,'.gear-shop-tile[data-shop-kind="forge"] .gear-shop-preview')
@@ -400,10 +436,52 @@ try:
     loc=visible(ep,selector+':not([data-item-tier="1"])')
     if loc is None:loc=visible(ep,selector)
     if loc is not None:
+     shop_layout(ep,kind)
      snap(ep,'p08-shop-'+kind+'-compact')
      item_motion(loc,'p08-shop-'+kind+'-vfx')
     else:issue('P08/shop/'+kind,'No actual shop item visible')
   receipt['imageErrors']=ep.evaluate('window.__audit.images')
+  # Real G01 battle receipt, not a seeded reward. Capture the actual report's loot consumer.
+  rc,rp=fixture_context(browser,json.loads(Path('qa/g01-evidence/reward-visual-save.json').read_text()))
+  if nav(rp,'reports'):
+   old_page=ep;ep=rp
+   loot=visible(ep,'.gear-loot-chip[data-item-origin="loot"]')
+   if loot is None:issue('item/loot','Real battle report loot card missing')
+   else:item_motion(loot,'p10-rare-reward-vfx')
+   ep=old_page
+  rc.close()
+  # Five real legal purchases on a separate capacity-available save.
+  purchase=json.loads((OUT/'equipment-purchase-plan.json').read_text())
+  pc,pp=fixture_context(browser,json.loads((OUT/'equipment-purchase.json').read_text()))
+  shop_titles={'artifact':'Thương hội pháp bảo','earned':'Đổi vật phẩm','xu':'Thương Thành'}
+  for tx in purchase['transactions']:
+   kind=tx['kind'];view='inventory' if kind in ('merchant','forge') else 'market'
+   if not nav(pp,view):continue
+   if not search_item(pp,view,tx['query']):continue
+   if view=='inventory':
+    click(pp,visible(pp,'[data-bag-tab='+json.dumps(kind)+']'),'purchase/tab/'+kind)
+   else:
+    tabs=pp.get_by_role('tab',name=re.compile(shop_titles[kind]))
+    if tabs.count():click(pp,tabs.first,'purchase/tab/'+kind)
+   selector='.gear-shop-tile[data-shop-kind='+json.dumps(kind)+']'
+   shop_layout(pp,kind)
+   card=pp.locator(selector).filter(has=pp.locator('.gear-shop-preview[data-item-id='+json.dumps(tx['itemId'])+']'))
+   control=visible(pp,selector+' button[data-action='+json.dumps(tx['action']['type'])+']:enabled')
+   if card.count():
+    target=card.locator('button[data-action='+json.dumps(tx['action']['type'])+']:enabled')
+    if target.count() and target.first.is_visible():control=target.first
+   if control is None:issue('purchase/'+kind,'No enabled actual purchase button');continue
+   before=pp.evaluate("""id=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {count:s.items.filter(x=>x===id).length,xu:s.d08Runtime.xu,vouchers:s.gameplay.questVouchers,version:s.version}}""",tx['itemId'])
+   snap(pp,'p03-buy-'+kind+'-before')
+   if not click(pp,control,'purchase/'+kind):continue
+   pp.wait_for_function("""a=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return s.items.filter(x=>x===a.id).length>=a.count+a.qty}""",arg={'id':tx['itemId'],'count':before['count'],'qty':tx['qty']},timeout=12000)
+   after=pp.evaluate("""id=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {count:s.items.filter(x=>x===id).length,xu:s.d08Runtime.xu,vouchers:s.gameplay.questVouchers,version:s.version}}""",tx['itemId'])
+   actual={'kind':kind,'id':tx['itemId'],'qty':after['count']-before['count'],'xuSpent':before['xu']-after['xu'],'vouchersSpent':before['vouchers']-after['vouchers'],'version':after['version']}
+   receipt['purchases'].append(actual)
+   if actual['qty']!=tx['qty'] or actual['xuSpent']!=tx['xuSpent'] or actual['vouchersSpent']!=tx['vouchersSpent'] or actual['version']!=4:issue('purchase/'+kind,'Actual purchase receipt mismatch')
+   snap(pp,'p03-buy-'+kind+'-after')
+  pc.close()
+  if len(receipt['purchases'])!=len(purchase['transactions']):issue('purchase','Missing real purchase receipt')
   result['equipmentFull']=receipt
   (OUT/'equipment-visual-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
   ec.close()
