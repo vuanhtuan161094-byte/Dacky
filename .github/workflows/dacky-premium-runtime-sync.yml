@@ -84,6 +84,8 @@ jobs:
           python qa/g03-chromium.py
           node qa/hero-progression-r2-fixture.mjs
           python qa/hero-progression-r2-chromium.py
+          node qa/operations-center-fixture.mjs
+          python qa/operations-center-chromium.py
           python qa/f01-save-recovery.py
           python qa/quest-navigation.py
           node qa/perf-fixture.mjs
@@ -98,6 +100,7 @@ jobs:
             DackyMobile/qa/g01-evidence
             DackyMobile/qa/g03-evidence
             DackyMobile/qa/hero-progression-r2-evidence
+            DackyMobile/qa/operations-center-evidence
             DackyMobile/qa/f01-evidence
             DackyMobile/qa/quest-navigation-evidence
             DackyMobile/qa/player-economy-speed-evidence
