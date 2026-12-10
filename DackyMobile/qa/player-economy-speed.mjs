@@ -88,7 +88,9 @@ try {
  assert.ok(q.ready,q.reason);
  const order=E.doAction(base,{type:'train',troopId:troop,count:20},now);
  const job=order.queues.training;
- close(job.finishAt-job.startAt,q.durationMs,'actual player training duration');
+ // Compare absolute timestamps with the same IEEE-754 addition used by the order writer.
+ assert.equal(job.startAt,now);
+ assert.equal(job.finishAt,job.startAt+q.durationMs,'actual player training deadline');
  for(const [k,v] of Object.entries(q.cost))close(order.resources[k],base.resources[k]-v,'paid cost '+k);
  assert.equal(order.population,base.population-q.populationCost);
  assert.equal(order.army[troop],base.army[troop]);
@@ -107,7 +109,8 @@ try {
  sameQuote('satellite paid order',localOld,localQ);assert.ok(localQ.ready,localQ.reason);
  trainingRows.push({label:'satellite',count:20,beforeMs:localOld.durationMs,afterMs:localQ.durationMs,ready:localQ.ready});
  const started=E.doAction(satellite,{type:'trainSatellite',cityId:'node-002',troopId:troop,count:20},now),localJob=started.cities.find(c=>c.id==='node-002').trainingJobs.primary;
- close(localJob.finishAt-localJob.startAt,localQ.durationMs,'actual satellite duration');
+ assert.equal(localJob.startAt,now);
+ assert.equal(localJob.finishAt,localJob.startAt+localQ.durationMs,'actual satellite training deadline');
  for(const [k,v] of Object.entries(localQ.cost))close(started.cities.find(c=>c.id==='node-002').resources[k],5000-v,'local paid cost '+k);
  const finished=E.advance(E.migrateSave(started,now),Math.ceil(localJob.finishAt)).state;
  assert.equal(finished.cities.find(c=>c.id==='node-002').army[troop],20);
