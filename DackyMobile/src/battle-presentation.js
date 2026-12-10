@@ -88,11 +88,15 @@ export function battleTimelineFrame(timeline,ms){
  const x=timeline.find(x=>ms>=x.start&&ms<x.start+x.duration);
  return x?{...x,elapsed:ms-x.start}:null;
 }
-const nf=x=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Number(x)||0);
+const battleWholeFormat=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0});
+const battleRatioFormat=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
+export const formatBattleNumber=x=>battleWholeFormat.format(Number.isFinite(Number(x))?Math.round(Number(x))||0:0);
+const nf=formatBattleNumber;
+const ratioFormat=x=>battleRatioFormat.format(Number(x)||0);
 export function battleEventDetail(e){
  if(!e)return '';
  const side=e.side===0?'Quân ta':e.side===1?'Quân địch':'',target=e.targetSide===0?'quân ta':e.targetSide===1?'quân địch':'mục tiêu';
- if(e.type==='initiative')return 'Thứ tự: '+(e.order||[]).map(i=>i===0?'Ta':'Địch').join(' → ')+' · Tốc '+(e.speeds||[]).map(nf).join(' / ');
+ if(e.type==='initiative')return 'Thứ tự: '+(e.order||[]).map(i=>i===0?'Ta':'Địch').join(' → ')+' · Tốc '+(e.speeds||[]).map(ratioFormat).join(' / ');
  if(e.type==='artifactCast')return side+' · Lần '+(e.castSlot||1)+' · '+(e.name||e.artifactId)+' · −'+nf(e.manaCost)+' MP';
  if(e.type==='artifactRejected')return side+' · Không thể thi triển #'+e.artifactId+' · '+(e.reason||'');
  if(e.type==='artifactCanceled')return side+' · Pháp bảo #'+e.artifactId+' bị vô hiệu (MP đã tiêu nếu có sự kiện thi triển)';
@@ -103,7 +107,7 @@ export function battleEventDetail(e){
  if(e.type==='strikeLoss')return side+' · −'+nf(e.actual)+' quân';
  if(e.type==='troopDelta')return side+' · '+(e.actual>0?'+':'')+nf(e.actual)+' quân';
  if(e.type==='troopEffect')return side+' · '+target+' · yêu cầu '+nf(e.requested)+' quân';
- if(e.type==='modifier')return side+' · '+target+' · '+(e.stat==='attack'?'công':'thủ')+' '+(e.ratio>0?'+':'')+nf(e.ratio*100)+'%';
+ if(e.type==='modifier')return side+' · '+target+' · '+(e.stat==='attack'?'công':'thủ')+' '+(e.ratio>0?'+':'')+ratioFormat(e.ratio*100)+'%';
  if(e.type==='commanderFatigue')return side+' · −'+nf(e.damage)+' HP tướng · còn '+nf(e.vitality);
  if(e.type==='commanderDuel')return side+' · Đấu pháp · '+(e.winner===0?'Ta thắng':e.winner===1?'Địch thắng':'Kết quả theo Engine')+(Array.isArray(e.resources)?' · '+e.resources.map((r,i)=>(i?'Địch':'Ta')+' HP '+nf(r.vitality)+' / MP '+nf(r.mana)).join(' · '):'');
  if(e.type==='convert')return side+' · '+e.from+' −'+nf(e.spend)+' → '+e.to+' +'+nf(e.gain);

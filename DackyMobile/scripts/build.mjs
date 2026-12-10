@@ -102,6 +102,10 @@ for(const row of finalRegistry.assets)for(const variant of ['full','avatar'])if(
 console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved registry intact.');
 const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/manifest.json'),'utf8'));
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
+ // Four original licensed atlases; offline HTML needs no network access for them.
+for(const name of ['cleave','heal','shield','thunderstrike']){const asset='reuse/vfx/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
+const vfxCredits=(await readFile(path.join(root,'assets/reuse/vfx/NOTICE.md'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/vfx/CREDITS.txt'),'utf8'));
+html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-license">'+vfxCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
 try { const m=JSON.parse(await readFile(path.join(root,'assets/map02/manifest.json'),'utf8')); for(const asset of m.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path))); } catch(err) {if(err.code!=='ENOENT')throw err;}
 sourceAssetUrls.set('./assets/r3/hog-open-field.webp',await dataUrl('r3/hog-open-field.webp'));

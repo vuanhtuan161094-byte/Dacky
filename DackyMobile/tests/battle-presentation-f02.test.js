@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel,battleSpriteGeometry} from '../src/battle-presentation.js';
+import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel,battleSpriteGeometry,battleEventDetail,formatBattleNumber} from '../src/battle-presentation.js';
 test('combat presentation preserves recorded outcomes and does not mutate events',()=>{
  const events=Object.freeze([Object.freeze({type:'strikeLoss',side:0,actual:12}),Object.freeze({type:'hpDamage',side:1,targetSide:0,amount:45}),Object.freeze({type:'troopDelta',side:1,actual:7}),Object.freeze({type:'troopDelta',side:0,actual:-3}),Object.freeze({type:'combatSkill',side:1,recovery:4}),Object.freeze({type:'commanderSwitch',side:0})]);
  assert.deepEqual(battleFeedback(events),{losses:[15,0],hpDamage:[45,0],recovery:[0,11],cast:[false,true],switched:[true,false]});
@@ -32,4 +32,15 @@ test('horizontal battle sheets show individual frames at responsive scale',()=>{
 test('verified animated WebP uses a single intact viewport rather than sprite strip offsets',()=>{
  const f={format:'animated-webp',width:510,height:512,frames:24,durationMs:1999};
  assert.deepEqual(battleSpriteGeometry(f,.5),{width:255,height:256,frames:24,durationMs:1999,steps:1,backgroundSize:'contain',animated:true});
+});
+
+test('combat integer display rounds receipts without changing the source or percentages',()=>{
+ const e=Object.freeze({type:'hpDamage',side:0,targetSide:1,amount:12835.67,casualties:2});
+ assert.equal(formatBattleNumber(12835.67),'12.836');
+ assert.equal(formatBattleNumber(1.6),'2');
+ assert.equal(formatBattleNumber(0.49),'0');
+ assert.equal(formatBattleNumber(NaN),'0');
+ assert.match(battleEventDetail(e),/−12\.836 HP quân/);
+ assert.equal(e.amount,12835.67);
+ assert.match(battleEventDetail({type:'modifier',side:0,targetSide:1,stat:'attack',ratio:.0125}),/1,25%/);
 });

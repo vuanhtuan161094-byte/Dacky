@@ -10,8 +10,9 @@ import {exclusiveCast} from './combat/artifact-exclusive.js';
 import {expandedArtifact} from './combat/artifact-expanded.js';
 let index;
 const source=()=>index??=buildSourceIndex(MOBILE_SOURCE_DATABASE);
-const nfmt=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(n);
-const pct=n=>nfmt(Math.abs(n)*100)+'%';
+import {formatBattleNumber} from './battle-presentation.js';
+const nfmt=formatBattleNumber;
+const pct=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Math.abs(n)*100)+'%';
 export const REJECTION_TEXT=Object.freeze({UNKNOWN_ID:'Không rõ pháp bảo/tướng',UNKNOWN_REQUIREMENTS:'Chưa xác định điều kiện',LEVEL:'Chưa đủ cấp',OCCUPATION:'Sai nghề',NOT_OWNED:'Không sở hữu',NOT_EQUIPPED:'Chưa trang bị',UNMAPPED:'Hiệu ứng chưa mở',UNKNOWN_MANA_COST:'Chưa rõ MP',MANA:'Không đủ MP',ROUND_SUPPRESSED:'Pháp bảo bị phong ấn/vô hiệu',CONVERSION_POLICY_REQUIRED:'Chưa mở chuyển hóa',SWITCH_LOCKED:'Bị khóa đổi tướng',COMMANDER_EXHAUSTED:'Tướng kiệt sức',UNKNOWN_COMMANDER:'Không có tướng này',NO_VERIFIED_RETURN_ROUTE:'Không có đường về hợp lệ',EXHAUSTED_OR_SPELL_SUPPRESSED:'Kiệt sức hoặc bị phong ấn'});
 export const rejectionText=reason=>REJECTION_TEXT[reason]||String(reason||'Không rõ nguyên nhân');
 function opLabel(o){

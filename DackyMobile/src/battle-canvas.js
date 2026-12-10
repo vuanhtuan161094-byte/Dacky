@@ -1,5 +1,5 @@
 // R10: presentation only. No mutation of combat snapshots, saves or battle rules.
-import {battleFeedback,battleMotion,battleTimelineFrame} from './battle-presentation.js';
+import {battleFeedback,battleMotion,battleTimelineFrame,formatBattleNumber} from './battle-presentation.js';
 let serial=0;
 const artCache=new Map();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -152,6 +152,32 @@ function paintArc(ctx,from,to,color,t,kind,W,H,family='boost',signature=0){
  if(p>.52)lightBurst(ctx,hitX,hitY,Math.min(W*.11,H*.21)*(kind==='wallHit'?1.2:1),(kind==='wallHit'?'#ffb957':color),(p-.52)/.48);
 }
 
+// Original FLARE power atlases, supplementary to the recorded event timeline.
+const licensedRects={"cleave":[[[536,434,78,44],[179,425,142,47],[424,0,198,74],[0,0,212,73],[179,122,155,85],[778,0,32,22]],[[614,434,78,36],[415,303,143,42],[212,67,198,55],[212,0,212,67],[622,0,156,77],[778,22,32,21]]],"heal":[[[163,322,163,117],[184,176,170,146],[184,0,184,176],[0,0,184,180],[0,180,163,146],[0,326,158,107]]],"shield":[[[268,307,261,300],[269,0,265,307],[0,304,268,302],[0,0,269,304]]],"thunderstrike":[[[0,0,229,664],[229,0,226,600],[455,0,216,458],[455,458,196,286],[229,600,113,138],[0,664,37,51]]]};
+const licensedPath=name=>'./assets/reuse/vfx/'+name+'.png';
+export function licensedBattleFx(step){
+ const e=step?.event;if(!e)return null;
+ const valid=s=>s===0||s===1;
+ if(['hpDamage','pursuit'].includes(e.type)&&Number(e.amount)>0&&valid(e.targetSide))return {name:e.critical===true?'thunderstrike':'cleave',side:e.targetSide};
+ if(e.type==='troopDelta'&&Number(e.actual)>0&&valid(e.side))return {name:'heal',side:e.side};
+ if(e.type==='gemBlock'&&valid(e.side))return {name:'shield',side:e.side};
+ if(e.type==='artifactCast'&&valid(e.side)){
+  if(step.family==='strike')return {name:'cleave',side:valid(e.targetSide)?e.targetSide:1-e.side};
+  if(step.family==='guard')return {name:'shield',side:e.side};
+ }
+ return null;
+}
+function paintLicensedFx(ctx,step,images,W,H){
+ const cue=licensedBattleFx(step);if(!cue)return;
+ const image=images.get(licensedPath(cue.name));if(!image)return;
+ const frames=licensedRects[cue.name][cue.name==='cleave'&&cue.side===0?1:0];
+ const p=clamp(step.elapsed/step.duration,0,.9999),r=frames[Math.floor(p*frames.length)];
+ const [sx,sy,sw,sh]=r,maxHeight=cue.name==='thunderstrike'?H*.67:H*.26,maxWidth=W*.18;
+ const k=Math.min(maxWidth/Math.max(...frames.map(f=>f[2])),maxHeight/Math.max(...frames.map(f=>f[3]))),dw=sw*k,dh=sh*k;
+ const x=W*(cue.side===0?.34:.66),y=H*.68;
+ ctx.save();ctx.globalAlpha=Math.min(1,(1-p)*6);ctx.drawImage(image,sx,sy,sw,sh,x-dw/2,cue.name==='thunderstrike'?y-dh:y-dh*.6,dw,dh);ctx.restore();
+}
+
 function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
  const frame=fullModel.effects?battleTimelineFrame(fullModel.timeline||[],elapsed):null;
@@ -169,7 +195,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    const hp=hit&&Number.isFinite(Number(e.hp))?Number(e.hp):breach?0:!frame?Number(hud.dataset.siegeFinal):Number(hud.dataset.siegeHp);
    if(Number.isFinite(hp)&&max>0){
     hud.dataset.siegeHp=String(hp);const status=hp<=0?'breached':'standing';hud.dataset.wallState=status;architecture.dataset.wallState=status;
-    hud.querySelector('[data-wall-label]').textContent=(status==='breached'?'Đã phá thành':'HP thành')+' · '+new Intl.NumberFormat('vi-VN').format(hp)+' / '+new Intl.NumberFormat('vi-VN').format(max);
+    hud.querySelector('[data-wall-label]').textContent=(status==='breached'?'Đã phá thành':'HP thành')+' · '+formatBattleNumber(hp)+' / '+formatBattleNumber(max);
     hud.querySelector('.siege-hp-track>i').style.width=Math.max(0,Math.min(100,hp/max*100))+'%';
    }
    architecture.classList.toggle('wall-impact-active',Boolean(hit&&Number(e.amount)>0||breach));
@@ -233,6 +259,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(seen.has(key))continue;seen.add(key);
   paintArc(ctx,from,to,kind==='wallHit'?'#ffd47c':frame?.tint||colors[from],t,kind,W,H,frame?.family,frame?.signature);
  }}
+ if(frame&&!casualtyOnly)paintLicensedFx(ctx,frame,images,W,H);
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;
 }
@@ -242,7 +269,8 @@ export function battleCanvasMarkup(model,assetUrl){
   const canvas=document.getElementById(id);if(!canvas)return;
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';return;}
   const frames=model.sides.flat().flatMap(s=>[s.idle,s.run,s.attack,s.hit]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
-  Promise.all(unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))])).then(entries=>{
+  const licensed=model.effects?[...new Set((model.timeline||[]).map(licensedBattleFx).filter(Boolean).map(c=>licensedPath(c.name)))]:[];
+  Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...licensed.map(async path=>{try{return [path,await loadArt(assetUrl(path))];}catch{return [path,null];}})]).then(entries=>{
    if(!canvas.isConnected)return;
    const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=performance.now(),playhead=0;
    const field=canvas.closest('.p5-premium-field'),arena=canvas.closest('.fidelity-arena');

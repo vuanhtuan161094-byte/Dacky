@@ -596,6 +596,8 @@ try:
   (OUT/'full-options-visual-receipt.json').write_text(json.dumps(fo,ensure_ascii=False,indent=2))
   fc.close()
   data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
+  # Prepared offline QA fixture only: unlock the real R2 room for the idle sixth hero.
+  data['levels']['manor']=max(1,data['levels'].get('manor',0))
   ctx,page=fixture_context(browser,data)
   page.evaluate("window.__p00Dock=Array.from(document.querySelectorAll('#primary-nav .nav-item'));window.__p00Resources=Array.from(document.querySelectorAll('#resource-strip .resource-pill'))")
   for view in NAV:
@@ -625,17 +627,24 @@ try:
     tabset(page,'data-select-hero','hero/roster',6)
     if click(page,visible(page,'[data-select-hero="hero-06"]'),'hero/p02/reserve'):
      click(page,visible(page,'[data-live-hero-tab="growth"]'),'hero/p02/growth')
-     train=visible(page,'[data-action="trainHero"][data-hero="hero-06"]')
+     click(page,visible(page,'[data-p02-growth-tab="cultivation"]'),'hero/p02/cultivation')
+     train=visible(page,'[data-r2-room="hero-06"] [data-action="startCultivation"][data-hours="2"][data-floor="0"]')
      before=page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06')""")
-     if train and train.is_enabled() and click(page,train,'hero/p02/train'):
+     if train and train.is_enabled() and click(page,train,'hero/p02/start-room'):
       try:
-       page.wait_for_function("""old=>{const h=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06');return h&&(h.xp>old.xp||h.level>old.level)&&h.affinity>old.affinity}""",arg=before,timeout=10000)
+       page.wait_for_function("""()=>!!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.rooms['hero-06']""",timeout=10000)
        after=page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06')""")
-       result['p02Training']={'hero':'hero-06','before':{k:before[k] for k in ['level','xp','affinity']},'after':{k:after[k] for k in ['level','xp','affinity']}}
-      except Exception as ex:issue('P02/training','No persisted XP and affinity increase: '+str(ex))
-     else:issue('P02/training','Reserve fixture hero cannot train')
-     snap(page,'p02-growth')
-     motion(page,'p02-cultivation',4)
+       if any(after[k]!=before[k] for k in ['level','xp','affinity']):issue('P02/training','Starting a timed room must not grant instant EXP or affinity')
+       result['p02Training']={'hero':'hero-06','mode':'R2 timed room','before':{k:before[k] for k in ['level','xp','affinity']},'after':{k:after[k] for k in ['level','xp','affinity']}}
+       snap(page,'p02-growth')
+       motion(page,'p02-cultivation',4)
+       cancel=visible(page,'[data-r2-room="hero-06"] [data-action="cancelCultivation"]')
+       if not click(page,cancel,'hero/p02/cancel-room'):issue('P02/training','Cannot cancel active room')
+       else:page.wait_for_function("""()=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.rooms['hero-06']""",timeout=10000)
+      except Exception as ex:issue('P02/training','No persisted R2 room start/cancel: '+str(ex))
+     else:
+      issue('P02/training','Idle fixture hero cannot start real R2 room: '+str(train.get_attribute('title') if train else 'missing control'))
+      snap(page,'p02-growth')
      if click(page,visible(page,'[data-p02-growth-tab="potential"]'),'hero/p02/potential'):
       snap(page,'p02-potential')
       potential=visible(page,'[data-p02-growth-panel="potential"] [data-action="allocatePotential"][data-stat="physical"]')
