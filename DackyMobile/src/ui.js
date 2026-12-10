@@ -1,4 +1,5 @@
 import {inventorySlots,bagFits,gearBagCopies} from './inventory-d04.js';
+import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {g03Orders,g03Slots,g03Busy,g03Station,g03Target} from './g03-ledger.js';
 import {g03Cell} from './g03-armies.js';
 import {g02Site,g02Owner,g02Counts} from './g02-factions.js';
@@ -340,9 +341,9 @@ function g00GuideDetail(guide){
  const vouchers=task?.reward?.questVouchers||0;
  return [guide.cost?'Chi phí: '+cityCostText(guide.cost):'',guide.reward?'Thưởng: '+cityCostText(guide.reward)+(vouchers?' · '+fmt(vouchers)+' thẻ nhiệm vụ':''):'',guide.reason||'',guide.pendingStorageClaims?guide.pendingStorageClaims+' thưởng chờ chỗ kho; xem Nhiệm vụ':''].filter(Boolean).join(' · ');
 }
-function tutorialPanel(state,extra='') {
+function tutorialPanel(state,extra='',navigate=false) {
  const g=newPlayerGuide(state);
- return '<section class="panel tutorial-panel p09-guide" data-guide-blocked="'+Boolean(g.blocked)+'">'+subheading('Chỉ dẫn chính tuyến D07',g.chapterLabel||(g.complete?'Chính tuyến':g.progress+'/'+g.total+' mục tiêu'))+'<div class="panel-body"><div class="p09-guide-art">'+premiumIcon('quests')+'</div><div class="p09-guide-main"><small>HÀNH TRÌNH CHÍNH TUYẾN</small><h3>'+esc(g.title)+'</h3><p>'+esc(g.description)+'</p>'+nativeMeter('Mục tiêu chỉ dẫn',g.chapterProgress??g.progress,g.chapterTotal??g.total,'jade')+'<div class="p09-guide-condition">'+esc(g00GuideDetail(g))+'</div><div class="p09-guide-actions">'+g00GuideButton(g)+(g.blocked?'<button type="button" data-view="city" class="button ghost small">Về thành trì</button>':'')+'</div>'+extra+'</div></div></section>';
+ return '<section class="panel tutorial-panel p09-guide" data-guide-blocked="'+Boolean(g.blocked)+'">'+subheading('Chỉ dẫn chính tuyến D07',g.chapterLabel||(g.complete?'Chính tuyến':g.progress+'/'+g.total+' mục tiêu'))+'<div class="panel-body"><div class="p09-guide-art">'+premiumIcon('quests')+'</div><div class="p09-guide-main"><small>HÀNH TRÌNH CHÍNH TUYẾN</small><h3>'+esc(g.title)+'</h3><p>'+esc(g.description)+'</p>'+nativeMeter('Mục tiêu chỉ dẫn',g.chapterProgress??g.progress,g.chapterTotal??g.total,'jade')+'<div class="p09-guide-condition">'+esc(g00GuideDetail(g))+'</div><div class="p09-guide-actions">'+(navigate&&guideQuestObjective(g)?questGo(guideQuestObjective(g)):g00GuideButton(g))+(g.blocked?'<button type="button" data-view="city" class="button ghost small">Về thành trì</button>':'')+'</div>'+extra+'</div></div></section>';
 }
 
 function satelliteManagementPanel(state) {
@@ -483,7 +484,7 @@ function p2BuildingEffects(id,level){
  const effects={...row.effects,...row.lockedEffectOverride};
  // Locked consumers replace rather than supplement their obsolete columns.
  if(id==='manor')effects.heroCapacity=rosterCapacity({levels:{manor:level}});
- if(id==='citadel')effects.outerPlots=outerLandCapacity({levels:{citadel:level}});
+ if(id==='citadel'){effects.outerPlots=outerLandCapacity({levels:{citadel:level}});effects.buildQueueCap=Math.max(3,Number(effects.buildQueueCap)||1);}
  if(id==='government'){effects.governorUnlock=level>=1;effects.policyUnlock=level>=5;}
  if(id==='workshop')effects.blueprintUnlocked=level>=5;
  if(id==='barracks')effects.trainingQueues=1;
@@ -601,9 +602,9 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   const cityArea=cityZone==='outer'?'Ngoại thành':innerPage===2?'Nội thành II':'Nội thành I';
   const guide=newPlayerGuide(state);
   const construction=constructionRows.find(({queue})=>!queue.cityId)?.queue;
-  const queueLabel=construction?(BUILDINGS.find(b=>b.id===construction.buildingId)?.name||state.cities?.find(c=>c.id===construction.cityId)?.name||'Thành phụ'):'Thợ xây rảnh';
+  const queueLabel=construction?(BUILDINGS.find(b=>b.id===construction.buildingId)?.name||'Công trình')+(constructionCount>1?' · +'+(constructionCount-1)+' lệnh':''):'Thợ xây rảnh';
   const guideHud='<div class="art01-guide" data-g00-progress="'+guide.progress+'"><div><small>'+esc(guide.chapterLabel|| (guide.complete?'CHÍNH TUYẾN':'TÂN THỦ · D07 '+guide.progress+'/'+guide.total))+'</small><b>'+esc(guide.title)+'</b><span>'+esc(guide.description)+'</span>'+ (g00GuideDetail(guide)?'<span title="'+esc(g00GuideDetail(guide))+'">'+esc(g00GuideDetail(guide))+'</span>':'')+'</div>'+g00GuideButton(guide)+'</div>';
-  const queueHud=`<div class="art01-queue"><span class="art01-queue-icon" aria-hidden="true">⚒</span><div><small>XÂY DỰNG · ${constructionCount}/${constructionCap}</small><b>${esc(queueLabel)}</b>${construction?`<span data-queue-time="${construction.finishAt}">${esc(formatDuration(Math.max(0,construction.finishAt-now)))}</span>${cityQueueProgress(construction,now)}`:'<span>Có thể xây hoặc nâng cấp</span>'}</div>${construction?.plotId?button('cityPlotSelect','Xem',false,'button small',`data-plot="${esc(construction.plotId)}"`):construction?.buildingId?button('cityLocate','Xem',false,'button small',`data-building="${esc(construction.buildingId)}"`):''}</div>`;
+  const queueHud=`<div class="art01-queue"><span class="art01-queue-icon" aria-hidden="true">⚒</span><div><small>XÂY DỰNG · ${constructionCount}/${constructionCap}</small><b>${esc(queueLabel)}</b>${construction?`<span data-queue-time="${construction.finishAt}">${esc(formatDuration(Math.max(0,construction.finishAt-now)))}</span>${cityQueueProgress(construction,now)}`:'<span>Có thể xây hoặc nâng cấp</span>'}</div>${constructionCount>1?button('cityUseBuilding','Xem hàng chờ',false,'button small','data-city-view="manage" data-city-tab="queue"'):construction?.plotId?button('cityPlotSelect','Xem',false,'button small',`data-plot="${esc(construction.plotId)}"`):construction?.buildingId?button('cityLocate','Xem',false,'button small',`data-building="${esc(construction.buildingId)}"`):''}</div>`;
   const directory=!uiState.cityDirectoryOpen ? '' : Object.entries(BUILDINGS.reduce((groups,b)=>{(groups[b.zone||'Khác']??=[]).push(b);return groups;},{})).map(([zone,rows])=>`<section><h4>${esc(zone)}</h4><div class="art01-directory-grid">${rows.map(b=>{const lv=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);return `<button data-action="cityLocate" data-building="${esc(b.id)}" class="art01-directory-item r3-building-choice"><img src="${esc(assetUrl(cityBuildingArtPath(b.id)))}" alt="" loading="lazy" decoding="async"><span>${esc(b.name)}</span><small>${lv?'Cấp '+lv:quote.locked?'Chưa mở':'Có thể xây'}</small></button>`;}).join('')}</div></section>`).join('');
   const directoryPane=uiState.cityDirectoryOpen?`<aside class="art01-directory" role="region" aria-label="Danh sách công trình"><header><b>Công trình trong thành</b><button class="art01-close" data-action="cityDirectory" aria-label="Đóng danh sách">×</button></header><div class="art01-directory-body">${directory}</div></aside>`:'';
   const selected=BUILDINGS.find(b=>b.id===uiState.cityBuildingId);
@@ -1363,10 +1364,12 @@ function p4ObjectiveLabel(o){
  return name||String(o.label??'Mục tiêu');
 }
 // Product-quality quest navigation. All quotes and settlement remain D07/D08 canonical.
-const questEventView=Object.freeze({developmentCompleted:'city',cultivationCompleted:'heroes',trainingCompleted:'army',squadAssigned:'heroes',heroRecruited:'heroes',eligibleGearEquipped:'heroes',gearEnhanceSucceeded:'heroes',heroAscended:'heroes',landScoutSettled:'world',landRaidWon:'world',landCaptureSettled:'world',garrisonSettled:'world',armyDispatchSettled:'world',namedCitySiegeWon:'world',secondaryCityFounded:'city',convoyDelivered:'world',allianceJoined:'world',allianceContributionSettled:'world',marketTradeSettled:'market',mountainFloorWon:'pve',towerFloorWon:'pve',buzhouFloorWon:'pve',advancedBossWon:'pve'});
 const questMilestone=Object.freeze({highestOwnedHeroLevel:['Cấp thần tiên cao nhất','heroes'],towerFloorWon:['Tầng Phong Thần Tháp','pve'],ownedTerritoryCount:['Lãnh địa đang giữ','world'],distinctMountainFloorsWon:['Tầng Tiên Sơn khác nhau đã thắng','pve'],distinctNamedCitiesCaptured:['Danh thành khác nhau đã thắng','world'],buzhouFloorWon:['Cửa Bất Chu Sơn cao nhất','pve'],distinctAdvancedBossWins:['Boss đại trận khác nhau đã thắng','pve']});
-function questObjectiveView(o){if(!o)return '';const kind=o.kind==='milestone'?o.metric:o.kind;return kind==='building'?'city':kind==='technology'?'tech':kind==='event'?questEventView[o.event]||'':questMilestone[kind]?.[1]||'';}
-function questGo(o){if(o?.event==='heroRecruited')return questRecruitButton('Chiêu mộ');const view=questObjectiveView(o),label=NAV.find(row=>row[0]===view)?.[2];return view&&label?button('view-'+view,'Tới '+esc(label),false,'button ghost small'):'';}
+function questGo(o){
+ const dest=questDestination(o);if(!dest)return '';
+ const target=dest.focus==='building'?BUILDINGS.find(b=>b.id===o.id)?.name:dest.focus==='research'?TECHNOLOGIES.find(t=>t.id===o.id)?.name:null;
+ return button('questNavigate','Tới '+esc(target||dest.label),false,'button ghost small','data-quest-focus="'+esc(dest.focus)+'" data-quest-objective="'+esc(JSON.stringify(o))+'"');
+}
 function questCycleTitle(row){
  const o=row.objective;
  if(row.cycle==='ONCE')return (o.metric==='building'?(BUILDINGS.find(b=>b.id===o.id)?.name||'Công trình')+' cấp':questMilestone[o.metric]?.[0]||'Thành tựu')+' '+fmt(o.need);
@@ -1454,14 +1457,14 @@ function questScreen(state,_now,uiState={}){
    const ready=!q.claimed&&!hold&&open&&q.done&&!full,status=q.claimed?'received':ready?'ready':hold?'hold':!open?'locked':full&&q.done?'full':'active';if(q.claimed)received++;if(ready)available++;if(status==='full')blockedCount++;
    const meters=nativePreview?'<div class="native-quest-objectives">'+q.objectives.map(o=>nativeMeter(p4ObjectiveLabel(o),o.current,o.goal,'jade')).join('')+'</div>':'<div class="quest-desc">'+desc+'</div>';
    const rewards='<div class="p09-reward-strip"><small>Thưởng</small>'+Object.entries(task.reward.resources||{}).filter(([,v])=>v>0).map(([k,v])=>'<span title="'+esc(RESOURCE_INFO[k]?.name||k)+'">'+(RESOURCE_INFO[k]?premiumIcon(k):esc(k))+'<b>'+fmt(v)+'</b></span>').join('')+(task.reward.questVouchers?'<span title="Thẻ nhiệm vụ">'+premiumIcon('quests')+'<b>'+fmt(task.reward.questVouchers)+' thẻ</b></span>':'')+'</div>';
-   return '<article class="quest-card p09-quest p09-task-ticket" data-p09-status="'+status+'"><div class="quest-mark">'+(q.claimed?'✓':i+1)+'</div><div class="p09-task-main"><div class="p09-task-heading"><div class="quest-title">'+esc(task.title)+'</div><small>'+(task.required?'Chính tuyến':'Tùy chọn')+'</small></div>'+meters+rewards+(status==='full'?'<div class="quest-desc">Cần thêm chỗ kho: '+esc(cityCostText(shortage))+'</div>':'')+'</div><div class="p09-task-action">'+(!q.claimed&&open&&!q.done?questGo(q.objectives.find(o=>o.current<o.goal)):status==='full'?button('view-city','Tới Thành trì',false,'button ghost small'):'')+button('claimD07Task',q.claimed?'Đã nhận':hold?'Chờ đối chiếu':!open?'Chưa mở':q.done?(full?'Kho đầy · giữ thưởng':'Nhận thưởng'):'Chưa xong',q.claimed||hold||!open||!q.done||full,'button small','data-quest="'+task.id+'"')+'</div></article>';
+   return '<article class="quest-card p09-quest p09-task-ticket" data-p09-status="'+status+'"><div class="quest-mark">'+(q.claimed?'✓':i+1)+'</div><div class="p09-task-main"><div class="p09-task-heading"><div class="quest-title">'+esc(task.title)+'</div><small>'+(task.required?'Chính tuyến':'Tùy chọn')+'</small></div>'+meters+rewards+(status==='full'?'<div class="quest-desc">Cần thêm chỗ kho: '+esc(cityCostText(shortage))+'</div>':'')+'</div><div class="p09-task-action">'+(!q.claimed&&open&&!q.done?q.objectives.filter(o=>o.current<o.goal).map(questGo).join(''):status==='full'?questGo({kind:'building',id:'storehouse'}):'')+button('claimD07Task',q.claimed?'Đã nhận':hold?'Chờ đối chiếu':!open?'Chưa mở':q.done?(full?'Kho đầy · giữ thưởng':'Nhận thưởng'):'Chưa xong',q.claimed||hold||!open||!q.done||full,'button small','data-quest="'+task.id+'"')+'</div></article>';
   }).join('');
   return '<details class="p09-chapter" '+(i===focusIndex?'open':'')+'><summary><span>'+esc(ch.title)+'</span><small>'+received+'/'+ch.tasks.length+' đã nhận · '+(available?available+' có thể nhận':open?'Đã mở':'Chưa mở')+(blockedCount?' · '+blockedCount+' chờ kho':'')+'</small></summary>'+nativeMeter('Thưởng đã nhận',received,ch.tasks.length,'jade')+'<div class="quest-list">'+rows+'</div></details>';
  }).join('');
  const dayPolicy=questPeriodPolicy(state,'UTC_DAY',_now),weekPolicy=questPeriodPolicy(state,'UTC_ISO_WEEK',_now);
  const models=D07_CYCLES.map(row=>questCycleModel(state,row,_now,row.cycle==='UTC_DAY'?dayPolicy:row.cycle==='UTC_ISO_WEEK'?weekPolicy:null));
  const cycles=questCyclePanels(models,state,_now);
- return tutorialPanel(state,questCycleOverview(models,state))+cycles+questHeroPanel(state,_now)+rareGearPanel(state,_now)+'<section class="panel">'+subheading('Chính tuyến D07',D07_CHAPTERS.length+' chương · '+D07_CHAPTERS.reduce((n,c)=>n+c.tasks.length,0)+' nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'</div></section>'+g01RewardPanel(state,_now,'quests');
+ return tutorialPanel(state,questCycleOverview(models,state),true)+cycles+questHeroPanel(state,_now)+rareGearPanel(state,_now)+'<section class="panel">'+subheading('Chính tuyến D07',D07_CHAPTERS.length+' chương · '+D07_CHAPTERS.reduce((n,c)=>n+c.tasks.length,0)+' nhiệm vụ')+'<div class="panel-body">'+(hold?'<div class="hint">Thưởng chính tuyến save cũ đang chờ đối chiếu; không cấp trùng.</div>':'')+sections+'</div></section>'+g01RewardPanel(state,_now,'quests');
 }
 
 const SOURCE_CATEGORY_LABELS=Object.freeze({

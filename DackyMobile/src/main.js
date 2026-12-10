@@ -5,9 +5,11 @@ import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} fro
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
-import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity } from './engine.js';
-import { BUILDINGS, QUESTS, HEROES, WORLD_NODES } from './catalog.js';
-import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
+import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
+import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS } from './catalog.js';
+import {questDestination,guideQuestObjective} from './quest-navigation.js';
+import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
+import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame } from './store.js';
@@ -154,6 +156,137 @@ function setView(view, updateHash=true, intent=null) {
   applyHud();
   renderScreen(game, activeView, uiState);
   applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));
+}
+
+// Route to existing controls only. No purchase, claim, combat or construction on navigation.
+function revealQuestControl(el){
+ if(!el)return;
+ for(let parent=el.parentElement;parent;parent=parent.parentElement){
+   if(parent.tagName==='DETAILS')parent.open=true;
+   if(parent.matches('.native-deck-page,.native-city-page')&&parent.hidden){
+     document.querySelector('[aria-controls="'+CSS.escape(parent.id)+'"]')?.click();
+   }
+ }
+ el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ if(!el.disabled&&el.matches('button,input,select'))el.focus({preventScroll:true});
+}
+function questCityDrawer(tab){
+ const drawer=document.querySelector('.city-management-drawer'),content=drawer?.querySelector('.city-drawer-content');
+ if(!drawer||!content)return;
+ drawer.open=true;uiState.cityManagementOpen=true;
+ if(!content.childElementCount){content.innerHTML=cityManagementContent(game,Date.now());if(nativePreview)organizeNativeCity(drawer);}
+ drawer.querySelector('#native-city-tab-'+CSS.escape(tab))?.click();
+ return drawer;
+}
+function questSelectWorld(n){
+ if(!n)return;
+ uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;
+ if(n.territoryGenerated||n.capital||n.specialMountain)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};
+ else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}
+ uiState.mapInspector=true;
+}
+function questLandCandidate(o,focus){
+ if(o.nodeId){const n=territorySite(o.nodeId,game);if(n)return n;}
+ const level=Math.max(1,Math.min(30,Math.floor(Number(o.minTargetLevel)||1))),chapter=unlockedChapter(game);
+ const owned=Object.entries(game.world.territory||{}).filter(([,r])=>r.owned);
+ if(focus==='garrison')return owned.map(([id])=>territorySite(id,game)).find(n=>n?.territoryGenerated)||null;
+ if(focus==='named'){
+   const candidates=map02Nodes.filter(n=>n.kind==='Danh thành'&&!game.world.captures.includes(n.id)).map(n=>territorySite(n.id,game)).filter(Boolean).sort((a,b)=>Number(a.chapter>chapter)-Number(b.chapter>chapter)||a.level-b.level);
+   return candidates.find(n=>{try{validateTerritoryOrder(game,n.id,'capture',game.lastTickAt,chapter);return true}catch{return false}})||candidates[0]||null;
+ }
+ // Bounded local scan, prefer correct level and a currently actionable land.
+ // If all are locked, show a matching land with its real requirement instead.
+ const c=TERRITORY_HOME.col,r=TERRITORY_HOME.row,targets=[];
+ for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){
+   const n=territoryAt(c+dx,r+dy,game);
+   if(!n?.territoryGenerated||n.kind!=='Dã địa'||n.level<level||game.world.territory?.[n.id]?.owned)continue;
+   targets.push({n,d:Math.hypot(dx,dy)});
+ }
+ targets.sort((a,b)=>a.n.level-b.n.level||a.d-b.d);
+ const suitable=targets.slice(0,32).find(({n})=>{try{
+   if(focus==='scout')return !territoryView(game,n,game.lastTickAt).owned&&n.chapter<=chapter;
+   validateTerritoryOrder(game,n.id,focus==='capture'?'capture':'raid',game.lastTickAt,chapter);return true;
+ }catch{return false}});
+ return suitable?.n||targets[0]?.n||null;
+}
+function openQuestDestination(o){
+ const route=questDestination(o);if(!game||!route)return;
+ const {view,focus}=route;
+ if(game.queues.march?.combatMode==='manual'&&game.queues.march?.arrivedAt&&game.queues.march?.phase!=='RETURNING'){
+   showToast('Đang giao chiến. Hoàn thành trận trước khi chuyển nhiệm vụ.','warning');return;
+ }
+ let selector='',intent=null,mountainNode=null,worldTarget=null;
+ if(view==='city'){
+   uiState.cityDirectoryOpen=false;uiState.cityManagementOpen=false;
+   if(focus==='building'||focus==='development'){
+     const id=focus==='building'?o.id:'citadel';
+     if(!BUILDINGS.some(b=>b.id===id))return;
+     const site=cityPrimarySite(game,id),zone=cityPlotZone(site)||(CITY_OUTER_IDS.includes(id)?'outer':'inner');
+     uiState.cityZone=zone;uiState.cityInnerPage=cityInnerPage(site);uiState.cityResetCamera=true;
+     uiState.cityPlotId=site&&cityPlotRecord(game,site)?.buildingId===id?site:null;
+     uiState.cityBuildingId=uiState.cityPlotId?null:id;
+     selector='.art01-inspector';
+   }else{uiState.cityPlotId=null;uiState.cityBuildingId=null;}
+ }else if(view==='heroes'){
+   uiState.nativeRosterQuery='';uiState.nativeRosterAssignment='all';uiState.heroSupportOpen=false;
+   if(focus==='recruit'){
+     intent='recruit';uiState.heroRecruitQuery=o.heroId?HEROES.find(h=>h.id===o.heroId)?.name||'':'';uiState.heroRecruitQuality='all';uiState.nativeRecruitStatus='all';uiState.heroPage=0;
+   }else{
+     const hero=game.heroes.find(h=>h.id===o.heroId)||(focus==='growth'?[...game.heroes].sort((a,b)=>b.level-a.level)[0]:game.heroes.find(h=>h.assigned)||game.heroes[0]);
+     if(hero){uiState.selectedHeroId=hero.id;uiState.heroRosterPage=Math.floor(game.heroes.indexOf(hero)/(innerHeight<500?3:6));}
+     uiState.heroTab=focus==='enhance'?'gear':focus;uiState.p02GrowthTab='path';uiState.heroGearPage=0;uiState.heroTroopPage=0;
+     if(focus==='enhance'&&hero){const i=Object.entries(hero.equipment||{}).filter(([,id])=>id).findIndex(([,id])=>id===o.itemId);if(i>=0)uiState.heroGearPage=i;}
+     selector=focus==='enhance'?'[data-action="enhanceGear"]':'[data-live-hero-tab="'+CSS.escape(uiState.heroTab)+'"]';
+   }
+ }else if(view==='army'){
+   const unit=TROOPS.find(t=>t.id===o.unitId||String(t.mobileSourceId)===String(o.unitId))||TROOPS.find(t=>t.mobileSourceId==='1000');
+   uiState.armyTab='train';uiState.armyFamily='all';uiState.armyPage=0;uiState.armySelected=unit?.id||null;uiState.nativeArmyQuery=unit?.name||'';uiState.nativeArmyAvailability='all';uiState.armyCount=Math.max(1,Math.min(500,Number(o.goal??o.need??o.count)||20)-Math.min(Number(o.current)||0,499));uiState.armySite='';
+   selector='#train-count';
+ }else if(view==='tech'){
+   selector='[data-research-choice="'+CSS.escape(String(o.id))+'"]';
+ }else if(view==='market'){
+   selector='form[data-form="trade"]';
+ }else if(view==='pve'){
+   uiState.g03Open=false;uiState.g03DispatchOpen=false;
+   if(focus==='tower')selector='.p07-tower';
+   if(focus==='buzhou')selector='.p07-buzhou';
+   if(focus==='advanced'){
+     const nodes=getEndgameBattles().filter(n=>n.id.startsWith('advanced:'));
+     const n=nodes.find(n=>n.id==='advanced:'+o.bossId)||nodes.find(n=>!game.world.pveWins?.[n.id]&&!pveLock(game,n,unlockedChapter(game)))||nodes.find(n=>!game.world.pveWins?.[n.id])||nodes[0];
+     selector=n?'[data-action="pveMarch"][data-node="'+CSS.escape(n.id)+'"]':'.p07-endgame';
+   }
+   if(focus==='mountain'){
+     const min=Math.max(1,Number(o.minTargetLevel)||1),chapter=unlockedChapter(game);
+     const possible=LEGACY_ELFLAND_LOCATIONS.filter(l=>Number(l.FloorNum)>=min).sort((a,b)=>a.ElflandLevel-b.ElflandLevel);
+     for(const location of possible){
+       const rows=getMountainBattles(location.ElflandID),target=rows.find(n=>Number(n.id.split(':')[2])>=min&&!pveLock(game,n,chapter));
+       if(target){mountainNode=target;uiState.elflandSourceID=location.ElflandID;break;}
+     }
+     if(!mountainNode&&possible.length){const location=possible[0];uiState.elflandSourceID=location.ElflandID;mountainNode=getMountainBattles(location.ElflandID).find(n=>Number(n.id.split(':')[2])>=min);}
+     selector=mountainNode?'[data-action="pveMarch"][data-node="'+CSS.escape(mountainNode.id)+'"]':'#elfland-source-select';
+   }
+ }else if(view==='world'){
+   uiState.mapManagement=focus==='society'?'society':focus==='donation'?'magic':null;
+   if(['scout','raid','capture','garrison','named'].includes(focus)){
+     worldTarget=questLandCandidate(o,focus);questSelectWorld(worldTarget);
+     if(!worldTarget){uiState.mapInspector=true;uiState.mapLandKind='flat';uiState.mapLandLevel=String(o.minTargetLevel||1);}
+     const action={scout:'territoryScout',raid:'territoryRaid',capture:'territoryCapture',garrison:'territoryGarrison',named:'territoryCapture'}[focus];
+     selector=worldTarget?'[data-action="'+action+'"][data-node="'+CSS.escape(worldTarget.id)+'"]':'.map02-terrain-dock';
+   }else if(focus==='dispatch'){uiState.g03Open=true;uiState.g03DispatchOpen=true;selector='[data-g03-dispatch]';}
+   else if(focus==='society')selector='[data-action="guild"]';
+   else if(focus==='donation')selector='#guild-donate';
+ }
+ setView(view,true,intent);
+ if(view==='heroes'&&focus==='recruit'&&!uiState.heroSupportOpen){uiState.heroSupportOpen=true;renderCurrent();}
+ if(view==='city'&&focus==='convoy'){const drawer=questCityDrawer('satellites');revealQuestControl(drawer?.querySelector('[data-form="convoy"]')||drawer?.querySelector('#native-city-page-satellites'));return;}
+ if(view==='city'&&['building','development'].includes(focus)){
+   const camera=document.querySelector('.art01-camera'),site=uiState.cityPlotId||cityPrimarySite(game,uiState.cityBuildingId);
+   const marker=Array.from(camera?.querySelectorAll('.city-building')||[]).find(el=>site?el.dataset.plot===site:el.dataset.building===uiState.cityBuildingId);
+   if(camera&&marker){const a=camera.getBoundingClientRect(),b=marker.getBoundingClientRect();camera.scrollLeft+=b.left+b.width/2-a.left-a.width/2;camera.scrollTop+=b.top+b.height/2-a.top-a.height/2;}
+ }
+ if(view==='tech'){const choice=document.querySelector(selector);if(choice){revealQuestControl(choice);choice.click();selector='[data-p08-tech="'+CSS.escape(String(o.id))+'"]';}}
+ if(selector)revealQuestControl(document.querySelector(selector));
+ if(view==='world'&&['scout','raid','capture','garrison','named'].includes(focus)&&!worldTarget)showToast('Chưa tìm thấy mục tiêu phù hợp gần thành. Dùng bộ lọc bản đồ để chọn.','warning');
 }
 
 function renderCitySelection() {
@@ -330,6 +463,7 @@ document.body.addEventListener('click', async event => {
   const action = button.dataset.action;
   if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitQuality='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
   switch(action) {
+    case 'questNavigate': {try{return openQuestDestination(JSON.parse(button.dataset.questObjective||'null'));}catch(error){showToast(error.message||'Không mở được mục tiêu nhiệm vụ.','warning');return;}}
     case 'catalogPage': {
       const key=button.dataset.pageKey;
       if(['heroRosterPage','heroGearPage','heroMatrixPage','heroSkillPage','heroTitlePage','heroTroopPage','heroPage','bagPage','forgePage','consumablePage','questPage','mountainPage','sourcePage','legacyGameplayPage','artifactPage'].includes(key)){if(key==='bagPage')uiState.bagDetailOpen=false;uiState[key]=Math.max(0,Number(button.dataset.page)||0);renderCurrent();}
@@ -399,7 +533,7 @@ document.body.addEventListener('click', async event => {
     case 'cityGuide': {
       const guide=newPlayerGuide(game);
       if(!guide.action||guide.blocked){showToast(guide.reason||'Đang chờ tác vụ hoàn thành.','warning');return;}
-      if(guide.action.startsWith('view-')){setView(guide.action.slice(5));return;}
+      if(guide.action.startsWith('view-')){const objective=guideQuestObjective(guide);if(objective)return openQuestDestination(objective);setView(guide.action.slice(5));return;}
       if(guide.target){
         const n=territorySite(guide.target,game);
         if(n){uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};uiState.mapInspector=true;}

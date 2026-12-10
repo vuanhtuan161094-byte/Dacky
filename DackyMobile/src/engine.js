@@ -179,7 +179,7 @@ export function newPlayerGuide(s){
    const name=BUILDINGS.find(b=>b.id===o.id)?.name||TECHNOLOGIES.find(t=>t.id===o.id)?.name||o.label;
    const view=o.kind==='building'?'city':o.kind==='technology'?'tech':o.kind==='highestOwnedHeroLevel'?'heroes':({trainingCompleted:'army',squadAssigned:'heroes',heroRecruited:'heroes',eligibleGearEquipped:'heroes',gearEnhanceSucceeded:'heroes',heroAscended:'heroes',landScoutSettled:'world',landRaidWon:'world',landCaptureSettled:'world',garrisonSettled:'world',armyDispatchSettled:'world',namedCitySiegeWon:'world',secondaryCityFounded:'world',convoyDelivered:'world',allianceJoined:'city',marketTradeSettled:'market',mountainFloorWon:'pve',towerFloorWon:'pve',buzhouFloorWon:'pve',advancedBossWon:'pve',bossWon:'pve'}[o.event]||'quests');
    const labels={city:'Mở thành trì',tech:'Mở khoa kỹ',heroes:'Mở thần tiên',army:'Mở binh doanh',world:'Mở thế giới',market:'Mở thị trường',pve:'Mở thử thách',quests:'Mở nhiệm vụ'};
-   return make(row.t.title,'Mục tiêu: '+name+' · '+formatNumber(Math.min(o.current,o.goal))+'/'+formatNumber(o.goal)+'.','view-'+view,{}, {...info,label:labels[view]});
+   return make(row.t.title,'Mục tiêu: '+name+' · '+formatNumber(Math.min(o.current,o.goal))+'/'+formatNumber(o.goal)+'.','view-'+view,{}, {...info,label:labels[view],objective:o});
   }
   const pending=open.flatMap(entry=>entry.rows).find(({q})=>q.done&&!q.claimed);
   if(pending)return make('Kiểm tra thưởng chính tuyến','Còn nhiệm vụ đã hoàn thành chưa nhận thưởng. Kho đầy sẽ giữ nguyên quyền nhận.','view-quests',{}, {...info,label:'Mở nhiệm vụ'});
@@ -271,7 +271,7 @@ export function trainingQueue(state,id){return id==='primary'?state.queues.train
 export function trainingAvailable(state){return trainingSites(state).some(b=>!trainingQueue(state,b.id));}
 export function allTrainingQueues(state){return [state.queues.training,...Object.values(state.queues.extraTraining||{})].filter(Boolean);}
 export function allConstructionQueues(state){return [{key:'construction',queue:state.queues.construction},...Object.entries(state.queues.extraConstruction||{}).map(([id,queue])=>({key:'extraConstruction:'+id,queue}))].filter(row=>row.queue);}
-export function constructionQueueCapacity(state,now=state.lastTickAt??0){return Math.max(1,Math.min(5,Math.max(d08Effect(state,'citadel','buildQueueCap'),Math.floor(itemBuff(state,'constructionQueueCapacity',now)||1))));}
+export function constructionQueueCapacity(state,now=state.lastTickAt??0){return Math.max(3,Math.min(5,Math.max(d08Effect(state,'citadel','buildQueueCap'),Math.floor(itemBuff(state,'constructionQueueCapacity',now)||1))));}
 export function constructionQueueSlot(state,now,cityId=null){
  const entries=allConstructionQueues(state),city=cityId&&state.cities.find(c=>c.id===cityId&&!c.isCapital&&state.world.captures.includes(c.nodeId));
  if(cityId&&!city)return null;

@@ -44,6 +44,7 @@ jobs:
           node --check src/d07-runtime.js
           node --test --test-name-pattern="second inner page" tests/city-land.test.js
           node qa/g00-new-player.mjs
+          node qa/quest-navigation.mjs
           node qa/g01-local-loot.mjs
           node --test tests/e01-endgame-reward.test.js tests/e02-equipment-sets.test.js tests/e03-specialization.test.js
           node qa/e04-endgame-playtest.mjs
@@ -76,6 +77,7 @@ jobs:
           python qa/g00-chromium.py
           python qa/g03-chromium.py
           python qa/f01-save-recovery.py
+          python qa/quest-navigation.py
           node qa/perf-fixture.mjs
           python qa/pointer-perf-audit.py
       - name: Preserve evidence (no release or deployment)
@@ -88,6 +90,7 @@ jobs:
             DackyMobile/qa/g01-evidence
             DackyMobile/qa/g03-evidence
             DackyMobile/qa/f01-evidence
+            DackyMobile/qa/quest-navigation-evidence
             DackyMobile/qa/perf-evidence
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
