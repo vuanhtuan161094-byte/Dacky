@@ -66,7 +66,7 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
    if(choice==='counter')counter=.5;
    if(choice==='guardCounter'){d*=.5;counter=.5;log('guard',j)}
   }
-  const actual=Math.min(b.hp,Math.max(0,d));b.hp-=actual;log('damage',i,{target:j,amount:actual});
+  const rawDamage=Math.max(0,d),actual=Math.min(b.hp,rawDamage);b.hp-=actual;log('damage',i,{target:j,amount:actual,...(rawDamage>actual?{rawDamage}:{})});
   if(b.hp<=0&&b.revive&&!b.revived){b.revived=true;if(rng()<b.revive.chance){b.hp=Math.max(1,b.stats.maxHp*b.revive.hpRatio);log('revive',j,{hp:b.hp})}}
   if(normal&&a.hp>0&&a.lifeSteal){const healed=Math.min(a.stats.maxHp-a.hp,Math.floor(actual*a.lifeSteal));if(healed>0){a.hp+=healed;log('lifeSteal',i,{amount:healed});}}
   if(counter&&b.hp>0&&a.hp>0){log('counter',j);hit(j,i,b.stats.attack*counter,false,false)}

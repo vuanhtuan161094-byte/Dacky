@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel,battleSpriteGeometry,battleEventDetail,formatBattleNumber,battleTimeline} from '../src/battle-presentation.js';
+import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel,battleSpriteGeometry,battleEventDetail,formatBattleNumber,battleTimeline,battleDisplayDamage,battleDamageSummary} from '../src/battle-presentation.js';
 test('combat presentation preserves recorded outcomes and does not mutate events',()=>{
  const events=Object.freeze([Object.freeze({type:'strikeLoss',side:0,actual:12}),Object.freeze({type:'hpDamage',side:1,targetSide:0,amount:45}),Object.freeze({type:'troopDelta',side:1,actual:7}),Object.freeze({type:'troopDelta',side:0,actual:-3}),Object.freeze({type:'combatSkill',side:1,recovery:4}),Object.freeze({type:'commanderSwitch',side:0})]);
  assert.deepEqual(battleFeedback(events),{losses:[15,0],hpDamage:[45,0],recovery:[0,11],cast:[false,true],switched:[true,false]});
@@ -52,4 +52,15 @@ test('commander fatigue amount and real skill name remain visible on live and re
  assert.match(battleEventDetail({type:'combatSkill',side:0,name:'Ban phúc',recovery:12}),/Ban phúc · \+12 quân/);
  assert.match(battleEventDetail({type:'hpDamage',side:0,targetSide:1,amount:100,casualties:1,critical:true}),/CHÍ MẠNG/);
  assert.doesNotMatch(battleEventDetail({type:'hpDamage',side:0,targetSide:1,amount:100,casualties:1}),/CHÍ MẠNG/);
+});
+
+test('overkill display reads native uncapped damage but keeps actual HP and old receipts intact',()=>{
+ const e=Object.freeze({type:'hpDamage',side:0,targetSide:1,amount:8000,rawDamage:1250000,casualties:8,critical:true});
+ assert.equal(battleDisplayDamage(e),1250000);
+ assert.deepEqual(battleDamageSummary([e],1),{actual:8000,display:1250000,excess:1242000});
+ assert.match(battleEventDetail(e),/DMG 1\.250\.000 · trừ 8\.000 HP quân/);
+ assert.equal(battleDisplayDamage({amount:8000}),8000);
+ assert.equal(battleDisplayDamage({amount:8000,rawDamage:NaN}),8000);
+ assert.equal(battleDisplayDamage({amount:8000,rawDamage:1}),8000);
+ assert.equal(e.amount,8000);
 });

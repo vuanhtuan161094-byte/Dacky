@@ -608,6 +608,12 @@ try:
    result['views'].append(view);sample(page,view);snap(page,'view-'+view);hit_audit(page,view)
    if view=='city':city(page)
    elif view=='heroes':
+    # The three native header elements must not overlap, including the recruit button.
+    header=page.locator('.p02-hero-screen>.hero-premium-header')
+    if header.count():
+     geometry=header.evaluate("""el=>{const r=[...el.children].map(x=>{const b=x.getBoundingClientRect();return {left:b.left,right:b.right,width:b.width}});return {count:r.length,nonoverlap:r.length===3&&r.every((b,i)=>b.width>0&&(!i||r[i-1].right<=b.left+.5))}}""")
+     result['p02HeaderGeometry']=geometry
+     if not geometry['nonoverlap']:issue('P02/header','Native header counters overlap: '+str(geometry))
     # Existing hero route: capture the exact native profile and nine real
     # equipment hit targets; no separate suite or synthetic hero state.
     slots=page.locator('.hero-equipment-dock [data-gear-slot]')

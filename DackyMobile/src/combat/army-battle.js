@@ -164,7 +164,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    if(divine>=20&&own<base*.35){totalAttack*=a.occupation==='Giáp sĩ'?1.12:1.08;log('divineSkill',i,{name:'Phong Thần Quyết',level:20,evidence:'SIMULATED_LOCAL_POLICY'});}
    skillAttack[i]=Math.min(1.8,totalAttack);skillDefense[i]=Math.max(.25,totalDefense);incoming[1-i]=Math.floor(incoming[1-i]*skillAttack[i]);incoming[i]=Math.floor(incoming[i]*skillDefense[i]);
   }
-  if(!nativeRound()&&wall?.hp>0){const damage=switched[0]||prep.sides[0].flags.skipAttack||!army[0].vitality&&!cfg.nativeHp?0:hitWall(wall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)})),troops,stances[0]);wall.hp-=damage;incoming[1]=0;log('wallHit',0,{amount:damage,hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);}
+  if(!nativeRound()&&wall?.hp>0){const rawDamage=switched[0]||prep.sides[0].flags.skipAttack||!army[0].vitality&&!cfg.nativeHp?0:hitWall(wall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)})),troops,stances[0],null,true),damage=Math.min(wall.hp,rawDamage);wall.hp-=damage;incoming[1]=0;log('wallHit',0,{amount:damage,...(rawDamage>damage?{rawDamage}:{}),hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);}
   if(advanced)for(let i=0;i<2;i++)if(!army[i].vitality){if(!cfg.nativeHp)incoming[1-i]=0;log('commanderExhausted',i);}
   let settled;
   if(nativeRound()){
@@ -237,7 +237,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      for(const t of a.stacks){const f=d08Troop(troops[t.id]?.mobileSourceId)?.family;const w=baseStat(t,'attack')*multiplier(a,t)*t.count*(1+(opening[i]&&f==='Cung tiễn'?setRatio(a,'archerOpening'):0));weights.set(f,(weights.get(f)||0)+w);}
      gemAgainst=gemMixedHitProfile(a.gemEffects||[],[...weights].map(([family,weight])=>({family,weight})),round,random,emitGem);
     }else requested*=gemArmyMultiplier(a.gemEffects||[],b.gemEffects||[],family,targetFamily,round,random,emitGem);
-    let remaining=requested,damage=0,casualties=0;const applied=[];
+    let remaining=requested,damage=0,casualties=0,lastTrait=0;const applied=[];
     // Legacy mixed squads preserve every troop ID. Resolve damage in saved stack
     // order within that squad, without spilling into any reserve squad.
     const floor=phase.sides[j].flags.floorOne?1:0,lossCap=Math.max(0,sum(b.stacks)-floor);
@@ -246,6 +246,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      const targetFamily=d08Troop(troops[t.id]?.mobileSourceId)?.family;
      const blockChance=shieldGemChance(b.gemEffects||[],targetFamily,round),blocked=blockChance>0&&random()<blockChance;if(blocked)log('gemBlock',j,{troopId:t.id,chance:blockChance,mitigation:.10,evidence:'LOCAL_EXISTING_SHIELD_MITIGATION'});
      const trait=gemAgainst(targetFamily)*(blocked?.9:1)*(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1);
+     lastTrait=trait;
      const life=Math.max(1,baseStat(t,'life')*multiplier(b,t)*(1+clamp(b.armyLife??0,0,1)+profession(b,'armyLife')));
      const prior=clamp(Number(t.partialDamage)||0,0,1-1e-9)*life;
      const hitHp=Math.min(t.count*life-prior,remaining*trait,Math.max(0,(lossCap-casualties+1)*life-prior-1e-8));
@@ -264,7 +265,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     const reflectedLoss=Math.max(0,sum(a.stacks)-next.sides[i].troops);
     army=army.map((u,k)=>({...u,...next.sides[k],stacks:k===j&&actual===casualties?applied:allocateTroopDelta(u.stacks,next.sides[k].troops-sum(u.stacks)).map(t=>t.count?t:{...t,partialDamage:0})}));
     incoming[j]+=actual;incoming[i]+=reflectedLoss;hpIncoming[j]+=damage;
-    log(kind,i,{targetSide:j,amount:damage,casualties:actual,stackDamage:applied.map(t=>({id:t.id,count:t.count,partialDamage:t.partialDamage??0}))});
+    // Preserve unused damage budget at the final actually evaluated target's mitigation; no extra target, RNG or casualty.
+    const rawDamage=damage+(Number.isFinite(remaining)&&Number.isFinite(lastTrait)?Math.max(0,remaining)*Math.max(0,lastTrait):0);
+    log(kind,i,{targetSide:j,amount:damage,...(rawDamage>damage+1e-7?{rawDamage}:{}),casualties:actual,stackDamage:applied.map(t=>({id:t.id,count:t.count,partialDamage:t.partialDamage??0}))});
     roundEvents.push(...next.events.filter(e=>e.type!=='strikeLoss'||e.actual>0));
     phase={...next,events:[]};
    };
@@ -297,8 +300,8 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     if(!sum(army[i].stacks)||!sum(army[j].stacks)||phase.sides[i].flags.skipAttack)continue;
     if(i===0&&breaching){
      const effectiveWall={...wall,armor:wall.armor*(1-Math.min(1,setRatio(army[0],'wallPierce')))};
-     const damage=hitWall(effectiveWall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)*(1+setRatio(army[0],'armyAttack'))})),troops,stances[0],cfg);
-     wall.hp-=damage;log('wallHit',0,{amount:damage,hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);
+     const rawDamage=hitWall(effectiveWall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)*(1+setRatio(army[0],'armyAttack'))})),troops,stances[0],cfg,true),damage=Math.min(wall.hp,rawDamage);
+     wall.hp-=damage;log('wallHit',0,{amount:damage,...(rawDamage>damage?{rawDamage}:{}),hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);
     }else hit(i);
    }
    settled={...phase,events:[]};

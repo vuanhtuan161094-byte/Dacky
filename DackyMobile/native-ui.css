@@ -2547,3 +2547,12 @@ body.native-ui .p02-hero-screen .p02-growth-panel [data-r2-room] progress{height
 body.native-ui .p02-hero-screen .p02-training-quote[data-p02-priority-city] small:first-child{font-size:11px;line-height:1.25;color:#f0d6a1;overflow-wrap:anywhere}
 body.native-ui .p5-premium-field .p5-combat-number[data-critical="1"] strong{color:#ffdf76;-webkit-text-stroke:.8px #773710;text-shadow:0 0 10px #ff8d3599,0 2px 2px #3b1610}
 body.native-ui .p5-premium-field .p5-combat-number[data-critical="1"] small{color:#ffe9ac;font-weight:800}
+
+/* P02 header: explicit three columns; no title/counter/button collisions. */
+body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto) max-content;align-items:center;justify-content:stretch;gap:12px;min-width:0}
+body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header>div{min-width:0;position:static!important}
+body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header>span{position:static!important;inset:auto!important;transform:none!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;text-align:right}
+body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header>button{position:static!important;inset:auto!important;transform:none!important;white-space:nowrap;justify-self:end;min-width:0}
+body.native-ui .p5-premium-field .p5-combat-number[data-overkill="1"] strong{color:#ffdd77;font-variant-numeric:tabular-nums;font-size:clamp(20px,2.5vw,34px);white-space:nowrap;text-shadow:0 2px 3px #190900,0 0 12px #e8903199}
+body.native-ui .p5-premium-field .p5-combat-number[data-overkill="1"] small{font-size:10px;white-space:normal;max-width:180px;color:#ffe9b8}
+@media(max-width:600px){body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header{gap:5px}body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header>span{font-size:9px}}

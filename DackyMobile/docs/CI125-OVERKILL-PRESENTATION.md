@@ -1,0 +1,3 @@
+# Owner-approved Overkill presentation
+
+Keep actual damage `amount` and all HP, casualties, lifesteal, rewards, RNG and existing calculation unchanged. Add optional `rawDamage` only when a hit exceeds its native applied cap. Native mixed troop stacks use the already-evaluated final target mitigation for unused damage budget; no extra target or random draw. Wall and duel use the actual pre-cap formula. UI shows DMG and applied HP separately; old receipts lacking rawDamage show only their known value. No synthetic historic reconstruction. Save v4 unchanged, no new state schema. P02 header layout fixed via three explicit columns. CI125 passed before this revision; runtime acceptance of new revision is separate.
