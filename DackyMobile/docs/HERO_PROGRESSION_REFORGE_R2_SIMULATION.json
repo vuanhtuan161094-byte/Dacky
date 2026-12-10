@@ -1,0 +1,1020 @@
+{
+  "status": "DESIGN_CANDIDATE_NOT_RUNTIME",
+  "currentCurve": "100+34*L^2",
+  "xpTo300": 304501600,
+  "fiveAscensions": 337111790,
+  "rebirthXp": 11372930,
+  "stages": [
+    {
+      "gate": 80,
+      "roomHourly": 10000,
+      "battleXp": 5000,
+      "skillWin": 600,
+      "books": [
+        [
+          "4301",
+          1,
+          10,
+          1
+        ],
+        [
+          "4302",
+          1,
+          5,
+          4
+        ],
+        [
+          "4303",
+          2,
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "gate": 120,
+      "roomHourly": 35000,
+      "battleXp": 12000,
+      "skillWin": 900,
+      "books": [
+        [
+          "8902",
+          2,
+          1,
+          1
+        ],
+        [
+          "4303",
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "gate": 160,
+      "roomHourly": 70000,
+      "battleXp": 25000,
+      "skillWin": 1500,
+      "books": [
+        [
+          "8903",
+          2,
+          1,
+          1
+        ],
+        [
+          "8902",
+          5,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "gate": 200,
+      "roomHourly": 120000,
+      "battleXp": 45000,
+      "skillWin": 2400,
+      "books": [
+        [
+          "8904",
+          5,
+          1,
+          1
+        ],
+        [
+          "8903",
+          5,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "gate": 250,
+      "roomHourly": 200000,
+      "battleXp": 75000,
+      "skillWin": 3600,
+      "books": [
+        [
+          "6316",
+          4,
+          1,
+          1
+        ],
+        [
+          "8904",
+          7,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "gate": 300,
+      "roomHourly": 250000,
+      "battleXp": 100000,
+      "skillWin": 4800,
+      "books": [
+        [
+          "6316",
+          4,
+          1,
+          1
+        ],
+        [
+          "8905",
+          30,
+          1,
+          1
+        ]
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "casual",
+      "hours": 6,
+      "wins": 3,
+      "losses": 1,
+      "bookInterval": 2,
+      "bookCount": 0.5,
+      "rebirths": 5
+    },
+    {
+      "id": "standard",
+      "hours": 12,
+      "wins": 6,
+      "losses": 2,
+      "bookInterval": 1,
+      "bookCount": 1,
+      "rebirths": 5
+    },
+    {
+      "id": "intensive",
+      "hours": 18,
+      "wins": 9,
+      "losses": 3,
+      "bookInterval": 0.75,
+      "bookCount": 1,
+      "rebirths": 5
+    },
+    {
+      "id": "noBooks",
+      "hours": 12,
+      "wins": 6,
+      "losses": 2,
+      "bookInterval": 0,
+      "bookCount": 0,
+      "rebirths": 5
+    }
+  ],
+  "results": [
+    {
+      "profile": "casual",
+      "completionDay": null,
+      "milestones": [
+        {
+          "day": 52,
+          "kind": "ascension",
+          "number": 1,
+          "level": 80
+        },
+        {
+          "day": 58,
+          "kind": "rebirth",
+          "number": 1,
+          "level": 59
+        },
+        {
+          "day": 63,
+          "kind": "rebirth",
+          "number": 2,
+          "level": 59
+        },
+        {
+          "day": 69,
+          "kind": "rebirth",
+          "number": 3,
+          "level": 59
+        },
+        {
+          "day": 74,
+          "kind": "rebirth",
+          "number": 4,
+          "level": 59
+        },
+        {
+          "day": 80,
+          "kind": "rebirth",
+          "number": 5,
+          "level": 59
+        },
+        {
+          "day": 126,
+          "kind": "ascension",
+          "number": 2,
+          "level": 120
+        },
+        {
+          "day": 183,
+          "kind": "ascension",
+          "number": 3,
+          "level": 160
+        },
+        {
+          "day": 244,
+          "kind": "ascension",
+          "number": 4,
+          "level": 200
+        },
+        {
+          "day": 299,
+          "kind": "ascension",
+          "number": 5,
+          "level": 250
+        }
+      ],
+      "snapshots": [
+        {
+          "day": 30,
+          "level": 66,
+          "highest": 66,
+          "asc": 0,
+          "reb": 0,
+          "skillPoints": 63000,
+          "fullSkillFamilies": 0,
+          "roomCredit": 1800000,
+          "battleCredit": 525000,
+          "bookCredit": 955000,
+          "bookCount": 109
+        },
+        {
+          "day": 90,
+          "level": 74,
+          "highest": 80,
+          "asc": 1,
+          "reb": 5,
+          "skillPoints": 228900,
+          "fullSkillFamilies": 0,
+          "roomCredit": 10582064,
+          "battleCredit": 2283086,
+          "bookCredit": 8730000,
+          "bookCount": 221
+        },
+        {
+          "day": 180,
+          "level": 158,
+          "highest": 158,
+          "asc": 2,
+          "reb": 5,
+          "skillPoints": 625800,
+          "fullSkillFamilies": 0,
+          "roomCredit": 40822064,
+          "battleCredit": 8479866,
+          "bookCredit": 32030000,
+          "bookCount": 268
+        },
+        {
+          "day": 365,
+          "level": 299,
+          "highest": 299,
+          "asc": 5,
+          "reb": 5,
+          "skillPoints": 2955750,
+          "fullSkillFamilies": 2,
+          "roomCredit": 250174854,
+          "battleCredit": 55379866,
+          "bookCredit": 345030000,
+          "bookCount": 304
+        }
+      ],
+      "bookUsed": {
+        "4301": 130,
+        "4302": 50,
+        "4303": 49,
+        "6316": 15,
+        "8902": 25,
+        "8903": 22,
+        "8904": 11,
+        "8905": 2
+      },
+      "bookStock": {
+        "4301": 0,
+        "4302": 0,
+        "4303": 0,
+        "6316": 1,
+        "8902": 0,
+        "8903": 0,
+        "8904": 0,
+        "8905": 0
+      },
+      "discardedXPAtGates": 2115780,
+      "skillCostOne": 1187100,
+      "skillCostAll": 7122600
+    },
+    {
+      "profile": "standard",
+      "completionDay": 184,
+      "milestones": [
+        {
+          "day": 24,
+          "kind": "ascension",
+          "number": 1,
+          "level": 80
+        },
+        {
+          "day": 27,
+          "kind": "rebirth",
+          "number": 1,
+          "level": 59
+        },
+        {
+          "day": 30,
+          "kind": "rebirth",
+          "number": 2,
+          "level": 59
+        },
+        {
+          "day": 33,
+          "kind": "rebirth",
+          "number": 3,
+          "level": 59
+        },
+        {
+          "day": 36,
+          "kind": "rebirth",
+          "number": 4,
+          "level": 59
+        },
+        {
+          "day": 39,
+          "kind": "rebirth",
+          "number": 5,
+          "level": 59
+        },
+        {
+          "day": 62,
+          "kind": "ascension",
+          "number": 2,
+          "level": 120
+        },
+        {
+          "day": 91,
+          "kind": "ascension",
+          "number": 3,
+          "level": 160
+        },
+        {
+          "day": 122,
+          "kind": "ascension",
+          "number": 4,
+          "level": 200
+        },
+        {
+          "day": 150,
+          "kind": "ascension",
+          "number": 5,
+          "level": 250
+        },
+        {
+          "day": 184,
+          "kind": "level300",
+          "level": 300
+        }
+      ],
+      "snapshots": [
+        {
+          "day": 30,
+          "level": 1,
+          "highest": 80,
+          "asc": 1,
+          "reb": 2,
+          "skillPoints": 138600,
+          "fullSkillFamilies": 0,
+          "roomCredit": 5020392,
+          "battleCredit": 1141000,
+          "bookCredit": 4090000,
+          "bookCount": 361
+        },
+        {
+          "day": 90,
+          "level": 159,
+          "highest": 159,
+          "asc": 2,
+          "reb": 5,
+          "skillPoints": 634200,
+          "fullSkillFamilies": 0,
+          "roomCredit": 41163930,
+          "battleCredit": 8393000,
+          "bookCredit": 32490000,
+          "bookCount": 431
+        },
+        {
+          "day": 180,
+          "level": 277,
+          "highest": 277,
+          "asc": 5,
+          "reb": 5,
+          "skillPoints": 2879100,
+          "fullSkillFamilies": 2,
+          "roomCredit": 240976720,
+          "battleCredit": 53018000,
+          "bookCredit": 295490000,
+          "bookCount": 466
+        },
+        {
+          "day": 365,
+          "level": 300,
+          "highest": 300,
+          "asc": 5,
+          "reb": 5,
+          "skillPoints": 9095100,
+          "fullSkillFamilies": 6,
+          "roomCredit": 252378320,
+          "battleCredit": 55118000,
+          "bookCredit": 345490000,
+          "bookCount": 467
+        }
+      ],
+      "bookUsed": {
+        "4301": 240,
+        "4302": 105,
+        "4303": 47,
+        "6316": 15,
+        "8902": 25,
+        "8903": 22,
+        "8904": 11,
+        "8905": 2
+      },
+      "bookStock": {
+        "4301": 0,
+        "4302": 0,
+        "4303": 0,
+        "6316": 1,
+        "8902": 0,
+        "8903": 0,
+        "8904": 0,
+        "8905": 0
+      },
+      "discardedXPAtGates": 6915680,
+      "skillCostOne": 1187100,
+      "skillCostAll": 7122600
+    },
+    {
+      "profile": "intensive",
+      "completionDay": 144,
+      "milestones": [
+        {
+          "day": 19,
+          "kind": "ascension",
+          "number": 1,
+          "level": 80
+        },
+        {
+          "day": 22,
+          "kind": "rebirth",
+          "number": 1,
+          "level": 59
+        },
+        {
+          "day": 24,
+          "kind": "rebirth",
+          "number": 2,
+          "level": 59
+        },
+        {
+          "day": 27,
+          "kind": "rebirth",
+          "number": 3,
+          "level": 59
+        },
+        {
+          "day": 29,
+          "kind": "rebirth",
+          "number": 4,
+          "level": 59
+        },
+        {
+          "day": 32,
+          "kind": "rebirth",
+          "number": 5,
+          "level": 59
+        },
+        {
+          "day": 50,
+          "kind": "ascension",
+          "number": 2,
+          "level": 120
+        },
+        {
+          "day": 72,
+          "kind": "ascension",
+          "number": 3,
+          "level": 160
+        },
+        {
+          "day": 95,
+          "kind": "ascension",
+          "number": 4,
+          "level": 200
+        },
+        {
+          "day": 115,
+          "kind": "ascension",
+          "number": 5,
+          "level": 250
+        },
+        {
+          "day": 144,
+          "kind": "level300",
+          "level": 300
+        }
+      ],
+      "snapshots": [
+        {
+          "day": 30,
+          "level": 50,
+          "highest": 80,
+          "asc": 1,
+          "reb": 4,
+          "skillPoints": 223650,
+          "fullSkillFamilies": 0,
+          "roomCredit": 8650978,
+          "battleCredit": 1915586,
+          "bookCredit": 5690000,
+          "bookCount": 293
+        },
+        {
+          "day": 90,
+          "level": 191,
+          "highest": 191,
+          "asc": 3,
+          "reb": 5,
+          "skillPoints": 1212750,
+          "fullSkillFamilies": 1,
+          "roomCredit": 85923784,
+          "battleCredit": 18201086,
+          "bookCredit": 56690000,
+          "bookCount": 350
+        },
+        {
+          "day": 180,
+          "level": 300,
+          "highest": 300,
+          "asc": 5,
+          "reb": 5,
+          "skillPoints": 5370750,
+          "fullSkillFamilies": 4,
+          "roomCredit": 295842734,
+          "battleCredit": 64453586,
+          "bookCredit": 292690000,
+          "bookCount": 373
+        },
+        {
+          "day": 365,
+          "level": 300,
+          "highest": 300,
+          "asc": 5,
+          "reb": 5,
+          "skillPoints": 14694750,
+          "fullSkillFamilies": 6,
+          "roomCredit": 295842734,
+          "battleCredit": 64453586,
+          "bookCredit": 292690000,
+          "bookCount": 373
+        }
+      ],
+      "bookUsed": {
+        "4301": 190,
+        "4302": 80,
+        "4303": 37,
+        "6316": 16,
+        "8902": 22,
+        "8903": 17,
+        "8904": 10,
+        "8905": 1
+      },
+      "bookStock": {
+        "4301": 0,
+        "4302": 0,
+        "4303": 0,
+        "6316": 1,
+        "8902": 0,
+        "8903": 0,
+        "8904": 0,
+        "8905": 1
+      },
+      "discardedXPAtGates": 10299680,
+      "skillCostOne": 1187100,
+      "skillCostAll": 7122600
+    },
+    {
+      "profile": "noBooks",
+      "completionDay": 343,
+      "milestones": [
+        {
+          "day": 37,
+          "kind": "ascension",
+          "number": 1,
+          "level": 80
+        },
+        {
+          "day": 42,
+          "kind": "rebirth",
+          "number": 1,
+          "level": 59
+        },
+        {
+          "day": 47,
+          "kind": "rebirth",
+          "number": 2,
+          "level": 59
+        },
+        {
+          "day": 52,
+          "kind": "rebirth",
+          "number": 3,
+          "level": 59
+        },
+        {
+          "day": 57,
+          "kind": "rebirth",
+          "number": 4,
+          "level": 59
+        },
+        {
+          "day": 62,
+          "kind": "rebirth",
+          "number": 5,
+          "level": 59
+        },
+        {
+          "day": 101,
+          "kind": "ascension",
+          "number": 2,
+          "level": 120
+        },
+        {
+          "day": 147,
+          "kind": "ascension",
+          "number": 3,
+          "level": 160
+        },
+        {
+          "day": 199,
+          "kind": "ascension",
+          "number": 4,
+          "level": 200
+        },
+        {
+          "day": 260,
+          "kind": "ascension",
+          "number": 5,
+          "level": 250
+        },
+        {
+          "day": 343,
+          "kind": "level300",
+          "level": 300
+        }
+      ],
+      "snapshots": [
+        {
+          "day": 30,
+          "level": 74,
+          "highest": 74,
+          "asc": 0,
+          "reb": 0,
+          "skillPoints": 126000,
+          "fullSkillFamilies": 0,
+          "roomCredit": 3600000,
+          "battleCredit": 1050000,
+          "bookCredit": 0,
+          "bookCount": 0
+        },
+        {
+          "day": 90,
+          "level": 108,
+          "highest": 108,
+          "asc": 1,
+          "reb": 5,
+          "skillPoints": 489300,
+          "fullSkillFamilies": 0,
+          "roomCredit": 25892930,
+          "battleCredit": 5294220,
+          "bookCredit": 0,
+          "bookCount": 0
+        },
+        {
+          "day": 180,
+          "level": 172,
+          "highest": 172,
+          "asc": 3,
+          "reb": 5,
+          "skillPoints": 1596000,
+          "fullSkillFamilies": 1,
+          "roomCredit": 115940650,
+          "battleCredit": 24404220,
+          "bookCredit": 0,
+          "bookCount": 0
+        },
+        {
+          "day": 365,
+          "level": 300,
+          "highest": 300,
+          "asc": 5,
+          "reb": 5,
+          "skillPoints": 6980400,
+          "fullSkillFamilies": 5,
+          "roomCredit": 534012100,
+          "battleCredit": 118974220,
+          "bookCredit": 0,
+          "bookCount": 0
+        }
+      ],
+      "bookUsed": {},
+      "bookStock": {},
+      "discardedXPAtGates": 8479680,
+      "skillCostOne": 1187100,
+      "skillCostAll": 7122600
+    }
+  ],
+  "refinement": [
+    {
+      "id": "4716",
+      "min": "ordinary",
+      "cap": "35",
+      "p": 0.85,
+      "expectedAttemptsFivePoints": 6.73,
+      "expectedAttemptsWithPlus2And20pp": 2.16
+    },
+    {
+      "id": "4717",
+      "min": "ordinary",
+      "cap": "40",
+      "p": 0.75,
+      "expectedAttemptsFivePoints": 7.79,
+      "expectedAttemptsWithPlus2And20pp": 2.3
+    },
+    {
+      "id": "4723",
+      "min": "source initial root >=40",
+      "cap": "first tier-use anchor+5",
+      "p": 0.65,
+      "expectedAttemptsFivePoints": 9.25,
+      "expectedAttemptsWithPlus2And20pp": 2.61
+    },
+    {
+      "id": "8955",
+      "min": "current root >=50",
+      "cap": "first tier-use anchor+5",
+      "p": 0.55,
+      "expectedAttemptsFivePoints": 11.4,
+      "expectedAttemptsWithPlus2And20pp": 3
+    },
+    {
+      "id": "8956",
+      "min": "current root >=55",
+      "cap": "first tier-use anchor+5",
+      "p": 0.45,
+      "expectedAttemptsFivePoints": 14.91,
+      "expectedAttemptsWithPlus2And20pp": 3.54
+    }
+  ],
+  "acquisition": [
+    {
+      "id": "6316",
+      "name": "Sách Kinh Nghiệm Vô Song",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8903",
+      "name": "Sách Kinh Nghiệm Hiệu Quả Cao",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8904",
+      "name": "Sách Kinh Nghiệm Siêu Cấp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8905",
+      "name": "Sách Kinh Nghiệm Đế Vương",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8955",
+      "name": "Bầu Luyện Tiên Cấp Tiên",
+      "route": "LOCAL_EARNED_OFFER",
+      "offer": {
+        "id": "d04-earned-8955",
+        "vouchers": 95,
+        "qty": 1,
+        "gate": {
+          "minHighestOwnedHeroLevel": 50,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        }
+      },
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8956",
+      "name": "Bầu Luyện Tiên Thần Cấp",
+      "route": "LOCAL_EARNED_OFFER",
+      "offer": {
+        "id": "d04-earned-8956",
+        "vouchers": 95,
+        "qty": 1,
+        "gate": {
+          "minHighestOwnedHeroLevel": 50,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        }
+      },
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4303",
+      "name": "Thủ Cảo Hoàng Đế",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4717",
+      "name": "Bầu Luyện Tiên Cao Cấp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4721",
+      "name": "Đan Trùng Sinh Cao Cấp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4722",
+      "name": "Quả Chúc Phúc Cao Cấp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4723",
+      "name": "Bầu Luyện Tiên Cực Phẩm",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8902",
+      "name": "Sách Kinh Nghiệm Cao Cấp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4302",
+      "name": "Binh Pháp Dị Chí",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4405",
+      "name": "Đan Kinh Nghiệm Treo Máy",
+      "route": "LOCAL_EARNED_OFFER",
+      "offer": {
+        "id": "d04-earned-4405",
+        "vouchers": 39,
+        "qty": 1,
+        "gate": {
+          "minHighestOwnedHeroLevel": 20,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        }
+      },
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4716",
+      "name": "Bầu Luyện Tiên Sơ Cấp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4718",
+      "name": "Đan Trùng Sinh",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4719",
+      "name": "Quả Chúc Phúc",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4725",
+      "name": "Lệnh Phi Thăng Cao Cấp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8746",
+      "name": "Lệnh Phong Thần",
+      "route": "LOCAL_EARNED_OFFER",
+      "offer": {
+        "id": "d04-earned-8746",
+        "vouchers": 39,
+        "qty": 1,
+        "gate": {
+          "minHighestOwnedHeroLevel": 20,
+          "marketBuilt": true
+        },
+        "quota": {
+          "perOfferPerAccountUtcDay": 1,
+          "globalShopTransactionsPerAccountUtcDay": 10
+        }
+      },
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8747",
+      "name": "Bảng Phong Thần",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "8910",
+      "name": "Hoa Cẩm Chướng Trắng",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4301",
+      "name": "Chỉ Nam Binh Pháp",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    },
+    {
+      "id": "4724",
+      "name": "Lệnh Phi Thăng",
+      "route": "SOURCE_RECORDED_LINKS",
+      "offer": null,
+      "hold": null,
+      "consumer": "hero.progression"
+    }
+  ]
+}
