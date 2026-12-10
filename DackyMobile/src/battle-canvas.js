@@ -153,29 +153,48 @@ function paintArc(ctx,from,to,color,t,kind,W,H,family='boost',signature=0){
 }
 
 // Original FLARE power atlases, supplementary to the recorded event timeline.
-const licensedRects={"cleave":[[[536,434,78,44],[179,425,142,47],[424,0,198,74],[0,0,212,73],[179,122,155,85],[778,0,32,22]],[[614,434,78,36],[415,303,143,42],[212,67,198,55],[212,0,212,67],[622,0,156,77],[778,22,32,21]]],"heal":[[[163,322,163,117],[184,176,170,146],[184,0,184,176],[0,0,184,180],[0,180,163,146],[0,326,158,107]]],"shield":[[[268,307,261,300],[269,0,265,307],[0,304,268,302],[0,0,269,304]]],"thunderstrike":[[[0,0,229,664],[229,0,226,600],[455,0,216,458],[455,458,196,286],[229,600,113,138],[0,664,37,51]]]};
+const licensedRects={"cleave":[[[536,434,78,44],[179,425,142,47],[424,0,198,74],[0,0,212,73],[179,122,155,85],[778,0,32,22]],[[614,434,78,36],[415,303,143,42],[212,67,198,55],[212,0,212,67],[622,0,156,77],[778,22,32,21]]],"heal":[[[163,322,163,117],[184,176,170,146],[184,0,184,176],[0,0,184,180],[0,180,163,146],[0,326,158,107]]],"shield":[[[268,307,261,300],[269,0,265,307],[0,304,268,302],[0,0,269,304]]],"thunderstrike":[[[0,0,229,664],[229,0,226,600],[455,0,216,458],[455,458,196,286],[229,600,113,138],[0,664,37,51]]],"runes":[[[0,94,186,92],[192,0,192,93],[0,0,192,94],[192,93,190,92]]],"channel":[[[0,58,82,55],[0,291,83,43],[181,210,57,34],[241,138,48,20]]],"fireball":[[[412,318,69,106],[401,544,71,117],[144,673,78,112],[408,661,60,110]],[[350,674,58,112],[222,674,66,113],[405,424,77,120],[288,674,62,113]]],"freeze":[[[0,129,118,133],[0,262,112,113],[245,133,101,94],[250,50,92,83]]],"quake":[[[676,412,192,72],[0,631,285,178],[0,438,338,193],[0,0,401,219]]],"spark_green":[[[190,104,52,42],[158,171,111,98],[0,171,158,138],[0,0,190,171]]],"dark_mist":[[[757,230,216,169],[757,0,276,230],[726,399,292,299],[364,642,309,311],[378,322,348,320],[384,0,373,322],[0,0,384,322],[0,322,378,302],[0,624,364,280],[673,698,356,264]]]};
 const licensedPath=name=>'./assets/reuse/vfx/'+name+'.png';
+// Elemental motifs are decorative, not elemental damage or status mechanics.
+const elementMotif=element=>({fire:'fireball',water:'freeze',wood:'spark_green',metal:'cleave',earth:'quake',wind:'dark_mist'})[element]||'channel';
 export function licensedBattleFx(step){
  const e=step?.event;if(!e)return null;
- const valid=s=>s===0||s===1;
+ const valid=s=>s===0||s===1,side=e.side;
  if(['hpDamage','pursuit'].includes(e.type)&&Number(e.amount)>0&&valid(e.targetSide))return {name:e.critical===true?'thunderstrike':'cleave',side:e.targetSide};
- if(e.type==='troopDelta'&&Number(e.actual)>0&&valid(e.side))return {name:'heal',side:e.side};
- if(e.type==='gemBlock'&&valid(e.side))return {name:'shield',side:e.side};
- if(e.type==='artifactCast'&&valid(e.side)){
-  if(step.family==='strike')return {name:'cleave',side:valid(e.targetSide)?e.targetSide:1-e.side};
-  if(step.family==='guard')return {name:'shield',side:e.side};
+ if(e.type==='wallHit'&&Number(e.amount)>0)return {name:'quake',side:1};
+ if(e.type==='strikeLoss'&&Number(e.actual)>0&&valid(side))return {name:e.critical===true?'thunderstrike':'cleave',side};
+ if(e.type==='troopDelta'&&Number(e.actual)>0&&valid(side))return {name:'heal',side};
+ if(e.type==='absorbedRecovery'&&Number(e.amount)>0&&valid(side))return {name:'heal',side};
+ if(!valid(side))return null;
+ if(['gemBlock','battleGuard','artifactEvolutionGuard'].includes(e.type))return {name:'shield',side};
+ if(e.type==='artifactCast'){
+  const name=({seal:'runes',recovery:'channel',guard:'shield',strike:elementMotif(step.element),boost:elementMotif(step.element)})[step.family]||'channel';
+  // Show the cast at the caster; only recorded damage events create a hit at the target.
+  return {name,side};
  }
+ if(e.type==='combatSkill'){
+  if(Number(e.recovery)>0)return {name:'heal',side};
+  const name=({'Truy kích':'cleave','Tử chiến':elementMotif(step.element),'Mưu lược':'runes','Né chiêu':'dark_mist'})[e.name];
+  return name?{name,side}:null;
+ }
+ if(e.type==='divineSkill'){
+  const name=({'Hộ Thần':'shield','Thần Uy':elementMotif(step.element),'Phong Thần Quyết':elementMotif(step.element),'Hồi Nguyên':Number(e.mana)>0?'channel':null})[e.name];
+  return name?{name,side}:null;
+ }
+ if(e.type==='commanderDuel')return {name:'runes',side};
+ if(['battleSeal','silenceSpell','cancelSpell','switchLock'].includes(e.type))return {name:'runes',side:valid(e.targetSide)?e.targetSide:side};
  return null;
 }
+
 function paintLicensedFx(ctx,step,images,W,H){
  const cue=licensedBattleFx(step);if(!cue)return;
  const image=images.get(licensedPath(cue.name));if(!image)return;
- const frames=licensedRects[cue.name][cue.name==='cleave'&&cue.side===0?1:0];
+ const variants=licensedRects[cue.name],frames=variants[variants.length>1&&cue.side===0?1:0];
  const p=clamp(step.elapsed/step.duration,0,.9999),r=frames[Math.floor(p*frames.length)];
- const [sx,sy,sw,sh]=r,maxHeight=cue.name==='thunderstrike'?H*.67:H*.26,maxWidth=W*.18;
+ const [sx,sy,sw,sh]=r,maxHeight=cue.name==='thunderstrike'?H*.58:H*.28,maxWidth=W*.19;
  const k=Math.min(maxWidth/Math.max(...frames.map(f=>f[2])),maxHeight/Math.max(...frames.map(f=>f[3]))),dw=sw*k,dh=sh*k;
  const x=W*(cue.side===0?.34:.66),y=H*.68;
- ctx.save();ctx.globalAlpha=Math.min(1,(1-p)*6);ctx.drawImage(image,sx,sy,sw,sh,x-dw/2,cue.name==='thunderstrike'?y-dh:y-dh*.6,dw,dh);ctx.restore();
+ ctx.save();ctx.globalAlpha=Math.min(1,(1-p)*6);ctx.drawImage(image,sx,sy,sw,sh,x-dw/2,cue.name==='thunderstrike'?y-dh:y-dh*.6,dw,dh);ctx.restore();return cue.name;
 }
 
 function paint(canvas,ctx,fullModel,images,scene,elapsed){
@@ -259,7 +278,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(seen.has(key))continue;seen.add(key);
   paintArc(ctx,from,to,kind==='wallHit'?'#ffd47c':frame?.tint||colors[from],t,kind,W,H,frame?.family,frame?.signature);
  }}
- if(frame&&!casualtyOnly)paintLicensedFx(ctx,frame,images,W,H);
+ const drawnFx=frame&&!casualtyOnly?paintLicensedFx(ctx,frame,images,W,H):null;
+ if(canvas.dataset.licensedFx!==(drawnFx||''))canvas.dataset.licensedFx=drawnFx||'';
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;
 }

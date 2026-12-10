@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel,battleSpriteGeometry,battleEventDetail,formatBattleNumber} from '../src/battle-presentation.js';
+import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleEventLabel,battleSpriteGeometry,battleEventDetail,formatBattleNumber,battleTimeline} from '../src/battle-presentation.js';
 test('combat presentation preserves recorded outcomes and does not mutate events',()=>{
  const events=Object.freeze([Object.freeze({type:'strikeLoss',side:0,actual:12}),Object.freeze({type:'hpDamage',side:1,targetSide:0,amount:45}),Object.freeze({type:'troopDelta',side:1,actual:7}),Object.freeze({type:'troopDelta',side:0,actual:-3}),Object.freeze({type:'combatSkill',side:1,recovery:4}),Object.freeze({type:'commanderSwitch',side:0})]);
  assert.deepEqual(battleFeedback(events),{losses:[15,0],hpDamage:[45,0],recovery:[0,11],cast:[false,true],switched:[true,false]});
@@ -43,4 +43,13 @@ test('combat integer display rounds receipts without changing the source or perc
  assert.match(battleEventDetail(e),/−12\.836 HP quân/);
  assert.equal(e.amount,12835.67);
  assert.match(battleEventDetail({type:'modifier',side:0,targetSide:1,stat:'attack',ratio:.0125}),/1,25%/);
+});
+
+test('commander fatigue amount and real skill name remain visible on live and replay timeline',()=>{
+ const e=Object.freeze({type:'commanderFatigue',side:0,amount:125.7,vitality:1200});
+ assert.equal(battleTimeline([e]).length,1);
+ assert.match(battleEventDetail(e),/−126 HP tướng/);
+ assert.match(battleEventDetail({type:'combatSkill',side:0,name:'Ban phúc',recovery:12}),/Ban phúc · \+12 quân/);
+ assert.match(battleEventDetail({type:'hpDamage',side:0,targetSide:1,amount:100,casualties:1,critical:true}),/CHÍ MẠNG/);
+ assert.doesNotMatch(battleEventDetail({type:'hpDamage',side:0,targetSide:1,amount:100,casualties:1}),/CHÍ MẠNG/);
 });

@@ -2793,9 +2793,9 @@ function doActionCore(state, action, now, prepared=false) {
       if (!h) throw new Error('Không tìm thấy thần tiên.');
       if(!h.assigned&&governorCity(s,h.id))throw Error('Cần thôi chức quản thành trước khi xuất chiến');
       const assigned = s.heroes.filter(x => x.assigned&&!g03Busy(s,x.id)&&g03Station(s,x.id)===g03Station(s,h.id)).length;
-      if (!h.assigned && assigned >= (s.settings.combatV13?deploymentCapacity(s):Math.min(3,deploymentCapacity(s)))) throw new Error('Tử Vi Thành chưa mở thêm vị trí đội hình.');
+      if (!h.assigned && assigned >= (s.settings.combatV13?deploymentCapacity(s):Math.min(3,deploymentCapacity(s)))) throw new Error('Danh sách ưu tiên xuất chiến tại thành đã đầy.');
       h.assigned = !h.assigned;
-      note(s, `${HEROES.find(x => x.id === h.id)?.name} ${h.assigned ? 'đã vào đội hình' : 'đã nghỉ tại Tiên Gia Phủ'}.`);
+      note(s, `${HEROES.find(x => x.id === h.id)?.name} ${h.assigned ? 'đã được ưu tiên xuất chiến tại thành hiện tại' : 'đã bỏ ưu tiên xuất chiến'}.`);
       break;
     }
     case 'setting':

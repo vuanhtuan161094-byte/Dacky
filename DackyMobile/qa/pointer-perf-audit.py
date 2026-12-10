@@ -626,6 +626,12 @@ try:
         cards=skill.locator(':scope > div');result['p02SkillCards']=cards.count()
     tabset(page,'data-select-hero','hero/roster',6)
     if click(page,visible(page,'[data-select-hero="hero-06"]'),'hero/p02/reserve'):
+     priority=visible(page,'[data-action="assignHero"][data-hero="hero-06"]')
+     if not priority or priority.inner_text().strip()!='Ưu tiên xuất chiến':issue('P02/priority','Missing clear quick-selection label')
+     else:
+      info=page.locator('[data-p02-priority-city]')
+      if not info.count() or not info.get_attribute('data-p02-priority-city'):issue('P02/priority','Missing stationed city')
+      snap(page,'p02-priority')
      click(page,visible(page,'[data-live-hero-tab="growth"]'),'hero/p02/growth')
      click(page,visible(page,'[data-p02-growth-tab="cultivation"]'),'hero/p02/cultivation')
      train=visible(page,'[data-r2-room="hero-06"] [data-action="startCultivation"][data-hours="2"][data-floor="0"]')
@@ -754,6 +760,7 @@ try:
    bc,bp=fixture_context(browser,audio_fixture)
    live=bp.locator('.manual-battle-panel')
    live.wait_for(timeout=30000);sample(bp,'combat/live',2500);snap(bp,'combat-live')
+   bp.evaluate("""()=>{window.__licensedFxSeen=[];new MutationObserver(rs=>{for(const r of rs){const v=r.target.dataset?.licensedFx;if(v&&!window.__licensedFxSeen.includes(v))window.__licensedFxSeen.push(v)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-licensed-fx']})}""")
    for value in ['balanced','attack','defense']:
     loc=visible(bp,'[data-battle-choice="stance"][data-value="'+value+'"]')
     if loc:click(bp,loc,'combat/stance/'+value)
@@ -762,8 +769,26 @@ try:
     motion(bp,'p06-live-command',6)
     result['p06AudioCue']=bp.locator('.manual-battle-panel .p5-premium-field').get_attribute('data-p06-audio-cue',timeout=3000)
     sample(bp,'combat/after-command',1500);snap(bp,'combat-after-command')
+    numbers=bp.locator('.p5-combat-number strong').all_text_contents()
+    if any(',' in n for n in numbers):issue('combat/integers','Decimal damage/HP/MP display: '+str(numbers[:12]))
+    result['combatVisualLive']={'numbers':numbers[:32],'atlas':bp.evaluate('window.__licensedFxSeen')}
+    if not result['combatVisualLive']['atlas']:
+     try:bp.wait_for_function("window.__licensedFxSeen.length>0",timeout=12000)
+     except Exception:issue('combat/VFX','No actual atlas frame drawn in issued combat')
+     result['combatVisualLive']['atlas']=bp.evaluate('window.__licensedFxSeen')
+    snap(bp,'combat-licensed-vfx')
    loc=visible(bp,'.battle-auto[data-action="battleAuto"]')
-   if loc:click(bp,loc,'combat/auto');bp.wait_for_timeout(500);sample(bp,'combat/replay',1800)
+   if loc:
+    bp.evaluate("window.__licensedFxSeen=[]")
+    click(bp,loc,'combat/auto');bp.wait_for_timeout(500);sample(bp,'combat/replay',1800)
+    numbers=bp.locator('.p5-combat-number strong').all_text_contents()
+    if any(',' in n for n in numbers):issue('combat/replay-integers','Decimal number in replay')
+    result['combatVisualReplay']={'numbers':numbers[:32],'atlas':bp.evaluate('window.__licensedFxSeen')}
+    if not result['combatVisualReplay']['atlas']:
+     try:bp.wait_for_function("window.__licensedFxSeen.length>0",timeout=12000)
+     except Exception:issue('combat/replay-VFX','No actual atlas frame drawn in replay')
+     result['combatVisualReplay']['atlas']=bp.evaluate('window.__licensedFxSeen')
+    snap(bp,'combat-replay-licensed-vfx')
    if visible(bp,'[data-replay-close]'):click(bp,visible(bp,'[data-replay-close]'),'combat/close-replay')
    result['combatImageErrors']=bp.evaluate("window.__audit.images");bc.close()
   browser.close()

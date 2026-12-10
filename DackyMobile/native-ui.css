@@ -2542,3 +2542,8 @@ body.native-ui .p02-hero-screen .p02-growth-panel .r2-exchange-drawer{border:1px
 body.native-ui .p02-hero-screen .p02-growth-panel :is(.r2-exchange-drawer,[data-r2-room] details)>summary{color:#e7c78f;font-size:12px;cursor:pointer;padding:4px;white-space:normal}
 body.native-ui .p02-hero-screen .p02-growth-panel [data-r2-room] progress{height:8px;min-height:8px}
 @media(max-width:600px){body.native-ui .p02-hero-screen .p02-growth-panel .r2-session-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* P02 priority state is not an active army; critical is an actual recorded hit only. */
+body.native-ui .p02-hero-screen .p02-training-quote[data-p02-priority-city] small:first-child{font-size:11px;line-height:1.25;color:#f0d6a1;overflow-wrap:anywhere}
+body.native-ui .p5-premium-field .p5-combat-number[data-critical="1"] strong{color:#ffdf76;-webkit-text-stroke:.8px #773710;text-shadow:0 0 10px #ff8d3599,0 2px 2px #3b1610}
+body.native-ui .p5-premium-field .p5-combat-number[data-critical="1"] small{color:#ffe9ac;font-weight:800}

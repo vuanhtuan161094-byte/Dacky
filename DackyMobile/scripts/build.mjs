@@ -103,7 +103,7 @@ console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved
 const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/manifest.json'),'utf8'));
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
  // Four original licensed atlases; offline HTML needs no network access for them.
-for(const name of ['cleave','heal','shield','thunderstrike']){const asset='reuse/vfx/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
+for(const name of ["cleave","heal","shield","thunderstrike","runes","channel","fireball","freeze","quake","spark_green","dark_mist"]){const asset='reuse/vfx/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
 const vfxCredits=(await readFile(path.join(root,'assets/reuse/vfx/NOTICE.md'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/vfx/CREDITS.txt'),'utf8'));
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-license">'+vfxCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.

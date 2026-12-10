@@ -78,7 +78,7 @@ export function battleSpriteGeometry(frame,scale=1){
 const timelineTypes=new Set(['commanderSwitch','switchRejected','retreat','retreatRejected','initiative','artifactCast','artifactRejected','artifactCanceled','modifier','troopDelta','troopEffect','hpDamage','pursuit','strikeLoss','wallHit','wallBreached','commanderDuel','duelRejected','commanderFatigue','commanderExhausted','combatSkill','divineSkill','absorbedRecovery','gemBlock','gemProc','battleAttack','battleGuard','battleSeal','cancelSpell','silenceSpell','dispelSpells','switchLock','artifactEvolutionGuard','convert','setVitality','reflectLethal']);
 export function battleTimeline(events=[]){
  let at=0;
- return events.filter(e=>e&&timelineTypes.has(e.type)&&!(e.type==='strikeLoss'&&!Number(e.actual))&&!(e.type==='commanderFatigue'&&!Number(e.damage))).map((event,index)=>{
+ return events.filter(e=>e&&timelineTypes.has(e.type)&&!(e.type==='strikeLoss'&&!Number(e.actual))&&!(e.type==='commanderFatigue'&&!Number(e.damage??e.amount))).map((event,index)=>{
   const duration=event.type==='artifactCast'||event.type==='commanderDuel'?1250:['hpDamage','wallHit','pursuit'].includes(event.type)?950:['initiative','modifier','troopEffect'].includes(event.type)?340:650;
   const step={event,index,start:at,duration};at+=duration;return step;
  });
@@ -102,13 +102,14 @@ export function battleEventDetail(e){
  if(e.type==='artifactCanceled')return side+' · Pháp bảo #'+e.artifactId+' bị vô hiệu (MP đã tiêu nếu có sự kiện thi triển)';
  if(e.type==='switchRejected'||e.type==='retreatRejected'||e.type==='duelRejected')return side+' · Lệnh bị từ chối · '+(e.reason||'');
  if(e.type==='commanderSwitch')return side+' · Đổi chỉ huy · '+(e.from||'—')+' → '+(e.to||e.instanceId||'—');
- if(e.type==='hpDamage'||e.type==='pursuit')return side+' → '+target+' · −'+nf(e.amount)+' HP quân · '+nf(e.casualties)+' thương vong';
+ if(e.type==='hpDamage'||e.type==='pursuit')return side+' → '+target+' · −'+nf(e.amount)+' HP quân'+(e.critical===true?' · CHÍ MẠNG':'')+' · '+nf(e.casualties)+' thương vong';
  if(e.type==='wallHit')return side+' · −'+nf(e.amount)+' HP thành · '+nf(e.hp)+' / '+nf(e.maxHp);
  if(e.type==='strikeLoss')return side+' · −'+nf(e.actual)+' quân';
  if(e.type==='troopDelta')return side+' · '+(e.actual>0?'+':'')+nf(e.actual)+' quân';
  if(e.type==='troopEffect')return side+' · '+target+' · yêu cầu '+nf(e.requested)+' quân';
  if(e.type==='modifier')return side+' · '+target+' · '+(e.stat==='attack'?'công':'thủ')+' '+(e.ratio>0?'+':'')+ratioFormat(e.ratio*100)+'%';
- if(e.type==='commanderFatigue')return side+' · −'+nf(e.damage)+' HP tướng · còn '+nf(e.vitality);
+ if(e.type==='commanderFatigue')return side+' · −'+nf(e.damage??e.amount)+' HP tướng · còn '+nf(e.vitality);
+ if(e.type==='combatSkill'||e.type==='divineSkill')return side+' · '+(e.name||battleEventLabel(e)||'Chiến kỹ')+(positive(e.recovery)?' · +'+nf(e.recovery)+' quân':'')+(positive(e.mana)?' · +'+nf(e.mana)+' MP':'');
  if(e.type==='commanderDuel')return side+' · Đấu pháp · '+(e.winner===0?'Ta thắng':e.winner===1?'Địch thắng':'Kết quả theo Engine')+(Array.isArray(e.resources)?' · '+e.resources.map((r,i)=>(i?'Địch':'Ta')+' HP '+nf(r.vitality)+' / MP '+nf(r.mana)).join(' · '):'');
  if(e.type==='convert')return side+' · '+e.from+' −'+nf(e.spend)+' → '+e.to+' +'+nf(e.gain);
  return [side,battleEventLabel(e)||({battleAttack:'Công kích đến hết trận',battleGuard:'Bảo hộ đến hết trận',battleSeal:'Phong ấn',cancelSpell:'Hấp thụ pháp thuật',silenceSpell:'Phong ấn pháp thuật',dispelSpells:'Giải hiệu ứng',switchLock:'Khóa đổi tướng',setVitality:'Đổi HP tướng',reflectLethal:'Phản tổn thất'})[e.type]||e.type].filter(Boolean).join(' · ');
