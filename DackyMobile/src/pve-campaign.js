@@ -169,7 +169,10 @@ function buildEncounters() {
       const boss = LEGACY_ADVANCED_FIELD_BOSSES[index - 1];
       const level = Math.min(150, 32 + site.AdvFieldID * 8 + Math.max(0,boss.ID-(site.AdvFieldID-1)*5-1)*2);
       const node = add(`advanced:${boss.ID}`, `${site.AdvFieldName} · ${boss.GeneralName}`, 'Boss', level, fixedFormation([boss]), boss, previousId);
-      node.bossLoadout={sourceTable:boss.sourceTable,sourceRowIndex:boss.sourceRowIndex,evidence:boss.evidence,equipment:[1,2,3,4,5].map(i=>({id:boss[`EquipID${i}`]||0,forgeLevel:boss[`ForgeLevel${i}`]||0})).filter(x=>x.id>0),spells:[1,2,3,4].map(i=>boss[`Magic${i}`]||0).filter(Boolean),adapterEvidence:'SIMULATED_FROM_VERIFIED_LEGACY_IDS'};
+      // Local fifth-field growth, based on the existing eight-level field offset.
+      // Do not resolve a near-match source name or modify the verified roster.
+      const localGrowthLevels=site.AdvFieldID===5&&['Điền Tiểu Tiên','Thái Tiểu Tiên','Biện Đại Tiên','Lý Thượng Tiên'].includes(boss.GeneralName)?8:0;
+      node.bossLoadout={sourceTable:boss.sourceTable,sourceRowIndex:boss.sourceRowIndex,evidence:boss.evidence,equipment:[1,2,3,4,5].map(i=>({id:boss[`EquipID${i}`]||0,forgeLevel:boss[`ForgeLevel${i}`]||0})).filter(x=>x.id>0),spells:[1,2,3,4].map(i=>boss[`Magic${i}`]||0).filter(Boolean),adapterEvidence:'SIMULATED_FROM_VERIFIED_LEGACY_IDS',localGrowthLevels};
       previousId = node.id;
     }
   }
