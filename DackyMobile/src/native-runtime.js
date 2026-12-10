@@ -314,7 +314,7 @@ function organizeR3Reports(scene){
   const toolbar=r3Toolbar('Lọc chiến báo');toolbar.classList.add('native-r3-report-tools');
   const search=r3Search('T\u00ecm chi\u1ebfn b\u00e1o',r3ReportState.query);
   const outcome=node('select','input native-r3-select');outcome.setAttribute('aria-label','K\u1ebft qu\u1ea3 chi\u1ebfn \u0111\u1ea5u');
-  for(const [value,label] of [['all','M\u1ecdi k\u1ebft qu\u1ea3'],['win','\u0110\u1ea1i th\u1eafng'],['loss','R\u00fat lui']]){const opt=node('option','',label);opt.value=value;outcome.append(opt);}
+  for(const [value,label] of [['all','M\u1ecdi k\u1ebft qu\u1ea3'],['win','\u0110\u1ea1i th\u1eafng'],['loss','Thua / rút lui'],['neutral','Quân vụ']]){const opt=node('option','',label);opt.value=value;outcome.append(opt);}
   outcome.value=r3ReportState.outcome;
   const prev=r3PageButton('Trang tr\u01b0\u1edbc'),next=r3PageButton('Trang sau'),status=r3Status();
   toolbar.setAttribute('aria-label','L\u1ecdc chi\u1ebfn b\u00e1o');toolbar.append(search,outcome,prev,next,status);list.before(toolbar);
@@ -322,7 +322,7 @@ function organizeR3Reports(scene){
   const pageSize=8;
   const rail=node('nav','p10-record-rail'),detail=node('div','p10-record-detail');
   rail.setAttribute('aria-label','Danh sách chiến báo');list.classList.add('p10-record-workspace');
-  const rows=cards.map((card,index)=>({card,id:card.dataset.p10ReportId||String(index),title:card.querySelector('.report-head b')?.textContent||'Chiến báo',text:r3Normalize(card.textContent),outcome:card.querySelector('.report-result.win')?'win':card.querySelector('.report-result.loss')?'loss':'unknown'}));
+  const rows=cards.map((card,index)=>({card,id:card.dataset.p10ReportId||String(index),title:card.querySelector('.report-head b')?.textContent||'Chiến báo',text:r3Normalize(card.textContent),outcome:card.querySelector('.report-result.win')?'win':card.querySelector('.report-result.loss')?'loss':'neutral'}));
   for(const row of rows)detail.append(row.card);
   list.append(rail,detail);
   function render(){
@@ -331,7 +331,7 @@ function organizeR3Reports(scene){
     const pageRows=matched.slice(r3ReportState.page*pageSize,(r3ReportState.page+1)*pageSize);
     if(!pageRows.some(row=>row.id===r3ReportState.selected))r3ReportState.selected=pageRows[0]?.id??null;
     rail.replaceChildren();
-    for(const row of pageRows){const btn=node('button','p10-record-choice');btn.type='button';btn.dataset.p10ReportChoice=row.id;btn.setAttribute('aria-pressed',String(row.id===r3ReportState.selected));btn.append(node('b','',row.title),node('small','',row.outcome==='win'?'Đại thắng':row.outcome==='loss'?'Rút lui':'Chưa phân loại'));btn.onclick=()=>{r3ReportState.selected=row.id;render();detail.scrollTop=0;};rail.append(btn);}
+    for(const row of pageRows){const btn=node('button','p10-record-choice');btn.type='button';btn.dataset.p10ReportChoice=row.id;btn.setAttribute('aria-pressed',String(row.id===r3ReportState.selected));btn.append(node('b','',row.title),node('small','',row.card.querySelector('.report-result')?.textContent||'Quân vụ'));btn.onclick=()=>{r3ReportState.selected=row.id;render();detail.scrollTop=0;};rail.append(btn);}
     for(const row of rows)row.card.hidden=row.id!==r3ReportState.selected;
     list.hidden=!matched.length;
     empty.hidden=matched.length>0;prev.disabled=r3ReportState.page===0;next.disabled=r3ReportState.page+1>=pages;

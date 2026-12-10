@@ -1,0 +1,8 @@
+# Owner R2 closure: military orders and battle reports
+Inherited b595d028, CI119 8/8 focused tests PASS but old G01 test spent resources using removed paid trainHero. Replace that fixture transaction by real unlocked construction; retain exact tower overflow and once-only claims assertions.
+Source study: research/live-client/UI_UX_REFERENCE.md and COMBAT_MECHANICS.md verify actual deployment by troop type, route/stamina/supply preview and live controls for artifacts, ending turn and retreat. Original full operations/report screen not recovered; new UX is local design, not source parity.
+- Independent global Quân lệnh (status HUD, F3, battle header, reports entry): all construction/army/training/research/cultivation/convoy/land moves from canonical ledgers; tabs, real deadlines, origin→target and return route. Ready manual orders and occupation require explicit action. No extra queue.
+- Default player UI dispatch waits for commands; auto remains explicit in advanced controls. Existing engine manual arrival freezes snapshot; exact army selection before command; leaving battle doesn't resolve it. Existing selected manual arrival can open directly; other ready orders notify and remain reachable. First tutorial retained.
+- Historical report neutral occupation/other records no longer shown as defeats; timestamps and actual return state; separate filter; no fabricated battle. Replay remains read-only.
+- Fix queue refresh/persistence for timed R2 room completion and transport, not only selected march. Save v4, all combat/production/training/march locks and assets retained. No merge.
+- Exact-head CI and actual visual acceptance pending. No release claim.
