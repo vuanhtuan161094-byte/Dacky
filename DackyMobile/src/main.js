@@ -1,4 +1,4 @@
-import {quoteHeroRefinement} from './engine.js';
+import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
 import {quoteDispatchTroops} from './engine.js';
 import {g03Cell} from './g03-armies.js';
@@ -567,7 +567,8 @@ document.body.addEventListener('click', async event => {
     case 'setCosmetic': return perform('setCosmetic',{slot:button.dataset.slot,itemId:document.querySelector('[data-cosmetic="'+button.dataset.slot+'"]')?.value||null});
     case 'train': {const count=document.querySelector('#train-count')?.value||button.dataset.count;if(!Number.isInteger(Number(count))||Number(count)<1||Number(count)>500){showToast('Số lượng luyện quân phải từ 1 đến 500.','warning');return;}return perform('train',{troopId:button.dataset.troop||document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count,barracksId:document.querySelector('#train-barracks')?.value||undefined});}
     case 'openCultivation':uiState.heroTab='growth';uiState.p02GrowthTab='cultivation';renderCurrent();return;
-    case 'trainHero':case 'startCultivation':return perform('startCultivation',{heroId:button.dataset.hero,hours:Number(button.dataset.hours)||2,floor:Number(button.dataset.floor)||0,boost:!!button.closest('[data-r2-room]')?.querySelector('[data-r2-boost]')?.checked});
+    case 'openR2Ingredient':setView('heroes',true,'growth');uiState.heroTab='growth';uiState.p02GrowthTab=button.dataset.sourceId==='4405'?'cultivation':'refinement';renderCurrent();return;
+    case 'trainHero':case 'startCultivation':{const heroId=button.dataset.hero,hours=Number(button.dataset.hours)||2,floor=Number(button.dataset.floor)||0,boost=!!button.closest('[data-r2-room]')?.querySelector('[data-r2-boost]')?.checked,q=quoteHeroCultivation(game,heroId,hours,Date.now(),{floor,boost});if(!q.available)return showToast(q.reason,'warning');return perform('startCultivation',{heroId,hours,floor,boost});}
     case 'cancelCultivation':return perform(action,{heroId:button.dataset.hero});
     case 'exchangeProgression':return perform(action,{sourceId:button.dataset.sourceId,count:1});
     case 'claimProgressionPending':return perform(action,{});
@@ -977,3 +978,6 @@ document.addEventListener('change',event=>{const t=event.target;if(t.id==='g03-o
 document.addEventListener('toggle',event=>{if(event.target.isConnected){if(event.target.matches?.('[data-g03-panel]'))uiState.g03Open=event.target.open;else if(event.target.matches?.('[data-g03-dispatch]'))uiState.g03DispatchOpen=event.target.open;}},true);
 
 document.addEventListener('input',e=>{if(e.target.id==='g03-count')uiState.g03Count=Math.max(1,Number(e.target.value)||1);if(e.target.id==='g03-extra')uiState.g03Extra=Math.max(0,Number(e.target.value)||0);});
+
+// Refresh actual booking quote when the optional session medicine is toggled, not the full screen.
+document.addEventListener('change',e=>{if(!game||!e.target.matches?.('[data-r2-boost]'))return;const p=e.target.closest('[data-r2-room]'),id=p?.dataset.r2Room;if(!id)return;for(const b of p.querySelectorAll('[data-action="startCultivation"]')){const q=quoteHeroCultivation(game,id,Number(b.dataset.hours),Date.now(),{floor:Number(b.dataset.floor)||0,boost:e.target.checked});b.disabled=!q.available;b.title=q.reason;const l=b.closest('.target-card')?.querySelector('[data-r2-room-quote]');if(l)l.textContent=q.xp.toLocaleString('vi-VN')+' EXP · '+q.rate.toLocaleString('vi-VN')+'/giờ';}});

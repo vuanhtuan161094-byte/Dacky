@@ -347,7 +347,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
   normalizeGameplay(state);
   normalizeG02(state,now);
   state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
-  syncGearCopies(state);return normalizeG03(state);
+  syncGearCopies(state);normalizeR2(state);return normalizeG03(state);
 }
 
 export function migrateSave(input, now = Date.now()) {
@@ -1686,6 +1686,7 @@ export function advance(state, now = Date.now()) {
   const part=advanceSegment(current,now,Math.max(0,OFFLINE_CAP_SECONDS-elapsed),Math.max(0,24-salaryHours),true);return {state:part.state,elapsedSeconds:elapsed+part.elapsedSeconds,offlineCapped:(now-start)/1000>OFFLINE_CAP_SECONDS};
 }
 function advanceSegment(state, now, productionBudget, salaryBudget, finalTick) {
+  const beforeHeroHigh=Math.max(0,...state.heroes.map(h=>h.highestLevel||h.level||0));
   const next = migrateSave(state, now);
   now=Math.max(now,next.lastTickAt);
   registerWounds(next,TROOPS,next.lastTickAt);
@@ -1753,6 +1754,7 @@ function advanceSegment(state, now, productionBudget, salaryBudget, finalTick) {
   if(next.settings.combatV13){const busy=new Map(next.heroes.filter(h=>g03Busy(next,h.id)||!next.cities.some(c=>c.id===g03Station(next,h.id)&&(c.isCapital||next.world.captures.includes(c.nodeId)))).map(h=>[h.id,{combatMana:h.combatMana,combatVitality:h.combatVitality,combatUpdatedAt:now}]));const recovered=combat().recover(next,now);for(const h of recovered.heroes)if(busy.has(h.id))Object.assign(h,busy.get(h.id));Object.assign(next,recovered);g03View(next);}
   g03SettleCargo(next,storageCapacity);
   r2TickRooms(next,now,ITEMS,bagFits,awardHeroXp,recordD07,note);
+  recordXuMilestones(next,beforeHeroHigh);
   updateTutorial(next);
   return { state: g03View(next), elapsedSeconds: elapsed, offlineCapped: rawElapsed > OFFLINE_CAP_SECONDS };
 }
