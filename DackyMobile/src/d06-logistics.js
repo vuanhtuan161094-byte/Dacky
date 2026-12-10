@@ -1,3 +1,4 @@
+import {playerMarchDuration} from './production-policy.js';
 import {g03Ledger,g03Order} from './g03-ledger.js';
 import {g03Cell,g03SupplyAt} from './g03-armies.js';
 import {governanceEffect} from './d05-governance.js';
@@ -36,7 +37,7 @@ export function convoyQuote(s,action,troops){
  const site=field?territorySite(field.nodeId,s):rendezvous||supply||citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
  const bonus=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;
  const foodRate=count*upkeep*.25/24*1.5*(1+governanceEffect(s,'convoyCost',false));
- const seconds=Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus))),food=Math.ceil(foodRate*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
+ const seconds=Math.ceil(playerMarchDuration(Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus)))*1000)/1000),food=Math.ceil(foodRate*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
  return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(aq?{supplyArmyId:aq.armyId,armyVersion:aq.version,rendezvous}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate};
 }
 export function dispatchConvoy(s,a,now,troops){
@@ -158,7 +159,7 @@ export function redirectConvoy(s,a,now,troops){
  if(!first||target!==q.home&&!back)throw Error('Không có tuyến hợp lệ');
  if(q.status==='RETURNING'&&target!==q.home)throw Error('Đoàn hồi quân chỉ được đổi đường về thành gốc');
  const speed=unitRow(troops,q.unitId)?.stats?.['Tốc'];if(!speed)throw Error('Thiếu tốc độ D02');
- const duration=r=>Math.max(1000,Math.ceil(r.weightedEdges*60*100/speed*1000)),out=duration(first),ret=back?duration(back):0;
+ const duration=r=>playerMarchDuration(Math.max(1000,Math.ceil(r.weightedEdges*60*100/speed*1000))),out=duration(first),ret=back?duration(back):0;
  const spent=(q.foodSpent||0)+q.foodRate*Math.max(0,now-(q.foodClock??q.createdAt))/3600000;
  const returning=target===q.home,needs=q.foodRate*(out+(returning||q.kind==='troops'?0:ret))/3600000;
  if(spent+needs>q.rations+1e-8)throw Error('Lương mang theo không đủ tuyến mới; tăng dự phòng khi xuất phát');

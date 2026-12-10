@@ -1,3 +1,5 @@
+import {deploymentCapacity} from './hero-rules-d01.js';
+import {quoteDispatchTroops} from './engine.js';
 import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
 import {itemUseRule} from './gameplay-p15.js';
@@ -476,7 +478,10 @@ document.body.addEventListener('click', async event => {
     case 'g03Select': uiState.battleDraft=null;return perform('selectArmy',{armyId:button.dataset.armyId});
     case 'g03Recall':return perform('recallArmy',{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
     case 'g03Supply':return perform('dispatchConvoy',{supplyArmyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion),fromCity:document.querySelector('#g03-origin')?.value,kind:'resource',troopId:document.querySelector('#g03-unit')?.value,count:Number(document.querySelector('#g03-count')?.value),amount:Number(document.querySelector('#g03-extra')?.value)});
-    case 'g03March':case 'g03Manual':case 'g03Raid':case 'g03Owned':case 'g03Redeploy': {const originCityId=document.querySelector('#g03-origin')?.value,commanderIds=[...document.querySelector('#g03-hero').selectedOptions].map(o=>o.value),troop=document.querySelector('#g03-unit')?.value,count=Number(document.querySelector('#g03-count')?.value),extraRations=Number(document.querySelector('#g03-extra')?.value)||0;const data={originCityId,commanderIds,extraRations,...(action==='g03Owned'?{sourceOwned:true}:{troops:{[troop]:count}})};if(action==='g03Redeploy')return perform('redeployArmy',{...data,destinationCityId:document.querySelector('#g03-destination')?.value});return perform('march',{...data,nodeId:button.dataset.node,...(button.dataset.order?{territoryOrder:button.dataset.order}:{}),combatMode:action==='g03Manual'?'squad':'squad-auto'});}
+    case 'marchFillMax': {const prefix=button.dataset.prefix,unit=document.querySelector('#'+prefix+'-unit')?.value,input=document.querySelector('#'+prefix+'-count');if(input&&unit){input.value=String(Math.min(game.army[unit]||0,marchTroopCapacity(game,unit)));}return;}
+    case 'g03Max': {refreshG03Dispatch(true);return;}
+    case 'g03PickReady':case 'g03PickOwned': {const all=[...document.querySelectorAll('[data-g03-hero-toggle]')],match=all.filter(x=>action==='g03PickOwned'?x.dataset.owned==='true':x.dataset.ready==='true'),fallback=action==='g03PickReady'&&!match.length?all.filter(x=>x.dataset.owned==='false'):match,ids=new Set(fallback.slice(0,deploymentCapacity(game)).map(x=>x.dataset.g03HeroToggle));for(const x of all)x.checked=ids.has(x.dataset.g03HeroToggle);refreshG03Dispatch(true);return;}
+    case 'g03March':case 'g03Manual':case 'g03Raid':case 'g03Owned':case 'g03Redeploy': {refreshG03Dispatch();const originCityId=document.querySelector('#g03-origin')?.value,commanderIds=[...document.querySelector('#g03-hero').selectedOptions].map(o=>o.value),troop=document.querySelector('#g03-unit')?.value,count=Number(document.querySelector('#g03-count')?.value),extraRations=Number(document.querySelector('#g03-extra')?.value)||0;if(!commanderIds.length)return showToast('Chọn ít nhất một thần tiên.','warning');if(action!=='g03Owned'&&(!Number.isSafeInteger(count)||count<1||count>quoteDispatchTroops(game,originCityId,commanderIds,troop)))return showToast('Quân số vượt thống suất hoặc đội đã phối binh.','warning');const data={originCityId,commanderIds,extraRations,...(action==='g03Owned'?{sourceOwned:true}:{troops:{[troop]:count}})};if(action==='g03Redeploy')return perform('redeployArmy',{...data,destinationCityId:document.querySelector('#g03-destination')?.value});return perform('march',{...data,nodeId:button.dataset.node,...(button.dataset.order?{territoryOrder:button.dataset.order}:{}),combatMode:action==='g03Manual'?'squad':'squad-auto'});}
     case 'confirmOccupation': return perform(action,{troopId:document.querySelector('#occupation-unit')?.value,count:Number(document.querySelector('#occupation-count')?.value)});
     case 'cancelOccupation': return perform(action,{});
     case 'supplyLand': {const troopId=document.querySelector('#territory-unit')?.value,count=Number(document.querySelector('#territory-count')?.value)||0;return perform('dispatchConvoy',{supplyLandId:button.dataset.node,fromCity:'capital',kind:'resource',troopId,count,amount:count*10});}
@@ -554,7 +559,7 @@ document.body.addEventListener('click', async event => {
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
     case 'upgradeSatelliteBuilding':return perform(action,{cityId:button.dataset.city,buildingId:button.dataset.building,plotId:button.dataset.plot});
     case 'paySalary':return perform(action,{});
-    case 'assignGovernor':return perform(action,{cityId:button.dataset.city,heroId:button.dataset.hero||null});
+    case 'assignGovernor':{const selected=button.dataset.selectGovernor==='true',heroId=selected?button.closest('[data-governor-city]')?.querySelector('[data-governor-candidate]')?.value:button.dataset.hero||null;if(selected&&!heroId)return showToast('Chọn thần tiên để bổ nhiệm.','warning');return perform(action,{cityId:button.dataset.city,heroId});}
     case 'setSatelliteRole':return perform(action,{cityId:button.dataset.city,policyId:button.dataset.policy});
     case 'setNationalPolicy':case 'setCapitalRole':return perform(action,{policyId:button.dataset.policy});
     case 'setSatelliteEconomy':return perform(action,{cityId:button.dataset.city,kind:button.dataset.kind,rate:Number(button.dataset.rate)});
@@ -952,7 +957,18 @@ if(globalThis.__DACKY_COMBAT_PREVIEW__&&new URLSearchParams(location.search).get
   }catch(error){document.body.dataset.productSmoke='FAIL';document.body.dataset.productError=error.message;}
 }else initialize();
 
-document.addEventListener('change',event=>{if(event.target.id==='g03-origin'){uiState.g03Origin=event.target.value;uiState.g03Heroes=null;uiState.g03Unit=null;renderCurrent();}else if(event.target.id==='g03-hero'){uiState.g03Heroes=[...event.target.selectedOptions].map(o=>o.value);}else if(event.target.id==='g03-unit'){uiState.g03Unit=event.target.value;}});
+function refreshG03Dispatch(fill=false){
+ if(!game)return;const sel=document.querySelector('#g03-hero'),origin=document.querySelector('#g03-origin'),unit=document.querySelector('#g03-unit'),count=document.querySelector('#g03-count');if(!sel||!origin||!unit||!count)return;
+ const checked=[...document.querySelectorAll('[data-g03-hero-toggle]:checked')],cap=deploymentCapacity(game);if(checked.length>cap){checked.slice(cap).forEach(x=>x.checked=false);showToast('Tối đa '+cap+' thần tiên xuất trận.','warning');}
+ const ids=checked.slice(0,cap).map(x=>x.dataset.g03HeroToggle);for(const opt of sel.options)opt.selected=ids.includes(opt.value);
+ uiState.g03Heroes=ids;uiState.g03Unit=unit.value;
+ const limit=quoteDispatchTroops(game,origin.value,ids,unit.value),n=fill?limit:Math.min(limit,Math.max(1,Math.floor(Number(count.value)||1)));count.max=String(limit);count.value=String(n);uiState.g03Count=n;
+ const selected=document.querySelector('[data-g03-selected-count]'),label=document.querySelector('[data-g03-limit]');if(selected)selected.textContent=ids.length+'/'+cap;if(label)label.textContent=limit.toLocaleString('vi-VN');
+ const max=document.querySelector('[data-action="g03Max"]');if(max)max.disabled=!limit;
+ for(const b of document.querySelectorAll('[data-g03-reserve]'))b.disabled=b.dataset.g03BaseBlocked==='true'||!n||!limit;
+ const owned=ids.length>0&&checked.slice(0,cap).every(x=>x.dataset.owned==='true');for(const b of document.querySelectorAll('[data-g03-owned]'))b.disabled=b.dataset.g03BaseBlocked==='true'||!owned;
+}
+document.addEventListener('change',event=>{const t=event.target;if(t.id==='g03-origin'){uiState.g03Origin=t.value;uiState.g03Heroes=null;uiState.g03Unit=null;uiState.g03Count=null;renderCurrent();}else if(t.matches('[data-g03-hero-toggle]')||t.id==='g03-unit'||t.id==='g03-count'){refreshG03Dispatch();}else if(t.id==='g03-hero'){const ids=[...t.selectedOptions].map(o=>o.value);for(const x of document.querySelectorAll('[data-g03-hero-toggle]'))x.checked=ids.includes(x.dataset.g03HeroToggle);refreshG03Dispatch();}});
 
 document.addEventListener('toggle',event=>{if(event.target.isConnected){if(event.target.matches?.('[data-g03-panel]'))uiState.g03Open=event.target.open;else if(event.target.matches?.('[data-g03-dispatch]'))uiState.g03DispatchOpen=event.target.open;}},true);
 

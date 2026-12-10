@@ -1,3 +1,4 @@
+import {playerMarchDuration} from './production-policy.js';
 import {heroXpRoom} from './simulated-world.js';
 import {PLAYER_PRODUCTION_MULTIPLIER,PLAYER_TRAINING_SPEED_MULTIPLIER} from './production-policy.js';
 import {inventorySlots,bagFits,copiesOf,syncGearCopies,gearBagCopies,equipGearCopy,unequipGearCopy,sellableGearCopy,sellGearCopy,unbindGearSlot} from './inventory-d04.js';
@@ -581,6 +582,16 @@ export function marchTroopCapacity(state,troopId=null) {
   const sourcedRate=technologyRate('tech-13',0.02);
   const base=leaders*100_000*(1+(state.technologies?.['tech-13']||0)*sourcedRate);
   return Math.floor(base*(1+(state.settings?.combatV13?Math.max(itemBuff(state,'marchCapacity',state.lastTickAt??0),pendingBattleBuff(state,'marchCapacity')):0)));
+}
+
+// UI quote for explicit G03 reserve parties; all final dispatch checks remain in Engine.
+export function quoteDispatchTroops(state,origin,commanderIds,troopId){
+ const city=state.cities.find(c=>c.id===origin&&(c.isCapital||state.world.captures.includes(c.nodeId))),troop=TROOPS.find(t=>t.id===troopId);
+ if(!city||!troop||!Array.isArray(commanderIds)||!commanderIds.length||commanderIds.length>deploymentCapacity(state)||new Set(commanderIds).size!==commanderIds.length)return 0;
+ const heroes=commanderIds.map(id=>state.heroes.find(h=>h.id===id));
+ if(heroes.some(h=>!h||g03Busy(state,h.id)||g03Station(state,h.id)!==origin||h.combatVitality===0||governorCity(state,h.id)||Object.values(h.sourceSquad||{}).some(n=>n>0)))return 0;
+ const reserve=city.isCapital?state.army:city.army,pop=populationCost(troop).value;
+ return Math.max(0,Math.min(9_999_999,reserve?.[troopId]||0,marchCommandCaps(state,heroes).reduce((n,v)=>n+Math.floor(v/pop),0)));
 }
 
 export function quoteScouting(state,nodeId) {
@@ -2587,7 +2598,7 @@ function doActionCore(state, action, now, prepared=false) {
       const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+professionSpeed+(s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0)+Math.min(.75,plan?0:mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
-      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + (routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
+      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + playerMarchDuration(routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
       if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=true;s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=dispatchHeroes.map(h=>h.id);s.queues.march.squadAllocation=allocation;if(plan){s.queues.march.sourceOwned=true;}if(s.queues.march.squadMode&&!g02Empty(s,node.id)){const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads={...s.gameplay.r4.lastSquads,...Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]))};}}
       if(s.settings.combatV13&&node.pveEncounter){const q=s.queues.march,ctx=g01RewardContext(s,node,q.commanderIds,q.squadMode?q.squadAllocation:null);if(ctx)q.g01RewardContext=ctx;}
       note(s, `Đội quân rời thành hướng ${node.name}.`);

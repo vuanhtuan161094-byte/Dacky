@@ -1,3 +1,4 @@
+import {playerMarchDuration} from './production-policy.js';
 import {g03Target,g03Orders,g03Station} from './g03-ledger.js';
 import {d06Route} from './d06-world.js';
 import {d08Troop} from './d08-runtime.js';
@@ -15,7 +16,7 @@ function quote(s,site,city,force,troops,shortage=0){
  const route=d06Route(citySite(s,city),site,s.world.territoryEpoch);if(!route)throw Error('Không có đường hành quân hợp lệ');
  const speed=Math.min(...entries(force).map(([id])=>row(troops,id)?.stats?.['Tốc']||0));
  if(!(speed>0))throw Error('Thiếu dữ liệu tốc độ D02');
- const duration=Math.max(1000,Math.ceil(route.weightedEdges*60*100/(speed*(1-.4*shortage))*1000));
+ const duration=playerMarchDuration(Math.max(1000,Math.ceil(route.weightedEdges*60*100/(speed*(1-.4*shortage))*1000)));
  const rate=entries(force).reduce((n,[id,v])=>n+v*(row(troops,id).stats['Lương']||0)*.25/24*1.5,0);
  return {duration,food:Math.ceil(rate*duration/3600000),route,rate};
 }
