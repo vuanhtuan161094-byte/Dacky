@@ -1,3 +1,4 @@
+import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
 import {inventorySlots,bagFits,copiesOf,syncGearCopies,gearBagCopies,equipGearCopy,unequipGearCopy,sellableGearCopy,sellGearCopy,unbindGearSlot} from './inventory-d04.js';
 import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g03View,g03Writable,normalizeG03,g03Select,g03Order} from './g03-ledger.js';
 import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
@@ -539,7 +540,8 @@ export function productionPerHour(state){
  for(const key of RESOURCE_KEYS){
   const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,(cityEffects(state,state.lastTickAt??0).production??0)+governanceEffect(state,key))):0;
   const buff=state.settings?.combatV13?Math.max(-.8,Math.min(.25,itemBuff(state,'production',state.lastTickAt??0)+itemBuff(state,key,state.lastTickAt??0))):0;
-  out[key]=Math.max(0,base[key]+industry[key]*(key==='gold'?1:bonus(key))*(1+policy)*(1+buff)+(key==='gold'?tax:0)+(land[key]||0));
+  // Owned land rates already include the player multiplier at their canonical consumer.
+  out[key]=Math.max(0,PLAYER_PRODUCTION_MULTIPLIER*(base[key]+industry[key]*(key==='gold'?1:bonus(key))*(1+policy)*(1+buff)+(key==='gold'?tax:0))+(land[key]||0));
  }
  return out;
 }

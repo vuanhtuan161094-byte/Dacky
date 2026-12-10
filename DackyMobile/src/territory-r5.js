@@ -1,3 +1,4 @@
+import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
 import {g03Target,g03Orders} from './g03-ledger.js';
 import {g02Site,g02Owner,g02RaidStock} from './g02-factions.js';
 import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
@@ -88,7 +89,7 @@ export function territoryView(s,site,now=s.lastTickAt||Date.now(),reach=null){
  const stockMax=D06_LAND_ROWS[level-1]?.stock??0,regen=Math.max(0,(now-(r.raidAt||0))/3600000);
  const connected=!site.territoryGenerated||!owned||landReachable(reach||landReach(s,TERRITORY_HOME,territorySite),site);
  const stock=g02RaidStock(s,site.id)??Math.min(stockMax,(r.stock==null?stockMax:positive(r.stock,stockMax))+Math.floor(regen*Math.ceil(stockMax/24)));
- return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',factionOwner:g02Owner(s,site.id),resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},occupation:r.occupation??null,connected,withdrawing:!!r.withdrawing,supplyFood:r.supplyFood||0,shortageHours:r.shortageHours||0,production:owned&&connected&&!r.withdrawing&&Object.values(r.garrison||{}).some(n=>n>0)&&!site.capital&&site.kind!=='Danh thành'?(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
+ return {id:site.id,owned,owner:owned?'self':site.isBoss?'boss':'npc',factionOwner:g02Owner(s,site.id),resource,level,stock,stockMax,scouted:!!r.scouted||s.world?.scouted?.includes(site.id),garrison:r.garrison||{},occupation:r.occupation??null,connected,withdrawing:!!r.withdrawing,supplyFood:r.supplyFood||0,shortageHours:r.shortageHours||0,production:owned&&connected&&!r.withdrawing&&Object.values(r.garrison||{}).some(n=>n>0)&&!site.capital&&site.kind!=='Danh thành'?PLAYER_PRODUCTION_MULTIPLIER*(D06_LAND_ROWS[level-1]?.productionPerHour||0):0,raidReadyAt:(r.raidAt||0)+600000};
 }
 // One persisted generation clock; snapshots protect owned land and active battles across refreshes.
 export function normalizeTerritory(s,now,fresh=false){

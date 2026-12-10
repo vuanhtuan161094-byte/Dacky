@@ -1,3 +1,4 @@
+import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
 import {inventorySlots,bagFits,gearBagCopies} from './inventory-d04.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {g03Orders,g03Slots,g03Busy,g03Station,g03Target} from './g03-ledger.js';
@@ -482,6 +483,8 @@ function p2BuildingEffects(id,level){
  const row=d08Level('building',id,level);
  if(!row)return {};
  const effects={...row.effects,...row.lockedEffectOverride};
+ // Display the local production override without changing source data or costs.
+ for(const key of ['foodPerHour','timberPerHour','stonePerHour','ironPerHour','goldPerHour','jadePerHour'])if(Number.isFinite(effects[key]))effects[key]*=PLAYER_PRODUCTION_MULTIPLIER;
  // Locked consumers replace rather than supplement their obsolete columns.
  if(id==='manor')effects.heroCapacity=rosterCapacity({levels:{manor:level}});
  if(id==='citadel'){effects.outerPlots=outerLandCapacity({levels:{citadel:level}});effects.buildQueueCap=Math.max(3,Number(effects.buildQueueCap)||1);}
@@ -560,7 +563,7 @@ function g04Facts(state,f){
  const available=Math.floor(Math.max(0,state.population)*.6*Math.max(0,Math.min(100,Number(state.gameplay?.laborRate??100)))/100);
  return {population:['Dân số',fmt(state.population)+' / '+fmt(capitalPopulationCapacity(state))],labor:['Lao động',fmt(available)+' / '+fmt(demand)+' cần'],tax:['Thuế thực',f.tax+'%'],morale:['Dân tâm',Math.round(state.morale)+'% · '+g04Signed(f.moralePerHour)+'/giờ']};
 }
-function g04Note(f){return 'Chi thường xuyên: lương nuôi quân '+g04Rate(f.recurring.food)+'/giờ; bổng lộc '+g04Rate(f.recurring.gold)+' vàng/giờ. Nợ bổng lộc '+g04Rate(f.salaryArrears)+' vàng. Chưa tính lệnh xây, mua, giao thương, chiến lợi phẩm; kho đầy ngừng cộng thêm.';}
+function g04Note(f){return 'Sản lượng tài nguyên ×'+PLAYER_PRODUCTION_MULTIPLIER+'; chi phí không nhân hệ số. Chi thường xuyên: lương nuôi quân '+g04Rate(f.recurring.food)+'/giờ; bổng lộc '+g04Rate(f.recurring.gold)+' vàng/giờ. Nợ bổng lộc '+g04Rate(f.salaryArrears)+' vàng. Chưa tính lệnh xây, mua, giao thương, chiến lợi phẩm; kho đầy ngừng cộng thêm.';}
 function capitalEconomyPanel(state){
  const f=capitalEconomyFlow(state);
  const rows=Object.entries(RESOURCE_INFO).map(([k,r])=>'<tr data-g04-resource="'+k+'"><th scope="row">'+premiumIcon(k)+' '+esc(r.short)+'</th><td data-g04-gross="'+f.gross[k]+'">'+g04Rate(f.gross[k])+'</td><td data-g04-recurring="'+f.recurring[k]+'">'+g04Rate(f.recurring[k])+'</td><td class="'+(f.net[k]<0?'g04-deficit':'g04-surplus')+'" data-g04-net="'+f.net[k]+'">'+g04Signed(f.net[k])+'</td><td data-g04-stock>'+fmt(state.resources[k])+' / '+fmt(storageCapacity(state,k))+'</td></tr>').join('');
