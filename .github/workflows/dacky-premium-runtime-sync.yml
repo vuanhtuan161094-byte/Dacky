@@ -24,7 +24,9 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
-          git diff --exit-code eed6bee HEAD -- src/store.js src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/d05-governance.js' ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
+          git diff --exit-code eed6bee HEAD -- src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/d05-governance.js' ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
+          # F01 owner-approved storage-order fix only; exact new store blob is frozen.
+          test "$(git rev-parse HEAD:DackyMobile/src/store.js)" = "7678ee6f163cc170ada68e27fa0afe32040f55bc"
           # E03 owner-approved equipment-set/gem-only exception; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "7ce4d1e10821be86075c288fb91e6456e5c10dda"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "b1cd2b927cdc4ac62fc85d7611afabc967e631e9"
@@ -73,6 +75,7 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           python qa/g00-chromium.py
           python qa/g03-chromium.py
+          python qa/f01-save-recovery.py
           node qa/perf-fixture.mjs
           python qa/pointer-perf-audit.py
       - name: Preserve evidence (no release or deployment)
@@ -84,6 +87,7 @@ jobs:
             DackyMobile/qa/g00-evidence
             DackyMobile/qa/g01-evidence
             DackyMobile/qa/g03-evidence
+            DackyMobile/qa/f01-evidence
             DackyMobile/qa/perf-evidence
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log

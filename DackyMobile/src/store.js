@@ -6,6 +6,42 @@ const DB_NAME = storeProfile==='mobile' ? 'dacky-mobile-local' : 'dacky-'+storeP
 const DB_VERSION = 1;
 const SAVE_KEY = 'campaign';
 export const FALLBACK_KEY = 'dacky-'+storeProfile+'-save-v1';
+// F01: ordering is storage metadata only, never part of the Save v4 payload.
+// Keep the existing raw JSON key and legacy backups readable.
+const CHECKPOINT_KEY=FALLBACK_KEY+'-checkpoints';
+let lastCheckpoint=0,writeTail=Promise.resolve();
+const validStamp=v=>Number.isSafeInteger(v)&&v>0;
+const payloadClock=s=>Math.max(Number(s?.lastTickAt)||0,Number(s?.d08Runtime?.settledAt)||0);
+// Torn-write detector, not an authentication mechanism.
+function checkpointSignature(raw){
+  let h=2166136261;
+  for(let i=0;i<raw.length;i++)h=Math.imul(h^raw.charCodeAt(i),16777619);
+  return raw.length+':'+(h>>>0);
+}
+function readCheckpointStamps(){
+  try{const rows=JSON.parse(localStorage.getItem(CHECKPOINT_KEY)||'[]');return Array.isArray(rows)?rows.filter(r=>validStamp(r?.at)&&typeof r.signature==='string').slice(0,2):[];}
+  catch{return [];}
+}
+function matchingStamp(raw,rows){
+  if(typeof raw!=='string'||!rows.length)return 0;
+  const signature=checkpointSignature(raw);
+  return Math.max(0,...rows.filter(r=>r.signature===signature).map(r=>r.at));
+}
+function createCheckpoint(payload){
+  const rows=readCheckpointStamps(),at=lastCheckpoint=Math.max(Date.now(),lastCheckpoint+1,...rows.map(r=>r.at+1));
+  let fallbackSaved=false;
+  try{
+    const raw=JSON.stringify(payload),priorAt=matchingStamp(localStorage.getItem(FALLBACK_KEY),rows),prior=rows.find(r=>r.at===priorAt);
+    // Write-ahead sidecar keeps the descriptor for the previous complete raw
+    // value as well as the incoming one, so either value can survive a torn write.
+    try{localStorage.setItem(CHECKPOINT_KEY,JSON.stringify([{at,signature:checkpointSignature(raw)},...(prior?[prior]:[])]));}
+    catch(error){console.warn('Không ghi được thứ tự bản lưu dự phòng:',error.message);}
+    localStorage.setItem(FALLBACK_KEY,raw);fallbackSaved=true;
+  }catch(error){console.warn('Bản dự phòng localStorage không ghi được:',error.message);}
+  return {at,fallbackSaved};
+}
+export function checkpointGame(state){return createCheckpoint(state).fallbackSaved;}
+function enqueueDatabaseWrite(operation){const job=writeTail.then(operation);writeTail=job.catch(()=>{});return job;}
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -36,29 +72,30 @@ async function databaseRequest(mode, operation) {
   } finally { db.close(); }
 }
 
-export async function loadGame() {
-  try {
-    const value = await databaseRequest('readonly', store => store.get(SAVE_KEY));
-    if (value?.payload) return migrateSave(value.payload);
-  } catch (error) {
-    console.info('Dùng bản lưu dự phòng cục bộ:', error.message);
+export async function loadGame(){
+  let primary=null,backup=null,backupAt=0;
+  try{primary=await databaseRequest('readonly',store=>store.get(SAVE_KEY));}
+  catch(error){console.info('Dùng bản lưu dự phòng cục bộ:',error.message);}
+  try{const raw=localStorage.getItem(FALLBACK_KEY);if(raw){backup=JSON.parse(raw);backupAt=matchingStamp(raw,readCheckpointStamps());}}
+  catch(error){console.warn('Không đọc được bản lưu dự phòng:',error.message);}
+  const primaryAt=validStamp(primary?.savedAt)?primary.savedAt:0;
+  lastCheckpoint=Math.max(lastCheckpoint,primaryAt,backupAt);
+  // Verified checkpoints handle same-tick updates and deliberate older imports.
+  // Unstamped legacy saves use strictly newer engine time; ties prefer IDB.
+  const backupFirst=backupAt?backupAt>primaryAt:payloadClock(backup)>payloadClock(primary?.payload);
+  const candidates=backupFirst?[backup,primary?.payload]:[primary?.payload,backup];
+  let failure=null;
+  for(const candidate of candidates)if(candidate!==null&&candidate!==undefined){
+    try{return migrateSave(candidate);}
+    catch(error){failure=error;console.warn('Bản lưu không hợp lệ:',error.message);}
   }
-  try {
-    const raw = localStorage.getItem(FALLBACK_KEY);
-    return raw ? migrateSave(JSON.parse(raw)) : null;
-  } catch (error) {
-    console.warn('Không đọc được bản lưu dự phòng:', error.message);
-    return null;
-  }
+  if(failure)throw failure;
+  return null;
 }
-
-export async function saveGame(state) {
-  const payload = migrateSave(state);
-  const serialized = JSON.stringify(payload);
-  try { localStorage.setItem(FALLBACK_KEY, serialized); } catch (error) {
-    console.warn('Bản dự phòng localStorage không ghi được:', error.message);
-  }
-  await databaseRequest('readwrite', store => store.put({ id: SAVE_KEY, payload, savedAt: Date.now() }));
+export async function saveGame(state){
+  const payload=migrateSave(state),{at,fallbackSaved}=createCheckpoint(payload);
+  try{await enqueueDatabaseWrite(()=>databaseRequest('readwrite',store=>store.put({id:SAVE_KEY,payload,savedAt:at})));}
+  catch(error){const failure=new Error(error.message||'Không lưu được IndexedDB.',{cause:error});failure.fallbackSaved=fallbackSaved;throw failure;}
   return payload;
 }
 
@@ -77,5 +114,6 @@ export async function importSaveFile(file) {
 
 export async function eraseLocalSave() {
   localStorage.removeItem(FALLBACK_KEY);
-  try { await databaseRequest('readwrite', store => store.delete(SAVE_KEY)); } catch (error) { console.warn(error); }
+  localStorage.removeItem(CHECKPOINT_KEY);
+  try { await enqueueDatabaseWrite(()=>databaseRequest('readwrite',store=>store.delete(SAVE_KEY))); } catch(error){console.warn(error);}
 }

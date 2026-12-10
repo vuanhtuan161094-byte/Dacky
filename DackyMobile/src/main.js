@@ -10,7 +10,7 @@ import { BUILDINGS, QUESTS, HEROES, WORLD_NODES } from './catalog.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
-import { exportSave, FALLBACK_KEY, importSaveFile, loadGame, saveGame } from './store.js';
+import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity } from './native-runtime.js';
 import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
@@ -120,16 +120,26 @@ function syncBattleMusic() {
 }
 
 async function persist(force=false) {
-  if (!game || (!dirty && !force)) return;
-  if (!force && !game.settings.autosave) { setSaveStatus('Có thay đổi chưa lưu'); return; }
+  if (!game || (!dirty && !force)) return false;
+  if (!force && !game.settings.autosave) { setSaveStatus('Có thay đổi chưa lưu'); return false; }
+  const snapshot=game;
   try {
-    await saveGame(game);
-    dirty = false;
-    lastSave = Date.now();
-    setSaveStatus('Đã lưu cục bộ', true);
-  } catch (error) {
-    setSaveStatus('Bản phụ localStorage đã cập nhật');
-    showToast(`IndexedDB chưa lưu được: ${error.message}`, 'warning');
+    await saveGame(snapshot);
+    // An older async write must not clear a newer dirty state.
+    if(game===snapshot)dirty=false;
+    lastSave=Date.now();
+    setSaveStatus(dirty?'Có thay đổi chưa lưu':'Đã lưu cục bộ',!dirty);
+    return true;
+  }catch(error){
+    if(error.fallbackSaved){
+      setSaveStatus('Đã lưu bản dự phòng',true);
+      showToast('IndexedDB chưa ghi được; đã lưu bản dự phòng.','warning');
+      return true;
+    }
+    dirty=true;
+    setSaveStatus('Chưa lưu được tiến trình');
+    showToast('Không ghi được bản lưu. Hãy lưu lại hoặc xuất tệp Save.','warning');
+    return false;
   }
 }
 
@@ -528,7 +538,7 @@ document.body.addEventListener('click', async event => {
       anchor.href=url; anchor.download=`dacky-save-${fmtFileDate()}.json`; anchor.click();
       setTimeout(()=>URL.revokeObjectURL(url),1500); showToast('Đã xuất bản lưu JSON.'); return;
     }
-    case 'save': await persist(true); showToast('Đã lưu tiến trình hiện tại.'); return;
+    case 'save': if(await persist(true))showToast('Đã lưu tiến trình hiện tại.'); return;
     case 'rename': return perform('rename',{name:document.querySelector('#rename-city')?.value});
     default: showToast('Mệnh lệnh chưa được nối vào hệ thống.', 'warning');
   }
@@ -712,7 +722,7 @@ document.body.addEventListener('change', async event => {
     try {
       const imported=await importSaveFile(target.files[0]);
       showDialog({title:'Thay thế bản lưu?',message:`Tệp hợp lệ cho ${imported.profile.name}; lưu hiện tại sẽ được thay thế trên thiết bị này.`,confirm:'Nhập và thay save',onConfirm:async()=>{
-        game=advance(imported,Date.now()).state; activeView='city'; dirty=true; renderCurrent(); await persist(true); showToast('Đã nhập và kiểm tra bản lưu.');
+        game=advance(imported,Date.now()).state; activeView='city'; dirty=true; renderCurrent(); if(await persist(true))showToast('Đã nhập và kiểm tra bản lưu.');
       }});
     } catch(error) { showToast(`Không thể nhập save: ${error.message}`,'warning'); }
     target.value='';
@@ -722,15 +732,18 @@ document.body.addEventListener('change', async event => {
 window.addEventListener('hashchange',()=>{
   if (game) { const view=location.hash.slice(1); if (validViews.has(view)) setView(view,false); }
 });
-window.addEventListener('beforeunload',()=>{
-  if (!game||!dirty||!game.settings.autosave) return;
-  try { localStorage.setItem(FALLBACK_KEY,JSON.stringify(game)); } catch { /* IndexedDB checkpoint continues asynchronously. */ }
-  saveGame(game).catch(()=>{});
-});
+let exitCheckpoint=null;
+function checkpointOnExit(){
+  if(!game||!dirty||!game.settings.autosave||game===exitCheckpoint)return;
+  if(checkpointGame(game))exitCheckpoint=game;
+}
+window.addEventListener('beforeunload',checkpointOnExit);
+window.addEventListener('pagehide',checkpointOnExit);
 // G04: blueprint orders live outside s.queues, but completion must refresh and persist just like construction.
 const queueStamp=s=>JSON.stringify([s.queues,s.d08Runtime?.blueprintCraft?.job||null,Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).filter(([,c])=>c.job).map(([id,c])=>[id,c.job]),g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
 document.addEventListener('visibilitychange',()=>{
-  if (document.visibilityState!=='visible'){syncBattleMusic();syncCombatCues();return;}
+  if(document.visibilityState!=='visible'){checkpointOnExit();syncBattleMusic();syncCombatCues();return;}
+  exitCheckpoint=null;
   if(!game)return;
   const oldQueues=queueStamp(game);
   const result=advance(game,Date.now()); game=result.state;
