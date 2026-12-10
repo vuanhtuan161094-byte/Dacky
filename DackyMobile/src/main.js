@@ -486,6 +486,7 @@ document.body.addEventListener('click', async event => {
       const q=g03Orders(game).find(q=>q.armyId===button.dataset.armyId);if(!q)return showToast('Quân lệnh đã hoàn tất','warning');
       if(action==='opsBattle'&&!awaitingBattle(q))return showToast('Đạo quân chưa đến hoặc đã kết thúc','warning');
       uiState.opsOpen=false;uiState.battleDraft=null;
+      if(action==='opsBattle'&&Number(button.dataset.armyVersion)!==q.version)return showToast('Quân lệnh đã thay đổi; mở lại Quân lệnh.','warning');
       if(action==='opsLocateArmy'||awaitingGarrison(q)){setView('world');const n=territorySite(q.nodeId,game);if(n){uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};else{uiState.nodeId=n.id;uiState.mapTile=null;uiState.chapter=n.chapter;}uiState.mapInspector=true;}}
       uiState.battleSuppressed=action==='opsLocateArmy'||!awaitingBattle(q);
       await perform('selectArmy',{armyId:q.armyId});if(awaitingGarrison(q))document.querySelector('[data-action="confirmOccupation"]')?.scrollIntoView({block:'nearest'});return;

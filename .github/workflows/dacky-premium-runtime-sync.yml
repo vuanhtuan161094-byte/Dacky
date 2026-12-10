@@ -82,10 +82,12 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           python qa/g00-chromium.py
           python qa/g03-chromium.py
-          node qa/hero-progression-r2-fixture.mjs
-          python qa/hero-progression-r2-chromium.py
-          node qa/operations-center-fixture.mjs
-          python qa/operations-center-chromium.py
+          # Independent focused acceptance; preserve both evidence groups, fail if either fails.
+          r2_status=0
+          ops_status=0
+          (node qa/hero-progression-r2-fixture.mjs && python qa/hero-progression-r2-chromium.py) || r2_status=$?
+          (node qa/operations-center-fixture.mjs && python qa/operations-center-chromium.py) || ops_status=$?
+          if [ "$r2_status" -ne 0 ] || [ "$ops_status" -ne 0 ]; then exit 1; fi
           python qa/f01-save-recovery.py
           python qa/quest-navigation.py
           node qa/perf-fixture.mjs
