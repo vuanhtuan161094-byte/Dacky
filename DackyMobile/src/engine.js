@@ -1,4 +1,4 @@
-import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
+import {PLAYER_PRODUCTION_MULTIPLIER,PLAYER_TRAINING_SPEED_MULTIPLIER} from './production-policy.js';
 import {inventorySlots,bagFits,copiesOf,syncGearCopies,gearBagCopies,equipGearCopy,unequipGearCopy,sellableGearCopy,sellGearCopy,unbindGearSlot} from './inventory-d04.js';
 import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g03View,g03Writable,normalizeG03,g03Select,g03Order} from './g03-ledger.js';
 import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
@@ -907,7 +907,8 @@ export function quoteTraining(state,troopId,count=1,siteId=null){
 }
 
 /* One authoritative training order quote shared by the barracks and settlement.
- * Existing training cost, cap, site selection and speed formulas are unchanged. */
+ * Preserve the base calculation, cost, cap and site selection; the owner-approved
+ * player speed multiplier applies once to the final duration for new orders. */
 export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSite=null, now=state.lastTickAt??0) {
   const troop=TROOPS.find(t=>t.id===troopId);
   if(!troop)return null;
@@ -920,7 +921,7 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const busy=!site||Boolean(trainingQueue(state,site.id));
   const affordable=canAfford(state,q.cost);
   const speed=site?(1+(d08Level('building','barracks',site.level)?.effects?.trainingSpeedPct||0)/100)*(1+(d08Level('technology','tech-09',state.technologies['tech-09']||0)?.effects?.effectPct||0)/100)*(1+d08Effect(state,'training','trainingSpeedPct')/100)*(1+governanceEffect(state,'trainingSpeed')+synergy(state,'barracks','training')):1;
-  const durationMs=Math.max(4000,q.seconds*1000/speed);
+  const durationMs=Math.max(4000,q.seconds*1000/speed)/PLAYER_TRAINING_SPEED_MULTIPLIER;
   const unit=quoteTraining(state,troopId,q.batchSize||1,site?.id||null);
   const limit=Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1))*(q.batchSize||1),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v)*(q.batchSize||1)),q.rareQty?Math.floor(state.items.filter(x=>x===q.rareItemId).length/(q.rareQty/Math.ceil(count/q.batchSize)))*q.batchSize:500));
   const maxCount=busy||blocked||!troop.mobileSourceId?0:Math.floor(limit/(q.batchSize||1))*(q.batchSize||1);

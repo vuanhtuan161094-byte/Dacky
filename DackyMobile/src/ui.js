@@ -1,4 +1,4 @@
-import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
+import {PLAYER_PRODUCTION_MULTIPLIER,PLAYER_TRAINING_SPEED_MULTIPLIER} from './production-policy.js';
 import {inventorySlots,bagFits,gearBagCopies} from './inventory-d04.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {g03Orders,g03Slots,g03Busy,g03Station,g03Target} from './g03-ledger.js';
@@ -516,7 +516,7 @@ function p4BuildingLive(state,id,level,now){
  caravan:[['Phí giao thương thành chính',fmt(trade.fee*100)+'%'],['Vận tải','Lệnh đoàn vận tải trong quản lý thành; không giả định tốc độ D08 đã nối.']],
  foundry:[['Tổng đồng/giờ',out('iron')],['Cường hóa','Cấp lò cao nhất '+highestBuildingLevel(state,'foundry')+' · điều kiện theo từng món D04']],
  barracks:[['Doanh trại đang có',army.length],['Doanh trại rảnh',army.filter(s=>!trainingQueue(state,s.id)).length],['Ghi chú','Hệ số năng suất D08 là HOLD; thời gian thật lấy từ báo giá luyện quân.']],
- training:[['Hệ số cơ sở toàn thành',fmt(d08Effect(state,'training','trainingSpeedPct'))+'%'],['Thời gian thật','Xem báo giá theo binh chủng và doanh trại']],
+ training:[['Hệ số cơ sở toàn thành',fmt(d08Effect(state,'training','trainingSpeedPct'))+'%'],['Tốc độ luyện quân','×'+PLAYER_TRAINING_SPEED_MULTIPLIER+' · Xem thời gian theo binh chủng']],
  workshop:[['Bản vẽ xây dựng',highestBuildingLevel(state,'workshop')>=5?'Đã mở ở cấp 5':'Cần xưởng cấp 5'],['Hạn mức đã dùng',(craft?.day===day?craft.used:0)+'/3 · ngày UTC'],['Đơn chế tạo',craft?.job?formatDuration(Math.max(0,craft.job.finishAt-now)):'Rảnh']],
  watch:[['Cảnh giới','Giá trị thời gian cảnh báo là thiết kế; chưa xác nhận consumer riêng.']],
  skirmisher:[['Trinh sát','Xem báo giá trinh sát theo mục tiêu bản đồ; sức trinh sát D08 chưa xác nhận.']],
@@ -948,7 +948,7 @@ export function armyTrainingQuote(state,id,count,site){
   if(Number(count)<1)return '<div class="b9-require">Chọn số lượng quân để xem chi phí.</div><div class="b11-limit">'+(q.locked?'Giới hạn theo tài nguyên (chưa đủ điều kiện): ':'Có thể luyện tối đa ')+fmt(q.maxCount)+' quân</div>';
   const cost=Object.entries(q.cost).filter(([,n])=>n>0).map(([key,n])=>'<span class="'+((state.resources[key]||0)<n?'short':'')+'" title="'+esc(RESOURCE_INFO[key]?.name||key)+'">'+(RESOURCE_INFO[key]?premiumIcon(key):esc(key))+'<b>'+fmt(n)+'</b></span>').join('');
   const missing=p3Requirements(q),reason=q.reason?esc(q.locked&&missing?'Chưa đủ điều kiện: '+missing:q.reason):q.unknownRequirements?.length?'Còn điều kiện chưa xác minh':'Đủ điều kiện luyện quân';
-  return '<div class="r2-army-order" data-ready="'+Boolean(q.ready)+'"><div class="r2-army-order-top"><div><small>Huấn luyện</small><b>'+fmt(count)+' quân</b></div><div><small>Hoàn thành sau</small><b>'+formatDuration(q.durationMs)+'</b></div><div><small>Dân số dùng</small><b>'+fmt(q.populationCost||0)+'</b></div></div><div class="r2-army-cost-heading">Chi phí</div><div class="b9-cost">'+cost+(q.rareQty?'<span>Tiên thạch cao cấp <b>'+fmt(state.items.filter(id=>id===q.rareItemId).length)+'/'+fmt(q.rareQty)+'</b></span>':'')+'</div><div class="b9-require" title="'+esc([q.reason,...(q.unknownRequirements||[])].filter(Boolean).join(' · '))+'">'+reason+'</div><div class="b11-limit">'+(q.locked?'Theo tài nguyên (chưa mở khóa): ':'Có thể luyện tối đa ')+fmt(q.maxCount)+' quân'+(q.siteLevel?' · Doanh trại C'+q.siteLevel:'')+'</div></div>';
+  return '<div class="r2-army-order" data-ready="'+Boolean(q.ready)+'"><div class="r2-army-order-top"><div><small>Huấn luyện</small><b>'+fmt(count)+' quân</b></div><div><small>Hoàn thành sau · ×'+PLAYER_TRAINING_SPEED_MULTIPLIER+'</small><b>'+formatDuration(q.durationMs)+'</b></div><div><small>Dân số dùng</small><b>'+fmt(q.populationCost||0)+'</b></div></div><div class="r2-army-cost-heading">Chi phí</div><div class="b9-cost">'+cost+(q.rareQty?'<span>Tiên thạch cao cấp <b>'+fmt(state.items.filter(id=>id===q.rareItemId).length)+'/'+fmt(q.rareQty)+'</b></span>':'')+'</div><div class="b9-require" title="'+esc([q.reason,...(q.unknownRequirements||[])].filter(Boolean).join(' · '))+'">'+reason+'</div><div class="b11-limit">'+(q.locked?'Theo tài nguyên (chưa mở khóa): ':'Có thể luyện tối đa ')+fmt(q.maxCount)+' quân'+(q.siteLevel?' · Doanh trại C'+q.siteLevel:'')+'</div></div>';
 }
 
 // UI-only equip preview; existing engine remains the authority for equip/copy validation.

@@ -25,7 +25,7 @@ jobs:
       - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
           git diff --exit-code eed6bee HEAD -- src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/d05-governance.js' ':(exclude)src/d05-runtime.js' ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp'
-          # Owner-approved x3 player production only; NPC economy and source tables unchanged.
+          # Owner-approved player production multiplier; NPC economy and source tables unchanged.
           test "$(git rev-parse HEAD:DackyMobile/src/d05-runtime.js)" = "e91cd8385ce8d696bda6d4ab3cc1f8a6539abc87"
           # F01 owner-approved storage-order fix only; exact new store blob is frozen.
           test "$(git rev-parse HEAD:DackyMobile/src/store.js)" = "7678ee6f163cc170ada68e27fa0afe32040f55bc"
@@ -47,7 +47,7 @@ jobs:
           node --test --test-name-pattern="second inner page" tests/city-land.test.js
           node qa/g00-new-player.mjs
           node qa/quest-navigation.mjs
-          node qa/production-x3.mjs
+          node qa/player-economy-speed.mjs
           node qa/g01-local-loot.mjs
           node --test tests/e01-endgame-reward.test.js tests/e02-equipment-sets.test.js tests/e03-specialization.test.js
           node qa/e04-endgame-playtest.mjs
@@ -94,7 +94,7 @@ jobs:
             DackyMobile/qa/g03-evidence
             DackyMobile/qa/f01-evidence
             DackyMobile/qa/quest-navigation-evidence
-            DackyMobile/qa/production-x3-evidence
+            DackyMobile/qa/player-economy-speed-evidence
             DackyMobile/qa/perf-evidence
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
