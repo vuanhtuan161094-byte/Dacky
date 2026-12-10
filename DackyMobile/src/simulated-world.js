@@ -30,3 +30,10 @@ export function recruitmentPromotion(state, now) {
   const refresh = state.gameplay?.recruitmentRefresh === day ? 1 : 0;
   return (Math.imul(day, 31) + state.levels.hostel + refresh * 17) >>> 0;
 }
+
+// Remaining experience to the existing level cap. No change to the locked curve.
+export function heroXpRoom(hero,cap=300){
+ if(!hero||!Number.isFinite(hero.level)||hero.level>=cap)return 0;
+ let room=0;for(let l=Math.max(1,Math.floor(hero.level));l<cap;l++)room+=experienceForLevel(l);
+ return Math.max(0,room-Math.max(0,Number(hero.xp)||0));
+}

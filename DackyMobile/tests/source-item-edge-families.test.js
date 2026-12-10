@@ -79,20 +79,16 @@ test('Thần Phù Khoa Nga demolishes a selected built plot immediately and cons
   assert.equal(itemUseRule(item).refund,false);
 });
 
-test('source root cultivation bottles enforce their root thresholds, consume once and survive save migration',()=>{
-  const bottle=sourceItem('8956'),definition=HEROES.find(hero=>hero.mobileSourceId==='thai-thuong-lao-quan');
-  assert.ok(bottle&&definition);
-  const state=createNewGame('Thử luyện căn cốt',now),hero={...structuredClone(state.heroes[0]),id:definition.id,assigned:false,equipment:{},potential:{attack:0,magic:0,defense:0}};
-  state.heroes=[hero];state.items.push(bottle.id);
-  assert.throws(()=>doAction(state,{type:'useItem',itemId:bottle.id,heroId:hero.id},now),/Cần căn cốt 55 trở lên/);
-  assert.ok(state.items.includes(bottle.id),'a rejected use preserves the item');
-  const mature=HEROES.find(row=>row.mobileSourceId==='le-son-lao-mau');
-  state.heroes[0].id=mature.id;
-  const grown=doAction(state,{type:'useItem',itemId:bottle.id,heroId:mature.id},now);
-  assert.ok(grown.heroes[0].mobileRootBonuses['8956']>=1&&grown.heroes[0].mobileRootBonuses['8956']<=5);
-  assert.equal(grown.heroes[0].mobileRootBonusEvidence['8956'].runtimeFormula,'SIMULATED_ROOT_CULTIVATION_BRIDGE');
-  const loaded=migrateSave(JSON.parse(JSON.stringify(grown)),now+1);
-  assert.equal(loaded.heroes[0].mobileRootBonuses['8956'],grown.heroes[0].mobileRootBonuses['8956']);
+test('source root cultivation bottles remain held until the proper refinement consumer exists',()=>{
+  const state=createNewGame('Thử giữ bầu luyện tiên',now);
+  for(const id of ['4716','4717','4723','8955','8956']){
+    const item=sourceItem(id);assert.ok(item,id);state.items.push(item.id);
+    assert.equal(itemUseRule(item),null);
+    assert.throws(()=>doAction(state,{type:'useItem',itemId:item.id,heroId:state.heroes[0].id},now));
+    assert.ok(state.items.includes(item.id));
+  }
+  const loaded=migrateSave(JSON.parse(JSON.stringify(state)),now+1);
+  for(const id of ['4716','4717','4723','8955','8956'])assert.ok(loaded.items.includes(sourceItem(id).id));
 });
 
 test('full and half hero restoratives target the selected hero and consume only when they restore a deficit',()=>{
@@ -318,4 +314,15 @@ test('70 verified frame and chat-bubble goods unlock once, equip by slot and per
   assert.deepEqual(loaded.profile.cosmeticsUnlocked,[frame.id,bubble.id]);
   assert.equal(loaded.profile.activeCosmetics.frame,null);
   assert.equal(loaded.profile.activeCosmetics.chatBubble,bubble.id);
+});
+
+
+test('source XP books use exact one-hero amounts and reject missing targets without consuming',()=>{
+  const expected={'4301':1000,'4302':10000,'4303':100000,'8910':10000,'8902':500000,'8903':1000000,'8904':5000000,'6316':10000000,'8905':50000000};
+  for(const [id,amount] of Object.entries(expected)){
+    const item=sourceItem(id);assert.ok(item,id);const rule=itemUseRule(item);assert.equal(rule?.kind,'heroXp',id);assert.equal(rule?.scope,'hero',id);assert.equal(rule?.amount,amount,id);
+  }
+  const state=createNewGame('Thử sách EXP',now),item=sourceItem('4301');state.items.push(item.id);
+  assert.throws(()=>doAction(state,{type:'useItem',itemId:item.id},now),/Chọn một thần tiên/);
+  assert.ok(state.items.includes(item.id));
 });

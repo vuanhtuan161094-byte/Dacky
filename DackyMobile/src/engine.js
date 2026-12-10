@@ -1,3 +1,4 @@
+import {heroXpRoom} from './simulated-world.js';
 import {PLAYER_PRODUCTION_MULTIPLIER,PLAYER_TRAINING_SPEED_MULTIPLIER} from './production-policy.js';
 import {inventorySlots,bagFits,copiesOf,syncGearCopies,gearBagCopies,equipGearCopy,unequipGearCopy,sellableGearCopy,sellGearCopy,unbindGearSlot} from './inventory-d04.js';
 import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g03View,g03Writable,normalizeG03,g03Select,g03Order} from './g03-ledger.js';
@@ -2348,7 +2349,7 @@ function doActionCore(state, action, now, prepared=false) {
         if(effect.kind==='heroRootGift'){
           const sourceProfile=combat().runtime.index.heroes[sourceHeroId],currentRoot=(Number(sourceProfile?.root)||0)+(hero.rootBonus||0)+(hero.sourceRootBonus||0)+Object.values(hero.mobileRootBonuses||{}).reduce((n,v)=>n+(Number(v)||0),0);
           if(effect.minimumRoot&&currentRoot<effect.minimumRoot)throw Error(`Cần căn cốt ${effect.minimumRoot} trở lên (hiện ${currentRoot}); vật phẩm chưa bị tiêu hao.`);
-          hero.mobileRootBonuses??={};const previous=Object.values(hero.mobileRootBonuses).reduce((n,v)=>n+(Number(v)||0),0),total=(hero.rootBonus||0)+(hero.sourceRootBonus||0)+previous,room=Math.max(0,effect.rootCap-total);
+          hero.mobileRootBonuses??={};const room=Math.max(0,effect.rootCap-currentRoot);
           if(!room)throw Error(`Thần tiên đã đạt giới hạn căn cốt ${effect.rootCap}; vật phẩm chưa bị tiêu hao.`);
           const gained=Math.min(roll,room);hero.mobileRootBonuses[effect.sourceId]=(hero.mobileRootBonuses[effect.sourceId]||0)+gained;
           hero.mobileRootBonusEvidence={...(hero.mobileRootBonusEvidence||{}),[effect.sourceId]:{evidence:'VERIFIED_MOBILE',sourceTable:effect.sourceTable,sourceField:effect.sourceField,sourceId:effect.sourceId,runtimeFormula:effect.runtimeFormula,rootCap:effect.rootCap}};
@@ -2446,8 +2447,18 @@ function doActionCore(state, action, now, prepared=false) {
       if(effect.kind==='mobileChest')openMobileChest(s,item,now);
       if(effect?.kind==='resource')credit(s,{[effect.resource]:effect.amount});
       else if(effect?.kind==='heroXp'){
-        const gained=s.heroes.reduce((n,h)=>n+awardHeroXp(h,effect.amount),0);
-        if(gained)note(s,`Linh dược giúp thần tiên tăng ${gained} cấp.`);
+        if(effect.scope==='hero'){
+          const hero=s.heroes.find(h=>h.id===action.heroId);
+          if(!hero||g03Busy(s,hero.id)||s.queues.march?.commanderIds?.includes(hero.id))throw Error('Chọn một thần tiên hợp lệ đang rảnh.');
+          const room=heroXpRoom(hero,HERO_RULES.levelCap);
+          if(room<=0)throw Error('Thần tiên đã đạt cấp tối đa.');
+          if(effect.amount>room&&action.allowXpWaste!==true)throw Error('Cần xác nhận EXP vượt giới hạn.');
+          const gained=awardHeroXp(hero,Math.min(effect.amount,room));
+          if(gained)note(s,`Thần tiên tăng ${gained} cấp.`);
+        }else{
+          const gained=s.heroes.reduce((n,h)=>n+awardHeroXp(h,effect.amount),0);
+          if(gained)note(s,`Linh dược giúp thần tiên tăng ${gained} cấp.`);
+        }
       }
       else if(effect?.kind==='morale')s.morale=clamp(s.morale+effect.amount,0,100);
       else if(effect?.kind==='mobileChest'){}

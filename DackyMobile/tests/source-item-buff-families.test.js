@@ -392,11 +392,10 @@ test('Gossamer Pouch is a priced spell material and failed casts preserve it and
   assert.ok(!cast.items.includes(pouch.id));assert.ok(!cast.items.includes(scroll.id));
 });
 
-test('idle cultivation medicine and merchant contract affect shared XP and trade systems',()=>{
-  const idle=withItem('4405'),idleRule=itemUseRule(idle.item);
-  assert.equal(idleRule.kind,'timedBuffSet');assert.ok(idleRule.simulated.includes('SIMULATED_IDLE_CULTIVATION_TO_HERO_XP_BOOST'));
-  const boosted=doAction(idle.state,{type:'useItem',itemId:idle.item.id},now);
-  assert.equal(itemBuff(boosted,'heroXp',now),.25);assert.ok(!boosted.items.includes(idle.item.id));
+test('idle cultivation medicine is held for its actual consumer; merchant contract remains active',()=>{
+  const idle=withItem('4405');assert.equal(itemUseRule(idle.item),null);
+  assert.throws(()=>doAction(idle.state,{type:'useItem',itemId:idle.item.id},now));
+  assert.ok(idle.state.items.includes(idle.item.id));assert.equal(itemBuff(idle.state,'heroXp',now),0);
   const contract=withItem('4905'),baseline=createNewGame('Giao dịch cơ sở',now);
   for(const state of [contract.state,baseline]){state.levels.market=1;state.resources.food=5000;state.resources.timber=0;}
   const active=doAction(contract.state,{type:'useItem',itemId:contract.item.id},now);

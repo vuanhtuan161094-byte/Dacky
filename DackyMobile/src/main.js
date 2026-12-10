@@ -1,4 +1,6 @@
 import {g03Cell} from './g03-armies.js';
+import {heroXpRoom} from './simulated-world.js';
+import {itemUseRule} from './gameplay-p15.js';
 import {formatDuration as g03FormatDuration} from './engine.js';
 import {g03Orders,g03Ledger} from './g03-ledger.js';
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
@@ -6,7 +8,7 @@ import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
 import {addForegroundTime} from './completion-r4.js';
 import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
-import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS } from './catalog.js';
+import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder} from './territory-r5.js';
@@ -574,7 +576,9 @@ document.body.addEventListener('click', async event => {
     case 'marchOwned':return perform('march',{nodeId:button.dataset.node,sourceOwned:true,combatMode:document.querySelector('#combat-mode')?.value==='squad'?'squad':'squad-auto'});
     case 'useItem': {
       if(button.dataset.kind==='demolishPlot'&&!window.confirm('Phá dỡ công trình này ngay? Vật phẩm sẽ mất và không hoàn trả tài nguyên.'))return;
-      return perform('useItem',{itemId:button.dataset.item,index:Number(button.dataset.index),heroId:document.querySelector('[data-item-target="'+button.dataset.item+'"]')?.value,plotId:document.querySelector('[data-item-plot="'+button.dataset.item+'"]')?.value,name:document.querySelector('[data-item-name="'+button.dataset.item+'"]')?.value,flag:document.querySelector('[data-item-flag="'+button.dataset.item+'"]')?.value,mountainId:document.querySelector('[data-item-mountain="'+button.dataset.item+'"]')?.value,nodeId:document.querySelector('[data-item-node="'+button.dataset.item+'"]')?.value});
+      const heroId=document.querySelector('[data-item-target="'+button.dataset.item+'"]')?.value,hero=game.heroes.find(h=>h.id===heroId),xpRule=itemUseRule(ITEMS.find(i=>i.id===button.dataset.item)),xpAmount=xpRule?.kind==='heroXp'&&xpRule.scope==='hero'?xpRule.amount:0,room=xpAmount?heroXpRoom(hero):0;
+      let allowXpWaste=false;if(xpAmount&&room>0&&xpAmount>room){if(!window.confirm('Sách vượt '+(xpAmount-room).toLocaleString('vi-VN')+' EXP tới cấp 300. Vẫn dùng một quyển?'))return;allowXpWaste=true;}
+      return perform('useItem',{itemId:button.dataset.item,index:Number(button.dataset.index),heroId,allowXpWaste,plotId:document.querySelector('[data-item-plot="'+button.dataset.item+'"]')?.value,name:document.querySelector('[data-item-name="'+button.dataset.item+'"]')?.value,flag:document.querySelector('[data-item-flag="'+button.dataset.item+'"]')?.value,mountainId:document.querySelector('[data-item-mountain="'+button.dataset.item+'"]')?.value,nodeId:document.querySelector('[data-item-node="'+button.dataset.item+'"]')?.value});
     }
     case 'exchangeItem': return perform('exchangeItem',{itemId:button.dataset.item});
     case 'buyItem': return perform('buyItem',{itemId:button.dataset.item,count:button.dataset.count||document.querySelector(`[data-buy-count="${button.dataset.item}"]`)?.value||1});

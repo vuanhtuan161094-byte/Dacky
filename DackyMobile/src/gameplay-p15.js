@@ -83,7 +83,7 @@ export function equipmentSlot(item){const slots={'Mũ':'helmet','Giáp':'armor',
 const setBySource=new Map(MOBILE_SOURCE_DATABASE.categories['vat-pham'].filter(x=>x.details.some(d=>d.k==='kn'&&String(d.t).startsWith('Bộ '))).map(x=>{const b=x.details.find(d=>d.k==='kn'&&String(d.t).startsWith('Bộ '));return [String(x.id),{name:b.ds?.[0]?.t??b.t,thresholds:b.ds?.[0]?.n??[]}];}));
 export function equipmentSets(h){const counts=new Map();for(const id of new Set(Object.values(h.equipment??{}).filter(Boolean))){if((h.combatDurability?.[id]??100)<=0)continue;const it=ITEMS.find(x=>x.id===id),s=it?.localSet?{name:it.localSet,thresholds:['2 món +10% rơi đồ','4 món +15% rơi đồ','6 món +30% rơi đồ']}:setBySource.get(String(it?.mobileSourceId));if(s){const name=/hoan h[ỉỷi]/i.test(s.name)?'Hoan Hỉ':s.name;const v=counts.get(name)??{...s,name,count:0};v.count++;counts.set(name,v)}}return [...counts.values()].map(s=>({...s,active:s.thresholds.filter(x=>Number(String(x).match(/^\d+/)?.[0]??Infinity)<=s.count)}));}
 const sourceTimedBuffs=new Map([
-  ['4405',{seconds:86400,effects:[{key:'heroXp',ratio:.25}],unsupported:[],simulated:['SIMULATED_IDLE_CULTIVATION_TO_HERO_XP_BOOST']}],
+ 
   ['4905',{seconds:72*3600,effects:[{key:'tradeThroughput',ratio:.05}],unsupported:[],simulated:['SIMULATED_SCHEDULED_CONVOY_TO_LOCAL_MARKET_THROUGHPUT']}],
   ['4501',{seconds:86400,effects:[{key:'production',ratio:.25},{key:'storageCapacity',ratio:1}],unsupported:[]}],
   ['4502',{seconds:7*86400,effects:[{key:'production',ratio:.25},{key:'storageCapacity',ratio:1}],unsupported:[]}],
@@ -183,9 +183,8 @@ export function gearProtectionRule(item){
   ?{...rule,kind:'gearProtection',sourceId,evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_GEAR_FAILURE_POLICY'}
   :null;
 }
-const sourceRootCultivation=new Map([
- ['8955',{minimumRoot:50,minimum:1,maximum:5}],['8956',{minimumRoot:55,minimum:1,maximum:5}]
-]);
+const sourceFixedHeroXp=new Map([['4301',1000],['4302',10000],['4303',100000],['8910',10000],['8902',500000],['8903',1000000],['8904',5000000],['6316',10000000],['8905',50000000]]);
+const heldHeroProgression=new Set(['4405','4716','4717','4723','8955','8956']);
 const sourceOfficialSeals=new Map(Array.from({length:9},(_,index)=>{const sourceId=String(6225+index),minimumRank=index*2+1;return [sourceId,{minimumRank,maximumRank:minimumRank+1,quantityPerPromotion:1}]}));
 const sourceTowerBooks=new Map([
  ['8700',{stats:{maxHp:.03},runtimeEffect:'SIMULATED_TOWER_HEALING_BRIDGE'}],
@@ -238,6 +237,8 @@ export function itemUseRule(item){
  if(item?.localMatrix)return {kind:'matrix',evidence:'SIMULATED_LOCAL_POLICY'};
  if(!item||item.type!=='vật phẩm')return null;
  const name=norm(item.name),d=norm(item.mobileDescription??''),sid=String(item.mobileSourceId);
+ if(heldHeroProgression.has(sid))return null;
+ if(sourceFixedHeroXp.has(sid)&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'heroXp',scope:'hero',amount:sourceFixedHeroXp.get(sid),evidence:'VERIFIED_MOBILE',sourceId:sid};
  const legacySpell=Number(sid),spell=strategicCatalog().find(row=>row.row.ID===legacySpell&&row.rule&&item.mobileGroup==='Bảo vật');
  if(spell&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE'){
   const cooldown=norm(item.mobileDescription).match(/(\d+(?:[.,]\d+)?)\s*(?:gio|h)\s*(?:hoi chieu|cooldown)/);
@@ -278,8 +279,6 @@ export function itemUseRule(item){
  if(restore&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'heroRestore',...restore,evidence:'VERIFIED_MOBILE',sourceId:sid};
  const reset=sourceHeroResetItems.get(sid);
  if(reset&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {...reset,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',consumptionFormula:reset.itemsPerTenLevels?'SIMULATED_CEILING_LEVEL_PER_TEN':'VERIFIED_ONE_STEP'};
- const rootCultivation=sourceRootCultivation.get(sid);
- if(rootCultivation&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'heroRootGift',...rootCultivation,rootCap:150,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'SIMULATED_ROOT_CULTIVATION_BRIDGE'};
  const rootGift=sourceRootGifts.get(sid);
  if(rootGift&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'heroRootGift',...rootGift,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'SIMULATED_SEEDED_RANGE'};
  if(sid==='8957'&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'heroPotentialGift',minimum:1,maximum:3,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'SIMULATED_SEEDED_RANGE'};
@@ -289,7 +288,7 @@ export function itemUseRule(item){
  const battleBuff=sourceBattleBuffs.get(sid);
  if(battleBuff&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {...battleBuff,kind:'nextBattleBuffSet',effects:battleBuff.effects.map(effect=>({...effect})),evidence:'VERIFIED_MOBILE',sourceTable:'vat-pham',sourceField:'Description',stackingEvidence:'SIMULATED_MAX_PER_EFFECT'};
  if(name.startsWith('ao hoa')&&d.includes('ma tran'))return {kind:'matrix',evidence:'MIXED'};
- if(/tang kinh nghiem|kinh nghiem than tien/.test(d)&&/\d/.test(d)){const n=d.match(/(?:tang|nhan)\s+([\d.,]+)\s+(?:diem\s+)?kinh nghiem/);if(n)return {kind:'heroXp',amount:num(n[1].replace(/[.,]/g,'')),evidence:'MIXED'};}
+ if(/tang kinh nghiem|kinh nghiem than tien/.test(d)&&/\d/.test(d)){const n=d.match(/(?:tang|nhan)\s+([\d.,]+)\s+(?:diem\s+)?kinh nghiem/);if(n)return {kind:'heroXp',scope:'hero',amount:num(n[1].replace(/[.,]/g,'')),evidence:'MIXED'};}
  if(item.mobileGroup==='Bảo rương'&&!item.mobileOpening?.rewards?.length)return {kind:'simulatedChest',evidence:'SIMULATED_MISSING_SOURCE_REWARD'};
  return null;
 }

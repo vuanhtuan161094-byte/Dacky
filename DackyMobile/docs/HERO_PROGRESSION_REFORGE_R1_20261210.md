@@ -1,0 +1,15 @@
+# HERO PROGRESSION REFORGE R1 — 2026-12-10
+Baseline CI114, aeff4c2dead95da7c2e4b9f96dfad028b65641d3. Working direction B; no main merge. ONE GAME, Save v4, production x5, troop training x10 and existing LOCKs retained.
+
+## Source correction
+Nine fixed target EXP consumables: 4301=1000; 4302=10000; 4303=100000; 8910=10000; 8902=500000; 8903=1000000; 8904=5000000; 6316=10000000; 8905=50000000. Each targets one hero. At cap reject; excess requires confirmation. No change to legacy explicitly roster-wide items. Absolute root caps apply to effective root, not merely cumulative bonus; never decrease existing saved roots.
+4405 is an idle cultivation medicine, not a generic EXP buff. Hold until real timed cultivation. 4716/4717 (root caps 35/40), 4723 (initial root >=40, current+5), 8955/8956 (threshold 50/55, current+5) are held for real Luyen Tien. 4718/4721 add +1/+2 to refinement increment; 4719/4722 increase success chance by 5%/20% per source description; no inferred base probabilities or interpretation of relative vs percentage points. Protection only for genuine loss. Do not consume held items.
+Source: docs/D04_05_ITEM_CONSUMER_DESIGN.json; research/live-client/HERO_GROWTH.md. The original upgradeexp table and full success rates remain missing.
+
+## Existing locks
+Lv300; ascension at 80/120/160/200/250, reset to 1, +10% growth per ascension; rebirth max5 at existing gate, +1 root each; divine cap20; combat skill cap50, six learned skills active; roster100/deployed6. Preserve all assets and prior progression. Source first ascension and later historical mechanisms cannot override owner LOCK.
+Current simulated per-level EXP 100+34*L^2. Current cumulative 1->300: 304501600; mandatory five ascension milestones total 337111790; combined 641613390 before any rebirth. Not source evidence. Existing paid trainHero remains temporary to avoid breaking the quest chain.
+
+## Proposed replacement, NOT authorized for runtime
+D01: timed cultivation room; persistent start/finish/claim receipt; one session per hero; no gold/food instant click; duration/rate/slots to calibrate. D02: books remain exact; match supply to level bands, actual loot and exchange; merchant source limits 4301 ten/day, 4302 five/day, 4303 one/day, where acquisition is supported. D03: Luyen Tien distinct from direct root fruits; preview eligible target, cap, material effects, success/failure and loss; retain seed/receipt, do not create an odds table without approval. D04: skill points, affinity, root and EXP separate; reconcile D03 defeat contribution 50% and D07 cultivationCompleted objective. D05: preserve old levels, current XP, skill points, affinity and root bonuses; migration non-destructive, no retroactive recalculation of past rewards. D06: quantify source availability and active/idle pacing to all five ascensions and 300, including rebirth optional route; calibrate candidate curve only after supply ledger.
+Release blocker: timed room, actual Luyen Tien, source book acquisition, new pacing and full UI/quest integration are not completed. No new curve or success odds applied. Baseline CI114 is not acceptance of this patch.
