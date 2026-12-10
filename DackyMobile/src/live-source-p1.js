@@ -1,3 +1,4 @@
+import {heroCultivating} from './hero-progression-r2.js';
 import {g03Busy} from './g03-ledger.js';
 import {HERO_RULES,ascensionCount,normalizeHeroProgress} from './hero-rules-d01.js';
 // P1: source rules from research/live-client/database/{hero-growth,events}.json.
@@ -22,7 +23,7 @@ export function matrixStats(hero,items){
  return {physical:points,arcane:points,strategy:points,counts,unknown};
 }
 export function ascensionItem(items){return items.find(i=>norm(i.name)==='lenh phi thang'&&i.mobileSourceId!=null)??items.find(i=>i.id==='offline-ascension-order');}
-export function ascensionQuote(state,hero,items){const item=ascensionItem(items),count=ascensionCount(hero),requiredLevel=HERO_RULES.ascensionGates[count]??null,gold=100000*(count+1);return {itemId:item?.id??null,gold,requiredLevel,count,available:!!hero&&requiredLevel!==null&&hero.level>=requiredLevel&&!hero.assigned&&!g03Busy(state,hero.id)&&state.resources.gold>=gold&&!!item&&state.items.includes(item.id)};}
+export function ascensionQuote(state,hero,items){const item=ascensionItem(items),count=ascensionCount(hero),requiredLevel=HERO_RULES.ascensionGates[count]??null,gold=100000*(count+1);return {itemId:item?.id??null,gold,requiredLevel,count,available:!!hero&&requiredLevel!==null&&hero.level>=requiredLevel&&!hero.assigned&&!g03Busy(state,hero.id)&&!heroCultivating(state,hero.id)&&state.resources.gold>=gold&&!!item&&state.items.includes(item.id)};}
 export function normalizeLiveHero(h){
  normalizeHeroProgress(h);
  h.ascended=h.ascended===true;h.deified=h.ascended&&h.deified===true;h.divineLevel=h.deified?Math.min(20,Math.max(1,Math.floor(Number(h.divineLevel)||1))):0;
@@ -41,9 +42,9 @@ export function dropBonusForHeroes(heroes,sets,scope){
 // Event framework: schedule, eligibility, receipt and immutable claim. Reward tables
 // must be supplied from verified records or explicit local policy; absent data stays locked.
 // Local play policy only: replace individual fields as original evidence arrives.
-export const LOCAL_GROWTH=Object.freeze({deifyGold:150000,rebirthBaseGold:80000,rebirthGoldStep:20000,rebirthCap:5,divineGold:30000,divineCap:20,skillLearn:15000,skillAdvanced:25500,skillUpgradeBase:900,skillMax:50,skillBattleWin:600,skillBattleLoss:100,skillTraining:150});
+export const LOCAL_GROWTH=Object.freeze({deifyGold:150000,rebirthBaseGold:80000,rebirthGoldStep:20000,rebirthCap:5,divineGold:30000,divineCap:20,skillLearn:15000,skillAdvanced:25500,skillUpgradeBase:900,skillMax:50,skillBattleWin:600,skillBattleLoss:300,skillTraining:0});
 export function growthQuote(s,h,kind){
- const idle=!!h&&!h.assigned&&!g03Busy(s,h.id);
+ const idle=!!h&&!h.assigned&&!g03Busy(s,h.id)&&!heroCultivating(s,h.id);
  let gold=0,eligible=false;
  if(kind==='deify'){gold=LOCAL_GROWTH.deifyGold;eligible=idle&&h.ascended&&!h.deified;}
  if(kind==='rebirth'){gold=LOCAL_GROWTH.rebirthBaseGold+LOCAL_GROWTH.rebirthGoldStep*(h?.rebirths||0);eligible=idle&&h.ascended&&h.level>=59&&(s.levels?.foundry||0)>=1&&(h.rebirths||0)<LOCAL_GROWTH.rebirthCap;}

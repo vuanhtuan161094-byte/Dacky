@@ -1,3 +1,4 @@
+import {quoteHeroRefinement} from './engine.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
 import {quoteDispatchTroops} from './engine.js';
 import {g03Cell} from './g03-armies.js';
@@ -238,7 +239,7 @@ function openQuestDestination(o){
    }else{
      const hero=game.heroes.find(h=>h.id===o.heroId)||(focus==='growth'?[...game.heroes].sort((a,b)=>b.level-a.level)[0]:game.heroes.find(h=>h.assigned)||game.heroes[0]);
      if(hero){uiState.selectedHeroId=hero.id;uiState.heroRosterPage=Math.floor(game.heroes.indexOf(hero)/(innerHeight<500?3:6));}
-     uiState.heroTab=focus==='enhance'?'gear':focus;uiState.p02GrowthTab='path';uiState.heroGearPage=0;uiState.heroTroopPage=0;
+     uiState.heroTab=focus==='enhance'?'gear':focus;uiState.p02GrowthTab=focus==='growth'?'cultivation':'path';uiState.heroGearPage=0;uiState.heroTroopPage=0;
      if(focus==='enhance'&&hero){const i=Object.entries(hero.equipment||{}).filter(([,id])=>id).findIndex(([,id])=>id===o.itemId);if(i>=0)uiState.heroGearPage=i;}
      selector=focus==='enhance'?'[data-action="enhanceGear"]':'[data-live-hero-tab="'+CSS.escape(uiState.heroTab)+'"]';
    }
@@ -347,16 +348,14 @@ async function perform(action, data={}) {
     renderCurrent();
     if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
-    if(action==='trainHero')p02HeroCue(data.heroId,'Tu luyện thành công');
+    if(action==='startCultivation')p02HeroCue(data.heroId,'Đã vào Tiên cảnh');
+    if(action==='refineHero'||action==='cancelCultivation')p02HeroCue(data.heroId,'Đã cập nhật');
     if(action==='allocatePotential'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
     if(['upgradeTalent','ascendHero','deifyHero','rebirthHero','trainDivine','useMatrix','switchMatrix','learnCombatSkill','upgradeCombatSkill','advanceCombatSkill','claimHeroTitle','setSourceTroops'].includes(action))p02HeroCue(data.heroId,'Đã cập nhật');
     await persist();
     if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report)showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
-    if(action==='trainHero'){
-      const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
-      if(hero)showToast(name+' · Tu luyện thành công · Cấp '+hero.level+' · Tiên căn '+hero.affinity+'/100');
-    }
+    if(action==='startCultivation')showToast('Đã bắt đầu tu luyện · miễn phí · nhận EXP khi hoàn tất.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
     if(['recruit','recruitEarned','redeemHeroHunt'].includes(action)){
       const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
@@ -567,7 +566,12 @@ document.body.addEventListener('click', async event => {
     case 'redeemQuestVouchers': return perform('redeemQuestVouchers',{count:button.dataset.count||1});
     case 'setCosmetic': return perform('setCosmetic',{slot:button.dataset.slot,itemId:document.querySelector('[data-cosmetic="'+button.dataset.slot+'"]')?.value||null});
     case 'train': {const count=document.querySelector('#train-count')?.value||button.dataset.count;if(!Number.isInteger(Number(count))||Number(count)<1||Number(count)>500){showToast('Số lượng luyện quân phải từ 1 đến 500.','warning');return;}return perform('train',{troopId:button.dataset.troop||document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count,barracksId:document.querySelector('#train-barracks')?.value||undefined});}
-    case 'trainHero': return perform('trainHero',{heroId:button.dataset.hero});
+    case 'openCultivation':uiState.heroTab='growth';uiState.p02GrowthTab='cultivation';renderCurrent();return;
+    case 'trainHero':case 'startCultivation':return perform('startCultivation',{heroId:button.dataset.hero,hours:Number(button.dataset.hours)||2,floor:Number(button.dataset.floor)||0,boost:!!button.closest('[data-r2-room]')?.querySelector('[data-r2-boost]')?.checked});
+    case 'cancelCultivation':return perform(action,{heroId:button.dataset.hero});
+    case 'exchangeProgression':return perform(action,{sourceId:button.dataset.sourceId,count:1});
+    case 'claimProgressionPending':return perform(action,{});
+    case 'refineHero':{const box=button.closest('[data-r2-refine]'),heroId=button.dataset.hero,sourceId=button.dataset.sourceId,incrementId=box?.querySelector('[data-r2-increment]')?.value||'',successId=box?.querySelector('[data-r2-success]')?.value||'',q=quoteHeroRefinement(game,heroId,sourceId,incrementId,successId);if(!q.available)return showToast(q.reason,'warning');if(!window.confirm('Luyện Tiên: '+q.p+'% thành công, +'+q.delta+' căn cốt (giới hạn '+q.cap+'). Thất bại mất vật phẩm, giữ căn cốt. Tiếp tục?'))return;return perform(action,{heroId,sourceId,incrementId,successId,allowClip:true});}
     case 'selectHeroHunt': case 'redeemHeroHunt': case 'recruit': case 'recruitEarned': return perform(action,{heroId:button.dataset.hero});
     case 'assignHero': return perform('assignHero',{heroId:button.dataset.hero});
     case 'equip': return perform('equip',{itemId:button.dataset.item,heroId:document.querySelector(`[data-equip-select="${button.dataset.item}"]`)?.value||button.dataset.hero,slot:document.querySelector(`[data-artifact-slot="${button.dataset.item}"]`)?.value,copyId:document.querySelector(`[data-gear-copy="${button.dataset.item}"]`)?.value});

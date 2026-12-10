@@ -1,3 +1,4 @@
+import {heroCultivating} from './hero-progression-r2.js';
 import {playerMarchDuration} from './production-policy.js';
 import {TROOPS} from './catalog.js';
 import {d08Troop,d08Level} from './d08-runtime.js';
@@ -43,7 +44,7 @@ export function g03ValidateDispatch(s,a,cap){
  if(g03Orders(s).length>=g03Slots(s))throw Error('Đã hết vị trí đạo quân');
  if(g03Target(s,a.nodeId)||s.world.territoryThreat?.nodeId===a.nodeId||Object.values(s.d08Runtime?.landMoves||{}).some(q=>q.nodeId===a.nodeId&&q.status!=='STRANDED'))throw Error('Mục tiêu đang có quân lệnh khác');
  const explicit=Array.isArray(a.commanderIds),heroes=explicit?a.commanderIds.map(id=>s.heroes.find(h=>h.id===id)):s.heroes.filter(h=>h.assigned&&!g03Busy(s,h.id)&&g03Station(s,h.id)===origin&&h.combatVitality!==0&&!Object.values(s.d08Runtime?.governors||{}).includes(h.id)&&(!a.sourceOwned||sum(h.sourceSquad)>0)).slice(0,cap);
- if(!heroes.length||heroes.length>cap||new Set(heroes.map(h=>h?.id)).size!==heroes.length||heroes.some(h=>!h||g03Busy(s,h.id)||g03Station(s,h.id)!==origin||h.combatVitality===0||Object.values(s.d08Runtime?.governors||{}).includes(h.id)))throw Error('Chọn thần tiên rảnh tại đúng thành xuất phát');
+ if(!heroes.length||heroes.length>cap||new Set(heroes.map(h=>h?.id)).size!==heroes.length||heroes.some(h=>!h||g03Busy(s,h.id)||heroCultivating(s,h.id)||g03Station(s,h.id)!==origin||h.combatVitality===0||Object.values(s.d08Runtime?.governors||{}).includes(h.id)))throw Error('Chọn thần tiên rảnh tại đúng thành xuất phát');
  if(a.sourceOwned&&heroes.some(h=>!sum(h.sourceSquad)))throw Error('Thần tiên chưa phối binh');
  // Existing G00 default dispatch is retained; explicit parties may not use escrow twice.
  if(explicit&&!a.sourceOwned&&heroes.some(h=>sum(h.sourceSquad)>0))throw Error('Dùng đội hình đã phối');

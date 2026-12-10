@@ -184,7 +184,8 @@ export function gearProtectionRule(item){
   :null;
 }
 const sourceFixedHeroXp=new Map([['4301',1000],['4302',10000],['4303',100000],['8910',10000],['8902',500000],['8903',1000000],['8904',5000000],['6316',10000000],['8905',50000000]]);
-const heldHeroProgression=new Set(['4405','4716','4717','4723','8955','8956']);
+// These materials are consumed only by the dedicated R2 room/refinement transaction, never the generic bag-use action.
+const heldHeroProgression=new Set(['4405','4716','4717','4718','4719','4721','4722','4723','8955','8956']);
 const sourceOfficialSeals=new Map(Array.from({length:9},(_,index)=>{const sourceId=String(6225+index),minimumRank=index*2+1;return [sourceId,{minimumRank,maximumRank:minimumRank+1,quantityPerPromotion:1}]}));
 const sourceTowerBooks=new Map([
  ['8700',{stats:{maxHp:.03},runtimeEffect:'SIMULATED_TOWER_HEALING_BRIDGE'}],

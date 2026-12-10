@@ -1,7 +1,7 @@
 // Owner: exact quest navigation is presentation only, never a grant or command path.
 const routes=Object.freeze({
  developmentCompleted:['city','development','Xây dựng'],
- cultivationCompleted:['heroes','growth','Tu luyện'],
+ cultivationCompleted:['heroes','growth','Tiên cảnh'],
  trainingCompleted:['army','train','Luyện quân'],
  squadAssigned:['heroes','formation','Phối binh'],
  heroRecruited:['heroes','recruit','Chiêu mộ'],

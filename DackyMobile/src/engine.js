@@ -1,3 +1,4 @@
+import {normalizeR2,heroCultivating,r2RoomQuote,r2StartRoom,r2FinishRoom,r2TickRooms,r2RefineQuote,r2Refine,r2FieldReward,r2StrongholdContribution,r2ExchangeQuote,r2Exchange,r2ClaimPending,R2_INGREDIENTS} from './hero-progression-r2.js';
 import {playerMarchDuration} from './production-policy.js';
 import {heroXpRoom} from './simulated-world.js';
 import {PLAYER_PRODUCTION_MULTIPLIER,PLAYER_TRAINING_SPEED_MULTIPLIER} from './production-policy.js';
@@ -517,7 +518,7 @@ export function migrateSave(input, now = Date.now()) {
   }
   s.combatReceipts=Array.isArray(s.combatReceipts)?[...new Set(s.combatReceipts.filter(x=>typeof x==='string'&&x.length<=200))]:[];
   s.combatSequence=Math.max(0,Math.floor(Number(s.combatSequence)||0));
-  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);normalizeHeroProgress(h);h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).slice(0,200).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE'}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
+  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);normalizeHeroProgress(h);h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911','4716','4717','4723'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50,4716:35,4717:40,4723:5})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).slice(0,200).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE'}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
   s.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(s);refreshProduct(s,now,ITEMS);refreshR4(s,now,TROOPS);normalizeSourceSquads(s,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(s,now);refreshV4Activities(s,now,TROOPS.map(t=>t.id));
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   if (sourceVersion < 3) s.settings.combatV13 = true;
@@ -531,6 +532,7 @@ export function migrateSave(input, now = Date.now()) {
   // Migrate the old prototype armor-slot mapping only for idle local gear.
   for(const h of s.heroes){if(g03Busy(s,h.id))continue;for(const [slot,id] of Object.entries(h.equipment)){const item=ITEMS.find(i=>i.id===id);if(!item||item.mobileSourceId||item.type!=='giáp')continue;const correct=equipmentSlot(item);if(correct===slot)continue;const group=s.d08Runtime.gearCopies.equipped[h.id];if(!h.equipment[correct]){h.equipment[correct]=id;h.equipment[slot]=null;if(group?.[slot]){group[correct]=group[slot];delete group[slot];}const bound=s.d08Runtime.g01Loot?.boundEquipped?.[h.id];if(bound?.[slot]===id){bound[correct]=id;delete bound[slot];}}else if(bagFits(s,[id])){unequipGearCopy(s,h,slot);unbindGearSlot(s,h,slot,id);s.items.push(id);h.equipment[slot]=null;}}}
   normalizeG02(s,now);
+  normalizeR2(s);
   return g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS));
 }
 
@@ -589,11 +591,19 @@ export function quoteDispatchTroops(state,origin,commanderIds,troopId){
  const city=state.cities.find(c=>c.id===origin&&(c.isCapital||state.world.captures.includes(c.nodeId))),troop=TROOPS.find(t=>t.id===troopId);
  if(!city||!troop||!Array.isArray(commanderIds)||!commanderIds.length||commanderIds.length>deploymentCapacity(state)||new Set(commanderIds).size!==commanderIds.length)return 0;
  const heroes=commanderIds.map(id=>state.heroes.find(h=>h.id===id));
- if(heroes.some(h=>!h||g03Busy(state,h.id)||g03Station(state,h.id)!==origin||h.combatVitality===0||governorCity(state,h.id)||Object.values(h.sourceSquad||{}).some(n=>n>0)))return 0;
+ if(heroes.some(h=>!h||g03Busy(state,h.id)||g03Station(state,h.id)!==origin||heroCultivating(state,h.id)||h.combatVitality===0||governorCity(state,h.id)||Object.values(h.sourceSquad||{}).some(n=>n>0)))return 0;
  const reserve=city.isCapital?state.army:city.army,pop=populationCost(troop).value;
  return Math.max(0,Math.min(9_999_999,reserve?.[troopId]||0,marchCommandCaps(state,heroes).reduce((n,v)=>n+Math.floor(v/pop),0)));
 }
 
+export function quoteHeroCultivation(state,heroId,hours,now=state.lastTickAt,options={}){
+ const h=state.heroes.find(x=>x.id===heroId);return r2RoomQuote(state,h,hours,now,ITEMS,{...options,xpBuff:itemBuff(state,'heroXp',now)});
+}
+export function quoteHeroRefinement(state,heroId,sourceId,incrementId='',successId=''){
+ const h=state.heroes.find(x=>x.id===heroId),def=HEROES.find(x=>x.id===heroId),base=Number(combat().runtime.index.heroes[String(def?.mobileSourceId)]?.root);
+ return r2RefineQuote(state,h,base,sourceId,incrementId,successId,ITEMS);
+}
+export function quoteProgressionExchange(s,id,qty=1,now=s.lastTickAt){return r2ExchangeQuote(s,id,qty,now,ITEMS,bagFits);}
 export function quoteScouting(state,nodeId) {
   const node=WORLD_NODES.find(row=>row.id===nodeId);
   if(!node)return null;
@@ -1090,7 +1100,7 @@ function hasXuDemand(s,id){
  return s.heroes.some(h=>Object.values(h.equipment||{}).some(itemId=>{const item=ITEMS.find(i=>i.id===itemId),row=item&&d04Gear(item.mobileSourceId);if(!row)return false;const up=h.gearEnhancements?.[itemId]||{};
  for(const kind of ['enhance','star']){const need=gearNeed(row,up,kind);if(need?.material?.[0]===id&&highestBuildingLevel(s,'foundry')>=need.forge&&(kind==='enhance'||(up.rank||0)>=need.minEnhancement))return true;}return false;}));
 }
-export function quoteEarnedItem(s,sourceId,now=s.lastTickAt){const row=d08Item(sourceId),item=ITEMS.find(i=>String(i.mobileSourceId)===String(sourceId));if(!row?.offer||row.hold||!item)return null;const rule=rareSetRow(sourceId),target=rule?ITEMS.find(i=>String(i.mobileSourceId)===rule.target):null,rare=rule?rareSetQuote(s,rule,row,item,target,now):null;if(rule&&(!rare||d08Item(rule.target)?.hold||!d04Gear(rule.target)))return null;const typed={ 'tower.book_slots':['towerBook'],'city.resources':['resourcePack','resourcePackFixed','resourcePackChoice'],'account.timed_buff':['timedBuff','timedBuffSet'],'hero.progression':['heroXp','timedBuff','timedBuffSet','heroRootGift','heroPotentialGift','heroFullReset','heroLevelStepReset','heroPotentialReset','heroRootBoost'],'hero.item_effect':['heroRestore','heroTimedBuff','fieldTripTicket'],'world.strategic_spell':['strategicScroll','dispelStrategicCurse'],'world.action':['tradeVoucher','timedBuff','timedBuffSet','fieldTripTicket'],'queue.typed_action':['queueSpeedup','demolishPlot'],'activity.recovery':['heroRestore','moraleReset','mountainRefresh','recruitmentRefresh'],'profile.collection':['cosmeticUnlock','renameVoucher','flagVoucher'],'world.or_army.buff':['timedBuff','timedBuffSet','nextBattleBuffSet'],'army.buff_or_troop_exchange':['nextBattleBuffSet'],'city.training':['populationPack']};const supported=!!rare||['hero.equipment','hero.artifact','hero.magic_matrix','forge.material_or_gem','forge.star'].includes(row.consumer)||(typed[row.consumer]||[]).includes((item.useEffect??itemUseRule(item))?.kind);if(!supported)return null;const day=Math.floor(now/86400000),shop=s.d08Runtime?.earnedShop?.day===day?s.d08Runtime.earnedShop:{used:0,items:{}};const high=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0));const cam=row.consumer==='hero.equipment'&&d04Gear(row.id)?.sourceQuality==='Cam',camReason=cam?camExchangePolicy(s,now,row.id,d04Gear):'',receive=rare?.target||item;
+export function quoteEarnedItem(s,sourceId,now=s.lastTickAt){const row=d08Item(sourceId),item=ITEMS.find(i=>String(i.mobileSourceId)===String(sourceId));if(!row?.offer||row.hold||!item)return null;const rule=rareSetRow(sourceId),target=rule?ITEMS.find(i=>String(i.mobileSourceId)===rule.target):null,rare=rule?rareSetQuote(s,rule,row,item,target,now):null;if(rule&&(!rare||d08Item(rule.target)?.hold||!d04Gear(rule.target)))return null;const typed={ 'tower.book_slots':['towerBook'],'city.resources':['resourcePack','resourcePackFixed','resourcePackChoice'],'account.timed_buff':['timedBuff','timedBuffSet'],'hero.progression':['heroXp','timedBuff','timedBuffSet','heroRootGift','heroPotentialGift','heroFullReset','heroLevelStepReset','heroPotentialReset','heroRootBoost'],'hero.item_effect':['heroRestore','heroTimedBuff','fieldTripTicket'],'world.strategic_spell':['strategicScroll','dispelStrategicCurse'],'world.action':['tradeVoucher','timedBuff','timedBuffSet','fieldTripTicket'],'queue.typed_action':['queueSpeedup','demolishPlot'],'activity.recovery':['heroRestore','moraleReset','mountainRefresh','recruitmentRefresh'],'profile.collection':['cosmeticUnlock','renameVoucher','flagVoucher'],'world.or_army.buff':['timedBuff','timedBuffSet','nextBattleBuffSet'],'army.buff_or_troop_exchange':['nextBattleBuffSet'],'city.training':['populationPack']};const supported=!!rare||R2_INGREDIENTS.has(String(row.id))||['hero.equipment','hero.artifact','hero.magic_matrix','forge.material_or_gem','forge.star'].includes(row.consumer)||(typed[row.consumer]||[]).includes((item.useEffect??itemUseRule(item))?.kind);if(!supported)return null;const day=Math.floor(now/86400000),shop=s.d08Runtime?.earnedShop?.day===day?s.d08Runtime.earnedShop:{used:0,items:{}};const high=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0));const cam=row.consumer==='hero.equipment'&&d04Gear(row.id)?.sourceQuality==='Cam',camReason=cam?camExchangePolicy(s,now,row.id,d04Gear):'',receive=rare?.target||item;
  const reason=rare?.reason||camReason||(shop.used>=10?'Hết lượt đổi hôm nay':shop.items?.[row.id]?'Đã đổi món này hôm nay':high<row.offer.gate.minHighestOwnedHeroLevel?'Cần thần tiên từng đạt cấp '+row.offer.gate.minHighestOwnedHeroLevel:row.offer.gate.marketBuilt&&highestBuildingLevel(s,'market')<1?'Cần Triều Ca Thị cấp 1':(s.gameplay.questVouchers||0)<row.offer.vouchers?'Thiếu '+(row.offer.vouchers-(s.gameplay.questVouchers||0))+' thẻ':!bagFits(s,copiesOf(receive.id,row.offer.qty))?'Túi đồ đầy':'');
  return {row,item,day,rare,reason,available:!reason};}
 export function earnedItemQuotes(s,now=s.lastTickAt){return D08_ITEM_ROWS.filter(r=>r.offer&&!r.hold).map(r=>quoteEarnedItem(s,r.id,now)).filter(Boolean);}
@@ -1174,7 +1184,9 @@ function finishProductMarch(state,now,commands=null){
   const priorClear=!!state.world.pveWins?.[node?.id];
   const result=combat().finishMarch(state,{now,commands});
   g02PlayerBattle(result.state,q,result.battle,result.loot,now);
+  const beforeStronghold=state.gameplay.v4?.stronghold?.secured?.includes(q.sourceEvent?.index);
   settleV4Event(result.state,q,result.battle,now);
+  if(q.sourceEvent?.kind==='stronghold'&&result.battle.victory&&!beforeStronghold&&result.state.gameplay.v4.stronghold.secured.includes(q.sourceEvent.index))r2StrongholdContribution(result.state,now,note);
   recordD07(result.state,'armyDispatchSettled',{at:now,squads:q.commanderIds?.length||0,order:q.battleId||'march:'+q.startAt});
   let finalEncounterClear=!!result.battle.victory;
   if(node?.buzhouFloor&&q?.pveAssault){
@@ -1211,7 +1223,7 @@ function finishProductMarch(state,now,commands=null){
   if(result.battle.victory&&node?.pveEncounter&&finalEncounterClear){const local=settleLocalPveLoot(result.state,node,q,result.battle,now);if(local&&result.state.reports[0])result.state.reports[0].localLoot=local;}
   // Legacy route bonuses have no D08 reward entitlement; keep route in report, no invented grant.
   if(q?.sourceRoute&&result.state.reports[0])result.state.reports[0].sourceRoute={name:q.sourceRoute,evidence:'HOLD_UNVERIFIED_REWARD'};
-  if(result.battle.victory&&q?.territoryOrder==='raid'){const site=territorySite(q.nodeId,result.state);if(site?.kind==='Dã địa'){recordD07(result.state,'landRaidWon',{level:site.level,target:site.id});recordXu(result.state,'xu-field-victory',site.id,false);}}
+  if(result.battle.victory&&q?.territoryOrder==='raid'){const site=territorySite(q.nodeId,result.state);if(site?.kind==='Dã địa'){recordD07(result.state,'landRaidWon',{level:site.level,target:site.id});recordXu(result.state,'xu-field-victory',site.id,false);r2FieldReward(result.state,'raid',site,now,ITEMS,bagFits,note);}}
   if(finalEncounterClear&&result.battle.victory&&node?.buzhouFloor)recordD07(result.state,'buzhouFloorWon',{floor:node.buzhouFloor});
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('elfland:')){recordD07(result.state,'mountainFloorWon',{level:Number(node.id.split(':')[2]),target:node.id});recordXu(result.state,'xu-mountain-victory',node.id,!priorClear);}
   if(finalEncounterClear&&result.battle.victory&&node?.id?.startsWith('advanced:'))recordD07(result.state,'advancedBossWon',{bossId:Number(node.id.split(':')[1]),target:node.id});
@@ -1665,7 +1677,7 @@ export function advance(state, now = Date.now()) {
   // Do not reset the account's eight-hour production or 24-hour salary budget at each slice.
   for(let i=0;i<256;i++){
     const at=Math.max(Number(current.lastTickAt)||start,Number(current.d08Runtime?.settledAt)||0),q=current.queues||{},d=current.d08Runtime||{};
-    const events=[q.construction?.finishAt,q.training?.finishAt,q.research?.finishAt,...Object.values(q.extraConstruction||{}).map(x=>x.finishAt),...Object.values(q.extraTraining||{}).map(x=>x.finishAt),...(current.cities||[]).flatMap(c=>Object.values(c.trainingJobs||{}).map(x=>x.finishAt)),d.blueprintCraft?.job?.finishAt,...Object.values(d.cityBlueprintCraft||{}).map(x=>x.job?.finishAt),...(current.gameplay?.itemBuffs||[]).map(x=>x.expiresAt),...Object.values(d.convoys||{}).filter(x=>x.status==='MOVING').map(x=>x.arriveAt),...Object.values(d.convoys||{}).filter(x=>x.status==='RETURNING').map(x=>x.returnAt),...Object.values(d.landMoves||{}).filter(x=>x.status!=='STRANDED').map(x=>x.finishAt),...g03Orders(current).filter(x=>g03Due(x,now)).map(x=>x.finishAt),current.world?.territoryThreat?.finishAt];
+    const events=[...Object.values(d.heroProgressionR2?.rooms||{}).map(x=>x.finishAt),q.construction?.finishAt,q.training?.finishAt,q.research?.finishAt,...Object.values(q.extraConstruction||{}).map(x=>x.finishAt),...Object.values(q.extraTraining||{}).map(x=>x.finishAt),...(current.cities||[]).flatMap(c=>Object.values(c.trainingJobs||{}).map(x=>x.finishAt)),d.blueprintCraft?.job?.finishAt,...Object.values(d.cityBlueprintCraft||{}).map(x=>x.job?.finishAt),...(current.gameplay?.itemBuffs||[]).map(x=>x.expiresAt),...Object.values(d.convoys||{}).filter(x=>x.status==='MOVING').map(x=>x.arriveAt),...Object.values(d.convoys||{}).filter(x=>x.status==='RETURNING').map(x=>x.returnAt),...Object.values(d.landMoves||{}).filter(x=>x.status!=='STRANDED').map(x=>x.finishAt),...g03Orders(current).filter(x=>g03Due(x,now)).map(x=>x.finishAt),current.world?.territoryThreat?.finishAt];
     const boundary=Math.min(now,...events.filter(t=>Number.isFinite(t)&&t>at&&t<now));
     const part=advanceSegment(current,boundary,Math.max(0,OFFLINE_CAP_SECONDS-elapsed),Math.max(0,24-salaryHours),boundary===now);
     elapsed+=part.elapsedSeconds;salaryHours+=Math.min(Math.max(0,24-salaryHours),Math.max(0,boundary-at)/3600000);current=part.state;
@@ -1740,6 +1752,7 @@ function advanceSegment(state, now, productionBudget, salaryBudget, finalTick) {
   tickCityTreatment(next,TROOPS,now);
   if(next.settings.combatV13){const busy=new Map(next.heroes.filter(h=>g03Busy(next,h.id)||!next.cities.some(c=>c.id===g03Station(next,h.id)&&(c.isCapital||next.world.captures.includes(c.nodeId)))).map(h=>[h.id,{combatMana:h.combatMana,combatVitality:h.combatVitality,combatUpdatedAt:now}]));const recovered=combat().recover(next,now);for(const h of recovered.heroes)if(busy.has(h.id))Object.assign(h,busy.get(h.id));Object.assign(next,recovered);g03View(next);}
   g03SettleCargo(next,storageCapacity);
+  r2TickRooms(next,now,ITEMS,bagFits,awardHeroXp,recordD07,note);
   updateTutorial(next);
   return { state: g03View(next), elapsedSeconds: elapsed, offlineCapped: rawElapsed > OFFLINE_CAP_SECONDS };
 }
@@ -1790,6 +1803,7 @@ function doG03Action(base,a,now){
   g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now);
  }
  if(a.heroId&&g03Busy(s,a.heroId))throw Error('Thần tiên đang thuộc đạo quân khác');
+ if(a.heroId&&heroCultivating(s,a.heroId)&&a.type!=='cancelCultivation')throw Error('Thần tiên đang ở Tiên cảnh; hãy dừng hoặc chờ hoàn tất.');
  if(a.heroId&&s.heroes.some(h=>h.id===a.heroId)&&!s.cities.some(c=>c.id===g03Station(s,a.heroId)&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thần tiên đang ở thành đã mất; chưa thể sử dụng');
  if((a.type==='strategicCast'||a.type==='useItem')&&a.nodeId&&g03Target(s,a.nodeId))throw Error('Mục tiêu đang được giữ bởi đạo quân');
  if(a.type==='assignGovernor'&&a.heroId&&g03Station(s,a.heroId)!==String(a.cityId))throw Error('Thần tiên không ở thành này');
@@ -1813,7 +1827,7 @@ function doActionCore(state, action, now, prepared=false) {
     note(s,'Đã cập nhật hoạt động sự kiện.');return finish();
   }
   switch (action.type) {
-    case 'territoryScout': {const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(site.kind==='Dã địa')recordD07(s,'landScoutSettled',{level:site.level,target:site.id});note(s,site.name+' · đã trinh sát');break;}
+    case 'territoryScout': {const site=territoryLocalAction(s,action,now,unlockedChapter(s),cost=>debit(s,cost));if(site.kind==='Dã địa'){recordD07(s,'landScoutSettled',{level:site.level,target:site.id});r2FieldReward(s,'scout',site,now,ITEMS,bagFits,note);}note(s,site.name+' · đã trinh sát');break;}
     case 'territoryGarrison':case 'territoryRecall':case 'territoryAbandon': {const site=landMove(s,action,now,TROOPS);note(s,site.name+' · quân lệnh hành quân');break;}
 
     case 'ascendHero': {
@@ -2105,21 +2119,22 @@ function doActionCore(state, action, now, prepared=false) {
       if(!id||ARTIFACT_SLOTS.includes(slot)||!bagFits(s,[id]))throw Error('Không thể tháo trang bị hoặc túi đã đầy');
       unequipGearCopy(s,h,slot);unbindGearSlot(s,h,slot,id);s.items.push(id);h.equipment[slot]=null;break;
     }
-    case 'trainHero': {
-      if(s.settings.combatV13&&(s.d08Runtime.salaryArrears||0)>1e-6)throw Error('Cần thanh toán bổng lộc trước khi tu luyện trả phí');
-      if(s.queues.march?.combatV13&&s.queues.march.commanderIds?.includes(action.heroId))throw new Error('Thần tiên đang hành quân.');
-      const hero = s.heroes.find(h => h.id === action.heroId);
-      if (!hero) throw new Error('Không tìm thấy thần tiên.');
-      if ((s.levels.manor || 0) < 1) throw new Error('Cần Tiên Gia Phủ cấp 1.');
-      if (hero.level >= HERO_LEVEL_CAP&&hero.affinity>=100) throw new Error('Thần tiên đã đạt cấp và linh căn tối đa mô phỏng.');
-      const cost = { food: 65 * hero.level, gold: 85 * hero.level };
-      debit(s, cost);
-      const levels=hero.level<HERO_LEVEL_CAP?awardHeroXp(hero,Math.floor((80+hero.level*16)*(1+itemBuff(s,'heroXp',now)))):0;
-      awardHeroAffinity(hero,3);hero.combatSkillPoints=(hero.combatSkillPoints||0)+LOCAL_GROWTH.skillTraining;
-      recordD07(s,'cultivationCompleted',{target:hero.id});
-      note(s, `${HEROES.find(def => def.id === hero.id)?.name} đã tu luyện${levels?` và tăng ${levels} cấp`:''} · cấp ${hero.level} · linh căn ${hero.affinity}/100${levels&&hero.level%4===0?` · kỹ năng ${hero.skillLevel}`:''}.`);
-      break;
+    case 'trainHero':case 'startCultivation': {
+      const h=s.heroes.find(x=>x.id===action.heroId);
+      r2StartRoom(s,h,action,now,ITEMS,itemBuff(s,'heroXp',now));
+      note(s,'Đã vào Tiên cảnh · không mất lương thực/vàng.');
+      // Legacy trainHero remains an API alias only; the legacy objective is credited on completion, not on start.
+      return finish();
     }
+    case 'cancelCultivation': {
+      r2FinishRoom(s,action.heroId,now,ITEMS,bagFits,awardHeroXp,recordD07,note,true);break;
+    }
+    case 'refineHero': {
+      const h=s.heroes.find(x=>x.id===action.heroId),q=quoteHeroRefinement(s,action.heroId,action.sourceId,action.incrementId,action.successId);
+      r2Refine(s,h,q,now,note,action.allowClip===true);break;
+    }
+    case 'exchangeProgression':r2Exchange(s,String(action.sourceId),Number(action.count)||1,now,ITEMS,bagFits,note);break;
+    case 'claimProgressionPending':r2ClaimPending(s,ITEMS,bagFits,note);break;
     case 'forge': {
       const item = ITEMS.find(i => i.id === action.itemId);
       const owned = s.items.includes(action.itemId) || s.heroes.some(h=>Object.values(h.equipment||{}).includes(action.itemId));
@@ -2350,7 +2365,7 @@ function doActionCore(state, action, now, prepared=false) {
         if(s.morale>=100)throw Error('Dân tâm đã ổn định; vật phẩm chưa bị tiêu hao.');
         s.morale=100;s.items.splice(itemIndex,1);note(s,'Cáo Thị An Bang khôi phục dân tâm lên 100 · chỉ số dân oán không được runtime theo dõi (PARTIAL_RUNTIME).');break;
       }
-      if(effect?.kind==='heroRootBoost'){const target=HEROES.find(row=>String(row.mobileSourceId)===effect.targetHeroSourceId),hero=target&&s.heroes.find(row=>row.id===target.id);if(!hero)throw new Error('Cần chiêu mộ Lý Tịnh trước khi dùng vật phẩm này.');if((hero.sourceRootBonus??0)>=effect.amount)throw Error('Lý Tịnh đã nhận tối đa căn cốt từ vật phẩm này.');hero.sourceRootBonus=effect.amount;hero.sourceRootBonusEvidence='VERIFIED_MOBILE';hero.sourceRootBonusSourceTable=effect.sourceTable;hero.sourceRootBonusSourceField=effect.sourceField;hero.sourceRootBonusSourceId=effect.sourceRecordId;hero.sourceRootBonusStackingEvidence=effect.stackingEvidence;s.items.splice(itemIndex,1);note(s,`Lý Tịnh nhận +${effect.amount} căn cốt · tác động tăng trưởng theo công thức SIMULATED.`);break;}
+      if(effect?.kind==='heroRootBoost'){const target=HEROES.find(row=>String(row.mobileSourceId)===effect.targetHeroSourceId),hero=target&&s.heroes.find(row=>row.id===target.id);if(hero&&heroCultivating(s,hero.id))throw Error('Thần tiên đang ở Tiên cảnh');if(!hero)throw new Error('Cần chiêu mộ Lý Tịnh trước khi dùng vật phẩm này.');if((hero.sourceRootBonus??0)>=effect.amount)throw Error('Lý Tịnh đã nhận tối đa căn cốt từ vật phẩm này.');hero.sourceRootBonus=effect.amount;hero.sourceRootBonusEvidence='VERIFIED_MOBILE';hero.sourceRootBonusSourceTable=effect.sourceTable;hero.sourceRootBonusSourceField=effect.sourceField;hero.sourceRootBonusSourceId=effect.sourceRecordId;hero.sourceRootBonusStackingEvidence=effect.stackingEvidence;s.items.splice(itemIndex,1);note(s,`Lý Tịnh nhận +${effect.amount} căn cốt · tác động tăng trưởng theo công thức SIMULATED.`);break;}
       if(effect?.kind==='heroRootGift'||effect?.kind==='heroPotentialGift'){
         const hero=s.heroes.find(row=>row.id===action.heroId),definition=hero&&HEROES.find(row=>row.id===hero.id),sourceHeroId=String(definition?.mobileSourceId??'');
         if(!hero||!definition)throw Error('Chọn thần tiên hợp lệ; vật phẩm chưa bị tiêu hao.');

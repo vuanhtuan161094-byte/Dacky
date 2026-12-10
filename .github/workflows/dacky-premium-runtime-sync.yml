@@ -29,15 +29,15 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/src/d05-runtime.js)" = "e91cd8385ce8d696bda6d4ab3cc1f8a6539abc87"
           # F01 owner-approved storage-order fix only; exact new store blob is frozen.
           test "$(git rev-parse HEAD:DackyMobile/src/store.js)" = "7678ee6f163cc170ada68e27fa0afe32040f55bc"
-          # E03 owner-approved equipment-set/gem-only exception; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
+          # E03 and owner-approved R2 reward-only adapter; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "7ce4d1e10821be86075c288fb91e6456e5c10dda"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "b1cd2b927cdc4ac62fc85d7611afabc967e631e9"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "fed0a607fe2b5f96ed430c8d629abffdd601318f"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "731588ca40221c2f26598259b1ec887d2cbda32f"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/gem-d04.js)" = "cf7df352021e4c98a302314d7a4bf127832dc45a"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-artifacts.js)" = "082763933f95c4d103d714d4def06ca18a0fa8a0"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-command-ui.js)" = "d2ebc96d515f7755b7a6f4969baa3aecc6027440"
           # E04 exact governance effect retained; owner R2 adds station-aware eligibility and the read-only item-point quote.
-          test "$(git rev-parse HEAD:DackyMobile/src/d05-governance.js)" = "e5a93dbb220bc6cbb8384eb44a568730b5bd9a62"
+          test "$(git rev-parse HEAD:DackyMobile/src/d05-governance.js)" = "d02788e038152f732dbb3ac2e89e3818aeb90c41"
           # Keep Yang Jian's two approved images and manifest entries exactly frozen.
           # Only the two new Jiang Ziya files and her manifest rows are authorized.
           git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
@@ -48,7 +48,8 @@ jobs:
           node qa/g00-new-player.mjs
           node qa/quest-navigation.mjs
           node qa/player-economy-speed.mjs
-          node --test tests/owner-march-governor-r2.test.js
+          node --check src/hero-progression-r2.js
+          node --test tests/hero-progression-r2.test.js tests/owner-march-governor-r2.test.js
           node --test --test-name-pattern="source XP books|source root cultivation bottles remain held|idle cultivation medicine is held" tests/source-item-edge-families.test.js tests/source-item-buff-families.test.js
           node qa/g01-local-loot.mjs
           node --test tests/e01-endgame-reward.test.js tests/e02-equipment-sets.test.js tests/e03-specialization.test.js
@@ -81,6 +82,8 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           python qa/g00-chromium.py
           python qa/g03-chromium.py
+          node qa/hero-progression-r2-fixture.mjs
+          python qa/hero-progression-r2-chromium.py
           python qa/f01-save-recovery.py
           python qa/quest-navigation.py
           node qa/perf-fixture.mjs
@@ -94,6 +97,7 @@ jobs:
             DackyMobile/qa/g00-evidence
             DackyMobile/qa/g01-evidence
             DackyMobile/qa/g03-evidence
+            DackyMobile/qa/hero-progression-r2-evidence
             DackyMobile/qa/f01-evidence
             DackyMobile/qa/quest-navigation-evidence
             DackyMobile/qa/player-economy-speed-evidence

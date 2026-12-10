@@ -1,3 +1,4 @@
+import {r2BattleReward} from '../hero-progression-r2.js';
 import {commanderEvolution,recordArtifactMastery} from './artifact-evolution.js';
 import {equippedCopy} from './artifact-copies.js';
 import {readManualBattle} from './manual-snapshot.js';
@@ -174,7 +175,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   const consumedBattleBuffs=(state.gameplay?.nextBattleBuffs??[]).map(({sourceId,key,ratio,evidence,simulated})=>({sourceId,key,ratio,evidence,simulated}));
   const s=copy(state);s.queues.march=null;if(s.gameplay)s.gameplay.nextBattleBuffs=[];recordArtifactMastery(s,battle,ITEMS);const settlement=battle.settlement[0];
   for(const [id,n] of Object.entries(q.troops)){const left=settlement.remaining[id],w=settlement.wounded[id],d=settlement.dead[id];if(left+w+d!==n)throw Error('CASUALTY_MISMATCH');s.army[id]=(s.army[id]??0)+left;s.wounded[id]=(s.wounded[id]??0)+w;}
-  for(const c of battle.commanders?.[0]??[]){const h=s.heroes.find(x=>x.id===c.instanceId);if(!h)throw Error('COMMANDER_MISSING');h.combatMana=c.mana;h.combatVitality=c.vitality;h.combatUpdatedAt=now;const engaged=battle.rounds.some(r=>r.sides?.[0]?.instanceId===h.id&&r.sides[0].stacks.some(t=>t.count>0)||r.events.some(e=>e.sideSquadId===h.id));if(engaged){h.affinity=clamp((h.affinity??0)+(battle.victory?2:1),0,100);h.combatSkillPoints=(h.combatSkillPoints||0)+(battle.victory?LOCAL_GROWTH.skillBattleWin:LOCAL_GROWTH.skillBattleLoss);awardSpecialty(h,c,node,battle.rounds,battle.victory,now,rt.troops);}}
+  for(const c of battle.commanders?.[0]??[]){const h=s.heroes.find(x=>x.id===c.instanceId);if(!h)throw Error('COMMANDER_MISSING');h.combatMana=c.mana;h.combatVitality=c.vitality;h.combatUpdatedAt=now;const engaged=battle.rounds.some(r=>r.sides?.[0]?.instanceId===h.id&&r.sides[0].stacks.some(t=>t.count>0)||r.events.some(e=>e.side===0&&e.sideSquadId===h.id));if(engaged){h.affinity=clamp((h.affinity??0)+(battle.victory?2:1),0,100);if(!(commands??q.battleCommands??[]).some(cmd=>cmd.retreat===true)){const reward=r2BattleReward(node,battle.victory,itemBuff(s,'heroXp',now));xp(h,reward.xp);h.combatSkillPoints=(h.combatSkillPoints||0)+reward.skill;}awardSpecialty(h,c,node,battle.rounds,battle.victory,now,rt.troops);}}
   // Unmapped durability/loyalty must be acknowledged by caller; cannot silently discard.
   const unresolved=battle.settlementIntents.filter(e=>e.targetSide===0);for(const intent of unresolved){const h=s.heroes.find(x=>x.id===battle.commanders?.[0]?.find(c=>c.heroId===intent.heroId)?.instanceId);if(!h)throw Error('INTENT_HERO_MISSING');if(intent.kind==='loyalty')h.combatLoyalty=clamp((h.combatLoyalty??100)+intent.amount,0,100);else if(intent.kind==='durability'){h.combatDurability={...(h.combatDurability??{})};for(const [slot,id] of Object.entries(h.equipment??{}))if(id&&byItem.get(id)?.type!=='pháp bảo')h.combatDurability[id]=clamp((h.combatDurability[id]??100)+intent.amount,0,100);}else throw Error('UNMAPPED_SETTLEMENT_INTENT');}
   let loot={},capturedHero=null;s.stats.battles++;
@@ -198,10 +199,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
     for(const k of Object.keys(reward)){const available=k===view.resource?view.stock:0;reward[k]=Math.max(0,Math.min(reward[k],available,remaining));remaining-=reward[k];}
     loot=credit(s,reward);settleTerritory(s,q,node,true,now,loot);
    }else{settleTerritory(s,q,node,true,now);loot=credit(s,reward);}
-   for (const commander of battle.commanders?.[0] ?? []) {
-     const hero = s.heroes.find(row => row.id === commander.instanceId);
-     if (hero && battle.rounds.some(r=>r.sides?.[0]?.instanceId===hero.id||r.events.some(e=>e.sideSquadId===hero.id))) xp(hero, Math.floor((30 + node.level * 5) * (1 + itemBuff(s, 'heroXp', now))));
-   }
+   // R2 EXP and skill points are settled once for actual participants above.
   }
   const itemDrop=null; // D06/D04: no unbound random gear grant.
   const enemySettlement=battle.settlement?.[1],enemyCasualties=Object.fromEntries(Object.keys(enemySettlement?.dead||{}).map(id=>[id,(enemySettlement.dead[id]||0)+(enemySettlement.wounded?.[id]||0)]).filter(([,count])=>count>0));
@@ -232,7 +230,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    rounds.push(...r.rounds.map(x=>({...x,commanderId:h.id})));events.push(...r.events.map((x,j)=>({...x,commanderId:h.id,seq:events.length+j+1})));h.affinity=clamp((h.affinity??0)+1,0,100);
    if(enemy.hp<=0){victory=true;break;}
   }
-  s.stats.duels++;let loot={};if(victory){if(mode==='tower')s.world.towerFloor=q.floor;else if(mode==='buzhou')s.world.buzhouFloor=q.floor;else {s.world.mountainWins.push(q.mountainId);if(s.gameplay)s.gameplay.mountainRank=Math.max(s.gameplay.mountainRank??0,q.floor);}loot=credit(s,q.reward);for(const h of participants){xp(h,q.towerRow?q.towerRow[10]:Math.floor((45+q.floor*8)*(1+itemBuff(s,'heroXp',now))));h.combatSkillPoints=(h.combatSkillPoints||0)+LOCAL_GROWTH.skillBattleWin;}/* No unsourced time-based artifact payout: D04/D06 exact acquisition only. */s.fame+=q.towerRow?q.towerRow[11]:5+q.floor;}
+  s.stats.duels++;let loot={};if(victory){if(mode==='tower')s.world.towerFloor=q.floor;else if(mode==='buzhou')s.world.buzhouFloor=q.floor;else {s.world.mountainWins.push(q.mountainId);if(s.gameplay)s.gameplay.mountainRank=Math.max(s.gameplay.mountainRank??0,q.floor);}loot=credit(s,q.reward);/* No unsourced time-based artifact payout: D04/D06 exact acquisition only. */s.fame+=q.towerRow?q.towerRow[11]:5+q.floor;}for(const h of participants){const reward=r2BattleReward({level:q.towerRow?q.towerRow[2]:q.floor,buzhouFloor:mode==='buzhou'?q.floor:0},victory,itemBuff(s,'heroXp',now),q.towerRow?q.towerRow[10]:null);xp(h,reward.xp);h.combatSkillPoints=(h.combatSkillPoints||0)+reward.skill;}
   receipt(s,battleId);report(s,{type:'duel',mode,target:q.target,victory,rounds:rounds.map((r,i)=>({...r,round:i+1,ownDamage:r.events.filter(e=>e.type==='damage'&&e.side===0).reduce((n,e)=>n+e.amount,0),enemyDamage:r.events.filter(e=>e.type==='damage'&&e.side===1).reduce((n,e)=>n+e.amount,0),ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='cast').map(e=>e.name)})),dead:{},wounded:{},loot,combatBattleId:battleId,evidence:'SIMULATED'},now);note(s,q.target+(victory?' · Chiến thắng':' · Thất bại'));return {state:s,battle:{victory,rounds,events},loot,quote:q};
  }
  return {runtime:rt,commander,recover,marchInput,finishMarch,quoteDuel,runDuel,heroStats:(save,state)=>duelStats(profileFor(save),save,state),heroIdentity:(save)=>heroIdentity(profileFor(save),byHero.get(save.id)?.mobileQuality??byHero.get(save.id)?.quality)};

@@ -1,3 +1,4 @@
+import {heroCultivating} from './hero-progression-r2.js';
 // Exact economic options from D05_03_CITY_ECONOMY_RULES_FINAL.
 import {sourceEquipmentSets,sourceSetEffects} from './e02-equipment-plan.js';
 import {g03Busy,g03Station} from './g03-ledger.js';
@@ -43,7 +44,7 @@ export function localEffect(s,city,key){
 export function normalizedCityRole(role){return role&&Object.hasOwn(CAPITAL_ROLES,role.id)&&Number.isFinite(role.at)?{id:role.id,at:role.at}:null;}
 export function governorCity(s,heroId){return Object.entries(s.d08Runtime?.governors||{}).find(([,id])=>id===heroId)?.[0]||null;}
 export function governorEligible(s,h,cityId=null){
- return !!h&&!h.assigned&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&!g03Busy(s,h.id)&&!s.queues.march?.commanderIds?.includes(h.id)&&!governorCity(s,h.id)&&(cityId===null||g03Station(s,h.id)===cityId);
+ return !!h&&!h.assigned&&!Object.values(h.sourceSquad||{}).some(n=>n>0)&&!g03Busy(s,h.id)&&!heroCultivating(s,h.id)&&!s.queues.march?.commanderIds?.includes(h.id)&&!governorCity(s,h.id)&&(cityId===null||g03Station(s,h.id)===cityId);
 }
 export function governorItemPoints(h){
  return h?Math.max(0,Number(sourceSetEffects(sourceEquipmentSets(h)).internalGovernance)||0):0;
