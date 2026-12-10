@@ -28,7 +28,8 @@ const heroIds=['hero-01','hero-02','hero-04','hero-05','hero-14','hero-16'];
 const order=['hero-02','hero-04','hero-01','hero-14','hero-05','hero-16'];
 let seq=0;
 const action=(s,type,data={})=>E.doAction(s,{type,...data,commandId:'e05-'+type+'-'+(++seq)},s.lastTickAt);
-let s=E.createNewGame('E05 prepared endgame',start);
+const fixtureAt=start+95; // initialize the actual internal clock, not just lastTickAt
+let s=E.createNewGame('E05 prepared endgame',fixtureAt);
 Object.assign(s.levels,{citadel:30,manor:20,granary:30,storehouse:30,foundry:30});
 Object.assign(s.technologies,{'tech-10':50,'tech-11':50,'tech-12':50,'tech-13':50});
 s.world.storyStage=24;s.world.campaignComplete=true;
@@ -36,23 +37,23 @@ s.heroes[0].equipment={};s.heroes[0].combatDurability={};s.heroes[0].gearEnhance
 for(const id of heroIds.slice(1))s.heroes.push({id,level:300,highestLevel:300,xp:0,skillLevel:10,affinity:100,assigned:true,equipment:{}});
 for(const h of s.heroes)Object.assign(h,{level:300,highestLevel:300,assigned:true,ascended:true,ascensionCount:5,rebirths:5,deified:true,divineLevel:20,potential:{strategy:1000},combatMana:null,combatVitality:null});
 s.world.pveWins=Object.fromEntries(Array.from({length:25},(_,i)=>['advanced:'+(i+1),true]));s.world.pveLastClearDay={};s.resources.food=1000000;s.resources.gold=1000000;
-s=E.migrateSave(s,start);
+s=E.migrateSave(s,fixtureAt);
 for(let k=0;k<heroIds.length;k++)for(const id of sets[k]){
  const item=bySource(id),g=d04Gear(id);assert.ok(item&&g&&g.sourceLevel<=80);s.items.push(item.id);
  s=action(s,'equip',{heroId:heroIds[k],itemId:item.id,slot:equipmentSlot(item)});
  const h=s.heroes.find(x=>x.id===heroIds[k]);assert.equal(h.equipment[equipmentSlot(item)],item.id);
  h.gearEnhancements[item.id]={rank:20,stars:g.local.starCap,gems:[],pity:{}};
 }
-const t=troop('1050');s.army[t.id]=1800000;s.resources.food=1000000;s=E.migrateSave(s,start);
+const t=troop('1050');s.army[t.id]=1800000;s.resources.food=1000000;s=E.migrateSave(s,fixtureAt);
 const base=structuredClone(s),rows=[],inputs={};
-function dispatch(n,at){
- let state=structuredClone(base);state.lastTickAt=at;const node=getPveEncounter('advanced:'+n);
+function dispatch(n){
+ let state=structuredClone(base);const node=getPveEncounter('advanced:'+n);
  state.d08Runtime.g01Loot={version:'G01_LOCAL_V1',daily:{day:-1,mountain:0,boss:0,nodes:{}},first:{[node.id]:'prepared-prior-clear'},receipts:{},boundBag:{},boundEquipped:{}};
  state=action(state,'march',{nodeId:node.id,troopId:t.id,count:Math.min(E.marchTroopCapacity(state,t.id),state.army[t.id]),combatMode:'squad-auto',commanderIds:order});
  return {state,node,input:service.marchInput(state,state.queues.march).input};
 }
 for(const n of [20,25]){
- const {input,node}=dispatch(n,start+2002);inputs[n]=input;
+ const {input,node}=dispatch(n);inputs[n]=input;
  for(const seed of [17,27,177]){
   const r=rt.army({...input,seed});assert.equal(r.victory,true,'Boss '+n+' seed '+seed+' with level <=80 gear');
   rows.push({boss:n,seed,win:r.victory,rounds:r.rounds.length,loss:r.losses,enemyLevel:input.sides[1].level,enemyAttack:input.sides[1].commandAttack,enemyDefense:input.sides[1].commandDefense,localGrowth:node.bossLoadout.localGrowthLevels});
@@ -68,8 +69,9 @@ assert.ok(inputs[25].sides[1].commandDefense>inputs[20].sides[1].commandDefense)
 assert.equal(inputs[25].policy.damageScale,.24);
 for(let i=0;i<3;i++)assert.ok(rows[i+3].loss[0]>rows[i].loss[0]);
 assert.equal(getPveEncounter('advanced:24').bossLoadout.localGrowthLevels,0,'unresolved Tiễn/Tiền alias remains unmodified');
-const actual=dispatch(25,start+95),q=actual.state.queues.march,id=q.battleId;
+const actual=dispatch(25),q=actual.state.queues.march,id=q.battleId;
 let state=E.advance(actual.state,Math.ceil(q.finishAt)).state;
+assert.equal(id,'march:'+fixtureAt+':1','fixture must use actual deterministic loot seed');
 const report=state.reports.find(x=>x.combatBattleId===id);assert.ok(report?.victory,'actual Boss25 return');
 assert.equal(report.bossLoadout.localGrowthLevels,8);
 assert.equal(report.localLoot?.status,'DELIVERED');
