@@ -168,6 +168,26 @@ bundle=bundle.replace(/^const (?:APPROVED_SOURCE_FACTS|MOBILE_SOURCE_DATABASE) =
  return next;
 });
 console.log('Offline catalog image references: '+catalogRefCount+'; decoded bundle '+catalogBundleBefore+' -> '+Buffer.byteLength(bundle,'utf8')+' bytes. Exact asset values preserved.');
+// PERF FINAL: use V8's JSON parser for large generated data-only catalogs.
+ // The four declarations are pure JSON; the exact text survives a string
+ // round-trip, top-level freezing and all canonical source values stay intact.
+ // Leave catalogs with dynamic asset references and all runtime source alone.
+const fastJsonCatalogs=new Set(['LEGACY_QUESTS','LEGACY_CITY_GARRISONS','LEGACY_ELFLAND_FLOORS','LEGACY_ELFLAND_FORMATIONS']);
+const fastJsonSeen=new Set();
+bundle=bundle.replace(/^const (\w+) = Object\.freeze\((.*)\);$/gm,(line,name,raw)=>{
+  if(!fastJsonCatalogs.has(name))return line;
+  if(fastJsonSeen.has(name))throw Error('Duplicate fast JSON catalog: '+name);
+  // Object literals and JSON.parse have different __proto__ behavior.
+  // Reject that property rather than silently changing semantics.
+  if(raw.includes('"__proto__"'))throw Error('Unsupported prototype key in '+name);
+  JSON.parse(raw);
+  const encoded=JSON.stringify(raw);
+  if(JSON.parse(encoded)!==raw)throw Error('Fast JSON catalog round-trip mismatch: '+name);
+  fastJsonSeen.add(name);
+  return 'const '+name+' = Object.freeze(JSON.parse('+encoded+'));';
+});
+if(fastJsonSeen.size!==fastJsonCatalogs.size)throw Error('Missing fast JSON catalog: '+[...fastJsonCatalogs].filter(n=>!fastJsonSeen.has(n)).join(', '));
+console.log('Offline cold-start JSON catalogs: '+fastJsonSeen.size+'; exact input text and freeze preserved.');
 // Lossless compression of the very large generated JS/catalog bundle.
 // Assets and game data are unchanged. Chromium decodes locally; no fetch or CDN.
 const sourceBytes=Buffer.from(bundle,'utf8'),packed=gzipSync(sourceBytes,{level:9});
