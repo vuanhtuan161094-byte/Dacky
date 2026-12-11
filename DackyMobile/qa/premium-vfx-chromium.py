@@ -5,7 +5,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/premium-vfx-evidence');OUT.mkdir(parents=True,exist_ok=True)
 URL=Path('dist/offline.html').resolve().as_uri()
-result={'head':os.environ.get('GITHUB_SHA'),'status':'INCOMPLETE','mode':'offline HTML Chromium actual pixels','galleryMode':'ISOLATED_PRESENTATION_ONLY_QA','credit':'VFX: KanaWorks_AI (@KanaWorks_AI)','sourceRevision':'7cfc9e6bd6ecc0239f3c141e9c5c42cbdc8bb365','clips':[],'errors':[]}
+result={'head':os.environ.get('GITHUB_SHA'),'status':'INCOMPLETE','mode':'offline HTML Chromium actual pixels','galleryMode':'ISOLATED_PRESENTATION_ONLY_QA','captureSpeed':0.5,'credit':'VFX: KanaWorks_AI (@KanaWorks_AI)','sourceRevision':'7cfc9e6bd6ecc0239f3c141e9c5c42cbdc8bb365','clips':[],'errors':[]}
 def context(browser,save):
  c=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
  p=c.new_page();p.on('pageerror',lambda e:result['errors'].append(str(e)))
@@ -15,9 +15,14 @@ def context(browser,save):
  p.locator('#primary-nav [data-view="reports"]').click(timeout=10000)
  p.locator('[data-action="battleReplay"]:visible').first.click(timeout=10000)
  p.locator('.replay-theater').wait_for(timeout=10000)
+ slow_capture(p)
  return c,p
+def slow_capture(p):
+ # QA-only half speed: same native renderer and receipts; no game setting or Save change.
+ p.evaluate("()=>{for(const el of document.querySelectorAll('.battle-theater,.r10-battle-canvas'))el.style.setProperty('--battle-speed','0.5','important')}")
 def capture(p,name,output=None):
  output=output or name
+ slow_capture(p)
  p.wait_for_function("n=>document.querySelector('.r10-battle-canvas')?.dataset.premiumFx===n",arg=name,timeout=12000)
  if name.startswith(('energy-','artifact-')):
   p.wait_for_function("n=>document.querySelector('.r10-battle-canvas')?.dataset.energyFx===n",arg=name,timeout=5000)

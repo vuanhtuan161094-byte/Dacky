@@ -125,7 +125,7 @@ jobs:
           node --check src/artifact-energy-material.js
           node --check qa/perf-fixture.mjs
           node --check qa/premium-vfx-fixture.mjs
-          python -m py_compile scripts/prepare-sakuga-vfx.py qa/premium-vfx-chromium.py
+          python -m py_compile scripts/prepare-sakuga-vfx.py qa/premium-vfx-chromium.py qa/artifact-151-pixel-smoke.py
           node --check src/battle-command-ui.js
           node --check src/battle-presentation.js
           node --test tests/battle-presentation-f02.test.js tests/licensed-battle-vfx.test.js tests/combat-overkill.test.js tests/duel-reaction-r8.test.js
@@ -140,6 +140,9 @@ jobs:
         run: |
           npm run serve > /tmp/dacky-p3-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          # One bounded pixel smoke for all 151 IDs; no 151 separate battles.
+          artifact_status=0
+          python qa/artifact-151-pixel-smoke.py || artifact_status=$?
           python qa/g00-chromium.py
           python qa/g03-chromium.py
           # Independent focused acceptance; preserve both evidence groups, fail if either fails.
@@ -155,7 +158,7 @@ jobs:
           perf_status=0
           (node qa/premium-vfx-fixture.mjs && python qa/premium-vfx-chromium.py) || vfx_status=$?
           (node qa/perf-fixture.mjs && python qa/pointer-perf-audit.py) || perf_status=$?
-          if [ "$vfx_status" -ne 0 ] || [ "$perf_status" -ne 0 ]; then exit 1; fi
+          if [ "$artifact_status" -ne 0 ] || [ "$vfx_status" -ne 0 ] || [ "$perf_status" -ne 0 ]; then exit 1; fi
       - name: Preserve evidence (no release or deployment)
         if: always()
         uses: actions/upload-artifact@v4
