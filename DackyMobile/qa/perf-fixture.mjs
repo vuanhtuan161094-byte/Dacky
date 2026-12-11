@@ -23,53 +23,8 @@ if(!q)throw Error('No real manual battle');
 s=doAction(s,{type:'selectArmy',armyId:q.armyId},s.lastTickAt);
 await mkdir('qa/perf-evidence',{recursive:true});
 await writeFile('qa/perf-evidence/manual-battle.json',JSON.stringify(s));
-// Isolated real-engine Overkill visual receipt: identical combat input to the
-// owner-approved overkill test, scaled to demonstrate a seven-digit damage label.
-// Not a production save or a reward/economy grant.
-const overkillRt=createCombatRuntime({database:MOBILE_SOURCE_DATABASE,troopRows:TROOPS,allowSimulatedLife:true});
-const overkillIds=Object.keys(overkillRt.troops);
-const overkillHero=(heroId,instanceId)=>({heroId,instanceId,level:150,vitality:1000,maxVitality:1000,mana:0,maxMana:1000,equippedArtifactIds:[]});
-const overkillResult=overkillRt.army({battleId:'qa-overkill-visual',seed:17,policy:{maxRounds:2,damageScale:10,nativeHp:true},sides:[
- {...overkillHero('na-tra','hero-02'),stacks:[{id:overkillIds[0],count:1000000}]},
- {...overkillHero('ba-trung','qa-enemy'),stacks:[{id:overkillIds[1],count:1}]}
-]});
-const overkillHit=overkillResult.events.find(e=>e.type==='hpDamage'&&e.targetSide===1&&e.rawDamage>e.amount);
-if(!overkillHit||overkillHit.rawDamage<1000000)throw Error('QA expected real seven-digit uncapped DMG');
-const overkillSave=createNewGame('Nghiệm thu Overkill',raw.lastTickAt);
-overkillSave.settings.effects=true;
-overkillSave.reports=[{id:1,type:'army',at:raw.lastTickAt,target:'Dã địa · nghiệm thu Overkill',targetKind:'Dã địa',victory:overkillResult.victory,rounds:overkillResult.rounds.map(r=>({...r,ownDamage:r.incoming[1],enemyDamage:r.incoming[0],ownHpDamage:r.hpIncoming?.[1],enemyHpDamage:r.hpIncoming?.[0],ownMorale:80})),events:overkillResult.events,troopsSent:{[overkillIds[0]]:1000000},dead:{},wounded:{},loot:{},combatBattleId:'qa-overkill-visual',evidence:'ISOLATED_REAL_ENGINE_QA'}];
-overkillSave.nextReportId=2;
-await writeFile('qa/perf-evidence/overkill-battle.json',JSON.stringify({save:overkillSave,hit:overkillHit}));
-// Deliberately isolated presentation-only receipts covering all eight direct
-// animations in the real game replay. Actual troop/hero snapshots from the
-// combat engine. No settlement, reward, save grant, or fabricated gameplay claim.
-const previewBase=overkillRt.army({battleId:'qa-vfx-stage',seed:17,policy:{maxRounds:1,damageScale:.002,nativeHp:true},sides:[
- {...overkillHero('na-tra','hero-02'),stacks:[{id:overkillIds[0],count:300}]},
- {...overkillHero('ba-trung','qa-enemy'),stacks:[{id:overkillIds[1],count:300}]}
-]}).rounds[0];
-const candidate=ITEMS.find(i=>i.mobileSourceId!=null&&overkillRt.index.artifacts[String(i.mobileSourceId)]?.status==='MAPPED'&&['strike','boost'].includes(artifactVfxProfile(i.mobileSourceId).family));
-if(!candidate)throw Error('No mapped artifact for isolated VFX preview');
-const cast=(side)=>({type:'artifactCast',side,artifactId:String(candidate.mobileSourceId),name:candidate.name,manaCost:25,castSlot:1});
-const cases=[
- ['impact',{type:'hpDamage',side:0,targetSide:1,amount:240,casualties:0}],
- ['critical-storm',{type:'hpDamage',side:0,targetSide:1,amount:800,critical:true,casualties:0}],
- ['earth-impact',{type:'wallHit',side:0,amount:300,hp:700,maxHp:1000}],
- ['holy-burst',{type:'troopDelta',side:0,actual:5}],
- ['shield',{type:'battleGuard',side:0,ratio:.1}],
- ['gold-slash',cast(0),'metal'],
- ['blue-slash',cast(0),'wind'],
- ['purple-slash',cast(1),'wind']
-];
-const gallery=structuredClone(overkillSave);
-gallery.reports=[{id:1,type:'army',at:raw.lastTickAt,target:'QA mỹ thuật · trình diễn riêng',targetKind:'Dã địa',victory:true,rounds:cases.map(([name,event,element],i)=>{
- const round=structuredClone(previewBase);
- if(element){const h=HEROES.find(x=>x.element===element);if(!h)throw Error('No native '+element+' hero for VFX preview');round.sides[event.side].heroId=h.id;}
- return {...round,round:i+1,events:[{...event,seq:i+1}],wall:event.type==='wallHit'?{hp:700,maxHp:1000,armor:0}:null,ownDamage:0,enemyDamage:0,ownMorale:80};
-}),dead:{},wounded:{},loot:{},troopsSent:{},evidence:'ISOLATED_PRESENTATION_ONLY_QA',combatBattleId:'qa-artist-vfx'}];
-await writeFile('qa/perf-evidence/artist-vfx-gallery.json',JSON.stringify({save:gallery,names:cases.map(x=>x[0])}));
-
-
-
+// Separate R2 fixture prevents the duplicate candidate declaration.
+await import('./premium-vfx-fixture.mjs');
 
 // Isolated review fixture. Every occupied page-II plot is constructed by
 // the real engine and clock, not injected plot records. Never shipped as a save.

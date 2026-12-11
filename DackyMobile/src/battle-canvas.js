@@ -67,94 +67,7 @@ function paintSeal(ctx,x,y,r,color,t,enabled,enhanced){
  if(enhanced){ctx.beginPath();for(let j=0;j<=5;j++){const a=j*TAU*2/5;ctx.lineTo(Math.cos(a)*r*.67,Math.sin(a)*r*.67);}ctx.closePath();ctx.strokeStyle='#fff1be';ctx.lineWidth=1.4;ctx.stroke();}
  ctx.restore();
 }
-function lightBurst(ctx,x,y,r,color,p){
- ctx.save();ctx.translate(x,y);ctx.globalAlpha=Math.sin(Math.PI*p)*.9;ctx.globalCompositeOperation='lighter';
- const grad=ctx.createRadialGradient(0,0,0,0,0,r);grad.addColorStop(0,'#fff6dd');grad.addColorStop(.13,color);grad.addColorStop(.46,color+'44');grad.addColorStop(1,color+'00');
- ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();
- for(let j=0;j<14;j++){const a=j*TAU/14+noise(j)*.4,L=r*(.45+.9*p+noise(j+4)*.5);ctx.strokeStyle=j%4===0?'#fffbe4':color;ctx.lineWidth=j%4===0?2.2:1.1;ctx.beginPath();ctx.moveTo(Math.cos(a)*r*.22,Math.sin(a)*r*.22);ctx.lineTo(Math.cos(a)*L,Math.sin(a)*L);ctx.stroke();}
- ctx.restore();
-}
-// Premium spell choreography, keyed by the source artifact and its existing effect family.
-// All ornaments are symbolic; actual damage, healing and targets are separate Engine receipts.
-const smooth=(a,b,p)=>{const u=clamp((p-a)/(b-a),0,1);return u*u*(3-2*u);};
-function rune(ctx,x,y,size,a,color){
- ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=color;ctx.lineWidth=1.2;
- ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.62,0);ctx.lineTo(0,size);ctx.lineTo(-size*.62,0);ctx.closePath();ctx.stroke();
- ctx.beginPath();ctx.moveTo(-size*.27,0);ctx.lineTo(size*.27,0);ctx.moveTo(0,-size*.45);ctx.lineTo(0,size*.45);ctx.stroke();ctx.restore();
-}
-function orbit(ctx,x,y,r,ry,start,span,color,width,glow=12){
- ctx.beginPath();ctx.ellipse(x,y,r,ry,0,start,start+span);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.shadowColor=color;ctx.shadowBlur=glow;ctx.stroke();
-}
-function luminous(ctx,x,y,r,color,alpha){
- ctx.save();ctx.globalAlpha*=alpha;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fff9e4');g.addColorStop(.18,color);g.addColorStop(.42,color+'50');g.addColorStop(1,color+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.restore();
-}
-function paintCast(ctx,from,color,p,W,H,family,signature){
- const cx=W*(from===0?.106:.894),foot=H*.83,cy=H*.66,R=Math.min(W*.078,H*.205);
- const charge=smooth(0,.27,p),release=smooth(.26,.49,p),fade=1-smooth(.74,1,p),a=charge*fade;
- const seed=Number(signature)||0,phase=(seed%101)/101*TAU,dir=from===0?1:-1;
- ctx.save();ctx.globalAlpha=a;ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
- // Common foundation: ground inscriptions gather in five elemental colors, then disperse.
- const r=R*(.58+.35*charge+.14*release);
- for(let j=0;j<5;j++){const angle=phase+j*TAU/5+dir*p*1.9;orbit(ctx,cx,foot,r*(1+j*.023),r*.24,angle,TAU*.135,FIVE[j],2.2,11);}
- orbit(ctx,cx,foot,r*.83,r*.20,0,TAU,'#fff3c7',1.15,6);
- for(let j=0;j<10;j++){const k=phase+j*TAU/10-dir*p*1.4;rune(ctx,cx+Math.cos(k)*r,foot+Math.sin(k)*r*.24,3.2,k,FIVE[j%5]);}
- if(family==='seal'){
-  // Violet concentric binding sigils: converging diamond seals and an orderly lock.
-  const rr=R*(1.08-.24*release),y=cy-H*.055*release;
-  for(let j=0;j<3;j++)orbit(ctx,cx,y,rr*(1-j*.22),rr*(1-j*.22),phase+dir*p*(j%2?3:-2)+j,TAU*.78,j===1?'#e9caff':color,2.2-j*.4,14);
-  for(let j=0;j<8;j++){const k=phase+j*TAU/8+dir*p*2.2;const x=cx+Math.cos(k)*rr,y2=y+Math.sin(k)*rr;rune(ctx,x,y2,7+2*release,k,color);if(j%2===0){ctx.strokeStyle='#e7cfff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y2);ctx.lineTo(cx+Math.cos(k+TAU/2)*rr*.6,y+Math.sin(k+TAU/2)*rr*.6);ctx.stroke();}}
-  luminous(ctx,cx,y,R*.56,color,release*.38);
- }else if(family==='recovery'){
-  // Emerald lotus: ascending petals, soft gold core, then scattered pollen.
-  const yy=foot-H*.05;
-  for(let j=0;j<7;j++){const k=phase+j*TAU/7,dx=Math.cos(k)*R*(.32+.45*release),dy=Math.sin(k)*R*.23;
-   ctx.strokeStyle=j%3===0?'#f7e6a0':color;ctx.shadowColor=color;ctx.shadowBlur=13;ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(cx,yy);ctx.quadraticCurveTo(cx+dx*1.5,yy+dy-R*.33*charge,cx+dx,yy-R*(.54+.48*release)+dy);ctx.quadraticCurveTo(cx+dx*.25,yy-R*.43,cx,yy);ctx.stroke();}
-  for(let j=0;j<26;j++){const k=phase+j*2.399963+p*3,rr=R*(.22+.67*(j%9)/8),rise=(p*1.1+j*.053)%1;const x=cx+Math.cos(k)*rr*(1-.4*rise),y=yy-H*.27*rise;ctx.fillStyle=j%4===0?'#fff3a8':'#8cffc0';ctx.beginPath();ctx.arc(x,y,1.3+(j%3)*.7,0,TAU);ctx.fill();}
-  luminous(ctx,cx,cy,R*.62,color,.42*release);
- }else if(family==='guard'){
-  // Azure protective shell: hexagonal facets, vertical arcs and restrained surface glints.
-  const rr=R*(.57+.43*charge),yy=cy;
-  for(let j=0;j<6;j++){const k=phase+j*TAU/6+dir*p*.6,k2=k+TAU/6;ctx.strokeStyle=j%2?'#b8edff':color;ctx.shadowColor=color;ctx.shadowBlur=12;ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(cx+Math.cos(k)*rr,yy+Math.sin(k)*rr);ctx.lineTo(cx+Math.cos(k2)*rr,yy+Math.sin(k2)*rr);ctx.lineTo(cx+Math.cos(k2)*rr*.65,yy+Math.sin(k2)*rr*.65);ctx.stroke();}
-  for(let j=0;j<3;j++)orbit(ctx,cx,yy,rr*(.95+j*.08),rr*(.67+j*.13),phase+j*1.8+dir*p*2,TAU*.66,j===1?'#e7f9ff':color,1.8,13);
-  luminous(ctx,cx,yy,rr,color,.24*release);
- }else if(family==='strike'){
-  // Red-gold blade fan: blades form above the caster and sweep outwards, never inventing a hit.
-  for(let j=0;j<7;j++){const k=-Math.PI*.86+j*Math.PI*.12,rr=R*(.44+.46*charge+.42*release),x=cx+Math.cos(k)*rr,y=cy+Math.sin(k)*rr;ctx.save();ctx.translate(x,y);ctx.rotate(k+Math.PI/2+dir*release*.55);const len=R*(.27+.15*(j%3));ctx.strokeStyle=j%2?'#ffb187':'#fff2be';ctx.shadowColor=color;ctx.shadowBlur=17;ctx.lineWidth=1.7;ctx.fillStyle='#fbb76d55';ctx.beginPath();ctx.moveTo(0,-len);ctx.lineTo(len*.13,len*.32);ctx.lineTo(0,len*.48);ctx.lineTo(-len*.13,len*.32);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-len*.24,len*.37);ctx.lineTo(len*.24,len*.37);ctx.stroke();ctx.restore();}
-  orbit(ctx,cx,cy,R*(.65+.48*release),R*.52,Math.PI+dir*p,Math.PI*.92,'#ffbe89',3,18);luminous(ctx,cx,cy,R*.65,color,.38*release);
- }else{
-  // Gold amplifier: layered crown, five jewel rays and an expanding celestial ring.
-  const yy=cy-H*.07,rr=R*(.5+.46*charge);
-  for(let j=0;j<5;j++){const k=phase+j*TAU/5+dir*p*.8,x=cx+Math.cos(k)*rr,y=yy+Math.sin(k)*rr;ctx.strokeStyle=FIVE[j];ctx.shadowColor=FIVE[j];ctx.shadowBlur=16;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(cx,yy);ctx.lineTo(x,y);ctx.stroke();rune(ctx,x,y,8,k,FIVE[j]);}
-  for(let j=0;j<3;j++)orbit(ctx,cx,yy,rr*(.74+.23*j+.25*release),rr*(.74+.23*j+.25*release)*.8,phase+j*1.1+dir*p,TAU*.68,j===1?'#fff2c1':color,2.5-j*.55,16);
-  luminous(ctx,cx,yy,R*.7,color,.47*release);
- }
- ctx.restore();
-}
-
-function paintArc(ctx,from,to,color,t,kind,W,H,family='boost',signature=0){
- const cast=kind==='artifact'||kind==='skill',begin=cast?80:kind==='wallHit'?450:340,duration=cast?1700:1450;
- const p=(t-begin)/duration;if(p<0||p>1)return;
- const opacity=Math.min(1,p*9,(1-p)*4),sx=W*(from===0?.31:.69),tx=W*(to===0?.31:.69),sy=H*.49,ty=H*.61;
- ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=21;ctx.lineCap='round';
- if(cast){ctx.restore();paintCast(ctx,from,color,p,W,H,family,signature);return;}
- // Strike/pursuit/siege: one curved blade ribbon and an impact only for recorded positive damage.
- const hitX=kind==='wallHit'?W*.805:tx,hitY=kind==='wallHit'?H*.38:ty,dir=from===0?1:-1;
- const cx=(sx+hitX)/2,cy=H*.20;
- const q=Math.min(1,p*1.65),point=u=>({x:(1-u)*(1-u)*sx+2*(1-u)*u*cx+u*u*hitX,y:(1-u)*(1-u)*sy+2*(1-u)*u*cy+u*u*hitY});
- for(let i=0;i<4;i++){
-  ctx.globalAlpha=opacity*(.65-i*.11);ctx.strokeStyle=i===3?'#fff8de':i===1?'#ffdf9a':color;ctx.lineWidth=i===0?15:i===1?7:i===2?3:1.6;ctx.shadowBlur=i===0?25:12;
-  ctx.beginPath();for(let j=0;j<=18;j++){const u=Math.max(0,q-.43)+Math.min(q,.43)*j/18,a=point(u);if(j===0)ctx.moveTo(a.x,a.y+i*dir*3);else ctx.lineTo(a.x,a.y+i*dir*3);}ctx.stroke();
- }
- const a=point(q);ctx.fillStyle='#fff9dd';ctx.globalAlpha=opacity;ctx.beginPath();ctx.arc(a.x,a.y,4,0,TAU);ctx.fill();
- ctx.restore();
- if(p>.52)lightBurst(ctx,hitX,hitY,Math.min(W*.11,H*.21)*(kind==='wallHit'?1.2:1),(kind==='wallHit'?'#ffb957':color),(p-.52)/.48);
-}
-
-// Original FLARE power atlases, supplementary to the recorded event timeline.
-const licensedRects={"cleave":[[[536,434,78,44],[179,425,142,47],[424,0,198,74],[0,0,212,73],[179,122,155,85],[778,0,32,22]],[[614,434,78,36],[415,303,143,42],[212,67,198,55],[212,0,212,67],[622,0,156,77],[778,22,32,21]]],"heal":[[[163,322,163,117],[184,176,170,146],[184,0,184,176],[0,0,184,180],[0,180,163,146],[0,326,158,107]]],"shield":[[[268,307,261,300],[269,0,265,307],[0,304,268,302],[0,0,269,304]]],"thunderstrike":[[[0,0,229,664],[229,0,226,600],[455,0,216,458],[455,458,196,286],[229,600,113,138],[0,664,37,51]]],"runes":[[[0,94,186,92],[192,0,192,93],[0,0,192,94],[192,93,190,92]]],"channel":[[[0,58,82,55],[0,291,83,43],[181,210,57,34],[241,138,48,20]]],"fireball":[[[412,318,69,106],[401,544,71,117],[144,673,78,112],[408,661,60,110]],[[350,674,58,112],[222,674,66,113],[405,424,77,120],[288,674,62,113]]],"freeze":[[[0,129,118,133],[0,262,112,113],[245,133,101,94],[250,50,92,83]]],"quake":[[[676,412,192,72],[0,631,285,178],[0,438,338,193],[0,0,401,219]]],"spark_green":[[[190,104,52,42],[158,171,111,98],[0,171,158,138],[0,0,190,171]]],"dark_mist":[[[757,230,216,169],[757,0,276,230],[726,399,292,299],[364,642,309,311],[378,322,348,320],[384,0,373,322],[0,0,384,322],[0,322,378,302],[0,624,364,280],[673,698,356,264]]]};
-const licensedPath=name=>'./assets/reuse/vfx/'+name+'.png';
+// The classifier below remains the original receipt contract.
 // Elemental motifs are decorative, not elemental damage or status mechanics.
 const elementMotif=element=>({fire:'fireball',water:'freeze',wood:'spark_green',metal:'cleave',earth:'quake',wind:'dark_mist'})[element]||'channel';
 export function licensedBattleFx(step){
@@ -186,54 +99,123 @@ export function licensedBattleFx(step){
  return null;
 }
 
-// Direct CC0 atlases: original artwork and frame layouts, no effect generator.
-export const PREMIUM_ATLASES=Object.freeze({"impact":{"cell":[256,256],"columns":4,"rows":4,"frames":16},"gold-slash":{"cell":[160,176],"columns":6,"rows":1,"frames":6},"blue-slash":{"cell":[160,176],"columns":6,"rows":1,"frames":6},"purple-slash":{"cell":[160,176],"columns":6,"rows":1,"frames":6},"earth-impact":{"cell":[192,192],"columns":5,"rows":1,"frames":5},"holy-burst":{"cell":[192,192],"columns":5,"rows":1,"frames":5},"shield":{"cell":[200,176],"columns":5,"rows":4,"frames":4,"indices":[2,6,10,14]},"critical-storm":{"cell":[128,128],"columns":4,"rows":4,"frames":16}});
-export const PREMIUM_EFFECT_NAMES=Object.freeze(Object.keys(PREMIUM_ATLASES));
-const premiumPath=name=>'./assets/reuse/direct-vfx/'+name+'.png';
+// R2 original presentation: no CI129 atlas or FLARE drawing. Real receipts only.
+// Two Zuujis CC0 strips are supporting dust/ember textures, not whole skills.
+export const PREMIUM_EFFECT_NAMES=Object.freeze(['impact','critical-impact','earth-burst','lotus-recovery','jade-aegis','sword-arc','wind-vortex','fire-phoenix','frost-shatter','wood-thorns','seal-cage','golden-eye','thunder-wings','boost-crown']);
+const secondaryFx=Object.freeze({smoke:'./assets/reuse/premium-vfx/smoke.webp',sparks:'./assets/reuse/premium-vfx/sparks.webp'});
 export function premiumBattleFx(step){
  const e=step?.event,cue=licensedBattleFx(step);if(!e||!cue)return null;
  const hit=['hpDamage','pursuit','strikeLoss'].includes(e.type),wall=e.type==='wallHit';
  const overkill=hit&&Number(e.rawDamage)>Number(e.amount)&&Number(e.amount)>0;
  const cast=['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type);
- // These are presentation motifs, not new damage types or statuses.
- const name=wall?'earth-impact':hit?(e.critical===true?'critical-storm':'impact'):
- ({cleave:'gold-slash',dark_mist:cue.side===0?'blue-slash':'purple-slash',heal:'holy-burst',channel:'holy-burst',shield:'shield'})[cue.name];
- if(!name)return null; // FLARE remains for fire, ice, wood, seals and other unmatched events.
- const scale=wall?1.20:e.critical===true?1.22:overkill?1.45:hit?.88:1.05;
- return {name,side:cue.side,wall,cast,scale};
+ const motif={cleave:'sword-arc',dark_mist:'wind-vortex',fireball:'fire-phoenix',freeze:'frost-shatter',spark_green:'wood-thorns',quake:'earth-burst',heal:'lotus-recovery',channel:'lotus-recovery',shield:'jade-aegis',runes:'seal-cage',thunderstrike:'critical-impact'};
+ let name=wall?'earth-burst':hit?(e.critical===true?'critical-impact':'impact'):motif[cue.name];
+ if(e.type==='artifactCast'){
+  if(String(e.artifactId)==='5061')name='golden-eye';
+  else if(String(e.artifactId)==='5040')name='thunder-wings';
+  else if(step.family==='boost'&&!step.element)name='boost-crown';
+ }
+ if(!name)return null;
+ return {name,side:cue.side,wall,cast,scale:wall?1.2:e.critical===true?1.22:overkill?1.38:hit ? .88 : 1.05};
 }
-function premiumFrameIndex(step,name){
- const p=clamp(step.elapsed/step.duration,0,.9999);
- return Math.floor(p*PREMIUM_ATLASES[name].frames);
+function premiumFrameIndex(step){return Math.floor(clamp(step.elapsed/step.duration,0,.9999)*16);}
+const palettes={
+ impact:['#7c2a0a','#ff983d','#fff3c5'],'critical-impact':['#803c14','#ffb82c','#fff9dc'],
+ 'earth-burst':['#654023','#e5ac5a','#fff0c1'],'lotus-recovery':['#197b68','#5ee2ae','#efffe4'],
+ 'jade-aegis':['#175f83','#5bd9ed','#eaffff'],'sword-arc':['#88520b','#f3c66b','#fff9de'],
+ 'wind-vortex':['#225781','#a5e5f4','#f4ffff'],'fire-phoenix':['#951e13','#ff7532','#fff5b5'],
+ 'frost-shatter':['#155891','#76c7ff','#ecfbff'],'wood-thorns':['#205c39','#9bd96a','#fff0b2'],
+ 'seal-cage':['#482576','#ba86e8','#f9deff'],'golden-eye':['#8a4114','#f5b748','#fff4bf'],
+ 'thunder-wings':['#2d449e','#88bbff','#f9fcff'],'boost-crown':['#88611c','#efce82','#fff8de']
+};
+const ease=(a,b,p)=>{const u=clamp((p-a)/(b-a),0,1);return u*u*(3-2*u);};
+function glow(ctx,x,y,rx,ry,pal,a){
+ if(a<.002)return;ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);ctx.globalAlpha*=a;
+ const g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,pal[2]+'dd');g.addColorStop(.15,pal[1]+'bb');g.addColorStop(.45,pal[0]+'55');g.addColorStop(1,pal[0]+'00');
+ ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+}
+function ribbon(ctx,x,y,rx,ry,rot,phase,width,pal,a){
+ if(a<.002)return;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalAlpha*=a;
+ const start=phase-2.05,end=phase+.55,n=20;
+ const trace=(outer,inner)=>{ctx.beginPath();for(let i=0;i<=n;i++){const u=i/n,t=start+(end-start)*u,w=width*Math.pow(Math.sin(Math.PI*u),.72)*outer;const xx=(rx+w)*Math.cos(t),yy=(ry+w*.64)*Math.sin(t);if(!i)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}for(let i=n;i>=0;i--){const u=i/n,t=start+(end-start)*u,w=width*Math.pow(Math.sin(Math.PI*u),.72)*inner;ctx.lineTo((rx-w)*Math.cos(t),(ry-w*.64)*Math.sin(t));}ctx.closePath();};
+ const g=ctx.createLinearGradient(-rx,-ry,rx,ry);g.addColorStop(0,pal[0]+'11');g.addColorStop(.28,pal[0]+'cc');g.addColorStop(.65,pal[1]);g.addColorStop(1,pal[2]);ctx.fillStyle=g;trace(1,.72);ctx.fill();ctx.fillStyle=pal[2]+'ee';trace(.17,.08);ctx.fill();ctx.restore();
+}
+function wave(ctx,x,y,r,pal,a){
+ if(a<.002)return;ctx.save();ctx.translate(x,y);ctx.scale(1,.28);ctx.globalAlpha*=a;
+ const g=ctx.createRadialGradient(0,0,r*.78,0,0,r);g.addColorStop(0,pal[0]+'00');g.addColorStop(.68,pal[1]+'99');g.addColorStop(.87,pal[2]);g.addColorStop(1,pal[1]+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.restore();
+}
+function streak(ctx,x,y,dx,dy,width,pal,a){
+ if(a<.002)return;const len=Math.hypot(dx,dy);if(len<.001)return;ctx.save();ctx.globalAlpha*=a;
+ const nx=-dy/len*width,ny=dx/len*width,g=ctx.createLinearGradient(x-dx,y-dy,x,y);g.addColorStop(0,pal[0]+'00');g.addColorStop(.55,pal[1]+'bb');g.addColorStop(1,pal[2]);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-dx,y-dy);ctx.lineTo(x-dx*.23+nx,y-dy*.23+ny);ctx.lineTo(x,y);ctx.lineTo(x-dx*.23-nx,y-dy*.23-ny);ctx.closePath();ctx.fill();ctx.restore();
+}
+function particles(ctx,x,y,R,p,pal,seed,count=18,up=false){
+ const alpha=ease(.22,.40,p)*(1-ease(.65,1,p));if(alpha<.002)return;const q=clamp((p-.24)/.76,0,1);
+ for(let i=0;i<count;i++){const a=TAU*i/count+noise(seed+i)*.55,d=R*(.19+q*(.62+noise(seed+i*9)*.45)),xx=x+Math.cos(a)*d,yy=y+Math.sin(a)*d*(up?.95:.65)+R*.25*q*q;streak(ctx,xx,yy,Math.cos(a)*R*(.06+.21*(1-q)),Math.sin(a)*R*(.05+.19*(1-q)),R*(.012+.01*(i%3)),pal,alpha*(.6+.4*(i%4)/3));}
+}
+function texture(ctx,images,key,x,y,size,p,a){
+ const image=images.get(secondaryFx[key]);if(!image||a<.002)return;const cols=key==='smoke'?12:10,cw=image.naturalWidth/cols,ch=image.naturalHeight,i=clamp(Math.floor(p*cols),0,cols-1);
+ ctx.save();ctx.globalAlpha*=a;ctx.drawImage(image,i*cw,0,cw,ch,x-size/2,y-size*ch/cw/2,size,size*ch/cw);ctx.restore();
+}
+function bolt(ctx,x,y,R,pal,a,seed,dir){
+ if(a<.002)return;ctx.save();ctx.globalAlpha*=a;ctx.lineJoin='round';ctx.lineCap='round';const pts=[[x-dir*R*.68,y-R*.83]];
+ for(let i=1;i<8;i++)pts.push([x-dir*R*.68+dir*R*.68*i/7+noise(seed+i)*R*.23,y-R*.83+R*.83*i/7]);pts.push([x,y]);
+ const draw=(points,c,w)=>{ctx.beginPath();points.forEach(([xx,yy],i)=>i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy));ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();};
+ draw(pts,pal[0]+'a0',R*.105);draw(pts,pal[1],R*.046);draw(pts,pal[2],R*.017);
+ for(let i=2;i<7;i+=2){const [xx,yy]=pts[i],s=i%4===0?1:-1,br=[[xx,yy],[xx+s*R*.18,yy-R*.08],[xx+s*R*(.32+noise(seed+i)*.13),yy+R*.08]];draw(br,pal[1]+'c8',R*.025);draw(br,pal[2]+'dd',R*.009);}ctx.restore();
+}
+function shard(ctx,x,y,R,angle,pal,a,leaf=false){
+ if(a<.002||R<.01)return;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.globalAlpha*=a;
+ const g=ctx.createLinearGradient(-R*.25,0,R*.25,-R*.6);g.addColorStop(0,pal[0]);g.addColorStop(.55,pal[1]);g.addColorStop(1,pal[2]);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,0);
+ if(leaf){ctx.bezierCurveTo(-R*.36,-R*.27,-R*.28,-R*.71,0,-R);ctx.bezierCurveTo(R*.29,-R*.69,R*.36,-R*.24,0,0);}
+ else {ctx.lineTo(-R*.28,-R*.38);ctx.lineTo(0,-R);ctx.lineTo(R*.23,-R*.38);ctx.lineTo(R*.13,0);}ctx.closePath();ctx.fill();
+ if(!leaf){ctx.fillStyle=pal[2]+'bc';ctx.beginPath();ctx.moveTo(0,-R);ctx.lineTo(R*.05,-R*.14);ctx.lineTo(-R*.18,0);ctx.lineTo(-R*.06,-R*.42);ctx.closePath();ctx.fill();}ctx.restore();
 }
 function paintPremiumFx(ctx,step,images,W,H){
  const cue=premiumBattleFx(step);if(!cue)return null;
- const image=images.get(premiumPath(cue.name));if(!image)return null;
- const a=PREMIUM_ATLASES[cue.name],[cw,ch]=a.cell;
- if(image.naturalWidth!==cw*a.columns||image.naturalHeight!==ch*a.rows)return null;
- const p=clamp(step.elapsed/step.duration,0,.9999),frame=premiumFrameIndex(step,cue.name),index=a.indices?.[frame]??frame;
- const sx=(index%a.columns)*cw,sy=Math.floor(index/a.columns)*ch;
- const size=Math.min(W*.31,H*.62)*cue.scale,k=size/Math.max(cw,ch),dw=cw*k,dh=ch*k;
- const x=W*(cue.wall?.805:cue.cast?(cue.side===0?.27:.73):(cue.side===0?.34:.66));
- const y=H*(cue.wall?.42:cue.cast?.51:.59);
- // Original frame alpha is retained. Fade only the end of short authored sheets
- // which finish at full intensity; never interpolate/stack unrelated textures.
- const alpha=Math.min(1,(1-p)*(cue.name==='impact'||cue.name==='critical-storm'?9:4));
- ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation='source-over';ctx.translate(x,y);
- if(cue.side===1&&cue.name.endsWith('-slash'))ctx.scale(-1,1);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(image,sx,sy,cw,ch,-dw/2,-dh/2,dw,dh);ctx.restore();return cue.name;
-}
-
-function paintLicensedFx(ctx,step,images,W,H){
- const cue=licensedBattleFx(step);if(!cue)return;
- const image=images.get(licensedPath(cue.name));if(!image)return;
- const variants=licensedRects[cue.name],frames=variants[variants.length>1&&cue.side===0?1:0];
- const p=clamp(step.elapsed/step.duration,0,.9999),r=frames[Math.floor(p*frames.length)];
- const [sx,sy,sw,sh]=r,maxHeight=cue.name==='thunderstrike'?H*.68:H*.44,maxWidth=W*.25;
- const k=Math.min(maxWidth/Math.max(...frames.map(f=>f[2])),maxHeight/Math.max(...frames.map(f=>f[3]))),dw=sw*k,dh=sh*k;
- const x=W*(cue.side===0?.34:.66),y=H*.68;
- ctx.save();ctx.globalAlpha=Math.min(1,(1-p)*6);ctx.drawImage(image,sx,sy,sw,sh,x-dw/2,cue.name==='thunderstrike'?y-dh:y-dh*.6,dw,dh);ctx.restore();return cue.name;
+ const p=clamp(step.elapsed/step.duration,0,.9999),seed=Number(step.signature)||37,dir=cue.side===0?1:-1;
+ const x=W*(cue.wall?.805:cue.side===0?.31:.69),y=H*(cue.wall?.42:cue.cast?.49:.62),R=Math.min(W*.17,H*.34)*cue.scale,pal=palettes[cue.name];
+ const charge=ease(0,.25,p)*(1-ease(.35,.55,p)),peak=ease(.18,.38,p)*(1-ease(.56,.87,p)),decay=ease(.28,.5,p)*(1-ease(.68,1,p));
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ if(cue.cast){glow(ctx,x,y,R*.42,R*.50,pal,charge*.5);wave(ctx,x,y+R*.55,R*(.42+.52*p),pal,charge*.65);}
+ if(['impact','critical-impact','earth-burst'].includes(cue.name)){
+  const wall=cue.name==='earth-burst',crit=cue.name==='critical-impact',n=crit?10:wall?7:5;
+  texture(ctx,images,'smoke',x,y+R*.25,R*1.65,p,decay*(wall?.77:.38));wave(ctx,x,y+R*.28,R*(.45+1.05*p),pal,decay*.8);glow(ctx,x,y,R*(.45+.55*p),R*(.4+.45*p),pal,peak*.90);
+  for(let i=0;i<n;i++){const a=TAU*i/n+noise(seed+i)*.4;streak(ctx,x+Math.cos(a)*R*(.42+.43*p),y+Math.sin(a)*R*(.28+.42*p),Math.cos(a)*R*.65,Math.sin(a)*R*.52,R*(crit?.07:.045),pal,peak*.9);}
+  if(wall)for(let i=0;i<7;i++)shard(ctx,x+(i-3)*R*.19,y+R*.32,R*(.28+.24*ease(.17,.4,p))*(1-ease(.66,.97,p)),(i-3)*.16,pal,peak*.84);
+  texture(ctx,images,'sparks',x,y,R*1.65,p,decay*.84);particles(ctx,x,y,R*1.1,p,pal,seed,crit?26:18);
+ }else if(cue.name==='sword-arc'||cue.name==='wind-vortex'){
+  const wind=cue.name==='wind-vortex',sweep=ease(.10,.67,p);
+  for(let j=0;j<(wind?4:3);j++)ribbon(ctx,x+dir*R*(sweep-.5)*.25,y+R*(j-1)*.13,R*(.63+j*.12),R*(wind?.25:.56),dir*(wind?-.3:-.73),dir*(sweep*2.5-1.3)+j*.43,R*(.055+.026*(2-j)),pal,(peak+charge*.35)*(1-j*.15));
+  glow(ctx,x+dir*R*.25,y,R*.78,R*.38,pal,peak*.5);particles(ctx,x,y,R,p,pal,seed,16);
+ }else if(cue.name==='fire-phoenix'){
+  const spread=ease(.13,.63,p);
+  for(let j=0;j<6;j++)shard(ctx,x+dir*R*.14,y+R*.25,R*(.73+.45*spread)*(1-.055*j),dir*((j-2.5)*.27+.65),pal,peak*.83,true);
+  for(let j=0;j<4;j++)ribbon(ctx,x,y,R*(.58+j*.11),R*.38,dir*-.5,spread*2.2+j*.5,R*.07,pal,peak*(.9-j*.13));
+  glow(ctx,x,y,R*.72,R*.55,pal,peak*.78);texture(ctx,images,'sparks',x,y,R*1.5,p,decay*.68);particles(ctx,x,y,R,p,pal,seed,22);
+ }else if(cue.name==='frost-shatter'||cue.name==='wood-thorns'){
+  const ice=cue.name==='frost-shatter';wave(ctx,x,y+R*.42,R*(.6+.45*p),pal,decay*.66);
+  for(let j=0;j<7;j++){const a=(j-3)*.15,len=R*(.52+.19*(j%3))*ease(.12,.4,p),xx=x+(j-3)*R*.19,yy=y+R*.35+(j%2)*R*.08;shard(ctx,xx,yy,len,a,pal,peak*.96,!ice);if(!ice)shard(ctx,xx,yy-R*.25,len*.55,a+dir*.8,pal,peak*.72,true);}
+  glow(ctx,x,y,R*.9,R*.55,pal,peak*.36);particles(ctx,x,y,R,p,pal,seed,20,true);
+ }else if(cue.name==='lotus-recovery'){
+  const bloom=ease(.12,.57,p);
+  for(let j=0;j<9;j++)shard(ctx,x+(j-4)*R*.045,y+R*.30,R*(.44+.34*bloom),(j-4)*.21,pal,peak*.72,true);
+  for(let j=0;j<3;j++)ribbon(ctx,x,y+R*.23-j*R*.23,R*(.47+j*.14),R*.17,-.06,TAU*p+j*1.9,R*.045,pal,decay*.72);
+  glow(ctx,x,y,R*.52,R*.7,pal,peak*.46);particles(ctx,x,y-R*.14,R*.72,p,pal,seed,16,true);
+ }else if(['jade-aegis','seal-cage','boost-crown'].includes(cue.name)){
+  const rr=R*(.52+.30*ease(.07,.36,p)),seal=cue.name==='seal-cage',crown=cue.name==='boost-crown';
+  ctx.save();ctx.globalAlpha=peak*.47;const g=ctx.createLinearGradient(x-rr,y-rr,x+rr,y+rr);g.addColorStop(0,pal[2]+'65');g.addColorStop(.28,pal[1]+'3b');g.addColorStop(.58,pal[0]+'10');g.addColorStop(1,pal[1]+'99');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,rr,rr*(crown?.53:.92),0,0,TAU);ctx.fill();ctx.restore();
+  for(let j=0;j<3;j++)ribbon(ctx,x,y,rr*(1+j*.1),rr*(seal?.77:.88),j*.76,p*3+j*2.1,R*.043,pal,peak*(.84-j*.13));
+  if(seal||crown)for(let j=0;j<6;j++){const a=TAU*j/6+p*.7;shard(ctx,x+Math.cos(a)*rr,y+Math.sin(a)*rr*.68,R*.24,a,pal,peak*.85);}
+  wave(ctx,x,y+R*.48,R*(.5+.45*p),pal,decay*.75);glow(ctx,x,y,R*.45,R*.52,pal,peak*.3);
+ }else if(cue.name==='golden-eye'){
+  const w=R*.78,h=R*.30*ease(.13,.39,p);if(h>.01){ctx.save();ctx.globalAlpha=peak;ctx.beginPath();ctx.moveTo(x-w,y);ctx.bezierCurveTo(x-w*.45,y-h*1.6,x+w*.45,y-h*1.6,x+w,y);ctx.bezierCurveTo(x+w*.45,y+h*1.6,x-w*.45,y+h*1.6,x-w,y);ctx.closePath();const g=ctx.createLinearGradient(x,y-h,x,y+h);g.addColorStop(0,pal[2]);g.addColorStop(.3,pal[1]);g.addColorStop(.55,pal[0]);g.addColorStop(1,pal[1]);ctx.fillStyle=g;ctx.fill();ctx.restore();}
+  glow(ctx,x,y,R*.37,R*.40,pal,peak*.94);for(let j=0;j<5;j++)for(const s of [-1,1])streak(ctx,x+s*R*(.28+j*.12),y-R*(.28+j*.09),s*R*.42,-R*.32,R*.035,pal,peak*.8);particles(ctx,x,y,R,p,pal,seed,18);
+ }else if(cue.name==='thunder-wings'){
+  const spread=ease(.10,.47,p);
+  for(const s of [-1,1]){for(let j=0;j<6;j++){const len=R*(.50+.07*j)*spread;streak(ctx,x+s*R*(.28+j*.10)*spread,y-R*(.62-j*.105)*spread,s*len,-len*.55,R*.055,pal,peak*.87);}bolt(ctx,x+s*R*.58,y+R*.17,R*.82,pal,peak*.85,seed+s*13+Math.floor(p*6),s);}
+  glow(ctx,x,y,R*.56,R*.64,pal,peak*.7);particles(ctx,x,y,R,p,pal,seed,20);
+ }
+ ctx.restore();return cue.name;
 }
 
 function paint(canvas,ctx,fullModel,images,scene,elapsed){
@@ -309,16 +291,13 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();
  }
- // A single direct atlas per receipt. FLARE is the narrow fallback.
- const selected=frame&&!casualtyOnly?premiumBattleFx(frame):null;
+ // Native receipt-driven layered art; no fallback to rejected atlas.
  const premium=frame&&!casualtyOnly?paintPremiumFx(ctx,frame,images,W,H):null;
- const fallback=frame&&!casualtyOnly&&!premium?paintLicensedFx(ctx,frame,images,W,H):null;
  if(canvas.dataset.premiumFx!==(premium||''))canvas.dataset.premiumFx=premium||'';
- const premiumFrame=premium?String(premiumFrameIndex(frame,premium)):'';
+ const premiumFrame=premium?String(premiumFrameIndex(frame)):'';
  if(canvas.dataset.premiumFrame!==premiumFrame)canvas.dataset.premiumFrame=premiumFrame;
- if(canvas.dataset.licensedFx!==(fallback||''))canvas.dataset.licensedFx=fallback||'';
- if(field&&field.dataset.artistVfx!==(premium||fallback?'1':'0'))field.dataset.artistVfx=premium||fallback?'1':'0';
- if(selected&&(!premium)&&images.has(premiumPath(selected.name))&&canvas.dataset.premiumMissing!==selected.name)canvas.dataset.premiumMissing=selected.name;
+ if(canvas.dataset.licensedFx!=='')canvas.dataset.licensedFx='';
+ if(field&&field.dataset.artistVfx!==(premium?'1':'0'))field.dataset.artistVfx=premium?'1':'0';
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;
 }
@@ -328,9 +307,8 @@ export function battleCanvasMarkup(model,assetUrl){
   const canvas=document.getElementById(id);if(!canvas)return;
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';return;}
   const frames=model.sides.flat().flatMap(s=>[s.idle,s.run,s.attack,s.hit]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
-  const licensed=model.effects?[...new Set((model.timeline||[]).map(licensedBattleFx).filter(Boolean).map(c=>licensedPath(c.name)))]:[];
-  const premium=model.effects?[...new Set((model.timeline||[]).map(premiumBattleFx).filter(Boolean).map(c=>premiumPath(c.name)))]:[];
-  Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...[...licensed,...premium].map(async path=>{try{return [path,await loadArt(assetUrl(path))];}catch{return [path,null];}})]).then(entries=>{
+  const secondary=model.effects?Object.values(secondaryFx):[];
+  Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...secondary.map(async path=>{try{return [path,await loadArt(assetUrl(path))];}catch{return [path,null];}})]).then(entries=>{
    if(!canvas.isConnected)return;
    const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=performance.now(),playhead=0;
    const field=canvas.closest('.p5-premium-field'),arena=canvas.closest('.fidelity-arena');

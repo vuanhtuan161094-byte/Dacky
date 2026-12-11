@@ -13,9 +13,7 @@ execFileSync('python3', [path.join(root,'scripts/install-art13.py'),path.join(ro
 // HTTP proxy to this child process instead of letting fetch connect directly.
 execFileSync(process.execPath,['--use-env-proxy',path.join(root,'scripts/import-r3-field.mjs')],{cwd:root,stdio:'inherit'});
 if(process.env.DACKY_SOURCE_V3_INTERNAL==='1')execFileSync('python3',[path.join(root,'scripts/import-v4-visual.py')],{cwd:root,stdio:'inherit'});
-// Validate vendored PNGs and resize a single 4K source sheet locally.
-// No network, WebGL, WASM, editor or animation baking dependency.
-execFileSync('python3',[path.join(root,'scripts/prepare-direct-vfx.py')],{cwd:root,stdio:'inherit'});
+// R2: rejected CI129 atlases are not prepared or embedded.
 const dist = process.env.DACKY_BUILD_OUT
   ? path.resolve(root, process.env.DACKY_BUILD_OUT)
   : path.join(root, 'dist');
@@ -105,16 +103,13 @@ for(const row of finalRegistry.assets)for(const variant of ['full','avatar'])if(
 console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved registry intact.');
 const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/manifest.json'),'utf8'));
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
- // Four original licensed atlases; offline HTML needs no network access for them.
-for(const name of ["cleave","heal","shield","thunderstrike","runes","channel","fireball","freeze","quake","spark_green","dark_mist"]){const asset='reuse/vfx/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
-const directFx=JSON.parse(await readFile(path.join(root,'assets/reuse/direct-vfx/manifest.json'),'utf8'));
-for(const row of directFx.effects){
- const asset='reuse/direct-vfx/'+row.id+'.png',bytes=await readFile(path.join(root,'assets',asset));
- if(bytes.readUInt32BE(16)!==row.cell[0]*row.columns||bytes.readUInt32BE(20)!==row.cell[1]*row.rows)throw Error('Invalid direct VFX '+row.id);
- if(!row.master&&createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==row.sha)throw Error('Direct VFX source changed '+row.id);
+ // R2: the original CC0 dust and spark strips are secondary only.
+for(const [name,sha] of Object.entries({"smoke":"a585653edabf5c1c88f3863c52408c601b6e301e","sparks":"84667a1f441e86a194390e5464e876e38491b51e"})){
+ const asset='reuse/premium-vfx/'+name+'.webp',bytes=await readFile(path.join(root,'assets',asset));
+ if(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==sha)throw Error('R2 texture changed '+name);
  sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));
 }
-const vfxCredits=(await readFile(path.join(root,'assets/reuse/vfx/NOTICE.md'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/vfx/CREDITS.txt'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/direct-vfx/NOTICE.txt'),'utf8'));
+const vfxCredits=await readFile(path.join(root,'assets/reuse/premium-vfx/NOTICE.txt'),'utf8');
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-license">'+vfxCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
 try { const m=JSON.parse(await readFile(path.join(root,'assets/map02/manifest.json'),'utf8')); for(const asset of m.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path))); } catch(err) {if(err.code!=='ENOENT')throw err;}

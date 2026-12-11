@@ -1,0 +1,7 @@
+PREMIUM VFX R2. Secondary textures only.
+Zuujis, CC0 1.0 Universal; original source https://github.com/zuujis-cc0/free-game-assets-effects
+painted/smoke.webp a585653edabf5c1c88f3863c52408c601b6e301e
+painted/sparks.webp 84667a1f441e86a194390e5464e876e38491b51e
+License https://creativecommons.org/publicdomain/zero/1.0/
+Credits https://github.com/zuujis-cc0/free-game-assets-effects/blob/main/CREDITS.md
+Original bytes unchanged. Main effect silhouettes and choreography are Dacky presentation code.

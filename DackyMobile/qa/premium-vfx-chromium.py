@@ -1,0 +1,61 @@
+"""Actual offline Chromium screenshots/GIFs; isolated gallery is not earned combat."""
+import io,json,time,os,hashlib,traceback
+from pathlib import Path
+from PIL import Image
+from playwright.sync_api import sync_playwright
+OUT=Path('qa/premium-vfx-evidence');OUT.mkdir(parents=True,exist_ok=True)
+URL=Path('dist/offline.html').resolve().as_uri()
+result={'head':os.environ.get('GITHUB_SHA'),'status':'INCOMPLETE','mode':'offline HTML Chromium actual pixels','galleryMode':'ISOLATED_PRESENTATION_ONLY_QA','clips':[],'errors':[]}
+def context(browser,save):
+ c=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
+ p=c.new_page();p.on('pageerror',lambda e:result['errors'].append(str(e)))
+ p.add_init_script("(()=>{if(localStorage.getItem('dacky-mobile-save-v1'))return;const s="+json.dumps(save,ensure_ascii=False)+",delta=Date.now()-s.lastTickAt;function shift(v){if(Array.isArray(v))return v.map(shift);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=shift(v[k]);return v;}return typeof v==='number'&&v>1e12&&v<3e12?v+delta:v;}shift(s);localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s));})()")
+ p.goto(URL,wait_until='domcontentloaded',timeout=90000)
+ p.locator('#primary-nav [data-view="reports"]').wait_for(state='attached',timeout=60000)
+ p.locator('#primary-nav [data-view="reports"]').click(timeout=10000)
+ p.locator('[data-action="battleReplay"]:visible').first.click(timeout=10000)
+ p.locator('.replay-theater').wait_for(timeout=10000)
+ return c,p
+def capture(p,name,output=None):
+ output=output or name
+ p.wait_for_function("n=>document.querySelector('.r10-battle-canvas')?.dataset.premiumFx===n",arg=name,timeout=12000)
+ frames=[];times=[];indices=[]
+ for _ in range(24):
+  state=p.evaluate("()=>{const c=document.querySelector('.r10-battle-canvas');return [c?.dataset.premiumFx,Number(c?.dataset.premiumFrame)]}")
+  if state[0]!=name:break
+  start=time.perf_counter()
+  im=Image.open(io.BytesIO(p.screenshot(timeout=20000,animations='allow'))).convert('RGB')
+  frames.append(im);times.append(start);indices.append(state[1])
+  p.wait_for_timeout(25)
+ if len(frames)<3 or len(set(indices))<3:raise RuntimeError('Too few distinct native timeline frames '+name+str(indices))
+ peak=min(range(len(indices)),key=lambda i:abs(indices[i]-6));frames[peak].save(OUT/(output+'.png'))
+ durations=[max(30,min(500,round((b-a)*1000))) for a,b in zip(times,times[1:])]
+ frames[0].save(OUT/(output+'.gif'),save_all=True,append_images=frames[1:],duration=durations+[durations[-1]],loop=0,optimize=True)
+ return {'name':name,'frames':len(frames),'timelineFrames':indices,'sha256':hashlib.sha256((OUT/(output+'.gif')).read_bytes()).hexdigest()}
+try:
+ gallery=json.loads(Path('qa/perf-evidence/artist-vfx-gallery.json').read_text())
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+  c,p=context(browser,gallery['save'])
+  for i,name in enumerate(gallery['names']):
+   try:result['clips'].append(capture(p,name))
+   except Exception as e:result['errors'].append(name+': '+str(e))
+   if i<len(gallery['names'])-1:
+    try:p.locator('[data-replay-next]:visible').first.click(timeout=10000)
+    except Exception as e:result['errors'].append('Next round: '+str(e));break
+  c.close()
+  real=json.loads(Path('qa/perf-evidence/overkill-battle.json').read_text())
+  c,p=context(browser,real['save'])
+  p.locator('.p5-combat-number[data-overkill="1"]').first.wait_for(state='attached',timeout=10000)
+  rows=p.locator('.p5-combat-number[data-overkill="1"] strong').all_text_contents()
+  expected=round(real['hit']['rawDamage']);values=[int(''.join(ch for ch in v if ch.isdigit()) or '0') for v in rows]
+  if expected not in values:raise RuntimeError('Real Overkill display mismatch')
+  result['overkill']={'expected':expected,'actual':real['hit']['amount'],'shown':rows,'receiptMode':'REAL_ENGINE_QA'}
+  result['overkillClip']=capture(p,'impact','overkill-real')
+  c.close();browser.close()
+ result['status']='PASS' if not result['errors'] and len(result['clips'])==len(gallery['names']) else 'FAIL'
+except Exception as e:
+ result['errors'].append(str(e));result['trace']=traceback.format_exc();result['status']='FAIL'
+finally:
+ (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print('PREMIUM_VFX_R2 '+json.dumps(result,ensure_ascii=False))
+if result['status']!='PASS':raise SystemExit(1)
