@@ -104,7 +104,8 @@ const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/m
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
  // Four original licensed atlases; offline HTML needs no network access for them.
 for(const name of ["cleave","heal","shield","thunderstrike","runes","channel","fireball","freeze","quake","spark_green","dark_mist"]){const asset='reuse/vfx/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
-const vfxCredits=(await readFile(path.join(root,'assets/reuse/vfx/NOTICE.md'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/vfx/CREDITS.txt'),'utf8'));
+for(const name of ['slash_02','spark_07','circle_03','magic_04','smoke_03','light_03','trace_06','twirl_02']){const asset='reuse/kenney-particles/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
+const vfxCredits=(await readFile(path.join(root,'assets/reuse/vfx/NOTICE.md'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/vfx/CREDITS.txt'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/kenney-particles/LICENSE.txt'),'utf8'));
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-license">'+vfxCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
 try { const m=JSON.parse(await readFile(path.join(root,'assets/map02/manifest.json'),'utf8')); for(const asset of m.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path))); } catch(err) {if(err.code!=='ENOENT')throw err;}

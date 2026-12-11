@@ -186,6 +186,76 @@ export function licensedBattleFx(step){
  return null;
 }
 
+// Kenney Particle Pack 1.1 (CC0), original textures. Deterministic, receipt-driven
+// four-phase composition. No extra engine events, random draws or physics.
+const particlePath=name=>'./assets/reuse/kenney-particles/'+name+'.png';
+export const PARTICLE_TEXTURES=Object.freeze(['slash_02','spark_07','circle_03','magic_04','smoke_03','light_03','trace_06','twirl_02']);
+export function particleBattleFx(step){
+ const e=step?.event,cue=licensedBattleFx(step);
+ if(!e||!cue)return null;
+ const strike=['hpDamage','pursuit','wallHit','strikeLoss'].includes(e.type);
+ const wall=e.type==='wallHit';
+ const overkill=strike&&Number(e.rawDamage)>Number(e.amount)&&Number(e.amount)>0;
+ const family=strike?(wall?'siege':'impact'):cue.name==='shield'?'guard':cue.name==='heal'?'recovery':cue.name==='runes'?'seal':cue.name==='channel'?'charge':'cast';
+ return {family,side:cue.side,from:strike?(e.type==='strikeLoss'?1-cue.side:e.side):cue.side,
+  power:e.critical===true?1.35:overkill?1.25:1};
+}
+// A tiny bounded tint cache, keyed by original decoded image and palette.
+// Texture compositing uses cached source images, not per-frame filters.
+const particleTintCache=new WeakMap();
+function particleTint(image,color){
+ if(!image||!color)return image;
+ let palette=particleTintCache.get(image);
+ if(!palette){palette=new Map();particleTintCache.set(image,palette);}
+ if(!palette.has(color)){
+  if(palette.size>=12)return image;
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const x=c.getContext('2d');if(!x)return image;
+  x.drawImage(image,0,0,128,128);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,128,128);
+  palette.set(color,c);
+ }
+ return palette.get(color);
+}
+const phaseEnvelope=(p,begin,end)=>p>begin&&p<end?Math.sin(Math.PI*(p-begin)/(end-begin)):0;
+function paintParticleFx(ctx,step,images,W,H,colors){
+ const fx=particleBattleFx(step);if(!fx)return null;
+ const p=clamp(step.elapsed/step.duration,0,.9999),strike=fx.family==='impact'||fx.family==='siege';
+ const hue=fx.family==='siege'?'#ffb967':fx.family==='guard'?'#91dbff':fx.family==='recovery'?'#87ffbe':fx.family==='seal'?'#caabff':step.tint||colors[fx.from]||'#ffd99a';
+ const radius=Math.min(W*.087,H*.19)*fx.power;
+ const sx=W*(fx.from===0?.31:.69),sy=H*.52;
+ const tx=fx.family==='siege'?W*.805:W*(fx.side===0?.34:.66),ty=fx.family==='siege'?H*.39:H*.60;
+ let draws=0;
+ function sprite(name,x,y,size,alpha,angle=0,aspect=1,tint=hue,blend='lighter'){
+  if(alpha<=.015||size<=0)return;
+  const image=images.get(particlePath(name));if(!image)return;
+  const texture=particleTint(image,tint);
+  ctx.save();ctx.globalCompositeOperation=blend;ctx.globalAlpha=Math.min(.88,alpha);ctx.translate(x,y);ctx.rotate(angle);
+  ctx.drawImage(texture,-size/2,-size*aspect/2,size,size*aspect);ctx.restore();draws++;
+ }
+ if(strike){
+  // Wind-up, travel, peak impact, then dust/embers. No impact for a blocked/zero hit.
+  const charge=phaseEnvelope(p,0,.30),travel=phaseEnvelope(p,.12,.62),impact=phaseEnvelope(p,.43,.84),decay=phaseEnvelope(p,.61,1);
+  const u=clamp((p-.12)/.44,0,1),dir=tx>=sx?1:-1;
+  const x=sx+(tx-sx)*u,y=sy+(ty-sy)*u-Math.sin(u*Math.PI)*H*.13;
+  sprite('light_03',sx,sy,radius*(.7+charge*.55),charge*.65);
+  sprite('trace_06',x,y,radius*1.7,travel*.8,dir===1?0:Math.PI,.60);
+  sprite('slash_02',x,y,radius*1.45,travel*.74,dir*(u-.5)*.9,1);
+  sprite('circle_03',tx,ty,radius*(.85+clamp((p-.43)/.41,0,1)*1.7),impact*.76,0,.55);
+  sprite('light_03',tx,ty,radius*1.25,impact*.78,0,1,'#fff1c9');
+  for(let i=0;i<3;i++){const a=i*2.094+(.3+(step.index||0)%7*.17),q=clamp((p-.43)/.5,0,1);sprite('spark_07',tx+Math.cos(a)*radius*q,ty+Math.sin(a)*radius*q*.6,radius*.42,impact*.78,a,1,'#ffdca0');}
+  sprite('smoke_03',tx,ty-H*.025*decay,radius*(1+decay*.7),decay*.35,0,.7,'#bca48d','source-over');
+ }else{
+  // Cast and guard/recovery bloom only on the recorded caster/recipient.
+  const charge=phaseEnvelope(p,0,.44),bloom=phaseEnvelope(p,.22,.84),decay=phaseEnvelope(p,.62,1);
+  sprite('circle_03',tx,ty+radius*.36,radius*(1.05+.60*p),charge*.62+bloom*.35,p*1.3,.42);
+  sprite('magic_04',tx,ty-radius*.26,radius*(.75+.55*bloom),bloom*.68,p*1.5);
+  sprite('twirl_02',tx,ty-radius*.18,radius*1.5,bloom*.58,-p*3,.85);
+  sprite('light_03',tx,ty-radius*.2,radius*1.12,charge*.38+bloom*.55);
+  for(let i=0;i<3;i++){const a=i*2.094+p*2;const q=.7+.5*p;sprite('spark_07',tx+Math.cos(a)*radius*q,ty+Math.sin(a)*radius*q*.55-radius*.3,radius*.29,decay*.55,a);}
+ }
+ return draws?fx.family:null;
+}
+
 function paintLicensedFx(ctx,step,images,W,H){
  const cue=licensedBattleFx(step);if(!cue)return;
  const image=images.get(licensedPath(cue.name));if(!image)return;
@@ -280,6 +350,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  }}
  const drawnFx=frame&&!casualtyOnly?paintLicensedFx(ctx,frame,images,W,H):null;
  if(canvas.dataset.licensedFx!==(drawnFx||''))canvas.dataset.licensedFx=drawnFx||'';
+ const particles=frame&&!casualtyOnly?paintParticleFx(ctx,frame,images,W,H,colors):null;
+ if(canvas.dataset.particleFx!==(particles||''))canvas.dataset.particleFx=particles||'';
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;
 }
@@ -290,7 +362,8 @@ export function battleCanvasMarkup(model,assetUrl){
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';return;}
   const frames=model.sides.flat().flatMap(s=>[s.idle,s.run,s.attack,s.hit]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
   const licensed=model.effects?[...new Set((model.timeline||[]).map(licensedBattleFx).filter(Boolean).map(c=>licensedPath(c.name)))]:[];
-  Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...licensed.map(async path=>{try{return [path,await loadArt(assetUrl(path))];}catch{return [path,null];}})]).then(entries=>{
+  const particles=model.effects&&(model.timeline||[]).some(particleBattleFx)?PARTICLE_TEXTURES.map(particlePath):[];
+  Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...[...licensed,...particles].map(async path=>{try{return [path,await loadArt(assetUrl(path))];}catch{return [path,null];}})]).then(entries=>{
    if(!canvas.isConnected)return;
    const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=performance.now(),playhead=0;
    const field=canvas.closest('.p5-premium-field'),arena=canvas.closest('.fidelity-arena');

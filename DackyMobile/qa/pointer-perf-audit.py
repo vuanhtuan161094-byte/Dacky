@@ -766,7 +766,7 @@ try:
    bc,bp=fixture_context(browser,audio_fixture)
    live=bp.locator('.manual-battle-panel')
    live.wait_for(timeout=30000);sample(bp,'combat/live',2500);snap(bp,'combat-live')
-   bp.evaluate("""()=>{window.__licensedFxSeen=[];new MutationObserver(rs=>{for(const r of rs){const v=r.target.dataset?.licensedFx;if(v&&!window.__licensedFxSeen.includes(v))window.__licensedFxSeen.push(v)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-licensed-fx']})}""")
+   bp.evaluate("""()=>{window.__licensedFxSeen=[];window.__particleFxSeen=[];new MutationObserver(rs=>{for(const r of rs){const v=r.target.dataset?.licensedFx,p=r.target.dataset?.particleFx;if(v&&!window.__licensedFxSeen.includes(v))window.__licensedFxSeen.push(v);if(p&&!window.__particleFxSeen.includes(p))window.__particleFxSeen.push(p)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-licensed-fx','data-particle-fx']})}""")
    for value in ['balanced','attack','defense']:
     loc=visible(bp,'[data-battle-choice="stance"][data-value="'+value+'"]')
     if loc:click(bp,loc,'combat/stance/'+value)
@@ -782,10 +782,13 @@ try:
      try:bp.wait_for_function("window.__licensedFxSeen.length>0",timeout=12000)
      except Exception:issue('combat/VFX','No actual atlas frame drawn in issued combat')
      result['combatVisualLive']['atlas']=bp.evaluate('window.__licensedFxSeen')
+    try:bp.wait_for_function("window.__particleFxSeen.length>0",timeout=12000)
+    except Exception:issue('combat/CC0-particles','No actual particle texture draw in live combat')
+    result['combatVisualLive']['particles']=bp.evaluate('window.__particleFxSeen')
     snap(bp,'combat-licensed-vfx')
    loc=visible(bp,'.battle-auto[data-action="battleAuto"]')
    if loc:
-    bp.evaluate("window.__licensedFxSeen=[]")
+    bp.evaluate("window.__licensedFxSeen=[];window.__particleFxSeen=[]")
     click(bp,loc,'combat/auto');bp.wait_for_timeout(500);sample(bp,'combat/replay',1800)
     numbers=bp.locator('.p5-combat-number strong').all_text_contents()
     if any(',' in n for n in numbers):issue('combat/replay-integers','Decimal number in replay')
@@ -794,9 +797,33 @@ try:
      try:bp.wait_for_function("window.__licensedFxSeen.length>0",timeout=12000)
      except Exception:issue('combat/replay-VFX','No actual atlas frame drawn in replay')
      result['combatVisualReplay']['atlas']=bp.evaluate('window.__licensedFxSeen')
+    try:bp.wait_for_function("window.__particleFxSeen.length>0",timeout=12000)
+    except Exception:issue('combat/replay-CC0-particles','No actual particle texture draw in replay')
+    result['combatVisualReplay']['particles']=bp.evaluate('window.__particleFxSeen')
     snap(bp,'combat-replay-licensed-vfx')
    if visible(bp,'[data-replay-close]'):click(bp,visible(bp,'[data-replay-close]'),'combat/close-replay')
    result['combatImageErrors']=bp.evaluate("window.__audit.images");bc.close()
+  # Real engine overkill receipt rendered through the existing report and replay consumer.
+  overkill_path=Path('qa/perf-evidence/overkill-battle.json')
+  if overkill_path.exists():
+   fixture=json.loads(overkill_path.read_text());oc,op=fixture_context(browser,fixture['save'])
+   if nav(op,'reports') and click(op,visible(op,'[data-action="battleReplay"]'),'overkill/replay'):
+    op.locator('.replay-theater').wait_for(timeout=10000)
+    op.locator('.p5-combat-number[data-overkill="1"]').first.wait_for(state='attached',timeout=10000)
+    rows=op.locator('.p5-combat-number[data-overkill="1"] strong').all_text_contents()
+    expected=round(fixture['hit']['rawDamage'])
+    values=[int(re.sub(r'[^0-9]','',v) or '0') for v in rows]
+    result['overkillVisual']={'raw':fixture['hit']['rawDamage'],'actual':fixture['hit']['amount'],'shown':rows}
+    if expected not in values:issue('combat/overkill-visual','Displayed DMG does not match real engine pre-cap receipt')
+    if any(',' in v for v in rows):issue('combat/overkill-visual','Fractional DMG')
+    try:
+     op.wait_for_function("""()=>!!document.querySelector('.p5-combat-numbers[data-timeline-active="1"] .p5-combat-number[data-overkill="1"]')""",timeout=12000)
+     snap(op,'combat-overkill-real')
+     motion(op,'combat-overkill-real',8)
+    except Exception as ex:issue('combat/overkill-visual','No actual active timeline damage label: '+str(ex))
+   else:issue('combat/overkill-visual','Could not open real replay')
+   oc.close()
+  else:issue('combat/overkill-visual','Missing real engine overkill fixture')
   browser.close()
   result['status']='PASS' if not result['findings'] and not result['errors'] and len(result['views'])==13 and len(set(result['buildings']))==27 and result.get('fiveVisible')==5 and result.get('terrainFilters')==8 and result.get('soak',{}).get('seconds',0)>=60 else 'FAIL'
 except Exception as ex:
