@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {licensedBattleFx,particleBattleFx,PARTICLE_TEXTURES} from '../src/battle-canvas.js';
+import {licensedBattleFx,premiumBattleFx,PREMIUM_EFFECT_NAMES} from '../src/battle-canvas.js';
 test('licensed visuals follow actual damage, block, cast and recovery receipts',()=>{
  assert.deepEqual(licensedBattleFx({event:{type:'hpDamage',targetSide:1,amount:1.1}}),{name:'cleave',side:1});
  assert.deepEqual(licensedBattleFx({event:{type:'hpDamage',targetSide:0,amount:1.1,critical:true}}),{name:'thunderstrike',side:0});
@@ -25,13 +25,18 @@ test('expanded VFX maps actual skill and artifact events, never treats aura as a
  assert.equal(licensedBattleFx({event:{type:'artifactRejected',side:0},family:'strike',element:'fire'}),null);
 });
 
-test('CC0 particle overlay tracks real events and bounded overkill intensity',()=>{
- assert.equal(PARTICLE_TEXTURES.length,8);
- assert.deepEqual(particleBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:10,rawDamage:1000000}}),{family:'impact',side:1,from:0,power:1.25});
- assert.deepEqual(particleBattleFx({event:{type:'hpDamage',side:1,targetSide:0,amount:10,critical:true}}),{family:'impact',side:0,from:1,power:1.35});
- assert.equal(particleBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:0,rawDamage:1000}}),null);
- assert.equal(particleBattleFx({event:{type:'artifactRejected',side:0}}),null);
- assert.equal(particleBattleFx({event:{type:'artifactCast',side:0},family:'guard'}).family,'guard');
- assert.equal(particleBattleFx({event:{type:'troopDelta',side:1,actual:2}}).family,'recovery');
- assert.equal(particleBattleFx({event:{type:'wallHit',side:0,amount:10}}).family,'siege');
+test('artist atlas replaces only corresponding positive, recorded events',()=>{
+ assert.equal(PREMIUM_EFFECT_NAMES.length,9);
+ assert.equal(premiumBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:10}}).name,'ef_parts_hit01');
+ assert.deepEqual(premiumBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:10,rawDamage:1000000}}),{name:'ef_parts_hit02',side:1,wall:false,cast:false,scale:1.15});
+ assert.equal(premiumBattleFx({event:{type:'hpDamage',side:1,targetSide:0,amount:10,critical:true}}).name,'ef_lightning02');
+ assert.equal(premiumBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:0,rawDamage:1000}}),null);
+ assert.equal(premiumBattleFx({event:{type:'wallHit',side:0,amount:10}}).name,'ef_fire03');
+ assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0},family:'strike',element:'fire'}).name,'ef_fire02');
+ assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0},family:'strike',element:'water'}).name,'ef_ice02');
+ assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0},family:'strike',element:'metal'}).name,'ef_wind02');
+ assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0},family:'strike',element:'wind'}).name,'ef_wind03');
+ assert.equal(premiumBattleFx({event:{type:'troopDelta',side:1,actual:2}}).name,'ef_holy01');
+ assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0},family:'guard'}),null);
+ assert.equal(premiumBattleFx({event:{type:'artifactRejected',side:0},family:'strike'}),null);
 });

@@ -766,7 +766,7 @@ try:
    bc,bp=fixture_context(browser,audio_fixture)
    live=bp.locator('.manual-battle-panel')
    live.wait_for(timeout=30000);sample(bp,'combat/live',2500);snap(bp,'combat-live')
-   bp.evaluate("""()=>{window.__licensedFxSeen=[];window.__particleFxSeen=[];new MutationObserver(rs=>{for(const r of rs){const v=r.target.dataset?.licensedFx,p=r.target.dataset?.particleFx;if(v&&!window.__licensedFxSeen.includes(v))window.__licensedFxSeen.push(v);if(p&&!window.__particleFxSeen.includes(p))window.__particleFxSeen.push(p)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-licensed-fx','data-particle-fx']})}""")
+   bp.evaluate("""()=>{window.__artistFxSeen=[];new MutationObserver(rs=>{for(const r of rs){const v=r.target.dataset?.premiumFx;if(v&&!window.__artistFxSeen.includes(v))window.__artistFxSeen.push(v)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-premium-fx']})}""")
    for value in ['balanced','attack','defense']:
     loc=visible(bp,'[data-battle-choice="stance"][data-value="'+value+'"]')
     if loc:click(bp,loc,'combat/stance/'+value)
@@ -777,29 +777,19 @@ try:
     sample(bp,'combat/after-command',1500);snap(bp,'combat-after-command')
     numbers=bp.locator('.p5-combat-number strong').all_text_contents()
     if any(',' in n for n in numbers):issue('combat/integers','Decimal damage/HP/MP display: '+str(numbers[:12]))
-    result['combatVisualLive']={'numbers':numbers[:32],'atlas':bp.evaluate('window.__licensedFxSeen')}
-    if not result['combatVisualLive']['atlas']:
-     try:bp.wait_for_function("window.__licensedFxSeen.length>0",timeout=12000)
-     except Exception:issue('combat/VFX','No actual atlas frame drawn in issued combat')
-     result['combatVisualLive']['atlas']=bp.evaluate('window.__licensedFxSeen')
-    try:bp.wait_for_function("window.__particleFxSeen.length>0",timeout=12000)
-    except Exception:issue('combat/CC0-particles','No actual particle texture draw in live combat')
-    result['combatVisualLive']['particles']=bp.evaluate('window.__particleFxSeen')
+    try:bp.wait_for_function("window.__artistFxSeen.length>0",timeout=12000)
+    except Exception:issue('combat/artist-vfx','No actual baked artist atlas in live combat')
+    result['combatVisualLive']={'numbers':numbers[:32],'artist':bp.evaluate('window.__artistFxSeen')}
     snap(bp,'combat-licensed-vfx')
    loc=visible(bp,'.battle-auto[data-action="battleAuto"]')
    if loc:
-    bp.evaluate("window.__licensedFxSeen=[];window.__particleFxSeen=[]")
+    bp.evaluate("window.__artistFxSeen=[]")
     click(bp,loc,'combat/auto');bp.wait_for_timeout(500);sample(bp,'combat/replay',1800)
     numbers=bp.locator('.p5-combat-number strong').all_text_contents()
     if any(',' in n for n in numbers):issue('combat/replay-integers','Decimal number in replay')
-    result['combatVisualReplay']={'numbers':numbers[:32],'atlas':bp.evaluate('window.__licensedFxSeen')}
-    if not result['combatVisualReplay']['atlas']:
-     try:bp.wait_for_function("window.__licensedFxSeen.length>0",timeout=12000)
-     except Exception:issue('combat/replay-VFX','No actual atlas frame drawn in replay')
-     result['combatVisualReplay']['atlas']=bp.evaluate('window.__licensedFxSeen')
-    try:bp.wait_for_function("window.__particleFxSeen.length>0",timeout=12000)
-    except Exception:issue('combat/replay-CC0-particles','No actual particle texture draw in replay')
-    result['combatVisualReplay']['particles']=bp.evaluate('window.__particleFxSeen')
+    try:bp.wait_for_function("window.__artistFxSeen.length>0",timeout=12000)
+    except Exception:issue('combat/replay-artist-vfx','No actual baked artist atlas in replay')
+    result['combatVisualReplay']={'numbers':numbers[:32],'artist':bp.evaluate('window.__artistFxSeen')}
     snap(bp,'combat-replay-licensed-vfx')
    if visible(bp,'[data-replay-close]'):click(bp,visible(bp,'[data-replay-close]'),'combat/close-replay')
    result['combatImageErrors']=bp.evaluate("window.__audit.images");bc.close()
@@ -824,6 +814,31 @@ try:
    else:issue('combat/overkill-visual','Could not open real replay')
    oc.close()
   else:issue('combat/overkill-visual','Missing real engine overkill fixture')
+  # Each artist candidate on the actual native replay stage. These are
+  # explicitly isolated presentation receipts, separate from real combat tests.
+  gallery_path=Path('qa/perf-evidence/artist-vfx-gallery.json')
+  manifest_path=Path('assets/reuse/effekseer-baked/manifest.json')
+  if gallery_path.exists() and manifest_path.exists():
+   gallery=json.loads(gallery_path.read_text())
+   meta={x['name']:x for x in json.loads(manifest_path.read_text())['effects']}
+   ac,ap=fixture_context(browser,gallery['save'])
+   seen=[]
+   if nav(ap,'reports') and click(ap,visible(ap,'[data-action="battleReplay"]'),'artist-vfx/replay'):
+    ap.locator('.replay-theater').wait_for(timeout=10000)
+    for i,name in enumerate(gallery['names']):
+     try:
+      ap.wait_for_function("""name=>document.querySelector('.r10-battle-canvas')?.dataset.premiumFx===name""",arg=name,timeout=12000)
+      peak=meta[name]['peakFrame']
+      # Screenshot the actual frame close to the visible peak, not a mockup.
+      ap.wait_for_function("""([name,peak])=>{const c=document.querySelector('.r10-battle-canvas');return c?.dataset.premiumFx===name&&Math.abs(Number(c.dataset.premiumFrame)-peak)<=3}""",arg=[name,peak],timeout=3000)
+      snap(ap,'artist-'+name);seen.append(name)
+     except Exception as ex:issue('artist-vfx/'+name,'Missing expected atlas peak in native replay: '+str(ex))
+     if i<len(gallery['names'])-1:click(ap,visible(ap,'[data-replay-next]'),'artist-vfx/next')
+    if len(seen)!=len(gallery['names']):issue('artist-vfx/coverage','Incomplete nine-animation receipt')
+   else:issue('artist-vfx/replay','Could not open native visual gallery')
+   result['artistGallery']={'seen':seen,'mode':'ISOLATED_PRESENTATION_ONLY_QA'}
+   ac.close()
+  else:issue('artist-vfx/gallery','Missing source atlas or visual fixture')
   browser.close()
   result['status']='PASS' if not result['findings'] and not result['errors'] and len(result['views'])==13 and len(set(result['buildings']))==27 and result.get('fiveVisible')==5 and result.get('terrainFilters')==8 and result.get('soak',{}).get('seconds',0)>=60 else 'FAIL'
 except Exception as ex:

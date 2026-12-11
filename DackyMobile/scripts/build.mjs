@@ -13,6 +13,9 @@ execFileSync('python3', [path.join(root,'scripts/install-art13.py'),path.join(ro
 // HTTP proxy to this child process instead of letting fetch connect directly.
 execFileSync(process.execPath,['--use-env-proxy',path.join(root,'scripts/import-r3-field.mjs')],{cwd:root,stdio:'inherit'});
 if(process.env.DACKY_SOURCE_V3_INTERNAL==='1')execFileSync('python3',[path.join(root,'scripts/import-v4-visual.py')],{cwd:root,stdio:'inherit'});
+// Bake the artist-authored assets before copying and inlining. On CI the
+// generated manifest is validated and the raw source/wasm never ships.
+execFileSync('python3',[path.join(root,'scripts/prepare-effekseer.py')],{cwd:root,stdio:'inherit'});
 const dist = process.env.DACKY_BUILD_OUT
   ? path.resolve(root, process.env.DACKY_BUILD_OUT)
   : path.join(root, 'dist');
@@ -104,8 +107,16 @@ const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/m
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
  // Four original licensed atlases; offline HTML needs no network access for them.
 for(const name of ["cleave","heal","shield","thunderstrike","runes","channel","fireball","freeze","quake","spark_green","dark_mist"]){const asset='reuse/vfx/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
-for(const name of ['slash_02','spark_07','circle_03','magic_04','smoke_03','light_03','trace_06','twirl_02']){const asset='reuse/kenney-particles/'+name+'.png';sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));}
-const vfxCredits=(await readFile(path.join(root,'assets/reuse/vfx/NOTICE.md'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/vfx/CREDITS.txt'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/kenney-particles/LICENSE.txt'),'utf8'));
+const bakedFx=JSON.parse(await readFile(path.join(root,'assets/reuse/effekseer-baked/manifest.json'),'utf8'));
+for(const name of ["ef_parts_hit01","ef_parts_hit02","ef_wind02","ef_wind03","ef_fire02","ef_fire03","ef_ice02","ef_lightning02","ef_holy01"]){
+ const row=bakedFx.effects.find(e=>e.name===name);
+ if(!row||row.cell!==256||row.columns!==6||row.frames!==30)throw Error('Invalid baked animation '+name);
+ const asset='reuse/effekseer-baked/'+name+'.webp';
+ const bytes=await readFile(path.join(root,'assets',asset));
+ if(createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('Baked VFX hash mismatch '+name);
+ sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));
+}
+const vfxCredits=(await readFile(path.join(root,'assets/reuse/vfx/NOTICE.md'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/vfx/CREDITS.txt'),'utf8'))+'\n'+(await readFile(path.join(root,'assets/reuse/effekseer-baked/NOTICE.txt'),'utf8'));
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-license">'+vfxCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
 try { const m=JSON.parse(await readFile(path.join(root,'assets/map02/manifest.json'),'utf8')); for(const asset of m.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path))); } catch(err) {if(err.code!=='ENOENT')throw err;}

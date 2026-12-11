@@ -34,3 +34,6 @@ __pycache__/
 /data/dacky-game-data.runtime*.json
 /data/dacky-game-data.runtime*.json.gz
 /combat-review-dist/
+
+# Generated CC0 art from pinned Effekseer source; manifest carries file hashes.
+/assets/reuse/effekseer-baked/

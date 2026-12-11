@@ -62,7 +62,7 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/spark_green.txt)" = "b9772760f1a471432a1db65d1f62c4d2736890d9"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.png)" = "4ee383ee06cd7edd9bbc8bf3a11cb4d662ddf78b"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.txt)" = "532f781685536b554af21801ca244eeedc312b8c"
-          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "022561e5c32c2acfaf2059204e16bd14cec601d8"
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "309f370e87dc0cfddd06d0ad7b3939a775df69a4"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/kenney-particles/slash_02.png)" = "307bd547f39287c39fc8e8aca020134592330433"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/kenney-particles/spark_07.png)" = "84097398b06174d47e5d8e1ea4f3036ed3658332"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/kenney-particles/circle_03.png)" = "630df9f75e9267022bc0c94ac0123616eea5e622"
@@ -113,6 +113,8 @@ jobs:
           node qa/hero-static-final-contract.mjs
       - run: python -m pip install Pillow playwright fonttools
       - run: npm ci
+      - name: Bake pinned CC0 artist animations
+        run: python scripts/prepare-effekseer.py
       - run: npm run build
       - name: G00 fresh account through first battle and chapter II
         run: |
@@ -145,6 +147,8 @@ jobs:
             DackyMobile/qa/quest-navigation-evidence
             DackyMobile/qa/player-economy-speed-evidence
             DackyMobile/qa/perf-evidence
+            DackyMobile/qa/effekseer-evidence
+            DackyMobile/assets/reuse/effekseer-baked
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn

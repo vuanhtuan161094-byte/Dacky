@@ -2556,3 +2556,6 @@ body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header>button{positi
 body.native-ui .p5-premium-field .p5-combat-number[data-overkill="1"] strong{color:#ffdd77;font-variant-numeric:tabular-nums;font-size:clamp(20px,2.5vw,34px);white-space:nowrap;text-shadow:0 2px 3px #190900,0 0 12px #e8903199}
 body.native-ui .p5-premium-field .p5-combat-number[data-overkill="1"] small{font-size:10px;white-space:normal;max-width:180px;color:#ffe9b8}
 @media(max-width:600px){body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header{gap:5px}body.native-ui.p4-paper-mode .p02-hero-screen>.hero-premium-header>span{font-size:9px}}
+
+/* Artist atlas owns the active combat frame; don't double-render CSS shapes. */
+body.native-ui .p5-premium-field[data-artist-vfx="1"] .p5-fx,body.native-ui .p5-premium-field[data-artist-vfx="1"] .p5-projectile{visibility:hidden!important}
