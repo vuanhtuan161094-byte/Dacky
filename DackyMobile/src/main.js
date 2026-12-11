@@ -576,6 +576,7 @@ document.body.addEventListener('click', async event => {
       return perform(guide.action,guide.data);
     }
     case 'cityClose': uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;
+    case 'cityLabels': {uiState.cityLabelsAll=!uiState.cityLabelsAll;const board=document.querySelector('.city-ux-r1'),dense=board&&[...board.querySelectorAll('.city-extra-plot[data-occupied="true"]')].length>=15;if(board)board.dataset.cityLabels=uiState.cityLabelsAll||!dense?'all':'compact';button.setAttribute('aria-pressed',String(!!uiState.cityLabelsAll));return;}
     case 'cityZoom': uiState.cityOverview=!uiState.cityOverview;renderCurrent();{const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'cityCenter': {const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'demolishPlot': if(window.confirm('Phá dỡ công trình này? Không hoàn trả tài nguyên; sức chứa và sản lượng có thể giảm.'))return perform('demolishPlot',{plotId:button.dataset.plot});return;
