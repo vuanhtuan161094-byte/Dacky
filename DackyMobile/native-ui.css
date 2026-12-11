@@ -2897,3 +2897,9 @@ body.native-ui .city-asset-r4 .city-building[data-art-tier="2"][data-building-st
 body.native-ui .city-asset-r4 .city-building[data-art-tier="3"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade),body.native-ui .city-asset-r4 .city-building[data-art-tier="4"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.11)!important}
 body.native-ui .city-asset-r4 .city-building[data-building="citadel"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.12)!important}
 body.native-ui .city-asset-r4 .city-building[data-building="wall"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.12)!important}
+
+/* R5: original architectural renders already contain material, illumination and a grounded shadow. */
+body.native-ui .city-original-r5 .city-building-art>img{object-position:center bottom;filter:none!important}
+body.native-ui .city-original-r5 .city-building[data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.08)!important}
+body.native-ui .city-original-r5 .city-building[data-building="citadel"] .city-building-art>img,body.native-ui .city-original-r5 .city-building[data-building="wall"] .city-building-art>img{transform:scale(1.12)!important}
+body.native-ui .city-original-r5 .p7-architecture-scene .p7-arch-base{width:100%;height:100%;object-fit:contain;transform:none!important}

@@ -24,9 +24,9 @@ await mkdir(dist, { recursive: true });
 for (const name of ['index.html','styles.css','native-ui.css','manifest.webmanifest','sw.js','src','assets']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
-// Reconstruct city artwork from the approved source paintings at build time.
-// Dist-only replacement keeps the source art master bytes and manifest frozen.
-execFileSync('python3',[path.join(root,'scripts/rebuild-city-assets.py'),path.join(dist,'assets','city-refinement')],{cwd:root,stdio:'inherit'});
+// R5: original authored geometry and generated materials; no previous city pixels.
+// The canonical distribution and offline HTML use these exact raster files.
+execFileSync('python3',[path.join(root,'scripts/original-city-art-r5.py'),path.join(dist,'assets','city-refinement')],{cwd:root,stdio:'inherit'});
 const sakugaDir=path.join(dist,'assets','reuse','sakuga');
 execFileSync('python3',[path.join(root,'scripts/prepare-sakuga-vfx.py'),sakugaDir],{cwd:root,stdio:'inherit'});
 const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];
@@ -93,7 +93,7 @@ const imageUrls = Object.fromEntries(inlineImages);
 // Resolve CSS asset URLs only after the full source map is available.
 for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${name}`,url);
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
-const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(root,'assets',file),'utf8'))));
+const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(file==='city-refinement/manifest.json'?dist:root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
 // HERO STATIC FINAL is mandatory for every official build; verify archive-derived SHA256s.
 const heroFinalLock=JSON.parse(await readFile(path.join(root,'assets/hero-static-r1/source-lock.json'),'utf8'));

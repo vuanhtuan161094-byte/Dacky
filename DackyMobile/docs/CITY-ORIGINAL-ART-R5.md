@@ -1,0 +1,10 @@
+# CITY ORIGINAL ART R5 — full original replacement
+
+Owner rejected R4 derived image reconstruction and selected B. R5 replaces the actual compiled city-refinement assets using original authored architectural geometry and seeded material painting, rather than recomposing or color-correcting any prior image. No ImageGen, extra paid tools or downloaded art. This is authored procedural 2.5D raster rendering, not a claim of hand-painted concept illustration or true Blender rendering. The approved source master image files stay archived in place; only manifest metadata is read during generation.
+
+- 3 original 1440x760 scenes: palace/city district I, district II, rural production valley. New terrain, paving, perimeter, water, trees and foundations from original geometry and pigment fields.
+- 27 recognizable architectural models, with role-specific geometry/props, e.g. multi-roof palace, fortified gate, altar pagoda, medicine plots, granary silos, caravan cart, foundry, mines, quarry, fields, orchard and timber yards.
+- 5 appearance stages per identity (levels 1,5,10,20,30); 135 new transparent 520x320 WebPs plus 3 grounds = 138 generated outputs. The native markers and architecture comparison use the actual tier renders instead of old annex image collages and legacy SVG ornaments. No tier effects, costs or stats change.
+- All 93 plot identities and exact CI141-approved display anchors are untouched. ONE GAME; Save v4; gameplay, production x5, troop training x10, governor, 151 energy VFX and other LOCKs untouched. No main merge.
+- Build consumes generated distribution manifest and embeds each exact WebP in offline.html; same files for served game. Script asserts dimensions, transparency, non-clipped render, distinct SHA256s and ID counts. CI artifacts include receipt and sheet; existing real Chromium checks unchanged. Quality and runtime acceptance pending CI evidence. The art sheet is not a runtime screenshot.
+- Previous R4 generator is retained as history but not used by the new build. Previous original masters/approved premium art remain preserved in Git. No duplicate game.
