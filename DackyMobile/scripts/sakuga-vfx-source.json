@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "repository": "kanaworksai-hue/kanaworks-sakuga-vfx",
+  "revision": "7cfc9e6bd6ecc0239f3c141e9c5c42cbdc8bb365",
+  "license": "KanaWorks_AI VFX Asset License 1.0",
+  "licenseSha": "629a4ff227741e6f2ab2fdc8201fbbde591132e6",
+  "credit": "VFX: KanaWorks_AI (@KanaWorks_AI)",
+  "ownerEligibilityConfirmed": "2026-12-11",
+  "effects": [
+    {
+      "id": "light_slash_01",
+      "sha": "1af1353431cf30662a6af42970b9ffa17eb67916",
+      "bytes": 1320622,
+      "metaSha": "e5002dd7daf005ee461e6b7b02d4194c4da1ddb2",
+      "grid": [
+        8,
+        8
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "outputCell": [
+        256,
+        256
+      ],
+      "frames": 64,
+      "fps": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "bottomInset": 0.1508,
+      "anchor": "center",
+      "contact": 0,
+      "sourcePath": "assets/light/light_slash_01/light_slash_01.png"
+    },
+    {
+      "id": "wind_slash_01",
+      "sha": "944fc26593eac8614c644a2a79ee2a43683705da",
+      "bytes": 1373049,
+      "metaSha": "0c4c121096b137d5254bc0457c187a50530d19f4",
+      "grid": [
+        8,
+        8
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "outputCell": [
+        256,
+        256
+      ],
+      "frames": 64,
+      "fps": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "bottomInset": 0.1508,
+      "anchor": "center",
+      "contact": 0,
+      "sourcePath": "assets/wind/wind_slash_01/wind_slash_01.png"
+    },
+    {
+      "id": "thunder_strike_02",
+      "sha": "11bd1b7f2593cc26c2f5ac0aa8a4f2ee892a5f5b",
+      "bytes": 3456798,
+      "metaSha": "6ecb088d16a00581fd3117f2432f88066c8cc67f",
+      "grid": [
+        8,
+        7
+      ],
+      "cell": [
+        352,
+        400
+      ],
+      "outputCell": [
+        225,
+        256
+      ],
+      "frames": 56,
+      "fps": 30,
+      "pivot": [
+        0.5,
+        0.9417
+      ],
+      "bottomInset": 0.0583,
+      "anchor": "ground",
+      "contact": 11,
+      "sourcePath": "assets/thunder/thunder_strike_02/thunder_strike_02.png"
+    },
+    {
+      "id": "ice_impact_02",
+      "sha": "b0872735cee2056c2181f15e707aa8a06e1a2444",
+      "bytes": 3686381,
+      "metaSha": "3a2854bcd9fe8ad55b9ab5aedf530d28fa7b9cb1",
+      "grid": [
+        8,
+        8
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "outputCell": [
+        256,
+        256
+      ],
+      "frames": 64,
+      "fps": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "bottomInset": 0.2031,
+      "anchor": "ground",
+      "contact": 3,
+      "sourcePath": "assets/ice/ice_impact_02/ice_impact_02.png"
+    },
+    {
+      "id": "rock_impact_01",
+      "sha": "90deedf7f9648d821d32536c6347610c240c2224",
+      "bytes": 3839786,
+      "metaSha": "0d7cb5c8ed8df50b590d5ef102c100dafce63279",
+      "grid": [
+        8,
+        8
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "outputCell": [
+        256,
+        256
+      ],
+      "frames": 64,
+      "fps": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "bottomInset": 0.1094,
+      "anchor": "center",
+      "contact": 0,
+      "sourcePath": "assets/rock/rock_impact_01/rock_impact_01.png"
+    },
+    {
+      "id": "dark_impact_02",
+      "sha": "807873ac7147fe2b1269bb2b9acb92d4274dd9d2",
+      "bytes": 4743204,
+      "metaSha": "46f29a00f0177184da672e5a7203ae851932dc8a",
+      "grid": [
+        8,
+        8
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "outputCell": [
+        256,
+        256
+      ],
+      "frames": 64,
+      "fps": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "bottomInset": 0.1016,
+      "anchor": "center",
+      "contact": 0,
+      "sourcePath": "assets/dark/dark_impact_02/dark_impact_02.png"
+    },
+    {
+      "id": "light_shield_01",
+      "sha": "c9edf2a7207c6fde5c4334b29d9158de548346a8",
+      "bytes": 2775964,
+      "metaSha": "5b2e7b640c07acdaffe54285fbcc49b1d0c1df95",
+      "grid": [
+        8,
+        5
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "outputCell": [
+        256,
+        256
+      ],
+      "frames": 40,
+      "fps": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "bottomInset": 0.1016,
+      "anchor": "center",
+      "contact": 0,
+      "sourcePath": "assets/light/light_shield_01/light_shield_01.png"
+    }
+  ]
+}

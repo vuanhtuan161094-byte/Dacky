@@ -24,6 +24,8 @@ await mkdir(dist, { recursive: true });
 for (const name of ['index.html','styles.css','native-ui.css','manifest.webmanifest','sw.js','src','assets']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
+const sakugaDir=path.join(dist,'assets','reuse','sakuga');
+execFileSync('python3',[path.join(root,'scripts/prepare-sakuga-vfx.py'),sakugaDir],{cwd:root,stdio:'inherit'});
 const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];
 await rm(path.join(dist,'docs'),{recursive:true,force:true});
 await mkdir(path.join(dist,'docs'),{recursive:true});
@@ -103,13 +105,17 @@ for(const row of finalRegistry.assets)for(const variant of ['full','avatar'])if(
 console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved registry intact.');
 const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/manifest.json'),'utf8'));
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
- // R2: the original CC0 dust and spark strips are secondary only.
-for(const [name,sha] of Object.entries({"smoke":"a585653edabf5c1c88f3863c52408c601b6e301e","sparks":"84667a1f441e86a194390e5464e876e38491b51e"})){
- const asset='reuse/premium-vfx/'+name+'.webp',bytes=await readFile(path.join(root,'assets',asset));
- if(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==sha)throw Error('R2 texture changed '+name);
- sourceAssetUrls.set('./assets/'+asset,await dataUrl(asset));
+ // Include only the seven verified compiled art files in the standalone HTML.
+const sakuga=JSON.parse(await readFile(path.join(root,'scripts/sakuga-vfx-source.json'),'utf8'));
+const sakugaAudit=JSON.parse(await readFile(path.join(sakugaDir,'build-receipt.json'),'utf8'));
+if(sakugaAudit.effects.length!==7||sakugaAudit.revision!==sakuga.revision)throw Error('SAKUGA receipt mismatch');
+for(const row of sakuga.effects){
+ const asset='reuse/sakuga/'+row.id+'.webp',compiled=path.join(sakugaDir,row.id+'.webp');
+ const bytes=await readFile(compiled),receipt=sakugaAudit.effects.find(r=>r.id===row.id);
+ if(!receipt||receipt.sourceSha!==row.sha||receipt.sha256!==createHash('sha256').update(bytes).digest('hex'))throw Error('SAKUGA compiled source mismatch '+row.id);
+ sourceAssetUrls.set('./assets/'+asset,await dataUrlFile(compiled));
 }
-const vfxCredits=await readFile(path.join(root,'assets/reuse/premium-vfx/NOTICE.txt'),'utf8');
+const vfxCredits='VFX: KanaWorks_AI (@KanaWorks_AI)\nhttps://github.com/kanaworksai-hue/kanaworks-sakuga-vfx\n'+(await readFile(path.join(sakugaDir,'LICENSE.md'),'utf8'));
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-license">'+vfxCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
 try { const m=JSON.parse(await readFile(path.join(root,'assets/map02/manifest.json'),'utf8')); for(const asset of m.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path))); } catch(err) {if(err.code!=='ENOENT')throw err;}

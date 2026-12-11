@@ -33,20 +33,15 @@ const vfxCandidate=ITEMS.find(i=>i.mobileSourceId!=null&&overkillRt.index.artifa
 if(!vfxCandidate)throw Error('No mapped artifact for isolated VFX preview');
 const cast=(side)=>({type:'artifactCast',side,artifactId:String(vfxCandidate.mobileSourceId),name:vfxCandidate.name,manaCost:25,castSlot:1});
 const artifactCast=(id,side=0)=>{const item=ITEMS.find(i=>String(i.mobileSourceId)===id);if(!item||overkillRt.index.artifacts[id]?.status!=='MAPPED')throw Error('Missing native artifact '+id);return {type:'artifactCast',side,artifactId:id,name:item.name,manaCost:25,castSlot:1};};
+// Isolated visual receipts only; no new gameplay events or rewards.
 const cases=[
- ['impact',{type:'hpDamage',side:0,targetSide:1,amount:240,casualties:0}],
- ['critical-impact',{type:'hpDamage',side:0,targetSide:1,amount:800,critical:true,casualties:0}],
- ['earth-burst',{type:'wallHit',side:0,amount:300,hp:700,maxHp:1000}],
- ['lotus-recovery',{type:'troopDelta',side:0,actual:5}],
- ['jade-aegis',{type:'battleGuard',side:0,ratio:.1}],
- ['sword-arc',cast(0),'metal'],
- ['wind-vortex',cast(0),'wind'],
- ['fire-phoenix',cast(0),'fire'],
- ['frost-shatter',cast(0),'water'],
- ['wood-thorns',cast(0),'wood'],
- ['seal-cage',{type:'battleSeal',side:0,targetSide:1}],
- ['golden-eye',artifactCast('5061')],
- ['thunder-wings',artifactCast('5040')]
+ ['light_slash_01',{type:'hpDamage',side:0,targetSide:1,amount:240,casualties:0}],
+ ['wind_slash_01',cast(0),'wind'],
+ ['thunder_strike_02',artifactCast('5040')],
+ ['ice_impact_02',cast(0),'water'],
+ ['rock_impact_01',{type:'wallHit',side:0,amount:300,hp:700,maxHp:1000}],
+ ['dark_impact_02',{type:'battleSeal',side:0,targetSide:1}],
+ ['light_shield_01',{type:'battleGuard',side:0,ratio:.1}]
 ];
 const gallery=structuredClone(overkillSave);
 gallery.reports=[{id:1,type:'army',at:raw.lastTickAt,target:'QA mỹ thuật · trình diễn riêng',targetKind:'Dã địa',victory:true,rounds:cases.map(([name,event,element],i)=>{

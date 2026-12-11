@@ -5,7 +5,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/premium-vfx-evidence');OUT.mkdir(parents=True,exist_ok=True)
 URL=Path('dist/offline.html').resolve().as_uri()
-result={'head':os.environ.get('GITHUB_SHA'),'status':'INCOMPLETE','mode':'offline HTML Chromium actual pixels','galleryMode':'ISOLATED_PRESENTATION_ONLY_QA','clips':[],'errors':[]}
+result={'head':os.environ.get('GITHUB_SHA'),'status':'INCOMPLETE','mode':'offline HTML Chromium actual pixels','galleryMode':'ISOLATED_PRESENTATION_ONLY_QA','credit':'VFX: KanaWorks_AI (@KanaWorks_AI)','sourceRevision':'7cfc9e6bd6ecc0239f3c141e9c5c42cbdc8bb365','clips':[],'errors':[]}
 def context(browser,save):
  c=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
  p=c.new_page();p.on('pageerror',lambda e:result['errors'].append(str(e)))
@@ -28,7 +28,7 @@ def capture(p,name,output=None):
   frames.append(im);times.append(start);indices.append(state[1])
   p.wait_for_timeout(25)
  if len(frames)<3 or len(set(indices))<3:raise RuntimeError('Too few distinct native timeline frames '+name+str(indices))
- peak=min(range(len(indices)),key=lambda i:abs(indices[i]-6));frames[peak].save(OUT/(output+'.png'))
+ peak=min(range(len(indices)),key=lambda i:abs(indices[i]-(8 if name=='thunder_strike_02' else 12)));frames[peak].save(OUT/(output+'.png'))
  durations=[max(30,min(500,round((b-a)*1000))) for a,b in zip(times,times[1:])]
  frames[0].save(OUT/(output+'.gif'),save_all=True,append_images=frames[1:],duration=durations+[durations[-1]],loop=0,optimize=True)
  return {'name':name,'frames':len(frames),'timelineFrames':indices,'sha256':hashlib.sha256((OUT/(output+'.gif')).read_bytes()).hexdigest()}
@@ -51,11 +51,11 @@ try:
   expected=round(real['hit']['rawDamage']);values=[int(''.join(ch for ch in v if ch.isdigit()) or '0') for v in rows]
   if expected not in values:raise RuntimeError('Real Overkill display mismatch')
   result['overkill']={'expected':expected,'actual':real['hit']['amount'],'shown':rows,'receiptMode':'REAL_ENGINE_QA'}
-  result['overkillClip']=capture(p,'impact','overkill-real')
+  result['overkillClip']=capture(p,'light_slash_01','overkill-real')
   c.close();browser.close()
  result['status']='PASS' if not result['errors'] and len(result['clips'])==len(gallery['names']) else 'FAIL'
 except Exception as e:
  result['errors'].append(str(e));result['trace']=traceback.format_exc();result['status']='FAIL'
 finally:
- (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print('PREMIUM_VFX_R2 '+json.dumps(result,ensure_ascii=False))
+ (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print('SAKUGA_VFX_R3 '+json.dumps(result,ensure_ascii=False))
 if result['status']!='PASS':raise SystemExit(1)

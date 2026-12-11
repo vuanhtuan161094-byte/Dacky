@@ -25,22 +25,24 @@ test('expanded VFX maps actual skill and artifact events, never treats aura as a
  assert.equal(licensedBattleFx({event:{type:'artifactRejected',side:0},family:'strike',element:'fire'}),null);
 });
 
-test('R2 native receipts select semantic layered motifs without inventing hits',()=>{
- assert.equal(PREMIUM_EFFECT_NAMES.length,14);
- const normal=premiumBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:10}});
- assert.equal(normal.name,'impact');assert.equal(normal.side,1);
- const over=premiumBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:10,rawDamage:1000000}});
- assert.ok(over.scale>normal.scale);assert.equal(over.name,'impact');
- assert.equal(premiumBattleFx({event:{type:'hpDamage',side:1,targetSide:0,amount:10,critical:true}}).name,'critical-impact');
- assert.equal(premiumBattleFx({event:{type:'hpDamage',side:0,targetSide:1,amount:0,rawDamage:1000}}),null);
- assert.equal(premiumBattleFx({event:{type:'wallHit',side:0,amount:10}}).name,'earth-burst');
- for(const [element,name] of Object.entries({metal:'sword-arc',wind:'wind-vortex',fire:'fire-phoenix',water:'frost-shatter',wood:'wood-thorns',earth:'earth-burst'})){
-  for(const side of [0,1]){const c=premiumBattleFx({event:{type:'artifactCast',side,targetSide:1-side},family:'strike',element});assert.equal(c.name,name);assert.equal(c.side,side);}
+test('SAKUGA selects only the seven approved source animations and real receipt targets',()=>{
+ assert.equal(PREMIUM_EFFECT_NAMES.length,7);
+ const fx=(event,family,element)=>premiumBattleFx({event,family,element});
+ const hit={type:'hpDamage',side:0,targetSide:1,amount:10};
+ const normal=fx(hit),over=fx({...hit,rawDamage:1000000});
+ assert.equal(normal.name,'light_slash_01');assert.equal(normal.side,1);assert.ok(over.scale>normal.scale);
+ assert.equal(fx({...hit,critical:true}).name,normal.name);
+ assert.equal(fx({...hit,amount:0,rawDamage:1000}),null);
+ assert.equal(fx({type:'wallHit',side:0,amount:10}).name,'rock_impact_01');
+ for(const [element,name] of Object.entries({metal:'light_slash_01',wind:'wind_slash_01',water:'ice_impact_02',earth:'rock_impact_01'})){
+  for(const side of [0,1]){const c=fx({type:'artifactCast',side,targetSide:1-side},'strike',element);assert.equal(c.name,name);assert.equal(c.side,side);}
  }
- assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0,artifactId:'5061'},family:'strike'}).name,'golden-eye');
- assert.equal(premiumBattleFx({event:{type:'artifactCast',side:1,artifactId:'5040'},family:'boost'}).name,'thunder-wings');
- assert.equal(premiumBattleFx({event:{type:'troopDelta',side:1,actual:2}}).name,'lotus-recovery');
- assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0},family:'guard'}).name,'jade-aegis');
- assert.equal(premiumBattleFx({event:{type:'artifactCast',side:0},family:'seal'}).name,'seal-cage');
- assert.equal(premiumBattleFx({event:{type:'artifactRejected',side:0},family:'strike'}),null);
+ assert.equal(fx({type:'artifactCast',side:1,artifactId:'5040'},'boost').name,'thunder_strike_02');
+ assert.equal(fx({type:'artifactCast',side:0},'guard').name,'light_shield_01');
+ assert.equal(fx({type:'battleSeal',side:0,targetSide:1}).name,'dark_impact_02');
+ assert.equal(fx({type:'artifactCast',side:0},'strike','fire'),null);
+ assert.equal(fx({type:'artifactCast',side:0},'recovery'),null);
+ assert.equal(fx({type:'artifactCast',side:0},'strike','wood'),null);
+ assert.equal(fx({type:'troopDelta',side:1,actual:2}),null);
+ assert.equal(fx({type:'artifactRejected',side:0},'strike','metal'),null);
 });
