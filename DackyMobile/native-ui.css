@@ -2715,3 +2715,40 @@ body.native-ui .city-ux-r1 .art01-directory-item span{font-size:12px;text-align:
  body.native-ui:not(.effects-off):not(.reduce-motion) .city-ux-r1 .city-r1-choice>.button:active{transform:scale(.98)}
  @keyframes city-r1-panel-enter{from{opacity:.72;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
 }
+
+/* PREMIUM CITY ART R2: corrections to the actual CI137 runtime, no concept asset.
+   The scenery extension is decorative, from the existing terrain, and never
+   adds a clickable building or changes world coordinates. */
+body.native-ui .city-ux-r1 .art07-map{isolation:isolate;background:#142929}
+body.native-ui .city-ux-r1 .city-r2-scenery{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(12px) saturate(.8) brightness(.53);transform:scale(1.04);pointer-events:none;user-select:none;z-index:-1}
+body.native-ui .city-ux-r1 .art07-map>.art01-camera{background:transparent!important}
+body.native-ui .city-ux-r1 .art01-world{box-shadow:0 0 0 1px #ceb88170,0 8px 24px #06131185}
+body.native-ui .city-ux-r1 .art01-overview .art01-world{border-radius:4px}
+body.native-ui .city-ux-r1 .art07-toolbar{background:linear-gradient(180deg,#344c46,#1c3634 55%,#142b2c);border-bottom:1px solid #c4a264;box-shadow:inset 0 1px #e7d6a52b,0 2px 7px #081b23a0}
+body.native-ui .city-ux-r1 .art07-toolbar .art06-zone-tabs>button[aria-pressed="true"]{background:linear-gradient(#c9aa6c,#8b693b)!important;color:#fff3cd;border-color:#edd29a!important;box-shadow:inset 0 1px #fff4c2,0 0 7px #d4af7355}
+body.native-ui .city-ux-r1 .art07-expanded{opacity:1!important;animation:none!important;background:linear-gradient(160deg,#2b4541,#142b2e 65%,#162c29)!important;border:1px solid #c9a76e!important;box-shadow:inset 0 0 0 3px #101f2355,0 9px 25px #071719aa}
+body.native-ui .city-ux-r1 .art07-expanded .art07-command-head{border-bottom:1px solid #bda06b75;background:linear-gradient(#39554e,#263d37);border-radius:5px;padding:6px}
+body.native-ui .city-ux-r1 .art07-expanded .art07-command-content,body.native-ui .city-ux-r1 .art07-expanded .art01-directory{background:transparent!important;opacity:1!important}
+body.native-ui .city-ux-r1 .city-r1-inspector{opacity:1!important}
+body.native-ui .city-ux-r1 .city-r1-choice[data-occupied="true"]{grid-template-columns:124px minmax(0,1fr);align-items:center;background:radial-gradient(ellipse at 18% 50%,#587264,#263e38 65%);padding:9px!important}
+body.native-ui .city-ux-r1 .city-r1-choice[data-occupied="true"]>img{width:124px!important;height:111px!important;object-fit:contain;filter:drop-shadow(0 7px 6px #071d1b80)}
+body.native-ui .city-ux-r1 .city-r1-choice[data-occupied="true"]>div>b{font-size:17px!important}
+body.native-ui .city-ux-r1 .city-r1-choice progress{width:100%;height:6px;accent-color:#d9b46d}
+body.native-ui .city-ux-r1 .city-r2-level-line{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:#d9d5b6}
+body.native-ui .city-ux-r1 .city-r2-level-line b{color:#f6dba0;font-size:11px;font-variant-numeric:tabular-nums}
+body.native-ui .city-ux-r1 .city-r1-choice .r3-resource-chips{gap:3px;margin-top:2px}
+body.native-ui .city-ux-r1 .city-r1-choice .r3-resource-chip{padding:2px 4px;background:#142e30;border-radius:4px}
+body.native-ui .city-ux-r1 .city-r1-choice .r3-resource-chip .premium-icon{width:18px;height:18px;object-fit:contain}
+body.native-ui .city-ux-r1 .city-r1-choice>.city-r1-build-action:not(:disabled),body.native-ui .city-ux-r1 .art01-upgrade:not(:disabled){background:linear-gradient(180deg,#e7ca83,#b58b44 62%,#916832)!important;border:1px solid #f4db9b!important;color:#182920!important;box-shadow:inset 0 1px #fff0bd,0 2px 7px #c7a26955!important}
+body.native-ui .city-ux-r1 .city-r1-choice>.city-r1-build-action:disabled,body.native-ui .city-ux-r1 .art01-upgrade:disabled{background:#263936!important;color:#c2c7b5!important;border-color:#67776a!important;opacity:1!important;box-shadow:none!important}
+body.native-ui .city-ux-r1 .city-r1-build .art01-queue-icon .city-r2-queue-art{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 2px #071a1b)}
+body.native-ui .city-ux-r1 .city-building[data-building-state="building"] .art09-build-timer{width:max-content;max-width:none;white-space:nowrap;font-size:10px;line-height:1.2;padding:3px 5px;background:#19322eea;border:1px solid #c8a568;border-radius:4px}
+body.native-ui .city-ux-r1 .city-building[aria-pressed="true"]:not([data-building-state="foundation"]){outline:none;box-shadow:none}
+body.native-ui .city-ux-r1 .city-building[aria-pressed="true"]:not([data-building-state="foundation"]) .city-building-art::after{content:"";position:absolute;pointer-events:none;left:7%;right:7%;bottom:2%;height:21%;border:2px solid #ffe2a1;border-radius:50%;box-shadow:0 0 8px #e6b55c,inset 0 0 7px #f5cf7366;background:radial-gradient(ellipse,transparent 42%,#e2b75835 75%,transparent 85%);z-index:-1}
+body.native-ui .city-ux-r1 .city-building[aria-pressed="true"] .city-building-info b{background:#254139;border:1px solid #d8bc80;color:#fff0c6}
+body.native-ui .city-ux-r1 .city-building[aria-pressed="true"] .city-building-level{background:#b78d44!important;color:#fff0be!important;border-color:#f4d28b!important}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .city-ux-r1 .art07-expanded{width:clamp(400px,34vw,500px)!important}
+ body.native-ui .city-ux-r1 .art07-expanded .art07-command-head{flex-shrink:0}
+}
+@media(max-width:680px){body.native-ui .city-ux-r1 .city-r1-choice[data-occupied="true"]{grid-template-columns:86px minmax(0,1fr)}body.native-ui .city-ux-r1 .city-r1-choice[data-occupied="true"]>img{width:86px!important;height:80px!important}}
