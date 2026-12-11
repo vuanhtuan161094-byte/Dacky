@@ -497,7 +497,7 @@ document.body.addEventListener('click', async event => {
       const site=plot||cityPrimarySite(game,id),zone=site?cityPlotZone(site):CITY_OUTER_IDS.includes(id)?'outer':'inner';uiState.cityZone=zone||'inner';uiState.cityInnerPage=cityInnerPage(site);uiState.cityPlotId=site||null;uiState.cityBuildingId=site?null:id;uiState.cityResetCamera=true;renderCurrent();return;
     }
     case 'opsGoto':{
-      const v=button.dataset.target;if(v==='heroes'){uiState.selectedHeroId=button.dataset.hero;uiState.heroRosterPage=Math.floor(Math.max(0,game.heroes.findIndex(h=>h.id===button.dataset.hero))/(innerHeight<500?3:6));uiState.heroTab='growth';uiState.p02GrowthTab='cultivation';}
+      const v=button.dataset.target;if(v==='heroes'){uiState.selectedHeroId=button.dataset.hero;uiState.heroRosterPage=Math.floor(Math.max(0,game.heroes.findIndex(h=>h.id===button.dataset.hero))/(innerHeight<500?3:6));uiState.heroTab=button.dataset.heroTab==='formation'?'formation':'growth';uiState.p02GrowthTab='cultivation';uiState.nativeRosterAssignment='all';uiState.nativeRosterQuery='';}
       if(v==='army')uiState.armyTab='queue';setView(v);if(v==='city'&&button.dataset.city!=='capital'){const drawer=document.querySelector('.city-management-drawer');if(drawer&&!drawer.open)drawer.querySelector('summary')?.click();}return;
     }
     case 'g03Recall':return perform('recallArmy',{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});

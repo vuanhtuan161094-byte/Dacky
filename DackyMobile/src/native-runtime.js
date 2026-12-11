@@ -421,7 +421,7 @@ export function organizeNativeCity(scene) {
       ['satellites','Thành phụ',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Quản lý thành phụ'))],
       ['policy','Quốc sách',sections.find(s=>s.matches('details')&&s.querySelector('summary')?.textContent.includes('Quốc sách'))],
       ['queue','Hàng chờ',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Mệnh lệnh trong thành'))],
-      ['governor','Phủ quan',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Phủ quan'))],
+      ['governor','Thành chủ',sections.find(s=>s.querySelector(':scope > .panel-title')?.textContent.includes('Phủ quan'))],
       ['production','Sản xuất',sections.find(s=>s.classList.contains('production-list'))]
     ].filter(row=>row[2]);
     const handled=new Set(known.map(row=>row[2]));
