@@ -35,5 +35,5 @@ __pycache__/
 /data/dacky-game-data.runtime*.json.gz
 /combat-review-dist/
 
-# Generated CC0 art from pinned Effekseer source; manifest carries file hashes.
-/assets/reuse/effekseer-baked/
+# Locally resized CC0 master; all other direct VFX source sheets are tracked.
+/assets/reuse/direct-vfx/impact.png

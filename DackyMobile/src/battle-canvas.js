@@ -186,36 +186,43 @@ export function licensedBattleFx(step){
  return null;
 }
 
-// Effekseer EffectMaterials (CC0), artist-authored animation pre-baked at build
-// time. One atlas per event, no duplicate procedural ring/ribbon/particle layer.
-export const PREMIUM_EFFECT_NAMES=Object.freeze(["ef_parts_hit01","ef_parts_hit02","ef_wind02","ef_wind03","ef_fire02","ef_fire03","ef_ice02","ef_lightning02","ef_holy01"]);
-const premiumPath=name=>'./assets/reuse/effekseer-baked/'+name+'.webp';
-const PREMIUM_GRID=Object.freeze({cell:256,columns:6,frames:30});
+// Direct CC0 atlases: original artwork and frame layouts, no effect generator.
+export const PREMIUM_ATLASES=Object.freeze({"impact":{"cell":[256,256],"columns":4,"rows":4,"frames":16},"gold-slash":{"cell":[160,176],"columns":6,"rows":1,"frames":6},"blue-slash":{"cell":[160,176],"columns":6,"rows":1,"frames":6},"purple-slash":{"cell":[160,176],"columns":6,"rows":1,"frames":6},"earth-impact":{"cell":[192,192],"columns":5,"rows":1,"frames":5},"holy-burst":{"cell":[192,192],"columns":5,"rows":1,"frames":5},"shield":{"cell":[200,176],"columns":5,"rows":4,"frames":4,"indices":[2,6,10,14]},"critical-storm":{"cell":[128,128],"columns":4,"rows":4,"frames":16}});
+export const PREMIUM_EFFECT_NAMES=Object.freeze(Object.keys(PREMIUM_ATLASES));
+const premiumPath=name=>'./assets/reuse/direct-vfx/'+name+'.png';
 export function premiumBattleFx(step){
  const e=step?.event,cue=licensedBattleFx(step);if(!e||!cue)return null;
  const hit=['hpDamage','pursuit','strikeLoss'].includes(e.type),wall=e.type==='wallHit';
  const overkill=hit&&Number(e.rawDamage)>Number(e.amount)&&Number(e.amount)>0;
  const cast=['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type);
- let name=wall?'ef_fire03':hit?(e.critical===true?'ef_lightning02':overkill?'ef_parts_hit02':'ef_parts_hit01'):
- ({cleave:'ef_wind02',dark_mist:'ef_wind03',fireball:'ef_fire02',freeze:'ef_ice02',thunderstrike:'ef_lightning02',heal:'ef_holy01',channel:'ef_holy01'})[cue.name];
- // Keep shield, seal and earth-specific FLARE atlas when no fitting artist
- // animation exists. Do not falsely advertise a fire/ice/guard status.
- return name?{name,side:cue.side,wall,cast,scale:e.critical===true?1.18:overkill?1.15:1}:null;
+ // These are presentation motifs, not new damage types or statuses.
+ const name=wall?'earth-impact':hit?(e.critical===true?'critical-storm':'impact'):
+ ({cleave:'gold-slash',dark_mist:cue.side===0?'blue-slash':'purple-slash',heal:'holy-burst',channel:'holy-burst',shield:'shield'})[cue.name];
+ if(!name)return null; // FLARE remains for fire, ice, wood, seals and other unmatched events.
+ const scale=wall?1.20:e.critical===true?1.22:overkill?1.45:hit?.88:1.05;
+ return {name,side:cue.side,wall,cast,scale};
+}
+function premiumFrameIndex(step,name){
+ const p=clamp(step.elapsed/step.duration,0,.9999);
+ return Math.floor(p*PREMIUM_ATLASES[name].frames);
 }
 function paintPremiumFx(ctx,step,images,W,H){
  const cue=premiumBattleFx(step);if(!cue)return null;
  const image=images.get(premiumPath(cue.name));if(!image)return null;
- const {cell,columns,frames}=PREMIUM_GRID;
- if(image.naturalWidth!==cell*columns||image.naturalHeight!==cell*Math.ceil(frames/columns))return null;
- const progress=clamp(step.elapsed/step.duration,0,.9999);
- const index=Math.floor(progress*frames),sx=(index%columns)*cell,sy=Math.floor(index/columns)*cell;
- const size=Math.min(W*.35,H*.66)*cue.scale;
- const x=W*(cue.wall?.805:cue.cast?(cue.side===0?.25:.75):(cue.side===0?.34:.66));
- const y=H*(cue.wall?.40:cue.cast?.54:.60);
- ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ const a=PREMIUM_ATLASES[cue.name],[cw,ch]=a.cell;
+ if(image.naturalWidth!==cw*a.columns||image.naturalHeight!==ch*a.rows)return null;
+ const p=clamp(step.elapsed/step.duration,0,.9999),frame=premiumFrameIndex(step,cue.name),index=a.indices?.[frame]??frame;
+ const sx=(index%a.columns)*cw,sy=Math.floor(index/a.columns)*ch;
+ const size=Math.min(W*.31,H*.62)*cue.scale,k=size/Math.max(cw,ch),dw=cw*k,dh=ch*k;
+ const x=W*(cue.wall?.805:cue.cast?(cue.side===0?.27:.73):(cue.side===0?.34:.66));
+ const y=H*(cue.wall?.42:cue.cast?.51:.59);
+ // Original frame alpha is retained. Fade only the end of short authored sheets
+ // which finish at full intensity; never interpolate/stack unrelated textures.
+ const alpha=Math.min(1,(1-p)*(cue.name==='impact'||cue.name==='critical-storm'?9:4));
+ ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation='source-over';ctx.translate(x,y);
+ if(cue.side===1&&cue.name.endsWith('-slash'))ctx.scale(-1,1);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(image,sx,sy,cell,cell,x-size/2,y-size/2,size,size);
- ctx.restore();return cue.name;
+ ctx.drawImage(image,sx,sy,cw,ch,-dw/2,-dh/2,dw,dh);ctx.restore();return cue.name;
 }
 
 function paintLicensedFx(ctx,step,images,W,H){
@@ -223,7 +230,7 @@ function paintLicensedFx(ctx,step,images,W,H){
  const image=images.get(licensedPath(cue.name));if(!image)return;
  const variants=licensedRects[cue.name],frames=variants[variants.length>1&&cue.side===0?1:0];
  const p=clamp(step.elapsed/step.duration,0,.9999),r=frames[Math.floor(p*frames.length)];
- const [sx,sy,sw,sh]=r,maxHeight=cue.name==='thunderstrike'?H*.58:H*.28,maxWidth=W*.19;
+ const [sx,sy,sw,sh]=r,maxHeight=cue.name==='thunderstrike'?H*.68:H*.44,maxWidth=W*.25;
  const k=Math.min(maxWidth/Math.max(...frames.map(f=>f[2])),maxHeight/Math.max(...frames.map(f=>f[3]))),dw=sw*k,dh=sh*k;
  const x=W*(cue.side===0?.34:.66),y=H*.68;
  ctx.save();ctx.globalAlpha=Math.min(1,(1-p)*6);ctx.drawImage(image,sx,sy,sw,sh,x-dw/2,cue.name==='thunderstrike'?y-dh:y-dh*.6,dw,dh);ctx.restore();return cue.name;
@@ -302,13 +309,12 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();
  }
- // A single artist effect per real event. FLARE is a narrow fallback for
- // missing families; the old Kenney and procedural combat overlays are retired.
+ // A single direct atlas per receipt. FLARE is the narrow fallback.
  const selected=frame&&!casualtyOnly?premiumBattleFx(frame):null;
  const premium=frame&&!casualtyOnly?paintPremiumFx(ctx,frame,images,W,H):null;
  const fallback=frame&&!casualtyOnly&&!premium?paintLicensedFx(ctx,frame,images,W,H):null;
  if(canvas.dataset.premiumFx!==(premium||''))canvas.dataset.premiumFx=premium||'';
- const premiumFrame=premium?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.9999)*PREMIUM_GRID.frames)):'';
+ const premiumFrame=premium?String(premiumFrameIndex(frame,premium)):'';
  if(canvas.dataset.premiumFrame!==premiumFrame)canvas.dataset.premiumFrame=premiumFrame;
  if(canvas.dataset.licensedFx!==(fallback||''))canvas.dataset.licensedFx=fallback||'';
  if(field&&field.dataset.artistVfx!==(premium||fallback?'1':'0'))field.dataset.artistVfx=premium||fallback?'1':'0';

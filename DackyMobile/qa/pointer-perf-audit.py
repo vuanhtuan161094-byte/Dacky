@@ -817,10 +817,10 @@ try:
   # Each artist candidate on the actual native replay stage. These are
   # explicitly isolated presentation receipts, separate from real combat tests.
   gallery_path=Path('qa/perf-evidence/artist-vfx-gallery.json')
-  manifest_path=Path('assets/reuse/effekseer-baked/manifest.json')
+  manifest_path=Path('assets/reuse/direct-vfx/manifest.json')
   if gallery_path.exists() and manifest_path.exists():
    gallery=json.loads(gallery_path.read_text())
-   meta={x['name']:x for x in json.loads(manifest_path.read_text())['effects']}
+   meta={x['id']:x for x in json.loads(manifest_path.read_text())['effects']}
    ac,ap=fixture_context(browser,gallery['save'])
    seen=[]
    if nav(ap,'reports') and click(ap,visible(ap,'[data-action="battleReplay"]'),'artist-vfx/replay'):
@@ -830,11 +830,11 @@ try:
       ap.wait_for_function("""name=>document.querySelector('.r10-battle-canvas')?.dataset.premiumFx===name""",arg=name,timeout=12000)
       peak=meta[name]['peakFrame']
       # Screenshot the actual frame close to the visible peak, not a mockup.
-      ap.wait_for_function("""([name,peak])=>{const c=document.querySelector('.r10-battle-canvas');return c?.dataset.premiumFx===name&&Math.abs(Number(c.dataset.premiumFrame)-peak)<=3}""",arg=[name,peak],timeout=3000)
+      ap.wait_for_function("""([name,peak])=>{const c=document.querySelector('.r10-battle-canvas');return c?.dataset.premiumFx===name&&Math.abs(Number(c.dataset.premiumFrame)-peak)<=1}""",arg=[name,peak],timeout=3000)
       snap(ap,'artist-'+name);seen.append(name)
      except Exception as ex:issue('artist-vfx/'+name,'Missing expected atlas peak in native replay: '+str(ex))
      if i<len(gallery['names'])-1:click(ap,visible(ap,'[data-replay-next]'),'artist-vfx/next')
-    if len(seen)!=len(gallery['names']):issue('artist-vfx/coverage','Incomplete nine-animation receipt')
+    if len(seen)!=len(gallery['names']):issue('artist-vfx/coverage','Incomplete eight-atlas receipt')
    else:issue('artist-vfx/replay','Could not open native visual gallery')
    result['artistGallery']={'seen':seen,'mode':'ISOLATED_PRESENTATION_ONLY_QA'}
    ac.close()

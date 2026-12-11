@@ -24,7 +24,7 @@ jobs:
           python-version: '3.12'
       - name: Verify frozen combat, assets and Save v4; G00 and owner city expansion are authorized Engine deltas
         run: |
-          git diff --exit-code eed6bee HEAD -- src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/d05-governance.js' ':(exclude)src/d05-runtime.js' ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp' ':(exclude)assets/reuse/vfx/cleave.png' ':(exclude)assets/reuse/vfx/cleave.txt' ':(exclude)assets/reuse/vfx/heal.png' ':(exclude)assets/reuse/vfx/heal.txt' ':(exclude)assets/reuse/vfx/shield.png' ':(exclude)assets/reuse/vfx/shield.txt' ':(exclude)assets/reuse/vfx/thunderstrike.png' ':(exclude)assets/reuse/vfx/thunderstrike.txt' ':(exclude)assets/reuse/vfx/NOTICE.md' ':(exclude)assets/reuse/vfx/CREDITS.txt' ':(exclude)src/battle-canvas.js' ':(exclude)assets/reuse/vfx/runes.png' ':(exclude)assets/reuse/vfx/runes.txt' ':(exclude)assets/reuse/vfx/channel.png' ':(exclude)assets/reuse/vfx/channel.txt' ':(exclude)assets/reuse/vfx/fireball.png' ':(exclude)assets/reuse/vfx/fireball.txt' ':(exclude)assets/reuse/vfx/freeze.png' ':(exclude)assets/reuse/vfx/freeze.txt' ':(exclude)assets/reuse/vfx/quake.png' ':(exclude)assets/reuse/vfx/quake.txt' ':(exclude)assets/reuse/vfx/spark_green.png' ':(exclude)assets/reuse/vfx/spark_green.txt' ':(exclude)assets/reuse/vfx/dark_mist.png' ':(exclude)assets/reuse/vfx/dark_mist.txt' ':(exclude)src/combat/legacy-duel.js' ':(exclude)assets/reuse/kenney-particles/slash_02.png' ':(exclude)assets/reuse/kenney-particles/spark_07.png' ':(exclude)assets/reuse/kenney-particles/circle_03.png' ':(exclude)assets/reuse/kenney-particles/magic_04.png' ':(exclude)assets/reuse/kenney-particles/smoke_03.png' ':(exclude)assets/reuse/kenney-particles/light_03.png' ':(exclude)assets/reuse/kenney-particles/trace_06.png' ':(exclude)assets/reuse/kenney-particles/twirl_02.png' ':(exclude)assets/reuse/kenney-particles/LICENSE.txt'
+          git diff --exit-code eed6bee HEAD -- src/d08-runtime.js src/d08-runtime-data.js src/d08-content-runtime.js src/d08-content-data.js src/hero-rules-d01.js src/d05-runtime.js src/d05-governance.js src/combat src/battle-canvas.js src/battle-command-ui.js assets ':(exclude)src/d05-governance.js' ':(exclude)src/d05-runtime.js' ':(exclude)src/combat/command-v8.js' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/gem-d04.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)assets/city-refinement/**' ':(exclude)assets/hero-refinement/manifest.json' ':(exclude)assets/hero-refinement/khuong-tu-nha.webp' ':(exclude)assets/hero-refinement/khuong-tu-nha-avatar.webp' ':(exclude)assets/hero-static-r1/duong-tien.webp' ':(exclude)assets/hero-static-r1/duong-tien-avatar.webp' ':(exclude)assets/reuse/vfx/cleave.png' ':(exclude)assets/reuse/vfx/cleave.txt' ':(exclude)assets/reuse/vfx/heal.png' ':(exclude)assets/reuse/vfx/heal.txt' ':(exclude)assets/reuse/vfx/shield.png' ':(exclude)assets/reuse/vfx/shield.txt' ':(exclude)assets/reuse/vfx/thunderstrike.png' ':(exclude)assets/reuse/vfx/thunderstrike.txt' ':(exclude)assets/reuse/vfx/NOTICE.md' ':(exclude)assets/reuse/vfx/CREDITS.txt' ':(exclude)src/battle-canvas.js' ':(exclude)assets/reuse/vfx/runes.png' ':(exclude)assets/reuse/vfx/runes.txt' ':(exclude)assets/reuse/vfx/channel.png' ':(exclude)assets/reuse/vfx/channel.txt' ':(exclude)assets/reuse/vfx/fireball.png' ':(exclude)assets/reuse/vfx/fireball.txt' ':(exclude)assets/reuse/vfx/freeze.png' ':(exclude)assets/reuse/vfx/freeze.txt' ':(exclude)assets/reuse/vfx/quake.png' ':(exclude)assets/reuse/vfx/quake.txt' ':(exclude)assets/reuse/vfx/spark_green.png' ':(exclude)assets/reuse/vfx/spark_green.txt' ':(exclude)assets/reuse/vfx/dark_mist.png' ':(exclude)assets/reuse/vfx/dark_mist.txt' ':(exclude)src/combat/legacy-duel.js' ':(exclude)assets/reuse/kenney-particles/slash_02.png' ':(exclude)assets/reuse/kenney-particles/spark_07.png' ':(exclude)assets/reuse/kenney-particles/circle_03.png' ':(exclude)assets/reuse/kenney-particles/magic_04.png' ':(exclude)assets/reuse/kenney-particles/smoke_03.png' ':(exclude)assets/reuse/kenney-particles/light_03.png' ':(exclude)assets/reuse/kenney-particles/trace_06.png' ':(exclude)assets/reuse/kenney-particles/twirl_02.png' ':(exclude)assets/reuse/kenney-particles/LICENSE.txt' ':(exclude)assets/reuse/direct-vfx/NOTICE.txt' ':(exclude)assets/reuse/direct-vfx/blue-slash.png' ':(exclude)assets/reuse/direct-vfx/critical-storm.png' ':(exclude)assets/reuse/direct-vfx/earth-impact.png' ':(exclude)assets/reuse/direct-vfx/gold-slash.png' ':(exclude)assets/reuse/direct-vfx/holy-burst.png' ':(exclude)assets/reuse/direct-vfx/manifest.json' ':(exclude)assets/reuse/direct-vfx/purple-slash.png' ':(exclude)assets/reuse/direct-vfx/shield.png'
           # Owner-approved player production multiplier; NPC economy and source tables unchanged.
           test "$(git rev-parse HEAD:DackyMobile/src/d05-runtime.js)" = "e91cd8385ce8d696bda6d4ab3cc1f8a6539abc87"
           # F01 owner-approved storage-order fix only; exact new store blob is frozen.
@@ -62,7 +62,17 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/spark_green.txt)" = "b9772760f1a471432a1db65d1f62c4d2736890d9"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.png)" = "4ee383ee06cd7edd9bbc8bf3a11cb4d662ddf78b"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.txt)" = "532f781685536b554af21801ca244eeedc312b8c"
-          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "309f370e87dc0cfddd06d0ad7b3939a775df69a4"
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "67f808508f828fc21ace3160734c989fcc05e011"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/NOTICE.txt)" = "f8cda37bb7685066b24d03431fd900aaa454e23e"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/blue-slash.png)" = "fa73ce6f21658375d3db9ce01482d286eda40612"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/critical-storm.png)" = "ddfaf91315140e81c71184dcfbdfa45e7af14115"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/earth-impact.png)" = "a22743eeea67a55f32d5cbb12770e6c6a9ad1aba"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/gold-slash.png)" = "0451f45cb0336d1c64134e983c49c848456e4896"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/holy-burst.png)" = "34a3ac9a95e8a360958f0058809849a84f450a14"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/manifest.json)" = "2c445a1614c57e2d5553083ae08e7614acc3a156"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/purple-slash.png)" = "d26cc2b065164943f7368d6611285829370feb81"
+          test "$(git rev-parse HEAD:DackyMobile/assets/reuse/direct-vfx/shield.png)" = "ff324fc52f017d383176dc1f46c28f35785c1fe1"
+          test "$(git rev-parse HEAD:DackyMobile/art-masters/direct-vfx/Hit-Yellow.png)" = "b48b1d0c5c1a81118c8cf538373ee1e58851f429"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/kenney-particles/slash_02.png)" = "307bd547f39287c39fc8e8aca020134592330433"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/kenney-particles/spark_07.png)" = "84097398b06174d47e5d8e1ea4f3036ed3658332"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/kenney-particles/circle_03.png)" = "630df9f75e9267022bc0c94ac0123616eea5e622"
@@ -113,8 +123,6 @@ jobs:
           node qa/hero-static-final-contract.mjs
       - run: python -m pip install Pillow playwright fonttools
       - run: npm ci
-      - name: Bake pinned CC0 artist animations
-        run: python scripts/prepare-effekseer.py
       - run: npm run build
       - name: G00 fresh account through first battle and chapter II
         run: |
@@ -147,8 +155,8 @@ jobs:
             DackyMobile/qa/quest-navigation-evidence
             DackyMobile/qa/player-economy-speed-evidence
             DackyMobile/qa/perf-evidence
-            DackyMobile/qa/effekseer-evidence
-            DackyMobile/assets/reuse/effekseer-baked
+            DackyMobile/qa/direct-vfx-evidence
+            DackyMobile/assets/reuse/direct-vfx
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn
