@@ -2,6 +2,8 @@
 // New WebGL port of the documented luminous material principles, not recovered
 // byte-identical December shaders. No combat mutation, fake projectile or status.
 // One shared 384x192 surface: MIX body in left half, local ADD emission in right.
+import {artifactEnergyProfile,ARTIFACT_FORMS,ARTIFACT_PALETTES,ARTIFACT_MOTIONS} from './artifact-energy-profiles.js';
+import {ARTIFACT_FIELD_GLSL} from './artifact-energy-material.js';
 const CELL=192;
 const VERT=`attribute vec2 aPos;
 void main(){gl_Position=vec4(aPos,0.0,1.0);}`;
@@ -17,6 +19,7 @@ float ns(vec2 p){
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
 }
 float fbm(vec2 p){return .61*ns(p)+.27*ns(p*2.04+7.1)+.12*ns(p*4.17-3.9);}
+${ARTIFACT_FIELD_GLSL}
 void main(){
  float t=uPhase;
  float emission=step(192.0,gl_FragCoord.x);
@@ -81,7 +84,7 @@ void main(){
   body=gauss(r,rad)*(.35+.65*noise)+shell*.58+filament*.38;
   halo=gauss(r,.49)+filament*.35;
   trail=gauss(q.y+.11*sin(q.x*12.+motion),.045)*smoothstep(-.85,-.59,q.x)*(1.-smoothstep(-.18,.1,q.x))*.44;
- }else{
+ }else if(uKind<4.5){
   // Recorded physical contact: short incandescent shear, never a giant star.
   float z=p.x,y=p.y+.48*z-.05*sin(z*4.5+3.4*t);
   float reach=mix(-.78,.92,smoothstep(.04,.37,t));
@@ -93,6 +96,38 @@ void main(){
   halo=gauss(y,.15)*span+nexus*.4;
   trail=second*.45;
   a=smoothstep(0.,.16,t)*(1.-smoothstep(.43,.90,t));
+ }else{
+  // ID-specific artifact form. Shape is held in a continuous energy field;
+  // kinetic direction follows the actual family, while the cast stays local.
+  pigment=uPigment;edge=uEdge;white=uWhite;
+  float unfold=smoothstep(.06,.38,t),retreat=smoothstep(.55,1.,t);
+  float swell=.56+.44*unfold;
+  // empower rises; guard encloses; restore rises/inflows; pressure compresses;
+  // seal folds inward. No geometry here changes gameplay or spawns an event.
+  float motionMode=uMode;
+  vec2 q=p;
+  if(motionMode<.5){q.y-=.15*unfold;}
+  else if(motionMode<1.5){swell=.66+.37*unfold;q.y+=.07;}
+  else if(motionMode<2.5){q.y-=.20*unfold;swell=.62+.30*unfold;}
+  else if(motionMode<3.5){swell=.82+.18*unfold-.18*retreat;q.x-=.10*unfold;}
+  else{swell=.95-.20*retreat;q.y+=.03;}
+  q/=max(swell,.5);
+  float d=fieldShape(q,uCount,t);
+  float flow=fbm(q*9.+vec2(-motion*1.3,uSeed+motion*.42));
+  float wave=.60+.40*sin(q.x*11.+q.y*8.-motion*2.+uSeed+flow*2.);
+  float erosion=(1.-smoothstep(.62,1.,t))*max(.0,flow-.16);
+  float dw=d+.018*(.5-flow);
+  float membrane=gauss(dw,.072),rim=gauss(dw,.032);
+  float focus=gauss(length(q-vec2(.09*sin(motion),.12)),.20);
+  body=(membrane*.75+gauss(dw,.14)*.26)*(.60+.4*flow);
+  core=rim*(.38+.62*wave)*(.65+.35*unfold)+focus*.17;
+  halo=gauss(dw,.18)*(.54+.46*erosion);
+  trail=gauss(dw-.035,.045)*(.28+.72*flow)*smoothstep(.06,.50,t);
+  // Spectrum is five evolving luminous channels, not a recolored identical object.
+  if(length(uEdge-vec3(.95,.80,.35))<.012){
+   vec3 rgb=.55+.45*cos(vec3(0.,2.094,4.188)+atan(q.y,q.x)*2.+motion*.4);
+   edge=mix(edge,rgb,.58);pigment=mix(pigment,rgb*.54,.45);
+  }
  }
  // Fine transient filaments, not a second impact or a screen-wide flash.
  float n=ns(p*24.+vec2(-motion*3.,uSeed)),gate=smoothstep(.2,.4,t)*(1.-smoothstep(.65,.95,t));
@@ -108,6 +143,15 @@ void main(){
 }`;
 const KINDS=Object.freeze({'energy-gold':0,'energy-sword':1,'energy-fire':2,'energy-lightning':3,'energy-contact':4});
 export const ENERGY_EFFECT_NAMES=Object.freeze(Object.keys(KINDS));
+const PALETTES=Object.freeze({"gold":[[0.76,0.26,0.035],[1,0.67,0.16],[1,0.97,0.83]],"crimson":[[0.62,0.025,0.075],[1,0.2,0.36],[1,0.89,0.92]],"fire":[[0.77,0.055,0.016],[1,0.37,0.035],[1,0.93,0.64]],"earth":[[0.45,0.22,0.075],[0.94,0.58,0.24],[1,0.94,0.76]],"yin":[[0.22,0.18,0.37],[0.75,0.85,0.98],[1,0.98,1]],"violet":[[0.26,0.055,0.59],[0.73,0.38,1],[0.98,0.92,1]],"ice":[[0.045,0.38,0.76],[0.47,0.89,1],[0.95,1,1]],"wind":[[0.015,0.44,0.34],[0.22,1,0.82],[0.91,1,0.96]],"jade":[[0.02,0.38,0.15],[0.22,0.9,0.47],[0.92,1,0.81]],"water":[[0.02,0.21,0.66],[0.12,0.7,1],[0.85,0.98,1]],"poison":[[0.25,0.4,0.03],[0.65,0.94,0.12],[0.97,1,0.73]],"lightning":[[0.2,0.065,0.68],[0.55,0.44,1],[0.97,0.96,1]],"spectrum":[[0.6,0.3,0.18],[0.95,0.8,0.35],[1,0.97,0.86]],"rose":[[0.6,0.055,0.23],[1,0.41,0.65],[1,0.92,0.96]]});
+export function artifactEnergyCue(step){
+ const e=step?.event;
+ if(e?.type!=='artifactCast'||(e.side!==0&&e.side!==1))return null;
+ const profile=artifactEnergyProfile(e.artifactId);
+ if(!profile)return null;
+ return {name:'artifact-'+profile.id,artifactId:profile.id,profile,side:e.side,
+  flip:e.side===1,scale:profile.mode==='guard'?1.02:profile.mode==='seal'?1.04:1.08,cast:true};
+}
 export function energyBattleFx(step){
  const e=step?.event;if(!e)return null;
  const valid=s=>s===0||s===1;
@@ -118,10 +162,7 @@ export function energyBattleFx(step){
   return {name:'energy-contact',side,flip:e.side===1&&e.type!=='strikeLoss'||e.type==='strikeLoss'&&side===0,scale:over?1.32:e.critical===true?1.12:.80,cast:false};
  }
  if(e.type!=='artifactCast'||!valid(e.side))return null;
- const id=String(e.artifactId??'');
- const name=id==='5061'?'energy-gold':id==='5040'?'energy-lightning':
- ['strike','boost'].includes(step.family)?({metal:'energy-sword',wind:'energy-sword',fire:'energy-fire'})[step.element]:null;
- return name?{name,side:e.side,flip:e.side===1,scale:1,cast:true}:null;
+ return artifactEnergyCue(step);
 }
 let shared=null,blocked=false;
 function setup(){
@@ -137,7 +178,7 @@ function setup(){
   gl.useProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const pos=gl.getAttribLocation(program,'aPos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-  const u=Object.fromEntries(['uPhase','uKind','uSeed','uPower'].map(n=>[n,gl.getUniformLocation(program,n)]));
+  const u=Object.fromEntries(['uPhase','uKind','uSeed','uPower','uForm','uCount','uMode','uPigment','uEdge','uWhite'].map(n=>[n,gl.getUniformLocation(program,n)]));
   gl.viewport(0,0,CELL*2,CELL);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
   shared={gl,canvas,u};return shared;
  }catch(err){blocked=true;console.warn('Dacky ENERGY R1 fallback:',String(err));return null;}
@@ -146,12 +187,19 @@ export function paintEnergyFx(ctx,step,W,H){
  const cue=energyBattleFx(step);if(!cue)return null;
  const g=setup();if(!g||g.gl.isContextLost())return null;
  const {gl,canvas,u}=g,p=Math.max(0,Math.min(.999999,step.elapsed/step.duration));
- gl.uniform1f(u.uPhase,p);gl.uniform1f(u.uKind,KINDS[cue.name]);gl.uniform1f(u.uSeed,(Number(step.signature)||17)%101/13);gl.uniform1f(u.uPower,1);
+ const profile=cue.profile;
+ gl.uniform1f(u.uPhase,p);gl.uniform1f(u.uKind,profile?5:KINDS[cue.name]);gl.uniform1f(u.uSeed,(Number(step.signature)||Number(cue.artifactId)||17)%101/13);gl.uniform1f(u.uPower,1);
+ if(profile){
+  const pal=PALETTES[profile.palette]||PALETTES.gold;
+  gl.uniform1f(u.uForm,ARTIFACT_FORMS.indexOf(profile.form));gl.uniform1f(u.uCount,profile.count);
+  gl.uniform1f(u.uMode,ARTIFACT_MOTIONS.indexOf(profile.mode));
+  gl.uniform3fv(u.uPigment,pal[0]);gl.uniform3fv(u.uEdge,pal[1]);gl.uniform3fv(u.uWhite,pal[2]);
+ }
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  const size=Math.min(W*.28,H*.70)*cue.scale,x=W*(cue.side===0?.31:.69),y=H*(cue.cast?.49:.61);
  const dw=size,dh=size;
  ctx.save();ctx.translate(x,y);if(cue.flip)ctx.scale(-1,1);
  ctx.globalCompositeOperation='source-over';ctx.drawImage(canvas,0,0,CELL,CELL,-dw/2,-dh/2,dw,dh);
- ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.76;ctx.drawImage(canvas,CELL,0,CELL,CELL,-dw/2,-dh/2,dw,dh);
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=profile?.mode==='guard'?.66:.76;ctx.drawImage(canvas,CELL,0,CELL,CELL,-dw/2,-dh/2,dw,dh);
  ctx.restore();return cue.name;
 }

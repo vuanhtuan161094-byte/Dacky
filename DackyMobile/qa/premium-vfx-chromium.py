@@ -19,7 +19,7 @@ def context(browser,save):
 def capture(p,name,output=None):
  output=output or name
  p.wait_for_function("n=>document.querySelector('.r10-battle-canvas')?.dataset.premiumFx===n",arg=name,timeout=12000)
- if name.startswith('energy-'):
+ if name.startswith(('energy-','artifact-')):
   p.wait_for_function("n=>document.querySelector('.r10-battle-canvas')?.dataset.energyFx===n",arg=name,timeout=5000)
  frames=[];times=[];indices=[]
  for _ in range(24):
@@ -30,7 +30,7 @@ def capture(p,name,output=None):
   frames.append(im);times.append(start);indices.append(state[1])
   p.wait_for_timeout(25)
  if len(frames)<3 or len(set(indices))<3:raise RuntimeError('Too few distinct native timeline frames '+name+str(indices))
- peak=min(range(len(indices)),key=lambda i:abs(indices[i]-(13 if name.startswith('energy-') else 12)));frames[peak].save(OUT/(output+'.png'))
+ peak=min(range(len(indices)),key=lambda i:abs(indices[i]-(13 if name.startswith(('energy-','artifact-')) else 12)));frames[peak].save(OUT/(output+'.png'))
  durations=[max(30,min(500,round((b-a)*1000))) for a,b in zip(times,times[1:])]
  frames[0].save(OUT/(output+'.gif'),save_all=True,append_images=frames[1:],duration=durations+[durations[-1]],loop=0,optimize=True)
  return {'name':name,'frames':len(frames),'timelineFrames':indices,'sha256':hashlib.sha256((OUT/(output+'.gif')).read_bytes()).hexdigest()}
@@ -59,5 +59,5 @@ try:
 except Exception as e:
  result['errors'].append(str(e));result['trace']=traceback.format_exc();result['status']='FAIL'
 finally:
- (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print('ENERGY_VFX_R1 '+json.dumps(result,ensure_ascii=False))
+ (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print('ENERGY_ARTIFACT_R2 '+json.dumps(result,ensure_ascii=False))
 if result['status']!='PASS':raise SystemExit(1)
