@@ -24,6 +24,9 @@ await mkdir(dist, { recursive: true });
 for (const name of ['index.html','styles.css','native-ui.css','manifest.webmanifest','sw.js','src','assets']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
+// Reconstruct city artwork from the approved source paintings at build time.
+// Dist-only replacement keeps the source art master bytes and manifest frozen.
+execFileSync('python3',[path.join(root,'scripts/rebuild-city-assets.py'),path.join(dist,'assets','city-refinement')],{cwd:root,stdio:'inherit'});
 const sakugaDir=path.join(dist,'assets','reuse','sakuga');
 execFileSync('python3',[path.join(root,'scripts/prepare-sakuga-vfx.py'),sakugaDir],{cwd:root,stdio:'inherit'});
 const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];
@@ -126,7 +129,7 @@ const art09=JSON.parse(await readFile(path.join(root,'assets/art09-buildings/man
 const cityArtReplacements=new Set(['foundryfield','storehouse','grove','caravan','granary','farm','lumber','quarry','mine','manor','watch','workshop','stable']);
 for(const id of Object.keys(art09)){if(cityArtReplacements.has(id))continue;const name='art09-buildings/'+id+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
-  const inline=await dataUrlFile(path.join(root,asset.path));
+  const inline=await dataUrlFile(path.join(asset.path.startsWith('assets/city-refinement/')?dist:root,asset.path));
   sourceAssetUrls.set(`./${asset.path}`,inline);
 }
 // Fonts must be literal URLs in @font-face, not CSS custom-property references.

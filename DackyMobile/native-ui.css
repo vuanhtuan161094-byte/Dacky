@@ -2887,3 +2887,13 @@ body.native-ui .city-rebuild-r3 .city-r3-danger summary{cursor:pointer}
  body.native-ui .city-rebuild-r3 .art07-commands:not(.art07-expanded) .art01-guide>div>span{font-size:10px!important}
 }
 @media(prefers-reduced-motion:no-preference){body.native-ui:not(.effects-off):not(.reduce-motion) .city-rebuild-r3 .city-building[aria-pressed="true"] .city-building-art::after{animation:city-r3-glint 1.6s ease-out 1 both}@keyframes city-r3-glint{0%{opacity:.35;scale:.92}30%{opacity:1;scale:1.04}100%{opacity:.85;scale:1}}}
+
+/* R4 — baked scene materials, standardized sprite ground contacts. No gameplay/hitbox changes here. */
+body.native-ui .city-asset-r4 .art01-terrain{filter:none!important}
+body.native-ui .city-asset-r4 .city-building .city-building-art>img:not(.p6-building-upgrade){object-position:center bottom;transform-origin:50% 92%}
+body.native-ui .city-asset-r4 .city-building[data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){filter:none!important;transform:scale(1.04)!important}
+body.native-ui .city-asset-r4 .city-building[data-art-tier="1"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.06)!important}
+body.native-ui .city-asset-r4 .city-building[data-art-tier="2"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.08)!important}
+body.native-ui .city-asset-r4 .city-building[data-art-tier="3"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade),body.native-ui .city-asset-r4 .city-building[data-art-tier="4"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.11)!important}
+body.native-ui .city-asset-r4 .city-building[data-building="citadel"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.12)!important}
+body.native-ui .city-asset-r4 .city-building[data-building="wall"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.12)!important}

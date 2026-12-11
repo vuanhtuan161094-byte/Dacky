@@ -377,29 +377,10 @@ export const CITY_R9_LAYOUT=Object.freeze({"citadel":[720,194,290,179,140,"mobil
 export const CITY_EXTRA_LAYOUT=Object.freeze({"i1":[570,293,138,95,70],"i2":[870,293,138,95,70],"i3":[570,407,138,95,70],"i4":[870,407,138,95,70],"i5":[405,521,138,95,70],"i6":[1035,521,138,95,70],"i7":[405,635,138,95,70],"i8":[1035,635,138,95,70],"i9":[1210,635,138,95,70],"o1":[550,570,153,94,72],"o2":[390,320,153,94,72],"o3":[1050,320,153,94,72],"o4":[390,195,153,94,72],"o5":[550,195,153,94,72],"o6":[720,195,153,94,72],"o7":[890,195,153,94,72],"o8":[1050,195,153,94,72],"o9":[550,320,153,94,72],"o10":[720,320,153,94,72],"o11":[890,320,153,94,72],"o12":[230,445,153,94,72],"o13":[390,445,153,94,72],"o14":[550,445,153,94,72],"o15":[720,445,153,94,72],"o16":[890,445,153,94,72],"o17":[1050,445,153,94,72],"o18":[1210,445,153,94,72],"o19":[230,570,153,94,72],"o20":[390,570,153,94,72],"o21":[890,570,153,94,72],"o22":[1050,570,153,94,72],"o23":[230,695,153,94,72],"o24":[390,695,153,94,72],"o25":[550,695,153,94,72],"o26":[720,695,153,94,72],"o27":[890,695,153,94,72],"o28":[1050,695,153,94,72],"o29":[1210,695,153,94,72],"o30":[390,78,153,94,72],"o31":[1050,78,153,94,72]});
 // P01: presentation anchors on the current 1440 x 760 terrain paintings.
  // Plot identity, ownership, unlock order and Save v4 are unchanged.
-const P01_INNER_ANCHORS=Object.freeze({
-  citadel:[720,188,266,166],wall:[720,647,182,112],
-  'b-government':[350,149], 'b-academy':[524,225], 'b-hostel':[178,230],
-  'b-embassy':[420,291], 'b-market':[550,315], 'b-granary':[464,435],
-  'b-foundry':[218,340], 'b-barracks':[594,507], 'b-watch':[443,523],
-  'b-altar':[894,225], 'b-manor':[1090,151], 'b-clinic':[984,297],
-  'b-housing':[1250,305], 'b-storehouse':[880,358], 'b-caravan':[1190,384],
-  'b-training':[850,501], 'b-workshop':[982,520], 'b-skirmisher':[1114,490],
-  'b-stable':[1266,190],
-  i1:[585,141],i2:[858,144],i3:[405,194],i4:[1040,220],
-  i5:[558,399],i6:[1145,350],i7:[310,445],i8:[900,433],i9:[1171,445]
-});
-const P01_OUTER_ANCHORS=Object.freeze({
-  'b-lumber':[370,212],'b-quarry':[682,206],'b-farm':[610,430],
-  'b-grove':[506,281],'b-mine':[833,264],'b-foundryfield':[1187,367],
-  o1:[510,408],o2:[330,328],o3:[695,350],o4:[500,166],o5:[580,224],
-  o6:[775,174],o7:[909,175],o8:[950,236],o9:[390,401],o10:[610,300],
-  o11:[798,335],o12:[198,395],o13:[300,469],o14:[445,475],
-  o15:[667,557],o16:[979,378],o17:[1091,407],o18:[1272,435],
-  o19:[215,520],o20:[353,552],o21:[814,486],o22:[950,500],
-  o23:[591,640],o24:[726,602],o25:[857,613],o26:[991,624],
-  o27:[1118,558],o28:[1081,475],o29:[1210,514],o30:[390,155],o31:[1115,315]
-});
+// R4 artwork coordinates: two wings around the central imperial avenue. No IDs or unlock rules changed.
+const P01_INNER_ANCHORS=Object.freeze({"citadel":[720,188,266,166],"wall":[720,711,182,112],"b-government":[180,238,130,86],"b-academy":[365,238,130,86],"b-hostel":[550,238,130,86],"b-altar":[890,238,130,86],"b-manor":[1075,238,130,86],"b-embassy":[1260,238,130,86],"b-market":[125,368,138,92],"b-granary":[280,368,138,92],"b-foundry":[435,368,138,92],"i1":[590,368,138,92],"i2":[850,368,138,92],"b-clinic":[1005,368,138,92],"b-housing":[1160,368,138,92],"b-storehouse":[1315,368,138,92],"b-watch":[125,498,138,92],"b-barracks":[280,498,138,92],"i3":[435,498,138,92],"i5":[590,498,138,92],"i4":[850,498,138,92],"b-caravan":[1005,498,138,92],"b-training":[1160,498,138,92],"b-workshop":[1315,498,138,92],"i7":[180,628,138,92],"i9":[365,628,138,92],"b-skirmisher":[550,628,138,92],"i8":[890,628,138,92],"i6":[1075,628,138,92],"b-stable":[1260,628,138,92]});
+// R4 exterior: five connected agricultural/industrial terraces and two upper sites.
+const P01_OUTER_ANCHORS=Object.freeze({"b-lumber":[198,210,146,90],"o4":[372,210,146,90],"o5":[546,210,146,90],"o6":[720,210,146,90],"o7":[894,210,146,90],"o8":[1068,210,146,90],"b-quarry":[1242,210,146,90],"o2":[198,326,148,92],"b-grove":[372,326,148,92],"o9":[546,326,148,92],"o10":[720,326,148,92],"o11":[894,326,148,92],"b-mine":[1068,326,148,92],"o31":[1242,326,148,92],"o12":[198,442,150,94],"o13":[372,442,150,94],"o1":[546,442,150,94],"b-farm":[720,442,150,94],"o3":[894,442,150,94],"o16":[1068,442,150,94],"o17":[1242,442,150,94],"o19":[198,558,152,96],"o20":[372,558,152,96],"o14":[546,558,152,96],"o15":[720,558,152,96],"o21":[894,558,152,96],"o22":[1068,558,152,96],"b-foundryfield":[1242,558,152,96],"o23":[198,674,154,98],"o24":[372,674,154,98],"o25":[546,674,154,98],"o26":[720,674,154,98],"o27":[894,674,154,98],"o28":[1068,674,154,98],"o29":[1242,674,154,98],"o30":[546,102,135,83],"o18":[894,102,135,83]});
 // Page II has independent plot IDs; reuse the existing approved terrain art.
 // Exact 28 pad anchors measured on the separate 1440 x 760 district painting.
 const P01_SECOND_INNER_LAYOUT=Object.freeze({"i10":[236,198,132,82],"i11":[400,198,132,82],"i12":[564,198,132,82],"i13":[728,198,132,82],"i14":[892,198,132,82],"i15":[1054,198,132,82],"i16":[1218,198,132,82],"i17":[203,343,140,88],"i18":[378,343,140,88],"i19":[555,343,140,88],"i20":[728,343,140,88],"i21":[904,343,140,88],"i22":[1082,343,140,88],"i23":[1257,343,140,88],"i24":[161,508,148,93],"i25":[356,508,148,93],"i26":[545,508,148,93],"i27":[734,508,148,93],"i28":[921,508,148,93],"i29":[1111,508,148,93],"i30":[1302,508,148,93],"i31":[142,680,153,99],"i32":[329,680,153,99],"i33":[532,680,153,99],"i34":[735,680,153,99],"i35":[938,680,153,99],"i36":[1141,680,153,99],"i37":[1348,680,153,99]});
@@ -714,7 +695,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   }).join('');
   const resources=cityZone==='outer' ? cityProductionRows(state) : '';
 
-  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${uiState.cityLabelsAll?'all':pageBuilt>=15?'compact':'all'}">
+  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${uiState.cityLabelsAll?'all':pageBuilt>=15?'compact':'all'}">
     <header class="art07-toolbar">
       <div class="art07-identity"><img src="${esc(assetUrl(cityBuildingArtPath('citadel')))}" alt=""><div><b>${esc(state.profile.name)}</b><small>${cityArea} · Cấp ${fmt(state.levels.citadel||0)}</small></div><span title="Số ô đã xây / đã mở">${pageBuilt}/${pageOpen}</span></div>
       <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" aria-pressed="${cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" aria-pressed="${cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>
