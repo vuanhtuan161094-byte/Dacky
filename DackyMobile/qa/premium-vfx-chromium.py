@@ -35,7 +35,7 @@ def capture(p,name,output=None):
 try:
  gallery=json.loads(Path('qa/perf-evidence/artist-vfx-gallery.json').read_text())
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(headless=True,args=['--no-sandbox'])
+  browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
   c,p=context(browser,gallery['save'])
   for i,name in enumerate(gallery['names']):
    try:result['clips'].append(capture(p,name))
