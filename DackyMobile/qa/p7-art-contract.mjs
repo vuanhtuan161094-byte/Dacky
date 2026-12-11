@@ -61,3 +61,11 @@ for(const row of MOBILE_SOURCE_DATABASE.categories['than-tien']){const h=sourceH
 const presentation=readItemArtSource(new URL('../src/ui.js',import.meta.url),'utf8');
 for(const snippet of ["const image=libraryArt(category,record)","library:premiumIconPath('library')","itemArt(item,'premium-artifact-icon','artifact')","itemArt(item,'premium-cast-icon',kind)"])assert.ok(presentation.includes(snippet),snippet);
 console.log('ITEM_ART_R1 '+JSON.stringify({items:ITEMS.length,sprites:36,counts:itemArtCounts,sourceHeroes:sourceHeroes.size}));
+
+// R6: retain old P7 source checks above; verify the actual new build input independently.
+const r6=JSON.parse(readFileSync('art-masters/city-ai-r6/manifest.json','utf8'));
+assert.equal(r6.revision,'CITY AI R6');assert.equal(r6.assets.length,30);assert.equal(new Set(r6.assets.map(x=>x.sha256)).size,30);
+assert.deepEqual(r6.assets.map(x=>x.id).sort(),[...PREMIUM_BUILDING_IDS,'inner-city-ground','inner-city-2-ground','outer-city-ground'].sort());
+for(const a of r6.assets){const bytes=readFileSync('art-masters/city-ai-r6/'+a.id+'.webp');assert.equal(bytes.length,a.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);}
+assert.ok(presentation.includes('city-asset-r4 city-ai-r6'));assert.ok(!presentation.includes("'-r5-t'+tier"));
+console.log('CITY AI R6 CONTRACT PASS: 27 sprites and 3 terrain masters, exact hashes');

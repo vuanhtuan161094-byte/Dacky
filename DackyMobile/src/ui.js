@@ -106,7 +106,7 @@ const premiumIcon=(key,cls='')=>`<img class="premium-icon ${esc(cls)}" data-prem
 // R5: complete newly rendered tier artwork; no legacy image collage or ornament overlay.
 const p7BuildingPreview=(b,level)=>{const stage=Math.max(1,Number(level)||0),next=[5,10,20,30].find(n=>n>stage&&n<=b.maxLevel);
  const model=(n,label)=>'<figure class="p7-architecture-card" data-p7-building="'+esc(b.id)+'" data-p7-stage="'+buildingArtTier(n)+'"><div class="p7-architecture-scene"><span class="p7-architecture-level">Cấp '+n+'</span><img class="p7-arch-base" src="'+esc(assetUrl(cityBuildingArtPath(b.id,n)))+'" alt="" decoding="async"></div><figcaption>'+esc(label)+'</figcaption></figure>';
- return '<div class="p7-building-preview"><div class="p7-building-heading">KIẾN TRÚC · '+esc(b.name)+'</div><div class="p7-building-comparison">'+model(stage,level?'Hiện tại · Cấp '+level:'Dự kiến · Cấp 1')+(next?model(next,'Mốc mỹ thuật · Cấp '+next):'')+'</div><small>Minh họa ngoại hình theo cấp; không cộng thêm ô xây dựng hay sản lượng.</small></div>';};
+ return '<div class="p7-building-preview"><div class="p7-building-heading">KIẾN TRÚC · '+esc(b.name)+'</div><div class="p7-building-comparison">'+model(stage,level?'Hiện tại · Cấp '+level:'Dự kiến · Cấp 1')+(next?model(next,'Mốc cấp · Cấp '+next):'')+'</div><small>Dùng chung ảnh AI Render; cấp công trình thể hiện bằng huy hiệu và tỷ lệ. Không cộng thêm ô xây dựng hay sản lượng.</small></div>';};
 const premiumHeroImage=(hero,variant='full',cls='',alt='')=>{
  const b=heroStaticBinding(hero,variant),path=premiumHeroPortrait(hero,variant),dedicated=premiumHeroPresentation(hero);
  if(!path)return premiumIcon('heroes',cls+' premium-category-icon');
@@ -284,12 +284,22 @@ function syncNavigation(nav, activeView) {
     if(active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,active.offsetLeft-(nav.clientWidth-active.offsetWidth)/2);
   }
 }
+// HUD-only short labels. Tooltip and all transaction amounts keep exact values.
+export function hudResourceValue(value) {
+  const n=Math.max(0,Number(value)||0);
+  if(n<10000)return fmt(n);
+  for(const [base,suffix] of [[1e12,'T'],[1e9,'tỷ'],[1e6,'tr'],[1e3,'k']])if(n>=base){
+    const rounded=Math.floor(n/base*10)/10;
+    return String(rounded).replace('.',',')+suffix;
+  }
+  return fmt(n);
+}
 function syncResourceValues(state, production=null) {
   const strip=document.querySelector('#resource-strip'),entries=Object.entries(RESOURCE_INFO);
   if(!strip||strip.children.length!==entries.length)return;
   entries.forEach(([key,resource],i)=>{
-    const node=strip.children[i],v=node.querySelector('.resource-value'),value=fmt(state.resources[key]);
-    if(v&&v.textContent!==value)v.textContent=value;
+    const node=strip.children[i],v=node.querySelector('.resource-value'),value=fmt(state.resources[key]),short=hudResourceValue(state.resources[key]);
+    if(v&&v.textContent!==short)v.textContent=short;
     if(production){
       const rate=fmt(production[key]);node.dataset.production=rate;
       document.querySelectorAll('[data-city-production="'+key+'"]').forEach(el=>{const label='+'+rate+'/giờ';if(el.textContent!==label)el.textContent=label;});
@@ -311,7 +321,7 @@ export function renderShell(state, activeView) {
   if(realm.textContent!==state.profile.name)realm.textContent=state.profile.name;
   if(fame.textContent!==fameText)fame.textContent=fameText;
   const strip=document.querySelector('#resource-strip');
-  if(strip.children.length!==Object.keys(RESOURCE_INFO).length)strip.innerHTML=Object.entries(RESOURCE_INFO).map(([key,resource])=>`<div class="resource-pill" data-resource-key="${esc(key)}"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${fmt(state.resources[key])}</span><span class="resource-name">${esc(resource.name)}</span></div>`).join('');
+  if(strip.children.length!==Object.keys(RESOURCE_INFO).length)strip.innerHTML=Object.entries(RESOURCE_INFO).map(([key,resource])=>`<div class="resource-pill" data-resource-key="${esc(key)}"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${hudResourceValue(state.resources[key])}</span><span class="resource-name">${esc(resource.name)}</span></div>`).join('');
   syncResourceValues(state,productionPerHour(state));
   syncNavigation(document.querySelector('#primary-nav'),activeView);
   syncNavigation(document.querySelector('#mobile-nav'),activeView);
@@ -377,12 +387,12 @@ export const CITY_EXTRA_LAYOUT=Object.freeze({"i1":[570,293,138,95,70],"i2":[870
 // P01: presentation anchors on the current 1440 x 760 terrain paintings.
  // Plot identity, ownership, unlock order and Save v4 are unchanged.
 // R4 artwork coordinates: two wings around the central imperial avenue. No IDs or unlock rules changed.
-const P01_INNER_ANCHORS=Object.freeze({"citadel":[720,188,266,166],"wall":[720,711,182,112],"b-government":[180,238,130,86],"b-academy":[365,238,130,86],"b-hostel":[550,238,130,86],"b-altar":[890,238,130,86],"b-manor":[1075,238,130,86],"b-embassy":[1260,238,130,86],"b-market":[125,368,138,92],"b-granary":[280,368,138,92],"b-foundry":[435,368,138,92],"i1":[590,368,138,92],"i2":[850,368,138,92],"b-clinic":[1005,368,138,92],"b-housing":[1160,368,138,92],"b-storehouse":[1315,368,138,92],"b-watch":[125,498,138,92],"b-barracks":[280,498,138,92],"i3":[435,498,138,92],"i5":[590,498,138,92],"i4":[850,498,138,92],"b-caravan":[1005,498,138,92],"b-training":[1160,498,138,92],"b-workshop":[1315,498,138,92],"i7":[180,628,138,92],"i9":[365,628,138,92],"b-skirmisher":[550,628,138,92],"i8":[890,628,138,92],"i6":[1075,628,138,92],"b-stable":[1260,628,138,92]});
+const P01_INNER_ANCHORS=Object.freeze({"citadel":[720,214,206,168],"wall":[720,695,167,126],"b-government":[208,223,148,108],"b-academy":[376,223,148,108],"b-hostel":[544,223,148,108],"b-altar":[896,223,148,108],"b-manor":[1064,223,148,108],"b-embassy":[1232,223,148,108],"b-market":[142,366,126,108],"b-granary":[277,366,126,108],"b-foundry":[412,366,126,108],"i1":[547,366,126,108],"i2":[893,366,126,108],"b-clinic":[1028,366,126,108],"b-housing":[1163,366,126,108],"b-storehouse":[1298,366,126,108],"b-watch":[142,509,126,108],"b-barracks":[277,509,126,108],"i3":[412,509,126,108],"i5":[547,509,126,108],"i4":[893,509,126,108],"b-caravan":[1028,509,126,108],"b-training":[1163,509,126,108],"b-workshop":[1298,509,126,108],"i7":[208,652,148,108],"i9":[376,652,148,108],"b-skirmisher":[544,652,148,108],"i8":[896,652,148,108],"i6":[1064,652,148,108],"b-stable":[1232,652,148,108]});
 // R4 exterior: five connected agricultural/industrial terraces and two upper sites.
-const P01_OUTER_ANCHORS=Object.freeze({"b-lumber":[198,210,146,90],"o4":[372,210,146,90],"o5":[546,210,146,90],"o6":[720,210,146,90],"o7":[894,210,146,90],"o8":[1068,210,146,90],"b-quarry":[1242,210,146,90],"o2":[198,326,148,92],"b-grove":[372,326,148,92],"o9":[546,326,148,92],"o10":[720,326,148,92],"o11":[894,326,148,92],"b-mine":[1068,326,148,92],"o31":[1242,326,148,92],"o12":[198,442,150,94],"o13":[372,442,150,94],"o1":[546,442,150,94],"b-farm":[720,442,150,94],"o3":[894,442,150,94],"o16":[1068,442,150,94],"o17":[1242,442,150,94],"o19":[198,558,152,96],"o20":[372,558,152,96],"o14":[546,558,152,96],"o15":[720,558,152,96],"o21":[894,558,152,96],"o22":[1068,558,152,96],"b-foundryfield":[1242,558,152,96],"o23":[198,674,154,98],"o24":[372,674,154,98],"o25":[546,674,154,98],"o26":[720,674,154,98],"o27":[894,674,154,98],"o28":[1068,674,154,98],"o29":[1242,674,154,98],"o30":[546,102,135,83],"o18":[894,102,135,83]});
+const P01_OUTER_ANCHORS=Object.freeze({"b-lumber":[180,221,147,96],"b-quarry":[360,221,147,96],"b-farm":[540,221,147,96],"b-grove":[720,221,147,96],"b-mine":[900,221,147,96],"b-foundryfield":[1080,221,147,96],"o4":[1260,221,147,96],"o5":[116,336,136,96],"o6":[289,336,136,96],"o7":[461,336,136,96],"o8":[634,336,136,96],"o2":[806,336,136,96],"o9":[979,336,136,96],"o10":[1151,336,136,96],"o11":[1324,336,136,96],"o31":[180,451,147,96],"o12":[360,451,147,96],"o13":[540,451,147,96],"o1":[720,451,147,96],"o3":[900,451,147,96],"o16":[1080,451,147,96],"o17":[1260,451,147,96],"o19":[116,566,136,96],"o20":[289,566,136,96],"o14":[461,566,136,96],"o15":[634,566,136,96],"o21":[806,566,136,96],"o22":[979,566,136,96],"o23":[1151,566,136,96],"o24":[1324,566,136,96],"o25":[180,681,147,96],"o26":[360,681,147,96],"o27":[540,681,147,96],"o28":[720,681,147,96],"o29":[900,681,147,96],"o30":[1080,681,147,96],"o18":[1260,681,147,96]});
 // Page II has independent plot IDs; reuse the existing approved terrain art.
 // Exact 28 pad anchors measured on the separate 1440 x 760 district painting.
-const P01_SECOND_INNER_LAYOUT=Object.freeze({"i10":[236,198,132,82],"i11":[400,198,132,82],"i12":[564,198,132,82],"i13":[728,198,132,82],"i14":[892,198,132,82],"i15":[1054,198,132,82],"i16":[1218,198,132,82],"i17":[203,343,140,88],"i18":[378,343,140,88],"i19":[555,343,140,88],"i20":[728,343,140,88],"i21":[904,343,140,88],"i22":[1082,343,140,88],"i23":[1257,343,140,88],"i24":[161,508,148,93],"i25":[356,508,148,93],"i26":[545,508,148,93],"i27":[734,508,148,93],"i28":[921,508,148,93],"i29":[1111,508,148,93],"i30":[1302,508,148,93],"i31":[142,680,153,99],"i32":[329,680,153,99],"i33":[532,680,153,99],"i34":[735,680,153,99],"i35":[938,680,153,99],"i36":[1141,680,153,99],"i37":[1348,680,153,99]});
+const P01_SECOND_INNER_LAYOUT=Object.freeze({"i10":[236,198,136,98],"i11":[400,198,136,98],"i12":[564,198,136,98],"i13":[728,198,136,98],"i14":[892,198,136,98],"i15":[1054,198,136,98],"i16":[1218,198,136,98],"i17":[203,343,144,104],"i18":[378,343,144,104],"i19":[555,343,144,104],"i20":[728,343,144,104],"i21":[904,343,144,104],"i22":[1082,343,144,104],"i23":[1257,343,144,104],"i24":[161,508,152,109],"i25":[356,508,152,109],"i26":[545,508,152,109],"i27":[734,508,152,109],"i28":[921,508,152,109],"i29":[1111,508,152,109],"i30":[1302,508,152,109],"i31":[142,680,157,112],"i32":[329,680,157,112],"i33":[532,680,157,112],"i34":[735,680,157,112],"i35":[938,680,157,112],"i36":[1141,680,157,112],"i37":[1348,680,157,112]});
 function cityDisplayLot(id,zone,fallback){
   const row=(zone==='outer'?P01_OUTER_ANCHORS:cityInnerPage(id)===2?P01_SECOND_INNER_LAYOUT:P01_INNER_ANCHORS)[id];
   if(!row)return fallback;
@@ -568,9 +578,8 @@ function p2BuildingPanel(b,level,state,now){
 
 const CITY_ART_REPLACEMENTS = new Set(['foundryfield','storehouse','grove','caravan','granary','farm','lumber','quarry','mine','manor','watch','workshop','stable','academy','embassy','housing','skirmisher','market','citadel','wall','government','altar','hostel','clinic','foundry','barracks','training']);
 export function cityBuildingArtPath(id,level=0) {
-  const tier=buildingArtTier(Number(level)||0);
   return CITY_ART_REPLACEMENTS.has(id)
-    ? './assets/city-refinement/' + id + (tier?'-r5-t'+tier:'') + '.webp'
+    ? './assets/city-refinement/' + id + '.webp'
     : './assets/art09-buildings/' + id + '.webp';
 }
 
@@ -695,7 +704,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   }).join('');
   const resources=cityZone==='outer' ? cityProductionRows(state) : '';
 
-  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-original-r5 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${uiState.cityLabelsAll?'all':pageBuilt>=15?'compact':'all'}">
+  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${uiState.cityLabelsAll?'all':pageBuilt>=15?'compact':'all'}">
     <header class="art07-toolbar">
       <div class="art07-identity"><img src="${esc(assetUrl(cityBuildingArtPath('citadel')))}" alt=""><div><b>${esc(state.profile.name)}</b><small>${cityArea} · Cấp ${fmt(state.levels.citadel||0)}</small></div><span title="Số ô đã xây / đã mở">${pageBuilt}/${pageOpen}</span></div>
       <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" aria-pressed="${cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" aria-pressed="${cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>

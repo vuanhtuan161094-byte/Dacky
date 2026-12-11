@@ -24,9 +24,9 @@ await mkdir(dist, { recursive: true });
 for (const name of ['index.html','styles.css','native-ui.css','manifest.webmanifest','sw.js','src','assets']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
-// R5: original authored geometry and generated materials; no previous city pixels.
-// The canonical distribution and offline HTML use these exact raster files.
-execFileSync('python3',[path.join(root,'scripts/original-city-art-r5.py'),path.join(dist,'assets','city-refinement')],{cwd:root,stdio:'inherit'});
+// R6: restore the owner's clear district layout and exact AI render masters.
+// Do not synthesize R5 tiers or overwrite the new art at build time.
+execFileSync('python3',[path.join(root,'scripts/install-city-ai-r6.py'),path.join(dist,'assets','city-refinement')],{cwd:root,stdio:'inherit'});
 const sakugaDir=path.join(dist,'assets','reuse','sakuga');
 execFileSync('python3',[path.join(root,'scripts/prepare-sakuga-vfx.py'),sakugaDir],{cwd:root,stdio:'inherit'});
 const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];

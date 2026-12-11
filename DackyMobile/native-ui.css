@@ -2903,3 +2903,19 @@ body.native-ui .city-original-r5 .city-building-art>img{object-position:center b
 body.native-ui .city-original-r5 .city-building[data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.08)!important}
 body.native-ui .city-original-r5 .city-building[data-building="citadel"] .city-building-art>img,body.native-ui .city-original-r5 .city-building[data-building="wall"] .city-building-art>img{transform:scale(1.12)!important}
 body.native-ui .city-original-r5 .p7-architecture-scene .p7-arch-base{width:100%;height:100%;object-fit:contain;transform:none!important}
+
+/* CITY AI R6: approved raster sprites, old clear construction pads. Presentation only. */
+body.native-ui .city-ai-r6 .art01-terrain{filter:none!important}
+body.native-ui .city-ai-r6 .city-building .city-building-art>img:not(.p6-building-upgrade){object-fit:contain!important;object-position:50% 100%!important;filter:drop-shadow(0 2px 1px #2e30193d)!important;transform-origin:50% 94%!important;transform:scale(1.0)!important}
+body.native-ui .city-ai-r6 .city-building[data-art-tier="1"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.025)!important}
+body.native-ui .city-ai-r6 .city-building[data-art-tier="2"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.045)!important}
+body.native-ui .city-ai-r6 .city-building[data-art-tier="3"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.065)!important}
+body.native-ui .city-ai-r6 .city-building[data-art-tier="4"][data-building-state="built"] .city-building-art>img:not(.p6-building-upgrade){transform:scale(1.09)!important}
+body.native-ui .city-ai-r6 .city-building:is([data-building="citadel"],[data-building="wall"]) .city-building-art>img{transform:scale(1.0)!important}
+body.native-ui .city-ai-r6 .city-building[data-building-state="built"] .city-building-art::before{display:none!important}
+body.native-ui .city-ai-r6 .city-building .city-building-level{font-size:10px!important;width:19px!important;height:19px!important;min-width:19px!important;right:0!important;bottom:2px!important;box-shadow:0 1px 3px #172c2199!important}
+body.native-ui .city-ai-r6 .city-building[data-building-state="foundation"] .city-building-level{right:calc(50% - 9px)!important;bottom:6px!important}
+body.native-ui .city-ai-r6 .city-building-info{max-width:115%;bottom:-5px}
+body.native-ui .city-ai-r6 .city-building-info b{font-size:10px;line-height:1.2;padding:2px 4px}
+body.native-ui .city-ai-r6 .city-building:is(:hover,:focus-visible,[aria-pressed="true"]) .city-building-art>img:not(.p6-building-upgrade){filter:drop-shadow(0 0 4px #e9c268bb)!important}
+body.native-ui .city-ai-r6 .p7-architecture-scene .p7-arch-base{width:100%;height:100%;object-fit:contain;transform:none!important}
