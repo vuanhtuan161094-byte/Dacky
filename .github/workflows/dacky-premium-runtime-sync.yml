@@ -62,7 +62,8 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/spark_green.txt)" = "b9772760f1a471432a1db65d1f62c4d2736890d9"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.png)" = "4ee383ee06cd7edd9bbc8bf3a11cb4d662ddf78b"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.txt)" = "532f781685536b554af21801ca244eeedc312b8c"
-          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "6a722d4c5fc2c4b0af24e67177827d2bf0b1a1ff"
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "39096c366cb2edf76e03e6a3779774160543114e"
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-energy.js)" = "5ad7b66f6df0dd081fc1f7377fba1ac21012bdaf"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/premium-vfx/smoke.webp)" = "a585653edabf5c1c88f3863c52408c601b6e301e"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/premium-vfx/sparks.webp)" = "84667a1f441e86a194390e5464e876e38491b51e"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/premium-vfx/NOTICE.txt)" = "c22082364b5801c871e9c12b461a57d717fab388"
@@ -117,6 +118,7 @@ jobs:
           node --check src/main.js
           node --check src/native-runtime.js
           node --check src/battle-canvas.js
+          node --check src/battle-energy.js
           node --check qa/perf-fixture.mjs
           node --check qa/premium-vfx-fixture.mjs
           python -m py_compile scripts/prepare-sakuga-vfx.py qa/premium-vfx-chromium.py
@@ -144,7 +146,7 @@ jobs:
           if [ "$r2_status" -ne 0 ] || [ "$ops_status" -ne 0 ]; then exit 1; fi
           python qa/f01-save-recovery.py
           python qa/quest-navigation.py
-          # Focused GIF receipt independently of broad pointer audit.
+          # Focused energy and atlas GIF receipts independently of broad pointer audit.
           vfx_status=0
           perf_status=0
           (node qa/premium-vfx-fixture.mjs && python qa/premium-vfx-chromium.py) || vfx_status=$?

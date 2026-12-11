@@ -34,10 +34,14 @@ if(!vfxCandidate)throw Error('No mapped artifact for isolated VFX preview');
 const cast=(side)=>({type:'artifactCast',side,artifactId:String(vfxCandidate.mobileSourceId),name:vfxCandidate.name,manaCost:25,castSlot:1});
 const artifactCast=(id,side=0)=>{const item=ITEMS.find(i=>String(i.mobileSourceId)===id);if(!item||overkillRt.index.artifacts[id]?.status!=='MAPPED')throw Error('Missing native artifact '+id);return {type:'artifactCast',side,artifactId:id,name:item.name,manaCost:25,castSlot:1};};
 // Isolated visual receipts only; no new gameplay events or rewards.
+// Isolated native replay visual cases: five energy materials + four matching
+// authored atlas motifs. These are not earned combat or a new skill contract.
 const cases=[
- ['light_slash_01',{type:'hpDamage',side:0,targetSide:1,amount:240,casualties:0}],
- ['wind_slash_01',cast(0),'wind'],
- ['thunder_strike_02',artifactCast('5040')],
+ ['energy-contact',{type:'hpDamage',side:0,targetSide:1,amount:240,casualties:0}],
+ ['energy-gold',artifactCast('5061')],
+ ['energy-sword',cast(0),'wind'],
+ ['energy-fire',cast(0),'fire'],
+ ['energy-lightning',artifactCast('5040')],
  ['ice_impact_02',cast(0),'water'],
  ['rock_impact_01',{type:'wallHit',side:0,amount:300,hp:700,maxHp:1000}],
  ['dark_impact_02',{type:'battleSeal',side:0,targetSide:1}],

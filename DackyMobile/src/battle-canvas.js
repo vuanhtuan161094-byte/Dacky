@@ -1,5 +1,6 @@
 // R10: presentation only. No mutation of combat snapshots, saves or battle rules.
 import {battleFeedback,battleMotion,battleTimelineFrame,formatBattleNumber} from './battle-presentation.js';
+import {energyBattleFx,paintEnergyFx} from './battle-energy.js';
 let serial=0;
 const artCache=new Map();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -216,10 +217,12 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();
  }
- // Original source atlas frames; no procedural fallback.
- const premium=frame&&!casualtyOnly?paintPremiumFx(ctx,frame,images,W,H):null;
+ // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
+ const energy=frame&&!casualtyOnly?paintEnergyFx(ctx,frame,W,H):null;
+ const premium=energy||(frame&&!casualtyOnly?paintPremiumFx(ctx,frame,images,W,H):null);
+ if(canvas.dataset.energyFx!==(energy||''))canvas.dataset.energyFx=energy||'';
  if(canvas.dataset.premiumFx!==(premium||''))canvas.dataset.premiumFx=premium||'';
- const premiumFrame=premium?String(premiumFrameIndex(frame,premium)):'';
+ const premiumFrame=energy?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.999999)*32)):premium?String(premiumFrameIndex(frame,premium)):'';
  if(canvas.dataset.premiumFrame!==premiumFrame)canvas.dataset.premiumFrame=premiumFrame;
  if(canvas.dataset.licensedFx!=='')canvas.dataset.licensedFx='';
  if(field&&field.dataset.artistVfx!==(premium?'1':'0'))field.dataset.artistVfx=premium?'1':'0';

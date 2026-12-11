@@ -228,7 +228,7 @@ def map_moves(page):
   if panel.evaluate('el=>el.open'):click(page,panel.locator(':scope > summary'),'world/army-panel/close')
 try:
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader'])
   result['browser']=browser.version
   fresh,page=fixture_context(browser)
   sample(page,'fresh/city');snap(page,'fresh-city')
@@ -778,7 +778,7 @@ try:
     numbers=bp.locator('.p5-combat-number strong').all_text_contents()
     if any(',' in n for n in numbers):issue('combat/integers','Decimal damage/HP/MP display: '+str(numbers[:12]))
     try:bp.wait_for_function("window.__artistFxSeen.length>0",timeout=12000)
-    except Exception:issue('combat/artist-vfx','No SAKUGA source animation in live combat')
+    except Exception:issue('combat/artist-vfx','No energy or SAKUGA source animation in live combat')
     result['combatVisualLive']={'numbers':numbers[:32],'artist':bp.evaluate('window.__artistFxSeen')}
     snap(bp,'combat-licensed-vfx')
    loc=visible(bp,'.battle-auto[data-action="battleAuto"]')
@@ -788,7 +788,7 @@ try:
     numbers=bp.locator('.p5-combat-number strong').all_text_contents()
     if any(',' in n for n in numbers):issue('combat/replay-integers','Decimal number in replay')
     try:bp.wait_for_function("window.__artistFxSeen.length>0",timeout=12000)
-    except Exception:issue('combat/replay-artist-vfx','No SAKUGA source animation in replay')
+    except Exception:issue('combat/replay-artist-vfx','No energy or SAKUGA source animation in replay')
     result['combatVisualReplay']={'numbers':numbers[:32],'artist':bp.evaluate('window.__artistFxSeen')}
     snap(bp,'combat-replay-licensed-vfx')
    if visible(bp,'[data-replay-close]'):click(bp,visible(bp,'[data-replay-close]'),'combat/close-replay')
