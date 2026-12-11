@@ -29,3 +29,6 @@ await mkdir('qa/quest-navigation-evidence',{recursive:true});
 const result={status:'PASS',save:s.version,built,capitalCapacity:3,lateCapacity:5,mainObjectives:objectives.length,cycleRows:D07_CYCLES.length};
 await writeFile('qa/quest-navigation-evidence/engine.json',JSON.stringify(result,null,2));
 console.log('QUEST NAVIGATION ENGINE '+JSON.stringify(result));
+
+// The existing branch workflow runs this focused regression without a new workflow.
+await import('./total-gameplay-closure.mjs');

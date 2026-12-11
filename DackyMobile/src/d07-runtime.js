@@ -15,8 +15,29 @@ function current(s,o){
 }
 export function d07TaskQuote(s,t){
  const objectives=t.objectives.map(o=>({...o,current:current(s,o),goal:o.need??o.count,label:o.kind==='event'?(names[o.event]||o.event)+(o.minTargetLevel?' cấp ≥ '+o.minTargetLevel:'')+(o.unitId?' · ID '+o.unitId:'')+(o.minSquads?' · '+o.minSquads+' đội':'')+(o.floor?' · cửa '+o.floor:'')+(o.bossId?' · Boss '+o.bossId:''):o.kind==='highestOwnedHeroLevel'?'Cấp thần tiên cao nhất':o.id}));
- const done=objectives.every(o=>o.current>=o.goal);
- return {objectives,done,claimed:!!s.d08Runtime?.questClaims?.[t.id]};
+ const claimed=!!s.d08Runtime?.questClaims?.[t.id];
+ // A paid one-time receipt is permanent proof; demolition never revokes it.
+ if(claimed)for(const o of objectives)o.current=Math.max(o.current,o.goal);
+ const done=claimed||objectives.every(o=>o.current>=o.goal);
+ return {objectives,done,claimed};
 }
-export function d07ChapterOpen(s,i){return D07_CHAPTERS.slice(0,i).every(c=>c.tasks.filter(t=>t.required).every(t=>d07TaskQuote(s,t).done));}
+function d07UnlockedEvidence(s){
+ const stored=s.d08Runtime?.d07ChapterHighWater;
+ let highest=Number.isInteger(stored)&&stored>=0&&stored<D07_CHAPTERS.length?stored:0;
+ // An existing receipt in a later chapter proves that chapter was previously accessible.
+ const claims=s.d08Runtime?.questClaims||{};
+ for(let i=highest+1;i<D07_CHAPTERS.length;i++)if(D07_CHAPTERS[i].tasks.some(t=>Object.hasOwn(claims,t.id)))highest=i;
+ return highest;
+}
+export function d07ChapterOpen(s,i){
+ if(!Number.isInteger(i)||i<0||i>=D07_CHAPTERS.length)return false;
+ const earned=d07UnlockedEvidence(s);
+ return i<=earned||D07_CHAPTERS.slice(earned,i).every(c=>c.tasks.filter(t=>t.required).every(t=>d07TaskQuote(s,t).done));
+}
+export function rememberD07ChapterOpen(s){
+ let n=d07UnlockedEvidence(s);
+ while(n+1<D07_CHAPTERS.length&&D07_CHAPTERS[n].tasks.filter(t=>t.required).every(t=>d07TaskQuote(s,t).done))n++;
+ (s.d08Runtime??={}).d07ChapterHighWater=n;
+ return n;
+}
 export function d07LegacyHold(s){return (s.claims||[]).some(id=>!String(id).startsWith('d07-'));}

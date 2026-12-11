@@ -88,7 +88,9 @@ export function heroHuntQuote(s,heroId,profile,now){
  const gates=reqs.map(([id,label,need])=>({id,label,need,current:s.levels[id]||0}));
  const high=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0)),balance=s.gameplay.questVouchers||0;
  const n=offer.costVouchers<=160?1:offer.costVouchers<=400?3:5,level=offer.costVouchers<=160?1:offer.costVouchers<=400?3:5;
- const events=record?(s.d08Runtime?.events||[]).filter(x=>Number.isFinite(x.id)&&x.id>record.startSerial&&Number.isFinite(x.at)&&x.at>=record.startedAt):[];
+ // Legacy records keep their already-earned history; future switches use bounded active intervals.
+ const windows=record?(Array.isArray(record.windows)?record.windows:[{startSerial:record.startSerial,startedAt:record.startedAt}]):[];
+ const events=record?(s.d08Runtime?.events||[]).filter(x=>Number.isFinite(x.id)&&Number.isFinite(x.at)&&windows.some(w=>x.id>w.startSerial&&x.at>=w.startedAt&&(w.endSerial==null||x.id<=w.endSerial))):[];
  const keys=new Set();
  let challenge='',view='world';
  for(const e of events){
@@ -115,8 +117,17 @@ export function selectHeroHunt(s,heroId,profile,now){
  if(!q||q.owned||q.done)throw Error('Chọn thần tiên chưa sở hữu có báo giá đổi thẻ hợp lệ');
  const r=s.d08Runtime??={},hunt=r.heroHunt??={active:null,targets:{}};
  hunt.targets??={};
- if(!Object.hasOwn(hunt.targets,heroId))Object.defineProperty(hunt.targets,heroId,{value:{startedAt:now,startSerial:Math.max(0,Number(r.eventSerial)||0)},writable:true,configurable:true,enumerable:true});
- hunt.active=heroId;return q;
+ const serial=Math.max(0,Number(r.eventSerial)||0);
+ if(hunt.active===heroId&&Object.hasOwn(hunt.targets,heroId)&&Array.isArray(hunt.targets[heroId].windows))return q;
+ // Migrate legacy targets conservatively: preserve all previously visible progress once.
+ for(const [id,target] of Object.entries(hunt.targets)){
+  if(!Array.isArray(target.windows))target.windows=[{startSerial:target.startSerial,startedAt:target.startedAt,endSerial:serial}];
+  if(id!==heroId||hunt.active!==heroId){const last=target.windows.at(-1);if(last&&last.endSerial==null)last.endSerial=serial;}
+ }
+ if(!Object.hasOwn(hunt.targets,heroId))Object.defineProperty(hunt.targets,heroId,{value:{startedAt:now,startSerial:serial,windows:[]},writable:true,configurable:true,enumerable:true});
+ const target=hunt.targets[heroId],last=target.windows.at(-1);
+ if(!last||last.endSerial!=null)target.windows.push({startSerial:serial,startedAt:now});
+ hunt.active=heroId;return heroHuntQuote(s,heroId,profile,now);
 }
 export function completeHeroHunts(s,now,route){
  const hunt=s.d08Runtime?.heroHunt;

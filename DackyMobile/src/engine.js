@@ -27,7 +27,7 @@ import {earnedHeroQuote,d08Item,towerEntry,towerRow} from './d08-content-runtime
 import {D07_CYCLES,d07CycleQuote,heroHuntQuote,selectHeroHunt,completeHeroHunts} from './d07-flex-runtime.js';
 import {rareSetRow,rareSetQuote,camExchangePolicy,rareRecruitGate,starterHeroGate} from './d04-progression-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
-import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
+import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07,rememberD07ChapterOpen} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
 import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick,territoryCount,territoryCapacity} from './territory-r5.js';
@@ -1119,8 +1119,52 @@ function credit(state, rewards) {
   }
 }
 
-// Explicit reward claims must be all-or-nothing. Production and return cargo still use credit().
+// Exact quest reward receipts double as the overflow ledger. No new currency, no
+// retroactive grants. A deliberate claim consumes its original period/slot once.
 export function questRewardShortage(state,task){return Object.fromEntries(Object.entries(task.reward.resources||{}).map(([k,v])=>[k,Math.ceil((state.resources[k]||0)+v-storageCapacity(state,k))]).filter(([,n])=>n>0));}
+export function questPendingSummary(s){
+ const resources={},items={};let claims=0;
+ for(const task of D07_TASKS){const r=s.d08Runtime?.questClaims?.[task.id];if(!r?.pendingResources)continue;let any=false;
+  for(const [k,max] of Object.entries(task.reward.resources||{})){const n=r.pendingResources[k];if(Number.isFinite(n)&&n>0&&n<=max){resources[k]=(resources[k]||0)+n;any=true;}}
+  if(any)claims++;
+ }
+ const rows=new Map(D07_CYCLES.map(r=>[r.id,r]));
+ for(const [key,r] of Object.entries(s.d08Runtime?.cycleClaims||{})){
+  if(!Array.isArray(r?.pendingItems)||!r.pendingItems.length)continue;
+  const cut=key.lastIndexOf(':'),row=rows.get(key.slice(0,cut));if(!row)continue;
+  const expected=new Map();for(const x of row.knownSourceRewards||[]){if(x.kind!=='item'||d08Item(x.id)?.hold)continue;const i=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(i)expected.set(i.id,(expected.get(i.id)||0)+x.quantity);}
+  let any=false;for(const id of r.pendingItems){const left=expected.get(id)||0;if(left<=0)continue;expected.set(id,left-1);items[id]=(items[id]||0)+1;any=true;}
+  if(any)claims++;
+ }
+ return {resources,items,claims};
+}
+function claimD07Pending(s){
+ let received=0;
+ for(const task of D07_TASKS){
+  const receipt=s.d08Runtime?.questClaims?.[task.id];if(!receipt?.pendingResources)continue;
+  for(const [k,max] of Object.entries(task.reward.resources||{})){
+   const n=receipt.pendingResources[k];if(!Number.isFinite(n)||n<=0||n>max)continue;
+   const amount=Math.min(n,Math.max(0,Math.floor(storageCapacity(s,k)-s.resources[k])));
+   if(!amount)continue;s.resources[k]+=amount;received+=amount;receipt.pendingResources[k]-=amount;
+   if(receipt.pendingResources[k]===0)delete receipt.pendingResources[k];
+  }
+  if(!Object.keys(receipt.pendingResources).length)delete receipt.pendingResources;
+ }
+ const rows=new Map(D07_CYCLES.map(r=>[r.id,r]));
+ for(const [key,receipt] of Object.entries(s.d08Runtime?.cycleClaims||{})){
+  if(!Array.isArray(receipt?.pendingItems)||!receipt.pendingItems.length)continue;
+  const row=rows.get(key.slice(0,key.lastIndexOf(':')));if(!row)continue;
+  const expected=new Map();for(const x of row.knownSourceRewards||[]){if(x.kind!=='item'||d08Item(x.id)?.hold)continue;const i=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(i)expected.set(i.id,(expected.get(i.id)||0)+x.quantity);}
+  const pending=[];
+  for(const id of receipt.pendingItems){
+   const left=expected.get(id)||0;if(left<=0){pending.push(id);continue;}expected.set(id,left-1);
+   if(bagFits(s,[id])){s.items.push(id);received++;}else pending.push(id);
+  }
+  if(pending.length)receipt.pendingItems=pending;else delete receipt.pendingItems;
+ }
+ if(!received)throw Error('Không có thưởng nhiệm vụ chờ nhận hoặc kho/túi chưa đủ chỗ.');
+ note(s,'Đã nhận phần thưởng nhiệm vụ bảo lưu.');
+}
 function eligibleMountMarchBonus(hero){if(!hero?.equipment?.mount)return 0;const item=ITEMS.find(i=>i.id===hero.equipment.mount);return mountEligibilityReason(item,hero)?0:mountMarchBonus(hero,ITEMS,d04Gear);}
 // D03-10: preserve only new, earned tower reward overflow. Historic receipts remain immutable.
 function towerPendingRows(s){
@@ -1936,6 +1980,8 @@ function doActionCore(state, action, now, prepared=false) {
       break;
     }
     case 'demolishPlot': {
+      // Capture unlocked chapters before a legitimate demolition changes live building prerequisites.
+      rememberD07ChapterOpen(s);
       const id=String(action.plotId||''),p=demolishPlotState(s,id);
       note(s,'Đã phá dỡ công trình tại ô '+id.toUpperCase()+'. Không hoàn trả tài nguyên.');
       break;
@@ -2754,9 +2800,10 @@ function doActionCore(state, action, now, prepared=false) {
       const q=d07CycleQuote(s,row,now);if(q.claimed||!q.ready)throw Error(q.blocked||'Chưa đủ điều kiện hoặc đã nhận');
       const grants=[],escrow=[];let fame=0;
       for(const x of row.knownSourceRewards||[]){if(x.kind==='fame')fame+=x.quantity;else if(x.kind==='item'){const item=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(item&&!d08Item(x.id)?.hold)for(let i=0;i<x.quantity;i++)grants.push(item.id);else escrow.push(x);}}
-      if(!bagFits(s,grants))throw Error('Túi đồ đầy, quyền nhận vẫn được giữ');
-      s.items.push(...grants);s.fame+=fame;s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+q.vouchers;
-      (s.d08Runtime.cycleClaims??={})[q.key]={at:now,vouchers:q.vouchers,...(q.policy&&!q.policy.legacy?{policy:'flex-v1',tier:q.policy.tier}:{}),escrow:[...escrow,...(row.escrowSourceRewardRows||[])]};note(s,'Đã nhận thưởng '+(row.title||row.id));break;
+      const full=!bagFits(s,grants);
+      if(!full)s.items.push(...grants);s.fame+=fame;s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+q.vouchers;
+      (s.d08Runtime.cycleClaims??={})[q.key]={at:now,vouchers:q.vouchers,...(q.policy&&!q.policy.legacy?{policy:'flex-v1',tier:q.policy.tier}:{}),escrow:[...escrow,...(row.escrowSourceRewardRows||[])],...(full&&grants.length?{pendingItems:grants}:{})};
+      note(s,full?'Thưởng vật phẩm đã bảo lưu qua kỳ reset: '+(row.title||row.id):'Đã nhận thưởng '+(row.title||row.id));break;
     }
     case 'claimD07Task': {
       const task=D07_TASKS.find(t=>t.id===action.questId);if(!task)throw Error('Nhiệm vụ không tồn tại');
@@ -2764,9 +2811,14 @@ function doActionCore(state, action, now, prepared=false) {
       if(d07LegacyHold(s))throw Error('Save có thưởng chính tuyến cũ chưa đối chiếu; giữ nguyên, không cấp trùng');
       if(q.claimed||!q.done||!d07ChapterOpen(s,i))throw Error('Chưa đủ điều kiện hoặc đã nhận');
       const reward=task.reward.resources||{};
-      if(Object.keys(questRewardShortage(s,task)).length)throw Error('Kho chưa đủ chỗ nhận thưởng; quyền nhận được giữ nguyên');
-      credit(s,reward);s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+(task.reward.questVouchers||0);(s.d08Runtime.questClaims??={})[task.id]={at:now};note(s,'Hoàn thành '+task.title);break;
+      const full=Object.keys(questRewardShortage(s,task)).length>0;
+      if(!full)credit(s,reward);
+      s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+(task.reward.questVouchers||0);
+      (s.d08Runtime.questClaims??={})[task.id]={at:now,...(full?{pendingResources:{...reward}}:{})};
+      rememberD07ChapterOpen(s);
+      note(s,full?'Hoàn thành '+task.title+' · tài nguyên đã bảo lưu':'Hoàn thành '+task.title);break;
     }
+    case 'claimD07Pending':claimD07Pending(s);break;
     case 'claimQuest': {
       throw Error('Chính tuyến cũ đã lưu trữ; mở nhiệm vụ D07');
       const q = QUESTS.find(x => x.id === action.questId);

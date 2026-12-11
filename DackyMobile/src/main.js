@@ -697,6 +697,7 @@ document.body.addEventListener('click', async event => {
     case 'buyXu': return perform(action,{skuId:button.dataset.sku});
     case 'combineGemD04': return perform(action,{recipeId:button.dataset.recipe});
     case 'claimD07Task': case 'claimD07Cycle': return perform(action,{questId:button.dataset.quest});
+    case 'claimD07Pending': return perform(action,{});
     case 'claimQuest': {
       await perform('claimQuest',{questId:button.dataset.quest});
       const current=activeQuest(game);
