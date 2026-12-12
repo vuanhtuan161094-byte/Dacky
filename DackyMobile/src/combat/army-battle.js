@@ -62,6 +62,8 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const advanced=squadMode||cfg.enableTacticsV10===true||cfg.enableTacticsV8===true||Boolean(siege)||sides.some(s=>s.reserves?.length||s.switchPlan||s.stance);
  const rosters=advanced?sides.map(s=>prepareCommanders(s,index)):null,active=[0,0],wall=createWall(siege);
  const groups=squadMode?sides.map((s,i)=>validateSquadAllocation(s.stacks,s.squadStacks,rosters[i].length).map(g=>g.length?canonical(normalizeArmyStacks(g,troops),i):[])):null;
+ // Result echo must agree with the canonical local squad traversal, never mutate the frozen input.
+ if(p02&&squadMode&&sides[0].squadStacks.some(g=>g.length>1))army[0].squadStacks=sides[0].squadStacks.map(g=>canonical(g,0));
  const viable=(i,j)=>(cfg.nativeHp||rosters[i][j].vitality>0)&&sum(groups[i][j])>0;
  const selectSquad=(i,j)=>{const c=rosters[i][j];army[i]={...army[i],legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,switchLocked:false,equipmentSet:null,...c,stacks:groups[i][j]};active[i]=j;};
  if(squadMode)for(let i=0;i<2;i++){const j=rosters[i].findIndex((_,k)=>viable(i,k));selectSquad(i,j<0?0:j);}

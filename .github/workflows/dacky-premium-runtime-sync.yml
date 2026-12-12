@@ -32,7 +32,7 @@ jobs:
           # E03 and owner-approved R2 reward-only adapter; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "291bd8472a254317411c10e259972ee5b1596b1c"
           # Owner-approved FTD P02 delta, exact replacements only; no relaxation of other frozen paths.
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "a5417b52f742b8872a95632bf941452ade78a624"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "02f466038c9b0cda34c6c1b9a4e8af27aaa974ca"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/artifact-evolution.js)" = "4ca1b81514ff0cb5f3cdee73427a66c3c6091ec6"
           test "$(git rev-parse HEAD:DackyMobile/src/g03-armies.js)" = "d033072aea7ae0a85b4c6f5cc7a42ab4197ba0c2"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/p02-policy.js)" = "d8c6ddc0854bfdd65bc70913dffa10417787c41c"
