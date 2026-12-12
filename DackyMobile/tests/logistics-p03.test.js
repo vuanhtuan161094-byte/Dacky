@@ -16,7 +16,7 @@ test('P03 D08 all 25 exact food rates and physical resident ledgers',()=>{
  const t=unit('1000').id;s.army={[t]:10000};s.wounded={[t]:10000};s.d08Runtime.treatment={serial:0,batches:[],dead:0,recovered:0};
  s.cities.push({id:'c',nodeId:'c',army:{[t]:10000},level:1});s.world.captures.push('c');s.gameplay.r4.garrisons.c={[t]:1000};s.d08Runtime.satelliteWounds={c:[{unitId:t,count:10000,status:'WAITING',deadline:null}]};
  const h=s.heroes[0];h.sourceSquad={[t]:500};s.d08Runtime.g03.heroStation[h.id]='c';
- s.world.territory.c={owned:true,garrison:{[t]:999},supplyFood:100};s.d08Runtime.convoys.x={count:123,unitId:t,cargo:0,wounds:[{unitId:t,count:99}]};
+ s.world.territory.c={owned:true,garrison:{[t]:999},supplyFood:100};(s.d08Runtime.convoys??={}).x={count:123,unitId:t,cargo:0,wounds:[{unitId:t,count:99}]};
  const a=residentSupplyQuote(s,TROOPS,'capital'),b=residentSupplyQuote(s,TROOPS,'c');near(a.readyFood*24,2500);near(a.woundedFood*24,625);near(b.readyFood*24,2875);near(b.woundedFood*24,625);
  s.d08Runtime.treatment.batches=[{unitId:t,count:10000,status:'WAITING',deadline:now}];near(foodUpkeepPerHour(s)*24,2500);
 });
@@ -49,4 +49,11 @@ test('P03 convoy planning bound and new owner-version loss prevents delivery/ref
  settleConvoys(s,100,()=>1000,[]);assert.equal(s.cities[1].resources.food,0);assert.equal(s.d08Runtime.convoys.x.cargo,20);assert.ok(s.d08Runtime.convoys.x.aborted);
  settleConvoys(s,200,()=>1000,[]);assert.equal(s.resources.food,20);assert.equal(s.army.a,2);settleConvoys(s,300,()=>1000,[]);assert.equal(s.army.a,2);
  const state=createNewGame('P03-route',now),before=JSON.stringify(state);assert.equal(quoteInternalConvoyPlan(state,{kind:'resource',fromCity:'capital',toCity:'missing',resource:'food'},{}).ready,false);assert.equal(JSON.stringify(state),before);
+});
+
+test('P03 physical clinic beds never pool unusable remainder across sites',()=>{
+ const shield=unit('1001').id,horse=unit('1003').id;
+ const s={levels:{clinic:1},cityPlots:{p1:{buildingId:'clinic',level:1}},wounded:{[shield]:9996,[horse]:1},army:{},resources:{food:0,timber:0,stone:0,iron:0,gold:0},d08Runtime:{treatment:{serial:3,dead:0,recovered:0,batches:[{id:'wound:1',unitId:shield,count:4998,status:'ADMITTED',siteId:'primary',arrivedAt:now,startAt:now,finishAt:now+day*2,cost:{}},{id:'wound:2',unitId:shield,count:4998,status:'ADMITTED',siteId:'p1',arrivedAt:now,startAt:now,finishAt:now+day*2,cost:{}},{id:'wound:3',unitId:horse,count:1,status:'WAITING',arrivedAt:now,deadline:null}]}}};
+ const q=tickTreatment(s,TROOPS,now);assert.equal(q.admitted,9996);assert.equal(q.waiting,1);assert.equal(s.d08Runtime.treatment.batches.find(b=>b.unitId===horse).deadline,now+day);
+ tickTreatment(s,TROOPS,now+day);assert.equal(s.d08Runtime.treatment.dead,1);assert.equal(s.wounded[horse],undefined);assert.equal(s.d08Runtime.treatment.batches.filter(b=>b.status==='ADMITTED').length,2);
 });
