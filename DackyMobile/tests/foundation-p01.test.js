@@ -14,7 +14,7 @@ test('P01 existing field credits allow free plus two extra visits, exactly once 
 });
 test('P01 4404 failed action leaves existing credit and legacy counter intact',()=>{
  const s=createNewGame('P01-failure',now);s.world.storyStage=3;s.gameplay.fieldTripBonus=2;s.resources.food=0;
- const day=Math.floor(now/86400000);s.gameplay.worldDays.field=day;s.gameplay.fieldTrips=null;
+ const day=Math.floor(now/86400000);(s.gameplay.worldDays??={}).field=day;s.gameplay.fieldTrips=null;
  assert.equal(worldOffer(s,now,'field').remaining,2);
  assert.throws(()=>doAction(s,{type:'fieldEvent',commandId:'p01-field-failure'},now));
  assert.equal(s.gameplay.fieldTripBonus,2);
