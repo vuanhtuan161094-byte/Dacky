@@ -1,13 +1,12 @@
-# Current scope and remaining limitations — 2026-12-09
+# Current scope and verified limits — 2026-12-12
 
-Release: `fc350fcd2b5cbbdbb86f017496661a9b276abce5` / [CI77 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48223404250). No new release-blocking issue was observed in the accepted CI77 checks. This does not certify every encounter, device, or long-term player route.
+Runtime `bdd72935` / [CI146 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48917140823). No failing CI gate in the tested R10 scope. This is not a certification of every encounter, device or full account campaign.
 
-| Area | Status / limit |
+| Area | Limit |
 |---|---|
-| Legacy item art | 250 archived quest goods have no verified image; retain unknown marker, never fabricate source art. |
-| Source fidelity | Historical HOLD and PARTIAL_RUNTIME records retain their explicit evidence status; consult current per-ID adapters and D01–D08 LOCK. Do not infer full original-server parity. |
-| Endgame | Targeted legal D02 fixtures and combat tests passed; a full earned late-game route and universal build balance are not established by those fixtures. |
-| Performance and visual quality | CI77 startup 2.75–2.80 s on its runner; no recorded JS or image-load errors in that audit. Device-specific lag and visual polish can still warrant owner-reported fixes. |
-| Release scope | Web Desktop/offline HTML only; Android device acceptance is outside the active scope. |
+| Distribution | CI146 includes the offline HTML; standalone HTML hash not independently verified in this cleanup; ZIP digest is not HTML hash. |
+| Progression | Clean new-account route and prepared fixtures passed. Full earned 30/90/180/365-day campaign and previously observed late progression stall not proven resolved. |
+| Source fidelity | Per-ID HOLD/PARTIAL_RUNTIME/unknown markers remain evidence, not assumed failures or source parity. Preserve rights and provenance. |
+| Device / art | CI verifies scoped actual Chromium captures and pointer tests, not every physical device or owner aesthetic preference. Desktop Web/offline HTML is the current scope; Android device acceptance is out of scope. |
 
-Do not reopen settled balance or add QA without a concrete issue. [Historical blockers at pre-cleanup snapshot](https://github.com/vuanhtuan161094-byte/Dacky/blob/fc350fcd2b5cbbdbb86f017496661a9b276abce5/DackyMobile/BLOCKERS.md) are preserved as historical evidence, not silently marked resolved.
+Do not reopen settled systems or run new QA without a specific request. See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md). [Earlier blocker record](https://github.com/vuanhtuan161094-byte/Dacky/blob/bdd72935ed4e070e9b64f2af0060d89e9cbb79c0/DackyMobile/BLOCKERS.md) is historical; unresolved source issues are not silently marked resolved.

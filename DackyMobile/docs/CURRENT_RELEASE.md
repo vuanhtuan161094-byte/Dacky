@@ -1,32 +1,24 @@
-# Dacky — CURRENT RELEASE / one entry
+# Dacky — CURRENT RELEASE / single entry
 
-Updated 2026-12-09. Active development branch: `review/dacky-premium-visual-rebuild`. ONE GAME · Web Desktop / offline HTML · Save v4. No automatic merge, history rewriting, new game or unrequested agent handoff.
+Updated 2026-12-12. Active branch: `review/dacky-premium-visual-rebuild`. ONE GAME · Web Desktop / offline HTML · Save v4.
 
-## Active R10 closure candidate (2026-12-12)
+## Current verified runtime baseline — R10
+- Runtime commit: [bdd72935](https://github.com/vuanhtuan161094-byte/Dacky/commit/bdd72935ed4e070e9b64f2af0060d89e9cbb79c0); [CI146 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48917140823), completed 2026-12-12 09:18 ICT.
+- [Exact-head CI artifact](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48917140823/artifacts/16591184779) (ID 16591184779, includes dist/offline.html and QA evidence, expires 2027-03-12 UTC). CI log reports the **ZIP** SHA256 `f44fc35711ee76ccc03f5f2b8dbfe28797b7187c26bcc252f1e786c2dc0db485`; this is not the HTML hash. Standalone HTML has not been independently extracted/hashed in this documentation cleanup. CI preserves evidence, not automatic release/deployment.
+- CI146 exact-head logs: build PASS; clean new account through first battle/chapter II; economy ×5 / training ×10, quest navigation and reward receipts; R6 city contract 27 sprites and 3 terrain masters exact hashes; 151/151 isolated artifact pixel smoke; energy VFX 19 gallery clips including 15-frame energy contact and native overkill clip PASS; F01 Save v4 recovery, hero progression R2, operations/manual dispatch, 13-screen pointer/performance PASS. Prepared Boss/endgame fixtures are not an earned full campaign.
+- R10 corrects first-visible-paint VFX timing and eligible Tiên Sơn quest routing without changing combat coefficients or NPC/reward data. R5 city generator already removed; R6 exact artwork retained. [R10 technical evidence](R10_RELEASE_REPOSITORY_CLOSURE.md).
+- Latest source and build are R10. The earlier checksum-verified CI77 standalone HTML is only a historical fallback (see [pre-cleanup release record](https://github.com/vuanhtuan161094-byte/Dacky/blob/bdd72935ed4e070e9b64f2af0060d89e9cbb79c0/DackyMobile/docs/CURRENT_RELEASE.md)); do not call it current runtime or overwrite its historical checksum.
 
-- See [R10 scope and evidence](R10_RELEASE_REPOSITORY_CLOSURE.md). R9/CI145 built and passed the core gameplay, asset and Save gates, but VFX capture remained red. R10 is pending exact-head acceptance; the historical accepted release below remains unchanged until a verified final HTML hash is recorded.
-- R6 city artwork and existing gameplay LOCKs retained; do not run the superseded R5 painter.
-
-## Current accepted release
-
-- Release commit: [`fc350fcd`](https://github.com/vuanhtuan161094-byte/Dacky/commit/fc350fcd2b5cbbdbb86f017496661a9b276abce5), [CI77 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48223404250), artifact 16247365338.
-- Official HTML: 51,774,741 bytes; SHA256 `8b004f76c90f642e939081e070edf605d0757f4627cd4965d00c93675e16b4d4`. Build revision is fc350fcd. The housekeeping commit does not replace this artifact.
-- CI77: 427/427 browser actions; no recorded JavaScript/image load errors; startup 2.75–2.80 s on its test runner. These are observed fixtures, not universal long-term balance or device-performance guarantees.
-- Combat: strong-v2 + profession restore-v1, D02 per-hero command points cap 300,000, actual troop weights, Thiên Quân 50% paid artifact MP reduction. Source artifact percentages unchanged.
-- Art: 482 hero records, 4,333 item records; 36 new internal sprites; 1,959 source item image bindings + 77 preexisting authored bindings + 2,047 local variants/originals. 250 legacy unknown-image records stay explicitly unknown. Existing intentional duplicates and original masters preserved.
-- Outstanding scope: [BLOCKERS.md](../BLOCKERS.md). Do not declare perfect source parity or long-term endgame completion based on CI77.
+## Effective rules
+Read [DECISIONS](../DECISIONS.md) and [production/rights policy](PRODUCTION_POLICY.md). Keep ONE GAME, Save v4, strong-v2/restore-v1, production ×5, training ×10, march ×20, R6 art, 151 effects and unsuperseded owner LOCKs. Do not merge main or use Codex Cloud. No fresh render, broad QA or new development by default. Follow latest explicit owner direction.
 
 ## Read only what is needed
+1. Current owner request, this file and DECISIONS.
+2. Actual runtime consumer, source/asset provenance and relevant tests by exact ID.
+3. Relevant approved clauses in [design LOCK history](TOTAL_GAME_DESIGN_LOCK.md) and [refinement history](PRODUCT_REFINEMENT_MASTER.md); old proposals, pending statuses, rejected alternatives, CI checkpoints and workflow instructions are historical, not active backlog. Latest explicitly approved supersession takes precedence; never discard a still-effective LOCK.
+4. [Gameplay overview](../GAME_DESIGN.md), [play guide](PLAY_GUIDE.md), [build guide](BUILD_GUIDE.md), [remaining verified limits](../BLOCKERS.md).
 
-1. Current owner request and [production/rights policy](PRODUCTION_POLICY.md).
-2. [Design LOCK](TOTAL_GAME_DESIGN_LOCK.md) and latest relevant section of [product master](PRODUCT_REFINEMENT_MASTER.md). Later explicit owner-approved supersessions take precedence over older design notes; use actual runtime consumer evidence for implementation.
-3. Actual files under `src/`, `assets/`, `tests/`, `qa/` scoped to the task. Use exact IDs and bounded snippets instead of loading huge catalogs or all historical documents.
-4. [Gameplay overview](../GAME_DESIGN.md), [play guide](PLAY_GUIDE.md), [build guide](BUILD_GUIDE.md). Older roadmaps, simulation studies, studio manifests and audit reports are historical/source evidence, not current task instructions.
+## Information hygiene
+All other dated studies, branch reviews, old task instructions, QA reports, simulation receipts and research files are reference evidence only. Do not preload them or restart their work. The pre-cleanup baseline preserves original documentation at [bdd72935](https://github.com/vuanhtuan161094-byte/Dacky/tree/bdd72935ed4e070e9b64f2af0060d89e9cbb79c0). Prior generated-output cleanup remains recorded in [manifest](REPOSITORY_CLEANUP_20261209.json). Preserve original masters, intentional duplicates, provenance, runtime inputs, migrations and exact source IDs. No destructive deduplication, branch deletion or history rewrite.
 
-## Repository hygiene
-
-- [Cleanup manifest](REPOSITORY_CLEANUP_20261209.json): 332 archived generated files, 302,069,830 raw bytes removed from the checkout. Historical screenshots, videos, superseded exports and their older narrative references remain recoverable at [pre-cleanup commit](https://github.com/vuanhtuan161094-byte/Dacky/tree/fc350fcd2b5cbbdbb86f017496661a9b276abce5). Old local media links in historical docs refer to that snapshot.
-- Keep original source art, provenance, exact ID registries, every LOCK, production sprites, working runtime, and Save migrations. Do not remove assets based only on duplicate hashes or unused-looking filenames; some are intentional source identities, alternate portraits or build inputs.
-- New QA screenshots, videos, HTML builds and generated DB exports belong to CI artifacts or ignored local output, not tracked source. Existing 28 workflows remain unchanged; ordinary development uses the branch-scoped premium runtime sync workflow. Other branch-specific workflow history is not a request to launch it.
-- Use `npm run data:export` only when a fresh compact v2 JSON + gzip export is needed. The old 54 MB v1 export is historical, not runtime input.
-- To recover an archived file: `git restore --source=fc350fcd2b5cbbdbb86f017496661a9b276abce5 -- DackyMobile/<path>`. Never use this to roll back a player's Save. Git history and remote object storage have not been rewritten.
+No newly observed runtime blocker in CI146's tested scope. Full earned 30/90/180/365-day progression, universal balance/device performance and original-server parity are not proven; do not open additional QA absent a concrete owner request.
