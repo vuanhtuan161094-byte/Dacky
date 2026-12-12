@@ -2,6 +2,11 @@
 
 Updated 2026-12-09. Active development branch: `review/dacky-premium-visual-rebuild`. ONE GAME · Web Desktop / offline HTML · Save v4. No automatic merge, history rewriting, new game or unrequested agent handoff.
 
+## Active R10 closure candidate (2026-12-12)
+
+- See [R10 scope and evidence](R10_RELEASE_REPOSITORY_CLOSURE.md). R9/CI145 built and passed the core gameplay, asset and Save gates, but VFX capture remained red. R10 is pending exact-head acceptance; the historical accepted release below remains unchanged until a verified final HTML hash is recorded.
+- R6 city artwork and existing gameplay LOCKs retained; do not run the superseded R5 painter.
+
 ## Current accepted release
 
 - Release commit: [`fc350fcd`](https://github.com/vuanhtuan161094-byte/Dacky/commit/fc350fcd2b5cbbdbb86f017496661a9b276abce5), [CI77 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48223404250), artifact 16247365338.

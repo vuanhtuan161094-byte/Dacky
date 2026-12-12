@@ -268,7 +268,9 @@ function openQuestDestination(o){
      const possible=LEGACY_ELFLAND_LOCATIONS.filter(l=>Number(l.FloorNum)>=min).sort((a,b)=>a.ElflandLevel-b.ElflandLevel);
      for(const location of possible){
        const rows=getMountainBattles(location.ElflandID),target=rows.find(n=>Number(n.id.split(':')[2])>=min&&!pveLock(game,n,chapter));
-       if(target){mountainNode=target;uiState.elflandSourceID=location.ElflandID;break;}
+       // Choose the lowest actual formation power among eligible locations;
+       // source location order alone is not an estimate of battle difficulty.
+       if(target&&(!mountainNode||target.power<mountainNode.power)){mountainNode=target;uiState.elflandSourceID=location.ElflandID;}
      }
      if(!mountainNode&&possible.length){const location=possible[0];uiState.elflandSourceID=location.ElflandID;mountainNode=getMountainBattles(location.ElflandID).find(n=>Number(n.id.split(':')[2])>=min);}
      selector=mountainNode?'[data-action="pveMarch"][data-node="'+CSS.escape(mountainNode.id)+'"]':'#elfland-source-select';

@@ -15,11 +15,16 @@ def context(browser,save):
  p.goto(URL,wait_until='domcontentloaded',timeout=90000)
  p.locator('#primary-nav [data-view="reports"]').wait_for(state='attached',timeout=60000)
  p.locator('#primary-nav [data-view="reports"]').click(timeout=10000)
- p.locator('[data-action="battleReplay"]:visible').first.click(timeout=10000)
- p.locator('.replay-theater').wait_for(timeout=10000)
- slow_capture(p)
- # Stop wall-clock progress while expensive screenshots are encoded.
+ replay=p.locator('[data-action="battleReplay"]:visible').first
+ replay.wait_for(state='visible',timeout=10000)
+ # Stop wall time BEFORE creating the first replay canvas. A normal locator
+ # click waits for animation-frame stability, so dispatch the same UI handler
+ # on the already-visible, enabled button while the test clock is paused.
+ if not replay.is_enabled():raise RuntimeError('Replay button disabled')
  p.clock.pause_at(p.evaluate('Date.now()')+100)
+ replay.evaluate('(el)=>el.click()')
+ p.locator('.replay-theater').wait_for(state='attached',timeout=10000)
+ slow_capture(p)
  return c,p
 def slow_capture(p):
  # QA-only half speed: same native renderer and receipts; no game setting or Save change.

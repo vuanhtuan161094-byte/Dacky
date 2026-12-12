@@ -62,7 +62,7 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/spark_green.txt)" = "b9772760f1a471432a1db65d1f62c4d2736890d9"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.png)" = "4ee383ee06cd7edd9bbc8bf3a11cb4d662ddf78b"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.txt)" = "532f781685536b554af21801ca244eeedc312b8c"
-          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "39096c366cb2edf76e03e6a3779774160543114e"
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "fe30e080e25a76bd341e9dfea9b6d85831418fd2"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-energy.js)" = "2881e27371b3877bdcf8a76fbdd5cc67672a581d"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-profiles.js)" = "96fce701f36c5f51749bfe35d1c52196c110ca1d"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-material.js)" = "4cfa325901039a2cbd718160804cc736fec3d3eb"

@@ -239,7 +239,7 @@ export function battleCanvasMarkup(model,assetUrl){
   const secondary=model.effects?[...new Set((model.timeline||[]).map(premiumBattleFx).filter(Boolean).map(c=>sakugaPath(c.name)))]:[];
   Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...secondary.map(async path=>[path,await loadArt(assetUrl(path))])]).then(entries=>{
    if(!canvas.isConnected)return;
-   const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=performance.now(),playhead=0;
+   const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=null,playhead=0;
    const field=canvas.closest('.p5-premium-field'),arena=canvas.closest('.fidelity-arena');
    function fitCommanders(){
     if(!canvas.isConnected||!field||!arena)return;
@@ -259,7 +259,10 @@ export function battleCanvasMarkup(model,assetUrl){
     if(!canvas.isConnected){observer?.disconnect();return;}
     const w=canvas.clientWidth,h=canvas.clientHeight,resized=w!==lastW||h!==lastH;
     const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
-    playhead+=Math.max(0,now-lastTick)*speed;lastTick=now;
+    // Begin presentation at the first visible paint, not at asset decode/layout time.
+    // A slow initial frame must not consume the opening recorded effect.
+    const delta=lastTick===null?0:Math.max(0,now-lastTick);lastTick=now;
+    if(w&&h&&canvas.dataset.ready==='1')playhead+=delta*speed;
     if(resized){scene.value=null;lastW=w;lastH=h;fitCommanders();}
     if(!w||!h){requestAnimationFrame(tick);return;}
     if(resized||canvas.dataset.ready!=='1'||(model.effects&&now-previous>=(model.active?32:100))){
