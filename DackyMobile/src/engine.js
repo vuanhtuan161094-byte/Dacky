@@ -7,7 +7,7 @@ import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g0
 import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
-import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,localEffect} from './d05-governance.js';
+import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
@@ -546,7 +546,7 @@ export function productionPerHour(state,previewIndustry=null){
   const policy=state.settings?.combatV13?Math.max(-.8,Math.min(.25,(cityEffects(state,state.lastTickAt??0).production??0)+governanceEffect(state,key))):0;
   const buff=state.settings?.combatV13?Math.max(-.8,Math.min(.25,itemBuff(state,'production',state.lastTickAt??0)+itemBuff(state,key,state.lastTickAt??0))):0;
   // Owned land rates already include the player multiplier at their canonical consumer.
-  out[key]=Math.max(0,PLAYER_PRODUCTION_MULTIPLIER*(base[key]+industry[key]*(key==='gold'?1:bonus(key))*(1+policy)*(1+buff)+(key==='gold'?tax:0))+(land[key]||0));
+  out[key]=Math.max(0,PLAYER_PRODUCTION_MULTIPLIER*(base[key]+industry[key]*(key==='gold'?1:bonus(key))*(1+policy)*(1+buff)*governorProductionFactor(state,'capital',key)+(key==='gold'?tax:0))+(land[key]||0));
  }
  return out;
 }
@@ -960,7 +960,7 @@ export function quoteBuilding(state, buildingId, currentLevel=undefined) {
  const row=d08Level('building',b.id,level),maxed=!row||level>b.maxLevel;
  const req=row?d08Requirements(state,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
  const landLocked=currentLevel===undefined&&level===1&&b.id!=='citadel'&&b.id!=='wall'&&!cityPrimarySite(state,b.id);
- return {level,cost:row?buildingPolicyCost(state,row.cost):{},seconds:row?.seconds||0,maxed,locked:maxed||req.status==='LOCKED'||landLocked,cityLocked:false,landLocked,maxLevelEvidence:'D08_FINAL',sourceMaxLevel:b.sourceMaxLevel??null,costEvidence:'D08_FINAL',requirementText:[...req.unmet,...req.requiredItems.map(x=>'Bản Vẽ Xây Dựng × '+x.count)].join(' · '),requirementStatus:req.status,unmetRequirements:req.unmet,unknownRequirements:[],requiredItems:req.requiredItems};
+ return {level,cost:row?buildingPolicyCost(state,row.cost):{},seconds:(row?.seconds||0)/governorQueueFactor(state,'capital','construction'),maxed,locked:maxed||req.status==='LOCKED'||landLocked,cityLocked:false,landLocked,maxLevelEvidence:'D08_FINAL',sourceMaxLevel:b.sourceMaxLevel??null,costEvidence:'D08_FINAL',requirementText:[...req.unmet,...req.requiredItems.map(x=>'Bản Vẽ Xây Dựng × '+x.count)].join(' · '),requirementStatus:req.status,unmetRequirements:req.unmet,unknownRequirements:[],requiredItems:req.requiredItems};
 }
 
 export function quoteCityUpgrade(state, cityId) {
@@ -970,7 +970,7 @@ export function quoteCityUpgrade(state, cityId) {
   const row=d08Level('building','citadel',level);const cost=buildingPolicyCost(state,row?.cost||{},false);
   const req=row?d08Requirements({...state,levels:{citadel:city.level},cityPlots:{},population:city.population},row,city.level,ITEMS):{status:'LOCKED',requiredItems:[],unmet:[]};
   const locked=!state.world.captures.includes(city.nodeId)||state.levels.citadel<level||req.status==='LOCKED';
-  return {level,cost,seconds:row?.seconds||0,maxed:!row,locked,requiredItems:req.requiredItems,unmetRequirements:req.unmet,available:!locked&&Object.entries(cost).every(([k,v])=>(city.resources?.[k]||0)>=v)};
+  return {level,cost,seconds:(row?.seconds||0)/governorQueueFactor(state,cityId,'construction'),maxed:!row,locked,requiredItems:req.requiredItems,unmetRequirements:req.unmet,available:!locked&&Object.entries(cost).every(([k,v])=>(city.resources?.[k]||0)>=v)};
 }
 
 function evaluateTrainingRequirements(state, troop,siteId=null) {
@@ -1056,7 +1056,7 @@ export function quoteTraining(state,troopId,count=1,siteId=null){
 /* One authoritative training order quote shared by the barracks and settlement.
  * Preserve the base calculation, cost, cap and site selection; the owner-approved
  * player speed multiplier applies once to the final duration for new orders. */
-export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSite=null, now=state.lastTickAt??0) {
+export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSite=null, now=state.lastTickAt??0, governorCityId='capital') {
   const troop=TROOPS.find(t=>t.id===troopId);
   if(!troop)return null;
   const count=clamp(Math.floor(Number(requestedCount)||1),1,500);
@@ -1068,7 +1068,7 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const busy=!site||Boolean(trainingQueue(state,site.id));
   const affordable=canAfford(state,q.cost);
   const speed=site?(1+(d08Level('building','barracks',site.level)?.effects?.trainingSpeedPct||0)/100)*(1+(d08Level('technology','tech-09',state.technologies['tech-09']||0)?.effects?.effectPct||0)/100)*(1+d08Effect(state,'training','trainingSpeedPct')/100)*(1+governanceEffect(state,'trainingSpeed')+synergy(state,'barracks','training')):1;
-  const durationMs=Math.max(4000,q.seconds*1000/speed)/PLAYER_TRAINING_SPEED_MULTIPLIER;
+  const durationMs=Math.max(4000,q.seconds*1000/(speed*governorQueueFactor(state,governorCityId,'training')))/PLAYER_TRAINING_SPEED_MULTIPLIER;
   const unit=quoteTraining(state,troopId,q.batchSize||1,site?.id||null);
   const limit=Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1))*(q.batchSize||1),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v)*(q.batchSize||1)),q.rareQty?Math.floor(state.items.filter(x=>x===q.rareItemId).length/(q.rareQty/Math.ceil(count/q.batchSize)))*q.batchSize:500));
   const maxCount=busy||blocked||!troop.mobileSourceId?0:Math.floor(limit/(q.batchSize||1))*(q.batchSize||1);
@@ -1081,7 +1081,7 @@ function localTrainingView(s,cityId){
  return {...satelliteView(c,s),cityPrimarySites:{},queues:{training:c.trainingJobs?.primary||null,extraTraining:Object.fromEntries(Object.entries(c.trainingJobs||{}).filter(([id])=>id!=='primary'))},d08Runtime:{...s.d08Runtime,capitalRole:c.role||null}};
 }
 export function localTrainingQuote(s,cityId,troopId,count,now=s.lastTickAt){
- const view=localTrainingView(s,cityId);return view?quoteTrainingOrder(view,troopId,count,null,now):null;
+ const view=localTrainingView(s,cityId);return view?quoteTrainingOrder(view,troopId,count,null,now,cityId):null;
 }
 // CC-D06: actual minimum batch, all ordinary gates satisfied, typed sole missing material.
 // Do not temporarily insert stones, infer a localized error string, or alter site selection.
@@ -1128,14 +1128,14 @@ function evaluateResearchRequirements(state, requirementText='') {
 
 export function localResearchQuote(s,cityId,techId){
  const c=s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));if(!c)return null;
- const view={...satelliteView(c,s),d08Runtime:{...s.d08Runtime,capitalRole:c.role||null}},q=quoteResearch(view,techId);if(!q)return null;
+ const view={...satelliteView(c,s),d08Runtime:{...s.d08Runtime,capitalRole:c.role||null}},q=quoteResearch(view,techId,cityId);if(!q)return null;
  return {...q,available:!s.queues.research&&!q.maxed&&q.requirementSatisfied&&(view.levels.academy||0)>0&&canAfford(view,q.cost),durationMs:q.seconds*1000/((1+d08Effect(view,'academy','researchSpeedPct')/100)*(1+governanceEffect(view,'researchSpeed')))};
 }
-export function quoteResearch(state, techId) {
+export function quoteResearch(state, techId, governorCityId='capital') {
  const t=TECHNOLOGIES.find(x=>x.id===techId);if(!t)return null;
  const current=state.technologies[t.id]||0,level=current+1,row=d08Level('technology',t.id,level);
  const req=row?d08Requirements(state,row,current,ITEMS):{unmet:[],requiredItems:[],status:'LOCKED'};
- return {level,cost:row?{...row.cost,gold:Math.ceil((row.cost.gold||0)*(1+governanceEffect(state,'researchGoldCost')))}:{},seconds:row?.seconds||0,maxed:!row||level>t.maxLevel,costEvidence:'D08_FINAL',requirementText:req.unmet.join(' · '),requirementStatus:req.status,requirementSatisfied:req.status==='SATISFIED',unmetRequirements:req.unmet,unknownRequirements:[],simulatedRequirements:[],requiredItems:req.requiredItems};
+ return {level,cost:row?{...row.cost,gold:Math.ceil((row.cost.gold||0)*(1+governanceEffect(state,'researchGoldCost')))}:{},seconds:(row?.seconds||0)/governorQueueFactor(state,governorCityId,'research'),maxed:!row||level>t.maxLevel,costEvidence:'D08_FINAL',requirementText:req.unmet.join(' · '),requirementStatus:req.status,requirementSatisfied:req.status==='SATISFIED',unmetRequirements:req.unmet,unknownRequirements:[],simulatedRequirements:[],requiredItems:req.requiredItems};
 }
 
 function canAfford(state, cost) { return Object.entries(cost).every(([key, amount]) => (state.resources[key] || 0) >= amount); }
@@ -1907,7 +1907,7 @@ export function advance(state, now = Date.now()) {
   // Do not reset the account's eight-hour production or 24-hour salary budget at each slice.
   for(let i=0;i<256;i++){
     const at=Math.max(Number(current.lastTickAt)||start,Number(current.d08Runtime?.settledAt)||0),q=current.queues||{},d=current.d08Runtime||{};
-    const events=[...Object.values(d.heroProgressionR2?.rooms||{}).map(x=>x.finishAt),q.construction?.finishAt,q.training?.finishAt,q.research?.finishAt,...Object.values(q.extraConstruction||{}).map(x=>x.finishAt),...Object.values(q.extraTraining||{}).map(x=>x.finishAt),...(current.cities||[]).flatMap(c=>Object.values(c.trainingJobs||{}).map(x=>x.finishAt)),d.blueprintCraft?.job?.finishAt,...Object.values(d.cityBlueprintCraft||{}).map(x=>x.job?.finishAt),...(current.gameplay?.itemBuffs||[]).map(x=>x.expiresAt),...[...(d.treatment?.batches||[]),...Object.entries(d.satelliteWounds||{}).filter(([id])=>current.cities.some(c=>c.id===id&&current.world.captures.includes(c.nodeId))).flatMap(([,bs])=>bs)].map(b=>b.status==='ADMITTED'?b.finishAt:b.deadline),...Object.values(d.convoys||{}).filter(x=>x.status==='MOVING').map(x=>x.arriveAt),...Object.values(d.convoys||{}).filter(x=>x.status==='RETURNING').map(x=>x.returnAt),...Object.values(d.landMoves||{}).filter(x=>x.status!=='STRANDED').map(x=>x.finishAt),...g03Orders(current).filter(x=>g03Due(x,now)).map(x=>x.finishAt),current.world?.territoryThreat?.finishAt];
+    const events=[GOV_R3_EFFECTIVE_AT,...Object.values(d.heroProgressionR2?.rooms||{}).map(x=>x.finishAt),q.construction?.finishAt,q.training?.finishAt,q.research?.finishAt,...Object.values(q.extraConstruction||{}).map(x=>x.finishAt),...Object.values(q.extraTraining||{}).map(x=>x.finishAt),...(current.cities||[]).flatMap(c=>Object.values(c.trainingJobs||{}).map(x=>x.finishAt)),d.blueprintCraft?.job?.finishAt,...Object.values(d.cityBlueprintCraft||{}).map(x=>x.job?.finishAt),...(current.gameplay?.itemBuffs||[]).map(x=>x.expiresAt),...[...(d.treatment?.batches||[]),...Object.entries(d.satelliteWounds||{}).filter(([id])=>current.cities.some(c=>c.id===id&&current.world.captures.includes(c.nodeId))).flatMap(([,bs])=>bs)].map(b=>b.status==='ADMITTED'?b.finishAt:b.deadline),...Object.values(d.convoys||{}).filter(x=>x.status==='MOVING').map(x=>x.arriveAt),...Object.values(d.convoys||{}).filter(x=>x.status==='RETURNING').map(x=>x.returnAt),...Object.values(d.landMoves||{}).filter(x=>x.status!=='STRANDED').map(x=>x.finishAt),...g03Orders(current).filter(x=>g03Due(x,now)).map(x=>x.finishAt),current.world?.territoryThreat?.finishAt];
     const boundary=Math.min(now,...events.filter(t=>Number.isFinite(t)&&t>at&&t<now));
     const part=advanceSegment(current,boundary,Math.max(0,OFFLINE_CAP_SECONDS-elapsed),Math.max(0,24-salaryHours),boundary===now);
     elapsed+=part.elapsedSeconds;salaryHours+=Math.min(Math.max(0,24-salaryHours),Math.max(0,boundary-at)/3600000);current=part.state;

@@ -1,6 +1,6 @@
 import {g03Station} from './g03-ledger.js';
 import {troopDailyFood} from './p03-logistics.js';
-import {buildingPolicyCost,governanceEffect} from './d05-governance.js';
+import {buildingPolicyCost,governanceEffect,governorQueueFactor} from './d05-governance.js';
 import {d08Level,d08Troop} from './d08-runtime.js';
 import {tickTreatment,cancelTreatment} from './d06-treatment.js';
 import {TROOPS} from './catalog.js';
@@ -12,7 +12,7 @@ export function localClinicQuote(s,id){
  const level=(c.clinicLevel||0)+1,row=d08Level('building','clinic',level);
  const gates=!!row&&row.dependencies.every(k=>{const [kind,b,lv]=k.split(':');return kind==='building'&&(b==='citadel'?c.level:b==='clinic'?c.clinicLevel||0:0)>=Number(lv);})&&!row.external?.length;
  const cost=buildingPolicyCost(s,row?.cost||{},false);
- return {level,cost,seconds:(row?.seconds||0)/(1+governanceEffect(s,'constructionSpeed',false)),available:gates&&Object.entries(cost).every(([k,v])=>(c.resources[k]||0)>=v)};
+ return {level,cost,seconds:(row?.seconds||0)/((1+governanceEffect(s,'constructionSpeed',false))*governorQueueFactor(s,id,'construction')),available:gates&&Object.entries(cost).every(([k,v])=>(c.resources[k]||0)>=v)};
 }
 function localView(s,c,now){
  const r=s.d08Runtime??={};r.satelliteWounds??={};r.satelliteTreatment??={};

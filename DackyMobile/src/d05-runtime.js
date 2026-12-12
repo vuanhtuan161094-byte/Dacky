@@ -1,6 +1,6 @@
 import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
 import {INDUSTRIES,laborAllocation} from './p03-logistics.js';
-import {governanceEffect,synergy,buildingPolicyCost,localEffect,governorBonus} from './d05-governance.js';
+import {governanceEffect,synergy,buildingPolicyCost,localEffect,governorBonus,governorProductionFactor,governorQueueFactor} from './d05-governance.js';
 import { d08Level,d08Effect } from './d08-runtime.js';
 import {cityUpkeep} from './d06-city-services.js';
 import {TROOPS,TECHNOLOGIES,ITEMS,BUILDINGS} from './catalog.js';
@@ -71,7 +71,7 @@ export function satelliteBuildingQuote(s,cityId,id,plotId=null){
  const queuedNew=jobs.filter(q=>q.satelliteBuilding&&q.level===1&&outerIds.includes(q.satelliteBuilding)===outerIds.includes(id)).length;
  const landLocked=!current&&id!=='wall'&&satellitePlotSlots(city,id)<=queuedNew;if(landLocked)req.unmet.push('Không còn ô đất phù hợp');
  const locked=!owned||!row||req.status==='LOCKED'||landLocked;
- return {level,cost:adjustedCost,seconds:row?.seconds||0,maxed:!row,locked,unmetRequirements:req.unmet,requiredItems:req.requiredItems,available:!locked&&!pending&&Object.entries(adjustedCost).every(([k,v])=>(city.resources[k]||0)>=v)};
+ return {level,cost:adjustedCost,seconds:(row?.seconds||0)/governorQueueFactor(s,cityId,'construction'),maxed:!row,locked,unmetRequirements:req.unmet,requiredItems:req.requiredItems,available:!locked&&!pending&&Object.entries(adjustedCost).every(([k,v])=>(city.resources[k]||0)>=v)};
 }
 export function satelliteCapacity(city,key,s=null){
  if(key==='jade')return 99999;
@@ -82,9 +82,9 @@ export function satelliteProduction(city,s,previewIndustry=null){
  const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=previewIndustry??capitalIndustry(view);
  const ids={food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'},bonus=k=>1+(d08Level('technology',ids[k],s.technologies[ids[k]]||0)?.effects?.effectPct||0)/100;
  const tax=Math.floor(view.population*.12*(effectiveTax(view)/20)*(.5+view.morale/200)*bonus('gold')*(1+d08Effect(view,'government','taxAdministrationPct')/100)*(1+localEffect(s,city,'taxIncome'))*(1+governorBonus(s,city.id)));
- // NPC factions share this function with a neutral state. Only player-owned cities get x3.
+ // NPC factions share this function with a neutral state. Only player-owned cities get the locked x5; governor factor is local industry only.
  const multiplier=s.world?.captures?.includes(city.nodeId)?PLAYER_PRODUCTION_MULTIPLIER:1;
- return Object.fromEntries(cityResourceKeys.map(k=>[k,multiplier*(base[k]+industry[k]*(k==='gold'?1:bonus(k))*(1+localEffect(s,city,k))+(k==='gold'?tax:0))]));
+ return Object.fromEntries(cityResourceKeys.map(k=>[k,multiplier*(base[k]+industry[k]*(k==='gold'?1:bonus(k))*(1+localEffect(s,city,k))*governorProductionFactor(s,city.id,k)+(k==='gold'?tax:0))]));
 }
 export function advanceSatellites(s,hours){for(const city of s.cities||[]){
  if(city.isCapital||!s.world.captures.includes(city.nodeId))continue;
