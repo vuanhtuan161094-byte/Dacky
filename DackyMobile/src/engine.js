@@ -21,7 +21,7 @@ import {TERRITORY_HOME,territoryShrines,territoryAt} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings,normalizeSatellitePlots,satelliteView,satelliteQueueCapacity} from './d05-runtime.js';
 import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
-import {mountMarchBonus} from './combat/gem-d04.js';
+import {mountMarchBonus,gemEffects,gemDuelTraits,shieldGemChance} from './combat/gem-d04.js';
 import {socketQuote,removalQuote} from './d04-sockets.js';
 import {earnedHeroQuote,d08Item,towerEntry,towerRow} from './d08-content-runtime.js';
 import {D07_CYCLES,d07CycleQuote,heroHuntQuote,selectHeroHunt,completeHeroHunts} from './d07-flex-runtime.js';
@@ -620,7 +620,9 @@ export function cityEconomyForecast(s,cityId='capital',reservePct={},now=s.lastT
   return {resource:k,current,capacity,gross:flow.gross[k],recurring:flow.recurring[k],net,reserved,incoming,pct,reserve,free,excess:Math.max(0,free-reserve),deficit:Math.max(0,reserve-free),hoursToReserve:free<=reserve?0:net<0?(free-reserve)/(-net):null,after8:estimate(8),after24:estimate(24)};
  });
  const morale=capital?s.morale:city.morale;
- return {cityId,at:now,rows,tax:flow.tax,morale,moralePerHour:flow.moralePerHour,moraleAfter8:Math.max(0,Math.min(100,morale+8*flow.moralePerHour)),salaryArrears:flow.salaryArrears,salaryRate:capital?flow.recurring.gold:0,salaryCap:capital?24*flow.recurring.gold:0};
+ const jobs=[...allConstructionQueues(s).map(x=>x.queue).filter(j=>(j.cityId||'capital')===cityId),...(capital?allTrainingQueues(s):Object.values(city.trainingJobs||{})),...((s.queues.research&&(s.queues.research.cityId||'capital')===cityId)?[s.queues.research]:[])];
+ const paid=Object.fromEntries(RESOURCE_KEYS.map(k=>[k,jobs.reduce((n,j)=>n+Math.max(0,Number(j.cost?.[k])||0),0)]));
+ return {cityId,at:now,rows,paidJobs:jobs.length,paid,tax:flow.tax,morale,moralePerHour:flow.moralePerHour,moraleAfter8:Math.max(0,Math.min(100,morale+8*flow.moralePerHour)),salaryArrears:flow.salaryArrears,salaryRate:capital?flow.recurring.gold:0,salaryCap:capital?24*flow.recurring.gold:0};
 }
 // One canonical local market quote for both UI and settlement. No debit or mutation.
 export function quoteCityTrade(s,cityId,from,to,amount,now=s.lastTickAt,withMax=false){
@@ -843,6 +845,58 @@ export function quoteGovernorAppointment(s,cityId,heroId=null){
  const h=s.heroes.find(h=>h.id===heroId);
  return governorEligible(s,h,cityId)?{available:true,reason:''}:{available:false,reason:'Thần tiên phải ở đúng thành, nghỉ, không phối quân và chưa quản thành khác'};
 }
+// P01 conservative goal suggestions. Only a verified pending receipt path or an actual
+// legal quote is promoted. Unknown world targets remain in the complete task list.
+export function foundationQuestPlan(s,q,cycle,now=s.lastTickAt){
+ if(!q||q.claimed||q.blocked)return null;
+ if(q.ready)return {rank:0,label:'Đủ điều kiện nhận hoặc bảo lưu thưởng'};
+ const o=q.objective,need=Math.max(1,q.need-q.count),day=Math.floor(now/86400000),week=Math.floor((day+3)/7),end=cycle==='UTC_DAY'?(day+1)*86400000:((week+1)*7-3)*86400000;
+ const owned=c=>c.isCapital||s.world.captures.includes(c.nodeId),ownedId=id=>id==='capital'||s.cities.some(c=>c.id===id&&owned(c));
+ const pending=(label,objective={...o})=>({rank:1,label,objective}),start=(label,objective)=>({rank:2,label,objective:{...o,...objective}});
+ const due=j=>j&&Number.isFinite(j.finishAt)&&j.finishAt>=now&&j.finishAt<end;
+ if(o.event==='developmentCompleted'){
+  const jobs=[...allConstructionQueues(s).map(x=>x.queue),s.queues.research].filter(j=>due(j)&&ownedId(j.cityId||'capital'));
+  if(jobs.length>=need)return pending('Đã có đủ lệnh đang thực hiện trong kỳ');
+  return null;
+ }
+ if(o.event==='trainingCompleted'){
+  const jobs=[...allTrainingQueues(s),...s.cities.filter(c=>!c.isCapital&&owned(c)).flatMap(c=>Object.values(c.trainingJobs||{}))].filter(due);
+  const remaining=need-jobs.reduce((n,j)=>n+(j.count||0),0);
+  if(remaining<=0)return pending('Đã đặt đủ lệnh luyện quân trong kỳ');
+  if(remaining>500)return null;
+  const t=TROOPS.find(t=>String(t.mobileSourceId)==='1000'),quote=t&&quoteTrainingOrder(s,t.id,remaining,null,now);
+  if(quote?.ready&&quote.count===remaining&&now+quote.durationMs<end)return start('Có báo giá luyện '+remaining+' quân tại thành chính',{unitId:t.id,need:remaining,current:0,siteId:quote.siteId});
+  return null;
+ }
+ if(o.event==='cultivationCompleted'){
+  const rooms=Object.entries(s.d08Runtime?.heroProgressionR2?.rooms||{}).filter(([id,j])=>due(j)&&s.heroes.some(h=>h.id===id));
+  const seen=new Set(o.distinctDays?(s.d08Runtime?.events||[]).filter(e=>e.event==='cultivationCompleted'&&Number.isFinite(e.at)&&Math.floor((Math.floor(e.at/86400000)+3)/7)===week).map(e=>Math.floor(e.at/86400000)):[]);
+  let left=need;for(const [,j] of rooms){const d=Math.floor(j.finishAt/86400000);if(!o.distinctDays||!seen.has(d)){left--;seen.add(d);}}
+  if(left<=0)return pending('Tiên cảnh đang có phiên đủ điều kiện',{...o,heroId:rooms[0]?.[0]});
+  if(left!==1)return null;
+  for(const h of s.heroes){const quote=quoteHeroCultivation(s,h.id,2,now),d=Math.floor(quote.finishAt/86400000);if(quote.available&&quote.finishAt<end&&(!o.distinctDays||!seen.has(d)))return start('Có suất Tiên cảnh 2 giờ',{heroId:h.id});}
+  return null;
+ }
+ if(o.event==='marketTradeSettled'&&need<=100000){
+  for(const id of ['capital',...s.cities.filter(c=>!c.isCapital&&owned(c)).map(c=>c.id)])for(const from of RESOURCE_KEYS)for(const to of RESOURCE_KEYS){
+   if(from!==to&&quoteCityTrade(s,id,from,to,need,now).ready)return start('Có giao dịch hợp lệ · '+(id==='capital'?'thành chính':s.cities.find(c=>c.id===id)?.name||id),{cityId:id,from,to,amount:need});
+  }
+ }
+ if(o.event==='allianceContributionSettled'&&s.world.guildLevel){
+  const amount=o.distinctOrders?1:need;
+  if((!o.distinctOrders||need===1)&&amount<=100000&&s.resources.gold>=amount)return start('Có đủ vàng đóng góp',{amount});
+ }
+ if(o.event==='towerFloorWon'){
+  const entry=towerEntry(s,now);
+  if(TOWER_FLOORS-(s.world.towerFloor||0)>=need&&need===1&&!s.queues.march&&s.heroes.some(h=>h.assigned&&h.combatVitality!==0)&&(!s.settings.combatV13||entry.unlocked&&entry.remaining>0))return start('Có lượt khiêu chiến tầng mới; chưa bảo đảm thắng',{});
+ }
+ if(o.event==='convoyDelivered'){
+  const orders=Object.values(s.d08Runtime?.convoys||{}).filter(j=>j.status==='MOVING'&&j.arriveAt>=now&&j.arriveAt<end&&!j.deliveryReceipt&&!j.pickupPending&&j.kind==='resource'&&j.cargo>0&&ownedId(j.to));
+  if(orders.length>=need)return pending('Có hàng đang đến; giao thành công mới tính');
+ }
+ return null;
+}
+
 function costFor(baseCost, nextLevel) {
   return Object.fromEntries(Object.entries(baseCost).map(([key, value]) => [key, Math.max(0, Math.ceil(value * Math.pow(nextLevel, 1.35) * 0.42))]));
 }
@@ -1148,6 +1202,46 @@ export function quoteGearGemSocket(state,heroId,itemId,gemId,replace=false){
  if(rule?.requiredSlot&&slot!==rule.requiredSlot)return {...q,available:false,evidence:'VERIFIED_MOBILE_SLOT_REQUIREMENT',requiredSlot:rule.requiredSlot};
  return {...q,available:q.available&&!g03Busy(state,heroId)&&highestBuildingLevel(state,'foundry')>=1&&canAfford(state,q.cost)};
 }
+// P01: read-only marginal preview from the actual equipped item and native stat consumer.
+// A prospective socket is evaluated on a temporary hero, not a new gear copy or a paid action.
+export function quoteGemImpact(s,heroId,itemId,gemId){
+ const q=quoteGearGemSocket(s,heroId,itemId,gemId,true);
+ if(!q?.available)return {available:false,reason:q?.reason||'Chưa đủ điều kiện khảm ngọc'};
+ const hero=s.heroes.find(h=>h.id===heroId),gem=ITEMS.find(i=>i.id===gemId),slot=Object.entries(hero.equipment||{}).find(([,id])=>id===itemId)?.[0];
+ const up=hero.gearEnhancements?.[itemId]||{},gems=[...(up.gems||[])];
+ if(q.oldGem)gems[q.index]=gemId;else gems.push(gemId);
+ const after={...hero,gearEnhancements:{...hero.gearEnhancements,[itemId]:{...up,gems}}};
+ const a=heroCombatDetails(hero,s),b=heroCombatDetails(after,s),beforeEffects=gemEffects(hero,ITEMS),afterEffects=gemEffects(after,ITEMS);
+ const traitsA=gemDuelTraits(beforeEffects),traitsB=gemDuelTraits(afterEffects),values=[];
+ const put=(key,from,to,unit='')=>{if(Number.isFinite(from)&&Number.isFinite(to)&&Math.abs(to-from)>1e-9)values.push({key,from,to,unit});};
+ for(const k of ['attack','magic','defense','resistance','maxHp','maxMana','speed','commandStrategy'])put(k,a.stats[k],b.stats[k]);
+ put('commandAttack',a.commander.commandAttack,b.commander.commandAttack,'×');put('commandDefense',a.commander.commandDefense,b.commander.commandDefense,'×');
+ for(const k of ['double','counter','dodge','lifeSteal'])put(k,100*traitsA[k],100*traitsB[k],'%');
+ put('shieldBlock',100*shieldGemChance(beforeEffects,'Đao thuẫn',1),100*shieldGemChance(afterEffects,'Đao thuẫn',1),'%');
+ put('mountMarch',100*mountMarchBonus(hero,ITEMS,d04Gear),100*mountMarchBonus(after,ITEMS,d04Gear),'%');
+ const conditional=effects=>effects.filter(e=>e.itemId===itemId&&['army_damage_proc','archer_attack','cavalry_attack','counter_damage','counter_crit_chance'].includes(e.target));
+ return {available:true,slot,copyId:s.d08Runtime?.gearCopies?.equipped?.[heroId]?.[slot]||null,active:afterEffects.some(e=>e.itemId===itemId&&e.id===String(gem.mobileSourceId)),values,before:conditional(beforeEffects),after:conditional(afterEffects),oldGem:q.oldGem||null,cost:q.cost,failureChance:q.failureChance};
+}
+// Individual army-skill coefficients, mirrored from the frozen army-battle consumer.
+// No RNG, damage forecast or extra skill effect; final group caps and recovery suppression still apply.
+export function combatSkillImpact(hero,name){
+ const row=hero.combatSkills?.[name],level=Math.min(50,Math.max(0,Number(row?.level)||0)),next=Math.min(50,level+1);
+ const rowsFor=l=>{
+  const val=n=>l?n:0;
+  switch(name){
+   case 'Truy kích':return [{label:'Công khi địch dưới 75% quân',value:val(Math.min(40,4+.8*l))},{label:'Giảm hồi quân địch (nâng cao, từ cấp 17)',value:row?.advanced&&l>=17?30:0}];
+   case 'Tử chiến':return [{label:'Công khi quân mình dưới 35%',value:val(Math.min(50,6+1.2*l))}];
+   case 'Mưu lược':return [{label:'Tăng công',value:val(.4*l)},{label:'Giảm sát thương nhận',value:val(.3*l)}];
+   case 'Né chiêu':return [{label:'Xác suất giảm sát thương nhận 65%',value:val(Math.min(30,4+.6*l))}];
+   case 'Ban phúc':return [{label:'Hồi quân theo quân ban đầu mỗi vòng khi còn quân',value:val(Math.min(3.5,.5+.06*l))}];
+   case 'Trùng sinh':return [{label:'Hồi quân theo quân ban đầu khi hết quân, một lần',value:val(Math.min(18,4+.3*l))}];
+   default:return [];
+  }
+ };
+ const a=rowsFor(level),b=rowsFor(next),values=a.map((x,i)=>({label:x.label,current:x.value,next:b[i].value}));
+ return {level,next,values,saturated:level>0&&level<50&&values.every(x=>Math.abs(x.next-x.current)<1e-9),advanceKnown:name==='Truy kích',advanceEffective:name==='Truy kích'&&level>=17};
+}
+
 export function quoteGearGemRemoval(state,heroId,itemId,gemId){
  const h=state.heroes.find(x=>x.id===heroId),i=ITEMS.find(x=>x.id===itemId);
  if(!h||!i||!Object.values(h.equipment||{}).includes(itemId))return null;
@@ -2801,7 +2895,7 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'cancelTreatment': {cancelTreatment(s,String(action.batchId),now);note(s,'Đã hủy đợt điều trị; hoàn lại phần tài nguyên chưa sử dụng.');break;}
     case 'trade': {
-      const from=action.from,to=action.to,amount=Math.floor(Number(action.amount)),cityId=action.cityId||'capital';
+      const from=action.from,to=action.to,amount=Number(action.amount),cityId=action.cityId||'capital';
       const q=quoteCityTrade(s,cityId,from,to,amount,now);if(!q.ready)throw Error(q.reason);
       const city=cityId==='capital'?null:s.cities.find(c=>c.id===cityId),stock=city?city.resources:s.resources,r=s.d08Runtime??={};
       const old={day:q.day,used:q.used,extended:q.extended};

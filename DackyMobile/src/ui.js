@@ -1,6 +1,6 @@
 import {awaitingBattle,awaitingGarrison} from './operations-ui.js';
 import {heroCultivating,r2RoomSlots,R2_BOOKS,R2_EXCHANGES,R2_TIERS,R2_INGREDIENTS} from './hero-progression-r2.js';
-import {quoteHeroCultivation,quoteHeroRefinement,quoteProgressionExchange,quoteCityTrade,cityEconomyForecast,foundationProgression,quoteGovernorAppointment} from './engine.js';
+import {quoteHeroCultivation,quoteHeroRefinement,quoteProgressionExchange,quoteCityTrade,cityEconomyForecast,foundationProgression,quoteGovernorAppointment,quoteGemImpact,combatSkillImpact,foundationQuestPlan} from './engine.js';
 import {quoteDispatchTroops} from './engine.js';
 import {PLAYER_PRODUCTION_MULTIPLIER,PLAYER_TRAINING_SPEED_MULTIPLIER} from './production-policy.js';
 import {inventorySlots,bagFits,gearBagCopies} from './inventory-d04.js';
@@ -477,12 +477,13 @@ function governorControls(state,cityId){
  const city=state.cities.find(c=>c.id===cityId),built=governorReadyBuilding(state,cityId),current=state.d08Runtime?.governors?.[cityId],hero=state.heroes.find(h=>h.id===current);
  const candidates=state.heroes.filter(h=>quoteGovernorAppointment(state,cityId,h.id).available).sort((a,b)=>governorPotential(b)-governorPotential(a)||governorItemPoints(b)-governorItemPoints(a)||b.level-a.level);
  const attrs='data-city="'+esc(cityId)+'"',rate=fmt(governorBonus(state,cityId)*100);
+ const mismatch=hero&&g03Station(state,hero.id)!==cityId?'<small class="muted">Bổ nhiệm cũ: thần tiên hiện ở thành khác. Giữ nguyên hồ sơ và quyền hiện tại; miễn nhiệm hoặc điều về đúng thành trước khi bổ nhiệm lại.</small>':'';
  const active='<div class="governor-active" data-governor-active="'+esc(hero?.id||'')+'"><div class="governor-active-art">'+governorPortrait(state,hero,'full')+'</div><div class="governor-active-facts"><small>'+esc(city?.name||cityId)+'</small><strong>'+esc(hero?governorHeroName(hero):'Chưa có Thành chủ')+'</strong>'+(hero?'<span>Cấp '+fmt(hero.level)+' · Nội chính +'+fmt(governorItemPoints(hero))+'</span>':'<span>Chọn thần tiên bên dưới</span>')+'<div class="governor-benefit"><span>Thuế <b>+'+rate+'%</b></span><span>Tăng dân <b>+'+rate+'%</b></span></div></div>'+(hero?button('assignGovernor','Miễn nhiệm',false,'button ghost small governor-dismiss',attrs+' data-governor-dismiss="1"'):'')+'</div>';
  const cards=candidates.map(h=>'<article class="governor-candidate-card" data-governor-card="'+esc(h.id)+'"><div class="governor-candidate-art">'+governorPortrait(state,h)+'<span>C.'+fmt(h.level)+'</span></div><div class="governor-candidate-info"><b>'+esc(governorHeroName(h))+'</b><small>Nội chính +'+fmt(governorItemPoints(h))+'</small><strong>+'+governorPotential(h)+'%</strong></div>'+button('assignGovernor',hero?'Thay':'Bổ nhiệm',false,'button small governor-appoint',attrs+' data-hero="'+esc(h.id)+'" data-governor-appoint="1" aria-label="Bổ nhiệm '+esc(governorHeroName(h))+'"')+'</article>').join('');
  const unavailable=state.heroes.filter(h=>h.id!==current&&!quoteGovernorAppointment(state,cityId,h.id).available);
  const blocked=unavailable.length?'<details class="governor-blocked"><summary>Chưa sẵn sàng · '+unavailable.length+'</summary><div class="governor-blocked-list">'+unavailable.map(h=>'<div class="governor-blocked-row"><span>'+esc(governorHeroName(h))+'</span><small>'+esc(governorBlockReason(state,h,cityId))+'</small>'+button('opsGoto','Xem',false,'button ghost small','data-target="heroes" data-hero="'+esc(h.id)+'" data-hero-tab="'+(heroCultivating(state,h.id)?'growth':'formation')+'"')+'</div>').join('')+'</div></details>':'';
  const body=!built?'<div class="governor-locked">'+premiumIcon('heroes')+'<span>Cần Phủ Quan cấp 1</span>'+(cityId==='capital'?button('cityLocate','Mở Phủ Quan',false,'button small','data-building="government"'):'')+'</div>':('<div class="governor-pick-heading"><b>'+(hero?'Thay Thành chủ':'Chọn Thành chủ')+'</b><span>'+candidates.length+' sẵn sàng</span></div>'+(cards?'<div class="governor-candidate-grid">'+cards+'</div>':'<div class="governor-empty">Chưa có thần tiên rảnh tại thành.</div>')+blocked);
- return '<section class="target-card governor-card governor-ux-r1" data-governor-city="'+esc(cityId)+'"><h4>Thành chủ</h4>'+active+body+'<details class="governor-rules"><summary>Cách tính nội chính</summary><small>Nội chính gốc chưa xác minh. Trang bị: 20 điểm = +1% thuế và tăng dân tại thành; tối đa +15%. Thần tiên phải ở đúng thành, không phối binh, tu luyện, xuất chinh hay giữ chức khác.</small></details></section>';
+ return '<section class="target-card governor-card governor-ux-r1" data-governor-city="'+esc(cityId)+'"><h4>Thành chủ</h4>'+active+mismatch+body+'<details class="governor-rules"><summary>Cách tính nội chính</summary><small>Nội chính gốc chưa xác minh. Trang bị: 20 điểm = +1% thuế và tăng dân tại thành; tối đa +15%. Thần tiên phải ở đúng thành, không phối binh, tu luyện, xuất chinh hay giữ chức khác.</small></details></section>';
 }
 function governancePanel(state,now){
  const rows=(kind,options,action)=>Object.entries(options).map(([id,p])=>'<div class="setting-row"><span><b>'+esc(p.name)+'</b><small>'+Object.entries(p).filter(([k])=>k!=='name').map(([k,v])=>esc(({food:'Lương',iron:'Đồng',stone:'Đá',trainingSpeed:'Tốc độ luyện quân',tradeVolume:'Hạn mức giao thương',convoyCost:'Chi phí vận tải',populationGrowth:'Tăng dân',taxIncome:'Thuế',foodUpkeep:'Lương duy trì',constructionSpeed:'Tốc độ xây',constructionMaterialCost:'Chi phí xây',researchSpeed:'Nghiên cứu',researchGoldCost:'Vàng nghiên cứu'})[k]||k)+' '+(v>0?'+':'')+v+'%').join(' · ')+'</small></span>'+button(action,state.d08Runtime?.[kind]?.id===id?'Đang áp dụng':'Chọn',!governanceQuote(state,kind,id,now).available,'button small','data-policy="'+id+'"')+'</div>').join('');
@@ -609,14 +610,14 @@ function p01ReserveMap(state,cityId){
  return p01Reserves.get(cityId);
 }
 function p01ForecastText(row){
- return 'Kho '+fmt(row.current)+'/'+fmt(row.capacity)+' · Ròng '+g04Signed(row.net)+'/h · 8h '+fmt(row.after8)+' · 24h '+fmt(row.after24)+' · Dự trữ '+fmt(row.reserve)+(row.deficit?' · Thiếu '+fmt(row.deficit):' · Dư '+fmt(row.excess))+(row.hoursToReserve!==null?' · Chạm dự trữ sau '+g04Rate(row.hoursToReserve)+'h':'')+(row.reserved?' · Chờ lấy '+fmt(row.reserved):'')+(row.incoming?' · Hàng đang tới '+fmt(row.incoming):'');
+ return 'Kho '+fmt(row.current)+'/'+fmt(row.capacity)+' · Thu '+g04Rate(row.gross)+'/h · Chi '+g04Rate(row.recurring)+'/h · Ròng '+g04Signed(row.net)+'/h · 8h '+fmt(row.after8)+' · 24h '+fmt(row.after24)+' · Dự trữ '+fmt(row.reserve)+(row.deficit?' · Thiếu '+fmt(row.deficit):' · Dư '+fmt(row.excess))+(row.hoursToReserve!==null?' · Chạm dự trữ sau '+g04Rate(row.hoursToReserve)+'h':'')+(row.reserved?' · Chờ lấy '+fmt(row.reserved):'')+(row.incoming?' · Hàng đang tới '+fmt(row.incoming):'');
 }
 function p01ForecastFacts(q){
- return 'Thuế '+q.tax+'% · Dân tâm '+g04Rate(q.morale)+'% → '+g04Rate(q.moraleAfter8)+'% sau 8 giờ hữu ích'+(q.cityId==='capital'?' · Bổng lộc '+g04Rate(q.salaryRate)+'/h · Nợ '+g04Rate(q.salaryArrears)+' (trần '+g04Rate(q.salaryCap)+')':' · Bổng lộc trả một lần tại thành chính');
+ return 'Thuế '+q.tax+'% · Dân tâm '+g04Rate(q.morale)+'% → '+g04Rate(q.moraleAfter8)+'% sau 8 giờ hữu ích'+(q.cityId==='capital'?' · Bổng lộc '+g04Rate(q.salaryRate)+'/h · Nợ '+g04Rate(q.salaryArrears)+' (trần '+g04Rate(q.salaryCap)+')':' · Bổng lộc trả một lần tại thành chính')+' · Lệnh đã trả phí: '+q.paidJobs+(q.paidJobs?' · '+Object.entries(q.paid).filter(([,v])=>v>0).map(([k,v])=>fmt(v)+' '+RESOURCE_INFO[k].short).join(' · '):'')+' (không trừ lại)';
 }
 function p01BudgetPanel(state,cityId){
  const reserve=p01ReserveMap(state,cityId),q=cityEconomyForecast(state,cityId,reserve);if(!q)return '';
- return '<details class="p01-budget" data-p01-budget-city="'+esc(cityId)+'"><summary>Quốc chính · dự báo và dự trữ</summary><div class="panel-body"><p data-p01-facts>'+esc(p01ForecastFacts(q))+'</p><small>Ước tính tuyến tính theo tốc độ hiện tại; không tính thay đổi dân tâm, công trình, giao dịch, hàng đến hoặc nợ cũ. Sản xuất offline tối đa 8 giờ; 24 giờ là kịch bản nếu tiếp tục có giờ sản xuất. Dự trữ chỉ tư vấn trong phiên, không khóa chi.</small>'+q.rows.map(row=>'<div class="setting-row" data-p01-budget-resource="'+row.resource+'"><span><b>'+esc(RESOURCE_INFO[row.resource].name)+'</b><small data-p01-budget-value>'+esc(p01ForecastText(row))+'</small></span><label>Dự trữ <select class="input" data-p01-reserve="'+row.resource+'">'+Array.from({length:10},(_,i)=>i*10).map(n=>'<option value="'+n+'"'+(n===row.pct?' selected':'')+'>'+n+'%</option>').join('')+'</select></label></div>').join('')+'<div class="field-row">'+button('opsGoto','Đổi hàng',false,'button ghost small','data-target="market"')+button('opsGoto','Vận tải',false,'button ghost small','data-target="city" data-city="'+esc(cityId)+'"')+'</div></div></details>';
+ return '<details class="p01-budget" data-p01-budget-city="'+esc(cityId)+'"><summary>Quốc chính · dự báo và dự trữ</summary><div class="panel-body"><p data-p01-facts>'+esc(p01ForecastFacts(q))+'</p><small>Ước tính tuyến tính theo tốc độ hiện tại; không tính thay đổi dân tâm, công trình, giao dịch, hàng đến hoặc nợ cũ. Sản xuất offline tối đa 8 giờ; 24 giờ là kịch bản nếu tiếp tục có giờ sản xuất. Dự trữ chỉ tư vấn trong phiên, không khóa chi.</small>'+q.rows.map(row=>'<div class="setting-row" data-p01-budget-resource="'+row.resource+'"><span><b>'+esc(RESOURCE_INFO[row.resource].name)+'</b><small data-p01-budget-value>'+esc(p01ForecastText(row))+'</small></span><label>Dự trữ <select class="input" data-p01-reserve="'+row.resource+'">'+Array.from({length:10},(_,i)=>i*10).map(n=>'<option value="'+n+'"'+(n===row.pct?' selected':'')+'>'+n+'%</option>').join('')+'</select></label></div>').join('')+'<div class="field-row">'+questGo({kind:'event',event:'marketTradeSettled',cityId})+questGo({kind:'event',event:'convoyDelivered',cityId})+'</div></div></details>';
 }
 export function refreshFoundationForecast(state){
  for(const panel of document.querySelectorAll('details[data-p01-budget-city][open]')){
@@ -895,7 +896,7 @@ function heroScreen(state, _now, uiState={}) {
       const socketProtectOptions=protections.filter(row=>row.rule.operation==='socket');
       const enhanceProtection=false&&enhanceProtectOptions.length?`<select class="input" aria-label="Bùa bảo hộ cường hóa ${esc(item.name)}" data-gear-enhance-protection="${save.id}:${id}"><option value="">Không dùng bùa · rủi ro 5%</option>${enhanceProtectOptions.map(row=>`<option value="${row.item.id}">${esc(row.item.name)} ×${state.items.filter(itemId=>itemId===row.item.id).length}</option>`).join('')}</select>`:'';
       const socketProtection=gem&&socketProtectOptions.length?`<select class="input" aria-label="Bùa bảo hộ khảm ngọc ${esc(item.name)}" data-gear-socket-protection="${save.id}:${id}"><option value="">Không dùng bùa · rủi ro 3%</option>${socketProtectOptions.map(row=>`<option value="${row.item.id}">${esc(row.item.name)} ×${state.items.filter(itemId=>itemId===row.item.id).length}</option>`).join('')}</select>`:'';
-      const gemSelect=gem?`<select class="input" aria-label="Chọn ngọc cho ${esc(item.name)}" data-gem-select="${save.id}:${id}">${gems.map(row=>`<option value="${row.id}">${esc(row.name)}</option>`).join('')}</select>`:'';
+      const gemSelect=gem?`<select class="input" aria-label="Chọn ngọc cho ${esc(item.name)}" data-gem-select="${save.id}:${id}" data-p01-hero="${esc(save.id)}" data-p01-item="${esc(id)}">${gems.map(row=>`<option value="${row.id}">${esc(row.name)}</option>`).join('')}</select><small data-p01-gem-impact>${esc(p01GemText(quoteGemImpact(state,save.id,id,gem.id)))}</small>`:'';
       if(nativePreview){
         const cost=q=>q?.maxed?'Đã đạt giới hạn':!q||q.evidence==='HOLD'?'Chưa có quy tắc đã xác minh':(costText(q.cost)||'—')+(q.material?.count?' · '+(q.material.sourceId||'Nguyên liệu')+' ×'+q.material.count:'');
         const attrs='data-hero="'+esc(save.id)+'" data-item="'+esc(id)+'"';
@@ -945,7 +946,7 @@ function heroScreen(state, _now, uiState={}) {
 
       '<small>Cộng dồn chỉ số; chọn một vòng sáng miễn phí. '+matrix.unknown.length+' loại cũ chưa xác minh phẩm chất.</small></section>';
     const skillPage=heroTab==='skills'?paged(COMBAT_SKILLS,'heroSkillPage',3):{rows:[],nav:''};
-    const skillPanel='<section class="live-growth"><h4>Chiến Kỹ · '+fmt(save.combatSkillPoints||0)+' điểm</h4><small>Tất cả Chiến Kỹ đã học đều có hiệu lực. Nhận điểm theo độ khó và đóng góp chiến đấu; thua đủ điều kiện nhận 50%. Tiên cảnh không cộng điểm.</small><div class="live-skill-grid">'+skillPage.rows.map(name=>{const row=save.combatSkills?.[name],attrs=attr+' data-skill="'+esc(name)+'"',l=skillQuote(save,name,'learn'),u=skillQuote(save,name,'upgrade'),a=skillQuote(save,name,'advanced');return '<div><b>'+esc(name)+'</b><small>'+(row?'Cấp '+row.level+'/50'+(row.advanced?' · Nâng cao':''):'Học '+fmt(l.points)+' điểm')+'</small>'+(row?button('upgradeCombatSkill','Tăng cấp · '+fmt(u.points),!idle||!u.available,'button ghost small',attrs)+button('advanceCombatSkill','Nâng cao · '+fmt(a.points),!idle||!a.available,'button ghost small',attrs):button('learnCombatSkill','Học',!idle||!l.available,'button small',attrs))+'</div>'}).join('')+'</div>'+skillPage.nav+'<small>Quân chiến: Truy kích dưới 75% binh lực địch, hệ số riêng tối đa 40%; Tử chiến dưới 35% quân mình, tối đa 50%; Né chiêu xác suất tối đa 30%. Tăng cấp sau khi hệ số riêng bão hòa có thể không tăng phần đó; đấu pháp và hiệu ứng nâng cao theo consumer thực tế. Nhóm công tối đa 1,8; hệ số sát thương nhận có sàn 0,25.</small></section>';
+    const skillPanel='<section class="live-growth"><h4>Chiến Kỹ · '+fmt(save.combatSkillPoints||0)+' điểm</h4><small>Tất cả Chiến Kỹ đã học đều có hiệu lực. Nhận điểm theo độ khó và đóng góp chiến đấu; thua đủ điều kiện nhận 50%. Tiên cảnh không cộng điểm.</small><div class="live-skill-grid">'+skillPage.rows.map(name=>{const row=save.combatSkills?.[name],attrs=attr+' data-skill="'+esc(name)+'"',l=skillQuote(save,name,'learn'),u=skillQuote(save,name,'upgrade'),a=skillQuote(save,name,'advanced');return '<div><b>'+esc(name)+'</b><small>'+(row?'Cấp '+row.level+'/50'+(row.advanced?' · Nâng cao':''):'Học '+fmt(l.points)+' điểm')+'</small><small>'+esc(p01SkillText(save,name))+'</small>'+(row?button('upgradeCombatSkill','Tăng cấp · '+fmt(u.points),!idle||!u.available,'button ghost small',attrs)+button('advanceCombatSkill','Nâng cao · '+fmt(a.points),!idle||!a.available,'button ghost small',attrs):button('learnCombatSkill','Học',!idle||!l.available,'button small',attrs))+'</div>'}).join('')+'</div>'+skillPage.nav+'<small>Quân chiến: Truy kích dưới 75% binh lực địch, hệ số riêng tối đa 40%; Tử chiến dưới 35% quân mình, tối đa 50%; Né chiêu xác suất tối đa 30%. Tăng cấp sau khi hệ số riêng bão hòa có thể không tăng phần đó; đấu pháp và hiệu ứng nâng cao theo consumer thực tế. Nhóm công tối đa 1,8; hệ số sát thương nhận có sàn 0,25.</small></section>';
 
     const titlePage=heroTab==='titles'?paged(HERO_TITLES,'heroTitlePage',compact?3:6):{rows:[],nav:''};
     const activeTitle=HERO_TITLES.find(t=>t.id===save.sourceTitle?.id);
@@ -1484,47 +1485,36 @@ function questCycleModel(state,row,now,policy=null){
  const reward=[...(q.vouchers?[fmt(q.vouchers)+' thẻ']:[]),...rewards,...(escrow?[escrow+' mục bảo lưu']:[])].join(' · ')||'Chỉ ghi nhận tiến độ';
  return {row,q,full,rankLocked,ready,reward,title:questCycleTitle(row)};
 }
-function questCycleCard(model,mark,state){
+function questCycleCard(model,mark,state,plan=null){
  const {row,q,full,rankLocked,ready,reward,title}=model;
  const label=q.claimed?'Đã nhận / bảo lưu':q.blocked?q.blocked:rankLocked?'Cần quan cấp '+row.rank:!q.ready?'Chưa đủ':full?'Bảo lưu thưởng':'Nhận thưởng';
  const hints={'d07-week-land':'5 dã địa khác nhau, cấp 3 trở lên','d07-week-mountain':'3 tầng Tiên Sơn khác nhau','d07-week-logistics':'3 chuyến vận tải đã giao khác nhau','d07-week-tower':'5 tầng mới đã vượt','d07-week-alliance':'3 lệnh đóng góp minh hội khác nhau'};
  const towerLimit=q.objective?.event==='towerFloorWon'&&TOWER_FLOORS-(state?.world.towerFloor||0)<Math.max(0,q.need-q.count);
  const detail=(row.description||hints[row.id]||'')+(q.objective?.minTargetLevel&&row.flex?' · cấp/tầng ≥ '+q.objective.minTargetLevel:'');
- const go=!q.claimed&&!rankLocked&&!q.ready&&!q.blocked?questGo(q.objective||row.objective):!q.claimed&&q.ready&&full?button('view-inventory','Tới Túi đồ',false,'button ghost small'):'';
+ const go=!q.claimed&&!rankLocked&&!q.ready&&!q.blocked?questGo(plan?.objective||q.objective||row.objective):!q.claimed&&q.ready&&full?button('view-inventory','Tới Túi đồ',false,'button ghost small'):'';
  const status=q.claimed?'received':ready?'ready':rankLocked?'locked':full&&q.ready?'full':'active';
- return '<article class="quest-card p09-quest p09-task-ticket p09-cycle-card" data-p09-status="'+status+'"><div class="quest-mark" aria-hidden="true">'+premiumIcon(mark==='★'?'heroes':'quests')+'</div><div class="p09-task-main"><div class="quest-title">'+esc(title)+'</div><div class="quest-desc">'+fmt(Math.min(q.count,q.need))+'/'+fmt(q.need)+(row.rank?' · Quan '+row.rank:'')+(detail?' · '+esc(detail):'')+(towerLimit?' · Không còn đủ tầng mới trong tuần':'')+'</div><div class="quest-desc">Thưởng: '+esc(reward)+'</div></div><div class="p09-task-action">'+go+button('claimD07Cycle',label,!ready,'button small','data-quest="'+esc(row.id)+'"')+'</div></article>';
+ return '<article class="quest-card p09-quest p09-task-ticket p09-cycle-card" data-p09-status="'+status+'"><div class="quest-mark" aria-hidden="true">'+premiumIcon(mark==='★'?'heroes':'quests')+'</div><div class="p09-task-main"><div class="quest-title">'+esc(title)+'</div><div class="quest-desc">'+fmt(Math.min(q.count,q.need))+'/'+fmt(q.need)+(row.rank?' · Quan '+row.rank:'')+(detail?' · '+esc(detail):'')+(towerLimit?' · Không còn đủ tầng mới trong kỳ':'')+(plan?.label?' · '+esc(plan.label):'')+'</div><div class="quest-desc">Thưởng: '+esc(reward)+'</div></div><div class="p09-task-action">'+go+button('claimD07Cycle',label,!ready,'button small','data-quest="'+esc(row.id)+'"')+'</div></article>';
 }
+function p01GemText(q){
+ if(!q.available)return 'Chưa thể khảm: '+q.reason;
+ const names={attack:'Công',magic:'Pháp',defense:'Thủ',resistance:'Kháng phép',maxHp:'HP tối đa',maxMana:'MP tối đa',speed:'Tốc',commandStrategy:'Mưu lược chỉ huy',commandAttack:'Hệ số công quân',commandDefense:'Hệ số thủ quân',double:'Liên kích',counter:'Phản kích',dodge:'Né',lifeSteal:'Hút máu',shieldBlock:'Đỡ đòn khiên vòng 1',mountMarch:'Bonus tốc độ ngựa'};
+ const n=v=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:4}).format(v);
+ const effects=rows=>rows.map(e=>e.target==='army_damage_proc'?'Proc '+e.chance+'% thêm '+e.bonusPct+'% (nhóm tối đa ×2)':e.target==='archer_attack'?'Cung vòng 1 +'+e.value+'%':e.target==='cavalry_attack'?'Kỵ +'+e.value+'%':({spear:'Kích',shield:'Thuẫn',archer:'Cung',cavalry:'Kỵ'}[e.attacker]||e.attacker)+' → '+({spear:'Kích',shield:'Thuẫn',archer:'Cung',cavalry:'Kỵ'}[e.defender]||e.defender)+' '+(e.target==='counter_crit_chance'?'bạo kích +':'khắc chế +')+e.value+(e.target==='counter_crit_chance'?' điểm %':'%')).join('; ')||'—';
+ return (q.copyId?'Bản sao '+q.copyId+' · ':'')+(q.active?'Nếu khảm thành công: ':'Ngọc chưa có hiệu lực (kiểm tra cấp/độ bền). ')+(q.values.map(v=>(names[v.key]||v.key)+' '+n(v.from)+v.unit+' → '+n(v.to)+v.unit+' ('+(v.to>v.from?'+':'')+n(v.to-v.from)+(v.unit==='%'?' đ.%':v.unit)+')').join(' · ')||'Không đổi chỉ số trực tiếp')+((q.before.length||q.after.length)?' · Hiệu ứng có điều kiện trên món: '+effects(q.before)+' → '+effects(q.after):'')+(q.oldGem?' · Trả ngọc cũ; phí '+costText(q.cost):' · Rủi ro gốc '+n(q.failureChance*100)+'%')+'. Không dự báo sát thương trận.';
+}
+export function refreshFoundationGemImpact(state,select){
+ const target=select.closest('.gear-upgrade-row')?.querySelector('[data-p01-gem-impact]');if(!target)return;
+ const q=quoteGemImpact(state,select.dataset.p01Hero,select.dataset.p01Item,select.value);target.textContent=p01GemText(q);
+}
+function p01SkillText(hero,name){
+ const q=combatSkillImpact(hero,name),n=v=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(v);
+ return 'Quân chiến: '+q.values.map(v=>v.label+' '+n(v.current)+'%'+(q.next>q.level?' → '+n(v.next)+'%':'')).join(' · ')+(q.saturated?' · Hệ số riêng đã bão hòa ở cấp này.':'')+(q.advanceKnown?' · Nâng cao giảm hồi quân địch 30% từ cấp 17.':' · Chưa xác minh lợi ích riêng khi nâng cao.')+' Hiệu quả thực còn phụ thuộc điều kiện, làm tròn và trần nhóm.';
+}
+
 function p01ProgressPanel(state){
  const q=foundationProgression(state,getEndgameBattles()),h=q.focal,hero=h&&HEROES.find(d=>d.id===h.id);
  return '<section class="panel">'+subheading('Ba hướng tiến trình','Chỉ đọc biên nhận hiện có')+'<div class="panel-body"><div class="city-overview">'+nativeFact('Đế nghiệp',q.required.done+'/'+q.required.total+' mục bắt buộc · chương '+q.chapter)+nativeFact('Thiên hạ',q.bosses+'/'+q.bossTotal+' Boss có biên nhận · Bất Chu '+q.buzhou+'/'+q.buzhouTotal)+nativeFact('Thần đạo',h?(hero?.name||h.id)+' · cấp '+h.current+' / từng đạt '+h.highest+' · '+h.skills+' Chiến Kỹ':'Chưa có thần tiên')+'</div><small>Bá chủ là mục tiêu tổng hợp tùy chọn, Toàn tập độc lập. '+q.optional.done+'/'+q.optional.total+' mục chính tuyến tùy chọn đã đạt; không cấp thêm thưởng hoặc tự đánh dấu hoàn tất.</small></div></section>';
 }
-function p01QuestReadiness(state,m,now){
- if(m.ready)return 0;
- const event=m.q.objective?.event,need=Math.max(1,m.q.need-m.q.count),end=m.row.cycle==='UTC_DAY'?(Math.floor(now/86400000)+1)*86400000:((Math.floor((Math.floor(now/86400000)+3)/7)+1)*7-3)*86400000;
- if(event==='towerFloorWon'){
-  if(TOWER_FLOORS-(state.world.towerFloor||0)<need)return 3;
-  const e=towerEntry(state,now);
-  return !state.queues.march&&state.heroes.some(h=>h.assigned&&h.combatVitality!==0)&&(!state.settings.combatV13||e.unlocked&&e.remaining>0)?1:3;
- }
- if(event==='developmentCompleted'){
-  const jobs=[...allConstructionQueues(state).map(x=>x.queue),state.queues.research].filter(x=>x&&x.finishAt<=end);
-  return jobs.length>=need?1:2;
- }
- if(event==='trainingCompleted'){
-  const jobs=[state.queues.training,...Object.values(state.queues.extraTraining||{}),...state.cities.flatMap(c=>Object.values(c.trainingJobs||{}))].filter(x=>x&&x.finishAt<=end);
-  return jobs.reduce((n,j)=>n+(j.count||0),0)>=need?1:2;
- }
- if(event==='cultivationCompleted')return state.heroes.some(h=>{const q=quoteHeroCultivation(state,h.id,2,now);return q.available&&now+7200000<=end;})?1:2;
- if(event==='marketTradeSettled'){
-  if(need>100000)return 2;
-  const keys=Object.keys(RESOURCE_INFO),cities=['capital',...state.cities.filter(c=>!c.isCapital&&state.world.captures.includes(c.nodeId)).map(c=>c.id)];
-  return cities.some(id=>keys.some(from=>keys.some(to=>from!==to&&quoteCityTrade(state,id,from,to,need,now).ready)))?1:2;
- }
- if(event==='allianceContributionSettled')return state.world.guildLevel&&state.resources.gold>=need?1:3;
- if(event==='convoyDelivered')return Object.values(state.d08Runtime?.convoys||{}).some(q=>q.status==='MOVING'&&q.arriveAt<=end&&!q.deliveryReceipt)?1:2;
- return 2; // Unknown target/route: do not promise feasibility or manufacture an objective.
-}
-
 function questCycleOverview(models,state){
  const kinds=[['UTC_DAY','Ngày','日'],['UTC_ISO_WEEK','Tuần','週'],['ONCE','Thành tựu','★']];
  const summary=kinds.map(([kind,label])=>{const rows=models.filter(m=>m.row.cycle===kind&&(!m.row.sourceDaily||m.q.policy?.legacy)&&(!m.q.policy?.legacy||!m.row.flex||m.row.originalWeekly));return '<span><b>'+label+': '+rows.filter(m=>m.ready).length+'</b> có thể nhận · '+rows.filter(m=>m.q.claimed).length+'/'+rows.length+' đã nhận</span>';}).join(' · ');
@@ -1532,7 +1522,7 @@ function questCycleOverview(models,state){
   const rows=models.filter(m=>m.row.cycle===kind&&!m.q.claimed&&!m.rankLocked&&!m.q.blocked&&(!m.row.sourceDaily||m.q.policy?.legacy));
   if(kind==='ONCE'||rows.some(m=>m.q.policy?.legacy)){const next=rows.find(m=>m.ready)||rows[0];return next?[questCycleCard(next,mark,state)]:[];}
   const flex=rows.filter(m=>m.row.flex),limit=Math.max(0,4-(flex[0]?.q.policy?.used||0));
-  return flex.map((m,i)=>({m,i,rank:p01QuestReadiness(state,m,state.lastTickAt)})).filter(x=>x.rank<=1).sort((a,b)=>a.rank-b.rank||a.i-b.i).slice(0,limit).map(x=>questCycleCard(x.m,mark,state));
+  return flex.map((m,i)=>({m,i,plan:foundationQuestPlan(state,m.q,kind,state.lastTickAt)})).filter(x=>x.plan).sort((a,b)=>a.plan.rank-b.plan.rank||a.i-b.i).slice(0,limit).map(x=>questCycleCard(x.m,mark,state,x.plan));
  }).join('');
  return '<div class="p09-guide-condition"><b>Mục tiêu khả thi</b><div>'+summary+'</div><small>Ưu tiên thưởng đã đạt và hoạt động có điều kiện hiện tại. Không bảo đảm thắng hoặc giao hàng; các mục chưa xác định vẫn ở danh sách đầy đủ. Tối đa số lượt nhận flex còn lại của từng kỳ.</small></div>'+(quick?'<div class="quest-list">'+quick+'</div>':'');
 }
@@ -1697,7 +1687,7 @@ export function refreshTradeQuote(state,now=state.lastTickAt){
  set('[data-trade-fee]','Phí '+fmt(q.fee*100)+'%');set('[data-trade-limit]','Hạn mức còn '+fmt(q.remaining));
  const reserve=p01ReserveMap(state,cityId),fromCap=city?satelliteCapacity(city,from,state):storageCapacity(state,from),threshold=Math.floor(fromCap*(Number(reserve[from])||0)/100);
  const after=q.valid?q.stockFrom-amount:q.stockFrom;
- set('[data-trade-detail]','Đã dùng '+fmt(q.used)+' / '+fmt(q.limit)+' hôm nay (UTC). Kho nhận '+fmt(q.stockTo)+' / '+fmt(q.capacity)+'. Sau đổi còn '+fmt(Math.max(0,after))+' '+RESOURCE_INFO[from].short+(after<threshold?' · Dưới mức dự trữ tư vấn '+fmt(threshold):'')+'. Đổi với NPC, không giao dịch người chơi khác.');
+ set('[data-trade-detail]','Đã dùng '+fmt(q.used)+' / '+fmt(q.limit)+' hôm nay (UTC). Kho nhận '+fmt(q.stockTo)+' / '+fmt(q.capacity)+'. Sau đổi còn '+fmt(Math.max(0,after))+' '+RESOURCE_INFO[from].short+(after<threshold?' · Dưới mức dự trữ tư vấn '+fmt(threshold):'')+'. Quầy đổi tài nguyên cố định; không phải thương mại hai chiều với kho NPC hoặc người chơi khác.');
  submit.disabled=!ready;
  submit.textContent=ready?'Đổi '+fmt(amount)+' '+RESOURCE_INFO[from].short+' lấy '+fmt(q.received)+' '+RESOURCE_INFO[to].short:'Xác nhận đổi hàng';
 }

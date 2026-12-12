@@ -20,7 +20,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -248,11 +248,12 @@ function openQuestDestination(o){
    }
  }else if(view==='army'){
    const unit=TROOPS.find(t=>t.id===o.unitId||String(t.mobileSourceId)===String(o.unitId))||TROOPS.find(t=>t.mobileSourceId==='1000');
-   uiState.armyTab='train';uiState.armyFamily='all';uiState.armyPage=0;uiState.armySelected=unit?.id||null;uiState.nativeArmyQuery=unit?.name||'';uiState.nativeArmyAvailability='all';uiState.armyCount=Math.max(1,Math.min(500,Number(o.goal??o.need??o.count)||20)-Math.min(Number(o.current)||0,499));uiState.armySite='';
+   uiState.armyTab='train';uiState.armyFamily='all';uiState.armyPage=0;uiState.armySelected=unit?.id||null;uiState.nativeArmyQuery=unit?.name||'';uiState.nativeArmyAvailability='all';uiState.armyCount=Math.max(1,Math.min(500,Number(o.goal??o.need??o.count)||20)-Math.min(Number(o.current)||0,499));uiState.armySite=o.siteId||'';
    selector='#train-count';
  }else if(view==='tech'){
    selector='[data-research-choice="'+CSS.escape(String(o.id))+'"]';
  }else if(view==='market'){
+   if(o.cityId)uiState.tradeDraft={...uiState.tradeDraft,cityId:o.cityId,...(o.from&&o.to&&Number.isSafeInteger(o.amount)?{from:o.from,to:o.to,amount:o.amount}:{})};
    selector='form[data-form="trade"]';
  }else if(view==='pve'){
    uiState.g03Open=false;uiState.g03DispatchOpen=false;
@@ -296,6 +297,7 @@ function openQuestDestination(o){
  }
  if(view==='tech'){const choice=document.querySelector(selector);if(choice){revealQuestControl(choice);choice.click();selector='[data-p08-tech="'+CSS.escape(String(o.id))+'"]';}}
  if(selector)revealQuestControl(document.querySelector(selector));
+ if(focus==='donation'&&Number.isSafeInteger(o.amount)&&o.amount>0){const el=document.querySelector('#guild-donate');if(el)el.value=String(o.amount);}
  if(view==='world'&&['scout','raid','capture','garrison','named'].includes(focus)&&!worldTarget)showToast('Chưa tìm thấy mục tiêu phù hợp gần thành. Dùng bộ lọc bản đồ để chọn.','warning');
 }
 
@@ -875,6 +877,7 @@ document.body.addEventListener('input',event=>{if(event.target.id==='train-count
 document.body.addEventListener('change', async event => {
   const target=event.target;
   if(game&&target.matches('[data-p01-reserve]')){refreshFoundationForecast(game);return;}
+  if(game&&target.matches('[data-gem-select]')){refreshFoundationGemImpact(game,target);return;}
   if(game&&['pve-unit','march-unit'].includes(target.id)){
     const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
     if(input){input.max=String(max);input.value=String(Math.min(max,Math.max(1,Number(input.value)||1)));const label=document.querySelector('label[for="'+id+'"]');if(label)label.textContent=(id==='pve-count'?'Quân số':'Số quân điều động')+' · tối đa '+max.toLocaleString('vi-VN');}
