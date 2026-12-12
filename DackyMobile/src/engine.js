@@ -14,9 +14,10 @@ import {freezeManualBattle} from './combat/manual-snapshot.js';
 import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
-import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy} from './d06-logistics.js';
+import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy,convoyQuote,convoyCityValid} from './d06-logistics.js';
 import {landMove,settleLandMoves,tickLandSupply,stageDefenseReturn} from './d06-land-moves.js';
-import {localClinicQuote,tickCityTreatment,cancelCityTreatment,cityUpkeep} from './d06-city-services.js';
+import {localClinicQuote,tickCityTreatment,cancelCityTreatment,cityUpkeep,residentSupplyQuote} from './d06-city-services.js';
+import {allocatedReturnQuote,routedLegDuration,convoyPlanAmount,P03_ROUTE_POLICY} from './p03-logistics.js';
 import {TERRITORY_HOME,territoryShrines,territoryAt} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings,normalizeSatellitePlots,satelliteView,satelliteQueueCapacity} from './d05-runtime.js';
 import {D08_ITEM_ROWS} from './d08-content-data.js';
@@ -26,7 +27,7 @@ import {socketQuote,removalQuote} from './d04-sockets.js';
 import {earnedHeroQuote,d08Item,towerEntry,towerRow} from './d08-content-runtime.js';
 import {D07_CYCLES,d07CycleQuote,heroHuntQuote,selectHeroHunt,completeHeroHunts} from './d07-flex-runtime.js';
 import {rareSetRow,rareSetQuote,camExchangePolicy,rareRecruitGate,starterHeroGate} from './d04-progression-runtime.js';
-import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
+import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote,laborAllocationQuote} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07,rememberD07ChapterOpen} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
@@ -536,8 +537,8 @@ export function migrateSave(input, now = Date.now()) {
   return g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS));
 }
 
-export function productionPerHour(state){
- const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},industry=capitalIndustry(state);
+export function productionPerHour(state,previewIndustry=null){
+ const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},industry=previewIndustry??capitalIndustry(state);
  const bonus=effect=>1+(d08Level('technology',({food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'})[effect],state.technologies[({food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'})[effect]]||0)?.effects?.effectPct||0)/100;
  const tax=Math.floor(state.population*.12*(effectiveTax(state)/20)*(.5+state.morale/200)*bonus('gold')*(1+d08Effect(state,'government','taxAdministrationPct')/100)*(1+governanceEffect(state,'taxIncome'))*(1+governorBonus(state,'capital')));
  const land=territoryProduction(state),out={};
@@ -559,13 +560,7 @@ export function storageCapacity(state,key='gold'){
 // not documented in the captured catalog. Convert it with a local simulated
 // factor; treating it as literal food per troop per day made endgame armies
 // impossible to sustain under the documented farm/storage caps.
-export function foodUpkeepPerHour(state) {
-  return [state.army||{},...state.heroes.filter(h=>g03Station(state,h.id)==='capital').map(h=>h.sourceSquad||{}),...Object.values(state.gameplay?.r4?.garrisons||{}),Object.fromEntries(Object.entries(state.wounded||{}).map(([id,n])=>[id,n*.25]))].flatMap(rows=>Object.entries(rows)).reduce((sum,[id,count])=>{
-    const troop=TROOPS.find(row=>row.id===id),sourceRate=Number(troop?.mobileUpkeep);
-    const daily=Number.isFinite(sourceRate)&&sourceRate>0?sourceRate*MOBILE_UPKEEP_RUNTIME_SCALE:2;
-    return sum+Math.max(0,Number(count)||0)*daily/24;
-  },0);
-}
+export function foodUpkeepPerHour(state) {return cityUpkeep(state,TROOPS,'capital');}
 
 // Read-only running rate. Excludes one-off construction/trade/combat and existing salary arrears.
 export function capitalEconomyFlow(state,gross=productionPerHour(state)){
@@ -624,6 +619,30 @@ export function cityEconomyForecast(s,cityId='capital',reservePct={},now=s.lastT
  const paid=Object.fromEntries(RESOURCE_KEYS.map(k=>[k,jobs.reduce((n,j)=>n+Math.max(0,Number(j.cost?.[k])||0),0)]));
  return {cityId,at:now,rows,paidJobs:jobs.length,paid,tax:flow.tax,morale,moralePerHour:flow.moralePerHour,moraleAfter8:Math.max(0,Math.min(100,morale+8*flow.moralePerHour)),salaryArrears:flow.salaryArrears,salaryRate:capital?flow.recurring.gold:0,salaryCap:capital?24*flow.recurring.gold:0};
 }
+// P03 read-only labor and internal-route planners. No new account setting or auto-dispatch.
+export function quoteCityLabor(s,cityId,mode='AUTO',choices={}){
+ const city=cityId==='capital'?null:s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));
+ if(cityId!=='capital'&&!city)return null;
+ const view=city?satelliteView(city,s):s,q=laborAllocationQuote(view,mode,choices);
+ const actual=city?satelliteProduction(city,s):productionPerHour(s),preview=city?satelliteProduction(city,s,q.industry):productionPerHour(s,q.industry);
+ return {...q,actual,preview,delta:Object.fromEntries(RESOURCE_KEYS.map(k=>[k,preview[k]-actual[k]]))};
+}
+export function quoteCitySupply(s,cityId){return residentSupplyQuote(s,TROOPS,cityId);}
+export function quoteInternalConvoyPlan(s,a,reserves={},targetPct=50){
+ if(a.recoveryId||a.supplyArmyId||a.supplyLandId||a.kind!=='resource')return {ready:false,reason:'Mẫu thương lộ chỉ dùng tài nguyên giữa hai thành'};
+ const src=cityEconomyForecast(s,a.fromCity,reserves),dst=cityEconomyForecast(s,a.toCity,{}),k=a.resource;
+ if(!src||!dst||a.fromCity===a.toCity||!RESOURCE_KEYS.includes(k))return {ready:false,reason:'Chọn hai thành đang sở hữu và tài nguyên'};
+ try{
+  const one=convoyQuote(s,{...a,amount:1},TROOPS),from=src.rows.find(x=>x.resource===k),dest=dst.rows.find(x=>x.resource===k),food=src.rows.find(x=>x.resource==='food');
+  const incoming=Object.values(s.d08Runtime?.convoys||{}).filter(q=>q.version===3&&q.status==='MOVING'&&!q.pickupPending&&!q.aborted&&!q.intercepted&&!q.recoveryId&&!q.supplyArmyId&&!q.supplyLandId&&q.kind==='resource'&&q.to===a.toCity&&q.resource===k&&convoyCityValid(s,q,q.to,'to')).reduce((n,q)=>n+Math.max(0,Number(q.cargo)||0),0);
+  const target=Math.floor(dest.capacity*Math.max(0,Math.min(100,Number(targetPct)||0))/100);
+  const amount=convoyPlanAmount(from.excess,dest.current,target,incoming,dest.capacity,one.capacity,k==='food'?one.food:0);
+  if(one.food>food.excess)return {ready:false,reason:'Lương hộ tống vượt phần dư sau dự trữ tư vấn',incoming,target,amount:0};
+  if(amount<1)return {ready:false,reason:'Không còn nhu cầu/chỗ chứa hoặc nguồn dư phù hợp',incoming,target,amount:0};
+  const q=convoyQuote(s,{...a,amount},TROOPS);return {...q,ready:true,target,incoming,amount,sourceReserve:from.reserve};
+ }catch(e){return {ready:false,reason:e.message||'Chưa có báo giá hợp lệ'};}
+}
+export function quoteConvoyDraft(s,a){try{return {...convoyQuote(s,a,TROOPS),ready:true};}catch(e){return {ready:false,reason:e.message||'Lệnh chưa hợp lệ'};}}
 // One canonical local market quote for both UI and settlement. No debit or mutation.
 export function quoteCityTrade(s,cityId,from,to,amount,now=s.lastTickAt,withMax=false){
  const city=cityId==='capital'?null:s.cities.find(c=>!c.isCapital&&c.id===cityId&&s.world.captures.includes(c.nodeId));
@@ -1332,6 +1351,7 @@ function claimD07Pending(s){
  note(s,'Đã nhận phần thưởng nhiệm vụ bảo lưu.');
 }
 function eligibleMountMarchBonus(hero){if(!hero?.equipment?.mount)return 0;const item=ITEMS.find(i=>i.id===hero.equipment.mount);return mountEligibilityReason(item,hero)?0:mountMarchBonus(hero,ITEMS,d04Gear);}
+function p03ReturnLeg(s,q,route){return allocatedReturnQuote(s,q,route,TROOPS,h=>combat().commander(h,s),eligibleMountMarchBonus);}
 // D03-10: preserve only new, earned tower reward overflow. Historic receipts remain immutable.
 function towerPendingRows(s){
  const out=[],seen=new Set(),receipts=new Set(s.combatReceipts||[]);
@@ -1887,7 +1907,7 @@ export function advance(state, now = Date.now()) {
   // Do not reset the account's eight-hour production or 24-hour salary budget at each slice.
   for(let i=0;i<256;i++){
     const at=Math.max(Number(current.lastTickAt)||start,Number(current.d08Runtime?.settledAt)||0),q=current.queues||{},d=current.d08Runtime||{};
-    const events=[...Object.values(d.heroProgressionR2?.rooms||{}).map(x=>x.finishAt),q.construction?.finishAt,q.training?.finishAt,q.research?.finishAt,...Object.values(q.extraConstruction||{}).map(x=>x.finishAt),...Object.values(q.extraTraining||{}).map(x=>x.finishAt),...(current.cities||[]).flatMap(c=>Object.values(c.trainingJobs||{}).map(x=>x.finishAt)),d.blueprintCraft?.job?.finishAt,...Object.values(d.cityBlueprintCraft||{}).map(x=>x.job?.finishAt),...(current.gameplay?.itemBuffs||[]).map(x=>x.expiresAt),...Object.values(d.convoys||{}).filter(x=>x.status==='MOVING').map(x=>x.arriveAt),...Object.values(d.convoys||{}).filter(x=>x.status==='RETURNING').map(x=>x.returnAt),...Object.values(d.landMoves||{}).filter(x=>x.status!=='STRANDED').map(x=>x.finishAt),...g03Orders(current).filter(x=>g03Due(x,now)).map(x=>x.finishAt),current.world?.territoryThreat?.finishAt];
+    const events=[...Object.values(d.heroProgressionR2?.rooms||{}).map(x=>x.finishAt),q.construction?.finishAt,q.training?.finishAt,q.research?.finishAt,...Object.values(q.extraConstruction||{}).map(x=>x.finishAt),...Object.values(q.extraTraining||{}).map(x=>x.finishAt),...(current.cities||[]).flatMap(c=>Object.values(c.trainingJobs||{}).map(x=>x.finishAt)),d.blueprintCraft?.job?.finishAt,...Object.values(d.cityBlueprintCraft||{}).map(x=>x.job?.finishAt),...(current.gameplay?.itemBuffs||[]).map(x=>x.expiresAt),...[...(d.treatment?.batches||[]),...Object.entries(d.satelliteWounds||{}).filter(([id])=>current.cities.some(c=>c.id===id&&current.world.captures.includes(c.nodeId))).flatMap(([,bs])=>bs)].map(b=>b.status==='ADMITTED'?b.finishAt:b.deadline),...Object.values(d.convoys||{}).filter(x=>x.status==='MOVING').map(x=>x.arriveAt),...Object.values(d.convoys||{}).filter(x=>x.status==='RETURNING').map(x=>x.returnAt),...Object.values(d.landMoves||{}).filter(x=>x.status!=='STRANDED').map(x=>x.finishAt),...g03Orders(current).filter(x=>g03Due(x,now)).map(x=>x.finishAt),current.world?.territoryThreat?.finishAt];
     const boundary=Math.min(now,...events.filter(t=>Number.isFinite(t)&&t>at&&t<now));
     const part=advanceSegment(current,boundary,Math.max(0,OFFLINE_CAP_SECONDS-elapsed),Math.max(0,24-salaryHours),boundary===now);
     elapsed+=part.elapsedSeconds;salaryHours+=Math.min(Math.max(0,24-salaryHours),Math.max(0,boundary-at)/3600000);current=part.state;
@@ -1995,24 +2015,24 @@ function advanceG03(s,now){
   const pending=g03Orders(s).filter(q=>g03Due(q,now)).sort((a,b)=>a.finishAt-b.finishAt||a.armyId.localeCompare(b.armyId));if(!pending.length)break;
   const q=pending[0],at=q.finishAt;g03Consume(q,at);if(q.finishAt>at)continue;
   if(q.phase==='REDEPLOYING'){g03SettleRedeploy(s,q,at);continue;}
-  if(g03CancelStaleOccupation(s,q,at))continue;
-  if(g03OriginLost(s,q,at)){g03View(s);continue;}
+  if(g03CancelStaleOccupation(s,q,at,p03ReturnLeg))continue;
+  if(g03OriginLost(s,q,at,p03ReturnLeg)){g03View(s);continue;}
   const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId)))){q.phase='STRANDED';continue;}
-  if(q.phase==='MOVING'&&g03TargetChanged(s,q)){g03Recall(s,q,at);continue;}
-  const before={...q},out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>completeQueue(x,'march',at));g03Finish(s,before,out,at);
+  if(q.phase==='MOVING'&&g03TargetChanged(s,q)){g03Recall(s,q,at,null,p03ReturnLeg);continue;}
+  const before={...q},out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>completeQueue(x,'march',at));g03Finish(s,before,out,at,p03ReturnLeg);
  }
- for(const q of g03Orders(s)){g03Consume(q,now);if(!g03CancelStaleOccupation(s,q,now))g03OriginLost(s,q,now);}return g03View(s);
+ for(const q of g03Orders(s)){g03Consume(q,now);if(!g03CancelStaleOccupation(s,q,now,p03ReturnLeg))g03OriginLost(s,q,now,p03ReturnLeg);}return g03View(s);
 }
 const scopedHeroActions=new Set(['equip','unequipGear','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGearGem','removeGearGem','starUpGear','trainHero','evolveArtifact','advanceCombatSkill','selectCombatSkill','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
 function doG03Action(base,a,now){
  const s=advance(base,now).state;
  if(a.type==='selectArmy')return g03Select(s,a.armyId);
- if(a.type==='recallArmy'){const q=g03Order(s,a.armyId,a.armyVersion);g03Recall(s,q,now,a.destinationCityId||null);return g03View(s);}
+ if(a.type==='recallArmy'){const q=g03Order(s,a.armyId,a.armyVersion);g03Recall(s,q,now,a.destinationCityId||null,p03ReturnLeg);return g03View(s);}
  if(a.type==='redeployArmy')return g03Redeploy(s,a,now,deploymentCapacity(s));
  if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');return g03Begin(s,q,origin,now,a.extraRations);}
  if(['battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
-  const q=g03Order(s,a.armyId,a.armyVersion);if(g03CancelStaleOccupation(s,q,now))return g03View(s);g03OriginLost(s,q,now);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
-  g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now);
+  const q=g03Order(s,a.armyId,a.armyVersion);if(g03CancelStaleOccupation(s,q,now,p03ReturnLeg))return g03View(s);g03OriginLost(s,q,now,p03ReturnLeg);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
+  g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now,p03ReturnLeg);
  }
  if(a.heroId&&g03Busy(s,a.heroId))throw Error('Thần tiên đang thuộc đạo quân khác');
  if(a.heroId&&heroCultivating(s,a.heroId)&&a.type!=='cancelCultivation')throw Error('Thần tiên đang ở Tiên cảnh; hãy dừng hoặc chờ hoàn tất.');
@@ -2827,7 +2847,7 @@ function doActionCore(state, action, now, prepared=false) {
       const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+professionSpeed+(s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0)+Math.min(.75,plan?0:mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
-      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + playerMarchDuration(routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
+      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + playerMarchDuration(routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),...(routeSeconds!==null&&plan?{routePolicy:P03_ROUTE_POLICY}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
       if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=true;s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=dispatchHeroes.map(h=>h.id);s.queues.march.squadAllocation=allocation;if(plan){s.queues.march.sourceOwned=true;}if(s.queues.march.squadMode&&!g02Empty(s,node.id)){const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads={...s.gameplay.r4.lastSquads,...Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]))};}}
       if(s.settings.combatV13&&node.pveEncounter){const q=s.queues.march,ctx=g01RewardContext(s,node,q.commanderIds,q.squadMode?q.squadAllocation:null);if(ctx)q.g01RewardContext=ctx;}
       note(s, `Đội quân rời thành hướng ${node.name}.`);

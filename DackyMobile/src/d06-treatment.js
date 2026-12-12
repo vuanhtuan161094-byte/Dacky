@@ -1,4 +1,5 @@
 import {d08Level,d08Troop} from './d08-runtime.js';
+import {woundWaitingEligible} from './p03-logistics.js';
 const DAY=86400000;
 const count=n=>Math.max(0,Math.floor(Number(n)||0));
 const sum=(xs)=>xs.reduce((a,b)=>a+b,0);
@@ -61,9 +62,9 @@ function stepTreatment(s,troops,now,{admit=true,maxCount=Infinity}={}){
  r.batches=r.batches.filter(b=>b.count>0);
  // Start overflow clock only for patients without a physical bed, not merely
  // because the account cannot pay. Split partial cohorts without resetting deadlines.
- let free=sum(clinics.map(p=>Math.max(0,p.capacity-(used[p.id]||0))));
+ const free=clinics.map(p=>Math.max(0,p.capacity-(used[p.id]||0)));
  for(const b of r.batches.filter(b=>b.status==='WAITING'&&b.arrivedAt<=now&&(b.availableAt??b.arrivedAt)<=now).sort(order)){
-  const weight=pop(troops,b.unitId),fit=Math.min(b.count,Math.floor(free/weight));free-=fit*weight;
+  const weight=pop(troops,b.unitId);let fit=0;for(let i=0;i<free.length&&fit<b.count;i++){const n=Math.min(b.count-fit,Math.floor(free[i]/weight));fit+=n;free[i]-=n*weight;}
   if(b.deadline!==null||fit===b.count)continue;
   const deadline=b.arrivedAt+DAY;
   if(fit){const overflow={...b,id:newId(r),count:b.count-fit,deadline};b.count=fit;r.batches.push(overflow);}
@@ -91,7 +92,7 @@ export function tickTreatment(s,troops,now,options={}){
 
 // Move only waiting patients. The aggregate at the capital excludes patients on a convoy or in a satellite.
 export function takeWaitingWounds(s,troops,unitId,n,at){
- const r=registerWounds(s,troops,at),eligible=r.batches.filter(b=>b.unitId===unitId&&b.status==='WAITING'&&b.arrivedAt<=at&&(b.availableAt??b.arrivedAt)<=at).sort(order);
+ const r=registerWounds(s,troops,at),eligible=r.batches.filter(b=>b.unitId===unitId&&b.status==='WAITING'&&woundWaitingEligible(b,at)).sort(order);
  if(!Number.isSafeInteger(n)||n<1||sum(eligible.map(b=>b.count))<n)throw Error('Không đủ thương binh đang chờ');
  const cargo=[];let left=n;
  for(const b of eligible){const take=Math.min(left,b.count);if(take){cargo.push({unitId,count:take,arrivedAt:b.arrivedAt,deadline:b.deadline});b.count-=take;left-=take;}if(!left)break;}

@@ -1,6 +1,7 @@
 import {playerMarchDuration} from './production-policy.js';
 import {g03Ledger,g03Order} from './g03-ledger.js';
-import {g03Cell,g03SupplyAt} from './g03-armies.js';
+import {g03Cell,g03SupplyAt,armyOwnerVersion} from './g03-armies.js';
+import {woundWaitingEligible} from './p03-logistics.js';
 import {governanceEffect} from './d05-governance.js';
 import {d06Route,d06Terrain,routeClock as sharedRouteClock} from './d06-world.js';
 import {territorySite,TERRITORY_HOME} from './territory-r5.js';
@@ -13,6 +14,8 @@ import {cityReserve,cityStock,ownedCity} from './d06-city-services.js';
 export const convoyResources=['food','timber','stone','iron','gold','jade'];
 const DAY=86400000;
 const balance=cityStock;
+// New ordinary city convoys bind ownership epochs; absent marker means existing legacy semantics.
+export function convoyCityValid(s,q,id,role){const v=role==='home'?q.homeOwnerVersion:q.toOwnerVersion;return !!ownedCity(s,id)&&(v===undefined||v===armyOwnerVersion(s,id));}
 const citySite=(s,id)=>id==='capital'?TERRITORY_HOME:territorySite(id,s);
 const unitRow=(troops,id)=>d08Troop(troops.find(t=>t.id===id)?.mobileSourceId);
 const countWounds=a=>(a||[]).reduce((n,b)=>n+b.count,0);
@@ -32,7 +35,7 @@ export function convoyQuote(s,action,troops){
  const row=unitRow(troops,unit.id),speed=row?.stats?.['Tốc'],carry=row?.stats?.['Tải'],upkeep=row?.stats?.['Lương'];if(!speed||!carry||!Number.isFinite(upkeep))throw Error('Thiếu dữ liệu vận tải D02');
  const home=field?'capital':from,stock=cityStock(s,home),reserve=cityReserve(s,home);const capacity=Math.floor(count*carry*(1+tech*.02));if(count>(reserve?.[unit.id]||0)||kind==='troops'&&amount!==count||kind==='resource'&&amount>capacity)throw Error('Thiếu quân dự bị hoặc sức tải');
  const reserved=all.filter(q=>q.status==='MOVING'&&q.pickupPending&&q.from===from&&q.kind===kind&&(kind==='wounded'?q.woundUnit===woundUnit:q.resource===resource)).reduce((n,q)=>n+q.amount,0);
- const available=kind==='troops'?(reserve?.[unit.id]||0):kind==='wounded'?countWounds(convoyWounds(s,from).filter(b=>b.unitId===woundUnit&&(b.deadline==null||b.deadline>s.lastTickAt))):(field?field.amount:balance(s,from)?.[resource]||0);
+ const available=kind==='troops'?(reserve?.[unit.id]||0):kind==='wounded'?countWounds(convoyWounds(s,from).filter(b=>b.unitId===woundUnit&&woundWaitingEligible(b,s.lastTickAt))):(field?field.amount:balance(s,from)?.[resource]||0);
  if(amount>available-reserved)throw Error('Kho xuất thiếu hàng hoặc thương binh đang chờ');
  const site=field?territorySite(field.nodeId,s):rendezvous||supply||citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
  const bonus=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;
@@ -42,7 +45,7 @@ export function convoyQuote(s,action,troops){
 }
 export function dispatchConvoy(s,a,now,troops){
  const q=convoyQuote(s,a,troops),r=ledger(s);r.convoySerial=(r.convoySerial||0)+1;const id='convoy:'+r.convoySerial,fromHome=!q.recoveryId;
- const order={...q,id,version:3,createdAt:now,arriveAt:now+q.seconds*1000,returnAt:now+q.seconds*2000,status:'MOVING',pickupPending:!fromHome,cargo:0,wounds:[],escortWounds:[],rations:q.food};
+ const order={...q,id,version:3,createdAt:now,arriveAt:now+q.seconds*1000,returnAt:now+q.seconds*2000,status:'MOVING',pickupPending:!fromHome,cargo:0,wounds:[],escortWounds:[],rations:q.food,...(!q.recoveryId&&!q.supplyArmyId&&!q.supplyLandId?{homeOwnerVersion:armyOwnerVersion(s,q.home),toOwnerVersion:armyOwnerVersion(s,q.to)}:{})};
  if(fromHome){if(q.kind==='resource'){balance(s,q.from)[q.resource]-=q.amount;order.cargo=q.amount;}else if(q.kind==='wounded')order.wounds=q.from==='capital'?takeWaitingWounds(s,troops,q.woundUnit,q.amount,now):takeRemote(s,q,now);}
  cityStock(s,q.home).food-=q.food;cityReserve(s,q.home)[q.unitId]-=q.count;r.convoys[id]=order;return id;
 }
@@ -50,12 +53,12 @@ function expire(s,arr,at){const keep=[];for(const b of arr||[]){if(b.status!=='A
 export function settleSatelliteWounds(s,now){const r=ledger(s);for(const [id,list] of Object.entries(r.satelliteWounds))if(!ownedCity(s,id)?.clinicLevel)r.satelliteWounds[id]=expire(s,list,now);}
 function takeRemote(s,q,at){
  const r=ledger(s),list=expire(s,r.satelliteWounds[q.from]||[],at);let left=q.amount,out=[];
- for(const b of list.sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity)||a.arrivedAt-b.arrivedAt)){if(b.unitId!==q.woundUnit||b.status==='ADMITTED'||!left)continue;const n=Math.min(b.count,left);out.push({...b,count:n});b.count-=n;left-=n;}
+ for(const b of list.sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity)||a.arrivedAt-b.arrivedAt)){if(b.unitId!==q.woundUnit||!woundWaitingEligible(b,at)||!left)continue;const n=Math.min(b.count,left);out.push({...b,count:n});b.count-=n;left-=n;}
  r.satelliteWounds[q.from]=list.filter(b=>b.count>0);return out;
 }
 function deliverWounds(s,q,city,at,troops,arr){
  const live=expire(s,arr,at);if(city==='capital')receiveWaitingWounds(s,troops,live.map(b=>({...b,arrivedAt:b.arrivedAt??at})),at);
- else {const r=ledger(s),list=r.satelliteWounds[city]??=[];for(const b of live)list.push({unitId:b.unitId,count:b.count,arrivedAt:b.arrivedAt??at,availableAt:at,deadline:b.deadline??(ownedCity(s,city)?.clinicLevel?null:at+DAY),status:'WAITING'});}
+ else {const r=ledger(s),list=r.satelliteWounds[city]??=[];for(const b of live)list.push({unitId:b.unitId,count:b.count,arrivedAt:b.arrivedAt??at,availableAt:at,deadline:b.deadline??(ownedCity(s,city)?.clinicLevel?null:(b.arrivedAt??at)+DAY),status:'WAITING'});}
  return countWounds(live);
 }
 function deliverResource(s,q,target,capacity){const dest=balance(s,target);if(!dest||!q.cargo)return 0;const cap=target==='capital'?capacity(s,q.resource):satelliteCapacity(ownedCity(s,target),q.resource,s);const n=Math.min(q.cargo,Math.max(0,Math.floor(cap-dest[q.resource])));dest[q.resource]+=n;q.cargo-=n;return n;}
@@ -63,7 +66,8 @@ function delivered(s,q,at,n){if(n>0&&!q.deliveryReceipt){q.deliveryReceipt=at;re
 function settleConvoysAt(s,now,capitalCapacity,troops=[]){
  const all=s.d08Runtime?.convoys||{};
  for(const q of Object.values(all)){
-  if(q.status==='SETTLED'||q.status==='ENGAGED'||q.status==='STRANDED')continue;
+  if(q.status==='SETTLED'||q.status==='ENGAGED')continue;
+  if(q.status==='STRANDED'){q.wounds=expire(s,q.wounds,now);q.escortWounds=expire(s,q.escortWounds,now);continue;}
   // R7 saves have cargo already debited, retain the original physical semantics.
   q.kind??='resource';q.wounds??=[];q.escortWounds??=[];
   if(q.status==='MOVING'&&now>=q.arriveAt){
@@ -72,22 +76,23 @@ function settleConvoysAt(s,now,capitalCapacity,troops=[]){
    if(q.recoveryId){if(field&&s.world.territory?.[field.nodeId]?.owned){const n=Math.min(q.amount,field.amount,Math.floor(q.count*q.carryPerUnit));q.cargo=n;field.amount-=n;if(!field.amount)delete s.d08Runtime.fieldCargo[q.recoveryId];}}
    else if(q.supplyArmyId){const army=g03Ledger(s)?.active[q.supplyArmyId];if(army){const n=g03SupplyAt(s,army,at,q.cargo,q.armyVersion,q.rendezvous);q.cargo-=n;delivered(s,q,at,n);}}
    else if(q.supplyLandId){const land=s.world.territory?.[q.supplyLandId];if(land?.owned){const n=q.cargo;land.supplyFood=(land.supplyFood||0)+n;land.shortageHours=0;q.cargo=0;delivered(s,q,at,n);}}
-   else if(ownedCity(s,remote)){
+   else if(convoyCityValid(s,q,remote,'to')){
     if(q.pickupPending){
      if(q.kind==='wounded')q.wounds=takeRemote(s,q,at);
      else {const source=balance(s,q.from),n=Math.min(q.amount,Math.floor(source[q.resource]),Math.floor(q.count*(q.carryPerUnit??0)));source[q.resource]-=n;q.cargo=n;}
     }else if(q.version===3||q.to!=='capital'){
-     if(q.kind==='troops'){const reserve=cityReserve(s,q.to);reserve[q.unitId]=(reserve[q.unitId]||0)+q.count;delivered(s,q,at,q.count);q.count=0;for(const arr of [q.wounds,q.escortWounds])if(arr.length)deliverWounds(s,q,q.to,at,troops,arr);q.wounds=[];q.escortWounds=[];q.home=q.to;q.returnAt=at;}
+     if(q.kind==='troops'){const reserve=cityReserve(s,q.to);reserve[q.unitId]=(reserve[q.unitId]||0)+q.count;delivered(s,q,at,q.count);q.count=0;for(const arr of [q.wounds,q.escortWounds])if(arr.length)deliverWounds(s,q,q.to,at,troops,arr);q.wounds=[];q.escortWounds=[];q.home=q.to;if(q.homeOwnerVersion!==undefined)q.homeOwnerVersion=q.toOwnerVersion;q.returnAt=at;}
      else if(q.kind==='wounded'){delivered(s,q,at,deliverWounds(s,q,q.to,at,troops,q.wounds));q.wounds=[];}
      else delivered(s,q,at,deliverResource(s,q,q.to,capitalCapacity));
     }
    }
+   if(q.toOwnerVersion!==undefined&&!convoyCityValid(s,q,q.to,'to'))q.aborted=true;
    q.pickupPending=false;q.status='RETURNING';
   }
   if(q.status==='RETURNING'&&now>=q.returnAt){
    const at=q.returnAt;
    if(Number.isFinite(q.rations)){const spent=(q.foodSpent||0)+q.foodRate*Math.max(0,at-(q.foodClock??q.createdAt))/3600000;q.foodRefund=Math.max(0,q.rations-spent);}
-const home=q.home||'capital',reserve=cityReserve(s,home);if(!reserve){q.status='STRANDED';continue;}reserve[q.unitId]=(reserve[q.unitId]||0)+q.count;
+const home=q.home||'capital',reserve=cityReserve(s,home);if(!reserve||q.homeOwnerVersion!==undefined&&!convoyCityValid(s,q,home,'home')){q.status='STRANDED';continue;}reserve[q.unitId]=(reserve[q.unitId]||0)+q.count;
    if(q.wounds.length){const n=deliverWounds(s,q,home,at,troops,q.wounds);if(q.to===home&&!q.aborted)delivered(s,q,at,n);q.wounds=[];}
    if(q.escortWounds.length){deliverWounds(s,q,home,at,troops,q.escortWounds);q.escortWounds=[];}
    q.status=q.cargo||q.foodRefund>1e-8?'HELD':'SETTLED';q.returnReceiptAt=at;
@@ -95,7 +100,7 @@ const home=q.home||'capital',reserve=cityReserve(s,home);if(!reserve){q.status='
    if(!q.cargo&&!(q.foodRefund>1e-8))q.status='SETTLED';
    logReceipt(s,q,at,{status:q.status,delivered:q.delivered||0,remaining:q.cargo,returned:q.count,kind:q.kind,resource:q.resource,woundUnit:q.woundUnit});
   }
-  if(q.status==='HELD'){const home=q.home||'capital',dest=balance(s,home);if(!dest)continue;if(q.foodRefund>1e-8){const cap=home==='capital'?capitalCapacity(s,'food'):satelliteCapacity(ownedCity(s,home),'food',s);const n=Math.min(q.foodRefund,Math.max(0,cap-dest.food));dest.food+=n;q.foodRefund-=n;}const n=deliverResource(s,q,home,capitalCapacity);if(q.to===home&&!q.aborted)delivered(s,q,now,n);if(!q.cargo&&!(q.foodRefund>1e-8)){q.status='SETTLED';logReceipt(s,q,now,{status:'RECOVERED',delivered:q.delivered||0,kind:q.kind,resource:q.resource});}}
+  if(q.status==='HELD'){const home=q.home||'capital',dest=balance(s,home);if(!dest||q.homeOwnerVersion!==undefined&&!convoyCityValid(s,q,home,'home'))continue;if(q.foodRefund>1e-8){const cap=home==='capital'?capitalCapacity(s,'food'):satelliteCapacity(ownedCity(s,home),'food',s);const n=Math.min(q.foodRefund,Math.max(0,cap-dest.food));dest.food+=n;q.foodRefund-=n;}const n=deliverResource(s,q,home,capitalCapacity);if(q.to===home&&!q.aborted)delivered(s,q,now,n);if(!q.cargo&&!(q.foodRefund>1e-8)){q.status='SETTLED';logReceipt(s,q,now,{status:'RECOVERED',delivered:q.delivered||0,kind:q.kind,resource:q.resource});}}
   q.wounds=expire(s,q.wounds,now);q.escortWounds=expire(s,q.escortWounds,now);
  }
  for(const [id,q] of Object.entries(all))if(q.status==='SETTLED')delete all[id];
@@ -153,6 +158,7 @@ export function interceptConvoy(s,now,capacity,troops,resolveBattle){
 export function redirectConvoy(s,a,now,troops){
  const q=s.d08Runtime?.convoys?.[a.convoyId],target=String(a.cityId||'');
  if(!q||q.version!==3||q.recoveryId||q.supplyLandId||q.intercepted||!['MOVING','RETURNING'].includes(q.status)||!ownedCity(s,target))throw Error('Không thể đổi tuyến đoàn này');
+ if(q.homeOwnerVersion!==undefined&&!convoyCityValid(s,q,q.home,'home'))throw Error('Thành gốc đã đổi quyền sở hữu');
  const pos=convoyCell(q,now),origin=pos&&{col:pos.cell[0],row:pos.cell[1]},dest=citySite(s,target),home=citySite(s,q.home);
  if(!origin||!dest||!home)throw Error('Thiếu vị trí hoặc thành đích');
  const first=d06Route(origin,dest,s.world.territoryEpoch),back=target===q.home?null:d06Route(dest,home,s.world.territoryEpoch);
@@ -165,6 +171,6 @@ export function redirectConvoy(s,a,now,troops){
  if(spent+needs>q.rations+1e-8)throw Error('Lương mang theo không đủ tuyến mới; tăng dự phòng khi xuất phát');
  q.foodSpent=spent;q.foodClock=now;q.pickupPending=false;
  if(returning){q.status='RETURNING';q.aborted=true;q.returnAt=now+out;q.returnLeg={startAt:now,route:first,clock:routeClock(first,s.world.territoryEpoch)};}
- else {q.to=target;q.status='MOVING';q.createdAt=now;q.route=first;q.routeClock=routeClock(first,s.world.territoryEpoch);q.arriveAt=now+out;q.returnAt=q.arriveAt+(q.kind==='troops'?ret:ret);q.returnLeg={startAt:q.arriveAt,route:back,clock:routeClock(back,s.world.territoryEpoch)};}
+ else {q.to=target;if(q.toOwnerVersion!==undefined)q.toOwnerVersion=armyOwnerVersion(s,target);q.status='MOVING';q.createdAt=now;q.route=first;q.routeClock=routeClock(first,s.world.territoryEpoch);q.arriveAt=now+out;q.returnAt=q.arriveAt+(q.kind==='troops'?ret:ret);q.returnLeg={startAt:q.arriveAt,route:back,clock:routeClock(back,s.world.territoryEpoch)};}
  return q;
 }

@@ -12,12 +12,12 @@ const entries=o=>Object.entries(o||{}).filter(([,n])=>n>0);
 const total=(o,troops)=>entries(o).reduce((n,[id,v])=>n+v*(row(troops,id)?.population||1),0);
 const add=(dest,values)=>{for(const [id,n] of entries(values))dest[id]=(dest[id]||0)+n;};
 const citySite=(s,id)=>id==='capital'?TERRITORY_HOME:territorySite(id,s);
-function quote(s,site,city,force,troops,shortage=0){
+function quote(s,site,city,force,troops,shortage=0,wounded={}){
  const route=d06Route(citySite(s,city),site,s.world.territoryEpoch);if(!route)throw Error('Không có đường hành quân hợp lệ');
- const speed=Math.min(...entries(force).map(([id])=>row(troops,id)?.stats?.['Tốc']||0));
+ const ready=entries(force),speed=Math.min(...(ready.length?ready:entries(wounded)).map(([id])=>row(troops,id)?.stats?.['Tốc']||0));
  if(!(speed>0))throw Error('Thiếu dữ liệu tốc độ D02');
  const duration=playerMarchDuration(Math.max(1000,Math.ceil(route.weightedEdges*60*100/(speed*(1-.4*shortage))*1000)));
- const rate=entries(force).reduce((n,[id,v])=>n+v*(row(troops,id).stats['Lương']||0)*.25/24*1.5,0);
+ const rate=ready.reduce((n,[id,v])=>n+v*(row(troops,id).stats['Lương']||0)*.25/24*1.5,0)+entries(wounded).reduce((n,[id,v])=>n+v*(row(troops,id).stats['Lương']||0)*.25/24*1.5*.25,0);
  return {duration,food:Math.ceil(rate*duration/3600000),route,rate};
 }
 export function landMove(s,a,now,troops){
@@ -64,9 +64,8 @@ export function tickLandSupply(s,troops,hours){
 export function stageDefenseReturn(s,site,force,wounded,at,troops){
  const patients=entries(wounded).map(([unitId,count])=>({unitId,count,arrivedAt:null,deadline:null}));
  if(!entries(force).length&&!patients.length)return;
- const reference={...force};for(const [id,n] of entries(wounded))reference[id]=(reference[id]||0)+n;
  const r=s.world.territory[site.id],all=ledger(s),rt=s.d08Runtime;rt.landMoveSerial=(rt.landMoveSerial||0)+1;const id='defense-return:'+rt.landMoveSerial;
- let q;try{q=quote(s,site,'capital',reference,troops,Math.min(1,(r.shortageHours||0)/12));}catch{all[id]={id,nodeId:site.id,city:'capital',mode:'DEFENSE_RETURN',force,wounds:patients,status:'STRANDED',startAt:at};return;}
+ let q;try{q=quote(s,site,'capital',force,troops,Math.min(1,(r.shortageHours||0)/12),wounded);}catch{all[id]={id,nodeId:site.id,city:'capital',mode:'DEFENSE_RETURN',force,wounds:patients,status:'STRANDED',startAt:at};return;}
  const food=Math.min(r.supplyFood||0,q.food);r.supplyFood=Math.max(0,(r.supplyFood||0)-food);
  all[id]={id,nodeId:site.id,city:'capital',mode:'DEFENSE_RETURN',force,wounds:patients,status:'RETURNING',startAt:at,finishAt:at+q.duration,duration:q.duration,route:q.route,food};
 }

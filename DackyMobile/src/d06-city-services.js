@@ -1,4 +1,5 @@
 import {g03Station} from './g03-ledger.js';
+import {troopDailyFood} from './p03-logistics.js';
 import {buildingPolicyCost,governanceEffect} from './d05-governance.js';
 import {d08Level,d08Troop} from './d08-runtime.js';
 import {tickTreatment,cancelTreatment} from './d06-treatment.js';
@@ -24,10 +25,23 @@ export function tickCityTreatment(s,troops,now){
  for(const c of s.cities||[])if(!c.isCapital&&ownedCity(s,c.id)){const v=localView(s,c,now);tickTreatment(v,troops,now);persist(s,c,v);}
 }
 export function cancelCityTreatment(s,id,batchId,now){const c=ownedCity(s,id);if(!c||c.isCapital)throw Error('Thành không hợp lệ');const v=localView(s,c,now);cancelTreatment(v,batchId,now);persist(s,c,v);}
-export function cityUpkeep(s,troops,id){
- const u=key=>(d08Troop(troops.find(t=>t.id===key)?.mobileSourceId)?.stats?.['Lương']||0)*.25/24;
- return [cityReserve(s,id)||{},...(s.heroes||[]).filter(h=>g03Station(s,h.id)===id).map(h=>h.sourceSquad||{})].flatMap(x=>Object.entries(x)).reduce((n,[k,v])=>n+u(k)*v,0)+(s.d08Runtime?.satelliteWounds?.[id]||[]).reduce((n,b)=>n+u(b.unitId)*b.count*.25,0);
+// Local resident ledger. Source-owned dispatch empties sourceSquad into the order;
+ // ordinary busy heroes may still have a physically resident squad, so do not drop it by busy status.
+ // R4 city garrisons were debited from the reserve at assignment; D06 field garrisons and prepaid convoys are separate.
+export function residentSupplyQuote(s,troops,id){
+ if(id!=='capital'&&!ownedCity(s,id))return null;
+ const ready={},wounds={},unresolved=new Set(),add=(out,k,n)=>{if(n>0)out[k]=(out[k]||0)+n;};
+ for(const rows of [cityReserve(s,id)||{},...(s.heroes||[]).filter(h=>g03Station(s,h.id)===id).map(h=>h.sourceSquad||{}),s.gameplay?.r4?.garrisons?.[id]||{}])for(const [k,n] of Object.entries(rows))add(ready,k,n);
+ const at=s.lastTickAt??0;
+ if(id==='capital'){
+  for(const [k,n] of Object.entries(s.wounded||{}))add(wounds,k,n);
+  for(const b of s.d08Runtime?.treatment?.batches||[])if(b.status==='WAITING'&&b.deadline!=null&&b.deadline<=at)wounds[b.unitId]=Math.max(0,(wounds[b.unitId]||0)-b.count);
+ }else for(const b of s.d08Runtime?.satelliteWounds?.[id]||[])if(b.status==='ADMITTED'||b.deadline==null||b.deadline>at)add(wounds,b.unitId,b.count);
+ const sum=(o,f)=>Object.entries(o).reduce((n,[key,count])=>{if(!count)return n;const q=troopDailyFood(troops.find(t=>t.id===key),id==='capital'?2:0);if(!q.exact)unresolved.add(key);return n+count*q.daily*f/24;},0);
+ const readyFood=sum(ready,1),woundedFood=sum(wounds,.25);
+ return {id,ready,wounds,readyFood,woundedFood,total:readyFood+woundedFood,unresolved:[...unresolved]};
 }
+export function cityUpkeep(s,troops,id){return residentSupplyQuote(s,troops,id)?.total||0;}
 
 export function revokeCity(s,id,at){
  const c=ownedCity(s,id);if(!c||c.isCapital)return false;

@@ -1,4 +1,5 @@
 import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
+import {INDUSTRIES,laborAllocation} from './p03-logistics.js';
 import {governanceEffect,synergy,buildingPolicyCost,localEffect,governorBonus} from './d05-governance.js';
 import { d08Level,d08Effect } from './d08-runtime.js';
 import {cityUpkeep} from './d06-city-services.js';
@@ -18,6 +19,14 @@ export function capitalIndustry(s){
  const out={food:0,timber:0,stone:0,iron:0,gold:0,jade:d08Effect(s,'altar','jadePerHour')};
  for(const [id,key,resource] of defs)out[resource]+=d08Effect(s,id,key)*industry*morale;
  return out;
+}
+// Read-only preview; actual capitalIndustry and persisted labor rate stay unchanged.
+export function laborAllocationQuote(s,mode='AUTO',choices={}){
+ const demand=Object.fromEntries(INDUSTRIES.map(([id])=>[id,d08Effect(s,id,'laborDemand')]));
+ const available=Math.floor(Math.max(0,s.population)*.6*Math.max(0,Math.min(100,Number(s.gameplay?.laborRate??100)))/100),q=laborAllocation(available,demand,mode,choices);
+ const morale=.6+.4*Math.max(0,Math.min(100,s.morale))/100,industry={food:0,timber:0,stone:0,iron:0,gold:0,jade:d08Effect(s,'altar','jadePerHour')};
+ for(const [id,key,resource] of INDUSTRIES)industry[resource]+=d08Effect(s,id,key)*q.rows.find(r=>r.id===id).factor*morale;
+ return {...q,industry:mode==='AUTO'?capitalIndustry(s):industry};
 }
 export function d05TradeQuote(s,from,to,amount,now){
  const rates={food:1,timber:1.15,stone:1.3,iron:1.55,gold:2.2,jade:16};
@@ -69,8 +78,8 @@ export function satelliteCapacity(city,key,s=null){
  const levels={...city.buildings,citadel:city.level},view={levels,cityPlots:normalizeSatellitePlots(city.plots),technologies:s?.technologies||{}};
  return capitalStorage(view,key);
 }
-export function satelliteProduction(city,s){
- const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=capitalIndustry(view);
+export function satelliteProduction(city,s,previewIndustry=null){
+ const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=previewIndustry??capitalIndustry(view);
  const ids={food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'},bonus=k=>1+(d08Level('technology',ids[k],s.technologies[ids[k]]||0)?.effects?.effectPct||0)/100;
  const tax=Math.floor(view.population*.12*(effectiveTax(view)/20)*(.5+view.morale/200)*bonus('gold')*(1+d08Effect(view,'government','taxAdministrationPct')/100)*(1+localEffect(s,city,'taxIncome'))*(1+governorBonus(s,city.id)));
  // NPC factions share this function with a neutral state. Only player-owned cities get x3.

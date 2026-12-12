@@ -21,3 +21,6 @@ Five focused native test groups added to existing workflow. New marker confined 
 
 ## CI158 exact source 19675a39
 [CI158 48951610843](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48951610843) frozen pins reached native Node tests. Four of five P02 test groups PASS: all 42 exact Guard tiers with compiled source and correct round/tier, negative zero/no-mana/empty-dispel/skipped/lethal/HOLD, signed shortage actual hit and old frozen snapshot preservation, per-copy tier purchase and mastery. Mixed test passed its healthy, simple mixed, NPC-order and pair-product assertions but failed grouped mixed permutation because the result echo `squadStacks` retained original input ordering; native loss totals matched. Corrected canonical player mixed result echo only (new policy, no mutation of input). No change to formulas or old snapshots. Build/Chromium did not run on CI158. Next exact-head result required; P02 not released.
+
+## P02 acceptance at 8cf386d8
+CI159 [48951793084](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48951793084) completed SUCCESS: five P02 groups including all 42 nodes, canonical grouped mixed replay, signed shortage, per-copy gate, frozen snapshot, build, Save v4 recovery and 151/151 VFX. Artifact 16607438081, no release/rehash. Close P02 eligible scope; retained HOLDs. Owner authorized TI-06/RG-02 next.

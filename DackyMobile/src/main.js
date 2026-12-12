@@ -20,7 +20,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -473,6 +473,7 @@ document.body.addEventListener('click', async event => {
   const action = button.dataset.action;
   if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitQuality='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
   switch(action) {
+    case 'planConvoy':case 'quoteConvoy':{refreshP03Convoy(game,button.closest('form[data-form="convoy"]'),action==='planConvoy');return;}
     case 'questNavigate': {try{return openQuestDestination(JSON.parse(button.dataset.questObjective||'null'));}catch(error){showToast(error.message||'Không mở được mục tiêu nhiệm vụ.','warning');return;}}
     case 'catalogPage': {
       const key=button.dataset.pageKey;
@@ -877,6 +878,8 @@ document.body.addEventListener('input',event=>{if(event.target.id==='train-count
 document.body.addEventListener('change', async event => {
   const target=event.target;
   if(game&&target.matches('[data-p01-reserve]')){refreshFoundationForecast(game);return;}
+  if(game&&target.matches('[data-p03-labor-mode],[data-p03-manual],[data-p03-priority]')){refreshP03Labor(game,target.closest('[data-p03-labor-city]'));return;}
+  if(game&&target.closest('form[data-form="convoy"]')){const el=target.closest('form[data-form="convoy"]').querySelector('[data-p03-convoy-quote]');if(el)el.textContent='Thông số đã đổi · xem lại báo giá trước khi xác nhận.';return;}
   if(game&&target.matches('[data-gem-select]')){refreshFoundationGemImpact(game,target);return;}
   if(game&&['pve-unit','march-unit'].includes(target.id)){
     const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
