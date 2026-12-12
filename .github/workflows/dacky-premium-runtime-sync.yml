@@ -102,7 +102,7 @@ jobs:
           node qa/quest-navigation.mjs
           node qa/player-economy-speed.mjs
           node --check src/hero-progression-r2.js
-          node --test tests/hero-progression-r2.test.js tests/owner-march-governor-r2.test.js
+          node --test tests/hero-progression-r2.test.js tests/owner-march-governor-r2.test.js tests/foundation-p01.test.js
           node --test --test-name-pattern="source XP books|source root cultivation bottles remain held|idle cultivation medicine is held" tests/source-item-edge-families.test.js tests/source-item-buff-families.test.js
           node qa/g01-local-loot.mjs
           node --test tests/e01-endgame-reward.test.js tests/e02-equipment-sets.test.js tests/e03-specialization.test.js

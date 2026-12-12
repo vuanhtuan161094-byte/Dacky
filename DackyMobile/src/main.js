@@ -20,7 +20,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -874,6 +874,7 @@ function rememberTradeDraft(form){uiState.tradeDraft=Object.fromEntries(new Form
 document.body.addEventListener('input',event=>{if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
 document.body.addEventListener('change', async event => {
   const target=event.target;
+  if(game&&target.matches('[data-p01-reserve]')){refreshFoundationForecast(game);return;}
   if(game&&['pve-unit','march-unit'].includes(target.id)){
     const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
     if(input){input.max=String(max);input.value=String(Math.min(max,Math.max(1,Number(input.value)||1)));const label=document.querySelector('label[for="'+id+'"]');if(label)label.textContent=(id==='pve-count'?'Quân số':'Số quân điều động')+' · tối đa '+max.toLocaleString('vi-VN');}

@@ -17,7 +17,8 @@ export function worldOffer(state, now, kind) {
   if (kind === 'daily') return {...common, name:'Lương bổng ngày', cost:{}, reward:{food:180, gold:120 + chapter * 20}};
   if (kind === 'field') {
     const trips=state.gameplay?.fieldTrips,used=trips?.day===day?trips.used:(previous===day?1:0),bonus=Math.max(0,Math.floor(Number(state.gameplay?.fieldTripBonus)||0));
-    return {...common,available:used<1+bonus,used,quota:1+bonus,bonusTickets:bonus,name:['Đội tuần lương','Thương đoàn lạc đường','Tuần tra biên giới'][seed%3],cost:{food:75+chapter*15},reward:[{timber:180+chapter*30},{gold:120+chapter*30},{stone:120+chapter*30,iron:80}][seed%3]};
+    const freeRemaining=Math.max(0,1-used),remaining=Math.max(0,Math.min(100-used,freeRemaining+bonus));
+    return {...common,available:remaining>0,used,quota:used+remaining,remaining,freeRemaining,bonusTickets:bonus,name:['Đội tuần lương','Thương đoàn lạc đường','Tuần tra biên giới'][seed%3],cost:{food:75+chapter*15},reward:[{timber:180+chapter*30},{gold:120+chapter*30},{stone:120+chapter*30,iron:80}][seed%3]};
   }
   const band = seed % 3;
   return {...common, name:['Đội tuần lương','Thương đoàn lạc đường','Tuần tra biên giới'][band],

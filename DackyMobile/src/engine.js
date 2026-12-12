@@ -7,7 +7,7 @@ import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g0
 import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
-import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus} from './d05-governance.js';
+import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,localEffect} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
 import {freezeManualBattle} from './combat/manual-snapshot.js';
@@ -16,7 +16,7 @@ import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geograp
 import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
 import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy} from './d06-logistics.js';
 import {landMove,settleLandMoves,tickLandSupply,stageDefenseReturn} from './d06-land-moves.js';
-import {localClinicQuote,tickCityTreatment,cancelCityTreatment} from './d06-city-services.js';
+import {localClinicQuote,tickCityTreatment,cancelCityTreatment,cityUpkeep} from './d06-city-services.js';
 import {TERRITORY_HOME,territoryShrines,territoryAt} from './territory-r5.js';
 import {satelliteStock,satelliteCapacity,satelliteProduction,advanceSatellites,effectiveTax,satelliteBuildingQuote,normalizeSatelliteBuildings,normalizeSatellitePlots,satelliteView,satelliteQueueCapacity} from './d05-runtime.js';
 import {D08_ITEM_ROWS} from './d08-content-data.js';
@@ -604,6 +604,41 @@ export function quoteHeroRefinement(state,heroId,sourceId,incrementId='',success
  return r2RefineQuote(state,h,base,sourceId,incrementId,successId,ITEMS);
 }
 export function quoteProgressionExchange(s,id,qty=1,now=s.lastTickAt){return r2ExchangeQuote(s,id,qty,now,ITEMS,bagFits);}
+// P01 read-only local budget. Estimates are conditional fixed-rate scenarios, not simulation.
+export function cityEconomyForecast(s,cityId='capital',reservePct={},now=s.lastTickAt){
+ const city=cityId==='capital'?null:s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));
+ if(cityId!=='capital'&&!city)return null;
+ const capital=!city,stock=capital?s.resources:city.resources,cap=k=>capital?storageCapacity(s,k):satelliteCapacity(city,k,s);
+ const flow=capital?capitalEconomyFlow(s):(()=>{const gross=satelliteProduction(city,s),recurring=Object.fromEntries(RESOURCE_KEYS.map(k=>[k,k==='food'?cityUpkeep(s,TROOPS,city.id)*(1+localEffect(s,city,'foodUpkeep')):0]));return {gross,recurring,net:Object.fromEntries(RESOURCE_KEYS.map(k=>[k,gross[k]-recurring[k]])),tax:city.taxRate,moralePerHour:.12-.006*city.taxRate,salaryArrears:0};})();
+ const convoys=Object.values(s.d08Runtime?.convoys||{});
+ const rows=RESOURCE_KEYS.map(k=>{
+  const current=Math.max(0,Number(stock[k])||0),capacity=cap(k),net=flow.net[k];
+  const reserved=convoys.filter(q=>q.status==='MOVING'&&q.pickupPending&&q.from===cityId&&q.kind==='resource'&&q.resource===k).reduce((n,q)=>n+Math.max(0,Number(q.amount)||0),0);
+  const incoming=convoys.filter(q=>q.status==='MOVING'&&!q.pickupPending&&q.to===cityId&&q.kind==='resource'&&q.resource===k&&!q.supplyArmyId&&!q.supplyLandId).reduce((n,q)=>n+Math.max(0,Number(q.cargo)||0),0);
+  const pct=Math.max(0,Math.min(90,Math.floor(Number(reservePct[k])||0))),reserve=Math.floor(capacity*pct/100),free=Math.max(0,current-reserved);
+  const estimate=h=>Math.max(0,Math.min(Math.max(current,capacity),current+net*h));
+  return {resource:k,current,capacity,gross:flow.gross[k],recurring:flow.recurring[k],net,reserved,incoming,pct,reserve,free,excess:Math.max(0,free-reserve),deficit:Math.max(0,reserve-free),hoursToReserve:free<=reserve?0:net<0?(free-reserve)/(-net):null,after8:estimate(8),after24:estimate(24)};
+ });
+ const morale=capital?s.morale:city.morale;
+ return {cityId,at:now,rows,tax:flow.tax,morale,moralePerHour:flow.moralePerHour,moraleAfter8:Math.max(0,Math.min(100,morale+8*flow.moralePerHour)),salaryArrears:flow.salaryArrears,salaryRate:capital?flow.recurring.gold:0,salaryCap:capital?24*flow.recurring.gold:0};
+}
+// One canonical local market quote for both UI and settlement. No debit or mutation.
+export function quoteCityTrade(s,cityId,from,to,amount,now=s.lastTickAt,withMax=false){
+ const city=cityId==='capital'?null:s.cities.find(c=>!c.isCapital&&c.id===cityId&&s.world.captures.includes(c.nodeId));
+ if(cityId!=='capital'&&!city)return {ready:false,reason:'Không sở hữu thành giao dịch',max:0};
+ if(!RESOURCE_KEYS.includes(from)||!RESOURCE_KEYS.includes(to)||from===to)return {ready:false,reason:'Chọn tài nguyên và số lượng hợp lệ',max:0};
+ const stock=city?city.resources:s.resources,view=city?{...s,levels:city.buildings||{},cityPlots:city.plots||{},d08Runtime:{...s.d08Runtime,capitalRole:city.role||null}}:s;
+ const valid=Number.isSafeInteger(amount)&&amount>=1&&amount<=100000;
+ const q=d05TradeQuote(view,from,to,valid?amount:1,now),stored=city?s.d08Runtime?.cityTrade?.[cityId]:s.d08Runtime?.trade;
+ const old=stored?.day===q.day?stored:{day:q.day,used:0,extended:false},voucher=!!old.extended||Number(s.gameplay.tradeVouchers)>0,contract=Math.max(0,Math.min(.05,itemBuff(s,'tradeThroughput',now)));
+ const baseLimit=Math.floor(q.baseVolume*(1+contract)),limit=Math.floor(q.baseVolume*(1+(voucher?.10:0)+contract)),remaining=Math.max(0,limit-old.used);
+ const capacity=city?satelliteCapacity(city,to,s):storageCapacity(s,to),room=Math.max(0,capacity-(stock[to]||0));
+ const reason=!valid?'Chọn tài nguyên và số lượng hợp lệ':stock[from]<amount?'Không đủ hàng hóa':!q.baseVolume||old.used+amount>limit?'Thiếu hạn mức giao thương hôm nay':q.received<1||stock[to]+q.received>capacity?'Lô hàng quá nhỏ hoặc kho đích không đủ chỗ':'';
+ let max=0;
+ if(withMax){let low=0,high=Math.max(0,Math.min(100000,Math.floor(stock[from]||0),remaining));while(low<high){const mid=Math.ceil((low+high)/2);if(d05TradeQuote(view,from,to,mid,now).received<=room)low=mid;else high=mid-1;}max=low&&d05TradeQuote(view,from,to,low,now).received>=1?low:0;}
+ return {...q,cityId,amount,valid,used:old.used,extended:!!old.extended,limit,remaining,capacity,room,baseLimit,stockFrom:stock[from]||0,stockTo:stock[to]||0,max,ready:!reason,reason,consumesVoucher:!reason&&!old.extended&&old.used+amount>baseLimit};
+}
+
 export function quoteScouting(state,nodeId) {
   const node=WORLD_NODES.find(row=>row.id===nodeId);
   if(!node)return null;
@@ -791,6 +826,23 @@ export function unlockedChapter(state) {
   return Math.max(legacy,d07);
 }
 
+// P01 derived read model only: no new reward, clock, wallet or Save state.
+export function foundationProgression(s,advancedNodes=[]){
+ const required=D07_TASKS.filter(t=>t.required),optional=D07_TASKS.filter(t=>!t.required);
+ const count=rows=>rows.reduce((out,t)=>{const q=d07TaskQuote(s,t);out.done+=Number(q.done);out.claimed+=Number(q.claimed);return out;},{done:0,claimed:0,total:rows.length});
+ const ids=new Set(advancedNodes.filter(n=>n.id?.startsWith('advanced:')).map(n=>Number(n.id.split(':')[1])).filter(Number.isSafeInteger));
+ const events=s.d08Runtime?.events||[],bosses=new Set(events.filter(e=>e.event==='advancedBossWon'&&ids.has(e.bossId)).map(e=>e.bossId));
+ const floors=new Set(events.filter(e=>e.event==='buzhouFloorWon'&&Number.isInteger(e.floor)&&e.floor>=1&&e.floor<=BUZHOU_FLOORS).map(e=>e.floor));
+ const focal=s.heroes.reduce((best,h)=>!best||(h.highestLevel||h.level||0)>(best.highestLevel||best.level||0)?h:best,null);
+ return {required:count(required),optional:count(optional),chapter:unlockedChapter(s),bosses:bosses.size,bossTotal:ids.size,buzhou:floors.size,buzhouTotal:BUZHOU_FLOORS,focal:focal?{id:focal.id,current:focal.level,highest:focal.highestLevel||focal.level,skills:Object.values(focal.combatSkills||{}).filter(x=>x.level>0).length}:null};
+}
+export function quoteGovernorAppointment(s,cityId,heroId=null){
+ const c=s.cities.find(c=>c.id===cityId&&(c.isCapital||s.world.captures.includes(c.nodeId)));
+ if(!c||(c.isCapital?s.levels.government:c.buildings?.government||0)<1)return {available:false,reason:'Cần Phủ Quan cấp 1 tại thành'};
+ if(!heroId)return {available:true,reason:''};
+ const h=s.heroes.find(h=>h.id===heroId);
+ return governorEligible(s,h,cityId)?{available:true,reason:''}:{available:false,reason:'Thần tiên phải ở đúng thành, nghỉ, không phối quân và chưa quản thành khác'};
+}
 function costFor(baseCost, nextLevel) {
   return Object.fromEntries(Object.entries(baseCost).map(([key, value]) => [key, Math.max(0, Math.ceil(value * Math.pow(nextLevel, 1.35) * 0.42))]));
 }
@@ -909,7 +961,7 @@ export function quoteTraining(state,troopId,count=1,siteId=null){
  for(const g of req.buildings){const lv=g.id==='barracks'&&siteId?trainingSites(state).find(s=>s.id===siteId)?.level||0:highestBuildingLevel(state,g.id);if(lv<g.need)unmet.push(g.id+' cấp '+g.need);}
  for(const g of req.tech)if((state.technologies[g.id]||0)<g.need)unmet.push(g.id+' cấp '+g.need);
  if(req.faction){const owned=(state.world.captures||[]).map(id=>String(WORLD_NODES.find(n=>n.id===id)?.mobileCityId||''));if(!req.faction.ownedAnyNamedCityIds.some(id=>owned.includes(id)))unmet.push('Cần sở hữu danh thành '+req.faction.sourceFaction);}
- let rareItemId=null,rareQty=0,batchSize=1;
+ let rareItemId=null,rareQty=0,batchSize=1,material4713Missing=false;
  if(req.rare){
   const rare=req.rare,gate=rare.gate;batchSize=rare.batch;
   if(count%batchSize)unmet.push('Huấn luyện theo lô '+batchSize+' quân');
@@ -920,12 +972,12 @@ export function quoteTraining(state,troopId,count=1,siteId=null){
   const events=state.d08Runtime?.events||[];
   if(gate.achievement?.buzhouFloor&&!events.some(x=>x.event==='buzhouFloorWon'&&x.floor===gate.achievement.buzhouFloor))unmet.push('Chưa có biên nhận Bất Chu cửa '+gate.achievement.buzhouFloor);
   if(gate.achievement?.requiredBossRows?.some(id=>!events.some(x=>x.event==='advancedBossWon'&&x.bossId===id)))unmet.push('Chưa có biên nhận Boss yêu cầu');
-  if(rare.material4713){rareItemId=ITEMS.find(i=>String(i.mobileSourceId)==='4713')?.id;rareQty=rare.material4713*Math.ceil(count/batchSize);if(!rareItemId||state.items.filter(id=>id===rareItemId).length<rareQty)unmet.push('Cần '+rareQty+' Tiên Thạch Cao Cấp (4713)');}
+  if(rare.material4713){rareItemId=ITEMS.find(i=>String(i.mobileSourceId)==='4713')?.id;rareQty=rare.material4713*Math.ceil(count/batchSize);if(!rareItemId||state.items.filter(id=>id===rareItemId).length<rareQty){material4713Missing=!!rareItemId;unmet.push('Cần '+rareQty+' Tiên Thạch Cao Cấp (4713)');}}
  }
  const populationCost=req.rare?req.rare.batchPopulation*Math.ceil(count/batchSize):row.population*count;
  if(state.population<populationCost)unmet.push('Cần '+populationCost+' dân thường');
  const reduction=state.settings?.combatV13?itemBuff(state,'trainingTimeReduction',state.lastTickAt??0):0;
- return {count,cost:Object.fromEntries(Object.entries(req.rare?req.rare.batchCost:row.cost).map(([k,v])=>[k,v*(req.rare?Math.ceil(count/batchSize):count)])),seconds:(req.rare?req.rare.batchSeconds*Math.ceil(count/batchSize):row.baseSeconds*count)*(1-Math.min(.8,reduction)),populationCost,rareItemId,rareQty,batchSize,timeEvidence:'D08_FINAL',costEvidence:'D08_FINAL',requirementEvidence:'D08_FINAL',unmetRequirements:unmet,unknownRequirements:[],locked:unmet.length>0};
+ return {count,cost:Object.fromEntries(Object.entries(req.rare?req.rare.batchCost:row.cost).map(([k,v])=>[k,v*(req.rare?Math.ceil(count/batchSize):count)])),seconds:(req.rare?req.rare.batchSeconds*Math.ceil(count/batchSize):row.baseSeconds*count)*(1-Math.min(.8,reduction)),populationCost,rareItemId,rareQty,batchSize,only4713Missing:material4713Missing&&unmet.length===1,timeEvidence:'D08_FINAL',costEvidence:'D08_FINAL',requirementEvidence:'D08_FINAL',unmetRequirements:unmet,unknownRequirements:[],locked:unmet.length>0};
 }
 
 /* One authoritative training order quote shared by the barracks and settlement.
@@ -948,13 +1000,32 @@ export function quoteTrainingOrder(state, troopId, requestedCount=1, requestedSi
   const limit=Math.max(0,Math.min(500,Math.floor(state.population/(unit.populationCost||1))*(q.batchSize||1),...Object.entries(unit.cost).filter(([,v])=>v>0).map(([k,v])=>Math.floor((state.resources[k]||0)/v)*(q.batchSize||1)),q.rareQty?Math.floor(state.items.filter(x=>x===q.rareItemId).length/(q.rareQty/Math.ceil(count/q.batchSize)))*q.batchSize:500));
   const maxCount=busy||blocked||!troop.mobileSourceId?0:Math.floor(limit/(q.batchSize||1))*(q.batchSize||1);
   const reason=!troop.mobileSourceId?'Binh chủng chỉ có trong danh mục':busy?'Doanh trại đang huấn luyện hoặc chưa có binh doanh':q.locked?'Chưa đủ điều kiện huấn luyện: '+q.unmetRequirements.join(' · '):blocked?'Đang bị cấm luyện quân':!affordable?'Tài nguyên chưa đủ':'';
-  return {...q,siteId:site?.id||null,siteLevel:site?.level||0,durationMs,maxCount,ready:!reason,reason};
+  return {...q,siteId:site?.id||null,siteLevel:site?.level||0,durationMs,maxCount,ready:!reason,reason,only4713Demand:!!(troop.mobileSourceId&&q.only4713Missing&&!busy&&!blocked&&affordable&&q.rareQty>0&&q.count===q.batchSize)};
 }
 
-export function localTrainingQuote(s,cityId,troopId,count,now=s.lastTickAt){
+function localTrainingView(s,cityId){
  const c=s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));if(!c)return null;
- const view={...satelliteView(c,s),cityPrimarySites:{},queues:{training:c.trainingJobs?.primary||null,extraTraining:Object.fromEntries(Object.entries(c.trainingJobs||{}).filter(([id])=>id!=='primary'))},d08Runtime:{...s.d08Runtime,capitalRole:c.role||null}};
- return quoteTrainingOrder(view,troopId,count,null,now);
+ return {...satelliteView(c,s),cityPrimarySites:{},queues:{training:c.trainingJobs?.primary||null,extraTraining:Object.fromEntries(Object.entries(c.trainingJobs||{}).filter(([id])=>id!=='primary'))},d08Runtime:{...s.d08Runtime,capitalRole:c.role||null}};
+}
+export function localTrainingQuote(s,cityId,troopId,count,now=s.lastTickAt){
+ const view=localTrainingView(s,cityId);return view?quoteTrainingOrder(view,troopId,count,null,now):null;
+}
+// CC-D06: actual minimum batch, all ordinary gates satisfied, typed sole missing material.
+// Do not temporarily insert stones, infer a localized error string, or alter site selection.
+export function rareTrainingMaterialDemand(s,now=s.lastTickAt){
+ const candidates=TROOPS.flatMap(t=>{const rare=d08Troop(t.mobileSourceId)?.requirements?.rare;return rare?.material4713>0&&Number.isSafeInteger(rare.batch)&&rare.batch>=1&&rare.batch<=500?[{t,rare}]:[];});
+ const views=[s,...s.cities.filter(c=>!c.isCapital&&s.world.captures.includes(c.nodeId)).map(c=>localTrainingView(s,c.id)).filter(Boolean)];
+ for(const view of views){
+  const sites=trainingSites(view).filter(site=>!trainingQueue(view,site.id));
+  for(const {t,rare} of candidates){
+   if((view.levels.citadel||0)<rare.gate.minCitadel)continue;
+   for(const site of sites){
+    if(site.level<rare.gate.barracksLevel)continue;
+    if(quoteTrainingOrder(view,t.id,rare.batch,site.id,now)?.only4713Demand)return true;
+   }
+  }
+ }
+ return false;
 }
 function evaluateResearchRequirements(state, requirementText='') {
   const requirements=String(requirementText||'').split(/\s*[·,]\s*/).map(value=>value.trim()).filter(Boolean);
@@ -1096,15 +1167,16 @@ function spendGearMaterial(s,material){
  if(!material?.id||s.items.filter(id=>id===material.id).length<material.count)throw Error('Thiếu nguyên liệu cường hóa');
  for(let i=0;i<material.count;i++)s.items.splice(s.items.indexOf(material.id),1);
 }
-function hasXuDemand(s,id){
- return s.heroes.some(h=>Object.values(h.equipment||{}).some(itemId=>{const item=ITEMS.find(i=>i.id===itemId),row=item&&d04Gear(item.mobileSourceId);if(!row)return false;const up=h.gearEnhancements?.[itemId]||{};
+function hasXuDemand(s,id,now){
+ const gearDemand=s.heroes.some(h=>Object.values(h.equipment||{}).some(itemId=>{const item=ITEMS.find(i=>i.id===itemId),row=item&&d04Gear(item.mobileSourceId);if(!row)return false;const up=h.gearEnhancements?.[itemId]||{};
  for(const kind of ['enhance','star']){const need=gearNeed(row,up,kind);if(need?.material?.[0]===id&&highestBuildingLevel(s,'foundry')>=need.forge&&(kind==='enhance'||(up.rank||0)>=need.minEnhancement))return true;}return false;}));
+ return gearDemand||(String(id)==='4713'&&rareTrainingMaterialDemand(s,now));
 }
 export function quoteEarnedItem(s,sourceId,now=s.lastTickAt){const row=d08Item(sourceId),item=ITEMS.find(i=>String(i.mobileSourceId)===String(sourceId));if(!row?.offer||row.hold||!item)return null;const rule=rareSetRow(sourceId),target=rule?ITEMS.find(i=>String(i.mobileSourceId)===rule.target):null,rare=rule?rareSetQuote(s,rule,row,item,target,now):null;if(rule&&(!rare||d08Item(rule.target)?.hold||!d04Gear(rule.target)))return null;const typed={ 'tower.book_slots':['towerBook'],'city.resources':['resourcePack','resourcePackFixed','resourcePackChoice'],'account.timed_buff':['timedBuff','timedBuffSet'],'hero.progression':['heroXp','timedBuff','timedBuffSet','heroRootGift','heroPotentialGift','heroFullReset','heroLevelStepReset','heroPotentialReset','heroRootBoost'],'hero.item_effect':['heroRestore','heroTimedBuff','fieldTripTicket'],'world.strategic_spell':['strategicScroll','dispelStrategicCurse'],'world.action':['tradeVoucher','timedBuff','timedBuffSet','fieldTripTicket'],'queue.typed_action':['queueSpeedup','demolishPlot'],'activity.recovery':['heroRestore','moraleReset','mountainRefresh','recruitmentRefresh'],'profile.collection':['cosmeticUnlock','renameVoucher','flagVoucher'],'world.or_army.buff':['timedBuff','timedBuffSet','nextBattleBuffSet'],'army.buff_or_troop_exchange':['nextBattleBuffSet'],'city.training':['populationPack']};const supported=!!rare||R2_INGREDIENTS.has(String(row.id))||['hero.equipment','hero.artifact','hero.magic_matrix','forge.material_or_gem','forge.star'].includes(row.consumer)||(typed[row.consumer]||[]).includes((item.useEffect??itemUseRule(item))?.kind);if(!supported)return null;const day=Math.floor(now/86400000),shop=s.d08Runtime?.earnedShop?.day===day?s.d08Runtime.earnedShop:{used:0,items:{}};const high=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0));const cam=row.consumer==='hero.equipment'&&d04Gear(row.id)?.sourceQuality==='Cam',camReason=cam?camExchangePolicy(s,now,row.id,d04Gear):'',receive=rare?.target||item;
  const reason=rare?.reason||camReason||(shop.used>=10?'Hết lượt đổi hôm nay':shop.items?.[row.id]?'Đã đổi món này hôm nay':high<row.offer.gate.minHighestOwnedHeroLevel?'Cần thần tiên từng đạt cấp '+row.offer.gate.minHighestOwnedHeroLevel:row.offer.gate.marketBuilt&&highestBuildingLevel(s,'market')<1?'Cần Triều Ca Thị cấp 1':(s.gameplay.questVouchers||0)<row.offer.vouchers?'Thiếu '+(row.offer.vouchers-(s.gameplay.questVouchers||0))+' thẻ':!bagFits(s,copiesOf(receive.id,row.offer.qty))?'Túi đồ đầy':'');
  return {row,item,day,rare,reason,available:!reason};}
 export function earnedItemQuotes(s,now=s.lastTickAt){return D08_ITEM_ROWS.filter(r=>r.offer&&!r.hold).map(r=>quoteEarnedItem(s,r.id,now)).filter(Boolean);}
-export function quoteXuPurchase(s,skuId,now=s.lastTickAt){return xuQuote(s,skuId,now,id=>hasXuDemand(s,id),ITEMS);}
+export function quoteXuPurchase(s,skuId,now=s.lastTickAt){return xuQuote(s,skuId,now,id=>hasXuDemand(s,id,now),ITEMS);}
 export function xuShopQuotes(s,now=s.lastTickAt){return d04XuSkus.filter(x=>['4712','4713','95601','95602','95603'].includes(x.definitionId)).map(x=>quoteXuPurchase(s,x.skuId,now));}
 export function gemRecipeQuotes(s){return d04GemRecipes.map(r=>{const inputs=r.input.map(x=>({...x,item:ITEMS.find(i=>String(i.mobileSourceId)===x.id)})),outputs=r.output.map(x=>({...x,item:ITEMS.find(i=>String(i.mobileSourceId)===x.id)}));return {...r,inputs,outputs,available:highestBuildingLevel(s,'foundry')>=1&&!s.queues.march&&inputs.every(x=>x.item&&s.items.filter(i=>i===x.item.id).length>=x.qty)&&outputs.every(x=>x.item&&!d08Item(x.id)?.hold)&&canAfford(s,{gold:r.goldFee})&&bagFits(s,outputs.flatMap(x=>copiesOf(x.item.id,x.qty)),inputs.flatMap(x=>copiesOf(x.item.id,x.qty)))};});}
 
@@ -2021,7 +2093,7 @@ function doActionCore(state, action, now, prepared=false) {
     case 'paySalary': {settleSalary(s,0);break;}
     case 'setNationalPolicy':case 'setCapitalRole': {setGovernance(s,action.type==='setNationalPolicy'?'nationalPolicy':'capitalRole',String(action.policyId),now);break;}
     case 'setSatelliteRole': {const c=s.cities.find(c=>c.id===action.cityId);if(!cityRoleQuote(s,c,action.policyId,now).available)throw Error('Chưa đủ cấp hoặc chưa hết 7 ngày đổi chuyên môn');c.role={id:action.policyId,at:now};break;}
-    case 'assignGovernor': {assignGovernor(s,String(action.cityId),action.heroId||null);break;}
+    case 'assignGovernor': {const cityId=String(action.cityId),heroId=action.heroId||null,q=quoteGovernorAppointment(s,cityId,heroId);if(!q.available)throw Error(q.reason);assignGovernor(s,cityId,heroId);break;}
     case 'setSatelliteEconomy': {
       const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));
       if(!city)throw Error('Không sở hữu thành phụ');
@@ -2729,22 +2801,14 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'cancelTreatment': {cancelTreatment(s,String(action.batchId),now);note(s,'Đã hủy đợt điều trị; hoàn lại phần tài nguyên chưa sử dụng.');break;}
     case 'trade': {
-      const from=action.from,to=action.to,amount=Math.floor(Number(action.amount));
-      if(!RESOURCE_KEYS.includes(from)||!RESOURCE_KEYS.includes(to)||from===to||!Number.isSafeInteger(amount)||amount<1||amount>100000)throw Error('Chọn tài nguyên và số lượng hợp lệ');
-      const cityId=action.cityId||'capital',city=cityId==='capital'?null:s.cities.find(c=>!c.isCapital&&c.id===cityId&&s.world.captures.includes(c.nodeId));
-      if(cityId!=='capital'&&!city)throw Error('Không sở hữu thành giao dịch');
-      const stock=city?city.resources:s.resources,view=city?{...s,levels:city.buildings||{},cityPlots:city.plots||{},d08Runtime:{...s.d08Runtime,capitalRole:city.role||null}}:s;
-      if(stock[from]<amount)throw Error('Không đủ hàng hóa');
-      const quote=d05TradeQuote(view,from,to,amount,now),r=s.d08Runtime??={};
-      const trade=city?(r.cityTrade??={})[cityId]:r.trade;
-      const old=trade?.day===quote.day?trade:{day:quote.day,used:0,extended:false};
-      const voucher=!!old.extended||Number(s.gameplay.tradeVouchers)>0,contract=Math.max(0,Math.min(.05,itemBuff(s,'tradeThroughput',now)));
-      const limit=Math.floor(quote.baseVolume*(1+(voucher?.10:0)+contract));
-      if(!quote.baseVolume||old.used+amount>limit)throw Error('Thiếu hạn mức giao thương hôm nay');
-      if(quote.received<1||stock[to]+quote.received>(city?satelliteCapacity(city,to,s):storageCapacity(s,to)))throw Error('Lô hàng quá nhỏ hoặc kho đích không đủ chỗ');
-      if(!old.extended&&old.used+amount>Math.floor(quote.baseVolume*(1+contract))){s.gameplay.tradeVouchers--;old.extended=true;}
-      stock[from]-=amount;stock[to]+=quote.received;old.used+=amount;if(city)r.cityTrade[cityId]=old;else r.trade=old;s.stats.tradeCount++;
-      recordD07(s,'marketTradeSettled',{target:cityId,volume:amount});note(s,'Đổi '+amount+' '+RESOURCE_INFO[from].short+' lấy '+quote.received+' '+RESOURCE_INFO[to].short);break;
+      const from=action.from,to=action.to,amount=Math.floor(Number(action.amount)),cityId=action.cityId||'capital';
+      const q=quoteCityTrade(s,cityId,from,to,amount,now);if(!q.ready)throw Error(q.reason);
+      const city=cityId==='capital'?null:s.cities.find(c=>c.id===cityId),stock=city?city.resources:s.resources,r=s.d08Runtime??={};
+      const old={day:q.day,used:q.used,extended:q.extended};
+      if(q.consumesVoucher){s.gameplay.tradeVouchers--;old.extended=true;}
+      stock[from]-=amount;stock[to]+=q.received;old.used+=amount;
+      if(city)(r.cityTrade??={})[cityId]=old;else r.trade=old;s.stats.tradeCount++;
+      recordD07(s,'marketTradeSettled',{target:cityId,volume:amount});note(s,'Đổi '+amount+' '+RESOURCE_INFO[from].short+' lấy '+q.received+' '+RESOURCE_INFO[to].short);break;
     }
     case 'guild': {
       if((s.levels.embassy||0)<1)throw new Error('Cần Bát Phương Quán cấp 1 để lập minh hội.');
