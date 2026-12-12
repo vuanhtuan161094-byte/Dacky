@@ -184,6 +184,9 @@ def map_moves(page):
  find=visible(page,'[data-action="mapFindLand"]')
  result['p05OpenInspectorHits']={'filters':len(terrain_hits),'center':sum(bool(h['center']['ok']) for h in terrain_hits),'level':bool(level and point(level,False)['center']['ok']),'find':bool(find and point(find,False)['center']['ok'])}
  if len(terrain_hits)!=8 or not all(h['center']['ok'] for h in terrain_hits) or not result['p05OpenInspectorHits']['level'] or not result['p05OpenInspectorHits']['find']:issue('P05/terrain','Terrain controls covered with inspector open')
+ geometry=page.evaluate("""()=>{const a=document.querySelector('[data-world-map]').getBoundingClientRect(),b=document.querySelector('.map-side').getBoundingClientRect(),c=document.querySelector('.ux169-world-tools').getBoundingClientRect();return {cameraWidth:a.width,inspectorWidth:b.width,toolbarHeight:c.height,sideSeparate:a.right<=b.left+1,toolsSeparate:a.bottom<=c.top+1};}""")
+ result['ux169WorldGeometry']=geometry
+ if not geometry['sideSeparate'] or not geometry['toolsSeparate'] or geometry['cameraWidth']<420:issue('UX169/world-layout','Camera, target inspector and terrain tools must have separate desktop rectangles: '+str(geometry))
  snap(page,'p05-inspector-open')
  for action in ['mapClose','mapZoomIn','mapZoomOut','mapOverview','mapReset']:
   loc=visible(page,'[data-action="'+action+'"]')
@@ -333,6 +336,9 @@ try:
     click(dp,visible(dp,'[data-event-choice="0"]'),'p09/spin-select')
     spin=visible(dp,'[data-action="spinPrize"]')
     before=dp.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.liveProduct.totalSpins||0")
+    if spin and spin.is_enabled():
+     hit=point(spin,True);result['ux169SpinHit']={'center':hit['center']['ok'],'usable':bool(hit['usable'])}
+     if not hit['center']['ok']:issue('UX169/event-spin','Spin button center must be accessible after native scrolling')
     if spin and spin.is_enabled() and click(dp,spin,'p09/spin'):
      dp.wait_for_function("n=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.liveProduct.totalSpins===n+1",arg=before,timeout=10000)
      result['p09Spin']=dp.evaluate("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {spins:s.gameplay.liveProduct.spins,total:s.gameplay.liveProduct.totalSpins,version:s.version}}")
@@ -606,7 +612,13 @@ try:
    if not all(shell.values()):issue('P00/'+view,'Persistent shell or active destination changed: '+str(shell))
    result.setdefault('p00Shell',{})[view]=shell
    result['views'].append(view);sample(page,view);snap(page,'view-'+view);hit_audit(page,view)
-   if view=='city':city(page)
+   if view=='city':
+    shortcuts=page.locator('.city-r3-idle .city-r3-shortcut')
+    if shortcuts.count():
+     hits=[point(shortcuts.nth(i),False) for i in range(shortcuts.count())]
+     result['ux169CityShortcuts']={'total':len(hits),'center':sum(bool(h['center']['ok']) for h in hits)}
+     if len(hits)!=4 or not all(h['center']['ok'] for h in hits):issue('UX169/city-shortcuts','Four initial shortcuts must have reachable centers without scrolling: '+str(result['ux169CityShortcuts']))
+    city(page)
    elif view=='heroes':
     # The three native header elements must not overlap, including the recruit button.
     header=page.locator('.p02-hero-screen>.hero-premium-header')

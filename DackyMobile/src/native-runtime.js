@@ -238,6 +238,7 @@ function installDeck(scene, view) {
     button.role = 'tab';
     button.id = `native-${view}-tab-${index}`;
     button.setAttribute('aria-controls',pane.id);
+    button.title=label;
     pane.setAttribute('aria-labelledby',button.id);
     nav.append(button);
     pages.append(pane);
@@ -256,7 +257,8 @@ function installDeck(scene, view) {
     });
     const key = view + ':' + index;
     pages.scrollTop = positions.get(key) || 0;
-    if (focus) tabs[index]?.focus();
+    if (focus) tabs[index]?.focus({preventScroll:true});
+    const selected=tabs[index];if(selected&&nav.scrollWidth>nav.clientWidth){const a=selected.getBoundingClientRect(),b=nav.getBoundingClientRect();if(a.left<b.left)nav.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)nav.scrollLeft+=a.right-b.right+4;}
   }
 
   tabs.forEach((tab,i)=>tab.onclick = ()=>choose(i));

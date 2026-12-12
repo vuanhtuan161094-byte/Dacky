@@ -2919,3 +2919,147 @@ body.native-ui .city-ai-r6 .city-building-info{max-width:115%;bottom:-5px}
 body.native-ui .city-ai-r6 .city-building-info b{font-size:10px;line-height:1.2;padding:2px 4px}
 body.native-ui .city-ai-r6 .city-building:is(:hover,:focus-visible,[aria-pressed="true"]) .city-building-art>img:not(.p6-building-upgrade){filter:drop-shadow(0 0 4px #e9c268bb)!important}
 body.native-ui .city-ai-r6 .p7-architecture-scene .p7-arch-base{width:100%;height:100%;object-fit:contain;transform:none!important}
+
+
+/* UX169: presentation only. Preserve R6, MAP02 coordinates, commands, 3x3 and VFX. */
+body.native-ui{--ux169-title:#f2dfb5;--ux169-muted:#c6d4d9;--ux169-ready:#b4e4c5}
+body.native-ui #scene :is(button,summary,select,input):focus-visible{outline:2px solid #f1d79b;outline-offset:-2px}
+body.native-ui #scene :is(.native-deck-pages,.native-research-list,.native-research-detail,.p09-event-list,.p09-event-detail,.p10-record-rail,.p10-record-detail,.art07-command-content){min-width:0;min-height:0;overscroll-behavior:contain;scroll-padding-block:8px;scrollbar-width:thin}
+body.native-ui #scene :is(.native-deck-pages,.native-research-list,.native-research-detail,.p09-event-detail,.p10-record-rail,.p10-record-detail){padding-bottom:10px;box-sizing:border-box}
+body.native-ui #scene :is(.native-deck-tab,.p2-event-tabs button,.r3-bag-tabs button):is([aria-selected="true"],[aria-pressed="true"],.active){border-color:#e2c28b;color:#fff1ce;box-shadow:inset 0 -3px #d9b875}
+body.native-ui #scene .native-deck-tabs{flex:none;min-width:0;scrollbar-width:thin;overscroll-behavior-x:contain}
+body.native-ui #scene .native-deck-tab{flex-shrink:0}
+body.native-ui #scene :is(.native-fact,.target-stat,.overview-card,.p09-event-choice,.p10-record-choice){min-width:0}
+body.native-ui #scene :is(.native-fact,.target-stat,.overview-card) b{font-variant-numeric:tabular-nums}
+body.native-ui #scene :is(.native-deck-page,.p09-event-detail,.p10-record-detail) details>summary{padding:6px 4px;line-height:1.35}
+body.native-ui #scene :is(.native-deck-page,.p09-event-detail,.p10-record-detail) details[open]>summary{color:var(--ux169-title)}
+body.native-ui #scene :is(.native-deck-page,.p09-event-detail,.p10-record-detail) :is(.hint,.tiny){line-height:1.42}
+body.native-ui #scene :is(.native-deck-page,.p09-event-detail,.p10-record-detail) .field-row{min-width:0;flex-wrap:wrap}
+/* City: four actions first, compact portraits, no intercepting decoration. */
+body.native-ui .city-rebuild-r3 :is(.city-r3-shortcut>*,.city-r1-builder-slots,.city-r1-builder-slot,.city-building-info){pointer-events:none}
+body.native-ui .city-rebuild-r3 .city-r3-shortcuts{order:-1;gap:5px}
+body.native-ui .city-rebuild-r3 .city-r3-shortcut{grid-template-columns:36px minmax(0,1fr);align-items:center;justify-items:start;align-content:center;min-height:42px;padding:3px 5px;gap:3px;text-align:left}
+body.native-ui .city-rebuild-r3 .city-r3-shortcut>img{width:34px;height:34px;object-fit:contain}
+body.native-ui .city-rebuild-r3 .city-r3-shortcut>b{font-size:12px;line-height:1.25;white-space:normal}
+body.native-ui .city-rebuild-r3 .city-r3-idle{gap:6px}
+body.native-ui .city-rebuild-r3 .city-r3-crest{grid-template-columns:58px minmax(0,1fr);padding:5px;gap:5px}
+body.native-ui .city-rebuild-r3 .city-r3-crest>img{width:58px;height:48px}
+body.native-ui .city-rebuild-r3 .city-r3-crest>div{gap:3px}
+body.native-ui .city-rebuild-r3 .city-r3-governor{grid-template-columns:54px minmax(0,1fr);padding:5px;gap:5px}
+body.native-ui .city-rebuild-r3 .city-r3-governor-art{height:75px}
+body.native-ui .city-rebuild-r3 .city-r3-mini-stats>span{padding:4px 6px}
+body.native-ui .city-rebuild-r3 .city-r3-mini-stats b{font-size:15px}
+body.native-ui .city-rebuild-r3 .ux169-governor-specialty{font-weight:700;color:#c4e5b8!important;overflow-wrap:anywhere}
+body.native-ui .city-rebuild-r3 .art01-status-hud{position:static!important;flex-shrink:0;min-height:0;z-index:auto}
+body.native-ui .city-rebuild-r3 .art07-command-content{position:relative;flex:1 1 0;min-height:0;max-height:none;isolation:isolate;scroll-padding-bottom:6px}
+body.native-ui .city-rebuild-r3 .art01-status-hud>div.city-r3-card{padding:5px!important;gap:3px}
+body.native-ui .city-ai-r6 .city-building-info b{font-size:11px;line-height:1.15;padding:2px 4px}
+body.native-ui .governor-active-facts>span,body.native-ui .governor-candidate-info>small{overflow-wrap:anywhere;line-height:1.35}
+body.native-ui .governor-candidate-info>strong{color:#d9e9b5;font-variant-numeric:tabular-nums}
+/* Heroes, inventory, army: no changes to gear/rosters or training. */
+body.native-ui #scene[data-native-view="heroes"] :is(.p4-hero-portrait,.hero-equipment-dock,.hero-premium-header){min-width:0}
+body.native-ui #scene[data-native-view="heroes"] .hero-equipment-slot:focus-visible{outline-offset:0;outline-color:#f9d793}
+body.native-ui #scene[data-native-view="heroes"] :is(.native-fact b,.p4-hero-stat b,.native-hero-stat b){font-variant-numeric:tabular-nums;color:#f1e2b9}
+body.native-ui #scene[data-native-view="inventory"] .r3-bag-grid{align-content:start}
+body.native-ui #scene[data-native-view="inventory"] .r3-bag-tile{scroll-margin:6px}
+body.native-ui #scene[data-native-view="inventory"] .r3-bag-tile:is(:hover,:focus-visible){outline:2px solid #f0d79b;outline-offset:-2px}
+body.native-ui #scene[data-native-view="army"] .b9-stats{scroll-padding-bottom:8px}
+body.native-ui #scene[data-native-view="army"] .b9-primary{font-weight:700;letter-spacing:.01em}
+body.native-ui #scene[data-native-view="army"] .b9-troop[aria-pressed="true"]{box-shadow:inset 3px 0 #dfc38b}
+/* World: camera, inspector, terrain toolbar occupy distinct layout regions. */
+body.native-ui .map02-r4 .ux169-world-tools{min-width:0;flex:none;padding:3px 5px;background:#202e31;border-top:1px solid #ac956d;box-sizing:border-box}
+body.native-ui .map02-r4 .ux169-world-tools .map02-terrain-dock{position:static!important;inset:auto!important;transform:none!important;max-width:none;width:100%;box-sizing:border-box;justify-content:center;gap:6px;padding:3px 5px;box-shadow:none!important;border:0;border-radius:0;background:transparent!important}
+body.native-ui .map02-r4 .ux169-world-tools .map02-type-icons{display:flex;gap:3px;min-width:0;flex:0 1 auto}
+body.native-ui .map02-r4 .ux169-world-tools .map02-type{width:clamp(35px,4.2vw,55px);min-width:0;flex:1 1 0;min-height:40px;padding:1px}
+body.native-ui .map02-r4 .ux169-world-tools .map02-type-art{height:23px;width:34px}
+body.native-ui .map02-r4 .ux169-world-tools .map02-type-art img{max-height:22px;max-width:32px}
+body.native-ui .map02-r4 .ux169-world-tools .map02-level-search{flex:none;gap:3px}
+body.native-ui .map02-r4 .ux169-world-tools .map02-type b{font-size:10px;line-height:1.15}
+body.native-ui .map02-r4 .world-map-toolbar{flex:none}
+body.native-ui .map02-r4 .world-map-toolbar .input{min-width:0}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .r3-world.map02-r4{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(302px,30%,388px);grid-template-rows:auto minmax(0,1fr) auto;gap:0;min-width:0}
+ body.native-ui .r3-world.map02-r4[data-inspector="closed"]{grid-template-columns:minmax(0,1fr)}
+ body.native-ui .r3-world.map02-r4>.world-screen-panel,
+ body.native-ui .r3-world.map02-r4>.world-screen-panel>.panel-body{display:contents!important}
+ body.native-ui .r3-world.map02-r4 .world-map-toolbar{grid-column:1/-1;grid-row:1;min-width:0}
+ body.native-ui .r3-world.map02-r4 .world-map{grid-column:1;grid-row:2;width:auto!important;height:auto!important;margin:0!important;min-width:0;min-height:0;align-self:stretch;justify-self:stretch}
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools{grid-column:1;grid-row:3}
+ body.native-ui .r3-world.map02-r4 .map-side,
+ body.native-ui .r3-world.map02-r4 .map-side:has(.map02-land-info){position:relative!important;inset:auto!important;grid-column:2;grid-row:2/4;width:auto!important;min-width:0;height:auto;min-height:0;max-height:none!important;margin:0!important;overflow:auto;box-sizing:border-box;border-radius:0;padding:8px!important}
+ body.native-ui .r3-world.map02-r4[data-inspector="closed"] .map-side{display:none!important}
+ body.native-ui .r3-world.map02-r4 .map-side .map02-inspector-heading{padding:5px 30px 5px 4px}
+ body.native-ui .r3-world.map02-r4 .map-side .target-name{font-size:21px}
+ body.native-ui .r3-world.map02-r4 .map-side .map02-inspector-close{position:absolute;top:6px;right:6px;z-index:3}
+ body.native-ui .r3-world.map02-r4 .map02-minimap{width:112px}
+ body.native-ui .r3-world.map02-r4 .map02-minimap svg{height:58px}
+}
+@media(max-width:1023px),(max-height:599px){
+ body.native-ui .map02-r4 .ux169-world-tools{padding:1px 3px;overflow-x:auto}
+ body.native-ui .map02-r4 .ux169-world-tools .map02-terrain-dock{width:max-content;min-width:100%;gap:3px;padding:1px}
+ body.native-ui .map02-r4 .ux169-world-tools .map02-type{min-width:29px;width:34px;min-height:30px}
+ body.native-ui .map02-r4 .ux169-world-tools .map02-type-art{height:16px;width:24px}
+ body.native-ui .map02-r4 .ux169-world-tools .map02-type-art img{max-height:16px;max-width:24px}
+ body.native-ui .map02-r4 .ux169-world-tools .map02-type b{font-size:8px}
+}
+/* Battle: readable true unit totals, HP/MP, command choices; canvas untouched. */
+body.native-ui .r10-canvas-field .fidelity-roster{border-color:#c5af81;box-shadow:0 5px 14px #080e17a8}
+body.native-ui .r10-canvas-field .fidelity-active-count{font-size:clamp(16px,1.7vw,23px);font-variant-numeric:tabular-nums;color:#fff3cf}
+body.native-ui .r10-canvas-field .native-battle-vitals{font-variant-numeric:tabular-nums}
+body.native-ui .r10-canvas-field .native-battle-vitals b{font-weight:700;color:#fff4dc}
+body.native-ui .r10-canvas-field .r5-field-commander b{background:#101e29f2;border-color:#ccb47f;font-weight:700}
+body.native-ui .p5-premium-field .combat-event-stage{border-width:1px;border-radius:5px;line-height:1.25}
+body.native-ui .battle-control-deck.combat-order-deck .button{font-weight:700}
+body.native-ui .ops-center .ops-time{color:#d1f6d7;font-weight:700}
+body.native-ui .ops-center .ops-row{border-left:3px solid #bfa16e}
+body.native-ui .ops-center .ops-body{scroll-padding-bottom:8px}
+/* PvE/tech/quests: concise existing facts and actionable conditions. */
+body.native-ui #scene[data-native-view="pve"] .activity-card{border-color:#80969a}
+body.native-ui #scene[data-native-view="pve"] .activity-card h3{color:#f4e0b7}
+body.native-ui #scene[data-native-view="pve"] .activity-card .overview-card strong{font-variant-numeric:tabular-nums}
+body.native-ui #scene[data-native-view="pve"] .ux169-tower-status{margin-top:5px;padding:5px 6px}
+body.native-ui #scene[data-native-view="pve"] .ux169-tower-status small{display:block;line-height:1.35}
+body.native-ui #scene[data-native-view="pve"] .ux169-tower-status .button{min-height:29px;margin-top:4px}
+body.native-ui #scene[data-native-view="pve"] .ux169-endgame-summary,
+body.native-ui #scene[data-native-view="quests"] .ux169-progress-summary .city-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+body.native-ui #scene[data-native-view="pve"] .ux169-field-choice{padding:8px;line-height:1.4}
+body.native-ui #scene[data-native-view="tech"] .native-research-list{align-content:start;overflow-y:auto;scroll-padding-bottom:10px}
+body.native-ui #scene[data-native-view="tech"] .native-research-layout{min-height:0}
+body.native-ui #scene[data-native-view="tech"] .native-research-list button{scroll-margin-bottom:5px}
+body.native-ui #scene[data-native-view="tech"] .p08-study-state{font-size:11px;line-height:1.3}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket{padding:7px 9px;gap:8px;align-items:center}
+body.native-ui #scene[data-native-view="quests"] .p09-task-heading{gap:4px}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .native-quest-objectives{margin:4px 0}
+body.native-ui #scene[data-native-view="quests"] .p09-task-action{align-self:center}
+body.native-ui #scene[data-native-view="quests"] .p09-task-action .button{min-height:32px}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket[data-p09-status="ready"] .p09-task-action .button{border-color:#a8d8b8}
+/* Event: keep the real reward action reachable, no automatic claim. */
+body.native-ui #scene[data-native-view="events"] .p2-event-screen{min-height:0!important;box-sizing:border-box}
+body.native-ui #scene[data-native-view="events"] .p09-event-workspace{min-height:0;min-width:0;overflow:hidden}
+body.native-ui #scene[data-native-view="events"] .p09-event-detail{overflow:auto!important;min-height:0;padding:5px 7px 12px;box-sizing:border-box}
+body.native-ui #scene[data-native-view="events"] .p09-event-detail>.p2-event-card{padding:8px 10px;overflow:visible}
+body.native-ui #scene[data-native-view="events"] .r3-spin-overview{gap:5px;margin:5px 0}
+body.native-ui #scene[data-native-view="events"] .r3-spin-overview .native-fact{padding:6px;gap:2px}
+body.native-ui #scene[data-native-view="events"] .r3-spin-overview .native-fact b{font-size:20px}
+body.native-ui #scene[data-native-view="events"] .r3-event-label{margin:5px 0 3px}
+body.native-ui #scene[data-native-view="events"] .r3-event-selected{margin:4px 0}
+body.native-ui #scene[data-native-view="events"] .r3-spin-action .button{min-height:38px;margin:3px 0;padding:7px 18px}
+body.native-ui #scene[data-native-view="events"] .p09-event-detail .p2-event-illustration{pointer-events:none}
+body.native-ui #scene[data-native-view="events"] .p09-event-choice[data-event-ready="true"]{border-left:3px solid #a0d9b6}
+/* Library, reports, market and settings. */
+body.native-ui #scene:is([data-native-view="library"],[data-native-view="reports"]) .p10-record-rail .p10-record-choice{scroll-margin:5px}
+body.native-ui #scene:is([data-native-view="library"],[data-native-view="reports"]) .p10-record-choice[aria-pressed="true"]{border-left:3px solid #dcc18b}
+body.native-ui #scene[data-native-view="library"] .p10-record-detail .source-fact-group{line-height:1.45}
+body.native-ui #scene[data-native-view="reports"] .p10-report-totals .native-fact b{font-variant-numeric:tabular-nums}
+body.native-ui #scene[data-native-view="reports"] .r3-battle-kpi .native-fact b{white-space:normal;overflow-wrap:anywhere}
+body.native-ui #scene[data-native-view="market"] :is(.p08-trade-workspace .native-fact b,.gear-shop-price){font-variant-numeric:tabular-nums}
+body.native-ui #scene[data-native-view="settings"] .p10-setting{gap:8px;min-width:0}
+body.native-ui #scene[data-native-view="settings"] .p10-setting>span:first-child{min-width:0;overflow-wrap:anywhere}
+body.native-ui #scene[data-native-view="settings"] .p10-setting-control{min-width:0;flex-wrap:wrap;justify-content:flex-end}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui #scene[data-native-view="quests"] .native-deck-pages,
+ body.native-ui #scene[data-native-view="tech"] .native-deck-pages{min-height:0;overflow-y:auto}
+ body.native-ui #scene[data-native-view="events"] .p09-event-workspace{flex:1 1 0}
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel .p10-record-workspace{height:clamp(180px,calc(100dvh - 435px),580px)}
+ body.native-ui #scene[data-native-view="reports"] .p10-report-panel .p10-record-workspace{height:clamp(180px,calc(100dvh - 375px),580px)}
+}
