@@ -1,4 +1,5 @@
 import {ARTIFACT_TREES} from './artifact-evolution-data.js';
+import {p02GuardMode} from './p02-policy.js';
 import {syncArtifactCopies,equippedCopy} from './artifact-copies.js';
 const byId=new Map(ARTIFACT_TREES.map(t=>[String(t.id),t]));
 const types={troop_restore:'troopRecover',troop_loss:'troopLoss',attack_modifier:'modifier',defense_modifier:'modifier',attack_modifier_conditional:'modifier'};
@@ -26,6 +27,7 @@ function supported(t,node,artifact){
  if(!node||!artifact||artifact.status!=='MAPPED'||t.held)return false;
  const e=node.effect,source=[t.sourcePrimary,t.sourceSecondary].find(x=>x?.sequence===e.sequence);
  if(e.kind==='first_cast_mana_discount')return Number.isSafeInteger(e.localMana)&&e.localMana>=0;
+ if(e.kind==='conditional_guard'&&p02GuardMode(artifact,e))return true;
  if(e.kind==='replace_source_component_magnitude'||e.kind==='conditional_guard')return exactOp(artifact,source)>=0;
  return false;
 }
@@ -36,7 +38,8 @@ export function artifactEvolutionQuote(s,hero,item,branchKey,items,index){
  const count=countOwned(s,id,items),day=Math.max(0,Math.floor((s.lastTickAt-s.profile.createdAt)/86400000)+1);
  const effectSupported=!!t&&supported(t,node,artifact);
  const available=equipped&&!!p.id&&!s.queues?.march&&(!p.branch||p.branch===branchKey)&&effectSupported&&day>=node.minimumAccountDay&&(p.casts||0)>=node.validCastReceipts&&(s.gameplay?.questVouchers||0)>=node.voucherCost;
- return {id,branch:branch?.key,name:branch?.name,tier:p.tier||0,casts:p.casts||0,day,node,effectSupported,available,held:!!t?.held||!p.id,copyId:p.id??null};
+ const guardMode=p02GuardMode(artifact,node?.effect);
+ return {id,branch:branch?.key,name:branch?.name,tier:p.tier||0,casts:p.casts||0,day,node,effectSupported,available,held:!!t?.held||!p.id,copyId:p.id??null,...(guardMode?{guardMode,guardTiming:['reflectLethal','blockAttack'].includes(guardMode)?'NEXT_ROUND':'SAME_ROUND'}:{})};
 }
 export function buyArtifactEvolution(s,hero,item,branchKey,items,index){
  normalizeArtifactProgress(s,items);const q=artifactEvolutionQuote(s,hero,item,branchKey,items,index);
@@ -50,7 +53,8 @@ export function commanderEvolution(s,ids,items,index,hero){
  for(const id of ids){const item=items.find(i=>i.type==='pháp bảo'&&String(i.mobileSourceId)===String(id)&&Object.values(hero?.equipment||{}).includes(i.id)),p=equippedCopy(s,hero,item?.id),t=byId.get(id);if(!p?.tier||!t)continue;
   const node=t.branches.find(b=>b.key===p.branch)?.nodes.find(n=>n.tier===p.tier),artifact=index.artifacts[id];
   if(!supported(t,node,artifact))continue;const source=[t.sourcePrimary,t.sourceSecondary].find(x=>x?.sequence===node.effect.sequence);
-  out[id]={...node.effect,opIndex:exactOp(artifact,source)};
+  const mode=p02GuardMode(artifact,node.effect);
+  out[id]={...node.effect,opIndex:exactOp(artifact,source),...(mode?{p02Guard:mode}:{})};
  }
  return out;
 }

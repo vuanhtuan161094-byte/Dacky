@@ -1,4 +1,5 @@
 import {heroCultivating} from './hero-progression-r2.js';
+import {freezePlayerPolicy} from './combat/p02-policy.js';
 import {playerMarchDuration} from './production-policy.js';
 import {TROOPS} from './catalog.js';
 import {d08Troop,d08Level} from './d08-runtime.js';
@@ -93,7 +94,7 @@ export function g03Consume(q,at){
  else{const r=rate(q,2),h=ms/H,fed=r>0?Math.min(h,q.foodCarried/r):h,spent=Math.min(q.foodCarried,r*h);q.foodCarried=Math.max(0,q.foodCarried-spent);q.foodSpent+=spent;q.shortageHours=Math.min(12,(fed>0?0:q.shortageHours||0)+h-fed);}
  q.foodClock=at;q.carriedFood=q.foodCarried;
 }
-export function g03Freeze(s,q,build){if(q.battleInput)return;const input=structuredClone(build(s,q).input),loss=.3*Math.min(1,(q.shortageHours||0)/12);input.sides[0].armyAttack=(input.sides[0].armyAttack||0)-loss;input.sides[0].armyDefense=(input.sides[0].armyDefense||0)-loss;q.battleInput=input;}
+export function g03Freeze(s,q,build){if(q.battleInput)return;const input=structuredClone(build(s,q).input);q.battleInput=freezePlayerPolicy(input,q.shortageHours);}
 function routeDuration(s,q,route){const ids=Object.keys(living(q)||{}).filter(id=>living(q)[id]>0),speed=ids.length?Math.min(...ids.map(id=>unit(id)?.stats?.['Tốc']||0)):1,tech=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;if(!speed)throw Error('Thiếu tốc độ D02');return playerMarchDuration(Math.max(1000,Math.ceil(route.weightedEdges*60*100/speed/Math.max(.1,1+tech)*1000)));}
 function safeCity(s,q){const v=q.returnOwnerVersion??(q.returnCityId===q.originCityId?q.originOwnerVersion:q.phase==='REDEPLOYING'?q.targetOwnerVersion:undefined);return !!ownedCity(s,q.returnCityId)&&(v===undefined||armyOwnerVersion(s,q.returnCityId)===v);}
 function chooseHome(s,q,cell,preferred=null){const routes=(s.cities||[]).filter(c=>ownedCity(s,c.id)&&(!preferred||c.id===preferred)).map(c=>({id:c.id,route:cell&&d06Route(cell,armyCitySite(s,c.id),s.world.territoryEpoch)})).filter(x=>x.route);return routes.sort((a,b)=>a.route.weightedEdges-b.route.weightedEdges||a.id.localeCompare(b.id))[0]||null;}

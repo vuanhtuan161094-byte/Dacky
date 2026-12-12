@@ -1,4 +1,5 @@
 import {evolveCast,guardResolved} from './artifact-evolution.js';
+import {p02Enabled,p02Defense,compareCode,familyRank,pairTrait,p02GuardMode,p02GuardSuccess} from './p02-policy.js';
 import {exclusiveCast,exclusiveQuote} from './artifact-exclusive.js';
 import {expandedArtifact} from './artifact-expanded.js';
 import {gemArmyMultiplier,shieldGemChance,gemMixedHitProfile} from './gem-d04.js';
@@ -23,13 +24,13 @@ export function normalizeArmyStacks(stacks,troops){
   return {id,count,initialCount:initial,attack:t.attack,defense:t.defense,life:t.life,speed:t.speed};
  });
 }
-export function allocateTroopDelta(stacks,delta){
+export function allocateTroopDelta(stacks,delta,canonical=false){
  if(!Number.isSafeInteger(delta))throw Error('Invalid delta');
  const out=stacks.map(s=>({...s})),sign=Math.sign(delta),weights=out.map(s=>sign<0?s.count:s.initialCount-s.count),cap=weights.reduce((a,b)=>a+b,0),target=Math.min(Math.abs(delta),cap);
  if(!target||!cap)return out;
  const parts=weights.map((w,i)=>({i,n:Math.floor(target*w/cap),fraction:target*w/cap-Math.floor(target*w/cap),id:out[i].id}));
  let remaining=target-parts.reduce((n,p)=>n+p.n,0);
- for(const p of parts.slice().sort((a,b)=>b.fraction-a.fraction||a.id.localeCompare(b.id)))if(remaining>0&&p.n<weights[p.i]){p.n++;remaining--}
+ for(const p of parts.slice().sort((a,b)=>b.fraction-a.fraction||(canonical?compareCode(a.id,b.id):a.id.localeCompare(b.id))))if(remaining>0&&p.n<weights[p.i]){p.n++;remaining--}
  for(const p of parts)out[p.i].count+=sign*p.n;return out;
 }
 export function chooseArmyArtifact(index,side,enemy,policy=ARMY_POLICY,castUsed=null,expandedUsed=null){
@@ -54,11 +55,13 @@ export function chooseArmyArtifact(index,side,enemy,policy=ARMY_POLICY,castUsed=
 export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=null}){
  const cfg={...ARMY_POLICY,...policy};
  if(!Array.isArray(sides)||sides.length!==2||!Number.isInteger(cfg.maxRounds)||cfg.maxRounds<1||cfg.maxRounds>100||!Number.isFinite(cfg.damageScale)||cfg.damageScale<=0||cfg.damageScale>10||!Number.isFinite(cfg.heroCommandScale)||cfg.heroCommandScale<0||cfg.heroCommandScale>1)throw Error('Invalid army policy');
- let army=sides.map(s=>({...s,equippedArtifactIds:[...(s.equippedArtifactIds||[])],stacks:normalizeArmyStacks(s.stacks,troops)}));
+ const p02=p02Enabled(cfg),canonical=(stacks,i)=>p02&&i===0&&stacks.length>1?stacks.slice().sort((a,b)=>compareCode(a.id,b.id)):stacks;
+ const allocateFor=(i,stacks,delta)=>allocateTroopDelta(stacks,delta,p02&&i===0&&stacks.length>1);
+ let army=sides.map((s,i)=>({...s,equippedArtifactIds:[...(s.equippedArtifactIds||[])],stacks:canonical(normalizeArmyStacks(s.stacks,troops),i)}));
  const squadMode=sides.some(s=>s.squadStacks!==undefined);
  const advanced=squadMode||cfg.enableTacticsV10===true||cfg.enableTacticsV8===true||Boolean(siege)||sides.some(s=>s.reserves?.length||s.switchPlan||s.stance);
  const rosters=advanced?sides.map(s=>prepareCommanders(s,index)):null,active=[0,0],wall=createWall(siege);
- const groups=squadMode?sides.map((s,i)=>validateSquadAllocation(s.stacks,s.squadStacks,rosters[i].length).map(g=>g.length?normalizeArmyStacks(g,troops):[])):null;
+ const groups=squadMode?sides.map((s,i)=>validateSquadAllocation(s.stacks,s.squadStacks,rosters[i].length).map(g=>g.length?canonical(normalizeArmyStacks(g,troops),i):[])):null;
  const viable=(i,j)=>(cfg.nativeHp||rosters[i][j].vitality>0)&&sum(groups[i][j])>0;
  const selectSquad=(i,j)=>{const c=rosters[i][j];army[i]={...army[i],legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,switchLocked:false,equipmentSet:null,...c,stacks:groups[i][j]};active[i]=j;};
  if(squadMode)for(let i=0;i<2;i++){const j=rosters[i].findIndex((_,k)=>viable(i,k));selectSquad(i,j<0?0:j);}
@@ -71,6 +74,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const nativeRound=()=>cfg.nativeHp===true;
  let retreated=null;const breachLoss=[{},{}],castMasteryUsed=new Set(),expandedUsed=new Set(),persistent=new Map();
  const stateKey=i=>String(army[i].instanceId??army[i].heroId)+':'+i;
+ const nextGuard=new Map();
  const status=i=>{const key=stateKey(i);if(!persistent.has(key))persistent.set(key,{attack:0,guard:0,seal:false});return persistent.get(key);};
  const multiplier=(side,t)=>cfg.exactD02?specialtyMultiplier(side,troops[t.id]):1;
  const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'};return (cfg.exactD02?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];};
@@ -88,7 +92,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
   const own=side.stacks,enemy=other.stacks,total=sum(own),enemyTotal=sum(enemy);
   const avgDef=enemy.reduce((n,t)=>n+baseStat(t,'defense')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal),avgLife=enemy.reduce((n,t)=>n+baseStat(t,'life')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal);
   const hero=index.heroes[side.heroId],command=1+commandRatio(cfg.nativeHp&&!side.vitality?0:side.commandAttack??(hero?.physical??0)*cfg.heroCommandScale,1);
-  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+commandRatio(cfg.nativeHp&&!other.vitality?0:other.commandDefense??0,.3)+clamp(other.armyDefense??0,0,1)+profession(other,'armyDefense'))*TACTICAL_STANCES[stances[1]].defense*(1+setRatio(other,'armyDefense'))),attack=own.reduce((n,t)=>n+baseStat(t,'attack')*multiplier(side,t)*t.count*(1+(opening&&d08Troop(troops[t.id]?.mobileSourceId)?.family==='Cung tiễn'?setRatio(side,'archerOpening'):0)),0)*(1+setRatio(side,'armyAttack'))*Math.max(.05,1+mods[0].attack+passive.attack)*command*(1+profession(side,'armyAttack'))*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+(cfg.nativeHp?0:clamp(side.armyMorale??0,0,.2)))*(cfg.nativeHp?(Number(side.morale??80)<=80?.5+.5*clamp(side.morale??80,0,100)/80:1+.2*(clamp(side.morale??80,0,100)-80)/20):1)*(cfg.exactD02?Math.max(0,1+tactical.counter):Math.max(.05,1+tactical.counter+tactical.formation))*TACTICAL_STANCES[stances[0]].attack;
+  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+commandRatio(cfg.nativeHp&&!other.vitality?0:other.commandDefense??0,.3)+((p02&&other===army[0])?p02Defense(other.armyDefense,cfg.p02ShortageLoss):clamp(other.armyDefense??0,0,1))+profession(other,'armyDefense'))*TACTICAL_STANCES[stances[1]].defense*(1+setRatio(other,'armyDefense'))),attack=own.reduce((n,t)=>n+baseStat(t,'attack')*multiplier(side,t)*t.count*(1+(opening&&d08Troop(troops[t.id]?.mobileSourceId)?.family==='Cung tiễn'?setRatio(side,'archerOpening'):0)),0)*(1+setRatio(side,'armyAttack'))*Math.max(.05,1+mods[0].attack+passive.attack)*command*(1+profession(side,'armyAttack'))*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+(cfg.nativeHp?0:clamp(side.armyMorale??0,0,.2)))*(cfg.nativeHp?(Number(side.morale??80)<=80?.5+.5*clamp(side.morale??80,0,100)/80:1+.2*(clamp(side.morale??80,0,100)-80)/20):1)*(cfg.exactD02?Math.max(0,1+tactical.counter):Math.max(.05,1+tactical.counter+tactical.formation))*TACTICAL_STANCES[stances[0]].attack;
   if(nativeRound())return total&&enemyTotal&&attack>0?Math.max(1,attack*100/(100+defense)*cfg.damageScale*(.9+random()*.2)):0;
   return total&&enemyTotal?Math.min(enemyTotal,Math.max(cfg.enableBalanceV12&&attack>0?1:0,Math.floor(attack/(Math.max(1,avgLife*(1+clamp(other.armyLife??0,0,1)))+defense)*cfg.damageScale*(.9+random()*.2)))):0;
  };
@@ -126,7 +130,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     prep={...next,sides:combined,events:[...prep.events.map(e=>({...e,castSlot:1})),...next.events.map(e=>({...e,castSlot:2}))].map((e,j)=>({...e,seq:j+1}))};
    }
   }
-  army=army.map((s,i)=>({...s,...prep.sides[i],stacks:allocateTroopDelta(s.stacks,prep.sides[i].troops-sum(s.stacks))}));
+  army=army.map((s,i)=>({...s,...prep.sides[i],stacks:allocateFor(i,s.stacks,prep.sides[i].troops-sum(s.stacks))}));
   if(!nativeRound()&&cfg.enableTacticsV10){
    const challenger=commands.findIndex((c,i)=>c.challenge&&!challengeUsed[i]);
    if(challenger>=0){
@@ -169,7 +173,11 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
   let settled;
   if(nativeRound()){
    const speeds=army.map(speed),order=speeds[0]===speeds[1]?(random()<.5?[0,1]:[1,0]):speeds[0]>speeds[1]?[0,1]:[1,0];
-   let phase=prep;const evolutionGuard=[0,0],modifierGroups=[{attack:[0,0],defense:[0,0]},{attack:[0,0],defense:[0,0]}];
+   let phase=prep;const evolutionGuard=[0,0],p02Guard=[0,0],pendingGuard=[null,null];
+   if(p02){for(const [key,v] of nextGuard)if(v.round<round)nextGuard.delete(key);const v=nextGuard.get(stateKey(0));if(v?.round===round&&sum(army[0].stacks)&&army[0].vitality){p02Guard[0]=v.ratio;log('artifactEvolutionGuard',0,{artifactId:v.id,ratio:v.ratio,scope:'NEXT_ROUND',instanceId:army[0].instanceId});nextGuard.delete(stateKey(0));}}
+   const clearGuard=i=>{p02Guard[i]=0;pendingGuard[i]=null;nextGuard.delete(stateKey(i));};
+   const scheduleGuard=(i,mode)=>{const v=pendingGuard[i];if(!p02||!v||v.mode!==mode||v.key!==stateKey(i)||!sum(army[i].stacks)||!army[i].vitality)return;pendingGuard[i]=null;const old=nextGuard.get(v.key);if(!old||old.round!==round+1||old.ratio<v.ratio)nextGuard.set(v.key,{round:round+1,ratio:v.ratio,id:v.id});log('artifactEvolutionGuardScheduled',i,{artifactId:v.id,ratio:v.ratio,roundActive:round+1,instanceId:army[i].instanceId});};
+   const modifierGroups=[{attack:[0,0],defense:[0,0]},{attack:[0,0],defense:[0,0]}];
    const mergeCast=(next)=>{
     const combined=next.sides.map((u,i)=>{
      const p=phase.sides[i],flags={...p.flags,...u.flags};
@@ -185,12 +193,13 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      for(const k of ['attack','defense']){modifierGroups[i][k][1]=0;modifierGroups[j][k][0]=0;combined[i].modifiers[k]=modifierGroups[i][k][0];combined[j].modifiers[k]=modifierGroups[j][k][1];}
      Object.assign(combined[i].flags,{spellSuppressed:false,spellAbsorbed:false,artifactAbsorb:false,artifactSuppressed:false,dispelSpells:false,sealedPassives:[]});
      Object.assign(combined[j].flags,{blockAttack:false,reflectLethal:false,floorOne:false,dispelSpells:false});
-     evolutionGuard[j]=0;
+     evolutionGuard[j]=0;if(p02)clearGuard(j);
     }
     // A sequential cancel prevents the next eligible enemy cast, never rewrites a completed one.
     for(const ev of next.events){if(ev.type==='cancelArtifactIntent')combined[ev.targetSide].flags.artifactSuppressed=true;if(ev.type==='artifactAbsorbIntent')combined[ev.targetSide].flags.artifactAbsorb=true;}
-    army=army.map((u,i)=>({...u,...combined[i],stacks:allocateTroopDelta(u.stacks,combined[i].troops-sum(u.stacks)).map(t=>t.count? t:{...t,partialDamage:0})}));
+    army=army.map((u,i)=>({...u,...combined[i],stacks:allocateFor(i,u.stacks,combined[i].troops-sum(u.stacks)).map(t=>t.count? t:{...t,partialDamage:0})}));
     phase={...next,sides:combined,events:[]};
+    if(p02)for(let i=0;i<2;i++)if(!sum(army[i].stacks)||!army[i].vitality)clearGuard(i);
    };
    const cast=(i,id,slot)=>{
     const j=1-i;if(!id||!sum(army[i].stacks)||!sum(army[j].stacks)||!army[i].vitality)return false;
@@ -210,6 +219,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
       flags.artifactAbsorb=false;mergeCast(paid);return false;
      }
     }
+    const prior=phase.sides.map(u=>({...u.flags}));
+    const newMode=p02&&i===0&&effect?.p02Guard===p02GuardMode(evolved,effect)?effect.p02Guard:null;
+    const dispelBefore=newMode==='dispelSpells'&&(status(i).seal||status(j).attack>0||status(j).guard>0||evolutionGuard[j]>0||p02Guard[j]>0||['attack','defense'].some(k=>modifierGroups[i][k][1]<0||modifierGroups[j][k][0]>0)||['spellSuppressed','spellAbsorbed','artifactAbsorb','artifactSuppressed'].some(k=>prior[i][k])||prior[i].sealedPassives?.length>0||['blockAttack','reflectLethal','floorOne'].some(k=>prior[j][k]));
     const next=resolveArtifactRound({index:localIndex,sides:castInputs,round,policy:cfg});
     const actual=next.events.some(e=>e.type==='artifactCast'&&e.side===i);
     for(const ev of next.events)roundEvents.push({...ev,castSlot:slot,...(ev.type==='artifactCast'?{artifactCopyId:army[i].artifactCopyIds?.[String(id)]??null}:{}),...(ev.type==='artifactCast'&&actual&&effect&&evolved!==artifact?{evolution:effect.kind,...(effect.kind==='first_cast_mana_discount'?{manaEvidence:'D04_EVOLUTION'}:{})}:{}),...(ev.type==='artifactCast'&&evolved?.exclusiveEvidence?{exclusiveEvidence:evolved.exclusiveEvidence}:{}),...(ev.type==='artifactCast'&&evolved?.expandedEvidence?{variant:'EXPANDED',expandedEvidence:evolved.expandedEvidence}:{})});
@@ -217,14 +229,20 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     if(actual&&evolved?.expandedEvidence)expandedUsed.add(key);
     for(const ev of next.events){if(ev.type==='battleAttack')status(ev.side).attack=Math.max(status(ev.side).attack,ev.ratio);if(ev.type==='battleGuard')status(ev.side).guard=Math.max(status(ev.side).guard,ev.ratio);if(ev.type==='battleSeal')status(ev.targetSide).seal=true;}
     mergeCast(next);
+    if(newMode&&actual&&!evolved?.expandedEvidence&&p02GuardSuccess(newMode,next.events,i,castInputs,phase.sides,prior,!!dispelBefore)){
+     const ratio=effect.guardPct/100;
+     if(['reflectLethal','blockAttack'].includes(newMode))pendingGuard[i]={key:stateKey(i),mode:newMode,ratio,id:String(id)};
+     else{p02Guard[i]=Math.max(p02Guard[i],ratio);log('artifactEvolutionGuard',i,{artifactId:String(id),ratio,scope:'SAME_ROUND',instanceId:army[i].instanceId});}
+    }
     return actual;
    };
    const hit=(i,scale=1,kind='hpDamage')=>{
     const j=1-i,a=army[i],b=army[j];
-    if(!sum(a.stacks)||!sum(b.stacks)||phase.sides[i].flags.skipAttack||phase.sides[j].flags.blockAttack)return;
+    if(!sum(a.stacks)||!sum(b.stacks)||phase.sides[i].flags.skipAttack)return;
+    if(phase.sides[j].flags.blockAttack){if(p02&&kind==='hpDamage'&&scale>0&&a.stacks.some(t=>t.count>0&&baseStat(t,'attack')>0)&&pendingGuard[j]?.mode==='blockAttack'){log('p02NormalHitBlocked',j,{attackerSide:i,artifactId:pendingGuard[j].id});scheduleGuard(j,'blockAttack');}return;}
     const tt=tacticalProfile(a.stacks,b.stacks,troops,{exactD02:cfg.exactD02});
     const mods=(k)=>({...phase.sides[k].modifiers,attack:Math.max(modifierGroups[k].attack[0],status(k).attack)+modifierGroups[k].attack[1]});
-    let requested=power(a,b,[mods(i),mods(j)],tt,passives[i],passives[j],[stances[i],stances[j]],opening[i])*skillAttack[i]*skillDefense[j]*(1-Math.max(evolutionGuard[j],status(j).guard))*scale;
+    let requested=power(a,b,[mods(i),mods(j)],tt,passives[i],passives[j],[stances[i],stances[j]],opening[i])*skillAttack[i]*skillDefense[j]*(1-(p02&&kind==='hpDamage'?Math.max(evolutionGuard[j],status(j).guard,p02Guard[j]):Math.max(evolutionGuard[j],status(j).guard)))*scale;
     if(requested<=0)return;
     const family=d08Troop(troops[a.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
     const targetFamily=d08Troop(troops[b.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
@@ -235,7 +253,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     if(useSets){
      const weights=new Map();
      for(const t of a.stacks){const f=d08Troop(troops[t.id]?.mobileSourceId)?.family;const w=baseStat(t,'attack')*multiplier(a,t)*t.count*(1+(opening[i]&&f==='Cung tiễn'?setRatio(a,'archerOpening'):0));weights.set(f,(weights.get(f)||0)+w);}
-     gemAgainst=gemMixedHitProfile(a.gemEffects||[],[...weights].map(([family,weight])=>({family,weight})),round,random,emitGem);
+     const mixed=p02&&i===0&&a.stacks.length>1;
+     const parts=[...weights].map(([family,weight])=>({family,weight}));if(mixed)parts.sort((x,y)=>familyRank(x.family)-familyRank(y.family));
+     gemAgainst=gemMixedHitProfile(a.gemEffects||[],parts,round,random,emitGem,mixed?pairTrait:null);
     }else requested*=gemArmyMultiplier(a.gemEffects||[],b.gemEffects||[],family,targetFamily,round,random,emitGem);
     let remaining=requested,damage=0,casualties=0,lastTrait=0;const applied=[];
     // Legacy mixed squads preserve every troop ID. Resolve damage in saved stack
@@ -245,7 +265,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      if(!t.count||remaining<=0){applied.push(t);continue;}
      const targetFamily=d08Troop(troops[t.id]?.mobileSourceId)?.family;
      const blockChance=shieldGemChance(b.gemEffects||[],targetFamily,round),blocked=blockChance>0&&random()<blockChance;if(blocked)log('gemBlock',j,{troopId:t.id,chance:blockChance,mitigation:.10,evidence:'LOCAL_EXISTING_SHIELD_MITIGATION'});
-     const trait=gemAgainst(targetFamily)*(blocked?.9:1)*(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1);
+     const trait=p02&&i===0&&a.stacks.length>1?gemAgainst(targetFamily)*(blocked?.9:1):gemAgainst(targetFamily)*(blocked?.9:1)*(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1);
      lastTrait=trait;
      const life=Math.max(1,baseStat(t,'life')*multiplier(b,t)*(1+clamp(b.armyLife??0,0,1)+profession(b,'armyLife')));
      const prior=clamp(Number(t.partialDamage)||0,0,1-1e-9)*life;
@@ -263,8 +283,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      if(loss>0){next.sides[i].troops-=loss;if(!next.sides[i].troops)next.sides[i].switchLocked=false;log('equipmentReflect',j,{targetSide:i,amount:loss,shieldLost,evidence:'D04_R3_ACTUAL_LOSS_NONRECURSIVE'});}
     }
     const reflectedLoss=Math.max(0,sum(a.stacks)-next.sides[i].troops);
-    army=army.map((u,k)=>({...u,...next.sides[k],stacks:k===j&&actual===casualties?applied:allocateTroopDelta(u.stacks,next.sides[k].troops-sum(u.stacks)).map(t=>t.count?t:{...t,partialDamage:0})}));
+    army=army.map((u,k)=>({...u,...next.sides[k],stacks:k===j&&actual===casualties?applied:allocateFor(k,u.stacks,next.sides[k].troops-sum(u.stacks)).map(t=>t.count?t:{...t,partialDamage:0})}));
     incoming[j]+=actual;incoming[i]+=reflectedLoss;hpIncoming[j]+=damage;
+    if(p02){for(let k=0;k<2;k++)if(!sum(army[k].stacks)||!army[k].vitality)clearGuard(k);if(kind==='hpDamage'&&damage>0)scheduleGuard(j,'reflectLethal');}
     // Preserve unused damage budget at the final actually evaluated target's mitigation; no extra target, RNG or casualty.
     const rawDamage=damage+(Number.isFinite(remaining)&&Number.isFinite(lastTrait)?Math.max(0,remaining)*Math.max(0,lastTrait):0);
     log(kind,i,{targetSide:j,amount:damage,...(rawDamage>damage+1e-7?{rawDamage}:{}),casualties:actual,stackDamage:applied.map(t=>({id:t.id,count:t.count,partialDamage:t.partialDamage??0}))});
@@ -307,7 +328,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    settled={...phase,events:[]};
   }else{
    settled=resolveArtifactStrikes(prep,incoming);
-   army=army.map((s,i)=>({...s,...settled.sides[i],stacks:allocateTroopDelta(s.stacks,settled.sides[i].troops-sum(s.stacks))}));
+   army=army.map((s,i)=>({...s,...settled.sides[i],stacks:allocateFor(i,s.stacks,settled.sides[i].troops-sum(s.stacks))}));
   }
   const lossBeforeRecovery=army.map((a,i)=>Math.max(0,before[i]-sum(a.stacks)));
   for(let i=0;i<2;i++){const a=army[i],base=a.stacks.reduce((n,t)=>n+t.initialCount,0),n=sum(a.stacks),key=a.instanceId??i;if(!a.vitality||retreated!==null)continue;
@@ -315,7 +336,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    let recovery=0;if(n>0)recovery=Math.floor(base*Math.min(.035,.005+lv*.0006));
    else if(!revived.has(key)){revived.add(key);recovery=Math.floor(base*Math.min(.18,.04+lv*.003));}
    recovery=Math.min(base-n,Math.floor(recovery*(1-(army[1-i].troopRecoverySuppression||0))));
-   if(recovery>0){a.stacks=allocateTroopDelta(a.stacks,recovery);log('combatSkill',i,{name,level:lv,recovery,evidence:'SIMULATED_LOCAL_POLICY'});}
+   if(recovery>0){a.stacks=allocateFor(i,a.stacks,recovery);log('combatSkill',i,{name,level:lv,recovery,evidence:'SIMULATED_LOCAL_POLICY'});}
   }
   if(advanced)for(let i=0;i<2;i++){
    const c={...rosters[i][active[i]],...commanderSnapshot(army[i]),switchLocked:!!army[i].switchLocked&&sum(army[i].stacks)>0},f=applyCommanderFatigue(c,lossBeforeRecovery[i],(squadMode?army[i].stacks.reduce((n,t)=>n+t.initialCount,0):initial[i]));

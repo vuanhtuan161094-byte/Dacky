@@ -53,7 +53,7 @@ export function shieldGemChance(effects,family,round){return family==='Äao thuá
 // E03: use actual attack contributions of each family instead of letting
 // the first living stack's counter gem multiply every mixed attacker.
 // One global proc per hit, one counter-critical roll per eligible family pair.
-export function gemMixedHitProfile(effects,attackParts,round,random,emit=()=>{}){
+export function gemMixedHitProfile(effects,attackParts,round,random,emit=()=>{},pairTrait=null){
  let proc=0;
  for(const e of effects)if(e.target==='army_damage_proc'&&random()<e.chance/100){proc+=e.bonusPct/100;emit(e.id,'damageProc');}
  const total=attackParts.reduce((n,p)=>n+Math.max(0,p.weight||0),0),cache=new Map();
@@ -73,7 +73,7 @@ export function gemMixedHitProfile(effects,attackParts,round,random,emit=()=>{})
    }
    const critical=crit>0&&random()<Math.min(1,crit);
    if(critical)emit(null,'counterCrit');
-   weighted+=p.weight*(1+ratio)*(critical?1.5:1);
+   weighted+=p.weight*(1+ratio)*(critical?1.5:1)*(pairTrait?pairTrait(p.family,defender,round):1);
   }
   const result=(1+Math.min(1,proc))*(total>0?weighted/total:1);cache.set(defender,result);return result;
  };
