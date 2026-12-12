@@ -9,6 +9,8 @@ result={'head':os.environ.get('GITHUB_SHA'),'status':'INCOMPLETE','mode':'offlin
 def context(browser,save):
  c=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
  p=c.new_page();p.on('pageerror',lambda e:result['errors'].append(str(e)))
+ # Install before navigation so native requestAnimationFrame and performance.now share one clock.
+ p.clock.install()
  p.add_init_script("(()=>{if(localStorage.getItem('dacky-mobile-save-v1'))return;const s="+json.dumps(save,ensure_ascii=False)+",delta=Date.now()-s.lastTickAt;function shift(v){if(Array.isArray(v))return v.map(shift);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=shift(v[k]);return v;}return typeof v==='number'&&v>1e12&&v<3e12?v+delta:v;}shift(s);localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s));})()")
  p.goto(URL,wait_until='domcontentloaded',timeout=90000)
  p.locator('#primary-nav [data-view="reports"]').wait_for(state='attached',timeout=60000)
@@ -16,6 +18,8 @@ def context(browser,save):
  p.locator('[data-action="battleReplay"]:visible').first.click(timeout=10000)
  p.locator('.replay-theater').wait_for(timeout=10000)
  slow_capture(p)
+ # Stop wall-clock progress while expensive screenshots are encoded.
+ p.clock.pause_at(p.evaluate('Date.now()')+100)
  return c,p
 def slow_capture(p):
  # QA-only half speed: same native renderer and receipts; no game setting or Save change.
@@ -23,17 +27,20 @@ def slow_capture(p):
 def capture(p,name,output=None):
  output=output or name
  slow_capture(p)
- p.wait_for_function("n=>document.querySelector('.r10-battle-canvas')?.dataset.premiumFx===n",arg=name,timeout=12000)
- if name.startswith(('energy-','artifact-')):
-  p.wait_for_function("n=>document.querySelector('.r10-battle-canvas')?.dataset.energyFx===n",arg=name,timeout=5000)
+ # Advance native RAF in bounded 64ms steps until the real effect is painted.
+ for _ in range(240):
+  ready=p.evaluate("n=>{const c=document.querySelector('.r10-battle-canvas');return c?.dataset.premiumFx===n&&(!/^(energy-|artifact-)/.test(n)||c.dataset.energyFx===n)}",name)
+  if ready:break
+  p.clock.run_for(64)
+ else:raise RuntimeError('Native effect not reached: '+name)
  frames=[];times=[];indices=[]
  for _ in range(24):
   state=p.evaluate("()=>{const c=document.querySelector('.r10-battle-canvas');return [c?.dataset.premiumFx,Number(c?.dataset.premiumFrame)]}")
   if state[0]!=name:break
-  start=time.perf_counter()
+  start=p.evaluate('performance.now()')/1000
   im=Image.open(io.BytesIO(p.screenshot(timeout=20000,animations='allow'))).convert('RGB')
   frames.append(im);times.append(start);indices.append(state[1])
-  p.wait_for_timeout(25)
+  p.clock.run_for(128)
  if len(frames)<3 or len(set(indices))<3:raise RuntimeError('Too few distinct native timeline frames '+name+str(indices))
  peak=min(range(len(indices)),key=lambda i:abs(indices[i]-(13 if name.startswith(('energy-','artifact-')) else 12)));frames[peak].save(OUT/(output+'.png'))
  durations=[max(30,min(500,round((b-a)*1000))) for a,b in zip(times,times[1:])]
