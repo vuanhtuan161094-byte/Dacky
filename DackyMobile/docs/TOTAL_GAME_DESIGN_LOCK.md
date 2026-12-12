@@ -1,3 +1,29 @@
+# D01–D08 — owner LOCK reading index (R10, 2026-12-12)
+
+Read [CURRENT_RELEASE](CURRENT_RELEASE.md) and [DECISIONS](../DECISIONS.md) first. The complete original register is retained verbatim below. Historical proposals, runtime descriptions and pending acceptance statuses are not active tasks. Latest explicit owner approval supersedes only conflicting earlier clauses; actual code establishes behavior, not authorization to change a rule.
+
+| Area | Fixed original line ranges |
+|---|---|
+| D01 hero growth | [L5-L68](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L5-L68) |
+| D02 armies | [L69-L181](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L69-L181) |
+| D03 combat | [L182-L214](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L182-L214) |
+| D04 equipment | [L215-L322](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L215-L322) |
+| D05 city/economy | [L323-L347](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L323-L347), [L356-L359](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L356-L359) |
+| D06 world | [L348-L349](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L348-L349), [L360-L374](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L360-L374) |
+| D07 progression | [L350-L351](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L350-L351), [L375-L377](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L375-L377) |
+| D08 integration | [L378-L388](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L378-L388) |
+
+## Later explicit amendments (non-exhaustive)
+- New native snapshots use strong-v2, not D01 historical hard caps or soft-v1. Preserve old saved snapshot models. D02's separate 300,000 command point cap remains. [L394-L400](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L394-L400).
+- Restore-v1 capacity and profession traits coexist with strong-v2. See [refinement evidence index](PRODUCT_REFINEMENT_MASTER.md) for siege hp-v1 and equipment copy rules.
+- Named hunt/recurrence and acquisition: [L403-L408](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/TOTAL_GAME_DESIGN_LOCK.md#L403-L408), [quest overlay](QUEST_LONG_TERM_PRODUCT_CLOSURE_20261209.md), [acquisition overlay](LONG_TERM_PROGRESSION_C_20261209.md); later [R7 receipt fixes](TOTAL_GAMEPLAY_CLOSURE_R7_20261211.md) and [R10 route](R10_RELEASE_REPOSITORY_CLOSURE.md) govern their narrower scope.
+- [R2 hero growth](HERO_PROGRESSION_IMPLEMENTATION_R2_20261210.md) replaces paid trainHero; [operations](OWNER_OPERATIONS_CENTER_R1_20261210.md) and [governor](GOVERNOR-UX-R1.md) record later consumer changes.
+- Preserve all other unsuperseded LOCKs, data, provenance, assets and Save v4. No new design decision is made here.
+
+---
+
+## Verbatim original register — historical chronology
+
 # D — TOTAL GAME DESIGN LOCK (decision register)
 Date: 2026-12-02. Status: DESIGN REVIEW / owner decisions pending; not a release or new save version.
 Preserve ONE GAME, Web only, Save v4, existing economy and Combat Engine until an explicit rule change is approved. Do not merge main or use Codex Cloud. Existing runtime rules are not evidence of original Mobile formula parity.

@@ -1,2 +1,6 @@
-# One prompt
-Tiếp tục dự án Đắc Kỷ tại vuanhtuan161094-byte/Dacky, nhánh integration/dacky-total-finalization. Đồng bộ HEAD an toàn, giữ công việc chưa commit, dùng .agents/skills/dacky-luna-final/SKILL.md và DackyMobile/docs/luna-final/START.md. Chỉ đọc source/API/ID và evidence cần thiết; sử dụng tools/luna/final. Hoàn thiện gameplay và UI/UX thực tế theo phạm vi đã giao: thành nội/ngoại, thần tiên, quân và phối binh, pháp bảo, chiến đấu tiểu đội, đấu pháp, nhiệm vụ, kinh tế, sự kiện, Tiên Sơn/Bất Chu, save và progression. Tận dụng dữ liệu và asset có sẵn, không bịa source parity, không tạo engine/game thứ hai. Mỗi màn riêng, có mỹ thuật, live combat/replay đúng state. Thiếu asset hoặc source thì ghi thiếu hụt và làm tiếp phần độc lập. QA vừa đủ, không bỏ test, dùng actual browser/offline journey và exact SHA. Bảo toàn dữ liệu người chơi, không merge main, không đưa internal V3/raw research vào bản public, không tự mua credits hoặc launch Cloud. Bàn giao Web canonical, offline một file, APK/AAB nếu phạm vi cho phép, ảnh/video runtime và blocker thật. Không chỉ báo cáo kế hoạch.
+# Retired HANDOFF — historical evidence only
+
+The previous integration branch/Codex/Android execution prompt is not active. Read [release](../CURRENT_RELEASE.md), [decisions](../../DECISIONS.md), [AGENTS](../../../AGENTS.md). Execute only a new explicit owner task on the current review branch. No automatic product closure, broad QA, merge, new game, Codex Cloud, Android rollout or rendering. [Optional tooling reference](START.md).
+
+
+Full original historical evidence: [86fbeeb5](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/luna-final/HANDOFF.md).

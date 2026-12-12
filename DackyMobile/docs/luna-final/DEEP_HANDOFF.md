@@ -1,2 +1,6 @@
-# Single handoff (supersedes earlier prompt wording, not owner locks)
-Continue Dacky integration/dacky-total-finalization with dacky-luna-final. Read START and DEEP_AUDIT first; use SCREEN_CONTRACTS for UI, SOURCE_COMBAT for combat/data and REFERENCE_RESEARCH only as needed. Reconcile stale gaps with actual code before changes. Use dacky_audit action trace to find real callbacks and existing tests. Work in one large authorized product batch; prioritize playable experience, fidelity corrections and Buzhou legal progression, preserve canonical engine and save. Actual UI/UX, city art, troop combat and replay, not more dashboards or reports. Use existing approved assets and source facts, preserve public/internal boundary and explicit unknowns. Missing assets/source are localized, continue independent work. No merge, no duplicate game, no spend/Cloud auto-launch. Focused tests during iteration, affected closure and real browser/offline evidence; Android build not device pass. Deliver exact SHA, verified Web/offline/APK if in scope, runtime screenshot/clip and concise real blockers. No fake parity, no QA inflation.
+# Retired DEEP_HANDOFF — historical evidence only
+
+The previous integration branch/Codex/Android execution prompt is not active. Read [release](../CURRENT_RELEASE.md), [decisions](../../DECISIONS.md), [AGENTS](../../../AGENTS.md). Execute only a new explicit owner task on the current review branch. No automatic product closure, broad QA, merge, new game, Codex Cloud, Android rollout or rendering. [Optional tooling reference](START.md).
+
+
+Full original historical evidence: [86fbeeb5](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/luna-final/DEEP_HANDOFF.md).

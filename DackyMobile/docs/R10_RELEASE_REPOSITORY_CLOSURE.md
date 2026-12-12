@@ -1,4 +1,6 @@
-# R10 — final release candidate and repository closure (2026-12-12)
+# R10 — accepted release and repository closure (2026-12-12)
+
+**Final status:** bdd72935 / CI146 PASS. Standalone acceptance and checksum: [CURRENT_RELEASE](CURRENT_RELEASE.md). Diagnosis below is historical pre-acceptance evidence, not pending work.
 Owner selected C. Base R9 f6cc5a87336cccf1bdce57bcdd8fc0b6d4fd00aa, CI145 48914306716. ONE GAME, Save v4, production x5, training x10, march x20, strong-v2/restore-v1; no render, no merge, no history rewrite.
 
 ## Confirmed evidence and scoped fixes
@@ -8,5 +10,7 @@ Owner selected C. Base R9 f6cc5a87336cccf1bdce57bcdd8fc0b6d4fd00aa, CI145 489143
 - Tiên Sơn first-floor source band commander Lv20-25, reference capacity 3000; actual local formation elfland:6:1 has 1662 troops and catalog power 30972. Same eligible chapter and floor elfland:8:1 has 1398 troops and catalog power 29544. Old quest navigation stops at the first eligible source location. Select lowest formation power among the first eligible floor of each location instead, retaining every chapter/floor/cooldown gate and the existing fallback. Power is a routing heuristic, not a promised victory. No NPC count, drop, XP, recruit price, economy or combat coefficient change. The previously observed 365-day account stall is not proven eliminated; no claim of full earned endgame.
 - Remove only scripts/original-city-art-r5.py (32,091 bytes): active package build invokes install-city-ai-r6.py; R5 generator is superseded. Restore from f6cc5a87336cccf1bdce57bcdd8fc0b6d4fd00aa:DackyMobile/scripts/original-city-art-r5.py (blob 4aa98e40cf3ff998bf2080d26172446cdbbff8b5). Retain old P7 source manifest and checked original assets, all R6 masters, all 151 profiles, all save migrations and historical design evidence. No destructive asset deduplication.
 
-## Handoff
-CI145 artifact 16589873473 contains the last built playable HTML (70,102,512 bytes, SHA256 e88c17751daca4282064a6fa5d76a3b7eb9173a91200b50bfd9c501b717bf4a7). It predates R10 runtime corrections. R10 is a candidate until its own workflow and actual contact captures are accepted; do not overwrite the official release pointer or reset any save.
+## Final handoff
+CI146 is current. [CURRENT_RELEASE](CURRENT_RELEASE.md) records standalone HTML and evidence. CI145 is historical failed VFX gate. Full earned 365-day progression remains unproven. No new runtime work requested.
+
+Full original historical evidence: [86fbeeb5](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/R10_RELEASE_REPOSITORY_CLOSURE.md).

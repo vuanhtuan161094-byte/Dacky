@@ -1,12 +1,6 @@
-# Exact-head product acceptance
-Baseline e4d0cedf: 6/7 CI green, 316/316 unit tests; native #7 did not reach CDP; the latest native evidence (40799241, #6) covered 54/80 candidate IDs. Review of e4d0cedf hero/public runtime images exposed cropped combat commander portraits, merged note labels and low contrast in the native trade panel. Correct only presentation, exact native controls and evidence capture.
-- Preserve Classic as default; Premium shares canonical Save v4. Disposable advanced fixture uses one real equipped artifact, not duplicate copies. Verify a real rename across Classic/Premium.
-- E09 reads exact D08 rare requirements, F05/G05 group existing strongpoint/advanced encounters by canonical ID. No new rewards or engine rules.
-- Improve Chromium startup diagnostics and exact element selectors. Capture actual occupation and battle/replay states only from recorded engine actions. Missing IDs explicitly fail the native gate, with matrix and diagnostics uploaded even on failure.
-- No final acceptance until exact-HEAD CI, 80 actual runtime candidate IDs and visual review; no render, gameplay change, Save migration, main merge or Codex Cloud.
+# Historical native acceptance record
 
-## Release gate R2
-Exact HEAD 41728ec4, Native #8: 76/80 IDs captured, 0 runtime console/network errors, no external requests. Real combat screenshot verifies the portrait crop fix. Remaining D07 was the artifact-first forge pagination (actual screenshot); G09/G10/F09 were blocked by an immediately repeated asynchronous combat action before the first write completed. Correct only native forge ordering, persisted action sequencing, occupation capture, and independent canonical IndexedDB rename/reload gate. Preserve all existing forge targets and engine rules. No PASS inferred from screenshots alone; require next exact-head results.
+The earlier 80-candidate native/Premium/Classic and R2/R3 QA notes are historical, not pending release gates. R10 / CI146 is current; see [release](CURRENT_RELEASE.md) and [limitations](../BLOCKERS.md). No old QA or branch launch by default.
 
-## Release gate R3
-868e515e Native #9: 79/80 runtime candidate IDs, zero errors, no external requests. D07, G09 and G10 captured. Shared canonical IndexedDB Save Premium → Classic → Premium verified. F09 reached real SELECT_GARRISON at node-001 with surviving troops; QA erroneously waited for a scout action that is intentionally unavailable in occupation. Fix selector only. Actual battle-event-vfx.png also showed the ribbon overflowing into its narrow indicator grid column and rectangular streaks. Inspection of the hash-verified standalone HTML assets using Pillow confirmed bang235 362x432/21 frames, fire225 154x130/8, fire272 78x70/6, bang717r 510x512/24, all animated WebP, not horizontal sheets. Preserve their native animation, remove horizontal offsets, bound ribbon to a single row and keep cast and wall labels readable. Do not modify gameplay, rewards, Save or assets. Await exact-head evidence before marking visual gate passed.
+
+Full original historical evidence: [86fbeeb5](https://github.com/vuanhtuan161094-byte/Dacky/blob/86fbeeb513efbf950de2e12b0d1de086acdcd9ec/DackyMobile/docs/FINAL_EXACT_HEAD_ACCEPTANCE.md).
