@@ -1,0 +1,11 @@
+# CITY01 FINAL LOCK — owner approved
+Status: CLOSED / LOCKED (owner A, then C Next Screen Design Reset, 2026-12-13). Exact accepted playable baseline ad7b2aea757314e57b2c689f77fb63d872fa5ba7; branch review/dacky-premium-visual-rebuild; CI179 run 49144007453 SUCCESS. No merge or release.
+ 
+## Evidence
+- Official full artifact 16688774442 SHA256 82cccaae8e377d75da166bd7cb9c64e88fc6ebe62d78c348084a9db67e48100e, independently verified from downloaded ZIP. Compact city artifact 16688909711 SHA256 41d50087cd0ffb7c59fe2f05c0347c59f0ebeaf88d844f93bc4f4d277e29b0a6.
+- 1280x720 real Chromium: 1017.40625px world width, 549.609375px camera height, 546299px2 sharp area, 93/93 actual plot center hits and 27/27 catalogue/building functions; 27/27 image decodes. 59.2 FPS, p95 16.8ms, DOM 421, heap 347.1 MB; no findings/errors. Build button contrast, 36x36 inspector close center hit, no toast overlap, opaque governor drawer, 144x176 portrait; actual appointment/dismiss and i10 level 2 completion. GVS01 unchanged PASS.
+- G00 earned fresh account reaches chapter II, 231.59375px guide, first battle and two actual casts, Save v4. All CI179 workflow gates passed.
+- Known evidence limitation: cityDrag receipt before [0,0], after [0,0]. Actual successful camera displacement not established by that sample; do not label drag accepted by this evidence. Preserve behavior; reopen only if a real blocker is found and authorized. Full-options screenshots use prepared disposable fixtures, not earned progression.
+
+## Lock scope
+Preserve cityScreen/refreshCityCommands, city-components.js, organizeNativeCity and city-only CSS/action contracts, R6 art, three districts (28+28+37 plots), 27 building types, governor/queue/quest/inspector/catalogue paths, GVS01 and all existing CI gates. Shared-shell or HERO01 work must not regress these. No new city design without explicit owner reopen. Preserve ONE GAME single offline desktop HTML, Save v4, x5 production / x10 troop training / x20 marching, strong-v2/restore-v1, 151 VFX, all effective owner LOCKs/HOLDs, source and gameplay policies; no merge main, Codex Cloud, new asset generation or needless QA. Lock receipt is docs only; runtime baseline remains exact CI179.
