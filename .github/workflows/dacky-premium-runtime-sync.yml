@@ -190,3 +190,21 @@ jobs:
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn
+
+      - name: Preserve compact CITY-01 review (real runtime only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-city-review-${{ github.sha }}
+          path: |
+            DackyMobile/qa/g00-evidence/00-fresh.png
+            DackyMobile/qa/g00-evidence/02-chapter-two.png
+            DackyMobile/qa/perf-evidence/ux172-review-city.png
+            DackyMobile/qa/perf-evidence/p01-inner.png
+            DackyMobile/qa/perf-evidence/p01-inner2.png
+            DackyMobile/qa/perf-evidence/p01-outer.png
+            DackyMobile/qa/perf-evidence/p01-inner2-inspector.png
+            DackyMobile/qa/perf-evidence/p01-inner2-populated.png
+            DackyMobile/qa/perf-evidence/full-options-city*.png
+            DackyMobile/qa/perf-evidence/audit.json
+          if-no-files-found: warn

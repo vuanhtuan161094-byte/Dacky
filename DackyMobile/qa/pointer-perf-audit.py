@@ -128,6 +128,11 @@ def fixture_context(browser,raw=None):
  result.setdefault('startup',[]).append({'fixture':'late-game' if raw else 'fresh','seconds':round(time.perf_counter()-start,2),'marks':page.evaluate("()=>Object.fromEntries(performance.getEntriesByType('mark').filter(e=>e.name.startsWith('dacky:')).map(e=>[e.name,Math.round(e.startTime)]))")})
  return ctx,page
 def city(page):
+ # Existing real city interaction route: map must not move when selection opens.
+ def city_geometry():
+  return page.evaluate("""()=>{const map=document.querySelector('.art07-map').getBoundingClientRect(),rail=document.querySelector('.ux173-city-workbench').getBoundingClientRect(),camera=document.querySelector('.art01-camera').getBoundingClientRect();return {mapX:map.x,mapWidth:map.width,railWidth:rail.width,cameraHeight:camera.height,separate:rail.right<=map.left+1};}""")
+ result['city173Idle']=city_geometry()
+ if not result['city173Idle']['separate'] or result['city173Idle']['cameraHeight']<=200:issue('CITY-01/layout','Independent workbench/map rectangles required: '+str(result['city173Idle']))
  tabset(page,'data-zone','city/zone')
  # Capture both actual city zones and ensure all canonical plot IDs survive the new presentation anchors.
  inner_ids=set()
@@ -154,6 +159,8 @@ def city(page):
   if click(page,visible(page,'.city-extra-plot[data-plot="i10"]'),'city/second-plot'):
    panel=page.locator('.art10-plot-inspector')
    if not panel.count() or not panel.locator('[data-action="upgradePlot"][data-plot="i10"]').count():issue('city/p01/i10','New district plot has no actual build controls')
+   result['city173Selected']=city_geometry()
+   if not result['city173Selected']['separate'] or abs(result['city173Selected']['mapWidth']-result['city173Idle']['mapWidth'])>1:issue('CITY-01/layout','Selecting a plot must not resize or cover the map')
    snap(page,'p01-inner2-inspector')
    page.keyboard.press('Escape')
  if click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory'):
