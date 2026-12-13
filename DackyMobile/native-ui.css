@@ -4056,3 +4056,94 @@ body.native-ui .hero01-studio .hero-recruit-grid>.p02-recruit-card>.hero-recruit
  body.native-ui .hero01-studio [data-live-hero-panel="formation"] .v4-troop-art{width:40px;height:40px}
 }
 
+
+
+/* HERO01 R2: actual CI180 first-viewport issues, desktop only; no game logic. */
+body.native-ui.p4-paper-mode .hero01-studio .hero-affinity>small{
+ color:#c2d6cd!important;font-size:11px;line-height:1.25
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="matrix"] .live-stat-row{
+ color:#e9d5a4!important;background:#243d43;border-radius:4px;padding:5px
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="matrix"] .live-stat-row>b{color:#e9d5a4!important}
+body.native-ui.p4-paper-mode .hero01-studio .hero01-nav-links>.live-hero-tab.active[aria-pressed="true"]{
+ background:linear-gradient(#e1c998,#b59a63)!important;color:#17302f!important
+}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.p4-paper-mode .hero01-studio:not(.hero-recruit-view)>.hero-premium-header{
+  min-height:40px!important;padding:3px 9px!important
+ }
+ body.native-ui.p4-paper-mode .hero01-studio:not(.hero-recruit-view)>.hero-premium-header>div>small{display:none}
+ body.native-ui.p4-paper-mode .hero01-studio>.hero01-nav{padding:2px!important;gap:4px!important;min-height:0}
+ body.native-ui.p4-paper-mode .hero01-studio .hero01-nav-group{padding:2px 3px;gap:2px}
+ body.native-ui.p4-paper-mode .hero01-studio .hero01-nav-links>.live-hero-tab{min-height:28px;padding:3px!important}
+ body.native-ui.p4-paper-mode .hero01-studio .native-roster-search{
+  grid-template-columns:minmax(0,1fr) 36px 38px;gap:3px;padding:3px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .native-roster-search>input{
+  grid-column:1/-1!important;grid-row:1!important;min-height:29px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .native-roster-search>select{
+  grid-column:1!important;grid-row:2!important;width:100%;min-width:0;min-height:29px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .native-roster-search>button{
+  grid-row:2!important;grid-column:auto!important;min-width:0;min-height:29px;padding:2px!important
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .hero-roster-list{
+  grid-auto-rows:minmax(41px,auto)!important;gap:3px;padding:3px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .hero-roster-choice{
+  grid-template-columns:36px minmax(0,1fr);min-height:41px;padding:2px!important;gap:5px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .hero-roster-choice img{width:36px;height:36px}
+ body.native-ui.p4-paper-mode .hero01-studio .hero-roster-choice>span:last-child{gap:1px}
+ body.native-ui.p4-paper-mode .hero01-studio .hero-roster-choice b{font-size:12px;line-height:1.15}
+ body.native-ui.p4-paper-mode .hero01-studio .hero-roster-choice small{font-size:10px;line-height:1.2}
+ body.native-ui.p4-paper-mode .hero01-studio .hero-dossier[data-hero01-mode="task"] .hero-title-row{
+  grid-template-columns:44px minmax(120px,1fr) minmax(120px,auto) auto;min-height:50px;padding:2px 5px!important
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .hero01-identity-avatar{width:44px;height:44px;min-width:44px}
+ body.native-ui.p4-paper-mode .hero01-studio .hero01-gear-workspace{grid-template-columns:minmax(0,44%) minmax(0,1fr)}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-gear-summary{padding:6px!important}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-gear-grid{gap:5px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-gear-cell{
+  grid-template-columns:36px minmax(0,1fr)!important;grid-template-rows:minmax(36px,auto) auto;
+  min-height:70px;align-items:center;justify-items:start;align-content:center;
+  padding:5px!important;gap:3px;text-align:left
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .p02-gear-cell>:is(img,.empty-gear-reference){grid-column:1;grid-row:1;width:36px;height:36px;object-fit:contain}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-gear-cell>span:not(.gear-ref-badges){
+  grid-column:2;grid-row:1;width:100%;min-width:0;gap:2px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .p02-gear-cell b{font-size:11px;white-space:normal;overflow-wrap:anywhere;line-height:1.18}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-gear-cell>.gear-ref-badges{
+  grid-column:1/-1;grid-row:2;justify-content:center;min-width:0;width:100%;position:static!important
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .native-forge-item{
+  grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;
+  height:auto!important;max-height:none!important;min-height:0;overflow:visible!important;padding:6px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .native-forge-item>img{width:76px;height:76px;max-height:76px;padding:4px}
+ body.native-ui.p4-paper-mode .hero01-studio .native-forge-item>div{min-width:0;max-height:none!important;overflow:visible!important}
+ body.native-ui.p4-paper-mode .hero01-studio .native-forge-item>div>small{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ body.native-ui.p4-paper-mode .hero01-studio .native-forge-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ body.native-ui.p4-paper-mode .hero01-studio .native-forge-facts .native-fact{padding:3px}
+ body.native-ui.p4-paper-mode .hero01-studio .hero-affinity{padding:5px 7px!important}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-room]>.r2-session-grid>.target-card{padding:7px!important;gap:4px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:6px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>:not(label){grid-column:1/-1;min-width:0}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>label{
+  min-width:0;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:6px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>label>select{
+  width:100%;min-width:0;min-height:32px;padding:3px 6px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .r2-refine-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch
+ }
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .r2-refine-grid>.target-card{padding:7px!important;gap:4px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .r2-refine-grid>.target-card>b{font-size:14px;line-height:1.25}
+}
+

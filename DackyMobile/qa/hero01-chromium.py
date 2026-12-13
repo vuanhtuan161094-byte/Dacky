@@ -14,6 +14,8 @@ def click(p,selector):
  hit=b.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!!h&&(h===el||el.contains(h))&&!el.disabled,w:r.width,h:r.height};}""")
  need(hit['ok'],'Blocked real click '+selector+': '+str(hit));b.click(timeout=10000)
 def snap(p,name):p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
+def first_view(p,selector,clip):
+ return p.evaluate("""({selector,clip})=>{const c=document.querySelector(clip),b=c.getBoundingClientRect(),els=[...c.querySelectorAll(selector)],rows=els.map(el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {inside:r.width>0&&r.height>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1,hit:!!h&&(h===el||el.contains(h)),disabled:!!el.disabled}});return {total:rows.length,visible:rows.filter(v=>v.inside).length,hits:rows.filter(v=>v.inside&&(v.hit||v.disabled)).length,rows};}""",{'selector':selector,'clip':clip})
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -35,13 +37,31 @@ try:
     need(v['active']==1 and v['footerSeparate'] and v['footerHits'] and not v['overflow'],'Hero workspace layout: '+tab+' '+str(v))
     if tab=='stats':need(v['mode']=='overview' and v['portrait'] and v['overviewSlots']==9,'Overview gear/portrait lost')
     else:need(v['mode']=='task' and not v['portrait'] and v['width']>=750 and v['height']>=170,'Task workspace too small: '+tab+' '+str(v))
-    if tab=='gear':need(v['gearSlots']==9 and v['overviewSlots']==0,'Duplicated or missing normal slots')
+    if tab=='stats':
+     r['r2Roster']=first_view(p,'[data-select-hero]','.hero-roster-list')
+     n=r['r2Roster'];need(n['total']==6 and n['visible']==6 and n['hits']==6,'All six roster choices must be visible without scrolling: '+str(n))
+    if tab=='gear':
+     need(v['gearSlots']==9 and v['overviewSlots']==0,'Duplicated or missing normal slots')
+     r['r2Loadout']=first_view(p,'.p02-gear-cell','[data-live-hero-panel="gear"]')
+     n=r['r2Loadout'];need(n['total']==9 and n['visible']==9 and n['hits']==9,'All nine loadout slots must be directly visible: '+str(n))
+    if tab=='matrix':
+     r['r2MatrixColor']=p.locator('[data-live-hero-panel="matrix"] .live-stat-row>b').first.evaluate('el=>getComputedStyle(el).color')
+     need(r['r2MatrixColor']=='rgb(233, 213, 164)','Unreadable matrix totals: '+r['r2MatrixColor'])
     if tab=='artifacts':need(v['artifactSlots']==4,'Missing artifact slots')
     snap(p,'view-'+tab);p.wait_for_timeout(250)
     if tab=='growth':
      for sub in ['refinement','path','potential','cultivation']:
       click(p,'[data-p02-growth-tab="'+sub+'"]');p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
-      r['growth'].append(sub);snap(p,'growth-'+sub);p.wait_for_timeout(200)
+      r['growth'].append(sub)
+      if sub=='refinement':
+       n=first_view(p,'.r2-refine-grid [data-action="refineHero"]','[data-p02-growth-panel="refinement"]');r['r2Refinement']=n
+       need(n['total']>=3 and all(x['inside'] for x in n['rows'][:3]),'First three refinement controls must be visible without scrolling: '+str(n))
+      if sub=='cultivation':
+       n=first_view(p,'.r2-session-grid [data-action="startCultivation"]','[data-p02-growth-panel="cultivation"]');r['r2Sessions']=n
+       need(n['total']==3 and n['visible']==3,'All three durations must be visible without scrolling: '+str(n))
+       r['r2AffinityColor']=p.locator('.hero-affinity>small').first.evaluate('el=>getComputedStyle(el).color')
+       need(r['r2AffinityColor']=='rgb(194, 214, 205)','Unreadable affinity copy: '+r['r2AffinityColor'])
+      snap(p,'growth-'+sub);p.wait_for_timeout(200)
    click(p,'[data-live-hero-tab="stats"]')
    if p.locator('[data-select-hero]').count()>1:
     click(p,'[data-select-hero]:not([aria-pressed="true"])');snap(p,'roster-selected')
