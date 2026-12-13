@@ -708,7 +708,17 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   const guideHud='<div class="art01-guide city-r1-quest city-r3-card" data-g00-progress="'+guide.progress+'"><div><small>'+premiumIcon('quests')+esc(guide.chapterLabel||(guide.complete?'CHÍNH TUYẾN':'TÂN THỦ '+guide.progress+'/'+guide.total))+'</small><b>'+esc(guide.title)+'</b><span class="city-r1-quest-desc">'+esc(guide.description)+'</span>'+(guideDetail?'<details class="city-r1-quest-detail"><summary>Chi phí / thưởng</summary><div>'+esc(guideDetail)+'</div></details>':'')+'</div>'+g00GuideButton(guide)+'</div>';
   const queueSlots=Array.from({length:Math.min(12,constructionCap)},(_,i)=>'<i class="city-r1-builder-slot'+(i<constructionCount?' busy':'')+'" aria-hidden="true"></i>').join('');
   const queueHud=`<div class="art01-queue city-r1-build city-r3-card"><span class="art01-queue-icon" aria-hidden="true">${construction?.buildingId?'<img class="city-r2-queue-art" src="'+esc(assetUrl(cityBuildingArtPath(construction.buildingId)))+'" alt="">':premiumIcon('city')}</span><div><small>THỢ XÂY · ${constructionCount}/${constructionCap}</small><span class="city-r1-builder-slots" aria-label="${constructionCount} đang làm trên ${constructionCap} suất">${queueSlots}</span><b>${esc(queueLabel)}</b>${construction?`<span data-queue-time="${construction.finishAt}">${esc(formatDuration(Math.max(0,construction.finishAt-now)))}</span>${cityQueueProgress(construction,now)}`:'<span class="city-r1-builder-idle">Sẵn sàng</span>'}</div>${constructionCount>1?button('cityUseBuilding','Xem hàng chờ',false,'button small','data-city-view="manage" data-city-tab="queue"'):construction?.plotId?button('cityPlotSelect','Xem',false,'button small',`data-plot="${esc(construction.plotId)}"`):construction?.buildingId?button('cityLocate','Xem',false,'button small',`data-building="${esc(construction.buildingId)}"`):''}</div>`;
-  const directory=!uiState.cityDirectoryOpen ? '' : Object.entries(BUILDINGS.reduce((groups,b)=>{(groups[b.zone||'Khác']??=[]).push(b);return groups;},{})).map(([zone,rows])=>`<section><h4>${esc(zone)}</h4><div class="art01-directory-grid">${rows.map(b=>{const lv=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);return `<button data-action="cityLocate" data-building="${esc(b.id)}" class="art01-directory-item r3-building-choice"><img src="${esc(assetUrl(cityBuildingArtPath(b.id)))}" alt="" loading="lazy" decoding="async"><span>${esc(b.name)}</span><small>${lv?'Cấp '+lv:quote.locked?'Chưa mở':'Có thể xây'}</small></button>`;}).join('')}</div></section>`).join('');
+  const cityPurpose=b=>b.id==='citadel'?'capital':['academy','altar','manor','hostel'].includes(b.id)?'immortal':['barracks','training','clinic','wall','watch','workshop','skirmisher','stable'].includes(b.id)?'military':'economy';
+  const cityPurposeLabels={capital:'Trung tâm',economy:'Nội chính & kinh tế',military:'Quân vụ & phòng thủ',immortal:'Tu tiên & khoa kỹ'};
+  const directory=!uiState.cityDirectoryOpen?'':Object.entries(cityPurposeLabels).map(([group,label])=>{
+    const rows=BUILDINGS.filter(b=>cityPurpose(b)===group);
+    return `<section data-city174-purpose="${group}"><h4>${esc(label)} <small>${rows.length}</small></h4><div class="art01-directory-grid">${rows.map(b=>{
+      const lv=state.levels[b.id]||0,quote=quoteBuilding(state,b.id),pending=constructionRows.some(({queue:r})=>!r.cityId&&r.buildingId===b.id&&(!r.plotId||r.primary));
+      const status=pending?'Đang xây':quote.maxed?'Tối đa':quote.locked?'Chưa mở':constructionFull?'Bận thợ xây':!isAffordable(state,quote.cost)?'Thiếu vật tư':lv?'Có thể nâng':'Có thể xây';
+      const tone=pending?'busy':quote.maxed?'max':quote.locked||constructionFull||!isAffordable(state,quote.cost)?'locked':'ready';
+      return `<button data-action="cityLocate" data-building="${esc(b.id)}" class="art01-directory-item r3-building-choice city174-building-tile" data-city174-status="${tone}"><img src="${esc(assetUrl(cityBuildingArtPath(b.id,lv)))}" alt="" loading="lazy" decoding="async"><span>${esc(b.name)}</span><small>Cấp ${lv}/${b.maxLevel}</small><i>${esc(status)}</i></button>`;
+    }).join('')}</div></section>`;
+  }).join('');
   const directoryPane=uiState.cityDirectoryOpen?`<aside class="art01-directory" role="region" aria-label="Danh sách công trình"><header><b>Công trình trong thành</b><button class="art01-close" data-action="cityDirectory" aria-label="Đóng danh sách">×</button></header><div class="art01-directory-body">${directory}</div></aside>`:'';
   const selected=BUILDINGS.find(b=>b.id===uiState.cityBuildingId);
   const q=selected?p3BuildingQuote(state,quoteBuilding(state,selected.id),now):null;
@@ -739,14 +749,15 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   ];
   const quickActions=actions.map(([id,label,view,tab])=>'<button class="city-r3-shortcut" data-action="cityUseBuilding" data-city-view="'+view+'" data-city-tab="'+tab+'"><img src="'+esc(assetUrl(cityBuildingArtPath(id)))+'" alt=""><b>'+label+'</b></button>').join('');
   const currentGovernorProfile=activeGovernorProfile(state,'capital');
-  const governorCard='<section class="city-r3-governor"><div class="city-r3-governor-art">'+governorPortrait(state,governor,'full')+'</div><div><small>THÀNH CHỦ</small><b>'+esc(governor?governorHeroName(governor):'Chưa bổ nhiệm')+'</b><span>Thuế · Dân số <strong>+'+fmt(governorBonus(state,'capital')*100)+'%</strong></span>'+(currentGovernorProfile?'<span class="ux169-governor-specialty">'+esc(governorSpecialtyLabel(currentGovernorProfile))+'</span>':'')+governorQuickButton(state).replace(' data-governor-quick',' data-governor-card-action')+'</div></section>';
-  // CITY-01: task workbench, not a second copy of city identity.
-  const idle='<div class="city-r3-idle ux173-city-home"><section class="ux173-city-actions" aria-label="Lối tắt điều hành"><h4>Điều hành nhanh</h4><div class="city-r3-shortcuts">'+quickActions+'</div></section>'+governorCard+'</div>';
-  const commands = `<aside class="art07-commands city-r3-rail ux173-city-workbench ${hasSelection?'art07-expanded':''}" data-g00-active="${guide.complete?'0':'1'}" aria-label="Điều hành thành trì">
-        <div class="art07-command-head"><div class="ux173-workbench-title"><small>${hasSelection?'XÂY DỰNG · QUẢN LÝ':'ĐÔ THÀNH · ĐIỀU HÀNH'}</small><b>${selected||chosenPlot?'Công trình':uiState.cityDirectoryOpen?'Danh mục':'Công việc trong thành'}</b></div><button data-action="cityDirectory" class="button ghost small" aria-expanded="${!!uiState.cityDirectoryOpen}">Danh mục</button><button class="button ghost small art08-hide-commands" data-hud-key="cityCommands" aria-label="Ẩn điều lệnh">−</button></div>
-        <div class="art01-status-hud ux173-city-tasks">${queueHud}${guideHud}</div>
-        <div class="art07-command-content ux173-city-content">${directoryPane||inspector||idle}</div>
-      </aside>`;
+  // CITY-01 R2: the permanent command dock and contextual inspector are separate.
+  const commands = `<aside class="art07-commands city-r3-rail city174-context ${hasSelection?'art07-expanded':''}" ${hasSelection?'':'hidden'} aria-label="Xây dựng và công trình">
+    <div class="art07-command-head"><div class="city174-context-title"><small>THÀNH TRÌ · KIẾN THIẾT</small><b>${uiState.cityDirectoryOpen?'Danh mục xây dựng':'Công trình đang chọn'}</b></div><button data-action="cityDirectory" class="button ghost small" aria-expanded="${!!uiState.cityDirectoryOpen}">${uiState.cityDirectoryOpen?'Đóng danh mục':'Danh mục'}</button></div>
+    <div class="art07-command-content city174-context-scroll">${directoryPane||inspector||''}</div>
+  </aside>`;
+  const dock=`<section class="city174-dock" aria-label="Lệnh thành trì">
+    <div class="art01-status-hud city174-activity" data-g00-active="${guide.complete?'0':'1'}">${queueHud}${guideHud}</div>
+    <div class="city-r3-idle city174-action-group"><div class="city-r3-shortcuts">${quickActions}</div><div class="city174-governor">${governorQuickButton(state)}${currentGovernorProfile?'<small class="city174-specialty">'+esc(governorSpecialtyLabel(currentGovernorProfile))+'</small>':''}</div></div>
+  </section>`;
   if (commandsOnly) return commands;
   const markers=BUILDINGS.filter(b=>cityZone==='inner'&&innerPage===1&&['citadel','wall'].includes(b.id)).map((b,i)=>{
     const level=state.levels[b.id]||0,quote=quoteBuilding(state,b.id);
@@ -769,20 +780,21 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   }).join('');
   const resources=cityZone==='outer' ? cityProductionRows(state) : '';
 
-  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 city-workspace-r173 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${uiState.cityLabelsAll?'all':pageBuilt>=15?'compact':'all'}">
+  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 city-reset-r174 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${uiState.cityLabelsAll?'all':pageBuilt>=15?'compact':'all'}">
     <header class="art07-toolbar">
-      <div class="art07-identity ux173-city-heading"><img src="${esc(assetUrl(cityBuildingArtPath('citadel')))}" alt=""><div><small>KINH ĐÔ · ${esc(cityArea)}</small><b>${esc(state.profile.name)}</b><span>Cấp ${fmt(state.levels.citadel||0)} · ${pageBuilt}/${pageOpen} ô</span></div></div>
+      <div class="art07-identity city174-heading"><img src="${esc(assetUrl(cityBuildingArtPath('citadel')))}" alt=""><div><small>KINH ĐÔ · ${esc(cityArea)}</small><b>${esc(state.profile.name)}</b><span>Cấp ${fmt(state.levels.citadel||0)} · ${pageBuilt}/${pageOpen} ô</span></div></div>
       <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" aria-pressed="${cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" aria-pressed="${cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>
-      <div class="ux173-city-metrics" aria-label="Tình trạng kinh đô"><div><small>Dân số</small><b data-ux173-population>${fmt(Math.floor(state.population))} / ${fmt(capitalPopulationCapacity(state))}</b></div><div><small>Dân tâm</small><b data-ux173-morale>${Math.round(state.morale)}%</b></div></div>
+      <div class="city174-metrics" aria-label="Tình trạng kinh đô"><div><small>Dân số</small><b data-city174-population>${fmt(Math.floor(state.population))} / ${fmt(capitalPopulationCapacity(state))}</b></div><div><small>Dân tâm</small><b data-city174-morale>${Math.round(state.morale)}%</b></div></div>
       <details class="city-management-drawer" ${uiState.cityManagementOpen?'open':''}><summary>Quản thành</summary><div class="city-drawer-content">${uiState.cityManagementOpen ? cityManagementContent(state, now) : ''}</div></details>
+      <div class="art01-camera-tools city174-map-tools"><button data-action="cityZoom" class="button small city-r1-tool" title="${uiState.cityOverview?'Phóng to':'Toàn cảnh'}"><span aria-hidden="true">${uiState.cityOverview?'＋':'⊞'}</span><small>${uiState.cityOverview?'Phóng to':'Toàn cảnh'}</small></button><button data-action="cityCenter" class="button small city-r1-tool" title="Trung tâm"><span aria-hidden="true">⊙</span><small>Trung tâm</small></button><button data-action="cityDirectory" class="button small city-r1-tool">${premiumIcon('city')}<small>Xây dựng</small></button><button data-action="cityLabels" class="button small city-r1-tool" aria-pressed="${!!uiState.cityLabelsAll}" title="Hiện tất cả tên công trình"><span aria-hidden="true">≡</span><small>Tên nhà</small></button></div>
     </header>
-    <div class="art07-body ux173-city-body">
-      ${commands}
+    <div class="art07-body city174-stage">
       <div class="art07-map">
         <div class="city-landscape art01-camera ${uiState.cityOverview?'art01-overview':''}" aria-label="Bản đồ thành trì, kéo để di chuyển"><div class="art01-world"><img class="art01-terrain" src="${esc(assetUrl(cityTerrainArtPath(cityZone,innerPage)))}" alt="" draggable="false"><div class="p01-ambient" aria-hidden="true"><i></i><i></i><i></i></div><div class="city-building-grid">${markers}${freeMarkers}</div></div></div>
-        <div class="art01-camera-tools ux173-map-controls"><button data-action="cityZoom" class="button small city-r1-tool" title="${uiState.cityOverview?'Phóng to':'Toàn cảnh'}"><span aria-hidden="true">${uiState.cityOverview?'＋':'⊞'}</span><small>${uiState.cityOverview?'Phóng to':'Toàn cảnh'}</small></button><button data-action="cityCenter" class="button small city-r1-tool" title="Trung tâm"><span aria-hidden="true">⊙</span><small>Trung tâm</small></button><button data-action="cityDirectory" class="button small city-r1-tool">${premiumIcon('city')}<small>Công trình</small></button><button data-action="cityLabels" class="button small city-r1-tool" aria-pressed="${!!uiState.cityLabelsAll}" title="Hiện tất cả tên công trình"><span aria-hidden="true">≡</span><small>Tên nhà</small></button>${governorQuickButton(state)}</div>
         ${cityZone==='outer'?`<div class="art06-production">${resources}</div>`:''}
       </div>
+      ${commands}
+      ${dock}
     </div>
   </section>`;
 }
@@ -2193,7 +2205,7 @@ export function renderStartup() {
 export function updateClock(state, now = Date.now()) {
   updateMarchHud(state,now);
   syncResourceValues(state);
-  const cityPop=document.querySelector('[data-ux173-population]'),cityMorale=document.querySelector('[data-ux173-morale]');
+  const cityPop=document.querySelector('[data-city174-population]'),cityMorale=document.querySelector('[data-city174-morale]');
   if(cityPop){const value=fmt(Math.floor(state.population))+' / '+fmt(capitalPopulationCapacity(state));if(cityPop.textContent!==value)cityPop.textContent=value;}
   if(cityMorale){const value=Math.round(state.morale)+'%';if(cityMorale.textContent!==value)cityMorale.textContent=value;}
   document.querySelectorAll('.p01-build-progress[data-p01-start][data-p01-end]').forEach(el=>{

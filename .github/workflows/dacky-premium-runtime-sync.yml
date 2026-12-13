@@ -204,6 +204,7 @@ jobs:
             DackyMobile/qa/perf-evidence/p01-inner2.png
             DackyMobile/qa/perf-evidence/p01-outer.png
             DackyMobile/qa/perf-evidence/p01-inner2-inspector.png
+            DackyMobile/qa/perf-evidence/city174-catalog.png
             DackyMobile/qa/perf-evidence/p01-inner2-populated.png
             DackyMobile/qa/perf-evidence/full-options-city*.png
             DackyMobile/qa/perf-evidence/audit.json

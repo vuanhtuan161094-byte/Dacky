@@ -473,10 +473,22 @@ export function organizeNativeCity(scene) {
     input.type='search';input.placeholder='Tìm công trình';input.setAttribute('aria-label','Tìm công trình trong thành');
     const count=node('small','native-search-count');count.role='status';
     form.append(input,count);directory.prepend(form);
+    let purpose='all';
+    const groups=node('nav','city174-purpose-tabs');groups.setAttribute('aria-label','Nhóm công trình');
+    const groupButtons=[['all','Tất cả'],['capital','Trung tâm'],['economy','Kinh tế'],['military','Quân vụ'],['immortal','Tu tiên']].map(([key,label])=>{
+      const btn=node('button','button ghost small',label);btn.type='button';btn.dataset.city174Filter=key;
+      btn.addEventListener('click',()=>{purpose=key;filter()});groups.append(btn);return btn;
+    });
+    if(sections.some(s=>s.dataset.city174Purpose))form.after(groups);
     function filter(){
       let total=0;
-      for(const button of buttons){button.hidden=!nativeMatches(input.value,button.textContent,button.dataset.building);if(!button.hidden)total++;}
+      for(const button of buttons){
+        const group=button.closest('[data-city174-purpose]')?.dataset.city174Purpose;
+        button.hidden=(purpose!=='all'&&group!==purpose)||!nativeMatches(input.value,button.textContent,button.dataset.building);
+        if(!button.hidden)total++;
+      }
       for(const section of sections)section.hidden=![...section.querySelectorAll('[data-action="cityLocate"]')].some(button=>!button.hidden);
+      for(const btn of groupButtons)btn.setAttribute('aria-pressed',String(btn.dataset.city174Filter===purpose));
       count.textContent=total+'/'+buttons.length+' công trình';
     }
     input.addEventListener('input',filter);filter();

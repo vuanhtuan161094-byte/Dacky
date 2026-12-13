@@ -128,11 +128,13 @@ def fixture_context(browser,raw=None):
  result.setdefault('startup',[]).append({'fixture':'late-game' if raw else 'fresh','seconds':round(time.perf_counter()-start,2),'marks':page.evaluate("()=>Object.fromEntries(performance.getEntriesByType('mark').filter(e=>e.name.startsWith('dacky:')).map(e=>[e.name,Math.round(e.startTime)]))")})
  return ctx,page
 def city(page):
- # Existing real city interaction route: map must not move when selection opens.
+ # CITY-01 R2 changes layout mode: full-width normal map, separate
+ # contextual inspector only when requested. All existing plot gates remain.
  def city_geometry():
-  return page.evaluate("""()=>{const map=document.querySelector('.art07-map').getBoundingClientRect(),rail=document.querySelector('.ux173-city-workbench').getBoundingClientRect(),camera=document.querySelector('.art01-camera').getBoundingClientRect();return {mapX:map.x,mapWidth:map.width,railWidth:rail.width,cameraHeight:camera.height,separate:rail.right<=map.left+1};}""")
- result['city173Idle']=city_geometry()
- if not result['city173Idle']['separate'] or result['city173Idle']['cameraHeight']<=200:issue('CITY-01/layout','Independent workbench/map rectangles required: '+str(result['city173Idle']))
+  return page.evaluate("""()=>{const s=document.querySelector('.city174-stage'),m=document.querySelector('.art07-map').getBoundingClientRect(),c=document.querySelector('.art01-camera').getBoundingClientRect(),d=document.querySelector('.city174-dock').getBoundingClientRect(),p=document.querySelector('.city174-context'),r=p.getBoundingClientRect();return {stageWidth:s.clientWidth,mapWidth:m.width,cameraHeight:c.height,contextHidden:p.hidden,dockSeparate:m.bottom<=d.top+1,contextSeparate:p.hidden||m.right<=r.left+1};}""")
+ result['city174Idle']=city_geometry()
+ g=result['city174Idle']
+ if not g['contextHidden'] or not g['dockSeparate'] or g['mapWidth']<g['stageWidth']*.96 or g['cameraHeight']<=200:issue('CITY-01/R2','Full-width normal map with separate dock: '+str(g))
  tabset(page,'data-zone','city/zone')
  # Capture both actual city zones and ensure all canonical plot IDs survive the new presentation anchors.
  inner_ids=set()
@@ -159,12 +161,21 @@ def city(page):
   if click(page,visible(page,'.city-extra-plot[data-plot="i10"]'),'city/second-plot'):
    panel=page.locator('.art10-plot-inspector')
    if not panel.count() or not panel.locator('[data-action="upgradePlot"][data-plot="i10"]').count():issue('city/p01/i10','New district plot has no actual build controls')
-   result['city173Selected']=city_geometry()
-   if not result['city173Selected']['separate'] or abs(result['city173Selected']['mapWidth']-result['city173Idle']['mapWidth'])>1:issue('CITY-01/layout','Selecting a plot must not resize or cover the map')
+   result['city174Selected']=city_geometry()
+   g=result['city174Selected']
+   if g['contextHidden'] or not g['contextSeparate'] or not g['dockSeparate'] or g['mapWidth']<420:issue('CITY-01/R2','Context selection requires separate reachable map and inspector: '+str(g))
    snap(page,'p01-inner2-inspector')
    page.keyboard.press('Escape')
  if click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory'):
+  snap(page,'city174-catalog')
   ids=page.locator('.art01-directory-item').evaluate_all("els=>els.map(e=>e.dataset.building)")
+  result['city174Catalogue']={'total':len(ids),'unique':len(set(ids)),'groups':page.locator('[data-city174-purpose]').evaluate_all("els=>els.map(e=>({key:e.dataset.city174Purpose,count:e.querySelectorAll('.art01-directory-item').length}))")}
+  if len(ids)!=27 or len(set(ids))!=27:issue('CITY-01/R2','All 27 actual buildings must appear in catalogue')
+  for group in ['capital','economy','military','immortal']:
+   if click(page,visible(page,'[data-city174-filter='+json.dumps(group)+']'),'city/catalog/'+group):
+    visible_ids=page.locator('.art01-directory-item:visible').evaluate_all("els=>els.map(e=>e.closest('[data-city174-purpose]').dataset.city174Purpose)")
+    if not visible_ids or any(key!=group for key in visible_ids):issue('CITY-01/R2','Category filter did not select actual group '+group)
+  click(page,visible(page,'[data-city174-filter="all"]'),'city/catalog/all')
   for id in ids:
    if not visible(page,'.art01-directory-item[data-building='+json.dumps(id)+']'):
     click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory/reopen')
