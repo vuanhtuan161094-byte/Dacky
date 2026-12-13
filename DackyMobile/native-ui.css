@@ -3713,3 +3713,20 @@ body.native-ui:is(.effects-off,.reduce-motion) .city-premium-r4 .city-building[a
  body.native-ui .city-premium-r4 :is(.city174-context,.city-drawer-content,.city-r1-tool,.city-r3-shortcut,.city174-building-tile,.governor-appoint,.governor-quick,.art06-zone-tabs button,.city174-purpose-tabs>.button,.city-r1-build-action,.art01-upgrade){animation:none!important;transition:none!important}
  body.native-ui .city-premium-r4 .city-building[aria-pressed="true"] .city-building-art::after{animation:none!important}
 }
+
+
+/* GVS01: single transparent WebGL layer; real construction particle cues. */
+body.native-ui .city-premium-r4 .gvs-city-shader{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:block}
+body.native-ui .city-premium-r4 .p01-ambient[data-gvs-shader="webgl-noise"]::after{animation:none;background:none}
+body.native-ui .city-premium-r4 .gvs-hammer{display:inline-grid;place-items:center;width:18px;height:18px;color:#ffedba}
+body.native-ui .city-premium-r4 .gvs-hammer svg{display:block;width:100%;height:100%}
+body.native-ui .city-premium-r4 .gvs-city-burst{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:visible}
+body.native-ui .city-premium-r4 .gvs-city-burst>*{position:absolute;pointer-events:none;left:50%;top:62%;transform-origin:50% 50%;user-select:none}
+body.native-ui .city-premium-r4 .gvs-city-ring{width:52px;height:25px;margin:-12.5px 0 0 -26px;border:2px solid #ffe4ac;border-radius:50%;background:radial-gradient(ellipse,transparent 34%,#ffdd8852 66%,transparent 82%);box-shadow:0 0 7px #ffc76c8c}
+body.native-ui .city-premium-r4 .gvs-city-burst[data-tone="jade"] .gvs-city-ring{border-color:#caffb7;background:radial-gradient(ellipse,transparent 34%,#a0edaa66 66%,transparent 82%);box-shadow:0 0 10px #b5ffb28c}
+body.native-ui .city-premium-r4 .gvs-spark{width:15px;height:15px;object-fit:contain;margin:-7.5px 0 0 -7.5px;filter:sepia(1) saturate(1.8) drop-shadow(0 0 4px #ffcb69);mix-blend-mode:screen}
+body.native-ui .city-premium-r4 .gvs-city-burst[data-tone="jade"] .gvs-spark{filter:sepia(1) saturate(1.9) hue-rotate(63deg) drop-shadow(0 0 5px #baff9e)}
+body.native-ui .city-premium-r4 .gvs-smoke{width:42px;height:36px;object-fit:contain;margin:-18px 0 0 -21px;filter:sepia(.6);mix-blend-mode:screen;opacity:0}
+body.native-ui .city-premium-r4 .gvs-city-burst[data-tone="jade"] .gvs-smoke{filter:sepia(.5) hue-rotate(52deg)}
+body.native-ui:is(.effects-off,.reduce-motion) .city-premium-r4 :is(.gvs-city-burst,.gvs-city-shader){display:none!important}
+@media(prefers-reduced-motion:reduce){body.native-ui .city-premium-r4 :is(.gvs-city-burst,.gvs-city-shader){display:none!important}}

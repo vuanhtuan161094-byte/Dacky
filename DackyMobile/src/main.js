@@ -1,4 +1,5 @@
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge} from './operations-ui.js';
+import {cityStudioCue} from './visual-studio.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
 import {quoteDispatchTroops} from './engine.js';
@@ -338,6 +339,7 @@ function p01PlotCue(plotId,buildingId,text,tone){
   if(activeView!=='city')return;
   const target=plotId?document.querySelector('.city-building[data-plot="'+CSS.escape(plotId)+'"]'):document.querySelector('.city-building[data-building="'+CSS.escape(buildingId||'')+'"]');
   p01p02Cue(target,text,tone);
+  cityStudioCue(target,tone);
 }
 function p02HeroCue(heroId,text,tone='jade'){
   if(activeView!=='heroes'||!heroId)return;

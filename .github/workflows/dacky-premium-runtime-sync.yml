@@ -124,6 +124,10 @@ jobs:
           node --check src/ui.js
           node --check src/main.js
           node --check src/native-runtime.js
+          node --check src/visual-studio.js
+          node --check src/vendor/anime-v3.2.2.js
+          node --check src/vendor/gvs-sources.js
+          python -m py_compile qa/city-gvs-chromium.py
           node --check src/battle-canvas.js
           node --check src/battle-energy.js
           node --check src/artifact-energy-profiles.js
@@ -167,8 +171,11 @@ jobs:
           perf_status=0
           (node qa/premium-vfx-fixture.mjs && python qa/premium-vfx-chromium.py) || vfx_status=$?
           (node qa/perf-fixture.mjs && python qa/pointer-perf-audit.py) || perf_status=$?
+          gvs_status=0
+          (python -m playwright install ffmpeg && python qa/city-gvs-chromium.py) || gvs_status=$?
+          printf 'GVS01 actual city video gate: %s\n' "$gvs_status"
           printf 'Browser gates: artifact=%s g00=%s g03=%s r2=%s ops=%s f01=%s quest=%s vfx=%s perf=%s\n' "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"
-          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"; do
+          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status"; do
             if [ "$status" -ne 0 ]; then exit 1; fi
           done
       - name: Preserve evidence (no release or deployment)
@@ -187,6 +194,9 @@ jobs:
             DackyMobile/qa/player-economy-speed-evidence
             DackyMobile/qa/perf-evidence
             DackyMobile/qa/premium-vfx-evidence
+            DackyMobile/qa/gvs-evidence/*.png
+            DackyMobile/qa/gvs-evidence/*.json
+            DackyMobile/qa/gvs-evidence/*.webm
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn
@@ -207,6 +217,9 @@ jobs:
             DackyMobile/qa/perf-evidence/city174-catalog.png
             DackyMobile/qa/perf-evidence/city175-catalog-economy.png
             DackyMobile/qa/perf-evidence/city176-ambient.gif
+            DackyMobile/qa/gvs-evidence/*.png
+            DackyMobile/qa/gvs-evidence/*.json
+            DackyMobile/qa/gvs-evidence/*.webm
             DackyMobile/qa/perf-evidence/p01-construction.gif
             DackyMobile/qa/perf-evidence/p01-upgrade-complete.gif
             DackyMobile/qa/perf-evidence/p01-inner2-building.png

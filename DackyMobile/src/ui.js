@@ -1,4 +1,5 @@
 import {awaitingBattle,awaitingGarrison} from './operations-ui.js';
+import {syncCityVisualStudio,gvsHammerIcon} from './visual-studio.js';
 import {allianceReceiptView,endgameReceiptView,fieldChoiceView,towerGuidance} from './remaining-p04-p06.js';
 import {heroCultivating,r2RoomSlots,R2_BOOKS,R2_EXCHANGES,R2_TIERS,R2_INGREDIENTS} from './hero-progression-r2.js';
 import {quoteHeroCultivation,quoteHeroRefinement,quoteProgressionExchange,quoteCityTrade,cityEconomyForecast,foundationProgression,quoteGovernorAppointment,quoteGemImpact,combatSkillImpact,foundationQuestPlan,quoteCityLabor,quoteCitySupply,quoteInternalConvoyPlan,quoteConvoyDraft} from './engine.js';
@@ -786,7 +787,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
       <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" aria-pressed="${cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" aria-pressed="${cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>
       <div class="city174-metrics" aria-label="Tình trạng kinh đô"><div><small>Dân số</small><b data-city174-population>${fmt(Math.floor(state.population))} / ${fmt(capitalPopulationCapacity(state))}</b></div><div><small>Dân tâm</small><b data-city174-morale>${Math.round(state.morale)}%</b></div></div>
       <details class="city-management-drawer city175-management" ${uiState.cityManagementOpen?'open':''}><summary><span class="city175-manage-label">Quản thành</span><span class="city175-manage-close">Đóng quản thành ×</span></summary><div class="city-drawer-content">${uiState.cityManagementOpen ? cityManagementContent(state, now) : ''}</div></details>
-      <div class="art01-camera-tools city174-map-tools"><button data-action="cityZoom" class="button small city-r1-tool" title="${uiState.cityOverview?'Phóng to':'Toàn cảnh'}"><span aria-hidden="true">${uiState.cityOverview?'＋':'⊞'}</span><small>${uiState.cityOverview?'Phóng to':'Toàn cảnh'}</small></button><button data-action="cityCenter" class="button small city-r1-tool" title="Trung tâm"><span aria-hidden="true">⊙</span><small>Trung tâm</small></button><button data-action="cityDirectory" class="button small city-r1-tool">${premiumIcon('city')}<small>Xây dựng</small></button><button data-action="cityLabels" class="button small city-r1-tool" aria-pressed="${!!uiState.cityLabelsAll}" title="Hiện tất cả tên công trình"><span aria-hidden="true">≡</span><small>Tên nhà</small></button></div>
+      <div class="art01-camera-tools city174-map-tools"><button data-action="cityZoom" class="button small city-r1-tool" title="${uiState.cityOverview?'Phóng to':'Toàn cảnh'}"><span aria-hidden="true">${uiState.cityOverview?'＋':'⊞'}</span><small>${uiState.cityOverview?'Phóng to':'Toàn cảnh'}</small></button><button data-action="cityCenter" class="button small city-r1-tool" title="Trung tâm"><span aria-hidden="true">⊙</span><small>Trung tâm</small></button><button data-action="cityDirectory" class="button small city-r1-tool">${gvsHammerIcon()}<small>Xây dựng</small></button><button data-action="cityLabels" class="button small city-r1-tool" aria-pressed="${!!uiState.cityLabelsAll}" title="Hiện tất cả tên công trình"><span aria-hidden="true">≡</span><small>Tên nhà</small></button></div>
     </header>
     <div class="art07-body city174-stage">
       <div class="art07-map">
@@ -810,6 +811,7 @@ export function refreshCityCommands(state, uiState) {
     marker.setAttribute('aria-pressed', String(selected));
   }
   if (nativePreview) organizeNativeCity(document.querySelector('.art07-commands'));
+  syncCityVisualStudio();
   return true;
 }
 
@@ -2012,6 +2014,7 @@ export function renderScreen(state, activeView, uiState = {}) {
     if(!gearDialog.open)gearDialog.showModal();
   }else if(activeView==='inventory')uiState.bagDetailOpen=false;
   renderShell(state, activeView);
+  syncCityVisualStudio();
 }
 
 
