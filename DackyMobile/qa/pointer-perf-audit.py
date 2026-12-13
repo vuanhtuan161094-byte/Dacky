@@ -128,13 +128,13 @@ def fixture_context(browser,raw=None):
  result.setdefault('startup',[]).append({'fixture':'late-game' if raw else 'fresh','seconds':round(time.perf_counter()-start,2),'marks':page.evaluate("()=>Object.fromEntries(performance.getEntriesByType('mark').filter(e=>e.name.startsWith('dacky:')).map(e=>[e.name,Math.round(e.startTime)]))")})
  return ctx,page
 def city(page):
- # CITY-01 R2 changes layout mode: full-width normal map, separate
- # contextual inspector only when requested. All existing plot gates remain.
+ # TCR01: full-height sharp city plus side command rail when idle.
+ # Existing separate inspector, plot hit targets, all 27 functions and other gates remain.
  def city_geometry():
-  return page.evaluate("""()=>{const s=document.querySelector('.city174-stage'),m=document.querySelector('.art07-map').getBoundingClientRect(),c=document.querySelector('.art01-camera').getBoundingClientRect(),d=document.querySelector('.city174-dock').getBoundingClientRect(),p=document.querySelector('.city174-context'),r=p.getBoundingClientRect();return {stageWidth:s.clientWidth,mapWidth:m.width,cameraHeight:c.height,contextHidden:p.hidden,dockSeparate:m.bottom<=d.top+1,contextSeparate:p.hidden||m.right<=r.left+1};}""")
+  return page.evaluate("""()=>{const s=document.querySelector('.city174-stage'),m=document.querySelector('.art07-map').getBoundingClientRect(),c=document.querySelector('.art01-camera').getBoundingClientRect(),d=document.querySelector('.city174-dock').getBoundingClientRect(),p=document.querySelector('.city174-context'),r=p.getBoundingClientRect();const w=document.querySelector('.art01-world').getBoundingClientRect();return {stageWidth:s.clientWidth,mapWidth:m.width,cameraHeight:c.height,worldWidth:w.width,worldHeight:w.height,sharpArea:Math.round(w.width*w.height),contextHidden:p.hidden,dockSeparate:m.bottom<=d.top+1||m.right<=d.left+1,contextSeparate:p.hidden||m.right<=r.left+1,sideDock:m.right<=d.left+1,blurSurround:!!document.querySelector('.city175-ambient-ground')};}""")
  result['city174Idle']=city_geometry()
  g=result['city174Idle']
- if not g['contextHidden'] or not g['dockSeparate'] or g['mapWidth']<g['stageWidth']*.96 or g['cameraHeight']<=200:issue('CITY-01/R2','Full-width normal map with separate dock: '+str(g))
+ if not g['contextHidden'] or not g['dockSeparate'] or not g['sideDock'] or g['blurSurround'] or g['mapWidth']<g['stageWidth']*.78 or g['cameraHeight']<490 or g['worldWidth']<940 or g['sharpArea']<460000:issue('TCR01','Sharp city world >=940px and >=460k pixels, separate side command rail, no blurred surround: '+str(g))
  tabset(page,'data-zone','city/zone')
  # Capture both actual city zones and ensure all canonical plot IDs survive the new presentation anchors.
  inner_ids=set()
