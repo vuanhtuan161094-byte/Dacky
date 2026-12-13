@@ -57,6 +57,9 @@ try:
   click(page.locator('[data-governor-quick]'))
   gov=page.locator('#native-city-page-governor [data-governor-city="capital"]')
   gov.wait_for(state='visible',timeout=30000)
+  res['tcr02GovernorSurface']=page.evaluate("""()=>{const m=document.querySelector('.city174-stage>.art07-map'),d=document.querySelector('.city175-management[open]>.city-drawer-content'),p=document.querySelector('#native-city-page-governor .governor-active-art'),r=p.getBoundingClientRect();return {mapOpacity:getComputedStyle(m).opacity,mapVisibility:getComputedStyle(m).visibility,drawerOpacity:getComputedStyle(d).opacity,portraitWidth:r.width,portraitHeight:r.height};}""")
+  v=res['tcr02GovernorSurface']
+  need(v['mapOpacity']=='0' and v['mapVisibility']=='hidden' and v['drawerOpacity']=='1' and v['portraitWidth']>=140 and v['portraitHeight']>=170,'Governor office must be opaque with clear portrait: '+str(v))
   page.screenshot(path=str(OUT/'04a-thanh-chu-chon.png'))
   click(gov.locator('[data-governor-appoint][data-hero="'+hero+'"]'))
   page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital===id",arg=hero,timeout=30000)

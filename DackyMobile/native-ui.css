@@ -3808,7 +3808,7 @@ body.native-ui .city-tcr01 #native-city-page-governor .governor-empty{padding:18
  /* Default game view: use formerly wasted width for the live command rail;
     reserve the entire remaining height for sharp, unchanged R6 map art. */
  body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) .city-tcr01:not(:has(.city175-management[open])) .art07-body.city174-stage:has(>.city174-context[hidden]){
-   grid-template-columns:minmax(0,1fr) clamp(206px,17.5vw,238px)!important;grid-template-rows:minmax(0,1fr)!important
+   grid-template-columns:minmax(0,1fr) clamp(228px,19.5vw,250px)!important;grid-template-rows:minmax(0,1fr)!important
  }
  body.native-ui:not(.hud-focus):not(.hud-hide-cityCommands) .city-tcr01:not(:has(.city175-management[open])) .city174-stage:has(>.city174-context[hidden])>.city174-dock{
    grid-column:2;grid-row:1;display:flex!important;flex-direction:column;align-items:stretch;padding:9px!important;overflow:auto;min-height:0
@@ -3840,3 +3840,59 @@ body.native-ui .city-tcr01 #native-city-page-governor .governor-empty{padding:18
  body.native-ui .city-tcr01 .city174-map-tools>.city-tool-primary{width:auto;min-width:74px}
  body.native-ui .city-tcr01 .city174-stage>.city174-dock{max-height:36vh;overflow:auto}
 }
+
+/* TCR02 — CI178 runtime acceptance corrections only. No art masters or plot geometry changed.
+   G00's guide width >=220 remains a real gate: 1280px rail ~250px minus 18px padding. */
+body.native-ui .city-tcr01 .art07-toolbar .city174-map-tools>button.city-tool-primary[data-action="cityDirectory"]:not(:disabled){
+ background-color:#cbb079!important;background-image:linear-gradient(#e1c997,#c2a468)!important;
+ color:#14292a!important;border-color:#e4cf99!important;box-shadow:inset 0 1px #fff2c066,0 2px 4px #091e26a0;text-shadow:none!important
+}
+body.native-ui .city-tcr01 .art07-toolbar .city174-map-tools>button.city-tool-primary[data-action="cityDirectory"] :is(.city-tool-glyph,.gvs-hammer,small){color:#14292a!important;text-shadow:none!important}
+body.native-ui .city-tcr01 .art07-toolbar .city174-map-tools>button.city-tool-primary[data-action="cityDirectory"]:not(:disabled):hover{background-color:#e1c997!important;background-image:linear-gradient(#eedaae,#d2b57b)!important}
+body.native-ui .city-tcr01 .city175-management[open]>.city-drawer-content{
+ background:#152d35!important;opacity:1!important;animation:none!important;isolation:isolate
+}
+body.native-ui .city-tcr01:has(.city175-management[open]) .city174-stage>.art07-map{
+ visibility:hidden!important;opacity:0!important;pointer-events:none!important
+}
+body.native-ui .city-tcr01 .city175-management .native-city-tabs>.native-deck-tab[aria-selected="true"]{
+ background:#345047!important;color:#fff0cb!important;box-shadow:inset 0 -2px #d2b879
+}
+body.native-ui .city-tcr01 .city174-context[data-city175-mode="detail"] .art01-inspector{position:relative!important}
+body.native-ui .city-tcr01 .city174-context[data-city175-mode="detail"] .art01-inspector>.art01-close{
+ position:absolute!important;inset:6px 6px auto auto!important;float:none!important;
+ width:36px!important;height:36px!important;min-width:36px;min-height:36px;
+ display:grid;place-items:center;padding:0!important;box-sizing:border-box;border-radius:5px;
+ font-size:25px;line-height:1;color:#fff0cc;background:#24423f;border:1px solid #b8a77b;z-index:10
+}
+body.native-ui .city-tcr01 .city174-context[data-city175-mode="detail"] .art01-inspector>.art01-close:is(:hover,:focus-visible){background:#426052;border-color:#f2d9a5}
+body.native-ui .city-tcr01 .city174-context[data-city175-mode="detail"] .art01-building-detail{clear:none!important}
+body.native-ui .city-tcr01 .city174-context[data-city175-mode="detail"] .art01-building-detail>:is(.city-r3-plot-tag,h3){padding-right:46px}
+body.native-ui .city-tcr01 .city174-context[data-city175-mode="detail"] .city-r1-building-hero{padding-right:46px!important}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active-art{
+ display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 38%,#536e5a,#233e40 72%)!important;
+ border-radius:7px;border:1px solid #b8b49a42!important;filter:none
+}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active-art>img.governor-portrait{display:block;object-fit:contain;object-position:center;filter:drop-shadow(0 5px 5px #0e232bb0)}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art>:is(.premium-icon,img,svg){display:block!important;width:76px!important;height:76px!important;max-width:85%;max-height:85%;padding:0!important;opacity:1!important;object-fit:contain}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active-facts>strong{color:#ffe8b4;font-size:21px}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-benefit>span{background:#102c32;color:#d4e0cc}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-candidate-card .governor-candidate-art{background:radial-gradient(ellipse at 50% 38%,#536c59,#203d3e 78%);border:1px solid #b3a77d30}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-empty{background:#18353c;color:#c8d7d0}
+body.native-ui .city-tcr01 .city174-building-tile>img{image-rendering:auto}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .city-tcr01 #native-city-page-governor .city175-governor-layout{grid-template-columns:minmax(350px,42%) minmax(0,1fr);gap:10px}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-active{grid-template-columns:144px minmax(0,1fr);min-height:190px}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-active-art{width:144px;height:176px}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-candidate-grid{grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:10px;max-height:228px}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-candidate-grid:has(>.governor-candidate-card:only-child){grid-template-columns:minmax(0,340px)}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-candidate-card{grid-template-columns:104px minmax(0,1fr);grid-template-rows:minmax(112px,auto) auto;padding:7px;gap:8px}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-candidate-art{min-height:112px}
+ body.native-ui.art01-city-mode:has(.city-tcr01 .city174-context[data-city175-mode="detail"].art07-expanded) #toast-stack,
+ body.native-ui.art01-city-mode:has(.city-tcr01 .city175-management[open]) #toast-stack{
+  top:auto!important;right:auto!important;left:16px!important;bottom:166px!important;max-width:380px
+ }
+ body.native-ui.art01-city-mode:has(.city-tcr01) #toast-stack .toast{max-width:min(380px,calc(100vw - 32px))}
+}
+

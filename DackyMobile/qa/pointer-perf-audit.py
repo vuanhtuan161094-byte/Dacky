@@ -133,6 +133,9 @@ def city(page):
  def city_geometry():
   return page.evaluate("""()=>{const s=document.querySelector('.city174-stage'),m=document.querySelector('.art07-map').getBoundingClientRect(),c=document.querySelector('.art01-camera').getBoundingClientRect(),d=document.querySelector('.city174-dock').getBoundingClientRect(),p=document.querySelector('.city174-context'),r=p.getBoundingClientRect();const w=document.querySelector('.art01-world').getBoundingClientRect();return {stageWidth:s.clientWidth,mapWidth:m.width,cameraHeight:c.height,worldWidth:w.width,worldHeight:w.height,sharpArea:Math.round(w.width*w.height),contextHidden:p.hidden,dockSeparate:m.bottom<=d.top+1||m.right<=d.left+1,contextSeparate:p.hidden||m.right<=r.left+1,sideDock:m.right<=d.left+1,blurSurround:!!document.querySelector('.city175-ambient-ground')};}""")
  result['city174Idle']=city_geometry()
+ result['tcr02Header']=page.evaluate("""()=>{const b=document.querySelector('.city174-map-tools .city-tool-primary'),label=b.querySelector('small'),r=b.getBoundingClientRect(),s=getComputedStyle(b),l=getComputedStyle(label),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {background:s.backgroundColor,color:l.color,width:r.width,hit:!!h&&(h===b||b.contains(h)),label:label.textContent};}""")
+ v=result['tcr02Header']
+ if v['background']!='rgb(203, 176, 121)' or v['color']!='rgb(20, 41, 42)' or not v['hit']:issue('TCR02/header','Readable build button must retain its real hit target: '+str(v))
  g=result['city174Idle']
  if not g['contextHidden'] or not g['dockSeparate'] or not g['sideDock'] or g['blurSurround'] or g['mapWidth']<g['stageWidth']*.78 or g['cameraHeight']<490 or g['worldWidth']<940 or g['sharpArea']<460000:issue('TCR01','Sharp city world >=940px and >=460k pixels, separate side command rail, no blurred surround: '+str(g))
  tabset(page,'data-zone','city/zone')
@@ -168,9 +171,19 @@ def city(page):
    result['city174Selected']=city_geometry()
    g=result['city174Selected']
    if g['contextHidden'] or not g['contextSeparate'] or not g['dockSeparate'] or g['mapWidth']<420:issue('CITY-01/R2','Context selection requires separate reachable map and inspector: '+str(g))
+   result['tcr02Inspector']=panel.locator('.art01-close').evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),p=el.closest('.city174-context').getBoundingClientRect(),stack=document.querySelector('#toast-stack'),t=stack?.getBoundingClientRect();return {width:r.width,height:r.height,hit:!!h&&(h===el||el.contains(h)),toastOverlap:!!t&&t.width>0&&t.height>0&&Math.min(p.right,t.right)>Math.max(p.left,t.left)&&Math.min(p.bottom,t.bottom)>Math.max(p.top,t.top)};}""")
+   v=result['tcr02Inspector']
+   if v['width']<34 or v['height']<34 or not v['hit'] or v['toastOverlap']:issue('TCR02/inspector','Close button too small or notification obstructs inspector: '+str(v))
    snap(page,'p01-inner2-inspector')
    page.keyboard.press('Escape')
  if click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory'):
+  start_gallery=time.perf_counter()
+  try:page.wait_for_function("""()=>{const a=[...document.querySelectorAll('.city174-building-tile>img')];return a.length===27&&a.every(i=>i.complete&&i.naturalWidth>0)}""",timeout=6000)
+  except Exception as ex:issue('TCR02/catalog','Building artwork not decoded: '+str(ex))
+  result['tcr02CatalogueImages']=page.evaluate("""()=>{const a=[...document.querySelectorAll('.city174-building-tile>img')];return {total:a.length,eager:a.filter(i=>i.loading==='eager').length,decoded:a.filter(i=>i.complete&&i.naturalWidth>0).length};}""")
+  result['tcr02CatalogueImages']['waitMs']=round((time.perf_counter()-start_gallery)*1000)
+  v=result['tcr02CatalogueImages']
+  if v['total']!=27 or v['eager']!=27 or v['decoded']!=27:issue('TCR02/catalog','All genuine catalogue illustrations must load: '+str(v))
   snap(page,'city174-catalog')
   result['city176GalleryLabels']=page.evaluate("""()=>[...document.querySelectorAll('.city174-building-tile>i')].map(e=>({text:e.textContent,wrap:getComputedStyle(e).whiteSpace,scroll:e.scrollWidth,client:e.clientWidth}))""")
   if len(result['city176GalleryLabels'])!=27 or any(x['wrap']!='nowrap' for x in result['city176GalleryLabels']):issue('CITY-01/R4','Catalogue status labels must be single line')

@@ -13,7 +13,7 @@ export function cityContext({mode,body}){
  '<div class="art07-command-content city174-context-scroll">'+body+'</div></aside>';
 }
 export function cityCatalogueTile({id,art,name,level,status,tone}){
- return '<button data-action="cityLocate" data-building="'+id+'" class="art01-directory-item r3-building-choice city174-building-tile" data-city174-status="'+tone+'" aria-label="'+name+' · '+level+' · '+status+'"><img src="'+art+'" alt="" loading="lazy" decoding="async"><span>'+name+'</span><small>'+level+'</small><i>'+status+'</i></button>';
+ return '<button data-action="cityLocate" data-building="'+id+'" class="art01-directory-item r3-building-choice city174-building-tile" data-city174-status="'+tone+'" aria-label="'+name+' · '+level+' · '+status+'"><img src="'+art+'" alt="" loading="eager" decoding="async"><span>'+name+'</span><small>'+level+'</small><i>'+status+'</i></button>';
 }
 const icon=(path)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const ZOOM_IN=icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/>');
