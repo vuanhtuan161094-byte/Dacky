@@ -241,6 +241,23 @@ try:
   fresh,page=fixture_context(browser)
   sample(page,'fresh/city');snap(page,'fresh-city')
   fresh.close()
+  # Owner-requested 13-screen visual receipt first, before long interaction paths.
+  # Same canonical five-army fixture as the main CI168 view-* comparisons.
+  review_data=json.loads(Path('qa/g03-evidence/five-armies.json').read_text())
+  review_data['levels']['manor']=max(1,review_data['levels'].get('manor',0))
+  vc,vp=fixture_context(browser,review_data)
+  result['ux172Review']={'fixture':'five-armies, manor >= 1, disposable QA, not earned progression','screens':[]}
+  try:
+   for dest in NAV:
+    if not nav(vp,dest):continue
+    vp.wait_for_function("v=>document.querySelector('#scene').dataset.nativeView===v",arg=dest,timeout=6000)
+    name='ux172-review-'+dest
+    snap(vp,name)
+    if (OUT/(name+'.png')).is_file():result['ux172Review']['screens'].append(dest)
+  finally:
+   (OUT/'ux172-review-receipt.json').write_text(json.dumps({'head':result['head'],**result['ux172Review']},ensure_ascii=False,indent=2))
+   vc.close()
+  if len(result['ux172Review']['screens'])!=13:issue('UX172/review','Expected 13 authentic screen captures')
   # Separate visual review route: real prebuilt district, actual pointer
   # upgrade, virtual clock only for its construction completion (not FPS).
   district_path=OUT/'district-review.json'

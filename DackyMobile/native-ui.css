@@ -3311,3 +3311,60 @@ body.native-ui #scene[data-native-view="reports"] .p10-report-panel .empty-state
 }
 /* Battle receipt was readable at CI170; do not change the 3x3 canvas or VFX.
    Add no new overlays. Retain visible, existing HP/MP and command strip. */
+
+
+/* UX172 — exact CI171 R2 failure: the old 56px fixed grid row cannot contain
+   four footer children once the governor button appears. No gameplay changes.
+   The action/status footer owns its intrinsic height; only the actual content
+   pane scrolls. Keep the portrait and all nine equipment slots independent. */
+@media(min-width:651px) and (min-height:481px){
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-portrait-stage>.hero-card.hero-dossier{
+   grid-template-rows:minmax(0,1fr) auto!important;
+   min-height:0;max-height:100%;align-items:stretch;gap:6px
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier>.hero-card-info{
+   grid-row:1;align-self:stretch;min-height:0;min-width:0;
+   height:auto!important;max-height:100%;box-sizing:border-box;overflow:hidden
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier>.p02-hero-footer{
+   grid-column:2;grid-row:2;align-self:stretch;position:relative;inset:auto;
+   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));
+   grid-template-rows:auto auto;align-content:start;align-items:stretch;
+   min-width:0;min-height:0;width:100%;height:auto!important;max-width:none;max-height:none;
+   margin:0;padding:4px 5px;gap:4px;box-sizing:border-box;overflow:visible
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier>.p02-hero-footer:not(:has(.governor-hero-action)){
+   grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-hero-footer>.p02-training-quote{
+   grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;
+   align-items:center;justify-content:space-between;text-align:left;gap:2px 6px;
+   min-width:0;padding:1px 3px
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-hero-footer>.p02-training-quote>small{
+   font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-hero-footer>.button{
+   grid-row:2;grid-column:auto;min-width:0;min-height:32px;height:auto;
+   width:100%;white-space:normal;font-size:11px;line-height:1.18;padding:4px 5px
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .hero-dossier [data-live-hero-panel="growth"]:not([hidden]){
+   display:flex;flex-direction:column;flex:1 1 0;min-height:0;
+   overflow:hidden!important;padding-bottom:0;scrollbar-gutter:auto
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen [data-live-hero-panel="growth"]>:is(.hero-affinity,.p02-growth-tabs){
+   flex:0 0 auto;min-width:0
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen [data-live-hero-panel="growth"]>.p02-growth-panel:not([hidden]){
+   flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-padding-block:6px;
+   scrollbar-gutter:stable;padding:4px 3px 6px 0;box-sizing:border-box
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen [data-live-hero-panel="growth"]>.p02-growth-panel:not([hidden])>:is(.live-growth,.r2-exchange-drawer){
+   flex:0 0 auto
+ }
+ body.native-ui.p4-paper-mode .p02-hero-screen .p02-growth-tabs>.button{min-height:27px;padding:3px 5px}
+ body.native-ui.p4-paper-mode .p02-hero-screen .r2-session-grid>.target-card>.button,
+ body.native-ui.p4-paper-mode .p02-hero-screen .r2-refine-grid>.target-card>.button{
+   scroll-margin-block:5px;min-height:30px
+ }
+}

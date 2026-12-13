@@ -148,22 +148,29 @@ jobs:
           # One bounded pixel smoke for all 151 IDs; no 151 separate battles.
           artifact_status=0
           python qa/artifact-151-pixel-smoke.py || artifact_status=$?
-          python qa/g00-chromium.py
-          python qa/g03-chromium.py
-          # Independent focused acceptance; preserve both evidence groups, fail if either fails.
+          # Retain every existing gate; independent failures must not suppress
+          # the owner-requested runtime screenshots from subsequent checks.
+          g00_status=0
+          g03_status=0
           r2_status=0
           ops_status=0
+          f01_status=0
+          quest_status=0
+          python qa/g00-chromium.py || g00_status=$?
+          python qa/g03-chromium.py || g03_status=$?
           (node qa/hero-progression-r2-fixture.mjs && python qa/hero-progression-r2-chromium.py) || r2_status=$?
           (node qa/operations-center-fixture.mjs && python qa/operations-center-chromium.py) || ops_status=$?
-          if [ "$r2_status" -ne 0 ] || [ "$ops_status" -ne 0 ]; then exit 1; fi
-          python qa/f01-save-recovery.py
-          python qa/quest-navigation.py
+          python qa/f01-save-recovery.py || f01_status=$?
+          python qa/quest-navigation.py || quest_status=$?
           # Focused energy and atlas GIF receipts independently of broad pointer audit.
           vfx_status=0
           perf_status=0
           (node qa/premium-vfx-fixture.mjs && python qa/premium-vfx-chromium.py) || vfx_status=$?
           (node qa/perf-fixture.mjs && python qa/pointer-perf-audit.py) || perf_status=$?
-          if [ "$artifact_status" -ne 0 ] || [ "$vfx_status" -ne 0 ] || [ "$perf_status" -ne 0 ]; then exit 1; fi
+          printf 'Browser gates: artifact=%s g00=%s g03=%s r2=%s ops=%s f01=%s quest=%s vfx=%s perf=%s\n' "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"
+          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"; do
+            if [ "$status" -ne 0 ]; then exit 1; fi
+          done
       - name: Preserve evidence (no release or deployment)
         if: always()
         uses: actions/upload-artifact@v4
