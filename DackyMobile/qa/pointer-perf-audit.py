@@ -188,6 +188,9 @@ def map_moves(page):
  result['ux169WorldGeometry']=geometry
  geometry['terrainHits']=[{'label':dock.nth(i).inner_text(),'center':terrain_hits[i]['center']['ok'],'blocker':terrain_hits[i]['center']['hit']} for i in range(len(terrain_hits))]
  geometry['levelHit']=bool(level and point(level,False)['center']['ok']);geometry['findHit']=bool(find and point(find,False)['center']['ok'])
+ command=visible(page,'[data-g03-panel] > summary')
+ geometry['commandHit']=bool(command and point(command,False)['center']['ok'])
+ if not geometry['commandHit']:issue('UX171/world-command','Command summary must stay reachable while all terrain filters are visible')
  if not geometry['sideSeparate'] or not geometry['toolsSeparate'] or geometry['cameraWidth']<420:issue('UX169/world-layout','Camera, target inspector and terrain tools must have separate desktop rectangles: '+str(geometry))
  snap(page,'p05-inspector-open')
  for action in ['mapClose','mapZoomIn','mapZoomOut','mapOverview','mapReset']:

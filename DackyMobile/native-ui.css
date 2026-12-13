@@ -3230,3 +3230,84 @@ body.native-ui.battle-mode .r10-canvas-field .fidelity-roster .r10-roster-detail
  body.native-ui.p4-paper-mode .hero-premium-view>.ux170-hero-tabs{min-height:0}
  body.native-ui.p4-paper-mode .hero-premium-view .ux170-hero-tabs .live-hero-tab{min-height:23px;font-size:10px}
 }
+
+
+/* UX171 — screen acceptance corrections from exact CI170 G00 screenshots,
+   CI168/169 full-screen pairs, and G03 pointer trace. Presentation only. */
+/* The map command panel is an actual layout row, not a floating overlay.
+   The terrain dock and inspector keep their own rectangles when orders open. */
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native-view="world"]{
+ display:flex!important;flex-direction:column;gap:4px;min-height:0;overflow:hidden
+}
+body.native-ui #scene[data-native-view="world"]>.g03-command-panel{
+ position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto;
+ width:100%!important;max-width:none!important;min-width:0;max-height:min(36vh,240px);
+ margin:0!important;box-sizing:border-box;z-index:1;overflow:auto;
+ background:linear-gradient(100deg,#203740,#182d36);border:1px solid #aa956a;border-radius:4px;
+ box-shadow:none;padding:3px 7px;scroll-padding:5px
+}
+body.native-ui #scene[data-native-view="world"]>.g03-command-panel:not([open]){max-height:none}
+body.native-ui #scene[data-native-view="world"]>.g03-command-panel>summary{
+ cursor:pointer;display:flex;align-items:center;gap:8px;min-height:28px;padding:4px 5px;
+ font-size:12px;color:#f5e2ad;line-height:1.2
+}
+body.native-ui #scene[data-native-view="world"]>.g03-command-panel>summary::before{content:"+";font-weight:700;font-size:15px;color:#e9d39c}
+body.native-ui #scene[data-native-view="world"]>.g03-command-panel[open]>summary::before{content:"-"}
+body.native-ui #scene[data-native-view="world"]>.r3-world.map02-r4{flex:1 1 0;height:auto!important;min-height:0;min-width:0}
+body.native-ui #scene[data-native-view="world"]>.march-journey{flex:0 0 auto;min-height:0;margin:0}
+body.native-ui #scene[data-native-view="world"] .ux169-world-tools{z-index:5}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui #scene[data-native-view="world"]>.g03-command-panel[open] .g03-orders-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:5px;align-items:start}
+ body.native-ui #scene[data-native-view="world"]>.g03-command-panel[open] .g03-orders-list>.target-card{min-width:0;margin:0}
+ body.native-ui #scene[data-native-view="world"]>.g03-command-panel .g03-dispatch{margin-top:5px}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.p07-navigation{padding-right:0!important;overflow:auto!important}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.p07-navigation>.g03-command-panel{position:relative!important;inset:auto!important;max-height:32vh;transform:none!important;min-width:0;flex:none;overflow:auto;z-index:1}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.p07-navigation>.native-deck-tabs{flex:1 1 auto;min-height:0}
+}
+@media(max-width:1023px),(max-height:599px){
+ body.native-ui #scene[data-native-view="world"]>.g03-command-panel{max-height:30vh;padding:1px 4px}
+ body.native-ui #scene[data-native-view="world"]>.g03-command-panel>summary{min-height:20px;padding:2px 3px;font-size:10px}
+}
+/* CI170 city: fit population and morale beside the actual city identity. */
+body.native-ui .city-rebuild-r3 .ux170-city-identity>.ux171-city-kpis{
+ grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:0
+}
+body.native-ui .city-rebuild-r3 .ux171-city-kpis>span{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:2px 4px;font-size:10px}
+body.native-ui .city-rebuild-r3 .ux171-city-kpis b{font-size:13px}
+body.native-ui .city-rebuild-r3 .ux170-city-actions{padding:4px}
+body.native-ui .city-rebuild-r3 .ux170-city-actions h4{margin:0 0 3px}
+body.native-ui .city-rebuild-r3 .ux170-city-actions .city-r3-shortcut{min-height:34px}
+body.native-ui .city-rebuild-r3 .ux170-city-identity>img{width:48px;height:40px}
+body.native-ui .city-rebuild-r3 .ux170-city-identity{grid-template-columns:48px minmax(0,1fr)}
+body.native-ui .city-rebuild-r3 .city-r3-governor-art{height:64px}
+body.native-ui .city-rebuild-r3 .city-r3-idle{gap:4px}
+/* CI170 settings: keep rename field and action in one actual row. */
+body.native-ui #scene[data-native-view="settings"] .ux171-rename-row{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;align-items:stretch;gap:6px}
+body.native-ui #scene[data-native-view="settings"] .ux171-rename-row>.input{min-width:0;width:100%}
+body.native-ui #scene[data-native-view="settings"] .ux171-rename-row>.button{white-space:nowrap;min-height:36px}
+body.native-ui #scene[data-native-view="settings"] .ux171-save-action{display:flex;justify-content:flex-end;margin:4px 0 0}
+body.native-ui #scene[data-native-view="settings"] .p10-setting{padding:9px 8px}
+body.native-ui #scene[data-native-view="settings"] .p10-setting-control{flex-wrap:nowrap;white-space:nowrap}
+/* CI170 reports: eliminate the detached bright strip and align the live-orders action. */
+body.native-ui #scene[data-native-view="reports"] .p10-report-panel>.ux171-report-header{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;
+ background:linear-gradient(100deg,#2b4447,#1a303a)!important;color:#f5ddb0!important;min-height:40px;padding:6px 10px
+}
+body.native-ui #scene[data-native-view="reports"] .ux171-report-header>.button{min-height:30px;white-space:nowrap}
+body.native-ui #scene[data-native-view="reports"] .p10-report-panel{background:#1b303c!important;color:#dce7e4!important}
+body.native-ui #scene[data-native-view="reports"] .p10-report-panel .empty-state{min-height:120px;display:grid;align-content:center;justify-items:center;gap:5px;text-align:center}
+/* CI170 library: size the selected record to the remaining viewport instead
+   of a guessed viewport subtraction. Search and pagination never overlap. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui #scene[data-native-view="library"] .native-deck-pages{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+ body.native-ui #scene[data-native-view="library"] .native-deck-page:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0}
+ body.native-ui #scene[data-native-view="library"] .native-deck-page>.p10-source-panel{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel>.panel-title{flex:none}
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel>.panel-body{display:flex;flex-direction:column;flex:1;min-height:0;gap:4px;overflow:hidden}
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel>.panel-body>:not(.p10-record-workspace){flex:0 0 auto}
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel .p10-record-workspace{height:auto!important;flex:1 1 0;min-height:0;overflow:hidden}
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel .p10-record-workspace>.p10-record-rail,
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel .p10-record-workspace>.p10-record-detail{min-height:0;overflow:auto}
+}
+/* Battle receipt was readable at CI170; do not change the 3x3 canvas or VFX.
+   Add no new overlays. Retain visible, existing HP/MP and command strip. */

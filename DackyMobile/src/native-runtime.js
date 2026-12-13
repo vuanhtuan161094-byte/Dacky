@@ -191,7 +191,7 @@ function organizeResearch(scene) {
     }
   }
   // Classify by the existing technology effect, not invented prerequisite arrows.
-  for(const [group,label] of [['economy','Kinh tế & xây dựng'],['military','Quân sự & hành quân'],['strategy','Trinh sát & ngoại giao']]){const items=options.filter(o=>o.group===group);if(!items.length)continue;const section=node('section','ux170-tech-branch'),header=node('h4','',label+' · '+items.length),grid=node('div','ux170-tech-choices');section.append(header,grid);for(const item of items){grid.append(item.button);detail.append(item.card)}list.append(section)}
+  for(const [group,label] of [['economy','Kinh tế & xây dựng'],['military','Quân sự & hành quân'],['strategy','Trinh sát']]){const items=options.filter(o=>o.group===group);if(!items.length)continue;const section=node('section','ux170-tech-branch'),header=node('h4','',label+' · '+items.length),grid=node('div','ux170-tech-choices');section.append(header,grid);for(const item of items){grid.append(item.button);detail.append(item.card)}list.append(section)}
   layout.append(list,detail);
   choose(options.some(item=>item.key===researchChoice)?researchChoice:options[0].key);
 }
@@ -234,7 +234,7 @@ function installDeck(scene, view) {
     const shortLabels=view==='pve'?{'Tuyến chinh phục':'Boss & Bất Chu','Đội hình thần tiên':'Đội hình','Tiến trình PvE':'Thành tích','Chiến công → trang bị':'Đổi thưởng','Việc trong ngày':'Hằng ngày'}:view==='settings'?{'Tùy chỉnh trải nghiệm':'Trải nghiệm','Sao lưu và chuyển thiết bị':'Lưu & khôi phục','Kết nối và quyền riêng tư':'Kết nối','Tình trạng bản phát hành':'Phiên bản','Hình đại diện & viền':'Mỹ phẩm','Ghi nhận phiên bản dữ liệu':'Dữ liệu nguồn'}:view==='quests'?{'Ba hướng tiến trình':'Mục tiêu dài hạn','Thưởng bảo lưu':'Thưởng chờ kho','Săn trang bị':'Săn đồ'}:{};
     const displayLabel=marketLabels[label]||questLabels[label]||shortLabels[label]||(view==='quests'&&label.startsWith('Hồ sơ nhiệm vụ legacy')?'Tra cứu cũ':label);
     const button = node('button','native-deck-tab',displayLabel);
-    if(view==='quests')button.setAttribute('aria-label',label);
+    if(['quests','pve','settings'].includes(view))button.setAttribute('aria-label',label);
     if(view==='market'){button.setAttribute('aria-label',label);button.dataset.marketSearch=String(/Thương Thành|Đổi vật phẩm|Thương hội pháp bảo|Hợp ngọc/.test(label));}
     button.type = 'button';
     button.role = 'tab';

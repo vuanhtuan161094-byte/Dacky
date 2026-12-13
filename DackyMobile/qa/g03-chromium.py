@@ -15,7 +15,12 @@ try:
   page.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(data,ensure_ascii=False))+");")
   page.goto('http://127.0.0.1:4173/#world',wait_until='domcontentloaded',timeout=90000)
   panel=page.locator('[data-g03-panel]');panel.wait_for(timeout=90000)
-  panel.locator(':scope > summary').click();page.locator('[data-g03-order]').first.wait_for()
+  summary=panel.locator(':scope > summary')
+  result['closedLayout']=summary.evaluate("""el=>{const p=el.getBoundingClientRect(),m=document.querySelector('[data-world-map]').getBoundingClientRect(),t=document.querySelector('.ux169-world-tools').getBoundingClientRect(),h=document.elementFromPoint(p.left+p.width/2,p.top+p.height/2);return {center:!!h&&(h===el||el.contains(h)),commandAboveMap:p.bottom<=m.top+1,commandAboveTools:p.bottom<=t.top+1};}""")
+  assert all(result['closedLayout'].values()),result['closedLayout']
+  summary.click();page.locator('[data-g03-order]').first.wait_for()
+  result['openLayout']=panel.evaluate("""el=>{const p=el.getBoundingClientRect(),m=document.querySelector('[data-world-map]').getBoundingClientRect(),t=document.querySelector('.ux169-world-tools').getBoundingClientRect();return {panelAboveMap:p.bottom<=m.top+1,panelAboveTools:p.bottom<=t.top+1,mapHeight:m.height};}""")
+  assert result['openLayout']['panelAboveMap'] and result['openLayout']['panelAboveTools'] and result['openLayout']['mapHeight']>100,result['openLayout']
   assert page.locator('[data-g03-order]').count()==2,'Two actual orders must be visible'
   assert page.locator('[data-g03-route]').count()==2,'Both actual map routes required'
   rows=page.locator('[data-g03-order]').all_inner_texts()

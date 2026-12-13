@@ -1016,7 +1016,7 @@ function refreshG03Dispatch(fill=false){
 }
 document.addEventListener('change',event=>{const t=event.target;if(t.id==='g03-origin'){uiState.g03Origin=t.value;uiState.g03Heroes=null;uiState.g03Unit=null;uiState.g03Count=null;renderCurrent();}else if(t.matches('[data-g03-hero-toggle]')||t.id==='g03-unit'||t.id==='g03-count'){refreshG03Dispatch();}else if(t.id==='g03-hero'){const ids=[...t.selectedOptions].map(o=>o.value);for(const x of document.querySelectorAll('[data-g03-hero-toggle]'))x.checked=ids.includes(x.dataset.g03HeroToggle);refreshG03Dispatch();}});
 
-document.addEventListener('toggle',event=>{if(event.target.isConnected){if(event.target.matches?.('[data-g03-panel]'))uiState.g03Open=event.target.open;else if(event.target.matches?.('[data-g03-dispatch]'))uiState.g03DispatchOpen=event.target.open;}},true);
+document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;const panel=event.target.matches?.('[data-g03-panel]'),dispatch=event.target.matches?.('[data-g03-dispatch]');if(panel)uiState.g03Open=event.target.open;else if(dispatch)uiState.g03DispatchOpen=event.target.open;if((panel||dispatch)&&activeView==='world'){const viewport=document.querySelector('[data-world-map]');if(viewport)queueWorldCamera(viewport);}},true);
 
 document.addEventListener('input',e=>{if(e.target.id==='g03-count')uiState.g03Count=Math.max(1,Number(e.target.value)||1);if(e.target.id==='g03-extra')uiState.g03Extra=Math.max(0,Number(e.target.value)||0);});
 
