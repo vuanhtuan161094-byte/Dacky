@@ -38,6 +38,15 @@ try:
     if tab=='stats':need(v['mode']=='overview' and v['portrait'] and v['overviewSlots']==9,'Overview gear/portrait lost')
     else:need(v['mode']=='task' and not v['portrait'] and v['width']>=750 and v['height']>=170,'Task workspace too small: '+tab+' '+str(v))
     if tab=='stats':
+     art=p.locator('.hero01-portrait-art > .h01-art-stage')
+     need(art.count()==1,'Missing actual elemental stage')
+     r['premiumArt']=art.evaluate("""el=>{const image=el.parentElement.querySelector('img'),a=el.getBoundingClientRect(),b=image.getBoundingClientRect(),wheel=el.querySelector('.h01-wheel'),energy=el.querySelector('.h01-energy');return {element:el.dataset.h01Art,width:a.width,height:a.height,portraitWidth:b.width,portraitHeight:b.height,decoded:image.complete&&image.naturalWidth>0,pointer:getComputedStyle(el).pointerEvents,svgLayers:el.children.length,motion:[getComputedStyle(wheel).animationName,getComputedStyle(energy).animationName],decorative:el.getAttribute('aria-hidden')==='true',canvas:el.querySelectorAll('canvas').length};}""")
+     a=r['premiumArt'];need(a['decoded'] and a['pointer']=='none' and a['decorative'] and a['canvas']==0 and a['width']>100 and a['height']>150 and a['portraitWidth']>100 and a['portraitHeight']>150 and a['motion'][0]=='h01-wheel-turn' and a['motion'][1].startswith('h01-'),'Art geometry/animation: '+str(a))
+     p.wait_for_timeout(650);snap(p,'art-stage-motion')
+     p.emulate_media(reduced_motion='reduce')
+     r['artReducedMotion']=art.evaluate("el=>[...el.querySelectorAll('.h01-wheel,.h01-energy')].map(x=>getComputedStyle(x).animationName)")
+     need(r['artReducedMotion']==['none','none'],'Reduced motion not respected')
+     p.emulate_media(reduced_motion='no-preference')
      r['r2Roster']=first_view(p,'[data-select-hero]','.hero-roster-list')
      n=r['r2Roster'];need(n['total']==6 and n['visible']==6 and n['hits']==6,'All six roster choices must be visible without scrolling: '+str(n))
     if tab=='gear':
@@ -63,8 +72,18 @@ try:
        need(r['r2AffinityColor']=='rgb(194, 214, 205)','Unreadable affinity copy: '+r['r2AffinityColor'])
       snap(p,'growth-'+sub);p.wait_for_timeout(200)
    click(p,'[data-live-hero-tab="stats"]')
-   if p.locator('[data-select-hero]').count()>1:
-    click(p,'[data-select-hero]:not([aria-pressed="true"])');snap(p,'roster-selected')
+   r['artRoster']=[]
+   ids=p.locator('[data-select-hero]').evaluate_all("els=>els.map(e=>e.dataset.selectHero)")
+   for idx,hero_id in enumerate(ids[:6]):
+    click(p,'[data-select-hero="'+hero_id+'"]')
+    card=p.locator('.hero-dossier[data-p02-hero="'+hero_id+'"]');card.wait_for(state='visible')
+    element=card.get_attribute('data-hero01-element')
+    stage=card.locator('.h01-art-stage')
+    if stage.count():
+     need(stage.get_attribute('data-h01-art')==element,'Element/portrait mismatch')
+     r['artRoster'].append({'id':hero_id,'element':element,'motion':stage.locator('.h01-energy').evaluate('el=>getComputedStyle(el).animationName')})
+     snap(p,'art-roster-'+str(idx+1));p.wait_for_timeout(350)
+   if len(ids)>1:snap(p,'roster-selected')
    click(p,'[data-open-hero-support]');p.locator('.p02-recruit-card').first.wait_for(state='visible');snap(p,'recruitment')
    r['recruitCards']=p.locator('.p02-recruit-card').count()
    click(p,'.hero-support-drawer > summary');p.locator('.hero01-nav').wait_for(state='visible')
