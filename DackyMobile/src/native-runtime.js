@@ -181,7 +181,7 @@ function organizeResearch(scene) {
     button.append(node('b','',name),node('small','',title));
     const state=card.dataset.studyStatus;if(state){button.dataset.studyStatus=state;button.append(node('span','p08-study-state',({ready:'Có thể nâng',locked:'Chưa đủ',running:'Đang chạy',max:'Tối đa'})[state]||''));}
     button.onclick = ()=>choose(key);
-    return {card,button,key};
+    return {card,button,key,group:card.dataset.ux170TechGroup||'strategy'};
   });
   function choose(key) {
     researchChoice=key;
@@ -190,7 +190,8 @@ function organizeResearch(scene) {
       option.button.setAttribute('aria-pressed',String(option.key===key));
     }
   }
-  for (const item of options) {list.append(item.button);detail.append(item.card)}
+  // Classify by the existing technology effect, not invented prerequisite arrows.
+  for(const [group,label] of [['economy','Kinh tế & xây dựng'],['military','Quân sự & hành quân'],['strategy','Trinh sát & ngoại giao']]){const items=options.filter(o=>o.group===group);if(!items.length)continue;const section=node('section','ux170-tech-branch'),header=node('h4','',label+' · '+items.length),grid=node('div','ux170-tech-choices');section.append(header,grid);for(const item of items){grid.append(item.button);detail.append(item.card)}list.append(section)}
   layout.append(list,detail);
   choose(options.some(item=>item.key===researchChoice)?researchChoice:options[0].key);
 }
@@ -200,7 +201,7 @@ function installDeck(scene, view) {
   const sections = deckSections(scene,view);
   if (sections.length < 2) return;
   const parent = view==='tech' ? sections[0].parentElement : scene;
-  const deck = node('div','native-deck');
+  const deck = node('div','native-deck'+(['quests','pve','settings'].includes(view)?' ux170-side-deck':''));deck.dataset.ux170Deck=view;
   const nav = node('div','native-deck-tabs');
   const pages = node('div','native-deck-pages');
   nav.role = 'tablist';
@@ -230,7 +231,8 @@ function installDeck(scene, view) {
     pane.tabIndex = 0;
     const marketLabels=view==='market'?{'Thị trường Triều Ca':'Đổi tài nguyên','Thương hội pháp bảo':'Pháp bảo','Hợp ngọc D04':'Hợp ngọc','Chiến công → trang bị':'Chiến lợi phẩm'}:{};
     const questLabels=view==='quests'?{'Chỉ dẫn chính tuyến D07':'Việc cần làm','Chính tuyến D07':'Chính tuyến','Chiến công → trang bị':'Đổi thưởng','Hồ sơ nhiệm vụ legacy':'Tra cứu cũ','Sự kiện':'Hoạt động'}:{};
-    const displayLabel=marketLabels[label]||questLabels[label]||(view==='quests'&&label.startsWith('Hồ sơ nhiệm vụ legacy')?'Tra cứu cũ':label);
+    const shortLabels=view==='pve'?{'Tuyến chinh phục':'Boss & Bất Chu','Đội hình thần tiên':'Đội hình','Tiến trình PvE':'Thành tích','Chiến công → trang bị':'Đổi thưởng','Việc trong ngày':'Hằng ngày'}:view==='settings'?{'Tùy chỉnh trải nghiệm':'Trải nghiệm','Sao lưu và chuyển thiết bị':'Lưu & khôi phục','Kết nối và quyền riêng tư':'Kết nối','Tình trạng bản phát hành':'Phiên bản','Hình đại diện & viền':'Mỹ phẩm','Ghi nhận phiên bản dữ liệu':'Dữ liệu nguồn'}:view==='quests'?{'Ba hướng tiến trình':'Mục tiêu dài hạn','Thưởng bảo lưu':'Thưởng chờ kho','Săn trang bị':'Săn đồ'}:{};
+    const displayLabel=marketLabels[label]||questLabels[label]||shortLabels[label]||(view==='quests'&&label.startsWith('Hồ sơ nhiệm vụ legacy')?'Tra cứu cũ':label);
     const button = node('button','native-deck-tab',displayLabel);
     if(view==='quests')button.setAttribute('aria-label',label);
     if(view==='market'){button.setAttribute('aria-label',label);button.dataset.marketSearch=String(/Thương Thành|Đổi vật phẩm|Thương hội pháp bảo|Hợp ngọc/.test(label));}
@@ -239,6 +241,10 @@ function installDeck(scene, view) {
     button.id = `native-${view}-tab-${index}`;
     button.setAttribute('aria-controls',pane.id);
     button.title=label;
+    if(['pve','quests','settings'].includes(view)){
+      const count=section.querySelectorAll('button[data-action]:not(:disabled)').length;
+      if(count&&view!=='settings'){const mark=node('span','ux170-tab-count',String(count));mark.title='Số thao tác khả dụng trong mục';mark.setAttribute('aria-hidden','true');button.append(mark);}
+    }
     pane.setAttribute('aria-labelledby',button.id);
     nav.append(button);
     pages.append(pane);
@@ -258,14 +264,14 @@ function installDeck(scene, view) {
     const key = view + ':' + index;
     pages.scrollTop = positions.get(key) || 0;
     if (focus) tabs[index]?.focus({preventScroll:true});
-    const selected=tabs[index];if(selected&&nav.scrollWidth>nav.clientWidth){const a=selected.getBoundingClientRect(),b=nav.getBoundingClientRect();if(a.left<b.left)nav.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)nav.scrollLeft+=a.right-b.right+4;}
+    const selected=tabs[index];if(selected){const a=selected.getBoundingClientRect(),b=nav.getBoundingClientRect();if(nav.scrollWidth>nav.clientWidth){if(a.left<b.left)nav.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)nav.scrollLeft+=a.right-b.right+4;}if(nav.scrollHeight>nav.clientHeight){if(a.top<b.top)nav.scrollTop+=a.top-b.top-4;else if(a.bottom>b.bottom)nav.scrollTop+=a.bottom-b.bottom+4;}}
   }
 
   tabs.forEach((tab,i)=>tab.onclick = ()=>choose(i));
   nav.addEventListener('keydown',event=>{
     const index = tabs.indexOf(event.target);
     if (index<0) return;
-    const direction = {ArrowLeft:-1,ArrowRight:1}[event.key];
+    const direction = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[event.key];
     const next = event.key==='Home' ? 0 : event.key==='End' ? tabs.length-1
       : direction && (index+direction+tabs.length)%tabs.length;
     if (next===undefined) return;
@@ -581,6 +587,7 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
   clearDetachedTooltip();
   const scene = document.querySelector('#scene');
   scene.dataset.nativeView = liveBattle ? 'battle' : view;
+  scene.dataset.ux170Workspace=liveBattle?'battle':view;
   if (!liveBattle) installDeck(scene,view);
   if (!liveBattle && view==='tech') organizeResearch(scene);
   if (!liveBattle) decorateR3(scene,view,troops);

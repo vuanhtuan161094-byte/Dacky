@@ -186,6 +186,8 @@ def map_moves(page):
  if len(terrain_hits)!=8 or not all(h['center']['ok'] for h in terrain_hits) or not result['p05OpenInspectorHits']['level'] or not result['p05OpenInspectorHits']['find']:issue('P05/terrain','Terrain controls covered with inspector open')
  geometry=page.evaluate("""()=>{const a=document.querySelector('[data-world-map]').getBoundingClientRect(),b=document.querySelector('.map-side').getBoundingClientRect(),c=document.querySelector('.ux169-world-tools').getBoundingClientRect();return {cameraWidth:a.width,inspectorWidth:b.width,toolbarHeight:c.height,sideSeparate:a.right<=b.left+1,toolsSeparate:a.bottom<=c.top+1};}""")
  result['ux169WorldGeometry']=geometry
+ geometry['terrainHits']=[{'label':dock.nth(i).inner_text(),'center':terrain_hits[i]['center']['ok'],'blocker':terrain_hits[i]['center']['hit']} for i in range(len(terrain_hits))]
+ geometry['levelHit']=bool(level and point(level,False)['center']['ok']);geometry['findHit']=bool(find and point(find,False)['center']['ok'])
  if not geometry['sideSeparate'] or not geometry['toolsSeparate'] or geometry['cameraWidth']<420:issue('UX169/world-layout','Camera, target inspector and terrain tools must have separate desktop rectangles: '+str(geometry))
  snap(page,'p05-inspector-open')
  for action in ['mapClose','mapZoomIn','mapZoomOut','mapOverview','mapReset']:
@@ -612,6 +614,8 @@ try:
    if not all(shell.values()):issue('P00/'+view,'Persistent shell or active destination changed: '+str(shell))
    result.setdefault('p00Shell',{})[view]=shell
    result['views'].append(view);sample(page,view);snap(page,'view-'+view);hit_audit(page,view)
+   result.setdefault('ux170Screens',{})[view]=page.evaluate("""view=>{const s=document.querySelector('#scene'),r=s.getBoundingClientRect();return {workspace:s.dataset.ux170Workspace,stageWidth:r.width,stageHeight:r.height,layout:view==='world'?'map-inspector-tools':s.querySelector('.ux170-side-deck')?'side-deck':view==='heroes'?'hero-dossier':view==='inventory'?'bag-workspace':view==='army'?'military-workspace':view};}""",view)
+   if result['ux170Screens'][view]['workspace']!=view:issue('UX170/'+view,'Screen workspace not bound to active destination')
    if view=='city':
     shortcuts=page.locator('.city-r3-idle .city-r3-shortcut')
     if shortcuts.count():

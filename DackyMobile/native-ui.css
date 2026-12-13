@@ -3063,3 +3063,170 @@ body.native-ui #scene[data-native-view="settings"] .p10-setting-control{min-widt
  body.native-ui #scene[data-native-view="library"] .p10-source-panel .p10-record-workspace{height:clamp(180px,calc(100dvh - 435px),580px)}
  body.native-ui #scene[data-native-view="reports"] .p10-report-panel .p10-record-workspace{height:clamp(180px,calc(100dvh - 375px),580px)}
 }
+
+
+/* UX170 — layout rebuild, not a palette patch. Native screens use existing
+   live controls, records and images. Desktop 1280x720 is the owner target. */
+body.native-ui #scene[data-ux170-workspace]{--ux170-panel:#172e3b;--ux170-edge:#899e9980;--ux170-gold:#e2c48d;--ux170-copy:#d9e5e3}
+body.native-ui #scene[data-ux170-workspace] :is(.native-deck,.hero-roster-window,.b9-body,.p09-event-workspace,.p10-record-workspace){min-width:0;min-height:0}
+body.native-ui #scene[data-ux170-workspace] :is(.native-deck-tab,.live-hero-tab,.b9-tabs button,.r3-bag-tabs button,.p2-event-tabs button){font-weight:700;line-height:1.2}
+body.native-ui #scene[data-ux170-workspace] :is(.native-deck-tab,.live-hero-tab,.b9-tabs button,.r3-bag-filters button,.p09-event-choice,.p10-record-choice)[aria-pressed="true"],
+body.native-ui #scene[data-ux170-workspace] .native-deck-tab[aria-selected="true"]{background:linear-gradient(100deg,#47665d,#233f43)!important;border-color:#c2d2ac!important;color:#fff1cf!important}
+body.native-ui #scene[data-ux170-workspace] :is(.native-deck-tab,.live-hero-tab,.r3-bag-filters button,.native-research-choice):focus-visible{outline:2px solid #f6d792;outline-offset:-2px}
+body.native-ui #scene[data-ux170-workspace] .native-deck-tab .ux170-tab-count{font:700 10px/1.1 var(--native-copy);font-variant-numeric:tabular-nums;min-width:19px;text-align:center;padding:3px 4px;border:1px solid #9cba9d70;border-radius:9px;background:#152a31;color:#d7edc5;margin-left:auto}
+body.native-ui #scene[data-ux170-workspace] .native-deck-tab:has(.ux170-tab-count){display:flex;align-items:center;gap:5px}
+/* City: explicit control group before identity, with queue and guidance retained. */
+body.native-ui .city-rebuild-r3 .ux170-city-actions{order:-2;padding:6px;background:#142e30;border:1px solid #91a39166;border-radius:6px}
+body.native-ui .city-rebuild-r3 .ux170-city-actions h4{font-size:12px;letter-spacing:.02em;margin:0 0 5px;color:#e8d5a6}
+body.native-ui .city-rebuild-r3 .ux170-city-actions .city-r3-shortcut{min-height:38px;background:linear-gradient(115deg,#35554b,#223d37);border-color:#9bad8a88}
+body.native-ui .city-rebuild-r3 .ux170-city-actions .city-r3-shortcut>img{width:30px;height:30px}
+body.native-ui .city-rebuild-r3 .ux170-city-identity{order:-1}
+body.native-ui .city-rebuild-r3 .city-r3-idle>.city-r3-mini-stats{order:1}
+body.native-ui .city-rebuild-r3 .city-r3-governor{border-color:#94aa8a80}
+body.native-ui .city-rebuild-r3 .art07-command-content{padding:0 1px 5px}
+body.native-ui .city-rebuild-r3 .art01-status-hud{gap:4px}
+/* Hero: choose function before inspecting dossier; dedicated equipment column beside portrait. */
+body.native-ui.p4-paper-mode .hero-premium-view:not(.hero-recruit-view){grid-template-rows:auto auto minmax(0,1fr)!important}
+body.native-ui.p4-paper-mode .hero-premium-view>.ux170-hero-tabs{grid-row:2;min-height:34px;align-items:stretch;padding:3px!important;border:1px solid #ad956669!important;background:#162b33!important}
+body.native-ui.p4-paper-mode .hero-premium-view>.hero-roster-window{grid-row:3;min-height:0}
+body.native-ui.p4-paper-mode .hero-premium-view .ux170-hero-tabs .live-hero-tab{min-height:30px;font-size:12px;white-space:normal}
+body.native-ui.p4-paper-mode .hero-premium-view .hero-roster-panel{min-height:0}
+body.native-ui.p4-paper-mode .hero-premium-view .hero-roster-choice[aria-pressed="true"]{box-shadow:inset 3px 0 #d8bd82}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.p4-paper-mode .hero-premium-view .hero-roster-window{grid-template-columns:minmax(152px,17%) minmax(0,1fr)!important}
+ body.native-ui.p4-paper-mode .hero-premium-view .hero-portrait-stage>.hero-card{grid-template-columns:minmax(0,50%) minmax(0,1fr)!important}
+ body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.portrait{inset:51px 143px 57px 6px!important}
+ body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait>.hero-equipment-dock{inset:51px 6px 57px auto!important;width:131px;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;gap:3px!important}
+ body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait .hero-equipment-dock>.hero-equipment-slot{grid-row:auto!important;grid-column:auto!important;min-width:0;width:100%!important;height:100%!important;max-height:none!important;min-height:0;grid-template-rows:12px minmax(0,1fr) 12px!important;gap:1px;padding:2px}
+ body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait .hero-equipment-dock>.hero-equipment-slot>small{font-size:9px;white-space:nowrap}
+ body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait .hero-equipment-dock>.hero-equipment-slot>b{font-size:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+ body.native-ui.p4-paper-mode .hero-premium-view .p4-hero-portrait .hero-equipment-dock>.hero-equipment-slot img{max-width:100%;max-height:100%;object-fit:contain}
+}
+/* Inventory: persistent category rail, item grid with its own scroll + pager. */
+body.native-ui .r3-inventory .ux170-bag-list{min-width:0;min-height:0}
+body.native-ui .r3-inventory .ux170-bag-content{display:flex;flex-direction:column;min-width:0;min-height:0;gap:5px}
+body.native-ui .r3-inventory .ux170-bag-content>.r3-bag-grid{flex:1 1 0;min-height:0;overflow:auto;align-content:start}
+body.native-ui .r3-inventory .ux170-bag-content>.catalog-pages{flex:none}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .r3-inventory .r3-bag-layout:has(.ux170-bag-list){display:flex!important;flex:1;min-height:0;overflow:hidden}
+ body.native-ui .r3-inventory .ux170-bag-list{display:grid!important;grid-template-columns:152px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:7px;flex:1}
+ body.native-ui .r3-inventory .ux170-bag-list:has(.r3-slot-focus){grid-template-rows:auto minmax(0,1fr)}
+ body.native-ui .r3-inventory .ux170-bag-list>.r3-slot-focus{grid-column:1/-1}
+ body.native-ui .r3-inventory .ux170-bag-list>.r3-bag-filters{display:flex!important;flex-direction:column;gap:4px;padding:5px;overflow:auto;min-height:0;background:#192f3b;border:1px solid #8195907d;border-radius:5px}
+ body.native-ui .r3-inventory .ux170-bag-list>.r3-bag-filters>button{flex:none;min-height:34px;white-space:normal;text-align:left;padding:5px 6px}
+ body.native-ui .r3-inventory .ux170-bag-content{height:100%;overflow:hidden}
+}
+/* Barracks: slim military navigation, unit selection and training inspector side by side. */
+body.native-ui .b16-barracks .ux170-army-overview{display:grid;gap:4px;text-align:left}
+body.native-ui .b16-barracks .ux170-army-overview>span{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;background:#132b36;border:1px solid #879e985d;border-radius:4px}
+body.native-ui .b16-barracks .ux170-army-overview b{font-variant-numeric:tabular-nums;color:#f5dd9f}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .b9-screen.b10-camp.b14-premium.b16-barracks{grid-template-columns:minmax(155px,18%) minmax(0,1fr)!important}
+ body.native-ui .b16-barracks .b9-body:not(.b10-queue-mode){grid-template-columns:minmax(248px,38%) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch}
+ body.native-ui .b16-barracks .b9-body:not(.b10-queue-mode)>.b9-list{grid-column:1;grid-row:1;min-height:0;min-width:0}
+ body.native-ui .b16-barracks .b9-body:not(.b10-queue-mode)>.b9-detail{grid-column:2;grid-row:1;min-height:0;min-width:0;overflow:auto}
+ body.native-ui .b16-barracks .b9-list:not(.b9-queue) .b9-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:minmax(84px,auto);align-content:start}
+ body.native-ui .b16-barracks .b9-list:not(.b9-queue) .b9-troop{min-height:84px;min-width:0}
+ body.native-ui .b16-barracks .b9-list.b15-family-list .b16-family-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ body.native-ui .b16-barracks .b9-detail:has(.r3-training-commit){grid-template-rows:minmax(132px,1fr) auto auto!important;gap:7px}
+ body.native-ui .b16-barracks .b9-detail .b9-inspect{grid-template-columns:minmax(90px,32%) minmax(0,1fr);min-height:132px}
+ body.native-ui .b16-barracks .b9-detail .b9-stats{overflow:auto;min-height:0}
+ body.native-ui .b16-barracks .b9-detail .r3-training-commit{grid-template-columns:minmax(0,1fr)!important;gap:5px}
+ body.native-ui .b16-barracks .b9-detail .r3-training-commit>.b9-primary{width:100%;height:38px;min-height:38px}
+}
+/* World: FIX CI169 — full-width terrain row cannot overflow into inspector.
+   All eight filters, level and find stay in a single isolated row. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools{grid-column:1/-1!important;grid-row:3!important;position:relative;z-index:4003;overflow:visible;min-width:0;padding:4px 8px;background:#1c3034}
+ body.native-ui .r3-world.map02-r4 .map-side,body.native-ui .r3-world.map02-r4 .map-side:has(.map02-land-info){grid-row:2!important;z-index:4;min-width:0}
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools .map02-terrain-dock{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;max-width:100%!important;overflow:visible}
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools .map02-type-icons{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;min-width:0;gap:4px}
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools .map02-terrain-dock .map02-type{width:100%!important;min-width:0!important;min-height:39px;height:auto;max-width:none;padding:2px 3px}
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools .map02-level-search{display:flex!important;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools .map02-level-search .input{width:70px;min-height:33px}
+ body.native-ui .r3-world.map02-r4 .ux169-world-tools .map02-level-search .button{min-height:33px;padding:5px 10px;white-space:nowrap}
+ body.native-ui .r3-world.map02-r4 .map-side .target-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+}
+/* PvE, quest and settings: left purpose rail instead of crowded horizontal deck. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui #scene .native-deck.ux170-side-deck{display:grid!important;grid-template-columns:174px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;min-width:0;min-height:0;overflow:hidden}
+ body.native-ui #scene .native-deck.ux170-side-deck>.native-deck-tabs{grid-column:1;grid-row:1;display:flex!important;flex-direction:column;align-items:stretch;gap:5px;padding:8px;min-height:0;overflow:auto;border-right:1px solid #80958b;border-bottom:0;max-height:100%}
+ body.native-ui #scene .native-deck.ux170-side-deck>.native-deck-pages{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:auto;padding:9px}
+ body.native-ui #scene .native-deck.ux170-side-deck .native-deck-tabs>.native-deck-tab{flex:none;min-height:38px;white-space:normal;text-align:left;justify-content:space-between;font-size:12px;padding:7px 8px;min-width:0}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck{grid-template-columns:184px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.p07-navigation{grid-column:1;grid-row:1/-1;min-height:0;display:flex!important;flex-direction:column;align-items:stretch;overflow:auto;border-right:1px solid #80958b}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.p07-navigation>.native-deck-tabs,
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.native-deck-tabs{display:flex!important;flex-direction:column;gap:5px;padding:6px;flex:0 0 auto;overflow:auto;align-items:stretch}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.native-deck-tabs{grid-row:1/-1}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.native-march-tray{grid-column:2;grid-row:1;min-width:0;flex-wrap:wrap;padding:6px}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.native-deck-pages{grid-column:2;grid-row:2;min-height:0}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck>.p07-navigation>.g03-command-panel{max-width:100%!important;width:auto!important;margin:2px 4px;flex:none}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck .p07-navigation>.g03-command-panel>summary{white-space:normal;font-size:11px}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck .activity-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck .activity-card{padding:7px}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck .activity-card>h3{font-size:16px}
+ body.native-ui #scene[data-native-view="pve"] .native-deck.ux170-side-deck .pve-challenge-selector{min-width:0}
+ body.native-ui #scene[data-native-view="quests"] .p09-task-ticket{grid-template-columns:34px minmax(0,1fr) minmax(95px,auto)!important}
+ body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-action{max-width:180px}
+ body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions{display:grid;gap:6px}
+}
+/* Research: group existing effect categories in a catalogue tree, no fake dependencies. */
+body.native-ui #scene[data-native-view="tech"] .native-research-list{display:flex!important;flex-direction:column;gap:7px;min-height:0;overflow:auto}
+body.native-ui #scene[data-native-view="tech"] .ux170-tech-branch{display:grid;gap:4px;min-width:0}
+body.native-ui #scene[data-native-view="tech"] .ux170-tech-branch>h4{font-size:12px;color:#f1d8a6;margin:0;padding:5px 6px;border-bottom:1px solid #849a8b8f;background:#213b45}
+body.native-ui #scene[data-native-view="tech"] .ux170-tech-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+body.native-ui #scene[data-native-view="tech"] .ux170-tech-choices>.native-research-choice{min-height:55px;min-width:0}
+@media(max-width:780px){body.native-ui #scene[data-native-view="tech"] .ux170-tech-choices{grid-template-columns:1fr}}
+/* Event help is a single row; reward chooser and action remain in actual detail panel. */
+body.native-ui #scene[data-native-view="events"] .ux170-event-notes{display:flex;align-items:flex-start;gap:6px;flex:none;flex-wrap:wrap;min-width:0}
+body.native-ui #scene[data-native-view="events"] .ux170-event-notes>details{flex:1 1 180px;margin:0;min-width:0;padding:4px 7px}
+body.native-ui #scene[data-native-view="events"] .ux170-event-notes>details>summary{font-size:11px;cursor:pointer}
+body.native-ui #scene[data-native-view="events"] .p09-event-detail .r3-spin-action{display:flex;align-items:center;justify-content:flex-start;min-height:40px}
+body.native-ui #scene[data-native-view="events"] .p09-event-list .p09-event-choice{min-height:52px;gap:7px}
+body.native-ui #scene[data-native-view="events"] .p09-event-choice-copy{min-width:0}
+body.native-ui #scene[data-native-view="events"] .p09-event-choice-copy>b{white-space:normal}
+body.native-ui #scene[data-native-view="events"] .p09-event-choice[data-event-ready="true"] .p09-event-status{color:#b8ebcc}
+/* Library + reports: room for selected record, source explanation collapsible. */
+body.native-ui #scene[data-native-view="library"] .ux170-source-note{margin:4px 0;padding:5px 8px}
+body.native-ui #scene[data-native-view="library"] .ux170-source-note>summary{cursor:pointer;color:#e6cd9e}
+body.native-ui #scene[data-native-view="library"] .source-library-toolbar{display:grid;grid-template-columns:minmax(150px,.75fr) minmax(0,1.25fr);align-items:end;gap:8px}
+body.native-ui #scene[data-native-view="library"] .source-library-toolbar .field-row{display:flex;flex-wrap:nowrap}
+body.native-ui #scene[data-native-view="library"] .source-library-toolbar .field-row .input{flex:1;min-width:0}
+body.native-ui #scene[data-native-view="library"] .p10-record-detail .source-entry-head{display:grid;grid-template-columns:70px minmax(0,1fr) auto}
+body.native-ui #scene[data-native-view="reports"] .p10-report-totals{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+body.native-ui #scene[data-native-view="reports"] .p10-report-totals .native-fact{border-top:2px solid #8eb5aa}
+body.native-ui #scene[data-native-view="reports"] .p10-record-detail>.report-card .report-head{position:sticky;top:0;z-index:1;background:#203b49}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui #scene:is([data-native-view="library"],[data-native-view="reports"]) .p10-record-workspace{grid-template-columns:minmax(205px,28%) minmax(0,1fr);gap:8px}
+ body.native-ui #scene[data-native-view="library"] .p10-source-panel .p10-record-workspace{height:clamp(205px,calc(100dvh - 365px),620px)}
+ body.native-ui #scene[data-native-view="reports"] .p10-report-panel .p10-record-workspace{height:clamp(205px,calc(100dvh - 335px),620px)}
+ body.native-ui #scene[data-native-view="events"] .p09-event-workspace{grid-template-columns:minmax(210px,25%) minmax(0,1fr)!important}
+}
+/* Market: real debit/credit pair on left; actual fees + confirmation in right receipt. */
+body.native-ui .ux170-exchange-confirm>h4{margin:0;font-size:15px;color:#f1d9a6}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .p08-exchange-form{max-width:none;grid-template-columns:minmax(0,1fr) minmax(205px,25%);grid-template-rows:auto minmax(0,1fr);gap:8px;align-items:stretch}
+ body.native-ui .p08-exchange-form>.p08-exchange-header{grid-column:1/-1;grid-row:1}
+ body.native-ui .p08-exchange-form>.p08-exchange-pair{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:5px}
+ body.native-ui .p08-exchange-form>.ux170-exchange-confirm{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-width:0;padding:9px;gap:8px}
+ body.native-ui .p08-exchange-form>.ux170-exchange-confirm>.p08-exchange-info{flex:1;min-width:0;overflow-wrap:anywhere}
+ body.native-ui .p08-exchange-form>.ux170-exchange-confirm>.p08-exchange-submit{min-width:0;width:100%;white-space:normal;min-height:44px}
+ body.native-ui .p08-exchange-pair .p08-resource-picker{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ body.native-ui .p08-exchange-pair .p08-resource-choice{min-width:0}
+ body.native-ui .p08-exchange-pair .p08-quick-amounts{flex-wrap:wrap;gap:3px}
+}
+/* Combat: distinct command strip and forces, keep canvas geometry and 151 VFX locked. */
+body.native-ui.battle-mode .battle-control-deck.combat-order-deck{border-top:2px solid #d3b77e;box-shadow:0 -4px 14px #081420b0}
+body.native-ui.battle-mode .battle-control-deck.combat-order-deck .combat-artifact-card{min-width:0;border-color:#b4a17b}
+body.native-ui.battle-mode .r10-canvas-field .fidelity-side-title{background:#142936;padding:4px!important}
+body.native-ui.battle-mode .r10-canvas-field .fidelity-roster.ally .fidelity-side-title{border-left:3px solid #91d7bf}
+body.native-ui.battle-mode .r10-canvas-field .fidelity-roster.enemy .fidelity-side-title{border-left:3px solid #e4a292}
+body.native-ui.battle-mode .r10-canvas-field .fidelity-total-force{font-variant-numeric:tabular-nums}
+body.native-ui.battle-mode .r10-canvas-field .fidelity-roster .r10-roster-details{overflow:auto;scroll-padding:5px}
+@media(max-width:1023px),(max-height:599px){
+ body.native-ui .r3-inventory .ux170-bag-content{overflow:auto}
+ body.native-ui #scene[data-native-view="library"] .source-library-toolbar{display:flex;flex-wrap:wrap}
+ body.native-ui #scene[data-native-view="events"] .ux170-event-notes{gap:3px}
+ body.native-ui.p4-paper-mode .hero-premium-view>.ux170-hero-tabs{min-height:0}
+ body.native-ui.p4-paper-mode .hero-premium-view .ux170-hero-tabs .live-hero-tab{min-height:23px;font-size:10px}
+}
