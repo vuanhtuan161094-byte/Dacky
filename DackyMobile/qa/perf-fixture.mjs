@@ -263,3 +263,14 @@ if(receiptFull.maxBuildings!==receiptFull.buildings||receiptFull.maxPlots!==rece
 await writeFile('qa/perf-evidence/full-options.json',JSON.stringify(fullOptions));
 await writeFile('qa/perf-evidence/full-options-receipt.json',JSON.stringify(receiptFull,null,2));
 console.log('FULL_OPTIONS_FIXTURE '+JSON.stringify(receiptFull));
+
+
+// Supplemental real-catalog Mộc portrait fixture, separate from the six-hero
+// maximum-capacity acceptance. Prepared art review only; no shipped save or grants.
+const woodDef=HEROES.find(h=>h.element==='wood'&&h.mobileSourceId);
+if(!woodDef)throw Error('HERO01 Mộc source identity missing');
+let woodArt=createNewGame('QA mỹ thuật Mộc',raw.lastTickAt);
+woodArt.levels.manor=10;woodArt.levels.altar=10;
+if(!woodArt.heroes.some(h=>h.id===woodDef.id))woodArt.heroes.push({id:woodDef.id,level:20,highestLevel:20,xp:0,skillLevel:1,affinity:0,assigned:false,equipment:{}});
+woodArt=migrateSave(woodArt,woodArt.lastTickAt);
+await writeFile('qa/perf-evidence/hero01-wood.json',JSON.stringify({kind:'separate prepared actual-catalog art fixture, not earned',id:woodDef.id,name:woodDef.name,save:woodArt}));

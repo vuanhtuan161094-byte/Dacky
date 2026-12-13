@@ -4269,3 +4269,29 @@ body.effects-off .hero01-studio .h01-energy{opacity:.24}
  body.native-ui .hero01-studio :is(.h01-wheel,.h01-energy){animation:none!important}
 }
 
+
+
+/* HERO01 ART R2: CI182 actual screenshot review. Soften wireframe and large polygons.
+   Static gradients with bounded group transform/opacity. No JS or filters per frame. */
+body.native-ui .hero01-studio .hero-dossier[data-hero01-element="wind"]{
+ --h01-light:#d4f0e1;--h01-deep:#5d9c94;--h01-shadow:#152d3b;--h01-glow:#8fdbc9
+}
+body.native-ui .hero01-studio .h01-landscape{opacity:.38}
+body.native-ui .hero01-studio .h01-mist{fill:url(#h01-mist-light);opacity:.72}
+body.native-ui .hero01-studio .h01-stop-edge{stop-color:var(--h01-glow);stop-opacity:0}
+body.native-ui .hero01-studio .h01-stop-mid{stop-color:var(--h01-glow);stop-opacity:.48}
+body.native-ui .hero01-studio .h01-stop-core{stop-color:var(--h01-light);stop-opacity:.84}
+body.native-ui .hero01-studio .h01-stop-ground{stop-color:var(--h01-glow);stop-opacity:.33}
+body.native-ui .hero01-studio .h01-stop-mist{stop-color:var(--h01-deep);stop-opacity:.30}
+body.native-ui .hero01-studio .h01-floor-light{fill:url(#h01-ground-light)}
+body.native-ui .hero01-studio .h01-halo{opacity:.52}
+body.native-ui .hero01-studio .h01-floor{opacity:.45}
+body.native-ui .hero01-studio .h01-ribbon{fill:url(#h01-ribbon-light);stroke:none}
+body.native-ui .hero01-studio .h01-core{fill:none;stroke:var(--h01-light);stroke-width:1.2;stroke-linecap:round;opacity:.65}
+body.native-ui .hero01-studio .h01-flame{fill:url(#h01-flame-light);stroke:none}
+body.native-ui .hero01-studio .h01-leaf{fill:url(#h01-ribbon-light);stroke:var(--h01-light);stroke-width:.65;stroke-opacity:.42}
+body.native-ui .hero01-studio .h01-shard{fill:color-mix(in srgb,var(--h01-deep) 55%,transparent);stroke:var(--h01-light);stroke-width:.75;stroke-opacity:.53}
+body.native-ui .hero01-studio .h01-facet{fill:url(#h01-ribbon-light)}
+body.native-ui .hero01-studio .h01-glint{fill:var(--h01-light);opacity:.8}
+body.native-ui .hero01-studio .h01-energy-wind{animation-name:h01-wind-flow;animation-duration:5.8s}
+@keyframes h01-wind-flow{from{transform:translate(-6px,4px) rotate(-1deg);opacity:.5}to{transform:translate(6px,-5px) rotate(1deg);opacity:.88}}

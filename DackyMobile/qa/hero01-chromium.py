@@ -81,7 +81,10 @@ try:
     stage=card.locator('.h01-art-stage')
     if stage.count():
      need(stage.get_attribute('data-h01-art')==element,'Element/portrait mismatch')
-     r['artRoster'].append({'id':hero_id,'element':element,'motion':stage.locator('.h01-energy').evaluate('el=>getComputedStyle(el).animationName')})
+     motion=stage.locator('.h01-energy').evaluate('el=>getComputedStyle(el).animationName')
+     if hero_id=='hero-05':
+      need(element=='wind' and motion=='h01-wind-flow' and 'Phong' in card.locator('.hero-subtitle').inner_text(),'Source wind identity not localized')
+     r['artRoster'].append({'id':hero_id,'element':element,'motion':motion})
      snap(p,'art-roster-'+str(idx+1));p.wait_for_timeout(350)
    if len(ids)>1:snap(p,'roster-selected')
    click(p,'[data-open-hero-support]');p.locator('.p02-recruit-card').first.wait_for(state='visible');snap(p,'recruitment')
@@ -89,6 +92,22 @@ try:
    click(p,'.hero-support-drawer > summary');p.locator('.hero01-nav').wait_for(state='visible')
    r['save']=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).version")
    need(r['save']==4 and not r['errors'],'Save or Chromium error')
+   # Separate disposable Mộc fixture: actual catalog hero, same offline HTML.
+   # Never replace the original full-options evidence or alter a real player's save.
+   wood=json.loads(Path('qa/perf-evidence/hero01-wood.json').read_text())
+   p.evaluate("""s=>{const delta=Date.now()-s.lastTickAt;function shift(v){if(Array.isArray(v))return v.map(shift);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=shift(v[k]);return v;}return typeof v==='number'&&v>1e12&&v<3e12?v+delta:v;}shift(s);localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s));}""",wood['save'])
+   p.reload(wait_until='domcontentloaded',timeout=90000)
+   p.locator('#primary-nav [data-view="heroes"]').wait_for(timeout=60000)
+   click(p,'#primary-nav [data-view="heroes"]')
+   click(p,'[data-select-hero="'+wood['id']+'"]')
+   click(p,'[data-live-hero-tab="stats"]')
+   stage=p.locator('.hero-dossier[data-p02-hero="'+wood['id']+'"] .h01-art-stage')
+   stage.wait_for(state='visible',timeout=20000)
+   r['artWood']=stage.evaluate("""el=>{const im=el.parentElement.querySelector('img');return {element:el.dataset.h01Art,motion:getComputedStyle(el.querySelector('.h01-energy')).animationName,decoded:im.complete&&im.naturalWidth>0,gradients:el.querySelectorAll('linearGradient,radialGradient').length,pointer:getComputedStyle(el).pointerEvents}}""")
+   r['artWood'].update({'id':wood['id'],'name':wood['name']})
+   w=r['artWood'];need(w['element']=='wood' and w['motion']=='h01-wood-sway' and w['decoded'] and w['gradients']==4 and w['pointer']=='none','Missing Mộc actual art: '+str(w))
+   p.wait_for_timeout(500);snap(p,'art-wood');p.wait_for_timeout(700)
+   need(not r['errors'],'Page errors in supplemental art fixture')
    r['status']='PASS'
   finally:
    ctx.close()
