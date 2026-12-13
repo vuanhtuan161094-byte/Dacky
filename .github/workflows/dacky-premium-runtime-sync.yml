@@ -206,6 +206,9 @@ jobs:
             DackyMobile/qa/perf-evidence/p01-inner2-inspector.png
             DackyMobile/qa/perf-evidence/city174-catalog.png
             DackyMobile/qa/perf-evidence/city175-catalog-economy.png
+            DackyMobile/qa/perf-evidence/city176-ambient.gif
+            DackyMobile/qa/perf-evidence/p01-construction.gif
+            DackyMobile/qa/perf-evidence/p01-upgrade-complete.gif
             DackyMobile/qa/perf-evidence/p01-inner2-building.png
             DackyMobile/qa/perf-evidence/p01-inner2-upgraded.png
             DackyMobile/qa/perf-evidence/g04-economy-before.png

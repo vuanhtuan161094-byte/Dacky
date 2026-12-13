@@ -153,6 +153,10 @@ def city(page):
    result.setdefault('p01PlotHits',{})[zone]={'total':len(hits),'center':sum(bool(h['center']['ok']) for h in hits),'usable':sum(bool(h['usable']) for h in hits)}
    if not all(h['usable'] for h in hits):issue('P01/plot/'+zone,'Plot with no usable pointer target')
    snap(page,'p01-'+zone)
+   if zone=='inner':
+    motion(page,'city176-ambient',7)
+    result['city176Ambient']=page.evaluate("""()=>{const a=document.querySelector('.city-premium-r4 .p01-ambient');return {exists:!!a,pointer:getComputedStyle(a).pointerEvents,mist:getComputedStyle(a,'::after').animationName};}""")
+    if not result['city176Ambient']['exists'] or result['city176Ambient']['pointer']!='none':issue('CITY-01/R4','Ambient layer must be noninteractive')
  if len(inner_ids)!=56:issue('city/p01','Expected 56 distinct inner plots')
  result['p01InnerDistinct']=len(inner_ids)
  result['p01DistinctGrounds']=len(set(grounds.values()))
@@ -168,6 +172,8 @@ def city(page):
    page.keyboard.press('Escape')
  if click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory'):
   snap(page,'city174-catalog')
+  result['city176GalleryLabels']=page.evaluate("""()=>[...document.querySelectorAll('.city174-building-tile>i')].map(e=>({text:e.textContent,wrap:getComputedStyle(e).whiteSpace,scroll:e.scrollWidth,client:e.clientWidth}))""")
+  if len(result['city176GalleryLabels'])!=27 or any(x['wrap']!='nowrap' for x in result['city176GalleryLabels']):issue('CITY-01/R4','Catalogue status labels must be single line')
   result['city175Gallery']=page.evaluate("""()=>{const p=document.querySelector('.city174-context'),s=document.querySelector('.city174-stage'),m=document.querySelector('.art07-map'),cards=[...p.querySelectorAll('.art01-directory-item')];return {width:p.getBoundingClientRect().width,stageWidth:s.clientWidth,mapHidden:getComputedStyle(m).visibility==='hidden',centerHits:cards.filter(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return h&&(h===e||e.contains(h))}).length};}""")
   g=result['city175Gallery']
   if not g['mapHidden'] or g['width']<g['stageWidth']*.96 or g['centerHits']<10:issue('CITY-01/R3','Full gallery and at least ten directly reachable cards: '+str(g))
@@ -293,12 +299,16 @@ try:
      if click(dp,up,'city/district-upgrade'):
       dp.wait_for_function("""()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].some(q=>q?.plotId==='i10')}""",timeout=10000)
       snap(dp,'p01-inner2-building')
-      motion(dp,'p01-construction')
+      result['city176Construction']=dp.evaluate("""()=>{const b=document.querySelector('.city-building[data-plot=\"i10\"]'),fx=b.querySelector('.city176-work-fx');return {state:b.dataset.buildingState,fx:!!fx,pointer:fx?getComputedStyle(fx).pointerEvents:null,count:document.querySelectorAll('.city176-work-fx').length,nonPending:document.querySelectorAll('.city-building:not([data-building-state=\"building\"]) .city176-work-fx').length};}""")
+      if result['city176Construction']['state']!='building' or not result['city176Construction']['fx'] or result['city176Construction']['pointer']!='none' or result['city176Construction']['nonPending']:issue('CITY-01/R4','Construction FX must follow only real queues')
+      motion(dp,'p01-construction',7)
       queue=dp.evaluate("""()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return [s.queues.construction,...Object.values(s.queues.extraConstruction||{})].find(q=>q?.plotId==='i10')}""")
       dp.clock.fast_forward(max(1000,int(queue['finishAt']-dp.evaluate('Date.now()'))+2000))
       dp.wait_for_function("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).cityPlots?.i10?.level===2""",timeout=10000)
       snap(dp,'p01-inner2-upgraded')
-      motion(dp,'p01-upgrade-complete',4)
+      motion(dp,'p01-upgrade-complete',7)
+      result['city176Completed']=dp.evaluate("""()=>{const b=document.querySelector('.city-building[data-plot=\"i10\"]');return {state:b.dataset.buildingState,fx:!!b.querySelector('.city176-work-fx')};}""")
+      if result['city176Completed']['state']!='built' or result['city176Completed']['fx']:issue('CITY-01/R4','Finished plot must stop construction FX')
       dp.reload(wait_until='domcontentloaded',timeout=90000)
       dp.locator('#primary-nav [data-view="city"]').wait_for(timeout=60000)
       saved=dp.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))""")

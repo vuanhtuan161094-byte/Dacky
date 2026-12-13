@@ -3568,3 +3568,148 @@ body.native-ui .city-reset-r174 #native-city-page-governor .city175-administrati
  body.native-ui .city-reset-r174 #native-city-page-governor .governor-active{grid-template-columns:78px minmax(0,1fr);min-height:0}
  body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-art{width:78px;height:100px}
 }
+
+
+/* CITY-01 R4 / CV01-03, CU01-05. City-only presentation.
+   Native compositor motion (Motion performance guidance); bounded lightweight
+   layers (PixiJS performance guidance). No runtime packages, network or new art.
+   Keep plot rectangles, world aspect, actual actions and build timers unchanged. */
+body.native-ui .city-reset-r174.city-premium-r4{
+ --c176-night:#112732;--c176-panel:#1b343d;--c176-jade:#9dd8b7;--c176-gold:#e2c28b;
+ --c176-motion:cubic-bezier(.18,.75,.25,1);
+ background:#0e222b!important;
+}
+/* CV01: atmospheric depth at the edges, terrain remains sharp and unobscured. */
+body.native-ui .city-premium-r4 .city175-ambient-ground{filter:blur(13px) brightness(.56) saturate(.91)}
+body.native-ui .city-premium-r4 .art01-overview .art01-world{box-shadow:0 0 0 1px #d8c18c88,0 12px 34px #07161eaf;border-radius:2px}
+body.native-ui .city-premium-r4 .p01-ambient{overflow:hidden;z-index:1;pointer-events:none}
+body.native-ui .city-premium-r4 .p01-ambient::before,
+body.native-ui .city-premium-r4 .p01-ambient::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+}
+body.native-ui .city-premium-r4 .p01-ambient::before{
+ background:radial-gradient(ellipse at 13% 7%,#fff4ce5c,transparent 30%),radial-gradient(ellipse at 91% 11%,#e8efdd32,transparent 28%),radial-gradient(ellipse at 50% 50%,transparent 58%,#143a3650 100%);
+ opacity:.68;
+}
+body.native-ui .city-premium-r4 .p01-ambient::after{
+ inset:-12% -20%;
+ background:radial-gradient(ellipse 29% 9% at 18% 20%,#e3eee55e,transparent 100%),radial-gradient(ellipse 26% 8% at 83% 83%,#e1f0e34f,transparent 100%);
+ animation:c176-mist 14s ease-in-out infinite alternate;
+}
+body.native-ui .city-premium-r4 .p01-ambient i{width:22px;height:16px;background:radial-gradient(ellipse,#fff6cead,transparent 72%);animation:c176-sun-drift 6s ease-in-out infinite alternate}
+body.native-ui .city-premium-r4 .p01-ambient i:nth-child(2){animation-delay:-2s}
+body.native-ui .city-premium-r4 .p01-ambient i:nth-child(3){animation-delay:-4s}
+@keyframes c176-mist{from{transform:translate3d(-3%,1%,0);opacity:.38}to{transform:translate3d(3%,-1%,0);opacity:.85}}
+@keyframes c176-sun-drift{from{transform:translate3d(-5px,3px,0);opacity:.22}to{transform:translate3d(9px,-6px,0);opacity:.72}}
+/* CV02: only real pending queues get scaffold/dust. No fake completion. */
+body.native-ui .city-premium-r4 .city176-work-fx{
+ position:absolute;inset:4% 4% 9%;z-index:2;pointer-events:none;overflow:visible;
+}
+body.native-ui .city-premium-r4 .city176-work-fx::before{
+ content:"";position:absolute;left:7%;right:7%;bottom:4%;height:25%;
+ border:1px dashed #ffdfa2;border-radius:50%;background:radial-gradient(ellipse,#dcb96b30,transparent 70%);
+ box-shadow:0 0 7px #9c662c70;
+}
+body.native-ui .city-premium-r4 .city176-work-fx::after{
+ content:"";position:absolute;left:4%;bottom:18%;width:56%;height:55%;
+ background:radial-gradient(ellipse at 30% 70%,#e3c295b3,transparent 55%),radial-gradient(ellipse at 65% 38%,#f5e2bc73,transparent 64%);
+ animation:c176-dust 2.1s ease-out infinite;
+}
+body.native-ui .city-premium-r4 .city176-work-fx>i{
+ position:absolute;right:19%;bottom:20%;width:5px;height:5px;border-radius:50%;background:#ffe5ae;
+ box-shadow:0 0 5px #ffc66d;animation:c176-work-spark 1.5s ease-out infinite;
+}
+@keyframes c176-dust{0%{transform:translate3d(0,4px,0) scale(.7);opacity:0}25%{opacity:.78}100%{transform:translate3d(-9px,-17px,0) scale(1.35);opacity:0}}
+@keyframes c176-work-spark{0%{transform:translate(0,2px);opacity:0}22%{opacity:1}100%{transform:translate(12px,-22px);opacity:0}}
+body.native-ui .city-premium-r4 .city-building[data-building-state="building"] .art09-build-timer{background:#20312beb!important;color:#fff1bc!important;border-color:#dfbf7c!important;font-variant-numeric:tabular-nums}
+body.native-ui .city-premium-r4 .city-building[data-building-state="building"] .p01-build-progress{height:5px;min-height:5px;background:#172a30;border-color:#b99d64}
+body.native-ui .city-premium-r4 .city-building[data-building-state="building"] .p01-build-progress::after{background:linear-gradient(90deg,#bc7b36,#ffe6a5)}
+/* The real p01PlotCue fires on successful doAction and level increase after advance. */
+body.native-ui .city-premium-r4 .city-building>.p01p02-action-fx[data-tone="jade"]{color:#d4ffcf;z-index:12}
+body.native-ui .city-premium-r4 .city-building>.p01p02-action-fx[data-tone="jade"]::before{
+ background:radial-gradient(ellipse,#eeffbe5c,transparent 72%);box-shadow:0 0 16px #b7f0bd99;border:1px solid #e2ffd1;
+}
+body.native-ui .city-premium-r4 .city-building>.p01p02-action-cue{z-index:13;font-size:12px;white-space:nowrap}
+body.native-ui .city-premium-r4 .city-building>.p01p02-action-cue[data-tone="jade"]{background:#183f36f2;color:#e1ffcc;border-color:#b9dba0}
+/* CV03: ground ring on occupied selections and clear empty-plot outline.
+   Hit geometry never animates, decorative effects never receive pointer events. */
+body.native-ui .city-premium-r4 .city-building[aria-pressed="true"]:not([data-building-state="foundation"]) .city-building-art::after{
+ left:3%;right:3%;height:27%;bottom:1%;border:2px solid #ffe5a5;
+ background:radial-gradient(ellipse,transparent 45%,#f6d38b43 71%,transparent 85%);
+ box-shadow:0 0 10px #f0c86b9c,inset 0 0 7px #e9c26990;z-index:-1;
+ animation:c176-select .36s var(--c176-motion) both;
+}
+@keyframes c176-select{from{transform:scale(.82);opacity:.2}to{transform:scale(1);opacity:1}}
+body.native-ui .city-premium-r4 .city-building[aria-pressed="true"][data-building-state="foundation"]{outline:2px solid #ffe8b3;outline-offset:-2px;border-radius:12px;box-shadow:inset 0 0 12px #f2d89155}
+body.native-ui .city-premium-r4 .city-building[aria-pressed="true"] .city-building-info b{background:#65502bed!important;border-color:#ffe2a2!important;color:#fff7d7!important}
+/* CU01: one coherent toolbar and command hierarchy, same dimensions. */
+body.native-ui .city-premium-r4 .art07-toolbar{background:linear-gradient(100deg,#152a35,#263e41 52%,#152c37)!important;border-color:#b6a17b}
+body.native-ui .city-premium-r4 .city174-metrics>div{background:#172f39;border-color:transparent;border-left:1px solid #adbcaa40;border-radius:2px}
+body.native-ui .city-premium-r4 .city174-metrics b{color:#f2e1bc;font-size:14px}
+body.native-ui .city-premium-r4 .art06-zone-tabs button[aria-pressed="true"]{border-color:#e3c48b;box-shadow:inset 0 -2px #e1c084;color:#fff5d7}
+body.native-ui .city-premium-r4 .city174-map-tools>.city-r1-tool:not([data-action="cityDirectory"]){border-color:#96a59745;background:#203740}
+body.native-ui .city-premium-r4 .city174-dock{background:linear-gradient(90deg,#152b35,#233a40)!important;border-color:#b6a17b88;gap:6px}
+body.native-ui .city-premium-r4 .city174-activity>div.city-r3-card{border-color:#a4b29a3b}
+body.native-ui .city-premium-r4 .city174-activity .art01-guide{background:linear-gradient(115deg,#35483f,#213942)!important;border-color:#bda77499!important}
+body.native-ui .city-premium-r4 .city174-activity .art01-guide>div>small{font-size:10px;color:#e9ce95}
+body.native-ui .city-premium-r4 .city174-activity .art01-guide>div>b{color:#fff0c9;font-size:14px}
+body.native-ui .city-premium-r4 .city174-activity .art01-guide>div>span{color:#bdcecc}
+body.native-ui .city-premium-r4 .city174-action-group .city-r3-shortcut{background:radial-gradient(ellipse at 50% 18%,#466154,#203842 72%);border-color:#a0aa8750;border-radius:5px}
+body.native-ui .city-premium-r4 .city174-action-group .city-r3-shortcut>b{font-size:11px;color:#f0e4c6}
+body.native-ui .city-premium-r4 .city174-governor{border-color:#d3b47b80;background:linear-gradient(135deg,#3b4c43,#20343e)}
+/* CU02 + CU05: motion only opacity/transform, avoid layout animations. */
+body.native-ui .city-premium-r4 :is(.city-r1-tool,.city-r3-shortcut,.city174-building-tile,.governor-appoint,.governor-quick,.art06-zone-tabs button,.city174-purpose-tabs>.button,.city-r1-build-action,.art01-upgrade):not(:disabled){
+ transition:background-color .14s,border-color .14s,box-shadow .14s,opacity .14s;
+}
+body.native-ui .city-premium-r4 :is(.city-r1-tool,.city-r3-shortcut,.city174-building-tile,.governor-appoint,.governor-quick,.art06-zone-tabs button,.city174-purpose-tabs>.button,.city-r1-build-action,.art01-upgrade):not(:disabled):hover{
+ border-color:#e3c58ba8!important;box-shadow:inset 0 0 0 1px #e5c58650;
+}
+body.native-ui .city-premium-r4 :is(.city-r1-tool,.city-r3-shortcut,.city174-building-tile,.governor-appoint,.governor-quick,.art06-zone-tabs button,.city174-purpose-tabs>.button,.city-r1-build-action,.art01-upgrade):not(:disabled):active{opacity:.78}
+body.native-ui .city-premium-r4 .city174-context.art07-expanded,
+body.native-ui .city-premium-r4 .city175-management[open]>.city-drawer-content{animation:c176-panel-in .16s var(--c176-motion) both}
+@keyframes c176-panel-in{from{opacity:.72}to{opacity:1}}
+body.native-ui .city-premium-r4 .city174-context>.art07-command-head{background:linear-gradient(90deg,#273e43,#1e343e)!important}
+body.native-ui .city-premium-r4 .city174-context .city-r1-inspector h3{color:#ffe7b4}
+body.native-ui .city-premium-r4 .city174-context .city-r1-choice[data-occupied="true"]{background:linear-gradient(135deg,#304841,#1b323d);border-color:#aab29a70}
+body.native-ui .city-premium-r4 .city174-context .city-r1-choice[data-ready="true"]{border-color:#b0d9b280}
+/* CU03: fix the R3 broken/narrow status labels, keep all 27 exact quotes. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile:not([hidden]){
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:74px auto auto auto;min-height:126px;
+  gap:3px;padding:5px 7px!important;background:radial-gradient(ellipse at 50% 30%,#465c4f,#263e46 67%,#192f3a);
+  border-color:#9cac8b69;align-content:start;text-align:center;
+ }
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile>img{grid-column:1;width:100%!important;height:74px!important;object-fit:contain}
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile>:is(span,small,i){
+  grid-column:1!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box;
+  display:block!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  writing-mode:horizontal-tb!important;line-height:1.22!important;margin:0!important;
+ }
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile>span{font-size:13px;font-weight:700;color:#f8e9c6}
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile>small{font-size:11px;color:#c4d2cc}
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile>i{font-size:11px;padding:3px 4px;background:#102a3380;border-radius:3px}
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile[data-city174-status="ready"]>i{background:#204e3d85;color:#c1f3d0}
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile[data-city174-status="busy"]>i{background:#77592780;color:#ffe2a3}
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile[data-city174-status="max"]>i{background:#42456280;color:#e0d7fb}
+ body.native-ui .city-premium-r4 .city174-context[data-city175-mode="catalog"] .city174-building-tile[data-city174-status="locked"]>i{background:#192e3a;color:#e5c69a}
+ /* CU04: more character presence, real eligible candidates and admin unchanged. */
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-active{grid-template-columns:126px minmax(0,1fr);min-height:174px;background:radial-gradient(ellipse at 17% 45%,#566a5b,#19323a 72%)}
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-active-art{width:126px;height:158px}
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-active-facts>strong{font-size:20px}
+ body.native-ui .city-premium-r4 #native-city-page-governor .city175-candidates{background:radial-gradient(ellipse at 25% 30%,#314a45,#142b35 78%);border-color:#a8b09668}
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-candidate-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:228px}
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-candidate-card{grid-template-columns:86px minmax(0,1fr);grid-template-rows:minmax(100px,auto) auto;padding:6px;gap:6px}
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-candidate-art{min-height:100px}
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-candidate-info>b{font-size:15px;line-height:1.2;color:#ffe8b9}
+ body.native-ui .city-premium-r4 #native-city-page-governor .governor-appoint{min-height:34px!important}
+}
+/* Effects preferences affect only decorative visuals; timers and actions remain. */
+body.native-ui:is(.effects-off,.reduce-motion) .city-premium-r4 .city176-work-fx,
+body.native-ui:is(.effects-off,.reduce-motion) .city-premium-r4 .p01-ambient{display:none!important}
+body.native-ui:is(.effects-off,.reduce-motion) .city-premium-r4 :is(.city174-context,.city-drawer-content,.city-r1-tool,.city-r3-shortcut,.city174-building-tile,.governor-appoint,.governor-quick,.art06-zone-tabs button,.city174-purpose-tabs>.button,.city-r1-build-action,.art01-upgrade){animation:none!important;transition:none!important}
+body.native-ui:is(.effects-off,.reduce-motion) .city-premium-r4 .city-building[aria-pressed="true"] .city-building-art::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ body.native-ui .city-premium-r4 :is(.city176-work-fx,.p01-ambient){display:none!important}
+ body.native-ui .city-premium-r4 :is(.city174-context,.city-drawer-content,.city-r1-tool,.city-r3-shortcut,.city174-building-tile,.governor-appoint,.governor-quick,.art06-zone-tabs button,.city174-purpose-tabs>.button,.city-r1-build-action,.art01-upgrade){animation:none!important;transition:none!important}
+ body.native-ui .city-premium-r4 .city-building[aria-pressed="true"] .city-building-art::after{animation:none!important}
+}
