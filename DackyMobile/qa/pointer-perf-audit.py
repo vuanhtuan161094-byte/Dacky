@@ -168,6 +168,9 @@ def city(page):
    page.keyboard.press('Escape')
  if click(page,visible(page,'.art01-camera-tools [data-action="cityDirectory"]'),'city/directory'):
   snap(page,'city174-catalog')
+  result['city175Gallery']=page.evaluate("""()=>{const p=document.querySelector('.city174-context'),s=document.querySelector('.city174-stage'),m=document.querySelector('.art07-map'),cards=[...p.querySelectorAll('.art01-directory-item')];return {width:p.getBoundingClientRect().width,stageWidth:s.clientWidth,mapHidden:getComputedStyle(m).visibility==='hidden',centerHits:cards.filter(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return h&&(h===e||e.contains(h))}).length};}""")
+  g=result['city175Gallery']
+  if not g['mapHidden'] or g['width']<g['stageWidth']*.96 or g['centerHits']<10:issue('CITY-01/R3','Full gallery and at least ten directly reachable cards: '+str(g))
   ids=page.locator('.art01-directory-item').evaluate_all("els=>els.map(e=>e.dataset.building)")
   result['city174Catalogue']={'total':len(ids),'unique':len(set(ids)),'groups':page.locator('[data-city174-purpose]').evaluate_all("els=>els.map(e=>({key:e.dataset.city174Purpose,count:e.querySelectorAll('.art01-directory-item').length}))")}
   if len(ids)!=27 or len(set(ids))!=27:issue('CITY-01/R2','All 27 actual buildings must appear in catalogue')
@@ -175,6 +178,7 @@ def city(page):
    if click(page,visible(page,'[data-city174-filter='+json.dumps(group)+']'),'city/catalog/'+group):
     visible_ids=page.locator('.art01-directory-item:visible').evaluate_all("els=>els.map(e=>e.closest('[data-city174-purpose]').dataset.city174Purpose)")
     if not visible_ids or any(key!=group for key in visible_ids):issue('CITY-01/R2','Category filter did not select actual group '+group)
+    if group=='economy':snap(page,'city175-catalog-economy')
   click(page,visible(page,'[data-city174-filter="all"]'),'city/catalog/all')
   for id in ids:
    if not visible(page,'.art01-directory-item[data-building='+json.dumps(id)+']'):

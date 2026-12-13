@@ -442,6 +442,21 @@ export function organizeNativeCity(scene) {
         const page=node('section','native-city-page');page.role='tabpanel';page.id='native-city-page-'+key;
         tab.setAttribute('aria-controls',page.id);page.setAttribute('aria-labelledby',tab.id);
         page.append(section);pages.append(page);tabs.append(tab);
+        if(key==='governor'){
+          // City-only reflow of the real governor and administration controls.
+          const card=section.querySelector('.governor-card[data-governor-city="capital"]');
+          if(card){
+            const body=card.parentElement,office=node('div','city175-office'),candidates=node('div','city175-candidates'),layout=node('div','city175-governor-layout');
+            const title=card.querySelector(':scope > h4'),rules=card.querySelector(':scope > .governor-rules');
+            for(const child of [...card.children]){
+              if(child===title||child===rules)continue;
+              (child.matches('.governor-active,.muted')?office:candidates).append(child);
+            }
+            layout.append(office,candidates);if(rules)card.insertBefore(layout,rules);else card.append(layout);
+            const admin=node('section','city175-administration'),adminTitle=node('h4','city175-admin-heading','Nội chính & dân cư');
+            admin.append(adminTitle);for(const child of [...body.children])if(child!==card)admin.append(child);body.append(admin);
+          }
+        }
         if(section.matches('details'))section.open=true;
         return {key,tab,page};
       });

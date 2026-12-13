@@ -205,6 +205,14 @@ jobs:
             DackyMobile/qa/perf-evidence/p01-outer.png
             DackyMobile/qa/perf-evidence/p01-inner2-inspector.png
             DackyMobile/qa/perf-evidence/city174-catalog.png
+            DackyMobile/qa/perf-evidence/city175-catalog-economy.png
+            DackyMobile/qa/perf-evidence/p01-inner2-building.png
+            DackyMobile/qa/perf-evidence/p01-inner2-upgraded.png
+            DackyMobile/qa/perf-evidence/g04-economy-before.png
+            DackyMobile/qa/perf-evidence/g04-economy-after.png
+            DackyMobile/qa/hero-progression-r2-evidence/04a-thanh-chu-chon.png
+            DackyMobile/qa/hero-progression-r2-evidence/04-thanh-chu.png
+            DackyMobile/qa/quest-navigation-evidence/building.png
             DackyMobile/qa/perf-evidence/p01-inner2-populated.png
             DackyMobile/qa/perf-evidence/full-options-city*.png
             DackyMobile/qa/perf-evidence/audit.json

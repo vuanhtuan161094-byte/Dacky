@@ -3490,3 +3490,81 @@ body.native-ui .city-reset-r174 .city174-context :is(.art01-upgrade,.city-r1-bui
  body.native-ui .city-reset-r174 .city174-action-group .city-r3-shortcut>img{height:24px}
  body.native-ui.hud-hide-cityCommands .city-reset-r174 .city174-dock,body.native-ui.hud-focus .city-reset-r174 .city174-dock,body.native-ui.hud-focus .city-reset-r174 .city174-context.art07-expanded{display:none!important}
 }
+
+
+/* CITY-01 R3: improvements grounded in the actual CI174 screenshots.
+   Flat vacant side gutters -> ambient R6 scene surround. The sharp ground
+   and all real hit rectangles retain their original aspect and geometry.
+   Catalogue is its own gallery mode; no 27-card list squeezed into 410px.
+   Governor is a dedicated office + recruitment surface, not a generic form. */
+body.native-ui .city-reset-r174 .city175-ambient-ground{
+ position:absolute;inset:0;display:none;width:100%;height:100%;
+ object-fit:cover;pointer-events:none;user-select:none;
+ filter:blur(13px) brightness(.49) saturate(.78);transform:scale(1.05)
+}
+body.native-ui .city-reset-r174 .art07-map:has(>.art01-camera.art01-overview)>.city175-ambient-ground{display:block}
+body.native-ui .city-reset-r174 .art07-map>.art01-camera.art01-overview{background:linear-gradient(90deg,#182b32a6,#182b320d 24%,#182b320d 76%,#182b32a6)!important}
+body.native-ui .city-reset-r174 .art01-overview .art01-world{box-shadow:0 0 0 1px #d8c18c,0 0 0 4px #1b2d31b3,0 5px 20px #081820a8;border-radius:2px}
+body.native-ui .city-reset-r174 .city175-management:not([open]) .city175-manage-close,
+body.native-ui .city-reset-r174 .city175-management[open] .city175-manage-label{display:none}
+body.native-ui .city-reset-r174 .city175-management[open]>summary{background:linear-gradient(#9c8150,#5a4c37)!important;border-color:#dcc18d}
+body.native-ui .city-reset-r174 .city175-management .native-city-tabs{background:#1d3641!important;border-color:#bba06c;gap:5px}
+body.native-ui .city-reset-r174 .city175-management .native-city-tabs>.native-deck-tab{font-size:13px;min-height:34px}
+body.native-ui .city-reset-r174 .city175-management .native-city-pages{padding:4px}
+body.native-ui .city-reset-r174 .city175-management .native-city-page .panel{background:#182f39;border-color:#9d96765c;box-shadow:none;margin:0!important}
+body.native-ui .city-reset-r174 .city175-management .native-city-page .panel-title{font:700 15px/1.2 var(--native-heading);padding:7px 10px;color:#efd9a9;background:#294048;border-color:#a69b77}
+body.native-ui .city-reset-r174 .city175-management .native-city-page .panel-body{padding:7px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-ux-r1{padding:8px!important;margin:0!important;border-color:#a9a077!important;border-radius:4px!important;background:linear-gradient(135deg,#294047,#192f38)!important}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-governor-layout{display:grid;grid-template-columns:minmax(270px,36%) minmax(0,1fr);gap:8px;align-items:stretch}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-office{min-width:0;display:flex;flex-direction:column;gap:6px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-active{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:start;align-content:center;gap:8px;min-height:157px;padding:7px;background:radial-gradient(ellipse at 15% 45%,#475e55,#142d36 75%);border:1px solid #b7a47a}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-art{width:110px;height:145px;background:radial-gradient(ellipse,#5d7160,#1c3640);border:1px solid #a99e79}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-art img{object-fit:contain;object-position:center}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-art .premium-icon{padding:22px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-facts{min-width:0;align-self:center;gap:5px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-facts>strong{font:700 19px/1.2 var(--native-heading);color:#ffe5ae}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-facts>span{font-size:12px;line-height:1.35}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-benefit span{padding:4px 8px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-dismiss{grid-column:1/-1;width:100%;min-height:30px;margin:0}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-candidates{min-width:0;padding:7px;border:1px solid #899b8a80;border-radius:4px;background:#142b35}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-pick-heading{margin:0 0 7px;font-size:14px;color:#f4dfad}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-candidate-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;max-height:205px;align-content:start}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-candidate-card{grid-template-columns:66px minmax(0,1fr);grid-template-rows:minmax(80px,auto) auto;gap:5px;padding:5px;background:linear-gradient(130deg,#3c514a,#1e3540);border-color:#a49d79}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-candidate-art{min-height:80px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-candidate-info{align-content:center;text-align:left;gap:4px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-candidate-info>b{font-size:13px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-candidate-info>small{font-size:11px}
+body.native-ui .city-reset-r174 #native-city-page-governor .governor-appoint{grid-column:1/-1;min-height:32px!important;background:linear-gradient(#c6aa74,#83683d)!important;border-color:#e1c790!important;color:#fff2d2!important}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-administration{margin-top:7px;padding:7px 10px;border:1px solid #91a18b70;background:#162f39;border-radius:4px}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-admin-heading{font:700 15px/1.2 var(--native-heading);color:#e9d5a6;margin:0 0 6px}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-administration>p{margin:4px 0;font-size:12px;color:#d9d9c6}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-administration .field-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+body.native-ui .city-reset-r174 #native-city-page-governor .city175-administration .button{min-height:30px;font-size:12px}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .city-reset-r174 .art07-body.city174-stage:has(>.city174-context[data-city175-mode="catalog"]){grid-template-columns:minmax(0,1fr)!important}
+ body.native-ui .city-reset-r174 .city174-stage:has(>.city174-context[data-city175-mode="catalog"])>.art07-map{visibility:hidden;pointer-events:none}
+ body.native-ui .city-reset-r174 .city174-stage>.city174-context[data-city175-mode="catalog"]{grid-column:1;grid-row:1;background:#192f3a!important}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"]>.art07-command-head{padding:7px 9px!important}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .art01-directory>header{display:none}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .art01-directory-body{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start;align-items:stretch;gap:6px;padding:4px 8px 8px}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .art01-directory-body>section:not([hidden]),
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .art01-directory-body>section:not([hidden])>.art01-directory-grid{display:contents}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .art01-directory-body>section>h4{display:none}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .native-city-search{grid-column:1/-1;position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:0 0 4px}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .native-city-search>.input{min-height:33px;font-size:13px}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-purpose-tabs{grid-column:1/-1;padding:0 0 4px;gap:5px}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-purpose-tabs>.button{min-height:32px;font-size:12px}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:73px auto auto auto;align-content:start;justify-items:center;min-height:122px;gap:3px;padding:5px 4px;background:radial-gradient(ellipse at 50% 35%,#435c4e,#243e46 68%,#1a303b);border-color:#9cac8b88}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile>img{width:100%;height:73px;object-fit:contain}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile>span{font-size:13px;font-weight:700;text-align:center}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile>small{font-size:11px}
+ body.native-ui .city-reset-r174 .city174-context[data-city175-mode="catalog"] .city174-building-tile>i{font-size:11px}
+ body.native-ui .city-reset-r174 .city175-management{position:static!important}
+ body.native-ui .city-reset-r174 .city175-management[open]>.city-drawer-content{position:absolute!important;top:calc(100% + 4px)!important;left:5px!important;right:5px!important;bottom:auto!important;width:auto!important;height:calc(100dvh - 275px);min-height:240px;max-height:calc(100dvh - 218px)!important;box-sizing:border-box;overflow:auto;background:#192f39!important;border:1px solid #b6a077;box-shadow:0 6px 18px #0718209e;padding:6px!important;z-index:1300}
+ body.native-ui .city-reset-r174:has(.city175-management[open]) .city174-stage>.art07-map{visibility:hidden;pointer-events:none}
+}
+@media(max-width:1023px),(max-height:599px){
+ body.native-ui .city-reset-r174 #native-city-page-governor .city175-governor-layout{grid-template-columns:minmax(0,1fr)}
+ body.native-ui .city-reset-r174 #native-city-page-governor .governor-active{grid-template-columns:78px minmax(0,1fr);min-height:0}
+ body.native-ui .city-reset-r174 #native-city-page-governor .governor-active-art{width:78px;height:100px}
+}
