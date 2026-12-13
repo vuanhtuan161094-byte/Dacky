@@ -640,8 +640,12 @@ try:
      if click(fp,visible(fp,'[data-zone='+json.dumps(zone)+']'),'full-options/city/'+zone):full_snap('city-'+zone)
     click(fp,visible(fp,'[data-zone="inner"]'),'full-options/city/inner')
    elif view=='heroes':
-    for tab in ['growth','gear','artifacts','formation']:
-     if click(fp,visible(fp,'[data-live-hero-tab='+json.dumps(tab)+']'),'full-options/heroes/'+tab):full_snap('heroes-'+tab)
+    for tab in ['growth','gear','artifacts','formation','specialty','skills','matrix','titles']:
+     if click(fp,visible(fp,'[data-live-hero-tab='+json.dumps(tab)+']'),'full-options/heroes/'+tab):
+      full_snap('heroes-'+tab)
+      if tab=='growth':
+       for sub in ['refinement','path','potential','cultivation']:
+        if click(fp,visible(fp,'[data-p02-growth-tab='+json.dumps(sub)+']'),'full-options/heroes/growth/'+sub):full_snap('heroes-growth-'+sub)
     click(fp,visible(fp,'[data-live-hero-tab="stats"]'),'full-options/heroes/stats')
    elif view=='inventory':
     if click(fp,visible(fp,'[data-bag-tab="equipped"]'),'full-options/inventory/equipped'):

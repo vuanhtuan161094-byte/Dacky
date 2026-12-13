@@ -1,0 +1,62 @@
+"""HERO01 real offline workspace review. Reuse full-options fixture, not earned progression.
+All clicks go through the current HTML, no synthetic states or changed gameplay."""
+import json, os, traceback
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+OUT=Path('qa/hero01-evidence');OUT.mkdir(parents=True,exist_ok=True)
+RAW=Path('qa/perf-evidence/full-options.json')
+URL=Path('dist/offline.html').resolve().as_uri()
+r={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'views':{},'growth':[]}
+def need(ok,msg):
+ if not ok:raise AssertionError(msg)
+def click(p,selector):
+ b=p.locator(selector).first;b.wait_for(state='visible',timeout=15000);b.scroll_into_view_if_needed(timeout=10000)
+ hit=b.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!!h&&(h===el||el.contains(h))&&!el.disabled,w:r.width,h:r.height};}""")
+ need(hit['ok'],'Blocked real click '+selector+': '+str(hit));b.click(timeout=10000)
+def snap(p,name):p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',record_video_dir=str(OUT/'raw'),record_video_size={'width':1280,'height':720})
+  p=ctx.new_page();video=p.video;p.on('pageerror',lambda e:r['errors'].append(str(e)))
+  fixture=json.loads(RAW.read_text())
+  p.add_init_script("""(()=>{if(localStorage.getItem('dacky-mobile-save-v1'))return;const s="""+json.dumps(fixture,ensure_ascii=False)+""",delta=Date.now()-s.lastTickAt;function shift(v){if(Array.isArray(v))return v.map(shift);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=shift(v[k]);return v;}return typeof v==='number'&&v>1e12&&v<3e12?v+delta:v;}shift(s);localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s));})()""")
+  try:
+   p.goto(URL,wait_until='domcontentloaded',timeout=90000)
+   p.locator('#primary-nav [data-view="heroes"]').wait_for(timeout=60000);click(p,'#primary-nav [data-view="heroes"]')
+   p.locator('.hero01-studio .hero-dossier').wait_for(timeout=30000)
+   r['groups']=p.locator('.hero01-nav-group').evaluate_all("els=>els.map(e=>({id:e.dataset.hero01Group,tabs:[...e.querySelectorAll('[data-live-hero-tab]')].map(b=>b.dataset.liveHeroTab)}))")
+   need(len(r['groups'])==5 and sum(len(x['tabs']) for x in r['groups'])==9,'Navigation lost a group or original view')
+   for tab in ['stats','growth','gear','artifacts','specialty','skills','matrix','formation','titles']:
+    click(p,'[data-live-hero-tab="'+tab+'"]')
+    p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
+    v=p.evaluate("""tab=>{const card=document.querySelector('.hero-dossier'),pane=card.querySelector('[data-live-hero-panel="'+tab+'"]'),info=card.querySelector('.hero-card-info'),footer=card.querySelector('.p02-hero-footer'),a=pane.getBoundingClientRect(),b=info.getBoundingClientRect(),f=footer.getBoundingClientRect(),visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'},hit=e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!h&&(e===h||e.contains(h))};return {mode:card.dataset.hero01Mode,width:a.width,height:a.height,footerSeparate:b.bottom<=f.top+1,footerHits:[...footer.querySelectorAll('button:not(:disabled)')].every(hit),active:document.querySelectorAll('.hero01-nav [aria-pressed="true"]').length,portrait:!!card.querySelector('.p4-hero-portrait'),overviewSlots:[...card.querySelectorAll('.hero-equipment-dock [data-gear-slot]')].filter(visible).length,gearSlots:[...pane.querySelectorAll('.p02-gear-cell')].filter(visible).length,artifactSlots:pane.querySelectorAll('.v4-artifact-dock>div>article').length,overflow:pane.scrollWidth>pane.clientWidth+3};}""",tab)
+    r['views'][tab]=v
+    need(v['active']==1 and v['footerSeparate'] and v['footerHits'] and not v['overflow'],'Hero workspace layout: '+tab+' '+str(v))
+    if tab=='stats':need(v['mode']=='overview' and v['portrait'] and v['overviewSlots']==9,'Overview gear/portrait lost')
+    else:need(v['mode']=='task' and not v['portrait'] and v['width']>=750 and v['height']>=170,'Task workspace too small: '+tab+' '+str(v))
+    if tab=='gear':need(v['gearSlots']==9 and v['overviewSlots']==0,'Duplicated or missing normal slots')
+    if tab=='artifacts':need(v['artifactSlots']==4,'Missing artifact slots')
+    snap(p,'view-'+tab);p.wait_for_timeout(250)
+    if tab=='growth':
+     for sub in ['refinement','path','potential','cultivation']:
+      click(p,'[data-p02-growth-tab="'+sub+'"]');p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
+      r['growth'].append(sub);snap(p,'growth-'+sub);p.wait_for_timeout(200)
+   click(p,'[data-live-hero-tab="stats"]')
+   if p.locator('[data-select-hero]').count()>1:
+    click(p,'[data-select-hero]:not([aria-pressed="true"])');snap(p,'roster-selected')
+   click(p,'[data-open-hero-support]');p.locator('.p02-recruit-card').first.wait_for(state='visible');snap(p,'recruitment')
+   r['recruitCards']=p.locator('.p02-recruit-card').count()
+   click(p,'.hero-support-drawer > summary');p.locator('.hero01-nav').wait_for(state='visible')
+   r['save']=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).version")
+   need(r['save']==4 and not r['errors'],'Save or Chromium error')
+   r['status']='PASS'
+  finally:
+   ctx.close()
+   if video:video.save_as(str(OUT/'hero01-runtime.webm'))
+   browser.close()
+except Exception as e:
+ r['failure']=str(e);traceback.print_exc()
+finally:
+ (OUT/'receipt.json').write_text(json.dumps(r,ensure_ascii=False,indent=2));print(json.dumps(r,ensure_ascii=False))
+if r['status']!='PASS':raise SystemExit(1)

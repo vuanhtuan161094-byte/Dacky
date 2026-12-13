@@ -125,6 +125,8 @@ jobs:
           node --check src/main.js
           node --check src/native-runtime.js
           node --check src/visual-studio.js
+          node --check src/hero-components.js
+          python -m py_compile qa/hero01-chromium.py
           node --check src/vendor/anime-v3.2.2.js
           node --check src/vendor/gvs-sources.js
           python -m py_compile qa/city-gvs-chromium.py
@@ -173,9 +175,12 @@ jobs:
           (node qa/perf-fixture.mjs && python qa/pointer-perf-audit.py) || perf_status=$?
           gvs_status=0
           (python -m playwright install ffmpeg && python qa/city-gvs-chromium.py) || gvs_status=$?
+          hero01_status=0
+          python qa/hero01-chromium.py || hero01_status=$?
+          printf 'HERO01 actual hero video gate: %s\n' "$hero01_status"
           printf 'GVS01 actual city video gate: %s\n' "$gvs_status"
           printf 'Browser gates: artifact=%s g00=%s g03=%s r2=%s ops=%s f01=%s quest=%s vfx=%s perf=%s\n' "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"
-          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status"; do
+          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status" "$hero01_status"; do
             if [ "$status" -ne 0 ]; then exit 1; fi
           done
       - name: Preserve evidence (no release or deployment)
@@ -197,6 +202,9 @@ jobs:
             DackyMobile/qa/gvs-evidence/*.png
             DackyMobile/qa/gvs-evidence/*.json
             DackyMobile/qa/gvs-evidence/*.webm
+            DackyMobile/qa/hero01-evidence/*.png
+            DackyMobile/qa/hero01-evidence/*.json
+            DackyMobile/qa/hero01-evidence/*.webm
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn
@@ -232,4 +240,20 @@ jobs:
             DackyMobile/qa/perf-evidence/p01-inner2-populated.png
             DackyMobile/qa/perf-evidence/full-options-city*.png
             DackyMobile/qa/perf-evidence/audit.json
+          if-no-files-found: warn
+
+      - name: Preserve compact HERO01 review (real runtime only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-hero01-review-${{ github.sha }}
+          path: |
+            DackyMobile/qa/hero01-evidence/*.png
+            DackyMobile/qa/hero01-evidence/*.json
+            DackyMobile/qa/hero01-evidence/*.webm
+            DackyMobile/qa/perf-evidence/full-options-heroes*.png
+            DackyMobile/qa/perf-evidence/audit.json
+            DackyMobile/qa/hero-progression-r2-evidence/01-tien-canh.png
+            DackyMobile/qa/hero-progression-r2-evidence/02-dang-tu-luyen.png
+            DackyMobile/qa/hero-progression-r2-evidence/03-luyen-tien.png
           if-no-files-found: warn

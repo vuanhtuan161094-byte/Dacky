@@ -343,7 +343,8 @@ function p01PlotCue(plotId,buildingId,text,tone){
 }
 function p02HeroCue(heroId,text,tone='jade'){
   if(activeView!=='heroes'||!heroId)return;
-  const card=document.querySelector('.hero-dossier[data-p02-hero="'+CSS.escape(heroId)+'"] .p4-hero-portrait');
+  const dossier=document.querySelector('.hero-dossier[data-p02-hero="'+CSS.escape(heroId)+'"]');
+  const card=dossier?.querySelector('.p4-hero-portrait')||dossier?.querySelector('.hero-title-row');
   p01p02Cue(card,text,tone);
 }
 async function perform(action, data={}) {
