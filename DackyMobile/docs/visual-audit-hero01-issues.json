@@ -333,5 +333,31 @@
     },
     "status": "BLOCKERS_FIXED_IN_SOURCE_PENDING_CI_AND_VISUAL_REVIEW",
     "locks": "PRESERVE_ALL"
+  },
+  "ci193Acceptance": {
+    "head": "edd1894f7ed58d6c16e0fa905662ffabfd77da5e",
+    "run": 49212430987,
+    "artifact": 16717248535,
+    "sha256": "371dcfe41d27b75b942e4c44842bcedf5555cdd51deee6cc4624b8a405f4edc3",
+    "workflow": "FAIL",
+    "otherBrowserGates": "9/9 PASS",
+    "coverage": 28,
+    "missing": 17,
+    "strictViolations": 0,
+    "scanErrors": 0,
+    "confirmed": {
+      "cultivationVisible": "3/3",
+      "refinementReachable": "5/5",
+      "progressionReachable": "4/4",
+      "directForge": "PASS",
+      "skillPager": "2/2",
+      "skills": "6/6",
+      "cultivationFx": "Separated visual zone in real screenshot",
+      "refinement": "Actual failure; gain 0; dissipate; probability 65→70→65"
+    },
+    "blocker": "Matrix page controls 0/2 visible after six real selections",
+    "fix": "Compact horizontal matrix rows and sticky header; real page forward/back test",
+    "status": "SOURCE_FIXED_PENDING_RUNTIME",
+    "lock": "HERO01 HOLD"
   }
 }

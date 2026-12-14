@@ -150,6 +150,21 @@ try:
      r['microMatrix']=p.locator('.live-matrix-card[data-h01-matrix-state]').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01MatrixState,active:e.dataset.matrixActive==='true',unlocked:e.dataset.matrixUnlocked==='true',item:e.dataset.itemId,icon:!!e.querySelector('img'),status:!!e.querySelector('.h01-state-chip'),action:!!e.querySelector('button[data-action]')}))""")
      need(len(r['microMatrix'])==6 and all(x['item'] and x['icon'] and x['status'] and x['action'] and (not x['active'] or x['state']=='active') for x in r['microMatrix']),'Invalid actual matrix cards')
      r['microMatrixTip']=check_tip(p,p.locator('.live-matrix-card[data-gear-tip]').first,'micro-matrix-tooltip');p.mouse.move(1,1)
+     # CI193 actual blocker: verify paging works after sequential selection, not just on initial mount.
+     page1=p.locator('[data-h01-gallery="matrix"] [data-h01-gallery-choice]').evaluate_all("els=>els.map(e=>e.dataset.h01GalleryChoice)")
+     click(p,'[data-page-key="heroMatrixPage"][data-page="1"]')
+     page2=p.locator('[data-h01-gallery="matrix"] [data-h01-gallery-choice]').evaluate_all("els=>els.map(e=>e.dataset.h01GalleryChoice)")
+     need(len(page1)==6 and len(page2)==6 and not set(page1)&set(page2),'Matrix pager did not change real items')
+     next_choices=p.locator('[data-h01-gallery="matrix"] [data-h01-gallery-choice]')
+     for i in range(next_choices.count()):
+      c=next_choices.nth(i);c.scroll_into_view_if_needed();c.click(timeout=10000)
+     n2=first_view(p,'[data-page-key="heroMatrixPage"]','[data-live-hero-panel="matrix"]')
+     need(n2['total']==2 and n2['visible']==2 and n2['hits']==2,'Matrix pager inaccessible after page 2 selection: '+str(n2))
+     snap(p,'pf05-matrix-page2')
+     click(p,'[data-page-key="heroMatrixPage"][data-page="0"]')
+     restored=p.locator('[data-h01-gallery="matrix"] [data-h01-gallery-choice]').evaluate_all("els=>els.map(e=>e.dataset.h01GalleryChoice)")
+     need(restored==page1,'Matrix pager did not restore page 1')
+     r['pf05MatrixPaging']={'first':page1,'second':page2,'restored':True,'page2Pager':n2}
      r['r2MatrixColor']=p.locator('[data-live-hero-panel="matrix"] .live-stat-row>b').first.evaluate('el=>getComputedStyle(el).color')
      need(r['r2MatrixColor']=='rgb(233, 213, 164)','Unreadable matrix totals: '+r['r2MatrixColor'])
     if tab=='artifacts':

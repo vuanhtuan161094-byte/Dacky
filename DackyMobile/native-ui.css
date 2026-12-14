@@ -4913,3 +4913,52 @@ body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-skill-actio
  body.native-ui .hero01-studio .h01-room-visual{width:85px;min-height:85px}
  body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>h4,body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>h4+small{grid-column:1/-1!important;text-align:left}
 }
+
+
+/* PF05 CI193: the real matrix gallery scrolled its page controls out of sight.
+   Keep exact names, tier, points, state, art and real activation controls.
+   Six choices in three compact horizontal rows; sticky page controls also work
+   when a smaller viewport or long localized item name requires scrolling. */
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="matrix"]:not([hidden]){
+ scroll-padding-top:48px;scroll-padding-bottom:8px
+}
+body.native-ui.p4-paper-mode .hero01-studio .h01-matrix-workspace{
+ overflow:visible!important
+}
+body.native-ui.p4-paper-mode .hero01-studio .h01-matrix-workspace>.h01-paged-heading{
+ position:sticky;top:0;z-index:4;background:#1b3542;
+ padding:3px 0;margin-bottom:4px;isolation:isolate
+}
+body.native-ui.p4-paper-mode .hero01-studio .h01-matrix-workspace .live-stat-row{
+ margin-block:2px 5px
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"]{
+ grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:9px
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"] .h01-ga-rail{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:5px
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"] .h01-ga-choice{
+ flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;
+ min-height:54px;padding:5px;gap:7px
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"] .h01-ga-choice-visual{
+ width:36px;height:36px;flex:none
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"] .h01-ga-choice-copy{
+ flex:1;min-width:0
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"] .h01-ga-choice-copy b{
+ font-size:12px;line-height:1.18;white-space:normal;overflow-wrap:anywhere
+}
+body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"] .h01-ga-choice-copy small{
+ font-size:12px;line-height:1.15
+}
+@media(max-width:700px){
+ body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"]{
+  grid-template-columns:minmax(0,1fr);gap:5px
+ }
+ body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="matrix"]:not([hidden]){
+  scroll-padding-top:80px
+ }
+}
