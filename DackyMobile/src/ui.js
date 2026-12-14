@@ -19,6 +19,7 @@ import {premiumIconPath,premiumFxPath,itemIconKey,premiumItemPath,premiumCue,pre
 import {mobileEffectRate} from './mobile-effect-rate.js';
 import {itemArtBinding} from './item-art-r1.js';
 import {sharedRasterPath,isSharedRasterView,syncSharedShellRaster} from './ui-raster.js';
+import {itemRasterCandidate,scopedItemRasterPath,syncItemRaster,restoreItemRasterFallback} from './item-raster.js';
 import {gemRow} from './combat/gem-d04.js';
 import {sourceEquipmentSets,setThresholdLabels,sourceSetEffects} from './e02-equipment-plan.js';
 import {itemVisualFamily,ITEM_VISUAL_FAMILIES} from './item-visual.js';
@@ -121,7 +122,7 @@ const premiumHeroImage=(hero,variant='full',cls='',alt='')=>{
  return '<img class="'+esc(cls)+(b?' hero-static-final-image':'')+(dedicated?' hero-dedicated-image':'')+fitClass+'" src="'+esc(assetUrl(path))+'" alt="'+esc(alt)+'" data-premium-fallback="heroes"'+attrs+' loading="eager" decoding="sync">';
 };
 const premiumSourceImage=(src,key,cls='')=>src?`<img class="${esc(cls)}" src="${esc(assetUrl(src))}" data-premium-fallback="${esc(key)}" alt="" loading="lazy" decoding="async">`:premiumIcon(key,cls+' premium-category-icon');
-if(typeof document!=='undefined')document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG'||!img.dataset.premiumFallback)return;const key=img.dataset.premiumFallback;delete img.dataset.premiumFallback;img.dataset.premiumIcon=key;img.classList.add('premium-category-icon');img.title='Biểu tượng loại · ảnh nguồn chưa có';const scene=img.closest('#scene'),raster=nativePreview&&scene&&isSharedRasterView(scene.dataset.nativeView,document.body.classList.contains('battle-mode'))?sharedRasterPath(key):null;img.src=assetUrl(raster||premiumIconPath(key));},true);
+if(typeof document!=='undefined')document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG')return;if(restoreItemRasterFallback(img))return;if(!img.dataset.premiumFallback)return;const key=img.dataset.premiumFallback;delete img.dataset.premiumFallback;img.dataset.premiumIcon=key;img.classList.add('premium-category-icon');img.title='Biểu tượng loại · ảnh nguồn chưa có';const scene=img.closest('#scene'),raster=nativePreview&&scene&&isSharedRasterView(scene.dataset.nativeView,document.body.classList.contains('battle-mode'))?sharedRasterPath(key):null;img.src=assetUrl(raster||premiumIconPath(key));},true);
 const sourceListText = value => Array.isArray(value) ? value.map(entry => typeof entry === 'string' ? entry : entry?.t || entry?.v || '').filter(Boolean).join(' · ') : '';
 const sourceStatsText = value => Array.isArray(value) ? value.map(entry=>`${entry[0]} ${entry[1]}`).join(' · ') : '';
 // Reused, visually reviewed Mobile images for non-source records only. These
@@ -203,9 +204,9 @@ const shopTile=(item,price,action,context={},kind='item')=>'<article class="gear
 const rewardChip=(item,count,bound=false)=>item?'<span class="gear-loot-chip" tabindex="0"'+itemFxAttrs(item,null,{count,bound,origin:'loot'})+'><span class="item-relic-frame">'+itemArt(item)+'</span><span><b>'+esc(item.name)+'</b><small>×'+fmt(count)+(bound?' · khóa bán':'')+'</small></span></span>':'';
 const recipeChip=x=>x.item?'<span class="gear-recipe-chip" tabindex="0"'+itemFxAttrs(x.item,null,{count:x.qty})+'>'+itemArt(x.item)+'<span>'+esc(x.item.name)+' ×'+fmt(x.qty)+'</span></span>':esc(x.id);
 const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
- const art=itemArtBinding(item),id=String(item?.mobileSourceId??item?.id??'');
+ const art=itemArtBinding(item),id=String(item?.mobileSourceId??item?.id??''),trm04=itemRasterCandidate(item,art);
  if(!art?.path){const key=art?.kind==='LEGACY_UNKNOWN'?'unknown':item?itemIconKey(item):emptyKey;return '<img class="'+esc(cls)+' premium-category-icon" data-premium-icon="'+esc(key)+'" src="'+esc(assetUrl(premiumIconPath(key)))+'" alt="" data-item-art-kind="'+esc(art?.kind||'UNKNOWN')+'" data-item-art-id="'+esc(id)+'" title="'+esc(art?.label||'Chưa có ảnh xác minh')+'"'+itemFxAttrs(item,null,{artLabel:art?.label||'Chưa có ảnh xác minh'},'item')+' loading="lazy" decoding="async">';}
- return '<img class="'+esc(cls)+(art.kind==='MOBILE_SOURCE'?'':' premium-original-item')+'" src="'+esc(assetUrl(art.path))+'" alt="" data-item-art-kind="'+esc(art.kind)+'" data-item-art-id="'+esc(id)+'" data-item-art-key="'+esc(art.key)+'" data-premium-fallback="'+esc(itemIconKey(item))+'" title="'+esc(art.label+' · ID '+id)+'"'+(art.filter?' style="filter:'+esc(art.filter)+'"':'')+itemFxAttrs(item,null,{artLabel:art.label+' · ID '+id},'item')+' loading="lazy" decoding="async">';
+ return '<img class="'+esc(cls)+(art.kind==='MOBILE_SOURCE'?'':' premium-original-item')+'" src="'+esc(assetUrl(art.path))+'" alt="" data-item-art-kind="'+esc(art.kind)+'" data-item-art-id="'+esc(id)+'" data-item-art-key="'+esc(art.key)+'"'+(trm04?' data-trm04-candidate="'+esc(trm04)+'"':'')+' data-premium-fallback="'+esc(itemIconKey(item))+'" title="'+esc(art.label+' · ID '+id)+'"'+(art.filter?' style="filter:'+esc(art.filter)+'"':'')+itemFxAttrs(item,null,{artLabel:art.label+' · ID '+id},'item')+' loading="lazy" decoding="async">';
 };
 const libraryHeroById=new Map(HEROES.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
 const libraryItemById=new Map(ITEMS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
@@ -2012,7 +2013,7 @@ export function renderScreen(state, activeView, uiState = {}) {
     if(formRow)formRow.insertAdjacentHTML('afterend',`<div class="field-row"><label for="combat-mode">Điều khiển trận</label><select class="input" id="combat-mode"><option value="squad-auto" ${!['auto','manual','squad'].includes(uiState.combatMode)?'selected':''}>Tự động đánh khi đến</option><option value="squad" ${uiState.combatMode==='squad'?'selected':''}>Chờ điều khiển khi đến</option><option value="auto" ${uiState.combatMode==='auto'?'selected':''}>Đội chung (legacy)</option><option value="manual" ${uiState.combatMode==='manual'?'selected':''}>Từng hiệp (legacy)</option></select></div>`);
   }
   decorateNativeScreen(activeView,liveBattle,TROOPS);
-  if(nativePreview)syncSharedShellRaster(activeView,liveBattle);
+  if(nativePreview){syncSharedShellRaster(activeView,liveBattle);syncItemRaster(scene,activeView,liveBattle);}
   // Keep the real army panel in the relevant work surface.
   if(nativePreview&&!liveBattle){
     const commandPanel=scene.querySelector('[data-g03-panel]');
@@ -2038,7 +2039,7 @@ export function renderScreen(state, activeView, uiState = {}) {
       const slot=base==='artifact'&&state.settings.combatV13
         ? (ARTIFACT_SLOTS.includes(artifactSlot)?artifactSlot:ARTIFACT_SLOTS.find(k=>!hero.equipment[k])||'artifact') : base;
       const current=ITEMS.find(row=>row.id===hero.equipment?.[slot]);
-      const display=(row,progress)=>row&&({name:row.name+(progress?.rank?' +'+progress.rank:''),stats:sourceStatsText(row.mobileStats),effect:row.effect,tier:row.tier,visualTier:gearVisualTier(row),art:itemArtBinding(row)?.path?assetUrl(itemArtBinding(row).path):null});
+      const display=(row,progress)=>{if(!row)return row;const binding=itemArtBinding(row),p=scopedItemRasterPath(row,binding,'inventory')||binding?.path;return {name:row.name+(progress?.rank?' +'+progress.rank:''),stats:sourceStatsText(row.mobileStats),effect:row.effect,tier:row.tier,visualTier:gearVisualTier(row),art:p?assetUrl(p):null};};
       return {current:display(current,hero.gearEnhancements?.[current?.id]),candidate:display(item,(gearBagCopies(state,item.id).find(c=>c.id===uiState.bagCopyId)||gearBagCopies(state,item.id)[0])?.progress),heroName:HEROES.find(row=>row.id===heroId)?.name||heroId,
         slotLabel:ARTIFACT_SLOTS.includes(slot)?'Pháp bảo '+(ARTIFACT_SLOTS.indexOf(slot)+1):GEAR_SLOT_LABELS[slot]||slot};
     });

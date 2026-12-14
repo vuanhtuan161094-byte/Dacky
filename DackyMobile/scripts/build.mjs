@@ -137,6 +137,19 @@ for(const row of sharedManifest.assets){
 }
 for(const key of PREMIUM_ICON_IDS){const p=sharedRasterPath(key);if(sharedManifest.roles[key]!==p||!sourceAssetUrls.has(p))throw Error('TRM03 role mismatch '+key);}
 console.log('TRM03: 39 semantic roles, 24 new shared icons, 15 reused HERO01 R2 icons verified and embedded.');
+ // TRM04: only the 69 exact-ID candidate illustrations; source SVG remains embedded.
+const itemRasterManifest=JSON.parse(await readFile(path.join(root,'assets/item-raster-r1/manifest.json'),'utf8'));
+const {ITEM_RASTER_IDS,itemRasterPath}=await import('../src/item-raster.js');
+if(itemRasterManifest.schema!=='dacky.item-raster/1'||itemRasterManifest.baseline!=='04e150d5c92a05b3e864038ccc6885ef4184a74c'||itemRasterManifest.assets.length!==69||itemRasterManifest.held.length!==8||ITEM_RASTER_IDS.length!==69)throw Error('TRM04 inventory mismatch');
+const itemRasterPaths=new Set();
+for(const row of itemRasterManifest.assets){
+ if(!/^\.\/assets\/item-raster-r1\/items\/\d{4}\.webp$/.test(row.path)||itemRasterPath(row.id)!==row.path||itemRasterPaths.has(row.path))throw Error('Invalid TRM04 path '+row.path);
+ const file=path.join(root,row.path),bytes=await readFile(file);
+ if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('TRM04 hash mismatch '+row.path);
+ itemRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
+}
+for(const row of itemRasterManifest.held)if(itemRasterPath(row.id))throw Error('TRM04 HOLD changed '+row.id);
+console.log('TRM04: 69 exact source-ID WebP candidates verified and embedded, 8 glyph holds preserved.');
 
  // Include only the seven verified compiled art files in the standalone HTML.
 const sakuga=JSON.parse(await readFile(path.join(root,'scripts/sakuga-vfx-source.json'),'utf8'));
