@@ -1,0 +1,46 @@
+name: PF05 remaining VFX real action acceptance
+on:
+  push:
+    branches: [review/pf05-vfx-evidence]
+permissions:
+  contents: read
+jobs:
+  remaining-profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact CI194 production tree
+        run: |
+          git diff --exit-code 525368b5b685b800cd2c8b24f02f32aee0cb159e HEAD -- . ':(exclude)qa/**' ':(exclude)docs/**'
+          node --check qa/pf05-vfx-fixtures.mjs
+          python -m py_compile qa/pf05-vfx-chromium.py
+      - run: npm ci
+      - run: npm run build
+      - run: python -m pip install playwright
+      - name: Generate isolated legal preflight fixtures and execute 17 remaining real UI actions
+        run: |
+          node qa/pf05-vfx-fixtures.mjs
+          python qa/pf05-vfx-chromium.py
+      - name: Preserve actual screenshots, videos, and receipts even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pf05-remaining-vfx-${{ github.sha }}
+          path: |
+            DackyMobile/qa/pf05-vfx-evidence/manifest.json
+            DackyMobile/qa/pf05-vfx-evidence/receipt.json
+            DackyMobile/qa/pf05-vfx-evidence/*/*.png
+            DackyMobile/qa/pf05-vfx-evidence/*/runtime.webm
+          if-no-files-found: warn
