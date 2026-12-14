@@ -4,183 +4,183 @@
   "assets": [
     {
       "path": "./assets/hero-raster-r1/icons/alert.webp",
-      "size": 3558,
-      "sha256": "24ca60c8667d1b67436713a0d0a57cc47b539ff897c603ddb5aace5b4599d7a7"
+      "size": 6014,
+      "sha256": "61ec4f0d7a57cadbaa7daff23f0aeaa86f1106dcdb6e8df7f8a2e04cd95c0d0a"
     },
     {
       "path": "./assets/hero-raster-r1/icons/armor.webp",
-      "size": 6914,
-      "sha256": "ffb57e998d4c2f42f8883a5f066565a1cda8a9babb241c2fb0e40c4c99eef307"
+      "size": 5574,
+      "sha256": "f516ace6f3d435045ffcc317fb1121c8908b54d650bd4a3d4b40d19ac9e3e147"
     },
     {
       "path": "./assets/hero-raster-r1/icons/army.webp",
-      "size": 6682,
-      "sha256": "25c879bdf7a70a5ba4af9f9979602e71f485575c08cdf6b2622fd332b3a3ff1c"
+      "size": 5498,
+      "sha256": "ee7bf67e5fdfad7b4a52c1c15f7b652c225252fd059ed21be403bd9db5657dce"
     },
     {
       "path": "./assets/hero-raster-r1/icons/arrow.webp",
-      "size": 3344,
-      "sha256": "88bc11b3b041d4ed9c93a40b2339e232abb55ac4762404fa92cf2b7764cd5eb3"
+      "size": 6556,
+      "sha256": "359fc2024fba9a529653a3d2576a883ed9f6b81d7408ddf58c156624ee1ddbe8"
     },
     {
       "path": "./assets/hero-raster-r1/icons/bag.webp",
-      "size": 5392,
-      "sha256": "c792a2d14ebf6ecbcb4fca176c8ace206907b609977070d3b08e5f4ceb4ccd7a"
+      "size": 6404,
+      "sha256": "67bdb3d32cd0b9fa3c76fb1ef624f1a730a51e43bd2b8a00935b4308730b20ce"
     },
     {
       "path": "./assets/hero-raster-r1/icons/check.webp",
-      "size": 5330,
-      "sha256": "1a445617f4346eb084c035a2c1e5b22c4cdc2293b0c547066eda14ea5478b1c0"
+      "size": 7454,
+      "sha256": "aff5c1460a7032aa2b8d34957fc84657c9c05c70cc2c3d0a29d6bfbff5b03e25"
     },
     {
       "path": "./assets/hero-raster-r1/icons/clock.webp",
-      "size": 6472,
-      "sha256": "d4928f52fa1374c4018544685fea9e887b41cd26ddf453630e65ff0ada62432f"
+      "size": 6506,
+      "sha256": "16233b76f8de815fada15fc87ecd84f6409b82ff03958cc6abf9ce51c80fadff"
     },
     {
       "path": "./assets/hero-raster-r1/icons/close.webp",
-      "size": 4330,
-      "sha256": "9bda5ad43e0a0cff96b445c00bc1ccc245d698dd5356ba4ab2694f0561be06f3"
+      "size": 6546,
+      "sha256": "033ffbec9209fc889bd503e77f2cd9b903d54d13eaa1f53fec3bb728d6ed1f4d"
     },
     {
       "path": "./assets/hero-raster-r1/icons/combat.webp",
-      "size": 6842,
-      "sha256": "f341f538a7b9a1ed136fa389066e0750928b437e56c4aa256cd7f1a0c61fae84"
+      "size": 8168,
+      "sha256": "9e637b347e7604cb577ac86f252e72b2daa9321186559f8ef96e9a2a253f7657"
     },
     {
       "path": "./assets/hero-raster-r1/icons/compare.webp",
-      "size": 5250,
-      "sha256": "8b2e90bb3cfd6eb6ea6e2c64ba552be96f19f46c7b72d542e579fdcc6e42bd0a"
+      "size": 7878,
+      "sha256": "262cf699e4ba191dd2f81a460885698a2b0eb6a0b2192b7f6987b03dc15dc4c1"
     },
     {
       "path": "./assets/hero-raster-r1/icons/earth.webp",
-      "size": 5490,
-      "sha256": "ea0de73d43b170c5894d27a77f8c66c46ab1dd8c65ad867eb0043562f5b90567"
+      "size": 4608,
+      "sha256": "3ba9e4a0673dcbf6f95f9a2c62c204d1325bbe9646cc593f38d433ae7dc50260"
     },
     {
       "path": "./assets/hero-raster-r1/icons/expand.webp",
-      "size": 6950,
-      "sha256": "123ad6c9ae743ba0a879002756b783099098f818ecddbe6c594d10898da8366a"
+      "size": 7550,
+      "sha256": "240685aa347c5651e9fd530340dc4b63401590d56a68bd2c3e150fef3a348f97"
     },
     {
       "path": "./assets/hero-raster-r1/icons/eye.webp",
-      "size": 4334,
-      "sha256": "073854d64f329b0d9fac20037011b72afc37f09d9b596d1034e2eb8b77bfd46a"
+      "size": 4856,
+      "sha256": "75bda180a3a80e7bd88eb75b766b3e69a5b870e4df1fd4badfc423b65766ff8a"
     },
     {
       "path": "./assets/hero-raster-r1/icons/fire.webp",
-      "size": 6154,
-      "sha256": "3b37b2fa57f48c3165b6cabf7294256c469711be4b960e5a7cf22faf62982551"
+      "size": 7056,
+      "sha256": "8d45605b1dfbd8daefed8d4fc4d1dfa4b69c316a18a38c3e1d3310f500bcd176"
     },
     {
       "path": "./assets/hero-raster-r1/icons/formation.webp",
-      "size": 5576,
-      "sha256": "6368f2bb466e47ba2ff85cb465877337a437212b707dda1c902b01617a4178b7"
+      "size": 5222,
+      "sha256": "d6b95199964aed0db88001fc588f1ec380daf0361740a4c9a69b01fb1ee334bd"
     },
     {
       "path": "./assets/hero-raster-r1/icons/gem.webp",
-      "size": 4470,
-      "sha256": "f5581c266370e190b4318dda740a09a4c07d6c7b5b55d03182cfd707ad6d09dc"
+      "size": 5794,
+      "sha256": "52e10087862d38960777d501740d0129257250054ef32d02867b0bb902729153"
     },
     {
       "path": "./assets/hero-raster-r1/icons/gold.webp",
-      "size": 5422,
-      "sha256": "8d58a81b2eefd0a872d91da8cadeefa8413936d218f546814a31b2e06c10cbd9"
+      "size": 6438,
+      "sha256": "3dfe5a0def056c494b58f8925c15bbd858b93ebd29be706d1b0a36d40d3657cc"
     },
     {
       "path": "./assets/hero-raster-r1/icons/growth.webp",
-      "size": 5810,
-      "sha256": "a18bb10345e99a5b4f2f466eee401b0f71c7527ff88cb97af10507744bd040ed"
+      "size": 7112,
+      "sha256": "7bee0715eeb4067fe134e9cdff5dcf8ad294521834c5d11e13b4433e964c3307"
     },
     {
       "path": "./assets/hero-raster-r1/icons/help.webp",
-      "size": 4798,
-      "sha256": "9f21e9f802f90476cdef78851b3e7a4346f923a5a1c953c4914ef6cf0980a058"
+      "size": 6694,
+      "sha256": "0a07d7551946764be710842cfb9d2abf624bba563411fba2859d8615d3739aee"
     },
     {
       "path": "./assets/hero-raster-r1/icons/info.webp",
-      "size": 4660,
-      "sha256": "b855f4c0ac80367725adffd177b5f9cb441dd9e43bae9c2ef5a5cd346fc0439a"
+      "size": 6604,
+      "sha256": "2937133bfdb50c336cb5f9e377dee70f8d9971852e7d279f349dc2ba9a491c66"
     },
     {
       "path": "./assets/hero-raster-r1/icons/level.webp",
-      "size": 5010,
-      "sha256": "cf12889879477a09378688009e5477cf316462766bf2084046f1ececb03d1d5f"
+      "size": 7086,
+      "sha256": "9fcf43db8dca2d839ce457537cc0a35930b26e322c8fb9f30b382d98467c33d8"
     },
     {
       "path": "./assets/hero-raster-r1/icons/lock.webp",
-      "size": 4808,
-      "sha256": "697bda7ef7b8ffe304a03f42aba8c1190a57e9c62da5b95fb6e1bdc907f8f1e6"
+      "size": 6546,
+      "sha256": "4b6cffec8edb20faec0066554164ca78e5ce0eae2ec669ba2fa09bcd57d17f91"
     },
     {
       "path": "./assets/hero-raster-r1/icons/matrix.webp",
-      "size": 6326,
-      "sha256": "57d85a7f16942ab734016b57fd15ac425aa1b0fe1753b09e47bb93339805c87c"
+      "size": 6674,
+      "sha256": "6f72ff09d8ff25f9d29722e99a3da6ec2d72706b9e01a0733e016d47fc4ef0f4"
     },
     {
       "path": "./assets/hero-raster-r1/icons/medal.webp",
-      "size": 6144,
-      "sha256": "73f3a05e391b75226eca3ed1e5e60f7b2b30f845689346c1a5f8d43bc18eaca4"
+      "size": 7512,
+      "sha256": "9f9cf80f1ba722a87e700600c82728df219f8b69506fc11da9cd4ed83b73557a"
     },
     {
       "path": "./assets/hero-raster-r1/icons/neutral.webp",
-      "size": 4638,
-      "sha256": "f7da216db062be54627347a4da5547eaedadd16a49aaffddf414d8e302b4007c"
+      "size": 5316,
+      "sha256": "5bf903ff3bf4689ba7092379859974b9ae78bb84c0940a647daf43c4ec343ec7"
     },
     {
       "path": "./assets/hero-raster-r1/icons/overview.webp",
-      "size": 5118,
-      "sha256": "8967593d79c16635164ea9121be18c15e83df06ea38964c75003e64e8bcc1baf"
+      "size": 4944,
+      "sha256": "410ba7382bef543219263021e6ec4407bdc6abcbb845a3d9372d7c0349279b2a"
     },
     {
       "path": "./assets/hero-raster-r1/icons/path.webp",
-      "size": 6528,
-      "sha256": "1e03afa5f88493cfc47116c89e09757870e423d5492fd68548aeb731a8ad1b0d"
+      "size": 5066,
+      "sha256": "7d8b4e9672d2d4fa9f015ed4b959191690ee08b88ff9e83d11f149bc9f612ef3"
     },
     {
       "path": "./assets/hero-raster-r1/icons/potion.webp",
-      "size": 5674,
-      "sha256": "e5db54ee845008fe90f3801e9209e1ca800f2a9b9cc375833fc7488d34ef1147"
+      "size": 7402,
+      "sha256": "37aee8678ed28ade5aa73acc13e1fe26f2f64d37746af4e78305a130c9959394"
     },
     {
       "path": "./assets/hero-raster-r1/icons/pulse.webp",
-      "size": 5234,
-      "sha256": "dc9152353c40a9cc4ad4d57cd2900066f5771fb3101514bb1a9f0b66376f7831"
+      "size": 5512,
+      "sha256": "1dca5ca3c207b60ecab76d61b4e942ab14a9b7dd23f85fd9f258c59f22484c7d"
     },
     {
       "path": "./assets/hero-raster-r1/icons/scroll.webp",
-      "size": 6534,
-      "sha256": "d6ba249d304a3e820ae0ee0beb80f4acfb226fc3e2419f1e102a312c214f0b05"
+      "size": 6008,
+      "sha256": "136f7440af3a5b45795f9f66cb5f31f233fead045e40893c27d4d35e79100f1e"
     },
     {
       "path": "./assets/hero-raster-r1/icons/shield.webp",
-      "size": 5388,
-      "sha256": "986fe90b0d939c88595a035f821e1c5d0a9e60c990cf0bdbf02c5088e3df131d"
+      "size": 6344,
+      "sha256": "488f918eb38f47c939be19a5a147dface7c0d82e98088641e5b9a7ac867f82f0"
     },
     {
       "path": "./assets/hero-raster-r1/icons/star.webp",
-      "size": 4032,
-      "sha256": "4d8f992a03bd6d54fcf5c4817b31f8a1085ffc84138f59764dae7066b19f6ea9"
+      "size": 6994,
+      "sha256": "9a935a5cc5afca5847a88089c8f16994138ca8fc40d84a44ce3dfb717309d68a"
     },
     {
       "path": "./assets/hero-raster-r1/icons/sword.webp",
-      "size": 5612,
-      "sha256": "bc7e51e1bd532d76cbcfea8e6d82d1628324f2d93230c1b984e4c605c3b2953a"
+      "size": 6556,
+      "sha256": "a41650b28e28fca5e84065ce0d5628814a4990bb2d974abc70642b5c864ce750"
     },
     {
       "path": "./assets/hero-raster-r1/icons/water.webp",
-      "size": 4244,
-      "sha256": "66d565a381d963cbfd2470b328f29e27992bfa1c549da3e49621b8b20f15cd11"
+      "size": 6054,
+      "sha256": "7f71409c62f8e916d0a447fd5e57ed8659591953690bcd1be4a78dfa402b101d"
     },
     {
       "path": "./assets/hero-raster-r1/icons/wind.webp",
-      "size": 5950,
-      "sha256": "a56eac9965ae528a801ed5aa2a7887af3fa07bd51671730401019d257a310fae"
+      "size": 7212,
+      "sha256": "12590a5f2a14e8e9915fb3ebeaa0f541e6bf2bf3b0ef1cf6df1e020283c5746c"
     },
     {
       "path": "./assets/hero-raster-r1/icons/wood.webp",
-      "size": 4448,
-      "sha256": "bbb99ad468771f7157b1a8282303451291238ca71eaab4083478dbc3dc7d456d"
+      "size": 7052,
+      "sha256": "ac687927c95e5680e33643ad1ad80ed528d707ea0c7efbbf8d2706b4fd793e69"
     },
     {
       "path": "./assets/hero-raster-r1/stage/earth.webp",
@@ -753,6 +753,8 @@
     "KanaWorks_AI (@KanaWorks_AI) existing licensed SAKUGA images, pinned CI194 assets",
     "Original mobile scene raster art under repository owner permission",
     "Kenney CC0 particles from existing assets",
-    "New generated UI icon art, 6x6 master"
-  ]
+    "New generated UI icon art, 6x6 master",
+    "R2 35 icons from original generated 6x6 atlas and overview dossier from TRM03 5x5 atlas; offline crop and alpha WebP"
+  ],
+  "iconRevision": "R2"
 }

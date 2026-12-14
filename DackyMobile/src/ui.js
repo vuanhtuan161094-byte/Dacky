@@ -18,6 +18,7 @@ import {equipmentSlot,mountEligibilityReason} from './gameplay-p15.js';
 import {premiumIconPath,premiumFxPath,itemIconKey,premiumItemPath,premiumCue,premiumCombatNumbers,premiumHeroPortrait,premiumHeroPresentation,buildingArtTier,buildingUpgradeArt,rarityTier,buildingArchitecture,heroStaticBinding} from './premium-art.js';
 import {mobileEffectRate} from './mobile-effect-rate.js';
 import {itemArtBinding} from './item-art-r1.js';
+import {sharedRasterPath,isSharedRasterView,syncSharedShellRaster} from './ui-raster.js';
 import {gemRow} from './combat/gem-d04.js';
 import {sourceEquipmentSets,setThresholdLabels,sourceSetEffects} from './e02-equipment-plan.js';
 import {itemVisualFamily,ITEM_VISUAL_FAMILIES} from './item-visual.js';
@@ -120,7 +121,7 @@ const premiumHeroImage=(hero,variant='full',cls='',alt='')=>{
  return '<img class="'+esc(cls)+(b?' hero-static-final-image':'')+(dedicated?' hero-dedicated-image':'')+fitClass+'" src="'+esc(assetUrl(path))+'" alt="'+esc(alt)+'" data-premium-fallback="heroes"'+attrs+' loading="eager" decoding="sync">';
 };
 const premiumSourceImage=(src,key,cls='')=>src?`<img class="${esc(cls)}" src="${esc(assetUrl(src))}" data-premium-fallback="${esc(key)}" alt="" loading="lazy" decoding="async">`:premiumIcon(key,cls+' premium-category-icon');
-if(typeof document!=='undefined')document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG'||!img.dataset.premiumFallback)return;const key=img.dataset.premiumFallback;delete img.dataset.premiumFallback;img.dataset.premiumIcon=key;img.classList.add('premium-category-icon');img.title='Biểu tượng loại · ảnh nguồn chưa có';img.src=assetUrl(premiumIconPath(key));},true);
+if(typeof document!=='undefined')document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG'||!img.dataset.premiumFallback)return;const key=img.dataset.premiumFallback;delete img.dataset.premiumFallback;img.dataset.premiumIcon=key;img.classList.add('premium-category-icon');img.title='Biểu tượng loại · ảnh nguồn chưa có';const scene=img.closest('#scene'),raster=nativePreview&&scene&&isSharedRasterView(scene.dataset.nativeView,document.body.classList.contains('battle-mode'))?sharedRasterPath(key):null;img.src=assetUrl(raster||premiumIconPath(key));},true);
 const sourceListText = value => Array.isArray(value) ? value.map(entry => typeof entry === 'string' ? entry : entry?.t || entry?.v || '').filter(Boolean).join(' · ') : '';
 const sourceStatsText = value => Array.isArray(value) ? value.map(entry=>`${entry[0]} ${entry[1]}`).join(' · ') : '';
 // Reused, visually reviewed Mobile images for non-source records only. These
@@ -203,7 +204,7 @@ const rewardChip=(item,count,bound=false)=>item?'<span class="gear-loot-chip" ta
 const recipeChip=x=>x.item?'<span class="gear-recipe-chip" tabindex="0"'+itemFxAttrs(x.item,null,{count:x.qty})+'>'+itemArt(x.item)+'<span>'+esc(x.item.name)+' ×'+fmt(x.qty)+'</span></span>':esc(x.id);
 const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
  const art=itemArtBinding(item),id=String(item?.mobileSourceId??item?.id??'');
- if(!art?.path)return '<img class="'+esc(cls)+' premium-category-icon" src="'+esc(assetUrl(premiumIconPath(art?.kind==='LEGACY_UNKNOWN'?'unknown':item?itemIconKey(item):emptyKey)))+'" alt="" data-item-art-kind="'+esc(art?.kind||'UNKNOWN')+'" data-item-art-id="'+esc(id)+'" title="'+esc(art?.label||'Chưa có ảnh xác minh')+'"'+itemFxAttrs(item,null,{artLabel:art?.label||'Chưa có ảnh xác minh'},'item')+' loading="lazy" decoding="async">';
+ if(!art?.path){const key=art?.kind==='LEGACY_UNKNOWN'?'unknown':item?itemIconKey(item):emptyKey;return '<img class="'+esc(cls)+' premium-category-icon" data-premium-icon="'+esc(key)+'" src="'+esc(assetUrl(premiumIconPath(key)))+'" alt="" data-item-art-kind="'+esc(art?.kind||'UNKNOWN')+'" data-item-art-id="'+esc(id)+'" title="'+esc(art?.label||'Chưa có ảnh xác minh')+'"'+itemFxAttrs(item,null,{artLabel:art?.label||'Chưa có ảnh xác minh'},'item')+' loading="lazy" decoding="async">';}
  return '<img class="'+esc(cls)+(art.kind==='MOBILE_SOURCE'?'':' premium-original-item')+'" src="'+esc(assetUrl(art.path))+'" alt="" data-item-art-kind="'+esc(art.kind)+'" data-item-art-id="'+esc(id)+'" data-item-art-key="'+esc(art.key)+'" data-premium-fallback="'+esc(itemIconKey(item))+'" title="'+esc(art.label+' · ID '+id)+'"'+(art.filter?' style="filter:'+esc(art.filter)+'"':'')+itemFxAttrs(item,null,{artLabel:art.label+' · ID '+id},'item')+' loading="lazy" decoding="async">';
 };
 const libraryHeroById=new Map(HEROES.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
@@ -365,6 +366,7 @@ export function renderShell(state, activeView) {
   syncResourceValues(state,productionPerHour(state));
   syncNavigation(document.querySelector('#primary-nav'),activeView);
   syncNavigation(document.querySelector('#mobile-nav'),activeView);
+  if(nativePreview)syncSharedShellRaster(activeView,document.body.classList.contains('battle-mode'));
   const badgeText=activeQuest(state)?'!':'✓';
   document.querySelectorAll('#primary-nav [data-view="quests"] .nav-counter,#mobile-nav [data-view="quests"] .nav-counter').forEach(badge=>{if(badge.textContent!==badgeText)badge.textContent=badgeText;});
   decorateNativeShell();
@@ -2010,6 +2012,7 @@ export function renderScreen(state, activeView, uiState = {}) {
     if(formRow)formRow.insertAdjacentHTML('afterend',`<div class="field-row"><label for="combat-mode">Điều khiển trận</label><select class="input" id="combat-mode"><option value="squad-auto" ${!['auto','manual','squad'].includes(uiState.combatMode)?'selected':''}>Tự động đánh khi đến</option><option value="squad" ${uiState.combatMode==='squad'?'selected':''}>Chờ điều khiển khi đến</option><option value="auto" ${uiState.combatMode==='auto'?'selected':''}>Đội chung (legacy)</option><option value="manual" ${uiState.combatMode==='manual'?'selected':''}>Từng hiệp (legacy)</option></select></div>`);
   }
   decorateNativeScreen(activeView,liveBattle,TROOPS);
+  if(nativePreview)syncSharedShellRaster(activeView,liveBattle);
   // Keep the real army panel in the relevant work surface.
   if(nativePreview&&!liveBattle){
     const commandPanel=scene.querySelector('[data-g03-panel]');

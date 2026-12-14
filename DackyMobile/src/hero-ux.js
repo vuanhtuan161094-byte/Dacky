@@ -1,21 +1,22 @@
 import {syncHeroGameArt} from './hero-game-art.js';
+import {sharedRasterPath} from './ui-raster.js';
 // HERO UX R3: player-facing disclosure; existing game actions and exact data unchanged.
 const rasterKeys=new Set(["info","help","sword","shield","star","gem","clock","level","check","lock","alert","bag","army","expand","eye","close","pulse","arrow","potion","scroll","fire","path","matrix","medal","compare","gold","armor","wood","water","earth","wind","neutral","overview","growth","combat","formation"]);
 const rasterAsset=p=>globalThis.__DACKY_EMBEDDED_ASSETS__?.[p]||p;
-const rasterIcon=key=>rasterAsset('./assets/hero-raster-r1/icons/'+(rasterKeys.has(key)?key:'neutral')+'.webp');
-const premiumRaster={city:'overview',heroes:'overview',inventory:'bag',army:'army',world:'path',pve:'combat',tech:'scroll',library:'scroll',quests:'scroll',events:'medal',market:'gold',reports:'scroll',settings:'info',food:'bag',timber:'wood',stone:'earth',iron:'sword',gold:'gold',jade:'gem',hp:'pulse',mp:'neutral',damage:'sword',critical:'star',heal:'potion',guard:'shield',artifact:'gem',skill:'scroll',armor:'armor',helmet:'armor',mount:'army',gem:'gem',scroll:'scroll',potion:'potion',chest:'bag',unit:'army',unknown:'info',auto:'check',balanced:'compare',siege:'combat'};
+const rasterIcon=key=>rasterAsset(rasterKeys.has(key)?'./assets/hero-raster-r1/icons/'+key+'.webp':sharedRasterPath(key)||'./assets/hero-raster-r1/icons/neutral.webp');
+const heroStatRaster=Object.freeze({attack:'sword',magic:'scroll',defense:'armor',resistance:'shield',speed:'wind',leadership:'army',power:'combat'});
 function replaceHeroPremiumRaster(root){
- for(const img of root.querySelectorAll('img[data-premium-icon]')){const key=premiumRaster[img.dataset.premiumIcon];if(key){img.src=rasterIcon(key);img.dataset.h01RasterIcon=key;img.classList.add('h01-raster-icon')}}
+ for(const img of root.querySelectorAll('img[data-premium-icon]')){const stat=heroStatRaster[img.closest('[data-h01-stat]')?.dataset.h01Stat],key=stat||img.dataset.premiumIcon,path=stat?null:sharedRasterPath(key);if(stat||path){img.src=stat?rasterIcon(stat):rasterAsset(path);img.dataset.h01RasterIcon=key;img.classList.add('h01-raster-icon')}}
  // Keep real item/portrait pictures unchanged; only replace explicit category SVG fallback.
  for(const img of root.querySelectorAll('img.premium-category-icon:not([data-h01-raster-icon])')){
   if(!img.src.startsWith('data:image/svg+xml')&&!/\.svg(?:\?|$)/i.test(img.getAttribute('src')||''))continue;
-  const key=premiumRaster[img.dataset.premiumFallback]||premiumRaster[img.dataset.premiumIcon]||'info';
-  img.src=rasterIcon(key);img.dataset.h01RasterIcon=key;img.classList.add('h01-raster-icon')
+  const key=img.dataset.premiumFallback||img.dataset.premiumIcon||'unknown',path=sharedRasterPath(key);
+  img.src=path?rasterAsset(path):rasterIcon('info');img.dataset.h01RasterIcon=key;img.classList.add('h01-raster-icon')
  }
 }
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n}
-export function heroUxIcon(key){const img=document.createElement('img');img.src=rasterIcon(key);img.alt='';img.setAttribute('aria-hidden','true');img.className='h01-ux-icon h01-raster-icon';img.dataset.h01RasterIcon=rasterKeys.has(key)?key:'neutral';img.draggable=false;return img}
-const viewIcons={stats:'pulse',gear:'sword',artifacts:'gem',specialty:'medal',skills:'fire',matrix:'matrix',formation:'army',titles:'medal',growth:'level',cultivation:'clock',refinement:'potion',path:'path',potential:'star'};
+export function heroUxIcon(key){const img=document.createElement('img');img.src=rasterIcon(key);img.alt='';img.setAttribute('aria-hidden','true');img.className='h01-ux-icon h01-raster-icon';img.dataset.h01RasterIcon=rasterKeys.has(key)||sharedRasterPath(key)?key:'neutral';img.draggable=false;return img}
+const viewIcons={stats:'overview',gear:'armor',artifacts:'artifact',specialty:'star',skills:'scroll',matrix:'matrix',formation:'formation',titles:'medal',growth:'level',cultivation:'clock',refinement:'potion',path:'path',potential:'star'};
 const help={
  stats:[['pulse','Chỉ số','Các giá trị hiện tại của thần tiên; rê chuột để xem ý nghĩa.'],['sword','Trang bị','Rê chuột để xem món đồ. Bấm vào ô để đổi hoặc so sánh. Nút kính lúp mở hồ sơ đầy đủ.'],['star','Viền & sao','Màu viền ngoài: phẩm chất. Viền trong: nhóm cường hóa. Cấp và số sao chính xác trong chi tiết.']],
  gear:[['eye','Xem đồ','Rê hoặc dùng bàn phím để đổi món đang xem; bấm Rèn để chuyển đúng món đó. Nút mở rộng xem đầy đủ chỉ số và ngọc.'],['compare','So sánh','Bấm ô vật phẩm để mở túi đồ tương thích và so sánh.'],['potion','Rèn','Chi phí, số đang có và xác suất hiển thị trước khi bấm. Thất bại cường hóa giữ cấp. Thay ngọc hợp lệ trả ngọc cũ.']],
@@ -63,7 +64,7 @@ function openItem(target,owner){
  });
 }
 function decorateButton(b,key){if(b.querySelector(':scope > .h01-ux-icon'))return;b.prepend(heroUxIcon(key));b.classList.add('h01-ux-labeled')}
-const actionIcons={enhanceGear:'level',starUpGear:'star',socketGearGem:'gem',removeGearGem:'gem',repairGear:'shield',startCultivation:'clock',cancelCultivation:'check',refineHero:'potion',ascendHero:'level',deifyHero:'star',rebirthHero:'path',trainDivine:'fire',learnCombatSkill:'scroll',upgradeCombatSkill:'level',advanceCombatSkill:'star',evolveArtifact:'path',unequipArtifact:'bag',useMatrix:'matrix',switchMatrix:'eye',setSourceTroops:'check',setReplenish:'army',claimHeroTitle:'medal',recruit:'check',recruitEarned:'scroll',selectHeroHunt:'eye',upgradeTalent:'star'};
+const actionIcons={enhanceGear:'level',starUpGear:'star',socketGearGem:'gem',removeGearGem:'gem',repairGear:'shield',startCultivation:'clock',cancelCultivation:'close',refineHero:'potion',ascendHero:'level',deifyHero:'star',rebirthHero:'path',trainDivine:'fire',learnCombatSkill:'scroll',upgradeCombatSkill:'level',advanceCombatSkill:'star',evolveArtifact:'path',unequipArtifact:'bag',useMatrix:'matrix',switchMatrix:'compare',setSourceTroops:'check',setReplenish:'army',claimHeroTitle:'medal',recruit:'check',recruitEarned:'scroll',selectHeroHunt:'eye',upgradeTalent:'star'};
 function initGear(root,view){
  const targets=[...root.querySelectorAll('.hero-equipment-slot,.p02-gear-grid>.p02-gear-cell,.v4-artifact-dock article[data-gear-tip]')];if(!targets.length)return;
  let selected=targets.find(x=>x.dataset.itemId&&x.dataset.itemId===root.querySelector('.native-forge-item')?.dataset.itemId)||targets.find(x=>x.dataset.gearTip)||targets[0];

@@ -54,6 +54,8 @@ try:
    p.goto(URL,wait_until='domcontentloaded',timeout=90000)
    p.locator('#primary-nav [data-view="heroes"]').wait_for(timeout=60000);click(p,'#primary-nav [data-view="heroes"]')
    p.locator('.hero01-studio .hero-dossier').wait_for(timeout=30000)
+   r['trm03Shell']=p.locator('#primary-nav img[data-shared-raster-icon],#resource-strip img[data-shared-raster-icon]').evaluate_all("""async els=>Promise.all(els.map(async e=>{try{await e.decode()}catch{}return {key:e.dataset.sharedRasterIcon,decoded:e.naturalWidth>0&&e.naturalHeight>0,raster:e.src.startsWith('data:image/webp')||e.src.endsWith('.webp')}}))""")
+   need(len(r['trm03Shell'])==19 and all(x['decoded'] and x['raster'] for x in r['trm03Shell']),'TRM03 shell did not decode 13 navigation + 6 resource icons')
    r['groups']=p.locator('.hero01-nav-group').evaluate_all("els=>els.map(e=>({id:e.dataset.hero01Group,tabs:[...e.querySelectorAll('[data-live-hero-tab]')].map(b=>b.dataset.liveHeroTab)}))")
    need(len(r['groups'])==5 and sum(len(x['tabs']) for x in r['groups'])==9,'Navigation lost a group or original view')
    for tab in ['stats','growth','gear','artifacts','specialty','skills','matrix','formation','titles']:
@@ -82,6 +84,8 @@ try:
      n=r['r2Roster'];need(n['total']==6 and n['visible']==6 and n['hits']==6,'All six roster choices must be visible without scrolling: '+str(n))
      r['uxStats']=p.locator('.h01-stat-tile').evaluate_all("els=>els.map(e=>({key:e.dataset.h01Stat,icon:!!e.querySelector('img'),value:e.querySelector('b').textContent,tip:!!e.dataset.nativeTip}))")
      need(len(r['uxStats'])==7 and all(x['icon'] and x['tip'] and x['value'] for x in r['uxStats']),'Missing actual stat visual')
+     r['trm02R2Stats']=p.locator('.h01-stat-tile').evaluate_all("""async els=>Promise.all(els.map(async e=>{const i=e.querySelector('img');try{await i.decode()}catch{}return {key:e.dataset.h01Stat,icon:i?.dataset.h01RasterIcon,decoded:!!i?.naturalWidth}}))""")
+     need({x['key']:x['icon'] for x in r['trm02R2Stats']}=={'attack':'sword','magic':'scroll','defense':'armor','resistance':'shield','speed':'wind','leadership':'army','power':'combat'} and all(x['decoded'] for x in r['trm02R2Stats']),'R2 stat mapping/decoding mismatch')
      r['uxStatTip']=check_tip(p,p.locator('.h01-stat-tile').first,'ux-stat-tooltip',False)
      a=p.locator('.hero-equipment-slot[data-gear-tip]').first
      b=p.locator('.hero-equipment-slot[data-gear-tip]').nth(1)

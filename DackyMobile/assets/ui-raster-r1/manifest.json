@@ -1,0 +1,171 @@
+{
+  "schema": "dacky.ui-raster/1",
+  "baseline": "c54d97e14b736ede92cc991895c79c1382a63495",
+  "assets": [
+    {
+      "path": "./assets/ui-raster-r1/icons/artifact.webp",
+      "size": 7362,
+      "sha256": "4b10993de64656225310fd4f04c3cbba0476201c7495b3cdc87b67fac5f9ebc9"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/balanced.webp",
+      "size": 6536,
+      "sha256": "7be22381adea5f38be4856cc4a6af083e727240d7851d63cac30d449659eab3e"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/chest.webp",
+      "size": 5448,
+      "sha256": "d20775024f086a4cd2a5b464b791550cfa04a2068b4dc36de18ee293404a432a"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/city.webp",
+      "size": 5528,
+      "sha256": "784523c7fdce542f5c671544da12d8d9ab1d84477e73a06dd31bed93abc94c42"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/critical.webp",
+      "size": 8932,
+      "sha256": "ff5cedfba15f2892264d145184b3e1d291717ae51d7e4cc3caf53d37d0223706"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/events.webp",
+      "size": 6146,
+      "sha256": "7661428a4b6cc60204c479dcff1afbfc57938f942a47f80b96b3de529ac339e9"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/food.webp",
+      "size": 5452,
+      "sha256": "742c2feb88212c821af1aee17c1973b7c3dd531cb727d999a9566b21567eca69"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/helmet.webp",
+      "size": 6260,
+      "sha256": "e10474390ba7f580706bcf8ae0f09b5a10e428705f292c2f083f369d8cabc45b"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/heroes.webp",
+      "size": 5968,
+      "sha256": "a24b66c0470be6f54248ba260bb29c6374dfd0342f6443fb9f9557c3a2cd72b0"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/iron.webp",
+      "size": 4422,
+      "sha256": "946e374d737bf5da4ec488fe9bad87eaa6fcb7d5583161cb4231da636a03c0d6"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/jade.webp",
+      "size": 5568,
+      "sha256": "ae185da9ba6630e77ee900a0c42e9ee18e3eaef15d0bca1a9ebbc33d82ca0900"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/library.webp",
+      "size": 5270,
+      "sha256": "641d20a26d8c092ae3dc50cf86921be32e8580ec823a160b1eeea2dd061ee5ab"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/market.webp",
+      "size": 6334,
+      "sha256": "d22f768392376aba3ae66d37c1b57bf92dd0eb8e67f7345d0aa729640788422f"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/mount.webp",
+      "size": 7390,
+      "sha256": "ef75f9dc99a990a792583f4ecc3da37094905da0f5ad9a299cf35969388e1a78"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/mp.webp",
+      "size": 6408,
+      "sha256": "768dc0e68be1a6cbe74a61e7d525a486edd3bf2ac0f699cc120b82b785aea19a"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/quests.webp",
+      "size": 5532,
+      "sha256": "d3447379b406fa512ac77f749691f0b8f84d86b1ae8303c02a980b4baa94f40f"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/reports.webp",
+      "size": 6772,
+      "sha256": "ccf6e0b3c04acc7d0ec0a20855893faf9a2c93827faa0888e16d5a425c846399"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/settings.webp",
+      "size": 6174,
+      "sha256": "49c7fd9c75a75674af9d9f14ed9ea043a199bda61d4acdbb4723ca7f26d6931b"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/siege.webp",
+      "size": 6398,
+      "sha256": "309ec5be3e434083fbdd9020a1a1f08fc6ddfa6f74ecb598ac9ae28eb98d9b4f"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/stone.webp",
+      "size": 5952,
+      "sha256": "0ff032a6df8fbf3b19f08e36388f74e2f3bbbe0a1c40f1f0606122ff02b902b3"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/tech.webp",
+      "size": 6742,
+      "sha256": "4c22cc51fead202f54d6a78a04c711bccfabfe09214d21feed524cf0f0ed6d04"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/timber.webp",
+      "size": 5134,
+      "sha256": "0b0c025d12c34c7d8d9ca57901d5005438aedd7a290ab900777b15946184ad92"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/unit.webp",
+      "size": 6696,
+      "sha256": "f9f684af7a64c049c68231eda58556a22f727516c010c19f6d5dcf16018b7d48"
+    },
+    {
+      "path": "./assets/ui-raster-r1/icons/world.webp",
+      "size": 5396,
+      "sha256": "8167e0c03b6b9f2e3f83ad9cd0a34e9692e1343d6db1f18a4b11412bc0681efb"
+    }
+  ],
+  "roles": {
+    "artifact": "./assets/ui-raster-r1/icons/artifact.webp",
+    "balanced": "./assets/ui-raster-r1/icons/balanced.webp",
+    "chest": "./assets/ui-raster-r1/icons/chest.webp",
+    "city": "./assets/ui-raster-r1/icons/city.webp",
+    "critical": "./assets/ui-raster-r1/icons/critical.webp",
+    "events": "./assets/ui-raster-r1/icons/events.webp",
+    "food": "./assets/ui-raster-r1/icons/food.webp",
+    "helmet": "./assets/ui-raster-r1/icons/helmet.webp",
+    "heroes": "./assets/ui-raster-r1/icons/heroes.webp",
+    "iron": "./assets/ui-raster-r1/icons/iron.webp",
+    "jade": "./assets/ui-raster-r1/icons/jade.webp",
+    "library": "./assets/ui-raster-r1/icons/library.webp",
+    "market": "./assets/ui-raster-r1/icons/market.webp",
+    "mount": "./assets/ui-raster-r1/icons/mount.webp",
+    "mp": "./assets/ui-raster-r1/icons/mp.webp",
+    "quests": "./assets/ui-raster-r1/icons/quests.webp",
+    "reports": "./assets/ui-raster-r1/icons/reports.webp",
+    "settings": "./assets/ui-raster-r1/icons/settings.webp",
+    "siege": "./assets/ui-raster-r1/icons/siege.webp",
+    "stone": "./assets/ui-raster-r1/icons/stone.webp",
+    "tech": "./assets/ui-raster-r1/icons/tech.webp",
+    "timber": "./assets/ui-raster-r1/icons/timber.webp",
+    "unit": "./assets/ui-raster-r1/icons/unit.webp",
+    "world": "./assets/ui-raster-r1/icons/world.webp",
+    "inventory": "./assets/hero-raster-r1/icons/bag.webp",
+    "army": "./assets/hero-raster-r1/icons/army.webp",
+    "pve": "./assets/hero-raster-r1/icons/combat.webp",
+    "gold": "./assets/hero-raster-r1/icons/gold.webp",
+    "hp": "./assets/hero-raster-r1/icons/pulse.webp",
+    "damage": "./assets/hero-raster-r1/icons/sword.webp",
+    "heal": "./assets/hero-raster-r1/icons/potion.webp",
+    "guard": "./assets/hero-raster-r1/icons/shield.webp",
+    "skill": "./assets/hero-raster-r1/icons/scroll.webp",
+    "armor": "./assets/hero-raster-r1/icons/armor.webp",
+    "gem": "./assets/hero-raster-r1/icons/gem.webp",
+    "scroll": "./assets/hero-raster-r1/icons/scroll.webp",
+    "potion": "./assets/hero-raster-r1/icons/potion.webp",
+    "unknown": "./assets/hero-raster-r1/icons/info.webp",
+    "auto": "./assets/hero-raster-r1/icons/check.webp"
+  },
+  "scope": "desktop unlocked scene and shell only; city/combat/replay keep original bindings",
+  "credits": [
+    "Original generated 5x5 icon atlas; 24 additional alpha WebP; 15 semantically equivalent HERO01 R2 sprites reused."
+  ]
+}

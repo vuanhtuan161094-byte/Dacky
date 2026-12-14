@@ -1,0 +1,699 @@
+{
+  "schema": "dacky.trm04/1",
+  "baseline": "c54d97e14b736ede92cc991895c79c1382a63495",
+  "items": [
+    {
+      "id": "6196",
+      "name": "Hộp Loạn Thế Thông Thiên",
+      "quality": "Cam",
+      "legacyPath": "assets/premium/items/6196.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6080",
+      "name": "Rương Báu Thần Tiên",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6080.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6091",
+      "name": "Hộp Quý Khách Bang Hội",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6091.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6149",
+      "name": "Quốc Khánh Vui Vẻ",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6149.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6162",
+      "name": "Gói Quỹ Bang Hội",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6162.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6194",
+      "name": "Thất Thái Nữ Oa Thạch",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6194.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6195",
+      "name": "Túi Phúc Thọ Thiên Tôn",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6195.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6197",
+      "name": "Gói Quà Lớn Tiên Quan",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6197.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6264",
+      "name": "Gói Trải Nghiệm Cao Cấp",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6264.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6265",
+      "name": "Gói Trải Nghiệm Sơ Cấp",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6265.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6268",
+      "name": "Gói Quà Thạch Vô Song",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6268.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6269",
+      "name": "Gói Quà Gỗ Vô Song",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6269.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6292",
+      "name": "Phù Phá Phong Ấn",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6292.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6315",
+      "name": "Gói Lương Thực",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/6315.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "7078",
+      "name": "Rương Thần Khí 40",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/7078.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "7079",
+      "name": "Rương Thần Khí 80",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/7079.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "8892",
+      "name": "Rương Mũ Giáp Tinh Tú",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/8892.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "8893",
+      "name": "Rương Áo Bào Tinh Tú",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/8893.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "8894",
+      "name": "Rương Đai Tinh Tú",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/8894.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "8895",
+      "name": "Rương Giày Tinh Tú",
+      "quality": "Tím",
+      "legacyPath": "assets/premium/items/8895.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4405",
+      "name": "Đan Kinh Nghiệm Treo Máy",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/4405.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6045",
+      "name": "Rương Báu Đoan Ngọ",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6045.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6100",
+      "name": "Hộp Quà Tân Thủ",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6100.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6140",
+      "name": "Hộp Quà Bạch Kim",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6140.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6148",
+      "name": "Hộp Kỳ Diệu",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6148.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6150",
+      "name": "Tết Trung Thu",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6150.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6159",
+      "name": "Gói Tân Thủ Chí Tôn",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6159.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6160",
+      "name": "Gói Vinh Dự Chia Sẻ Phong Thần",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6160.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6161",
+      "name": "Gói Quà Liên Minh Bang Hội",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6161.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6184",
+      "name": "Đại Gói Quà Tân Thủ",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6184.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6192",
+      "name": "Gói Quà Thú Vị",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6192.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6193",
+      "name": "Gói Quà Sina",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6193.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6263",
+      "name": "Gói Trải Nghiệm Trung Cấp",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6263.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6266",
+      "name": "Gói Quà Nhỏ Đặc Biệt",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6266.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6267",
+      "name": "Gói Quà Lớn Đặc Biệt",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6267.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6311",
+      "name": "Gói Quà Chiến Sĩ Vàng",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6311.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6312",
+      "name": "Gói Quà Chiến Sĩ Bạc",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6312.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6313",
+      "name": "Rương Báu Tam Giáo",
+      "quality": "Lam",
+      "legacyPath": "assets/premium/items/6313.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4404",
+      "name": "Đan Hoãn Thời Gian",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/4404.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4831",
+      "name": "Phù Dũng Khí Cao Cấp",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/4831.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4832",
+      "name": "Phù Trấn Định Cao Cấp",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/4832.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4833",
+      "name": "Phù Nhiễu Loạn Cao Cấp",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/4833.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4834",
+      "name": "Phù Hiến Tế Cao Cấp",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/4834.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6090",
+      "name": "Hộp Báu Bang Hội",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/6090.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6198",
+      "name": "Gói Tài Nguyên Trác Hiệt",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/6198.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6318",
+      "name": "Lệnh Tiên Binh",
+      "quality": "Lục",
+      "legacyPath": "assets/premium/items/6318.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4406",
+      "name": "Bùa May Mắn",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4406.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4820",
+      "name": "Cự Nỏ",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4820.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4822",
+      "name": "Phù Dũng Khí",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4822.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4823",
+      "name": "Phù Trấn Định",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4823.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4824",
+      "name": "Phù Nhiễu Loạn",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4824.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4825",
+      "name": "Phù Hiến Tế",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4825.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4826",
+      "name": "Phù Cao Hiệu",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4826.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4827",
+      "name": "Phù Giảm Hiệu Suất",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4827.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4828",
+      "name": "Phù Địa Mệnh",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4828.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4829",
+      "name": "Phù Phong Ấn",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4829.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "4830",
+      "name": "Phù Thiên Mệnh",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/4830.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6102",
+      "name": "Rương Quyển Thần Bí 1",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6102.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6103",
+      "name": "Rương Quyển Thần Bí 2",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6103.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6104",
+      "name": "Rương Quyển Thần Bí 3",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6104.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6105",
+      "name": "Rương Quyển Thần Bí 4",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6105.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6106",
+      "name": "Rương Quyển Thần Bí 5",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6106.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6107",
+      "name": "Rương Quyển Thần Bí 6",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6107.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6108",
+      "name": "Rương Quyển Thần Bí 7",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6108.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6109",
+      "name": "Rương Quyển Thần Bí 8",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6109.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6110",
+      "name": "Rương Quyển Thần Bí 9",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6110.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6166",
+      "name": "Gói Quà Đăng Nhập",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6166.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6242",
+      "name": "Quốc",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6242.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6243",
+      "name": "Khánh",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6243.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6244",
+      "name": "Khoái",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6244.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6245",
+      "name": "Lạc",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6245.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6246",
+      "name": "Trung",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6246.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6247",
+      "name": "Thu",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6247.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6248",
+      "name": "Giai",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6248.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6249",
+      "name": "Phù Tiết",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6249.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "HOLD_EXACT_GLYPH_REFERENCE",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6297",
+      "name": "Hộp Thần Mai Sơn",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6297.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    },
+    {
+      "id": "6317",
+      "name": "Bộ Kích Hoạt Tiên Binh",
+      "quality": "Phàm",
+      "legacyPath": "assets/premium/items/6317.svg",
+      "provenance": "Original representative illustration based on exact source name and quality; not recovered Mobile image",
+      "status": "CANDIDATE_RENDER_NOT_BOUND",
+      "guard": "Exact source ID/name/quality; original mobileImage/localImage takes precedence; no category fallback labelled exact; no CITY or combat/replay mutation."
+    }
+  ]
+}

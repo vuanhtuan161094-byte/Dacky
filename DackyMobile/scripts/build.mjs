@@ -114,7 +114,7 @@ const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/m
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
  // TRM02: exact independently verified RASTER R1 pack. Only the new UI namespace.
 const heroRasterManifest=JSON.parse(await readFile(path.join(root,'assets/hero-raster-r1/manifest.json'),'utf8'));
-if(heroRasterManifest.schema!=='hero-raster-r1'||heroRasterManifest.baseline!=='525368b5b685b800cd2c8b24f02f32aee0cb159e'||heroRasterManifest.assets.length!==66||heroRasterManifest.profiles.length!==23)throw Error('RASTER R1 inventory mismatch');
+if(heroRasterManifest.schema!=='hero-raster-r1'||heroRasterManifest.iconRevision!=='R2'||heroRasterManifest.baseline!=='525368b5b685b800cd2c8b24f02f32aee0cb159e'||heroRasterManifest.assets.length!==66||heroRasterManifest.profiles.length!==23)throw Error('RASTER R1 inventory mismatch');
 const heroRasterPaths=new Set();
 for(const row of heroRasterManifest.assets){
  if(!/^\.\/assets\/hero-raster-r1\/(?:icons|stage|vfx)\/[A-Za-z0-9-]+\.webp$/.test(row.path)||heroRasterPaths.has(row.path))throw Error('Invalid raster path '+row.path);
@@ -122,7 +122,21 @@ for(const row of heroRasterManifest.assets){
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('RASTER R1 hash mismatch '+row.path);
  heroRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
 }
-console.log('HERO RASTER R1: 66 exact alpha WebP paths / 23 atlases verified and embedded.');
+console.log('HERO RASTER R2: 36 icon replacements, 7 unchanged stages, 23 unchanged VFX atlases embedded.');
+// TRM03 shared artwork: exact offline paths; keep original premium SVGs for locked consumers.
+const sharedManifest=JSON.parse(await readFile(path.join(root,'assets/ui-raster-r1/manifest.json'),'utf8'));
+const {sharedRasterPath}=await import('../src/ui-raster.js');
+const {PREMIUM_ICON_IDS}=await import('../src/premium-art.js');
+if(sharedManifest.schema!=='dacky.ui-raster/1'||sharedManifest.baseline!=='c54d97e14b736ede92cc991895c79c1382a63495'||sharedManifest.assets.length!==24||Object.keys(sharedManifest.roles).length!==39)throw Error('TRM03 inventory mismatch');
+const sharedPaths=new Set();
+for(const row of sharedManifest.assets){
+ if(!/^\.\/assets\/ui-raster-r1\/icons\/[a-z]+\.webp$/.test(row.path)||sharedPaths.has(row.path))throw Error('Invalid TRM03 path '+row.path);
+ const file=path.join(root,row.path),bytes=await readFile(file);
+ if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('TRM03 hash mismatch '+row.path);
+ sharedPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
+}
+for(const key of PREMIUM_ICON_IDS){const p=sharedRasterPath(key);if(sharedManifest.roles[key]!==p||!sourceAssetUrls.has(p))throw Error('TRM03 role mismatch '+key);}
+console.log('TRM03: 39 semantic roles, 24 new shared icons, 15 reused HERO01 R2 icons verified and embedded.');
 
  // Include only the seven verified compiled art files in the standalone HTML.
 const sakuga=JSON.parse(await readFile(path.join(root,'scripts/sakuga-vfx-source.json'),'utf8'));
