@@ -619,6 +619,104 @@ function organizeNativeLibrary(scene){
  function choose(key){sourceSelection=key;for(const opt of options){const active=opt.key===key;opt.card.hidden=!active;opt.btn.setAttribute('aria-pressed',String(active));}detail.scrollTop=0;}
  list.append(rail,detail);choose(options.some(opt=>opt.key===sourceSelection)?sourceSelection:options[0].key);
 }
+// COMPACT06: presentation-only compaction. Preserve all real controls, source notes,
+ // and canonical item/quest/army data. Locked CITY, HERO01, map, battle and TRM05 are not touched.
+const compactViews=new Set(['army','pve','tech','library','quests','events','market','reports','settings']);
+const compactInfoArt='./assets/hero-raster-r1/icons/info.webp';
+function compactDisclosure(details, label, visibleText=''){
+  if(!details||details.classList.contains('compact06-disclosure'))return;
+  const summary=details.querySelector(':scope > summary');if(!summary)return;
+  const full=summary.textContent.trim()||label;
+  const content=node('div','compact06-disclosure-content');
+  for(const child of [...details.childNodes])if(child!==summary)content.append(child);
+  const image=node('img','compact06-info-art');
+  image.src=globalThis.__DACKY_EMBEDDED_ASSETS__?.[compactInfoArt]||compactInfoArt;
+  image.alt='';image.setAttribute('aria-hidden','true');image.decoding='async';
+  summary.replaceChildren(image);
+  if(visibleText)summary.append(node('span','',visibleText));
+  summary.setAttribute('aria-label',full);
+  summary.title=full;
+  details.append(content);
+  details.classList.add('compact06-disclosure');
+}
+function compactLibrary(scene){
+  const panel=scene.querySelector('.p10-source-panel'),body=panel?.querySelector(':scope > .panel-body');
+  const toolbar=body?.querySelector(':scope > .source-library-toolbar'),note=body?.querySelector(':scope > .ux170-source-note');
+  const list=body?.querySelector(':scope > .source-entry-list'),pager=body?.querySelector(':scope > .catalog-pages');
+  if(!toolbar||!note||!list||!pager)return;
+  const category=toolbar.querySelector('[data-source-category]'),categoryLabel=category?.closest('label');
+  const search=toolbar.querySelector('form[data-form="source-search"]'),searchLabel=search?.querySelector('label[for="source-query"]');
+  if(categoryLabel){
+    // A select remains properly labelled; only its redundant visible caption is removed.
+    category.setAttribute('aria-label','Danh mục hồ sơ nguồn');
+    for(const child of [...categoryLabel.childNodes])if(child.nodeType===3&&child.textContent.trim())child.textContent='';
+  }
+  if(searchLabel)searchLabel.classList.add('compact06-sr-only');
+  const query=search?.querySelector('input[name="query"]');if(query)query.placeholder='Tên, ID hoặc thuộc tính';
+  const heading=panel.querySelector(':scope > .panel-title');
+  if(heading){
+    // Keep provenance and counts available verbatim, but stop dedicating a full row to them.
+    note.append(heading);
+    heading.classList.add('compact06-library-provenance');
+  }
+  compactDisclosure(note,'Phạm vi hồ sơ nguồn');
+  toolbar.append(note);
+  toolbar.classList.add('compact06-library-toolbar');
+  if(list.classList.contains('p10-record-workspace')){
+    list.append(pager);list.classList.add('compact06-library-records');
+  }else{
+    body.append(pager);
+    list.classList.add('compact06-library-empty');
+  }
+  panel.classList.add('compact06-library');
+}
+function compactDeck(scene,view){
+  for(const pane of scene.querySelectorAll('.native-deck-page[aria-labelledby]')){
+    const tab=document.getElementById(pane.getAttribute('aria-labelledby'));
+    const section=pane.firstElementChild;
+    const heading=section?.querySelector(':scope > .panel-title');
+    if(!tab||!heading||section.classList.contains('p10-source-panel'))continue;
+    // Remove a row only when its entire content is already the tab's title.
+    // Never hide counters, actions, contextual state or a genuinely different title.
+    if(heading.querySelector('button,input,select,a,details,small,[data-action]'))continue;
+    const title=heading.textContent.trim(),name=(tab.getAttribute('aria-label')||tab.title||tab.textContent).trim();
+    if(title&&title===name){
+      heading.classList.add('compact06-redundant-heading');
+      heading.setAttribute('aria-hidden','true');
+    }
+  }
+}
+function compactNativeWorkspace(scene,view,liveBattle){
+  const enabled=!liveBattle&&compactViews.has(view);
+  scene.classList.toggle('compact06',enabled);
+  if(!enabled)return;
+  if(view==='library')compactLibrary(scene);
+  compactDeck(scene,view);
+  if(view==='events'){
+    const root=scene.querySelector('.p2-event-screen'),tabs=root?.querySelector(':scope > .p2-event-tabs'),notes=root?.querySelector(':scope > .ux170-event-notes');
+    if(tabs&&notes){for(const note of notes.querySelectorAll(':scope > details'))compactDisclosure(note,'Thông tin sự kiện',note.classList.contains('p11-claim-capacity')?'Kho thưởng':'');tabs.append(notes);}
+  }
+  if(view==='reports'){
+    const panel=scene.querySelector('.p10-report-panel'),heading=panel?.querySelector(':scope > .ux171-report-header'),note=panel?.querySelector('.r3-report-note');
+    if(heading&&note){compactDisclosure(note,'Thông tin quyết toán trận chiến');heading.append(note);}
+  }
+  if(view==='army'){
+    const form=scene.querySelector('.native-army-search'),count=scene.querySelector('.b9-list > .native-result-count');
+    if(form&&count)form.append(count);
+    const note=scene.querySelector('.b14-unit-data > .p4-source-note');
+    if(note&&note.textContent.trim()==='Chỉ số cơ sở · chưa cộng hiệu ứng chiến đấu.'){
+      const details=node('details','compact06-army-note'),summary=node('summary','','Chỉ số cơ sở');
+      note.before(details);details.append(summary,note);compactDisclosure(details,'Chỉ số cơ sở','Chỉ số gốc');
+    }
+  }
+  if(view==='tech'){
+    const heading=scene.querySelector('.p08-study-heading'),hint=heading?.querySelector(':scope > span');
+    if(hint&&hint.textContent.trim()==='Chọn một ngành để xem cấp tiếp theo'){
+      heading.title=hint.textContent.trim();hint.classList.add('compact06-sr-only');
+    }
+  }
+}
+
 export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!nativePreview) return;
   clearDetachedTooltip();
@@ -634,6 +732,7 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
   if (!liveBattle && view==='library') organizeNativeLibrary(scene);
   if (!liveBattle && view==='pve') organizeNativeMountain(scene);
   if (!liveBattle && view==='heroes') installNativeSkillPreview(scene);
+  compactNativeWorkspace(scene,view,liveBattle);
   for (const button of scene.querySelectorAll(
     '[data-live-hero-tab],[data-bag-tab],[data-event-tab],[data-bag-item],[data-army-tab],[data-bag-filter]'
   )) {

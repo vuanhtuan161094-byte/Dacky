@@ -193,11 +193,14 @@ jobs:
           python qa/hero01-chromium.py || hero01_status=$?
           trm05_status=0
           python qa/trm05-inventory-chromium.py || trm05_status=$?
+          compact06_status=0
+          python qa/compact06-ui-chromium.py || compact06_status=$?
+          printf 'COMPACT06 full-screen density gate: %s\n' "$compact06_status"
           printf 'TRM05 inventory visual gate: %s\n' "$trm05_status"
           printf 'HERO01 actual hero video gate: %s\n' "$hero01_status"
           printf 'GVS01 actual city video gate: %s\n' "$gvs_status"
           printf 'Browser gates: artifact=%s g00=%s g03=%s r2=%s ops=%s f01=%s quest=%s vfx=%s perf=%s\n' "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"
-          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status" "$hero01_status" "$trm05_status"; do
+          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status" "$hero01_status" "$trm05_status" "$compact06_status"; do
             if [ "$status" -ne 0 ]; then exit 1; fi
           done
       - name: Preserve evidence (no release or deployment)
@@ -287,4 +290,12 @@ jobs:
         with:
           name: dacky-trm05-inventory-review-${{ github.sha }}
           path: DackyMobile/qa/trm05-evidence/
+          if-no-files-found: warn
+
+      - name: Preserve COMPACT06 density receipts and all 13 real views
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-compact06-review-${{ github.sha }}
+          path: DackyMobile/qa/compact06-evidence/
           if-no-files-found: warn

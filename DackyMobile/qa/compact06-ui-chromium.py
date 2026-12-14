@@ -1,0 +1,101 @@
+"""COMPACT06: audit real native workspace density on all 13 screens.
+No gameplay clicks: only navigation, library search, source notes and pagination.
+Full Options is an isolated test fixture, not earned progression.
+"""
+import json, os, shutil, traceback
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+OUT=Path('qa/compact06-evidence')
+OUT.mkdir(parents=True,exist_ok=True)
+VIEWS=['city','heroes','inventory','army','world','pve','tech','library','quests','events','market','reports','settings']
+SCOPED={'army','pve','tech','library','quests','events','market','reports','settings'}
+ANCHORS={'city':'.art01-camera','heroes':'.hero01-studio','inventory':'.r3-bag-layout','army':'.b9-body','world':'.world-map-content','pve':'.native-deck-pages','tech':'.native-research-layout','library':'.p10-record-workspace','quests':'.native-deck-pages','events':'.p09-event-workspace','market':'.native-deck-pages','reports':'.p10-record-workspace','settings':'.native-deck-pages'}
+r={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','viewport':[1280,720],'views':{},'library':{},'errors':[]}
+def need(ok,msg):
+    if not ok:raise AssertionError(msg)
+def snap(p,name):
+    p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
+def click(p,selector):
+    target=p.locator(selector).first
+    target.wait_for(state='visible',timeout=15000)
+    target.click(timeout=15000)
+def measure(p,view):
+    return p.evaluate("""({view,anchor})=>{
+      const scene=document.querySelector('#scene'),bounds=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};
+      const s=bounds(scene),visible=e=>{if(!e||e.closest('[hidden]'))return false;const b=e.getBoundingClientRect(),style=getComputedStyle(e);return b.width>2&&b.height>2&&style.visibility!=='hidden'&&style.display!=='none'};
+      const candidate=[...scene.querySelectorAll(anchor)].find(visible),content=bounds(candidate);
+      const chrome=content?Math.max(0,content.y-s.y):null;
+      const controls=[...scene.querySelectorAll('button,input,select,summary')].filter(visible);
+      const titles=[...scene.querySelectorAll('.panel-title,h1,h2,h3')].filter(visible).map(e=>e.textContent.trim().replace(/\\s+/g,' ')).filter(x=>x&&x.length<100);
+      const duplicates=[...new Set(titles.filter((x,i)=>titles.indexOf(x)!==i))].slice(0,30);
+      const toolbar=[...scene.querySelectorAll('.source-library-toolbar,.native-search-form,.native-deck-tabs,.r3-bag-tabs,.p2-event-tabs,.p10-report-totals,.p08-study-header')].filter(visible).map(e=>({className:e.className,rect:bounds(e)}));
+      return {view,scope:scene.classList.contains('compact06'),scene:s,workspace:content,topChromePx:chrome,topChromeFraction:content&&s.h?Math.round(1000*chrome/s.h)/1000:null,visibleControls:controls.length,enabledControls:controls.filter(e=>!e.disabled).length,duplicateVisibleTitles:duplicates,hiddenDuplicateRows:scene.querySelectorAll('.compact06-redundant-heading').length,disclosures:scene.querySelectorAll('.compact06-disclosure').length,toolbar};
+    }""",{'view':view,'anchor':ANCHORS[view]})
+try:
+    fixture=json.loads(Path('qa/perf-evidence/full-options.json').read_text())
+    need(fixture['version']==4,'Not Save v4')
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+        ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',record_video_dir=str(OUT/'raw'),record_video_size={'width':1280,'height':720})
+        p=ctx.new_page();video=p.video
+        p.on('pageerror',lambda e:r['errors'].append(str(e)))
+        p.add_init_script("""(()=>{if(localStorage.getItem('dacky-mobile-save-v1'))return;const s="""+json.dumps(fixture,ensure_ascii=False)+""",delta=Date.now()-s.lastTickAt;function shift(v){if(Array.isArray(v))return v.map(shift);if(v&&typeof v==='object'){for(const k of Object.keys(v))v[k]=shift(v[k]);return v;}return typeof v==='number'&&v>1e12&&v<3e12?v+delta:v;}shift(s);localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s));})()""")
+        try:
+            p.goto(Path('dist/offline.html').resolve().as_uri(),wait_until='domcontentloaded',timeout=90000)
+            for view in VIEWS:
+                click(p,'#primary-nav [data-view="'+view+'"]')
+                p.locator('#scene[data-native-view="'+view+'"]').wait_for(timeout=15000)
+                data=measure(p,view);r['views'][view]=data;snap(p,'view-'+view)
+                need(data['scope']==(view in SCOPED),'Incorrect LOCK scope '+view)
+            click(p,'#primary-nav [data-view="library"]')
+            p.locator('[data-source-category]').select_option('vat-pham')
+            p.locator('#source-query').fill('Hộp Loạn Thế Thông Thiên')
+            click(p,'form[data-form="source-search"] button')
+            panel=p.locator('.p10-source-panel.compact06-library')
+            panel.wait_for(timeout=10000)
+            bar=panel.locator('.compact06-library-toolbar')
+            bar.wait_for(timeout=10000)
+            b=bar.bounding_box()
+            need(b and b['height']<=58,'Library command row too tall: '+str(b))
+            detail=panel.locator('.p10-record-detail')
+            detail.wait_for(timeout=10000)
+            art=detail.locator('img[data-item-art-id="6196"]').first
+            art.wait_for(state='attached',timeout=10000)
+            need(art.evaluate('async e=>{await e.decode();return e.naturalWidth>0&&e.dataset.trm04Raster==="6196"}'),'TRM04 binding regressed')
+            geometry=panel.evaluate("""e=>{const rect=x=>{const b=x.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};return {bar:rect(e.querySelector('.compact06-library-toolbar')),records:rect(e.querySelector('.compact06-library-records')),pager:rect(e.querySelector('.compact06-library-records>.catalog-pages')),rail:rect(e.querySelector('.p10-record-rail')),detail:rect(e.querySelector('.p10-record-detail')),panel:rect(e)}}""")
+            r['library']['geometry']=geometry
+            need(geometry['pager']['y']>=geometry['rail']['bottom']-2,'Pager is not below rail')
+            need(geometry['records']['h']>geometry['bar']['h']*3,'Library still wastes vertical content space')
+            need(panel.locator(':scope > .panel-title').count()==0,'Redundant header remains')
+            snap(p,'library-item-6196')
+            note=bar.locator('.compact06-disclosure')
+            note.locator('summary').click(timeout=10000)
+            need(note.get_attribute('open') is not None and note.locator('.compact06-disclosure-content').is_visible(),'Source provenance inaccessible')
+            need('Nguồn Mobile' in note.locator('.compact06-disclosure-content').inner_text(),'Original source note missing')
+            snap(p,'library-source-info')
+            note.locator('summary').click(timeout=10000)
+            p.locator('#source-query').fill('')
+            click(p,'form[data-form="source-search"] button')
+            next_page=p.locator('.compact06-library-records [data-action="catalogPage"][data-page-key="sourcePage"][data-page="1"]').first
+            if next_page.count() and next_page.is_enabled():
+                next_page.click(timeout=10000)
+                need(p.locator('.p10-source-panel').get_attribute('data-p10-source-page')=='1','Library pagination broken')
+                snap(p,'library-page-02')
+                r['library']['pagination']='PASS'
+            else:raise AssertionError('No real second page for item library')
+            saved=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+            need(saved.get('version')==4,'Save schema changed')
+            need(len(r['views'])==13 and not r['errors'],'Incomplete screens or page errors')
+            r['status']='PASS'
+        finally:
+            ctx.close()
+            if video:video.save_as(str(OUT/'compact06-runtime.webm'))
+            browser.close()
+except Exception:
+    r['errors'].append(traceback.format_exc())
+finally:
+    shutil.rmtree(OUT/'raw',ignore_errors=True)
+    (OUT/'receipt.json').write_text(json.dumps(r,ensure_ascii=False,indent=2))
+    print('COMPACT06',json.dumps({'head':r['head'],'status':r['status'],'views':len(r['views']),'errors':r['errors']},ensure_ascii=False))
+    raise SystemExit(0 if r['status']=='PASS' else 1)
