@@ -1,0 +1,556 @@
+{
+  "version": "TGVL-1.0",
+  "status": "OWNER_REQUESTED_STANDARD; RUNTIME_ROLLOUT_SEQUENTIAL",
+  "baseline": {
+    "visualCommit": "88505cace1324a99abaf54a68fb217acb25ec40c",
+    "ci": 183,
+    "artifactId": 16704411315,
+    "sha256": "9eec11de02a51ef9af633f06982864a36a0f59636e204c81286ed84cc7f7474a",
+    "workflow": "FAIL only supplemental Wood fixture; main pointer/perf audit PASS",
+    "reviewedTopLevel": 13,
+    "reviewedSubstates": 12,
+    "fixture": "Prepared disposable full-options; not earned progression",
+    "activeRuntimeCommit": "22e359fd79304b12a340c2c24f9206b7a2642b16",
+    "activeCI": 184,
+    "activeRun": 49192953683,
+    "activeStatus": "IN_PROGRESS, frozen checks/build succeeded; no accepted runtime receipt yet",
+    "lastAcceptedHero": "CI181 R2 / CI182 art technically PASS"
+  },
+  "locks": {
+    "city": "CITY01_FINAL_LOCK.md; owner-approved CI179; no changes without explicit reopen",
+    "oneGame": true,
+    "saveVersion": 4,
+    "productionMultiplier": 5,
+    "trainingMultiplier": 10,
+    "marchMultiplier": 20,
+    "battleVfxCount": 151,
+    "forbid": [
+      "main merge",
+      "Codex Cloud",
+      "new generated art without approval",
+      "mechanic/engine/catalog/HOLD changes",
+      "parallel screen redesigns",
+      "global CSS overrides leaking to locked city"
+    ]
+  },
+  "tokens": {
+    "font": "Existing Dacky Be Vietnam Pro with Vietnamese diacritics, system fallback; approved display face only for short titles",
+    "sizePx": {
+      "screenTitle": [
+        20,
+        24
+      ],
+      "sectionTitle": [
+        16,
+        18
+      ],
+      "body": [
+        13,
+        14
+      ],
+      "detail": [
+        12,
+        13
+      ],
+      "primaryNumber": [
+        18,
+        24
+      ],
+      "heroPower": [
+        22,
+        28
+      ],
+      "criticalStarCount": [
+        14,
+        18
+      ],
+      "tooltipBody": [
+        13,
+        14
+      ],
+      "tooltipTitle": [
+        16,
+        18
+      ],
+      "icon": [
+        22,
+        28
+      ],
+      "itemIcon": [
+        48,
+        64
+      ],
+      "itemInspectIcon": [
+        64,
+        88
+      ],
+      "primaryHitTarget": 36,
+      "compactHitTarget": 32
+    },
+    "contrast": {
+      "normalTextMin": 4.5,
+      "largeTextMin": 3,
+      "meaningfulNonTextMin": 3,
+      "notCertification": true
+    },
+    "palette": {
+      "base": "#142a35",
+      "surface": "#1b303d",
+      "raised": "#294553",
+      "text": "#f4e8d2",
+      "muted": "#bfd3cc",
+      "selected": "#e1c998",
+      "good": "#9ce0b5",
+      "warning": "#f0bd79",
+      "bad": "#ff8b85"
+    },
+    "itemQuality": [
+      [
+        "1",
+        "Phàm",
+        "#bbc5d5"
+      ],
+      [
+        "2",
+        "Lục",
+        "#78e5a5"
+      ],
+      [
+        "3",
+        "Lam",
+        "#71c6ff"
+      ],
+      [
+        "4",
+        "Tím",
+        "#c18bff"
+      ],
+      [
+        "5",
+        "Cam",
+        "#ffcb69"
+      ],
+      [
+        "6",
+        "Đỏ",
+        "#ff7875"
+      ],
+      [
+        "7",
+        "Kim",
+        "#ffe791"
+      ],
+      [
+        "8",
+        "Thần",
+        "#f0b9ff"
+      ]
+    ],
+    "element": [
+      [
+        "metal",
+        "Kim",
+        "#ffe7ac"
+      ],
+      [
+        "wood",
+        "Mộc",
+        "#bfeab8"
+      ],
+      [
+        "water",
+        "Thủy",
+        "#bcefff"
+      ],
+      [
+        "fire",
+        "Hỏa",
+        "#ffd7a1"
+      ],
+      [
+        "earth",
+        "Thổ",
+        "#f8deb0"
+      ],
+      [
+        "wind",
+        "Phong",
+        "#d4f0e1"
+      ],
+      [
+        "neutral",
+        "Chưa phân loại",
+        "#d4caab"
+      ]
+    ],
+    "spacingPx": [
+      4,
+      6,
+      8,
+      12,
+      16,
+      24
+    ],
+    "motionMs": {
+      "hover": [
+        100,
+        180
+      ],
+      "panel": [
+        140,
+        220
+      ],
+      "normalReceipt": [
+        450,
+        850
+      ],
+      "upgrade": [
+        900,
+        1500
+      ],
+      "majorMilestone": [
+        1200,
+        1800
+      ]
+    },
+    "effects": "Decorative pointer-events none, transform/opacity, no continuous per-card loop; effects off/reduced motion, text survives, actual receipts only"
+  },
+  "components": {
+    "item": "Reuse itemArtBinding/itemArt/itemFxAttrs, gearTip and gearVisualTier. Rarity border + label; advancement separate star count/+rank/socket count. Exact progress for equipped copy, never merge progress across copies.",
+    "tooltip": "Reuse single native-runtime portal. Hover and focus, explicit dismissal Escape, no overlap, stable while valid; long details via inspect, pinned comparison where needed; enhance hoverability only when tested; keyboard accessible. No raw HTML from data. Existing global behavior is not certified accessible.",
+    "stats": "Reuse premiumIcon, heroStatTile/nativeFact/nativeMeter and actual engine finalStats; group offense/defense/utility and HP/MP; exact tooltip definition and unit; never derive fake stats or arbitrary 0-100 progress.",
+    "status": "Icon + label + color for active/ready/locked/pending/claimed/failed; actual source condition and reason.",
+    "action": "Existing data-action plus quote; result only after successful state mutation; actual before/after, preserve failure state, no fake success. Reuse UX03 gear receipt and p01p02Cue where safe, no duplicate handlers.",
+    "layout": "One focal point, one primary action per task, details on demand; preserve existing tab keys and action consumers. No blanket reskin."
+  },
+  "acceptance": {
+    "resolution": "1280x720 desktop offline first; compact and large viewport spot check only if affected",
+    "performance": {
+      "fpsNear": 60,
+      "p95MaxMs": 20,
+      "newLongTasks": "No unexplained regression; compare matched fixtures",
+      "dom": "Measured baseline; no unbounded card/animation growth"
+    },
+    "minimum": [
+      "Real screen and key changed states screenshots before/after, short runtime video/GIF for motion",
+      "Every existing action/key/quote/condition preserved; no fabricated progress or receipt",
+      "No horizontal clipping, center hits for primary controls, tooltip bounds and exact content, visible focus, effects-off/reduced-motion",
+      "Relevant actual paid/earned or timed action proof when changing feedback, full-options and fresh fixtures as appropriate",
+      "Old existing gates remain; exact commit artifact; owner visual review before next screen"
+    ]
+  },
+  "screens": [
+    {
+      "view": "city",
+      "renderer": "cityScreen",
+      "status": "OWNER_LOCKED",
+      "order": null,
+      "fps": 58.5,
+      "p95": 16.8,
+      "dom": 421,
+      "problem": "Distinct landscape and command rail already approved. Preserve exact city presentation and behavior.",
+      "work": "Regression only; no visual changes without explicit owner reopen.",
+      "accept": [
+        "93/93 actual plot targets and 27/27 building artwork/functions",
+        "Preserve map width, sharp area, city rail and opaque governor surface against CI179 and existing gates",
+        "Existing construction, governor, quest guide and GVS receipts"
+      ],
+      "subviews": [
+        "inner",
+        "inner2",
+        "outer",
+        "catalogue",
+        "inspector",
+        "governor"
+      ]
+    },
+    {
+      "view": "heroes",
+      "renderer": "heroScreen",
+      "status": "ACTIVE_CI184_PENDING",
+      "order": 1,
+      "fps": 60,
+      "p95": 16.8,
+      "dom": 545,
+      "problem": "Tiny gear badges; stats read as dashboard; skill text blocks, flat specialty rank cards, matrix icons tiny, indistinct recruitment.",
+      "work": "Finish UX03 actual upgrade result, readable rank/star/gems/attributes and tooltip; then skills, artifact, matrix, specialty, cultivation, recruitment and formation micro-UX. Keep approved adaptive geometry.",
+      "accept": [
+        "9 views and 4 growth views; 6/6 first-viewport roster and 9/9 first-viewport loadout; four artifact slots",
+        "Actual paid star action and saved count before/after; correct failure cue; hover and keyboard tooltips with exact item ID/copy progress",
+        "Six actual source element palettes including supplemental Mộc; no fabricated mechanics; user visual approval"
+      ],
+      "subviews": [
+        "stats",
+        "titles",
+        "growth:path/potential/cultivation/refinement",
+        "gear",
+        "artifacts",
+        "skills",
+        "specialty",
+        "matrix",
+        "formation",
+        "recruitment"
+      ]
+    },
+    {
+      "view": "inventory",
+      "renderer": "inventoryScreen",
+      "status": "QUEUED",
+      "order": 2,
+      "fps": 60,
+      "p95": 16.7,
+      "dom": 244,
+      "problem": "500-item grid has tiny names and progression; existing hover/dialog/compare work but differ in density from HERO01. Bag scan is difficult.",
+      "work": "RPG inventory grid with stable item silhouette, distinct persistent quality and advancement, same tooltip and comparison as HERO01, responsive details and forge preview; no new inventory rules.",
+      "accept": [
+        "500/500 fixture, search/family filter/page and correct exact copy selection",
+        "Bag/merchant/forge/equipped show same rarity, rank, stars, sockets, icon, source and action semantics",
+        "Real equip/replace, buy/sell/craft/use receipts, affordability, full bag and empty states; compare only valid engine/source fields"
+      ],
+      "subviews": [
+        "bag",
+        "merchant",
+        "forge",
+        "equipped",
+        "item dialog",
+        "comparison"
+      ]
+    },
+    {
+      "view": "army",
+      "renderer": "armyScreen",
+      "status": "QUEUED",
+      "order": 3,
+      "fps": 60,
+      "p95": 16.7,
+      "dom": 417,
+      "problem": "Strong illustration but small numbers, similar troop cards and locked conditions presented as dense text.",
+      "work": "Troop identification and role icon, visual stats, training quote, reserve/wounded and timed queue. Distinguish locked requirements from active effects.",
+      "accept": [
+        "Train/roster/queue/catalog/special tabs; actual 25 troop types and nine special types as catalog allows",
+        "Real quantity/price/time/training and queue receipts; source troop data and eligibility unchanged",
+        "Visual distinction of unavailable, reserved and wounded; no fake ratios"
+      ],
+      "subviews": [
+        "train",
+        "roster",
+        "queue",
+        "catalog",
+        "special"
+      ]
+    },
+    {
+      "view": "world",
+      "renderer": "worldScreen",
+      "status": "QUEUED",
+      "order": 4,
+      "fps": 60,
+      "p95": 16.7,
+      "dom": 3461,
+      "problem": "Map imagery is strong; five army cards consume a large top strip and inspector is verbose.",
+      "work": "Map-first command room, compact army strip/drawer, selectable map marker states, real ETA and destination, compact inspector and resource icons.",
+      "accept": [
+        "Five simultaneous armies and correct IDs, routes/ETAs, selection, supply, recall, actual arrival/dispatch",
+        "Preserve world geometry, terrain filters, camera/selection and all current control receipts; verify real pan displacement not just before=after",
+        "No layer above map blocks pointer hits; march x20 unchanged"
+      ],
+      "subviews": [
+        "map",
+        "inspector open/closed",
+        "terrain filters",
+        "five armies",
+        "dispatch",
+        "arrival",
+        "garrison"
+      ]
+    },
+    {
+      "view": "pve",
+      "renderer": "pveScreen",
+      "status": "QUEUED",
+      "order": 5,
+      "fps": 60,
+      "p95": 16.8,
+      "dom": 1864,
+      "problem": "Three challenge panels and dense preparation fields compete with boss art and rewards.",
+      "work": "Challenge lobby with distinct destination artwork, readiness and earned progress, reward preview, separate preparation stage and combat entry. Combat HUD as separate child only after explicit scoped review; no battle/VFX rule edits.",
+      "accept": [
+        "Tower, Tiên Sơn/Boss, Bất Chu and conquest use actual unlocked state and receipt rewards",
+        "Correct army/troop preparation, available/locked/full/arrival states; real battle entry and existing 151 combat VFX checks retained",
+        "Actual combat live/replay HUD, damage and MP readable if HUD separately authorized"
+      ],
+      "subviews": [
+        "challenge",
+        "exchange",
+        "daily",
+        "boss/Bất Chu",
+        "conquest",
+        "formation",
+        "achievement",
+        "combat child"
+      ]
+    },
+    {
+      "view": "tech",
+      "renderer": "techScreen",
+      "status": "QUEUED",
+      "order": 6,
+      "fps": 60,
+      "p95": 16.8,
+      "dom": 1554,
+      "problem": "Current/next and MAX clear; left grid looks administrative, dependencies and cost need stronger hierarchy.",
+      "work": "Visual technology branches with existing icon, level/progress, real prerequisites and side-by-side current/next quote; selected node and research animation.",
+      "accept": [
+        "19 current technology entries and actual source prerequisites/caps",
+        "Actual research start/complete quote, queued/locked/maxed states; no invented dependency edges or numbers"
+      ],
+      "subviews": [
+        "branches",
+        "selected technology",
+        "research queue",
+        "city commands"
+      ]
+    },
+    {
+      "view": "library",
+      "renderer": "sourceLibraryScreen",
+      "status": "QUEUED",
+      "order": 7,
+      "fps": 60,
+      "p95": 16.7,
+      "dom": 2531,
+      "problem": "Source data valid but nested database rows and long details have poor reading hierarchy.",
+      "work": "Illustrated encyclopedia list and detail, searchable categories, source status and expandable provenance; preserve research depth.",
+      "accept": [
+        "Actual seven Mobile categories and legacy data sections; exact source IDs and provenance, search/page and selected detail",
+        "VERIFIED_MOBILE/SIMULATED/UNKNOWN/HOLD clearly distinct in text and icon, not hidden by aesthetic design"
+      ],
+      "subviews": [
+        "Mobile",
+        "legacy Tiên Sơn",
+        "legacy Bất Chu",
+        "detail",
+        "search/page"
+      ]
+    },
+    {
+      "view": "quests",
+      "renderer": "questScreen",
+      "status": "QUEUED",
+      "order": 8,
+      "fps": 60,
+      "p95": 16.8,
+      "dom": 3393,
+      "problem": "Long dense objective lists; main target, reward and route action compete with secondary counts.",
+      "work": "Story chapter path and actionable objective cards; ready claim, in progress, locked states, reward item chips and go-to action.",
+      "accept": [
+        "G00 earned new account through chapter II and current D07 claims; preserve actual conditions and rewards",
+        "Real claim-ready/claimed/locked/full-bag states and navigation; no auto reward or hidden unmet condition"
+      ],
+      "subviews": [
+        "guide",
+        "daily",
+        "weekly",
+        "achievements",
+        "hero hunt",
+        "item hunt",
+        "main story",
+        "exchanges",
+        "legacy",
+        "events"
+      ]
+    },
+    {
+      "view": "events",
+      "renderer": "eventScreen",
+      "status": "QUEUED",
+      "order": 9,
+      "fps": 60,
+      "p95": 16.8,
+      "dom": 289,
+      "problem": "Large plain empty surface, sparse event illustrations and small actions; state of offline activities needs clearer identity.",
+      "work": "Event showcase with illustrated event cards, collection/milestone boards and claim previews; actual receipt-driven spin/reward animation.",
+      "accept": [
+        "Existing six event tabs and all 12 local adapters remain reachable; 18 legacy source entries remain held",
+        "Actual free/paid-offline spin, choice, reward, claimed/locked/full bag, day/week policy and offline notice; no real payments or fake multiplayer"
+      ],
+      "subviews": [
+        "activities",
+        "collection",
+        "offers",
+        "ranking",
+        "honors",
+        "war"
+      ]
+    },
+    {
+      "view": "market",
+      "renderer": "marketScreen",
+      "status": "QUEUED",
+      "order": 10,
+      "fps": 60,
+      "p95": 16.7,
+      "dom": 862,
+      "problem": "Resource exchange has understandable flow; shop tabs and details remain uneven with inventory.",
+      "work": "Keep source/target trade lanes, large exact receipt and fee/limit; shared item cards, tooltip and comparison for all merchant/exchange surfaces.",
+      "accept": [
+        "Actual trade before/after quantities, fee and daily limit; unavailable quotes clearly explained",
+        "Existing resource, Xu, earned-item, artifact, gem, loot and management tabs; real purchase receipts and exact costs, no new exchange or price rules"
+      ],
+      "subviews": [
+        "trade",
+        "Xu shop",
+        "earned exchange",
+        "artifact shop",
+        "gem recipes",
+        "loot",
+        "management"
+      ]
+    },
+    {
+      "view": "reports",
+      "renderer": "reportsScreen",
+      "status": "QUEUED",
+      "order": 11,
+      "fps": 60,
+      "p95": 16.8,
+      "dom": 189,
+      "problem": "Report reads as administrative table; battle outcome, losses and loot have no strong visual hierarchy.",
+      "work": "Battle receipt hero header, outcome, before/after forces and actual lost/wounded, reward chips, accessible replay timeline; filter list separate.",
+      "accept": [
+        "Real victory/defeat reports and settled army/loot totals; preserve actual round IDs and numbers",
+        "Replay uses existing sourceRecord; no recomputed damage/false loot; operations link and empty report state"
+      ],
+      "subviews": [
+        "list",
+        "detail",
+        "replay",
+        "loot",
+        "operations link"
+      ]
+    },
+    {
+      "view": "settings",
+      "renderer": "settingsScreen",
+      "status": "QUEUED",
+      "order": 12,
+      "fps": 60,
+      "p95": 16.7,
+      "dom": 280,
+      "problem": "Functional settings; clarity and safe Save controls more important than ornaments.",
+      "work": "Accessible grouped settings, labeled toggle state, current saved state, safe backup/restore and explicit destructive confirmation.",
+      "accept": [
+        "Effects, reduced motion, audio, autosave, import/export, strong-v2/restore-v1, offline/release info and cosmetics/source panels",
+        "Reload persists actual settings and Save v4; no fake successful backup or restore"
+      ],
+      "subviews": [
+        "experience",
+        "save/restore",
+        "connection",
+        "version",
+        "cosmetics",
+        "source"
+      ]
+    }
+  ]
+}
