@@ -4824,3 +4824,45 @@ body.native-ui .hero01-studio .h01-ga-troop-draft[data-valid="false"]{color:#f7b
  body.native-ui .hero01-studio .h01-ga-alchemy-stand{width:35px;height:35px}
  body.native-ui .hero01-studio .h01-ga-alchemy-stand>img{width:30px;height:30px}
 }
+
+
+/* PF05 — local, finite visual language; transparent energy and staged silhouettes.
+   Never attach effects to the combat canvas or CITY. No pointer capture or layout changes. */
+body.native-ui .h01-premium-fx{position:fixed;z-index:1100;pointer-events:none;user-select:none;isolation:isolate;overflow:visible;opacity:1;contain:layout style;animation:hfx-envelope var(--hfx-ms) linear both}
+body.native-ui .h01-premium-fx svg{display:block;overflow:visible;pointer-events:none;width:100%;height:100%}
+body.native-ui .h01-premium-fx svg g{transform-box:view-box;transform-origin:50% 50%}
+body.native-ui .h01-premium-fx .hfx-halo{animation:hfx-halo var(--hfx-ms) ease-out both}
+body.native-ui .h01-premium-fx .hfx-prep{animation:hfx-prep var(--hfx-ms) cubic-bezier(.22,.75,.25,1) both}
+body.native-ui .h01-premium-fx .hfx-impact{animation:hfx-impact var(--hfx-ms) cubic-bezier(.12,.85,.3,1) both}
+body.native-ui .h01-premium-fx .hfx-trail{animation:hfx-trail var(--hfx-ms) ease-out both}
+body.native-ui .h01-premium-fx .hfx-end{animation:hfx-end var(--hfx-ms) ease-out both}
+body.native-ui .h01-premium-fx .hfx-mote{animation:hfx-mote calc(var(--hfx-ms) * .78) ease-out var(--delay) both}
+body.native-ui .h01-premium-fx .hfx-jewel-in{animation:hfx-jewel-in var(--hfx-ms) cubic-bezier(.18,.73,.32,1) both}
+body.native-ui .h01-premium-fx .hfx-jewel-out{animation:hfx-jewel-out var(--hfx-ms) ease-in-out both}
+body.native-ui .h01-premium-fx[data-h01-fx-kind="constellation"] .hfx-prep{animation-name:hfx-constellation}
+body.native-ui .h01-premium-fx[data-h01-fx-kind="matrix"] .hfx-prep,body.native-ui .h01-premium-fx[data-h01-fx-kind="seal"] .hfx-prep{animation-name:hfx-seal}
+body.native-ui .h01-premium-fx[data-h01-fx-kind="alchemy"] .hfx-impact,body.native-ui .h01-premium-fx[data-h01-fx-kind="essence"] .hfx-impact{animation-name:hfx-rise}
+body.native-ui .h01-premium-fx[data-h01-fx-kind="ascension"] .hfx-impact{animation-name:hfx-ascension}
+body.native-ui .h01-premium-fx[data-h01-fx-kind="forge"] .hfx-impact{animation-name:hfx-strike}
+body.native-ui .h01-premium-fx[data-h01-fx-kind="dissipate"] .hfx-impact{animation-name:hfx-dissipate}
+@keyframes hfx-envelope{0%{opacity:0}10%,72%{opacity:1}100%{opacity:0}}
+@keyframes hfx-halo{0%{opacity:0;transform:scale(.5)}22%{opacity:.65;transform:scale(.8)}44%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes hfx-prep{0%{opacity:0;transform:scale(.6)}17%,42%{opacity:1;transform:scale(1)}65%{opacity:.35;transform:scale(1.05)}100%{opacity:0}}
+@keyframes hfx-impact{0%,18%{opacity:0;transform:scale(.4)}31%{opacity:1;transform:scale(1.1)}45%,59%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes hfx-trail{0%,21%{opacity:0;transform:scale(.7)}35%,61%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes hfx-end{0%,35%{opacity:0;transform:scale(.7)}56%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes hfx-mote{0%,25%{opacity:0;transform:translate(0,0) scale(.4)}40%{opacity:.95;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.35)}}
+@keyframes hfx-jewel-in{0%,16%{opacity:0;transform:translate(-35px,-35px) rotate(-35deg) scale(.6)}40%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}60%{opacity:1;transform:scale(.75)}100%{opacity:0;transform:scale(.3)}}
+@keyframes hfx-jewel-out{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(32px,-45px) rotate(25deg) scale(.55)}}
+@keyframes hfx-constellation{0%{opacity:0;transform:rotate(-55deg) scale(1.2)}17%{opacity:1;transform:rotate(-30deg) scale(1)}41%{opacity:1;transform:rotate(0) scale(.58)}68%,100%{opacity:0;transform:scale(.2)}}
+@keyframes hfx-seal{0%{opacity:0;transform:rotate(-36deg) scale(.65)}28%{opacity:1;transform:rotate(0) scale(1)}65%{opacity:.85;transform:rotate(22deg) scale(1.02)}100%{opacity:0;transform:rotate(28deg) scale(1.15)}}
+@keyframes hfx-rise{0%,15%{opacity:0;transform:translateY(25px) scale(.75)}38%{opacity:1;transform:translateY(0) scale(1)}74%{opacity:.8;transform:translateY(-12px) scale(1)}100%{opacity:0;transform:translateY(-28px) scale(.8)}}
+@keyframes hfx-ascension{0%,18%{opacity:0;transform:translateY(20px) scaleY(.25)}44%{opacity:1;transform:translateY(0) scaleY(1)}74%{opacity:.9;transform:translateY(-6px) scaleY(1.03)}100%{opacity:0;transform:translateY(-16px) scaleY(1.1)}}
+@keyframes hfx-strike{0%,22%{opacity:0;transform:translateY(-30px) scale(.45)}33%{opacity:1;transform:translateY(0) scale(1.15)}45%{opacity:1;transform:scale(1)}75%,100%{opacity:0;transform:scale(1.15)}}
+@keyframes hfx-dissipate{0%,17%{opacity:0;transform:scale(.9)}32%{opacity:.72;transform:scale(1)}100%{opacity:0;transform:scale(1.18) translateY(-13px)}}
+body.native-ui .hero01-studio .h01-forge-cue:before{display:none!important;animation:none!important}
+body.native-ui .hero01-studio .h01-forge-cue{box-shadow:none!important;border-color:#bda16c88!important}
+body.native-ui .hero01-studio .h01-ux-forge-result{max-width:calc(100% - 95px);background:#203e38;box-shadow:0 2px 8px #0005}
+body.native-ui .hero01-studio .h01-ux-event{background:#203b37;box-shadow:0 2px 9px #0005}
+body.effects-off .h01-premium-fx,body.reduce-motion .h01-premium-fx{display:none!important}
+@media(prefers-reduced-motion:reduce){body.native-ui .h01-premium-fx{display:none!important}}

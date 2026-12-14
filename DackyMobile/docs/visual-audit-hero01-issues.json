@@ -1,5 +1,5 @@
 {
-  "version": "GA04",
+  "version": "PF05",
   "baseline": {
     "commit": "a1e1f394306848f8327cb9cdde72a877578171f8",
     "ci": 186,
@@ -292,5 +292,18 @@
       "Potential attribute icons"
     ],
     "acceptance": "PENDING runtime. Original actions, rules and exact values retained; keyboard gallery navigation; no auto closure of old visual issues."
+  },
+  "pf05": {
+    "baseline": "733bd67cd8d99aa435c089feb67725c14accacac",
+    "ci190": {
+      "workflow": "FAIL",
+      "hero01Coverage": 6,
+      "missing": 26,
+      "otherBrowserGates": "PASS"
+    },
+    "ci191": "Build passed, runtime pending at implementation",
+    "effectProfiles": 22,
+    "design": "Transparent local SVG, staged preparation-impact-dissipation. Actual state transitions only, no battle VFX or Save changes. Distinct success and neutral/failure profiles. Respects effects off and reduced motion; one active effect, cleanup on render or end.",
+    "acceptance": "Pending exact runtime. Existing paid skill, star, cultivation and refinement fixtures prove visible effects and actual values. Other action profiles implemented but not independently exercised in real save yet. No HERO01 FINAL LOCK."
   }
 }
