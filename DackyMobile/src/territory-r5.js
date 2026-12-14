@@ -62,7 +62,7 @@ export function territoryAt(col,row,state=null){
  const site={id,name:(MAP02_KIND_NAMES[terrain]||'Địa hình')+' · '+col+','+row,kind,chapter:1,level,cellId:'cell:'+col+':'+row,fixedTerrain:generated.fixed,commanderLevel:Math.max(1,level),mapCol:col,mapRow:row,mapX:p.x,mapY:p.y,mapTerrain:terrain,power,enemy:{...template.enemy,commander:'Thủ quân địa phương',formation:[{unitId:basic.id,count}]},loot:{[resources[terrain]||'food']:D06_LAND_ROWS[level-1]?.stock||0},territoryGenerated:true};
  if(!frozen){if(cache.size>16000)cache.clear();cache.set(id,site);}return site;
 }
-export function territoryFind(kind,level,cx,cy,exclude=null,state=null){
+export function territoryFind(kind,level,cx,cy,exclude=null,state=null,accept=null){
  let best=null,dist=Infinity;
  const cc=Math.max(0,Math.min(cols-1,Math.floor(cx/120))),cr=Math.max(0,Math.min(rows-1,Math.floor(cy/36)));
  for(let radius=0;radius<=512;radius+=16){const lowR=Math.max(0,cr-radius),highR=Math.min(rows-1,cr+radius),lowC=Math.max(0,cc-radius),highC=Math.min(cols-1,cc+radius);
@@ -70,7 +70,7 @@ export function territoryFind(kind,level,cx,cy,exclude=null,state=null){
   if(radius>0&&Math.max(Math.abs(row-cr),Math.abs(col-cc))<=radius-16)continue;
   const n=territoryAt(col,row,state);
   if(!n||n.capital||n.landmarkReserved||n.id===exclude||n.mapTerrain!==kind||level!==null&&n.level!==level||kind==='wonderland'&&Object.keys(state?.world?.territoryShrines||{}).length&&!n.specialMountain)continue;
-  const d=Math.hypot(n.mapX-cx,n.mapY-cy);if(d<dist){dist=d;best=n;}
+  const d=Math.hypot(n.mapX-cx,n.mapY-cy);if(d<dist&&(!accept||accept(n))){dist=d;best=n;}
  }
  if(best&&dist<radius*36)break;}
  return best;

@@ -1,0 +1,11 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createNewGame,doAction,unlockedChapter} from '../src/engine.js';
+import {TERRITORY_HOME,territoryFind,validateTerritoryOrder} from '../src/territory-r5.js';
+import {militaryPreview} from '../src/world-command.js';
+let s=createNewGame('WC nghiệm thu',Date.now());
+const h=s.heroes[0],unit=Object.keys(s.army).find(id=>s.army[id]>0);
+s=doAction(s,{type:'setSourceTroops',heroId:h.id,troopId:unit,count:s.army[unit]},s.lastTickAt);
+const n=territoryFind('flat',1,TERRITORY_HOME.x,TERRITORY_HOME.y,null,s,site=>{try{validateTerritoryOrder(s,site.id,'raid',s.lastTickAt,unlockedChapter(s));militaryPreview(s,{type:'march',nodeId:site.id,territoryOrder:'raid',originCityId:'capital',commanderIds:[h.id],sourceOwned:true,combatMode:'squad-auto'});return true}catch{return false}});
+if(!n)throw Error('No legal starter land');
+await mkdir('qa/world-command-evidence',{recursive:true});
+await writeFile('qa/world-command-evidence/fixture.json',JSON.stringify({state:s,target:n.id,heroId:h.id,unit,count:s.heroes[0].sourceSquad[unit]}));

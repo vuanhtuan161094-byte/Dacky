@@ -1,0 +1,126 @@
+// WC01–WC20: one explicit G03 dispatch composer; no combat or save schema changes.
+import {HEROES,TROOPS} from './catalog.js';
+import {doAction,quoteDispatchTroops,quoteConvoyDraft,formatDuration} from './engine.js';
+import {g03Busy,g03Station,g03Orders,g03Slots,g03Target} from './g03-ledger.js';
+import {deploymentCapacity} from './hero-rules-d01.js';
+import {heroCultivating} from './hero-progression-r2.js';
+import {territorySite,territoryView} from './territory-r5.js';
+import {getPveEncounter} from './pve-campaign.js';
+import {premiumHeroPortrait,premiumIconPath} from './premium-art.js';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.floor(Number(n)||0).toLocaleString('vi-VN');
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(Number(b)||0),0);
+const asset=x=>globalThis.__DACKY_EMBEDDED_ASSETS__?.[x]||x;
+const cityList=s=>s.cities.filter(c=>c.isCapital||s.world.captures.includes(c.nodeId));
+const cityOf=(s,id)=>cityList(s).find(c=>c.id===id);
+const reserveOf=(s,c)=>c?.isCapital?s.army:c?.army||{};
+const stockOf=(s,c)=>c?.isCapital?s.resources:c?.resources||{};
+const heroName=id=>HEROES.find(h=>h.id===id)?.name||id;
+const troopName=id=>TROOPS.find(t=>t.id===id)?.name||id;
+export function militaryHeroStatus(s,h,origin){
+ if(g03Busy(s,h.id))return 'Đang hành quân';
+ if(Object.values(s.d08Runtime?.governors||{}).includes(h.id))return 'Đang quản thành';
+ if(heroCultivating(s,h.id))return 'Đang tu luyện';
+ if(g03Station(s,h.id)!==origin)return 'Ở thành khác';
+ if(h.combatVitality===0)return 'Chưa hồi phục';
+ return '';
+}
+export function militaryParty(s,origin,owned){
+ return s.heroes.filter(h=>!militaryHeroStatus(s,h,origin)&&(sum(h.sourceSquad)>0)===owned);
+}
+export function militaryAction(s,d){
+ if(d.mode==='march'){
+  const ids=[...d.commanderIds],eligible=militaryParty(s,d.originCityId,d.sourceOwned);
+  if(!ids.length||ids.length>deploymentCapacity(s)||new Set(ids).size!==ids.length||ids.some(id=>!eligible.some(h=>h.id===id)))throw Error('Chọn thần tiên đủ điều kiện tại thành xuất phát.');
+  if(g03Orders(s).length>=g03Slots(s)||g03Target(s,d.nodeId))throw Error('Đã hết vị trí đạo quân hoặc mục tiêu đang có quân lệnh.');
+  const a={type:'march',nodeId:d.nodeId,originCityId:d.originCityId,commanderIds:ids,combatMode:d.combatMode==='squad'?'squad':'squad-auto',extraRations:Math.max(0,Math.floor(Number(d.extraRations)||0))};
+  if(d.territoryOrder)a.territoryOrder=d.territoryOrder;
+  if(d.sourceEvent)a.sourceEvent={...d.sourceEvent};
+  if(d.sourceOwned)a.sourceOwned=true;
+  else{const n=Number(d.count),limit=quoteDispatchTroops(s,d.originCityId,ids,d.troopId);if(!Number.isSafeInteger(n)||n<1||n>limit)throw Error('Quân số vượt thống suất hoặc quân dự bị.');a.troops={[d.troopId]:n};}
+  return a;
+ }
+ const city=cityOf(s,d.originCityId);if(!city)throw Error('Chọn thành hợp lệ.');
+ if(d.mode==='supplyArmy'||d.mode==='supplyLand')return {type:'dispatchConvoy',kind:'resource',fromCity:city.id,troopId:d.troopId,count:Number(d.count),amount:Number(d.amount),...(d.mode==='supplyArmy'?{supplyArmyId:d.armyId,armyVersion:d.armyVersion}:{supplyLandId:d.nodeId})};
+ return {type:d.mode,nodeId:d.nodeId,cityId:city.id,...(d.mode==='territoryAbandon'?{}:{troopId:d.troopId,count:Number(d.count),...(d.mode==='territoryGarrison'?{supplyFood:Math.max(0,Math.floor(Number(d.extraRations)||0))}:{})})};
+}
+export function militaryPreview(s,a){
+ if(a.type==='dispatchConvoy'){const q=quoteConvoyDraft(s,a);if(!q.ready)throw Error(q.reason);return {count:q.count,food:q.food,amount:q.amount,eta:q.seconds*1000,capacity:q.capacity};}
+ // Engine is a pure copy/advance/action/migrate pipeline. Preview does not write
+ // receipts, resources, soldiers, pending buffs or current save to the live state.
+ const before=new Set(g03Orders(s).map(q=>q.armyId)),moves=new Set(Object.keys(s.d08Runtime?.landMoves||{}));
+ const next=doAction(s,a,s.lastTickAt);
+ if(a.type==='march'){
+  const q=g03Orders(next).find(x=>!before.has(x.armyId));if(!q)throw Error('Không có quân lệnh hợp lệ.');
+  if(q.commanderIds.length!==a.commanderIds.length||q.commanderIds.some((id,i)=>id!==a.commanderIds[i]))throw Error('Đội hình không khớp thần tiên đã chọn.');
+  return {count:sum(q.troops),food:q.foodCarried,eta:q.finishAt-q.startAt,route:q.route?.weightedEdges,armyId:q.armyId,commanders:q.commanderIds};
+ }
+ const q=Object.entries(next.d08Runtime?.landMoves||{}).find(([id])=>!moves.has(id))?.[1];
+ return q?{count:sum(q.force),food:(q.food||0)+(q.extra||0),eta:q.finishAt-q.startAt}:{count:0,food:0,eta:0};
+}
+const labels={march:'Xuất chinh',supplyLand:'Tiếp tế lãnh thổ',supplyArmy:'Tiếp tế đạo quân',territoryGarrison:'Đóng quân / tăng viện',territoryRecall:'Thu quân',territoryAbandon:'Bàn giao / bỏ đất'};
+const field=(label,html)=>'<label class="wc-field"><span>'+esc(label)+'</span>'+html+'</label>';
+const opt=(v,label,selected)=>'<option value="'+esc(v)+'"'+(selected?' selected':'')+'>'+esc(label)+'</option>';
+const input=(key,value,min=0,max=null)=>'<input class="input" type="number" data-wc-field="'+key+'" min="'+min+'" '+(max==null?'':'max="'+max+'"')+' value="'+esc(value)+'">';
+export function openMilitaryCommand({getState,perform,toast,request}){
+ const s=getState();if(!s)return;
+ document.querySelector('#wc-command-dialog')?.remove();
+ const d={...request,mode:request.mode||'march',commanderIds:request.commanderIds?[...request.commanderIds]:[],combatMode:request.combatMode==='squad'?'squad':'squad-auto',extraRations:request.extraRations||0,amount:100,count:request.count||1,troopId:request.troopId||''};
+ const cities=cityList(s);
+ const readyCities=cities.filter(c=>militaryParty(s,c.id,true).length);
+ d.originCityId=cityOf(s,request.originCityId)?.id||((d.mode==='march'&&readyCities[0]?.id)||cities[0]?.id);
+ d.sourceOwned=typeof request.sourceOwned==='boolean'?request.sourceOwned:militaryParty(s,d.originCityId,true).length>0;
+ const chooseDefaults=()=>{const state=getState(),list=militaryParty(state,d.originCityId,d.sourceOwned);d.commanderIds=list.filter(h=>h.assigned).slice(0,deploymentCapacity(state)).map(h=>h.id);if(!d.commanderIds.length&&list.length)d.commanderIds=[list[0].id];};
+ if(!request.commanderIds)chooseDefaults();
+ const dialog=document.createElement('dialog');dialog.id='wc-command-dialog';dialog.className='wc-command-dialog';dialog.setAttribute('aria-label',labels[d.mode]||'Quân lệnh');document.body.append(dialog);
+ let reviewed=null,inFlight=false;
+ const close=()=>{if(inFlight)return;dialog.close();dialog.remove();};
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ function targetName(state){const q=d.mode==='supplyArmy'?g03Orders(state).find(q=>q.armyId===d.armyId):null;return (q?'Đạo quân '+q.armyId.replace('army-','')+' · ':'')+(territorySite(q?.nodeId||d.nodeId,state)?.name||getPveEncounter(q?.nodeId||d.nodeId)?.name||d.nodeId||'Đạo quân');}
+ function feedback(message,error=false){const out=dialog.querySelector('[data-wc-output]');if(out){out.textContent=message;out.dataset.error=String(error);}const confirm=dialog.querySelector('[data-wc-confirm]');if(confirm)confirm.disabled=true;reviewed=null;}
+ function render(){
+  const state=getState(),city=cityOf(state,d.originCityId),reserve=reserveOf(state,city),stock=stockOf(state,city);
+  const node=territorySite(d.nodeId,state),v=node&&territoryView(state,node,state.lastTickAt);
+  const origin=field(d.mode==='territoryRecall'||d.mode==='territoryAbandon'?'Thành nhận quân':'Thành xuất phát','<select class="input" data-wc-field="originCityId">'+cityList(state).map(c=>opt(c.id,c.name,c.id===d.originCityId)).join('')+'</select>');
+  let body=origin;
+  if(d.mode==='march'){
+   const cap=deploymentCapacity(state),list=militaryParty(state,d.originCityId,d.sourceOwned),ok=new Set(list.map(h=>h.id));
+   d.commanderIds=d.commanderIds.filter(id=>ok.has(id)).slice(0,cap);
+   const all=[...state.heroes].sort((a,b)=>Number(ok.has(b.id))-Number(ok.has(a.id))||Number(d.commanderIds.includes(b.id))-Number(d.commanderIds.includes(a.id)));
+   const cards=all.map(h=>{const def=HEROES.find(x=>x.id===h.id),status=militaryHeroStatus(state,h,d.originCityId),n=sum(h.sourceSquad),wrong=(n>0)!==d.sourceOwned,reason=status||(wrong?(n?'Đã phối binh':'Chưa phối binh'):'');const img=asset(premiumHeroPortrait(def,'avatar')||premiumIconPath('heroes'));return '<button type="button" class="wc-hero" data-wc-hero="'+esc(h.id)+'" aria-pressed="'+d.commanderIds.includes(h.id)+'" '+(reason?'disabled':'')+' title="'+esc(reason||'Chọn thần tiên')+'"><img src="'+esc(img)+'" alt=""><span><b>'+esc(heroName(h.id))+'</b><small>Cấp '+fmt(h.level)+' · '+fmt(n)+' quân</small><small>'+esc(reason||Object.keys(h.sourceSquad||{}).map(troopName).join(', ')||'Sẵn sàng phối quân')+'</small></span></button>';}).join('');
+   body='<div class="wc-fields">'+origin+field('Nguồn quân','<select class="input" data-wc-field="sourceOwned">'+opt('owned','Quân đã phối',d.sourceOwned)+opt('reserve','Phối từ dự bị',!d.sourceOwned)+'</select>')+field('Giao chiến','<select class="input" data-wc-field="combatMode">'+opt('squad-auto','Tự động khi đến',d.combatMode!=='squad')+opt('squad','Chờ lệnh',d.combatMode==='squad')+'</select>')+'</div><div class="wc-section-title"><b>Chọn thần tiên</b><span>'+d.commanderIds.length+'/'+cap+' · Đạo quân '+g03Orders(state).length+'/'+g03Slots(state)+'</span></div><div class="wc-hero-grid">'+(cards||'<small>Chưa có thần tiên.</small>')+'</div>';
+   if(!d.sourceOwned){
+    const ids=Object.keys(reserve).filter(id=>reserve[id]>0);if(!ids.includes(d.troopId))d.troopId=ids[0]||'';
+    const limit=quoteDispatchTroops(state,d.originCityId,d.commanderIds,d.troopId);
+    d.count=Math.max(1,Math.min(limit||1,Math.floor(Number(d.count)||1)));
+    body+='<div class="wc-fields">'+field('Binh chủng dự bị','<select class="input" data-wc-field="troopId">'+ids.map(id=>opt(id,troopName(id)+' · '+fmt(reserve[id]),id===d.troopId)).join('')+'</select>')+field('Quân số · tối đa '+fmt(limit),input('count',d.count,1,limit))+'<button type="button" class="button small" data-wc-max '+(!limit?'disabled':'')+'>Tối đa</button></div>';
+   }else body+='<small>Quân đã phối: '+fmt(d.commanderIds.reduce((n,id)=>n+sum(state.heroes.find(h=>h.id===id)?.sourceSquad),0))+' · Không trừ lại quân dự bị.</small>';
+   body+='<div class="wc-fields">'+field('Lương dự phòng (thêm)',input('extraRations',d.extraRations,0))+'<small>Lương trong thành: '+fmt(stock.food)+'</small></div>';
+  }else{
+   const supply=d.mode==='supplyArmy'||d.mode==='supplyLand',recall=d.mode==='territoryRecall',abandon=d.mode==='territoryAbandon',pool=recall?v?.garrison||{}:reserve,ids=Object.keys(pool).filter(id=>pool[id]>0);
+   if(!ids.includes(d.troopId))d.troopId=ids[0]||'';
+   d.count=Math.max(1,Math.min(pool[d.troopId]||1,Math.floor(Number(d.count)||1)));
+   body='<div class="wc-fields">'+origin+(abandon?'':field(supply?'Quân vận chuyển':'Binh chủng','<select class="input" data-wc-field="troopId">'+ids.map(id=>opt(id,troopName(id)+' · '+fmt(pool[id]),id===d.troopId)).join('')+'</select>')+field('Quân số',input('count',d.count,1,pool[d.troopId]||0)))+'</div>';
+   if(supply)body+='<div class="wc-fields">'+field('Lương thực gửi',input('amount',d.amount,1))+'<small>Lương trong kho: '+fmt(stock.food)+'</small></div>';
+   if(d.mode==='territoryGarrison')body+='<div class="wc-fields">'+field('Lương dự phòng đồn trú',input('extraRations',d.extraRations,0))+'<small>Đồn trú hiện tại: '+fmt(sum(v?.garrison))+' quân · sức chứa '+fmt(1000+1000*(v?.level||0))+' điểm</small></div>';
+   if(abandon)body+='<p>Toàn bộ quân đồn trú sẽ hồi về thành đã chọn. Quyền sở hữu chỉ được xử lý theo điều kiện của engine.</p>';
+  }
+  reviewed=null;
+  dialog.innerHTML='<header><div class="wc-heading"><h2>'+esc(labels[d.mode]||'Quân lệnh')+'</h2><small>'+esc(targetName(state))+(d.territoryOrder?' · '+(d.territoryOrder==='raid'?'Cướp':'Chiếm'):'')+'</small></div><button type="button" class="button ghost small" data-wc-close aria-label="Đóng">×</button></header>'+body+'<section class="wc-output" data-wc-output role="status">Xem trước để kiểm tra quân số, lương và thời gian thực tế.</section><footer><button type="button" class="button ghost small" data-wc-close>Hủy</button><button type="button" class="button small" data-wc-review>Xem trước</button><button type="button" class="button small" data-wc-confirm disabled>Xác nhận '+esc(d.mode==='march'?'xuất chinh':'quân lệnh')+'</button></footer>';
+ }
+ dialog.addEventListener('input',e=>{const t=e.target,k=t.dataset.wcField;if(k&&t.type==='number'){d[k]=Number(t.value);feedback('Thông số đã thay đổi. Xem trước lại.');}});
+ dialog.addEventListener('change',e=>{const t=e.target,k=t.dataset.wcField;if(!k||t.type==='number')return;d[k]=k==='sourceOwned'?t.value==='owned':t.value;if(k==='originCityId'||k==='sourceOwned'){if(k==='originCityId'&&d.mode==='march')d.sourceOwned=militaryParty(getState(),d.originCityId,true).length>0;d.troopId='';chooseDefaults();}render();});
+ dialog.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();if(inFlight)return;
+  if(b.hasAttribute('data-wc-close'))return close();
+  if(b.dataset.wcHero){const id=b.dataset.wcHero;if(d.commanderIds.includes(id))d.commanderIds=d.commanderIds.filter(x=>x!==id);else{if(d.commanderIds.length>=deploymentCapacity(getState()))return toast('Đã đủ số thần tiên xuất trận.','warning');d.commanderIds.push(id);}return render();}
+  if(b.hasAttribute('data-wc-max')){d.count=quoteDispatchTroops(getState(),d.originCityId,d.commanderIds,d.troopId);return render();}
+  if(b.hasAttribute('data-wc-review')){
+   try{const a=militaryAction(getState(),d),q=militaryPreview(getState(),a);reviewed=a;const out=dialog.querySelector('[data-wc-output]');out.dataset.error='false';out.innerHTML='<div class="wc-metrics"><span>Quân số<b>'+fmt(q.count)+'</b></span><span>Lương cần<b>'+fmt(q.food)+'</b></span><span>Thời gian một chiều<b>'+esc(formatDuration(q.eta))+'</b></span>'+(q.amount!=null?'<span>Lương gửi<b>'+fmt(q.amount)+'</b></span>':'')+'</div>'+(q.commanders?'<small>Chỉ huy: '+esc(q.commanders.map(heroName).join(', '))+'</small>':'');dialog.querySelector('[data-wc-confirm]').disabled=false;}catch(err){feedback(err.message||'Quân lệnh không hợp lệ.',true);}return;
+  }
+  if(b.hasAttribute('data-wc-confirm')&&reviewed){
+   inFlight=true;b.disabled=true;try{const a=militaryAction(getState(),d);militaryPreview(getState(),a);const {type,...data}=a;const ok=await perform(type,data);inFlight=false;if(ok)close();else feedback('Quân lệnh chưa được thực hiện. Xem trước lại.',true);}catch(err){inFlight=false;feedback(err.message,true);}
+  }
+ });
+ render();dialog.showModal();
+}

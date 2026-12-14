@@ -6,6 +6,7 @@ import {cityStudioCue} from './visual-studio.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
 import {quoteDispatchTroops} from './engine.js';
+import {openMilitaryCommand} from './world-command.js';
 import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
 import {itemUseRule} from './gameplay-p15.js';
@@ -30,7 +31,7 @@ let game = null;
 let activeView = 'city';
 let dirty = false;
 let busy = false;
-const uiState = { g03Origin:'capital',chapter: 1, nodeId: 'node-001', combatMode: 'squad', opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900 };
+const uiState = { mapInspector:false,g03Origin:'capital',chapter: 1, nodeId: 'node-001', combatMode: 'squad', opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900 };
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
 let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;
@@ -420,7 +421,7 @@ function h01ActionFeedback(action,data,before,after){
  playHeroUiFx(focus,fxAction,ok);setTimeout(()=>cue.remove(),2500);
 }
 async function perform(action, data={}) {
-  if (!game || busy) return;
+  if (!game || busy) return false;
   busy = true;
   try {
     const combatId=action==='battleAuto'?game.queues?.march?.battleId:null;
@@ -429,7 +430,7 @@ async function perform(action, data={}) {
     const hadHero=Boolean(previousHero);
     const beforeGear=h01GearSnapshot(action,data);
     const beforeHeroUX=activeView==='heroes'?h01ActionSnapshot(action,data):null;
-    if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
+    if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march&&!data.armyId){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     if(action==='battleCommand')unlockCombatAudio();
@@ -451,10 +452,13 @@ async function perform(action, data={}) {
       const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
       if(hero)showToast(name+(hadHero?' · Đã nhận mảnh':' · Đã gia nhập Tiên Gia Phủ'));
     }
+    return true;
   } catch (error) {
-    showToast(error?.message || 'Không thực hiện được mệnh lệnh.', 'warning');
+    showToast(error?.message || 'Không thực hiện được mệnh lệnh.', 'warning');return false;
   } finally { busy = false; }
 }
+
+function launchCommand(request){return openMilitaryCommand({getState:()=>game,perform,toast:showToast,request});}
 
 function startGame(name) {
   game = createNewGame(name, Date.now());
@@ -594,22 +598,22 @@ document.body.addEventListener('click', async event => {
       if(v==='army')uiState.armyTab='queue';setView(v);if(v==='city'&&button.dataset.city!=='capital'){const drawer=document.querySelector('.city-management-drawer');if(drawer&&!drawer.open)drawer.querySelector('summary')?.click();}return;
     }
     case 'g03Recall':return perform('recallArmy',{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
-    case 'g03Supply':return perform('dispatchConvoy',{supplyArmyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion),fromCity:document.querySelector('#g03-origin')?.value,kind:'resource',troopId:document.querySelector('#g03-unit')?.value,count:Number(document.querySelector('#g03-count')?.value),amount:Number(document.querySelector('#g03-extra')?.value)});
+    case 'g03Supply':return launchCommand({mode:'supplyArmy',armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
     case 'marchFillMax': {const prefix=button.dataset.prefix,unit=document.querySelector('#'+prefix+'-unit')?.value,input=document.querySelector('#'+prefix+'-count');if(input&&unit){input.value=String(Math.min(game.army[unit]||0,marchTroopCapacity(game,unit)));}return;}
     case 'g03Max': {refreshG03Dispatch(true);return;}
     case 'g03PickReady':case 'g03PickOwned': {const all=[...document.querySelectorAll('[data-g03-hero-toggle]')],match=all.filter(x=>action==='g03PickOwned'?x.dataset.owned==='true':x.dataset.ready==='true'),fallback=action==='g03PickReady'&&!match.length?all.filter(x=>x.dataset.owned==='false'):match,ids=new Set(fallback.slice(0,deploymentCapacity(game)).map(x=>x.dataset.g03HeroToggle));for(const x of all)x.checked=ids.has(x.dataset.g03HeroToggle);refreshG03Dispatch(true);return;}
-    case 'g03March':case 'g03Manual':case 'g03Raid':case 'g03Owned':case 'g03Redeploy': {refreshG03Dispatch();const originCityId=document.querySelector('#g03-origin')?.value,commanderIds=[...document.querySelector('#g03-hero').selectedOptions].map(o=>o.value),troop=document.querySelector('#g03-unit')?.value,count=Number(document.querySelector('#g03-count')?.value),extraRations=Number(document.querySelector('#g03-extra')?.value)||0;if(!commanderIds.length)return showToast('Chọn ít nhất một thần tiên.','warning');if(action!=='g03Owned'&&(!Number.isSafeInteger(count)||count<1||count>quoteDispatchTroops(game,originCityId,commanderIds,troop)))return showToast('Quân số vượt thống suất hoặc đội đã phối binh.','warning');const data={originCityId,commanderIds,extraRations,...(action==='g03Owned'?{sourceOwned:true}:{troops:{[troop]:count}})};if(action==='g03Redeploy')return perform('redeployArmy',{...data,destinationCityId:document.querySelector('#g03-destination')?.value});return perform('march',{...data,nodeId:button.dataset.node,...(button.dataset.order?{territoryOrder:button.dataset.order}:{}),combatMode:['g03Manual','g03Owned','g03Raid'].includes(action)?'squad':'squad-auto'});}
-    case 'confirmOccupation': return perform(action,{troopId:document.querySelector('#occupation-unit')?.value,count:Number(document.querySelector('#occupation-count')?.value)});
-    case 'cancelOccupation': return perform(action,{});
-    case 'supplyLand': {const troopId=document.querySelector('#territory-unit')?.value,count=Number(document.querySelector('#territory-count')?.value)||0;return perform('dispatchConvoy',{supplyLandId:button.dataset.node,fromCity:'capital',kind:'resource',troopId,count,amount:count*10});}
-    case 'territoryScout':case 'territoryAbandon':return perform(action,{nodeId:button.dataset.node});
-    case 'territoryGarrison':case 'territoryRecall':return perform(action,{nodeId:button.dataset.node,troopId:document.querySelector('#territory-unit')?.value,count:Number(document.querySelector('#territory-count')?.value)||0});
-    case 'territoryRaid':case 'territoryCapture':return perform('march',{nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',troopId:document.querySelector('#territory-unit')?.value||document.querySelector('#march-unit')?.value,count:Number(document.querySelector('#territory-count')?.value||document.querySelector('#march-count')?.value)||0,combatMode:'auto'});
+    case 'g03March':case 'g03Manual':case 'g03Raid':case 'g03Owned':case 'g03Redeploy': {refreshG03Dispatch();const originCityId=document.querySelector('#g03-origin')?.value,commanderIds=[...document.querySelector('#g03-hero').selectedOptions].map(o=>o.value),troop=document.querySelector('#g03-unit')?.value,count=Number(document.querySelector('#g03-count')?.value),extraRations=Number(document.querySelector('#g03-extra')?.value)||0;if(!commanderIds.length)return showToast('Chọn ít nhất một thần tiên.','warning');if(action!=='g03Owned'&&(!Number.isSafeInteger(count)||count<1||count>quoteDispatchTroops(game,originCityId,commanderIds,troop)))return showToast('Quân số vượt thống suất hoặc đội đã phối binh.','warning');const data={originCityId,commanderIds,extraRations,...(action==='g03Owned'?{sourceOwned:true}:{troops:{[troop]:count}})};if(action==='g03Redeploy')return perform('redeployArmy',{...data,destinationCityId:document.querySelector('#g03-destination')?.value});return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:button.dataset.order||undefined,originCityId,commanderIds,sourceOwned:action==='g03Owned',troopId:troop,count,extraRations,combatMode:['g03Manual','g03Owned','g03Raid'].includes(action)?'squad':'squad-auto'});}
+    case 'confirmOccupation': return perform(action,{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion),troopId:document.querySelector('#occupation-unit')?.value,count:Number(document.querySelector('#occupation-count')?.value)});
+    case 'cancelOccupation': return perform(action,{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
+    case 'supplyLand':return launchCommand({mode:'supplyLand',nodeId:button.dataset.node});
+    case 'territoryScout':return perform(action,{nodeId:button.dataset.node});
+    case 'territoryAbandon':case 'territoryGarrison':case 'territoryRecall':return launchCommand({mode:action,nodeId:button.dataset.node});
+    case 'territoryRaid':case 'territoryCapture':return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',combatMode:'squad-auto'});
     case 'mapShrineSelect':{const n=territorySite(button.dataset.node,game);if(!n?.specialMountain)return;uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};uiState.mapInspector=true;renderCurrent();return;}
     case 'mapShrineOpen':uiState.elflandSourceID=Number(button.dataset.sourceId);uiState.mapManagement=null;setView('pve');return;
     case 'mapGrid':uiState.mapGrid=uiState.mapGrid!==true;renderCurrent();return;
     case 'mapLandKind':uiState.mapLandKind=button.dataset.kind;uiState.mapLandLevel='';renderCurrent();return;
-    case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game);if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
+    case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game,site=>{const status=uiState.mapLandStatus||'all';if(status==='all')return true;if(status==='owned')return territoryView(game,site,game.lastTickAt).owned;try{validateTerritoryOrder(game,site.id,status,game.lastTickAt,unlockedChapter(game));return true}catch{return false}});if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageLand':uiState.mapManagement='land';uiState.mapLandPage=0;renderCurrent();return;
     case 'mapLandPage':uiState.mapLandPage=Math.max(0,Number(button.dataset.page)||0);renderCurrent();return;
     case 'mapLandmarkFocus':{const n=territorySite(button.dataset.node,game);if(!n)return;uiState.mapManagement=null;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;if(n.capital||n.specialMountain){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
@@ -700,11 +704,11 @@ document.body.addEventListener('click', async event => {
     case 'selectBuzhouRoute':return perform(action,{route:button.dataset.route});
     case 'selectWarGate':return perform(action,{gate:Number(button.dataset.gate)});
     case 'registerStronghold':case 'claimSourceWar':case 'claimStronghold':return perform(action,{});
-    case 'marchSourceEvent':{const plan=game.heroes.some(h=>h.assigned&&Object.values(h.sourceSquad||{}).some(n=>n>0));const unit=Object.keys(game.army).find(k=>game.army[k]>0);return perform('march',{nodeId:button.dataset.node,sourceEvent:{kind:button.dataset.eventKind,index:Number(button.dataset.eventIndex)},sourceOwned:plan,troopId:unit,count:Math.min(1000,game.army[unit]||0),combatMode:'squad-auto'});}
+    case 'marchSourceEvent':return launchCommand({mode:'march',nodeId:button.dataset.node,sourceEvent:{kind:button.dataset.eventKind,index:Number(button.dataset.eventIndex)},combatMode:'squad-auto'});
     case 'claimHeroTitle':return perform(action,{heroId:button.dataset.hero||document.querySelector('[data-v4-title-hero]')?.value,titleId:button.dataset.title});
     case 'unequipGear':case 'unequipArtifact':return perform(action,{heroId:button.dataset.hero,slot:button.dataset.slot});
     case 'setSourceTroops':return perform(action,{heroId:button.dataset.hero,troopId:button.dataset.troop,count:Number(document.querySelector('[data-source-troop="'+button.dataset.hero+':'+button.dataset.troop+'"]')?.value)});
-    case 'marchOwned':return perform('march',{nodeId:button.dataset.node,sourceOwned:true,combatMode:document.querySelector('#combat-mode')?.value||'squad'});
+    case 'marchOwned':return launchCommand({mode:'march',nodeId:button.dataset.node,sourceOwned:true,combatMode:uiState.combatMode});
     case 'useItem': {
       if(button.dataset.kind==='demolishPlot'&&!window.confirm('Phá dỡ công trình này ngay? Vật phẩm sẽ mất và không hoàn trả tài nguyên.'))return;
       const heroId=document.querySelector('[data-item-target="'+button.dataset.item+'"]')?.value,hero=game.heroes.find(h=>h.id===heroId),xpRule=itemUseRule(ITEMS.find(i=>i.id===button.dataset.item)),xpAmount=xpRule?.kind==='heroXp'&&xpRule.scope==='hero'?xpRule.amount:0,room=xpAmount?heroXpRoom(hero):0;
@@ -731,29 +735,14 @@ document.body.addEventListener('click', async event => {
       if (report) showBattleReplay(report, game.settings.effects && !game.settings.reducedMotion);
       return;
     }
-    case 'pveMarch': {
-      const troopId=document.querySelector('#pve-unit')?.value,count=Math.max(0,Number(document.querySelector('#pve-count')?.value)||0),troops={};
-      if(troopId&&count)troops[troopId]=count;
-      document.querySelectorAll('[data-pve-support]').forEach(input=>{const id=input.dataset.pveSupport,n=Math.max(0,Number(input.value)||0);if(id&&id!==troopId&&n)troops[id]=n;});
-      return perform('march',{nodeId:button.dataset.node,troops,replenish:true,combatMode:document.querySelector('#combat-mode')?.value||'squad'});
-    }
+    case 'pveMarch':return launchCommand({mode:'march',nodeId:button.dataset.node,combatMode:uiState.combatMode});
     case 'battleCommand': {
       try{return perform('battleCommand',{round:Number(button.dataset.round),...readBattleDeck(button.closest('.battle-theater'),uiState.battleDraft)});}
       catch(error){showToast(error.message,'warning');return;}
     }
     case 'battleAuto': return perform('battleAuto',{});
     case 'battleRetreat': return perform('battleCommand',{round:Number(button.dataset.round),retreat:true});
-    case 'march': {
-      const troopId=document.querySelector('#march-unit')?.value||button.dataset.troop;
-      const troops={};
-      const count=Number(document.querySelector('#march-count')?.value||button.dataset.count)||0;
-      if(troopId&&count>0)troops[troopId]=count;
-      document.querySelectorAll('[data-march-support]').forEach(input=>{
-        const amount=Math.max(0,Number(input.value)||0);
-        if(input.dataset.marchSupport!==troopId&&amount>0)troops[input.dataset.marchSupport]=amount;
-      });
-      return perform('march',{nodeId:button.dataset.node||uiState.nodeId,troopId,count,troops,replenish:true,combatMode:document.querySelector('#combat-mode')?.value||'squad'});
-    }
+    case 'march':return launchCommand({mode:'march',nodeId:button.dataset.node||uiState.nodeId,combatMode:uiState.combatMode});
     case 'guild': return perform('guild',{});
     case 'diplomacy': return perform('diplomacy',{nodeId:button.dataset.node||uiState.nodeId});
     case 'duel': return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});
@@ -984,6 +973,8 @@ document.body.addEventListener('change', async event => {
     uiState.sourceCategory=target.value;
     uiState.sourcePage=0;
     renderCurrent();
+  } else if (target.matches('[data-map-land-status]')) {uiState.mapLandStatus=target.value;
+  } else if (target.id==='occupation-unit') {const count=document.querySelector('#occupation-count'),max=Number(target.selectedOptions[0]?.dataset.max)||0;if(count){count.max=String(max);count.value=String(Math.min(max,Math.max(1,Number(count.value)||1)));}
   } else if (target.matches('[data-map-land-level]')) {uiState.mapLandLevel=target.value;
   } else if (target.matches('[data-map-filter]')) {uiState.mapFilter=target.value;renderCurrent();
   } else if (target.matches('[data-map-search]')||target.matches('[data-change="chapter"]')) {const n=target.matches('[data-map-search]')?map02Nodes.find(n=>n.id===target.value):map02Nodes.find(n=>n.chapter===Number(target.value));if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();

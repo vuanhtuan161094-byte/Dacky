@@ -73,9 +73,9 @@ try:
                     data['infoControlRects']=boxes
                     need(len(boxes)==2 and boxes[0]['right']<=boxes[1]['x']+1 and boxes[1]['right']<=1280,'COMPACT07: event info controls overlap')
                 if view=='pve':
-                    boxes=p.locator('.native-march-tray #pve-unit,.native-march-tray #pve-count,.native-march-tray #combat-mode').evaluate_all("els=>els.map(e=>{const b=e.getBoundingClientRect();return {id:e.id,x:b.x,y:b.y,right:b.right,bottom:b.bottom}})")
-                    data['marchControlRects']=boxes
-                    need(len(boxes)==3 and max(x['y'] for x in boxes)-min(x['y'] for x in boxes)<=8 and all(x['right']<=1280 for x in boxes),'COMPACT07: march controls wrap or clip')
+                    need(p.locator('#pve-unit,#pve-count').count()==0,'WC: legacy troop-first form remains')
+                    data['heroFirstButtons']=p.locator('[data-action="pveMarch"]').count()
+                    need(data['heroFirstButtons']>0,'WC: missing target dispatch')
                 if view=='quests':
                     note=p.locator('.compact07-quest-note')
                     if note.count():
