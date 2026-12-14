@@ -366,18 +366,10 @@ function h01GearCue(action,data,before,after){
  const prefix=action==='enhanceGear'?'+':'';
  target.querySelector(':scope > .h01-forge-cue')?.remove();
  const cue=document.createElement('div');cue.className='h01-forge-cue';cue.dataset.result=changed?'success':'unchanged';cue.dataset.action=action;cue.dataset.from=String(from);cue.dataset.to=String(to);cue.setAttribute('aria-hidden','true');
- const banner=document.createElement('strong');banner.className='h01-forge-confirm';
- banner.textContent=changed?(label+' · '+prefix+from+' → '+prefix+to+suffix):(label+' chưa thành công · giữ '+prefix+to+suffix);
- cue.append(banner);
- if(changed){
-  const emblem=document.createElement('span');emblem.className='h01-forge-emblem';emblem.textContent=action==='starUpGear'?'★':action==='enhanceGear'?'✦':'◆';
-  const burst=document.createElement('span');burst.className='h01-forge-burst';burst.append(emblem);
-  for(let i=0;i<8;i++){const el=document.createElement('i');el.style.setProperty('--h01-angle',i*45+'deg');burst.append(el);}
-  cue.append(burst);
- }
+ const message=changed?(label+' · '+prefix+from+' → '+prefix+to+suffix):(label+' thất bại · giữ '+prefix+to+suffix);
  target.append(cue);
- showToast(banner.textContent,changed?undefined:'warning');
- setTimeout(()=>cue.remove(),1900);
+ showToast(message,changed?undefined:'warning');
+ setTimeout(()=>cue.remove(),1200);
 }
 async function perform(action, data={}) {
   if (!game || busy) return;
@@ -397,14 +389,13 @@ async function perform(action, data={}) {
     if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
     if(beforeGear)h01GearCue(action,data,beforeGear,h01GearSnapshot(action,data));
-    if(action==='startCultivation')p02HeroCue(data.heroId,'Đã vào Tiên cảnh');
-    if(action==='refineHero'||action==='cancelCultivation')p02HeroCue(data.heroId,'Đã cập nhật');
+    // VAS02: do not duplicate generic action banners. Persisted values and specific receipts remain.
     if(action==='allocatePotential'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
-    if(['upgradeTalent','ascendHero','deifyHero','rebirthHero','trainDivine','useMatrix','switchMatrix','learnCombatSkill','upgradeCombatSkill','advanceCombatSkill','claimHeroTitle','setSourceTroops'].includes(action))p02HeroCue(data.heroId,'Đã cập nhật');
+
     await persist();
     if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report)showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
-    if(action==='startCultivation')showToast('Đã bắt đầu tu luyện · miễn phí · nhận EXP khi hoàn tất.');
+    if(action==='startCultivation')showToast('Đã vào Tiên cảnh.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
     if(['recruit','recruitEarned','redeemHeroHunt'].includes(action)){
       const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
@@ -1064,4 +1055,4 @@ document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;c
 document.addEventListener('input',e=>{if(e.target.id==='g03-count')uiState.g03Count=Math.max(1,Number(e.target.value)||1);if(e.target.id==='g03-extra')uiState.g03Extra=Math.max(0,Number(e.target.value)||0);});
 
 // Refresh actual booking quote when the optional session medicine is toggled, not the full screen.
-document.addEventListener('change',e=>{if(!game||!e.target.matches?.('[data-r2-boost]'))return;const p=e.target.closest('[data-r2-room]'),id=p?.dataset.r2Room;if(!id)return;for(const b of p.querySelectorAll('[data-action="startCultivation"]')){const q=quoteHeroCultivation(game,id,Number(b.dataset.hours),Date.now(),{floor:Number(b.dataset.floor)||0,boost:e.target.checked});b.disabled=!q.available;b.title=q.reason;const l=b.closest('.target-card')?.querySelector('[data-r2-room-quote]');if(l)l.textContent=q.xp.toLocaleString('vi-VN')+' EXP · '+q.rate.toLocaleString('vi-VN')+'/giờ';}});
+document.addEventListener('change',e=>{if(!game||!e.target.matches?.('[data-r2-boost]'))return;const p=e.target.closest('[data-r2-room]'),id=p?.dataset.r2Room;if(!id)return;for(const b of p.querySelectorAll('[data-action="startCultivation"]')){const q=quoteHeroCultivation(game,id,Number(b.dataset.hours),Date.now(),{floor:Number(b.dataset.floor)||0,boost:e.target.checked});b.disabled=!q.available;b.title=q.reason;const l=b.closest('.target-card')?.querySelector('[data-r2-room-quote]');if(l)l.textContent=q.available?q.xp.toLocaleString('vi-VN')+' EXP · '+q.rate.toLocaleString('vi-VN')+'/giờ':(q.reason||'Chưa đủ điều kiện');}});

@@ -39,7 +39,7 @@ export function initNativePreview() {
   tooltip.id = 'native-tooltip';
   tooltip.hidden = true;
   document.body.append(tooltip);
-  let owner;
+  let owner, heroPinned=false;
   const close = () => {
     if (owner) {
       if (owner.dataset.nativeDescription) owner.setAttribute('aria-describedby', owner.dataset.nativeDescription);
@@ -47,6 +47,7 @@ export function initNativePreview() {
       delete owner.dataset.nativeDescription;
     }
     owner = null;
+    heroPinned=false;delete tooltip.dataset.pinned;
     tooltip.hidden = true;
     tooltip.classList.remove('gear-tooltip');
     delete tooltip.dataset.tipScope;
@@ -57,7 +58,7 @@ export function initNativePreview() {
   clearDetachedTooltip=()=>{if(owner&&!owner.isConnected)close()};
   const open = event => {
     const target = event.target.closest('[data-gear-tip]')||event.target.closest('[data-item-tip]')||event.target.closest('[data-native-tip]');
-    if (!target || target === owner) return;
+    if (heroPinned || !target || target === owner) return;
     if (target.matches('[aria-current="page"]') && event.type==='pointerover') return;
     close();
     owner = target;
@@ -66,15 +67,16 @@ export function initNativePreview() {
     if(itemText){
       tooltip.classList.add('gear-tooltip');tooltip.dataset.itemTier=target.dataset.itemTier||'1';
       for(const key of ['itemRank','itemRankBand','itemStars','itemGems','itemFamily','itemOrigin'])if(target.dataset[key]!=null)tooltip.dataset[key]=target.dataset[key];
-      const [name,meta,...rows]=itemText.split('\n'),header=node('div','gear-tip-header'),identity=node('div','gear-tip-identity');
+      const [rawName,meta,...rawRows]=itemText.split('\n'),heroTip=tooltip.dataset.tipScope==='hero',name=heroTip&&Number(target.dataset.itemRank||0)?rawName.replace(/ \+\d+$/,''):rawName,rows=heroTip?rawRows.filter(row=>!row.startsWith('Cường hóa +')):rawRows,header=node('div','gear-tip-header'),identity=node('div','gear-tip-identity');
       const art=target.matches('img')?target:target.querySelector('img[data-item-art-id]');
       if(art){const frame=node('span','gear-tip-icon-frame'),image=node('img','gear-tip-icon');image.src=art.currentSrc||art.src;image.alt='';frame.append(node('span','gear-tip-sigil'),image,node('span','gear-tip-sparks'));header.append(frame);}
-      identity.append(node('div','gear-tip-family',target.dataset.itemFamilyLabel||'Bảo vật'),node('strong','gear-tip-name',name),node('div','gear-tip-meta',meta||''));
+      if(!heroTip)identity.append(node('div','gear-tip-family',target.dataset.itemFamilyLabel||'Bảo vật'));
+      identity.append(node('strong','gear-tip-name',name),node('div','gear-tip-meta',meta||''));
       const rank=Number(target.dataset.itemRank||0),stars=Number(target.dataset.itemStars||0),colors=(target.dataset.itemGemColors||'').split(' ').filter(Boolean);
       if(rank||stars||colors.length){
         const progress=node('div','gear-tip-progress');
-        if(rank)progress.append(node('span','gear-tip-rank','+'+rank));
-        if(stars){const s=node('span','gear-tip-stars','★'.repeat(Math.min(stars,15)));s.setAttribute('aria-label',stars+' sao');progress.append(s);if(tooltip.dataset.tipScope==='hero')progress.append(node('strong','h01-tooltip-star-count',stars+' sao'));}
+        if(rank)progress.append(node('span','gear-tip-rank',(heroTip?'Cường hóa ':'')+'+'+rank));
+        if(stars){if(heroTip)progress.append(node('strong','h01-tooltip-star-count','★ '+stars));else{const s=node('span','gear-tip-stars','★'.repeat(Math.min(stars,15)));s.setAttribute('aria-label',stars+' sao');progress.append(s);}}
         if(colors.length){const gems=node('span','gear-tip-sockets');for(const color of colors){const g=node('i','gear-socket','◆');g.dataset.gemColor=color;gems.append(g);}progress.append(gems);}
         identity.append(progress);
       }
@@ -87,12 +89,13 @@ export function initNativePreview() {
         const r=node('div','gear-tip-row',row);r.dataset.group=group;content.append(r);
       }
       tooltip.replaceChildren(header,content);
+      if(heroTip)tooltip.append(node('small','h01-pin-hint','Giữ: chuột phải / I'));
       if(rows.length>12)tooltip.classList.add('gear-tip-dense');
     }else tooltip.textContent = target.dataset.nativeTip;
     const dialog=target.closest('dialog[open]');if(dialog)dialog.append(tooltip);
     tooltip.hidden = false;
     if(itemText&&tooltip.scrollHeight>innerHeight-20)tooltip.classList.add('gear-tip-dense');
-    if(itemText&&tooltip.scrollHeight>innerHeight-20){tooltip.classList.add('gear-tip-long');tooltip.append(node('div','gear-tip-overflow-note','Hồ sơ dài · xem chi tiết trong thao tác vật phẩm hoặc Thư tịch'));}
+    if(itemText&&tooltip.scrollHeight>innerHeight-20){tooltip.classList.add('gear-tip-long');if(tooltip.dataset.tipScope!=='hero')tooltip.append(node('div','gear-tip-overflow-note','Hồ sơ dài · xem chi tiết trong thao tác vật phẩm hoặc Thư tịch'));}
     const bounds = target.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight;
     const clamp=(v,limit)=>Math.max(10,Math.min(v,limit-10));
     const side=itemText&&bounds.right+w+9<=innerWidth;
@@ -106,18 +109,21 @@ export function initNativePreview() {
     target.setAttribute('aria-describedby', descriptions);
   };
   const leave = event => {
-    if (owner?.contains(event.target) && !owner.contains(event.relatedTarget)) close();
+    if (!heroPinned && owner?.contains(event.target) && !owner.contains(event.relatedTarget)) close();
   };
   document.body.addEventListener('pointerover',open);
   document.body.addEventListener('focusin',open);
   document.body.addEventListener('pointerout',leave);
   document.body.addEventListener('focusout',leave);
-  document.body.addEventListener('click',close);
-  document.addEventListener('scroll',close,true);
-  document.addEventListener('keydown',event=>{if (event.key==='Escape') close()});
+  const pinHeroTip=event=>{const target=event.target.closest?.('.hero01-studio [data-gear-tip]');if(!target)return false;if(heroPinned){close();return true;}if(owner!==target)open({target,type:'focusin'});if(owner===target&&tooltip.dataset.tipScope==='hero'){heroPinned=true;tooltip.dataset.pinned='true';const hint=tooltip.querySelector('.h01-pin-hint');if(hint)hint.textContent='Esc · Đóng';return true;}return false;};
+  document.body.addEventListener('contextmenu',event=>{if(pinHeroTip(event))event.preventDefault()});
+  document.body.addEventListener('click',event=>{if(!heroPinned||!tooltip.contains(event.target))close()});
+  document.addEventListener('scroll',event=>{if(!heroPinned||!tooltip.contains(event.target))close()},true);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')close();else if(!event.repeat&&event.key.toLowerCase()==='i'&&pinHeroTip(event))event.preventDefault()});
 }
 
 function transferTooltip(element) {
+  if(element?.closest('.hero01-studio')&&element.dataset.gearTip)element.setAttribute('aria-keyshortcuts','I');
   if (!element?.title) return;
   if(!element.dataset.gearTip&&!element.dataset.itemTip)element.dataset.nativeTip = element.title;
   if (element.matches('button') && !element.textContent.trim() && !element.hasAttribute('aria-label')) {

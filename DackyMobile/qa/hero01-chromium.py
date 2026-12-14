@@ -58,7 +58,7 @@ try:
      art=p.locator('.hero01-portrait-art > .h01-art-stage')
      need(art.count()==1,'Missing actual elemental stage')
      r['premiumArt']=art.evaluate("""el=>{const image=el.parentElement.querySelector('img'),a=el.getBoundingClientRect(),b=image.getBoundingClientRect(),wheel=el.querySelector('.h01-wheel'),energy=el.querySelector('.h01-energy');return {element:el.dataset.h01Art,width:a.width,height:a.height,portraitWidth:b.width,portraitHeight:b.height,decoded:image.complete&&image.naturalWidth>0,pointer:getComputedStyle(el).pointerEvents,svgLayers:el.children.length,motion:[getComputedStyle(wheel).animationName,getComputedStyle(energy).animationName],decorative:el.getAttribute('aria-hidden')==='true',canvas:el.querySelectorAll('canvas').length};}""")
-     a=r['premiumArt'];need(a['decoded'] and a['pointer']=='none' and a['decorative'] and a['canvas']==0 and a['width']>100 and a['height']>150 and a['portraitWidth']>100 and a['portraitHeight']>150 and a['motion'][0]=='h01-wheel-turn' and a['motion'][1].startswith('h01-'),'Art geometry/animation: '+str(a))
+     a=r['premiumArt'];need(a['decoded'] and a['pointer']=='none' and a['decorative'] and a['canvas']==0 and a['width']>100 and a['height']>150 and a['portraitWidth']>100 and a['portraitHeight']>150 and a['motion']==['none','none'],'Art geometry/animation: '+str(a))
      p.wait_for_timeout(650);snap(p,'art-stage-motion')
      p.emulate_media(reduced_motion='reduce')
      r['artReducedMotion']=art.evaluate("el=>[...el.querySelectorAll('.h01-wheel,.h01-energy')].map(x=>getComputedStyle(x).animationName)")
@@ -84,8 +84,12 @@ try:
      a=p.locator('.p02-gear-cell[data-gear-tip]').first
      a.focus();p.locator('#native-tooltip').wait_for(state='visible',timeout=10000)
      snap(p,'ux-keyboard-item-tooltip');p.keyboard.press('Escape')
-     r['uxStarFont']=p.locator('.p02-gear-cell .h01-gear-state .gear-stars strong').first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
-     need(r['uxStarFont']>=14,'Unreadable actual star count')
+     r['vas02Loadout']=p.locator('.p02-gear-grid>.p02-gear-cell').evaluate_all("els=>els.map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,badges:e.querySelectorAll('.h01-loadout-rank,.h01-loadout-stars,.h01-loadout-copy').length,tip:!!e.dataset.gearTip||!e.dataset.itemId}))")
+     need(len(r['vas02Loadout'])==9 and all(abs(x['width']-x['height'])<=2 and not x['badges'] and x['tip'] for x in r['vas02Loadout']),'Loadout icons not square or retain labels')
+     a.focus();p.keyboard.press('i');p.locator('#native-tooltip[data-pinned="true"]').wait_for(state='visible')
+     p.mouse.move(1,1);need(p.locator('#native-tooltip[data-pinned="true"]').is_visible(),'Pinned tooltip did not persist')
+     snap(p,'vas02-pinned-item');p.keyboard.press('Escape')
+     need(not p.locator('#native-tooltip').is_visible(),'Pinned tooltip not dismissed')
     if tab in ['skills','matrix','formation']:
      key={'skills':'heroSkillPage','matrix':'heroMatrixPage','formation':'heroTroopPage'}[tab]
      n=first_view(p,'[data-page-key="'+key+'"]','[data-live-hero-panel="'+tab+'"]')
@@ -123,6 +127,20 @@ try:
      r['uxArtifactTip']=check_tip(p,p.locator('.v4-artifact-dock article[data-gear-tip]').first,'ux-artifact-tooltip')
      p.mouse.move(1,1)
     snap(p,'view-'+tab);p.wait_for_timeout(250)
+    if tab=='formation':
+     controls=p.locator('.h01-formation-workspace :is([data-action="setSourceTroops"],[data-action="setReplenish"])')
+     rows=[]
+     for i in range(controls.count()):
+      c=controls.nth(i);c.scroll_into_view_if_needed(timeout=10000)
+      rows.append(c.evaluate("el=>{const b=el.getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {inside:b.top>=0&&b.bottom<=innerHeight,hit:!!h&&(h===el||el.contains(h)),disabled:el.disabled}}"))
+     r['vas02Formation']=rows
+     need(rows and all(x['inside'] and (x['hit'] or x['disabled']) for x in rows),'Formation controls unreachable '+str(rows))
+     snap(p,'vas02-formation-last')
+    if tab=='skills':
+     need(p.locator('.p02-skill-preview-drawer').count()==0,'Generic mock skill preview still displayed')
+     help=p.locator('.h01-rules-drawer>summary');help.scroll_into_view_if_needed();help.click()
+     p.locator('.h01-rules-drawer>small').scroll_into_view_if_needed();snap(p,'vas02-skill-rules')
+     help.scroll_into_view_if_needed();help.click()
     if tab=='growth':
      for sub in ['refinement','path','potential','cultivation']:
       click(p,'[data-p02-growth-tab="'+sub+'"]');p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
@@ -139,7 +157,20 @@ try:
        r['r2AffinityColor']=p.locator('.hero-affinity>small').first.evaluate('el=>getComputedStyle(el).color')
        need(r['r2AffinityColor']=='rgb(194, 214, 205)','Unreadable affinity copy: '+r['r2AffinityColor'])
       snap(p,'growth-'+sub);p.wait_for_timeout(200)
+      if sub in ['path','refinement']:
+       controls=p.locator('.native-growth-card button' if sub=='path' else '.r2-refine-grid [data-action="refineHero"]')
+       rows=[]
+       for i in range(controls.count()):
+        c=controls.nth(i);c.scroll_into_view_if_needed(timeout=10000)
+        rows.append(c.evaluate("el=>{const b=el.getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {inside:b.top>=0&&b.bottom<=innerHeight,hit:!!h&&(h===el||el.contains(h)),disabled:el.disabled}}"))
+       r['vas02Scroll'+sub]=rows
+       need(rows and all(x['inside'] and (x['hit'] or x['disabled']) for x in rows),'Growth control unreachable '+sub+' '+str(rows))
+       snap(p,'vas02-growth-'+('path' if sub=='path' else 'refine')+'-last')
    click(p,'[data-live-hero-tab="stats"]')
+   for tag,width,height in [('compact',1024,600),('wide',1600,900)]:
+    p.set_viewport_size({'width':width,'height':height});p.wait_for_timeout(300)
+    snap(p,'vas02-'+tag+'-stats')
+   p.set_viewport_size({'width':1280,'height':720});p.wait_for_timeout(300)
    r['artRoster']=[]
    ids=p.locator('[data-select-hero]').evaluate_all("els=>els.map(e=>e.dataset.selectHero)")
    for idx,hero_id in enumerate(ids[:6]):
@@ -151,7 +182,7 @@ try:
      need(stage.get_attribute('data-h01-art')==element,'Element/portrait mismatch')
      motion=stage.locator('.h01-energy').evaluate('el=>getComputedStyle(el).animationName')
      if hero_id=='hero-05':
-      need(element=='wind' and motion=='h01-wind-flow' and 'Phong' in card.locator('.hero-subtitle').inner_text(),'Source wind identity not localized')
+      need(element=='wind' and motion=='none' and 'Phong' in card.locator('.hero-subtitle').inner_text(),'Source wind identity not localized')
      r['artRoster'].append({'id':hero_id,'element':element,'motion':motion})
      snap(p,'art-roster-'+str(idx+1));p.wait_for_timeout(350)
    if len(ids)>1:snap(p,'roster-selected')
@@ -181,7 +212,7 @@ try:
     wp.wait_for_function("()=>{const im=document.querySelector('.hero01-portrait-art>img');return im?.complete&&im.naturalWidth>0}",timeout=20000)
     r['artWood']=stage.evaluate("""el=>{const im=el.parentElement.querySelector('img');return {element:el.dataset.h01Art,motion:getComputedStyle(el.querySelector('.h01-energy')).animationName,decoded:im.complete&&im.naturalWidth>0,gradients:el.querySelectorAll('linearGradient,radialGradient').length,pointer:getComputedStyle(el).pointerEvents}}""")
     r['artWood'].update({'id':wood['id'],'name':wood['name']})
-    w=r['artWood'];need(w['element']=='wood' and w['motion']=='h01-wood-sway' and w['decoded'] and w['gradients']==4 and w['pointer']=='none','Missing Mộc actual art: '+str(w))
+    w=r['artWood'];need(w['element']=='wood' and w['motion']=='none' and w['decoded'] and w['gradients']==4 and w['pointer']=='none','Missing Mộc actual art: '+str(w))
     wp.wait_for_timeout(500);snap(wp,'art-wood');wp.wait_for_timeout(700)
     # Actual paid learn and upgrade in the same isolated prepared account.
     click(wp,'[data-live-hero-tab="skills"]')
@@ -222,8 +253,8 @@ try:
     click(fp,'[data-action="starUpGear"][data-item="'+forge['itemId']+'"]')
     cue=target.locator('.h01-forge-cue[data-action="starUpGear"]')
     cue.wait_for(state='visible',timeout=15000)
-    r['uxStarResult']=cue.evaluate("""el=>({result:el.dataset.result,from:Number(el.dataset.from),to:Number(el.dataset.to),sparks:el.querySelectorAll('.h01-forge-burst>i').length,pointer:getComputedStyle(el).pointerEvents,motion:getComputedStyle(el.querySelector('.h01-forge-emblem')).animationName})""")
-    v=r['uxStarResult'];need(v['result']=='success' and v['from']==forge['before'] and v['to']==forge['after'] and v['sparks']==8 and v['pointer']=='none' and v['motion']=='h01-forge-emblem','Invalid actual star feedback '+str(v))
+    r['uxStarResult']=cue.evaluate("""el=>({result:el.dataset.result,from:Number(el.dataset.from),to:Number(el.dataset.to),sparks:el.querySelectorAll('.h01-forge-burst>i').length,pointer:getComputedStyle(el).pointerEvents,motion:getComputedStyle(el).animationName})""")
+    v=r['uxStarResult'];need(v['result']=='success' and v['from']==forge['before'] and v['to']==forge['after'] and v['sparks']==0 and v['pointer']=='none' and v['motion']=='h01-forge-confirm-frame','Invalid actual star feedback '+str(v))
     fp.wait_for_timeout(250);snap(fp,'ux-forge-star-burst')
     fp.wait_for_function("x=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===x.heroId)?.gearEnhancements?.[x.itemId]?.stars===x.after",arg=forge,timeout=30000)
     cue.wait_for(state='detached',timeout=10000)
@@ -237,7 +268,7 @@ try:
     if fv:fv.save_as(str(OUT/'hero01-forge-runtime.webm'))
    need(not r['errors'],'Page errors in supplementary fixtures')
    r['visualAudit']=studio.finish()
-   need(r['visualAudit']['status']=='PASS_GEOMETRY_CONTRACTS_ONLY','VAS01 scoped geometry contract: '+str(r['visualAudit']))
+   need(r['visualAudit']['status']=='PASS_GEOMETRY_CONTRACTS_ONLY','VAS02 scoped geometry contract: '+str(r['visualAudit']))
    r['status']='PASS'
   finally:
    ctx.close()

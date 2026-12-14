@@ -1,5 +1,5 @@
 {
-  "version": "VAS01",
+  "version": "VAS02",
   "baseline": {
     "commit": "a1e1f394306848f8327cb9cdde72a877578171f8",
     "ci": 186,
@@ -19,7 +19,8 @@
       "evidence": "hero01-evidence/view-stats.png",
       "observed": "9 compact slots; 3 competing progression badge types + slot label; gem overlay collides with top label. Rank and stars occupy bottom strip.",
       "remedy": "Replace with separate art region, top rank, single lower star rim; no inline gem badges, exact tooltip and accessible name.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "OWNER_REOPENED_PENDING_RUNTIME",
+      "vas02Remedy": "Owner rejected rank +20/+10 on icon; reopen. Square art-only slots, static rank band trim, exact inspect values."
     },
     {
       "id": "VAS-H01-02",
@@ -28,7 +29,8 @@
       "evidence": "hero01-evidence/view-gear.png",
       "observed": "9 loadout cells use dense boxed rank/star/gem badges and repeated golden frames.",
       "remedy": "Single restrained rarity frame, rank on icon, separate star count; gem detail in tooltip.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "CLOSED_CI187_REDESIGNED_PENDING_RUNTIME",
+      "vas02Remedy": "Keep no badge clutter; square loadout icon only; exact item name/progression in tooltip."
     },
     {
       "id": "VAS-H01-03",
@@ -37,7 +39,7 @@
       "evidence": "hero01-evidence/view-gear.png",
       "observed": "2 raw source material IDs 4713 and 95603 in the visible forge quotes; resource amount lacks readable resource identity.",
       "remedy": "Resolve actual material from quote.id/sourceId; show item art/name, owned/needed and resource icon/name; unknown explicitly disclosed.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "CLOSED_CI187_REVALIDATE"
     },
     {
       "id": "VAS-H01-04",
@@ -46,7 +48,7 @@
       "evidence": "hero01-evidence/ux-forge-before.png",
       "observed": "Star count rendered twice in forge facts and star track.",
       "remedy": "Keep actual cap track and exact count once; retain rank and gem count.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "CLOSED_CI187_REVALIDATE"
     },
     {
       "id": "VAS-H01-05",
@@ -55,7 +57,8 @@
       "evidence": "hero01-evidence/view-stats.png",
       "observed": "Hero name twice and power twice in overview; duplicate quality in task header.",
       "remedy": "One name on portrait, combat dossier heading, power in stat panel, quality in subtitle; retain title badge.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "Remove duplicated quality from subtitle; keep quality in level line."
     },
     {
       "id": "VAS-H01-06",
@@ -64,7 +67,7 @@
       "evidence": "hero01-evidence/view-stats.png",
       "observed": "7 stat fields styled as same-weight dashboard cells; 10px label source style; weak primary hierarchy.",
       "remedy": "One power focal point, six flat icon-value rows, labels 12px; keep all seven exact stats and tips.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "CLOSED_CI187_REVALIDATE"
     },
     {
       "id": "VAS-H01-07",
@@ -73,7 +76,7 @@
       "evidence": "hero01-evidence/growth-potential.png",
       "observed": "Two brown panels clash with jade/dark slate; talent header dense small copy.",
       "remedy": "Scoped matching surfaces and 15px title; preserve all quotes and allocation.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "CLOSED_CI187_REVALIDATE"
     },
     {
       "id": "VAS-H01-08",
@@ -82,7 +85,7 @@
       "evidence": "hero01-evidence/view-artifacts.png",
       "observed": "Outer brown panel inconsistent with four jade artifact cards.",
       "remedy": "Align outer surface; preserve four actual item slots.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "CLOSED_CI187_REVALIDATE"
     },
     {
       "id": "VAS-H01-09",
@@ -91,7 +94,8 @@
       "evidence": "hero01-evidence/view-skills.png",
       "observed": "Two thin brown collapsible strips and lower explanation partly below initial viewport.",
       "remedy": "Scoped consistent drawer styling; actual details remain scrollable; evaluate hierarchy in image.",
-      "status": "IMPLEMENTED_PENDING_RUNTIME"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "Compact skills, short labels, rule drawer and real scroll; remove generic mock VFX."
     },
     {
       "id": "VAS-H01-10",
@@ -100,7 +104,8 @@
       "evidence": "hero01-evidence/growth-path.png",
       "observed": "Last two of four completed growth action rows below initial fold; all state labels now correct.",
       "remedy": "Review compact layout and real scroll; completed disabled actions need not all be first viewport. Do not hide actionable controls.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "Four compact progression cards, scroll each action and capture last."
     },
     {
       "id": "VAS-H01-11",
@@ -109,7 +114,8 @@
       "evidence": "hero01-evidence/growth-refinement.png",
       "observed": "Lower refinement tiers below first viewport; only first three previously validated.",
       "remedy": "Verify real lower-tier scroll/quotes in subsequent targeted review; no unsupported tier change.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "Trim copy, scroll all five tiers; preserve quotes."
     },
     {
       "id": "VAS-H01-12",
@@ -118,7 +124,8 @@
       "evidence": "hero01-evidence/recruitment.png",
       "observed": "Visible 6 candidates, repeated generic career portraits; source asset provenance remains.",
       "remedy": "Retain source truth and locked art; seek explicit approval for replacement. No asset changes.",
-      "status": "OWNER_DECISION"
+      "status": "OWNER_DECISION",
+      "vas02Remedy": "Short provenance labels only; no replacement of locked assets."
     },
     {
       "id": "VAS-H01-13",
@@ -127,7 +134,8 @@
       "evidence": "hero01-evidence/view-formation.png",
       "observed": "Capacity ratio uses actual 500/300000 but small bar; secondary controls below fold.",
       "remedy": "Evaluate command workspace and available scroll; do not distort ratio or alter troops.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "Honest ratio, larger bar, compact troop rows and scroll to all controls."
     },
     {
       "id": "VAS-H01-14",
@@ -136,7 +144,8 @@
       "evidence": "hero01-evidence/view-specialty.png",
       "observed": "Five identical medals; correct ranks and 12.5% value; aesthetic distinction limited.",
       "remedy": "Review rank motif contrast with actual screenshots; no mechanics change.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "Five distinct rank motifs with exact values preserved."
     },
     {
       "id": "VAS-H01-15",
@@ -145,7 +154,8 @@
       "evidence": "hero01-evidence/ux-overview-item-tip.png",
       "observed": "Tooltip repeats rank/stars/gems in structured header and prose; long source info has no pinned inspect path in HERO01.",
       "remedy": "Retain correct tooltip until shared portal redesign is explicitly scoped; check real copy stats, keyboard and hover.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "One rank, one star count, no repeated prose; pinned hero tooltip via context menu/I, Escape closes."
     },
     {
       "id": "VAS-H01-16",
@@ -154,7 +164,8 @@
       "evidence": "hero01-evidence/ux-forge-star-burst.png",
       "observed": "Actual 4→5 cue visible but small star localized to 76px icon, banner and toast repeat.",
       "remedy": "Keep verified receipt and animation; separate art review for impact/legibility rather than increasing size blindly.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "One precise toast and static/brief frame cue only; no particle burst."
     },
     {
       "id": "VAS-H01-17",
@@ -163,7 +174,8 @@
       "evidence": "hero01-evidence/view-titles.png",
       "observed": "Six titles use short '+1' etc without explanatory unit in main view; unknown bonus context must not be invented.",
       "remedy": "Review source rule and exact tooltip before changing labels.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "Label actual stat kind from HERO_TITLES; progress and duration."
     },
     {
       "id": "VAS-H01-18",
@@ -172,15 +184,51 @@
       "evidence": "hero01-evidence/growth-cultivation.png",
       "observed": "At level cap duration buttons disabled; actual EX P quote 0 and rate still visible, state could be clearer.",
       "remedy": "Review true cap and eligibility reason, no engine change.",
-      "status": "OPEN_REVIEW"
+      "status": "IMPLEMENTED_PENDING_RUNTIME",
+      "vas02Remedy": "At cap show level-max state, not zero XP/rate; preserve eligibility."
     }
   ],
-  "manualAcceptance": "PENDING: no automatic approval; compare exact runtime images after CI. Owner required.",
+  "manualAcceptance": "PENDING VAS02: verify exact CI artifacts and all modified components; no automatic artistic closure. Owner approval required. Prior 7 technical closures retained as historical; owner reopens icon design.",
   "coverageGaps": [
-    "True failed enhancement receipt video not present",
-    "Long names across all 482 catalog entries not exhaustively observed",
-    "Lower growth/refine and formation scroll states not all captured",
-    "No compact/large viewport independent review yet",
-    "No claim to detect all aesthetic defects or WCAG conformance"
-  ]
+    "True failed enhancement receipt video not present; no synthetic success/failure.",
+    "Long names across all 482 catalog entries not exhaustively observed.",
+    "New scroll and viewport captures implemented, pending real run.",
+    "Locked shared portraits remain owner decision.",
+    "No claim to detect all aesthetic defects or WCAG conformance."
+  ],
+  "previousAcceptance": {
+    "commit": "1c19d4884b8b994adf4e9767d7848e0ad0238c26",
+    "ci": 187,
+    "artifactId": 16713711488,
+    "sha256": "27b5f5a8c62e8d2f926a2850b63965a776f1cce3b21e2db156cc54d7b6184b0c",
+    "images": 56,
+    "scans": 40,
+    "technical": "PASS",
+    "human": {
+      "closed": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "partial": [
+        5,
+        9
+      ],
+      "open": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
+    }
+  }
 }
