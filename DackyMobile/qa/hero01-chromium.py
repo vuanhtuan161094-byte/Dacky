@@ -101,6 +101,27 @@ try:
      click(p,'.h01-ux-help-trigger')
      need(p.locator('.h01-ux-dialog[open] .h01-ux-help-row').count()>=3,'Gear help missing')
      snap(p,'hux03-help-gear');p.keyboard.press('Escape')
+     other=p.locator('.p02-gear-cell[data-gear-tip]').nth(1)
+     other.hover()
+     target_id=other.get_attribute('data-item-id')
+     jump=p.locator('.h01-ga-forge-jump')
+     jump.scroll_into_view_if_needed();jump.click()
+     need(p.locator('.native-forge-item').get_attribute('data-item-id')==target_id,'Forge selection points at wrong item')
+     snap(p,'ga04-direct-forge')
+    if tab in ['skills','matrix','titles']:
+     gallery=p.locator('[data-h01-gallery="'+tab+'"]')
+     choices=gallery.locator('[data-h01-gallery-choice]')
+     need(choices.count()>=3,'Visual selector missing '+tab)
+     seen=[]
+     for i in range(choices.count()):
+      c=choices.nth(i);c.scroll_into_view_if_needed();c.click(timeout=10000)
+      detail=gallery.locator('[data-h01-gallery-visible="true"]')
+      need(detail.count()==1 and detail.is_visible() and detail.locator('button[data-action]').count()>0,'Selection lost actual action '+tab)
+      seen.append(gallery.get_attribute('data-selected'))
+     need(len(set(seen))==choices.count(),'Repeated gallery selection '+tab)
+     choices.first.scroll_into_view_if_needed();choices.first.click()
+     r.setdefault('ga04Gallery',{})[tab]=seen
+     snap(p,'ga04-gallery-'+tab)
     if tab in ['skills','matrix','formation']:
      key={'skills':'heroSkillPage','matrix':'heroMatrixPage','formation':'heroTroopPage'}[tab]
      n=first_view(p,'[data-page-key="'+key+'"]','[data-live-hero-panel="'+tab+'"]')
@@ -145,6 +166,17 @@ try:
       c=controls.nth(i);c.scroll_into_view_if_needed(timeout=10000)
       rows.append(c.evaluate("el=>{const b=el.getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {inside:b.top>=0&&b.bottom<=innerHeight,hit:!!h&&(h===el||el.contains(h)),disabled:el.disabled}}"))
      r['vas02Formation']=rows
+     first=p.locator('.h01-ga-troop-controls').first
+     inp=first.locator('[data-source-troop]')
+     before=inp.input_value()
+     maxbtn=first.locator('.h01-ga-count-button').last
+     if maxbtn.is_enabled():
+      maxbtn.scroll_into_view_if_needed();maxbtn.click()
+      need(inp.input_value()==inp.get_attribute('max'),'Max draft count mismatch')
+      snap(p,'ga04-formation-draft')
+      first.locator('.h01-ga-count-button').first.click()
+      need(inp.input_value()=='0','Return-all draft mismatch')
+      inp.fill(before)
      need(rows and all(x['inside'] and (x['hit'] or x['disabled']) for x in rows),'Formation controls unreachable '+str(rows))
      snap(p,'vas02-formation-last')
     if tab=='skills':
@@ -161,7 +193,7 @@ try:
        need(len(r['ux04CompletedGrowth'])==4 and all(x['state']=='complete' and x['complete'] and x['disabled'] and not x['wrongLabel'] for x in r['ux04CompletedGrowth']),'Completed max growth shown as locked: '+str(r['ux04CompletedGrowth']))
       if sub=='refinement':
        n=first_view(p,'.r2-refine-grid [data-action="refineHero"]','[data-p02-growth-panel="refinement"]');r['r2Refinement']=n
-       need(n['total']>=3 and all(x['inside'] for x in n['rows'][:3]),'First three refinement controls must be visible without scrolling: '+str(n))
+       need(n['total']==5 and p.locator('.h01-ga-refine-chance').count()==5,'Missing five real alchemy actions and probabilities: '+str(n))
       if sub=='cultivation':
        n=first_view(p,'.r2-session-grid [data-action="startCultivation"]','[data-p02-growth-panel="cultivation"]');r['r2Sessions']=n
        need(n['total']==3 and n['visible']==3,'All three durations must be visible without scrolling: '+str(n))

@@ -1,3 +1,4 @@
+import {syncHeroGameArt} from './hero-game-art.js';
 // HERO UX R3: player-facing disclosure; existing game actions and exact data unchanged.
 const ns='http://www.w3.org/2000/svg';
 const shapes={
@@ -33,10 +34,10 @@ export function heroUxIcon(key){const s=document.createElementNS(ns,'svg');s.set
 const viewIcons={stats:'pulse',gear:'sword',artifacts:'gem',specialty:'medal',skills:'fire',matrix:'matrix',formation:'army',titles:'medal',growth:'level',cultivation:'clock',refinement:'potion',path:'path',potential:'star'};
 const help={
  stats:[['pulse','Chỉ số','Các giá trị hiện tại của thần tiên; rê chuột để xem ý nghĩa.'],['sword','Trang bị','Rê chuột để xem món đồ. Bấm vào ô để đổi hoặc so sánh. Nút kính lúp mở hồ sơ đầy đủ.'],['star','Viền & sao','Màu viền ngoài: phẩm chất. Viền trong: nhóm cường hóa. Cấp và số sao chính xác trong chi tiết.']],
- gear:[['eye','Xem đồ','Rê/chọn bằng bàn phím để đổi bảng xem nhanh; kính lúp mở đầy đủ chỉ số và ngọc.'],['compare','So sánh','Bấm ô vật phẩm để mở túi đồ tương thích và so sánh.'],['potion','Rèn','Chi phí, số đang có và xác suất hiển thị trước khi bấm. Thất bại cường hóa giữ cấp. Thay ngọc hợp lệ trả ngọc cũ.']],
+ gear:[['eye','Xem đồ','Rê hoặc dùng bàn phím để đổi món đang xem; bấm Rèn để chuyển đúng món đó. Nút mở rộng xem đầy đủ chỉ số và ngọc.'],['compare','So sánh','Bấm ô vật phẩm để mở túi đồ tương thích và so sánh.'],['potion','Rèn','Chi phí, số đang có và xác suất hiển thị trước khi bấm. Thất bại cường hóa giữ cấp. Thay ngọc hợp lệ trả ngọc cũ.']],
  artifacts:[['gem','Pháp bảo','Bốn vị trí. Rê chuột hoặc mở kính lúp để xem công dụng, tiến hóa và các chỉ số.'],['path','Tiến hóa','Mở nhánh của món đang dùng để xem lượt thi triển và điều kiện còn thiếu.']],
  growth:[['clock','Tiên cảnh','Miễn phí, tối đa 18 giờ/ngày UTC; tích lũy khi offline. Không cộng điểm Chiến Kỹ.'],['potion','Luyện Tiên','Chọn bầu và đan bổ trợ. Xác suất và căn cốt theo báo giá; thất bại mất nguyên liệu, giữ căn cốt.'],['path','Tiến hóa','Phi thăng, Phong thần, Chuyển sinh, Thần thông là các mốc riêng. Chọn nút để xem điều kiện.'],['star','Tiềm năng','Phân bổ điểm đang có; thiên phú dùng mảnh.']],
- skills:[['fire','Chiến Kỹ','Xem hiệu lực hiện tại và sau lần nâng tiếp theo. Tất cả kỹ năng đã học có hiệu lực.'],['scroll','Chi tiết','Điều kiện kích hoạt, giới hạn và cách nhận điểm nằm trong Quy tắc Chiến Kỹ.']],
+ skills:[['fire','Chiến Kỹ','Chọn bí kíp để xem hiệu lực hiện tại và sau lần nâng tiếp theo. Tất cả kỹ năng đã học có hiệu lực; hình minh họa là điều kiện hoặc hiệu lực, không phải mô phỏng trận đánh.'],['scroll','Chi tiết','Điều kiện kích hoạt, giới hạn và cách nhận điểm nằm trong Quy tắc Chiến Kỹ.']],
  specialty:[['army','Binh chủng','Thưởng chỉ áp dụng họ binh chủng chuyên tinh đang hiển thị.'],['medal','Bậc','Các mốc XP và phần trăm thưởng lấy từ cấp hiện tại; mốc sáng là bậc đã đạt.']],
  matrix:[['matrix','Ma Trận','Chỉ số các ma trận đã mở cộng dồn. Chọn một vòng sáng để hiển thị.'],['lock','Chưa mở','Xem món đồ và điều kiện kích hoạt khi rê chuột.']],
  formation:[['army','Thống suất','Số đã dùng / sức chứa quân. Thanh tỷ lệ không phóng đại số quân.'],['bag','Dự bị','Phối số quân từ thành đang đóng; nhập 0 để trả quân. Bấm Lưu để xác nhận.'],['check','Ưu tiên','Danh sách chọn nhanh không tự tạo đạo quân.']],
@@ -85,9 +86,9 @@ function initGear(root,view){
  const strip=view==='gear'?el('div','h01-ux-inspector-strip'):null;
  if(strip){
   const button=iconButton('expand','Chi tiết trang bị',()=>openItem(selected,button));button.classList.add('h01-ux-open-inspector');
-  const preview=el('div','h01-ux-inspector-preview');strip.append(preview,button);
+  const preview=el('div','h01-ux-inspector-preview');const forge=el('button','h01-ga-forge-jump','Rèn');forge.type='button';forge.prepend(heroUxIcon('level'));forge.title='Rèn món đang xem';forge.setAttribute('aria-label',forge.title);strip.append(preview,forge,button);
   root.querySelector('.p02-gear-summary')?.append(strip);
-  const paint=()=>{const x=itemModel(selected),name=el('b','h01-ux-selected-name',x.name),values=el('div','h01-ux-preview-values');if(x.equipped){values.append(infoLine('level','Cường hóa','+'+x.rank),infoLine('star','Sao',x.stars),infoLine('gem','Ngọc',x.gems));}preview.replaceChildren(name,values);strip.dataset.selectedItem=selected.dataset.itemId||'';strip.dataset.selectedRank=String(x.rank);strip.dataset.selectedStars=String(x.stars);strip.dataset.selectedGems=String(x.gems)};
+  const paint=()=>{const x=itemModel(selected),name=el('b','h01-ux-selected-name',x.name),values=el('div','h01-ux-preview-values');if(x.equipped){values.append(infoLine('level','Cường hóa','+'+x.rank),infoLine('star','Sao',x.stars),infoLine('gem','Ngọc',x.gems));}preview.replaceChildren(name,values);strip.dataset.selectedItem=selected.dataset.itemId||'';strip.dataset.selectedRank=String(x.rank);strip.dataset.selectedStars=String(x.stars);strip.dataset.selectedGems=String(x.gems);forge.dataset.h01ForgeJump=selected.dataset.h01ForgeIndex||'';forge.dataset.h01ForgeHero=selected.dataset.hero||'';forge.disabled=!x.equipped||selected.dataset.h01ForgeIndex==null||Number(selected.dataset.h01ForgeIndex)<0;forge.title=forge.disabled?'Chưa có trang bị':'Rèn '+x.name;forge.setAttribute('aria-label',forge.title);};
   const choose=e=>{const next=e.target.closest?.('.p02-gear-grid>.p02-gear-cell');if(!next||!targets.includes(next)||next===selected)return;selected=next;targets.forEach(t=>t.dataset.h01InspectCurrent=String(t===selected));paint()};
   root.addEventListener('pointerover',choose);root.addEventListener('focusin',choose);selected.dataset.h01InspectCurrent='true';paint();
  }else{
@@ -106,4 +107,5 @@ export function syncHeroExperience(scene){
  root.querySelectorAll('.h01-state-chip').forEach(c=>{const glyph=c.querySelector(':scope > span');if(glyph){const key=['ready','complete'].includes(c.dataset.state)?'check':c.dataset.state==='locked'?'lock':c.dataset.state==='unknown'?'alert':c.dataset.state==='empty'?'bag':c.dataset.state==='active'?'star':'gem';glyph.replaceChildren(heroUxIcon(key))}});
  root.querySelectorAll('.native-growth-card').forEach(c=>{const key={jade:'level',gold:'star',violet:'path',blue:'fire'}[c.dataset.stage]||'path';const icon=el('span','h01-ux-stage-emblem');icon.append(heroUxIcon(key));c.prepend(icon)});
  initGear(root,view);
+ syncHeroGameArt(root,heroUxIcon);
 }

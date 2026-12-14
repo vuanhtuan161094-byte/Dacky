@@ -498,6 +498,11 @@ document.body.addEventListener('click', async event => {
   const bagTabChoice=event.target.closest('[data-bag-tab]');if(bagTabChoice){uiState.bagDetailOpen=false;uiState.bagTab=bagTabChoice.dataset.bagTab;renderCurrent();return;}
   const troopFocus=event.target.closest('[data-p02-troop-focus]');
   if(troopFocus){const input=document.querySelector('[data-source-troop="'+CSS.escape(troopFocus.dataset.p02TroopFocus)+'"]');input?.focus({preventScroll:true});input?.select();return;}
+  const forgeJump=event.target.closest('.hero01-studio [data-h01-forge-jump]');
+  if(forgeJump&&!forgeJump.disabled&&activeView==='heroes'){
+    const hero=game?.heroes?.find(h=>h.id===forgeJump.dataset.h01ForgeHero),page=Number(forgeJump.dataset.h01ForgeJump);
+    if(hero&&Number.isInteger(page)&&page>=0&&page<Object.values(hero.equipment||{}).filter(Boolean).length){uiState.selectedHeroId=hero.id;uiState.heroTab='gear';uiState.heroGearPage=page;renderCurrent();document.querySelector('.hero01-studio .native-forge-item')?.focus({preventScroll:true})}return;
+  }
   const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
   if(heroGearSlotChoice){
     const slot=heroGearSlotChoice.dataset.heroGearSlot;
@@ -1085,3 +1090,20 @@ document.addEventListener('input',e=>{if(e.target.id==='g03-count')uiState.g03Co
 
 // Refresh actual booking quote when the optional session medicine is toggled, not the full screen.
 document.addEventListener('change',e=>{if(!game||!e.target.matches?.('[data-r2-boost]'))return;const p=e.target.closest('[data-r2-room]'),id=p?.dataset.r2Room;if(!id)return;for(const b of p.querySelectorAll('[data-action="startCultivation"]')){const q=quoteHeroCultivation(game,id,Number(b.dataset.hours),Date.now(),{floor:Number(b.dataset.floor)||0,boost:e.target.checked});b.disabled=!q.available;b.title=q.reason;const l=b.closest('.target-card')?.querySelector('[data-r2-room-quote]');if(l)l.textContent=q.available?q.xp.toLocaleString('vi-VN')+' EXP · '+q.rate.toLocaleString('vi-VN')+'/giờ':(q.reason||'Chưa đủ điều kiện');}});
+
+
+// Live alchemy quote: supplements update exact chance and gain before confirmation.
+document.addEventListener('change',event=>{
+ if(!game||activeView!=='heroes'||!event.target.matches?.('[data-r2-increment],[data-r2-success]'))return;
+ const panel=event.target.closest('[data-r2-refine]');if(!panel)return;
+ const incrementId=panel.querySelector('[data-r2-increment]')?.value||'',successId=panel.querySelector('[data-r2-success]')?.value||'';
+ const fmt=n=>Number(n).toLocaleString('vi-VN');
+ for(const button of panel.querySelectorAll('[data-action="refineHero"]')){
+  const q=quoteHeroRefinement(game,button.dataset.hero,button.dataset.sourceId,incrementId,successId),card=button.closest('.target-card');
+  if(!card)continue;button.disabled=!q.available;button.title=q.reason||'Luyện Tiên';
+  for(const [key,label,value] of [['root','Căn cốt',fmt(q.root)+'/'+fmt(q.cap)],['chance','Thành công',q.p+'%']]){const e=card.querySelector('[data-h01-metric="'+key+'"]');if(e){e.dataset.nativeTip=label+': '+value;e.querySelector('b').textContent=value}}
+  const progress=card.querySelector('.h01-ga-refine-chance');if(progress)progress.value=q.p;
+  const result=card.querySelector('[data-h01-refine-result]');if(result)result.textContent=q.reason||'Nếu thành công: +'+q.delta+' căn cốt';
+  card.dataset.nativeTip=q.reason||q.p+'% thành công · +'+q.delta+' căn cốt';
+ }
+});

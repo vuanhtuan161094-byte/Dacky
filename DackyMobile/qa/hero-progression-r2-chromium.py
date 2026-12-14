@@ -50,6 +50,19 @@ try:
   refine=page.locator('[data-r2-refine="'+hero+'"]')
   refine.wait_for(state='visible')
   btn=refine.locator('[data-action="refineHero"]:enabled').first
+  card=btn.locator('..')
+  probability=card.locator('.h01-ga-refine-chance')
+  before=float(probability.get_attribute('value') or probability.evaluate('el=>el.value'))
+  boost=refine.locator('[data-r2-success]')
+  boost.select_option('4719')
+  actual=float(probability.evaluate('el=>el.value'))
+  need(actual==min(95,before+5),'Alchemy supplement quote did not update exact probability')
+  need(card.locator('[data-h01-metric="chance"] b').inner_text()==str(int(actual))+'%','Probability label disagrees with bar')
+  page.screenshot(path=str(OUT/'ga04-alchemy-quote.png'))
+  boost.select_option('')
+  need(float(probability.evaluate('el=>el.value'))==before,'Removing supplement left stale quote')
+  res['ga04Alchemy']={'before':before,'boosted':actual,'restored':True}
+  btn=refine.locator('[data-action="refineHero"]:enabled').first
   btn.scroll_into_view_if_needed()
   page.screenshot(path=str(OUT/'03-luyen-tien.png'))
   page.once('dialog',lambda dialog:dialog.accept())
