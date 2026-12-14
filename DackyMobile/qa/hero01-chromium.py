@@ -3,6 +3,7 @@ All clicks go through the current HTML, no synthetic states or changed gameplay.
 import json, os, traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from visual_audit_studio import VisualAuditStudio
 OUT=Path('qa/hero01-evidence');OUT.mkdir(parents=True,exist_ok=True)
 RAW=Path('qa/perf-evidence/full-options.json')
 URL=Path('dist/offline.html').resolve().as_uri()
@@ -13,7 +14,10 @@ def click(p,selector):
  b=p.locator(selector).first;b.wait_for(state='visible',timeout=15000);b.scroll_into_view_if_needed(timeout=10000)
  hit=b.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!!h&&(h===el||el.contains(h))&&!el.disabled,w:r.width,h:r.height};}""")
  need(hit['ok'],'Blocked real click '+selector+': '+str(hit));b.click(timeout=10000)
-def snap(p,name):p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
+studio=VisualAuditStudio(OUT,os.environ.get('GITHUB_SHA'))
+def snap(p,name):
+ p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
+ studio.capture(p,name)
 def prepared_page(browser,fixture,tag):
  # Separate storage partition: no stale IndexedDB checkpoint or unload overwrite.
  ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',record_video_dir=str(OUT/'raw'),record_video_size={'width':1280,'height':720})
@@ -232,6 +236,8 @@ try:
     fc.close()
     if fv:fv.save_as(str(OUT/'hero01-forge-runtime.webm'))
    need(not r['errors'],'Page errors in supplementary fixtures')
+   r['visualAudit']=studio.finish()
+   need(r['visualAudit']['status']=='PASS_GEOMETRY_CONTRACTS_ONLY','VAS01 scoped geometry contract: '+str(r['visualAudit']))
    r['status']='PASS'
   finally:
    ctx.close()
@@ -240,5 +246,6 @@ try:
 except Exception as e:
  r['failure']=str(e);traceback.print_exc()
 finally:
+ if 'visualAudit' not in r:r['visualAudit']=studio.finish()
  (OUT/'receipt.json').write_text(json.dumps(r,ensure_ascii=False,indent=2));print(json.dumps(r,ensure_ascii=False))
 if r['status']!='PASS':raise SystemExit(1)

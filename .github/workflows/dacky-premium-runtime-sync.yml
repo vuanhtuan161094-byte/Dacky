@@ -126,7 +126,7 @@ jobs:
           node --check src/native-runtime.js
           node --check src/visual-studio.js
           node --check src/hero-components.js
-          python -m py_compile qa/hero01-chromium.py
+          python -m py_compile qa/hero01-chromium.py qa/visual_audit_studio.py
           node --check src/vendor/anime-v3.2.2.js
           node --check src/vendor/gvs-sources.js
           python -m py_compile qa/city-gvs-chromium.py
@@ -204,6 +204,7 @@ jobs:
             DackyMobile/qa/gvs-evidence/*.webm
             DackyMobile/qa/hero01-evidence/*.png
             DackyMobile/qa/hero01-evidence/*.json
+            DackyMobile/qa/hero01-evidence/visual-audit.html
             DackyMobile/qa/hero01-evidence/*.webm
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
@@ -250,6 +251,7 @@ jobs:
           path: |
             DackyMobile/qa/hero01-evidence/*.png
             DackyMobile/qa/hero01-evidence/*.json
+            DackyMobile/qa/hero01-evidence/visual-audit.html
             DackyMobile/qa/hero01-evidence/*.webm
             DackyMobile/qa/perf-evidence/full-options-heroes*.png
             DackyMobile/qa/perf-evidence/audit.json
