@@ -191,10 +191,13 @@ jobs:
           (python -m playwright install ffmpeg && python qa/city-gvs-chromium.py) || gvs_status=$?
           hero01_status=0
           python qa/hero01-chromium.py || hero01_status=$?
+          trm05_status=0
+          python qa/trm05-inventory-chromium.py || trm05_status=$?
+          printf 'TRM05 inventory visual gate: %s\n' "$trm05_status"
           printf 'HERO01 actual hero video gate: %s\n' "$hero01_status"
           printf 'GVS01 actual city video gate: %s\n' "$gvs_status"
           printf 'Browser gates: artifact=%s g00=%s g03=%s r2=%s ops=%s f01=%s quest=%s vfx=%s perf=%s\n' "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"
-          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status" "$hero01_status"; do
+          for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status" "$hero01_status" "$trm05_status"; do
             if [ "$status" -ne 0 ]; then exit 1; fi
           done
       - name: Preserve evidence (no release or deployment)
@@ -220,6 +223,7 @@ jobs:
             DackyMobile/qa/hero01-evidence/*.json
             DackyMobile/qa/hero01-evidence/visual-audit.html
             DackyMobile/qa/hero01-evidence/*.webm
+            DackyMobile/qa/trm05-evidence
             DackyMobile/dist/offline.html
             /tmp/dacky-p3-http.log
           if-no-files-found: warn
@@ -275,4 +279,12 @@ jobs:
             DackyMobile/qa/hero-progression-r2-evidence/ga04-alchemy-quote.png
             DackyMobile/qa/hero-progression-r2-evidence/pf05-*.png
             DackyMobile/qa/hero-progression-r2-evidence/chromium.json
+          if-no-files-found: warn
+
+      - name: Preserve compact TRM05 inventory review (real runtime only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-trm05-inventory-review-${{ github.sha }}
+          path: DackyMobile/qa/trm05-evidence/
           if-no-files-found: warn
