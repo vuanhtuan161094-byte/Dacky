@@ -1,0 +1,41 @@
+name: TRM04 exact CI198 runtime evidence
+on:
+  push:
+    branches: [qa/trm04-ci198-evidence]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify QA-only diff
+        run: |
+          git diff --exit-code f0ca8bb37846384470cce1845c5ffafcf7e8b642 HEAD -- . ':(exclude)qa/trm04-ci198-chromium.py'
+          git diff --exit-code f0ca8bb37846384470cce1845c5ffafcf7e8b642 HEAD -- ../.github ':(exclude)../.github/workflows/dacky-trm04-ci198-evidence.yml'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install ffmpeg
+      - name: Fetch immutable CI198 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/vuanhtuan161094-byte/Dacky/actions/artifacts/16732282632/zip > "$RUNNER_TEMP/ci198.zip"
+          echo "ffa5a2e7261e2334a3412f3a31bdbd499f1f03816aa1021b9e0b1a1807daa5e5  $RUNNER_TEMP/ci198.zip" | sha256sum -c -
+      - name: Verify 69 actual inventory tooltips and raster bytes
+        run: python qa/trm04-ci198-chromium.py "$RUNNER_TEMP/ci198.zip"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trm04-ci198-exact-runtime-evidence
+          path: DackyMobile/qa/trm04-evidence/
+          if-no-files-found: warn
