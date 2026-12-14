@@ -48,6 +48,26 @@ try:
                 p.locator('#scene[data-native-view="'+view+'"]').wait_for(timeout=15000)
                 data=measure(p,view);r['views'][view]=data;snap(p,'view-'+view)
                 need(data['scope']==(view in SCOPED),'Incorrect LOCK scope '+view)
+                if view in ['quests','pve','settings']:
+                    icons=p.locator('.native-deck-tabs .commercial08-tab-icon')
+                    decoded=icons.evaluate_all("""async els=>Promise.all(els.map(async e=>{try{await e.decode()}catch{}const b=e.getBoundingClientRect();return {key:e.dataset.commercial08Icon,decoded:e.naturalWidth>0,raster:e.src.startsWith('data:image/webp')||e.src.endsWith('.webp'),w:b.width,h:b.height}}))""")
+                    data['commercial08Tabs']=decoded
+                    need(len(decoded)>=3 and all(x['decoded'] and x['raster'] for x in decoded),'COMMERCIAL08: sidebar art failed '+view)
+                if view=='army':
+                    troop_cards=p.locator('.b15-family-list .b9-troop')
+                    if troop_cards.count():
+                        rows=troop_cards.evaluate_all("""async els=>Promise.all(els.map(async e=>{const i=e.querySelector('.commercial08-troop-art img');if(i)try{await i.decode()}catch{}const rect=x=>{const b=x.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}},b=rect(e),g=rect(e.closest('.b9-grid')),a=rect(e.querySelector('.b9-art')),t=rect(e.querySelector('.b9-troop-text')),hit=document.elementFromPoint(b.x+b.w/2,b.y+b.h/2);return {id:e.dataset.armyUnit,art:!!i&&i.naturalWidth>0,visible:b.x>=g.x-1&&b.y>=g.y-1&&b.right<=g.right+1&&b.bottom<=g.bottom+1,separate:a.right<=t.x+1,hit:hit===e||e.contains(hit)}}))""")
+                        data['commercial08Army']=rows
+                        need(len(rows)==8 and len({x['id'] for x in rows})==8 and all(x['art'] and x['visible'] and x['separate'] and x['hit'] for x in rows),'COMMERCIAL08: eight distinct, visible and operable troop cards required')
+                if view=='reports':
+                    totals=p.locator('.commercial08-report-toolbar>.p10-report-totals .native-fact')
+                    need(totals.count()==4,'COMMERCIAL08: report counters missing')
+                    data['commercial08Totals']=totals.all_inner_texts()
+                if view=='tech':
+                    data['commercial08MaxCards']=p.locator('.p08-study-card[data-study-status="max"] .commercial08-complete').count()
+                if view=='quests':
+                    data['commercial08QuestList']=p.locator('.p09-guide>.panel-body>.commercial08-quest-list').count()
+
                 if view=='events':
                     boxes=p.locator('.p2-event-tabs .compact06-disclosure>summary').evaluate_all("els=>els.map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom}})")
                     data['infoControlRects']=boxes

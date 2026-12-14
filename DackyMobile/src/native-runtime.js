@@ -1,5 +1,5 @@
 import {syncHeroExperience} from './hero-ux.js';
-import {syncSharedSceneRaster} from './ui-raster.js';
+import {syncSharedSceneRaster,sharedRasterPath} from './ui-raster.js';
 /** Desktop presentation profile. Product skin shares the canonical Save; QA stays isolated. */
 export function resolveUiProfile(mode, desktop) {
   return {native: Boolean(desktop),
@@ -731,6 +731,66 @@ function compact07Unlocked(scene,view){
   }
 }
 
+// COMMERCIAL08: screen-local visual hierarchy; all source data/actions remain in their original DOM.
+const commercial08TabArt=Object.freeze({
+ 'quests':{'Việc cần làm':'quests','Mục tiêu dài hạn':'path','Hằng ngày':'clock','Hằng tuần':'clock','Thành tựu':'medal','Săn thần tiên':'heroes','Săn đồ':'armor','Chính tuyến':'scroll','Đổi thưởng':'chest','Tra cứu cũ':'library','Sự kiện Đắc Kỷ':'events','Thưởng chờ kho':'bag'},
+ 'pve':{'Chọn thử thách':'pve','Thử thách':'pve','Đổi thưởng':'chest','Hằng ngày':'clock','Boss & Bất Chu':'siege','Chinh phạt':'world','Đội hình':'army','Thành tích':'medal','Bất Chu · chuẩn bị hành quân':'formation'},
+ 'settings':{'Trải nghiệm':'settings','Lưu & khôi phục':'shield','Kết nối':'world','Phiên bản':'info','Mỹ phẩm':'heroes','Dữ liệu nguồn':'library'}
+});
+const commercial08Own=new Set(['path','clock','medal','scroll','bag','formation','shield','info']);
+function commercial08Icon(key){
+ const path=commercial08Own.has(key)?'./assets/hero-raster-r1/icons/'+key+'.webp':sharedRasterPath(key);
+ if(!path)return null;
+ const img=node('img','commercial08-tab-icon');img.src=globalThis.__DACKY_EMBEDDED_ASSETS__?.[path]||path;
+ img.alt='';img.decoding='async';img.setAttribute('aria-hidden','true');img.dataset.commercial08Icon=key;
+ return img;
+}
+function commercial08Workspace(scene,view){
+ const mapping=commercial08TabArt[view];
+ if(mapping){
+  for(const tab of scene.querySelectorAll('.native-deck-tabs>.native-deck-tab')){
+   if(tab.querySelector('.commercial08-tab-icon'))continue;
+   const label=[...tab.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+   const artKey=mapping[label];if(!artKey)continue;
+   const icon=commercial08Icon(artKey);if(!icon)continue;
+   const title=node('span','commercial08-tab-label',label);
+   for(const child of [...tab.childNodes])if(child.nodeType===3)child.remove();
+   tab.prepend(icon,title);
+  }
+ }
+ if(view==='quests'){
+  const guide=scene.querySelector('.p09-guide'),body=guide?.querySelector(':scope > .panel-body'),main=body?.querySelector(':scope > .p09-guide-main');
+  if(main){
+   const eyebrow=main.querySelector(':scope > small');
+   if(eyebrow?.textContent.trim()==='HÀNH TRÌNH CHÍNH TUYẾN')eyebrow.classList.add('compact06-sr-only');
+   for(const list of main.querySelectorAll(':scope > .quest-list')){list.classList.add('commercial08-quest-list');body.append(list);}
+  }
+ }
+ if(view==='tech'){
+  for(const card of scene.querySelectorAll('.p08-study-card[data-study-status="max"]')){
+   const next=card.querySelector('.p08-study-upgrade>div:last-child');
+   if(next&&next.querySelector('strong')?.textContent.trim()==='MAX'){
+    next.classList.add('commercial08-complete');const label=next.querySelector('small');
+    if(label)label.classList.add('compact06-sr-only');
+    next.querySelector('b')?.classList.add('compact06-sr-only');
+   }
+  }
+ }
+ if(view==='reports'){
+  const header=scene.querySelector('.p10-report-panel>.ux171-report-header'),totals=scene.querySelector('.p10-report-panel>.panel-body>.p10-report-totals');
+  if(header&&totals){
+   const title=header.querySelector(':scope > span'),button=header.querySelector(':scope > button');
+   if(title&&button){title.classList.add('compact06-sr-only');header.insertBefore(totals,button);header.classList.add('commercial08-report-toolbar');}
+  }
+ }
+ if(view==='market'){
+  const h=scene.querySelector('.p08-exchange-header>div>h3'),hint=h?.nextElementSibling;
+  if(h?.textContent.trim()==='Đổi tài nguyên'&&hint?.textContent.trim()==='Đưa tài nguyên bạn có, lấy tài nguyên bạn cần.'){
+   h.title=hint.textContent;hint.classList.add('compact06-sr-only');h.classList.add('commercial08-exchange-title');
+  }
+ }
+}
+
 function compactNativeWorkspace(scene,view,liveBattle){
   const enabled=!liveBattle&&compactViews.has(view);
   scene.classList.toggle('compact06',enabled);
@@ -739,6 +799,7 @@ function compactNativeWorkspace(scene,view,liveBattle){
   if(view==='library')compactLibrary(scene);
   compactDeck(scene,view);
   compact07Unlocked(scene,view);
+  commercial08Workspace(scene,view);
   if(view==='events'){
     const root=scene.querySelector('.p2-event-screen'),tabs=root?.querySelector(':scope > .p2-event-tabs'),notes=root?.querySelector(':scope > .ux170-event-notes');
     if(tabs&&notes){for(const note of notes.querySelectorAll(':scope > details'))compactDisclosure(note,'Thông tin sự kiện',note.classList.contains('p11-claim-capacity')?'Kho thưởng':'');tabs.append(notes);}
