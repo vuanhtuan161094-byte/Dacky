@@ -48,6 +48,20 @@ try:
                 p.locator('#scene[data-native-view="'+view+'"]').wait_for(timeout=15000)
                 data=measure(p,view);r['views'][view]=data;snap(p,'view-'+view)
                 need(data['scope']==(view in SCOPED),'Incorrect LOCK scope '+view)
+                if view=='events':
+                    boxes=p.locator('.p2-event-tabs .compact06-disclosure>summary').evaluate_all("els=>els.map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom}})")
+                    data['infoControlRects']=boxes
+                    need(len(boxes)==2 and boxes[0]['right']<=boxes[1]['x']+1 and boxes[1]['right']<=1280,'COMPACT07: event info controls overlap')
+                if view=='pve':
+                    boxes=p.locator('.native-march-tray #pve-unit,.native-march-tray #pve-count,.native-march-tray #combat-mode').evaluate_all("els=>els.map(e=>{const b=e.getBoundingClientRect();return {id:e.id,x:b.x,y:b.y,right:b.right,bottom:b.bottom}})")
+                    data['marchControlRects']=boxes
+                    need(len(boxes)==3 and max(x['y'] for x in boxes)-min(x['y'] for x in boxes)<=8 and all(x['right']<=1280 for x in boxes),'COMPACT07: march controls wrap or clip')
+                if view=='quests':
+                    note=p.locator('.compact07-quest-note')
+                    if note.count():
+                        note.locator('summary').first.click(timeout=10000)
+                        need(note.locator('.compact06-disclosure-content').first.is_visible(),'COMPACT07: quest explanation inaccessible')
+                        note.locator('summary').first.click(timeout=10000)
             click(p,'#primary-nav [data-view="library"]')
             p.locator('[data-source-category]').select_option('vat-pham')
             p.locator('#source-query').fill('Hộp Loạn Thế Thông Thiên')
@@ -58,6 +72,9 @@ try:
             bar.wait_for(timeout=10000)
             b=bar.bounding_box()
             need(b and b['height']<=58,'Library command row too tall: '+str(b))
+            query=panel.locator('#source-query').bounding_box()
+            need(query and query['width']>=b['width']*.45,'COMPACT07: search field wastes toolbar space')
+            r['library']['searchWidth']=query['width']
             detail=panel.locator('.p10-record-detail')
             detail.wait_for(timeout=10000)
             art=detail.locator('img[data-item-art-id="6196"]').first

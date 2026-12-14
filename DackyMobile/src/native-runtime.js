@@ -686,12 +686,59 @@ function compactDeck(scene,view){
     }
   }
 }
+// COMPACT07: exact visual issues found in CI199/CI200 screenshots.
+function compact07Inventory(scene,view,liveBattle){
+  if(view!=='inventory'||liveBattle)return;
+  const studio=scene.querySelector('.inventory05-studio');if(!studio)return;
+  const dialog=studio.querySelector('.gear-action-dialog'),title=dialog?.querySelector('.p03-detail-heading h3');
+  if(!title)return;
+  for(const card of dialog.querySelectorAll('.inventory-item')){
+    const name=card.querySelector(':scope > b');
+    if(name&&name.textContent.trim()===title.textContent.trim()){
+      name.classList.add('inv07-repeated-name');name.setAttribute('aria-hidden','true');
+    }
+    const notes=[...card.querySelectorAll(':scope > small')];
+    const primary=notes.find(n=>!n.textContent.startsWith('Hồ sơ nguồn: ')&&!n.classList.contains('p3-hold'));
+    for(const note of notes){
+      if(!primary||!note.textContent.startsWith('Hồ sơ nguồn: '))continue;
+      const original=note.textContent.slice('Hồ sơ nguồn: '.length).trim();
+      const shown=primary.textContent.trim();
+      if(original&&(shown===original||shown.endsWith(' · '+original))){
+        note.classList.add('inv07-repeat-source');note.setAttribute('aria-hidden','true');
+        primary.title='Hồ sơ nguồn';
+      }
+    }
+  }
+}
+function compact07Unlocked(scene,view){
+  if(view==='pve'){
+    const tray=scene.querySelector('.native-march-tray');
+    if(tray){
+      for(const label of tray.querySelectorAll('label[for="pve-unit"],label[for="combat-mode"]')){
+        const control=tray.querySelector('#'+label.htmlFor);
+        if(control){control.setAttribute('aria-label',label.textContent.trim());label.classList.add('compact06-sr-only');}
+      }
+      tray.querySelector(':scope > strong')?.classList.add('compact06-sr-only');
+    }
+  }
+  if(view==='quests'){
+    for(const section of scene.querySelectorAll('.p09-guide-condition')){
+      const heading=section.querySelector(':scope > b'),note=section.querySelector(':scope > small');
+      if(heading?.textContent.trim()!=='Mục tiêu khả thi'||!note)continue;
+      const row=node('div','compact07-quest-note-row'),details=node('details','compact07-quest-note'),summary=node('summary','','Cách xác định mục tiêu khả thi');
+      section.prepend(row);row.append(heading,details);details.append(summary,note);compactDisclosure(details,'Cách xác định mục tiêu khả thi');
+    }
+  }
+}
+
 function compactNativeWorkspace(scene,view,liveBattle){
   const enabled=!liveBattle&&compactViews.has(view);
   scene.classList.toggle('compact06',enabled);
+  compact07Inventory(scene,view,liveBattle);
   if(!enabled)return;
   if(view==='library')compactLibrary(scene);
   compactDeck(scene,view);
+  compact07Unlocked(scene,view);
   if(view==='events'){
     const root=scene.querySelector('.p2-event-screen'),tabs=root?.querySelector(':scope > .p2-event-tabs'),notes=root?.querySelector(':scope > .ux170-event-notes');
     if(tabs&&notes){for(const note of notes.querySelectorAll(':scope > details'))compactDisclosure(note,'Thông tin sự kiện',note.classList.contains('p11-claim-capacity')?'Kho thưởng':'');tabs.append(notes);}

@@ -1,0 +1,11 @@
+# COMPACT07 — screenshot-driven premium correction
+Baseline CI199 34394de6 PASS and CI200 a251ee6d PASS. Downloaded and reviewed actual Chromium evidence at 1280x720. CI199 inventory artifact SHA256 fcd170a1b881e5c228d458e262a66ecef8f929713f812d06eca4e581e6a47ff5; CI200 13-screen evidence SHA256 0d4d85d3cb9bf6de8792ed80f219c1a3fa52e0101a3e6b9cfde41eccc8f51873. CI200 source toolbar 45px, records 386px, provenance and pagination PASS. Neither CI gate is a visual lock.
+## Verified visual issues and scoped corrections
+- Inventory: legacy five-column filter declaration conflicts with new rail; nine categories squeezed into two rows. Explicit single-column grid, independent icon/label/count bounds. Cards' image visually overlaps text despite previous inside-card checks; reserve a real label row, 60px art at 1280, 82px at 1600, retain 36 cards. Remove only exact duplicate displayed dialog name/description while keeping original data. Reduce excessive equipped border and badge dispersion. Shorter merchant/forge card chrome; real prices and actions retained.
+- Library: 45px toolbar but search input occupies only a small part of available width. Stretch form and row, reclaim two legacy vertical margins. Existing record, source, pager, ID artwork retained.
+- Events: adjacent information disclosures visually collide; give each intrinsic width and independent target; use available workspace height.
+- PvE: march controls wrap unnecessarily, preserve labels for accessibility and all controls, align one row plus optional support disclosure.
+- Quests: move explanatory eligibility text into accessible info control, retain actual progress, reward status and actions.
+- Remaining screens inspected; do not change CITY, HERO01, world map, active battle or stable screens without a specific new blocker.
+## Stronger gates
+Preserve all CI199–200 tests, add single-column filter and child separation checks, actual image/name separation, exact duplicate dialog suppression, library input width, nonoverlapping event info buttons, single-row PvE controls, accessible quest explanation. All UI-only. No assets, engine, catalog, Save v4, gameplay, or main merge. Successor evidence required before final visual lock.

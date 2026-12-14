@@ -25,8 +25,8 @@ def geometry(p):
       await Promise.all([...icons,...tiles.map(e=>e.querySelector('img[data-item-art-id]'))].filter(Boolean).map(e=>e.decode()));
       const within=(a,b)=>a.x>=b.x-1&&a.y>=b.y-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;
       const hit=e=>{const b=rect(e),h=document.elementFromPoint(b.x+b.w/2,b.y+b.h/2);return !!h&&(h===e||e.contains(h))};
-      const rows=tiles.map(e=>{const b=rect(e),img=e.querySelector('.inv05-art-well>img'),ir=rect(img),n=e.querySelector('.inv05-item-name'),nr=rect(n);return {id:e.dataset.bagItem,inside:within(b,gr)&&within(b,{x:0,y:0,right:innerWidth,bottom:innerHeight}),imageInside:within(ir,b),nameInside:within(nr,b),artW:ir.w,artH:ir.h,hit:hit(e)}});
-      return {count:tiles.length,visible:rows.filter(x=>x.inside).length,usable:rows.filter(x=>x.hit).length,artMin:Math.min(...rows.map(x=>Math.min(x.artW,x.artH))),overflow:rows.filter(x=>!x.imageInside||!x.nameInside).map(x=>x.id),columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,iconCount:icons.length,iconsDecoded:icons.filter(e=>e.naturalWidth>0&&(e.src.startsWith('data:image/webp')||e.src.endsWith('.webp'))).length,filters:[...root.querySelectorAll('[data-bag-filter]')].map(e=>({id:e.dataset.bagFilter,hit:hit(e)})),grid:gr,rows};
+      const rows=tiles.map(e=>{const b=rect(e),img=e.querySelector('.inv05-art-well>img'),ir=rect(img),n=e.querySelector('.inv05-item-name'),nr=rect(n);return {id:e.dataset.bagItem,inside:within(b,gr)&&within(b,{x:0,y:0,right:innerWidth,bottom:innerHeight}),imageInside:within(ir,b),nameInside:within(nr,b),imageNameSeparated:ir.bottom<=nr.y+1,artW:ir.w,artH:ir.h,hit:hit(e)}});
+      return {count:tiles.length,visible:rows.filter(x=>x.inside).length,usable:rows.filter(x=>x.hit).length,artMin:Math.min(...rows.map(x=>Math.min(x.artW,x.artH))),overflow:rows.filter(x=>!x.imageInside||!x.nameInside).map(x=>x.id),imageNameOverlap:rows.filter(x=>!x.imageNameSeparated).map(x=>x.id),filterColumns:getComputedStyle(root.querySelector('.r3-bag-filters')).gridTemplateColumns.split(' ').length,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,iconCount:icons.length,iconsDecoded:icons.filter(e=>e.naturalWidth>0&&(e.src.startsWith('data:image/webp')||e.src.endsWith('.webp'))).length,filters:[...root.querySelectorAll('[data-bag-filter]')].map(e=>{const box=rect(e),children=[...e.children].filter(x=>x.getBoundingClientRect().width>0).map(rect);const separate=children.every((c,i)=>children.every((d,j)=>i===j||c.right<=d.x+1||d.right<=c.x+1||c.bottom<=d.y+1||d.bottom<=c.y+1));return {id:e.dataset.bagFilter,hit:hit(e),box,childrenInside:children.every(c=>within(c,box)),separate};}),grid:gr,rows};
     }""")
 def accept_bag(p,name,columns):
     data=geometry(p);r['views'][name]=data;snap(p,name)
@@ -34,6 +34,10 @@ def accept_bag(p,name,columns):
     need(data['columns']==columns and data['artMin']>=58 and not data['overflow'],'Grid art geometry: '+str({k:v for k,v in data.items() if k!='rows'}))
     need(data['iconCount']==13 and data['iconsDecoded']==13,'Four tabs and nine raster filters must decode')
     need(len(data['filters'])==9 and all(x['hit'] for x in data['filters']),'Filter hit targets')
+    need(not data['imageNameOverlap'],'COMPACT07: item image covers item name: '+str(data['imageNameOverlap']))
+    filters=data['filters']
+    need(data['filterColumns']==1 and all(x['childrenInside'] and x['separate'] for x in filters),'COMPACT07: filter icon, label or count overlaps: '+str(filters))
+    need(all(filters[i]['box']['bottom']<=filters[i+1]['box']['y']+1 for i in range(len(filters)-1)),'COMPACT07: nine filters are not separate vertical rows')
 def inspect_item(p,id,row):
     tile=p.locator('.r3-bag-tile[data-bag-item="mobile-good-'+id+'"]')
     tile.wait_for(timeout=10000)
@@ -79,7 +83,10 @@ try:
             need(dialog.locator('h3').inner_text()==rows['6196']['name'],'Wrong action dialog item')
             b=dialog.bounding_box()
             need(b and b['height']<=566,'Oversized action dialog')
-            r['dialog']=b;snap(p,'item-action')
+            r['dialog']=b
+            need(dialog.locator('.inv07-repeated-name').count()==1 and not dialog.locator('.inv07-repeated-name').is_visible(),'COMPACT07: duplicate consumable name visible')
+            need(dialog.locator('.inv07-repeat-source').count()==1 and not dialog.locator('.inv07-repeat-source').is_visible(),'COMPACT07: duplicate exact source description visible')
+            snap(p,'item-action')
             click(p,'.gear-action-dialog [data-bag-close]')
             need(p.locator('.gear-action-dialog[open]').count()==0,'Dialog close failed')
             click(p,'[data-action="catalogPage"][data-page-key="bagPage"][data-page="1"]')
