@@ -1,0 +1,830 @@
+{
+  "baseline": "525368b5b685b800cd2c8b24f02f32aee0cb159e",
+  "baselineArtifact": 16719120993,
+  "profileCount": 22,
+  "neutralFailureCount": 1,
+  "iconAtlas": {
+    "grid": [
+      6,
+      6
+    ],
+    "cell": [
+      96,
+      96
+    ],
+    "keys": [
+      "info",
+      "help",
+      "sword",
+      "shield",
+      "star",
+      "gem",
+      "clock",
+      "level",
+      "check",
+      "lock",
+      "alert",
+      "bag",
+      "army",
+      "expand",
+      "eye",
+      "close",
+      "pulse",
+      "arrow",
+      "potion",
+      "scroll",
+      "fire",
+      "path",
+      "matrix",
+      "medal",
+      "compare",
+      "gold",
+      "armor",
+      "wood",
+      "water",
+      "earth",
+      "wind",
+      "neutral",
+      "overview",
+      "growth",
+      "combat",
+      "formation"
+    ]
+  },
+  "stages": [
+    "metal",
+    "wood",
+    "water",
+    "fire",
+    "earth",
+    "wind",
+    "neutral"
+  ],
+  "vfx": [
+    {
+      "action": "enhanceGear",
+      "kind": "forge",
+      "durationMs": 1700,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 314298,
+      "sha256": "702d14186269fbdaf3a12bff4c420a3bf124e2a9f60dc718d5ac0568226c696b",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "starUpGear",
+      "kind": "constellation",
+      "durationMs": 2050,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 341048,
+      "sha256": "408048e383757d87cef4c5877648c0c7f27add564c206bcf5ffec290798ccd83",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "socketGearGem",
+      "kind": "crystal-in",
+      "durationMs": 1650,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 307584,
+      "sha256": "acad3de2badefa51369526292d5dfe4fd949c49f1506d5ecff33c6c9f2d3ca94",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "removeGearGem",
+      "kind": "crystal-out",
+      "durationMs": 1450,
+      "grid": [
+        4,
+        4
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 16,
+      "bytes": 195450,
+      "sha256": "f972cd23cbccadaa4c74ba08a69db0396aa91d614c1a7288f40ba9627d106e85",
+      "nonempty": 14,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "refineHero",
+      "kind": "alchemy",
+      "durationMs": 2100,
+      "grid": [
+        6,
+        6
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 36,
+      "bytes": 446494,
+      "sha256": "b61f843f7ebd991ecdf5a14e5c71e46f7e5698350aa390a671bb91185441ad3c",
+      "nonempty": 34,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "startCultivation",
+      "kind": "breath",
+      "durationMs": 1700,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 317840,
+      "sha256": "e3538df975c476614f000e3bed333c854f863d349de7920d5e1fe2c7c1dd2c66",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "finishCultivation",
+      "kind": "essence",
+      "durationMs": 1900,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 293890,
+      "sha256": "0ec106a5eb1067edc82c1f9ba9fc257d4d20fb11d12bf113c35fb857104043ed",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "cancelCultivation",
+      "kind": "essence",
+      "durationMs": 1500,
+      "grid": [
+        4,
+        4
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 16,
+      "bytes": 184776,
+      "sha256": "8ae1859d322c0d68a31a3161bb354b708b87587132153158e30959ca1698a883",
+      "nonempty": 14,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "learnCombatSkill",
+      "kind": "script",
+      "durationMs": 1750,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 308614,
+      "sha256": "ec1f54c03f377c7ef211087c6bf288d3106800399399ce9c2278b7a20f5aea5d",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "upgradeCombatSkill",
+      "kind": "script",
+      "durationMs": 1550,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 303918,
+      "sha256": "bb35a305fd12dd3d5dd36e32dec322363cf9db4f2bd82f28de74e7dd1962d9cd",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "advanceCombatSkill",
+      "kind": "seal",
+      "durationMs": 2050,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 264084,
+      "sha256": "33be5c86e65c37e0cc7be989f5dae10135790fea89c46f164005049df312d19e",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "upgradeTalent",
+      "kind": "lotus",
+      "durationMs": 1800,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 294394,
+      "sha256": "f56558418476af47ee9b2f92a1dbc1016b8c546b128eda508e367d3902f66354",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "allocatePotential",
+      "kind": "essence",
+      "durationMs": 1200,
+      "grid": [
+        4,
+        4
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 16,
+      "bytes": 176470,
+      "sha256": "5f20602d9c2893c6c767fd7fb143c29b69c1c76ba62a031181ba84c21da10f4a",
+      "nonempty": 14,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "ascendHero",
+      "kind": "ascension",
+      "durationMs": 2300,
+      "grid": [
+        6,
+        6
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 36,
+      "bytes": 472558,
+      "sha256": "0d85f7e50b40e84a110f770110313fb9162e5bf5c6296916ce0059b42aa8d60c",
+      "nonempty": 34,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "deifyHero",
+      "kind": "ascension",
+      "durationMs": 2300,
+      "grid": [
+        6,
+        6
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 36,
+      "bytes": 468178,
+      "sha256": "e5919d8e5e92126b7ea45fdb0137e02e4c1727f94976ef012b14846066118260",
+      "nonempty": 34,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "rebirthHero",
+      "kind": "lotus",
+      "durationMs": 2100,
+      "grid": [
+        6,
+        6
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 36,
+      "bytes": 445822,
+      "sha256": "e7a488ae57fe394fdeb59a4d8dfb0410a362b183045ab811f19ec322c20966e1",
+      "nonempty": 34,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "trainDivine",
+      "kind": "seal",
+      "durationMs": 1800,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 272178,
+      "sha256": "be3769cf3208e4c8f8804d53d00d4894dc33f586836b8238010954f47f951e03",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "evolveArtifact",
+      "kind": "seal",
+      "durationMs": 2050,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 265966,
+      "sha256": "19851c419b7f300f6e723e3ba8ad42536100653c9f5a5af331af5d8b3f7cb733",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "useMatrix",
+      "kind": "matrix",
+      "durationMs": 1900,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 274048,
+      "sha256": "29ba42faddf89ccd6dd45f01f8b114d41f4d91cbb8249bb50a3c74703196dd9c",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "switchMatrix",
+      "kind": "matrix",
+      "durationMs": 1350,
+      "grid": [
+        4,
+        4
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 16,
+      "bytes": 173100,
+      "sha256": "5dfe9cfa64dfa1b396b6465fef2fb828fea390f2adb84e6907bb7ed6d6f71e7f",
+      "nonempty": 14,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "claimHeroTitle",
+      "kind": "award",
+      "durationMs": 1850,
+      "grid": [
+        5,
+        5
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 25,
+      "bytes": 317980,
+      "sha256": "77e210df9f639d748f3cc73c451f5e12a42143e604ffa89cccd8ec8abc98daf2",
+      "nonempty": 23,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "setSourceTroops",
+      "kind": "ranks",
+      "durationMs": 1250,
+      "grid": [
+        4,
+        4
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 16,
+      "bytes": 192248,
+      "sha256": "3faf5465b0ce367094cead0d063f3745208fa9a667c0ef3efbb27c0887ed76ac",
+      "nonempty": 14,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    },
+    {
+      "action": "dissipate",
+      "kind": "dissipate",
+      "durationMs": 1500,
+      "grid": [
+        4,
+        4
+      ],
+      "cell": [
+        192,
+        144
+      ],
+      "frames": 16,
+      "bytes": 89648,
+      "sha256": "a4f8b30c91ef8ce3ab443aef8af25f8c956b87dec52c8d85c9a2f69a8b0a08a4",
+      "nonempty": 14,
+      "source": "licensed raster frame sequences + original rendered icon master"
+    }
+  ],
+  "runtimeAssets": [
+    {
+      "path": "./assets/hero-raster-r1/icons/alert.webp",
+      "size": 3558,
+      "sha256": "24ca60c8667d1b67436713a0d0a57cc47b539ff897c603ddb5aace5b4599d7a7"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/armor.webp",
+      "size": 6914,
+      "sha256": "ffb57e998d4c2f42f8883a5f066565a1cda8a9babb241c2fb0e40c4c99eef307"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/army.webp",
+      "size": 6682,
+      "sha256": "25c879bdf7a70a5ba4af9f9979602e71f485575c08cdf6b2622fd332b3a3ff1c"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/arrow.webp",
+      "size": 3344,
+      "sha256": "88bc11b3b041d4ed9c93a40b2339e232abb55ac4762404fa92cf2b7764cd5eb3"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/bag.webp",
+      "size": 5392,
+      "sha256": "c792a2d14ebf6ecbcb4fca176c8ace206907b609977070d3b08e5f4ceb4ccd7a"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/check.webp",
+      "size": 5330,
+      "sha256": "1a445617f4346eb084c035a2c1e5b22c4cdc2293b0c547066eda14ea5478b1c0"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/clock.webp",
+      "size": 6472,
+      "sha256": "d4928f52fa1374c4018544685fea9e887b41cd26ddf453630e65ff0ada62432f"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/close.webp",
+      "size": 4330,
+      "sha256": "9bda5ad43e0a0cff96b445c00bc1ccc245d698dd5356ba4ab2694f0561be06f3"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/combat.webp",
+      "size": 6842,
+      "sha256": "f341f538a7b9a1ed136fa389066e0750928b437e56c4aa256cd7f1a0c61fae84"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/compare.webp",
+      "size": 5250,
+      "sha256": "8b2e90bb3cfd6eb6ea6e2c64ba552be96f19f46c7b72d542e579fdcc6e42bd0a"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/earth.webp",
+      "size": 5490,
+      "sha256": "ea0de73d43b170c5894d27a77f8c66c46ab1dd8c65ad867eb0043562f5b90567"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/expand.webp",
+      "size": 6950,
+      "sha256": "123ad6c9ae743ba0a879002756b783099098f818ecddbe6c594d10898da8366a"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/eye.webp",
+      "size": 4334,
+      "sha256": "073854d64f329b0d9fac20037011b72afc37f09d9b596d1034e2eb8b77bfd46a"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/fire.webp",
+      "size": 6154,
+      "sha256": "3b37b2fa57f48c3165b6cabf7294256c469711be4b960e5a7cf22faf62982551"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/formation.webp",
+      "size": 5576,
+      "sha256": "6368f2bb466e47ba2ff85cb465877337a437212b707dda1c902b01617a4178b7"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/gem.webp",
+      "size": 4470,
+      "sha256": "f5581c266370e190b4318dda740a09a4c07d6c7b5b55d03182cfd707ad6d09dc"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/gold.webp",
+      "size": 5422,
+      "sha256": "8d58a81b2eefd0a872d91da8cadeefa8413936d218f546814a31b2e06c10cbd9"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/growth.webp",
+      "size": 5810,
+      "sha256": "a18bb10345e99a5b4f2f466eee401b0f71c7527ff88cb97af10507744bd040ed"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/help.webp",
+      "size": 4798,
+      "sha256": "9f21e9f802f90476cdef78851b3e7a4346f923a5a1c953c4914ef6cf0980a058"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/info.webp",
+      "size": 4660,
+      "sha256": "b855f4c0ac80367725adffd177b5f9cb441dd9e43bae9c2ef5a5cd346fc0439a"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/level.webp",
+      "size": 5010,
+      "sha256": "cf12889879477a09378688009e5477cf316462766bf2084046f1ececb03d1d5f"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/lock.webp",
+      "size": 4808,
+      "sha256": "697bda7ef7b8ffe304a03f42aba8c1190a57e9c62da5b95fb6e1bdc907f8f1e6"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/matrix.webp",
+      "size": 6326,
+      "sha256": "57d85a7f16942ab734016b57fd15ac425aa1b0fe1753b09e47bb93339805c87c"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/medal.webp",
+      "size": 6144,
+      "sha256": "73f3a05e391b75226eca3ed1e5e60f7b2b30f845689346c1a5f8d43bc18eaca4"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/neutral.webp",
+      "size": 4638,
+      "sha256": "f7da216db062be54627347a4da5547eaedadd16a49aaffddf414d8e302b4007c"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/overview.webp",
+      "size": 5118,
+      "sha256": "8967593d79c16635164ea9121be18c15e83df06ea38964c75003e64e8bcc1baf"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/path.webp",
+      "size": 6528,
+      "sha256": "1e03afa5f88493cfc47116c89e09757870e423d5492fd68548aeb731a8ad1b0d"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/potion.webp",
+      "size": 5674,
+      "sha256": "e5db54ee845008fe90f3801e9209e1ca800f2a9b9cc375833fc7488d34ef1147"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/pulse.webp",
+      "size": 5234,
+      "sha256": "dc9152353c40a9cc4ad4d57cd2900066f5771fb3101514bb1a9f0b66376f7831"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/scroll.webp",
+      "size": 6534,
+      "sha256": "d6ba249d304a3e820ae0ee0beb80f4acfb226fc3e2419f1e102a312c214f0b05"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/shield.webp",
+      "size": 5388,
+      "sha256": "986fe90b0d939c88595a035f821e1c5d0a9e60c990cf0bdbf02c5088e3df131d"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/star.webp",
+      "size": 4032,
+      "sha256": "4d8f992a03bd6d54fcf5c4817b31f8a1085ffc84138f59764dae7066b19f6ea9"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/sword.webp",
+      "size": 5612,
+      "sha256": "bc7e51e1bd532d76cbcfea8e6d82d1628324f2d93230c1b984e4c605c3b2953a"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/water.webp",
+      "size": 4244,
+      "sha256": "66d565a381d963cbfd2470b328f29e27992bfa1c549da3e49621b8b20f15cd11"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/wind.webp",
+      "size": 5950,
+      "sha256": "a56eac9965ae528a801ed5aa2a7887af3fa07bd51671730401019d257a310fae"
+    },
+    {
+      "path": "./assets/hero-raster-r1/icons/wood.webp",
+      "size": 4448,
+      "sha256": "bbb99ad468771f7157b1a8282303451291238ca71eaab4083478dbc3dc7d456d"
+    },
+    {
+      "path": "./assets/hero-raster-r1/stage/earth.webp",
+      "size": 11690,
+      "sha256": "466988961a94c1ee009f120966efb24e67c06b639aeea25c9ebb643de3f11d19"
+    },
+    {
+      "path": "./assets/hero-raster-r1/stage/fire.webp",
+      "size": 10490,
+      "sha256": "599cab2ec99fa2b43e11d6897f9c43b2ef41b1e69293fcc40551634028ab7e93"
+    },
+    {
+      "path": "./assets/hero-raster-r1/stage/metal.webp",
+      "size": 9792,
+      "sha256": "7dabeb62cc3cf90886fcaa6b30778a53cdf66649109c281ae09a20e65f0eea29"
+    },
+    {
+      "path": "./assets/hero-raster-r1/stage/neutral.webp",
+      "size": 9078,
+      "sha256": "aedd95b7d00cb84c2d3b275c974a59a8fadd0a244ccdddcab6a9468c129a7719"
+    },
+    {
+      "path": "./assets/hero-raster-r1/stage/water.webp",
+      "size": 9700,
+      "sha256": "6b5ff33235aa240afd08f50efbb5864f7a75787d92f8516cb3a4110c73cf22ed"
+    },
+    {
+      "path": "./assets/hero-raster-r1/stage/wind.webp",
+      "size": 9448,
+      "sha256": "adc4c6a4ef1c818ab3c051c74ff7e3e0d738f56515f9221bc13b361da5c66174"
+    },
+    {
+      "path": "./assets/hero-raster-r1/stage/wood.webp",
+      "size": 9460,
+      "sha256": "35998adc8210762184d2284d15d3803aa8906c09ae4610b0b0d9eba2afac1c50"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/advanceCombatSkill.webp",
+      "size": 264084,
+      "sha256": "33be5c86e65c37e0cc7be989f5dae10135790fea89c46f164005049df312d19e"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/allocatePotential.webp",
+      "size": 176470,
+      "sha256": "5f20602d9c2893c6c767fd7fb143c29b69c1c76ba62a031181ba84c21da10f4a"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/ascendHero.webp",
+      "size": 472558,
+      "sha256": "0d85f7e50b40e84a110f770110313fb9162e5bf5c6296916ce0059b42aa8d60c"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/cancelCultivation.webp",
+      "size": 184776,
+      "sha256": "8ae1859d322c0d68a31a3161bb354b708b87587132153158e30959ca1698a883"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/claimHeroTitle.webp",
+      "size": 317980,
+      "sha256": "77e210df9f639d748f3cc73c451f5e12a42143e604ffa89cccd8ec8abc98daf2"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/deifyHero.webp",
+      "size": 468178,
+      "sha256": "e5919d8e5e92126b7ea45fdb0137e02e4c1727f94976ef012b14846066118260"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/dissipate.webp",
+      "size": 89648,
+      "sha256": "a4f8b30c91ef8ce3ab443aef8af25f8c956b87dec52c8d85c9a2f69a8b0a08a4"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/enhanceGear.webp",
+      "size": 314298,
+      "sha256": "702d14186269fbdaf3a12bff4c420a3bf124e2a9f60dc718d5ac0568226c696b"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/evolveArtifact.webp",
+      "size": 265966,
+      "sha256": "19851c419b7f300f6e723e3ba8ad42536100653c9f5a5af331af5d8b3f7cb733"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/finishCultivation.webp",
+      "size": 293890,
+      "sha256": "0ec106a5eb1067edc82c1f9ba9fc257d4d20fb11d12bf113c35fb857104043ed"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/learnCombatSkill.webp",
+      "size": 308614,
+      "sha256": "ec1f54c03f377c7ef211087c6bf288d3106800399399ce9c2278b7a20f5aea5d"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/rebirthHero.webp",
+      "size": 445822,
+      "sha256": "e7a488ae57fe394fdeb59a4d8dfb0410a362b183045ab811f19ec322c20966e1"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/refineHero.webp",
+      "size": 446494,
+      "sha256": "b61f843f7ebd991ecdf5a14e5c71e46f7e5698350aa390a671bb91185441ad3c"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/removeGearGem.webp",
+      "size": 195450,
+      "sha256": "f972cd23cbccadaa4c74ba08a69db0396aa91d614c1a7288f40ba9627d106e85"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/setSourceTroops.webp",
+      "size": 192248,
+      "sha256": "3faf5465b0ce367094cead0d063f3745208fa9a667c0ef3efbb27c0887ed76ac"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/socketGearGem.webp",
+      "size": 307584,
+      "sha256": "acad3de2badefa51369526292d5dfe4fd949c49f1506d5ecff33c6c9f2d3ca94"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/starUpGear.webp",
+      "size": 341048,
+      "sha256": "408048e383757d87cef4c5877648c0c7f27add564c206bcf5ffec290798ccd83"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/startCultivation.webp",
+      "size": 317840,
+      "sha256": "e3538df975c476614f000e3bed333c854f863d349de7920d5e1fe2c7c1dd2c66"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/switchMatrix.webp",
+      "size": 173100,
+      "sha256": "5dfe9cfa64dfa1b396b6465fef2fb828fea390f2adb84e6907bb7ed6d6f71e7f"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/trainDivine.webp",
+      "size": 272178,
+      "sha256": "be3769cf3208e4c8f8804d53d00d4894dc33f586836b8238010954f47f951e03"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/upgradeCombatSkill.webp",
+      "size": 303918,
+      "sha256": "bb35a305fd12dd3d5dd36e32dec322363cf9db4f2bd82f28de74e7dd1962d9cd"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/upgradeTalent.webp",
+      "size": 294394,
+      "sha256": "f56558418476af47ee9b2f92a1dbc1016b8c546b128eda508e367d3902f66354"
+    },
+    {
+      "path": "./assets/hero-raster-r1/vfx/useMatrix.webp",
+      "size": 274048,
+      "sha256": "29ba42faddf89ccd6dd45f01f8b114d41f4d91cbb8249bb50a3c74703196dd9c"
+    }
+  ],
+  "baselineArtifactSha256": "0369839948464d63f93965e1f48e062c586de0115b2c01cd5031f6d1f3983b2b",
+  "candidateSha256": "b0012a4ab0e441fd6c894c604cc4ba9f3aaaca9f7f2a8fd568d0b7d8176c44f3",
+  "candidateBytes": 80044911,
+  "modifiedFactories": [
+    "hero-ui-fx.js",
+    "hero-ux.js",
+    "hero-components.js"
+  ],
+  "nodeSyntax": "PASS",
+  "runtimeAcceptance": {
+    "status": "BLOCKED",
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/Dacky-HERO01-RASTER-R1.html\nCall log:\n  - navigating to \"file:///mnt/data/Dacky-HERO01-RASTER-R1.html\", waiting until \"domcontentloaded\"\n"
+  },
+  "notes": [
+    "Local HTML modifies only three presentation modules, new scoped CSS and embedded raster assets.",
+    "No actual Chromium screenshots: local navigation is blocked by administrator.",
+    "VFX is composited from existing licensed raster art and the generated icon master; not 22 individually generated original animations.",
+    "No merge, no commit, no changes to saved gameplay or original locked assets."
+  ]
+}

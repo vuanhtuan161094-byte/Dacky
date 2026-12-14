@@ -4962,3 +4962,26 @@ body.native-ui.p4-paper-mode .hero01-studio [data-h01-gallery="matrix"] .h01-ga-
   scroll-padding-top:80px
  }
 }
+
+/* HERO01 RASTER-R1: only pre-rendered WebP sprites. Static stage behind untouched portrait. */
+body.native-ui .hero01-studio .h01-raster-icon,body.native-ui .h01-ux-dialog .h01-raster-icon{object-fit:contain;vertical-align:middle;flex:none}
+body.native-ui .hero01-studio .hero01-group-title>.h01-raster-icon{width:17px;height:17px;flex:none}
+body.native-ui .hero01-studio :is(.h01-element-mark,.h01-recruit-element)>.h01-raster-icon{width:17px;height:17px;flex:none}
+body.native-ui .hero01-studio .h01-raster-stage{background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+body.native-ui .hero01-studio .h01-ga-choice-state .h01-raster-icon{width:12px;height:12px}
+body.native-ui .hero01-studio .h01-ga-sigil .h01-raster-icon{width:32px;height:32px}
+body.native-ui .hero01-studio .h01-ga-skill-glyphs .h01-raster-icon{width:25px;height:25px}
+body.native-ui .hero01-studio .h01-ga-title-crest .h01-raster-icon{width:39px;height:39px}
+body.native-ui .hero01-studio .h01-ga-forge-jump .h01-raster-icon{width:15px;height:15px}
+body.native-ui .hero01-studio .h01-ga-alchemy-seal .h01-raster-icon{width:12px;height:12px}
+body.native-ui .hero01-studio .h01-ga-attribute-icon .h01-raster-icon{width:21px;height:21px}
+body.native-ui .h01-premium-fx.h01-raster-fx{background-repeat:no-repeat;animation:none!important;pointer-events:none;overflow:hidden;contain:strict}
+body.effects-off .h01-raster-fx,body.reduce-motion .h01-raster-fx{display:none!important}
+@media(prefers-reduced-motion:reduce){body.native-ui .h01-raster-fx{display:none!important}}
+@media(max-width:1100px){body.native-ui .hero01-studio .h01-ga-sigil .h01-raster-icon{width:23px;height:23px}}
+
+body.native-ui .hero01-studio .p01p02-action-fx{display:none!important}
+
+/* Keep the actual compact CI194 layout. Art-only migration, not a new geometry policy. */
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-ga-sigil .h01-raster-icon{width:23px;height:23px}
+body.native-ui .hero01-studio .h01-ga-choice-visual>.h01-ga-choice-art{object-fit:contain}

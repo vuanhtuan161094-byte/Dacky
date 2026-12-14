@@ -37,12 +37,15 @@ try:
   click(start)
   page.wait_for_function("id=>!!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.rooms[id]",arg=hero,timeout=30000)
   need(save()['heroes'][0]['level']==20,'Must not grant EXP at start')
-  res['heroArtCue']=page.locator('.hero01-studio .h01-ux-event[data-h01-action="startCultivation"]').evaluate("""el=>({icon:!!el.querySelector('svg'),pointer:getComputedStyle(el).pointerEvents,animation:getComputedStyle(el).animationName,result:el.dataset.result,text:el.textContent,role:el.getAttribute('role')})""")
+  res['heroArtCue']=page.locator('.hero01-studio .h01-ux-event[data-h01-action="startCultivation"]').evaluate("""el=>({icon:!!el.querySelector('img.h01-raster-icon'),pointer:getComputedStyle(el).pointerEvents,animation:getComputedStyle(el).animationName,result:el.dataset.result,text:el.textContent,role:el.getAttribute('role')})""")
   v=res['heroArtCue']
   need(v['icon'] and v['pointer']=='none' and v['animation']!='none' and v['result']=='success' and '2 giờ' in v['text'] and v['role']=='status','Actual cultivation receipt not conveyed: '+str(v))
   fx=page.locator('.h01-premium-fx[data-h01-fx-action="startCultivation"][data-h01-fx-kind="breath"]')
   need(fx.count()==1 and fx.get_attribute('data-h01-fx-result')=='success','Missing true cultivation start VFX')
-  page.wait_for_timeout(350);page.screenshot(path=str(OUT/'pf05-cultivation-start.png'))
+  page.wait_for_function("()=>document.querySelector('.h01-raster-fx[data-h01-fx-action=startCultivation]')?.dataset.decoded==='true'",timeout=2500)
+  page.wait_for_timeout(350);need(int(fx.get_attribute('data-h01-fx-frame'))>0 and fx.locator('svg').count()==0,'Cultivation atlas did not play')
+  res['rasterCultivation']={'frame':int(fx.get_attribute('data-h01-fx-frame')),'grid':fx.get_attribute('data-h01-fx-grid'),'decoded':True}
+  page.screenshot(path=str(OUT/'pf05-cultivation-start.png'))
   page.screenshot(path=str(OUT/'02-dang-tu-luyen.png'))
   res['checks'].append('start-real-room')
   page.clock.fast_forward(2*3600000+15000)
@@ -79,7 +82,10 @@ try:
   fx=page.locator('.h01-premium-fx[data-h01-fx-action="refineHero"]')
   need(fx.count()==1 and fx.get_attribute('data-h01-fx-kind')==('alchemy' if receipt['success'] else 'dissipate') and fx.get_attribute('data-h01-fx-result')==('success' if receipt['success'] else 'unchanged'),'Refinement FX disagrees with real outcome')
   res['pf05Refinement']={'success':receipt['success'],'gain':receipt['gained'],'kind':fx.get_attribute('data-h01-fx-kind')}
-  page.wait_for_timeout(500);page.screenshot(path=str(OUT/'pf05-refinement-result.png'))
+  page.wait_for_function("()=>document.querySelector('.h01-raster-fx[data-h01-fx-action=refineHero]')?.dataset.decoded==='true'",timeout=2500)
+  page.wait_for_timeout(500);need(int(fx.get_attribute('data-h01-fx-frame'))>0 and fx.locator('svg').count()==0,'Refinement atlas did not play')
+  res['rasterRefinement']={'frame':int(fx.get_attribute('data-h01-fx-frame')),'grid':fx.get_attribute('data-h01-fx-grid'),'decoded':True}
+  page.screenshot(path=str(OUT/'pf05-refinement-result.png'))
   view('city')
   click(page.locator('[data-governor-quick]'))
   gov=page.locator('#native-city-page-governor [data-governor-city="capital"]')

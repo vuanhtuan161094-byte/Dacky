@@ -14,6 +14,16 @@ def click(p,selector):
  b=p.locator(selector).first;b.wait_for(state='visible',timeout=15000);b.scroll_into_view_if_needed(timeout=10000)
  hit=b.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!!h&&(h===el||el.contains(h))&&!el.disabled,w:r.width,h:r.height};}""")
  need(hit['ok'],'Blocked real click '+selector+': '+str(hit));b.click(timeout=10000)
+def raster_stage(loc):
+ return loc.evaluate("""async el=>{const im=el.parentElement.querySelector('img'),a=el.getBoundingClientRect(),b=im.getBoundingClientRect(),style=getComputedStyle(el),url=style.backgroundImage.slice(4,-1).replace(/^["']|["']$/g,''),asset=new Image();asset.src=url;await asset.decode();return {element:el.dataset.h01Art,width:a.width,height:a.height,portraitWidth:b.width,portraitHeight:b.height,decoded:im.complete&&im.naturalWidth>0,artDecoded:asset.naturalWidth>0&&asset.naturalHeight>0,pointer:style.pointerEvents,render:el.dataset.render,svg:el.querySelectorAll('svg').length,motion:style.animationName,decorative:el.getAttribute('aria-hidden')==='true',canvas:el.querySelectorAll('canvas').length};}""")
+def raster_fx(loc,expected_action,kind,result,grid,frames,duration):
+ loc.wait_for(state='visible',timeout=3500)
+ loc.page.wait_for_function("action=>{const e=[...document.querySelectorAll('.h01-raster-fx')].find(x=>x.dataset.h01FxAction===action);return e?.dataset.decoded==='true'}",arg=expected_action,timeout=2500)
+ data=loc.evaluate("""el=>({action:el.dataset.h01FxAction,kind:el.dataset.h01FxKind,result:el.dataset.h01FxResult,duration:+el.dataset.h01FxDuration,grid:+el.dataset.h01FxGrid,frames:+el.dataset.h01FxFrames,frame:+el.dataset.h01FxFrame,decoded:el.dataset.decoded,render:el.dataset.render,pointer:getComputedStyle(el).pointerEvents,background:getComputedStyle(el).backgroundImage.startsWith('url('),svg:el.querySelectorAll('svg').length,canvas:el.querySelectorAll('canvas').length})""")
+ need(data['action']==expected_action and data['kind']==kind and data['result']==result and data['duration']==duration and data['grid']==grid and data['frames']==frames and data['decoded']=='true' and data['render']=='atlas' and data['pointer']=='none' and data['background'] and data['svg']==0 and data['canvas']==0,'Invalid raster FX: '+str(data))
+ loc.page.wait_for_function("a=>{const e=[...document.querySelectorAll('.h01-raster-fx')].find(x=>x.dataset.h01FxAction===a.action);return e&&+e.dataset.h01FxFrame>a.frame}",arg=data,timeout=1500)
+ data['advancedFrame']=int(loc.get_attribute('data-h01-fx-frame'))
+ return data
 studio=VisualAuditStudio(OUT,os.environ.get('GITHUB_SHA'))
 def snap(p,name):
  p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
@@ -51,18 +61,22 @@ try:
     p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
     v=p.evaluate("""tab=>{const card=document.querySelector('.hero-dossier'),pane=card.querySelector('[data-live-hero-panel="'+tab+'"]'),info=card.querySelector('.hero-card-info'),footer=card.querySelector('.p02-hero-footer'),a=pane.getBoundingClientRect(),b=info.getBoundingClientRect(),f=footer.getBoundingClientRect(),visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'},hit=e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!h&&(e===h||e.contains(h))};return {mode:card.dataset.hero01Mode,width:a.width,height:a.height,footerSeparate:b.bottom<=f.top+1,footerHits:[...footer.querySelectorAll('button:not(:disabled)')].every(hit),active:document.querySelectorAll('.hero01-nav [aria-pressed="true"]').length,portrait:!!card.querySelector('.p4-hero-portrait'),overviewSlots:[...card.querySelectorAll('.hero-equipment-dock [data-gear-slot]')].filter(visible).length,gearSlots:[...pane.querySelectorAll('.p02-gear-cell')].filter(visible).length,artifactSlots:pane.querySelectorAll('.v4-artifact-dock>div>article').length,overflow:pane.scrollWidth>pane.clientWidth+3};}""",tab)
     r['views'][tab]=v
+    # Actual per-screen decorative generator removal, independent of art quality.
+    assets=p.locator('.hero01-studio').evaluate("""el=>({svg:el.querySelectorAll('svg').length,icons:[...el.querySelectorAll('img.h01-raster-icon')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length})""")
+    need(assets['svg']==0 and assets['icons']>0,'HERO01 raster bindings: '+tab+' '+str(assets))
+    r['views'][tab]['raster']=assets
     need(v['active']==1 and v['footerSeparate'] and v['footerHits'] and not v['overflow'],'Hero workspace layout: '+tab+' '+str(v))
     if tab=='stats':need(v['mode']=='overview' and v['portrait'] and v['overviewSlots']==9,'Overview gear/portrait lost')
     else:need(v['mode']=='task' and not v['portrait'] and v['width']>=750 and v['height']>=170,'Task workspace too small: '+tab+' '+str(v))
     if tab=='stats':
      art=p.locator('.hero01-portrait-art > .h01-art-stage')
      need(art.count()==1,'Missing actual elemental stage')
-     r['premiumArt']=art.evaluate("""el=>{const image=el.parentElement.querySelector('img'),a=el.getBoundingClientRect(),b=image.getBoundingClientRect(),wheel=el.querySelector('.h01-wheel'),energy=el.querySelector('.h01-energy');return {element:el.dataset.h01Art,width:a.width,height:a.height,portraitWidth:b.width,portraitHeight:b.height,decoded:image.complete&&image.naturalWidth>0,pointer:getComputedStyle(el).pointerEvents,svgLayers:el.children.length,motion:[getComputedStyle(wheel).animationName,getComputedStyle(energy).animationName],decorative:el.getAttribute('aria-hidden')==='true',canvas:el.querySelectorAll('canvas').length};}""")
-     a=r['premiumArt'];need(a['decoded'] and a['pointer']=='none' and a['decorative'] and a['canvas']==0 and a['width']>100 and a['height']>150 and a['portraitWidth']>100 and a['portraitHeight']>150 and a['motion']==['none','none'],'Art geometry/animation: '+str(a))
+     r['premiumArt']=raster_stage(art)
+     a=r['premiumArt'];need(a['decoded'] and a['artDecoded'] and a['render']=='raster' and a['svg']==0 and a['pointer']=='none' and a['decorative'] and a['canvas']==0 and a['width']>100 and a['height']>150 and a['portraitWidth']>100 and a['portraitHeight']>150 and a['motion']=='none','Raster art geometry/animation: '+str(a))
      p.wait_for_timeout(650);snap(p,'art-stage-motion')
      p.emulate_media(reduced_motion='reduce')
-     r['artReducedMotion']=art.evaluate("el=>[...el.querySelectorAll('.h01-wheel,.h01-energy')].map(x=>getComputedStyle(x).animationName)")
-     need(r['artReducedMotion']==['none','none'],'Reduced motion not respected')
+     r['artReducedMotion']=art.evaluate("el=>getComputedStyle(el).animationName")
+     need(r['artReducedMotion']=='none','Reduced motion not respected')
      p.emulate_media(reduced_motion='no-preference')
      r['r2Roster']=first_view(p,'[data-select-hero]','.hero-roster-list')
      n=r['r2Roster'];need(n['total']==6 and n['visible']==6 and n['hits']==6,'All six roster choices must be visible without scrolling: '+str(n))
@@ -238,7 +252,8 @@ try:
     stage=card.locator('.h01-art-stage')
     if stage.count():
      need(stage.get_attribute('data-h01-art')==element,'Element/portrait mismatch')
-     motion=stage.locator('.h01-energy').evaluate('el=>getComputedStyle(el).animationName')
+     motion=stage.evaluate('el=>getComputedStyle(el).animationName')
+     need(raster_stage(stage)['artDecoded'],'Undecoded actual raster stage')
      if hero_id=='hero-05':
       need(element=='wind' and motion=='none' and 'Phong' in card.locator('.hero-subtitle').inner_text(),'Source wind identity not localized')
      r['artRoster'].append({'id':hero_id,'element':element,'motion':motion})
@@ -246,7 +261,7 @@ try:
    if len(ids)>1:snap(p,'roster-selected')
    click(p,'[data-open-hero-support]');p.locator('.p02-recruit-card').first.wait_for(state='visible');snap(p,'recruitment')
    r['recruitCards']=p.locator('.p02-recruit-card').count()
-   r['microRecruit']=p.locator('.p02-recruit-card').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01RecruitState,element:e.dataset.h01RecruitElement,icon:!!e.querySelector('.h01-recruit-element svg'),source:!!e.querySelector('.p02-recruit-art-label[data-native-tip]'),reason:!!e.querySelector('.p02-recruit-status[data-native-tip]'),action:e.querySelector('[data-action="recruit"]')?.getBoundingClientRect().height||0}))""")
+   r['microRecruit']=p.locator('.p02-recruit-card').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01RecruitState,element:e.dataset.h01RecruitElement,icon:!!e.querySelector('.h01-recruit-element img.h01-raster-icon'),source:!!e.querySelector('.p02-recruit-art-label[data-native-tip]'),reason:!!e.querySelector('.p02-recruit-status[data-native-tip]'),action:e.querySelector('[data-action="recruit"]')?.getBoundingClientRect().height||0}))""")
    need(len(r['microRecruit'])==6 and all(x['icon'] and x['source'] and x['reason'] and x['action']>=30 for x in r['microRecruit']),'Recruit identity/actions: '+str(r['microRecruit']))
    r['ux04RecruitHits']=p.locator('.p02-recruit-card').evaluate_all("""els=>els.map(e=>{const c=e.querySelector('.hero-recruit-caption'),a=e.getBoundingClientRect(),b=c.getBoundingClientRect();return {id:e.dataset.p02Hero,actions:[...e.querySelectorAll('.p02-recruit-actions button')].map(x=>{const r=x.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {action:x.dataset.action,inside:r.width>0&&r.height>=30&&r.top>=Math.max(a.top,b.top)-1&&r.bottom<=Math.min(a.bottom,b.bottom)+1&&r.left>=Math.max(a.left,b.left)-1&&r.right<=Math.min(a.right,b.right)+1,hit:!!h&&(h===x||x.contains(h)),disabled:x.disabled}})}})""")
    need(len(r['ux04RecruitHits'])==6 and all(c['actions'] and all(x['inside'] and (x['hit'] or x['disabled']) for x in c['actions']) for c in r['ux04RecruitHits']),'Recruitment action clipped or blocked: '+str(r['ux04RecruitHits']))
@@ -268,9 +283,9 @@ try:
     stage=wp.locator('.hero-dossier[data-p02-hero="'+wood['id']+'"] .h01-art-stage')
     stage.wait_for(state='visible',timeout=20000)
     wp.wait_for_function("()=>{const im=document.querySelector('.hero01-portrait-art>img');return im?.complete&&im.naturalWidth>0}",timeout=20000)
-    r['artWood']=stage.evaluate("""el=>{const im=el.parentElement.querySelector('img');return {element:el.dataset.h01Art,motion:getComputedStyle(el.querySelector('.h01-energy')).animationName,decoded:im.complete&&im.naturalWidth>0,gradients:el.querySelectorAll('linearGradient,radialGradient').length,pointer:getComputedStyle(el).pointerEvents}}""")
+    r['artWood']=raster_stage(stage)
     r['artWood'].update({'id':wood['id'],'name':wood['name']})
-    w=r['artWood'];need(w['element']=='wood' and w['motion']=='none' and w['decoded'] and w['gradients']==4 and w['pointer']=='none','Missing Mộc actual art: '+str(w))
+    w=r['artWood'];need(w['element']=='wood' and w['motion']=='none' and w['decoded'] and w['artDecoded'] and w['render']=='raster' and w['svg']==0 and w['pointer']=='none','Missing Mộc actual raster art: '+str(w))
     wp.wait_for_timeout(500);snap(wp,'art-wood');wp.wait_for_timeout(700)
     # Actual paid learn and upgrade in the same isolated prepared account.
     click(wp,'[data-live-hero-tab="skills"]')
@@ -280,7 +295,7 @@ try:
     wp.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.combatSkills?.['Truy kích']?.level===1",arg=wood['id'],timeout=30000)
     need(skill.get_attribute('data-h01-level')=='1','Learned level not reflected')
     fx=wp.locator('.h01-premium-fx[data-h01-fx-action="learnCombatSkill"][data-h01-fx-kind="script"]')
-    need(fx.count()==1 and fx.get_attribute('data-h01-fx-result')=='success','Actual skill learn effect missing')
+    r['rasterSkillLearn']=raster_fx(fx,'learnCombatSkill','script','success',5,25,1750)
     wp.wait_for_timeout(350);snap(wp,'pf05-skill-learn');snap(wp,'micro-skill-learned')
     click(wp,'.h01-skill-card[data-h01-skill="Truy kích"] [data-action="upgradeCombatSkill"]')
     wp.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.combatSkills?.['Truy kích']?.level===2",arg=wood['id'],timeout=30000)
@@ -288,7 +303,7 @@ try:
     r['microSkillPaid']={'hero':wood['id'],'beforePoints':before,'afterPoints':after,'level':int(skill.get_attribute('data-h01-level')),'effect':skill.locator('[data-h01-current]').first.get_attribute('data-h01-current')}
     need(after<before and r['microSkillPaid']['level']==2,'Actual paid upgrade not reflected')
     fx=wp.locator('.h01-premium-fx[data-h01-fx-action="upgradeCombatSkill"][data-h01-fx-kind="script"]')
-    need(fx.count()==1,'Actual skill upgrade effect missing')
+    r['rasterSkillUpgrade']=raster_fx(fx,'upgradeCombatSkill','script','success',5,25,1550)
     wp.wait_for_timeout(450);snap(wp,'pf05-skill-upgrade');snap(wp,'micro-skill-upgraded')
    finally:
     wc.close()
@@ -319,8 +334,8 @@ try:
     v=r['uxStarResult'];need(v['result']=='success' and v['from']==forge['before'] and v['to']==forge['after'] and v['sparks']==0 and v['pointer']=='none','Invalid actual star feedback '+str(v))
     layer=fp.locator('.h01-premium-fx[data-h01-fx-action="starUpGear"]')
     layer.wait_for(state='visible',timeout=10000)
-    r['pf05Star']=layer.evaluate("""el=>({kind:el.dataset.h01FxKind,result:el.dataset.h01FxResult,duration:Number(el.dataset.h01FxDuration),pointer:getComputedStyle(el).pointerEvents,gradients:el.querySelectorAll('linearGradient,radialGradient').length,preparation:getComputedStyle(el.querySelector('.hfx-prep')).animationName,impact:getComputedStyle(el.querySelector('.hfx-impact')).animationName,svg:el.querySelectorAll('svg').length})""")
-    fx=r['pf05Star'];need(fx['kind']=='constellation' and fx['result']=='success' and fx['duration']==2050 and fx['pointer']=='none' and fx['gradients']==3 and fx['preparation']=='hfx-constellation' and fx['impact']=='hfx-impact' and fx['svg']==1,'Invalid real star constellation '+str(fx))
+    r['pf05Star']=raster_fx(layer,'starUpGear','constellation','success',5,25,2050)
+    need(r['pf05Star']['advancedFrame']>r['pf05Star']['frame'],'Atlas did not advance')
     fp.wait_for_timeout(230);snap(fp,'pf05-star-gather')
     fp.wait_for_timeout(400);snap(fp,'pf05-star-impact');snap(fp,'ux-forge-star-burst')
     fp.emulate_media(reduced_motion='reduce')

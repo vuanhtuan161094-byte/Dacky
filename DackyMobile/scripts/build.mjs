@@ -112,6 +112,18 @@ for(const row of finalRegistry.assets)for(const variant of ['full','avatar'])if(
 console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved registry intact.');
 const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/manifest.json'),'utf8'));
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
+ // TRM02: exact independently verified RASTER R1 pack. Only the new UI namespace.
+const heroRasterManifest=JSON.parse(await readFile(path.join(root,'assets/hero-raster-r1/manifest.json'),'utf8'));
+if(heroRasterManifest.schema!=='hero-raster-r1'||heroRasterManifest.baseline!=='525368b5b685b800cd2c8b24f02f32aee0cb159e'||heroRasterManifest.assets.length!==66||heroRasterManifest.profiles.length!==23)throw Error('RASTER R1 inventory mismatch');
+const heroRasterPaths=new Set();
+for(const row of heroRasterManifest.assets){
+ if(!/^\.\/assets\/hero-raster-r1\/(?:icons|stage|vfx)\/[A-Za-z0-9-]+\.webp$/.test(row.path)||heroRasterPaths.has(row.path))throw Error('Invalid raster path '+row.path);
+ const file=path.join(root,row.path),bytes=await readFile(file);
+ if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('RASTER R1 hash mismatch '+row.path);
+ heroRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
+}
+console.log('HERO RASTER R1: 66 exact alpha WebP paths / 23 atlases verified and embedded.');
+
  // Include only the seven verified compiled art files in the standalone HTML.
 const sakuga=JSON.parse(await readFile(path.join(root,'scripts/sakuga-vfx-source.json'),'utf8'));
 const sakugaAudit=JSON.parse(await readFile(path.join(sakugaDir,'build-receipt.json'),'utf8'));
