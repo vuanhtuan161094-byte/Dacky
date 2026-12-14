@@ -305,5 +305,33 @@
     "effectProfiles": 22,
     "design": "Transparent local SVG, staged preparation-impact-dissipation. Actual state transitions only, no battle VFX or Save changes. Distinct success and neutral/failure profiles. Respects effects off and reduced motion; one active effect, cleanup on render or end.",
     "acceptance": "Pending exact runtime. Existing paid skill, star, cultivation and refinement fixtures prove visible effects and actual values. Other action profiles implemented but not independently exercised in real save yet. No HERO01 FINAL LOCK."
+  },
+  "pf05Acceptance": {
+    "reviewedCommits": [
+      "733bd67cd8d99aa435c089feb67725c14accacac",
+      "231f443b5147b08e8ed6937881bb59a1555701b0"
+    ],
+    "CI191": "FAIL: cultivation duration controls outside initial view",
+    "CI192": "FAIL: same first-fold blocker",
+    "compactArtifacts": [
+      16716068918,
+      16716468319
+    ],
+    "fullArtifact": 16717040387,
+    "verifiedSha256": "c31e75c0ef88528781997e31ee8ba44b6bd3fd6af4d7cad1032a4381a077c808",
+    "actualEvidence": {
+      "alchemyProbability": [
+        65,
+        70,
+        65
+      ],
+      "refinementSuccess": false,
+      "refinementGain": 0,
+      "refinementVfx": "dissipate",
+      "cultivationStarted": true,
+      "paidSkillAndStar": "NOT_REACHED"
+    },
+    "status": "BLOCKERS_FIXED_IN_SOURCE_PENDING_CI_AND_VISUAL_REVIEW",
+    "locks": "PRESERVE_ALL"
   }
 }

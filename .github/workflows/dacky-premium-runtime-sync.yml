@@ -258,4 +258,7 @@ jobs:
             DackyMobile/qa/hero-progression-r2-evidence/01-tien-canh.png
             DackyMobile/qa/hero-progression-r2-evidence/02-dang-tu-luyen.png
             DackyMobile/qa/hero-progression-r2-evidence/03-luyen-tien.png
+            DackyMobile/qa/hero-progression-r2-evidence/ga04-alchemy-quote.png
+            DackyMobile/qa/hero-progression-r2-evidence/pf05-*.png
+            DackyMobile/qa/hero-progression-r2-evidence/chromium.json
           if-no-files-found: warn

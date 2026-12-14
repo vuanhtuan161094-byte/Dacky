@@ -38,13 +38,22 @@ function mountGallery(root,view,icon){
   const b=node('button','h01-ga-choice');b.type='button';b.dataset.h01GalleryChoice=String(keys[i]);b.dataset.state=cfg.state(card)||'locked';
   const visual=node('span','h01-ga-choice-visual');visual.append(artCopy(cfg.image(card))||emblem(icon,'medal'),emblem(icon,['complete','owned','active'].includes(b.dataset.state)?'check':b.dataset.state==='ready'?'star':'lock','h01-ga-choice-state'));
   const copy=node('span','h01-ga-choice-copy');copy.append(node('b','',cfg.name(card)),node('small','',cfg.summary(card)));b.append(visual,copy);b.title=cfg.name(card)+' · '+cfg.summary(card)+(states[b.dataset.state]?' · '+states[b.dataset.state]:'');b.setAttribute('aria-label',b.title);b.onclick=()=>select(i,true);rail.append(b);
-  if(view==='skills')skillDiagram(card,icon);
+  if(view==='skills'){
+   skillDiagram(card,icon);
+   const action=card.querySelector('.h01-skill-actions'),detail=card.querySelector('.h01-skill-detail');
+   if(action&&detail)detail.before(action);
+  }
   if(view==='titles')card.prepend(emblem(icon,card.dataset.titleKind==='attack'?'sword':card.dataset.titleKind==='magic'?'fire':card.dataset.titleKind==='defense'?'shield':'medal','h01-ga-title-crest'));
   if(view==='matrix'){const art=card.querySelector(':scope > img');if(art){const frame=node('div','h01-ga-matrix-seal');art.before(frame);frame.append(art,emblem(icon,card.dataset.matrixActive==='true'?'check':card.dataset.matrixUnlocked==='true'?'eye':'lock','h01-ga-seal-state'))}}
   return b;
  });
  function select(i,remember){const next=cards[i];if(!next)return;if(remember)choices.set(key,keys[i]);cards.forEach((c,j)=>{c.dataset.h01GalleryVisible=String(j===i);c.hidden=j!==i;buttons[j].setAttribute('aria-pressed',String(j===i))});shell.dataset.selected=String(keys[i]);shell.dataset.selectedState=cfg.state(next)||'locked'}
  select(Math.max(0,keys.indexOf(choices.get(key))),false);
+ // Put secondary lore below the actionable codex; keep the original details and tooltip content.
+ if(view==='skills'){
+  const panel=root.querySelector('[data-live-hero-panel="skills"]');
+  if(panel)for(const drawer of panel.querySelectorAll(':scope > .hero-skill-panel,:scope > .hero-artifact-affinity'))panel.append(drawer);
+ }
  rail.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)+buttons.length)%buttons.length;select(n,true);buttons[n].focus()});
 }
 function enhanceFormation(root){

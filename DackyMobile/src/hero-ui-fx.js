@@ -121,8 +121,11 @@ export function playHeroUiFx(anchor,action,ok=true){
  if(!profile||!anchor?.isConnected||!anchor.closest('.hero01-studio')||document.body.classList.contains('effects-off')||document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
  const r=anchor.getBoundingClientRect();if(r.width<=0||r.height<=0||r.bottom<0||r.top>innerHeight)return null;
  clearHeroUiFx();const layer=document.createElement('div');layer.className='h01-premium-fx';layer.dataset.h01FxAction=action;layer.dataset.h01FxKind=profile.kind;layer.dataset.h01FxResult=ok?'success':'unchanged';layer.dataset.h01FxDuration=String(profile.ms);layer.setAttribute('aria-hidden','true');
- const width=Math.min(252,Math.max(160,r.width*.76)),height=width*.75;
- const cx=r.left+Math.min(r.width/2,110),cy=r.top+Math.min(r.height/2,62);
+ // Refinement item art is compact; keep the dissipating ribbon near the art, not the probability or action text.
+ const compactAlchemy=!!anchor.closest('.h01-ga-alchemy-stand,.h01-ux-refine-head');
+ const roomVisual=anchor.classList.contains('h01-room-visual');
+ const width=compactAlchemy?Math.min(92,Math.max(68,r.width*1.55)):roomVisual?Math.min(140,r.width):Math.min(252,Math.max(160,r.width*.76)),height=width*.75;
+ const cx=r.left+(compactAlchemy||roomVisual?r.width/2:Math.min(r.width/2,110)),cy=r.top+(compactAlchemy||roomVisual?r.height/2:Math.min(r.height/2,62));
  layer.style.setProperty('--hfx-ms',profile.ms+'ms');layer.style.width=width+'px';layer.style.height=height+'px';layer.style.left=Math.max(0,Math.min(innerWidth-width,cx-width/2))+'px';layer.style.top=Math.max(0,Math.min(innerHeight-height,cy-height/2))+'px';
  const s=svg('svg',{viewBox:'0 0 240 180',width:'100%',height:'100%',fill:'none'},layer);scene(s,profile.kind,defs(s,'hfx'+(++serial),profile.hue));document.body.append(layer);
  const timer=setTimeout(()=>{if(current?.layer===layer)clearHeroUiFx();else layer.remove()},profile.ms+50);current={layer,timer};return layer;

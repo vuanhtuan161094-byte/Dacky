@@ -4866,3 +4866,50 @@ body.native-ui .hero01-studio .h01-ux-forge-result{max-width:calc(100% - 95px);b
 body.native-ui .hero01-studio .h01-ux-event{background:#203b37;box-shadow:0 2px 9px #0005}
 body.effects-off .h01-premium-fx,body.reduce-motion .h01-premium-fx{display:none!important}
 @media(prefers-reduced-motion:reduce){body.native-ui .h01-premium-fx{display:none!important}}
+
+
+/* PF05 exact acceptance: CI191/192 confirmed first-fold cultivation controls clipped.
+   Preserve all three real sessions, quotes, lore and actions. Give live cultivation its own visual area. */
+body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .h01-room-workspace{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;gap:5px!important;padding:7px!important;min-height:0}
+body.native-ui .hero01-studio .h01-room-heading,body.native-ui .hero01-studio .h01-room-options{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;min-width:0}
+body.native-ui .hero01-studio .h01-room-heading h4{margin:0;color:#f7e1ae;line-height:1.2}
+body.native-ui .hero01-studio .h01-room-heading small,body.native-ui .hero01-studio .h01-room-options small{color:#c1d5ce;font-size:12px}
+body.native-ui .hero01-studio .h01-room-options>small:empty{display:none}
+body.native-ui .hero01-studio .h01-room-options>label{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px}
+body.native-ui .hero01-studio .h01-room-options>label img{width:19px;height:19px;object-fit:contain}
+body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .h01-room-workspace>.r2-session-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0!important;align-items:stretch}
+body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .h01-room-workspace>.r2-session-grid>.h01-ux-session{display:grid!important;grid-template-columns:46px minmax(0,1fr);grid-template-rows:minmax(20px,auto) minmax(32px,auto);gap:3px 7px!important;padding:5px!important;min-height:0!important;align-items:center;text-align:left}
+body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>.h01-ux-time-ring{grid-column:1;grid-row:1/3;width:42px;height:42px;margin:0 auto}
+body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>.h01-ux-time-ring>img{width:19px;height:19px;margin-top:2px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>.h01-ux-time-ring>b{font-size:13px;margin-top:-5px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>small{grid-column:2;grid-row:1;font-size:12px!important;line-height:1.16;white-space:normal;overflow-wrap:anywhere;min-width:0;color:#dce5d6}
+body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>.button{grid-column:2;grid-row:2;min-height:32px!important;margin:0!important;padding:3px 6px;white-space:normal}
+body.native-ui .hero01-studio .h01-room-workspace>details>summary{padding-block:4px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace>.h01-active-room{display:grid!important;grid-template-columns:148px minmax(0,1fr);gap:10px;align-items:center;min-height:100px;padding:6px!important}
+body.native-ui .hero01-studio .h01-room-visual{min-height:96px;width:148px;display:grid;place-items:center;background:radial-gradient(ellipse,#42685c88,transparent 72%);border-right:1px solid #7c9b8355}
+body.native-ui .hero01-studio .h01-room-visual .h01-ux-time-ring{width:62px;height:62px}
+body.native-ui .hero01-studio .h01-room-visual .h01-ux-time-ring>img{width:34px;height:34px;margin:0}
+body.native-ui .hero01-studio .h01-room-live-info{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:center;min-width:0}
+body.native-ui .hero01-studio .h01-room-live-info>.button{justify-self:start;max-width:100%;white-space:normal}
+body.native-ui .hero01-studio .h01-room-live-info>progress{width:100%;height:7px;min-height:7px}
+body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]{gap:4px 7px}
+body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>h4{grid-column:1!important;align-self:center;margin:0}
+body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>h4+small{grid-column:2!important;align-self:center;text-align:right;font-size:12px}
+body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-tray>.target-card{gap:3px!important;padding:5px!important}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid>.h01-skill-card:not([hidden]){gap:3px!important}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid>.h01-skill-card>header{grid-template-columns:36px minmax(0,1fr) auto;gap:5px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-skill-icon{width:36px!important;height:36px!important}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-ga-skill-diagram{min-height:42px;gap:7px;padding:3px 5px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-ga-sigil{width:36px;height:36px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-ga-sigil svg{width:23px;height:23px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-ga-diagram-copy{gap:2px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-skill-effects:has(>.h01-skill-effect:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-skill-effect{padding:3px!important}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-skill-effect strong{font-size:16px}
+body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-skill-actions{margin-top:2px}
+@media(max-width:600px){
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .h01-room-workspace>.r2-session-grid{grid-template-columns:1fr}
+ body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace>.h01-active-room{grid-template-columns:85px minmax(0,1fr)}
+ body.native-ui .hero01-studio .h01-room-visual{width:85px;min-height:85px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>h4,body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>h4+small{grid-column:1/-1!important;text-align:left}
+}

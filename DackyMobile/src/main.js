@@ -408,7 +408,7 @@ function h01ActionFeedback(action,data,before,after){
  let focus=null;
  if(['learnCombatSkill','upgradeCombatSkill','advanceCombatSkill'].includes(action))focus=card.querySelector('.h01-skill-card'+attr('data-h01-skill',data.skill)+':not([hidden]) .h01-skill-icon');
  else if(action==='refineHero')focus=card.querySelector('[data-action="refineHero"]'+attr('data-source-id',data.sourceId))?.closest('.target-card')?.querySelector('.h01-ga-alchemy-stand,.h01-ux-refine-head');
- else if(['startCultivation','finishCultivation','cancelCultivation'].includes(action))focus=card.querySelector('[data-r2-room] .target-card');
+ else if(['startCultivation','finishCultivation','cancelCultivation'].includes(action))focus=card.querySelector('[data-r2-room] .h01-room-visual')||card.querySelector('[data-r2-room] .h01-ux-time-ring');
  else if(['ascendHero','deifyHero','rebirthHero','trainDivine'].includes(action))focus=card.querySelector('[data-action="'+action+'"]')?.closest('.native-growth-card')?.querySelector('.h01-ux-stage-emblem');
  else if(fxAction==='useMatrix'||action==='switchMatrix')focus=card.querySelector('.live-matrix-card'+attr('data-item-id',data.itemId)+':not([hidden]) .h01-ga-matrix-seal');
  else if(action==='evolveArtifact')focus=card.querySelector('.v4-artifact-dock article'+attr('data-item-id',data.itemId)+' img');
