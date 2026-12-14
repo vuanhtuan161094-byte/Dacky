@@ -82,6 +82,11 @@ try:
      snap(p,'ux-keyboard-item-tooltip');p.keyboard.press('Escape')
      r['uxStarFont']=p.locator('.p02-gear-cell .h01-gear-state .gear-stars strong').first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
      need(r['uxStarFont']>=14,'Unreadable actual star count')
+    if tab in ['skills','matrix','formation']:
+     key={'skills':'heroSkillPage','matrix':'heroMatrixPage','formation':'heroTroopPage'}[tab]
+     n=first_view(p,'[data-page-key="'+key+'"]','[data-live-hero-panel="'+tab+'"]')
+     r.setdefault('ux04Pager',{})[tab]=n
+     need(n['total']==2 and n['visible']==2 and n['hits']==2,'Clipped task page controls '+tab+': '+str(n))
     if tab=='skills':
      r['microSkills']=[]
      for page_no in range(2):
@@ -118,6 +123,9 @@ try:
      for sub in ['refinement','path','potential','cultivation']:
       click(p,'[data-p02-growth-tab="'+sub+'"]');p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
       r['growth'].append(sub)
+      if sub=='path':
+       r['ux04CompletedGrowth']=p.locator('.h01-growth-path .native-growth-card').evaluate_all("""els=>els.map(e=>({stage:e.dataset.stage,state:e.dataset.h01GrowthState,complete:e.querySelector('.h01-state-chip')?.dataset.state==='complete',disabled:e.querySelector('button').disabled,wrongLabel:e.textContent.includes('Chưa đủ điều kiện')}))""")
+       need(len(r['ux04CompletedGrowth'])==4 and all(x['state']=='complete' and x['complete'] and x['disabled'] and not x['wrongLabel'] for x in r['ux04CompletedGrowth']),'Completed max growth shown as locked: '+str(r['ux04CompletedGrowth']))
       if sub=='refinement':
        n=first_view(p,'.r2-refine-grid [data-action="refineHero"]','[data-p02-growth-panel="refinement"]');r['r2Refinement']=n
        need(n['total']>=3 and all(x['inside'] for x in n['rows'][:3]),'First three refinement controls must be visible without scrolling: '+str(n))
@@ -147,6 +155,8 @@ try:
    r['recruitCards']=p.locator('.p02-recruit-card').count()
    r['microRecruit']=p.locator('.p02-recruit-card').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01RecruitState,element:e.dataset.h01RecruitElement,icon:!!e.querySelector('.h01-recruit-element svg'),source:!!e.querySelector('.p02-recruit-art-label[data-native-tip]'),reason:!!e.querySelector('.p02-recruit-status[data-native-tip]'),action:e.querySelector('[data-action="recruit"]')?.getBoundingClientRect().height||0}))""")
    need(len(r['microRecruit'])==6 and all(x['icon'] and x['source'] and x['reason'] and x['action']>=30 for x in r['microRecruit']),'Recruit identity/actions: '+str(r['microRecruit']))
+   r['ux04RecruitHits']=p.locator('.p02-recruit-card').evaluate_all("""els=>els.map(e=>{const c=e.querySelector('.hero-recruit-caption'),a=e.getBoundingClientRect(),b=c.getBoundingClientRect();return {id:e.dataset.p02Hero,actions:[...e.querySelectorAll('.p02-recruit-actions button')].map(x=>{const r=x.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {action:x.dataset.action,inside:r.width>0&&r.height>=30&&r.top>=Math.max(a.top,b.top)-1&&r.bottom<=Math.min(a.bottom,b.bottom)+1&&r.left>=Math.max(a.left,b.left)-1&&r.right<=Math.min(a.right,b.right)+1,hit:!!h&&(h===x||x.contains(h)),disabled:x.disabled}})}})""")
+   need(len(r['ux04RecruitHits'])==6 and all(c['actions'] and all(x['inside'] and (x['hit'] or x['disabled']) for x in c['actions']) for c in r['ux04RecruitHits']),'Recruitment action clipped or blocked: '+str(r['ux04RecruitHits']))
    r['microRecruitTip']=check_tip(p,p.locator('.p02-recruit-status').first,'micro-recruit-reason',False);p.mouse.move(1,1)
    click(p,'.hero-support-drawer > summary');p.locator('.hero01-nav').wait_for(state='visible')
    r['save']=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).version")

@@ -10,11 +10,11 @@
     "reviewedTopLevel": 13,
     "reviewedSubstates": 12,
     "fixture": "Prepared disposable full-options; not earned progression",
-    "activeRuntimeCommit": "22e359fd79304b12a340c2c24f9206b7a2642b16",
-    "activeCI": 184,
-    "activeRun": 49192953683,
-    "activeStatus": "CI184 SUCCESS; UX03 exact runtime accepted; UX04 next runtime pending CI",
-    "lastAcceptedHero": "CI184 UX03 22e359fd; actual paid star 4→5 and all six attributes; visual approval of whole HERO01 pending"
+    "activeRuntimeCommit": "7839f404d9238e045903aebc015043f2e5b863f0",
+    "activeCI": 185,
+    "activeRun": 49195294237,
+    "activeStatus": "CI185 SUCCESS; UX04 technical accepted; screenshot blocker closure pending next CI",
+    "lastAcceptedHero": "CI185 UX04 7839f404, actual skill 0→2 and star 4→5; three visible UX blockers pending closure, owner visual approval pending"
   },
   "locks": {
     "city": "CITY01_FINAL_LOCK.md; owner-approved CI179; no changes without explicit reopen",
@@ -267,13 +267,13 @@
     {
       "view": "heroes",
       "renderer": "heroScreen",
-      "status": "ACTIVE_UX04_PENDING_CI",
+      "status": "ACTIVE_UX04_BLOCKER_CLOSURE",
       "order": 1,
       "fps": 60,
       "p95": 16.8,
       "dom": 545,
       "problem": "Tiny gear badges; stats read as dashboard; skill text blocks, flat specialty rank cards, matrix icons tiny, indistinct recruitment.",
-      "work": "UX03 passed. UX04 implements skill icon/actual current-next values and conditions, matrix active/owned/locked, exact specialty XP/bonus, artifact quality/slot/branch, recruitment element and reason, title/growth/formation micro-UX. Owner visual approval remains required.",
+      "work": "UX03 passed. UX04 implements skill icon/actual current-next values and conditions, matrix active/owned/locked, exact specialty XP/bonus, artifact quality/slot/branch, recruitment element and reason, title/growth/formation micro-UX. Owner visual approval remains required. CI185 PASS, exact screenshot blockers only: completed growth state, recruit clipped hunt action, visible page controls.",
       "accept": [
         "9 views and 4 growth views; 6/6 first-viewport roster and 9/9 first-viewport loadout; four artifact slots",
         "Actual paid star action and saved count before/after; correct failure cue; hover and keyboard tooltips with exact item ID/copy progress",

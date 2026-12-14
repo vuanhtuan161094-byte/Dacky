@@ -4475,3 +4475,28 @@ body.native-ui .hero01-studio .p02-recruit-card .hero-recruit-cost img{width:16p
  body.native-ui .hero01-studio .h01-specialty .native-specialty-track{gap:3px}
  body.native-ui .hero01-studio .h01-specialty .native-specialty-track>li{padding:4px 2px}
 }
+
+
+/* CI185 exact visual blockers only: truthful completed state, visible page controls,
+   and all recruitment actions inside each card. Keep HERO01 scope. */
+body.native-ui .hero01-studio .native-growth-card[data-h01-growth-state="complete"]{border-color:#8dbba1!important}
+body.native-ui .hero01-studio .h01-paged-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 7px;min-width:0}
+body.native-ui .hero01-studio .h01-paged-heading>.h01-panel-heading{flex:1;min-width:0;margin:0}
+body.native-ui .hero01-studio .h01-paged-heading>.catalog-pages{display:flex;align-items:center;gap:6px;flex:0 0 auto;width:auto;max-width:100%;margin:0!important;padding:0!important;background:transparent;border:0}
+body.native-ui .hero01-studio .h01-paged-heading>.catalog-pages>.button{min-height:32px;padding:3px 7px;white-space:nowrap}
+body.native-ui .hero01-studio .h01-paged-heading>.catalog-pages>span{font-size:12px;color:#cbd9d2;white-space:nowrap}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-grid>.p02-recruit-card>.hero-recruit-caption{
+  display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:none;
+  align-content:start;align-items:center;justify-items:stretch;gap:2px 5px;padding:3px;overflow:auto
+ }
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-caption>*{grid-column:1/-1;grid-row:auto;min-height:0;margin:0}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-caption>b{font-size:15px;line-height:1.12}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-caption>small{line-height:1.16}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-caption>.hero-recruit-cost{grid-column:1;grid-row:4;justify-self:start;white-space:nowrap;font-size:12px!important}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-caption>.p02-recruit-status{grid-column:2;grid-row:4;justify-self:end;min-width:0;max-width:100%}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-caption>.p02-recruit-status>.h01-state-chip{font-size:10px;padding:2px 4px;white-space:normal}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .hero-recruit-caption>.p02-recruit-actions{grid-column:1/-1;grid-row:5;align-self:start;gap:2px;margin:1px 0 0}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .p02-recruit-actions>.button{min-height:32px!important;height:auto}
+ body.native-ui.p4-paper-mode .hero01-studio.hero-recruit-view .p02-earned-reason{line-height:1.1}
+}
