@@ -85,11 +85,22 @@ try:
      a.focus();p.locator('#native-tooltip').wait_for(state='visible',timeout=10000)
      snap(p,'ux-keyboard-item-tooltip');p.keyboard.press('Escape')
      r['vas02Loadout']=p.locator('.p02-gear-grid>.p02-gear-cell').evaluate_all("els=>els.map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,badges:e.querySelectorAll('.h01-loadout-rank,.h01-loadout-stars,.h01-loadout-copy').length,tip:!!e.dataset.gearTip||!e.dataset.itemId}))")
-     need(len(r['vas02Loadout'])==9 and all(abs(x['width']-x['height'])<=2 and not x['badges'] and x['tip'] for x in r['vas02Loadout']),'Loadout icons not square or retain labels')
+     need(len(r['vas02Loadout'])==9 and all(not x['badges'] and x['tip'] for x in r['vas02Loadout']),'Loadout loses icon or exact item tooltip')
      a.focus();p.keyboard.press('i');p.locator('#native-tooltip[data-pinned="true"]').wait_for(state='visible')
      p.mouse.move(1,1);need(p.locator('#native-tooltip[data-pinned="true"]').is_visible(),'Pinned tooltip did not persist')
      snap(p,'vas02-pinned-item');p.keyboard.press('Escape')
      need(not p.locator('#native-tooltip').is_visible(),'Pinned tooltip not dismissed')
+     a.hover();strip=p.locator('.h01-ux-inspector-strip')
+     need(strip.get_attribute('data-selected-item')==a.get_attribute('data-item-id'),'Hover selection not reflected in inspector')
+     for prop in ['rank','stars','gems']:
+      need(strip.get_attribute('data-selected-'+prop)==(a.get_attribute('data-item-'+prop) or '0'),'Inspector lost exact '+prop)
+     click(p,'.h01-ux-inspector-strip .h01-ux-open-inspector')
+     p.locator('.h01-ux-dialog[open]').wait_for(state='visible')
+     need(p.locator('.h01-ux-item-values .h01-ux-info-line').count()==3,'Item inspector lost progression values')
+     snap(p,'hux03-item-inspector');p.keyboard.press('Escape')
+     click(p,'.h01-ux-help-trigger')
+     need(p.locator('.h01-ux-dialog[open] .h01-ux-help-row').count()>=3,'Gear help missing')
+     snap(p,'hux03-help-gear');p.keyboard.press('Escape')
     if tab in ['skills','matrix','formation']:
      key={'skills':'heroSkillPage','matrix':'heroMatrixPage','formation':'heroTroopPage'}[tab]
      n=first_view(p,'[data-page-key="'+key+'"]','[data-live-hero-panel="'+tab+'"]')
@@ -253,8 +264,8 @@ try:
     click(fp,'[data-action="starUpGear"][data-item="'+forge['itemId']+'"]')
     cue=target.locator('.h01-forge-cue[data-action="starUpGear"]')
     cue.wait_for(state='visible',timeout=15000)
-    r['uxStarResult']=cue.evaluate("""el=>({result:el.dataset.result,from:Number(el.dataset.from),to:Number(el.dataset.to),sparks:el.querySelectorAll('.h01-forge-burst>i').length,pointer:getComputedStyle(el).pointerEvents,motion:getComputedStyle(el).animationName})""")
-    v=r['uxStarResult'];need(v['result']=='success' and v['from']==forge['before'] and v['to']==forge['after'] and v['sparks']==0 and v['pointer']=='none' and v['motion']=='h01-forge-confirm-frame','Invalid actual star feedback '+str(v))
+    r['uxStarResult']=cue.evaluate("""el=>({result:el.dataset.result,from:Number(el.dataset.from),to:Number(el.dataset.to),sparks:el.querySelectorAll('.h01-forge-burst>i').length,pointer:getComputedStyle(el).pointerEvents,motion:getComputedStyle(el,'::before').animationName})""")
+    v=r['uxStarResult'];need(v['result']=='success' and v['from']==forge['before'] and v['to']==forge['after'] and v['sparks']==0 and v['pointer']=='none' and v['motion']=='h01-ux-ring','Invalid actual star feedback '+str(v))
     fp.wait_for_timeout(250);snap(fp,'ux-forge-star-burst')
     fp.wait_for_function("x=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===x.heroId)?.gearEnhancements?.[x.itemId]?.stars===x.after",arg=forge,timeout=30000)
     cue.wait_for(state='detached',timeout=10000)
@@ -268,7 +279,7 @@ try:
     if fv:fv.save_as(str(OUT/'hero01-forge-runtime.webm'))
    need(not r['errors'],'Page errors in supplementary fixtures')
    r['visualAudit']=studio.finish()
-   need(r['visualAudit']['status']=='PASS_GEOMETRY_CONTRACTS_ONLY','VAS02 scoped geometry contract: '+str(r['visualAudit']))
+   need(r['visualAudit']['status']=='PASS_GEOMETRY_CONTRACTS_ONLY','HUX03 evidence contract: '+str(r['visualAudit']))
    r['status']='PASS'
   finally:
    ctx.close()

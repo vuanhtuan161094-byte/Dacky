@@ -1,3 +1,4 @@
+import {syncHeroExperience} from './hero-ux.js';
 /** Desktop presentation profile. Product skin shares the canonical Save; QA stays isolated. */
 export function resolveUiProfile(mode, desktop) {
   return {native: Boolean(desktop),
@@ -640,6 +641,7 @@ export function decorateNativeScreen(view, liveBattle, troops=[]) {
     if (!button.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed',String(selected));
   }
   scene.querySelectorAll('.r3-bag-tile,.hero-equipment-slot,.b9-troop,[data-item-tip],[data-gear-tip]').forEach(transferTooltip);
+  if (!liveBattle && view==='heroes') syncHeroExperience(scene);
 }
 
 export function addEquipmentComparison(container, readSelection) {

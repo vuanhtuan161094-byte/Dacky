@@ -1,3 +1,4 @@
+import {heroUxIcon} from './hero-ux.js';
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge} from './operations-ui.js';
 import {cityStudioCue} from './visual-studio.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
@@ -366,10 +367,35 @@ function h01GearCue(action,data,before,after){
  const prefix=action==='enhanceGear'?'+':'';
  target.querySelector(':scope > .h01-forge-cue')?.remove();
  const cue=document.createElement('div');cue.className='h01-forge-cue';cue.dataset.result=changed?'success':'unchanged';cue.dataset.action=action;cue.dataset.from=String(from);cue.dataset.to=String(to);cue.setAttribute('aria-hidden','true');
- const message=changed?(label+' · '+prefix+from+' → '+prefix+to+suffix):(label+' thất bại · giữ '+prefix+to+suffix);
- target.append(cue);
- showToast(message,changed?undefined:'warning');
- setTimeout(()=>cue.remove(),1200);
+ const message=changed?(action==='socketGearGem'&&from===to?'Đã thay ngọc':label+' · '+prefix+from+' → '+prefix+to+suffix):(label+' thất bại · giữ '+prefix+to+suffix);
+ cue.removeAttribute('aria-hidden');cue.setAttribute('role','status');cue.setAttribute('aria-live','polite');
+ const result=document.createElement('span');result.className='h01-ux-forge-result';result.append(heroUxIcon(changed?(action==='starUpGear'?'star':action==='enhanceGear'?'level':'gem'):'alert'),document.createTextNode(message));cue.append(result);
+ target.append(cue);setTimeout(()=>cue.remove(),1900);
+}
+// Actual persisted progression signal; never infer success from clicking a button.
+function h01ActionSnapshot(action,data){
+ const h=game.heroes.find(x=>x.id===data.heroId);if(!h)return null;
+ const last=game.d08Runtime?.heroProgressionR2?.last?.[h.id],room=game.d08Runtime?.heroProgressionR2?.rooms?.[h.id];
+ return {hero:h.id,level:h.level,xp:h.xp,talent:h.talentRank||1,rebirths:h.rebirths||0,divine:h.divineLevel||0,deified:!!h.deified,skill:h.combatSkills?.[data.skill]?.level||0,advanced:!!h.combatSkills?.[data.skill]?.advanced,points:h.combatSkillPoints||0,title:h.sourceTitle?.id||'',matrix:h.activeMatrix||'',troops:Number(h.sourceSquad?.[data.troopId]||0),last:last?{...last}:null,room:room?{...room}:null};
+}
+function h01ActionFeedback(action,data,before,after){
+ if(activeView!=='heroes'||!before||!after)return;
+ let icon='',text='',ok=true;
+ if(['learnCombatSkill','upgradeCombatSkill'].includes(action)&&after.skill>before.skill){icon='level';text=(data.skill||'Chiến Kỹ')+' · '+before.skill+' → '+after.skill+' · −'+(before.points-after.points)+' điểm'}
+ else if(action==='advanceCombatSkill'&&after.advanced&&!before.advanced){icon='star';text=(data.skill||'Chiến Kỹ')+' · Nâng cao'}
+ else if(action==='upgradeTalent'&&after.talent>before.talent){icon='star';text='Thiên phú '+before.talent+' → '+after.talent}
+ else if(action==='deifyHero'&&after.deified&&!before.deified){icon='star';text='Phong thần'}
+ else if(action==='rebirthHero'&&after.rebirths>before.rebirths){icon='path';text='Chuyển sinh '+before.rebirths+' → '+after.rebirths}
+ else if(action==='trainDivine'&&after.divine>before.divine){icon='fire';text='Thần thông '+before.divine+' → '+after.divine}
+ else if(action==='refineHero'&&after.last?.kind==='refinement'&&after.last.serial!==before.last?.serial){ok=!!after.last.success;icon=ok?'potion':'alert';text=ok?'Căn cốt +'+after.last.gained:'Thất bại · Căn cốt '+after.last.rootAfter}
+ else if(action==='cancelCultivation'&&after.last?.kind==='cultivation'&&after.last.serial!==before.last?.serial){icon='clock';text='+'+after.last.xp.toLocaleString('vi-VN')+' EXP'}
+ else if(action==='claimHeroTitle'&&after.title&&after.title!==before.title){icon='medal';text='Đã nhận danh hiệu'}
+ else if(['useMatrix','switchMatrix'].includes(action)&&after.matrix&&after.matrix!==before.matrix){icon='matrix';text='Ma trận đã kích hoạt'}
+ else if(action==='setSourceTroops'&&after.troops!==before.troops){icon='army';text=before.troops.toLocaleString('vi-VN')+' → '+after.troops.toLocaleString('vi-VN')}
+ if(!text)return;
+ const card=document.querySelector('.hero01-studio .hero-dossier[data-p02-hero="'+CSS.escape(after.hero)+'"]');
+ const anchor=card?.querySelector('.hero-title-row');if(!anchor)return;
+ anchor.querySelector('.h01-ux-event')?.remove();const cue=document.createElement('div');cue.className='h01-ux-event';cue.dataset.result=ok?'success':'failure';cue.dataset.h01Action=action;cue.setAttribute('role','status');cue.append(heroUxIcon(icon),document.createTextNode(text));anchor.append(cue);setTimeout(()=>cue.remove(),2100);
 }
 async function perform(action, data={}) {
   if (!game || busy) return;
@@ -380,6 +406,7 @@ async function perform(action, data={}) {
     const beforePotential=Number(previousHero?.potential?.[data.stat]||0);
     const hadHero=Boolean(previousHero);
     const beforeGear=h01GearSnapshot(action,data);
+    const beforeHeroUX=activeView==='heroes'?h01ActionSnapshot(action,data):null;
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
@@ -389,6 +416,7 @@ async function perform(action, data={}) {
     if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
     if(beforeGear)h01GearCue(action,data,beforeGear,h01GearSnapshot(action,data));
+    if(beforeHeroUX&&!beforeGear)h01ActionFeedback(action,data,beforeHeroUX,h01ActionSnapshot(action,data));
     // VAS02: do not duplicate generic action banners. Persisted values and specific receipts remain.
     if(action==='allocatePotential'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
 

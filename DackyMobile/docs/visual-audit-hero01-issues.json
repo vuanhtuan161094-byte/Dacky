@@ -1,5 +1,5 @@
 {
-  "version": "VAS02",
+  "version": "HUX03",
   "baseline": {
     "commit": "a1e1f394306848f8327cb9cdde72a877578171f8",
     "ci": 186,
@@ -20,7 +20,8 @@
       "observed": "9 compact slots; 3 competing progression badge types + slot label; gem overlay collides with top label. Rank and stars occupy bottom strip.",
       "remedy": "Replace with separate art region, top rank, single lower star rim; no inline gem badges, exact tooltip and accessible name.",
       "status": "OWNER_REOPENED_PENDING_RUNTIME",
-      "vas02Remedy": "Owner rejected rank +20/+10 on icon; reopen. Square art-only slots, static rank band trim, exact inspect values."
+      "vas02Remedy": "Owner rejected rank +20/+10 on icon; reopen. Square art-only slots, static rank band trim, exact inspect values.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-02",
@@ -30,7 +31,8 @@
       "observed": "9 loadout cells use dense boxed rank/star/gem badges and repeated golden frames.",
       "remedy": "Single restrained rarity frame, rank on icon, separate star count; gem detail in tooltip.",
       "status": "CLOSED_CI187_REDESIGNED_PENDING_RUNTIME",
-      "vas02Remedy": "Keep no badge clutter; square loadout icon only; exact item name/progression in tooltip."
+      "vas02Remedy": "Keep no badge clutter; square loadout icon only; exact item name/progression in tooltip.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-03",
@@ -39,7 +41,8 @@
       "evidence": "hero01-evidence/view-gear.png",
       "observed": "2 raw source material IDs 4713 and 95603 in the visible forge quotes; resource amount lacks readable resource identity.",
       "remedy": "Resolve actual material from quote.id/sourceId; show item art/name, owned/needed and resource icon/name; unknown explicitly disclosed.",
-      "status": "CLOSED_CI187_REVALIDATE"
+      "status": "CLOSED_CI187_REVALIDATE",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-04",
@@ -48,7 +51,8 @@
       "evidence": "hero01-evidence/ux-forge-before.png",
       "observed": "Star count rendered twice in forge facts and star track.",
       "remedy": "Keep actual cap track and exact count once; retain rank and gem count.",
-      "status": "CLOSED_CI187_REVALIDATE"
+      "status": "CLOSED_CI187_REVALIDATE",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-05",
@@ -58,7 +62,8 @@
       "observed": "Hero name twice and power twice in overview; duplicate quality in task header.",
       "remedy": "One name on portrait, combat dossier heading, power in stat panel, quality in subtitle; retain title badge.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "Remove duplicated quality from subtitle; keep quality in level line."
+      "vas02Remedy": "Remove duplicated quality from subtitle; keep quality in level line.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-06",
@@ -67,7 +72,8 @@
       "evidence": "hero01-evidence/view-stats.png",
       "observed": "7 stat fields styled as same-weight dashboard cells; 10px label source style; weak primary hierarchy.",
       "remedy": "One power focal point, six flat icon-value rows, labels 12px; keep all seven exact stats and tips.",
-      "status": "CLOSED_CI187_REVALIDATE"
+      "status": "CLOSED_CI187_REVALIDATE",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-07",
@@ -76,7 +82,8 @@
       "evidence": "hero01-evidence/growth-potential.png",
       "observed": "Two brown panels clash with jade/dark slate; talent header dense small copy.",
       "remedy": "Scoped matching surfaces and 15px title; preserve all quotes and allocation.",
-      "status": "CLOSED_CI187_REVALIDATE"
+      "status": "CLOSED_CI187_REVALIDATE",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-08",
@@ -85,7 +92,8 @@
       "evidence": "hero01-evidence/view-artifacts.png",
       "observed": "Outer brown panel inconsistent with four jade artifact cards.",
       "remedy": "Align outer surface; preserve four actual item slots.",
-      "status": "CLOSED_CI187_REVALIDATE"
+      "status": "CLOSED_CI187_REVALIDATE",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-09",
@@ -95,7 +103,8 @@
       "observed": "Two thin brown collapsible strips and lower explanation partly below initial viewport.",
       "remedy": "Scoped consistent drawer styling; actual details remain scrollable; evaluate hierarchy in image.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "Compact skills, short labels, rule drawer and real scroll; remove generic mock VFX."
+      "vas02Remedy": "Compact skills, short labels, rule drawer and real scroll; remove generic mock VFX.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-10",
@@ -105,7 +114,8 @@
       "observed": "Last two of four completed growth action rows below initial fold; all state labels now correct.",
       "remedy": "Review compact layout and real scroll; completed disabled actions need not all be first viewport. Do not hide actionable controls.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "Four compact progression cards, scroll each action and capture last."
+      "vas02Remedy": "Four compact progression cards, scroll each action and capture last.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-11",
@@ -115,7 +125,8 @@
       "observed": "Lower refinement tiers below first viewport; only first three previously validated.",
       "remedy": "Verify real lower-tier scroll/quotes in subsequent targeted review; no unsupported tier change.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "Trim copy, scroll all five tiers; preserve quotes."
+      "vas02Remedy": "Trim copy, scroll all five tiers; preserve quotes.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-12",
@@ -125,7 +136,8 @@
       "observed": "Visible 6 candidates, repeated generic career portraits; source asset provenance remains.",
       "remedy": "Retain source truth and locked art; seek explicit approval for replacement. No asset changes.",
       "status": "OWNER_DECISION",
-      "vas02Remedy": "Short provenance labels only; no replacement of locked assets."
+      "vas02Remedy": "Short provenance labels only; no replacement of locked assets.",
+      "hux03Status": "ASSET_OWNER_DECISION"
     },
     {
       "id": "VAS-H01-13",
@@ -135,7 +147,8 @@
       "observed": "Capacity ratio uses actual 500/300000 but small bar; secondary controls below fold.",
       "remedy": "Evaluate command workspace and available scroll; do not distort ratio or alter troops.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "Honest ratio, larger bar, compact troop rows and scroll to all controls."
+      "vas02Remedy": "Honest ratio, larger bar, compact troop rows and scroll to all controls.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-14",
@@ -145,7 +158,8 @@
       "observed": "Five identical medals; correct ranks and 12.5% value; aesthetic distinction limited.",
       "remedy": "Review rank motif contrast with actual screenshots; no mechanics change.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "Five distinct rank motifs with exact values preserved."
+      "vas02Remedy": "Five distinct rank motifs with exact values preserved.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-15",
@@ -155,7 +169,8 @@
       "observed": "Tooltip repeats rank/stars/gems in structured header and prose; long source info has no pinned inspect path in HERO01.",
       "remedy": "Retain correct tooltip until shared portal redesign is explicitly scoped; check real copy stats, keyboard and hover.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "One rank, one star count, no repeated prose; pinned hero tooltip via context menu/I, Escape closes."
+      "vas02Remedy": "One rank, one star count, no repeated prose; pinned hero tooltip via context menu/I, Escape closes.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-16",
@@ -165,7 +180,8 @@
       "observed": "Actual 4→5 cue visible but small star localized to 76px icon, banner and toast repeat.",
       "remedy": "Keep verified receipt and animation; separate art review for impact/legibility rather than increasing size blindly.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "One precise toast and static/brief frame cue only; no particle burst."
+      "vas02Remedy": "One precise toast and static/brief frame cue only; no particle burst.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-17",
@@ -175,7 +191,8 @@
       "observed": "Six titles use short '+1' etc without explanatory unit in main view; unknown bonus context must not be invented.",
       "remedy": "Review source rule and exact tooltip before changing labels.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "Label actual stat kind from HERO_TITLES; progress and duration."
+      "vas02Remedy": "Label actual stat kind from HERO_TITLES; progress and duration.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     },
     {
       "id": "VAS-H01-18",
@@ -185,7 +202,8 @@
       "observed": "At level cap duration buttons disabled; actual EX P quote 0 and rate still visible, state could be clearer.",
       "remedy": "Review true cap and eligibility reason, no engine change.",
       "status": "IMPLEMENTED_PENDING_RUNTIME",
-      "vas02Remedy": "At cap show level-max state, not zero XP/rate; preserve eligibility."
+      "vas02Remedy": "At cap show level-max state, not zero XP/rate; preserve eligibility.",
+      "hux03Status": "REVIEW_NEW_RUNTIME"
     }
   ],
   "manualAcceptance": "PENDING VAS02: verify exact CI artifacts and all modified components; no automatic artistic closure. Owner approval required. Prior 7 technical closures retained as historical; owner reopens icon design.",
@@ -230,5 +248,17 @@
         18
       ]
     }
-  }
+  },
+  "vas02Receipt": {
+    "ci": 188,
+    "commit": "5a851e4c2b0cf46bb6bf41714479ae4c8889694d",
+    "artifactId": 16715001817,
+    "sha256": "74f3728c1f2478ef6038998f0dc97a656592632bfd52488d612332400cac11dc",
+    "runtimeReceipt": "PASS",
+    "scans": 47,
+    "missing": 0,
+    "strictGeometryViolations": 0,
+    "ownerAcceptance": "REJECTED: excessive box layouts, information hierarchy and loss of at-a-glance item details"
+  },
+  "hux03Acceptance": "PENDING: user comprehension and visible state change take priority over cosmetic pixel thresholds. No item fact or action may be removed to reduce copy. Keep full inspect path and contextual help. All nine HERO01 views, four growth views, recruitment, actual paid actions, reduced motion. No final lock."
 }
