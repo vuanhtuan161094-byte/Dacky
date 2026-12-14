@@ -388,6 +388,7 @@ function h01ActionFeedback(action,data,before,after){
  else if(action==='rebirthHero'&&after.rebirths>before.rebirths){icon='path';text='Chuyển sinh '+before.rebirths+' → '+after.rebirths}
  else if(action==='trainDivine'&&after.divine>before.divine){icon='fire';text='Thần thông '+before.divine+' → '+after.divine}
  else if(action==='refineHero'&&after.last?.kind==='refinement'&&after.last.serial!==before.last?.serial){ok=!!after.last.success;icon=ok?'potion':'alert';text=ok?'Căn cốt +'+after.last.gained:'Thất bại · Căn cốt '+after.last.rootAfter}
+ else if(action==='startCultivation'&&after.room&&!before.room){icon='clock';text='Tu luyện · '+Math.round((after.room.finishAt-after.room.startAt)/3600000)+' giờ'}
  else if(action==='cancelCultivation'&&after.last?.kind==='cultivation'&&after.last.serial!==before.last?.serial){icon='clock';text='+'+after.last.xp.toLocaleString('vi-VN')+' EXP'}
  else if(action==='claimHeroTitle'&&after.title&&after.title!==before.title){icon='medal';text='Đã nhận danh hiệu'}
  else if(['useMatrix','switchMatrix'].includes(action)&&after.matrix&&after.matrix!==before.matrix){icon='matrix';text='Ma trận đã kích hoạt'}
@@ -423,7 +424,7 @@ async function perform(action, data={}) {
     await persist();
     if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report)showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
-    if(action==='startCultivation')showToast('Đã vào Tiên cảnh.');
+    if(action==='startCultivation'&&activeView!=='heroes')showToast('Đã vào Tiên cảnh.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
     if(['recruit','recruitEarned','redeemHeroHunt'].includes(action)){
       const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';

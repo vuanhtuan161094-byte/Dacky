@@ -511,7 +511,11 @@ try:
    rect=tip.bounding_box()
    if not rect or rect['x']<0 or rect['y']<0 or rect['x']+rect['width']>1281 or rect['y']+rect['height']>721:issue(name,'Tooltip out of viewport')
    if not tip.locator('.gear-tip-icon').count():issue(name,'Missing real item icon')
-   if progress and (not tip.locator('.gear-tip-stars').count() or not tip.locator('.gear-tip-sockets .gear-socket').count() or tip.get_attribute('data-item-rank')!=str(high['progress']['rank'])):issue(name,'Actual rank/star/gem state missing')
+   if progress:
+    expected=high['progress'];is_hero=tip.get_attribute('data-tip-scope')=='hero'
+    star=tip.locator('.h01-tooltip-star-count' if is_hero else '.gear-tip-stars')
+    if not star.count() or tip.get_attribute('data-item-rank')!=str(expected['rank']) or tip.get_attribute('data-item-stars')!=str(expected['stars']) or tip.get_attribute('data-item-gems')!=str(len(expected['gems'])) or tip.locator('.gear-tip-sockets .gear-socket').count()!=len(expected['gems']):issue(name,'Actual rank/star/gem state missing')
+    if is_hero and star.count() and str(expected['stars']) not in star.inner_text():issue(name,'Exact hero star count not shown')
    grade=tip.get_attribute('data-item-tier')
    family=tip.get_attribute('data-item-family')
    if not family or not tip.locator('.gear-tip-sigil').count():issue(name,'Missing visual family and animated ornament')
@@ -524,7 +528,8 @@ try:
     for idx in range(im.n_frames):
      im.seek(idx);distinct.add(hashlib.sha256(im.convert('RGB').crop(box).tobytes()).hexdigest())
     receipt['captures'].append({'name':name,'frames':im.n_frames,'distinctTooltipFrames':len(distinct),'box':rect,'grade':grade,'family':family,'origin':tip.get_attribute('data-item-origin'),'rank':tip.get_attribute('data-item-rank'),'stars':tip.get_attribute('data-item-stars'),'gems':tip.get_attribute('data-item-gems')})
-    if len(distinct)<2:issue(name,'No animation in actual tooltip pixels')
+    # A static HERO01 inspector is intentional; actual action feedback is tested separately. Preserve other tooltip VFX gates.
+    if len(distinct)<2 and tip.get_attribute('data-tip-scope')!='hero':issue(name,'No animation in actual tooltip pixels')
    ep.mouse.move(4,4)
    if tip.is_visible():issue(name,'Tooltip did not disappear')
   if nav(ep,'inventory'):

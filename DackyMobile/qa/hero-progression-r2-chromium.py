@@ -37,8 +37,9 @@ try:
   click(start)
   page.wait_for_function("id=>!!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.rooms[id]",arg=hero,timeout=30000)
   need(save()['heroes'][0]['level']==20,'Must not grant EXP at start')
-  res['heroArtCue']=page.locator('.hero01-studio .p01p02-action-fx').evaluate("""el=>{const spark=el.querySelector('i');return {sparks:el.querySelectorAll('i').length,pointer:getComputedStyle(el).pointerEvents,animation:getComputedStyle(spark).animationName,source:getComputedStyle(spark).backgroundImage!=='none'};}""")
-  need(res['heroArtCue']['sparks']==6 and res['heroArtCue']['pointer']=='none' and res['heroArtCue']['animation']=='h01-burst-spark' and res['heroArtCue']['source'],'Actual cultivation art cue: '+str(res['heroArtCue']))
+  res['heroArtCue']=page.locator('.hero01-studio .h01-ux-event[data-h01-action="startCultivation"]').evaluate("""el=>({icon:!!el.querySelector('svg'),pointer:getComputedStyle(el).pointerEvents,animation:getComputedStyle(el).animationName,result:el.dataset.result,text:el.textContent,role:el.getAttribute('role')})""")
+  v=res['heroArtCue']
+  need(v['icon'] and v['pointer']=='none' and v['animation']!='none' and v['result']=='success' and '2 giờ' in v['text'] and v['role']=='status','Actual cultivation receipt not conveyed: '+str(v))
   page.screenshot(path=str(OUT/'02-dang-tu-luyen.png'))
   res['checks'].append('start-real-room')
   page.clock.fast_forward(2*3600000+15000)
