@@ -82,11 +82,35 @@ try:
      snap(p,'ux-keyboard-item-tooltip');p.keyboard.press('Escape')
      r['uxStarFont']=p.locator('.p02-gear-cell .h01-gear-state .gear-stars strong').first.evaluate("el=>parseFloat(getComputedStyle(el).fontSize)")
      need(r['uxStarFont']>=14,'Unreadable actual star count')
+    if tab=='skills':
+     r['microSkills']=[]
+     for page_no in range(2):
+      cards=p.locator('.h01-skill-card')
+      got=cards.evaluate_all("""els=>els.map(e=>({name:e.dataset.h01Skill,level:Number(e.dataset.h01Level),state:e.dataset.h01SkillState,icon:!!e.querySelector('.h01-skill-icon'),effects:[...e.querySelectorAll('[data-h01-current]')].map(v=>Number(v.dataset.h01Current)),actions:e.querySelectorAll('.h01-skill-actions button').length}))""")
+      need(len(got)==3 and all(x['icon'] and x['effects'] and x['actions'] for x in got),'Incomplete actual skill cards '+str(got))
+      r['microSkills']+=got
+      if page_no==0:
+       r['microSkillTip']=check_tip(p,p.locator('.h01-skill-detail').first,'micro-skill-tooltip',False)
+       p.mouse.move(1,1)
+       click(p,'[data-page-key="heroSkillPage"][data-page="1"]')
+      else:
+       snap(p,'micro-skill-page2')
+       click(p,'[data-page-key="heroSkillPage"][data-page="0"]')
+     need(len(set(x['name'] for x in r['microSkills']))==6,'Not all six real combat skills')
+    if tab=='specialty':
+     r['microSpecialty']=p.locator('.h01-specialty').evaluate("""el=>({known:el.dataset.h01Specialty,bonus:el.querySelector('[data-h01-specialty-bonus]')?.dataset.h01SpecialtyBonus||null,ranks:[...el.querySelectorAll('[data-h01-rank]')].map(x=>({rank:x.dataset.h01Rank,current:x.dataset.h01Current,bonus:x.querySelector('strong').textContent}))})""")
+     n=r['microSpecialty']
+     if n['known']=='known':need(len(n['ranks'])==5 and sum(x['current']=='true' for x in n['ranks'])==1 and n['ranks'][3]['bonus']=='+12,5%','Specialty rank or exact 12.5% incorrect: '+str(n))
     if tab=='matrix':
+     r['microMatrix']=p.locator('.live-matrix-card[data-h01-matrix-state]').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01MatrixState,active:e.dataset.matrixActive==='true',unlocked:e.dataset.matrixUnlocked==='true',item:e.dataset.itemId,icon:!!e.querySelector('img'),status:!!e.querySelector('.h01-state-chip'),action:!!e.querySelector('button[data-action]')}))""")
+     need(len(r['microMatrix'])==6 and all(x['item'] and x['icon'] and x['status'] and x['action'] and (not x['active'] or x['state']=='active') for x in r['microMatrix']),'Invalid actual matrix cards')
+     r['microMatrixTip']=check_tip(p,p.locator('.live-matrix-card[data-gear-tip]').first,'micro-matrix-tooltip');p.mouse.move(1,1)
      r['r2MatrixColor']=p.locator('[data-live-hero-panel="matrix"] .live-stat-row>b').first.evaluate('el=>getComputedStyle(el).color')
      need(r['r2MatrixColor']=='rgb(233, 213, 164)','Unreadable matrix totals: '+r['r2MatrixColor'])
     if tab=='artifacts':
      need(v['artifactSlots']==4,'Missing artifact slots')
+     r['microArtifact']=p.locator('.v4-artifact-dock article[data-h01-artifact-state]').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01ArtifactState,quality:!!e.querySelector('.h01-artifact-quality'),status:!!e.querySelector('.h01-state-chip'),branch:!!e.querySelector('.gear-artifact-evolution')}))""")
+     need(len(r['microArtifact'])==4 and all(x['status'] and (x['state']!='equipped' or x['quality'] and x['branch']) for x in r['microArtifact']),'Artifact identity or evolution lost')
      r['uxArtifactTip']=check_tip(p,p.locator('.v4-artifact-dock article[data-gear-tip]').first,'ux-artifact-tooltip')
      p.mouse.move(1,1)
     snap(p,'view-'+tab);p.wait_for_timeout(250)
@@ -121,6 +145,9 @@ try:
    if len(ids)>1:snap(p,'roster-selected')
    click(p,'[data-open-hero-support]');p.locator('.p02-recruit-card').first.wait_for(state='visible');snap(p,'recruitment')
    r['recruitCards']=p.locator('.p02-recruit-card').count()
+   r['microRecruit']=p.locator('.p02-recruit-card').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01RecruitState,element:e.dataset.h01RecruitElement,icon:!!e.querySelector('.h01-recruit-element svg'),source:!!e.querySelector('.p02-recruit-art-label[data-native-tip]'),reason:!!e.querySelector('.p02-recruit-status[data-native-tip]'),action:e.querySelector('[data-action="recruit"]')?.getBoundingClientRect().height||0}))""")
+   need(len(r['microRecruit'])==6 and all(x['icon'] and x['source'] and x['reason'] and x['action']>=30 for x in r['microRecruit']),'Recruit identity/actions: '+str(r['microRecruit']))
+   r['microRecruitTip']=check_tip(p,p.locator('.p02-recruit-status').first,'micro-recruit-reason',False);p.mouse.move(1,1)
    click(p,'.hero-support-drawer > summary');p.locator('.hero01-nav').wait_for(state='visible')
    r['save']=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).version")
    need(r['save']==4 and not r['errors'],'Save or Chromium error')
@@ -142,6 +169,20 @@ try:
     r['artWood'].update({'id':wood['id'],'name':wood['name']})
     w=r['artWood'];need(w['element']=='wood' and w['motion']=='h01-wood-sway' and w['decoded'] and w['gradients']==4 and w['pointer']=='none','Missing Mộc actual art: '+str(w))
     wp.wait_for_timeout(500);snap(wp,'art-wood');wp.wait_for_timeout(700)
+    # Actual paid learn and upgrade in the same isolated prepared account.
+    click(wp,'[data-live-hero-tab="skills"]')
+    skill=wp.locator('.h01-skill-card[data-h01-skill="Truy kích"]')
+    before=wp.evaluate("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.combatSkillPoints",wood['id'])
+    click(wp,'.h01-skill-card[data-h01-skill="Truy kích"] [data-action="learnCombatSkill"]')
+    wp.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.combatSkills?.['Truy kích']?.level===1",arg=wood['id'],timeout=30000)
+    need(skill.get_attribute('data-h01-level')=='1','Learned level not reflected')
+    snap(wp,'micro-skill-learned')
+    click(wp,'.h01-skill-card[data-h01-skill="Truy kích"] [data-action="upgradeCombatSkill"]')
+    wp.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.combatSkills?.['Truy kích']?.level===2",arg=wood['id'],timeout=30000)
+    after=wp.evaluate("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.combatSkillPoints",wood['id'])
+    r['microSkillPaid']={'hero':wood['id'],'beforePoints':before,'afterPoints':after,'level':int(skill.get_attribute('data-h01-level')),'effect':skill.locator('[data-h01-current]').first.get_attribute('data-h01-current')}
+    need(after<before and r['microSkillPaid']['level']==2,'Actual paid upgrade not reflected')
+    snap(wp,'micro-skill-upgraded')
    finally:
     wc.close()
     if wvideo:wvideo.save_as(str(OUT/'hero01-wood-runtime.webm'))

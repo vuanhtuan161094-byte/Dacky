@@ -294,6 +294,8 @@ if(!woodDef)throw Error('HERO01 Mộc source identity missing');
 let woodArt=createNewGame('QA mỹ thuật Mộc',raw.lastTickAt);
 woodArt.levels.manor=10;woodArt.levels.altar=10;
 if(!woodArt.heroes.some(h=>h.id===woodDef.id))woodArt.heroes.push({id:woodDef.id,level:20,highestLevel:20,xp:0,skillLevel:1,affinity:0,assigned:false,equipment:{}});
+// Provision only isolated QA skill points; learn and upgrade via actual UI.
+woodArt.heroes.find(h=>h.id===woodDef.id).combatSkillPoints=100000;
 woodArt=migrateSave(woodArt,woodArt.lastTickAt);
 if(!woodArt.heroes.some(h=>h.id===woodDef.id))throw Error('Mộc fixture migration lost hero');
 await writeFile('qa/perf-evidence/hero01-wood.json',JSON.stringify({kind:'separate prepared actual-catalog art fixture, not earned',id:woodDef.id,name:woodDef.name,save:woodArt}));
