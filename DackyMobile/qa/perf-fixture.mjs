@@ -12,7 +12,7 @@ import {equipmentSlot,itemUseRule,mountEligibilityReason} from '../src/gameplay-
 import {inventorySlots,gearBagCopies} from '../src/inventory-d04.js';
 import {d04Gear,gearNeed} from '../src/d04-runtime.js';
 import {gemRow} from '../src/combat/gem-d04.js';
-import {quoteGearGemSocket,quoteItemPurchase,quoteArtifactPurchase,earnedItemQuotes,xuShopQuotes} from '../src/engine.js';
+import {quoteGearGemSocket,quoteGearStar,quoteItemPurchase,quoteArtifactPurchase,earnedItemQuotes,xuShopQuotes} from '../src/engine.js';
 import {matrixCatalog,matrixStats} from '../src/live-source-p1.js';
 import {d08Item} from '../src/d08-content-runtime.js';
 const raw=JSON.parse(await readFile('qa/g03-evidence/five-armies.json','utf8'));
@@ -114,6 +114,28 @@ for(const p of plans){
  equipped.push({...p,progress:structuredClone(h.gearEnhancements?.[item.id]||null),grade:grade(item)});
 }
 visual=migrateSave(visual,visual.lastTickAt);
+// Separate actual-action forge fixture. Provision only disposable QA materials;
+// real engine quote and UI consumer determine the result. Original visual/full-options unchanged.
+const uxForge=structuredClone(visual),fxHero=uxForge.heroes[0];
+let forgeAction=null;
+const orderedGear=Object.entries(fxHero.equipment||{}).filter(([,id])=>id).sort(([a],[b])=>Number(ARTIFACT_SLOTS.includes(a))-Number(ARTIFACT_SLOTS.includes(b)));
+for(const [page,[slot,id]] of orderedGear.entries()){
+ const item=ITEMS.find(x=>x.id===id),row=d04Gear(item?.mobileSourceId);
+ if(!row?.local||ARTIFACT_SLOTS.includes(slot)||row.local.starCap<1)continue;
+ const stars=Math.min(4,row.local.starCap-1),need=gearNeed(row,{rank:0,stars},'star');
+ if(!need||need.maxed||!need.material||need.minEnhancement>row.local.enhancementCap)continue;
+ const material=ITEMS.find(i=>String(i.mobileSourceId)===String(need.material[0]));
+ if(!material)continue;
+ fxHero.gearEnhancements??={};
+ fxHero.gearEnhancements[id]={rank:Math.max(need.minEnhancement,1),stars,gems:[],pity:{}};
+ for(let i=0;i<need.material[1];i++)uxForge.items.push(material.id);
+ uxForge.resources.gold=storageCapacity(uxForge,'gold');
+ const quote=quoteGearStar(uxForge,fxHero.id,id);
+ if(!quote?.available)continue;
+ forgeAction={heroId:fxHero.id,itemId:id,page,before:stars,after:quote.next,cap:row.local.starCap};break;
+}
+if(!forgeAction)throw Error('HERO01 no eligible real star quote fixture');
+await writeFile('qa/perf-evidence/hero01-forge.json',JSON.stringify({kind:'disposable prepared real star action',...forgeAction,save:uxForge}));
 // Page one deliberately covers rank, stars, sockets, source grades and all slots.
 // Fill the remaining 500-slot bag with actual distinct catalog definitions.
 const first=equipped.filter(x=>x.heroId===visual.heroes[0].id&&gearSlots.includes(x.slot)),priority=[];
@@ -273,4 +295,5 @@ let woodArt=createNewGame('QA mỹ thuật Mộc',raw.lastTickAt);
 woodArt.levels.manor=10;woodArt.levels.altar=10;
 if(!woodArt.heroes.some(h=>h.id===woodDef.id))woodArt.heroes.push({id:woodDef.id,level:20,highestLevel:20,xp:0,skillLevel:1,affinity:0,assigned:false,equipment:{}});
 woodArt=migrateSave(woodArt,woodArt.lastTickAt);
+if(!woodArt.heroes.some(h=>h.id===woodDef.id))throw Error('Mộc fixture migration lost hero');
 await writeFile('qa/perf-evidence/hero01-wood.json',JSON.stringify({kind:'separate prepared actual-catalog art fixture, not earned',id:woodDef.id,name:woodDef.name,save:woodArt}));

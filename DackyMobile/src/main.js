@@ -347,6 +347,38 @@ function p02HeroCue(heroId,text,tone='jade'){
   const card=dossier?.querySelector('.p4-hero-portrait')||dossier?.querySelector('.hero-title-row');
   p01p02Cue(card,text,tone);
 }
+// Actual action receipt, never optimistic success. Scoped to hero screen.
+const h01GearActions=new Set(['enhanceGear','starUpGear','socketGearGem','removeGearGem']);
+function h01GearSnapshot(action,data){
+ if(!h01GearActions.has(action)||!data.heroId||!data.itemId)return null;
+ const hero=game.heroes.find(h=>h.id===data.heroId),up=hero?.gearEnhancements?.[data.itemId];
+ return {rank:Number(up?.rank||0),stars:Number(up?.stars||0),gems:[...(up?.gems||[])]};
+}
+function h01GearCue(action,data,before,after){
+ if(activeView!=='heroes'||!before||!after)return;
+ const target=document.querySelector('.hero01-studio .hero-dossier[data-p02-hero="'+CSS.escape(data.heroId)+'"] .native-forge-item[data-item-id="'+CSS.escape(data.itemId)+'"]');
+ if(!target)return;
+ const changed=action==='starUpGear'?after.stars>before.stars:action==='enhanceGear'?after.rank>before.rank:JSON.stringify(after.gems)!==JSON.stringify(before.gems);
+ const label=action==='starUpGear'?'Tăng sao':action==='enhanceGear'?'Cường hóa':action==='socketGearGem'?'Khảm ngọc':'Tháo ngọc';
+ const from=action==='starUpGear'?before.stars:action==='enhanceGear'?before.rank:before.gems.length;
+ const to=action==='starUpGear'?after.stars:action==='enhanceGear'?after.rank:after.gems.length;
+ const suffix=action==='starUpGear'?' ★':action==='enhanceGear'?'':' ngọc';
+ const prefix=action==='enhanceGear'?'+':'';
+ target.querySelector(':scope > .h01-forge-cue')?.remove();
+ const cue=document.createElement('div');cue.className='h01-forge-cue';cue.dataset.result=changed?'success':'unchanged';cue.dataset.action=action;cue.dataset.from=String(from);cue.dataset.to=String(to);cue.setAttribute('aria-hidden','true');
+ const banner=document.createElement('strong');banner.className='h01-forge-confirm';
+ banner.textContent=changed?(label+' · '+prefix+from+' → '+prefix+to+suffix):(label+' chưa thành công · giữ '+prefix+to+suffix);
+ cue.append(banner);
+ if(changed){
+  const emblem=document.createElement('span');emblem.className='h01-forge-emblem';emblem.textContent=action==='starUpGear'?'★':action==='enhanceGear'?'✦':'◆';
+  const burst=document.createElement('span');burst.className='h01-forge-burst';burst.append(emblem);
+  for(let i=0;i<8;i++){const el=document.createElement('i');el.style.setProperty('--h01-angle',i*45+'deg');burst.append(el);}
+  cue.append(burst);
+ }
+ target.append(cue);
+ showToast(banner.textContent,changed?undefined:'warning');
+ setTimeout(()=>cue.remove(),1900);
+}
 async function perform(action, data={}) {
   if (!game || busy) return;
   busy = true;
@@ -355,6 +387,7 @@ async function perform(action, data={}) {
     const previousHero=['trainHero','recruit','recruitEarned','allocatePotential','upgradeTalent'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
     const beforePotential=Number(previousHero?.potential?.[data.stat]||0);
     const hadHero=Boolean(previousHero);
+    const beforeGear=h01GearSnapshot(action,data);
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
@@ -363,6 +396,7 @@ async function perform(action, data={}) {
     renderCurrent();
     if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
+    if(beforeGear)h01GearCue(action,data,beforeGear,h01GearSnapshot(action,data));
     if(action==='startCultivation')p02HeroCue(data.heroId,'Đã vào Tiên cảnh');
     if(action==='refineHero'||action==='cancelCultivation')p02HeroCue(data.heroId,'Đã cập nhật');
     if(action==='allocatePotential'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}

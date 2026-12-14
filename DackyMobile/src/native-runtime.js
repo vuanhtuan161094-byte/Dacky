@@ -49,6 +49,7 @@ export function initNativePreview() {
     owner = null;
     tooltip.hidden = true;
     tooltip.classList.remove('gear-tooltip');
+    delete tooltip.dataset.tipScope;
     for(const key of ['itemTier','itemRank','itemRankBand','itemStars','itemGems','itemFamily','itemOrigin'])delete tooltip.dataset[key];
     tooltip.classList.remove('gear-tip-dense','gear-tip-long');
     if(tooltip.parentNode!==document.body)document.body.append(tooltip);
@@ -61,6 +62,7 @@ export function initNativePreview() {
     close();
     owner = target;
     const itemText=target.dataset.gearTip||target.dataset.itemTip;
+    if(target.closest('.hero01-studio'))tooltip.dataset.tipScope='hero';
     if(itemText){
       tooltip.classList.add('gear-tooltip');tooltip.dataset.itemTier=target.dataset.itemTier||'1';
       for(const key of ['itemRank','itemRankBand','itemStars','itemGems','itemFamily','itemOrigin'])if(target.dataset[key]!=null)tooltip.dataset[key]=target.dataset[key];
@@ -72,7 +74,7 @@ export function initNativePreview() {
       if(rank||stars||colors.length){
         const progress=node('div','gear-tip-progress');
         if(rank)progress.append(node('span','gear-tip-rank','+'+rank));
-        if(stars){const s=node('span','gear-tip-stars','★'.repeat(Math.min(stars,15)));s.setAttribute('aria-label',stars+' sao');progress.append(s);}
+        if(stars){const s=node('span','gear-tip-stars','★'.repeat(Math.min(stars,15)));s.setAttribute('aria-label',stars+' sao');progress.append(s);if(tooltip.dataset.tipScope==='hero')progress.append(node('strong','h01-tooltip-star-count',stars+' sao'));}
         if(colors.length){const gems=node('span','gear-tip-sockets');for(const color of colors){const g=node('i','gear-socket','◆');g.dataset.gemColor=color;gems.append(g);}progress.append(gems);}
         identity.append(progress);
       }

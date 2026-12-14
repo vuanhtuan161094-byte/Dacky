@@ -58,3 +58,25 @@ export function heroStudioStage(element){
   '<g class="h01-energy h01-energy-'+key+'">'+motifs[key]+'</g>'+
   '<g class="h01-stars"><circle cx="25" cy="70" r="1.4"/><circle cx="300" cy="146" r="1.8"/><circle cx="78" cy="30" r="1.3"/><circle cx="250" cy="42" r="1.5"/><circle cx="20" cy="225" r="1.8"/><circle cx="307" cy="248" r="1.1"/></g></svg>';
 }
+
+
+// Hero item presentation uses only the real saved count. Rarity and stars are
+// separate visual channels; no artificial cap, enhancement or combat value.
+export function heroStarTrack(stars,cap){
+ const n=Math.max(0,Math.floor(Number(stars)||0)),total=Math.max(n,Math.floor(Number(cap)||0));
+ const shown=Math.min(20,total);
+ return '<div class="h01-star-track" aria-label="'+n+(total?' trên '+total:'')+' sao"><div class="h01-star-pips" aria-hidden="true">'+Array.from({length:shown},(_,i)=>'<span data-lit="'+(i<n)+'">★</span>').join('')+'</div><strong>'+n+(total?'/'+total:'')+' sao</strong></div>';
+}
+const elementShapes={
+ metal:'<path d="m6 19 13-13-2 8-9 9-4-4zm2-3-3-3m4 5-4 4"/>',
+ wood:'<path d="M5 19Q6 5 20 4Q22 17 8 19m0 0 9-10M6 21l2-2"/>',
+ water:'<path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13zM8 16q0 3 3 4"/>',
+ fire:'<path d="M12 3c5 5 2 8 6 10l2-3c5 10-2 13-8 13S2 19 5 13q2 2 3 1c-1-5 3-7 4-11zM11 20q-3-3 1-7 4 4 1 7"/>',
+ earth:'<path d="m2 20 8-13 5 7 3-5 4 11H2zm5-8 3 2 2-2"/>',
+ wind:'<path d="M3 8h12q5 0 3-4M2 13h17q6 0 3 5M4 18h9q4 0 3 4"/>',
+ neutral:'<path d="m12 3 9 9-9 9-9-9z"/>'
+};
+export function heroElementIcon(element){
+ const key=heroStudioElement(element);
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+elementShapes[key]+'</svg>';
+}
