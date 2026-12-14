@@ -4985,3 +4985,8 @@ body.native-ui .hero01-studio .p01p02-action-fx{display:none!important}
 /* Keep the actual compact CI194 layout. Art-only migration, not a new geometry policy. */
 body.native-ui.p4-paper-mode .hero01-studio .h01-ga-detail-grid .h01-ga-sigil .h01-raster-icon{width:23px;height:23px}
 body.native-ui .hero01-studio .h01-ga-choice-visual>.h01-ga-choice-art{object-fit:contain}
+
+/* TRM02 CI195: legacy artifact descendant img rules must not enlarge raster UI glyphs. Preserve the full-size direct item artwork. */
+body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock article .h01-state-chip .h01-raster-icon{width:12px;height:12px;min-width:12px;max-width:12px;max-height:12px;object-fit:contain;flex:none;pointer-events:none}
+body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock article .h01-ux-labeled>.h01-raster-icon{width:18px;height:18px;min-width:18px;max-width:18px;max-height:18px;object-fit:contain;flex:none;pointer-events:none}
+@media(max-width:1100px){body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock article .h01-ux-labeled>.h01-raster-icon{width:13px;height:13px;min-width:13px;max-width:13px;max-height:13px}}
