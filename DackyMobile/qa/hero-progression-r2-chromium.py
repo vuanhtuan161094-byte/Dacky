@@ -11,7 +11,8 @@ def need(x,m):
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
-  page=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
+  page=browser.new_page(viewport={'width':1280,'height':720},service_workers='block',record_video_dir=str(OUT/'raw'),record_video_size={'width':1280,'height':720})
+  video=page.video
   page.on('pageerror',lambda e:res['errors'].append(str(e)))
   page.clock.install(time=datetime.fromtimestamp(at/1000,tz=timezone.utc))
   page.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(data,ensure_ascii=False))+");")
@@ -37,12 +38,13 @@ try:
   click(start)
   page.wait_for_function("id=>!!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.rooms[id]",arg=hero,timeout=30000)
   need(save()['heroes'][0]['level']==20,'Must not grant EXP at start')
-  res['heroArtCue']=page.locator('.hero01-studio .h01-ux-event[data-h01-action="startCultivation"]').evaluate("""el=>({icon:!!el.querySelector('svg'),pointer:getComputedStyle(el).pointerEvents,animation:getComputedStyle(el).animationName,result:el.dataset.result,text:el.textContent,role:el.getAttribute('role')})""")
+  res['heroArtCue']=page.locator('.hero01-studio .h01-ux-event[data-h01-action="startCultivation"]').evaluate("""el=>({icon:!!el.querySelector('img.h01-raster-icon'),pointer:getComputedStyle(el).pointerEvents,animation:getComputedStyle(el).animationName,result:el.dataset.result,text:el.textContent,role:el.getAttribute('role')})""")
   v=res['heroArtCue']
   need(v['icon'] and v['pointer']=='none' and v['animation']!='none' and v['result']=='success' and '2 giờ' in v['text'] and v['role']=='status','Actual cultivation receipt not conveyed: '+str(v))
   fx=page.locator('.h01-premium-fx[data-h01-fx-action="startCultivation"][data-h01-fx-kind="breath"]')
   need(fx.count()==1 and fx.get_attribute('data-h01-fx-result')=='success','Missing true cultivation start VFX')
-  page.wait_for_timeout(350);page.screenshot(path=str(OUT/'pf05-cultivation-start.png'))
+  page.wait_for_function("()=>document.querySelector('.h01-premium-fx[data-h01-fx-action=startCultivation]')?.dataset.decoded==='true'",timeout=3000)
+  page.wait_for_timeout(350);need(fx.get_attribute('data-render')=='atlas' and int(fx.get_attribute('data-h01-fx-frame'))>0,'Cultivation raster playback absent');page.screenshot(path=str(OUT/'pf05-cultivation-start.png'))
   page.screenshot(path=str(OUT/'02-dang-tu-luyen.png'))
   res['checks'].append('start-real-room')
   page.clock.fast_forward(2*3600000+15000)
@@ -79,7 +81,8 @@ try:
   fx=page.locator('.h01-premium-fx[data-h01-fx-action="refineHero"]')
   need(fx.count()==1 and fx.get_attribute('data-h01-fx-kind')==('alchemy' if receipt['success'] else 'dissipate') and fx.get_attribute('data-h01-fx-result')==('success' if receipt['success'] else 'unchanged'),'Refinement FX disagrees with real outcome')
   res['pf05Refinement']={'success':receipt['success'],'gain':receipt['gained'],'kind':fx.get_attribute('data-h01-fx-kind')}
-  page.wait_for_timeout(500);page.screenshot(path=str(OUT/'pf05-refinement-result.png'))
+  page.wait_for_function("()=>document.querySelector('.h01-premium-fx[data-h01-fx-action=refineHero]')?.dataset.decoded==='true'",timeout=3000)
+  page.wait_for_timeout(500);need(fx.get_attribute('data-render')=='atlas' and int(fx.get_attribute('data-h01-fx-frame'))>0,'Refinement raster playback absent');page.screenshot(path=str(OUT/'pf05-refinement-result.png'))
   view('city')
   click(page.locator('[data-governor-quick]'))
   gov=page.locator('#native-city-page-governor [data-governor-city="capital"]')
@@ -109,6 +112,8 @@ try:
   res['checks'].append('quick-dispatch-quote')
   need(save()['version']==4,'Save version changed')
   need(not res['errors'],'Page errors '+str(res['errors']))
+  page.context.close()
+  if video:video.save_as(str(OUT/'trm-r2-runtime.webm'))
   browser.close();res['status']='PASS'
 except Exception as exc:
  res['errors'].append(str(exc));res['trace']=traceback.format_exc()

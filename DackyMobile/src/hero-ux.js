@@ -1,36 +1,20 @@
 import {syncHeroGameArt} from './hero-game-art.js';
 // HERO UX R3: player-facing disclosure; existing game actions and exact data unchanged.
-const ns='http://www.w3.org/2000/svg';
-const shapes={
- info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/>',
- help:'<circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 1 1 4 3c-1 .5-1 1.5-1 2m0 4v.5"/>',
- sword:'<path d="m4 20 4-4m-2-2 4 4M8 16l9-12 3-1-1 4-9 11"/>',
- shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>',
- star:'<path d="m12 2 3 7 7 .5-5.5 5 2 7-6.5-4-6.5 4 2-7L2 9.5 7 9z"/>',
- gem:'<path d="M3 8l4-5h10l4 5-9 13zM3 8h18M7 3l5 18 5-18"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
- level:'<path d="M5 19h14M6 15l6-7 6 7M6 9l6-7 6 7"/>',
- check:'<path d="m4 12 5 5L20 6"/>',
- lock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
- alert:'<path d="M12 3 2 21h20zM12 9v5m0 3v1"/>',
- bag:'<path d="M7 7h10l4 13H3zM8 7a4 4 0 0 1 8 0"/>',
- army:'<path d="M3 4h18v6H3zM3 14h8v6H3zM13 14h8v6h-8z"/>',
- expand:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
- eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
- close:'<path d="m6 6 12 12M18 6 6 18"/>',
- pulse:'<path d="M2 12h5l3-8 4 16 3-8h5"/>',
- arrow:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
- potion:'<path d="M9 3h6M10 3v6L4 18q-1 3 3 3h10q4 0 3-3l-6-9V3M7 15h10"/>',
- scroll:'<path d="M7 3h13v15H9l-2 3H4V6q0-3 3-3zm3 5h6m-6 4h6"/>',
- fire:'<path d="M12 3c5 5 8 10 6 15-2 5-10 5-12 0-2-4 1-8 3-10 0 4 2 3 3-5z"/>',
- path:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h9v7H8v7h9"/>',
- matrix:'<path d="m12 2 10 10-10 10L2 12zM12 6l6 6-6 6-6-6z"/>',
- medal:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',
- compare:'<path d="M3 5h7v14H3zM14 5h7v14h-7zM12 2v20"/>',
- gold:'<circle cx="12" cy="12" r="9"/><path d="M8 8h8v8H8z"/>'
-};
+const rasterKeys=new Set(["info","help","sword","shield","star","gem","clock","level","check","lock","alert","bag","army","expand","eye","close","pulse","arrow","potion","scroll","fire","path","matrix","medal","compare","gold","armor","wood","water","earth","wind","neutral","overview","growth","combat","formation"]);
+const rasterAsset=p=>globalThis.__DACKY_EMBEDDED_ASSETS__?.[p]||p;
+const rasterIcon=key=>rasterAsset('./assets/hero-raster-r1/icons/'+(rasterKeys.has(key)?key:'neutral')+'.webp');
+const premiumRaster={city:'overview',heroes:'overview',inventory:'bag',army:'army',world:'path',pve:'combat',tech:'scroll',library:'scroll',quests:'scroll',events:'medal',market:'gold',reports:'scroll',settings:'info',food:'bag',timber:'wood',stone:'earth',iron:'sword',gold:'gold',jade:'gem',hp:'pulse',mp:'neutral',damage:'sword',critical:'star',heal:'potion',guard:'shield',artifact:'gem',skill:'scroll',armor:'armor',helmet:'armor',mount:'army',gem:'gem',scroll:'scroll',potion:'potion',chest:'bag',unit:'army',unknown:'info',auto:'check',balanced:'compare',siege:'combat'};
+function replaceHeroPremiumRaster(root){
+ for(const img of root.querySelectorAll('img[data-premium-icon]')){const key=premiumRaster[img.dataset.premiumIcon];if(key){img.src=rasterIcon(key);img.dataset.h01RasterIcon=key;img.classList.add('h01-raster-icon')}}
+ // Keep real item/portrait pictures unchanged; only replace explicit category SVG fallback.
+ for(const img of root.querySelectorAll('img.premium-category-icon:not([data-h01-raster-icon])')){
+  if(!img.src.startsWith('data:image/svg+xml')&&!/\.svg(?:\?|$)/i.test(img.getAttribute('src')||''))continue;
+  const key=premiumRaster[img.dataset.premiumFallback]||premiumRaster[img.dataset.premiumIcon]||'info';
+  img.src=rasterIcon(key);img.dataset.h01RasterIcon=key;img.classList.add('h01-raster-icon')
+ }
+}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n}
-export function heroUxIcon(key){const s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');s.classList.add('h01-ux-icon');s.innerHTML=shapes[key]||shapes.info;return s}
+export function heroUxIcon(key){const img=document.createElement('img');img.src=rasterIcon(key);img.alt='';img.setAttribute('aria-hidden','true');img.className='h01-ux-icon h01-raster-icon';img.dataset.h01RasterIcon=rasterKeys.has(key)?key:'neutral';img.draggable=false;return img}
 const viewIcons={stats:'pulse',gear:'sword',artifacts:'gem',specialty:'medal',skills:'fire',matrix:'matrix',formation:'army',titles:'medal',growth:'level',cultivation:'clock',refinement:'potion',path:'path',potential:'star'};
 const help={
  stats:[['pulse','Chỉ số','Các giá trị hiện tại của thần tiên; rê chuột để xem ý nghĩa.'],['sword','Trang bị','Rê chuột để xem món đồ. Bấm vào ô để đổi hoặc so sánh. Nút kính lúp mở hồ sơ đầy đủ.'],['star','Viền & sao','Màu viền ngoài: phẩm chất. Viền trong: nhóm cường hóa. Cấp và số sao chính xác trong chi tiết.']],
@@ -100,6 +84,7 @@ function initGear(root,view){
 export function syncHeroExperience(scene){
  const root=scene.querySelector('.hero01-studio');if(!root||root.dataset.heroUx==='3')return;root.dataset.heroUx='3';
  const view=root.dataset.hero01View||'recruitment';
+ replaceHeroPremiumRaster(root);
  const heading=root.querySelector('.hero-premium-header>div>b');
  if(heading){const b=iconButton('help','Hướng dẫn '+(root.querySelector('[data-live-hero-tab][aria-pressed="true"]')?.textContent||'Chiêu mộ'),()=>popup('Hướng dẫn',b,content=>{for(const [key,title,copy] of help[view]||[]){const row=el('article','h01-ux-help-row');const text=el('div');text.append(el('b','',title),el('p','',copy));row.append(heroUxIcon(key),text);content.append(row)}}));b.classList.add('h01-ux-help-trigger');heading.append(b)}
  root.querySelectorAll('[data-live-hero-tab],[data-p02-growth-tab]').forEach(b=>decorateButton(b,viewIcons[b.dataset.liveHeroTab||b.dataset.p02GrowthTab]||'info'));

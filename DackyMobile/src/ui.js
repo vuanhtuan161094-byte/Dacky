@@ -1,3 +1,4 @@
+import {syncRasterUiShell,syncRasterUiScene} from './ui-raster-r2.js';
 import {awaitingBattle,awaitingGarrison} from './operations-ui.js';
 import {syncCityVisualStudio,gvsHammerIcon} from './visual-studio.js';
 import {cityCommandDock,cityContext,cityCatalogueTile,cityMapTools} from './city-components.js';
@@ -368,6 +369,7 @@ export function renderShell(state, activeView) {
   const badgeText=activeQuest(state)?'!':'✓';
   document.querySelectorAll('#primary-nav [data-view="quests"] .nav-counter,#mobile-nav [data-view="quests"] .nav-counter').forEach(badge=>{if(badge.textContent!==badgeText)badge.textContent=badgeText;});
   decorateNativeShell();
+  syncRasterUiShell(activeView,document.body.classList.contains('battle-mode'));
 }
 
 function queueCard(label, q, now, lookupName, glyph) {
@@ -2046,6 +2048,7 @@ export function renderScreen(state, activeView, uiState = {}) {
     gearDialog.addEventListener('click',event=>{if(event.target!==gearDialog)return;const r=gearDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)gearDialog.querySelector('[data-bag-close]')?.click()});
     if(!gearDialog.open)gearDialog.showModal();
   }else if(activeView==='inventory')uiState.bagDetailOpen=false;
+  syncRasterUiScene(scene,activeView,liveBattle);
   renderShell(state, activeView);
   syncCityVisualStudio();
 }

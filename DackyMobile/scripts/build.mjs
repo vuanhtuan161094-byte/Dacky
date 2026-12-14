@@ -27,6 +27,7 @@ for (const name of ['index.html','styles.css','native-ui.css','manifest.webmanif
 // R6: restore the owner's clear district layout and exact AI render masters.
 // Do not synthesize R5 tiers or overwrite the new art at build time.
 execFileSync('python3',[path.join(root,'scripts/install-city-ai-r6.py'),path.join(dist,'assets','city-refinement')],{cwd:root,stdio:'inherit'});
+execFileSync('python3',[path.join(root,'scripts/prepare-ui-raster-r2.py'),dist],{cwd:root,stdio:'inherit'});
 const sakugaDir=path.join(dist,'assets','reuse','sakuga');
 execFileSync('python3',[path.join(root,'scripts/prepare-sakuga-vfx.py'),sakugaDir],{cwd:root,stdio:'inherit'});
 const publicDocs=['BUILD_GUIDE.md','PLAY_GUIDE.md'];
@@ -110,6 +111,13 @@ for(const row of heroFinalLock.files){
 }
 for(const row of finalRegistry.assets)for(const variant of ['full','avatar'])if(!sourceAssetUrls.has(row[variant]))throw Error('Missing HERO STATIC FINAL embedded path: '+row[variant]);
 console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved registry intact.');
+// TRM02-04: additive art only, verified immutable R1 assets + extracted R2 cells.
+const heroRaster=JSON.parse(await readFile(path.join(root,'assets/hero-raster-r1/manifest.json'),'utf8'));
+const uiRaster=JSON.parse(await readFile(path.join(dist,'assets/ui-raster-r2/build-receipt.json'),'utf8'));
+for(const [list,dir,prefix] of [[heroRaster.assets,root,'assets/hero-raster-r1/'],[uiRaster.assets,dist,'assets/ui-raster-r2/']]){
+ for(const asset of list){const rel=asset.path.replace(/^\.\//,'');if(!rel.startsWith(prefix)||rel.includes('..'))throw Error('Invalid TRM path');const full=path.join(dir,rel),bytes=await readFile(full);if(bytes.length!==asset.size||createHash('sha256').update(bytes).digest('hex')!==asset.sha256)throw Error('TRM checksum '+rel);sourceAssetUrls.set('./'+rel,await dataUrlFile(full));}
+}
+console.log('TRM_EMBED '+JSON.stringify({hero:heroRaster.assets.length,ui:uiRaster.assets.length}));
 const premiumManifest=JSON.parse(await readFile(path.join(root,'assets/premium/manifest.json'),'utf8'));
 for(const asset of premiumManifest.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path)));
  // Include only the seven verified compiled art files in the standalone HTML.

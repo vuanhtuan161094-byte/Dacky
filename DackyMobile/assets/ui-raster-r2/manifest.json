@@ -1,0 +1,361 @@
+{
+  "schema": "dacky.ui-raster-r2/1",
+  "baseline": "525368b5b685b800cd2c8b24f02f32aee0cb159e",
+  "masters": [
+    {
+      "path": "art-masters/ui-raster-r2/shared-4x4.webp",
+      "grid": 4,
+      "cell": 160,
+      "sha256": "58fa7b13ca182e6d765ba80703206285c3bbbf0b647b433f4724587533ccbbbb",
+      "provenance": "ImageGen ec98e9be-8e18-4b32-867b-cd5b0240b64d; alpha threshold/crop/pack; semantic icons",
+      "cells": [
+        {
+          "id": "city",
+          "row": 1,
+          "column": 1,
+          "path": "assets/ui-raster-r2/icons/city.webp"
+        },
+        {
+          "id": "world",
+          "row": 1,
+          "column": 2,
+          "path": "assets/ui-raster-r2/icons/world.webp"
+        },
+        {
+          "id": "pve",
+          "row": 1,
+          "column": 3,
+          "path": "assets/ui-raster-r2/icons/pve.webp"
+        },
+        {
+          "id": "tech",
+          "row": 1,
+          "column": 4,
+          "path": "assets/ui-raster-r2/icons/tech.webp"
+        },
+        {
+          "id": "library",
+          "row": 2,
+          "column": 1,
+          "path": "assets/ui-raster-r2/icons/library.webp"
+        },
+        {
+          "id": "quests",
+          "row": 2,
+          "column": 2,
+          "path": "assets/ui-raster-r2/icons/quests.webp"
+        },
+        {
+          "id": "events",
+          "row": 2,
+          "column": 3,
+          "path": "assets/ui-raster-r2/icons/events.webp"
+        },
+        {
+          "id": "market",
+          "row": 2,
+          "column": 4,
+          "path": "assets/ui-raster-r2/icons/market.webp"
+        },
+        {
+          "id": "reports",
+          "row": 3,
+          "column": 1,
+          "path": "assets/ui-raster-r2/icons/reports.webp"
+        },
+        {
+          "id": "settings",
+          "row": 3,
+          "column": 2,
+          "path": "assets/ui-raster-r2/icons/settings.webp"
+        },
+        {
+          "id": "food",
+          "row": 3,
+          "column": 3,
+          "path": "assets/ui-raster-r2/icons/food.webp"
+        },
+        {
+          "id": "timber",
+          "row": 3,
+          "column": 4,
+          "path": "assets/ui-raster-r2/icons/timber.webp"
+        },
+        {
+          "id": "stone",
+          "row": 4,
+          "column": 1,
+          "path": "assets/ui-raster-r2/icons/stone.webp"
+        },
+        {
+          "id": "iron",
+          "row": 4,
+          "column": 2,
+          "path": "assets/ui-raster-r2/icons/iron.webp"
+        },
+        {
+          "id": "jade",
+          "row": 4,
+          "column": 3,
+          "path": "assets/ui-raster-r2/icons/jade.webp"
+        },
+        {
+          "id": "mount",
+          "row": 4,
+          "column": 4,
+          "path": "assets/ui-raster-r2/icons/mount.webp"
+        }
+      ]
+    },
+    {
+      "path": "art-masters/ui-raster-r2/items-4x4.webp",
+      "grid": 4,
+      "cell": 160,
+      "sha256": "1f946d4ad2acf2e3179e5b9c2cc33dcf8ccffc0320b7c7d9d575fe944e96effa",
+      "provenance": "Representative raster adaptation from existing approved local raster sprites, HERO01 R1 and new shared master. Not recovered source or independently generated master. Candidate visual review.",
+      "cells": [
+        {
+          "id": "4404",
+          "name": "Đan Hoãn Thời Gian",
+          "quality": "Lục",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "qi-pill",
+            "clock"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 1,
+          "column": 1,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4404.webp"
+        },
+        {
+          "id": "4405",
+          "name": "Đan Kinh Nghiệm Treo Máy",
+          "quality": "Lam",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "elixir",
+            "scroll"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 1,
+          "column": 2,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4405.webp"
+        },
+        {
+          "id": "6268",
+          "name": "Gói Quà Thạch Vô Song",
+          "quality": "Tím",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "stone",
+            "bag"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 1,
+          "column": 3,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/6268.webp"
+        },
+        {
+          "id": "6269",
+          "name": "Gói Quà Gỗ Vô Song",
+          "quality": "Tím",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "timber",
+            "bag"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 1,
+          "column": 4,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/6269.webp"
+        },
+        {
+          "id": "6315",
+          "name": "Gói Lương Thực",
+          "quality": "Tím",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "food"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 2,
+          "column": 1,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/6315.webp"
+        },
+        {
+          "id": "6318",
+          "name": "Lệnh Tiên Binh",
+          "quality": "Lục",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "bronze-token",
+            "army"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 2,
+          "column": 2,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/6318.webp"
+        },
+        {
+          "id": "6317",
+          "name": "Bộ Kích Hoạt Tiên Binh",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "immortal-banner",
+            "bronze-token",
+            "command-talisman"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 2,
+          "column": 3,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/6317.webp"
+        },
+        {
+          "id": "6292",
+          "name": "Phù Phá Phong Ấn",
+          "quality": "Tím",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "sword",
+            "matrix"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 2,
+          "column": 4,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/6292.webp"
+        },
+        {
+          "id": "4822",
+          "name": "Phù Dũng Khí",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "sword"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 3,
+          "column": 1,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4822.webp"
+        },
+        {
+          "id": "4823",
+          "name": "Phù Trấn Định",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "shield"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 3,
+          "column": 2,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4823.webp"
+        },
+        {
+          "id": "4824",
+          "name": "Phù Nhiễu Loạn",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "wind"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 3,
+          "column": 3,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4824.webp"
+        },
+        {
+          "id": "4825",
+          "name": "Phù Hiến Tế",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "fire"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 3,
+          "column": 4,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4825.webp"
+        },
+        {
+          "id": "4826",
+          "name": "Phù Cao Hiệu",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "level"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 4,
+          "column": 1,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4826.webp"
+        },
+        {
+          "id": "4827",
+          "name": "Phù Giảm Hiệu Suất",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "down"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 4,
+          "column": 2,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4827.webp"
+        },
+        {
+          "id": "4829",
+          "name": "Phù Phong Ấn",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "command-talisman",
+            "lock"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 4,
+          "column": 3,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/4829.webp"
+        },
+        {
+          "id": "6249",
+          "name": "Phù Tiết",
+          "quality": "Phàm",
+          "kind": "REPRESENTATIVE_RASTER_ADAPTATION",
+          "sourceComponents": [
+            "bronze-token",
+            "scroll"
+          ],
+          "atlas": "ITEM-ID-R2A-4x4",
+          "row": 4,
+          "column": 4,
+          "status": "CANDIDATE",
+          "path": "assets/ui-raster-r2/items/6249.webp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1242 @@
+{
+  "baseline": "525368b5b685b800cd2c8b24f02f32aee0cb159e",
+  "method": "Execute actual bundled catalog, d08Item, itemArtBinding from CI194 R1 candidate; unchanged catalog. 77 source IDs.",
+  "eligible": 76,
+  "hold": 1,
+  "candidateArt": 16,
+  "pendingArt": 60,
+  "rows": [
+    {
+      "sourceId": "4404",
+      "catalogId": "mobile-good-4404",
+      "name": "Đan Hoãn Thời Gian",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4404.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4404",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4405",
+      "catalogId": "mobile-good-4405",
+      "name": "Đan Kinh Nghiệm Treo Máy",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4405.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4405",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4406",
+      "catalogId": "mobile-good-4406",
+      "name": "Bùa May Mắn",
+      "quality": "Phàm",
+      "hold": true,
+      "originalBinding": {
+        "path": "./assets/premium/items/4406.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4406",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": false,
+      "disposition": "HOLD"
+    },
+    {
+      "sourceId": "4820",
+      "catalogId": "mobile-good-4820",
+      "name": "Cự Nỏ",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4820.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4820",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "4822",
+      "catalogId": "mobile-good-4822",
+      "name": "Phù Dũng Khí",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4822.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4822",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4823",
+      "catalogId": "mobile-good-4823",
+      "name": "Phù Trấn Định",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4823.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4823",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4824",
+      "catalogId": "mobile-good-4824",
+      "name": "Phù Nhiễu Loạn",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4824.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4824",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4825",
+      "catalogId": "mobile-good-4825",
+      "name": "Phù Hiến Tế",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4825.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4825",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4826",
+      "catalogId": "mobile-good-4826",
+      "name": "Phù Cao Hiệu",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4826.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4826",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4827",
+      "catalogId": "mobile-good-4827",
+      "name": "Phù Giảm Hiệu Suất",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4827.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4827",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4828",
+      "catalogId": "mobile-good-4828",
+      "name": "Phù Địa Mệnh",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4828.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4828",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "4829",
+      "catalogId": "mobile-good-4829",
+      "name": "Phù Phong Ấn",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4829.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4829",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "4830",
+      "catalogId": "mobile-good-4830",
+      "name": "Phù Thiên Mệnh",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4830.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4830",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "4831",
+      "catalogId": "mobile-good-4831",
+      "name": "Phù Dũng Khí Cao Cấp",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4831.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4831",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "4832",
+      "catalogId": "mobile-good-4832",
+      "name": "Phù Trấn Định Cao Cấp",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4832.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4832",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "4833",
+      "catalogId": "mobile-good-4833",
+      "name": "Phù Nhiễu Loạn Cao Cấp",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4833.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4833",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "4834",
+      "catalogId": "mobile-good-4834",
+      "name": "Phù Hiến Tế Cao Cấp",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/4834.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "4834",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6045",
+      "catalogId": "mobile-good-6045",
+      "name": "Rương Báu Đoan Ngọ",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6045.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6045",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6080",
+      "catalogId": "mobile-good-6080",
+      "name": "Rương Báu Thần Tiên",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6080.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6080",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6090",
+      "catalogId": "mobile-good-6090",
+      "name": "Hộp Báu Bang Hội",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6090.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6090",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6091",
+      "catalogId": "mobile-good-6091",
+      "name": "Hộp Quý Khách Bang Hội",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6091.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6091",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6100",
+      "catalogId": "mobile-good-6100",
+      "name": "Hộp Quà Tân Thủ",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6100.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6100",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6102",
+      "catalogId": "mobile-good-6102",
+      "name": "Rương Quyển Thần Bí 1",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6102.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6102",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6103",
+      "catalogId": "mobile-good-6103",
+      "name": "Rương Quyển Thần Bí 2",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6103.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6103",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6104",
+      "catalogId": "mobile-good-6104",
+      "name": "Rương Quyển Thần Bí 3",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6104.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6104",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6105",
+      "catalogId": "mobile-good-6105",
+      "name": "Rương Quyển Thần Bí 4",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6105.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6105",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6106",
+      "catalogId": "mobile-good-6106",
+      "name": "Rương Quyển Thần Bí 5",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6106.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6106",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6107",
+      "catalogId": "mobile-good-6107",
+      "name": "Rương Quyển Thần Bí 6",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6107.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6107",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6108",
+      "catalogId": "mobile-good-6108",
+      "name": "Rương Quyển Thần Bí 7",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6108.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6108",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6109",
+      "catalogId": "mobile-good-6109",
+      "name": "Rương Quyển Thần Bí 8",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6109.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6109",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6110",
+      "catalogId": "mobile-good-6110",
+      "name": "Rương Quyển Thần Bí 9",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6110.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6110",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6140",
+      "catalogId": "mobile-good-6140",
+      "name": "Hộp Quà Bạch Kim",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6140.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6140",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6148",
+      "catalogId": "mobile-good-6148",
+      "name": "Hộp Kỳ Diệu",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6148.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6148",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6149",
+      "catalogId": "mobile-good-6149",
+      "name": "Quốc Khánh Vui Vẻ",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6149.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6149",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6150",
+      "catalogId": "mobile-good-6150",
+      "name": "Tết Trung Thu",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6150.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6150",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6159",
+      "catalogId": "mobile-good-6159",
+      "name": "Gói Tân Thủ Chí Tôn",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6159.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6159",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6160",
+      "catalogId": "mobile-good-6160",
+      "name": "Gói Vinh Dự Chia Sẻ Phong Thần",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6160.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6160",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6161",
+      "catalogId": "mobile-good-6161",
+      "name": "Gói Quà Liên Minh Bang Hội",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6161.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6161",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6162",
+      "catalogId": "mobile-good-6162",
+      "name": "Gói Quỹ Bang Hội",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6162.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6162",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6166",
+      "catalogId": "mobile-good-6166",
+      "name": "Gói Quà Đăng Nhập",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6166.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6166",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6184",
+      "catalogId": "mobile-good-6184",
+      "name": "Đại Gói Quà Tân Thủ",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6184.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6184",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6192",
+      "catalogId": "mobile-good-6192",
+      "name": "Gói Quà Thú Vị",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6192.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6192",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6193",
+      "catalogId": "mobile-good-6193",
+      "name": "Gói Quà Sina",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6193.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6193",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6194",
+      "catalogId": "mobile-good-6194",
+      "name": "Thất Thái Nữ Oa Thạch",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6194.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6194",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6195",
+      "catalogId": "mobile-good-6195",
+      "name": "Túi Phúc Thọ Thiên Tôn",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6195.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6195",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6196",
+      "catalogId": "mobile-good-6196",
+      "name": "Hộp Loạn Thế Thông Thiên",
+      "quality": "Cam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6196.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6196",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6197",
+      "catalogId": "mobile-good-6197",
+      "name": "Gói Quà Lớn Tiên Quan",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6197.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6197",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6198",
+      "catalogId": "mobile-good-6198",
+      "name": "Gói Tài Nguyên Trác Hiệt",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6198.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6198",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6242",
+      "catalogId": "mobile-good-6242",
+      "name": "Quốc",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6242.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6242",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6243",
+      "catalogId": "mobile-good-6243",
+      "name": "Khánh",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6243.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6243",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6244",
+      "catalogId": "mobile-good-6244",
+      "name": "Khoái",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6244.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6244",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6245",
+      "catalogId": "mobile-good-6245",
+      "name": "Lạc",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6245.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6245",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6246",
+      "catalogId": "mobile-good-6246",
+      "name": "Trung",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6246.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6246",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6247",
+      "catalogId": "mobile-good-6247",
+      "name": "Thu",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6247.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6247",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6248",
+      "catalogId": "mobile-good-6248",
+      "name": "Giai",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6248.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6248",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6249",
+      "catalogId": "mobile-good-6249",
+      "name": "Phù Tiết",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6249.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6249",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "6263",
+      "catalogId": "mobile-good-6263",
+      "name": "Gói Trải Nghiệm Trung Cấp",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6263.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6263",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6264",
+      "catalogId": "mobile-good-6264",
+      "name": "Gói Trải Nghiệm Cao Cấp",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6264.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6264",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6265",
+      "catalogId": "mobile-good-6265",
+      "name": "Gói Trải Nghiệm Sơ Cấp",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6265.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6265",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6266",
+      "catalogId": "mobile-good-6266",
+      "name": "Gói Quà Nhỏ Đặc Biệt",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6266.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6266",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6267",
+      "catalogId": "mobile-good-6267",
+      "name": "Gói Quà Lớn Đặc Biệt",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6267.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6267",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6268",
+      "catalogId": "mobile-good-6268",
+      "name": "Gói Quà Thạch Vô Song",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6268.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6268",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "6269",
+      "catalogId": "mobile-good-6269",
+      "name": "Gói Quà Gỗ Vô Song",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6269.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6269",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "6292",
+      "catalogId": "mobile-good-6292",
+      "name": "Phù Phá Phong Ấn",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6292.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6292",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "6297",
+      "catalogId": "mobile-good-6297",
+      "name": "Hộp Thần Mai Sơn",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6297.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6297",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6311",
+      "catalogId": "mobile-good-6311",
+      "name": "Gói Quà Chiến Sĩ Vàng",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6311.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6311",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6312",
+      "catalogId": "mobile-good-6312",
+      "name": "Gói Quà Chiến Sĩ Bạc",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6312.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6312",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6313",
+      "catalogId": "mobile-good-6313",
+      "name": "Rương Báu Tam Giáo",
+      "quality": "Lam",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6313.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6313",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "6315",
+      "catalogId": "mobile-good-6315",
+      "name": "Gói Lương Thực",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6315.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6315",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "6317",
+      "catalogId": "mobile-good-6317",
+      "name": "Bộ Kích Hoạt Tiên Binh",
+      "quality": "Phàm",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6317.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6317",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "6318",
+      "catalogId": "mobile-good-6318",
+      "name": "Lệnh Tiên Binh",
+      "quality": "Lục",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/6318.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "6318",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "RASTER_ADAPTATION_CANDIDATE"
+    },
+    {
+      "sourceId": "7078",
+      "catalogId": "mobile-good-7078",
+      "name": "Rương Thần Khí 40",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/7078.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "7078",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "7079",
+      "catalogId": "mobile-good-7079",
+      "name": "Rương Thần Khí 80",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/7079.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "7079",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "8892",
+      "catalogId": "mobile-good-8892",
+      "name": "Rương Mũ Giáp Tinh Tú",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/8892.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "8892",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "8893",
+      "catalogId": "mobile-good-8893",
+      "name": "Rương Áo Bào Tinh Tú",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/8893.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "8893",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "8894",
+      "catalogId": "mobile-good-8894",
+      "name": "Rương Đai Tinh Tú",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/8894.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "8894",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    },
+    {
+      "sourceId": "8895",
+      "catalogId": "mobile-good-8895",
+      "name": "Rương Giày Tinh Tú",
+      "quality": "Tím",
+      "hold": false,
+      "originalBinding": {
+        "path": "./assets/premium/items/8895.svg",
+        "kind": "APPROVED_ORIGINAL",
+        "key": "8895",
+        "filter": "",
+        "label": "Minh họa bổ sung theo ID nguồn"
+      },
+      "eligible": true,
+      "disposition": "ELIGIBLE_PENDING_ART"
+    }
+  ]
+}

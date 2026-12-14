@@ -1,0 +1,93 @@
+name: TRM02-04 Raster runtime review
+on:
+  push:
+    branches: [review/total-ui-raster-migration]
+permissions:
+  contents: read
+jobs:
+  raster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Strict scope guard against CI194
+        run: |
+          python - <<'PY'
+          import subprocess
+          base='525368b5b685b800cd2c8b24f02f32aee0cb159e'
+          allowed={'DackyMobile/src/hero-ui-fx.js','DackyMobile/src/hero-components.js','DackyMobile/src/hero-ux.js','DackyMobile/src/ui.js','DackyMobile/src/ui-raster-r2.js','DackyMobile/native-ui.css','DackyMobile/scripts/build.mjs','DackyMobile/scripts/prepare-ui-raster-r2.py','DackyMobile/qa/hero01-chromium.py','DackyMobile/qa/hero-progression-r2-chromium.py','DackyMobile/qa/pf05-vfx-fixtures.mjs','DackyMobile/qa/pf05-vfx-chromium.py','DackyMobile/qa/trm-raster-shared-fixture.mjs','DackyMobile/qa/trm-raster-shared-chromium.py','.github/workflows/trm-raster-review.yml'}
+          prefixes=('DackyMobile/docs/TRM','DackyMobile/assets/hero-raster-r1/','DackyMobile/assets/ui-raster-r2/','DackyMobile/art-masters/hero-raster-r1/','DackyMobile/art-masters/ui-raster-r2/')
+          for line in subprocess.check_output(['git','diff','--name-status','--no-renames',base,'HEAD','--',':/'],text=True).splitlines():
+           status,path=line.split('\t',1)
+           if path not in allowed and not (status=='A' and path.startswith(prefixes)):raise SystemExit('LOCK scope violation: '+line)
+          print('TRM_SCOPE PASS: existing assets, engine, combat, CITY, Save unchanged')
+          PY
+          node --check src/ui-raster-r2.js
+          node --check src/hero-ui-fx.js
+          python -m py_compile qa/hero01-chromium.py qa/hero-progression-r2-chromium.py qa/pf05-vfx-chromium.py qa/trm-raster-shared-chromium.py
+      - run: python -m pip install Pillow playwright fonttools
+      - run: npm ci
+      - run: npm run build
+      - run: python -m playwright install ffmpeg
+      - name: Scoped shared raster and item review
+        run: |
+          node qa/trm-raster-shared-fixture.mjs
+          python qa/trm-raster-shared-chromium.py
+      - name: HERO01 actual before and after actions
+        if: always()
+        run: |
+          node qa/g01-local-loot.mjs
+          node qa/g03-final.mjs
+          node qa/perf-fixture.mjs
+          python qa/hero01-chromium.py
+      - name: Cultivation and refinement real receipts
+        if: always()
+        run: |
+          npm run serve > /tmp/trm-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node qa/hero-progression-r2-fixture.mjs
+          python qa/hero-progression-r2-chromium.py
+      - name: Remaining 17 profiles real actions
+        if: always()
+        run: |
+          node qa/pf05-vfx-fixtures.mjs
+          python qa/pf05-vfx-chromium.py
+      - name: Upload exact review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trm-raster-review-${{ github.sha }}
+          path: |
+            DackyMobile/qa/trm-raster-evidence/*.png
+            DackyMobile/qa/trm-raster-evidence/receipt.json
+            DackyMobile/qa/trm-raster-evidence/*.webm
+            DackyMobile/qa/hero01-evidence/*.png
+            DackyMobile/qa/hero01-evidence/*.webm
+            DackyMobile/qa/hero01-evidence/*.json
+            DackyMobile/qa/hero-progression-r2-evidence/*.png
+            DackyMobile/qa/hero-progression-r2-evidence/*.json
+            DackyMobile/qa/hero-progression-r2-evidence/*.webm
+            DackyMobile/qa/pf05-vfx-evidence/manifest.json
+            DackyMobile/qa/pf05-vfx-evidence/receipt.json
+            DackyMobile/qa/pf05-vfx-evidence/*/*.png
+            DackyMobile/qa/pf05-vfx-evidence/*/runtime.webm
+            DackyMobile/dist/assets/ui-raster-r2/build-receipt.json
+          if-no-files-found: warn
+      - name: Standalone HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trm-raster-offline-${{ github.sha }}
+          path: DackyMobile/dist/offline.html
+          if-no-files-found: warn

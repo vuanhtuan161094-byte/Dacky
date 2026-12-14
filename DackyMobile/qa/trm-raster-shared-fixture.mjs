@@ -1,0 +1,14 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {createNewGame,migrateSave} from '../src/engine.js';
+import {ITEMS} from '../src/catalog.js';
+import {d08Item} from '../src/d08-content-runtime.js';
+import {itemArtBinding} from '../src/item-art-r1.js';
+import {rasterUiAudit} from '../src/ui-raster-r2.js';
+const s=createNewGame('TRM real raster review',Date.now()),ids=['4404','4405','6268','6269','6315','6318','6317','6292','4822','4823','4824','4825','4826','4827','4829','6249','4406','6397'];
+const rows=ids.map(id=>{const m=ITEMS.filter(i=>String(i.mobileSourceId)===id);if(m.length!==1)throw Error('Ambiguous '+id);const i=m[0],binding=itemArtBinding(i);return {sourceId:id,id:i.id,name:i.name,hold:!!d08Item(id)?.hold,kind:binding?.kind,path:binding?.path}});
+if(!rows.find(r=>r.sourceId==='4406')?.hold)throw Error('HOLD changed');
+const audit=rasterUiAudit();if(audit.iconRoles!==38||audit.itemIds.length!==16||audit.held4406||audit.autoReplaced)throw Error('TRM resolver registration '+JSON.stringify(audit));
+s.items=rows.map(r=>r.id);s.heroes[0].assigned=false;
+const save=migrateSave(s,s.lastTickAt);if(!rows.every(r=>save.items.includes(r.id)))throw Error('Fixture item missing after migration');
+const dir='qa/trm-raster-evidence';mkdirSync(dir,{recursive:true});writeFileSync(dir+'/fixture.json',JSON.stringify({save,rows,audit},null,2));
+console.log('TRM_ELIGIBILITY '+JSON.stringify({rows:rows.length,audit}));
