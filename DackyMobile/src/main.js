@@ -11,7 +11,7 @@ import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
 import {itemUseRule} from './gameplay-p15.js';
 import {formatDuration as g03FormatDuration} from './engine.js';
-import {g03Orders,g03Ledger} from './g03-ledger.js';
+import {g03Orders,g03Ledger,g03Target} from './g03-ledger.js';
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
@@ -465,7 +465,7 @@ function startGame(name) {
   activeView = 'city';
   uiState.chapter = 1;
   uiState.nodeId = 'node-001';
-  uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=true;
+  uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=false;
   dirty = true;
   document.body.classList.remove('startup-mode');
   history.replaceState(null,'','#city');
@@ -613,7 +613,7 @@ document.body.addEventListener('click', async event => {
     case 'mapShrineOpen':uiState.elflandSourceID=Number(button.dataset.sourceId);uiState.mapManagement=null;setView('pve');return;
     case 'mapGrid':uiState.mapGrid=uiState.mapGrid!==true;renderCurrent();return;
     case 'mapLandKind':uiState.mapLandKind=button.dataset.kind;uiState.mapLandLevel='';renderCurrent();return;
-    case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game,site=>{const status=uiState.mapLandStatus||'all';if(status==='all')return true;if(status==='owned')return territoryView(game,site,game.lastTickAt).owned;try{validateTerritoryOrder(game,site.id,status,game.lastTickAt,unlockedChapter(game));return true}catch{return false}});if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
+    case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game,site=>{const status=uiState.mapLandStatus||'all';if(status==='all')return true;if(status==='owned')return territoryView(game,site,game.lastTickAt).owned;if(g03Target(game,site.id)||game.world.territoryThreat?.nodeId===site.id||Object.values(game.d08Runtime?.landMoves||{}).some(q=>q.nodeId===site.id&&q.status!=='STRANDED'))return false;try{validateTerritoryOrder(game,site.id,status,game.lastTickAt,unlockedChapter(game));return true}catch{return false}});if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageLand':uiState.mapManagement='land';uiState.mapLandPage=0;renderCurrent();return;
     case 'mapLandPage':uiState.mapLandPage=Math.max(0,Number(button.dataset.page)||0);renderCurrent();return;
     case 'mapLandmarkFocus':{const n=territorySite(button.dataset.node,game);if(!n)return;uiState.mapManagement=null;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;if(n.capital||n.specialMountain){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
