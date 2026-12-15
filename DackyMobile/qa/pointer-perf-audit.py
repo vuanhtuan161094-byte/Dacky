@@ -663,8 +663,17 @@ try:
    elif view=='world':
     panel=visible(fp,'[data-g03-panel]')
     if panel and not panel.evaluate('el=>el.open'):click(fp,panel.locator(':scope > summary'),'full-options/world/open-armies')
-    fo['activeArmiesVisible']=fp.locator('[data-action="g03Select"][data-army-id]').count()
-    if fo['activeArmiesVisible']!=5:issue('full-options/world','Expected five active orders in unified fixture')
+    # WC target inspector can also expose a legitimate "Xem quan lenh"
+    # shortcut to an existing army. Count canonical order rows, not actions.
+    # Preserve the five-army gate and verify one matching select per row.
+    expected_ids=sorted(json.loads((OUT/'full-options.json').read_text())['d08Runtime']['g03']['active'])
+    rows=fp.locator('[data-g03-panel] [data-g03-order]').evaluate_all("""els=>els.map(e=>({id:e.dataset.g03Order,selectIds:[...e.querySelectorAll('[data-action="g03Select"][data-army-id]')].map(b=>b.dataset.armyId)}))""")
+    shortcuts=fp.locator('[data-action="g03Select"][data-army-id]').evaluate_all("""els=>els.filter(e=>!e.closest('[data-g03-panel]')).map(e=>e.dataset.armyId)""")
+    fo['activeArmiesVisible']=len(rows)
+    fo['activeArmyRows']=rows
+    fo['targetArmyShortcuts']=shortcuts
+    if len(expected_ids)!=5 or sorted(row['id'] for row in rows)!=expected_ids or any(row['selectIds']!=[row['id']] for row in rows) or any(id not in expected_ids for id in shortcuts):
+     issue('full-options/world','Expected five distinct canonical orders, matching row selectors and valid target shortcuts: '+str({'expected':expected_ids,'rows':rows,'shortcuts':shortcuts}))
     full_snap('world-armies')
    elif view=='army':
     unit=fp.locator('.b14-unit-data').first
