@@ -15,7 +15,7 @@ import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
 import {itemUseRule} from './gameplay-p15.js';
 import {formatDuration as g03FormatDuration} from './engine.js';
-import {g03Orders,g03Ledger,g03Target} from './g03-ledger.js';
+import {g03Orders,g03Ledger,g03Target,g03Slots} from './g03-ledger.js';
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
