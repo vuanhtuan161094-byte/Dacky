@@ -1,0 +1,21 @@
+# FINAL LOCK AUTO FARM — AMD-R2 / PFE212
+
+Status: CLOSED / LOCKED, within the exact verified runtime and regression scope below.
+Owner authority: AMD_R2_OWNER_LOCK.md (D01–D08=B); owner TOTAL CLOSURE and explicit CI219 PASS-to-lock directive, 2026-12-15 UTC / 2026-12-16 ICT.
+Accepted playable baseline: `5382b250135df220c17200c85b67014f3026fffb` on `review/dacky-premium-visual-rebuild`.
+CI219 run 49611013677: completed success. CI214–218 also passed. This is a documentation-only acceptance receipt, not a release or merge.
+Canonical design remains AMD_R2_OWNER_LOCK.md; supersedes the pending implementation acceptance status in AMD_R2_IMPLEMENTATION.md only.
+
+## Independent acceptance evidence
+
+- CI219 https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49611013677 — all Chromium job steps passed, including frozen combat/assets/Save v4, engine regression gates, npm build, G00, all 13 real views, WORLD COMMAND actual runtime.
+- Downloaded WORLD COMMAND artifact 16915231934 (11,849,266 bytes), ZIP SHA256 `e5b28f84ea0792e23db270a0fc50b28663c25f42b5aaf30c7deb31b5d459e9dd`. Extracted chromium.json SHA256 `3f6310a8ea6455353570c89f59e69a2b325fb3e8bca3e4f7e930fb5fd131ec27`: exact accepted HEAD, PASS, errors=[].
+- Independently opened actual 1280×720 Chromium screenshots: 15a-amd-food-guard.png (SHA256 5d63fec94aa408b834cb495e74d7cab1c3caee2f389a19a632db55705a8d94b1), 15b-amd-parallel-live.png (f581fcf747f32ceeb61458c570d960c9b9ba1a31be68b22e74d63f821fa61fa7), 15c-amd-parallel-settlement.png (ddd1c5639e8ffd601c5d9e2395ca70a3cbe13f6b2806fa2047ed58b3b8b795cc). Actual dashboard displays separate parties, targets, HP/MP, remaining rations, ETA, and loss stop. No blocker observed in inspected views.
+- Ordinary dispatch: one debit, saved configuration, explicit stop, active order retained through reload, no auto resume. Tower: two actual battles, 68 gold/42 food delivered, replay 34/21 matching quote, eight total daily attempts (six prepared prior attempts), floor 1 preserved and fame 0. Existing finite-limit tower regression separately checks first clear, replay, rejected invalid/11th attempt and UTC rollover.
+- Parallel prepared fixture: hero-01 and hero-02 separately dispatched to elfland:5:1 and elfland:5:2, G03 slots 2/2, ordinary used 12, one actual key consumed, four extra starts granted and two left at dispatch. Explicit opt-out consumed no key; food-reserve guard prevented dispatch; G01 unchanged at dispatch; both HL 240. Real battle lost, one soldier dead, zero wounded, one sent; guard stopped scheduler. Reload did not resume, battle receipt not duplicated.
+- Existing AMD-R2 policy regression passed: ordinary 12, three reset grants of at most four, Save v4 and UTC rollover. Existing G01 real-loot regression passed in frozen gate: actual same-day reset replay victory, NODE_DAILY_LIMIT, unchanged G01 budget/first/receipt count. G01 modules and core G03/combat/store/assets remain frozen.
+- Evidence limits: disposable prepared fixtures are not earned progression, not balance or throughput benchmarks; parallel test deliberately uses one troop per hero to exercise loss guard. No claim of exhaustive 624 mountains, all multi-city combinations, positive reserve-replenishment path under every condition, all HP/MP threshold combinations, import variants, or long-duration unattended farming. Preserve those existing contracts; reopen only a demonstrated blocker with owner authorization.
+
+## Frozen scope
+
+Retain AMD-R2 D01–D08 exactly, including ordinary 12 valid starts/UTC day, actual 4408 selected mountain reset <=3 items/day and <=4 extra starts/item, 24 combined maximum, tower 10/day, zero HL for mountain/tower, G01 independent 6+2 and per-node daily gate. Explicit parties, saved validated config, default reset off, actual HP/MP safety, original recovery, legal G03 deployment/food/return, existing reserve consumer, stop-on-loss and explicit restart. Keep PFE212/CI219 dashboard, live rations/ETA, actual battle receipt counts, global stop and current compact UI. Do not alter G01, Combat V13, Save v4, core store, assets, original source tables or unrelated effective LOCK/HOLDs. ONE GAME offline Web Desktop; production x5, training x10, march x20. No merge main, force push, Codex Cloud or release. No redundant re-QA of accepted scope.
