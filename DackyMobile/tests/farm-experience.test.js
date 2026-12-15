@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createNewGame} from '../src/engine.js';
 import {towerRow} from '../src/d08-content-runtime.js';
-import {getMountainBattles,pveLock} from '../src/pve-campaign.js';
+import {getMountainBattles,pveLock,pveSameDayCleared} from '../src/pve-campaign.js';
 import {farmTowerQuote,newFarmSession,recordFarmSession,suggestFarmMountain,farmMountainRows,filterFarmMountains,farmLootLabel} from '../src/farm-experience.js';
 
 test('PFE212 tower quote preserves frozen source and replay resource rate',()=>{
@@ -22,8 +22,13 @@ test('PFE212 mountain filters retain unlock, same-day repeat and G01 state',()=>
  const s=createNewGame('mountain view',1810000000000);
  const suggestion=suggestFarmMountain(s,8);assert.ok(suggestion);assert.equal(pveLock(s,suggestion.node,8),'');
  const id=suggestion.location.ElflandID,n=suggestion.node;
+ // Fresh accounts omit pveWins until first clear/normalization. Fixture only.
+ s.world.pveWins??={};
  s.world.pveWins[n.id]=true;
  if(n.previousId)s.world.pveWins[n.previousId]=true;
+ s.world.pveLastClearDay[n.id]=Math.floor(s.lastTickAt/86400000);
+ assert.equal(pveSameDayCleared(s,n),true);
+ assert.equal(pveLock(s,n,8),'');
  const before=JSON.stringify(s),rows=farmMountainRows(s,id,8,[s.heroes[0].id]),row=rows.find(r=>r.node.id===n.id);
  assert.ok(row.ready&&row.cleared);
  assert.ok(filterFarmMountains(rows,'repeat').some(r=>r.node.id===n.id));
