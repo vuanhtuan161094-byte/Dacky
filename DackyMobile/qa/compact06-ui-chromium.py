@@ -179,12 +179,29 @@ try:
                 r['interactionRoundtrip']['events']='PASS'
             goto('settings')
             click(p,'.native-deck-tab[aria-label="Sao lưu và chuyển thiết bị"]')
-            before=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.createdAt")
-            p.locator('#import-file').set_input_files(str(Path('qa/perf-evidence/full-options.json').resolve()))
-            p.locator('.native-modal[open]').wait_for(timeout=15000)
+            # CI210 blocker: the raw full-options fixture is not an export file.
+            # Exercise the real UI export, then import its valid envelope with
+            # a distinguishable profile name, so accidental acceptance is detectable.
+            before=p.evaluate("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {createdAt:s.profile.createdAt,name:s.profile.name,version:s.version}}")
+            with p.expect_download(timeout=15000) as pending_export:
+                click(p,'[data-action="export"]')
+            exported=json.loads(Path(pending_export.value.path()).read_text(encoding='utf-8'))
+            need(exported.get('format')=='dacky-mobile-save' and exported.get('version')==1 and exported.get('save',{}).get('version')==4,'Invalid exported save envelope')
+            exported['save']['profile']['name']='QA Cancel Import'
+            need(before['name']!=exported['save']['profile']['name'],'Cancel fixture must differ from current profile')
+            payload=json.dumps(exported,ensure_ascii=False).encode('utf-8')
+            need(len(payload)<=5*1024*1024,'QA import exceeds supported limit')
+            p.locator('#import-file').set_input_files({'name':'tpe-cancel-import.json','mimeType':'application/json','buffer':payload})
+            modal=p.locator('.native-modal[open]')
+            modal.wait_for(timeout=15000)
+            need('QA Cancel Import' in modal.inner_text(),'Wrong import confirmation target')
+            snap(p,'tpe-import-confirmation')
             p.keyboard.press('Escape')
             p.locator('.native-modal').wait_for(state='detached',timeout=10000)
-            need(p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.createdAt")==before,'TPE cancel import changed save')
+            after=p.evaluate("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {createdAt:s.profile.createdAt,name:s.profile.name,version:s.version}}")
+            need(after==before,'TPE cancel import changed save identity or schema')
+            need(p.locator('#scene[data-native-view="settings"]').count()==1,'Cancel import changed view')
+            snap(p,'tpe-import-cancelled')
             r['interactionRoundtrip']['save-cancel']='PASS'
             goto('city')
             click(p,'#ops-trigger')
