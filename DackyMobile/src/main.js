@@ -15,7 +15,7 @@ import {quoteDispatchTroops} from './engine.js';
 import {openMilitaryCommand} from './world-command.js';
 import {MIL_R7,freeTowerEntry,towerReadyHeroes,towerDefaultParty,towerTarget} from './mil-r7.js';
 import {newFarmSession,recordFarmSession,farmTowerQuote,suggestFarmMountain,farmMountainRows,filterFarmMountains} from './farm-experience.js';
-import {refreshFarmFloorQuote} from './ui.js';
+import {refreshFarmFloorQuote,refreshFarmDashboard} from './ui.js';
 import {heroCombatDetails,previewPracticeDuel} from './engine.js';
 import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
@@ -504,7 +504,7 @@ function restoreFarmUi(){
 function updateFarmStop(){
  let b=document.getElementById('amd-global-stop');const on=!!game&&(uiState.fg.running||uiState.amd.running);
  if(!on){b?.remove();return;}
- if(!b){b=document.createElement('button');b.id='amd-global-stop';b.className='button small';b.dataset.action='amdStopAll';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:90;';document.body.append(b);}
+ if(!b){b=document.createElement('button');b.id='amd-global-stop';b.className='button small';b.dataset.action='amdStopAll';b.style.cssText='position:fixed;right:12px;bottom:76px;z-index:90;';b.title='Dừng auto; quân đã xuất vẫn hành quân và hồi thành theo lệnh.';document.body.append(b);}
  b.textContent='■ Dừng auto '+(uiState.fg.running&&uiState.amd.running?'Tháp + Sơn':uiState.fg.running?'Tháp':'Tiên Sơn');
 }
 function growthStatus(text,stop=false){
@@ -572,6 +572,15 @@ async function startMountainAuto(sourceId){
  Object.assign(f,{running:true,panelOpen:true,draft:null,nextAt:0,cursor:0,orders:{},deaths:0,baseline:Object.values(squads).reduce((n,q)=>n+q.count,0)});
  mountainStatus('Auto Tiên Sơn · sử dụng quân đã phối, ưu tiên mục tiêu hợp lệ.');
 }
+// A receipt snapshot is view-only and session-local; never credits any resource.
+function syncMountainReceipts(){
+ const orders=uiState.amd.orders;
+ for(const [id,q] of Object.entries(orders)){
+  if(q.result)continue;
+  const r=game.reports.find(r=>r.combatBattleId===id&&r.type==='army');
+  if(r)q.result={victory:!!r.victory,dead:sumFarm(r.dead),wounded:sumFarm(r.wounded)};
+ }
+}
 function farmGroups(cfg){
  const byCity=new Map(),cap=Math.max(1,Math.min(deploymentCapacity(game),cfg.teamSize||1));
  for(const id of cfg.ids||[]){const h=game.heroes.find(x=>x.id===id);if(!h)continue;const city=g03Station(game,id);if(!byCity.has(city))byCity.set(city,[]);byCity.get(city).push(id);}
@@ -604,7 +613,7 @@ async function tickMountainFarm(now){
   if(!stock||stock.food-quote.food<capacity*(cfg.foodReserve??20)/100){reason='Chờ lương · bảo vệ dự trữ thành.';continue;}
   const prior=new Set(g03Orders(game).map(q=>q.armyId)),ok=await perform('march',{nodeId:a.nodeId,originCityId:a.originCityId,commanderIds:a.commanderIds,sourceOwned:true,combatMode:'squad-auto',_freeGrowthAuto:true});
   if(!ok)return mountainStatus('Dừng: quân lệnh bị từ chối.',true);
-  const order=g03Orders(game).find(q=>!prior.has(q.armyId));if(order?.battleId)f.orders[order.battleId]={count:sumFarm(order.troops),seen:false};
+  const order=g03Orders(game).find(q=>!prior.has(q.armyId));if(order?.battleId)f.orders[order.battleId]={count:sumFarm(order.troops),seen:false,armyId:order.armyId};
   f.cursor=(idx+1)%groups.length;return mountainStatus('Đã xuất quân · '+g03Orders(game).length+'/'+g03Slots(game)+' đạo quân.');
  }
  if(hasTeam&&!hasTarget&&!g03Orders(game).some(q=>q.nodeId?.startsWith('elfland:'+cfg.sourceId+':'))&&cfg.mode!=='loot'&&cfg.mode!=='next'&&budget.resetsUsed<(cfg.resetBudget||0)){
@@ -1145,7 +1154,7 @@ document.body.addEventListener('submit', async event => {
 
 function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armySelected=id;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTrainingOrder(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]'),max=document.querySelector('[data-army-count="max"]');if(btn)btn.disabled=!q?.ready||Number(count)<1||Number(count)>500;if(max)max.disabled=!q?.maxCount;for(const b of document.querySelectorAll('.r2-army-presets [data-army-count]'))b.disabled=Number(b.dataset.armyCount)>(q?.maxCount||0);}
 function rememberTradeDraft(form){uiState.tradeDraft=Object.fromEntries(new FormData(form).entries());}
-document.body.addEventListener('input',event=>{if(game&&event.target.closest('[data-amd-panel]')){readMountainDraft();return;}if(game&&event.target.id==='fg-floor'){refreshFarmFloorQuote(game,uiState);return;}if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
+document.body.addEventListener('input',event=>{if(game&&event.target.closest('[data-amd-panel]')){readMountainDraft();return;}if(game&&event.target.id==='fg-floor'){refreshFarmFloorQuote(game,uiState);return;}if(game&&['fg-hp','fg-mp'].includes(event.target.id)){const v=event.target.value;if(v!==''&&Number.isFinite(Number(v)))uiState.fg[event.target.id==='fg-hp'?'hp':'mp']=Number(v);return;}if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
 document.body.addEventListener('change', async event => {
   const target=event.target;
   if(game&&target.closest('[data-amd-panel]')){readMountainDraft();return;}
@@ -1225,6 +1234,7 @@ setInterval(()=>{
   const visibleCultivationId=activeView==='heroes'?document.querySelector('.hero01-studio .hero-dossier')?.dataset.p02Hero:null;
   const cultivationBefore=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
   const result=advance(game,now); game=result.state;
+  syncMountainReceipts();
   const cultivationAfter=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
   const newCultivationReceipt=!!(cultivationBefore?.room&&!cultivationAfter?.room&&cultivationAfter?.last?.kind==='cultivation'&&cultivationAfter.last.finished&&cultivationAfter.last.serial!==cultivationBefore.last?.serial);
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
@@ -1238,6 +1248,7 @@ setInterval(()=>{
   const newlyReady=g03Orders(game).filter(q=>(awaitingBattle(q)||awaitingGarrison(q))&&!readyBefore.has(q.armyId));if(newlyReady.length)showToast(newlyReady.length+' đạo quân chờ lệnh · mở Quân lệnh (F3).');
   for(const q of g03Orders(game)){const cell=g03Cell(q,now),marker=document.querySelector('[data-g03-route="'+q.armyId+'"] [data-g03-marker]');if(cell&&marker)marker.setAttribute('transform','translate('+(cell.col*120+(cell.row&1?60:0)+60)+' '+(cell.row*36+36)+')');for(const [key,val] of [['food',Math.floor(q.foodCarried||0).toLocaleString('vi-VN')],['shortage',Number(q.shortageHours||0).toFixed(1).replace('.',',')],['eta',g03FormatDuration(Math.max(0,q.finishAt-now))]]){const el=document.querySelector('[data-g03-'+key+'="'+q.armyId+'"]');if(el)el.textContent=val;}}
   if(queueChanged||refresh){dirty=true;renderCurrent();}
+  else if(activeView==='pve'&&document.visibilityState==='visible')refreshFarmDashboard(game,now);
   if(newCultivationReceipt)h01ActionFeedback('finishCultivation',{heroId:visibleCultivationId},cultivationBefore,cultivationAfter);
   for(const q of dueConstruction){const level=q.plotId?cityPlotRecord(game,q.plotId)?.level||0:game.levels[q.buildingId]||0;if(level>q.before)p01PlotCue(q.plotId,q.buildingId,'Cấp '+level+' · Hoàn thành','jade');}
   if (queueChanged) {

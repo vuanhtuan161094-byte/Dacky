@@ -132,6 +132,8 @@ try:
   p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
   p.clock.run_for(5000)
   p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=8",timeout=30000)
+  assert p.locator('[data-fg-auto-roster]').get_attribute('data-fg-auto-roster')=='1'
+  p.screenshot(path=str(OUT/'09a-tower-live.png'))
   p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
   p.screenshot(path=str(OUT/'09-tower-auto.png'))
   s=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
@@ -212,7 +214,17 @@ try:
   p.locator('[data-action="amdMountainToggle"]').click(timeout=30000)
   p.clock.run_for(4000)
   p.wait_for_function("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return s.d08Runtime.amdR2.ordinary>=1}",timeout=30000)
+  p.locator('[data-amd-session-starts="1"]').wait_for(timeout=30000)
+  live=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  army_id=next(iter(live['d08Runtime']['g03']['active']))
+  assert p.locator('[data-amd-dashboard]').get_attribute('data-amd-running')=='true'
+  assert p.locator('[data-amd-order-count]').get_attribute('data-amd-order-count')=='1'
+  assert p.locator('[data-amd-order="'+army_id+'"]').count()==1
+  assert p.locator('[data-amd-dashboard] [data-farm-hero="'+mountain['heroId']+'"] meter').count()==2
+  p.screenshot(path=str(OUT/'14b-amd-mountain-live.png'))
   p.locator('#amd-global-stop').click()
+  assert p.locator('[data-amd-dashboard]').get_attribute('data-amd-running')=='false'
+  assert p.locator('[data-amd-order="'+army_id+'"]').count()==1
   saved=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
   assert saved['version']==4 and saved['d08Runtime']['amdR2']['ordinary']==1
   assert saved['d08Runtime']['amdR2']['config']['mountain']['ids']==[mountain['heroId']]
@@ -222,7 +234,11 @@ try:
   p.locator('[data-action="mountainOpen"]').click(timeout=30000)
   assert p.locator('[data-amd-status]').get_attribute('data-running')=='false'
   assert p.locator('#amd-global-stop').count()==0
-  r['amdR2Mountain']={'ordinaryUsed':saved['d08Runtime']['amdR2']['ordinary'],'savedConfig':True,'stoppedAfterReload':True}
+  assert p.locator('[data-amd-dashboard]').get_attribute('data-amd-running')=='false'
+  assert p.locator('[data-amd-order="'+army_id+'"]').count()==1
+  assert p.locator('[data-amd-session-starts]').get_attribute('data-amd-session-starts')=='0'
+  p.screenshot(path=str(OUT/'14c-amd-mountain-reload.png'))
+  r['amdR2Mountain']={'ordinaryUsed':saved['d08Runtime']['amdR2']['ordinary'],'savedConfig':True,'stoppedAfterReload':True,'liveOrder':army_id,'dashboardVerified':True,'orderSurvivedStopReload':True}
   assert not r['errors'],r
   r.update(status='PASS')
   browser.close()
