@@ -116,16 +116,18 @@ jobs:
           node --input-type=module -e "import assert from 'node:assert/strict'; import {execFileSync} from 'node:child_process'; import {readFileSync} from 'node:fs'; const path='assets/hero-refinement/manifest.json'; const old=JSON.parse(execFileSync('git',['show','9f5b8b4317eec28418f59acdffd6cccc3976a7ef:DackyMobile/'+path],{encoding:'utf8'}));const next=JSON.parse(readFileSync(path,'utf8'));assert.deepEqual(next.assets.filter(x=>x.objectId!=='hero-01'),old.assets.filter(x=>x.objectId!=='hero-01'));"
           # MIL-R7 exact owner-authorized engine adapter. Core combat and source tables remain frozen.
           # TPE01 owner-approved mountain admission/source reward separation only.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "744fb7ed8cbd9a3ba023225041d7849bd3343b28"
-          test "$(git rev-parse HEAD:DackyMobile/src/pve-campaign.js)" = "4975f9274992e7cd02b8257193ffc2719193b37e"
-          git diff --exit-code a72488e796a93e46db05204075d43c2b962af9d4 HEAD -- src/g01-pve-reward.js src/g01-pve-reward-data.js src/mil-r7.js src/g03-ledger.js src/g03-armies.js
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "85fd0dbbdba63a54340c0f963d53f6bbc7f4b89b"
+          test "$(git rev-parse HEAD:DackyMobile/src/pve-campaign.js)" = "6e0b0bb37374cd33a0065a912c786056587be0b0"
+          git diff --exit-code a72488e796a93e46db05204075d43c2b962af9d4 HEAD -- src/g01-pve-reward.js src/g01-pve-reward-data.js src/g03-ledger.js src/g03-armies.js
           node --check src/pve-campaign.js
           # PFE212 view-only farm polish; preserve exact CI211 gameplay and storage.
-          git diff --exit-code 775357a669f43ba12e5d751ae1df96b18098b4a2 HEAD -- src/engine.js src/store.js src/combat src/catalog.js src/pve-campaign.js src/g01-pve-reward.js src/g01-pve-reward-data.js src/mil-r7.js src/g03-ledger.js src/g03-armies.js src/world-command.js assets
+          git diff --exit-code 775357a669f43ba12e5d751ae1df96b18098b4a2 HEAD -- src/store.js src/combat src/catalog.js src/g01-pve-reward.js src/g01-pve-reward-data.js src/g03-ledger.js src/g03-armies.js src/world-command.js assets
           node --check src/farm-experience.js
-          node --test tests/farm-experience.test.js
+          node --check src/auto-farm-policy.js
+          test "$(git rev-parse HEAD:DackyMobile/src/auto-farm-policy.js)" = "7f0304b5e398b3c0ab72b0a3d23b4e93efe60581"
+          node --test tests/farm-experience.test.js tests/amd-r2.test.js
           node --test tests/tpe-interaction.test.js
-          test "$(git rev-parse HEAD:DackyMobile/src/mil-r7.js)" = "30e56565d13e7f6c02cb55af06c184622749b577"
+          test "$(git rev-parse HEAD:DackyMobile/src/mil-r7.js)" = "b7db8572fca82adfa81aa67c448b5e38cbfc732b"
           node --check src/mil-r7.js
           node --test tests/mil-r7.test.js
           node --check src/engine.js

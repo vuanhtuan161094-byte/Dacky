@@ -1,3 +1,4 @@
+import {farmGrantReset} from '../src/auto-farm-policy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createNewGame} from '../src/engine.js';
@@ -28,7 +29,8 @@ test('PFE212 mountain filters retain unlock, same-day repeat and G01 state',()=>
  if(n.previousId)s.world.pveWins[n.previousId]=true;
  s.world.pveLastClearDay[n.id]=Math.floor(s.lastTickAt/86400000);
  assert.equal(pveSameDayCleared(s,n),true);
- assert.equal(pveLock(s,n,8),'');
+ assert.match(pveLock(s,n,8),/Khóa Thời Gian/);
+ farmGrantReset(s,[n.id],s.lastTickAt);assert.equal(pveLock(s,n,8),'');
  const before=JSON.stringify(s),rows=farmMountainRows(s,id,8,[s.heroes[0].id]),row=rows.find(r=>r.node.id===n.id);
  assert.ok(row.ready&&row.cleared);
  assert.ok(filterFarmMountains(rows,'repeat').some(r=>r.node.id===n.id));

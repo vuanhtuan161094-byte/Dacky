@@ -1,3 +1,4 @@
+import {normalizeFarm,farmDebitStart,farmGrantReset,farmSettleWin,farmResetSource,farmSaveConfig} from './auto-farm-policy.js';
 import {normalizeR2,heroCultivating,r2RoomQuote,r2StartRoom,r2FinishRoom,r2TickRooms,r2RefineQuote,r2Refine,r2FieldReward,r2StrongholdContribution,r2ExchangeQuote,r2Exchange,r2ClaimPending,R2_INGREDIENTS} from './hero-progression-r2.js';
 import {playerMarchDuration} from './production-policy.js';
 import {heroXpRoom} from './simulated-world.js';
@@ -349,7 +350,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
   normalizeGameplay(state);
   normalizeG02(state,now);
   state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
-  syncGearCopies(state);normalizeR2(state);return normalizeMilitaryEnergy(normalizeG03(state));
+  syncGearCopies(state);normalizeR2(state);return normalizeFarm(normalizeMilitaryEnergy(normalizeG03(state)));
 }
 
 export function migrateSave(input, now = Date.now()) {
@@ -535,7 +536,7 @@ export function migrateSave(input, now = Date.now()) {
   for(const h of s.heroes){if(g03Busy(s,h.id))continue;for(const [slot,id] of Object.entries(h.equipment)){const item=ITEMS.find(i=>i.id===id);if(!item||item.mobileSourceId||item.type!=='giáp')continue;const correct=equipmentSlot(item);if(correct===slot)continue;const group=s.d08Runtime.gearCopies.equipped[h.id];if(!h.equipment[correct]){h.equipment[correct]=id;h.equipment[slot]=null;if(group?.[slot]){group[correct]=group[slot];delete group[slot];}const bound=s.d08Runtime.g01Loot?.boundEquipped?.[h.id];if(bound?.[slot]===id){bound[correct]=id;delete bound[slot];}}else if(bagFits(s,[id])){unequipGearCopy(s,h,slot);unbindGearSlot(s,h,slot,id);s.items.push(id);h.equipment[slot]=null;}}}
   normalizeG02(s,now);
   normalizeR2(s);
-  return normalizeMilitaryEnergy(g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS)));
+  return normalizeFarm(normalizeMilitaryEnergy(g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS))));
 }
 
 export function productionPerHour(state,previewIndustry=null){
@@ -1413,7 +1414,7 @@ function finishProductMarch(state,now,commands=null){
   const q=state.queues?.march;
   const node=q?.nodeId?getPveEncounter(q.nodeId):null;
   const priorClear=!!state.world.pveWins?.[node?.id];
-  const mountainReplay=!!node&&isMountainEncounter(node)&&pveSameDayCleared(state,node,now);
+  const mountainReplay=!!node&&isMountainEncounter(node)&&pveSameDayCleared(state,node,now)&&!farmResetSource(q,now);
   const result=combat().finishMarch(state,{now,commands});
   g02PlayerBattle(result.state,q,result.battle,result.loot,now);
   const beforeStronghold=state.gameplay.v4?.stronghold?.secured?.includes(q.sourceEvent?.index);
@@ -1432,6 +1433,7 @@ function finishProductMarch(state,now,commands=null){
     if(result.battle.victory)note(result.state,'Bất Chu Sơn · đợt '+(index+1)+'/'+assault.waveCount);
   }
   if(result.battle.victory&&node?.pveEncounter&&finalEncounterClear){
+    if(isMountainEncounter(node))farmSettleWin(result.state,q,now);
     result.state.world.pveLastClearDay={...(result.state.world.pveLastClearDay||{}),[node.id]:Math.floor(now/86400000)};
     const report=result.state.reports?.[0];
     // Legacy source loot remains quarantined. G01 local Mobile rewards below
@@ -2032,7 +2034,7 @@ function advanceG03(s,now){
 // Owner-authorized tower admission and replay settlement. Frozen duel resolver
 // receives an isolated floor/party projection; canonical progress never regresses.
 function runFreeTower(s,a,now){
- const entry=towerEntry(s,now);if(!entry.unlocked)throw Error('Phong Thần Tháp cần thành cấp 5 và thần tiên từng đạt cấp 20');
+ const entry=towerEntry(s,now);if(!entry.unlocked)throw Error('Phong Thần Tháp cần thành cấp 5 và thần tiên từng đạt cấp 20');if(!entry.remaining)throw Error('Hết 10 lượt Phong Thần Tháp hôm nay');
  const target=towerTarget(s,a.towerFloor),party=towerParty(s,a.commanderIds),ids=party.map(h=>h.id);
  const before={...s.resources},fame=s.fame,assignment=new Map(s.heroes.map(h=>[h.id,h.assigned])),order=s.heroes.map(h=>h.id);
  const projected=structuredClone(s);
@@ -2068,10 +2070,13 @@ export function previewPracticeDuel(s,ids,seed=Date.now()){
 const scopedHeroActions=new Set(['equip','unequipGear','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGearGem','removeGearGem','starUpGear','trainHero','evolveArtifact','advanceCombatSkill','selectCombatSkill','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
 function doG03Action(base,a,now){
  const s=advance(base,now).state;
+ if(a.type==='farmConfigure')return farmSaveConfig(s,a.scope,a.config,now);
+ if(a.type==='duel'&&a.mode==='mountain')throw Error('Tiên Sơn phải xuất quân qua quân lệnh');
+ if(a.type==='duel'&&a.mode!=='buzhou'&&!s.settings.combatV13)throw Error('Phong Thần Tháp yêu cầu Combat V13');
  if(a.type==='selectArmy')return g03Select(s,a.armyId);
  if(a.type==='recallArmy'){const q=g03Order(s,a.armyId,a.armyVersion);g03Recall(s,q,now,a.destinationCityId||null,p03ReturnLeg);return g03View(s);}
  if(a.type==='redeployArmy')return g03Redeploy(s,a,now,deploymentCapacity(s));
- if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),cost=marchEnergyCost(s,a);assertMilitaryEnergy(s,party,cost);const q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');g03Begin(s,q,origin,now,a.extraRations);payMilitaryEnergy(s,q.commanderIds,cost,now);return g03View(s);}
+ if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),cost=marchEnergyCost(s,a);assertMilitaryEnergy(s,party,cost);const q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');g03Begin(s,q,origin,now,a.extraRations);farmDebitStart(s,q,now);payMilitaryEnergy(s,q.commanderIds,cost,now);return g03View(s);}
  if(a.type==='duel'&&a.mode!=='mountain'&&a.mode!=='buzhou'&&s.settings.combatV13)return runFreeTower(s,a,now);
  if(['battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
   const q=g03Order(s,a.armyId,a.armyVersion);if(g03CancelStaleOccupation(s,q,now,p03ReturnLeg))return g03View(s);g03OriginLost(s,q,now,p03ReturnLeg);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
@@ -2628,10 +2633,8 @@ function doActionCore(state, action, now, prepared=false) {
       }
       if(effect?.kind==='mountainRefresh'){
         const mountain=IMMORTAL_MOUNTAINS.find(row=>row.id===action.mountainId);if(!mountain)throw Error('Chọn một Tiên Sơn cần làm mới.');
-        const day=Math.floor(now/86400000),floors=getMountainBattles(mountain.legacySourceId).filter(node=>s.world.pveWins?.[node.id]&&s.world.pveLastClearDay?.[node.id]===day);
-        if(!floors.length)throw Error('Tiên Sơn này chưa nhận thưởng hôm nay; Thời Quang Tỏa chưa bị tiêu hao.');
-        for(const node of floors)delete s.world.pveLastClearDay[node.id];
-        s.items.splice(itemIndex,1);note(s,`Dùng Thời Quang Tỏa làm mới ${mountain.name}; làm mới lượt xét thưởng nguồn của ${floors.length} tầng · không tăng ngân sách loot G01 · SIMULATED.`);break;
+        const q=farmGrantReset(s,getMountainBattles(mountain.legacySourceId).map(node=>node.id),now);
+        s.items.splice(itemIndex,1);note(s,`Dùng Khóa Thời Gian tại ${mountain.name}; +${q.remaining} lượt reset · ${q.nodes.length} tầng hợp lệ · G01 giữ nguyên.`);break;
       }
       if(effect?.kind==='recruitmentRefresh'){
         if(!s.levels.hostel||!s.levels.altar)throw Error('Cần Dịch quán và Phong Thần Đàn; vật phẩm chưa bị tiêu hao.');

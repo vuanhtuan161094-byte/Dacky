@@ -11,7 +11,7 @@ function towerFixture(){
  const s=createNewGame('MIL R7',now),h=s.heroes[0],def=HEROES.find(x=>x.id!==h.id&&x.mobileSourceId);
  s.levels.citadel=5;h.level=300;h.highestLevel=300;
  s.heroes.push({id:def.id,level:300,highestLevel:300,xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});
- s.resources.gold=0;s.resources.food=0;s.d08Runtime.tower={day:Math.floor(now/86400000),used:10};
+ s.resources.gold=0;s.resources.food=0;s.d08Runtime.tower={day:Math.floor(now/86400000),used:8};
  return migrateSave(s,now);
 }
 test('MIL-R7 migration and recovery; max 240 and exact 1/min',()=>{
@@ -34,20 +34,21 @@ test('MIL-R7 actual G03 raid charges only accepted order, no HL recovery in flig
  let next=doAction(s,a,now);assert.equal(militaryEnergy(next.heroes[0]),236);const due=next.queues.march.finishAt;
  next=advance(next,Math.min(now+60000,due-1)).state;assert.equal(militaryEnergy(next.heroes[0]),236);
 });
-test('MIL-R7 actual tower first clear after tenth attempt; replay preserves high-water, fame, assignments and overflow ledger',()=>{
+test('MIL-R7 actual tower finite admission, first clear and replay; replay preserves high-water, fame, assignments and overflow ledger',()=>{
  let s=towerFixture(),id=s.heroes[0].id,other=s.heroes[1].id,row=towerRow(1);
- assert.equal(freeTowerEntry(s,now).remaining,Infinity);
+ assert.equal(freeTowerEntry(s,now).remaining,2);
  s=doAction(s,{type:'duel',mode:'tower',commanderIds:[other],commandId:'mil-r7-first'},now);
- assert.equal(s.reports[0].victory,true);assert.equal(s.world.towerFloor,1);assert.equal(s.d08Runtime.tower.used,11);assert.equal(s.reports[0].towerFirstClear,true);
+ assert.equal(s.reports[0].victory,true);assert.equal(s.world.towerFloor,1);assert.equal(s.d08Runtime.tower.used,9);assert.equal(s.reports[0].towerFirstClear,true);
  assert.equal(s.heroes.find(h=>h.id===id).assigned,true);assert.equal(s.heroes.find(h=>h.id===other).assigned,false);
  const fame=s.fame,pending=towerPendingTotals(s),before=JSON.stringify(s);
  assert.throws(()=>doAction(s,{type:'duel',mode:'tower',towerFloor:3,commanderIds:[id]},now));
  assert.equal(JSON.stringify(s),before);
  s=doAction(s,{type:'duel',mode:'tower',towerFloor:1,commanderIds:[id],commandId:'mil-r7-repeat'},now);
- const report=s.reports[0];assert.equal(report.victory,true);assert.equal(s.world.towerFloor,1);assert.equal(s.d08Runtime.tower.used,12);assert.equal(s.fame,fame);assert.deepEqual(towerPendingTotals(s),pending);
+ const report=s.reports[0];assert.equal(report.victory,true);assert.equal(s.world.towerFloor,1);assert.equal(s.d08Runtime.tower.used,10);assert.equal(s.fame,fame);assert.deepEqual(towerPendingTotals(s),pending);
  assert.deepEqual(report.towerFarm.expected,{gold:Math.floor(row[8]/2),food:Math.floor(row[9]/2)});assert.deepEqual(report.towerFarm.commanderIds,[id]);assert.equal(militaryEnergy(s.heroes[0]),240);
  const again=doAction(s,{type:'duel',mode:'tower',towerFloor:1,commanderIds:[id],commandId:'mil-r7-repeat'},now);
- assert.equal(again.d08Runtime.tower.used,12);assert.equal(again.combatSequence,s.combatSequence);assert.equal(again.world.towerFloor,1);
+ assert.equal(again.d08Runtime.tower.used,10);assert.equal(again.combatSequence,s.combatSequence);assert.equal(again.world.towerFloor,1);
+ assert.throws(()=>doAction(s,{type:'duel',mode:'tower',towerFloor:1,commanderIds:[id]},now),/Hết 10 lượt/);assert.equal(freeTowerEntry(s,now+86400000).remaining,10);
 });
 test('MIL-R7 PK practice uses real resolver without state/reward mutation',()=>{
  const s=towerFixture(),ids=s.heroes.map(h=>h.id),before=JSON.stringify(s);

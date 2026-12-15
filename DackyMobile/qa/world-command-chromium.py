@@ -118,7 +118,7 @@ try:
   assert p.locator('[data-farm-session-battles]').get_attribute('data-farm-session-battles')=='0'
   p.screenshot(path=str(OUT/'12-farm-tower-quote.png'))
   p.locator('[data-action="fgFarmOnce"]').click(timeout=30000)
-  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=11",timeout=30000)
+  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=7",timeout=30000)
   s=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
   assert s['world']['towerFloor']==1 and s['reports'][0]['towerFarm']['commanderIds']==[tower['heroes'][1]['id']]
   assert s['version']==4 and s['fame']==tower['fame']
@@ -131,7 +131,7 @@ try:
   p.locator('#fg-mode').select_option('repeat')
   p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
   p.clock.run_for(5000)
-  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=12",timeout=30000)
+  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=8",timeout=30000)
   p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
   p.screenshot(path=str(OUT/'09-tower-auto.png'))
   s=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")

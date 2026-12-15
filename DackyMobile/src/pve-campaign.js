@@ -1,3 +1,4 @@
+import {farmAdmission} from './auto-farm-policy.js';
 import {D06_MOUNTAIN_FORMATIONS,D06_STRONG_FORMATIONS,D06_BUZHOU_WAVES,D06_LOOT_AUDIT} from './d06-encounter-data.js';
 import { LEGACY_ELFLAND_FLOORS, LEGACY_ELFLAND_FORMATIONS, LEGACY_ELFLAND_LOCATIONS, LEGACY_ELFLAND_REWARD_RULES } from './legacy-elfland-catalog.js';
 import { LEGACY_ADVANCED_FIELDS, LEGACY_ADVANCED_FIELD_BOSSES, LEGACY_STRONGPOINTS, LEGACY_STRONGPOINT_FORMATIONS } from './legacy-endgame-catalog.js';
@@ -187,10 +188,11 @@ export const isMountainEncounter=node=>!!node?.id?.startsWith('elfland:');
 export function pveLock(state, node, chapter) {
   if(node.buzhouFloor&&state.world.pveWins?.[node.id])return 'Đã vượt cửa Bất Chu Sơn';
   if(node.buzhouFloor&&state.gameplay?.endgameAssaults?.[node.id]&&!state.d08Runtime?.buzhouWaves?.[node.id])return 'Tiến trình công thành legacy đang bảo lưu, chưa ánh xạ đợt nguồn';
-  // Only Tiên Sơn battle admission is unlimited. Boss/Bất Chu remain frozen.
+  // AMD-R2: mountain admission has a separate finite account budget.
   if(!isMountainEncounter(node)&&pveSameDayCleared(state,node))return 'Đã nhận thưởng hôm nay';
   if (chapter < node.chapter) return `Cần mở chương ${node.chapter}`;
   if (node.previousId && !state.world.pveWins?.[node.previousId]) return 'Cần thắng trận trước';
+  if(isMountainEncounter(node)){const q=farmAdmission(state,node.id);if(q.reason)return q.reason;}
   // The roster threshold gates the first sortie. Once a source-sized siege has
   // made real progress, let the player regroup and resume with the recovered
   // force instead of requiring the original entry strength for every sortie.

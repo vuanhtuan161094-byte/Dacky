@@ -40,6 +40,6 @@ export function fieldChoiceView(s,now=s.lastTickAt){
 }
 export function towerGuidance(s,now=s.lastTickAt){
  const q=towerEntry(s,now),floor=Math.max(0,Number(s.world.towerFloor)||0),next=towerRow(floor+1),highest=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0)),assigned=towerDefaultParty(s).length;
- const reason=(s.levels.citadel||0)<5?'Cần Tử Vi Thành cấp 5':highest<20?'Cần thần tiên từng đạt cấp 20':!assigned?'Cần chọn thần tiên xuất chiến':!next?'Đã vượt toàn bộ tầng · có thể farm lại':'';
+ const reason=(s.levels.citadel||0)<5?'Cần Tử Vi Thành cấp 5':highest<20?'Cần thần tiên từng đạt cấp 20':!assigned?'Cần chọn thần tiên xuất chiến':!q.remaining?'Hết 10 lượt Phong Thần Tháp hôm nay':!next?'Đã vượt toàn bộ tầng · có thể farm lại':'';
  return {floor,remaining:q.remaining,used:q.used,highest,assigned,reason,focus:(s.levels.citadel||0)<5?'citadel':highest<20?'growth':!assigned?'formation':''};
 }

@@ -48,7 +48,7 @@ export function payMilitaryEnergy(s,ids,cost,now){
 }
 export function freeTowerEntry(s,now=s.lastTickAt){
  const q=sourceTowerEntry(s,now);
- return {...q,remaining:Infinity,unlimited:true};
+ return {...q,unlimited:false};
 }
 export function towerHeroReady(s,h){
  return !!h&&h.combatVitality!==0&&!g03Busy(s,h.id)&&!heroCultivating(s,h.id)&&ownedStation(s,h)&&!Object.values(s.d08Runtime?.governors||{}).includes(h.id);

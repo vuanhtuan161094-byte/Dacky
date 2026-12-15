@@ -1,3 +1,4 @@
+import {farmGrantReset} from '../src/auto-farm-policy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createNewGame} from '../src/engine.js';
@@ -10,7 +11,8 @@ test('TPE01 only mountain same-day combat admission is opened',()=>{
  s.world.pveLastClearDay={[n.id]:day,[boss.id]:day,[buzhou.id]:day};
  assert.equal(pveSameDayCleared(s,n),true);
  if(n.previousId){assert.match(pveLock(s,n,8),/trận trước/);s.world.pveWins[n.previousId]=true;}
- assert.equal(pveLock(s,n,8),'');
+ assert.match(pveLock(s,n,8),/Khóa Thời Gian/);
+ farmGrantReset(s,[n.id],at);assert.equal(pveLock(s,n,8),'');
  assert.equal(pveLock(s,boss,8),'Đã nhận thưởng hôm nay');
  assert.equal(pveLock(s,buzhou,8),'Đã vượt cửa Bất Chu Sơn');
  assert.equal(pveSameDayCleared(s,n,at+86400000),false);

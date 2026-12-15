@@ -16,6 +16,6 @@ await writeFile('qa/world-command-evidence/fixture.json',JSON.stringify({state:s
 let t=createNewGame('MIL R7 nghiệm thu',Date.now()),th=t.heroes[0],def=HEROES.find(x=>x.id!==th.id&&x.mobileSourceId);
 t.levels.citadel=5;th.level=300;th.highestLevel=300;
 t.heroes.push({id:def.id,level:300,highestLevel:300,xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0});
-t.world.towerFloor=1;t.resources.gold=0;t.resources.food=0;t.d08Runtime.tower={day:Math.floor(t.lastTickAt/86400000),used:10};
+t.world.towerFloor=1;t.resources.gold=0;t.resources.food=0;t.d08Runtime.tower={day:Math.floor(t.lastTickAt/86400000),used:6};
 t=migrateSave(t,t.lastTickAt);
 await writeFile('qa/world-command-evidence/mil-r7-tower-fixture.json',JSON.stringify(t));
