@@ -54,9 +54,20 @@ try:
   r['mppVitals']=vitals
   r['mppArt']=art
   p.screenshot(path=str(OUT/'02-hero-first.png'))
-  dialog.locator('[data-wc-review]').click(timeout=30000)
+  # The quote must appear without any manual Review click. Escape must cancel
+  # only the modal and leave the selected map target in place.
   dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=30000)
+  assert dialog.locator('[data-wc-output]').get_attribute('data-error')=='false'
+  r['ux209AutoQuote']=True
   p.screenshot(path=str(OUT/'03-real-quote.png'))
+  p.keyboard.press('Escape')
+  dialog.wait_for(state='detached',timeout=15000)
+  assert target.is_visible()
+  before=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  assert not before['d08Runtime']['g03']['active'] and next(h for h in before['heroes'] if h['id']==fixture['heroId'])['militaryEnergy']==240
+  r['ux209EscapeNoDebit']=True
+  target.click()
+  dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=30000)
   dialog.locator('[data-wc-confirm]').click(timeout=30000)
   p.wait_for_function("""id=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).some(q=>q.nodeId===id)""",arg=node,timeout=30000)
   saved=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
@@ -72,8 +83,11 @@ try:
   assert order_card.count()==1 and order_card.locator('[data-action="g03Select"]').count()==1
   assert order_card.locator('[data-g03-food],[data-g03-shortage],[data-g03-eta]').count()==3
   r['mppOrderCard']=order_card.evaluate("el=>{const a=el.getBoundingClientRect(),m=document.querySelector('[data-world-map]').getBoundingClientRect();return {width:a.width,height:a.height,mapHeight:m.height}}")
-  assert r['mppOrderCard']['mapHeight']>100,r['mppOrderCard']
+  assert r['mppOrderCard']['mapHeight']>=350 and r['mppOrderCard']['width']<500,r['mppOrderCard']
   p.screenshot(path=str(OUT/'05-premium-army-card.png'))
+  p.keyboard.press('Escape')
+  assert not panel.evaluate('el=>el.open')
+  r['ux209OrderOverlay']=True
   r.update(order=order['armyId'],target=node,commanderIds=order['commanderIds'],troops=order['troops'],saveVersion=saved['version'])
   p.close()
   tower=json.loads((OUT/'mil-r7-tower-fixture.json').read_text())
@@ -83,10 +97,11 @@ try:
   p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(tower,ensure_ascii=False))+");")
   p.goto(Path('dist/offline.html').resolve().as_uri()+'#pve',wait_until='domcontentloaded',timeout=90000)
   p.locator('#primary-nav [data-view="pve"]').click(timeout=60000)
-  if not p.locator('[data-fg-tower]').is_visible():
-   tab=p.get_by_role('tab',name='Phong Thần Tháp')
-   if tab.count():tab.first.click()
+  p.locator('[data-action="fgOpen"]').click(timeout=30000)
   p.locator('[data-fg-tower]').wait_for(timeout=30000)
+  assert p.get_by_role('tab',name='Phong Thần Tháp',exact=True).get_attribute('aria-selected')=='true'
+  r['ux209TowerWorkspace']=p.locator('[data-fg-tower]').evaluate("""el=>{const q=s=>{const n=el.querySelector(s),b=n.getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {top:b.top,bottom:b.bottom,hit:n===h||n.contains(h)}};return {farm:q('[data-action="fgFarmOnce"]'),auto:q('[data-action="fgAutoToggle"]'),pk:q('.fg-practice>summary')}}""")
+  assert all(x['top']>=0 and x['bottom']<=720 and x['hit'] for x in r['ux209TowerWorkspace'].values()),r['ux209TowerWorkspace']
   p.locator('#fg-hero').select_option(tower['heroes'][1]['id'])
   p.locator('[data-action="fgFarmOnce"]').click(timeout=30000)
   p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=11",timeout=30000)
@@ -111,6 +126,27 @@ try:
   p.screenshot(path=str(OUT/'10-pk-practice.png'))
   after=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
   assert after['combatSequence']==s['combatSequence'] and after['d08Runtime']['tower']['used']==s['d08Runtime']['tower']['used']
+  p.locator('[data-action="fgOverview"]').click(timeout=30000)
+  p.locator('[data-action="mountainOpen"]').click(timeout=30000)
+  p.locator('.wc-mountain-navigation').wait_for(timeout=30000)
+  assert p.get_by_role('tab',name='Chinh phạt',exact=True).get_attribute('aria-selected')=='true'
+  p.locator('[data-action="mountainFilter"][data-ready="true"]').click()
+  p.screenshot(path=str(OUT/'11-mountain-ready.png'))
+  p.locator('[data-action="mountainBack"]').click()
+  p.locator('[data-world-map]').wait_for(timeout=30000)
+  p.locator('[data-action="mapLandKind"][data-kind="wonderland"]').click()
+  p.locator('[data-map-land-status]').select_option('all')
+  p.locator('[data-action="mapFindLand"]').click()
+  shrine=p.locator('.map-side [data-action="mapShrineOpen"]')
+  shrine.wait_for(timeout=30000)
+  source=shrine.get_attribute('data-source-id')
+  shrine.click()
+  p.locator('.wc-mountain-navigation').wait_for(timeout=30000)
+  assert p.locator('#elfland-source-select').input_value()==source
+  p.locator('[data-action="mountainBack"]').click()
+  shrine.wait_for(timeout=30000)
+  r['ux209ShrineRoundtrip']={'source':source,'returned':shrine.get_attribute('data-source-id')==source}
+  assert r['ux209ShrineRoundtrip']['returned']
   assert not r['errors'],r
   r.update(status='PASS')
   browser.close()

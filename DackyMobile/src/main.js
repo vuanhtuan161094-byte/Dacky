@@ -442,7 +442,7 @@ async function perform(action, data={}) {
     dirty = true;
     if(action==='duel'&&data.mode==='tower'){const r=game.reports[0];uiState.fg.status=r?.target+' · '+(r?.victory?'Thắng':'Thua');}
     if(action==='battleCommand')unlockCombatAudio();
-    if(['equip','sellItem','useItem'].includes(action))uiState.bagDetailOpen=false;
+    if(['equip','sellItem','useItem'].includes(action)&&activeView!=='inventory')uiState.bagDetailOpen=false;
     renderCurrent();
     if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else if(!data._freeGrowthAuto)playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
@@ -578,7 +578,7 @@ document.body.addEventListener('click', async event => {
   }
   const clearBagSlot=event.target.closest('[data-clear-bag-slot]');if(clearBagSlot){uiState.bagDetailOpen=false;uiState.bagSlot=null;uiState.bagFilter='all';uiState.bagPage=0;uiState.bagSelected=null;uiState.equipArtifactSlot=null;renderCurrent();return;}
   const bagFilterChoice=event.target.closest('[data-bag-filter]');if(bagFilterChoice){uiState.bagDetailOpen=false;uiState.bagFilter=bagFilterChoice.dataset.bagFilter;uiState.bagSlot=null;uiState.equipArtifactSlot=null;uiState.bagPage=0;uiState.bagSelected=null;renderCurrent();return;}
-  if(event.target.closest('[data-bag-close]')){const id=uiState.bagSelected;uiState.bagDetailOpen=false;renderCurrent();if(event.detail===0)document.querySelector('[data-bag-item="'+CSS.escape(id||'')+'"]')?.focus({preventScroll:true});return;}
+  if(event.target.closest('[data-bag-close]')){const id=uiState.bagSelected;uiState.bagDetailOpen=false;renderCurrent();document.querySelector('[data-bag-item="'+CSS.escape(id||'')+'"]')?.focus({preventScroll:true});return;}
   const bagItemChoice=event.target.closest('[data-bag-item]');if(bagItemChoice){uiState.bagSelected=bagItemChoice.dataset.bagItem;uiState.bagCopyId=null;uiState.bagDetailOpen=true;renderCurrent();return;}
   const eventTabChoice=event.target.closest('[data-event-tab]');
   if(eventTabChoice){uiState.eventTab=eventTabChoice.dataset.eventTab;renderCurrent();return;}
@@ -640,6 +640,7 @@ document.body.addEventListener('click', async event => {
     case 'g03Recall':return perform('recallArmy',{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
     case 'g03Supply':return launchCommand({mode:'supplyArmy',armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
     case 'marchFillMax': {const prefix=button.dataset.prefix,unit=document.querySelector('#'+prefix+'-unit')?.value,input=document.querySelector('#'+prefix+'-count');if(input&&unit){input.value=String(Math.min(game.army[unit]||0,marchTroopCapacity(game,unit)));}return;}
+    case 'g03Compose':return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:button.dataset.order||undefined,combatMode:uiState.combatMode});
     case 'g03Max': {refreshG03Dispatch(true);return;}
     case 'g03PickReady':case 'g03PickOwned': {const all=[...document.querySelectorAll('[data-g03-hero-toggle]')],match=all.filter(x=>action==='g03PickOwned'?x.dataset.owned==='true':x.dataset.ready==='true'),fallback=action==='g03PickReady'&&!match.length?all.filter(x=>x.dataset.owned==='false'):match,ids=new Set(fallback.slice(0,deploymentCapacity(game)).map(x=>x.dataset.g03HeroToggle));for(const x of all)x.checked=ids.has(x.dataset.g03HeroToggle);refreshG03Dispatch(true);return;}
     case 'g03March':case 'g03Manual':case 'g03Raid':case 'g03Owned':case 'g03Redeploy': {refreshG03Dispatch();const originCityId=document.querySelector('#g03-origin')?.value,commanderIds=[...document.querySelector('#g03-hero').selectedOptions].map(o=>o.value),troop=document.querySelector('#g03-unit')?.value,count=Number(document.querySelector('#g03-count')?.value),extraRations=Number(document.querySelector('#g03-extra')?.value)||0;if(!commanderIds.length)return showToast('Chọn ít nhất một thần tiên.','warning');if(action!=='g03Owned'&&(!Number.isSafeInteger(count)||count<1||count>quoteDispatchTroops(game,originCityId,commanderIds,troop)))return showToast('Quân số vượt thống suất hoặc đội đã phối binh.','warning');const data={originCityId,commanderIds,extraRations,...(action==='g03Owned'?{sourceOwned:true}:{troops:{[troop]:count}})};if(action==='g03Redeploy')return perform('redeployArmy',{...data,destinationCityId:document.querySelector('#g03-destination')?.value});return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:button.dataset.order||undefined,originCityId,commanderIds,sourceOwned:action==='g03Owned',troopId:troop,count,extraRations,combatMode:['g03Manual','g03Owned','g03Raid'].includes(action)?'squad':'squad-auto'});}
@@ -650,7 +651,12 @@ document.body.addEventListener('click', async event => {
     case 'territoryAbandon':case 'territoryGarrison':case 'territoryRecall':return launchCommand({mode:action,nodeId:button.dataset.node});
     case 'territoryRaid':case 'territoryCapture':return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',combatMode:'squad-auto'});
     case 'mapShrineSelect':{const n=territorySite(button.dataset.node,game);if(!n?.specialMountain)return;uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};uiState.mapInspector=true;renderCurrent();return;}
-    case 'mapShrineOpen':uiState.elflandSourceID=Number(button.dataset.sourceId);uiState.mapManagement=null;setView('pve');return;
+    case 'mapShrineOpen':uiState.elflandSourceID=Number(button.dataset.sourceId);uiState.elflandFromWorld=true;uiState.mountainReadyOnly=false;uiState.mapManagement=null;setView('pve');document.querySelector('.native-deck-tab[aria-label="Chinh phạt"]')?.click();return;
+    case 'mountainOpen':uiState.elflandFromWorld=false;setView('pve');document.querySelector('.native-deck-tab[aria-label="Chinh phạt"]')?.click();return;
+    case 'mountainBack':uiState.elflandFromWorld=false;setView('world');return;
+    case 'mountainFilter':uiState.mountainReadyOnly=button.dataset.ready==='true';renderCurrent();return;
+    case 'fgOpen':setView('pve');document.querySelector('.native-deck-tab[aria-label="Phong Thần Tháp"]')?.click();return;
+    case 'fgOverview':document.querySelector('.native-deck-tab[aria-label="Chọn thử thách"]')?.click();return;
     case 'mapGrid':uiState.mapGrid=uiState.mapGrid!==true;renderCurrent();return;
     case 'mapLandKind':uiState.mapLandKind=button.dataset.kind;uiState.mapLandLevel='';renderCurrent();return;
     case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const n=territoryFind(uiState.mapLandKind||'flat',level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game,site=>{const status=uiState.mapLandStatus||'all';if(status==='all')return true;if(status==='owned')return territoryView(game,site,game.lastTickAt).owned;if(g03Target(game,site.id)||game.world.territoryThreat?.nodeId===site.id||Object.values(game.d08Runtime?.landMoves||{}).some(q=>q.nodeId===site.id&&q.status!=='STRANDED'))return false;try{validateTerritoryOrder(game,site.id,status,game.lastTickAt,unlockedChapter(game));return true}catch{return false}});if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
@@ -900,14 +906,23 @@ function endCityDrag(event) {
 }
 document.body.addEventListener('pointerup',endCityDrag);document.body.addEventListener('pointercancel',endCityDrag);
 document.body.addEventListener('keydown',event=>{
- if(!game)return;
+ if(!game||document.querySelector('dialog[open]'))return;
  if(event.key==='Enter'&&event.target?.id==='hero-recruit-query'){event.preventDefault();document.querySelector('[data-hero-recruit-search]')?.click();return;}
  if(event.key==='F3'&&!event.repeat){event.preventDefault();uiState.opsOpen=!uiState.opsOpen;renderOperations(game,uiState.opsOpen,uiState.opsTab);return;}
  if(event.key==='Escape'&&uiState.opsOpen){uiState.opsOpen=false;renderOperations(game,false,uiState.opsTab);return;}
  if(event.key==='F2'&&!event.repeat){event.preventDefault();setHud('focus');return;}
  if(event.key==='Escape'&&hudMenuOpen){hudMenuOpen=false;applyHud();return;}
  if(event.key==='Escape'&&hudFocus){setHud('focus');return;}
- if(event.key!=='Escape'||activeView!=='city')return;
+ if(event.key!=='Escape')return;
+ if(activeView==='world'){
+  if(uiState.mapManagement){uiState.mapManagement=null;renderCurrent();return;}
+  if(uiState.g03Open){uiState.g03Open=false;renderCurrent();return;}
+  if(uiState.mapInspector){uiState.mapInspector=false;renderCurrent();return;}
+  if(uiState.worldFocusTools||uiState.worldFocusNav){uiState.worldFocusTools=false;uiState.worldFocusNav=false;applyHud();applyWorldCamera(document.querySelector('[data-world-map]'));return;}
+  if(uiState.worldFocus){uiState.worldFocus=false;renderCurrent();return;}
+ }
+ if(activeView==='heroes'&&uiState.heroSupportOpen){uiState.heroSupportOpen=false;renderCurrent();return;}
+ if(activeView!=='city')return;
  const drawer=document.querySelector('.city-management-drawer');
  if(drawer?.open){drawer.open=false;uiState.cityManagementOpen=false;return;}
  if(uiState.cityBuildingId||uiState.cityPlotId||uiState.cityDirectoryOpen){uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;renderCitySelection();}
@@ -1152,7 +1167,7 @@ function refreshG03Dispatch(fill=false){
 }
 document.addEventListener('change',event=>{const t=event.target;if(t.id==='g03-origin'){uiState.g03Origin=t.value;uiState.g03Heroes=null;uiState.g03Unit=null;uiState.g03Count=null;renderCurrent();}else if(t.matches('[data-g03-hero-toggle]')||t.id==='g03-unit'||t.id==='g03-count'){refreshG03Dispatch();}else if(t.id==='g03-hero'){const ids=[...t.selectedOptions].map(o=>o.value);for(const x of document.querySelectorAll('[data-g03-hero-toggle]'))x.checked=ids.includes(x.dataset.g03HeroToggle);refreshG03Dispatch();}});
 
-document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;const panel=event.target.matches?.('[data-g03-panel]'),dispatch=event.target.matches?.('[data-g03-dispatch]');if(panel)uiState.g03Open=event.target.open;else if(dispatch)uiState.g03DispatchOpen=event.target.open;if((panel||dispatch)&&activeView==='world'){const viewport=document.querySelector('[data-world-map]');if(viewport)queueWorldCamera(viewport);}},true);
+document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.matches?.('.fg-practice')){uiState.fg.practiceOpen=event.target.open;return;}const panel=event.target.matches?.('[data-g03-panel]'),dispatch=event.target.matches?.('[data-g03-dispatch]');if(panel)uiState.g03Open=event.target.open;else if(dispatch)uiState.g03DispatchOpen=event.target.open;if((panel||dispatch)&&activeView==='world'){const viewport=document.querySelector('[data-world-map]');if(viewport)queueWorldCamera(viewport);}},true);
 
 document.addEventListener('input',e=>{if(e.target.id==='g03-count')uiState.g03Count=Math.max(1,Number(e.target.value)||1);if(e.target.id==='g03-extra')uiState.g03Extra=Math.max(0,Number(e.target.value)||0);});
 
