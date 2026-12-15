@@ -103,6 +103,26 @@ try:
   assert not panel.evaluate('el=>el.open')
   r['ux209OrderOverlay']=True
   r.update(order=order['armyId'],target=node,commanderIds=order['commanderIds'],troops=order['troops'],saveVersion=saved['version'])
+  if order.get('combatMode')=='manual':
+   p.locator('#primary-nav [data-view="settings"]').click(timeout=30000)
+   draft=p.locator('#rename-city');draft.fill('QA dang nhap ten')
+   p.clock.fast_forward(max(1000,int(order['finishAt']-p.evaluate("Date.now()"))+2000))
+   p.wait_for_function("id=>Boolean(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.arrivedAt)",arg=order['armyId'],timeout=30000)
+   notice=p.locator('#battle-notice [data-action="opsBattle"]')
+   notice.wait_for(state='visible',timeout=30000)
+   assert draft.input_value()=='QA dang nhap ten' and draft.evaluate('el=>document.activeElement===el')
+   assert p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.name")==saved['profile']['name']
+   p.screenshot(path=str(OUT/'17a-arrival-while-editing.png'))
+   notice.click(timeout=30000)
+   p.locator('.manual-battle-panel').wait_for(state='visible',timeout=30000)
+   speed=p.locator('.manual-battle-panel [data-action="battleSpeed"]')
+   speed.click();assert '2×' in speed.inner_text()
+   p.screenshot(path=str(OUT/'17b-enter-real-battle.png'))
+   p.locator('[data-action="opsLeaveBattle"]').click()
+   assert p.locator('#ops-center').is_visible()
+   r['arrivalInteraction']={'draftRetained':True,'focusRetained':True,'explicitEntry':True,'firstSpeed':2}
+  else:
+   raise AssertionError('Expected manual G03 sortie in focused fixture')
   p.close()
   tower=json.loads((OUT/'mil-r7-tower-fixture.json').read_text())
   p=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
@@ -336,9 +356,30 @@ try:
   report_id=notice.locator('[data-action="battleNoticeReport"]').get_attribute('data-report')
   assert any(str(x.get('id'))==report_id and x.get('type')=='army' for x in after['reports'])
   p.screenshot(path=str(OUT/'16c-real-battle-notice.png'))
+  p.locator('#primary-nav [data-view="reports"]').click(timeout=30000)
+  search=p.locator('.native-r3-report-tools input[type="search"]')
+  search.fill('QA-filter-no-matching-report-923')
+  assert not p.locator('[data-p10-report-id="'+report_id+'"]').is_visible()
   notice.locator('[data-action="battleNoticeReport"]').click(timeout=30000)
-  p.locator('[data-p10-report-id="'+report_id+'"]').wait_for(timeout=30000)
-  r['battleNotice']={'reportId':report_id,'realReport':True,'directNavigation':True}
+  card=p.locator('[data-p10-report-id="'+report_id+'"]')
+  card.wait_for(state='visible',timeout=30000)
+  assert p.locator('[data-p10-report-choice="'+report_id+'"]').get_attribute('aria-pressed')=='true'
+  assert p.locator('.native-r3-report-tools input[type="search"]').input_value()==''
+  p.screenshot(path=str(OUT/'17c-report-exact-filter-reset.png'))
+  replay=card.locator('[data-action="battleReplay"]')
+  if replay.count():
+   replay.click();p.locator('.replay-theater').wait_for(state='visible',timeout=30000)
+   p.keyboard.press('Escape');assert not p.locator('.replay-theater').count()
+  p.locator('#primary-nav [data-view="settings"]').click(timeout=30000)
+  old_key='dacky-battle-notice-v2:'+str(after['profile']['createdAt'])
+  old_seen=p.evaluate("key=>localStorage.getItem(key)",old_key)
+  assert old_seen and any(json.loads(v)[0]==report_id for v in json.loads(old_seen))
+  p.locator('#rename-city').fill('QA renamed notice')
+  p.locator('[data-action="rename"]').click()
+  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.name==='QA renamed notice'",timeout=30000)
+  assert p.evaluate("key=>localStorage.getItem(key)",old_key)==old_seen
+  assert notice.locator('[data-action="battleNoticeReport"][data-report="'+report_id+'"]').count()==0
+  r['battleNotice']={'reportId':report_id,'realReport':True,'directNavigation':True,'filterReset':True,'stableAfterRename':True}
   r['amdR2Parallel']={'parties':[q['commanderIds'] for q in active],'nodes':[q['nodeId'] for q in active],'ordinaryUsed':12,'resetItemsConsumed':1,'resetRemainingAtDispatch':2,'optOutNoSpend':True,'foodGuardNoDispatch':True,'g01UnchangedAtDispatch':True,'realBattle':{'victory':battle['victory'],'dead':dead,'wounded':wounded,'sent':sent},'lossGuardTriggered':guarded,'reloadStopped':True}
   assert not r['errors'],r
   r.update(status='PASS')

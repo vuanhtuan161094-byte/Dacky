@@ -49,7 +49,8 @@ try:
             live=page.locator('.manual-battle-panel .combat-order-deck')
             if live.count():
                 deck=live.first
-                if not s['queues']['march'].get('battleCommands'):
+                used_auto=bool(s['queues']['march'].get('battleCommands'))
+                if not used_auto:
                     page.wait_for_function("document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
                     page.screenshot(path=str(OUT/'01-first-battle.png'))
                     click_visible(deck.locator('[data-battle-choice="artifact-card"][data-value="5061"]'))
@@ -62,7 +63,11 @@ try:
                     result['actions'].append('first-two-casts')
                 else:click_visible(page.locator('.battle-auto[data-action="battleAuto"]'))
                 page.wait_for_function("""old=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'null');return s&&JSON.stringify(s.d08Runtime?.g03?.active?.[s.d08Runtime?.g03?.selected]||null)!==old;}""",arg=json.dumps(s['queues']['march'],ensure_ascii=False,separators=(',',':')),timeout=30000)
-                if page.locator('[data-replay-close]').count():page.locator('[data-replay-close]').click()
+                if used_auto:
+                    page.locator('[data-replay-close]').wait_for(state='visible',timeout=30000)
+                    click_visible(page.locator('[data-replay-close]'))
+                    need(page.locator('.replay-theater').count()==0,'Replay still obstructs next guide')
+                elif page.locator('[data-replay-close]').count():click_visible(page.locator('[data-replay-close]'))
                 continue
             if advance_job(s):continue
             guide=page.locator('.art01-guide').first

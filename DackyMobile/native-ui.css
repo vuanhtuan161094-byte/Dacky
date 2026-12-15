@@ -6011,3 +6011,5 @@ body.native-ui #battle-notice .battle-notice-actions{display:flex;align-items:ce
 body.native-ui #battle-notice .battle-notice-actions .button{min-height:26px;font-size:11px;padding:3px 8px}
 body.native-ui #battle-notice [data-action="battleNoticeDismiss"]{border:0;background:transparent;color:#d5c49e;cursor:pointer;font-size:16px;padding:0 4px}
 @media(max-height:599px){body.native-ui #battle-notice{bottom:62px}body.native-ui:has(#amd-global-stop) #battle-notice{bottom:106px}}
+
+#primary-nav .nav-counter[hidden],#mobile-nav .nav-counter[hidden]{display:none!important}

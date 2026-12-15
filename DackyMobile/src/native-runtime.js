@@ -13,7 +13,7 @@ export const isolatedNativePreview = profile.isolated;
 const positions = new Map();
 const panelsByView = new Map();
 const mountainQueries = new Map();
-export function resetPlayerNavigation(){positions.clear();panelsByView.clear();mountainQueries.clear();researchChoice=undefined;}
+export function resetPlayerNavigation(){positions.clear();panelsByView.clear();mountainQueries.clear();researchChoice=undefined;Object.assign(r3ReportState,{query:'',outcome:'all',page:0,selected:null});Object.assign(r3QuestState,{query:'',claimable:false});sourceSelection='';}
 export function playerTabKey(label,marketPage=''){return marketPage?'market:'+marketPage:String(label||'').replace(/\s+·\s+[\d.,\s]+(?:Xu|thẻ|mục)?\s*$/u,'').trim();}
 let researchChoice;
 let tooltip;
@@ -317,7 +317,9 @@ function installDeck(scene, view) {
 }
 
 // R3: local presentation state only; never change a report, quest, troop or save.
+const REPORT_PAGE_SIZE=8;
 const r3ReportState={query:'',outcome:'all',page:0,selected:null};
+export function focusPlayerReport(id,index=0){Object.assign(r3ReportState,{query:'',outcome:'all',page:Math.floor(Math.max(0,index)/REPORT_PAGE_SIZE),selected:String(id)});}
 const r3QuestState={query:'',claimable:false};
 const r3Normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u0111/g,'d').trim();
 
@@ -344,7 +346,7 @@ function organizeR3Reports(scene){
   const prev=r3PageButton('Trang tr\u01b0\u1edbc'),next=r3PageButton('Trang sau'),status=r3Status();
   toolbar.setAttribute('aria-label','L\u1ecdc chi\u1ebfn b\u00e1o');toolbar.append(search,outcome,prev,next,status);list.before(toolbar);
   const empty=node('div','empty-state native-r3-empty','Kh\u00f4ng c\u00f3 chi\u1ebfn b\u00e1o ph\u00f9 h\u1ee3p b\u1ed9 l\u1ecdc.');list.after(empty);
-  const pageSize=8;
+  const pageSize=REPORT_PAGE_SIZE;
   const rail=node('nav','p10-record-rail'),detail=node('div','p10-record-detail');
   rail.setAttribute('aria-label','Danh sách chiến báo');list.classList.add('p10-record-workspace');
   const rows=cards.map((card,index)=>({card,id:card.dataset.p10ReportId||String(index),title:card.querySelector('.report-head b')?.textContent||'Chiến báo',text:r3Normalize(card.textContent),outcome:card.querySelector('.report-result.win')?'win':card.querySelector('.report-result.loss')?'loss':'neutral'}));
