@@ -16,6 +16,8 @@ body.native-ui {
   --native-action:#813c33;
   --native-heading:"Dacky Be Vietnam Pro",system-ui,sans-serif;
   --native-copy:"Dacky Be Vietnam Pro",system-ui,sans-serif;
+  --dacky-display-font:var(--native-copy);
+  --serif:var(--native-copy);
   --native-stage-art:url('./assets/city-panorama.jpg');
   --native-stage:linear-gradient(125deg,#283c3b 0%,#202b2c 36%,#161d21 90%);
   --native-frame:linear-gradient(115deg,#b79a61b0,#6d725c65 35%,#b79a6187);
@@ -5667,7 +5669,7 @@ body.native-ui #scene.compact06[data-native-view="settings"] .native-deck-page .
 .wc-command-dialog{width:min(790px,calc(100vw - 24px));padding:12px 14px;border-radius:6px;background:linear-gradient(135deg,#223b43,#13252d 64%);border-color:#bca16e;box-shadow:0 18px 50px #000b,inset 0 0 0 3px #142930;color:#f1ead7}
 .wc-command-dialog header{gap:8px;padding-bottom:7px;margin-bottom:8px;border-color:#8b7954}
 .wc-command-dialog .wc-heading{display:flex;align-items:center;gap:10px}
-.wc-command-dialog .wc-heading h2{font-family:Georgia,serif;font-size:25px;line-height:1.1;letter-spacing:.2px}
+.wc-command-dialog .wc-heading h2{font-family:var(--native-copy);font-size:25px;line-height:1.1;letter-spacing:.2px}
 .wc-command-dialog .wc-title-art{width:44px;height:44px}
 .wc-command-dialog .wc-heading small{display:block;margin-top:4px;font-size:12px;color:#c9d4d2}
 .wc-command-dialog .wc-raster,.mpp-icon{object-fit:contain;flex:none;width:19px;height:19px;vertical-align:middle}
@@ -5994,3 +5996,18 @@ body.native-ui #scene[data-native-view="pve"] [data-amd-panel]>summary{cursor:po
 
 /* Preserve a compact roster even with a single hero; do not stretch HP bars across the entire desktop. */
 body.native-ui #scene[data-native-view="pve"] .amd-roster .farm-hero-card:only-child{grid-column:auto;grid-template-columns:39px minmax(0,1fr)}
+
+/* CI220 player defects: one Vietnamese type family and a direct combat bulletin.
+   No changes to battle rules, timers, source art, or settlement. */
+body.native-ui .realm-name b{font-family:var(--native-copy);letter-spacing:0;word-spacing:normal;font-weight:700}
+body.native-ui .battle-header h2,body.native-ui .fidelity-side-title{font-family:var(--native-copy)}
+body.native-ui #battle-notice{position:fixed;right:12px;bottom:96px;z-index:24;max-width:min(310px,calc(100vw - 24px));min-width:220px;padding:8px 10px;background:#13282ff5;border:1px solid #b99a60;border-radius:5px;box-shadow:0 4px 16px #0009;color:#f1e5c9;font:400 12px/1.35 var(--native-copy)}
+body.native-ui #battle-notice[hidden],body.native-ui.battle-mode #battle-notice,body.native-ui.startup-mode #battle-notice,body.native-ui:has(dialog[open]) #battle-notice,body.native-ui:has(#ops-center:not([hidden])) #battle-notice,body.native-ui:has(#modal-root .replay-theater) #battle-notice{display:none!important}
+body.native-ui:has(#amd-global-stop) #battle-notice,body.native-ui:has(#fg-global-stop) #battle-notice{bottom:144px}
+body.native-ui #battle-notice .battle-notice-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.native-ui #battle-notice .battle-notice-title{font-weight:700;color:#f2d694}
+body.native-ui #battle-notice .battle-notice-line{margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui #battle-notice .battle-notice-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+body.native-ui #battle-notice .battle-notice-actions .button{min-height:26px;font-size:11px;padding:3px 8px}
+body.native-ui #battle-notice [data-action="battleNoticeDismiss"]{border:0;background:transparent;color:#d5c49e;cursor:pointer;font-size:16px;padding:0 4px}
+@media(max-height:599px){body.native-ui #battle-notice{bottom:62px}body.native-ui:has(#amd-global-stop) #battle-notice{bottom:106px}}

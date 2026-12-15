@@ -7,7 +7,7 @@ import {militaryPreview} from './world-command.js';
 import {playHeroUiFx,clearHeroUiFx} from './hero-ui-fx.js';
 import {equippedCopy} from './combat/artifact-copies.js';
 import {heroUxIcon} from './hero-ux.js';
-import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge} from './operations-ui.js';
+import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge,primeBattleNotices,acknowledgeBattleNotices} from './operations-ui.js';
 import {cityStudioCue} from './visual-studio.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
@@ -463,7 +463,7 @@ async function perform(action, data={}) {
     if(action==='allocatePotential'&&activeView!=='heroes'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
 
     await persist();
-    if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report)showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}
+    if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report){acknowledgeBattleNotices(game,report.id);showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
     if(action==='startCultivation'&&activeView!=='heroes')showToast('Đã vào Tiên cảnh.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
@@ -625,11 +625,15 @@ async function tickMountainFarm(now){
  mountainStatus(reason);
 }
 async function tickFarmSchedulers(now){await tickFreeGrowth(now);await tickMountainFarm(now);}
-function launchCommand(request){return openMilitaryCommand({getState:()=>game,perform,toast:showToast,request});}
+function launchCommand(request){return openMilitaryCommand({getState:()=>game,perform:async(action,data)=>{
+ const manual=action==='march'&&data.combatMode==='squad',prior=uiState.battleSuppressed;
+ if(manual)uiState.battleSuppressed=true; // Standard sortie waits for the actual arrival notice; tutorial unchanged.
+ const ok=await perform(action,data);if(manual&&!ok)uiState.battleSuppressed=prior;return ok;
+},toast:showToast,request});}
 
 function resetPlayerSession(){resetPlayerNavigation();Object.assign(uiState,{heroReturnArmy:false,tpeReportOpen:[],tpeReportScroll:0,selectedHeroId:null,heroRosterPage:0,heroSupportOpen:false,bagDetailOpen:false,bagSelected:null,bagCopyId:null,opsOpen:false,g03Open:false,g03DispatchOpen:false,mapManagement:null,elflandFromWorld:false,elflandSourceID:null,mountainReadyOnly:false,farmMountainFilter:'all'});}
 function startGame(name) {
-  game = createNewGame(name, Date.now());resetPlayerSession();
+  game = createNewGame(name, Date.now());primeBattleNotices(game);resetPlayerSession();
   restoreFarmUi();uiState.worldFocus=false;
   activeView = 'city';
   uiState.chapter = 1;
@@ -650,6 +654,7 @@ async function initialize() {
   try { game = await loadGame(); } catch (error) { showToast(`Không đọc được save: ${error.message}`, 'warning'); }
   performance.mark('dacky:save-loaded');
   if (game) {
+    primeBattleNotices(game);
     const result = advance(game, Date.now());
     performance.mark('dacky:save-advanced');
     game = result.state;restoreFarmUi();
@@ -914,9 +919,16 @@ document.body.addEventListener('click', async event => {
     case 'research': return perform('research',{techId:button.dataset.tech});
     case 'scout': return perform('scout',{nodeId:button.dataset.node||uiState.nodeId});
     case 'dailyReward': case 'fieldEvent': case 'refreshRecruitment': return perform(action, {});
+    case 'battleNoticeDismiss':acknowledgeBattleNotices(game);return;
+    case 'battleNoticeReport':{
+      const report=game.reports.find(row=>String(row.id)===button.dataset.report);
+      if(!report)return;
+      acknowledgeBattleNotices(game,report.id);setView('reports');
+      document.querySelector('[data-p10-report-id="'+CSS.escape(String(report.id))+'"]')?.scrollIntoView({block:'nearest'});return;
+    }
     case 'battleReplay': {
       const report = game.reports.find(row => String(row.id) === button.dataset.report);
-      if (report) showBattleReplay(report, game.settings.effects && !game.settings.reducedMotion);
+      if (report){acknowledgeBattleNotices(game,report.id);showBattleReplay(report, game.settings.effects && !game.settings.reducedMotion);}
       return;
     }
     case 'pveMarch':return launchCommand({mode:'march',nodeId:button.dataset.node,combatMode:uiState.combatMode});
@@ -1194,7 +1206,7 @@ document.body.addEventListener('change', async event => {
     try {
       const imported=await importSaveFile(target.files[0]);
       showDialog({title:'Thay thế bản lưu?',message:`Tệp hợp lệ cho ${imported.profile.name}; lưu hiện tại sẽ được thay thế trên thiết bị này.`,confirm:'Nhập và thay save',onConfirm:async()=>{
-        game=advance(imported,Date.now()).state; resetPlayerSession();restoreFarmUi();uiState.worldFocus=false; dirty=true; setView('city'); if(await persist(true))showToast('Đã nhập và kiểm tra bản lưu.');
+        primeBattleNotices(imported);game=advance(imported,Date.now()).state; resetPlayerSession();restoreFarmUi();uiState.worldFocus=false; dirty=true; setView('city'); if(await persist(true))showToast('Đã nhập và kiểm tra bản lưu.');
       }});
     } catch(error) { showToast(`Không thể nhập save: ${error.message}`,'warning'); }
     target.value='';

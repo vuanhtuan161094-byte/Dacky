@@ -15,6 +15,20 @@ try:
   p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture['state'],ensure_ascii=False))+");")
   p.goto(Path('dist/offline.html').resolve().as_uri()+'#world',wait_until='domcontentloaded',timeout=90000)
   p.locator('[data-world-map]').wait_for(timeout=90000)
+  # Exact user-reported cross-screen shell regression (not per-encounter QA).
+  p.locator('#primary-nav [data-view="city"]').click(timeout=60000)
+  snapshot=lambda:p.locator('#primary-nav .nav-item img').evaluate_all("els=>els.map(x=>[x.dataset.premiumIcon,x.getAttribute('src')])")
+  city_icons=snapshot()
+  assert len(city_icons)==13 and all(x[1].startswith('data:image/webp') or x[1].endswith('.webp') for x in city_icons)
+  family=p.locator('.realm-name b').evaluate("el=>getComputedStyle(el).fontFamily")
+  assert 'Dacky Be Vietnam Pro' in family,family
+  p.screenshot(path=str(OUT/'16a-global-shell-city.png'))
+  p.locator('#primary-nav [data-view="inventory"]').click(timeout=60000)
+  assert snapshot()==city_icons
+  p.screenshot(path=str(OUT/'16b-global-shell-inventory.png'))
+  r['sharedShellStable']={'icons':len(city_icons),'font':family}
+  p.locator('#primary-nav [data-view="world"]').click(timeout=60000)
+  assert snapshot()==city_icons
   m=p.locator('[data-world-map]')
   r['wideMap']=m.evaluate("""el=>{const a=el.getBoundingClientRect(),b=document.querySelector('.map02-r4').getBoundingClientRect();return {mapWidth:a.width,rootWidth:b.width,fraction:a.width/b.width}}""")
   assert r['wideMap']['fraction']>=.85,r['wideMap']
@@ -316,6 +330,15 @@ try:
   after=read()
   assert after['version']==4 and after['d08Runtime']['amdR2']['ordinary']==12 and after['items'].count(parallel['keyId'])==1
   assert sum(1 for x in after['reports'] if x.get('combatBattleId')==first['battleId'])==1
+  # Newly settled army report must be directly accessible without hunting through menus.
+  notice=p.locator('#battle-notice')
+  notice.locator('[data-action="battleNoticeReport"]').wait_for(timeout=30000)
+  report_id=notice.locator('[data-action="battleNoticeReport"]').get_attribute('data-report')
+  assert any(str(x.get('id'))==report_id and x.get('type')=='army' for x in after['reports'])
+  p.screenshot(path=str(OUT/'16c-real-battle-notice.png'))
+  notice.locator('[data-action="battleNoticeReport"]').click(timeout=30000)
+  p.locator('[data-p10-report-id="'+report_id+'"]').wait_for(timeout=30000)
+  r['battleNotice']={'reportId':report_id,'realReport':True,'directNavigation':True}
   r['amdR2Parallel']={'parties':[q['commanderIds'] for q in active],'nodes':[q['nodeId'] for q in active],'ordinaryUsed':12,'resetItemsConsumed':1,'resetRemainingAtDispatch':2,'optOutNoSpend':True,'foodGuardNoDispatch':True,'g01UnchangedAtDispatch':True,'realBattle':{'victory':battle['victory'],'dead':dead,'wounded':wounded,'sent':sent},'lossGuardTriggered':guarded,'reloadStopped':True}
   assert not r['errors'],r
   r.update(status='PASS')

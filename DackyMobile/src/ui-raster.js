@@ -21,7 +21,8 @@ export function syncSharedSceneRaster(scene,view,liveBattle=false){
  }
 }
 export function syncSharedShellRaster(view,liveBattle=false){
- const enabled=isSharedRasterView(view,liveBattle);
+ // Persistent global HUD has one canonical raster set, including city.
+ const enabled=true;
  for(const root of [document.querySelector('#primary-nav'),document.querySelector('#mobile-nav'),document.querySelector('#resource-strip')]){
   if(root)for(const img of root.querySelectorAll('img[data-premium-icon]'))syncImage(img,enabled);
  }

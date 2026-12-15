@@ -27,8 +27,41 @@ export function updateOperationsBadge(s,open){
  b.dataset.waiting=String(n.waiting);b.title='Quân lệnh: '+n.building+' xây dựng, '+n.armies+' đạo quân, '+n.waiting+' chờ lệnh · F3';
  if(open!==undefined)b.setAttribute('aria-expanded',String(!!open));
 }
+// Player-facing battle bulletin. All rows derive from actual G03 orders and
+// settled reports; acknowledgement is UI-local and never touches Save v4.
+const noticeCache=new Map();
+const noticeKey=s=>'dacky-battle-notice-v1:'+s.profile.createdAt+':'+s.profile.name;
+const armyReports=s=>(s.reports||[]).filter(r=>r.type==='army'&&r.combatBattleId&&typeof r.victory==='boolean'&&r.id!=null);
+function seenNotices(s){
+ const k=noticeKey(s);if(noticeCache.has(k))return noticeCache.get(k);
+ let saved=null;try{saved=localStorage.getItem(k);}catch{}
+ let ids;try{ids=JSON.parse(saved);}catch{}
+ const seen=new Set(Array.isArray(ids)?ids.map(String):[]);noticeCache.set(k,seen);return seen;
+}
+function persistNotices(s,seen){try{localStorage.setItem(noticeKey(s),JSON.stringify([...seen].slice(-100)));}catch{}}
+export function primeBattleNotices(s){
+ const k=noticeKey(s);if(noticeCache.has(k))return;
+ let present=false;try{present=localStorage.getItem(k)!==null;}catch{}
+ const seen=seenNotices(s);if(!present){for(const r of armyReports(s))seen.add(String(r.id));persistNotices(s,seen);}
+}
+export function acknowledgeBattleNotices(s,id=null){
+ const seen=seenNotices(s);for(const r of armyReports(s))if(id===null||String(r.id)===String(id))seen.add(String(r.id));
+ persistNotices(s,seen);renderBattleNotice(s);
+}
+export function renderBattleNotice(s){
+ let host=document.querySelector('#battle-notice');
+ if(!host){host=document.createElement('aside');host.id='battle-notice';host.setAttribute('aria-label','Thông báo chiến đấu');host.setAttribute('aria-live','polite');document.body.append(host);}
+ const ready=g03Orders(s).filter(awaitingBattle),reports=armyReports(s).filter(r=>!seenNotices(s).has(String(r.id))),q=ready[0],r=reports[0];
+ const key=JSON.stringify([ready.map(x=>[x.armyId,x.version]),reports.map(x=>x.id)]);
+ host.hidden=!q&&!r;if(host.dataset.noticeKey===key)return;host.dataset.noticeKey=key;
+ if(host.hidden){host.replaceChildren();return;}
+ const extra=ready.length>1?' · '+ready.length+' đạo quân':'';
+ const readyBody=q?'<div class="battle-notice-head"><span class="battle-notice-title">Quân đã đến'+extra+'</span></div><div class="battle-notice-line">'+esc(name(s,q.nodeId))+' · Chờ chỉ huy</div><div class="battle-notice-actions">'+btn('opsBattle','Vào trận','data-army-id="'+esc(q.armyId)+'" data-army-version="'+q.version+'"',true)+(ready.length>1?btn('opsOpen','Quân lệnh'):'')+'</div>':'';
+ const reportBody=r?'<div class="battle-notice-head"><span class="battle-notice-title">Chiến báo mới · '+reports.length+'</span><button type="button" data-action="battleNoticeDismiss" aria-label="Đã đọc chiến báo" title="Đã đọc">×</button></div><div class="battle-notice-line">'+esc(r.target||'Chiến dịch')+' · '+(r.victory?'Thắng':'Thua / rút lui')+'</div><div class="battle-notice-actions">'+btn('battleNoticeReport','Xem chiến báo','data-report="'+esc(r.id)+'"',true)+(r.rounds?.some(x=>x.sides?.length===2)?btn('battleReplay','Xem trận','data-report="'+esc(r.id)+'"'):'')+'</div>':'';
+ host.innerHTML=readyBody+reportBody;
+}
 export function renderOperations(s,open,tab='all',now=Date.now()){
- updateOperationsBadge(s,open);
+ updateOperationsBadge(s,open);renderBattleNotice(s);
  const host=document.querySelector('#ops-center');if(!host)return;host.hidden=!open;if(!open)return;
  const scroll=host.querySelector('.ops-body')?.scrollTop||0,n=operationsCounts(s),section=(label,rows,empty)=>'<section class="ops-section"><h3>'+label+'</h3>'+(rows||'<p class="ops-empty">'+empty+'</p>')+'</section>';
  const row=(title,meta,clock,controls='',attrs='')=>'<article class="ops-row" '+attrs+'><div class="ops-row-head"><b>'+esc(title)+'</b>'+clock+'</div><small>'+esc(meta)+'</small>'+(controls?'<div class="ops-row-foot">'+controls+'</div>':'')+'</article>';
