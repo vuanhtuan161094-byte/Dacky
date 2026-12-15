@@ -35,6 +35,14 @@ try:
   assert dialog.locator('[data-wc-hero][aria-pressed="true"]').get_attribute('data-wc-hero')==fixture['heroId']
   assert dialog.locator('[data-wc-field="sourceOwned"]').input_value()=='owned'
   assert dialog.locator('[data-wc-field="troopId"]').count()==0
+  # MPP01: actual HP and MP, existing raster art, no fixed dispatch fatigue.
+  card=dialog.locator('[data-wc-hero][aria-pressed="true"]')
+  vitals=card.locator('meter[data-wc-vital]').evaluate_all("els=>els.map(e=>({key:e.dataset.wcVital,value:e.value,max:e.max}))")
+  assert {x['key'] for x in vitals}=={'hp','mp'} and all(0<=x['value']<=x['max'] and x['max']>0 for x in vitals),vitals
+  art=card.locator('img').evaluate_all("""async els=>Promise.all(els.map(async i=>{try{await i.decode()}catch{}return {ok:i.naturalWidth>0,raster:i.src.startsWith('data:image/webp')||i.src.endsWith('.webp')||i.src.startsWith('data:image/png')||i.src.endsWith('.png')||i.src.startsWith('data:image/jpeg')||i.src.endsWith('.jpg')}}))""")
+  assert all(x['ok'] and x['raster'] for x in art),art
+  r['mppVitals']=vitals
+  r['mppArt']=art
   p.screenshot(path=str(OUT/'02-hero-first.png'))
   dialog.locator('[data-wc-review]').click(timeout=30000)
   dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=30000)
@@ -46,6 +54,14 @@ try:
   assert order['commanderIds']==[fixture['heroId']] and order['sourceOwned'] and order['troops'][fixture['unit']]==fixture['count']
   assert saved['version']==4 and not r['errors'],r
   p.screenshot(path=str(OUT/'04-real-march.png'))
+  panel=p.locator('[data-g03-panel]')
+  if not panel.evaluate('el=>el.open'):panel.locator(':scope > summary').click(timeout=15000)
+  order_card=panel.locator('[data-g03-order="'+order['armyId']+'"].mpp-order')
+  assert order_card.count()==1 and order_card.locator('[data-action="g03Select"]').count()==1
+  assert order_card.locator('[data-g03-food],[data-g03-shortage],[data-g03-eta]').count()==3
+  r['mppOrderCard']=order_card.evaluate("el=>{const a=el.getBoundingClientRect(),m=document.querySelector('[data-world-map]').getBoundingClientRect();return {width:a.width,height:a.height,mapHeight:m.height}}")
+  assert r['mppOrderCard']['mapHeight']>100,r['mppOrderCard']
+  p.screenshot(path=str(OUT/'05-premium-army-card.png'))
   r.update(status='PASS',order=order['armyId'],target=node,commanderIds=order['commanderIds'],troops=order['troops'],saveVersion=saved['version'])
   browser.close()
 except Exception as e:
