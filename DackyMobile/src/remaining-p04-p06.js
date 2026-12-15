@@ -2,7 +2,8 @@
 // No persistence, no treaty/AI/alias/strongpoint schedule/reward activation.
 import {getEndgameBattles,pveLock,pveAssaultProgress} from './pve-campaign.js';
 import {D06_BUZHOU_WAVES} from './d06-encounter-data.js';
-import {towerEntry,towerRow} from './d08-content-runtime.js';
+import {towerRow} from './d08-content-runtime.js';
+import {freeTowerEntry as towerEntry,towerDefaultParty} from './mil-r7.js';
 import {worldOffer} from './simulated-world.js';
 const rows=s=>Array.isArray(s.d08Runtime?.events)?s.d08Runtime.events:[];
 function uniqueOrders(events,kind){
@@ -38,7 +39,7 @@ export function fieldChoiceView(s,now=s.lastTickAt){
  return {name:q.name,cost:{...q.cost},reward:{...q.reward},ready:!reason,reason,remaining:q.remaining,freeRemaining:q.freeRemaining,bonusTickets:q.bonusTickets};
 }
 export function towerGuidance(s,now=s.lastTickAt){
- const q=towerEntry(s,now),floor=Math.max(0,Number(s.world.towerFloor)||0),next=towerRow(floor+1),highest=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0)),assigned=s.heroes.filter(h=>h.assigned&&h.combatVitality!==0).length;
- const reason=!next?'Đã vượt toàn bộ tầng':s.queues.march?'Đang có đạo quân xuất chinh':(s.levels.citadel||0)<5?'Cần Tử Vi Thành cấp 5':highest<20?'Cần thần tiên từng đạt cấp 20':!q.remaining?'Hết lượt trong ngày UTC':!assigned?'Cần chọn thần tiên xuất chiến':'';
- return {floor,remaining:q.remaining,used:q.used,highest,assigned,reason,focus:!next||s.queues.march?'':(s.levels.citadel||0)<5?'citadel':highest<20?'growth':!assigned?'formation':''};
+ const q=towerEntry(s,now),floor=Math.max(0,Number(s.world.towerFloor)||0),next=towerRow(floor+1),highest=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0)),assigned=towerDefaultParty(s).length;
+ const reason=(s.levels.citadel||0)<5?'Cần Tử Vi Thành cấp 5':highest<20?'Cần thần tiên từng đạt cấp 20':!assigned?'Cần chọn thần tiên xuất chiến':!next?'Đã vượt toàn bộ tầng · có thể farm lại':'';
+ return {floor,remaining:q.remaining,used:q.used,highest,assigned,reason,focus:(s.levels.citadel||0)<5?'citadel':highest<20?'growth':!assigned?'formation':''};
 }

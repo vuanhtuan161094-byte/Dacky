@@ -21,5 +21,5 @@ test('P05/P06 field and tower remain read-only canonical current conditions',()=
  s.levels.citadel=4;assert.equal(towerGuidance(s,now).focus,'citadel');s.levels.citadel=5;s.heroes.forEach(h=>{h.level=1;h.highestLevel=1;h.assigned=false;});assert.equal(towerGuidance(s,now).focus,'growth');
  s.heroes[0].highestLevel=20;assert.equal(towerGuidance(s,now).focus,'formation');
  s.heroes[0].assigned=true;s.heroes[0].combatVitality=100;assert.equal(towerGuidance(s,now).reason,'');
- s.d08Runtime.tower={day:Math.floor(now/86400000),used:10};assert.match(towerGuidance(s,now).reason,/Hết lượt/);
+ s.d08Runtime.tower={day:Math.floor(now/86400000),used:10};assert.equal(towerGuidance(s,now).reason,'');assert.equal(towerGuidance(s,now).remaining,Infinity);
 });

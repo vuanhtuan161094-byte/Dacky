@@ -5744,3 +5744,44 @@ body.native-ui:not(.battle-mode) .mpp-order-eta{font-size:11px;color:#edcf92;fon
  .wc-command-dialog .wc-hero.wc-premium-hero{grid-template-columns:52px minmax(0,1fr)}
  .wc-command-dialog .wc-metrics>span{min-width:90px}
 }
+
+/* MIL-R7. One opt-in world focus mode, no layout changes to other screens. */
+.wc-command-dialog .wc-vital-hl meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#9f7a34,#e1be67);border-radius:2px}
+.wc-command-dialog .wc-hero.wc-premium-hero{min-height:118px}
+.mil-focus-dock{display:none}
+body.native-ui .fg-tower-controls{display:grid;gap:6px;margin-top:8px;border-top:1px solid #a08a5e;padding-top:8px}
+body.native-ui .fg-tower-controls>label,body.native-ui .fg-tower-row>label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px;color:#c9d6d4}
+body.native-ui .fg-free-label{display:flex;align-items:center;gap:5px;color:#e9ce94;background:#203d37;padding:5px;border:1px solid #708d75;border-radius:4px}
+body.native-ui .fg-free-label>.premium-icon{width:22px;height:22px;object-fit:contain}
+body.native-ui .fg-free-label>small{margin-left:auto}
+body.native-ui .fg-tower-row{display:flex;align-items:end;gap:5px;min-width:0}
+body.native-ui .fg-tower-row>label,body.native-ui .fg-tower-row>select{flex:1 1 0;min-width:0}
+body.native-ui .fg-tower-controls .input{min-width:0;width:100%;min-height:29px}
+body.native-ui .fg-tower-controls .button{min-height:29px;padding:4px 7px;font-size:11px}
+body.native-ui .fg-switches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body.native-ui .fg-switches>label{display:flex;align-items:center;gap:3px;font-size:11px}
+body.native-ui .fg-switches input{width:14px;height:14px;accent-color:#c2a36b}
+body.native-ui .fg-live-status,body.native-ui .fg-last-result{font-size:11px;color:#d8c79e;line-height:1.3}
+body.native-ui .fg-practice{padding:5px;border:1px solid #5e7776;border-radius:4px}
+body.native-ui .fg-practice>summary{cursor:pointer;font-size:12px;color:#eddaa8}
+body.native-ui .fg-practice-result{display:grid;gap:3px;padding:5px;background:#223c40;font-size:11px}
+body.native-ui .fg-practice[open]>.fg-tower-row{margin:5px 0}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.mil-world-focus:not(.battle-mode) .app-frame>.status-row{display:none!important}
+ body.native-ui.mil-world-focus:not(.battle-mode):not(.mil-world-nav) #primary-nav{display:none!important}
+ body.native-ui.mil-world-focus:not(.battle-mode) #scene[data-native-view="world"]{position:relative!important;gap:0!important;padding:3px!important}
+ body.native-ui.mil-world-focus:not(.battle-mode) #scene[data-native-view="world"]>.g03-command-panel:not([open]){display:none!important}
+ body.native-ui.mil-world-focus:not(.battle-mode) #scene[data-native-view="world"]>.g03-command-panel[open]{position:absolute!important;inset:42px 8px auto auto!important;width:min(1000px,calc(100% - 16px))!important;max-height:min(42vh,300px)!important;z-index:30;background:#1b323af5;box-shadow:0 4px 15px #0009}
+ body.native-ui.mil-world-focus:not(.battle-mode) #scene[data-native-view="world"]>.march-journey{display:none!important}
+ body.native-ui.mil-world-focus:not(.battle-mode) .r3-world.map02-r4{position:relative!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden}
+ body.native-ui.mil-world-focus:not(.battle-mode) .r3-world.map02-r4 .world-map{grid-row:1!important}
+ body.native-ui.mil-world-focus:not(.battle-mode) .r3-world.map02-r4 .map-side{grid-row:1!important}
+ body.native-ui.mil-world-focus:not(.battle-mode) .r3-world.map02-r4 .world-map-toolbar,
+ body.native-ui.mil-world-focus:not(.battle-mode) .r3-world.map02-r4 .ux169-world-tools{display:none!important}
+ body.native-ui.mil-world-focus:not(.battle-mode) .mil-focus-dock{position:absolute;top:5px;right:5px;display:flex;align-items:center;gap:4px;z-index:22;padding:3px;background:#1b3039eb;border:1px solid #b19a6d;border-radius:5px}
+ body.native-ui.mil-world-focus:not(.battle-mode) .r3-world.map02-r4[data-inspector="open"] .mil-focus-dock{right:calc(clamp(216px,19%,252px) + 5px)}
+ body.native-ui.mil-world-focus:not(.battle-mode) .mil-focus-dock .button{min-height:29px;padding:3px 7px;font-size:11px}
+ body.native-ui.mil-world-focus.mil-world-tools:not(.battle-mode) .r3-world.map02-r4 .world-map-toolbar{display:flex!important;position:absolute;top:44px;left:6px;right:6px;z-index:20;background:#203238f5;border:1px solid #a88e61}
+ body.native-ui.mil-world-focus.mil-world-tools:not(.battle-mode) .r3-world.map02-r4 .ux169-world-tools{display:block!important;position:absolute;bottom:6px;left:6px;right:6px;z-index:20;background:#203238f5;border:1px solid #a88e61;border-radius:4px}
+ body.native-ui.mil-world-focus:not(.battle-mode) .world-map-pan-hint{display:none}
+}

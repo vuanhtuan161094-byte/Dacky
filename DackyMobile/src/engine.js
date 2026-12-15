@@ -24,7 +24,8 @@ import {D08_ITEM_ROWS} from './d08-content-data.js';
 import {d04Gear,gearNeed,d04Wallet,recordXu,recordXuMilestones,xuQuote,d04XuSkus,d04GemRecipe,d04GemRecipes} from './d04-runtime.js';
 import {mountMarchBonus,gemEffects,gemDuelTraits,shieldGemChance} from './combat/gem-d04.js';
 import {socketQuote,removalQuote} from './d04-sockets.js';
-import {earnedHeroQuote,d08Item,towerEntry,towerRow} from './d08-content-runtime.js';
+import {earnedHeroQuote,d08Item,towerRow} from './d08-content-runtime.js';
+import {MIL_R7,normalizeMilitaryEnergy,tickMilitaryEnergy,marchEnergyCost,assertMilitaryEnergy,payMilitaryEnergy,freeTowerEntry as towerEntry,towerHeroReady,towerDefaultParty,towerParty,towerTarget} from './mil-r7.js';
 import {D07_CYCLES,d07CycleQuote,heroHuntQuote,selectHeroHunt,completeHeroHunts} from './d07-flex-runtime.js';
 import {rareSetRow,rareSetQuote,camExchangePolicy,rareRecruitGate,starterHeroGate} from './d04-progression-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote,laborAllocationQuote} from './d05-runtime.js';
@@ -348,7 +349,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
   normalizeGameplay(state);
   normalizeG02(state,now);
   state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
-  syncGearCopies(state);normalizeR2(state);return normalizeG03(state);
+  syncGearCopies(state);normalizeR2(state);return normalizeMilitaryEnergy(normalizeG03(state));
 }
 
 export function migrateSave(input, now = Date.now()) {
@@ -534,7 +535,7 @@ export function migrateSave(input, now = Date.now()) {
   for(const h of s.heroes){if(g03Busy(s,h.id))continue;for(const [slot,id] of Object.entries(h.equipment)){const item=ITEMS.find(i=>i.id===id);if(!item||item.mobileSourceId||item.type!=='giáp')continue;const correct=equipmentSlot(item);if(correct===slot)continue;const group=s.d08Runtime.gearCopies.equipped[h.id];if(!h.equipment[correct]){h.equipment[correct]=id;h.equipment[slot]=null;if(group?.[slot]){group[correct]=group[slot];delete group[slot];}const bound=s.d08Runtime.g01Loot?.boundEquipped?.[h.id];if(bound?.[slot]===id){bound[correct]=id;delete bound[slot];}}else if(bagFits(s,[id])){unequipGearCopy(s,h,slot);unbindGearSlot(s,h,slot,id);s.items.push(id);h.equipment[slot]=null;}}}
   normalizeG02(s,now);
   normalizeR2(s);
-  return g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS));
+  return normalizeMilitaryEnergy(g03View(normalizeArtifactProgress(normalizeD08State(s),ITEMS)));
 }
 
 export function productionPerHour(state,previewIndustry=null){
@@ -907,7 +908,7 @@ export function foundationQuestPlan(s,q,cycle,now=s.lastTickAt){
  }
  if(o.event==='towerFloorWon'){
   const entry=towerEntry(s,now);
-  if(TOWER_FLOORS-(s.world.towerFloor||0)>=need&&need===1&&!s.queues.march&&s.heroes.some(h=>h.assigned&&h.combatVitality!==0)&&(!s.settings.combatV13||entry.unlocked&&entry.remaining>0))return start('Có lượt khiêu chiến tầng mới; chưa bảo đảm thắng',{});
+  if(TOWER_FLOORS-(s.world.towerFloor||0)>=need&&need===1&&towerDefaultParty(s).length&&(!s.settings.combatV13||entry.unlocked))return start('Có lượt khiêu chiến tầng mới; chưa bảo đảm thắng',{});
  }
  if(o.event==='convoyDelivered'){
   const orders=Object.values(s.d08Runtime?.convoys||{}).filter(j=>j.status==='MOVING'&&j.arriveAt>=now&&j.arriveAt<end&&!j.deliveryReceipt&&!j.pickupPending&&j.kind==='resource'&&j.cargo>0&&ownedId(j.to));
@@ -1940,6 +1941,8 @@ function advanceSegment(state, now, productionBudget, salaryBudget, finalTick) {
   if(next.settings.combatV13&&rawElapsed>0)settleSalary(next,Math.min(salaryBudget,rawElapsed/3600));
   for(const [city,id] of Object.entries(next.d08Runtime?.governors||{}))if(g03Busy(next,id))delete next.d08Runtime.governors[city];
   normalizeGovernors(next);
+  // Accrue only the idle segment; army settlement follows this tick.
+  tickMilitaryEnergy(next,now);
   next.lastTickAt = now;
   normalizeD08State(next);
   completeQueue(next, 'construction', now);
@@ -2023,13 +2026,50 @@ function advanceG03(s,now){
  }
  for(const q of g03Orders(s)){g03Consume(q,now);if(!g03CancelStaleOccupation(s,q,now,p03ReturnLeg))g03OriginLost(s,q,now,p03ReturnLeg);}return g03View(s);
 }
+// Owner-authorized tower admission and replay settlement. Frozen duel resolver
+// receives an isolated floor/party projection; canonical progress never regresses.
+function runFreeTower(s,a,now){
+ const entry=towerEntry(s,now);if(!entry.unlocked)throw Error('Phong Thần Tháp cần thành cấp 5 và thần tiên từng đạt cấp 20');
+ const target=towerTarget(s,a.towerFloor),party=towerParty(s,a.commanderIds),ids=party.map(h=>h.id);
+ const before={...s.resources},fame=s.fame,assignment=new Map(s.heroes.map(h=>[h.id,h.assigned])),order=s.heroes.map(h=>h.id);
+ const projected=structuredClone(s);
+ projected.world.towerFloor=target.floor-1;
+ projected.heroes=[...ids.map(id=>projected.heroes.find(h=>h.id===id)),...projected.heroes.filter(h=>!ids.includes(h.id))];
+ for(const h of projected.heroes)h.assigned=ids.includes(h.id);
+ projected.d08Runtime.tower={day:entry.day,used:Math.max(0,entry.used)+1};
+ const battleId='duel:'+s.profile.createdAt+':'+(++projected.combatSequence);
+ const result=combat().runDuel(projected,{battleId,mode:'tower',seed:(Number(now)^projected.combatSequence)>>>0,now}),next=result.state;
+ for(const h of next.heroes)h.assigned=assignment.get(h.id)||false;
+ next.heroes=order.map(id=>next.heroes.find(h=>h.id===id)).filter(Boolean);
+ next.world.towerFloor=Math.max(target.highest,result.battle.victory?target.floor:0);
+ const report=next.reports[0];
+ if(report?.combatBattleId!==battleId)throw Error('MIL_R7_TOWER_RECEIPT');
+ if(target.replay){
+  next.fame=fame;const expected={gold:Math.floor(target.row[8]*MIL_R7.towerResourceRate),food:Math.floor(target.row[9]*MIL_R7.towerResourceRate)},delivered={};
+  for(const [k,n] of Object.entries(expected)){const grant=result.battle.victory?Math.min(n,Math.max(0,storageCapacity(next,k)-before[k])):0;next.resources[k]=before[k]+grant;delivered[k]=grant;}
+  report.loot=delivered;report.towerFarm={floor:target.floor,expected,delivered,firstClear:false,commanderIds:ids};
+  report.target='Phong Thần Tháp · Farm tầng '+target.floor;
+ }else if(result.battle.victory){settleTowerReward(next,before,target.row,battleId);report.towerFirstClear=true;}
+ return g03View(next);
+}
+// Local practice, not online PvP: real duel formulas, virtual full HP/MP,
+// no resource/XP/receipt mutation.
+export function previewPracticeDuel(s,ids,seed=Date.now()){
+ if(!Array.isArray(ids)||ids.length!==2||ids[0]===ids[1])throw Error('Chọn hai thần tiên khác nhau');
+ const heroes=ids.map(id=>s.heroes.find(h=>h.id===id));
+ if(heroes.some(h=>!towerHeroReady(s,h)))throw Error('Chọn hai thần tiên rảnh và còn thể lực tại thành');
+ const fighters=heroes.map(h=>{const c=combat().commander(h,s),stats=combat().heroStats(h,s);return {id:h.id,stats,hp:stats.maxHp,mana:stats.maxMana,divineLevel:c.divineLevel,occupation:c.occupation,duelGemTraits:c.duelGemTraits};});
+ const battle=combat().runtime.duel({fighters,seed:Number(seed)>>>0,maxRounds:12,enableManaBurst:true});
+ return {ids,winner:battle.winner,rounds:battle.rounds,events:battle.events,fighters:battle.fighters.map(h=>({id:h.id,hp:h.hp,mana:h.mana,maxHp:h.stats.maxHp,maxMana:h.stats.maxMana}))};
+}
 const scopedHeroActions=new Set(['equip','unequipGear','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGearGem','removeGearGem','starUpGear','trainHero','evolveArtifact','advanceCombatSkill','selectCombatSkill','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
 function doG03Action(base,a,now){
  const s=advance(base,now).state;
  if(a.type==='selectArmy')return g03Select(s,a.armyId);
  if(a.type==='recallArmy'){const q=g03Order(s,a.armyId,a.armyVersion);g03Recall(s,q,now,a.destinationCityId||null,p03ReturnLeg);return g03View(s);}
  if(a.type==='redeployArmy')return g03Redeploy(s,a,now,deploymentCapacity(s));
- if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');return g03Begin(s,q,origin,now,a.extraRations);}
+ if(a.type==='march'){const {origin,party}=g03ValidateDispatch(s,a,deploymentCapacity(s)),cost=marchEnergyCost(s,a);assertMilitaryEnergy(s,party,cost);const q=g03Scope(s,{origin,party},x=>{doActionCore(x,a,now,true);});if(!q)throw Error('G03_DISPATCH_MISSING');g03Begin(s,q,origin,now,a.extraRations);payMilitaryEnergy(s,q.commanderIds,cost,now);return g03View(s);}
+ if(a.type==='duel'&&a.mode!=='mountain'&&a.mode!=='buzhou'&&s.settings.combatV13)return runFreeTower(s,a,now);
  if(['battleCommand','battleAuto','confirmOccupation','cancelOccupation'].includes(a.type)){
   const q=g03Order(s,a.armyId,a.armyVersion);if(g03CancelStaleOccupation(s,q,now,p03ReturnLeg))return g03View(s);g03OriginLost(s,q,now,p03ReturnLeg);const before={...q};if(q.phase==='STRANDED')throw Error('Đạo quân đang mắc kẹt');const origin=q.returnCityId||'capital';if(!s.cities.some(c=>c.id===origin&&(c.isCapital||s.world.captures.includes(c.nodeId))))throw Error('Thành hồi quân đã mất');
   g03Consume(q,now);const out=g03Scope(s,{origin,party:q.commanderIds,order:q,buffs:q.boundBattleBuffs||[]},x=>{doActionCore(x,a,now,true);});return g03Finish(s,before,out,now,p03ReturnLeg);

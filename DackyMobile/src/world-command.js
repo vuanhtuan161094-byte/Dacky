@@ -2,6 +2,7 @@
 import {HEROES,TROOPS} from './catalog.js';
 import {doAction,quoteDispatchTroops,quoteConvoyDraft,formatDuration,heroCombatDetails} from './engine.js';
 import {sharedRasterPath} from './ui-raster.js';
+import {MIL_R7,militaryEnergy,marchEnergyCost,assertMilitaryEnergy} from './mil-r7.js';
 import {g03Busy,g03Station,g03Orders,g03Slots,g03Target} from './g03-ledger.js';
 import {deploymentCapacity} from './hero-rules-d01.js';
 import {heroCultivating} from './hero-progression-r2.js';
@@ -20,11 +21,11 @@ const stockOf=(s,c)=>c?.isCapital?s.resources:c?.resources||{};
 const militaryIcon=(key,cls='')=>'<img class="wc-raster '+esc(cls)+'" src="'+esc(asset(sharedRasterPath(key)||premiumIconPath(key)))+'" alt="" decoding="async">';
 function militaryVitalMeter(key,label,current,max){
  const top=Math.max(1,Number(max)||1),value=Math.max(0,Math.min(top,Number(current)||0)),hint=label+' '+fmt(value)+' / '+fmt(top);
- return '<span class="wc-vital wc-vital-'+key+'" title="'+esc(hint)+'">'+militaryIcon(key)+'<meter data-wc-vital="'+key+'" min="0" max="'+top+'" value="'+value+'" aria-label="'+esc(label)+'"></meter><small>'+fmt(value)+'/'+fmt(top)+'</small></span>';
+ return '<span class="wc-vital wc-vital-'+key+'" title="'+esc(hint)+'">'+militaryIcon(key==='hl'?'world':key)+'<meter data-wc-vital="'+key+'" min="0" max="'+top+'" value="'+value+'" aria-label="'+esc(label)+'"></meter><small>'+fmt(value)+'/'+fmt(top)+'</small></span>';
 }
 function militaryVitals(h,s){
  const c=heroCombatDetails(h,s).commander;
- return '<span class="wc-vitals">'+militaryVitalMeter('hp','Thể lực (HP)',c.vitality,c.maxVitality)+militaryVitalMeter('mp','Pháp lực (MP)',c.mana,c.maxMana)+'</span>';
+ return '<span class="wc-vitals">'+militaryVitalMeter('hp','Thể lực (HP)',c.vitality,c.maxVitality)+militaryVitalMeter('mp','Pháp lực (MP)',c.mana,c.maxMana)+militaryVitalMeter('hl','Hành lực (HL)',militaryEnergy(h),MIL_R7.max)+'</span>';
 }
 const heroName=id=>HEROES.find(h=>h.id===id)?.name||id;
 const troopName=id=>TROOPS.find(t=>t.id===id)?.name||id;
@@ -47,6 +48,7 @@ export function militaryAction(s,d){
   const a={type:'march',nodeId:d.nodeId,originCityId:d.originCityId,commanderIds:ids,combatMode:d.combatMode==='squad'?'squad':'squad-auto',extraRations:Math.max(0,Math.floor(Number(d.extraRations)||0))};
   if(d.territoryOrder)a.territoryOrder=d.territoryOrder;
   if(d.sourceEvent)a.sourceEvent={...d.sourceEvent};
+  assertMilitaryEnergy(s,ids,marchEnergyCost(s,a));
   if(d.sourceOwned)a.sourceOwned=true;
   else{const n=Number(d.count),limit=quoteDispatchTroops(s,d.originCityId,ids,d.troopId);if(!Number.isSafeInteger(n)||n<1||n>limit)throw Error('Quân số vượt thống suất hoặc quân dự bị.');a.troops={[d.troopId]:n};}
   return a;
@@ -64,7 +66,7 @@ export function militaryPreview(s,a){
  if(a.type==='march'){
   const q=g03Orders(next).find(x=>!before.has(x.armyId));if(!q)throw Error('Không có quân lệnh hợp lệ.');
   if(q.commanderIds.length!==a.commanderIds.length||q.commanderIds.some((id,i)=>id!==a.commanderIds[i]))throw Error('Đội hình không khớp thần tiên đã chọn.');
-  return {count:sum(q.troops),food:q.foodCarried,eta:q.finishAt-q.startAt,route:q.route?.weightedEdges,armyId:q.armyId,commanders:q.commanderIds,squads:q.commanderIds.map((id,i)=>({id,stacks:q.squadAllocation?.[i]||[]}))};
+  return {count:sum(q.troops),food:q.foodCarried,eta:q.finishAt-q.startAt,route:q.route?.weightedEdges,armyId:q.armyId,energyCost:marchEnergyCost(s,a),commanders:q.commanderIds,squads:q.commanderIds.map((id,i)=>({id,stacks:q.squadAllocation?.[i]||[]}))};
  }
  const q=Object.entries(next.d08Runtime?.landMoves||{}).find(([id])=>!moves.has(id))?.[1];
  return q?{count:sum(q.force),food:(q.food||0)+(q.extra||0),eta:q.finishAt-q.startAt}:{count:0,food:0,eta:0};
@@ -95,15 +97,15 @@ export function openMilitaryCommand({getState,perform,toast,request}){
   const origin=field(d.mode==='territoryRecall'||d.mode==='territoryAbandon'?'Thành nhận quân':'Thành xuất phát','<select class="input" data-wc-field="originCityId">'+cityList(state).map(c=>opt(c.id,c.name,c.id===d.originCityId)).join('')+'</select>');
   let body=origin;
   if(d.mode==='march'){
-   const cap=deploymentCapacity(state),list=militaryParty(state,d.originCityId,d.sourceOwned),ok=new Set(list.map(h=>h.id));
+   const cap=deploymentCapacity(state),hlCost=marchEnergyCost(state,d),list=militaryParty(state,d.originCityId,d.sourceOwned).filter(h=>militaryEnergy(h)>=hlCost),ok=new Set(list.map(h=>h.id));
    d.commanderIds=d.commanderIds.filter(id=>ok.has(id)).slice(0,cap);
    const all=[...state.heroes].sort((a,b)=>Number(ok.has(b.id))-Number(ok.has(a.id))||Number(d.commanderIds.includes(b.id))-Number(d.commanderIds.includes(a.id)));
    const cards=all.map(h=>{
-    const def=HEROES.find(x=>x.id===h.id),status=militaryHeroStatus(state,h,d.originCityId),n=sum(h.sourceSquad),wrong=(n>0)!==d.sourceOwned,reason=status||(wrong?(n?'Đã phối binh':'Chưa phối binh'):''),selected=d.commanderIds.includes(h.id);
+    const def=HEROES.find(x=>x.id===h.id),status=militaryHeroStatus(state,h,d.originCityId),n=sum(h.sourceSquad),wrong=(n>0)!==d.sourceOwned,reason=status||(wrong?(n?'Đã phối binh':'Chưa phối binh'):'')||(militaryEnergy(h)<hlCost?'Thiếu '+hlCost+' HL':''),selected=d.commanderIds.includes(h.id);
     const portrait=premiumHeroPortrait(def,'avatar'),img=asset(portrait||sharedRasterPath('heroes')||premiumIconPath('heroes'));
     return '<button type="button" class="wc-hero wc-premium-hero" data-wc-hero="'+esc(h.id)+'" aria-pressed="'+selected+'" '+(reason?'disabled':'')+' title="'+esc(reason||'Chọn thần tiên')+'"><span class="wc-portrait-stage"><img class="wc-portrait" src="'+esc(img)+'" alt="" loading="lazy" decoding="async">'+(selected?'<span class="wc-hero-check">'+militaryIcon('auto')+'</span>':'')+'<span class="wc-level">Lv.'+fmt(h.level)+'</span></span><span class="wc-hero-copy"><span class="wc-hero-name"><b>'+esc(heroName(h.id))+'</b></span><span class="wc-hero-troops">'+militaryIcon('unit')+' <strong>'+fmt(n)+'</strong> <small>quân</small></span><small class="wc-hero-role" title="'+esc(reason||Object.keys(h.sourceSquad||{}).map(troopName).join(', '))+'">'+esc(reason||Object.keys(h.sourceSquad||{}).map(troopName).join(', ')||'Sẵn sàng phối quân')+'</small>'+militaryVitals(h,state)+'</span></button>';
    }).join('');
-   body='<div class="wc-fields">'+origin+field('Nguồn quân','<select class="input" data-wc-field="sourceOwned">'+opt('owned','Quân đã phối',d.sourceOwned)+opt('reserve','Phối từ dự bị',!d.sourceOwned)+'</select>')+field('Giao chiến','<select class="input" data-wc-field="combatMode">'+opt('squad-auto','Tự động khi đến',d.combatMode!=='squad')+opt('squad','Chờ lệnh',d.combatMode==='squad')+'</select>')+'</div><div class="wc-section-title"><b>'+militaryIcon('heroes')+' Chọn thần tiên</b><span>'+d.commanderIds.length+'/'+cap+' · Đạo quân '+g03Orders(state).length+'/'+g03Slots(state)+'</span></div><div class="wc-hero-grid">'+(cards||'<small>Chưa có thần tiên.</small>')+'</div><small class="wc-vital-hint" title="Thể lực bằng 0 không thể xuất chinh. Hiện không trừ HP cố định mỗi lượt hành quân.">HP: thể lực · MP: pháp lực · HP = 0 không thể xuất chinh</small>';
+   body='<div class="wc-fields">'+origin+field('Nguồn quân','<select class="input" data-wc-field="sourceOwned">'+opt('owned','Quân đã phối',d.sourceOwned)+opt('reserve','Phối từ dự bị',!d.sourceOwned)+'</select>')+field('Giao chiến','<select class="input" data-wc-field="combatMode">'+opt('squad-auto','Tự động khi đến',d.combatMode!=='squad')+opt('squad','Chờ lệnh',d.combatMode==='squad')+'</select>')+'</div><div class="wc-section-title"><b>'+militaryIcon('heroes')+' Chọn thần tiên</b><span>'+d.commanderIds.length+'/'+cap+' · Đạo quân '+g03Orders(state).length+'/'+g03Slots(state)+'</span></div><div class="wc-hero-grid">'+(cards||'<small>Chưa có thần tiên.</small>')+'</div><small class="wc-vital-hint" title="HP=0 không thể xuất chinh. HL hồi 1/phút tại thành, không hồi khi đang hành quân.">HP · MP · HL: '+hlCost+' điểm/người khi xác nhận</small>';
    if(!d.sourceOwned){
     const ids=Object.keys(reserve).filter(id=>reserve[id]>0);if(!ids.includes(d.troopId))d.troopId=ids[0]||'';
     const limit=quoteDispatchTroops(state,d.originCityId,d.commanderIds,d.troopId);

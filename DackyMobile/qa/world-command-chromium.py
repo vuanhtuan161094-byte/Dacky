@@ -19,6 +19,15 @@ try:
   r['wideMap']=m.evaluate("""el=>{const a=el.getBoundingClientRect(),b=document.querySelector('.map02-r4').getBoundingClientRect();return {mapWidth:a.width,rootWidth:b.width,fraction:a.width/b.width}}""")
   assert r['wideMap']['fraction']>=.85,r['wideMap']
   p.screenshot(path=str(OUT/'01-wide-world.png'))
+  p.locator('[data-action="worldFocus"]').click()
+  p.locator('body.mil-world-focus').wait_for()
+  r['milR7Focus']=p.locator('[data-world-map]').evaluate("el=>{const b=el.getBoundingClientRect();return {w:b.width,h:b.height}}")
+  assert r['milR7Focus']['h']>=600,r['milR7Focus']
+  p.screenshot(path=str(OUT/'06-world-focus.png'))
+  p.locator('[data-action="worldFocusTools"]').click()
+  p.locator('[data-map-land-level]').wait_for(state='visible')
+  p.screenshot(path=str(OUT/'07-world-focus-tools.png'))
+  p.locator('[data-action="worldFocusExit"]').click()
   # Real terrain controls select a legal level-one raid target. The exact ID is
   # chosen from the same state and search implementation by the fixture.
   p.locator('[data-action="mapLandKind"][data-kind="flat"]').click()
@@ -38,9 +47,10 @@ try:
   # MPP01: actual HP and MP, existing raster art, no fixed dispatch fatigue.
   card=dialog.locator('[data-wc-hero][aria-pressed="true"]')
   vitals=card.locator('meter[data-wc-vital]').evaluate_all("els=>els.map(e=>({key:e.dataset.wcVital,value:e.value,max:e.max}))")
-  assert {x['key'] for x in vitals}=={'hp','mp'} and all(0<=x['value']<=x['max'] and x['max']>0 for x in vitals),vitals
+  assert {x['key'] for x in vitals}=={'hp','mp','hl'} and all(0<=x['value']<=x['max'] and x['max']>0 for x in vitals),vitals
   art=card.locator('img').evaluate_all("""async els=>Promise.all(els.map(async i=>{try{await i.decode()}catch{}return {ok:i.naturalWidth>0,raster:i.src.startsWith('data:image/webp')||i.src.endsWith('.webp')||i.src.startsWith('data:image/png')||i.src.endsWith('.png')||i.src.startsWith('data:image/jpeg')||i.src.endsWith('.jpg')}}))""")
   assert all(x['ok'] and x['raster'] for x in art),art
+  assert next(x for x in vitals if x['key']=='hl')['value']==240,vitals
   r['mppVitals']=vitals
   r['mppArt']=art
   p.screenshot(path=str(OUT/'02-hero-first.png'))
@@ -53,6 +63,8 @@ try:
   order=next(q for q in saved['d08Runtime']['g03']['active'].values() if q['nodeId']==node)
   assert order['commanderIds']==[fixture['heroId']] and order['sourceOwned'] and order['troops'][fixture['unit']]==fixture['count']
   assert saved['version']==4 and not r['errors'],r
+  assert next(h for h in saved['heroes'] if h['id']==fixture['heroId'])['militaryEnergy']==236
+  r['milR7RaidHL']=236
   p.screenshot(path=str(OUT/'04-real-march.png'))
   panel=p.locator('[data-g03-panel]')
   if not panel.evaluate('el=>el.open'):panel.locator(':scope > summary').click(timeout=15000)
@@ -62,7 +74,45 @@ try:
   r['mppOrderCard']=order_card.evaluate("el=>{const a=el.getBoundingClientRect(),m=document.querySelector('[data-world-map]').getBoundingClientRect();return {width:a.width,height:a.height,mapHeight:m.height}}")
   assert r['mppOrderCard']['mapHeight']>100,r['mppOrderCard']
   p.screenshot(path=str(OUT/'05-premium-army-card.png'))
-  r.update(status='PASS',order=order['armyId'],target=node,commanderIds=order['commanderIds'],troops=order['troops'],saveVersion=saved['version'])
+  r.update(order=order['armyId'],target=node,commanderIds=order['commanderIds'],troops=order['troops'],saveVersion=saved['version'])
+  p.close()
+  tower=json.loads((OUT/'mil-r7-tower-fixture.json').read_text())
+  p=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
+  p.on('pageerror',lambda e:r['errors'].append(str(e)))
+  p.clock.install(time=datetime.fromtimestamp(tower['lastTickAt']/1000,tz=timezone.utc))
+  p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(tower,ensure_ascii=False))+");")
+  p.goto(Path('dist/offline.html').resolve().as_uri()+'#pve',wait_until='domcontentloaded',timeout=90000)
+  p.locator('#primary-nav [data-view="pve"]').click(timeout=60000)
+  if not p.locator('[data-fg-tower]').is_visible():
+   tab=p.get_by_role('tab',name='Phong Thần Tháp')
+   if tab.count():tab.first.click()
+  p.locator('[data-fg-tower]').wait_for(timeout=30000)
+  p.locator('#fg-hero').select_option(tower['heroes'][1]['id'])
+  p.locator('[data-action="fgFarmOnce"]').click(timeout=30000)
+  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=11",timeout=30000)
+  s=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  assert s['world']['towerFloor']==1 and s['reports'][0]['towerFarm']['commanderIds']==[tower['heroes'][1]['id']]
+  assert s['version']==4 and s['fame']==tower['fame']
+  p.screenshot(path=str(OUT/'08-tower-repeat.png'))
+  p.locator('#fg-mode').select_option('repeat')
+  p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
+  p.clock.run_for(5000)
+  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=12",timeout=30000)
+  p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
+  p.screenshot(path=str(OUT/'09-tower-auto.png'))
+  s=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  r['milR7Tower']={'attempts':s['d08Runtime']['tower']['used'],'floor':s['world']['towerFloor'],'fame':s['fame'],'auto':True}
+  assert s['world']['towerFloor']==1 and s['fame']==tower['fame']
+  p.locator('.fg-practice>summary').click()
+  p.locator('#fg-pk-a').select_option(tower['heroes'][0]['id'])
+  p.locator('#fg-pk-b').select_option(tower['heroes'][1]['id'])
+  p.locator('[data-action="fgPractice"]').click(timeout=30000)
+  p.locator('[data-fg-practice-result]').wait_for(timeout=30000)
+  p.screenshot(path=str(OUT/'10-pk-practice.png'))
+  after=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  assert after['combatSequence']==s['combatSequence'] and after['d08Runtime']['tower']['used']==s['d08Runtime']['tower']['used']
+  assert not r['errors'],r
+  r.update(status='PASS')
   browser.close()
 except Exception as e:
  r['errors'].append(str(e));r['trace']=traceback.format_exc()
