@@ -1,3 +1,9 @@
+import {farmBudget,farmConfig,farmResetQuote} from './auto-farm-policy.js';
+import {cityReserve,cityStock,ownedCity} from './d06-city-services.js';
+import {satelliteCapacity} from './d05-runtime.js';
+import {storageCapacity} from './engine.js';
+import {IMMORTAL_MOUNTAINS} from './catalog.js';
+import {militaryPreview} from './world-command.js';
 import {playHeroUiFx,clearHeroUiFx} from './hero-ui-fx.js';
 import {equippedCopy} from './combat/artifact-copies.js';
 import {heroUxIcon} from './hero-ux.js';
@@ -8,14 +14,14 @@ import {deploymentCapacity} from './hero-rules-d01.js';
 import {quoteDispatchTroops} from './engine.js';
 import {openMilitaryCommand} from './world-command.js';
 import {MIL_R7,freeTowerEntry,towerReadyHeroes,towerDefaultParty,towerTarget} from './mil-r7.js';
-import {newFarmSession,recordFarmSession,farmTowerQuote,suggestFarmMountain} from './farm-experience.js';
+import {newFarmSession,recordFarmSession,farmTowerQuote,suggestFarmMountain,farmMountainRows,filterFarmMountains} from './farm-experience.js';
 import {refreshFarmFloorQuote} from './ui.js';
 import {heroCombatDetails,previewPracticeDuel} from './engine.js';
 import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
 import {itemUseRule} from './gameplay-p15.js';
 import {formatDuration as g03FormatDuration} from './engine.js';
-import {g03Orders,g03Ledger,g03Target,g03Slots} from './g03-ledger.js';
+import {g03Orders,g03Ledger,g03Target,g03Slots,g03Station} from './g03-ledger.js';
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
@@ -35,8 +41,9 @@ let game = null;
 let activeView = 'city';
 let dirty = false;
 let busy = false;
-const freshGrowthUi=()=>({hero:'assigned',mode:'repeat',floor:null,rotate:true,rest:true,running:false,cursor:0,nextAt:0,status:'',practiceOpen:false,pkA:'',pkB:'',session:newFarmSession()});
-const uiState = { fg:freshGrowthUi(),worldFocus:false,worldFocusTools:false,worldFocusNav:false,mapInspector:false,g03Origin:'capital',chapter: 1, nodeId: 'node-001', combatMode: 'squad', opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900 };
+const freshGrowthUi=()=>({hero:'assigned',mode:'repeat',floor:null,rotate:true,rest:true,hp:50,mp:30,running:false,cursor:0,nextAt:0,status:'',practiceOpen:false,pkA:'',pkB:'',session:newFarmSession()});
+const freshMountainUi=()=>({running:false,status:'',nextAt:0,cursor:0,orders:{},deaths:0,baseline:0});
+const uiState = { fg:freshGrowthUi(),amd:freshMountainUi(),worldFocus:false,worldFocusTools:false,worldFocusNav:false,mapInspector:false,g03Origin:'capital',chapter: 1, nodeId: 'node-001', combatMode: 'squad', opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900 };
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
 let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;
@@ -329,6 +336,7 @@ function renderCurrent() {
   clearHeroUiFx();
   if (game) { applyHud();renderScreen(game, activeView, uiState);renderOperations(game,uiState.opsOpen,uiState.opsTab);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic();syncCombatCues(); }
   else {renderStartup();applyHud();}
+  updateFarmStop();
 }
 
 function markChanged(message) {
@@ -472,40 +480,136 @@ async function perform(action, data={}) {
 // MIL-R7: session-only scheduler. No hidden offline battle simulation.
 function readGrowthUi(){
  const fg=uiState.fg;
- for(const [id,key] of [['fg-hero','hero'],['fg-mode','mode'],['fg-floor','floor'],['fg-pk-a','pkA'],['fg-pk-b','pkB']]){const el=document.getElementById(id);if(el)fg[key]=key==='floor'?Number(el.value):el.value;}
+ for(const [id,key] of [['fg-hero','hero'],['fg-mode','mode'],['fg-floor','floor'],['fg-pk-a','pkA'],['fg-pk-b','pkB'],['fg-hp','hp'],['fg-mp','mp']]){const el=document.getElementById(id);if(el)fg[key]=['floor','hp','mp'].includes(key)?Number(el.value):el.value;}
  for(const [id,key] of [['fg-rotate','rotate'],['fg-rest','rest']]){const el=document.getElementById(id);if(el)fg[key]=el.checked;}
  return fg;
 }
+const sumFarm=o=>Object.values(o||{}).reduce((a,n)=>a+(Number(n)||0),0);
+function healthyFarm(h,hp,mp){const c=heroCombatDetails(h,game).commander;return c.vitality>=c.maxVitality*hp/100&&c.mana>=c.maxMana*mp/100;}
 function growthParty(auto=false){
  const fg=uiState.fg,ready=towerReadyHeroes(game);
- const healthy=h=>{if(!auto||!fg.rest)return true;const c=heroCombatDetails(h,game).commander;return c.vitality>=c.maxVitality*MIL_R7.autoRestHpRatio;};
- if(auto&&fg.rotate){const pool=ready.filter(healthy);if(!pool.length)return [];const h=pool[fg.cursor%pool.length];fg.cursor++;return [h.id];}
- if(fg.hero&&fg.hero!=='assigned')return ready.filter(h=>h.id===fg.hero&&healthy(h)).map(h=>h.id);
- return towerDefaultParty(game).filter(healthy).map(h=>h.id);
+ if(!auto)return fg.hero&&fg.hero!=='assigned'?ready.filter(h=>h.id===fg.hero).map(h=>h.id):towerDefaultParty(game).map(h=>h.id);
+ const cfg=farmConfig(game,'tower'),pool=ready.filter(h=>cfg.ids?.includes(h.id)&&healthyFarm(h,cfg.hp??50,cfg.mp??30));
+ if(!pool.length)return [];
+ if(cfg.rotate){const h=pool[fg.cursor%pool.length];fg.cursor++;return [h.id];}
+ if(pool.length!==cfg.ids?.length)return [];
+ return pool.slice(0,deploymentCapacity(game)).map(h=>h.id);
+}
+function restoreFarmUi(){
+ uiState.amd=freshMountainUi();uiState.fg=freshGrowthUi();
+ const c=farmConfig(game,'tower'),m=farmConfig(game,'mountain');
+ if(c.ids?.length)Object.assign(uiState.fg,{hero:c.hero,mode:c.mode,floor:c.floor,rotate:c.rotate,hp:c.hp,mp:c.mp});
+ if(m.sourceId&&getMountainBattles(m.sourceId).length)uiState.elflandSourceID=m.sourceId;
+}
+function updateFarmStop(){
+ let b=document.getElementById('amd-global-stop');const on=!!game&&(uiState.fg.running||uiState.amd.running);
+ if(!on){b?.remove();return;}
+ if(!b){b=document.createElement('button');b.id='amd-global-stop';b.className='button small';b.dataset.action='amdStopAll';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:90;';document.body.append(b);}
+ b.textContent='■ Dừng auto '+(uiState.fg.running&&uiState.amd.running?'Tháp + Sơn':uiState.fg.running?'Tháp':'Tiên Sơn');
 }
 function growthStatus(text,stop=false){
  const fg=uiState.fg,changed=fg.status!==text||stop&&fg.running;
  fg.status=text;if(stop)fg.running=false;
- if(changed&&activeView==='pve')renderCurrent();
+ if(changed&&activeView==='pve')renderCurrent();else updateFarmStop();
+}
+function mountainStatus(text,stop=false){
+ const f=uiState.amd,changed=f.status!==text||stop&&f.running;
+ f.status=text;if(stop)f.running=false;
+ if(changed&&activeView==='pve')renderCurrent();else updateFarmStop();
+}
+function stopAllFarm(){growthStatus('Đã dừng auto.',true);mountainStatus('Đã dừng · quân đang đi vẫn hồi thành bình thường.',true);}
+async function startTowerAuto(){
+ const fg=readGrowthUi();if(fg.running)return growthStatus('Đã dừng auto.',true);
+ const entry=freeTowerEntry(game,Date.now());if(!entry.unlocked||!entry.remaining)return showToast('Tháp chưa mở hoặc hết lượt ngày.','warning');
+ if(fg.mode==='repeat'&&!farmTowerQuote(game,fg.floor,true))return showToast('Chọn tầng đã vượt hợp lệ.','warning');
+ const ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh.','warning');
+ if(uiState.amd.running&&ids.some(id=>farmConfig(game,'mountain').ids?.includes(id)))return showToast('Thần tiên đã được chọn cho auto Tiên Sơn.','warning');
+ if(!await perform('farmConfigure',{scope:'tower',config:{ids,hero:fg.hero,mode:fg.mode,floor:fg.floor,rotate:fg.rotate,hp:fg.hp,mp:fg.mp},_freeGrowthAuto:true}))return;
+ fg.running=true;fg.nextAt=0;fg.cursor=0;growthStatus('Auto tháp · giới hạn 10 lượt/ngày, HP/MP thực tế.');
 }
 async function tickFreeGrowth(now){
  const fg=uiState.fg;
- if(!game||!fg.running||busy||activeView!=='pve'||document.visibilityState!=='visible'||now<fg.nextAt||document.querySelector('dialog[open]'))return;
+ if(!game||!fg.running||busy||document.visibilityState!=='visible'||now<fg.nextAt||document.querySelector('dialog[open]'))return;
  fg.nextAt=now+MIL_R7.autoIntervalMs;
- if(!freeTowerEntry(game,now).unlocked)return growthStatus('Chưa đủ điều kiện vào tháp.',true);
+ const entry=freeTowerEntry(game,now);if(!entry.unlocked||!entry.remaining)return growthStatus('Tháp đã hết lượt hoặc chưa đủ điều kiện.',true);
  let target;try{target=towerTarget(game,fg.mode==='climb'?undefined:fg.floor||game.world.towerFloor);}catch(err){return growthStatus(err.message,true);}
- const ids=growthParty(true);
- if(!ids.length)return growthStatus(fg.rest?'Đang chờ thần tiên rảnh và hồi ít nhất 50% HP.':'Không có thần tiên đủ điều kiện.',!fg.rest);
+ const ids=growthParty(true);if(!ids.length)return growthStatus('Chờ thần tiên đã chọn hồi đủ HP/MP.');
  const ok=await perform('duel',{mode:'tower',towerFloor:target.floor,commanderIds:ids,_freeGrowthAuto:true});
- if(!ok)return growthStatus('Auto dừng: quân lệnh bị từ chối.',true);
- if(fg.mode==='climb'&&!game.reports[0]?.victory)growthStatus('Dừng leo tầng sau trận thua. Có thể chuyển sang farm.',true);
+ if(!ok)return growthStatus('Auto dừng: trận không hợp lệ.',true);
+ if(!game.reports[0]?.victory)return growthStatus('Auto dừng sau trận thua.',true);
+ if(!freeTowerEntry(game,now).remaining)growthStatus('Đã dùng hết 10 lượt hôm nay.',true);
 }
+function resetKeyAction(sourceId){
+ const item=ITEMS.find(i=>String(i.mobileSourceId)==='4408'),mountain=IMMORTAL_MOUNTAINS.find(x=>Number(x.legacySourceId)===Number(sourceId));
+ if(!item||!mountain||!game.items.includes(item.id))return null;
+ return {itemId:item.id,mountainId:mountain.id};
+}
+async function resetFarmMountain(sourceId){
+ const a=resetKeyAction(sourceId);if(!a)return showToast('Không có Khóa Thời Gian hợp lệ.','warning');
+ return perform('useItem',a);
+}
+async function startMountainAuto(sourceId){
+ const f=uiState.amd;if(f.running)return mountainStatus('Đã dừng · quân đang đi vẫn hồi thành.',true);
+ const select=document.getElementById('amd-heroes'),ids=[...(select?.selectedOptions||[])].map(o=>o.value),squads={};
+ for(const id of ids){const h=game.heroes.find(x=>x.id===id),stack=Object.entries(h?.sourceSquad||{}).find(([,n])=>n>0);if(!stack)return showToast('Chỉ chọn thần tiên có quân đã phối.','warning');squads[id]={unit:stack[0],count:stack[1]};}
+ if(!ids.length||!getMountainBattles(sourceId).length)return showToast('Chọn Tiên Sơn và thần tiên có quân đã phối.','warning');
+ if(uiState.fg.running&&ids.some(id=>farmConfig(game,'tower').ids?.includes(id)))return showToast('Thần tiên đã được chọn cho auto tháp.','warning');
+ const value=(id,d)=>document.getElementById(id)?.value??d;
+ const config={ids,squads,sourceId:Number(sourceId),mode:value('amd-mode','smart'),teamSize:Number(value('amd-team-size',1)),hp:Number(value('amd-hp',80)),mp:Number(value('amd-mp',60)),resetBudget:Number(value('amd-resets',0)),foodReserve:Number(value('amd-food',20)),replenish:!!document.getElementById('amd-replenish')?.checked};
+ if(!await perform('farmConfigure',{scope:'mountain',config,_freeGrowthAuto:true}))return;
+ Object.assign(f,{running:true,nextAt:0,cursor:0,orders:{},deaths:0,baseline:Object.values(squads).reduce((n,q)=>n+q.count,0)});
+ mountainStatus('Auto Tiên Sơn · sử dụng quân đã phối, ưu tiên mục tiêu hợp lệ.');
+}
+function farmGroups(cfg){
+ const byCity=new Map(),cap=Math.max(1,Math.min(deploymentCapacity(game),cfg.teamSize||1));
+ for(const id of cfg.ids||[]){const h=game.heroes.find(x=>x.id===id);if(!h)continue;const city=g03Station(game,id);if(!byCity.has(city))byCity.set(city,[]);byCity.get(city).push(id);}
+ return [...byCity].flatMap(([city,ids])=>{const groups=[];for(let i=0;i<ids.length;i+=cap)groups.push({city,ids:ids.slice(i,i+cap)});return groups;});
+}
+async function tickMountainFarm(now){
+ const f=uiState.amd;if(!game||!f.running||busy||document.visibilityState!=='visible'||now<f.nextAt||document.querySelector('dialog[open]'))return;
+ f.nextAt=now+MIL_R7.autoIntervalMs;
+ const cfg=farmConfig(game,'mountain'),budget=farmBudget(game,now),ready=new Set(towerReadyHeroes(game).map(h=>h.id));
+ for(const [id,q] of Object.entries(f.orders)){if(q.seen)continue;const r=game.reports.find(r=>r.combatBattleId===id);if(!r)continue;q.seen=true;const dead=sumFarm(r.dead),wounded=sumFarm(r.wounded);f.deaths+=dead;if(!r.victory||(dead+wounded)/Math.max(1,q.count)>.15||f.deaths/Math.max(1,f.baseline)>=.05)return mountainStatus('Dừng bảo toàn quân · thua trận hoặc thương vong vượt ngưỡng.',true);}
+ if(g03Orders(game).length>=g03Slots(game))return mountainStatus('Chờ đạo quân hồi thành · đủ vị trí G03.');
+ const groups=farmGroups(cfg);if(!groups.length)return mountainStatus('Không còn đội farm hợp lệ.',true);
+ let hasTeam=false,hasTarget=false,reason='Chờ hồi HP/MP hoặc quân đã phối.';
+ for(let off=0;off<groups.length;off++){
+  const idx=(f.cursor+off)%groups.length,g=groups[idx],city=ownedCity(game,g.city);
+  if(!city||g.ids.some(id=>!ready.has(id)||!healthyFarm(game.heroes.find(h=>h.id===id),cfg.hp??80,cfg.mp??60)))continue;
+  hasTeam=true;
+  const rows=farmMountainRows(game,cfg.sourceId,unlockedChapter(game),g.ids).filter(r=>r.ready),eligible=cfg.mode==='smart'?rows.slice().sort((a,b)=>Number(b.eligible)-Number(a.eligible)):filterFarmMountains(rows,cfg.mode);
+  const target=eligible[0];if(!target)continue;hasTarget=true;
+  let invalid=false;
+  for(const id of g.ids){const h=game.heroes.find(x=>x.id===id),goal=cfg.squads?.[id],current=goal?Number(h.sourceSquad?.[goal.unit])||0:0;
+   if(!goal||Object.entries(h.sourceSquad||{}).some(([unit,n])=>n>0&&unit!==goal.unit)){invalid=true;reason='Đội đã đổi binh chủng · cần cấu hình lại.';break;}
+   if(cfg.replenish&&current<goal.count){const reserve=cityReserve(game,g.city)?.[goal.unit]||0,want=Math.min(goal.count,current+reserve);if(want>current){const ok=await perform('setSourceTroops',{heroId:id,troopId:goal.unit,count:want,_freeGrowthAuto:true});if(!ok)mountainStatus('Dừng: bổ sung quân bị từ chối.',true);else mountainStatus('Đã bổ sung từ quân dự bị thực tế.');return;}}
+   if(current<Math.ceil(goal.count*.9)){invalid=true;reason='Chờ quân dự bị/hồi phục · dưới 90% quân đã đăng ký.';break;}
+  }
+  if(invalid)continue;
+  const a={type:'march',nodeId:target.node.id,originCityId:g.city,commanderIds:g.ids,sourceOwned:true,combatMode:'squad-auto'};
+  let quote;try{quote=militaryPreview(game,a);}catch(err){reason=err.message;continue;}
+  const stock=cityStock(game,g.city),capacity=g.city==='capital'?storageCapacity(game,'food'):satelliteCapacity(city,'food',game);
+  if(!stock||stock.food-quote.food<capacity*(cfg.foodReserve??20)/100){reason='Chờ lương · bảo vệ dự trữ thành.';continue;}
+  const prior=new Set(g03Orders(game).map(q=>q.armyId)),ok=await perform('march',{nodeId:a.nodeId,originCityId:a.originCityId,commanderIds:a.commanderIds,sourceOwned:true,combatMode:'squad-auto',_freeGrowthAuto:true});
+  if(!ok)return mountainStatus('Dừng: quân lệnh bị từ chối.',true);
+  const order=g03Orders(game).find(q=>!prior.has(q.armyId));if(order?.battleId)f.orders[order.battleId]={count:sumFarm(order.troops),seen:false};
+  f.cursor=(idx+1)%groups.length;return mountainStatus('Đã xuất quân · '+g03Orders(game).length+'/'+g03Slots(game)+' đạo quân.');
+ }
+ if(hasTeam&&!hasTarget&&!g03Orders(game).some(q=>q.nodeId?.startsWith('elfland:'+cfg.sourceId+':'))&&cfg.mode!=='loot'&&cfg.mode!=='next'&&budget.resetsUsed<(cfg.resetBudget||0)){
+  const a=resetKeyAction(cfg.sourceId),q=farmResetQuote(game,getMountainBattles(cfg.sourceId).map(n=>n.id),now);
+  if(a&&q.remaining){const ok=await perform('useItem',{...a,_freeGrowthAuto:true});return mountainStatus(ok?'Đã dùng 1 Khóa Thời Gian theo ngân sách.':'Dừng: reset bị từ chối.',!ok);}
+ }
+ if(!hasTarget&&hasTeam&&!g03Orders(game).some(q=>q.nodeId?.startsWith('elfland:'+cfg.sourceId+':')))return mountainStatus('Hết mục tiêu/lượt hợp lệ tại Tiên Sơn đã chọn.',true);
+ if(!budget.ordinary&&!budget.extra&&budget.resetsUsed>=(cfg.resetBudget||0))return mountainStatus('Hết lượt hôm nay.',true);
+ mountainStatus(reason);
+}
+async function tickFarmSchedulers(now){await tickFreeGrowth(now);await tickMountainFarm(now);}
 function launchCommand(request){return openMilitaryCommand({getState:()=>game,perform,toast:showToast,request});}
 
 function resetPlayerSession(){resetPlayerNavigation();Object.assign(uiState,{heroReturnArmy:false,tpeReportOpen:[],tpeReportScroll:0,selectedHeroId:null,heroRosterPage:0,heroSupportOpen:false,bagDetailOpen:false,bagSelected:null,bagCopyId:null,opsOpen:false,g03Open:false,g03DispatchOpen:false,mapManagement:null,elflandFromWorld:false,elflandSourceID:null,mountainReadyOnly:false,farmMountainFilter:'all'});}
 function startGame(name) {
   game = createNewGame(name, Date.now());resetPlayerSession();
-  uiState.fg=freshGrowthUi();uiState.worldFocus=false;
+  restoreFarmUi();uiState.worldFocus=false;
   activeView = 'city';
   uiState.chapter = 1;
   uiState.nodeId = 'node-001';
@@ -527,7 +631,7 @@ async function initialize() {
   if (game) {
     const result = advance(game, Date.now());
     performance.mark('dacky:save-advanced');
-    game = result.state;
+    game = result.state;restoreFarmUi();
     activeView = location.hash.slice(1);
     if (!validViews.has(activeView)) activeView = 'city';
     document.body.classList.remove('startup-mode');
@@ -807,7 +911,10 @@ document.body.addEventListener('click', async event => {
     case 'fgFloorPreset':{const fg=readGrowthUi(),high=game.world.towerFloor||0;if(!high||fg.running)return;const cur=Math.max(1,Math.min(high,Math.floor(Number(fg.floor)||high)));fg.floor=button.dataset.farmPreset==='highest'?high:Math.max(1,Math.min(high,cur+(button.dataset.farmPreset==='prev'?-1:1)));const input=document.getElementById('fg-floor');if(input){input.value=String(fg.floor);refreshFarmFloorQuote(game,uiState);}return;}
     case 'fgAutoStop':return growthStatus('Đã dừng auto.',true);
     case 'fgFarmOnce':{const fg=readGrowthUi(),ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh còn HP.','warning');return perform('duel',{mode:'tower',towerFloor:fg.floor,commanderIds:ids});}
-    case 'fgAutoToggle':{const fg=readGrowthUi();if(fg.running)return growthStatus('Đã dừng auto.',true);if(!freeTowerEntry(game,Date.now()).unlocked)return showToast('Tháp chưa mở.','warning');if(fg.mode==='repeat'&&!farmTowerQuote(game,fg.floor,true))return showToast('Chọn tầng đã vượt hợp lệ trước khi farm.','warning');fg.running=true;fg.nextAt=0;growthStatus('Auto đang chạy · mỗi trận dùng HP/MP thực tế.');return;}
+    case 'fgAutoToggle':return startTowerAuto();
+    case 'amdMountainToggle':return startMountainAuto(Number(button.dataset.sourceId));
+    case 'amdReset':return resetFarmMountain(Number(button.dataset.sourceId));
+    case 'amdStopAll':return stopAllFarm();
     case 'fgPractice':{const fg=readGrowthUi();try{fg.practiceResult=previewPracticeDuel(game,[fg.pkA,fg.pkB],Date.now());fg.practiceOpen=true;renderCurrent();}catch(err){showToast(err.message,'warning');}return;}
     case 'duel':{if(button.dataset.mode==='tower'&&game.settings.combatV13){readGrowthUi();const ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh còn HP.','warning');return perform('duel',{mode:'tower',commanderIds:ids});}return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});}
     case 'claimSourceQuest':return perform(action,{questId:button.dataset.quest});
@@ -1065,7 +1172,7 @@ document.body.addEventListener('change', async event => {
     try {
       const imported=await importSaveFile(target.files[0]);
       showDialog({title:'Thay thế bản lưu?',message:`Tệp hợp lệ cho ${imported.profile.name}; lưu hiện tại sẽ được thay thế trên thiết bị này.`,confirm:'Nhập và thay save',onConfirm:async()=>{
-        game=advance(imported,Date.now()).state; resetPlayerSession();uiState.fg=freshGrowthUi();uiState.worldFocus=false; dirty=true; setView('city'); if(await persist(true))showToast('Đã nhập và kiểm tra bản lưu.');
+        game=advance(imported,Date.now()).state; resetPlayerSession();restoreFarmUi();uiState.worldFocus=false; dirty=true; setView('city'); if(await persist(true))showToast('Đã nhập và kiểm tra bản lưu.');
       }});
     } catch(error) { showToast(`Không thể nhập save: ${error.message}`,'warning'); }
     target.value='';
@@ -1131,7 +1238,7 @@ setInterval(()=>{
     lastHud=Date.now();
   }
   if (game.settings.autosave && dirty && Date.now()-lastSave>25000) { lastSave=Date.now(); persist().catch(()=>{}); }
-  void tickFreeGrowth(now).catch(err=>growthStatus(err.message||'Auto gặp lỗi.',true));
+  void tickFarmSchedulers(now).catch(err=>{growthStatus(err.message||'Auto gặp lỗi.',true);mountainStatus(err.message||'Auto gặp lỗi.',true);});
 },1000);
 
 if(globalThis.__DACKY_COMBAT_PREVIEW__&&new URLSearchParams(location.search).get('squadSmoke')==='1'){

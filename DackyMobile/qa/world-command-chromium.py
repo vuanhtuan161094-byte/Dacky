@@ -188,6 +188,36 @@ try:
   shrine.wait_for(timeout=30000)
   r['ux209ShrineRoundtrip']={'source':source,'returned':shrine.get_attribute('data-source-id')==source}
   assert r['ux209ShrineRoundtrip']['returned']
+  # AMD-R2: actual opt-in mountain scheduler, exact debit and stop/reload behavior.
+  p.close()
+  mountain=json.loads((OUT/'amd-mountain-fixture.json').read_text())
+  p=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
+  p.on('pageerror',lambda e:r['errors'].append(str(e)))
+  p.clock.install(time=datetime.fromtimestamp(mountain['state']['lastTickAt']/1000,tz=timezone.utc))
+  p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(mountain['state'],ensure_ascii=False))+");")
+  p.goto(Path('dist/offline.html').resolve().as_uri()+'#pve',wait_until='domcontentloaded',timeout=90000)
+  p.locator('#primary-nav [data-view="pve"]').click(timeout=60000)
+  p.locator('[data-action="mountainOpen"]').click(timeout=30000)
+  p.locator('#elfland-source-select').select_option(str(mountain['sourceId']))
+  p.locator('[data-amd-panel]>summary').click()
+  p.locator('#amd-heroes').select_option(mountain['heroId'])
+  p.locator('#amd-food').fill('0')
+  p.locator('#amd-hp').fill('0')
+  p.locator('#amd-mp').fill('0')
+  p.locator('[data-action="amdMountainToggle"]').click(timeout=30000)
+  p.clock.run_for(4000)
+  p.wait_for_function("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return s.d08Runtime.amdR2.ordinary>=1}",timeout=30000)
+  p.locator('#amd-global-stop').click()
+  saved=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  assert saved['version']==4 and saved['d08Runtime']['amdR2']['ordinary']==1
+  assert saved['d08Runtime']['amdR2']['config']['mountain']['ids']==[mountain['heroId']]
+  p.screenshot(path=str(OUT/'14-amd-mountain-actual.png'))
+  p.reload(wait_until='domcontentloaded',timeout=90000)
+  p.locator('#primary-nav [data-view="pve"]').click(timeout=60000)
+  p.locator('[data-action="mountainOpen"]').click(timeout=30000)
+  assert p.locator('[data-amd-status]').get_attribute('data-running')=='false'
+  assert p.locator('#amd-global-stop').count()==0
+  r['amdR2Mountain']={'ordinaryUsed':saved['d08Runtime']['amdR2']['ordinary'],'savedConfig':True,'stoppedAfterReload':True}
   assert not r['errors'],r
   r.update(status='PASS')
   browser.close()

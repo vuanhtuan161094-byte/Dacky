@@ -124,7 +124,7 @@ jobs:
           git diff --exit-code 775357a669f43ba12e5d751ae1df96b18098b4a2 HEAD -- src/store.js src/combat src/catalog.js src/g01-pve-reward.js src/g01-pve-reward-data.js src/g03-ledger.js src/g03-armies.js src/world-command.js assets
           node --check src/farm-experience.js
           node --check src/auto-farm-policy.js
-          test "$(git rev-parse HEAD:DackyMobile/src/auto-farm-policy.js)" = "7f0304b5e398b3c0ab72b0a3d23b4e93efe60581"
+          test "$(git rev-parse HEAD:DackyMobile/src/auto-farm-policy.js)" = "f6a3b7d5b161f74cf656f9e6c4adccce1994dc44"
           node --test tests/farm-experience.test.js tests/amd-r2.test.js
           node --test tests/tpe-interaction.test.js
           test "$(git rev-parse HEAD:DackyMobile/src/mil-r7.js)" = "b7db8572fca82adfa81aa67c448b5e38cbfc732b"

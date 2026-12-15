@@ -1,6 +1,8 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createNewGame,doAction,unlockedChapter,migrateSave} from '../src/engine.js';
 import {HEROES} from '../src/catalog.js';
+import {getMountainBattles,pveLock} from '../src/pve-campaign.js';
+import {suggestFarmMountain} from '../src/farm-experience.js';
 import {TERRITORY_HOME,territoryFind,validateTerritoryOrder} from '../src/territory-r5.js';
 import {militaryPreview} from '../src/world-command.js';
 let s=createNewGame('WC nghiệm thu',Date.now());
@@ -19,3 +21,9 @@ t.heroes.push({id:def.id,level:300,highestLevel:300,xp:0,assigned:false,equipmen
 t.world.towerFloor=1;t.resources.gold=0;t.resources.food=0;t.d08Runtime.tower={day:Math.floor(t.lastTickAt/86400000),used:6};
 t=migrateSave(t,t.lastTickAt);
 await writeFile('qa/world-command-evidence/mil-r7-tower-fixture.json',JSON.stringify(t));
+
+// AMD-R2 real dispatch fixture, no manufactured victory or reward.
+const ms=suggestFarmMountain(s,unlockedChapter(s));if(!ms)throw Error('No AMD mountain fixture target');
+const md={type:'march',nodeId:ms.node.id,originCityId:'capital',commanderIds:[h.id],sourceOwned:true,combatMode:'squad-auto'};
+militaryPreview(s,md);
+await writeFile('qa/world-command-evidence/amd-mountain-fixture.json',JSON.stringify({state:s,sourceId:ms.location.ElflandID,nodeId:ms.node.id,heroId:h.id}));
