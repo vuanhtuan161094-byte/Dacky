@@ -12,6 +12,9 @@ export const isolatedNativePreview = profile.isolated;
 
 const positions = new Map();
 const panelsByView = new Map();
+const mountainQueries = new Map();
+export function resetPlayerNavigation(){positions.clear();panelsByView.clear();mountainQueries.clear();researchChoice=undefined;}
+export function playerTabKey(label,marketPage=''){return marketPage?'market:'+marketPage:String(label||'').replace(/\s+·\s+[\d.,\s]+(?:Xu|thẻ|mục)?\s*$/u,'').trim();}
 let researchChoice;
 let tooltip;
 let clearDetachedTooltip=()=>{};
@@ -224,6 +227,7 @@ function installDeck(scene, view) {
 
   const tabs = [];
   const wrappers = [];
+  const keys = [];
   const labels = new Map([
     ['pve-selector-title','Thử thách'],
     ['pve-briefings','Việc trong ngày'],
@@ -259,19 +263,22 @@ function installDeck(scene, view) {
     nav.append(button);
     pages.append(pane);
     pane.append(section);
+    const baseKey=playerTabKey(label,section.dataset.marketPage||''),key=keys.includes(baseKey)?baseKey+':'+keys.filter(k=>k===baseKey||k.startsWith(baseKey+':')).length:baseKey;
+    button.dataset.tpeTabKey=key;pane.dataset.tpeTabKey=key;keys.push(key);
     tabs.push(button);
     wrappers.push(pane);
   });
 
   function choose(index, focus=false) {
-    panelsByView.set(view,index);
+    if(!tabs[index])return;
+    panelsByView.set(view,keys[index]);
     tabs.forEach((tab,i)=>{
       const active = i===index;
       tab.setAttribute('aria-selected',String(active));
       tab.tabIndex = active ? 0 : -1;
       wrappers[i].hidden = !active;
     });
-    const key = view + ':' + index;
+    const key = view + ':' + keys[index];
     pages.scrollTop = positions.get(key) || 0;
     if (focus) tabs[index]?.focus({preventScroll:true});
     const selected=tabs[index];if(selected){const a=selected.getBoundingClientRect(),b=nav.getBoundingClientRect();if(nav.scrollWidth>nav.clientWidth){if(a.left<b.left)nav.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)nav.scrollLeft+=a.right-b.right+4;}if(nav.scrollHeight>nav.clientHeight){if(a.top<b.top)nav.scrollTop+=a.top-b.top-4;else if(a.bottom>b.bottom)nav.scrollTop+=a.bottom-b.bottom+4;}}
@@ -289,8 +296,8 @@ function installDeck(scene, view) {
     choose(next,true);
   });
   pages.addEventListener('scroll',()=>positions.set(view+':'+panelsByView.get(view),pages.scrollTop),{passive:true});
-  const current = panelsByView.get(view) || 0;
-  choose(Math.min(current,tabs.length-1));
+  const current=keys.indexOf(panelsByView.get(view));
+  choose(current>=0?current:0);
   if (view==='pve') preparePveControls(scene,deck,pages);
   for (const link of scene.querySelectorAll('a[href^="#"]')) link.addEventListener('click',event=>{
     const target = document.getElementById(link.hash.slice(1));
@@ -543,13 +550,14 @@ function organizeNativeMountain(scene){
   for(const select of scene.querySelectorAll('select[data-change="elflandSource"]')){
     if(select.previousElementSibling?.classList.contains('native-mountain-search'))continue;
     const options=[...select.options].map(option=>({element:option.cloneNode(true),text:option.textContent,value:option.value}));
-    const selected=select.value;
+    const selected=select.value,queryKey=select.id||'elfland';
     const bar=node('div','native-mountain-search native-search-form');
-    const input=node('input','input');input.type='search';input.placeholder='Tìm Tiên Sơn theo tên, ID, cấp';input.setAttribute('aria-label','Tìm Tiên Sơn');
+    const input=node('input','input');input.type='search';input.placeholder='Tìm Tiên Sơn theo tên, ID, cấp';input.setAttribute('aria-label','Tìm Tiên Sơn');input.value=mountainQueries.get(queryKey)||'';
     const count=node('small','native-search-count');count.setAttribute('role','status');
     const clear=node('button','button ghost small','Xóa');clear.type='button';
     bar.append(input,clear,count);select.before(bar);
     function filter(){
+      mountainQueries.set(queryKey,input.value);
       const matches=options.filter(option=>nativeMatches(input.value,option.text,option.value));
       const selectedRow=options.find(option=>option.value===selected);
       const rows=matches.some(option=>option.value===selected)||!selectedRow?matches:[selectedRow,...matches];

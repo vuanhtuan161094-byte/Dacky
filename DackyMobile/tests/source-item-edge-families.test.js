@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, storageCapacity } from '../src/engine.js';
 import { HEROES, IMMORTAL_MOUNTAINS, ITEMS, TROOPS, WORLD_NODES } from '../src/catalog.js';
 import { cityEffects, claimSourceQuest, gameplayQuestList, itemBuff, itemUseRule, reservedQuestItemCount, sourceGearGemRule } from '../src/gameplay-p15.js';
-import { getMountainBattles, pveLock, resolvePveLootAward, resolvePveLootItem } from '../src/pve-campaign.js';
+import { getMountainBattles, pveLock, pveSameDayCleared, resolvePveLootAward, resolvePveLootItem } from '../src/pve-campaign.js';
 import { LEGACY_ELFLAND_REWARD_RULES } from '../src/legacy-elfland-catalog.js';
 import { createProductCombat } from '../src/combat/product-v13.js';
 import { recruitmentPromotion } from '../src/simulated-world.js';
@@ -131,10 +131,10 @@ test('Mobile rename and banner tokens update the profile and consume only after 
 test('Thời Quang Tỏa refreshes one Tiên Sơn daily reward set without clearing other locations',()=>{
   const item=sourceItem('4408'),mountain=IMMORTAL_MOUNTAINS[0],floor=getMountainBattles(mountain.legacySourceId)[0],otherFloor=getMountainBattles(IMMORTAL_MOUNTAINS[1].legacySourceId)[0],state=createNewGame('Thử làm mới',now),day=Math.floor(now/86400000);
   state.world.pveWins={[floor.id]:true,[otherFloor.id]:true};state.world.pveLastClearDay={[floor.id]:day,[otherFloor.id]:day};state.items.push(item.id);
-  assert.match(pveLock(state,floor,floor.chapter),/Đã nhận thưởng hôm nay/);
+  assert.equal(pveLock(state,floor,floor.chapter),'');assert.equal(pveSameDayCleared(state,floor),true);
   const refreshed=doAction(state,{type:'useItem',itemId:item.id,mountainId:mountain.id},now);
   assert.equal(refreshed.world.pveLastClearDay[floor.id],undefined);assert.equal(refreshed.world.pveLastClearDay[otherFloor.id],day);assert.ok(!refreshed.items.includes(item.id));
-  assert.equal(pveLock(refreshed,floor,floor.chapter),'');
+  assert.equal(pveLock(refreshed,floor,floor.chapter),'');assert.equal(pveSameDayCleared(refreshed,floor),false);assert.equal(pveSameDayCleared(refreshed,otherFloor),true);
 });
 
 test('recruitment refresh, morale reset and double-XP goods reach shared runtime systems',()=>{

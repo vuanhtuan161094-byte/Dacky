@@ -178,14 +178,17 @@ function buildEncounters() {
   }
 }
 
+// TPE01: separate combat admission from same-day reward eligibility.
+export function pveSameDayCleared(state,node,now=state.lastTickAt){
+ const lastClear=state.world.pveLastClearDay?.[node.id],day=Math.floor((Number(now)||0)/86400000);
+ return !!state.world.pveWins?.[node.id]&&Number.isInteger(lastClear)&&lastClear>=day;
+}
+export const isMountainEncounter=node=>!!node?.id?.startsWith('elfland:');
 export function pveLock(state, node, chapter) {
   if(node.buzhouFloor&&state.world.pveWins?.[node.id])return 'Đã vượt cửa Bất Chu Sơn';
   if(node.buzhouFloor&&state.gameplay?.endgameAssaults?.[node.id]&&!state.d08Runtime?.buzhouWaves?.[node.id])return 'Tiến trình công thành legacy đang bảo lưu, chưa ánh xạ đợt nguồn';
-  if (state.world.pveWins?.[node.id]) {
-    const lastClear=state.world.pveLastClearDay?.[node.id];
-    const currentDay=Math.floor((Number(state.lastTickAt)||0)/86400000);
-    if(Number.isInteger(lastClear)&&lastClear>=currentDay)return 'Đã nhận thưởng hôm nay';
-  }
+  // Only Tiên Sơn battle admission is unlimited. Boss/Bất Chu remain frozen.
+  if(!isMountainEncounter(node)&&pveSameDayCleared(state,node))return 'Đã nhận thưởng hôm nay';
   if (chapter < node.chapter) return `Cần mở chương ${node.chapter}`;
   if (node.previousId && !state.world.pveWins?.[node.previousId]) return 'Cần thắng trận trước';
   // The roster threshold gates the first sortie. Once a source-sized siege has

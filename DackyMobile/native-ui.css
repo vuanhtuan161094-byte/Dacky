@@ -5852,3 +5852,14 @@ body.native-ui .wc-g03-direct>.field-row{margin:0;gap:4px}
  .wc-command-dialog .wc-summary{position:static}
  .wc-command-dialog .wc-hero-grid{max-height:220px}
 }
+
+/* TPE02: navigation shortcuts in existing screen chrome. */
+body.native-ui .b9-camp .tpe-army-formation{min-height:29px;margin:4px 0 0;padding:4px 6px;font-size:11px;white-space:normal}
+body.native-ui .hero-premium-header .tpe-army-return{min-height:28px;flex:none;padding:4px 6px;font-size:11px}
+/* CI209 real pointer blocker: overlay below toolbar, above map layers.
+   Sticky summary is the close target even when order content scrolls. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native-view="world"]>.g03-command-panel[open]{inset:42px 6px auto auto!important;z-index:4100!important;max-height:min(39vh,280px)!important}
+ body.native-ui.hud-ready.mil-world-focus:not(.battle-mode) #scene[data-native-view="world"]>.g03-command-panel[open]{inset:42px 8px auto auto!important}
+ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native-view="world"]>.g03-command-panel[open]>summary{position:sticky;top:0;z-index:2;background:#203740;border-bottom:1px solid #7d8066}
+}

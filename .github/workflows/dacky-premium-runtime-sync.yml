@@ -115,7 +115,12 @@ jobs:
           git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
           node --input-type=module -e "import assert from 'node:assert/strict'; import {execFileSync} from 'node:child_process'; import {readFileSync} from 'node:fs'; const path='assets/hero-refinement/manifest.json'; const old=JSON.parse(execFileSync('git',['show','9f5b8b4317eec28418f59acdffd6cccc3976a7ef:DackyMobile/'+path],{encoding:'utf8'}));const next=JSON.parse(readFileSync(path,'utf8'));assert.deepEqual(next.assets.filter(x=>x.objectId!=='hero-01'),old.assets.filter(x=>x.objectId!=='hero-01'));"
           # MIL-R7 exact owner-authorized engine adapter. Core combat and source tables remain frozen.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "f07beed1c6efa23be21afa0608a693cf3877f02c"
+          # TPE01 owner-approved mountain admission/source reward separation only.
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "744fb7ed8cbd9a3ba023225041d7849bd3343b28"
+          test "$(git rev-parse HEAD:DackyMobile/src/pve-campaign.js)" = "4975f9274992e7cd02b8257193ffc2719193b37e"
+          git diff --exit-code a72488e796a93e46db05204075d43c2b962af9d4 HEAD -- src/g01-pve-reward.js src/g01-pve-reward-data.js src/mil-r7.js src/g03-ledger.js src/g03-armies.js
+          node --check src/pve-campaign.js
+          node --test tests/tpe-interaction.test.js
           test "$(git rev-parse HEAD:DackyMobile/src/mil-r7.js)" = "30e56565d13e7f6c02cb55af06c184622749b577"
           node --check src/mil-r7.js
           node --test tests/mil-r7.test.js

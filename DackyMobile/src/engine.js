@@ -37,7 +37,7 @@ import {leadership,populationCost,allocateCommandSquads,ARTIFACT_SLOTS,normalize
 import {refreshR4,r4Action,R4_ACTIONS,titleBonus} from './completion-r4.js';
 import { refreshProduct,productAction,PRODUCT_ACTIONS,collectionBonus } from './live-product-p2.js';
 import { experienceForLevel, recruitmentPromotion, worldOffer } from './simulated-world.js';
-import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot, resolvePveLootAward } from './pve-campaign.js';
+import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot, resolvePveLootAward, pveSameDayCleared, isMountainEncounter } from './pve-campaign.js';
 import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
 import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets,mountEligibilityReason } from './gameplay-p15.js';
@@ -1413,6 +1413,7 @@ function finishProductMarch(state,now,commands=null){
   const q=state.queues?.march;
   const node=q?.nodeId?getPveEncounter(q.nodeId):null;
   const priorClear=!!state.world.pveWins?.[node?.id];
+  const mountainReplay=!!node&&isMountainEncounter(node)&&pveSameDayCleared(state,node,now);
   const result=combat().finishMarch(state,{now,commands});
   g02PlayerBattle(result.state,q,result.battle,result.loot,now);
   const beforeStronghold=state.gameplay.v4?.stronghold?.secured?.includes(q.sourceEvent?.index);
@@ -1442,14 +1443,16 @@ function finishProductMarch(state,now,commands=null){
       report.genericItemDropSuppressed='SOURCE_FLOOR_RULE';
     }
     const party=result.state.heroes.filter(h=>(q.commanderIds??result.state.heroes.filter(x=>x.assigned).map(x=>x.id)).includes(h.id));
-    const drop=rollPveLoot(node,q.seed,dropBonusForHeroes(party,equipmentSets,node.kind));
+    // Keep legacy/source reward frequency unchanged; G01 still independently settles below.
+    const drop=mountainReplay?null:rollPveLoot(node,q.seed,dropBonusForHeroes(party,equipmentSets,node.kind));
     if(drop){
       const award=resolvePveLootAward(drop,node,{inventoryCount:inventorySlots(result.state),inventoryCapacity:500});
       if(award?.kind==='item'&&!d08Item(award.item.mobileSourceId)?.hold)for(let i=0;i<award.granted;i++)result.state.items.push(award.item.id);
       // D08 holds unmatched item IDs: no invented fallback currency.
       if(award?.kind==='held'){const r=result.state.d08Runtime??={};(r.lootEscrow??=[]).push({battleId:q.battleId,nodeId:node.id,...drop});}
       if(report)report.sourceLoot={...drop,itemId:award?.item?.id??null,itemJoinEvidence:award?.join?.itemJoinEvidence??(award?.kind==='held'?'HOLD_LEGACY_SEMANTIC_JOIN':'NO_ELIGIBLE_DROP'),granted:award?.granted??0,skippedReason:award?.reason??null,fallbackResources:award?.fallbackResources??null,fallbackEvidence:award?.fallbackEvidence??null};
-    }else if(report&&node.lootRuleCandidates?.length)report.sourceLoot={evidence:'HOLD_LEGACY_SELECTOR',granted:0,skippedReason:'UNVERIFIED_OR_AMBIGUOUS_SELECTOR',itemId:null,fallbackResources:null};
+    }else if(report&&mountainReplay)report.sourceLoot={evidence:'TPE01_SOURCE_DAILY_GATE',granted:0,skippedReason:'SOURCE_NODE_DAILY_LIMIT',itemId:null,fallbackResources:null};
+    else if(report&&node.lootRuleCandidates?.length)report.sourceLoot={evidence:'HOLD_LEGACY_SELECTOR',granted:0,skippedReason:'UNVERIFIED_OR_AMBIGUOUS_SELECTOR',itemId:null,fallbackResources:null};
   }
   if(result.battle.victory&&node?.pveEncounter&&finalEncounterClear){const local=settleLocalPveLoot(result.state,node,q,result.battle,now);if(local&&result.state.reports[0])result.state.reports[0].localLoot=local;}
   // Legacy route bonuses have no D08 reward entitlement; keep route in report, no invented grant.
@@ -2628,7 +2631,7 @@ function doActionCore(state, action, now, prepared=false) {
         const day=Math.floor(now/86400000),floors=getMountainBattles(mountain.legacySourceId).filter(node=>s.world.pveWins?.[node.id]&&s.world.pveLastClearDay?.[node.id]===day);
         if(!floors.length)throw Error('Tiên Sơn này chưa nhận thưởng hôm nay; Thời Quang Tỏa chưa bị tiêu hao.');
         for(const node of floors)delete s.world.pveLastClearDay[node.id];
-        s.items.splice(itemIndex,1);note(s,`Dùng Thời Quang Tỏa làm mới ${mountain.name}; mở lại ${floors.length} tầng đã nhận thưởng hôm nay · phạm vi chọn một Tiên Sơn SIMULATED.`);break;
+        s.items.splice(itemIndex,1);note(s,`Dùng Thời Quang Tỏa làm mới ${mountain.name}; làm mới lượt xét thưởng nguồn của ${floors.length} tầng · không tăng ngân sách loot G01 · SIMULATED.`);break;
       }
       if(effect?.kind==='recruitmentRefresh'){
         if(!s.levels.hostel||!s.levels.altar)throw Error('Cần Dịch quán và Phong Thần Đàn; vật phẩm chưa bị tiêu hao.');

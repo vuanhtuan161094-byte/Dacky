@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {advance, createNewGame, doAction, migrateSave, quoteBuilding, quoteResearch} from '../src/engine.js';
 import {LEGACY_ELFLAND_LOCATIONS} from '../src/legacy-elfland-catalog.js';
 import {LEGACY_STRONGPOINTS, LEGACY_ADVANCED_FIELDS} from '../src/legacy-endgame-catalog.js';
-import {getEndgameBattles, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot} from '../src/pve-campaign.js';
+import {getEndgameBattles, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot, pveSameDayCleared} from '../src/pve-campaign.js';
 
 const start = 1_800_000_000_000;
 
@@ -88,7 +88,7 @@ test('Tiên Sơn loot rules drive deterministic source-linked drops and daily fa
   assert.ok(node);const a=rollPveLoot(node,12345),b=rollPveLoot(node,12345);assert.deepEqual(a,b);if(a)assert.equal(a.evidence,'SIMULATED_LEGACY_INTERVAL_INTERPRETATION');
   let state=createNewGame('Tiên Sơn',start);const troopId=Object.keys(state.army)[0];state.world.storyStage=24;state.stats.victories=20;state.stats.citiesCaptured=7;state.army[troopId]=100_000;
   const sent=doAction(state,{type:'march',nodeId:node.id,troops:{[troopId]:100_000},seed:1},start);state=advance(sent,sent.queues.march.finishAt+1).state;
-  assert.equal(state.world.pveWins[node.id],true);assert.ok(['SIMULATED_LEGACY_INTERVAL_INTERPRETATION','HOLD_LEGACY_SELECTOR'].includes(state.reports[0].sourceLoot?.evidence));assert.equal(state.reports[0].sourceLoot.granted,0);assert.equal(state.reports[0].sourceLoot.fallbackResources,null);assert.equal(state.reports[0].itemDrop,null);assert.equal(state.reports[0].genericItemDropSuppressed,'SOURCE_FLOOR_RULE');assert.equal(pveLock(state,node,8),'Đã nhận thưởng hôm nay');
+  assert.equal(state.world.pveWins[node.id],true);assert.ok(['SIMULATED_LEGACY_INTERVAL_INTERPRETATION','HOLD_LEGACY_SELECTOR'].includes(state.reports[0].sourceLoot?.evidence));assert.equal(state.reports[0].sourceLoot.granted,0);assert.equal(state.reports[0].sourceLoot.fallbackResources,null);assert.equal(state.reports[0].itemDrop,null);assert.equal(state.reports[0].genericItemDropSuppressed,'SOURCE_FLOOR_RULE');assert.equal(pveLock(state,node,8),'');assert.equal(pveSameDayCleared(state,node),true);
   const nextDay=(state.world.pveLastClearDay[node.id]+1)*86400000;assert.equal(pveLock(advance(state,nextDay).state,node,8),'');
   const battleCount=state.stats.battles;state=advance(state,sent.queues.march.finishAt+2).state;assert.equal(state.stats.battles,battleCount);
 });

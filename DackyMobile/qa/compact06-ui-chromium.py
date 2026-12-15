@@ -121,6 +121,80 @@ try:
                 snap(p,'library-page-02')
                 r['library']['pagination']='PASS'
             else:raise AssertionError('No real second page for item library')
+            # TPE02: actual reversible journeys on all screens, not synthetic DOM clicks.
+            r['interactionRoundtrip']={}
+            def goto(view):
+                click(p,'#primary-nav [data-view="'+view+'"]')
+                p.locator('#scene[data-native-view="'+view+'"]').wait_for(timeout=15000)
+            # Existing compact / pointer / quest gates exercise building, hero,
+            # inventory, train, world, event, trade, research and library controls.
+            # Here assert cross-screen context and the new shortcuts.
+            goto('army')
+            click(p,'[data-army-tab="train"]')
+            selected=p.locator('[data-army-unit][aria-pressed="true"]').first
+            unit=selected.get_attribute('data-army-unit') if selected.count() else None
+            click(p,'[data-action="armyFormation"]')
+            p.locator('#scene[data-native-view="heroes"]').wait_for(timeout=15000)
+            need(p.locator('[data-hero01-view="formation"]').count()==1,'TPE formation route')
+            click(p,'[data-action="armyReturn"]')
+            p.locator('#scene[data-native-view="army"]').wait_for(timeout=15000)
+            if unit:
+                need(p.locator('[data-army-unit="'+unit+'"][aria-pressed="true"]').count()>0,'TPE lost training unit')
+            r['interactionRoundtrip']['army-heroes']='PASS'
+            for view in ['pve','tech','library','quests','market','settings']:
+                goto(view)
+                tabs=p.locator('.native-deck-tabs .native-deck-tab:visible')
+                if tabs.count()<2:
+                    r['interactionRoundtrip'][view]='SINGLE_WORKSPACE';continue
+                tab=tabs.nth(1);key=tab.get_attribute('data-tpe-tab-key')
+                need(bool(key),'Missing stable tab key '+view)
+                tab.click(timeout=15000)
+                need(p.locator('.native-deck-tab[aria-selected="true"]').get_attribute('data-tpe-tab-key')==key,'Selection failed '+view)
+                goto('city')
+                goto(view)
+                need(p.locator('.native-deck-tab[aria-selected="true"]').get_attribute('data-tpe-tab-key')==key,'Context lost '+view)
+                r['interactionRoundtrip'][view]='PASS'
+            goto('reports')
+            details=p.locator('[data-p10-report-id] .r3-report-details').first
+            if details.count():
+                report_id=details.locator('xpath=ancestor::article[@data-p10-report-id]').get_attribute('data-p10-report-id')
+                if not details.evaluate('e=>e.open'):details.locator('summary').click(timeout=10000)
+                goto('city');goto('reports')
+                need(p.locator('[data-p10-report-id="'+report_id+'"] .r3-report-details').evaluate('e=>e.open'),'TPE report details lost')
+                r['interactionRoundtrip']['reports']='PASS'
+            else:r['interactionRoundtrip']['reports']='NO_REPORT_FIXTURE'
+            goto('inventory')
+            tile=p.locator('[data-bag-item]:visible').first
+            if tile.count():
+                tile.click(timeout=10000)
+                p.locator('.gear-action-dialog[open]').wait_for(timeout=10000)
+                p.keyboard.press('Escape')
+                need(p.locator('.gear-action-dialog[open]').count()==0,'TPE inventory Escape')
+                r['interactionRoundtrip']['inventory']='PASS'
+            goto('events')
+            tab=p.locator('[data-event-tab="collection"]')
+            if tab.count():
+                tab.click(timeout=10000);goto('city');goto('events')
+                need(p.locator('[data-event-tab="collection"][aria-pressed="true"],[data-event-tab="collection"].active').count()>0,'TPE event context lost')
+                r['interactionRoundtrip']['events']='PASS'
+            goto('settings')
+            click(p,'.native-deck-tab[aria-label="Sao lưu và chuyển thiết bị"]')
+            before=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.createdAt")
+            p.locator('#import-file').set_input_files(str(Path('qa/perf-evidence/full-options.json').resolve()))
+            p.locator('.native-modal[open]').wait_for(timeout=15000)
+            p.keyboard.press('Escape')
+            p.locator('.native-modal').wait_for(state='detached',timeout=10000)
+            need(p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.createdAt")==before,'TPE cancel import changed save')
+            r['interactionRoundtrip']['save-cancel']='PASS'
+            goto('city')
+            click(p,'#ops-trigger')
+            p.locator('#ops-center').wait_for(state='visible',timeout=10000)
+            p.keyboard.press('Escape')
+            p.locator('#ops-center').wait_for(state='hidden',timeout=10000)
+            r['interactionRoundtrip']['city-operations']='PASS'
+            goto('world')
+            r['interactionRoundtrip']['world']='NAVIGATION_PASS; focused command and shrine gates separate'
+            snap(p,'tpe-world-return')
             saved=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
             need(saved.get('version')==4,'Save schema changed')
             need(len(r['views'])==13 and not r['errors'],'Incomplete screens or page errors')

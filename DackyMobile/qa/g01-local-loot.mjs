@@ -137,7 +137,31 @@ assert.deepEqual(E.doAction(tower,towerClaim,start).resources,tower.resources);
 assert.throws(()=>E.doAction(tower,{type:'claimTowerReward',commandId:'tower-duplicate'},start));
 assert.equal(JSON.stringify(tower.reports[0]),frozenTowerReport);assert.equal(tower.version,4);
 console.log('TOWER STORAGE PASS: actual victory, 48 gold and 32 food held and claimed once');
-const result={status:'PASS',towerStorage:'REAL_WIN_RESOURCE_SPECIFIC_CAPACITY_SAVE4_SINGLE_CLAIM',head:process.env.GITHUB_SHA||'local',d02LegalCap:legalCap,replenishTypeSwitch:'PASS',pool:629,target:target.id,fixture:'Prepared level40/30000 reserve stock, D02 legal dispatch 15430, prior unlocks and G03 food stock, real combat/commands; mixed-origin and cap setup explicitly fixtures',victory:report.victory,rounds:report.rounds.length,battleId,reward,equipped:{itemId:item.itemId,slot,mountBonus:afterMount,travelBefore,travelAfter,bound:true},belt:{sourceId:belt.sourceId,name:belt.name,battleId:second.battleId,bound:true,consumerChanged:true,unboundSaleGold:1000,bindingReturnedOnReplace:true},fullBag:'PENDING_EXACT_THEN_REAL_USE_AND_CLAIM',loss:'NO_REWARD',dailyCap:'REAL_WIN_NO_LOOT_FIRST_UNCONSUMED',save:4,oldCopy:'UNBOUND',budget:g01RewardBudget(s),legacy:report.sourceLoot};
+// TPE01: same account, same day, real second battle after return.
+let replay=home(E.migrateSave(JSON.parse(JSON.stringify(second.s)),second.s.lastTickAt));
+const replayBefore={day:replay.world.pveLastClearDay[target.id],budget:g01RewardBudget(replay).mountain,receipts:Object.keys(replay.d08Runtime.g01Loot.receipts).length,first:replay.d08Runtime.g01Loot.first[target.id],escrow:(replay.d08Runtime.lootEscrow||[]).length,hl:replay.heroes[0].militaryEnergy,battles:replay.stats.battles};
+assert.equal(replayBefore.budget,5);
+const replayCount=Math.min(replay.army[troop.id],E.marchTroopCapacity(replay,troop.id));assert.ok(replayCount>0);
+replay=action(replay,'march',{nodeId:target.id,troopId:troop.id,count:replayCount,combatMode:'squad-auto'});
+assert.equal(replay.heroes[0].militaryEnergy,replayBefore.hl);
+const replayId=replay.queues.march.battleId,replayAt=Math.ceil(replay.queues.march.finishAt);
+assert.equal(Math.floor(replayAt/86400000),replayBefore.day,'fixture must remain in the same UTC day');
+replay=E.advance(replay,replayAt).state;
+const replayReport=replay.reports.find(r=>r.combatBattleId===replayId);
+assert.equal(replayReport.victory,true,'second real win required');
+assert.equal(replayReport.localLoot.reason,'NODE_DAILY_LIMIT');
+assert.equal(replayReport.sourceLoot.skippedReason,'SOURCE_NODE_DAILY_LIMIT');
+assert.equal(replayReport.sourceLoot.granted,0);
+assert.equal(replay.stats.battles,replayBefore.battles+1);
+assert.equal(g01RewardBudget(replay).mountain,replayBefore.budget);
+assert.equal(Object.keys(replay.d08Runtime.g01Loot.receipts).length,replayBefore.receipts);
+assert.equal(replay.d08Runtime.g01Loot.first[target.id],replayBefore.first);
+assert.equal((replay.d08Runtime.lootEscrow||[]).length,replayBefore.escrow);
+assert.equal(replay.world.pveWins[target.id],true);
+assert.equal(replay.version,4);
+const mountainReplayEvidence={status:'REAL_SAME_DAY_REPEAT_WIN',nodeId:target.id,battleId:replayId,day:replayBefore.day,g01BudgetBefore:replayBefore.budget,g01BudgetAfter:g01RewardBudget(replay).mountain,g01:replayReport.localLoot.reason,source:replayReport.sourceLoot.skippedReason,hl:replay.heroes[0].militaryEnergy};
+
+const result={status:'PASS',mountainReplay:mountainReplayEvidence,towerStorage:'REAL_WIN_RESOURCE_SPECIFIC_CAPACITY_SAVE4_SINGLE_CLAIM',head:process.env.GITHUB_SHA||'local',d02LegalCap:legalCap,replenishTypeSwitch:'PASS',pool:629,target:target.id,fixture:'Prepared level40/30000 reserve stock, D02 legal dispatch 15430, prior unlocks and G03 food stock, real combat/commands; mixed-origin and cap setup explicitly fixtures',victory:report.victory,rounds:report.rounds.length,battleId,reward,equipped:{itemId:item.itemId,slot,mountBonus:afterMount,travelBefore,travelAfter,bound:true},belt:{sourceId:belt.sourceId,name:belt.name,battleId:second.battleId,bound:true,consumerChanged:true,unboundSaleGold:1000,bindingReturnedOnReplace:true},fullBag:'PENDING_EXACT_THEN_REAL_USE_AND_CLAIM',loss:'NO_REWARD',dailyCap:'REAL_WIN_NO_LOOT_FIRST_UNCONSUMED',save:4,oldCopy:'UNBOUND',budget:g01RewardBudget(s),legacy:report.sourceLoot};
 await mkdir('qa/g01-evidence',{recursive:true});await writeFile('qa/g01-evidence/loot-playthrough.json',JSON.stringify(result,null,2));console.log('G01 REAL LOOT '+JSON.stringify(result));
 
 // Actual deterministic G01 victory receipt for the independent loot visual review.

@@ -19,13 +19,17 @@ try:
   result['closedLayout']=summary.evaluate("""el=>{const p=el.getBoundingClientRect(),m=document.querySelector('[data-world-map]').getBoundingClientRect(),t=document.querySelector('.ux169-world-tools').getBoundingClientRect(),h=document.elementFromPoint(p.left+p.width/2,p.top+p.height/2);return {center:!!h&&(h===el||el.contains(h)),commandAboveMap:p.bottom<=m.top+1,commandAboveTools:p.bottom<=t.top+1};}""")
   assert all(result['closedLayout'].values()),result['closedLayout']
   summary.click();page.locator('[data-g03-order]').first.wait_for()
-  result['openLayout']=panel.evaluate("""el=>{const p=el.getBoundingClientRect(),m=document.querySelector('[data-world-map]').getBoundingClientRect(),t=document.querySelector('.ux169-world-tools').getBoundingClientRect();return {panelAboveMap:p.bottom<=m.top+1,panelAboveTools:p.bottom<=t.top+1,mapHeight:m.height};}""")
-  assert result['openLayout']['panelAboveMap'] and result['openLayout']['panelAboveTools'] and result['openLayout']['mapHeight']>100,result['openLayout']
+  # UX209 explicitly moved the expanded panel onto the map, not above it.
+  # Keep stronger checks for unblocked close target and exposed map/tools.
+  result['openLayout']=panel.evaluate("""el=>{const p=el.getBoundingClientRect(),map=document.querySelector('[data-world-map]'),m=map.getBoundingClientRect(),t=document.querySelector('.ux169-world-tools').getBoundingClientRect(),s=el.querySelector(':scope > summary'),r=s.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),x=m.left+m.width*.2,y=m.top+m.height*.5,free=document.elementFromPoint(x,y);return {closeHit:!!hit&&(hit===s||s.contains(hit)),panelAboveTools:p.bottom<=t.top+1,mapHeight:m.height,panelWidth:p.width,mapWidth:m.width,exposedMap:!!free&&(free===map||map.contains(free))};}""")
+  assert result['openLayout']['closeHit'] and result['openLayout']['panelAboveTools'] and result['openLayout']['exposedMap'] and result['openLayout']['mapHeight']>=350 and result['openLayout']['panelWidth']<=result['openLayout']['mapWidth']*.5,result['openLayout']
   assert page.locator('[data-g03-order]').count()==2,'Two actual orders must be visible'
   assert page.locator('[data-g03-route]').count()==2,'Both actual map routes required'
   rows=page.locator('[data-g03-order]').all_inner_texts()
   assert all('Đạo quân' in row and 'Chỉ huy:' in row and 'MOVING' not in row and 'capital' not in row for row in rows),rows
   page.screenshot(path=str(OUT/'01-two-armies.png'))
+  summary.click(timeout=10000);assert not panel.evaluate('e=>e.open'),'Pointer close must work'
+  summary.click(timeout=10000);assert panel.evaluate('e=>e.open'),'Pointer reopen must work'
   def click(loc):
    loc.evaluate("el=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})")
    p=loc.evaluate("""el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);return {x,y,ok:!el.disabled&&!!h&&(h===el||el.contains(h))};}""")
