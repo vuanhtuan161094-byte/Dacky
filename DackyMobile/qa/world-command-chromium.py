@@ -200,10 +200,15 @@ try:
   p.locator('[data-action="mountainOpen"]').click(timeout=30000)
   p.locator('#elfland-source-select').select_option(str(mountain['sourceId']))
   p.locator('[data-amd-panel]>summary').click()
-  p.locator('#amd-heroes').select_option(mountain['heroId'])
+  p.locator('[data-amd-hero][value="'+mountain['heroId']+'"]').check()
   p.locator('#amd-food').fill('0')
   p.locator('#amd-hp').fill('0')
   p.locator('#amd-mp').fill('0')
+  p.locator('[data-action="mountainFilter"][data-farm-filter="all"]').click()
+  assert p.locator('[data-amd-panel]').get_attribute('open') is not None
+  assert p.locator('[data-amd-hero][value="'+mountain['heroId']+'"]').is_checked()
+  assert p.locator('#amd-food').input_value()=='0' and p.locator('#amd-hp').input_value()=='0' and p.locator('#amd-mp').input_value()=='0'
+  p.screenshot(path=str(OUT/'14a-amd-mountain-config.png'))
   p.locator('[data-action="amdMountainToggle"]').click(timeout=30000)
   p.clock.run_for(4000)
   p.wait_for_function("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return s.d08Runtime.amdR2.ordinary>=1}",timeout=30000)

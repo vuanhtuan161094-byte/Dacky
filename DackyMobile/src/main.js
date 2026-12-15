@@ -42,7 +42,7 @@ let activeView = 'city';
 let dirty = false;
 let busy = false;
 const freshGrowthUi=()=>({hero:'assigned',mode:'repeat',floor:null,rotate:true,rest:true,hp:50,mp:30,running:false,cursor:0,nextAt:0,status:'',practiceOpen:false,pkA:'',pkB:'',session:newFarmSession()});
-const freshMountainUi=()=>({running:false,status:'',nextAt:0,cursor:0,orders:{},deaths:0,baseline:0});
+const freshMountainUi=()=>({running:false,status:'',nextAt:0,cursor:0,orders:{},deaths:0,baseline:0,panelOpen:false,draft:null});
 const uiState = { fg:freshGrowthUi(),amd:freshMountainUi(),worldFocus:false,worldFocusTools:false,worldFocusNav:false,mapInspector:false,g03Origin:'capital',chapter: 1, nodeId: 'node-001', combatMode: 'squad', opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900 };
 const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
@@ -548,16 +548,28 @@ async function resetFarmMountain(sourceId){
  const a=resetKeyAction(sourceId);if(!a)return showToast('Không có Khóa Thời Gian hợp lệ.','warning');
  return perform('useItem',a);
 }
+// Keep unsaved UI choices through automatic renders; only farmConfigure persists them.
+function readMountainDraft(){
+ const f=uiState.amd,panel=document.querySelector('[data-amd-panel]');
+ if(!panel||f.running)return;
+ const value=(id,fallback)=>panel.querySelector('#'+id)?.value??fallback;
+ f.panelOpen=panel.open;
+ f.draft={ids:[...panel.querySelectorAll('[data-amd-hero]:checked')].map(x=>x.value),mode:value('amd-mode','smart'),teamSize:value('amd-team-size','1'),hp:value('amd-hp','80'),mp:value('amd-mp','60'),resetBudget:value('amd-resets','0'),foodReserve:value('amd-food','20'),replenish:!!panel.querySelector('#amd-replenish')?.checked};
+ const count=panel.querySelector('[data-amd-selected]');
+ if(count)count.textContent=f.draft.ids.length+' đã chọn';
+ const start=panel.querySelector('[data-action="amdMountainToggle"]');
+ if(start)start.disabled=!f.draft.ids.length;
+}
 async function startMountainAuto(sourceId){
  const f=uiState.amd;if(f.running)return mountainStatus('Đã dừng · quân đang đi vẫn hồi thành.',true);
- const select=document.getElementById('amd-heroes'),ids=[...(select?.selectedOptions||[])].map(o=>o.value),squads={};
+ readMountainDraft();const ids=uiState.amd.draft?.ids||[],squads={};
  for(const id of ids){const h=game.heroes.find(x=>x.id===id),stack=Object.entries(h?.sourceSquad||{}).find(([,n])=>n>0);if(!stack)return showToast('Chỉ chọn thần tiên có quân đã phối.','warning');squads[id]={unit:stack[0],count:stack[1]};}
  if(!ids.length||!getMountainBattles(sourceId).length)return showToast('Chọn Tiên Sơn và thần tiên có quân đã phối.','warning');
  if(uiState.fg.running&&ids.some(id=>farmConfig(game,'tower').ids?.includes(id)))return showToast('Thần tiên đã được chọn cho auto tháp.','warning');
  const value=(id,d)=>document.getElementById(id)?.value??d;
  const config={ids,squads,sourceId:Number(sourceId),mode:value('amd-mode','smart'),teamSize:Number(value('amd-team-size',1)),hp:Number(value('amd-hp',80)),mp:Number(value('amd-mp',60)),resetBudget:Number(value('amd-resets',0)),foodReserve:Number(value('amd-food',20)),replenish:!!document.getElementById('amd-replenish')?.checked};
  if(!await perform('farmConfigure',{scope:'mountain',config,_freeGrowthAuto:true}))return;
- Object.assign(f,{running:true,nextAt:0,cursor:0,orders:{},deaths:0,baseline:Object.values(squads).reduce((n,q)=>n+q.count,0)});
+ Object.assign(f,{running:true,panelOpen:true,draft:null,nextAt:0,cursor:0,orders:{},deaths:0,baseline:Object.values(squads).reduce((n,q)=>n+q.count,0)});
  mountainStatus('Auto Tiên Sơn · sử dụng quân đã phối, ưu tiên mục tiêu hợp lệ.');
 }
 function farmGroups(cfg){
@@ -1133,9 +1145,10 @@ document.body.addEventListener('submit', async event => {
 
 function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armySelected=id;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTrainingOrder(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]'),max=document.querySelector('[data-army-count="max"]');if(btn)btn.disabled=!q?.ready||Number(count)<1||Number(count)>500;if(max)max.disabled=!q?.maxCount;for(const b of document.querySelectorAll('.r2-army-presets [data-army-count]'))b.disabled=Number(b.dataset.armyCount)>(q?.maxCount||0);}
 function rememberTradeDraft(form){uiState.tradeDraft=Object.fromEntries(new FormData(form).entries());}
-document.body.addEventListener('input',event=>{if(game&&event.target.id==='fg-floor'){refreshFarmFloorQuote(game,uiState);return;}if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
+document.body.addEventListener('input',event=>{if(game&&event.target.closest('[data-amd-panel]')){readMountainDraft();return;}if(game&&event.target.id==='fg-floor'){refreshFarmFloorQuote(game,uiState);return;}if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
 document.body.addEventListener('change', async event => {
   const target=event.target;
+  if(game&&target.closest('[data-amd-panel]')){readMountainDraft();return;}
   if(game&&target.id?.startsWith('fg-')){readGrowthUi();if(target.id==='fg-hero'||target.id==='fg-mode'){renderCurrent();}return;}
   if(game&&target.matches('[data-p01-reserve]')){refreshFoundationForecast(game);return;}
   if(game&&target.matches('[data-p03-labor-mode],[data-p03-manual],[data-p03-priority]')){refreshP03Labor(game,target.closest('[data-p03-labor-city]'));return;}
@@ -1285,7 +1298,7 @@ function refreshG03Dispatch(fill=false){
 }
 document.addEventListener('change',event=>{const t=event.target;if(t.id==='g03-origin'){uiState.g03Origin=t.value;uiState.g03Heroes=null;uiState.g03Unit=null;uiState.g03Count=null;renderCurrent();}else if(t.matches('[data-g03-hero-toggle]')||t.id==='g03-unit'||t.id==='g03-count'){refreshG03Dispatch();}else if(t.id==='g03-hero'){const ids=[...t.selectedOptions].map(o=>o.value);for(const x of document.querySelectorAll('[data-g03-hero-toggle]'))x.checked=ids.includes(x.dataset.g03HeroToggle);refreshG03Dispatch();}});
 
-document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.matches?.('.fg-practice')){uiState.fg.practiceOpen=event.target.open;return;}const panel=event.target.matches?.('[data-g03-panel]'),dispatch=event.target.matches?.('[data-g03-dispatch]');if(panel)uiState.g03Open=event.target.open;else if(dispatch)uiState.g03DispatchOpen=event.target.open;if((panel||dispatch)&&activeView==='world'){const viewport=document.querySelector('[data-world-map]');if(viewport)queueWorldCamera(viewport);}},true);
+document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.matches?.('[data-amd-panel]')){uiState.amd.panelOpen=event.target.open;return;}if(event.target.matches?.('.fg-practice')){uiState.fg.practiceOpen=event.target.open;return;}const panel=event.target.matches?.('[data-g03-panel]'),dispatch=event.target.matches?.('[data-g03-dispatch]');if(panel)uiState.g03Open=event.target.open;else if(dispatch)uiState.g03DispatchOpen=event.target.open;if((panel||dispatch)&&activeView==='world'){const viewport=document.querySelector('[data-world-map]');if(viewport)queueWorldCamera(viewport);}},true);
 
 document.addEventListener('input',e=>{if(e.target.id==='g03-count')uiState.g03Count=Math.max(1,Number(e.target.value)||1);if(e.target.id==='g03-extra')uiState.g03Extra=Math.max(0,Number(e.target.value)||0);});
 
