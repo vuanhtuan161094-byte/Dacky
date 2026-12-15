@@ -102,12 +102,31 @@ try:
   assert p.get_by_role('tab',name='Phong Thần Tháp',exact=True).get_attribute('aria-selected')=='true'
   r['ux209TowerWorkspace']=p.locator('[data-fg-tower]').evaluate("""el=>{const q=s=>{const n=el.querySelector(s),b=n.getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {top:b.top,bottom:b.bottom,hit:n===h||n.contains(h)}};return {farm:q('[data-action="fgFarmOnce"]'),auto:q('[data-action="fgAutoToggle"]'),pk:q('.fg-practice>summary')}}""")
   assert all(x['top']>=0 and x['bottom']<=720 and x['hit'] for x in r['ux209TowerWorkspace'].values()),r['ux209TowerWorkspace']
+  # PFE212: actual floor quote, selected roster and invalid-floor prevention.
+  p.locator('#fg-floor').fill('2')
+  assert p.locator('#fg-floor').get_attribute('aria-invalid')=='true'
+  assert p.locator('[data-action="fgFarmOnce"]').is_disabled()
+  p.locator('[data-action="fgFloorPreset"][data-farm-preset="highest"]').click()
+  assert p.locator('#fg-floor').input_value()=='1'
+  assert p.locator('#fg-floor').get_attribute('aria-invalid')=='false'
   p.locator('#fg-hero').select_option(tower['heroes'][1]['id'])
+  selected=p.locator('[data-farm-hero="'+tower['heroes'][1]['id']+'"]')
+  selected.wait_for(timeout=15000)
+  meters=selected.locator('meter').evaluate_all("els=>els.map(e=>({value:e.value,max:e.max}))")
+  assert len(meters)==2 and all(0<=x['value']<=x['max'] and x['max']>0 for x in meters),meters
+  quote={'gold':int(p.locator('[data-farm-quote-gold]').get_attribute('data-farm-quote-gold')),'food':int(p.locator('[data-farm-quote-food]').get_attribute('data-farm-quote-food'))}
+  assert p.locator('[data-farm-session-battles]').get_attribute('data-farm-session-battles')=='0'
+  p.screenshot(path=str(OUT/'12-farm-tower-quote.png'))
   p.locator('[data-action="fgFarmOnce"]').click(timeout=30000)
   p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.tower.used>=11",timeout=30000)
   s=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
   assert s['world']['towerFloor']==1 and s['reports'][0]['towerFarm']['commanderIds']==[tower['heroes'][1]['id']]
   assert s['version']==4 and s['fame']==tower['fame']
+  assert s['reports'][0]['towerFarm']['expected']==quote
+  assert p.locator('[data-farm-session-battles]').get_attribute('data-farm-session-battles')=='1'
+  for resource in ['gold','food']:
+   assert int(p.locator('[data-farm-session-'+resource+']').get_attribute('data-farm-session-'+resource))==s['reports'][0]['loot'][resource]
+  r['pfe212TowerQuote']={'expected':quote,'meters':meters,'actual':s['reports'][0]['loot'],'sessionBattles':1}
   p.screenshot(path=str(OUT/'08-tower-repeat.png'))
   p.locator('#fg-mode').select_option('repeat')
   p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
@@ -116,6 +135,13 @@ try:
   p.locator('[data-action="fgAutoToggle"]').click(timeout=30000)
   p.screenshot(path=str(OUT/'09-tower-auto.png'))
   s=p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  count=s['d08Runtime']['tower']['used']-tower['d08Runtime']['tower']['used']
+  assert int(p.locator('[data-farm-session-battles]').get_attribute('data-farm-session-battles'))==count
+  recent=[x for x in s['reports'] if x.get('type')=='duel' and x.get('mode')=='tower'][:count]
+  assert len(recent)==count
+  session={k:int(p.locator('[data-farm-session-'+k+']').get_attribute('data-farm-session-'+k)) for k in ['gold','food']}
+  assert session=={k:sum(x.get('loot',{}).get(k,0) for x in recent) for k in ['gold','food']}
+  r['pfe212Session']={'battles':count,'delivered':session}
   r['milR7Tower']={'attempts':s['d08Runtime']['tower']['used'],'floor':s['world']['towerFloor'],'fame':s['fame'],'auto':True}
   assert s['world']['towerFloor']==1 and s['fame']==tower['fame']
   p.locator('.fg-practice>summary').click()
@@ -130,7 +156,22 @@ try:
   p.locator('[data-action="mountainOpen"]').click(timeout=30000)
   p.locator('.wc-mountain-navigation').wait_for(timeout=30000)
   assert p.get_by_role('tab',name='Chinh phạt',exact=True).get_attribute('aria-selected')=='true'
+  # PFE212: use the exact UI data model. Filtering must never issue a march or spend G01.
+  before=p.evaluate("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {seq:s.combatSequence,armies:Object.keys(s.d08Runtime.g03.active)}}")
+  budget=p.locator('[data-farm-g01-budget]').get_attribute('data-farm-g01-budget')
+  p.locator('[data-action="mountainSuggest"]').click()
+  p.locator('[data-action="mountainFilter"][data-farm-filter="loot"]').click()
+  assert p.locator('.farm-floor-grid[data-farm-filter-mode="loot"]').count()==1
+  assert p.locator('.farm-floor-grid .farm-floor-card:not([data-farm-loot="true"]),.farm-floor-grid .farm-floor-card:not([data-farm-ready="true"])').count()==0
+  p.screenshot(path=str(OUT/'13-mountain-loot-filter.png'))
+  p.locator('[data-action="mountainFilter"][data-farm-filter="repeat"]').click()
+  assert p.locator('.farm-floor-grid[data-farm-filter-mode="repeat"]').count()==1
   p.locator('[data-action="mountainFilter"][data-ready="true"]').click()
+  assert p.locator('.farm-floor-grid[data-farm-filter-mode="ready"] .farm-floor-card:not([data-farm-ready="true"])').count()==0
+  assert p.locator('[data-farm-g01-budget]').get_attribute('data-farm-g01-budget')==budget
+  after=p.evaluate("()=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return {seq:s.combatSequence,armies:Object.keys(s.d08Runtime.g03.active)}}")
+  assert after==before
+  r['pfe212MountainFilters']={'budget':budget,'ready':p.locator('.farm-floor-grid .farm-floor-card').count(),'noDispatch':True}
   p.screenshot(path=str(OUT/'11-mountain-ready.png'))
   p.locator('[data-action="mountainBack"]').click()
   p.locator('[data-world-map]').wait_for(timeout=30000)

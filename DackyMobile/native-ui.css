@@ -5863,3 +5863,109 @@ body.native-ui .hero-premium-header .tpe-army-return{min-height:28px;flex:none;p
  body.native-ui.hud-ready.mil-world-focus:not(.battle-mode) #scene[data-native-view="world"]>.g03-command-panel[open]{inset:42px 8px auto auto!important}
  body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #scene[data-native-view="world"]>.g03-command-panel[open]>summary{position:sticky;top:0;z-index:2;background:#203740;border-bottom:1px solid #7d8066}
 }
+
+
+/* PFE212 — premium farm workspaces. Scoped to PvE; use existing raster art. */
+body.native-ui #scene[data-native-view="pve"] .farm-icon{display:inline-block;width:22px;height:22px;flex:none;object-fit:contain;vertical-align:middle}
+body.native-ui #scene[data-native-view="pve"] .farm-tower{gap:6px;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+body.native-ui #scene[data-native-view="pve"] .farm-tower>.fg-free-label{min-height:34px;gap:8px;padding:5px 8px;background:linear-gradient(110deg,#2d4946,#20343d 72%);border:1px solid #829071}
+body.native-ui #scene[data-native-view="pve"] .farm-tower-title{display:grid;gap:1px;min-width:120px}
+body.native-ui #scene[data-native-view="pve"] .farm-tower-title>b{color:#f0da9e;font-size:15px}
+body.native-ui #scene[data-native-view="pve"] .farm-tower-title>small{font-variant-numeric:tabular-nums;color:#c2d1c4;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .farm-tower-progress{flex:1;min-width:40px}
+body.native-ui #scene[data-native-view="pve"] .farm-tower-progress meter{width:100%;height:8px;appearance:none}
+body.native-ui #scene[data-native-view="pve"] .farm-tower-progress meter::-webkit-meter-bar{background:#182a30;border:0;border-radius:3px;box-shadow:none}
+body.native-ui #scene[data-native-view="pve"] .farm-tower-progress meter::-webkit-meter-optimum-value{background:#d5b16a;border-radius:3px}
+body.native-ui #scene[data-native-view="pve"] .farm-session-strip,body.native-ui #scene[data-native-view="pve"] .farm-mountain-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;grid-column:1/-1}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:5px 0}
+body.native-ui #scene[data-native-view="pve"] .farm-metric{display:flex;align-items:center;gap:6px;min-width:0;padding:5px 7px;border:1px solid #546e70;background:linear-gradient(130deg,#2a434b,#1a3038);border-radius:4px;min-height:36px}
+body.native-ui #scene[data-native-view="pve"] .farm-metric>span{display:grid;gap:1px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .farm-metric small{font-size:10px;color:#becdce;line-height:1.12}
+body.native-ui #scene[data-native-view="pve"] .farm-metric b{font-size:15px;color:#f1dca8;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
+body.native-ui #scene[data-native-view="pve"] .farm-tower .fg-main-actions,body.native-ui #scene[data-native-view="pve"] .farm-tower .fg-side-actions{gap:5px;padding:7px;background:linear-gradient(150deg,#253c43,#1d3039);border-color:#65766c}
+body.native-ui #scene[data-native-view="pve"] .farm-tower .fg-section-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px;min-height:16px}
+body.native-ui #scene[data-native-view="pve"] .farm-tower .fg-section-heading small{font-weight:400;font-size:10px;color:#b9cbca}
+body.native-ui #scene[data-native-view="pve"] .farm-hero-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:58px}
+body.native-ui #scene[data-native-view="pve"] .farm-hero-card{display:grid;grid-template-columns:39px minmax(0,1fr);align-items:center;gap:5px;background:#1a3038;border:1px solid #637a73;border-radius:4px;padding:4px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .farm-hero-card:only-child{grid-column:1/-1;grid-template-columns:48px minmax(0,1fr)}
+body.native-ui #scene[data-native-view="pve"] .farm-hero-portrait{width:100%;height:53px;object-fit:cover;object-position:50% 20%;border:1px solid #ad976a;border-radius:3px}
+body.native-ui #scene[data-native-view="pve"] .farm-hero-card>div{display:grid;gap:2px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .farm-hero-card b{font-size:12px;color:#f1daa3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.native-ui #scene[data-native-view="pve"] .farm-hero-card small{font-size:10px;line-height:1.1}
+body.native-ui #scene[data-native-view="pve"] .farm-vital{display:grid;grid-template-columns:12px minmax(14px,1fr) auto;gap:3px;align-items:center}
+body.native-ui #scene[data-native-view="pve"] .farm-vital .farm-icon{width:12px;height:12px}
+body.native-ui #scene[data-native-view="pve"] .farm-vital meter{width:100%;height:5px;appearance:none;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .farm-vital meter::-webkit-meter-bar{background:#10242a;border:0;border-radius:2px;box-shadow:none}
+body.native-ui #scene[data-native-view="pve"] .farm-vital[data-vital="hp"] meter::-webkit-meter-optimum-value{background:#ca795b;border-radius:2px}
+body.native-ui #scene[data-native-view="pve"] .farm-vital[data-vital="mp"] meter::-webkit-meter-optimum-value{background:#6eafd3;border-radius:2px}
+body.native-ui #scene[data-native-view="pve"] .farm-vital small{font-variant-numeric:tabular-nums;white-space:nowrap;color:#d1dddc}
+body.native-ui #scene[data-native-view="pve"] .farm-climb{display:grid;gap:2px}
+body.native-ui #scene[data-native-view="pve"] .farm-climb small{font-size:10px;color:#bacac5}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-control{display:grid;grid-template-columns:28px minmax(60px,1fr) 28px auto auto;gap:4px;align-items:center}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-control .button{min-width:0;white-space:nowrap}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-control input{font-variant-numeric:tabular-nums;text-align:center}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-control input[aria-invalid="true"]:not(:disabled){border-color:#c98176}
+body.native-ui #scene[data-native-view="pve"] .farm-quote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+body.native-ui #scene[data-native-view="pve"] .farm-quote>.farm-metric{min-height:29px;padding:3px 5px}
+body.native-ui #scene[data-native-view="pve"] .farm-quote>.farm-metric .farm-icon{width:17px;height:17px}
+body.native-ui #scene[data-native-view="pve"] .farm-quote>.farm-metric b{font-size:13px}
+body.native-ui #scene[data-native-view="pve"] .farm-quote>small{grid-column:1/-1;font-size:10px;color:#b9cac8}
+body.native-ui #scene[data-native-view="pve"] .farm-tower .fg-live-status{min-height:25px;padding:4px 6px;border-left:2px solid #72847a;background:#172c33;font-size:10px}
+body.native-ui #scene[data-native-view="pve"] .farm-tower .fg-live-status[data-running="true"]{border-color:#91b987;color:#bfe1b2}
+body.native-ui #scene[data-native-view="pve"] .farm-recent-list{display:grid;gap:4px;max-height:195px;overflow:auto;align-content:start}
+body.native-ui #scene[data-native-view="pve"] .farm-report-card{display:grid;gap:3px;padding:6px;border:1px solid #4e6c6b;background:#192e36;border-radius:4px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .farm-report-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .farm-report-heading>b{color:#ead5a0;overflow-wrap:anywhere}
+body.native-ui #scene[data-native-view="pve"] .farm-result{flex:none;font-size:10px;color:#e2afa5;padding:2px 5px;border-radius:3px;background:#513638}
+body.native-ui #scene[data-native-view="pve"] .farm-result[data-win="true"]{color:#c9e4b4;background:#304b38}
+body.native-ui #scene[data-native-view="pve"] .farm-report-card small{font-size:10px;color:#c4d0cb}
+body.native-ui #scene[data-native-view="pve"] .farm-report-card>.button{justify-self:end;min-height:25px;padding:3px 6px}
+body.native-ui #scene[data-native-view="pve"] .farm-report-resources{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:18px}
+body.native-ui #scene[data-native-view="pve"] .farm-report-resources>span{display:flex;align-items:center;gap:3px;font-size:12px;color:#e9ce98;font-variant-numeric:tabular-nums}
+body.native-ui #scene[data-native-view="pve"] .farm-report-resources .farm-icon{width:15px;height:15px}
+body.native-ui #scene[data-native-view="pve"] .farm-pending{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:5px;border:1px solid #9c8960;background:#343b33;border-radius:4px}
+body.native-ui #scene[data-native-view="pve"] .farm-pending small{font-size:10px}
+body.native-ui #scene[data-native-view="pve"] .farm-tower .fg-practice{padding:6px}
+body.native-ui #scene[data-native-view="pve"] .farm-empty{display:block;padding:7px;color:#aabebd;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-heading{margin:0;gap:6px;padding:7px}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-heading>div{flex:1;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-heading>div>b{font-size:15px;color:#efdaa4}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-filters{gap:4px;margin:5px 0}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-filters .button{min-height:27px;padding:3px 7px;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-filters>small{font-size:10px;color:#b9c9c7}
+body.native-ui #scene[data-native-view="pve"] .farm-location-select{gap:4px;margin:5px 0}
+body.native-ui #scene[data-native-view="pve"] .farm-location-select select{min-height:31px}
+body.native-ui #scene[data-native-view="pve"] .inventory-grid.farm-floor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:5px;margin-top:5px;align-content:start}
+body.native-ui #scene[data-native-view="pve"] .inventory-grid.farm-floor-grid .farm-floor-card{min-width:0;display:grid;align-content:start;gap:4px;padding:7px;background:linear-gradient(145deg,#2a4347,#203039);border:1px solid #6b8075;border-radius:5px}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-card[data-farm-ready="false"]{opacity:.76}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-card[data-farm-loot="true"][data-farm-ready="true"]{border-color:#b9a36b}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-top,body.native-ui #scene[data-native-view="pve"] .farm-floor-stats{display:flex;justify-content:space-between;align-items:center;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-number{display:flex;align-items:center;gap:4px;color:#f1d7a0}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-number .farm-icon{width:24px;height:24px}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-number b{font-size:17px}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-card>b{font-size:13px;color:#e8d2a3}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-state{font-size:10px;color:#bdcccc;border:1px solid #64797b;padding:2px 4px;border-radius:3px;white-space:nowrap}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-state[data-state="cleared"]{color:#c6e3b3;border-color:#6e9575}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-state[data-state="new"]{color:#f1d399;border-color:#b19b64}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-stats small{font-size:11px;color:#c3d1cf}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-stats .farm-icon{width:15px;height:15px}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-loot{font-size:10px;line-height:1.2;min-height:24px;color:#b7c6c5}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-loot[data-eligible="true"]{color:#eed19a}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-card>.button{width:100%;min-height:28px;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .farm-empty-wide{grid-column:1/-1;min-height:48px;padding:12px;display:grid;place-items:center}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-last{margin:5px 0;padding:5px 7px;border:1px solid #5a7371;border-radius:4px;background:#20353d}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-last>summary{color:#dfcc9f;font-size:12px;cursor:pointer}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-last[open] .farm-report-card{margin-top:5px}
+body.native-ui #scene[data-native-view="pve"] .farm-loot-items{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .farm-loot-items>span{font-size:11px;padding:3px 5px;border:1px solid #647e73;border-radius:3px;background:#2b4342}
+@media(max-width:820px){
+ body.native-ui #scene[data-native-view="pve"] .farm-tower{grid-template-columns:minmax(0,1fr)}
+ body.native-ui #scene[data-native-view="pve"] .farm-session-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.native-ui #scene[data-native-view="pve"] .farm-mountain-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:460px){
+ body.native-ui #scene[data-native-view="pve"] .farm-mountain-heading{flex-wrap:wrap}
+ body.native-ui #scene[data-native-view="pve"] .farm-hero-strip{grid-template-columns:minmax(0,1fr)}
+ body.native-ui #scene[data-native-view="pve"] .farm-tower-progress{display:none}
+ body.native-ui #scene[data-native-view="pve"] .farm-floor-control{grid-template-columns:26px minmax(45px,1fr) 26px auto auto}
+}
