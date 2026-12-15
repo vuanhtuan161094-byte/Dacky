@@ -5991,3 +5991,6 @@ body.native-ui #scene[data-native-view="pve"] [data-amd-panel]>summary{cursor:po
  body.native-ui #scene[data-native-view="pve"] .amd-order-card{grid-template-columns:repeat(2,minmax(0,1fr))}
  body.native-ui #scene[data-native-view="pve"] .amd-roster{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Preserve a compact roster even with a single hero; do not stretch HP bars across the entire desktop. */
+body.native-ui #scene[data-native-view="pve"] .amd-roster .farm-hero-card:only-child{grid-column:auto;grid-template-columns:39px minmax(0,1fr)}

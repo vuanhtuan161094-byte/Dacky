@@ -239,6 +239,84 @@ try:
   assert p.locator('[data-amd-session-starts]').get_attribute('data-amd-session-starts')=='0'
   p.screenshot(path=str(OUT/'14c-amd-mountain-reload.png'))
   r['amdR2Mountain']={'ordinaryUsed':saved['d08Runtime']['amdR2']['ordinary'],'savedConfig':True,'stoppedAfterReload':True,'liveOrder':army_id,'dashboardVerified':True,'orderSurvivedStopReload':True}
+  # AMD-R2 advanced real browser: opt-in only, two G03 parties, exact 4408 debit.
+  p.close()
+  parallel=json.loads((OUT/'amd-parallel-fixture.json').read_text())
+  p=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
+  p.on('pageerror',lambda e:r['errors'].append(str(e)))
+  p.clock.install(time=datetime.fromtimestamp(parallel['state']['lastTickAt']/1000,tz=timezone.utc))
+  p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(parallel['state'],ensure_ascii=False))+");")
+  p.goto(Path('dist/offline.html').resolve().as_uri()+'#pve',wait_until='domcontentloaded',timeout=90000)
+  p.locator('#primary-nav [data-view="pve"]').click(timeout=60000)
+  p.locator('[data-action="mountainOpen"]').click(timeout=30000)
+  p.locator('#elfland-source-select').select_option(str(parallel['sourceId']))
+  p.locator('[data-amd-panel]>summary').click()
+  for hero in parallel['heroIds']:
+   p.locator('[data-amd-hero][value="'+hero+'"]').check()
+  p.locator('#amd-team-size').select_option('1')
+  p.locator('#amd-mode').select_option('repeat')
+  for key in ['food','hp','mp']:
+   p.locator('#amd-'+key).fill('0')
+  p.locator('#amd-resets').select_option('0')
+  g01_before=p.locator('[data-farm-g01-budget]').get_attribute('data-farm-g01-budget')
+  p.locator('[data-action="amdMountainToggle"]').click(timeout=30000)
+  p.clock.run_for(4000)
+  p.wait_for_function("()=>document.querySelector('[data-amd-status]')?.dataset.running==='false'",timeout=30000)
+  read=lambda:p.evaluate("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+  off=read()
+  assert off['d08Runtime']['amdR2']['ordinary']==12 and not off['d08Runtime']['amdR2']['grants']
+  assert not off['d08Runtime']['g03']['active'] and off['items'].count(parallel['keyId'])==2
+  # Legal reset once, and deliberately disallow food expenditure with 100% reserve.
+  p.locator('#amd-resets').select_option('1')
+  p.locator('#amd-food').fill('100')
+  p.locator('[data-action="amdMountainToggle"]').click(timeout=30000)
+  p.clock.run_for(7000)
+  p.wait_for_function("()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.amdR2.grants.length===1",timeout=30000)
+  blocked=read()
+  assert blocked['items'].count(parallel['keyId'])==1
+  assert blocked['d08Runtime']['amdR2']['grants'][0]['remaining']==4
+  assert not blocked['d08Runtime']['g03']['active']
+  assert 'lương' in p.locator('[data-amd-status]').inner_text().lower()
+  p.screenshot(path=str(OUT/'15a-amd-food-guard.png'))
+  p.locator('#amd-global-stop').click()
+  p.locator('#amd-food').fill('0')
+  p.locator('[data-action="amdMountainToggle"]').click(timeout=30000)
+  for i in range(4):
+   p.clock.run_for(4000)
+   if len(read()['d08Runtime']['g03']['active'])==2:break
+  p.wait_for_function("()=>Object.keys(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).length===2",timeout=30000)
+  p.locator('[data-amd-session-starts="2"]').wait_for(timeout=30000)
+  live=read();active=list(live['d08Runtime']['g03']['active'].values());budget=live['d08Runtime']['amdR2']
+  assert live['version']==4 and budget['ordinary']==12 and len(budget['grants'])==1 and budget['grants'][0]['remaining']==2
+  assert live['items'].count(parallel['keyId'])==1
+  assert {q['commanderIds'][0] for q in active}==set(parallel['heroIds']) and all(len(q['commanderIds'])==1 for q in active)
+  assert len({q['nodeId'] for q in active})==2 and all(q['nodeId'] in parallel['eligible'] for q in active)
+  assert all(q['amdFarm']['grant']==1 and q['troops'][parallel['unit']]==1 for q in active)
+  assert p.locator('[data-amd-order-count]').get_attribute('data-amd-order-count')=='2'
+  assert p.locator('[data-farm-g01-budget]').get_attribute('data-farm-g01-budget')==g01_before
+  assert all(next(h for h in live['heroes'] if h['id']==id)['militaryEnergy']==240 for id in parallel['heroIds'])
+  p.screenshot(path=str(OUT/'15b-amd-parallel-live.png'))
+  p.clock.run_for(4000)
+  assert read()['items'].count(parallel['keyId'])==1 and len(read()['d08Runtime']['g03']['active'])==2
+  # Advance actual browser clock to the first battle, not an injected result.
+  first=min(active,key=lambda q:q['finishAt'])
+  p.clock.fast_forward(max(1000,int(first['finishAt']-p.evaluate("Date.now()"))+2000))
+  p.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)",arg=first['battleId'],timeout=30000)
+  settled=read();battle=next(x for x in settled['reports'] if x.get('combatBattleId')==first['battleId'])
+  dead=sum(battle.get('dead',{}).values());wounded=sum(battle.get('wounded',{}).values());sent=sum(first['troops'].values())
+  guarded=(not battle['victory']) or (dead+wounded)/max(1,sent)>.15 or dead/2>=.05
+  if guarded:
+   p.wait_for_function("()=>document.querySelector('[data-amd-dashboard]')?.dataset.amdRunning==='false'",timeout=30000)
+  p.screenshot(path=str(OUT/'15c-amd-parallel-settlement.png'))
+  if p.locator('#amd-global-stop').count():p.locator('#amd-global-stop').click()
+  p.reload(wait_until='domcontentloaded',timeout=90000)
+  p.locator('#primary-nav [data-view="pve"]').click(timeout=60000)
+  p.locator('[data-action="mountainOpen"]').click(timeout=30000)
+  assert p.locator('[data-amd-dashboard]').get_attribute('data-amd-running')=='false'
+  after=read()
+  assert after['version']==4 and after['d08Runtime']['amdR2']['ordinary']==12 and after['items'].count(parallel['keyId'])==1
+  assert sum(1 for x in after['reports'] if x.get('combatBattleId')==first['battleId'])==1
+  r['amdR2Parallel']={'parties':[q['commanderIds'] for q in active],'nodes':[q['nodeId'] for q in active],'ordinaryUsed':12,'resetItemsConsumed':1,'resetRemainingAtDispatch':2,'optOutNoSpend':True,'foodGuardNoDispatch':True,'g01UnchangedAtDispatch':True,'realBattle':{'victory':battle['victory'],'dead':dead,'wounded':wounded,'sent':sent},'lossGuardTriggered':guarded,'reloadStopped':True}
   assert not r['errors'],r
   r.update(status='PASS')
   browser.close()

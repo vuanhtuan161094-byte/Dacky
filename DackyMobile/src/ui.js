@@ -1554,6 +1554,7 @@ function farmHeroCard(h,state){
  return '<div class="farm-hero-card" data-farm-hero="'+esc(h.id)+'">'+premiumHeroImage(def,'avatar','farm-hero-portrait',name)+'<div><b>'+esc(name)+'</b><small>Cấp '+fmt(h.level)+'</small>'+meter('hp','Thể lực',c.vitality,c.maxVitality)+meter('mp','Pháp lực',c.mana,c.maxMana)+'</div></div>';
 }
 // Session-only monitoring. Read actual G03 orders and battle receipts, never grant rewards.
+const farmRations=n=>Number(n||0).toLocaleString('vi-VN',{maximumFractionDigits:2});
 function mountainFarmDashboard(state,uiState){
  const f=uiState.amd||{},cfg=farmConfig(state,'mountain'),tracked=Object.entries(f.orders||{}),orders=g03Orders(state).filter(q=>q.nodeId?.startsWith('elfland:'));
  if(!cfg.ids?.length&&!orders.length&&!tracked.length)return '';
@@ -1568,7 +1569,7 @@ function mountainFarmDashboard(state,uiState){
   const count=farmSum(q.returnPayload?.remaining||q.troops),wounds=farmSum(q.returnPayload?.wounded);
   const label=q.phase==='STRANDED'?'Mắc kẹt':awaitingBattle(q)?'Chờ giao chiến':phase[q.phase]||'Đang xử lý';
   const eta=['MOVING','RETURNING','REDEPLOYING'].includes(q.phase)?'<small data-amd-eta="'+esc(q.armyId)+'">'+esc(formatDuration(Math.max(0,q.finishAt-state.lastTickAt)))+'</small>':'';
-  return '<article class="amd-order-card" data-amd-order="'+esc(q.armyId)+'"><div><b>'+esc(place)+' · Tầng '+esc(floor)+'</b><small>'+esc(names(q.commanderIds))+'</small></div><div><b>'+esc(label)+'</b>'+eta+'</div><div><b>'+farmIcon('unit')+fmt(count)+'</b><small>Thương '+fmt(wounds)+' · Lương '+fmt(Math.floor(q.foodCarried||0))+'</small></div>'+button('g03Select','Quân lệnh',false,'button ghost small','data-army-id="'+esc(q.armyId)+'"')+'</article>';
+  return '<article class="amd-order-card" data-amd-order="'+esc(q.armyId)+'"><div><b>'+esc(place)+' · Tầng '+esc(floor)+'</b><small>'+esc(names(q.commanderIds))+'</small></div><div><b>'+esc(label)+'</b>'+eta+'</div><div><b>'+farmIcon('unit')+fmt(count)+'</b><small>Thương '+fmt(wounds)+' · Lương <span data-amd-rations="'+esc(q.armyId)+'">'+esc(farmRations(q.foodCarried))+'</span></small></div>'+button('g03Select','Quân lệnh',false,'button ghost small','data-army-id="'+esc(q.armyId)+'"')+'</article>';
  }).join('');
  const status=f.running?'Đang auto':'Đã dừng',source=LEGACY_ELFLAND_LOCATIONS.find(x=>Number(x.ElflandID)===Number(cfg.sourceId))?.ElflandName;
  return '<section class="amd-dashboard" data-amd-dashboard data-amd-running="'+!!f.running+'"><div class="amd-dashboard-head"><b>Điều hành auto · '+esc(status)+(source?' · '+esc(source):'')+'</b><small>'+esc(f.status||'Theo dõi quân lệnh hiện có; phiên auto không tự phục hồi sau reload.')+'</small></div><div class="amd-session-metrics">'+farmMetric('pve','Xuất quân phiên auto',fmt(tracked.length),'data-amd-session-starts="'+tracked.length+'"')+farmMetric('heroes','Thắng / thua',fmt(results.filter(r=>r.victory).length)+' / '+fmt(results.filter(r=>!r.victory).length),'data-amd-session-settled="'+results.length+'"')+farmMetric('unit','Thương / tử',fmt(casualties('wounded'))+' / '+fmt(casualties('dead')))+farmMetric('army','Quân lệnh Tiên Sơn',fmt(orders.length),'data-amd-order-count="'+orders.length+'"')+'</div>'+(rows?'<div class="amd-orders">'+rows+'</div>':'')+(roster.length?'<div class="amd-roster-head"><b>Đội đã đăng ký</b><small>'+roster.length+' thần tiên · HP/MP thực tế</small></div><div class="farm-hero-strip amd-roster">'+roster.map(h=>farmHeroCard(h,state)).join('')+'</div>':'')+'</section>';
@@ -1579,6 +1580,7 @@ export function refreshFarmDashboard(state,now){
   const q=orders.get(el.dataset.amdEta);
   if(q)el.textContent=formatDuration(Math.max(0,q.finishAt-now));
  }
+ for(const el of document.querySelectorAll('[data-amd-rations]')){const q=orders.get(el.dataset.amdRations);if(q)el.textContent=farmRations(q.foodCarried);}
  // Do not replace the controls or recreate portraits during periodic HP/MP updates.
  const cache=new Map();
  for(const el of document.querySelectorAll('[data-amd-dashboard] [data-farm-hero], [data-fg-tower] [data-farm-hero]')){

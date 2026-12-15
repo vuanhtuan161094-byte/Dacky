@@ -603,7 +603,7 @@ async function tickMountainFarm(now){
   let invalid=false;
   for(const id of g.ids){const h=game.heroes.find(x=>x.id===id),goal=cfg.squads?.[id],current=goal?Number(h.sourceSquad?.[goal.unit])||0:0;
    if(!goal||Object.entries(h.sourceSquad||{}).some(([unit,n])=>n>0&&unit!==goal.unit)){invalid=true;reason='Đội đã đổi binh chủng · cần cấu hình lại.';break;}
-   if(cfg.replenish&&current<goal.count){const reserve=cityReserve(game,g.city)?.[goal.unit]||0,want=Math.min(goal.count,current+reserve);if(want>current){const ok=await perform('setSourceTroops',{heroId:id,troopId:goal.unit,count:want,_freeGrowthAuto:true});if(!ok)mountainStatus('Dừng: bổ sung quân bị từ chối.',true);else mountainStatus('Đã bổ sung từ quân dự bị thực tế.');return;}}
+   if(cfg.replenish&&current<goal.count&&!g03Orders(game).length){const reserve=cityReserve(game,g.city)?.[goal.unit]||0,want=Math.min(goal.count,current+reserve);if(want>current){const ok=await perform('setSourceTroops',{heroId:id,troopId:goal.unit,count:want,_freeGrowthAuto:true});if(!ok)mountainStatus('Dừng: bổ sung quân bị từ chối.',true);else mountainStatus('Đã bổ sung từ quân dự bị thực tế.');return;}}
    if(current<Math.ceil(goal.count*.9)){invalid=true;reason='Chờ quân dự bị/hồi phục · dưới 90% quân đã đăng ký.';break;}
   }
   if(invalid)continue;
