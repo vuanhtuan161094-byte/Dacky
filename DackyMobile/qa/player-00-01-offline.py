@@ -104,7 +104,7 @@ def city_and_resume(page, ctx, url, result, name):
     reopened.screenshot(path=str(OUT/"00.04-after-reopen.png"))
     report.update({"status":"PASS","before":snapshot(before),"after":snapshot(after),"claim":after["d08Runtime"]["questClaims"]["d07-c1-q1"],"method":"close actual tab and reopen exact same isolated HTML, same browser profile; fixed clock, no injected save"})
     first_construction(reopened, result)
-    reopened.close()
+    first_hero_equipment(reopened, ctx, url, result)
 
 
 def first_construction(page, result):
@@ -215,6 +215,169 @@ def first_construction(page, result):
         report["failure"]=str(exc)
         try: page.screenshot(path=str(OUT/"00.05-failure.png"),timeout=5000)
         except Exception: pass
+        raise
+
+
+def first_hero_equipment(page, ctx, url, result):
+    """00.06: actual UI on the same earned account, no injected items or stats."""
+    from collections import Counter
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[],"equipmentSteps":[]}
+    result["firstHeroEquipment"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def saved(p=page):
+        return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def hero(s):
+        return next(h for h in s["heroes"] if h["id"]=="hero-01")
+    def occupied(s):
+        return {k:v for k,v in hero(s)["equipment"].items() if v}
+    def owned(s):
+        return Counter(s["items"])+Counter(occupied(s).values())
+    def wait_save(predicate,p=page):
+        for _ in range(100):
+            state=saved(p)
+            if predicate(state): return state
+            p.wait_for_timeout(100)
+        raise AssertionError("Expected persisted equipment state missing")
+    def nav(view,p=page):
+        p.locator('#primary-nav [data-view="'+view+'"]').click()
+    def tab(name,p=page):
+        p.locator('[data-live-hero-tab="'+name+'"]').click()
+    def stats(p=page):
+        tab("stats",p)
+        panel=p.locator('.hero-dossier[data-p02-hero="hero-01"] .native-stat-dossier')
+        panel.wait_for()
+        return panel.evaluate("""e=>({values:Object.fromEntries([...e.querySelectorAll('[data-h01-stat]')].map(x=>[x.dataset.h01Stat,x.querySelector('b').textContent.trim()])),vitality:e.querySelector('.native-vitality-grid').innerText})""")
+    def shot(name,p=page):
+        p.screenshot(path=str(OUT/("00.06-"+name+".png")))
+    def gohero():
+        nav("heroes")
+        page.locator('.hero-dossier[data-p02-hero="hero-01"]').wait_for()
+    def choose(slot,item):
+        gohero()
+        if slot.startswith("artifact"):
+            tab("artifacts")
+            selector='.artifact-slot-empty[data-artifact-slot="'+slot+'"]'
+        else:
+            tab("stats")
+            selector='.hero-equipment-dock [data-hero-gear-slot="'+slot+'"]'
+        page.locator(selector).click()
+        tile=page.locator('[data-bag-item="'+item+'"]')
+        tile.wait_for()
+        name=tile.get_attribute("aria-label")
+        tile.click()
+        dialog=page.locator('.r3-bag-detail')
+        dialog.wait_for()
+        sel=dialog.locator('[data-equip-select="'+item+'"]')
+        check(sel.input_value()=="hero-01","correct hero selected "+slot)
+        if slot.startswith("artifact"):
+            check(dialog.locator('[data-artifact-slot="'+item+'"]').input_value()==slot,"correct artifact slot "+slot)
+        hint=dialog.locator("[data-p4-equip-quote]").inner_text()
+        btn=dialog.locator('[data-action="equip"][data-item="'+item+'"]')
+        check(btn.is_enabled() and "Có thể trang bị" in hint,"eligible "+item)
+        shot("choose-"+slot)
+        before=saved()
+        btn.click()
+        after=wait_save(lambda x:occupied(x).get(slot)==item)
+        check(after["items"].count(item)==before["items"].count(item)-1,"one item removed from bag "+slot)
+        check(owned(after)==owned(before) and after["resources"]==before["resources"],"item and resource conservation "+slot)
+        gohero()
+        values=stats()
+        report["equipmentSteps"].append({"slot":slot,"item":item,"name":name,"eligibility":hint,"stats":values,"equipment":occupied(after)})
+        if slot.startswith("artifact"):
+            tab("artifacts")
+            check(page.locator('.v4-artifact-dock [data-item-id="'+item+'"]').count()>0,"artifact rendered "+slot)
+        else:
+            check(page.locator('.hero-equipment-dock [data-hero-gear-slot="'+slot+'"][data-item-id="'+item+'"]').count()==1,"equipped icon rendered "+slot)
+        shot("equipped-"+slot)
+        return after,values
+    def remove(slot,item):
+        before=saved()
+        if slot.startswith("artifact"):
+            gohero()
+            tab("artifacts")
+            btn=page.locator('.v4-artifact-dock [data-action="unequipArtifact"][data-slot="'+slot+'"]')
+        else:
+            nav("inventory")
+            page.locator('[data-bag-tab="equipped"]').click()
+            btn=page.locator('.p03-equipped [data-action="unequipGear"][data-slot="'+slot+'"]')
+        check(btn.is_enabled(),"remove available "+slot)
+        btn.click()
+        after=wait_save(lambda x:slot not in occupied(x))
+        check(after["items"].count(item)==before["items"].count(item)+1 and owned(after)==owned(before),"exact return to bag "+slot)
+        check(after["resources"]==before["resources"],"no resource charge removing "+slot)
+        shot("removed-"+slot)
+        return after
+    try:
+        initial=saved()
+        check(initial["version"]==4 and initial["d08Runtime"]["questClaims"].get("d07-c1-q2"),"same 00.05 completed account")
+        check(hero(initial)["level"]==3 and not occupied(initial),"level 3 hero has no equipment initially")
+        # The ordered source artifact IDs 5061 and 5040 were checked by the G00 starter contract.
+        kit=[("weapon","item-01"),("armor","item-04"),("artifact","item-1813"),("artifact2","item-1729")]
+        check(all(initial["items"].count(item)==1 for _,item in kit),"four earned starter items in bag")
+        check(page.locator('.city174-dock [data-action="cityGuide"]').get_attribute("data-g00-action")=="equip","guide points to starter equipment")
+        gohero()
+        baseline=stats()
+        check(len(baseline["values"])>=6,"actual hero stat fields visible")
+        check(page.locator('.hero-dossier .portrait img').first.evaluate("(i)=>i.complete&&i.naturalWidth>0"),"hero portrait decoded")
+        report["before"]=baseline
+        shot("hero-before")
+        for slot,item in kit:
+            after,values=choose(slot,item)
+        full=after
+        full_stats=values
+        report["fullyEquipped"]=full_stats
+        check(full_stats["values"]!=baseline["values"],"equipment changes displayed combat stats")
+        check(occupied(full)==dict(kit) and owned(full)==owned(initial),"four correct slots and no lost items")
+        shot("hero-artifacts")
+        tab("stats")
+        shot("hero-after")
+        # Remove each item once and re-equip through the exact matching UI slot.
+        for slot,item in reversed(kit):
+            remove(slot,item)
+        gohero()
+        empty_stats=stats()
+        check(empty_stats["values"]==baseline["values"],"stat values return to original after removing all four")
+        check(not occupied(saved()) and owned(saved())==owned(initial),"all four returned without duplication")
+        report["afterRemoval"]=empty_stats
+        shot("hero-all-removed")
+        for slot,item in kit:
+            after,values=choose(slot,item)
+        check(values["values"]==full_stats["values"] and occupied(after)==dict(kit),"re-equip restores same stats and slots")
+        nav("city")
+        check(page.locator('.city174-dock [data-action="cityGuide"]').get_attribute("data-g00-action")=="train","guide advances to first training")
+        shot("next-guide")
+        before=saved()
+        fixed=datetime.fromtimestamp(page.evaluate("Date.now()")/1000,tz=timezone.utc)
+        page.close(run_before_unload=True)
+        reopened=ctx.new_page()
+        reopened.on("pageerror",lambda error:result["errors"].append(str(error)))
+        reopened.clock.set_fixed_time(fixed)
+        try:
+            reopened.goto(url,wait_until="domcontentloaded",timeout=90000)
+            reopened.locator(".city174-stage").wait_for(timeout=60000)
+            restored=saved(reopened)
+            check(restored["version"]==4 and occupied(restored)==dict(kit),"Save v4 keeps all four equipment slots")
+            check(owned(restored)==owned(initial) and restored["resources"]==before["resources"],"reopen preserves inventory and resources")
+            check(restored["d08Runtime"]["questClaims"]==before["d08Runtime"]["questClaims"],"D07 claims preserved")
+            nav("heroes",reopened)
+            check(stats(reopened)["values"]==full_stats["values"],"reopen restores actual hero stats")
+            shot("reopened",reopened)
+            report["savedEquipment"]=occupied(restored)
+            report["bagBefore"]=initial["items"]
+            report["bagAfter"]=restored["items"]
+            report["resources"]=restored["resources"]
+            check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"],"no browser errors or external dependencies")
+            report["status"]="PASS"
+        finally:
+            reopened.close()
+    except Exception as exc:
+        report["failure"]=str(exc)
+        if not page.is_closed():
+            try: shot("failure")
+            except Exception: pass
         raise
 
 try:
@@ -378,5 +541,5 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and (result.get("cityResume",{}).get("status")!="PASS" or result.get("firstConstruction",{}).get("status")!="PASS")):
+if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and (result.get("cityResume",{}).get("status")!="PASS" or result.get("firstConstruction",{}).get("status")!="PASS" or result.get("firstHeroEquipment",{}).get("status")!="PASS")):
     raise SystemExit(1)
