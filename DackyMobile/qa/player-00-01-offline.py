@@ -18,6 +18,12 @@ result = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=Tru
           "status": "FAIL", "scope": "00.01", "requests": [], "errors": [],
           "networkAttempts": [], "localDependencies": [], "failedRequests": []}
 
+def capture(page, path, **kwargs):
+    # Prior accepted stages are recreated for continuity, not photographed again.
+    if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume" and "00.06-ux-" not in str(path) and "failure" not in str(path):
+        return
+    return page.screenshot(path=path, **kwargs)
+
 def need(condition, message):
     if not condition:
         raise AssertionError(message)
@@ -46,7 +52,7 @@ def city_and_resume(page, ctx, url, result, name):
     # Freeze wall clock only to distinguish persistence from offline production; all mutations are actual UI actions.
     fixed=datetime.fromtimestamp(page.evaluate("Date.now()")/1000,tz=timezone.utc)
     stage=page.locator(".city-tcr01")
-    page.screenshot(path=str(OUT/"city-01-before.png"))
+    capture(page,path=str(OUT/"city-01-before.png"))
     page.locator('.city174-dock [data-action="cityGuide"]').click()
     wait_claim(page)
     report["claimedQuest"]="d07-c1-q1"
@@ -56,7 +62,7 @@ def city_and_resume(page, ctx, url, result, name):
         check(stage.get_attribute("data-p01-zone")==expected,"zone "+zone)
         if zone!="outer": check(stage.get_attribute("data-inner-page")==inner,"inner page "+inner)
         check(stage.locator(".city-building").count()>0,"plots rendered "+zone)
-        page.screenshot(path=str(OUT/("city-zone-"+zone+".png")))
+        capture(page,path=str(OUT/("city-zone-"+zone+".png")))
     page.locator('[data-action="cityLabels"]').click()
     page.mouse.move(0,0)
     check(stage.get_attribute("data-city-labels")=="compact","name toggle hides labels on sparse city")
@@ -68,17 +74,17 @@ def city_and_resume(page, ctx, url, result, name):
     page.locator('[data-action="cityZoom"]').click()
     page.locator('.city174-map-tools [data-action="cityDirectory"]').click()
     check(stage.locator(".city174-building-tile").count()==27,"27 catalogue buildings")
-    page.screenshot(path=str(OUT/"city-catalogue.png"))
+    capture(page,path=str(OUT/"city-catalogue.png"))
     stage.locator('.city174-building-tile[data-building="farm"]').click()
     check(stage.locator(".art01-inspector").is_visible(),"catalogue opens farm")
-    page.screenshot(path=str(OUT/"city-farm.png"))
+    capture(page,path=str(OUT/"city-farm.png"))
     stage.locator('.art01-inspector [data-action="cityClose"]').click()
     page.locator('.city-management-drawer summary').first.click()
     for tab in ["guide","satellites","policy","queue","governor","production"]:
         page.locator("#native-city-tab-"+tab).click()
         check(page.locator("#native-city-page-"+tab).is_visible(),"management tab "+tab)
         if tab in ["queue","governor","production"]:
-            page.screenshot(path=str(OUT/("city-manage-"+tab+".png")))
+            capture(page,path=str(OUT/("city-manage-"+tab+".png")))
     page.locator('.city-management-drawer summary').first.click()
     # Start the next actual guide action only if it is an enabled construction order.
     guide=page.locator('.city174-dock [data-action="cityGuide"]')
@@ -88,7 +94,7 @@ def city_and_resume(page, ctx, url, result, name):
         report["activeConstruction"]=True
     before=saved(page)
     check(before["version"]==4,"Save v4 before close")
-    page.screenshot(path=str(OUT/"00.04-before-close.png"))
+    capture(page,path=str(OUT/"00.04-before-close.png"))
     page.close(run_before_unload=True)
     reopened=ctx.new_page()
     reopened.on("pageerror",lambda error:result["errors"].append(str(error)))
@@ -101,7 +107,7 @@ def city_and_resume(page, ctx, url, result, name):
     check(snapshot(before)==snapshot(after),"all persisted asset and progression fields unchanged")
     check(after["d08Runtime"]["questClaims"].get("d07-c1-q1")==before["d08Runtime"]["questClaims"].get("d07-c1-q1"),"claimed quest preserved")
     check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"],"no browser errors or external dependencies")
-    reopened.screenshot(path=str(OUT/"00.04-after-reopen.png"))
+    capture(reopened,path=str(OUT/"00.04-after-reopen.png"))
     report.update({"status":"PASS","before":snapshot(before),"after":snapshot(after),"claim":after["d08Runtime"]["questClaims"]["d07-c1-q1"],"method":"close actual tab and reopen exact same isolated HTML, same browser profile; fixed clock, no injected save"})
     first_construction(reopened, result)
     first_hero_equipment(reopened, ctx, url, result)
@@ -174,31 +180,31 @@ def first_construction(page, result):
         rows=dialog.locator(".construction-speed-row")
         check(rows.count()>0 and all(not row.get_by_role("button",name="Dùng",exact=True).is_enabled() for row in rows.all()),"speedup cannot debit missing items")
         report["speedOptions"]=[{"id":row.get_attribute("data-construction-item"),"text":row.inner_text()} for row in rows.all()]
-        page.screenshot(path=str(OUT/"00.05-speed-unavailable.png"))
+        capture(page,path=str(OUT/"00.05-speed-unavailable.png"))
         close_dialog()
         check(saved()["items"]==initial["items"] and saved()["resources"]==initial["resources"],"opening speed dialog costs nothing")
         job.get_by_role("button",name="Hủy",exact=True).click()
         dialog.wait_for()
         refund={row.get_attribute("data-resource"):int(row.locator("b").inner_text()) for row in dialog.locator(".construction-refund-tile").all()}
         check(refund=={k:int(v*.8) for k,v in q["cost"].items()},"immediate cancellation shows 80 percent refund")
-        page.screenshot(path=str(OUT/"00.05-cancel-preview.png"))
+        capture(page,path=str(OUT/"00.05-cancel-preview.png"))
         dialog.get_by_role("button",name="Xác nhận hủy",exact=True).click()
         cancelled=wait_save(lambda s:not s["queues"].get("construction"))
         check(all(abs(cancelled["resources"][k]-initial["resources"][k]-v)<.001 for k,v in refund.items()),"refund matches quote")
         check(cancelled["levels"]["grove"]==0 and cancelled["items"]==initial["items"] and cancelled["resources"]["jade"]==initial["resources"]["jade"],"cancel grants no building or extra item")
         report["cancellation"]={"refund":refund,"after":cancelled["resources"]}
-        page.screenshot(path=str(OUT/"00.05-cancelled.png"))
+        capture(page,path=str(OUT/"00.05-cancelled.png"))
         completed=settle(start("grove"))
         report["productionAfter"]=production()
         check(report["productionAfter"]["net"]>report["productionBefore"]["net"],"grove increases actual timber production rate")
         check(not completed["d08Runtime"]["questClaims"].get("d07-c1-q2"),"partial production objective cannot claim reward")
-        page.screenshot(path=str(OUT/"00.05-grove-complete.png"))
+        capture(page,path=str(OUT/"00.05-grove-complete.png"))
         # Finish the other two real objectives of the same starter task.
         for building in ["mine","foundryfield"]:
             completed=settle(start(building))
         check(guide().get_attribute("data-g00-action")=="claimD07Task" and guide().is_enabled(),"production task ready only after all three buildings")
         before=saved()
-        page.screenshot(path=str(OUT/"00.05-task-ready.png"))
+        capture(page,path=str(OUT/"00.05-task-ready.png"))
         guide().click()
         claimed=wait_save(lambda s:bool(s["d08Runtime"]["questClaims"].get("d07-c1-q2")))
         reward={"food":200,"timber":300,"stone":300,"iron":300,"gold":120}
@@ -208,12 +214,12 @@ def first_construction(page, result):
         report["reward"]={"id":"d07-c1-q2","resources":reward,"before":before["resources"],"after":claimed["resources"]}
         report["nextGuide"]=guide().get_attribute("data-g00-action")
         report["finalLevels"]={k:claimed["levels"][k] for k in ["grove","mine","foundryfield"]}
-        page.screenshot(path=str(OUT/"00.05-task-claimed.png"))
+        capture(page,path=str(OUT/"00.05-task-claimed.png"))
         check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"],"no browser errors or external dependencies")
         report["status"]="PASS"
     except Exception as exc:
         report["failure"]=str(exc)
-        try: page.screenshot(path=str(OUT/"00.05-failure.png"),timeout=5000)
+        try: capture(page,path=str(OUT/"00.05-failure.png"),timeout=5000)
         except Exception: pass
         raise
 
@@ -251,7 +257,7 @@ def first_hero_equipment(page, ctx, url, result):
         panel.wait_for()
         return panel.evaluate("""e=>({values:Object.fromEntries([...e.querySelectorAll('[data-h01-stat]')].map(x=>[x.dataset.h01Stat,x.querySelector('b').textContent.trim()])),vitality:e.querySelector('.native-vitality-grid').innerText})""")
     def shot(name,p=page):
-        p.screenshot(path=str(OUT/("00.06-"+name+".png")))
+        capture(p,path=str(OUT/("00.06-"+name+".png")))
     def gohero():
         nav("heroes")
         page.locator('.hero-dossier[data-p02-hero="hero-01"]').wait_for()
@@ -295,14 +301,17 @@ def first_hero_equipment(page, ctx, url, result):
         return after,values
     def remove(slot,item):
         before=saved()
+        gohero()
         if slot.startswith("artifact"):
-            gohero()
             tab("artifacts")
-            btn=page.locator('.v4-artifact-dock [data-action="unequipArtifact"][data-slot="'+slot+'"]')
+            page.locator('.v4-artifact-dock [data-hero-gear-slot="artifact"][data-artifact-slot="'+slot+'"][data-hero-gear-state="equipped"]').click()
         else:
-            nav("inventory")
-            page.locator('[data-bag-tab="equipped"]').click()
-            btn=page.locator('.p03-equipped [data-action="unequipGear"][data-slot="'+slot+'"]')
+            tab("stats")
+            page.locator('.hero-equipment-dock [data-hero-gear-slot="'+slot+'"][data-hero-gear-state="equipped"]').click()
+        dialog=page.locator("#hero-gear-action-dialog")
+        dialog.wait_for()
+        if slot=="weapon": shot("ux-gear-menu")
+        btn=dialog.get_by_role("button",name="Tháo về túi",exact=True)
         check(btn.is_enabled(),"remove available "+slot)
         btn.click()
         after=wait_save(lambda x:slot not in occupied(x))
@@ -323,7 +332,8 @@ def first_hero_equipment(page, ctx, url, result):
         check(len(baseline["values"])>=6,"actual hero stat fields visible")
         check(page.locator('.hero-dossier .portrait img').first.evaluate("(i)=>i.complete&&i.naturalWidth>0"),"hero portrait decoded")
         report["before"]=baseline
-        shot("hero-before")
+        check(page.locator('.hero-equipment-dock [data-hero-gear-state="empty"]').count()==9,"all nine empty slots explicitly marked")
+        shot("ux-empty-slots")
         for slot,item in kit:
             after,values=choose(slot,item)
         full=after
@@ -333,7 +343,8 @@ def first_hero_equipment(page, ctx, url, result):
         check(occupied(full)==dict(kit) and owned(full)==owned(initial),"four correct slots and no lost items")
         shot("hero-artifacts")
         tab("stats")
-        shot("hero-after")
+        check(page.locator('.hero-equipment-dock [data-hero-gear-state="equipped"]').count()==2,"two equipped gear slots visibly marked")
+        shot("ux-equipped-slots")
         # Remove each item once and re-equip through the exact matching UI slot.
         for slot,item in reversed(kit):
             remove(slot,item)
@@ -365,6 +376,20 @@ def first_hero_equipment(page, ctx, url, result):
             nav("heroes",reopened)
             check(stats(reopened)["values"]==full_stats["values"],"reopen restores actual hero stats")
             shot("reopened",reopened)
+            shortcut=reopened.locator("[data-hero-potential]")
+            points=int(shortcut.get_attribute("data-potential-points"))
+            check(points>0 and shortcut.is_visible(),"potential immediately visible from hero overview")
+            shortcut.click()
+            potential=reopened.locator('[data-p02-growth-panel="potential"]')
+            check(potential.is_visible() and potential.locator("[data-potential-remaining]").get_attribute("data-potential-remaining")==str(points),"one click opens exact remaining points")
+            shot("ux-potential-before",reopened)
+            prev=hero(restored).get("potential",{}).get("arcane",0)
+            potential.locator('[data-action="allocatePotential"][data-stat="arcane"]').first.click()
+            allocated=wait_save(lambda x:hero(x).get("potential",{}).get("arcane",0)==prev+1,reopened)
+            check(potential.locator("[data-potential-remaining]").get_attribute("data-potential-remaining")==str(points-1),"allocation debits exactly one point")
+            check(owned(allocated)==owned(restored) and allocated["resources"]==restored["resources"],"allocation does not consume items or resources")
+            shot("ux-potential-after",reopened)
+            report["potentialUX"]={"before":points,"after":points-1,"attribute":"arcane","allocated":prev+1}
             report["savedEquipment"]=occupied(restored)
             report["bagBefore"]=initial["items"]
             report["bagAfter"]=restored["items"]
@@ -444,7 +469,7 @@ try:
                      type:e.initiatorType
                   }))
                 })""")
-                page.screenshot(path=str(OUT / "00.01-offline-startup.png"), timeout=20000)
+                capture(page,path=str(OUT / "00.01-offline-startup.png"), timeout=20000)
                 runtime = result["runtime"]
                 need(runtime["protocol"] == "file:", "Not file://")
                 need(runtime["online"] is False, "Browser reports online")
@@ -474,7 +499,7 @@ try:
                             return {selector:s,...rect(e),hit:hit===e||e.contains(hit),disabled:e.disabled};})};
                         }""")
                         startup["viewports"].append({"width": width, "height": height, **layout})
-                        page.screenshot(path=str(OUT / f"00.02-startup-{width}x{height}.png"), timeout=20000)
+                        capture(page,path=str(OUT / f"00.02-startup-{width}x{height}.png"), timeout=20000)
                         need(layout["background"], "Startup background is not embedded")
                         need(layout["card"]["x"] >= 0 and layout["card"]["x"]+layout["card"]["w"] <= width, "Startup card clipped")
                         need(all(not c.get("missing") and c["hit"] and not c["disabled"] and c["h"]>=44 and c["x"]>=0 and c["y"]>=0 and c["x"]+c["w"]<=width and c["y"]+c["h"]<=height for c in layout["controls"]), "Startup control clipped, disabled or obstructed")
@@ -493,7 +518,7 @@ try:
                     name = contract["expected"]["name"]
                     need(page.evaluate("localStorage.getItem('dacky-mobile-save-v1') === null"), "Not a fresh account")
                     page.locator("#new-city-name").fill("  " + name + "  ")
-                    page.screenshot(path=str(OUT / "00.03-before-create.png"), timeout=20000)
+                    capture(page,path=str(OUT / "00.03-before-create.png"), timeout=20000)
                     # Freeze elapsed game time before actual new-account click; no injected state.
                     from datetime import datetime, timezone
                     page.clock.set_fixed_time(datetime.now(timezone.utc))
@@ -510,7 +535,7 @@ try:
                     }""")
                     creation.update({"actual": actual, "expected": contract["expected"], "hero": contract["hero"], "troop": contract["troop"], "sourceItems": contract["sourceItems"]})
                     page.evaluate("document.fonts.ready")
-                    page.screenshot(path=str(OUT / "00.03-after-create.png"), timeout=20000)
+                    capture(page,path=str(OUT / "00.03-after-create.png"), timeout=20000)
                     creation["realmName"] = page.locator("#realm-title").inner_text()
                     creation["cityVisible"] = page.locator(".city174-stage").is_visible()
                     need(actual == contract["expected"], "Initial save differs from locked G00 contract: " + str({k: {"actual": actual.get(k), "expected": v} for k,v in contract["expected"].items() if actual.get(k)!=v}))
@@ -528,7 +553,7 @@ try:
             except Exception:
                 if not (OUT / "00.01-offline-startup.png").exists():
                     try:
-                        page.screenshot(path=str(OUT / "00.01-failure.png"), timeout=5000)
+                        capture(page,path=str(OUT / "00.01-failure.png"), timeout=5000)
                     except Exception:
                         pass
                 raise

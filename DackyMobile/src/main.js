@@ -758,13 +758,25 @@ document.body.addEventListener('click', async event => {
     const hero=game?.heroes?.find(h=>h.id===forgeJump.dataset.h01ForgeHero),page=Number(forgeJump.dataset.h01ForgeJump);
     if(hero&&Number.isInteger(page)&&page>=0&&page<Object.values(hero.equipment||{}).filter(Boolean).length){uiState.selectedHeroId=hero.id;uiState.heroTab='gear';uiState.heroGearPage=page;renderCurrent();document.querySelector('.hero01-studio .native-forge-item')?.focus({preventScroll:true})}return;
   }
+  if(event.target.closest('[data-hero-potential]')){uiState.heroTab='growth';uiState.p02GrowthTab='potential';renderCurrent();document.querySelector('[data-p02-growth-tab="potential"]')?.focus({preventScroll:true});return;}
   const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
   if(heroGearSlotChoice){
-    const slot=heroGearSlotChoice.dataset.heroGearSlot;
-    uiState.bagDetailOpen=false;uiState.bagTab='bag';uiState.bagSlot=slot;uiState.bagFilter=slot==='artifact'?'artifact':'gear';uiState.bagPage=0;uiState.bagSelected=null;if(nativePreview)uiState.nativeBagQuery='';
-    uiState.equipHeroId=heroGearSlotChoice.dataset.hero||uiState.selectedHeroId||game?.heroes?.[0]?.id;
-    uiState.equipArtifactSlot=heroGearSlotChoice.dataset.artifactSlot||null;
-    setView('inventory');return;
+    const slot=heroGearSlotChoice.dataset.heroGearSlot,heroId=heroGearSlotChoice.dataset.hero||uiState.selectedHeroId||game?.heroes?.[0]?.id;
+    const artifactSlot=heroGearSlotChoice.dataset.artifactSlot||null,actualSlot=artifactSlot||slot;
+    const openBag=()=>{uiState.bagDetailOpen=false;uiState.bagTab='bag';uiState.bagSlot=slot;uiState.bagFilter=slot==='artifact'?'artifact':'gear';uiState.bagPage=0;uiState.bagSelected=null;if(nativePreview)uiState.nativeBagQuery='';uiState.equipHeroId=heroId;uiState.equipArtifactSlot=artifactSlot;setView('inventory');};
+    const h=game?.heroes?.find(x=>x.id===heroId),item=ITEMS.find(x=>x.id===h?.equipment?.[actualSlot]);
+    if(nativePreview&&item){
+      document.querySelector('#hero-gear-action-dialog')?.remove();
+      const d=document.createElement('dialog');d.id='hero-gear-action-dialog';d.className='hero-gear-action-dialog';d.setAttribute('aria-label',item.name);
+      const heading=document.createElement('h2');heading.textContent=item.name;
+      const state=document.createElement('p');state.textContent='Đang trang bị · '+(HEROES.find(x=>x.id===heroId)?.name||'Thần tiên');
+      const actions=document.createElement('div');actions.className='hero-gear-dialog-actions';
+      const btn=(label,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='button small';b.textContent=label;b.disabled=disabled;b.addEventListener('click',fn);return b;};
+      d.addEventListener('close',()=>d.remove(),{once:true});
+      actions.append(btn('Đổi trang bị',()=>{d.close();openBag();}),btn('Tháo về túi',async()=>{if(await perform(artifactSlot?'unequipArtifact':'unequipGear',{heroId,slot:actualSlot}))d.close();},Boolean(game.queues.march)),btn('Đóng',()=>d.close()));
+      d.append(heading,state,actions);document.body.append(d);d.showModal();return;
+    }
+    openBag();return;
   }
   const clearBagSlot=event.target.closest('[data-clear-bag-slot]');if(clearBagSlot){uiState.bagDetailOpen=false;uiState.bagSlot=null;uiState.bagFilter='all';uiState.bagPage=0;uiState.bagSelected=null;uiState.equipArtifactSlot=null;renderCurrent();return;}
   const bagFilterChoice=event.target.closest('[data-bag-filter]');if(bagFilterChoice){uiState.bagDetailOpen=false;uiState.bagFilter=bagFilterChoice.dataset.bagFilter;uiState.bagSlot=null;uiState.equipArtifactSlot=null;uiState.bagPage=0;uiState.bagSelected=null;renderCurrent();return;}
