@@ -11,9 +11,9 @@ export function playHeroUiFx(anchor,action,ok=true){
  const r=anchor.getBoundingClientRect();if(r.width<=0||r.height<=0||r.bottom<0||r.top>innerHeight)return null;
  clearHeroUiFx();
  const layer=document.createElement('div');layer.className='h01-premium-fx h01-raster-fx';layer.dataset.h01FxAction=action;layer.dataset.h01FxKind=profile.kind;layer.dataset.h01FxResult=ok?'success':'unchanged';layer.dataset.h01FxDuration=String(profile.ms);layer.dataset.h01FxGrid=String(profile.grid);layer.dataset.h01FxFrames=String(profile.frames);layer.dataset.h01FxFrame='0';layer.dataset.render='atlas';layer.setAttribute('aria-hidden','true');
- const compactAlchemy=!!anchor.closest('.h01-ga-alchemy-stand,.h01-ux-refine-head'),roomVisual=anchor.classList.contains('h01-room-visual');
- const width=compactAlchemy?Math.min(92,Math.max(68,r.width*1.55)):roomVisual?Math.min(140,r.width):Math.min(252,Math.max(160,r.width*.76)),height=width*.75;
- const cx=r.left+(compactAlchemy||roomVisual?r.width/2:Math.min(r.width/2,110)),cy=r.top+(compactAlchemy||roomVisual?r.height/2:Math.min(r.height/2,62));
+ const compactAlchemy=!!anchor.closest('.h01-ga-alchemy-stand,.h01-ux-refine-head'),roomVisual=anchor.classList.contains('h01-room-visual'),compactAction=!!anchor.closest('.h01-ga-attribute-icon,.h01-ux-stage-emblem,.h01-potential-item,[data-action="reinvestHeroXp"]');
+ const width=compactAlchemy?Math.min(92,Math.max(68,r.width*1.55)):roomVisual?Math.min(140,r.width):compactAction?Math.min(148,Math.max(104,r.width*1.4)):Math.min(252,Math.max(160,r.width*.76)),height=width*.75;
+ const cx=r.left+(compactAlchemy||roomVisual||compactAction?r.width/2:Math.min(r.width/2,110)),cy=r.top+(compactAlchemy||roomVisual||compactAction?r.height/2:Math.min(r.height/2,62));
  layer.style.width=width+'px';layer.style.height=height+'px';layer.style.left=Math.max(0,Math.min(innerWidth-width,cx-width/2))+'px';layer.style.top=Math.max(0,Math.min(innerHeight-height,cy-height/2))+'px';
  const path='./assets/hero-raster-r1/vfx/'+(ok?(profile.asset||action):'dissipate')+'.webp',url=assetUrl(path),n=profile.grid;
  layer.style.backgroundImage='url("'+url+'")';layer.style.backgroundSize=(n*100)+'% '+(n*100)+'%';layer.style.backgroundPosition='0% 0%';

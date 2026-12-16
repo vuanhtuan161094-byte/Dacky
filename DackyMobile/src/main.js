@@ -433,7 +433,7 @@ function h01ActionFeedback(action,data,before,after){
  else if(action==='ascendHero'&&after.ascension>before.ascension){icon='level';text='Phi thăng '+before.ascension+' → '+after.ascension+' · Cấp '+after.level}
  else if(action==='evolveArtifact'&&after.artifactTier>before.artifactTier){icon='gem';text='Pháp bảo · Bậc '+before.artifactTier+' → '+after.artifactTier}
  else if(action==='deifyHero'&&after.deified&&!before.deified){icon='star';text='Phong thần'}
- else if(action==='rebirthHero'&&after.rebirths>before.rebirths){icon='path';text='Chuyển sinh '+before.rebirths+' → '+after.rebirths}
+ else if(action==='rebirthHero'&&after.rebirths>before.rebirths){icon='path';text='Chuyển sinh '+before.rebirths+' → '+after.rebirths+(after.root>before.root?' · Căn cốt +'+(after.root-before.root):'')}
  else if(action==='trainDivine'&&after.divine>before.divine){icon='fire';text='Thần thông '+before.divine+' → '+after.divine}
  else if(action==='refineHero'&&after.last?.kind==='refinement'&&after.last.serial!==before.last?.serial){ok=!!after.last.success;icon=ok?'potion':'alert';text=ok?'Căn cốt +'+after.last.gained:'Thất bại · Căn cốt '+after.last.rootAfter}
  else if(action==='startCultivation'&&after.room&&!before.room){icon='clock';text='Tu luyện · '+Math.round((after.room.finishAt-after.room.startAt)/3600000)+' giờ'}
@@ -460,7 +460,9 @@ function h01ActionFeedback(action,data,before,after){
  else if(action==='evolveArtifact')focus=card.querySelector('.v4-artifact-dock article'+attr('data-item-id',data.itemId)+' img');
  else if(action==='claimHeroTitle')focus=card.querySelector('.hero-title-grid article:not([hidden]) .h01-ga-title-crest');
  else if(action==='setSourceTroops')focus=card.querySelector('[data-source-troop]'+attr('data-source-troop',after.hero+':'+data.troopId))?.closest('.v4-troop-row')?.querySelector('.v4-troop-art');
- else if(action==='allocatePotential')focus=card.querySelector('[data-p02-allocated]'+attr('data-p02-allocated',data.stat))?.closest('.p02-potential-stat')?.querySelector('.h01-ga-attribute-icon');
+ else if(action==='allocatePotential'){const stat=Object.entries(data.draft||{}).filter(([,n])=>Number(n)>0).sort((a,b)=>b[1]-a[1])[0]?.[0]||data.stat;focus=card.querySelector('[data-p02-allocated]'+attr('data-p02-allocated',stat))?.closest('.p02-potential-stat')?.querySelector('.h01-ga-attribute-icon');}
+ else if(fxAction==='heroRootGift'||fxAction==='heroReset')focus=card.querySelector('[data-potential-item]'+attr('data-potential-item',data.itemId))?.closest('.h01-potential-item')?.querySelector('img');
+ else if(fxAction==='reinvestHeroXp')focus=card.querySelector('[data-action="reinvestHeroXp"]');
  // Offscreen targets use the actual dossier header; never float in an unrelated screen.
  const r=focus?.getBoundingClientRect();if(!r||r.bottom<=0||r.top>=innerHeight||r.width===0||r.height===0)focus=anchor;
  playHeroUiFx(focus,fxAction,ok);setTimeout(()=>cue.remove(),2500);
