@@ -4,6 +4,24 @@ const troops=new Map(D08_TROOPS.map(r=>[r.id,r]));
 export const d08Level=(kind,id,level)=>levels.get(kind+':'+id+':'+level)||null;
 export const d08Troop=id=>troops.get(String(id))||null;
 export const d08Rank=rank=>D08_RANKS.find(r=>r.rank===rank)||null;
+export const D08_MAX_OFFICIAL_RANK=Math.max(0,...D08_RANKS.map(r=>r.rank));
+export function normalizeOfficialRank(value){
+ return Math.max(0,Math.min(D08_MAX_OFFICIAL_RANK,Math.floor(Number(value)||0)));
+}
+// Single quote used by the city panel, inventory, and every paid promotion action.
+export function officialPromotionQuote(s,seal=null){
+ const current=normalizeOfficialRank(s.gameplay?.official),row=d08Rank(current+1);
+ const maxed=!row,rank=row?.rank??current;
+ const eligibleSeal=!seal||(!maxed&&rank>=seal.minimumRank&&rank<=seal.maximumRank);
+ return {current,rank,row,maxed,eligibleSeal,fame:row?.fame??0,gold:row?.consumeGold??0,
+  available:!!row&&row.requiresRank===current&&eligibleSeal&&Number(s.fame)>=row.fame&&Number(s.resources?.gold)>=row.consumeGold};
+}
+// Legacy quest rank awards retain their historical monotonic semantics. No new
+// promotion charge is imposed on an already earned quest reward or Save v4.
+export function applyOfficialReward(s,rank){
+ s.gameplay.official=Math.max(normalizeOfficialRank(s.gameplay.official),normalizeOfficialRank(rank));
+ return s.gameplay.official;
+}
 export function d08Effect(state,id,key){
  const rows=[state.levels?.[id]||0,...Object.values(state.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>p.level)];
  return rows.reduce((n,lv)=>n+(Number(d08Level('building',id,lv)?.effects?.[key])||0),0);
