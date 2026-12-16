@@ -44,8 +44,7 @@ def city_and_resume(page, ctx, url, result, name):
     def wait_claim(p):
         p.wait_for_function("""() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'{}').d08Runtime?.questClaims?.['d07-c1-q1']""",timeout=30000)
     # Freeze wall clock only to distinguish persistence from offline production; all mutations are actual UI actions.
-    fixed=datetime.now(timezone.utc)
-    page.clock.set_fixed_time(fixed)
+    fixed=datetime.fromtimestamp(page.evaluate("Date.now()")/1000,tz=timezone.utc)
     stage=page.locator(".city-tcr01")
     page.screenshot(path=str(OUT/"city-01-before.png"))
     page.locator('.city174-dock [data-action="cityGuide"]').click()
@@ -332,6 +331,9 @@ try:
                     need(page.evaluate("localStorage.getItem('dacky-mobile-save-v1') === null"), "Not a fresh account")
                     page.locator("#new-city-name").fill("  " + name + "  ")
                     page.screenshot(path=str(OUT / "00.03-before-create.png"), timeout=20000)
+                    # Freeze elapsed game time before actual new-account click; no injected state.
+                    from datetime import datetime, timezone
+                    page.clock.set_fixed_time(datetime.now(timezone.utc))
                     page.locator('form[data-form="new-game"] button').click()
                     page.locator('#primary-nav [data-view="city"]').wait_for(state="visible", timeout=60000)
                     page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1') !== null", timeout=30000)
