@@ -292,6 +292,23 @@ export function constructionQueueSlot(state,now,cityId=null){
  return null;
 }
 function setConstructionQueue(state,slot,queue){queue.originalDurationMs=queue.finishAt-queue.startAt;if(slot.id){state.queues.extraConstruction??={};state.queues.extraConstruction[slot.id]=queue;}else state.queues.construction=queue;}
+export function constructionSpeedQuote(s,key,startAt,now=s.lastTickAt){
+ const q=allConstructionQueues(s).find(row=>row.key===key&&row.queue.startAt===Number(startAt))?.queue;
+ if(!q||q.finishAt<=now||q.cityId&&!s.cities.some(c=>c.id===q.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId)))return {available:false,remainingMs:0,rows:[],plan:[]};
+ const remainingMs=q.finishAt-now,tiers=['4001','4002','4003','4004','4005','4024'];
+ const counts=new Map();for(const id of s.items)counts.set(id,(counts.get(id)||0)+1);
+ const rows=tiers.map(sourceId=>{
+  const item=ITEMS.find(i=>String(i.mobileSourceId)===sourceId),effect=item&&(item.useEffect??(s.settings.combatV13?itemUseRule(item):null));
+  if(!item||item.type!=='vật phẩm'||d08Item(item.mobileSourceId)?.hold||effect?.kind!=='queueSpeedup'||effect.queue!=='construction'||effect.building&&effect.building!==(q.buildingId||q.satelliteBuilding))return null;
+  const count=counts.get(item.id)||0,once=Boolean(effect.once),amountMs=once?remainingMs*effect.amount:effect.amount*1000;
+  if(!(amountMs>0))return null;
+  return {itemId:item.id,sourceId,name:item.name,count,once,used:once&&Boolean(q.sourceSpeedupUsed),amountMs,max:once?(q.sourceSpeedupUsed?0:Math.min(1,count)):Math.min(count,Math.ceil(remainingMs/amountMs))};
+ }).filter(Boolean);
+ // Owner rule: consume normal duration tiers from low to high; preserve wall-only percentage item for deliberate manual use.
+ let left=remainingMs;const plan=[];
+ for(const row of rows.filter(x=>!x.once)){if(left<=0)break;const count=Math.min(row.count,Math.ceil(left/row.amountMs));if(count){plan.push({itemId:row.itemId,name:row.name,count,amountMs:row.amountMs});left-=count*row.amountMs;}}
+ return {available:true,name:BUILDINGS.find(b=>b.id===(q.buildingId||q.satelliteBuilding))?.name||(q.satelliteClinic?'Hồi Xuân Đường':'Thành phụ'),level:q.level,remainingMs,rows,plan,canFinish:left<=0,missingMs:Math.max(0,left)};
+}
 export function constructionCancelQuote(s,key,startAt,now=s.lastTickAt){
  const found=allConstructionQueues(s).find(row=>row.key===key&&row.queue.startAt===Number(startAt)),q=found?.queue;
  if(!q||q.finishAt<=now||!q.cost||!Number.isFinite(q.startAt)||q.finishAt<=q.startAt)return {available:false,reason:'Lệnh đã thay đổi hoặc thiếu biên nhận chi phí.'};
@@ -2244,6 +2261,31 @@ function doActionCore(state, action, now, prepared=false) {
       rememberD07ChapterOpen(s);
       const id=String(action.plotId||''),p=demolishPlotState(s,id);
       note(s,'Đã phá dỡ công trình tại ô '+id.toUpperCase()+'. Không hoàn trả tài nguyên.');
+      break;
+    }
+    case 'finishConstruction':
+    case 'speedConstructionItems': {
+      const quote=constructionSpeedQuote(s,action.queueKey,action.queueStartAt,now);
+      if(!quote.available)throw Error('Công trình không còn đang xây.');
+      let plan;
+      if(action.type==='finishConstruction'){
+        if(!quote.canFinish)throw Error('Không đủ vật phẩm để hoàn thành ngay.');
+        plan=quote.plan;
+        // Never consume an item or quantity that was not approved in the displayed quote.
+        if(!Array.isArray(action.plan)||plan.some(p=>!action.plan.some(a=>a.itemId===p.itemId&&Number(a.count)>=p.count)))throw Error('Vật phẩm đã thay đổi, hãy xem lại phương án.');
+      }else{
+        const row=quote.rows.find(x=>x.itemId===action.itemId),count=Number(action.count);
+        if(!row||!Number.isSafeInteger(count)||count<1||count>row.max)throw Error('Số lượng tăng tốc không hợp lệ; hãy mở lại cửa sổ.');
+        plan=[{...row,count}];
+      }
+      const found=allConstructionQueues(s).find(x=>x.key===action.queueKey),q=found.queue;
+      if(!q.originalDurationMs)q.originalDurationMs=q.finishAt-q.startAt;
+      for(const row of plan){for(let i=0;i<row.count;i++){const index=s.items.indexOf(row.itemId);if(index<0)throw Error('Thiếu vật phẩm tăng tốc.');s.items.splice(index,1);}
+        q.finishAt=Math.max(now,q.finishAt-row.amountMs*row.count);if(row.once)q.sourceSpeedupUsed=true;
+      }
+      const finished=q.finishAt<=now;
+      note(s,(finished?'Hoàn thành ngay ':'Tăng tốc ')+quote.name+' · '+plan.map(p=>p.name+' × '+p.count).join(' · '));
+      completeQueue(s,'construction',now,found.key.startsWith('extraConstruction:')?found.key.slice('extraConstruction:'.length):null);
       break;
     }
     case 'cancelConstruction': {

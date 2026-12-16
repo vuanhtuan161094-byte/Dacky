@@ -25,7 +25,7 @@ import {g03Orders,g03Ledger,g03Target,g03Slots,g03Station} from './g03-ledger.js
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
-import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
+import { constructionSpeedQuote, constructionCancelQuote, allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
 import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
@@ -456,6 +456,36 @@ function h01ActionFeedback(action,data,before,after){
  // Offscreen targets use the actual dossier header; never float in an unrelated screen.
  const r=focus?.getBoundingClientRect();if(!r||r.bottom<=0||r.top>=innerHeight||r.width===0||r.height===0)focus=anchor;
  playHeroUiFx(focus,fxAction,ok);setTimeout(()=>cue.remove(),2500);
+}
+function openConstructionDialog(mode,key,startAt){
+ const quote=constructionSpeedQuote(game,key,startAt,Date.now());if(!quote.available)return showToast('Công trình đã hoàn thành hoặc không còn tồn tại.','warning');
+ document.querySelector('#construction-action-dialog')?.remove();
+ const d=document.createElement('dialog');d.id='construction-action-dialog';d.className='construction-action-dialog';d.setAttribute('aria-label',mode==='speed'?'Chọn vật phẩm tăng tốc':mode==='finish'?'Hoàn thành ngay':'Hủy xây dựng');
+ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+ const heading=node('h2',d.getAttribute('aria-label')),sub=node('p',quote.name+' · C.'+quote.level+' · Còn '+g03FormatDuration(quote.remainingMs));
+ d.append(heading,sub);
+ const close=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});
+ const btn=(label,fn,disabled=false)=>{const n=node('button',label,'button small');n.type='button';n.disabled=disabled;n.addEventListener('click',fn);return n;};
+ const submit=async(action,data)=>{close();if(await perform(action,{queueKey:key,queueStartAt:startAt,...data}))showToast(action==='finishConstruction'?'Đã hoàn thành công trình':action==='cancelConstruction'?'Đã hủy công trình':'Đã sử dụng vật phẩm tăng tốc');};
+ if(mode==='finish'){
+  for(const row of quote.plan){const line=node('div',undefined,'construction-dialog-row');line.append(node('span',row.name+' · '+g03FormatDuration(row.amountMs)),node('b','× '+row.count));d.append(line);}
+  d.append(node('p',quote.canFinish?'Sau khi sử dụng: hoàn thành công trình.':'Thiếu '+g03FormatDuration(quote.missingMs)+' tăng tốc. Không tiêu hao vật phẩm.'));
+  d.append(btn('Xác nhận hoàn thành',()=>submit('finishConstruction',{plan:quote.plan.map(({itemId,count})=>({itemId,count}))}),!quote.canFinish));
+ }else if(mode==='speed'){
+  for(const row of quote.rows){
+   const line=node('div',undefined,'construction-dialog-row'),info=node('div');info.append(node('b',row.name),node('small',(row.once?'Giảm 35% thời gian còn lại':g03FormatDuration(row.amountMs))+' · Sở hữu '+row.count+(row.used?' · Đã dùng cho lệnh này':'')));
+   const input=node('input');input.type='number';input.min='1';input.max=String(row.max);input.value=row.max?'1':'0';input.disabled=!row.max;input.setAttribute('aria-label','Số lượng '+row.name);
+   const preview=node('small',undefined,'construction-dialog-preview');const refresh=()=>{const n=Math.max(0,Math.min(row.max,Math.floor(Number(input.value)||0)));preview.textContent='Còn lại: '+g03FormatDuration(Math.max(0,quote.remainingMs-row.amountMs*n));};input.addEventListener('input',refresh);refresh();
+   line.append(info,input,btn('Dùng',()=>{const n=Number(input.value);if(!Number.isSafeInteger(n)||n<1||n>row.max){input.reportValidity();return;}submit('speedConstructionItems',{itemId:row.itemId,count:n});},!row.max),preview);d.append(line);
+  }
+ }else{
+  const q=constructionCancelQuote(game,key,startAt,Date.now()),labels={food:'Lương',timber:'Gỗ',stone:'Đá',iron:'Đồng',gold:'Vàng'};
+  for(const [k,v] of Object.entries(q.refund||{})){const line=node('div',undefined,'construction-dialog-row');line.append(node('span',labels[k]||k),node('b',String(v)));d.append(line);}
+  if(q.returned?.length)d.append(node('p','Bản Vẽ Xây Dựng × '+q.returned.length));
+  d.append(node('p',q.reason||'Hoàn trả theo phần chưa hoàn thành. Vật phẩm tăng tốc không hoàn lại.'));
+  d.append(btn('Xác nhận hủy',()=>submit('cancelConstruction',{}),!q.available));
+ }
+ d.append(btn('Đóng',close));document.body.append(d);d.showModal();
 }
 async function perform(action, data={}) {
   if (!game || busy) return false;
@@ -891,8 +921,7 @@ document.body.addEventListener('click', async event => {
     case 'cityZoom': closeCityManagement();uiState.cityOverview=!uiState.cityOverview;renderCurrent();{const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'cityCenter': {const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'demolishPlot': if(window.confirm('Phá dỡ công trình này? Không hoàn trả tài nguyên; sức chứa và sản lượng có thể giảm.'))return perform('demolishPlot',{plotId:button.dataset.plot});return;
-    case 'speedConstruction': {const itemId=button.closest('[data-construction-job]')?.querySelector('[data-construction-item]')?.value;if(!itemId)return;return perform('useItem',{itemId,queueKey:button.dataset.queueKey,queueStartAt:Number(button.dataset.queueStart)});}
-    case 'cancelConstruction': {if(!window.confirm('Hủy đúng công trình này? Hoàn trả theo phần chưa hoàn thành (80%); vật phẩm tăng tốc không hoàn lại. Số tài nguyên dự kiến đã hiển thị tại lệnh.'))return;return perform(action,{queueKey:button.dataset.queueKey,queueStartAt:Number(button.dataset.queueStart)});}
+    case 'speedConstruction': case 'finishConstruction': case 'cancelConstruction': return openConstructionDialog(action==='speedConstruction'?'speed':action==='finishConstruction'?'finish':'cancel',button.dataset.queueKey,Number(button.dataset.queueStart));
     case 'upgradePlot': return perform('upgradePlot',{plotId:button.dataset.plot,buildingId:button.dataset.building});
     case 'upgrade': return perform('upgrade',{buildingId:button.dataset.building});
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
