@@ -81,6 +81,7 @@ try:
   assert not before['d08Runtime']['g03']['active'] and next(h for h in before['heroes'] if h['id']==fixture['heroId'])['militaryEnergy']==240
   r['ux209EscapeNoDebit']=True
   target.click()
+  dialog.locator('[data-wc-field="combatMode"]').select_option('squad')
   dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=30000)
   dialog.locator('[data-wc-confirm]').click(timeout=30000)
   p.wait_for_function("""id=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).some(q=>q.nodeId===id)""",arg=node,timeout=30000)
