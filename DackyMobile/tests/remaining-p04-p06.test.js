@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createNewGame} from '../src/engine.js';
+import {createNewGame,doAction,migrateSave,quoteEarnedItem} from '../src/engine.js';
+import {archivedProductItem,retiredProductEvent} from '../src/product-scope.js';
 import {allianceReceiptView,endgameReceiptView,fieldChoiceView,towerGuidance} from '../src/remaining-p04-p06.js';
 const now=1800000000000;
 test('P04 actual gold and local deliveries distinct from service and historic combined ledger',()=>{
@@ -22,4 +23,17 @@ test('P05/P06 field and tower remain read-only canonical current conditions',()=
  s.heroes[0].highestLevel=20;assert.equal(towerGuidance(s,now).focus,'formation');
  s.heroes[0].assigned=true;s.heroes[0].combatVitality=100;assert.equal(towerGuidance(s,now).reason,'');
  s.d08Runtime.tower={day:Math.floor(now/86400000),used:10};assert.match(towerGuidance(s,now).reason,/Hết 10 lượt/);assert.equal(towerGuidance(s,now).remaining,0);
+});
+
+test('A scope retains promotion materials, blocks archived offers and sunsets accrued benefits once',()=>{
+ let s=createNewGame('A-scope',now);
+ for(const id of ['4915','4805','4806','4807','4406','6256','6625','95001']){assert.ok(archivedProductItem(id));assert.equal(quoteEarnedItem(s,id,now),null);}
+ for(let id=95821;id<=95830;id++)assert.equal(archivedProductItem(id),false);
+ assert.equal(retiredProductEvent('sale_11_11'),true);assert.equal(retiredProductEvent('first_topup'),false);
+ assert.throws(()=>doAction(s,{type:'claimLiveEvent',eventId:'sale_11_11'},now));
+ assert.throws(()=>doAction(s,{type:'claimVipGift'},now));
+ delete s.gameplay.r4.retiredBenefits;s.gameplay.r4.onlineSeconds=300;s.gameplay.r4.vipClaim=-1;s.stats.upgrades=30;
+ s=migrateSave(s,now);assert.deepEqual(s.gameplay.r4.retiredBenefits.minutes,[5]);assert.ok(s.gameplay.r4.retiredBenefits.vip>0);
+ s=doAction(s,{type:'claimOnlineGift',minutes:5},now);s=doAction(s,{type:'claimVipGift'},now);
+ assert.throws(()=>doAction(s,{type:'claimOnlineGift',minutes:5},now));assert.throws(()=>doAction(s,{type:'claimVipGift'},now));
 });

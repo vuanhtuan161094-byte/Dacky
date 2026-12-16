@@ -5,27 +5,24 @@ import {WORLD_NODES,TROOPS,LEGACY_QUESTS} from '../src/catalog.js';
 import {sourceQuestObjectives} from '../src/gameplay-p15.js';
 import {titleBonus,vipLevel,addForegroundTime} from '../src/completion-r4.js';
 const now=Date.UTC(2026,10,28,0,0,0);
-test('R4 titles and VIP are earned, usable and claimed once',()=>{
- let s=createNewGame('R4',now);
- s.stats.upgrades=30;
+test('R4 titles remain earned, VIP and online benefits sunset without loss of accrued rights',()=>{
+ let s=createNewGame('R4',now);s.stats.upgrades=30;
  assert.ok(vipLevel(s)>=1);
  s=doAction(s,{type:'claimTitle',titleId:'builder'},now);
  assert.equal(titleBonus(s).defense,3);
  assert.throws(()=>doAction(s,{type:'claimTitle',titleId:'builder'},now));
- s=doAction(s,{type:'claimVipGift'},now);
  assert.throws(()=>doAction(s,{type:'claimVipGift'},now));
- assert.equal(migrateSave(s,now).gameplay.r4.activeTitle,'builder');
-});
-test('R4 foreground time excludes offline progress; rewards reset at day boundary',()=>{
- let s=createNewGame('R4',now);
- s=advance(s,now+3600000).state;
- assert.equal(s.gameplay.r4.onlineSeconds,0);
- for(let i=0;i<60;i++)addForegroundTime(s,5);
- s=doAction(s,{type:'claimOnlineGift',minutes:5},now+3600000);
- assert.throws(()=>doAction(s,{type:'claimOnlineGift',minutes:5},now+3600000));
+ assert.equal(addForegroundTime(s,5),false);
+ assert.throws(()=>doAction(s,{type:'claimOnlineGift',minutes:5},now));
+ delete s.gameplay.r4.retiredBenefits;s.gameplay.r4.onlineSeconds=300;s.gameplay.r4.vipClaim=-1;
  s=migrateSave(s,now+86400000);
- assert.equal(s.gameplay.r4.onlineSeconds,0);
- assert.equal(s.gameplay.r4.onlineClaims.length,0);
+ assert.deepEqual(s.gameplay.r4.retiredBenefits.minutes,[5]);
+ assert.ok(s.gameplay.r4.retiredBenefits.vip>=1);
+ s=doAction(s,{type:'claimOnlineGift',minutes:5},now+86400000);
+ s=doAction(s,{type:'claimVipGift'},now+86400000);
+ assert.throws(()=>doAction(s,{type:'claimOnlineGift',minutes:5},now+86400000));
+ assert.throws(()=>doAction(s,{type:'claimVipGift'},now+86400000));
+ assert.equal(migrateSave(s,now+2*86400000).gameplay.r4.activeTitle,'builder');
 });
 test('R4 weekly and guild tasks require actual progress',()=>{
  let s=createNewGame('R4',now);

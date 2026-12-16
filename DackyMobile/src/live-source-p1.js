@@ -1,3 +1,4 @@
+import {retiredProductEvent} from './product-scope.js';
 import {heroCultivating} from './hero-progression-r2.js';
 import {g03Busy} from './g03-ledger.js';
 import {HERO_RULES,ascensionCount,normalizeHeroProgress} from './hero-rules-d01.js';
@@ -76,6 +77,6 @@ export function eventQuote(s,def,now){
  const day=Math.floor(now/86400000),receipt=def.id+':'+(def.daily?day:'once'),within=(!Number.isFinite(def.startAt)||now>=def.startAt)&&(!Number.isFinite(def.endAt)||now<def.endAt);
  const rewards=def.rewardTable,eligible=(!def.stat||(s.stats?.[def.stat]||0)>=def.goal)&&Object.entries(def.cost||{}).every(([k,v])=>(s.resources?.[k]||0)>=v);
  const claimed=s.gameplay?.liveEvents?.receipts?.includes(receipt);
- return {receipt,available:within&&eligible&&(def.special||Array.isArray(rewards)&&rewards.length>0)&&!claimed,rewards,claimed,day};
+ return {receipt,available:!retiredProductEvent(def.id)&&within&&eligible&&(def.special||Array.isArray(rewards)&&rewards.length>0)&&!claimed,rewards,claimed,day};
 }
 export function claimLiveEvent(s,def,now,grant){const q=eventQuote(s,def,now);if(!q.available)throw Error('Chưa đủ điều kiện hoặc đã nhận thưởng');const rewards=def.random?[q.rewards[(Math.abs(Math.imul(q.day+1,2654435761))>>>0)%q.rewards.length]]:q.rewards;grant(rewards);normalizeLiveEvents(s).receipts.push(q.receipt);}

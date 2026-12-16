@@ -25,7 +25,6 @@ import {g03Orders,g03Ledger,g03Target,g03Slots,g03Station} from './g03-ledger.js
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
-import {addForegroundTime} from './completion-r4.js';
 import { allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
 import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
@@ -300,7 +299,7 @@ function openQuestDestination(o){
      selector=mountainNode?'[data-action="pveMarch"][data-node="'+CSS.escape(mountainNode.id)+'"]':'#elfland-source-select';
    }
  }else if(view==='world'){
-   uiState.mapManagement=focus==='society'?'society':focus==='donation'?'magic':null;
+   uiState.mapManagement=['society','donation'].includes(focus)?'society':null;
    if(['scout','raid','capture','garrison','named'].includes(focus)){
      worldTarget=questLandCandidate(o,focus);questSelectWorld(worldTarget);
      if(!worldTarget){uiState.mapInspector=true;uiState.mapLandKind='flat';uiState.mapLandLevel=String(o.minTargetLevel||1);}
@@ -1279,7 +1278,6 @@ setInterval(()=>{
   const periodChanged=oldDay!==game.gameplay?.liveProduct?.day,travelReady=due>previousTick&&due<=now;
   let refresh=periodChanged||oldThreat!==game.world?.territoryThreat?.nodeId||oldTerritoryEpoch!==game.world?.territoryEpoch||(travelReady&&activeView==='events');
   if(refresh)dirty=true;
-  if(document.visibilityState==='visible'&&seconds>0&&seconds<=5){const prior=game.gameplay.r4.onlineSeconds;addForegroundTime(game,seconds);dirty=true;if(activeView==='events'&&uiState.eventTab==='honors'&&Math.floor(prior/60)!==Math.floor(game.gameplay.r4.onlineSeconds/60))refresh=true;}
   const queueChanged=queueStamp(game)!==before;
   const treatmentChanged=JSON.stringify(game.d08Runtime?.treatment)!==oldTreatment;
   if(treatmentChanged){dirty=true;if(activeView==='army')refresh=true;}
