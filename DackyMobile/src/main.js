@@ -34,7 +34,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity, resetPlayerNavigation, focusPlayerReport } from './native-runtime.js';
-import { CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { constructionItemIcon, constructionResourceIcon, CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -462,27 +462,30 @@ function openConstructionDialog(mode,key,startAt){
  document.querySelector('#construction-action-dialog')?.remove();
  const d=document.createElement('dialog');d.id='construction-action-dialog';d.className='construction-action-dialog';d.setAttribute('aria-label',mode==='speed'?'Chọn vật phẩm tăng tốc':mode==='finish'?'Hoàn thành ngay':'Hủy xây dựng');
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
- const heading=node('h2',d.getAttribute('aria-label')),sub=node('p',quote.name+' · C.'+quote.level+' · Còn '+g03FormatDuration(quote.remainingMs));
+ const icon=(html,label)=>{const t=document.createElement('template');t.innerHTML=html;const img=t.content.firstElementChild;img.title=label;img.setAttribute('aria-label',label);return img;};
+ const itemIcon=row=>icon(constructionItemIcon(row.itemId),row.name);
+ const heading=node('h2',d.getAttribute('aria-label')),sub=node('p',quote.name+' · C.'+quote.level+' · '+g03FormatDuration(quote.remainingMs),'construction-dialog-sub');
  d.append(heading,sub);
  const close=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});
  const btn=(label,fn,disabled=false)=>{const n=node('button',label,'button small');n.type='button';n.disabled=disabled;n.addEventListener('click',fn);return n;};
  const submit=async(action,data)=>{close();if(await perform(action,{queueKey:key,queueStartAt:startAt,...data}))showToast(action==='finishConstruction'?'Đã hoàn thành công trình':action==='cancelConstruction'?'Đã hủy công trình':'Đã sử dụng vật phẩm tăng tốc');};
  if(mode==='finish'){
-  for(const row of quote.plan){const line=node('div',undefined,'construction-dialog-row');line.append(node('span',row.name+' · '+g03FormatDuration(row.amountMs)),node('b','× '+row.count));d.append(line);}
-  d.append(node('p',quote.canFinish?'Sau khi sử dụng: hoàn thành công trình.':'Thiếu '+g03FormatDuration(quote.missingMs)+' tăng tốc. Không tiêu hao vật phẩm.'));
+  const grid=node('div',undefined,'construction-plan-grid');for(const row of quote.plan){const line=node('div',undefined,'construction-dialog-row construction-plan-tile');line.dataset.constructionItem=row.itemId;line.title=row.name;line.append(itemIcon(row),node('span',g03FormatDuration(row.amountMs)),node('b','× '+row.count));grid.append(line);}d.append(grid);
+  d.append(node('p',quote.canFinish?'Còn lại: 0':'Thiếu '+g03FormatDuration(quote.missingMs),'construction-dialog-result'));
   d.append(btn('Xác nhận hoàn thành',()=>submit('finishConstruction',{plan:quote.plan.map(({itemId,count})=>({itemId,count}))}),!quote.canFinish));
  }else if(mode==='speed'){
   for(const row of quote.rows){
-   const line=node('div',undefined,'construction-dialog-row'),info=node('div');info.append(node('b',row.name),node('small',(row.once?'Giảm 35% thời gian còn lại':g03FormatDuration(row.amountMs))+' · Sở hữu '+row.count+(row.used?' · Đã dùng cho lệnh này':'')));
+   const line=node('div',undefined,'construction-dialog-row construction-speed-row'),info=node('div',undefined,'construction-item-info');line.dataset.constructionItem=row.itemId;line.title=row.name;
+   info.append(node('b',row.once?'−35%':g03FormatDuration(row.amountMs)),node('small',row.used?'Đã dùng':'Có '+row.count));
    const input=node('input');input.type='number';input.min='1';input.max=String(row.max);input.value=row.max?'1':'0';input.disabled=!row.max;input.setAttribute('aria-label','Số lượng '+row.name);
    const preview=node('small',undefined,'construction-dialog-preview');const refresh=()=>{const n=Math.max(0,Math.min(row.max,Math.floor(Number(input.value)||0)));preview.textContent='Còn lại: '+g03FormatDuration(Math.max(0,quote.remainingMs-row.amountMs*n));};input.addEventListener('input',refresh);refresh();
-   line.append(info,input,btn('Dùng',()=>{const n=Number(input.value);if(!Number.isSafeInteger(n)||n<1||n>row.max){input.reportValidity();return;}submit('speedConstructionItems',{itemId:row.itemId,count:n});},!row.max),preview);d.append(line);
+   line.append(itemIcon(row),info,input,btn('Dùng',()=>{const n=Number(input.value);if(!Number.isSafeInteger(n)||n<1||n>row.max){input.reportValidity();return;}submit('speedConstructionItems',{itemId:row.itemId,count:n});},!row.max),preview);d.append(line);
   }
  }else{
   const q=constructionCancelQuote(game,key,startAt,Date.now()),labels={food:'Lương',timber:'Gỗ',stone:'Đá',iron:'Đồng',gold:'Vàng'};
-  for(const [k,v] of Object.entries(q.refund||{})){const line=node('div',undefined,'construction-dialog-row');line.append(node('span',labels[k]||k),node('b',String(v)));d.append(line);}
-  if(q.returned?.length)d.append(node('p','Bản Vẽ Xây Dựng × '+q.returned.length));
-  d.append(node('p',q.reason||'Hoàn trả theo phần chưa hoàn thành. Vật phẩm tăng tốc không hoàn lại.'));
+  const grid=node('div',undefined,'construction-refund-grid');for(const [k,v] of Object.entries(q.refund||{})){const line=node('div',undefined,'construction-dialog-row construction-refund-tile');line.dataset.resource=k;line.title=labels[k]||k;line.append(icon(constructionResourceIcon(k),labels[k]||k),node('b',String(v)));grid.append(line);}d.append(grid);
+  if(q.returned?.length){const blueprint=node('div',undefined,'construction-blueprint');blueprint.append(icon(constructionItemIcon(q.returned[0]),'Bản Vẽ Xây Dựng'),node('b','× '+q.returned.length));d.append(blueprint);}
+  d.append(node('p',q.reason||'Không hoàn lại vật phẩm tăng tốc.','construction-dialog-result'));
   d.append(btn('Xác nhận hủy',()=>submit('cancelConstruction',{}),!q.available));
  }
  d.append(btn('Đóng',close));document.body.append(d);d.showModal();

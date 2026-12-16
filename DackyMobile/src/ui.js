@@ -459,16 +459,23 @@ function cityDisplayLot(id,zone,fallback){
   const base=Math.round((zone==='outer'?104:100)+y*.055);
   return [x,y,w||base,h||Math.round(base*.67)];
 }
+// Reuse canonical item source bindings and existing HUD resource icons, including in modal DOM.
+export function constructionItemIcon(itemId){const item=ITEMS.find(i=>i.id===itemId);return itemArt(item,'construction-item-icon');}
+export function constructionResourceIcon(key){return '<img class="construction-resource-icon" src="'+esc(assetUrl(sharedRasterPath(key)||premiumIconPath(key)))+'" alt="" decoding="async">';}
+const constructionActionIcon=kind=>'<svg class="construction-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({finish:'<path d="m13 2-8 12h6l-1 8 9-12h-6z"/>',speed:'<path d="m4 6 7 6-7 6m9-12 7 6-7 6"/>',cancel:'<path d="m6 6 12 12M18 6 6 18"/>'}[kind]||'')+'</svg>';
 function constructionJobCard(state,{key,queue:q},now){
  const tag='data-queue-key="'+esc(key)+'" data-queue-start="'+q.startAt+'"';
  const speed=constructionSpeedQuote(state,key,q.startAt,now);
  const name=BUILDINGS.find(b=>b.id===(q.buildingId||q.satelliteBuilding))?.name||(q.satelliteClinic?'Hồi Xuân Đường':'Nâng thành phụ');
  const site=q.plotId||q.primarySite||q.satellitePlot;
  const title=esc(name)+' · C.'+q.level+(site?' · '+esc(String(site).toUpperCase()):'');
- const locate=q.cityId?'<b>'+title+'</b>':q.plotId||q.primarySite?button('cityPlotSelect',title,false,'button small','data-plot="'+esc(q.plotId||q.primarySite)+'"'):button('cityLocate',title,false,'button small','data-building="'+esc(q.buildingId)+'"');
+ const artId=q.buildingId||q.satelliteBuilding||(q.satelliteClinic?'clinic':'citadel');
+ const identity='<img class="construction-building-icon" src="'+esc(assetUrl(cityBuildingArtPath(artId,q.level)))+'" alt=""><span>'+title+'</span>';
+ const locate=q.cityId?'<b class="construction-job-identity" title="'+title+'">'+identity+'</b>':q.plotId||q.primarySite?button('cityPlotSelect',identity,false,'button small construction-job-identity','data-plot="'+esc(q.plotId||q.primarySite)+'" title="'+title+'"'):button('cityLocate',identity,false,'button small construction-job-identity','data-building="'+esc(q.buildingId)+'" title="'+title+'"');
  const cancellation=constructionCancelQuote(state,key,q.startAt,now);
  const preview=cancellation.refund?Object.entries(cancellation.refund).filter(([,v])=>v>0).map(([k,v])=>fmt(v)+' '+(RESOURCE_INFO[k]?.short||k)).join(' · '):'';
- return '<article class="city-queue-job" data-construction-job="'+esc(key)+'">'+locate+'<span data-queue-time="'+q.finishAt+'">'+esc(formatDuration(Math.max(0,q.finishAt-now)))+'</span>'+cityQueueProgress(q,now)+'<div class="city-queue-actions">'+button('finishConstruction','Hoàn thành ngay',!speed.canFinish,'button small',tag+' title="'+esc(speed.canFinish?'Tự chọn vật phẩm từ thấp đến cao':'Không đủ vật phẩm tăng tốc')+'"')+button('speedConstruction','Tăng tốc',!speed.available,'button small',tag)+button('cancelConstruction','Hủy',!cancellation.available,'button small',tag+' data-refund="'+esc(preview||'0')+'" title="'+esc(cancellation.reason||('Dự kiến hoàn trả: '+(preview||'0')))+'"')+'</div></article>';
+ const action=(name,label,icon,disabled,reason,extra='')=>button(name,constructionActionIcon(icon),disabled,'button small construction-icon-button construction-'+icon,tag+' aria-label="'+esc(label)+'" title="'+esc(label+(reason?' · '+reason:''))+'" '+extra);
+ return '<article class="city-queue-job" data-construction-job="'+esc(key)+'">'+locate+'<span data-queue-time="'+q.finishAt+'">'+esc(formatDuration(Math.max(0,q.finishAt-now)))+'</span>'+cityQueueProgress(q,now)+'<div class="city-queue-actions">'+action('finishConstruction','Hoàn thành ngay','finish',!speed.canFinish,speed.canFinish?'Tự chọn vật phẩm từ thấp đến cao':'Không đủ vật phẩm')+action('speedConstruction','Tăng tốc','speed',!speed.available,'Chọn vật phẩm')+action('cancelConstruction','Hủy','cancel',!cancellation.available,cancellation.reason||('Hoàn trả: '+(preview||'0')),'data-refund="'+esc(preview||'0')+'"')+'</div></article>';
 }
 function cityQueueProgress(q,now){
   if(!q)return '';
@@ -776,7 +783,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   const guideDetail=g00GuideDetail(guide);
   const guideHud='<div class="art01-guide city-r1-quest city-r3-card" data-g00-progress="'+guide.progress+'"><div><small>'+premiumIcon('quests')+esc(guide.chapterLabel||(guide.complete?'CHÍNH TUYẾN':'TÂN THỦ '+guide.progress+'/'+guide.total))+'</small><b>'+esc(guide.title)+'</b><span class="city-r1-quest-desc" title="'+esc(guide.description)+'">'+esc(guide.description)+'</span>'+(guideDetail?'<details class="city-r1-quest-detail"><summary>Chi phí / thưởng</summary><div>'+esc(guideDetail)+'</div></details>':'')+'</div>'+g00GuideButton(guide)+'</div>';
   const capitalJobs=constructionRows.filter(({queue})=>!queue.cityId);
-  const queueHud=`<section class="city-queue-hud" aria-label="Hàng đợi xây dựng"><button class="button small city-queue-toggle" data-hud-key="cityQueue" aria-pressed="true">Thợ xây · ${constructionCount}/${constructionCap}</button><div class="city-queue-body">${capitalJobs.map(row=>constructionJobCard(state,row,now)).join('')||'<small>Thợ xây rảnh</small>'}</div></section>`;
+  const queueHud=`<section class="city-queue-hud" aria-label="Hàng đợi xây dựng"><button class="button small city-queue-toggle" data-hud-key="cityQueue" aria-pressed="true" aria-label="Thợ xây" title="Ẩn/hiện hàng đợi">${gvsHammerIcon()} <b>${constructionCount}/${constructionCap}</b></button><div class="city-queue-body">${capitalJobs.map(row=>constructionJobCard(state,row,now)).join('')||'<small>Thợ xây rảnh</small>'}</div></section>`;
   const cityPurpose=b=>b.id==='citadel'?'capital':['academy','altar','manor','hostel'].includes(b.id)?'immortal':['barracks','training','clinic','wall','watch','workshop','skirmisher','stable'].includes(b.id)?'military':'economy';
   const cityPurposeLabels={capital:'Trung tâm',economy:'Nội chính & kinh tế',military:'Quân vụ & phòng thủ',immortal:'Tu tiên & khoa kỹ'};
   const directory=!uiState.cityDirectoryOpen?'':Object.entries(cityPurposeLabels).map(([group,label])=>{
