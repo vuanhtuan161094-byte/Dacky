@@ -44,7 +44,7 @@ const freshGrowthUi=()=>({hero:'assigned',mode:'repeat',floor:null,rotate:true,r
 const freshMountainUi=()=>({running:false,status:'',nextAt:0,cursor:0,orders:{},deaths:0,baseline:0,panelOpen:false,draft:null});
 const freshPlayerUi=()=>({fg:freshGrowthUi(),amd:freshMountainUi(),worldFocus:false,worldFocusTools:false,worldFocusNav:false,mapInspector:false,g03Origin:'capital',chapter:1,nodeId:'node-001',combatMode:'squad',opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900});
 const uiState=freshPlayerUi();
-const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityTools','cityLabels','battleHeader','battleControls'];
+const HUD_KEYS=['top','nav','heading','status','cityToolbar','cityCommands','cityQueue','cityTools','cityLabels','battleHeader','battleControls'];
 const HUD_STORAGE=(nativePreview?'dacky-native-hud-v1:':'dacky-hud-v1:')+location.pathname.replace(/index\.html$/,'').replace(/offline\.html$/,'');
 let hudPrefs=Object.fromEntries(HUD_KEYS.map(k=>[k,true])),hudFocus=false,hudMenuOpen=false;
 try{const saved=JSON.parse(localStorage.getItem(HUD_STORAGE)||'{}');for(const k of HUD_KEYS)if(typeof saved[k]==='boolean')hudPrefs[k]=saved[k];}catch{}
@@ -891,6 +891,8 @@ document.body.addEventListener('click', async event => {
     case 'cityZoom': closeCityManagement();uiState.cityOverview=!uiState.cityOverview;renderCurrent();{const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'cityCenter': {const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'demolishPlot': if(window.confirm('Phá dỡ công trình này? Không hoàn trả tài nguyên; sức chứa và sản lượng có thể giảm.'))return perform('demolishPlot',{plotId:button.dataset.plot});return;
+    case 'speedConstruction': {const itemId=button.closest('[data-construction-job]')?.querySelector('[data-construction-item]')?.value;if(!itemId)return;return perform('useItem',{itemId,queueKey:button.dataset.queueKey,queueStartAt:Number(button.dataset.queueStart)});}
+    case 'cancelConstruction': {if(!window.confirm('Hủy đúng công trình này? Hoàn trả 80% chi phí theo phần chưa hoàn thành; vật phẩm tăng tốc không hoàn lại.'))return;return perform(action,{queueKey:button.dataset.queueKey,queueStartAt:Number(button.dataset.queueStart)});}
     case 'upgradePlot': return perform('upgradePlot',{plotId:button.dataset.plot,buildingId:button.dataset.building});
     case 'upgrade': return perform('upgrade',{buildingId:button.dataset.building});
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
@@ -927,7 +929,7 @@ document.body.addEventListener('click', async event => {
       if(button.dataset.kind==='demolishPlot'&&!window.confirm('Phá dỡ công trình này ngay? Vật phẩm sẽ mất và không hoàn trả tài nguyên.'))return;
       const heroId=document.querySelector('[data-item-target="'+button.dataset.item+'"]')?.value,hero=game.heroes.find(h=>h.id===heroId),xpRule=itemUseRule(ITEMS.find(i=>i.id===button.dataset.item)),xpAmount=xpRule?.kind==='heroXp'&&xpRule.scope==='hero'?xpRule.amount:0,room=xpAmount?heroXpRoom(hero):0;
       let allowXpWaste=false;if(xpAmount&&room>0&&xpAmount>room){if(!window.confirm('Sách vượt '+(xpAmount-room).toLocaleString('vi-VN')+' EXP tới cấp 300. Vẫn dùng một quyển?'))return;allowXpWaste=true;}
-      return perform('useItem',{itemId:button.dataset.item,index:Number(button.dataset.index),heroId,allowXpWaste,plotId:document.querySelector('[data-item-plot="'+button.dataset.item+'"]')?.value,name:document.querySelector('[data-item-name="'+button.dataset.item+'"]')?.value,flag:document.querySelector('[data-item-flag="'+button.dataset.item+'"]')?.value,mountainId:document.querySelector('[data-item-mountain="'+button.dataset.item+'"]')?.value,nodeId:document.querySelector('[data-item-node="'+button.dataset.item+'"]')?.value});
+      const queueChoice=document.querySelector('[data-item-queue="'+button.dataset.item+'"]');return perform('useItem',{itemId:button.dataset.item,index:Number(button.dataset.index),heroId,allowXpWaste,queueKey:queueChoice?.value,queueStartAt:queueChoice?.selectedOptions[0]?.dataset.start,plotId:document.querySelector('[data-item-plot="'+button.dataset.item+'"]')?.value,name:document.querySelector('[data-item-name="'+button.dataset.item+'"]')?.value,flag:document.querySelector('[data-item-flag="'+button.dataset.item+'"]')?.value,mountainId:document.querySelector('[data-item-mountain="'+button.dataset.item+'"]')?.value,nodeId:document.querySelector('[data-item-node="'+button.dataset.item+'"]')?.value});
     }
     case 'exchangeItem': return perform('exchangeItem',{itemId:button.dataset.item});
     case 'buyItem': return perform('buyItem',{itemId:button.dataset.item,count:button.dataset.count||document.querySelector(`[data-buy-count="${button.dataset.item}"]`)?.value||1});

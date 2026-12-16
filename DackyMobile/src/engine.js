@@ -2230,6 +2230,22 @@ function doActionCore(state, action, now, prepared=false) {
       note(s,'Đã phá dỡ công trình tại ô '+id.toUpperCase()+'. Không hoàn trả tài nguyên.');
       break;
     }
+    case 'cancelConstruction': {
+      const found=allConstructionQueues(s).find(row=>row.key===action.queueKey&&!row.queue.cityId&&row.queue.startAt===Number(action.queueStartAt));
+      const q=found?.queue;
+      if(!q||q.finishAt<=now||!q.cost||!Number.isFinite(q.startAt)||q.finishAt<=q.startAt)throw Error('Lệnh xây dựng đã thay đổi hoặc thiếu biên nhận chi phí.');
+      const remaining=Math.max(0,Math.min(1,(q.finishAt-now)/(q.finishAt-q.startAt)));
+      const refund=Object.fromEntries(['food','timber','stone','iron','gold'].map(k=>[k,Math.floor(Math.max(0,Number(q.cost[k])||0)*0.8*remaining)]));
+      if(now===q.startAt&&!Array.isArray(q.paidItems))throw Error('Thiếu biên nhận vật phẩm của lệnh cũ.');
+      const returned=now===q.startAt?(q.paidItems||[]).flatMap(x=>Array.from({length:Math.max(0,Math.floor(x.count))},()=>x.id)):[];
+      if(returned.length&&!bagFits(s,returned))throw Error('Túi đồ không đủ chỗ nhận lại bản vẽ.');
+      if(Object.entries(refund).some(([k,v])=>v>0&&s.resources[k]+v>Math.max(s.resources[k],storageCapacity(s,k))))throw Error('Kho không đủ chỗ nhận tài nguyên hoàn trả.');
+      for(const [k,v] of Object.entries(refund))s.resources[k]+=v;
+      s.items.push(...returned);
+      if(found.key==='construction')s.queues.construction=null;else {delete s.queues.extraConstruction[found.key.slice('extraConstruction:'.length)];if(!Object.keys(s.queues.extraConstruction).length)delete s.queues.extraConstruction;}
+      note(s,'Đã hủy '+(BUILDINGS.find(b=>b.id===q.buildingId)?.name||'công trình')+' · hoàn trả '+Object.entries(refund).filter(([,v])=>v>0).map(([k,v])=>k+' '+v).join(' · '));
+      break;
+    }
     case 'upgradePlot':
     case 'upgrade': {
       const queueSlot=constructionQueueSlot(s,now);
@@ -2253,7 +2269,7 @@ function doActionCore(state, action, now, prepared=false) {
       debit(s, cost);
       for(const item of quote.requiredItems)for(let i=0;i<item.count;i++){const idx=s.items.indexOf(item.id);if(idx<0)throw Error('Thiếu vật phẩm điều kiện '+item.sourceId);s.items.splice(idx,1);}
       const techSpeed = (1 + (d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed'));
-      setConstructionQueue(s,queueSlot,{ buildingId: b.id, ...(plotId?{plotId,primary:quote.primary}:nextLevel===1&&b.id!=='citadel'&&b.id!=='wall'?{primarySite:cityPrimarySite(s,b.id)}:{}), level: nextLevel, cost, startAt: now, finishAt: now + quote.seconds * 1000 / techSpeed });
+      setConstructionQueue(s,queueSlot,{ buildingId: b.id, ...(plotId?{plotId,primary:quote.primary}:nextLevel===1&&b.id!=='citadel'&&b.id!=='wall'?{primarySite:cityPrimarySite(s,b.id)}:{}), level: nextLevel, cost, paidItems:quote.requiredItems.map(({id,count})=>({id,count})), startAt: now, finishAt: now + quote.seconds * 1000 / techSpeed });
       note(s, `Thợ xây bắt đầu nâng ${b.name} lên cấp ${nextLevel}${queueSlot.id?` · hàng đợi ${queueSlot.id}`:''}.`);
       break;
     }
@@ -2595,10 +2611,10 @@ function doActionCore(state, action, now, prepared=false) {
       }
       if(effect?.kind==='queueSpeedup'){
         const found=effect.queue==='construction'
-          ?allConstructionQueues(s).filter(row=>!effect.building||row.queue.buildingId===effect.building).sort((a,b)=>a.queue.finishAt-b.queue.finishAt)[0]
+          ?(()=>{const rows=allConstructionQueues(s).filter(({queue:q})=>(!effect.building||q.buildingId===effect.building||q.satelliteBuilding===effect.building)&&(!effect.once||!q.sourceSpeedupUsed));if(action.queueKey)return rows.find(row=>row.key===action.queueKey&&(!action.queueStartAt||row.queue.startAt===Number(action.queueStartAt)));if(rows.length!==1)throw Error('Hãy chọn đúng công trình cần tăng tốc');return rows[0];})()
           :{key:effect.queue,queue:s.queues[effect.queue]};
         const q=found?.queue;
-        if(!q||effect.once&&q.sourceSpeedupUsed)throw Error('Không có hàng đợi phù hợp hoặc đã dùng tăng tốc');
+        if(!q||q.finishAt<=now||effect.once&&q.sourceSpeedupUsed)throw Error('Không có hàng đợi phù hợp hoặc đã dùng tăng tốc');
         q.finishAt=Math.max(now,effect.once?now+(q.finishAt-now)*(1-effect.amount):q.finishAt-effect.amount*1000);
         if(effect.once)q.sourceSpeedupUsed=true;
         s.items.splice(itemIndex,1);

@@ -6047,3 +6047,17 @@ body.startup-mode .login-import:focus-within,body.startup-mode .login-fields :is
 body.startup-mode .game-login-card>small{margin-top:14px;color:#d2c9b5;font-size:11px}
 @media(max-width:680px){body.startup-mode .game-login{place-items:center;padding:20px}body.startup-mode .game-login-card{padding:22px}}
 @media(max-height:520px){body.startup-mode .game-login{padding-block:12px;overflow:auto}body.startup-mode .game-login-card{padding:14px 22px}body.startup-mode .login-crest{width:44px;height:44px;margin-bottom:5px}body.startup-mode .game-login-card h1{margin-bottom:10px}body.startup-mode .game-login-card>small{margin-top:8px}}
+
+/* Construction queue: independent HUD overlay; no asset changes. */
+body.native-ui .city-tcr01 .art07-map{position:relative}
+body.native-ui .city-tcr01 .city-queue-hud{position:absolute;top:6px;left:6px;z-index:30;width:min(300px,50%);pointer-events:auto}
+body.native-ui .city-tcr01 .city-queue-body{display:grid;gap:4px;max-height:min(52vh,390px);overflow:auto;padding:5px;background:#132b34ed;border:1px solid #a7b49c77;border-radius:5px}
+body.native-ui .city-tcr01 .city-queue-job{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:4px;border-bottom:1px solid #a7b49c44;font-size:12px}
+body.native-ui .city-tcr01 .city-queue-job .p01-build-progress{position:relative;inset:auto;width:100%;height:5px;grid-column:1/-1;display:block;background:linear-gradient(90deg,#b5c896 var(--p01-progress),#233a40 var(--p01-progress));}
+body.native-ui .city-tcr01 .city-queue-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}
+body.native-ui .city-tcr01 .city-queue-actions select{width:100%;min-width:0;color:#f5e8ce;background:#233a40}
+body.native-ui .city-tcr01 .city-queue-actions button{font-size:11px;min-height:28px}
+body.native-ui .city-tcr01 .city-dock-toggle{position:absolute;right:6px;top:6px;z-index:30}
+body.hud-hide-cityQueue .city-queue-body{display:none!important}
+body.hud-focus .city-queue-hud,body.hud-focus .city-dock-toggle{display:none!important}
+body.native-ui.hud-hide-cityCommands .city-tcr01 .city174-stage:has(>.city174-context[hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
