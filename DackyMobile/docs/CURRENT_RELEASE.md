@@ -25,3 +25,5 @@ Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE 
 
 ## Remaining consumer candidate
 Direct deterministic final rank material offers reuse the existing 9014 price and earned-shop quota. No new currency or source odds change. Candidate only; exact-head CI and acceptance pending. D04/D05/D07 full closure and semantic branch reconciliation remain open.
+
+Effective consumer candidate: D05 local transport speed/capacity and exact trade fee; D04 HOLD guards; D07 one flex quote and exact reward namespace. No new subsystem; acceptance pending.

@@ -7,10 +7,10 @@ Single active status/decision index. Canonical development branch: `review/dacky
 | D01 heroes (482) | src/hero-rules-d01.js, hero-progression-r2.js, combat/product-v13.js | existing; preserve |
 | D02 military (25) | src/d08-runtime-data.js, engine.js quoteTraining, combat/specialty-d02.js | existing; preserve |
 | D03 combat | src/combat/product-v13.js, army-battle.js, battle-session-v10.js | existing; B pending |
-| D04 items (2036 including 151 artifacts; 534 gear) | src/d08-content-data.js, gameplay-p15.js, d04-runtime.js, combat/army-artifacts.js | actual per-ID closure pending |
-| D05 city/economy (27 buildings, 19 technologies) | src/d05-runtime.js, d05-governance.js, engine.js | ×5 production, ×10 training, ×20 march; labor CI224 PASS; effects pending |
+| D04 items (2036 including 151 artifacts; 534 gear) | src/d08-content-data.js, gameplay-p15.js, d04-runtime.js, combat/army-artifacts.js | NPC purchase and source chest HOLD guards candidate; actual per-ID closure pending |
+| D05 city/economy (27 buildings, 19 technologies) | src/d05-runtime.js, d05-governance.js, engine.js | ×5 production, ×10 training, ×20 march; labor CI224 PASS; transport speed/capacity and trade fee candidate connected; other effects pending |
 | D06 world (512×512, 73 cities, 624 mountains, 27 strongpoints, 5 advanced fields) | src/d06-world-data.js, d06-world.js, g03-armies.js, d06-logistics.js, d06-treatment.js, d06-occupation.js | preserve; fix defects only |
-| D07 progression (9999 tower floors; 19 Buzhou waves) | src/d07-runtime.js, d07-flex-runtime.js, g01-pve-reward.js, pve-campaign.js | endgame closure pending |
+| D07 progression (9999 tower floors; 19 Buzhou waves) | src/d07-runtime.js, d07-flex-runtime.js, g01-pve-reward.js, pve-campaign.js | canonical flex quote re-export and exact item reward namespace candidate; endgame closure pending |
 | D08 official rank | src/official-rank.js (effective ladder and quote), d08-runtime.js, d08-content-runtime.js, engine.js, ui.js | 18 named promotions, 10 alternatives and one-time vouchers implemented; CI229 protected tests/build passed at 2c73ac2b; random source connected; deterministic earned-offer candidate added; rank 19 save preserved |
 | Art/UI | src/ui.js, native-runtime.js, battle-canvas.js, visual-art-catalog.js | 13 views evidence; visual acceptance pending; DIVINE LEGION V3 not recovered |
 | Save | src/store.js, engine.js migrateSave | Save v4; no destructive cleanup |
@@ -49,3 +49,6 @@ The nine diverged refs were compared by changed path and exact SHA at each tip, 
 | Total | 99 | 96 | 305 |
 
 Six other refs are ancestors (including main and integration/dacky-total-finalization); deploy/dacky-one-game-v1 has no common ancestor reported by GitHub. Same blob requires no re-integration. Different blobs require semantic review, not old-file replacement. Branch-only content includes review workflows, QA evidence, historical art packs, reuse assets and alternative raster/troop modules. Do not merge or delete refs/unique assets without consumer and preservation proof. No branch-only runtime import has been activated by this batch. See [historical branch reconciliation](CANONICAL_BRANCH_RECONCILIATION.md). No new design.
+
+## Effective consumer batch
+D05 caravan transportSpeedPct and stable convoyCapacityBonusPct use the owned origin city; additive to existing tech percentage, snapshot at dispatch (legacy redirects retain prior behavior). Trade fee uses exact D08 percentage. D04 HOLD/archive rewards from existing chest and NPC purchase are rejected without new grant. D07 compatibility exports delegate to flex; exact vat-pham namespace on legacy rewards including pending settlement, future events excluded. Full per-ID audit and 96 semantic branch deltas remain open. CI231 protected gate/build/checksum passed, browser pending at check.

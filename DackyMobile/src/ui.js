@@ -34,7 +34,7 @@ import {convoyWounds} from './d06-logistics.js';
 import {d08Troop,d08Level,d08Effect} from './d08-runtime.js';
 import {officialPromotionQuote,officialRankName,rankMaterialOriginal,OFFICIAL_MAX_NEW_RANK,OFFICIAL_RANK_SOURCE_CHEST,isOfficialRankSourceMaterial} from './official-rank.js';
 import {localClinicQuote} from './d06-city-services.js';
-import {capitalPopulationCapacity,d05TradeQuote,satelliteProduction,satelliteCapacity,satelliteBuildingIds,satelliteBuildingQuote,satelliteRepeatable,nextSatellitePlot,satelliteQueueCapacity,cityLaborPolicy} from './d05-runtime.js';
+import {capitalPopulationCapacity,d05TradeQuote,satelliteProduction,satelliteCapacity,satelliteBuildingIds,satelliteBuildingQuote,satelliteRepeatable,nextSatellitePlot,satelliteQueueCapacity,cityLaborPolicy,convoyBuildingEffects} from './d05-runtime.js';
 import {d06ChunkBounds,d06Fixed} from './d06-world.js';
 import {xuShopQuotes,gemRecipeQuotes} from './engine.js';
 import {quoteEarnedHero,quoteHeroHunt,quoteHeroRecruitment,quoteStarterHero} from './engine.js';
@@ -553,7 +553,7 @@ const P2_BUILDING_ROLES={
 const P2_EFFECT_LABELS={
  outerPlots:'Lô ngoại thành',populationCapacity:'Sức chứa dân số',buildQueueCap:'Hàng đợi xây dựng',satelliteSlots:'Suất thành phụ',baseResourceStorage:'Sức chứa cơ sở',wallHP:'HP tường thành',repairGoldPerHP:'Vàng sửa mỗi HP (thiết kế)',taxAdministrationPct:'Hiệu suất thuế (%)',governorUnlock:'Mở quản thành',policyUnlock:'Mở quốc sách',researchSpeedPct:'Tốc độ nghiên cứu (%)',unlockResearchLevel:'Cấp nghiên cứu mở',jadePerHour:'Linh ngọc/giờ',heroCapacity:'Sức chứa thần tiên',recruitDiscountPct:'Giảm giá vàng theo cấp (%)',dailyOfferCount:'Tối đa khách mỗi ngày',refreshesPerDay:'Số lần làm mới/ngày',refreshGold:'Giá làm mới (vàng)',guildServiceLevel:'Cấp dịch vụ bang hội',admissionPopulationCapacity:'Sức chứa điều trị (dân số)',productivity:'Hệ số năng suất',growthPerHour:'Tăng dân số/giờ',goldPerHour:'Vàng/giờ',tradeVolumePerDay:'Hạn mức giao thương/ngày',laborDemand:'Nhu cầu lao động',foodStorage:'Sức chứa lương thực',eachMaterialStorage:'Kho mỗi loại gỗ, đá, đồng, vàng',transportSpeedPct:'Tốc độ vận tải (%)',tradeFeeReductionPct:'Giảm phí giao thương (%)',forgeLevel:'Cấp rèn',ironPerHour:'Đồng/giờ',trainingQueues:'Hàng đợi luyện quân',trainingSpeedPct:'Tốc độ luyện quân (%)',workshopLevel:'Cấp chế tạo',craftSpeedPct:'Tốc độ chế tạo (%)',blueprintUnlocked:'Mở bản vẽ',warningSeconds:'Thời gian cảnh báo (giây)',scoutCapacity:'Sức trinh sát',mountTrainingLevel:'Cấp luyện ngựa',convoyCapacityBonusPct:'Sức tải bổ sung (%)',timberPerHour:'Gỗ/giờ',stonePerHour:'Đá/giờ',foodPerHour:'Lương/giờ'
 };
-const P2_CONFIRMED_EFFECTS=new Set(['outerPlots','governorUnlock','policyUnlock','blueprintUnlocked','trainingQueues','populationCapacity','buildQueueCap','baseResourceStorage','taxAdministrationPct','researchSpeedPct','jadePerHour','heroCapacity','recruitDiscountPct','dailyOfferCount','refreshesPerDay','refreshGold','admissionPopulationCapacity','growthPerHour','goldPerHour','tradeVolumePerDay','laborDemand','foodStorage','eachMaterialStorage','ironPerHour','trainingSpeedPct','craftSpeedPct','timberPerHour','stonePerHour','foodPerHour']);
+const P2_CONFIRMED_EFFECTS=new Set(['outerPlots','governorUnlock','policyUnlock','blueprintUnlocked','trainingQueues','populationCapacity','buildQueueCap','baseResourceStorage','taxAdministrationPct','researchSpeedPct','jadePerHour','heroCapacity','recruitDiscountPct','dailyOfferCount','refreshesPerDay','refreshGold','admissionPopulationCapacity','growthPerHour','goldPerHour','tradeVolumePerDay','laborDemand','foodStorage','eachMaterialStorage','ironPerHour','trainingSpeedPct','craftSpeedPct','timberPerHour','stonePerHour','foodPerHour','tradeFeeReductionPct','transportSpeedPct','convoyCapacityBonusPct']);
 // P3 read-only presentation adapters. Preserve engine and Save v4.
 function p3Requirements(q){
  const name=id=>BUILDINGS.find(b=>b.id===id)?.name||TECHNOLOGIES.find(t=>t.id===id)?.name||id;
@@ -607,14 +607,14 @@ function p4BuildingLive(state,id,level,now){
  market:[['Tổng vàng/giờ',out('gold')],['Hạn mức cơ sở toàn thành',fmt(trade.baseVolume)+' / ngày UTC'],['Đã giao dịch trong ngày',fmt(trade.used)]],
  granary:[['Kho lương thực',stock('food')]],
  storehouse:[...['timber','stone','iron','gold'].map(k=>['Kho '+RESOURCE_INFO[k].name,stock(k)]),['Linh ngọc','Giới hạn riêng '+fmt(storageCapacity(state,'jade'))]],
- caravan:[['Phí giao thương thành chính',fmt(trade.fee*100)+'%'],['Vận tải','Lệnh đoàn vận tải trong quản lý thành; không giả định tốc độ D08 đã nối.']],
+ caravan:[['Phí giao thương thành chính',fmt(trade.fee*100)+'%'],['Tốc độ đoàn vận tải mới','+'+fmt(convoyBuildingEffects(state).speedPct)+'% từ công trình']],
  foundry:[['Tổng đồng/giờ',out('iron')],['Cường hóa','Cấp lò cao nhất '+highestBuildingLevel(state,'foundry')+' · điều kiện theo từng món D04']],
  barracks:[['Doanh trại đang có',army.length],['Doanh trại rảnh',army.filter(s=>!trainingQueue(state,s.id)).length],['Ghi chú','Hệ số năng suất D08 là HOLD; thời gian thật lấy từ báo giá luyện quân.']],
  training:[['Hệ số cơ sở toàn thành',fmt(d08Effect(state,'training','trainingSpeedPct'))+'%'],['Tốc độ luyện quân','×'+PLAYER_TRAINING_SPEED_MULTIPLIER+' · Xem thời gian theo binh chủng']],
  workshop:[['Bản vẽ xây dựng',highestBuildingLevel(state,'workshop')>=5?'Đã mở ở cấp 5':'Cần xưởng cấp 5'],['Hạn mức đã dùng',(craft?.day===day?craft.used:0)+'/3 · ngày UTC'],['Đơn chế tạo',craft?.job?formatDuration(Math.max(0,craft.job.finishAt-now)):'Rảnh']],
  watch:[['Cảnh giới','Giá trị thời gian cảnh báo là thiết kế; chưa xác nhận consumer riêng.']],
  skirmisher:[['Trinh sát','Xem báo giá trinh sát theo mục tiêu bản đồ; sức trinh sát D08 chưa xác nhận.']],
- stable:[['Ngựa và vận tải','Chưa xác nhận consumer cấp luyện ngựa hoặc bonus tải từ dòng D08.']],
+ stable:[['Sức tải đoàn vận tải mới','+'+fmt(convoyBuildingEffects(state).capacityPct)+'% từ công trình'],['Cấp luyện ngựa','Chưa xác minh consumer riêng.']],
  lumber:[['Tổng sản lượng gỗ toàn thành',out('timber')]],
  quarry:[['Tổng sản lượng đá toàn thành',out('stone')]],
  farm:[['Tổng sản lượng lương toàn thành',out('food')],['Kho lương',stock('food')]],

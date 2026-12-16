@@ -49,11 +49,17 @@ export function laborAllocationQuote(s,mode='AUTO',choices={}){
  for(const [id,key,resource] of INDUSTRIES)industry[resource]+=d08Effect(s,id,key)*q.rows.find(r=>r.id===id).factor*morale;
  return {...q,industry};
 }
+// Exact D08 local transport effects; freeze factors at dispatch.
+export function convoyBuildingEffects(s,cityId='capital'){
+ const city=cityId==='capital'?null:(s.cities||[]).find(c=>!c.isCapital&&c.id===cityId&&s.world?.captures?.includes(c.nodeId));
+ const view=city?{levels:city.buildings||{},cityPlots:city.plots||{}}:cityId==='capital'?s:{levels:{},cityPlots:{}};
+ return {speedPct:d08Effect(view,'caravan','transportSpeedPct'),capacityPct:d08Effect(view,'stable','convoyCapacityBonusPct')};
+}
 export function d05TradeQuote(s,from,to,amount,now){
  const rates={food:1,timber:1.15,stone:1.3,iron:1.55,gold:2.2,jade:16};
  const day=Math.floor(now/86400000),used=s.d08Runtime?.trade?.day===day?s.d08Runtime.trade.used:0;
  const baseVolume=Math.floor(d08Effect(s,'market','tradeVolumePerDay')*(1+Math.min(.25,governanceEffect(s,'tradeVolume')+synergy(s,'market','caravan'))));
- const fee=Math.max(.02,.22-.004*(s.levels.caravan||0)-.001*(s.levels.embassy||0)-.005*(s.world.guildLevel||0));
+ const fee=Math.max(.02,.22-d08Effect(s,'caravan','tradeFeeReductionPct')/100-.001*(s.levels.embassy||0)-.005*(s.world.guildLevel||0));
  return {day,used,baseVolume,fee,received:Math.floor(amount*rates[from]/rates[to]*(1-fee))};
 }
 

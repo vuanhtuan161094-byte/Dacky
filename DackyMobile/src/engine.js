@@ -1153,7 +1153,7 @@ export function localBlueprintQuote(s,cityId,count=1){
 }
 export function quoteItemPurchase(state, itemId, requestedCount=1) {
   const item=ITEMS.find(row=>row.id===itemId&&row.type==='vật phẩm');
-  if(!item||archivedProductItem(item.mobileSourceId))return null;
+  if(!item||archivedProductItem(item.mobileSourceId)||d08Item(item.mobileSourceId)?.hold)return null;
   const count=clamp(Math.floor(Number(requestedCount)||1),1,500);
   const discount=memberDiscountRate(state,item);
   if(item.mobileSourceId==='4912'){
@@ -1311,6 +1311,12 @@ function credit(state, rewards) {
 // Exact quest reward receipts double as the overflow ledger. No new currency, no
 // retroactive grants. A deliberate claim consumes its original period/slot once.
 export function questRewardShortage(state,task){return Object.fromEntries(Object.entries(task.reward.resources||{}).map(([k,v])=>[k,Math.ceil((state.resources[k]||0)+v-storageCapacity(state,k))]).filter(([,n])=>n>0));}
+// Exact source namespace prevents collisions and grants of retired items.
+function d07RewardItem(x){
+ if(x.kind!=='item'||x.namespace!=='item'||archivedProductItem(x.id)||d08Item(x.id)?.hold)return null;
+ const candidates=ITEMS.filter(i=>String(i.mobileSourceId)===String(x.id)&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham');
+ return candidates.length===1?candidates[0]:null;
+}
 export function questPendingSummary(s){
  const resources={},items={};let claims=0;
  for(const task of D07_TASKS){const r=s.d08Runtime?.questClaims?.[task.id];if(!r?.pendingResources)continue;let any=false;
@@ -1321,7 +1327,7 @@ export function questPendingSummary(s){
  for(const [key,r] of Object.entries(s.d08Runtime?.cycleClaims||{})){
   if(!Array.isArray(r?.pendingItems)||!r.pendingItems.length)continue;
   const cut=key.lastIndexOf(':'),row=rows.get(key.slice(0,cut));if(!row)continue;
-  const expected=new Map();for(const x of row.knownSourceRewards||[]){if(x.kind!=='item'||d08Item(x.id)?.hold)continue;const i=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(i)expected.set(i.id,(expected.get(i.id)||0)+x.quantity);}
+  const expected=new Map();for(const x of row.knownSourceRewards||[]){const i=d07RewardItem(x);if(i)expected.set(i.id,(expected.get(i.id)||0)+x.quantity);}
   let any=false;for(const id of r.pendingItems){const left=expected.get(id)||0;if(left<=0)continue;expected.set(id,left-1);items[id]=(items[id]||0)+1;any=true;}
   if(any)claims++;
  }
@@ -1343,7 +1349,7 @@ function claimD07Pending(s){
  for(const [key,receipt] of Object.entries(s.d08Runtime?.cycleClaims||{})){
   if(!Array.isArray(receipt?.pendingItems)||!receipt.pendingItems.length)continue;
   const row=rows.get(key.slice(0,key.lastIndexOf(':')));if(!row)continue;
-  const expected=new Map();for(const x of row.knownSourceRewards||[]){if(x.kind!=='item'||d08Item(x.id)?.hold)continue;const i=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(i)expected.set(i.id,(expected.get(i.id)||0)+x.quantity);}
+  const expected=new Map();for(const x of row.knownSourceRewards||[]){const i=d07RewardItem(x);if(i)expected.set(i.id,(expected.get(i.id)||0)+x.quantity);}
   const pending=[];
   for(const id of receipt.pendingItems){
    const left=expected.get(id)||0;if(left<=0){pending.push(id);continue;}expected.set(id,left-1);
@@ -1623,6 +1629,7 @@ function openMobileChest(state,item,now) {
     const [,category,sourceId]=String(reward.link||'').match(/^(vat-pham|phap-bao)\/(.+)$/)||[];
     const target=category?ITEMS.find(row=>row.mobileSourceId===sourceId&&row.fieldProvenance?.mobileSourceId?.sourceTable===category):null;
     if(!target)throw new Error(`Chưa có adapter runtime cho kết quả ${reward.link||reward.name}.`);
+    if(archivedProductItem(sourceId)||d08Item(sourceId)?.hold)throw new Error(`Phần thưởng ${target.name} đang bảo lưu, rương chưa bị tiêu hao.`);
     const quantityText=String(reward.quantityText||'');
     const quantityMatch=quantityText.match(/[x×]\s*(\d+)/iu)||quantityText.match(/^(\d+)$/);
     return {target,count:Math.max(1,Math.min(500,Number(quantityMatch?.[1])||1))};
@@ -3025,7 +3032,7 @@ function doActionCore(state, action, now, prepared=false) {
       const row=D07_CYCLES.find(x=>x.id===action.questId);if(!row)throw Error('Nhiệm vụ không tồn tại');
       const q=d07CycleQuote(s,row,now);if(q.claimed||!q.ready)throw Error(q.blocked||'Chưa đủ điều kiện hoặc đã nhận');
       const grants=[],escrow=[];let fame=0;
-      for(const x of row.knownSourceRewards||[]){if(x.kind==='fame')fame+=x.quantity;else if(x.kind==='item'){const item=ITEMS.find(i=>String(i.mobileSourceId)===String(x.id));if(item&&!d08Item(x.id)?.hold)for(let i=0;i<x.quantity;i++)grants.push(item.id);else escrow.push(x);}}
+      for(const x of row.knownSourceRewards||[]){if(x.kind==='fame')fame+=x.quantity;else if(x.kind==='item'){const item=d07RewardItem(x);if(item)for(let i=0;i<x.quantity;i++)grants.push(item.id);else escrow.push(x);}}
       const full=!bagFits(s,grants);
       if(!full)s.items.push(...grants);s.fame+=fame;s.gameplay.questVouchers=(s.gameplay.questVouchers||0)+q.vouchers;
       (s.d08Runtime.cycleClaims??={})[q.key]={at:now,vouchers:q.vouchers,...(q.policy&&!q.policy.legacy?{policy:'flex-v1',tier:q.policy.tier}:{}),escrow:[...escrow,...(row.escrowSourceRewardRows||[])],...(full&&grants.length?{pendingItems:grants}:{})};

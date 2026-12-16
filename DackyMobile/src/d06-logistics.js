@@ -6,7 +6,7 @@ import {governanceEffect} from './d05-governance.js';
 import {d06Route,d06Terrain,routeClock as sharedRouteClock} from './d06-world.js';
 import {territorySite,TERRITORY_HOME} from './territory-r5.js';
 import {d08Troop,d08Level} from './d08-runtime.js';
-import {satelliteCapacity} from './d05-runtime.js';
+import {satelliteCapacity,convoyBuildingEffects} from './d05-runtime.js';
 import {recordD07} from './d07-runtime.js';
 import {takeWaitingWounds,receiveWaitingWounds} from './d06-treatment.js';
 import {threatAllowed,reserveNpcForce,releaseNpcForce} from './d06-npc-reserve.js';
@@ -33,15 +33,16 @@ export function convoyQuote(s,action,troops){
  const tech=s.technologies?.['tech-07']||0,limit=Math.min(6,1+Math.floor(tech/10)),all=Object.values(s.d08Runtime?.convoys||{}),active=all.filter(q=>['MOVING','RETURNING','ENGAGED'].includes(q.status)).length;
  if(active>=limit)throw Error('Đã hết đội vận chuyển');
  const row=unitRow(troops,unit.id),speed=row?.stats?.['Tốc'],carry=row?.stats?.['Tải'],upkeep=row?.stats?.['Lương'];if(!speed||!carry||!Number.isFinite(upkeep))throw Error('Thiếu dữ liệu vận tải D02');
- const home=field?'capital':from,stock=cityStock(s,home),reserve=cityReserve(s,home);const capacity=Math.floor(count*carry*(1+tech*.02));if(count>(reserve?.[unit.id]||0)||kind==='troops'&&amount!==count||kind==='resource'&&amount>capacity)throw Error('Thiếu quân dự bị hoặc sức tải');
+ const home=field?'capital':from,stock=cityStock(s,home),reserve=cityReserve(s,home);const buildingEffects=convoyBuildingEffects(s,home),carryPerUnit=carry*(1+tech*.02+buildingEffects.capacityPct/100),capacity=Math.floor(count*carryPerUnit);if(count>(reserve?.[unit.id]||0)||kind==='troops'&&amount!==count||kind==='resource'&&amount>capacity)throw Error('Thiếu quân dự bị hoặc sức tải');
  const reserved=all.filter(q=>q.status==='MOVING'&&q.pickupPending&&q.from===from&&q.kind===kind&&(kind==='wounded'?q.woundUnit===woundUnit:q.resource===resource)).reduce((n,q)=>n+q.amount,0);
  const available=kind==='troops'?(reserve?.[unit.id]||0):kind==='wounded'?countWounds(convoyWounds(s,from).filter(b=>b.unitId===woundUnit&&woundWaitingEligible(b,s.lastTickAt))):(field?field.amount:balance(s,from)?.[resource]||0);
  if(amount>available-reserved)throw Error('Kho xuất thiếu hàng hoặc thương binh đang chờ');
  const site=field?territorySite(field.nodeId,s):rendezvous||supply||citySite(s,to),origin=citySite(s,home),route=site&&origin&&d06Route(origin,site,s.world.territoryEpoch);if(!route||route.cells.length<2)throw Error('Không có đường vận tải hợp lệ');
- const bonus=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100;
+ const bonus=(d08Level('technology','tech-16',s.technologies?.['tech-16']||0)?.effects?.effectPct||0)/100+buildingEffects.speedPct/100;
+ const speedFactor=1+bonus;
  const foodRate=count*upkeep*.25/24*1.5*(1+governanceEffect(s,'convoyCost',false));
- const seconds=Math.ceil(playerMarchDuration(Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/(1+bonus)))*1000)/1000),food=Math.ceil(foodRate*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
- return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(aq?{supplyArmyId:aq.armyId,armyVersion:aq.version,rendezvous}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit:carry*(1+tech*.02),foodRate};
+ const seconds=Math.ceil(playerMarchDuration(Math.max(60,Math.ceil(route.weightedEdges*60*100/speed/speedFactor))*1000)/1000),food=Math.ceil(foodRate*(seconds*(kind==='troops'?1:2)/3600))+Math.max(0,Math.min(1000000,Math.floor(Number(action.extraRations)||0)));if(stock.food<food+(!field&&kind==='resource'&&resource==='food'?amount:0))throw Error('Thiếu lương cho đoàn vận tải');
+ return {home,from,to,kind,...(supply?{supplyLandId:supply.id}:{}),...(aq?{supplyArmyId:aq.armyId,armyVersion:aq.version,rendezvous}:{}),...(field?{recoveryId:action.recoveryId}:{}),resource:kind==='resource'?resource:null,woundUnit:kind==='wounded'?woundUnit:null,amount,unitId:unit.id,count,seconds,food,capacity,route,routeClock:routeClock(route,s.world.territoryEpoch),carryPerUnit,speedFactor,buildingEffects,foodRate};
 }
 export function dispatchConvoy(s,a,now,troops){
  const q=convoyQuote(s,a,troops),r=ledger(s);r.convoySerial=(r.convoySerial||0)+1;const id='convoy:'+r.convoySerial,fromHome=!q.recoveryId;
@@ -165,7 +166,7 @@ export function redirectConvoy(s,a,now,troops){
  if(!first||target!==q.home&&!back)throw Error('Không có tuyến hợp lệ');
  if(q.status==='RETURNING'&&target!==q.home)throw Error('Đoàn hồi quân chỉ được đổi đường về thành gốc');
  const speed=unitRow(troops,q.unitId)?.stats?.['Tốc'];if(!speed)throw Error('Thiếu tốc độ D02');
- const duration=r=>playerMarchDuration(Math.max(1000,Math.ceil(r.weightedEdges*60*100/speed*1000))),out=duration(first),ret=back?duration(back):0;
+ const duration=r=>playerMarchDuration(Math.max(1000,Math.ceil(r.weightedEdges*60*100/speed/(Number.isFinite(q.speedFactor)&&q.speedFactor>=1?q.speedFactor:1)*1000))),out=duration(first),ret=back?duration(back):0;
  const spent=(q.foodSpent||0)+q.foodRate*Math.max(0,now-(q.foodClock??q.createdAt))/3600000;
  const returning=target===q.home,needs=q.foodRate*(out+(returning||q.kind==='troops'?0:ret))/3600000;
  if(spent+needs>q.rations+1e-8)throw Error('Lương mang theo không đủ tuyến mới; tăng dự phòng khi xuất phát');

@@ -47,7 +47,7 @@ export function d07CycleQuote(s,row,now,periodPolicy=null){
  const day=Math.floor(now/DAY_MS),recurring=row.cycle!=='ONCE',policy=recurring?(periodPolicy||questPeriodPolicy(s,row.cycle,now)):null;
  const cycle=recurring?policy.period:'once',key=row.id+':'+cycle,raw=row.objective;
  const o={...raw,need:raw.tierNeeds?.[policy?.tier??0]??raw.need??raw.count,minTargetLevel:raw.tierLevels?.[policy?.tier??0]??raw.minTargetLevel};
- const all=s.d08Runtime?.events||[];
+ const all=(s.d08Runtime?.events||[]).filter(x=>!Number.isFinite(x.at)||x.at<=now);
  const ev=o.kind==='event'?all.filter(x=>x.event===o.event&&(!o.minTargetLevel||x.level>=o.minTargetLevel)&&(!o.unitId||x.unitId===o.unitId)&&(row.cycle==='UTC_DAY'?Math.floor((x.at??-1)/DAY_MS)===day:row.cycle==='UTC_ISO_WEEK'?x.at!=null&&week(x.at)===week(now):true)):[];
  let count=ev.reduce((n,x)=>n+(o.countField?Math.max(0,Number(x[o.countField])||0):x.count||1),0);
  if(o.distinctTargets||o.distinctFloors)count=new Set(ev.map(x=>o.distinctFloors?x.level:x.target).filter(x=>x!=null)).size;

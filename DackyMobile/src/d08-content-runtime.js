@@ -1,4 +1,4 @@
-import {D08_HERO_ROWS,D08_ITEM_ROWS,D07_TOWER_ROWS,D07_TOWER_ENTRY,D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './d08-content-data.js';
+import {D08_HERO_ROWS,D08_ITEM_ROWS,D07_TOWER_ROWS,D07_TOWER_ENTRY} from './d08-content-data.js';
 import {effectiveRankItem} from './official-rank.js';
 // Deterministic offline alternative to the existing random rank-source chest.
 // Reuse its exact unit price, gate, and shared daily quota; raw source rows stay unchanged.
@@ -24,28 +24,5 @@ export function towerEntry(s,now){
  const d=Math.floor(now/86400000),used=s.d08Runtime?.tower?.day===d?s.d08Runtime.tower.used:0;
  return {day:d,used,remaining:Math.max(0,D07_TOWER_ENTRY.attempts-used),unlocked:(s.levels.citadel||0)>=D07_TOWER_ENTRY.citadel&&Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0))>=D07_TOWER_ENTRY.highestHeroLevel};
 }
-export const D07_CYCLES=[...D07_DAILY.map(r=>({...r,title:r.objective.title,cycle:'UTC_DAY',reward:{questVouchers:r.rewardVouchers}})),...D07_WEEKLY,...D07_ACHIEVEMENTS];
-const week=t=>Math.floor((Math.floor(t/86400000)+3)/7);
-export function d07CycleQuote(s,row,now){
- const day=Math.floor(now/86400000),cycle=row.cycle==='UTC_DAY'?'d'+day:row.cycle==='UTC_ISO_WEEK'?'w'+week(now):'once',key=row.id+':'+cycle,o=row.objective;
- let ev=(s.d08Runtime?.events||[]).filter(x=>x.event===o.event&&(!o.minTargetLevel||x.level>=o.minTargetLevel)&&(!o.unitId||x.unitId===o.unitId)&&(row.cycle==='UTC_DAY'?Math.floor((x.at??-1)/86400000)===day:row.cycle==='UTC_ISO_WEEK'?x.at!=null&&week(x.at)===week(now):true));
- let count=ev.reduce((n,x)=>n+(x.count||1),0);
- if(o.distinctTargets||o.distinctFloors)count=new Set(ev.map(x=>o.distinctFloors?x.level:x.target).filter(x=>x!=null)).size;
- if(o.distinctOrders)count=new Set(ev.map(x=>x.order).filter(Boolean)).size;
- if(o.kind==='milestone'){
-  const all=s.d08Runtime?.events||[],unique=(event,key)=>new Set(all.filter(x=>x.event===event).map(x=>x[key]).filter(x=>x!=null)).size;
-  switch(o.metric){
-   case 'building':count=s.levels[o.id]||0;break;
-   case 'highestOwnedHeroLevel':count=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0));break;
-   case 'towerFloorWon':count=s.world.towerFloor||0;break;
-   case 'ownedTerritoryCount':count=Object.values(s.world.territory||{}).filter(r=>r.owned).length;break;
-   case 'distinctMountainFloorsWon':count=unique('mountainFloorWon','target');break;
-   case 'distinctNamedCitiesCaptured':count=unique('namedCitySiegeWon','target');break;
-   case 'buzhouFloorWon':count=Math.max(0,...all.filter(x=>x.event==='buzhouFloorWon').map(x=>x.floor||0));break;
-   case 'distinctAdvancedBossWins':count=unique('advancedBossWon','bossId');break;
-   default:count=0;
-  }
- }
- const need=o.need??o.count,legacyClaim=row.cycle==='UTC_DAY'&&s.gameplay?.questClaimDays?.[row.id]===day;
- return {key,count,need,claimed:!!s.d08Runtime?.cycleClaims?.[key]||legacyClaim,ready:count>=need&&(s.gameplay?.official||0)>=(row.rank||0)};
-}
+// Compatibility exports use the actual owner-approved flex policy.
+export {D07_CYCLES,d07CycleQuote} from './d07-flex-runtime.js';
