@@ -1,7 +1,3 @@
-# Current checkpoint
+# Current checkpoint — 2026-12-16
 
-2026-12-12: R10 runtime `bdd72935` / [CI146 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/48917140823). Build, clean-account first battle, R6 city assets, 151 artifact pixel smoke, VFX contacts/overkill, Save recovery, hero progression, operations, quest navigation and 13-screen performance gates passed within their tested scope.
-
-Project is parked at the verified runtime baseline unless the owner requests further work. Current artifact and distinction between CI build and standalone HTML verification: [CURRENT_RELEASE](docs/CURRENT_RELEASE.md). Effective rules: [DECISIONS](DECISIONS.md). Remaining limits: [BLOCKERS](BLOCKERS.md).
-
-No old pending tasks, older CI or earlier branch roadmaps override this checkpoint. [Earlier progress](https://github.com/vuanhtuan161094-byte/Dacky/blob/bdd72935ed4e070e9b64f2af0060d89e9cbb79c0/DackyMobile/PROGRESS.md) remains in Git history.
+See [CURRENT_PRODUCT_REGISTER](docs/CURRENT_PRODUCT_REGISTER.md) for active work and [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for build evidence. CI224 passed at 568711c78487ab1fe530b46bd0a315a7a5714088. Scope implementation at 2e1301375b1cfc651515aaf5044303a1381af3dc triggered CI225, not yet accepted. Earlier checkpoints remain in Git history; do not use R10/CI146 or CI220 as active development instructions.

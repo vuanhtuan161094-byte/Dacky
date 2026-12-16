@@ -1,4 +1,6 @@
-# TOTAL GAME FINAL LOCK — DACKY
+# HISTORICAL RECEIPT — TOTAL GAME FINAL LOCK — DACKY
+
+> Superseded as active project status by explicit owner reopening 2026-12-16. This file preserves the CI220 acceptance receipt and unsuperseded constraints only. For current work see [CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md).
 
 Status: **CLOSED / LOCKED — FINAL RELEASE / maintenance only**.
 Owner decision: FINAL RELEASE & CLEAN CONTEXT, 2026-12-15 19:01:58 UTC / 2026-12-16 02:01:58 ICT.

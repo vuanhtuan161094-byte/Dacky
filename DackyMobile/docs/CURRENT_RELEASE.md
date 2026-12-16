@@ -1,9 +1,13 @@
 # Dacky — CURRENT RELEASE / single entry
 
-Updated 2026-12-16 ICT. **FINAL RELEASE — CLOSED / LOCKED.** ONE GAME · Web Desktop / standalone offline HTML · Save v4.
-Owner authority: FINAL RELEASE & CLEAN CONTEXT, 2026-12-15 19:01:58 UTC (2026-12-16 02:01:58 ICT).
+Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE GAME · Web Desktop · Save v4. Active scope: [CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md).
 
-## Official final executable
+## Candidate evidence
+
+- CI224 PASS: [run 49702763416](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416), exact revision 568711c78487ab1fe530b46bd0a315a7a5714088. [Build artifact 16957096046](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416/artifacts/16957096046). Labor allocation implemented; no claim of full visual acceptance.
+- CI225 candidate: [run 49706313331](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49706313331), exact revision 2e1301375b1cfc651515aaf5044303a1381af3dc. As of this checkpoint build and protected gates passed; browser job in progress, not accepted. NPC diplomacy simplification and retired benefits. This record does not claim its HTML is verified or delivered.
+
+## Last owner-accepted executable (historical baseline)
 
 - Accepted exact build revision: `f892dd09afa2c09c0695fea112e7c8969b777f6d`, branch `review/dacky-premium-visual-rebuild`.
 - [CI220 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49617211048), exact head verified completed success.
@@ -12,15 +16,7 @@ Owner authority: FINAL RELEASE & CLEAN CONTEXT, 2026-12-15 19:01:58 UTC (2026-12
 - Delivered file: `Dacky-FINAL-CI220.html`, extracted unchanged from the sole `dist/offline.html` archive entry. Size 81,201,593 bytes. Independently calculated HTML SHA-256: `9185733304dd453ba18ac1ed1fcde6f537d5737d5c51361af1a5990eb7e03711`.
 - Open the standalone HTML in a desktop browser. Export the current Save v4 JSON before replacing an older HTML; import that save if local browser storage is not shared across file paths. Preserve existing saves. No release deployment or GitHub Releases publication.
 
-## Final authority and navigation
 
-1. [TOTAL GAME FINAL LOCK](TOTAL_GAME_FINAL_LOCK.md) — authoritative closure and maintenance-only policy.
-2. [DECISIONS](../DECISIONS.md) — effective owner decisions and all unsuperseded LOCK/HOLD references.
-3. [UI FINAL LOCK CI202](UI_FINAL_LOCK_CI202.md), [CITY01 FINAL LOCK](CITY01_FINAL_LOCK.md), [AMD-R2 OWNER LOCK](AMD_R2_OWNER_LOCK.md), [FINAL LOCK AUTO FARM](FINAL_LOCK_AUTO_FARM.md) — retain scope; latest explicit approved amendments take precedence.
-4. [PLAY GUIDE](PLAY_GUIDE.md), [BUILD GUIDE](BUILD_GUIDE.md), [production/rights policy](PRODUCTION_POLICY.md), [scope and limits](../BLOCKERS.md).
+## Authority
 
-## Clean context
-
-Active development backlog: **none**. Previous proposals, options, intermediate CI checkpoints, pending labels, rejected plans, research, old artifacts and earlier release instructions are historical reference, not work orders. CI220 is the only current delivery baseline. Later documentation-only HEAD does not change the accepted executable. No destructive cleanup, deletion, history rewrite or re-QA. Retain source provenance, HOLDs, asset masters, intentional duplicates and historical records. Earlier CURRENT_RELEASE remains available in [Git history before finalization](https://github.com/vuanhtuan161094-byte/Dacky/blob/f892dd09afa2c09c0695fea112e7c8969b777f6d/DackyMobile/docs/CURRENT_RELEASE.md).
-
-Only an explicit new owner request or an evidenced player-impacting defect may reopen the relevant scope. No speculative parity/balance audits or exhaustive encounter testing. No merge main, force push, Codex Cloud, new assets or additional QA for this handoff.
+[CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md) → [DECISIONS](../DECISIONS.md) → actual consumer and relevant unsuperseded owner lock. [TOTAL_GAME_FINAL_LOCK](TOTAL_GAME_FINAL_LOCK.md) is a historical receipt, not current backlog authority. Preserve save, source data and historical receipts; no new release designation until owner acceptance.

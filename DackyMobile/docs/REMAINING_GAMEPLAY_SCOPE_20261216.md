@@ -1,3 +1,5 @@
+> Historical implementation receipt for commit 2e1301375b1cfc651515aaf5044303a1381af3dc. Current status: [CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md).
+
 # Owner A decisions — initial implementation batch
 Baseline CI224, 568711c78487ab1fe530b46bd0a315a7a5714088. A01-C NPC diplomacy only; retain level/discount, donation and existing quest/campaign receipts, no new guild membership system. A03-C/A04-C archive eight exact held IDs including Lệnh Minh Chủ (A01), no deletion. Existing D08 HOLD already blocks earned offers. A10-B retire new VIP/online reward accrual and two paid-resource promotional adapters; honor previously accrued unclaimed save-day benefits once and keep first ascension gift, Hoan Hỉ, matrix, existing progression rewards and choice receipts.
  

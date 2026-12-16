@@ -1,6 +1,6 @@
-# Effective owner decisions — Dacky FINAL RELEASE (2026-12-16)
+# Effective owner decisions — Dacky (2026-12-16)
 
-**CLOSED / LOCKED.** [TOTAL GAME FINAL LOCK](docs/TOTAL_GAME_FINAL_LOCK.md) and [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) are the current entrypoints. Active backlog: none. All effective prior LOCK/HOLD rules remain; historical registers are not task queues. No new development or QA unless explicitly reopened for a specific owner request or a reproducible blocker.
+**Owner reopened development.** [CURRENT_PRODUCT_REGISTER](docs/CURRENT_PRODUCT_REGISTER.md) is the active scope; [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) separates accepted release from candidate. Prior locks remain except explicitly superseded decisions.
 
 | Area | Effective rule |
 |---|---|
@@ -14,6 +14,6 @@
 | Development | Existing review branch; no main merge, force push, Codex Cloud, new game, unrequested agents, broad QA or extra paid work. |
 | Source authority | Latest explicit owner approval supersedes older decisions. Consult actual consumer and relevant LOCK only; keep provenance and source rights obligations. |
 
-Current runtime evidence: [CURRENT_RELEASE](docs/CURRENT_RELEASE.md), CI220 PASS. Preserve [AMD-R2 OWNER LOCK](docs/AMD_R2_OWNER_LOCK.md), [FINAL LOCK AUTO FARM](docs/FINAL_LOCK_AUTO_FARM.md), [UI FINAL LOCK CI202](docs/UI_FINAL_LOCK_CI202.md) and later approved amendments. Detailed unsuperseded D01–D08 owner LOCKs and explicit later amendments remain in [design register](docs/TOTAL_GAME_DESIGN_LOCK.md) and [refinement register](docs/PRODUCT_REFINEMENT_MASTER.md). Do not infer approval from old proposals or treat old runtime descriptions as current. No gameplay rule is changed by this information cleanup.
+Current evidence: [CURRENT_RELEASE](docs/CURRENT_RELEASE.md); CI224 PASS; CI225 candidate not accepted. Preserve [AMD-R2 OWNER LOCK](docs/AMD_R2_OWNER_LOCK.md), [FINAL LOCK AUTO FARM](docs/FINAL_LOCK_AUTO_FARM.md), [UI FINAL LOCK CI202](docs/UI_FINAL_LOCK_CI202.md) and later approved amendments. Detailed unsuperseded D01–D08 owner LOCKs and explicit later amendments remain in [design register](docs/TOTAL_GAME_DESIGN_LOCK.md) and [refinement register](docs/PRODUCT_REFINEMENT_MASTER.md). Do not infer approval from old proposals or treat old runtime descriptions as current. A01–A10 and the correction retaining 95821–95830 supersede conflicting historical proposals; see the active register. This documentation cleanup does not change runtime.
 
 Historical prototype decisions, old environment/toolchain choices, Save v1, old catalog counts, superseded combat proposals and previous work queues: [read-only pre-cleanup record](https://github.com/vuanhtuan161094-byte/Dacky/blob/bdd72935ed4e070e9b64f2af0060d89e9cbb79c0/DackyMobile/DECISIONS.md).
