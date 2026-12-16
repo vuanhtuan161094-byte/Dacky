@@ -250,4 +250,4 @@ Source entry: `actual runtime, one automatic CI, dist/offline.html`.
 ## Evidence log
 | ID | Status | Exact HEAD | Source / result / evidence |
 |---|---|---|---|
-| 00.01 | PENDING | — | — |
+| 00.01 | BLOCKED — file boot verified; disconnected network not verified | 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (runtime identical at ab4ba840) | CI239 build checksum 04525a2a5caaff75dc9372fe14c38eddead5835088eee6a2f2bef0406e76f350; 81,222,548 bytes independently verified. Artifact 16966178436, qa/perf-evidence/fresh-city.png: actual 1280×720 file:// Chromium. F01 PASS and pointer/perf PASS, but their contexts do not explicitly disable networking. Local fresh Chromium context offline=true could not navigate file:// (ERR_BLOCKED_BY_ADMINISTRATOR); no fresh screenshot. No product fix justified yet. CI239 overall FAIL in other screens, out of scope. Require real file:// boot with network disabled and captured runtime before acceptance. |
