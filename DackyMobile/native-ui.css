@@ -6107,3 +6107,10 @@ body.native-ui .hero-gear-action-dialog{max-width:min(420px,90vw);background:#1a
 body.native-ui .hero-gear-action-dialog::backdrop{background:#0009}
 body.native-ui .hero-gear-action-dialog h2{font-size:18px;margin:0 0 8px}
 body.native-ui .hero-gear-dialog-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* HERO functional UX: make point allocation effects and blockers readable. */
+body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch;gap:4px!important}
+body.native-ui .hero01-studio .p02-potential-grid>[data-potential-remaining],body.native-ui .hero01-studio .p02-potential-grid>.h01-potential-instruction{grid-column:1/-1;margin:0}
+body.native-ui .hero01-studio .h01-potential-effect{display:block;color:#bbcec8;font-size:11px;font-weight:400;line-height:1.2;margin-top:2px}
+body.native-ui .hero01-studio .h01-function-note,.h01-block-reason{color:#dfcfab;font-size:12px;line-height:1.35;margin:3px 0}
+body.native-ui .hero01-studio .h01-matrix-note{display:block;line-height:1.4}

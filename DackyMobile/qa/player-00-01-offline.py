@@ -20,7 +20,7 @@ result = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=Tru
 
 def capture(page, path, **kwargs):
     # Prior accepted stages are recreated for continuity, not photographed again.
-    if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume" and "00.06-ux-" not in str(path) and "failure" not in str(path):
+    if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume" and "00.06-ux2-" not in str(path) and "failure" not in str(path):
         return
     return page.screenshot(path=path, **kwargs)
 
@@ -388,7 +388,25 @@ def first_hero_equipment(page, ctx, url, result):
             allocated=wait_save(lambda x:hero(x).get("potential",{}).get("arcane",0)==prev+1,reopened)
             check(potential.locator("[data-potential-remaining]").get_attribute("data-potential-remaining")==str(points-1),"allocation debits exactly one point")
             check(owned(allocated)==owned(restored) and allocated["resources"]==restored["resources"],"allocation does not consume items or resources")
-            shot("ux-potential-after",reopened)
+            shot("ux2-potential",reopened)
+            check(potential.locator(".h01-potential-effect").count()==5,"five attribute effects explained")
+            # Review only the remaining hero workspaces on the genuine account.
+            # Locked features are inspected, never seeded or forced open.
+            functional=[]
+            for growth,name in [("cultivation","cultivation"),("refinement","refinement"),("path","evolution")]:
+                tab("growth",reopened)
+                reopened.locator('[data-p02-growth-tab="'+growth+'"]').click()
+                panel=reopened.locator('[data-p02-growth-panel="'+growth+'"]')
+                check(panel.is_visible(),"usable growth navigation "+growth)
+                functional.append({"view":name,"text":panel.inner_text()[:5000],"enabled":panel.locator("button:enabled").count(),"disabled":panel.locator("button:disabled").count()})
+                shot("ux2-"+name,reopened)
+            for name in ["gear","artifacts","skills","specialty","matrix","formation","titles"]:
+                tab(name,reopened)
+                panel=reopened.locator('[data-live-hero-panel="'+name+'"]')
+                check(panel.is_visible(),"usable hero navigation "+name)
+                functional.append({"view":name,"text":panel.inner_text()[:5000],"enabled":panel.locator("button:enabled").count(),"disabled":panel.locator("button:disabled").count()})
+                shot("ux2-"+name,reopened)
+            report["functionalUX"]=functional
             report["potentialUX"]={"before":points,"after":points-1,"attribute":"arcane","allocated":prev+1}
             report["savedEquipment"]=occupied(restored)
             report["bagBefore"]=initial["items"]
