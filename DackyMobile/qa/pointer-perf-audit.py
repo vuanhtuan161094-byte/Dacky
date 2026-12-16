@@ -335,6 +335,8 @@ try:
      click(dp,visible(dp,'[data-live-hero-tab="gear"]'),'hero/review/gear')
      snap(dp,'p02-gear-equipped')
      if click(dp,visible(dp,'.p02-gear-cell[data-hero-gear-slot="weapon"]'),'hero/review/compare-slot'):
+      gear_dialog=dp.locator('#hero-gear-action-dialog[open]')
+      if gear_dialog.count():gear_dialog.get_by_role('button',name='Đổi trang bị',exact=True).click()
       if click(dp,visible(dp,'[data-bag-item='+json.dumps(review['candidate'])+']'),'hero/review/compare-item'):
        comp=visible(dp,'.native-comparison')
        if comp and comp.locator('.native-comparison-card').count()==2:
@@ -761,6 +763,10 @@ try:
       potential=visible(page,'[data-p02-growth-panel="potential"] [data-action="allocatePotential"][data-stat="physical"]')
       old=page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06').potential?.physical||0""")
       if potential and potential.is_enabled() and click(page,potential,'hero/p02/allocate'):
+       preview=page.locator('#hero-potential-preview')
+       preview.wait_for(state='visible',timeout=10000)
+       assert page.evaluate("""()=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06').potential.physical""")==old
+       preview.locator('[data-confirm-potential]').click(timeout=10000)
        page.wait_for_function("""old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id==='hero-06').potential.physical===old+1""",arg=old,timeout=10000)
        result['p02Potential']={'hero':'hero-06','stat':'physical','before':old,'after':old+1}
        snap(page,'p02-potential-allocated')

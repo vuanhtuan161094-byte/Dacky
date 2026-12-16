@@ -15,7 +15,7 @@ try:
         page.locator('#new-city-name').fill('QA Điều hướng',timeout=60000)
         page.locator('form[data-form="new-game"] button').first.click()
         page.locator('.art01-guide').wait_for(timeout=60000)
-        check('0/3' in page.locator('.art01-queue').inner_text(),'Starter HUD missing three slots')
+        check('0/3' in page.locator('.city-queue-toggle').inner_text(),'Starter HUD missing three slots')
         def main_tasks():
             page.locator('#primary-nav [data-view="quests"]').click()
             tab=page.locator('[role="tab"][aria-label="Chính tuyến D07"]')

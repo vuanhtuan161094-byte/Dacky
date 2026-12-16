@@ -262,7 +262,7 @@ function openQuestDestination(o){
  }else if(view==='heroes'){
    uiState.nativeRosterQuery='';uiState.nativeRosterAssignment='all';uiState.heroSupportOpen=false;
    if(focus==='recruit'){
-     intent='recruit';uiState.heroRecruitQuery=o.heroId?HEROES.find(h=>h.id===o.heroId)?.name||'':'';uiState.heroRecruitQuality='all';uiState.nativeRecruitStatus='all';uiState.heroPage=0;
+     intent='recruit';uiState.heroRecruitQuery=o.heroId?HEROES.find(h=>h.id===o.heroId)?.name||'':'';uiState.heroRecruitQuality='all';uiState.heroRecruitProfession='all';uiState.heroRecruitRoot='all';uiState.heroRecruitPath='all';uiState.nativeRecruitStatus='all';uiState.heroPage=0;
    }else{
      const hero=game.heroes.find(h=>h.id===o.heroId)||(focus==='growth'?[...game.heroes].sort((a,b)=>b.level-a.level)[0]:game.heroes.find(h=>h.assigned)||game.heroes[0]);
      if(hero){uiState.selectedHeroId=hero.id;uiState.heroRosterPage=Math.floor(game.heroes.indexOf(hero)/(innerHeight<500?3:6));}
@@ -829,7 +829,7 @@ document.body.addEventListener('click', async event => {
   if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();document.querySelector('[data-select-hero="'+CSS.escape(uiState.selectedHeroId)+'"]')?.focus({preventScroll:true});return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
-  if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';if(nativePreview)uiState.nativeRecruitStatus=document.querySelector('#native-recruit-status')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
+  if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';uiState.heroRecruitProfession=document.querySelector('#hero-recruit-profession')?.value||'all';uiState.heroRecruitRoot=document.querySelector('#hero-recruit-root')?.value||'all';uiState.heroRecruitPath=document.querySelector('#hero-recruit-path')?.value||'all';if(nativePreview)uiState.nativeRecruitStatus=document.querySelector('#native-recruit-status')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
   const battleChoice=event.target.closest('[data-battle-choice]');
   if(battleChoice){
     chooseBattleDeck(battleChoice.closest('.battle-theater'),uiState.battleDraft,battleChoice);
@@ -843,7 +843,7 @@ document.body.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
   const action = button.dataset.action;
-  if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitQuality='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
+  if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitQuality='all';uiState.heroRecruitProfession='all';uiState.heroRecruitRoot='all';uiState.heroRecruitPath='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
   switch(action) {
     case 'planConvoy':case 'quoteConvoy':{refreshP03Convoy(game,button.closest('form[data-form="convoy"]'),action==='planConvoy');return;}
     case 'questNavigate': {try{return openQuestDestination(JSON.parse(button.dataset.questObjective||'null'));}catch(error){showToast(error.message||'Không mở được mục tiêu nhiệm vụ.','warning');return;}}

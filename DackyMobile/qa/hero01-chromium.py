@@ -193,7 +193,7 @@ try:
      need(v['artifactSlots']==4,'Missing artifact slots')
      r['microArtifact']=p.locator('.v4-artifact-dock article[data-h01-artifact-state]').evaluate_all("""els=>els.map(e=>({state:e.dataset.h01ArtifactState,quality:!!e.querySelector('.h01-artifact-quality'),status:!!e.querySelector('.h01-state-chip'),branch:!!e.querySelector('.gear-artifact-evolution')}))""")
      need(len(r['microArtifact'])==4 and all(x['status'] and (x['state']!='equipped' or x['quality'] and x['branch']) for x in r['microArtifact']),'Artifact identity or evolution lost')
-     r['uxArtifactTip']=check_tip(p,p.locator('.v4-artifact-dock article[data-gear-tip]').first,'ux-artifact-tooltip')
+     r['uxArtifactTip']=check_tip(p,p.locator('.v4-artifact-dock article[data-gear-tip] img[data-item-art-id]').first,'ux-artifact-tooltip')
      p.mouse.move(1,1)
     snap(p,'view-'+tab);p.wait_for_timeout(250)
     if tab=='formation':

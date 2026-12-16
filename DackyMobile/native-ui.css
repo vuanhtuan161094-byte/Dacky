@@ -6127,3 +6127,10 @@ body.native-ui .h01-potential-item small{display:block;font-size:11px;color:#cbd
 
 /* HERO V2: six primary workspace groups fit on one desktop strip; original raster art retained. */
 @media (min-width: 1000px){body.native-ui.p4-paper-mode .hero01-studio>.hero01-nav{grid-template-columns:minmax(0,1.55fr) minmax(0,.66fr) minmax(0,.66fr) minmax(0,.88fr) minmax(0,1.55fr) minmax(0,1.05fr)!important;}}
+
+/* HERO V2 recruitment: fit canonical filters without reducing portrait area. */
+body.native-ui .hero-recruit-filters{display:flex!important;flex-wrap:wrap!important;gap:5px;align-items:center}
+body.native-ui .hero-recruit-filters>input{flex:1 1 160px;min-width:110px}
+body.native-ui .hero-recruit-filters>select{flex:1 1 100px;min-width:85px;max-width:175px}
+body.native-ui .hero-recruit-filters>button{flex:0 0 auto}
+body.native-ui .v4-artifact-dock article[data-gear-tip] button:disabled{pointer-events:none}

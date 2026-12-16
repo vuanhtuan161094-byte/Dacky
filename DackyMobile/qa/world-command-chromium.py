@@ -84,6 +84,9 @@ try:
   assert not before['d08Runtime']['g03']['active'] and next(h for h in before['heroes'] if h['id']==fixture['heroId'])['militaryEnergy']==240
   r['ux209EscapeNoDebit']=True
   target.click()
+  candidate=dialog.locator('[data-wc-hero="'+fixture['heroId']+'"]')
+  candidate.wait_for(state='visible',timeout=30000)
+  if candidate.get_attribute('aria-pressed')!='true':candidate.click()
   dialog.locator('[data-wc-field="combatMode"]').select_option('squad')
   dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=30000)
   dialog.locator('[data-wc-confirm]').click(timeout=30000)
