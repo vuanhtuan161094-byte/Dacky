@@ -18,3 +18,19 @@ function signatureManaCost(row,rank,artifactId,paidCost){if(paidCost===null||pai
 function matchedTalentMultiplier(row,rank,family,stat){const t=row.talent.secondary;return t.type==='matchedTroopTalent'&&t.families.includes(family)&&t.stat===stat?1+.005*Math.min(5,Math.max(1,n(rank))):1}
 function itemHoldReason(id){return ({'8954':'Tiên Duyên: chưa xác minh đúng ID chúa công thần tiên.','8741':'Đan Ngưng Thần: chưa xác minh consumer kỹ năng bị động.'})[String(id)]??''}
 export {effectiveRoot,potentialRate,naturalCycle,naturalAttributes,entitlementBuckets,potentialBudget,potentialUsed,allocateBuckets,migratedPotential,ascensionInheritance,typedOrder,preserveDeficit,signatureManaCost,matchedTalentMultiplier,itemHoldReason};
+
+// Revision 2 profession milestones. Legacy snapshots keep previous rules.
+export function divineV2(occupation,level,round,ratio,sealed=false){
+ const out={attack:1,incoming:1,mana:0,hp:0};if(sealed||!['Giáp sĩ','Đạo sĩ','Chân nhân'].includes(occupation))return out;
+ if(level>=5&&round===1)out.incoming=occupation==='Giáp sĩ'?.88:occupation==='Đạo sĩ'?.92:.90;
+ if(level>=10&&round===1)out.attack=occupation==='Đạo sĩ'?1.12:1.08;
+ if(level>=15&&round===3){out.mana=occupation==='Đạo sĩ'?.08:.05;out.hp=occupation==='Chân nhân'?.05:0;}
+ if(level>=20&&ratio<.35){if(occupation==='Giáp sĩ')out.attack*=1.12;if(occupation==='Chân nhân')out.incoming*=.90;}
+ return out;
+}
+export function troopTalentFactor(commander,family,stat){
+ const t=commander?.heroV2Talent;return commander?.heroMechanicsRevision===2&&commander.vitality>0&&t?.type==='matchedTroopTalent'&&t.stat===stat&&t.families.includes(family)?1+Math.min(.025,Math.max(0,t.rank*.005)):1;
+}
+export function paidSignatureCost(commander,id,paid){
+ const t=commander?.heroV2Talent;return paid==null||paid===0||commander?.heroMechanicsRevision!==2||commander.vitality<=0||t?.type!=='signatureManaDiscount'||!t.artifactSourceIds.includes(String(id))?paid:Math.max(1,Math.ceil(paid*(100-Math.min(5,Math.max(1,t.rank)))/100));
+}

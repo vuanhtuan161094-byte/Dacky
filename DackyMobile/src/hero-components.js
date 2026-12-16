@@ -1,25 +1,26 @@
 // HERO01: presentation-only grouped navigation. All nine existing action keys remain
 // direct targets; no additional navigation state, duplicated controls or game data.
 const groups=[
- ['overview','Tổng quan','stats','titles'],
+ ['overview','Tổng quan','stats','titles','gear'],
+ ['attributes','Thuộc tính','potential'],
  ['growth','Tu luyện','growth'],
- ['equipment','Trang bị','gear','artifacts'],
- ['combat','Chiến kỹ','skills','specialty','matrix'],
- ['formation','Phối binh','formation']
+ ['evolution','Tiến hóa','path'],
+ ['combat','Chiến đấu','skills','artifacts','matrix'],
+ ['formation','Chỉ huy','formation','specialty']
 ];
 const rasterAsset=p=>globalThis.__DACKY_EMBEDDED_ASSETS__?.[p]||p;
-const navIcon={overview:'overview',growth:'growth',equipment:'armor',combat:'combat',formation:'formation'};
+const navIcon={overview:'overview',attributes:'overview',growth:'growth',evolution:'growth',combat:'combat',formation:'formation'};
 const imageMarkup=(key,cls='h01-raster-icon')=>'<img class="'+cls+'" data-h01-raster-icon="'+key+'" alt="" aria-hidden="true" draggable="false" src="'+rasterAsset('./assets/hero-raster-r1/icons/'+key+'.webp')+'">';
 const navArt=k=>imageMarkup(navIcon[k]||'overview');
 const navHelp={stats:'Chỉ số, tiềm năng, ô trang bị',titles:'Danh hiệu và điều kiện nhận',growth:'EXP, luyện tiên, tiến hóa, tiềm năng',gear:'Đổi, tháo, cường hóa trang bị',artifacts:'Trang bị và tiến hóa pháp bảo',skills:'Chiến kỹ của thần tiên',specialty:'Chuyên tinh chỉ huy',matrix:'Ma trận',formation:'Phối quân từ quân dự bị'};
-export function heroStudioTabs(views,active){
- const labels=new Map(views);
+export function heroStudioTabs(views,active,growthTab='cultivation'){
+ const labels=new Map([...views,['potential','Tiềm năng'],['path','Phi thăng / Phong thần']]);
  return groups.map(([key,title,...ids])=>{
   const keys=ids.filter(id=>labels.has(id));if(!keys.length)return '';
-  const on=keys.includes(active);
+  const selected=active==='growth'&&['potential','path'].includes(growthTab)?growthTab:active;const on=keys.includes(selected);
   return '<div class="hero01-nav-group" data-hero01-group="'+key+'" data-active="'+on+'" role="group" aria-label="'+title+'">'+
    '<span class="hero01-group-title">'+navArt(key)+'<b>'+title+'</b></span>'+
-   '<div class="hero01-nav-links">'+keys.map(id=>'<button type="button" class="live-hero-tab '+(active===id?'active':'')+'" data-live-hero-tab="'+id+'" title="'+(navHelp[id]||labels.get(id))+'" aria-pressed="'+(active===id)+'">'+labels.get(id)+'</button>').join('')+'</div></div>';
+   '<div class="hero01-nav-links">'+keys.map(id=>'<button type="button" class="live-hero-tab '+(selected===id?'active':'')+'" '+(['potential','path'].includes(id)?'data-hero-v2-tab="growth" data-hero-v2-sub="'+id+'"':'data-live-hero-tab="'+id+'"')+' title="'+(navHelp[id]||labels.get(id))+'" aria-pressed="'+(selected===id)+'">'+labels.get(id)+'</button>').join('')+'</div></div>';
  }).join('');
 }
 export function heroStudioIdentity({avatar,status,level,power}){

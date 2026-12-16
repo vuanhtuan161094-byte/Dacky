@@ -36,7 +36,7 @@ export function xuQuote(s,skuId,now,hasDemand,items){
  const sku=D04_XU_SHOP.skus.find(x=>x.skuId===skuId),day=Math.floor(now/86400000);
  if(!sku)return null;
  const r=s.d08Runtime||{},q=r.xuShop?.day===day?r.xuShop:{day,used:0,spent:0,counts:{}},item=items.find(x=>String(x.mobileSourceId)===sku.definitionId);
- const supported=['4712','4713','95601','95602','95603'].includes(sku.definitionId);
+ const supported=['4712','4713','95601','95602','95603','8747'].includes(sku.definitionId);
  const high=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0));
  return {sku,item,day,available:supported&&!sku.hold&&!!item&&hasDemand(sku.definitionId)&&high>=sku.minimumHeroLevel&&safe(r.xu)>=sku.priceXu&&q.used<10&&q.spent+sku.priceXu<=300&&(q.counts[skuId]||0)<sku.maxTransactionsPerDay&&bagFits(s,copiesOf(item.id,sku.quantity))};
 }

@@ -48,7 +48,8 @@ for(const id of ['8947','8944']){
 }
 // CI75: the old 30000 stock is not a legal single-commander dispatch anymore.
 const legal=fixture(),legalCap=E.marchTroopCapacity(legal,troop.id);
-assert.equal(legalCap,15430);
+// HERO V2: source strategy 20, root 45, origin 1, Dao strategy rate 1.
+assert.equal(legalCap,1000+300*40+30*(20+Math.round((40-1)*(45/30))));
 assert.throws(()=>action(legal,'march',{nodeId:target.id,troopId:troop.id,count:legalCap+1,combatMode:'squad-auto'}),/thống suất/i);
 // A previous spear replenishment must not silently invalidate an explicit shield-only squad.
 const shield=TROOPS.find(t=>String(t.mobileSourceId)==='1001'),changeType=fixture();
