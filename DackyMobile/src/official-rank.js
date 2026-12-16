@@ -69,7 +69,7 @@ export const OFFICIAL_RANK_SOURCE_CHEST='9014';
 const rankSourceMaterials=new Set(OFFICIAL_RANKS.flatMap(r=>r.materials.filter(m=>!m.alternative).map(m=>m.id)));
 export const isOfficialRankSourceMaterial=id=>rankSourceMaterials.has(String(id));
 // Effective consumer overlays the ten alternatives and three exact final-rank materials. Source rows stay immutable.
-export function effectiveRankItem(row){
+export function effectiveRankItem(row,sourceOffer=null){
  const original=rankMaterialOriginal(row?.id);
- return original?Object.freeze({...row,sourceConsumer:row.consumer,sourceHold:row.hold,consumer:'official.rank.material',sink:'atomic_promotion',hold:null,rankAlternativeFor:original,activation:'OWNER_APPROVED_OFFLINE_20261216'}):isOfficialRankSourceMaterial(row?.id)?Object.freeze({...row,sourceConsumer:row.consumer,sourceHold:row.hold,consumer:'official.rank.material',sink:'atomic_promotion',rankSourceChest:OFFICIAL_RANK_SOURCE_CHEST,activation:'OWNER_APPROVED_OFFLINE_20261216'}):row;
+ return original?Object.freeze({...row,sourceConsumer:row.consumer,sourceHold:row.hold,consumer:'official.rank.material',sink:'atomic_promotion',hold:null,rankAlternativeFor:original,activation:'OWNER_APPROVED_OFFLINE_20261216'}):isOfficialRankSourceMaterial(row?.id)?Object.freeze({...row,sourceConsumer:row.consumer,sourceHold:row.hold,consumer:'official.rank.material',sink:'atomic_promotion',rankSourceChest:OFFICIAL_RANK_SOURCE_CHEST,sourceOffer:row.offer,route:sourceOffer?'LOCAL_EARNED_OFFER':row.route,offer:sourceOffer?Object.freeze({...sourceOffer,id:'d04-earned-'+row.id}):row.offer,activation:'OWNER_APPROVED_OFFLINE_20261216'}):row;
 }

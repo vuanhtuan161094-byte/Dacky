@@ -1,6 +1,9 @@
 import {D08_HERO_ROWS,D08_ITEM_ROWS,D07_TOWER_ROWS,D07_TOWER_ENTRY,D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './d08-content-data.js';
 import {effectiveRankItem} from './official-rank.js';
-export const D08_ACTIVE_ITEM_ROWS=Object.freeze(D08_ITEM_ROWS.map(effectiveRankItem));
+// Deterministic offline alternative to the existing random rank-source chest.
+// Reuse its exact unit price, gate, and shared daily quota; raw source rows stay unchanged.
+const rankSourceOffer=D08_ITEM_ROWS.find(r=>r.id==='9014')?.offer;
+export const D08_ACTIVE_ITEM_ROWS=Object.freeze(D08_ITEM_ROWS.map(row=>effectiveRankItem(row,rankSourceOffer)));
 const heroes=new Map(D08_HERO_ROWS.map(r=>[r.id,r])),items=new Map(D08_ACTIVE_ITEM_ROWS.map(r=>[r.id,r]));
 export const d08Hero=id=>heroes.get(id)||null;
 export const d08Item=id=>items.get(String(id))||null;

@@ -22,3 +22,6 @@ Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE 
 ## Authority
 
 [CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md) → [DECISIONS](../DECISIONS.md) → actual consumer and relevant unsuperseded owner lock. [TOTAL_GAME_FINAL_LOCK](TOTAL_GAME_FINAL_LOCK.md) is a historical receipt, not current backlog authority. Preserve save, source data and historical receipts; no new release designation until owner acceptance.
+
+## Remaining consumer candidate
+Direct deterministic final rank material offers reuse the existing 9014 price and earned-shop quota. No new currency or source odds change. Candidate only; exact-head CI and acceptance pending. D04/D05/D07 full closure and semantic branch reconciliation remain open.

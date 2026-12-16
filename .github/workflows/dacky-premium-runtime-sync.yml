@@ -120,10 +120,10 @@ jobs:
           # Owner-authorized remaining product implementation: opt-in labor policy only. Core combat and source tables remain frozen.
           # TPE01 owner-approved mountain admission/source reward separation only.
           # Owner-approved D08 offline promotion: exact replacements; raw source rows remain frozen.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "deb90618fd49affbcb6a9abf64c6e83485279c4b"
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "c47ba4a03f655d82d1165030647a832aa5eff6a0"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-runtime.js)" = "55d398ff2231d033db5924cca1a72765c24d08b8"
-          test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "880c24f562f0e9166284380d22db0891deee85b2"
-          test "$(git rev-parse HEAD:DackyMobile/src/official-rank.js)" = "82c1025284c49a88fb66b6a412903f91300933cb"
+          test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "48caf38910b0de4834afba006abc4a5e2a782fb0"
+          test "$(git rev-parse HEAD:DackyMobile/src/official-rank.js)" = "52fae57aa2b1989ac919d7f6af28f22a45db7c8e"
           node --test tests/canonical-official-rank.test.js
           node --test --test-name-pattern="nine source Secret Scroll tiers" tests/source-item-edge-families.test.js
           test "$(git rev-parse HEAD:DackyMobile/src/pve-campaign.js)" = "6e0b0bb37374cd33a0065a912c786056587be0b0"

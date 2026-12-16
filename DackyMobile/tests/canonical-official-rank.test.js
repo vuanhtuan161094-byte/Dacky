@@ -44,10 +44,22 @@ test('rank 17–18 source chest 9014 uses the existing earned offer and exact op
 
 
 test('final rank material rows declare the actual promotion sink, not a reserved event exchange',()=>{
- for(const id of ['8941','8942','8943']){assert.ok(isOfficialRankSourceMaterial(id));const r=d08Item(id);assert.equal(r.consumer,'official.rank.material');assert.equal(r.sink,'atomic_promotion');assert.equal(r.rankSourceChest,OFFICIAL_RANK_SOURCE_CHEST);assert.equal(r.sourceConsumer,'quest.event.exchange');assert.equal(r.offer,null);}
+ for(const id of ['8941','8942','8943']){assert.ok(isOfficialRankSourceMaterial(id));const r=d08Item(id);assert.equal(r.consumer,'official.rank.material');assert.equal(r.sink,'atomic_promotion');assert.equal(r.rankSourceChest,OFFICIAL_RANK_SOURCE_CHEST);assert.equal(r.sourceConsumer,'quest.event.exchange');assert.equal(r.sourceOffer,null);assert.equal(r.offer.vouchers,d08Item('9014').offer.vouchers);assert.equal(r.offer.qty,1);assert.equal(r.route,'LOCAL_EARNED_OFFER');}
  assert.equal(isOfficialRankSourceMaterial('4701'),false);
 });
 test('eight archived IDs remain in the catalog and are not newly sold by earned or NPC offers',()=>{
  const s=createNewGame('Bảo lưu vật phẩm',now);s.levels.market=1;s.heroes[0].highestLevel=65;s.gameplay.questVouchers=1000;
  for(const id of ['4915','4805','4806','4807','4406','6256','6625','95001']){const r=item(id);assert.ok(r,id);assert.equal(quoteEarnedItem(s,id,now),null,id);assert.equal(quoteItemPurchase(s,r.id),null,id);}
+});
+
+test('deterministic final rank material offers share the existing earned shop quota and preserve receipts',()=>{
+ let s=createNewGame('Nguồn trực tiếp',now);s.levels.market=1;s.heroes[0].highestLevel=65;s.gameplay.official=16;s.gameplay.questVouchers=1000;
+ for(const id of ['8941','8942','8943']){const q=quoteEarnedItem(s,id,now);assert.ok(q?.available,q?.reason);assert.equal(q.row.offer.vouchers,104);const before=s.gameplay.questVouchers,n=s.items.filter(i=>i===item(id).id).length;
+ s=doAction(s,{type:'buyEarnedItem',sourceId:id,commandId:'rank-direct-'+id},now);assert.equal(s.gameplay.questVouchers,before-104);assert.equal(s.items.filter(i=>i===item(id).id).length,n+1);assert.equal(quoteEarnedItem(s,id,now).available,false);
+ const repeat=doAction(s,{type:'buyEarnedItem',sourceId:id,commandId:'rank-direct-'+id},now);assert.equal(repeat.gameplay.questVouchers,s.gameplay.questVouchers);
+ }
+ assert.equal(s.d08Runtime.earnedShop.used,3);assert.equal(quoteEarnedItem(s,'8941',now+86400000).available,true);
+ const limit=structuredClone(s);limit.d08Runtime.earnedShop.used=10;assert.equal(quoteEarnedItem(limit,'9014',now).available,false);
+ const maxed=structuredClone(s);maxed.gameplay.official=18;assert.equal(quoteEarnedItem(maxed,'8941',now+86400000).available,false);
+ const poor=structuredClone(s);poor.gameplay.questVouchers=103;assert.equal(quoteEarnedItem(poor,'8941',now+86400000).available,false);
 });
