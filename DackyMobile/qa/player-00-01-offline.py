@@ -104,7 +104,119 @@ def city_and_resume(page, ctx, url, result, name):
     check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"],"no browser errors or external dependencies")
     reopened.screenshot(path=str(OUT/"00.04-after-reopen.png"))
     report.update({"status":"PASS","before":snapshot(before),"after":snapshot(after),"claim":after["d08Runtime"]["questClaims"]["d07-c1-q1"],"method":"close actual tab and reopen exact same isolated HTML, same browser profile; fixed clock, no injected save"})
+    first_construction(reopened, result)
     reopened.close()
+
+
+def first_construction(page, result):
+    """00.05: continue the same earned, reopened account; no seeded inventory."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[],"orders":[]}
+    result["firstConstruction"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def wait_save(predicate):
+        for _ in range(100):
+            state=saved()
+            if predicate(state): return state
+            page.wait_for_timeout(100)
+        raise AssertionError("Expected persisted construction state missing")
+    def close_dialog():
+        page.locator("#construction-action-dialog").get_by_role("button",name="Đóng",exact=True).click()
+    def production():
+        drawer=page.locator(".city-management-drawer")
+        drawer.locator("summary").first.click()
+        page.locator("#native-city-tab-production").click()
+        row=page.locator("#native-city-page-production [data-g04-resource='timber']")
+        row.wait_for()
+        value={k:float(row.locator("[data-g04-"+k+"]").get_attribute("data-g04-"+k)) for k in ["gross","recurring","net"]}
+        drawer.locator("summary").first.click()
+        return value
+    def guide():
+        return page.locator('.city174-dock [data-action="cityGuide"]')
+    def start(building):
+        before=saved()
+        check(guide().get_attribute("data-g00-action")=="upgrade" and guide().is_enabled(),"guide allows "+building)
+        guide().click()
+        after=wait_save(lambda s:bool(s["queues"].get("construction")))
+        q=after["queues"]["construction"]
+        check(q["buildingId"]==building and q["level"]==1 and after["levels"][building]==0,"correct pending "+building)
+        check(all(abs(before["resources"][k]-after["resources"][k]-v)<.001 for k,v in q["cost"].items()),"exact debit "+building)
+        report["orders"].append({"building":building,"cost":q["cost"],"durationMs":q["finishAt"]-q["startAt"],"before":before["resources"],"paid":after["resources"]})
+        return after
+    def settle(state):
+        q=state["queues"]["construction"]
+        building=q["buildingId"]
+        page.clock.set_fixed_time(datetime.fromtimestamp(q["finishAt"]/1000,tz=timezone.utc))
+        after=wait_save(lambda s:not s["queues"].get("construction") and s["levels"][building]==1)
+        check(after["items"]==state["items"],"natural completion consumes no items "+building)
+        check(after["version"]==4,"Save v4 "+building)
+        report["orders"][-1].update({"finished":after["resources"],"level":after["levels"][building]})
+        return after
+    try:
+        initial=saved()
+        q=initial["queues"]["construction"]
+        check(q["buildingId"]=="grove" and initial["levels"]["grove"]==0,"same reopened grove order")
+        check(q["cost"]=={"food":150,"timber":100,"stone":250,"iron":200,"gold":0},"grove canonical cost")
+        check(q["finishAt"]-q["startAt"]==55000,"grove canonical 55 seconds")
+        report["initialOrder"]=q
+        report["initialResources"]=initial["resources"]
+        report["productionBefore"]=production()
+        hud=page.locator(".city-queue-hud")
+        job=hud.locator("[data-construction-job]").first
+        finish=job.get_by_role("button",name="Hoàn thành ngay",exact=True)
+        check(not finish.is_enabled() and "Không đủ vật phẩm" in finish.get_attribute("title"),"instant blocked without owned speedup items")
+        job.get_by_role("button",name="Tăng tốc",exact=True).click()
+        dialog=page.locator("#construction-action-dialog")
+        dialog.wait_for()
+        rows=dialog.locator(".construction-speed-row")
+        check(rows.count()>0 and all(not row.get_by_role("button",name="Dùng",exact=True).is_enabled() for row in rows.all()),"speedup cannot debit missing items")
+        report["speedOptions"]=[{"id":row.get_attribute("data-construction-item"),"text":row.inner_text()} for row in rows.all()]
+        page.screenshot(path=str(OUT/"00.05-speed-unavailable.png"))
+        close_dialog()
+        check(saved()["items"]==initial["items"] and saved()["resources"]==initial["resources"],"opening speed dialog costs nothing")
+        job.get_by_role("button",name="Hủy",exact=True).click()
+        dialog.wait_for()
+        refund={row.get_attribute("data-resource"):int(row.locator("b").inner_text()) for row in dialog.locator(".construction-refund-tile").all()}
+        check(refund=={k:int(v*.8) for k,v in q["cost"].items()},"immediate cancellation shows 80 percent refund")
+        page.screenshot(path=str(OUT/"00.05-cancel-preview.png"))
+        dialog.get_by_role("button",name="Xác nhận hủy",exact=True).click()
+        cancelled=wait_save(lambda s:not s["queues"].get("construction"))
+        check(all(abs(cancelled["resources"][k]-initial["resources"][k]-v)<.001 for k,v in refund.items()),"refund matches quote")
+        check(cancelled["levels"]["grove"]==0 and cancelled["items"]==initial["items"] and cancelled["resources"]["jade"]==initial["resources"]["jade"],"cancel grants no building or extra item")
+        report["cancellation"]={"refund":refund,"after":cancelled["resources"]}
+        page.screenshot(path=str(OUT/"00.05-cancelled.png"))
+        completed=settle(start("grove"))
+        report["productionAfter"]=production()
+        check(report["productionAfter"]["net"]>report["productionBefore"]["net"],"grove increases actual timber production rate")
+        check(not completed["d08Runtime"]["questClaims"].get("d07-c1-q2"),"partial production objective cannot claim reward")
+        page.screenshot(path=str(OUT/"00.05-grove-complete.png"))
+        # Finish the other two real objectives of the same starter task.
+        for building in ["mine","foundryfield"]:
+            completed=settle(start(building))
+        check(guide().get_attribute("data-g00-action")=="claimD07Task" and guide().is_enabled(),"production task ready only after all three buildings")
+        before=saved()
+        page.screenshot(path=str(OUT/"00.05-task-ready.png"))
+        guide().click()
+        claimed=wait_save(lambda s:bool(s["d08Runtime"]["questClaims"].get("d07-c1-q2")))
+        reward={"food":200,"timber":300,"stone":300,"iron":300,"gold":120}
+        check(all(abs(claimed["resources"][k]-before["resources"][k]-v)<.001 for k,v in reward.items()),"exact D07 production reward")
+        check(claimed["d08Runtime"]["questClaims"].get("d07-c1-q1"),"first claim still preserved")
+        check(guide().get_attribute("data-g00-action")!="claimD07Task","guide advances after claim")
+        report["reward"]={"id":"d07-c1-q2","resources":reward,"before":before["resources"],"after":claimed["resources"]}
+        report["nextGuide"]=guide().get_attribute("data-g00-action")
+        report["finalLevels"]={k:claimed["levels"][k] for k in ["grove","mine","foundryfield"]}
+        page.screenshot(path=str(OUT/"00.05-task-claimed.png"))
+        check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"],"no browser errors or external dependencies")
+        report["status"]="PASS"
+    except Exception as exc:
+        report["failure"]=str(exc)
+        try: page.screenshot(path=str(OUT/"00.05-failure.png"),timeout=5000)
+        except Exception: pass
+        raise
 
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
@@ -264,5 +376,5 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and result.get("cityResume",{}).get("status")!="PASS"):
+if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and (result.get("cityResume",{}).get("status")!="PASS" or result.get("firstConstruction",{}).get("status")!="PASS")):
     raise SystemExit(1)
