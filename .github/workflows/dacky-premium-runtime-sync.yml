@@ -120,7 +120,7 @@ jobs:
           # Owner-authorized remaining product implementation: opt-in labor policy only. Core combat and source tables remain frozen.
           # TPE01 owner-approved mountain admission/source reward separation only.
           # Owner-approved D08 offline promotion: exact replacements; raw source rows remain frozen.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "25c59774fc543db43f057def7c8e53d7c92303ab"
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "10bb9593a8e7d4cd83c40db2530b9e254531f149"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-runtime.js)" = "55d398ff2231d033db5924cca1a72765c24d08b8"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "880c24f562f0e9166284380d22db0891deee85b2"
           test "$(git rev-parse HEAD:DackyMobile/src/official-rank.js)" = "eab9503879e04e9912a5fd95ae43d3c567655051"

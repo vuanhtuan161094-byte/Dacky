@@ -27,3 +27,17 @@ test('D08 earned alternatives use existing prices and gates; no source realm act
  const q=quoteEarnedItem(s,'95821',now);assert.ok(q);assert.equal(q.row.offer.vouchers,22);assert.equal(q.row.consumer,'official.rank.material');
  const caps=createNewGame('Kho',now);caps.levels.citadel=30;caps.levels.storehouse=30;assert.ok(storageCapacity(caps,'gold')>=300000);
 });
+
+test('rank 17–18 source chest 9014 uses the existing earned offer and exact opening rewards',()=>{
+ const box=item('9014'),opening=box.mobileOpening;
+ assert.equal(box.useEffect.kind,'mobileChest');assert.equal(opening.mode,'random');assert.equal(opening.rewards.length,24);
+ for(const id of ['8941','8942','8943'])assert.ok(opening.rewards.some(r=>r.link==='vat-pham/'+id));
+ for(const r of opening.rewards){const [,category,id]=r.link.match(/^(vat-pham|phap-bao)\/(.+)$/)||[];assert.ok(ITEMS.some(i=>String(i.mobileSourceId)===id&&i.fieldProvenance?.mobileSourceId?.sourceTable===category),r.link);assert.ok(!d08Item(id)?.hold,r.link);}
+ let s=createNewGame('Nguồn thăng quan',now);s.levels.market=1;s.heroes[0].highestLevel=65;s.gameplay.questVouchers=1000;
+ const q=quoteEarnedItem(s,'9014',now);assert.ok(q?.available,q?.reason);assert.equal(q.row.offer.vouchers,104);assert.equal(q.row.offer.qty,1);
+ const before=s.items.filter(id=>id===box.id).length,vouchers=s.gameplay.questVouchers;
+ s=doAction(s,{type:'buyEarnedItem',sourceId:'9014',commandId:'rank-source-9014-buy'},now);assert.equal(s.gameplay.questVouchers,vouchers-104);assert.equal(s.items.filter(id=>id===box.id).length,before+1);assert.equal(quoteEarnedItem(s,'9014',now).available,false);
+ const beforeOpen=s.items.slice(),counts=id=>beforeOpen.filter(i=>i===id).length;
+ s=doAction(s,{type:'useItem',itemId:box.id,commandId:'rank-source-9014-open'},now+1);assert.equal(s.items.filter(id=>id===box.id).length,before);
+ assert.ok(opening.rewards.some(r=>{const [,category,sourceId]=r.link.match(/^(vat-pham|phap-bao)\/(.+)$/)||[];const target=ITEMS.find(i=>String(i.mobileSourceId)===sourceId&&i.fieldProvenance?.mobileSourceId?.sourceTable===category);return target&&s.items.filter(id=>id===target.id).length>counts(target.id);}), 'one existing source reward must reach inventory');
+});
