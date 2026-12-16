@@ -42,12 +42,12 @@ test('D07 achievements validate actual IDs, deduplicate receipts and preserve P0
 test('D05 effective city cap retains existing runtime override',()=>{
  assert.deepEqual([1,8,16,24,30].map(citadel=>namedCityCap({levels:{citadel}})),[1,2,3,4,4]);
 });
-test('D04 151 source artifact IDs resolve with explicit MP policy and held set milestones remain inactive',()=>{
+test('D04 151 source artifact IDs resolve with explicit MP policy and offline set milestones are all active',()=>{
  const index=buildSourceIndex(MOBILE_SOURCE_DATABASE),rows=Object.values(index.artifacts);
  assert.equal(rows.length,151);
  const unknown=rows.filter(a=>a.manaCost===null).map(a=>a.id).sort();assert.deepEqual(unknown,['8825','8827','8838']);
  for(const a of rows){assert.equal(a.status,'MAPPED',a.id);assert.ok(a.ops.length,a.id);assert.ok(Number.isSafeInteger(a.requiredLevel)&&a.occupation,a.id);assert.ok(Number.isSafeInteger(artifactManaCost(a,PRODUCT_POLICY)),a.id);}
- assert.ok(d08Item('8906').hold);assert.equal(SET_MILESTONES.length,43);
+ assert.equal(d08Item('8906').hold,null);assert.equal(artifactManaCost(index.artifacts['8906'],PRODUCT_POLICY),250);assert.equal(SET_MILESTONES.length,43);
  const held=SET_MILESTONES.flatMap(s=>s.milestones.filter(m=>m.status==='HOLD'));
- assert.equal(held.length,18);assert.ok(held.every(m=>m.keys.length===0));
+ assert.equal(held.length,0);assert.equal(SET_MILESTONES.flatMap(s=>s.milestones).filter(m=>m.evidence==='OFFLINE_BALANCE_V1').length,18);
 });

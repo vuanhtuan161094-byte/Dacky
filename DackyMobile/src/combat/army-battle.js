@@ -3,7 +3,7 @@ import {p02Enabled,p02Defense,compareCode,familyRank,pairTrait,p02GuardMode,p02G
 import {exclusiveCast,exclusiveQuote} from './artifact-exclusive.js';
 import {expandedArtifact} from './artifact-expanded.js';
 import {gemArmyMultiplier,shieldGemChance,gemMixedHitProfile} from './gem-d04.js';
-import {shieldSetReflection} from '../e02-equipment-plan.js';
+import {shieldSetReflection,offlineSiegeAttack,offlineCityDefense,offlineShieldPetrify,offlineFateSeal} from '../e02-equipment-plan.js';
 import {specialtyMultiplier} from './specialty-d02.js';
 import {d08Troop} from '../d08-runtime.js';
 import { canEquip, artifactManaCost, resolveArtifactRound, resolveArtifactStrikes } from './army-artifacts.js';
@@ -35,7 +35,7 @@ export function allocateTroopDelta(stacks,delta,canonical=false){
 }
 export function chooseArmyArtifact(index,side,enemy,policy=ARMY_POLICY,castUsed=null,expandedUsed=null){
  const hero=index.heroes[side.heroId];if(!hero||!side.troops||!enemy.troops)return null;
- const choices=(side.equippedArtifactIds||[]).map(String) .map(id=>index.artifacts[id]).map(a=>{if(!policy.nativeHp)return a;if(!a||policy.professionModel!=='restore-v1'||!castUsed)return exclusiveQuote(a,side.heroId);const key=String(side.instanceId??side.heroId)+':'+a.id;return expandedArtifact(exclusiveCast(a,evolveCast(a,side.artifactEvolution?.[a.id],!castUsed.has(key)),side.heroId),side.heroId,expandedUsed?.has(key));}) .filter(a=>a?.status==='MAPPED'&&(!policy.nativeHp||a.id!=='8906')&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(artifactManaCost(a,policy,side)??Infinity)<=side.mana);
+ const choices=(side.equippedArtifactIds||[]).map(String) .map(id=>index.artifacts[id]).map(a=>{if(!policy.nativeHp)return a;if(!a||policy.professionModel!=='restore-v1'||!castUsed)return exclusiveQuote(a,side.heroId);const key=String(side.instanceId??side.heroId)+':'+a.id;return expandedArtifact(exclusiveCast(a,evolveCast(a,side.artifactEvolution?.[a.id],!castUsed.has(key)),side.heroId),side.heroId,expandedUsed?.has(key));}) .filter(a=>a?.status==='MAPPED'&&(!policy.nativeHp||a.id!=='8906'||policy.offlineBalanceV1===true)&&canEquip(a,hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok&&(artifactManaCost(a,policy,side)??Infinity)<=side.mana);
  const score=a=>a.ops.reduce((n,o)=>{
   if(o.condition==='enemyAtLeastTwiceOwn'&&enemy.troops<2*side.troops)return n;
   if(o.condition==='equippedCompanion'&&(side.heroId!==o.heroId||!side.equippedArtifactIds.includes(o.artifactId)||!canEquip(index.artifacts[o.artifactId],hero,{level:side.level,ownedArtifactIds:side.ownedArtifactIds}).ok))return n;
@@ -44,6 +44,7 @@ export function chooseArmyArtifact(index,side,enemy,policy=ARMY_POLICY,castUsed=
   if(o.kind==='modifier')return n+Math.abs(o.ratio)*1.5*(policy.enableTacticsV10&&o.stat==='defense'&&side.troops<enemy.troops?1.3:1);
   if(o.kind==='cancelArtifact'){const threat=(enemy.equippedArtifactIds||[]).some(id=>{const x=index.artifacts[id];return x?.status==='MAPPED'&&canEquip(x,index.heroes[enemy.heroId],{level:enemy.level,ownedArtifactIds:enemy.ownedArtifactIds}).ok&&(artifactManaCost(x,policy,enemy)??Infinity)<=enemy.mana;});return n+(threat?.8:.05);}
   if(o.kind==='blockAttack'||o.kind==='floorOne')return n+(side.troops<enemy.troops*.5?1:.08);
+  if(o.kind==='sealPassive'&&a.id==='8906'&&policy.offlineBalanceV1===true)return n+.45;
   if(o.kind==='reflectLethal')return n+(side.troops<enemy.troops*.3?.9:-1);
   if(o.kind==='convert')return n-.4;if(o.kind==='skipAttack')return n-.3;
   if(o.kind==='setVitalityBoth')return n+(side.vitality<enemy.vitality*.5?.5:-.5);
@@ -89,12 +90,13 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  };
  const profession=(side,key)=>cfg.nativeHp&&cfg.professionModel==='restore-v1'&&side.vitality>0?(side.profession?.[key]||0):0;
  const useSets=cfg.nativeHp&&cfg.equipmentSetModel==='source-v1';
+ const offline=useSets&&cfg.offlineBalanceV1===true;
  const setRatio=(side,key)=>useSets&&side.vitality>0?Math.max(0,Number(side.equipmentSet?.[key])||0):0;
  const power=(side,other,mods,tactical,passive,enemyPassive,stances=['balanced','balanced'],opening=false)=>{
   const own=side.stacks,enemy=other.stacks,total=sum(own),enemyTotal=sum(enemy);
   const avgDef=enemy.reduce((n,t)=>n+baseStat(t,'defense')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal),avgLife=enemy.reduce((n,t)=>n+baseStat(t,'life')*multiplier(other,t)*t.count,0)/Math.max(1,enemyTotal);
   const hero=index.heroes[side.heroId],command=1+commandRatio(cfg.nativeHp&&!side.vitality?0:side.commandAttack??(hero?.physical??0)*cfg.heroCommandScale,1);
-  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+commandRatio(cfg.nativeHp&&!other.vitality?0:other.commandDefense??0,.3)+((p02&&other===army[0])?p02Defense(other.armyDefense,cfg.p02ShortageLoss):clamp(other.armyDefense??0,0,1))+profession(other,'armyDefense'))*TACTICAL_STANCES[stances[1]].defense*(1+setRatio(other,'armyDefense'))),attack=own.reduce((n,t)=>n+baseStat(t,'attack')*multiplier(side,t)*t.count*(1+(opening&&d08Troop(troops[t.id]?.mobileSourceId)?.family==='Cung tiễn'?setRatio(side,'archerOpening'):0)),0)*(1+setRatio(side,'armyAttack'))*Math.max(.05,1+mods[0].attack+passive.attack)*command*(1+profession(side,'armyAttack'))*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+(cfg.nativeHp?0:clamp(side.armyMorale??0,0,.2)))*(cfg.nativeHp?(Number(side.morale??80)<=80?.5+.5*clamp(side.morale??80,0,100)/80:1+.2*(clamp(side.morale??80,0,100)-80)/20):1)*(cfg.exactD02?Math.max(0,1+tactical.counter):Math.max(.05,1+tactical.counter+tactical.formation))*TACTICAL_STANCES[stances[0]].attack;
+  const defense=Math.max(0,avgDef*(1+mods[1].defense+enemyPassive.defense+commandRatio(cfg.nativeHp&&!other.vitality?0:other.commandDefense??0,.3)+((p02&&other===army[0])?p02Defense(other.armyDefense,cfg.p02ShortageLoss):clamp(other.armyDefense??0,0,1))+profession(other,'armyDefense'))*TACTICAL_STANCES[stances[1]].defense*(1+setRatio(other,'armyDefense'))*(offline&&other.vitality>0?offlineCityDefense(other.equipmentSet,other===army[1],Boolean(siege)):1)),attack=own.reduce((n,t)=>n+baseStat(t,'attack')*multiplier(side,t)*t.count*(1+(opening&&d08Troop(troops[t.id]?.mobileSourceId)?.family==='Cung tiễn'?setRatio(side,'archerOpening'):0)),0)*(1+setRatio(side,'armyAttack'))*Math.max(.05,1+mods[0].attack+passive.attack)*command*(1+profession(side,'armyAttack'))*Math.max(.05,1+clamp(side.armyAttack??0,-.5,1)+(cfg.nativeHp?0:clamp(side.armyMorale??0,0,.2)))*(cfg.nativeHp?(Number(side.morale??80)<=80?.5+.5*clamp(side.morale??80,0,100)/80:1+.2*(clamp(side.morale??80,0,100)-80)/20):1)*(cfg.exactD02?Math.max(0,1+tactical.counter):Math.max(.05,1+tactical.counter+tactical.formation))*TACTICAL_STANCES[stances[0]].attack;
   if(nativeRound())return total&&enemyTotal&&attack>0?Math.max(1,attack*100/(100+defense)*cfg.damageScale*(.9+random()*.2)):0;
   return total&&enemyTotal?Math.min(enemyTotal,Math.max(cfg.enableBalanceV12&&attack>0?1:0,Math.floor(attack/(Math.max(1,avgLife*(1+clamp(other.armyLife??0,0,1)))+defense)*cfg.damageScale*(.9+random()*.2)))):0;
  };
@@ -206,7 +208,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    const cast=(i,id,slot)=>{
     const j=1-i;if(!id||!sum(army[i].stacks)||!sum(army[j].stacks)||!army[i].vitality)return false;
     const flags=phase.sides[i].flags;
-    if(flags.artifactSuppressed||status(i).seal||String(id)==='8906'){log('artifactRejected',i,{artifactId:id,reason:'ROUND_SUPPRESSED',castSlot:slot});return false;}
+    if(flags.artifactSuppressed||status(i).seal||(String(id)==='8906'&&!offline)){log('artifactRejected',i,{artifactId:id,reason:'ROUND_SUPPRESSED',castSlot:slot});return false;}
     const castInputs=army.map((u,k)=>({...summary(u),priorFlags:phase.sides[k].flags,artifactId:k===i?id:null}));
     const artifact=index.artifacts[String(id)],effect=army[i].artifactEvolution?.[String(id)],key=String(army[i].instanceId??army[i].heroId)+':'+id,first=!castMasteryUsed.has(key);
     const normal=exclusiveCast(artifact,evolveCast(artifact,effect,first),army[i].heroId),evolved=expandedArtifact(normal,army[i].heroId,expandedUsed.has(key)),localIndex=evolved!==artifact?{...index,artifacts:{...index.artifacts,[String(id)]:evolved}}:index;
@@ -244,7 +246,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     if(phase.sides[j].flags.blockAttack){if(p02&&kind==='hpDamage'&&scale>0&&a.stacks.some(t=>t.count>0&&baseStat(t,'attack')>0)&&pendingGuard[j]?.mode==='blockAttack'){log('p02NormalHitBlocked',j,{attackerSide:i,artifactId:pendingGuard[j].id});scheduleGuard(j,'blockAttack');}return;}
     const tt=tacticalProfile(a.stacks,b.stacks,troops,{exactD02:cfg.exactD02});
     const mods=(k)=>({...phase.sides[k].modifiers,attack:Math.max(modifierGroups[k].attack[0],status(k).attack)+modifierGroups[k].attack[1]});
-    let requested=power(a,b,[mods(i),mods(j)],tt,passives[i],passives[j],[stances[i],stances[j]],opening[i])*skillAttack[i]*skillDefense[j]*(1-(p02&&kind==='hpDamage'?Math.max(evolutionGuard[j],status(j).guard,p02Guard[j]):Math.max(evolutionGuard[j],status(j).guard)))*scale;
+    let requested=power(a,b,[mods(i),mods(j)],tt,passives[i],passives[j],[stances[i],stances[j]],opening[i])*skillAttack[i]*skillDefense[j]*(1-(p02&&kind==='hpDamage'?Math.max(evolutionGuard[j],status(j).guard,p02Guard[j]):Math.max(evolutionGuard[j],status(j).guard)))*scale*(offline?offlineFateSeal(phase.sides[i].flags):1);
     if(requested<=0)return;
     const family=d08Troop(troops[a.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
     const targetFamily=d08Troop(troops[b.stacks.find(t=>t.count>0)?.id]?.mobileSourceId)?.family;
@@ -267,7 +269,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
      if(!t.count||remaining<=0){applied.push(t);continue;}
      const targetFamily=d08Troop(troops[t.id]?.mobileSourceId)?.family;
      const blockChance=shieldGemChance(b.gemEffects||[],targetFamily,round),blocked=blockChance>0&&random()<blockChance;if(blocked)log('gemBlock',j,{troopId:t.id,chance:blockChance,mitigation:.10,evidence:'LOCAL_EXISTING_SHIELD_MITIGATION'});
-     const trait=p02&&i===0&&a.stacks.length>1?gemAgainst(targetFamily)*(blocked?.9:1):gemAgainst(targetFamily)*(blocked?.9:1)*(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1);
+     const stone=offline&&b.vitality>0?offlineShieldPetrify(b.equipmentSet,targetFamily,random):1;
+     if(stone<1)log('equipmentPetrify',j,{targetSide:i,troopId:t.id,mitigation:1-stone,evidence:'OFFLINE_BALANCE_V1'});
+     const trait=stone*(p02&&i===0&&a.stacks.length>1?gemAgainst(targetFamily)*(blocked?.9:1):gemAgainst(targetFamily)*(blocked?.9:1)*(family==='Cung tiễn'&&round===1?1.1:1)*(targetFamily==='Đao thuẫn'&&family==='Cung tiễn'?.9:1)*(targetFamily==='Trường kích'&&family==='Kỵ binh'&&round===1?.9:1));
      lastTrait=trait;
      const life=Math.max(1,baseStat(t,'life')*multiplier(b,t)*(1+clamp(b.armyLife??0,0,1)+profession(b,'armyLife')));
      const prior=clamp(Number(t.partialDamage)||0,0,1-1e-9)*life;
@@ -323,7 +327,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
     if(!sum(army[i].stacks)||!sum(army[j].stacks)||phase.sides[i].flags.skipAttack)continue;
     if(i===0&&breaching){
      const effectiveWall={...wall,armor:wall.armor*(1-Math.min(1,setRatio(army[0],'wallPierce')))};
-     const rawDamage=hitWall(effectiveWall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)*(1+setRatio(army[0],'armyAttack'))})),troops,stances[0],cfg,true),damage=Math.min(wall.hp,rawDamage);
+     const rawDamage=hitWall(effectiveWall,army[0].stacks.map(t=>({...t,attack:baseStat(t,'attack')*multiplier(army[0],t)*(1+setRatio(army[0],'armyAttack'))*(offline&&army[0].vitality>0?offlineSiegeAttack(army[0].equipmentSet):1)*(offline?offlineFateSeal(phase.sides[0].flags):1)})),troops,stances[0],cfg,true),damage=Math.min(wall.hp,rawDamage);
      wall.hp-=damage;log('wallHit',0,{amount:damage,...(rawDamage>damage?{rawDamage}:{}),hp:wall.hp,maxHp:wall.maxHp});if(!wall.hp)log('wallBreached',0);
     }else hit(i);
    }

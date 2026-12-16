@@ -5,7 +5,7 @@ import {D07_CYCLES,d07CycleQuote} from './d07-flex-runtime.js';
 // Deterministic offline alternative to the existing random rank-source chest.
 // Reuse its exact unit price, gate, and shared daily quota; raw source rows stay unchanged.
 const rankSourceOffer=D08_ITEM_ROWS.find(r=>r.id==='9014')?.offer;
-export const D08_ACTIVE_ITEM_ROWS=Object.freeze(D08_ITEM_ROWS.map(row=>effectiveRankItem(row,rankSourceOffer)));
+export const D08_ACTIVE_ITEM_ROWS=Object.freeze(D08_ITEM_ROWS.map(row=>row.id==='8906'?{...row,hold:null,localEffect:'Giảm 25% sát thương quân và công thành của địch trong phần còn lại của hiệp; 250 pháp lực',localEvidence:'OFFLINE_BALANCE_V1'}:effectiveRankItem(row,rankSourceOffer)));
 const heroes=new Map(D08_HERO_ROWS.map(r=>[r.id,r])),items=new Map(D08_ACTIVE_ITEM_ROWS.map(r=>[r.id,r]));
 export const d08Hero=id=>heroes.get(id)||null;
 export const d08Item=id=>items.get(String(id))||null;

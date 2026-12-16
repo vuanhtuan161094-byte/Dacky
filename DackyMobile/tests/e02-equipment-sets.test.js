@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SET_MILESTONES,sourceSetEffects,setThresholdLabels,sourceEquipmentSets} from '../src/e02-equipment-plan.js';
+import {SET_MILESTONES,sourceSetEffects,setThresholdLabels,sourceEquipmentSets,offlineSiegeAttack,offlineCityDefense,offlineShieldPetrify,offlineFateSeal} from '../src/e02-equipment-plan.js';
 import {ITEMS} from '../src/catalog.js';
 import {governorBonus} from '../src/d05-governance.js';
 import {createNewGame} from '../src/engine.js';
@@ -18,7 +18,7 @@ test('43 source sets, 129 exact thresholds; candidate roles are distinct',()=>{
  assert.equal(sourceSetEffects([row('Bộ Trang Bị Nữ Oa',2)]).speedPct,.5);
  assert.equal(sourceSetEffects([row('Bộ Trang Bị Hoàng Đế',6)]).armyDefense,0);
  assert.equal(sourceSetEffects([row('Bộ Trang Bị Hoàng Đế',6)]).reflect75,.22);
- assert.ok(setThresholdLabels(row('Bộ Câu Mang',6)).some(x=>x.includes('HOLD')));
+ assert.ok(setThresholdLabels(row('Bộ Câu Mang',6)).some(x=>x.includes('thạch hóa')));
  assert.equal(sourceSetEffects([row('Bộ Trang Bị Chu Tước',2)]).spearCargo,.25);
 });
 test('source and local Hoan Hi remain distinct, strongest bonus and bounded G01',()=>{
@@ -57,4 +57,11 @@ test('E04 exact set governance contributes only through the existing city govern
  h.assigned=true;assert.equal(governorBonus(s,'capital'),0);
  h.assigned=false;h.combatDurability[h.equipment.helmet]=0;assert.equal(governorBonus(s,'capital'),0);
  assert.equal(sourceSetEffects([{sourceName:'Bộ Trang Bị Nữ Oa',count:6}]).internalGovernance,150);
+});
+
+test('offline set bonuses are bounded, local and use actual family',()=>{
+ const cart=sourceSetEffects([row('Bộ Tử Kim',6)]),city=sourceSetEffects([row('Bộ Ngũ Sắc',6)]),shield=sourceSetEffects([row('Bộ Câu Mang',2)]);
+ assert.equal(offlineSiegeAttack(cart),1.3);assert.equal(offlineCityDefense(city,true,true),1.35);assert.equal(offlineCityDefense(city,false,true),1);assert.equal(offlineCityDefense(city,true,false),1);
+ assert.equal(offlineShieldPetrify(shield,'Đao thuẫn',()=>.249),.7);assert.equal(offlineShieldPetrify(shield,'Đao thuẫn',()=>.25),1);assert.equal(offlineShieldPetrify(shield,'Cung tiễn',()=>{throw Error('unrelated RNG');}),1);assert.equal(offlineShieldPetrify({shieldPetrify:99},'Đao thuẫn',()=>.36),1);
+ assert.equal(offlineFateSeal({sealedPassives:['Nghịch Thiên Thuật']}),.75);assert.equal(offlineFateSeal({sealedPassives:[]}),1);
 });

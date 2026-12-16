@@ -2,7 +2,7 @@
 // Phase ordering and unverified formula choices are provisional simulation policies.
 export function artifactManaCost(artifact,policy={},commander=null){
  if(!artifact)return null;
- const exact=policy.artifactManaOverrides?.[String(artifact.id)],base=artifact.manaCost??(Number.isSafeInteger(exact)&&exact>=0?exact:policy.unknownManaCost??null);
+ const exact=policy.artifactManaOverrides?.[String(artifact.id)],base=policy.nativeHp&&policy.offlineBalanceV1===true&&String(artifact.id)==='8906'?250:artifact.manaCost??(Number.isSafeInteger(exact)&&exact>=0?exact:policy.unknownManaCost??null);
  return base!==null&&policy.nativeHp&&policy.professionModel==='restore-v1'&&commander?.profession?.artifactManaFactor===.5?Math.ceil(base*.5):base;
 }
 export function createArmyArtifactEngine(){
@@ -42,7 +42,7 @@ export function createArmyArtifactEngine(){
    let reason=!eligible.ok?eligible.reason:!u.equippedArtifactIds.includes(u.artifactId)?'NOT_EQUIPPED':item.status!=='MAPPED'?'UNMAPPED':cost===null?'UNKNOWN_MANA_COST':u.mana<cost?'MANA':null;
    if(reason){event('artifactRejected',i,{artifactId:u.artifactId,reason});return null}
    if(item.ops.some(o=>o.kind==='convert')&&!opts.enableSimulatedConversion){event('artifactRejected',i,{artifactId:item.id,reason:'CONVERSION_POLICY_REQUIRED'});return null}
-   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,...(cost!==baseCost?{baseManaCost:baseCost,professionDiscount:'THIEN_QUAN_50'}:{}),manaEvidence:item.manaCost!=null?'VERIFIED_MOBILE':Object.hasOwn(opts.artifactManaOverrides??{},item.id)?'D04_OWNER_LOCK_LOCAL_COST':'SIMULATED',evidence:item.evidence});return item;
+   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,...(cost!==baseCost?{baseManaCost:baseCost,professionDiscount:'THIEN_QUAN_50'}:{}),manaEvidence:opts.nativeHp&&opts.offlineBalanceV1===true&&item.id==='8906'?'OFFLINE_BALANCE_V1':item.manaCost!=null?'VERIFIED_MOBILE':Object.hasOwn(opts.artifactManaOverrides??{},item.id)?'D04_OWNER_LOCK_LOCAL_COST':'SIMULATED',evidence:item.evidence});return item;
   });
   // Simultaneous cancellation phase: both spells spend mana; mutually cancelling artifacts both lose their effects.
   const canceled=plans.map((p,i)=>Boolean(p&&plans[1-i]?.ops.some(o=>o.kind==='cancelArtifact')));
