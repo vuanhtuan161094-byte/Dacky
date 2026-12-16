@@ -6152,3 +6152,12 @@ body.native-ui .hero-potential-preview-controls label{display:flex;align-items:c
 body.native-ui .hero-potential-preview-controls label img{width:18px;height:18px;object-fit:contain}
 body.native-ui .hero-potential-preview-table [data-delta="up"] strong{color:#9dcf9d}
 body.native-ui .hero-potential-preview-table [data-delta="down"] strong{color:#eea390}
+
+/* CI266 — comparison disclosure must not consume the fixed recruitment card grid. */
+body.native-ui .hero-recruit-content>footer>.h01-recruit-compare{position:relative;flex:0 0 auto;min-width:0;margin:0;padding:0;border:0}
+body.native-ui .h01-recruit-compare>summary{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;font-size:11px;color:#ead5a3;padding:4px 7px;border:1px solid #798b83;border-radius:4px;list-style:none}
+body.native-ui .h01-recruit-compare>summary::-webkit-details-marker{display:none}
+body.native-ui .h01-recruit-compare>summary img{width:15px;height:15px;object-fit:contain}
+body.native-ui .h01-recruit-compare[open]>.native-r7-source-body{position:fixed;left:50%;bottom:105px;transform:translateX(-50%);width:min(640px,90vw);max-height:55vh;overflow:auto;z-index:120;padding:12px;background:#192e37;color:#e6e6d6;border:1px solid #a58d61;border-radius:6px;box-shadow:0 8px 28px #000b}
+body.native-ui .h01-recruit-compare table{border-collapse:collapse}
+body.native-ui .h01-recruit-compare :is(th,td){padding:5px 6px;border-bottom:1px solid #65797077;vertical-align:top}
