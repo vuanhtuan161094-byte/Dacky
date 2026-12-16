@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createNewGame,migrateSave} from '../src/engine.js';
 import {HEROES,TROOPS,ITEMS} from '../src/catalog.js';
+import {D07_CHAPTERS,d07TaskQuote} from '../src/d07-runtime.js';
 const name='Tây Kỳ nghiệm thu', now=1797400000000;
 const state=migrateSave(createNewGame(name,now),now);
 const hero=HEROES.find(h=>h.id==='hero-01'), troop=TROOPS.find(t=>String(t.mobileSourceId)==='1000');
@@ -20,9 +21,13 @@ assert.equal(Object.keys(state.levels).filter(k=>state.levels[k]>0).length,Objec
 for(const [k,v] of Object.entries(levels))assert.equal(state.levels[k],v);
 const sourceItems=state.items.map(id=>String(ITEMS.find(i=>i.id===id)?.mobileSourceId||id));
 assert.ok(sourceItems.includes('5061')&&sourceItems.includes('5040')&&!state.items.includes('item-07'));
-assert.equal(state.tutorialStep,0);assert.equal(state.reports.length,0);
+// Housing 2 and farm 1 already satisfy An cư lập nghiệp. No reward has been claimed.
+const initialTasks=D07_CHAPTERS[0].tasks.map(t=>({id:t.id,...d07TaskQuote(state,t)}));
+assert.deepEqual(initialTasks.filter(t=>t.done).map(t=>t.id),['d07-c1-q1']);
+assert.ok(initialTasks.every(t=>!t.claimed));
+assert.equal(state.tutorialStep,1);assert.equal(state.reports.length,0);
 assert.ok(['construction','training','research','march'].every(k=>state.queues[k]===null));
 const projection=s=>({version:s.version,name:s.profile.name,resources:s.resources,population:s.population,morale:s.morale,fame:s.fame,levels:s.levels,heroes:s.heroes.map(h=>({id:h.id,level:h.level,xp:h.xp,assigned:h.assigned,equipment:h.equipment})),army:s.army,wounded:s.wounded,cities:s.cities.map(c=>({id:c.id,name:c.name,level:c.level,population:c.population,isCapital:c.isCapital})),items:[...s.items].sort(),tutorialStep:s.tutorialStep,reports:s.reports.length,queues:Object.fromEntries(['construction','training','research','march'].map(k=>[k,s.queues[k]]))});
 await mkdir('qa/player-00-01-evidence',{recursive:true});
-await writeFile('qa/player-00-01-evidence/00.03-expected.json',JSON.stringify({basis:'G00 local approved starter; original live new account grant unverified',hero:{id:hero.id,name:hero.name},troop:{id:troop.id,sourceId:troop.mobileSourceId,name:troop.name},sourceItems,expected:projection(state)},null,2));
+await writeFile('qa/player-00-01-evidence/00.03-expected.json',JSON.stringify({basis:'G00 local approved starter; original live new account grant unverified',hero:{id:hero.id,name:hero.name},troop:{id:troop.id,sourceId:troop.mobileSourceId,name:troop.name},sourceItems,initialTasks:initialTasks.map(t=>({id:t.id,done:t.done,claimed:t.claimed})),expected:projection(state)},null,2));
 console.log('PLAYER 00.03 starter contract PASS');

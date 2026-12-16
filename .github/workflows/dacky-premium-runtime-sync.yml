@@ -216,7 +216,9 @@ jobs:
         id: player0001
         continue-on-error: true
         run: |
-          node qa/player-00-03-expected.mjs
+          mkdir -p qa/player-00-01-evidence
+          set -o pipefail
+          node qa/player-00-03-expected.mjs 2>&1 | tee qa/player-00-01-evidence/00.03-contract.log
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve 00.01 actual offline screenshot and receipt
         if: always()
