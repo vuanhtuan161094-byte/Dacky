@@ -899,6 +899,7 @@ document.body.addEventListener('click', async event => {
     case 'assignGovernor':{const selected=button.dataset.selectGovernor==='true',heroId=selected?button.closest('[data-governor-city]')?.querySelector('[data-governor-candidate]')?.value:button.dataset.hero||null;if(selected&&!heroId)return showToast('Chọn thần tiên để bổ nhiệm.','warning');return perform(action,{cityId:button.dataset.city,heroId});}
     case 'setSatelliteRole':return perform(action,{cityId:button.dataset.city,policyId:button.dataset.policy});
     case 'setNationalPolicy':case 'setCapitalRole':return perform(action,{policyId:button.dataset.policy});
+    case 'setLaborAllocation':{const panel=button.closest('[data-p03-labor-city]');if(!panel)return;const mode=panel.querySelector('[data-p03-labor-mode]').value;const choices=mode==='MANUAL'?Object.fromEntries([...panel.querySelectorAll('[data-p03-manual]')].map(el=>[el.dataset.p03Manual,Number(el.value)])):mode==='PRIORITY'?Object.fromEntries([...panel.querySelectorAll('[data-p03-priority]')].map(el=>[el.dataset.p03Priority,el.value])):{};return perform(action,{cityId:panel.dataset.p03LaborCity,mode,choices});}
     case 'setSatelliteEconomy':return perform(action,{cityId:button.dataset.city,kind:button.dataset.kind,rate:Number(button.dataset.rate)});
     case 'setTaxPolicy': return perform('setTaxPolicy',{policy:button.dataset.policy});
     case 'redeemQuestVouchers': return perform('redeemQuestVouchers',{count:button.dataset.count||1});

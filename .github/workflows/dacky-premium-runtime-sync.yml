@@ -40,7 +40,7 @@ jobs:
           git diff --exit-code 525368b5b685b800cd2c8b24f02f32aee0cb159e HEAD -- src/store.js src/combat src/catalog.js src/battle-canvas.js src/battle-command-ui.js src/city-components.js src/city-art.js assets ':(exclude)assets/hero-raster-r1/**' ':(exclude)assets/ui-raster-r1/**' ':(exclude)assets/item-raster-r1/**'
 
           # Owner-approved GOV-R3 local industry/queue consumer; NPC economy and source tables unchanged.
-          test "$(git rev-parse HEAD:DackyMobile/src/d05-runtime.js)" = "cbba723ee3cafa4088d8be3c8da2799a7340a9a4"
+          test "$(git rev-parse HEAD:DackyMobile/src/d05-runtime.js)" = "9451fe4468761ac31e806eb0e12fa95fbbea5891"
           # F01 owner-approved storage-order fix only; exact new store blob is frozen.
           test "$(git rev-parse HEAD:DackyMobile/src/store.js)" = "7678ee6f163cc170ada68e27fa0afe32040f55bc"
           # E03 and owner-approved R2 reward-only adapter; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
@@ -114,9 +114,9 @@ jobs:
           # Only the two new Jiang Ziya files and her manifest rows are authorized.
           git diff --exit-code 9f5b8b4317eec28418f59acdffd6cccc3976a7ef HEAD -- assets/hero-static-r1/duong-tien.webp assets/hero-static-r1/duong-tien-avatar.webp
           node --input-type=module -e "import assert from 'node:assert/strict'; import {execFileSync} from 'node:child_process'; import {readFileSync} from 'node:fs'; const path='assets/hero-refinement/manifest.json'; const old=JSON.parse(execFileSync('git',['show','9f5b8b4317eec28418f59acdffd6cccc3976a7ef:DackyMobile/'+path],{encoding:'utf8'}));const next=JSON.parse(readFileSync(path,'utf8'));assert.deepEqual(next.assets.filter(x=>x.objectId!=='hero-01'),old.assets.filter(x=>x.objectId!=='hero-01'));"
-          # MIL-R7 exact owner-authorized engine adapter. Core combat and source tables remain frozen.
+          # Owner-authorized remaining product implementation: opt-in labor policy only. Core combat and source tables remain frozen.
           # TPE01 owner-approved mountain admission/source reward separation only.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "85fd0dbbdba63a54340c0f963d53f6bbc7f4b89b"
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "f54addd07ebeaf84f2f50432dc8120e7ff5f31c7"
           test "$(git rev-parse HEAD:DackyMobile/src/pve-campaign.js)" = "6e0b0bb37374cd33a0065a912c786056587be0b0"
           git diff --exit-code a72488e796a93e46db05204075d43c2b962af9d4 HEAD -- src/g01-pve-reward.js src/g01-pve-reward-data.js src/g03-ledger.js src/g03-armies.js
           node --check src/pve-campaign.js

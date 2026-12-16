@@ -29,7 +29,7 @@ import {earnedHeroQuote,d08Item,towerRow} from './d08-content-runtime.js';
 import {MIL_R7,normalizeMilitaryEnergy,tickMilitaryEnergy,marchEnergyCost,assertMilitaryEnergy,payMilitaryEnergy,freeTowerEntry as towerEntry,towerHeroReady,towerDefaultParty,towerParty,towerTarget} from './mil-r7.js';
 import {D07_CYCLES,d07CycleQuote,heroHuntQuote,selectHeroHunt,completeHeroHunts} from './d07-flex-runtime.js';
 import {rareSetRow,rareSetQuote,camExchangePolicy,rareRecruitGate,starterHeroGate} from './d04-progression-runtime.js';
-import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote,laborAllocationQuote} from './d05-runtime.js';
+import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote,laborAllocationQuote,setCityLaborPolicy} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07,rememberD07ChapterOpen} from './d07-runtime.js';
 import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
@@ -621,7 +621,7 @@ export function cityEconomyForecast(s,cityId='capital',reservePct={},now=s.lastT
  const paid=Object.fromEntries(RESOURCE_KEYS.map(k=>[k,jobs.reduce((n,j)=>n+Math.max(0,Number(j.cost?.[k])||0),0)]));
  return {cityId,at:now,rows,paidJobs:jobs.length,paid,tax:flow.tax,morale,moralePerHour:flow.moralePerHour,moraleAfter8:Math.max(0,Math.min(100,morale+8*flow.moralePerHour)),salaryArrears:flow.salaryArrears,salaryRate:capital?flow.recurring.gold:0,salaryCap:capital?24*flow.recurring.gold:0};
 }
-// P03 read-only labor and internal-route planners. No new account setting or auto-dispatch.
+// P03 labor previews remain read-only; explicit setLaborAllocation applies the selected policy. Route planner stays read-only.
 export function quoteCityLabor(s,cityId,mode='AUTO',choices={}){
  const city=cityId==='capital'?null:s.cities.find(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId));
  if(cityId!=='capital'&&!city)return null;
@@ -2183,6 +2183,7 @@ function doActionCore(state, action, now, prepared=false) {
     case 'claimSourceQuest': {throw Error('Nhiệm vụ legacy đã lưu trữ; nhận các nhiệm vụ D07 có biên nhận thực tế.');}
     case 'redeemQuestVouchers': {const max=Math.floor(Math.max(0,Number(s.gameplay.questVouchers)||0)/1000);if(max<1)throw Error('Cần 1.000 thẻ quà nhiệm vụ để đổi 1 linh ngọc.');const count=Math.min(max,Math.max(1,Math.floor(Number(action.count)||1)));s.gameplay.questVouchers-=count*1000;credit(s,{jade:count});note(s,`Đã đổi ${count*1000} thẻ quà nhiệm vụ thành ${count} linh ngọc (tỷ lệ mô phỏng).`);break;}
     case 'setTaxRate': {s.gameplay.taxRate=clamp(Math.floor(Number(action.rate)||0),0,50);s.taxPolicy=s.gameplay.taxRate<=10?'relief':s.gameplay.taxRate>=35?'heavy':'balanced';break;}
+    case 'setLaborAllocation': {const q=setCityLaborPolicy(s,String(action.cityId||''),action.mode,action.choices);note(s,'Đã áp dụng phân bổ lao động · '+({AUTO:'Tự động',MANUAL:'Theo tỷ lệ',PRIORITY:'Theo ưu tiên'}[q.mode]));break;}
     case 'setLaborRate': {s.gameplay.laborRate=clamp(Math.floor(Number(action.rate)||0),0,100);break;}
     case 'bless': {debit(s,{gold:30});s.morale=clamp(s.morale+5,0,100);break;}
     case 'sacrifice': {debit(s,{food:50});s.fame+=3;break;}

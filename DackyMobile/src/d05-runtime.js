@@ -12,21 +12,42 @@ export function capitalStorage(s,key='gold'){
  const tech=d08Level('technology','tech-06',s.technologies?.['tech-06']||0)?.effects?.effectPct||0;
  return Math.floor((base+addition)*(1+tech/100)*(1+(key==='food'?synergy(s,'farm','granary'):0)));
 }
-export function capitalIndustry(s){
- const defs=[['farm','foodPerHour','food'],['grove','timberPerHour','timber'],['lumber','timberPerHour','timber'],['mine','stonePerHour','stone'],['quarry','stonePerHour','stone'],['foundryfield','ironPerHour','iron'],['foundry','ironPerHour','iron'],['market','goldPerHour','gold']];
- const demand=defs.reduce((n,[id])=>n+d08Effect(s,id,'laborDemand'),0),available=Math.floor(Math.max(0,s.population)*.6*Math.max(0,Math.min(100,Number(s.gameplay?.laborRate??100)))/100);
- const ratio=demand?Math.min(1,available/demand):1,industry=.25+.75*ratio,morale=.6+.4*Math.max(0,Math.min(100,s.morale))/100;
- const out={food:0,timber:0,stone:0,iron:0,gold:0,jade:d08Effect(s,'altar','jadePerHour')};
- for(const [id,key,resource] of defs)out[resource]+=d08Effect(s,id,key)*industry*morale;
- return out;
+// Opt-in per-city labor policy. Missing/invalid or old-owner configuration remains AUTO.
+const autoLabor=()=>({mode:'AUTO',choices:{}});
+function validateLabor(mode,choices){
+ if(!['AUTO','MANUAL','PRIORITY'].includes(mode))throw Error('Chế độ lao động không hợp lệ');
+ if(mode==='AUTO')return autoLabor();
+ if(!choices||typeof choices!=='object'||Array.isArray(choices))throw Error('Thiếu phân bổ lao động');
+ const ids=INDUSTRIES.map(([id])=>id);
+ if(Object.keys(choices).some(id=>!ids.includes(id)))throw Error('Ngành lao động không hợp lệ');
+ const clean=Object.fromEntries(ids.map(id=>[id,choices[id]??(mode==='MANUAL'?0:'normal')]));
+ if(mode==='MANUAL'&&Object.values(clean).some(n=>!Number.isInteger(n)||n<0||n>100))throw Error('Tỷ lệ phải là số nguyên từ 0 đến 100');
+ laborAllocation(0,Object.fromEntries(ids.map(id=>[id,0])),mode,clean);
+ return {mode,choices:clean};
 }
-// Read-only preview; actual capitalIndustry and persisted labor rate stay unchanged.
+export function cityLaborPolicy(s,cityId='capital'){
+ const row=s.d08Runtime?.laborAllocations?.[cityId];
+ if(!row)return autoLabor();
+ if(cityId!=='capital'&&(!s.world?.captures?.includes(cityId)||row.ownerVersion!==(s.world.territory?.[cityId]?.ownerVersion||0)))return autoLabor();
+ try{return validateLabor(row.mode,row.choices);}catch{return autoLabor();}
+}
+export function setCityLaborPolicy(s,cityId,mode,choices){
+ if(cityId!=='capital'&&!s.cities?.some(c=>c.id===cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId)))throw Error('Không sở hữu thành phụ');
+ const q=validateLabor(mode,choices),rt=s.d08Runtime??={};
+ const policies=rt.laborAllocations&&typeof rt.laborAllocations==='object'&&!Array.isArray(rt.laborAllocations)?rt.laborAllocations:(rt.laborAllocations={});
+ if(q.mode==='AUTO')delete policies[cityId];
+ else policies[cityId]={...q,ownerVersion:cityId==='capital'?0:s.world.territory?.[cityId]?.ownerVersion||0};
+ return q;
+}
+export function capitalIndustry(s,policy=cityLaborPolicy(s)){
+ return laborAllocationQuote(s,policy.mode,policy.choices).industry;
+}
 export function laborAllocationQuote(s,mode='AUTO',choices={}){
  const demand=Object.fromEntries(INDUSTRIES.map(([id])=>[id,d08Effect(s,id,'laborDemand')]));
  const available=Math.floor(Math.max(0,s.population)*.6*Math.max(0,Math.min(100,Number(s.gameplay?.laborRate??100)))/100),q=laborAllocation(available,demand,mode,choices);
  const morale=.6+.4*Math.max(0,Math.min(100,s.morale))/100,industry={food:0,timber:0,stone:0,iron:0,gold:0,jade:d08Effect(s,'altar','jadePerHour')};
  for(const [id,key,resource] of INDUSTRIES)industry[resource]+=d08Effect(s,id,key)*q.rows.find(r=>r.id===id).factor*morale;
- return {...q,industry:mode==='AUTO'?capitalIndustry(s):industry};
+ return {...q,industry};
 }
 export function d05TradeQuote(s,from,to,amount,now){
  const rates={food:1,timber:1.15,stone:1.3,iron:1.55,gold:2.2,jade:16};
@@ -79,7 +100,7 @@ export function satelliteCapacity(city,key,s=null){
  return capitalStorage(view,key);
 }
 export function satelliteProduction(city,s,previewIndustry=null){
- const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=previewIndustry??capitalIndustry(view);
+ const base={food:18,timber:10,stone:8,iron:5,gold:10,jade:.12},view=satelliteView(city,s),industry=previewIndustry??capitalIndustry(view,cityLaborPolicy(s,city.id));
  const ids={food:'tech-01',timber:'tech-02',stone:'tech-03',iron:'tech-04',gold:'tech-05'},bonus=k=>1+(d08Level('technology',ids[k],s.technologies[ids[k]]||0)?.effects?.effectPct||0)/100;
  const tax=Math.floor(view.population*.12*(effectiveTax(view)/20)*(.5+view.morale/200)*bonus('gold')*(1+d08Effect(view,'government','taxAdministrationPct')/100)*(1+localEffect(s,city,'taxIncome'))*(1+governorBonus(s,city.id)));
  // NPC factions share this function with a neutral state. Only player-owned cities get the locked x5; governor factor is local industry only.
