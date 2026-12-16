@@ -122,7 +122,7 @@ jobs:
           # Owner-approved D08 offline promotion: exact replacements; raw source rows remain frozen.
           test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "46e8b0377abce337f0530fe496d919db364ebc2d"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-runtime.js)" = "55d398ff2231d033db5924cca1a72765c24d08b8"
-          test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "378cd866c373ecccd148a5b3c25a410808e83b88"
+          test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "924f5fb656de5c279d33251d35d78b788c02d8a8"
           test "$(git rev-parse HEAD:DackyMobile/src/official-rank.js)" = "52fae57aa2b1989ac919d7f6af28f22a45db7c8e"
           node --test tests/canonical-official-rank.test.js tests/canonical-effective-consumers.test.js
           node --test --test-name-pattern="nine source Secret Scroll tiers" tests/source-item-edge-families.test.js

@@ -1,5 +1,5 @@
 import {D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './d08-content-data.js';
-import {exactHero,earnedHeroQuote} from './d08-content-runtime.js';
+import {exactHero,earnedHeroQuote} from './d08-hero-runtime.js';
 import {getPveEncounter} from './pve-campaign.js';
 import {D06_CITIES} from './d06-world-data.js';
 const namedCityIds=new Set(D06_CITIES.map(c=>String(c.id)));

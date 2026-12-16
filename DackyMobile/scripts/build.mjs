@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,6 +43,7 @@ async function loadModule(file) {
   if (modules.has(id)) return;
   if(loading.has(id))throw Error('Circular offline dependency: '+[...loading,id].join(' -> '));loading.add(id);
   let source = await readFile(file, 'utf8');
+  if(/^\s*export\s*\{[^}]+\}\s*from\s*['"]/m.test(source))throw Error('Unsupported offline re-export in '+id+'; import then export local bindings');
   const imports = [...source.matchAll(/import\s+\{([\s\S]*?)\}\s+from\s+['"]([^'"]+)['"];?/g)];
   for (const match of imports) {
     const dep = path.resolve(path.dirname(file), match[2]);
@@ -251,6 +253,10 @@ if(fastJsonSeen.size!==fastJsonCatalogs.size)throw Error('Missing fast JSON cata
 console.log('Offline cold-start JSON catalogs: '+fastJsonSeen.size+'; exact input text and freeze preserved.');
 // Lossless compression of the very large generated JS/catalog bundle.
 // Assets and game data are unchanged. Chromium decodes locally; no fetch or CDN.
+// Parse the actual generated classic-script bundle before compressing or writing HTML.
+// Node module tests alone cannot catch unsupported ESM syntax left by this bundler.
+new Script(bundle,{filename:'dacky-offline-bundle.js'});
+console.log('Offline bundle syntax: PASS');
 const sourceBytes=Buffer.from(bundle,'utf8'),packed=gzipSync(sourceBytes,{level:9});
 if(!gunzipSync(packed).equals(sourceBytes))throw Error('Offline bundle round-trip mismatch');
 const chunks=[];for(let i=0;i<packed.length;i+=192*1024)chunks.push(packed.subarray(i,i+192*1024).toString('base64'));

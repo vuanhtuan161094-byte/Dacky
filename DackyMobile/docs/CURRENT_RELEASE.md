@@ -29,3 +29,5 @@ Direct deterministic final rank material offers reuse the existing 9014 price an
 Effective consumer candidate: D05 local transport speed/capacity and exact trade fee; D04 HOLD guards; D07 one flex quote and exact reward namespace. No new subsystem; acceptance pending.
 
 Unresolved mechanics candidate: D07 exact achievement receipts and contested recapture, D05 effective city UI, D04 source artifact and HOLD regression. CI232 protected gate/build/checksum passed; full browser not yet accepted.
+
+CI232 final: FAIL on standalone boot; do not deliver that HTML. Corrected unsupported direct ESM re-export and added actual generated-bundle syntax check; latest build/Chromium result pending.
