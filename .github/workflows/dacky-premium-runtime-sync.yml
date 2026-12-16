@@ -40,7 +40,7 @@ jobs:
           git diff --exit-code 04e150d5c92a05b3e864038ccc6885ef4184a74c HEAD -- assets ':(exclude)assets/item-raster-r1/**'
           node --input-type=module -e "import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';const m=JSON.parse(readFileSync('assets/item-raster-r1/manifest.json'));const actual=execFileSync('git',['ls-files','assets/item-raster-r1'],{encoding:'utf8'}).trim().split('\\n').sort();assert.deepEqual(actual,['assets/item-raster-r1/manifest.json',...m.assets.map(r=>r.path.slice(2))].sort());assert.equal(m.assets.length,69);assert.equal(m.held.length,8);"
           node --test tests/item-raster-migration.test.js
-          git diff --exit-code 525368b5b685b800cd2c8b24f02f32aee0cb159e HEAD -- src/store.js src/combat src/catalog.js src/battle-canvas.js src/battle-command-ui.js src/city-components.js src/city-art.js assets ':(exclude)assets/hero-raster-r1/**' ':(exclude)assets/ui-raster-r1/**' ':(exclude)assets/item-raster-r1/**' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js'
+          git diff --exit-code 525368b5b685b800cd2c8b24f02f32aee0cb159e HEAD -- src/store.js src/combat src/catalog.js src/battle-canvas.js src/battle-command-ui.js src/city-components.js src/city-art.js assets ':(exclude)assets/hero-raster-r1/**' ':(exclude)assets/ui-raster-r1/**' ':(exclude)assets/item-raster-r1/**' ':(exclude)src/combat/army-battle.js' ':(exclude)src/combat/product-v13.js' ':(exclude)src/combat/army-artifacts.js' ':(exclude)src/battle-command-ui.js' ':(exclude)src/battle-canvas.js'
 
           # Owner-approved GOV-R3 local industry/queue consumer; NPC economy and source tables unchanged.
           test "$(git rev-parse HEAD:DackyMobile/src/d05-runtime.js)" = "d75e90e84ca43f545335581251e69f694a4f2dfb"
@@ -83,7 +83,7 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/spark_green.txt)" = "b9772760f1a471432a1db65d1f62c4d2736890d9"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.png)" = "4ee383ee06cd7edd9bbc8bf3a11cb4d662ddf78b"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.txt)" = "532f781685536b554af21801ca244eeedc312b8c"
-          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "fe30e080e25a76bd341e9dfea9b6d85831418fd2"
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "1d814897f0861bf131f9d0f4c1337dd6dc6aa86f"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-energy.js)" = "2881e27371b3877bdcf8a76fbdd5cc67672a581d"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-profiles.js)" = "96fce701f36c5f51749bfe35d1c52196c110ca1d"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-material.js)" = "4cfa325901039a2cbd718160804cc736fec3d3eb"

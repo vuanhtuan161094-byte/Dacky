@@ -6013,3 +6013,11 @@ body.native-ui #battle-notice [data-action="battleNoticeDismiss"]{border:0;backg
 @media(max-height:599px){body.native-ui #battle-notice{bottom:62px}body.native-ui:has(#amd-global-stop) #battle-notice{bottom:106px}}
 
 #primary-nav .nav-counter[hidden],#mobile-nav .nav-counter[hidden]{display:none!important}
+
+/* COMBAT REBUILD: ground-focused crop, compact commanders, no central decorative oval. */
+body.native-ui .p5-premium-field .r5-field-commander{width:15%;height:38%;bottom:7%;left:9.5%}
+body.native-ui .p5-premium-field .r5-field-commander.enemy{left:90.5%}
+body.native-ui .p5-premium-field .p6-formation-field{display:none!important}
+body.native-ui .battlefield-landscape.fidelity-field.r10-canvas-field .fidelity-arena>.battle-scenery{object-position:50% 79%;transform:scale(1.22);transform-origin:50% 83%;filter:saturate(.95) contrast(1.04) brightness(.98)}
+body.native-ui .p5-premium-field .fidelity-battle-note{background:#172320a6;padding:4px 9px}
+body.native-ui .p5-premium-field .r5-commander-seal>i{box-shadow:none;opacity:.65}

@@ -33,17 +33,17 @@ export function visualCompanies(stacks){
 // Do not invent extra formations for small armies. No combat/grid rule changes.
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- const top=H*.51,bottom=H*.88,fieldHeight=bottom-top;
+ const top=H*.43,bottom=H*.85,fieldHeight=bottom-top;
  for(let side=0;side<2;side++){
   const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
-  const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
+  const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[b.role]??1)-(priority[a.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
   for(let k=0;k<figures.length;k++){
    const s=figures[k],row=Math.floor(k/3),col=k%3,used=Math.min(3,figures.length-row*3),d=col-(used-1)/2;
-   const x=W*(side===0?.31:.69)+(side===0?1:-1)*d*W*(.080+row*.009)+(side===0?1:-1)*(row-1)*W*.013;
+   const x=W*(side===0?.36:.64)+(side===0?1:-1)*d*W*(.062+row*.004)+(side===0?1:-1)*(row-1)*W*.009;
    const y=top+row*fieldHeight/2;
-   const height=Math.min(H*.165,s.role==='cavalry'?109:s.role==='siege'?99:93);
+   const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
    const z=row/2,key=k+side*911;
-   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.93+z*.13),front:side===0?col===used-1:col===used-1,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
+   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.94+z*.10),front:col===used-1,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
   }
  }
  return {scale,W,H,units:units.sort((a,b)=>a.y-b.y||a.x-b.x),labels};
@@ -129,7 +129,7 @@ function paintPremiumFx(ctx,step,images,W,H){
  if(!im||im.naturalWidth!==a.cell[0]*a.grid[0]||im.naturalHeight!==a.cell[1]*a.grid[1])return null;
  const i=premiumFrameIndex(step,cue.name),[cw,ch]=a.cell,[cols]=a.grid,p=clamp(step.elapsed/step.duration,0,1);
  const size=Math.min(W*.27,H*.65)*cue.scale,fit=size/Math.max(cw,ch),dw=cw*fit,dh=ch*fit;
- const x=W*(cue.wall?.805:cue.side===0?.31:.69),y=H*(cue.wall?.42:a.anchor==='ground'?.73:cue.cast?.49:.61);
+ const x=W*(cue.wall?.805:cue.side===0?.36:.64),y=H*(cue.wall?.42:a.anchor==='ground'?.73:cue.cast?.49:.61);
  const px=a.pivot[0],py=a.anchor==='ground'?1-a.bottomInset:a.pivot[1];
  ctx.save();ctx.translate(x,y);if(cue.flip&&cue.name.endsWith('_slash_01'))ctx.scale(-1,1);
  ctx.globalAlpha=cue.name==='light_shield_01'?.78*Math.min(1,p*10,(1-p)*8):Math.min(1,(1-p)*15);
@@ -185,7 +185,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const motion=model.motion||{};
  const colors=model.colors||['#80d6ff','#f58c7b'];
  const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
- for(const u of units)paintSeal(ctx,u.x,u.y+3,Math.min(33,W*.028),colors[u.side],t,model.effects,Boolean(model.effects&&active&&casts[u.side]&&t<1900));
+ for(const u of units)paintSeal(ctx,u.x,u.y+3,Math.min(26,W*.022),colors[u.side],t,model.effects,Boolean(model.effects&&active&&casts[u.side]&&t<1900));
 
  // Feet and shadows share the same projected coordinates. Paint back to front.
  for(const u of units){
@@ -193,8 +193,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   const front=u.front&&u.line===0;
   let frame=s.idle,move=0,flash=false;
   if(active&&(attacks||hit)){
-   if(attacks&&t<420&&u.line===0){frame=s.run;move=dir*(front?15:7)*clamp(t/420,0,1);}
-   else if(attacks&&t<1270&&(front||u.line===1)){frame=s.attack;move=front?dir*(15*(1-clamp((t-420)/850,0,1))+22*Math.sin(clamp((t-420)/850,0,1)*Math.PI)):0;}
+   if(attacks&&t<420&&u.line===0){frame=s.run;move=dir*(front?48:18)*clamp(t/420,0,1);}
+   else if(attacks&&t<1270&&(front||u.line===1)){frame=s.attack;move=front?dir*(48*(1-clamp((t-420)/850,0,1))+60*Math.sin(clamp((t-420)/850,0,1)*Math.PI)):0;}
    if(hit&&t>=780&&t<1100&&front&&key%3===0){frame=s.hit;flash=t<980;move=-dir*9*Math.sin(clamp((t-780)/320,0,1)*Math.PI);}
   }
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*48*clamp(t/1100,0,1);flash=false;}
