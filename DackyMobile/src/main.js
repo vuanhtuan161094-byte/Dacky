@@ -18,7 +18,7 @@ import {openMilitaryCommand} from './world-command.js';
 import {MIL_R7,freeTowerEntry,towerReadyHeroes,towerDefaultParty,towerTarget} from './mil-r7.js';
 import {newFarmSession,recordFarmSession,farmTowerQuote,suggestFarmMountain,farmMountainRows,filterFarmMountains} from './farm-experience.js';
 import {refreshFarmFloorQuote,refreshFarmDashboard} from './ui.js';
-import {heroCombatDetails,previewPracticeDuel,quotePotentialDraft} from './engine.js';
+import {heroCombatDetails,previewPracticeDuel,quotePotentialDraft,quoteHeroEvolution} from './engine.js';
 import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
 import {itemUseRule} from './gameplay-p15.js';
@@ -1009,8 +1009,9 @@ document.body.addEventListener('click', async event => {
     case 'useItem': {
       if(button.dataset.kind==='demolishPlot'&&!window.confirm('Phá dỡ công trình này ngay? Vật phẩm sẽ mất và không hoàn trả tài nguyên.'))return;
       const heroId=document.querySelector('[data-item-target="'+button.dataset.item+'"]')?.value,hero=game.heroes.find(h=>h.id===heroId),xpRule=itemUseRule(ITEMS.find(i=>i.id===button.dataset.item)),xpAmount=xpRule?.kind==='heroXp'&&xpRule.scope==='hero'?xpRule.amount:0,room=xpAmount?heroXpRoom(hero):0;
+      let allowClip=false;if(xpRule?.kind==='heroRootGift'&&hero){if(!window.confirm('Căn cốt tăng '+xpRule.minimum+'–'+xpRule.maximum+', giới hạn '+xpRule.rootCap+'. Nếu vượt giới hạn, chỉ nhận phần còn thiếu. Vẫn sử dụng?'))return;allowClip=true;}if(['heroPotentialReset','heroFullReset','heroLevelStepReset'].includes(xpRule?.kind)&&!window.confirm('Xác nhận sử dụng vật phẩm Hoàn nguyên? EXP được giữ lại; cấp độ và điều kiện trang bị có thể thay đổi.'))return;
       let allowXpWaste=false;if(xpAmount&&room>0&&xpAmount>room){if(!window.confirm('Sách vượt '+(xpAmount-room).toLocaleString('vi-VN')+' EXP tới cấp 300. Vẫn dùng một quyển?'))return;allowXpWaste=true;}
-      const queueChoice=document.querySelector('[data-item-queue="'+button.dataset.item+'"]');return perform('useItem',{itemId:button.dataset.item,index:Number(button.dataset.index),heroId,allowXpWaste,queueKey:queueChoice?.value,queueStartAt:queueChoice?.selectedOptions[0]?.dataset.start,plotId:document.querySelector('[data-item-plot="'+button.dataset.item+'"]')?.value,name:document.querySelector('[data-item-name="'+button.dataset.item+'"]')?.value,flag:document.querySelector('[data-item-flag="'+button.dataset.item+'"]')?.value,mountainId:document.querySelector('[data-item-mountain="'+button.dataset.item+'"]')?.value,nodeId:document.querySelector('[data-item-node="'+button.dataset.item+'"]')?.value});
+      const queueChoice=document.querySelector('[data-item-queue="'+button.dataset.item+'"]');return perform('useItem',{itemId:button.dataset.item,index:Number(button.dataset.index),heroId,allowXpWaste,allowClip,queueKey:queueChoice?.value,queueStartAt:queueChoice?.selectedOptions[0]?.dataset.start,plotId:document.querySelector('[data-item-plot="'+button.dataset.item+'"]')?.value,name:document.querySelector('[data-item-name="'+button.dataset.item+'"]')?.value,flag:document.querySelector('[data-item-flag="'+button.dataset.item+'"]')?.value,mountainId:document.querySelector('[data-item-mountain="'+button.dataset.item+'"]')?.value,nodeId:document.querySelector('[data-item-node="'+button.dataset.item+'"]')?.value});
     }
     case 'exchangeItem': return perform('exchangeItem',{itemId:button.dataset.item});
     case 'buyItem': return perform('buyItem',{itemId:button.dataset.item,count:button.dataset.count||document.querySelector(`[data-buy-count="${button.dataset.item}"]`)?.value||1});
@@ -1061,7 +1062,17 @@ document.body.addEventListener('click', async event => {
     case 'duel':{if(button.dataset.mode==='tower'&&game.settings.combatV13){readGrowthUi();const ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh còn HP.','warning');return perform('duel',{mode:'tower',commanderIds:ids});}return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});}
     case 'claimSourceQuest':return perform(action,{questId:button.dataset.quest});
     case 'allocatePotential':return openPotentialPreview(button.dataset.hero,button.dataset.stat,Number(button.dataset.count)||1);
-    case 'upgradeTalent':case 'repairGear':case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':return perform(action,{heroId:button.dataset.hero});
+    case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':{
+      const heroId=button.dataset.hero,kind={rebirthHero:'rebirth',ascendHero:'ascend',deifyHero:'deify',trainDivine:'divine'}[action],q=quoteHeroEvolution(game,heroId,kind);
+      if(!q.available)return showToast(q.reason,'warning');
+      const names={level:'Cấp',root:'Căn cốt',potential:'Tiềm năng còn',attack:'Công',magic:'Pháp công',defense:'Thủ',resistance:'Kháng phép',maxHp:'HP',maxMana:'MP',leadership:'Thống suất'};
+      const d=document.createElement('dialog');d.className='hero-gear-action-dialog hero-potential-preview';const title=document.createElement('h2');title.textContent=button.textContent.trim();d.append(title);
+      const cost=document.createElement('p');cost.textContent=q.gold.toLocaleString('vi-VN')+' vàng'+(q.itemName?' · 1 '+q.itemName:'');d.append(cost);
+      const table=document.createElement('div');table.className='hero-potential-preview-table';for(const [key,name] of Object.entries(names)){const row=document.createElement('div'),label=document.createElement('span'),value=document.createElement('b');label.textContent=name;value.textContent=q.before[key]+' → '+q.after[key];row.append(label,value);table.append(row);}d.append(table);
+      const buttons=document.createElement('div');buttons.className='hero-gear-dialog-actions';const cancel=document.createElement('button'),ok=document.createElement('button');for(const b of [cancel,ok]){b.type='button';b.className='button small';}cancel.textContent='Hủy';ok.textContent='Xác nhận';cancel.onclick=()=>d.close();ok.onclick=async()=>{ok.disabled=true;if(await perform(action,{heroId,quoteRevision:q.revision}))d.close();else ok.disabled=false;};buttons.append(cancel,ok);d.append(buttons);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();return;
+    }
+    case 'reinvestHeroXp':if(window.confirm('Dùng EXP đang tích lũy để tăng cấp?'))return perform(action,{heroId:button.dataset.hero});return;
+    case 'upgradeTalent':case 'repairGear':return perform(action,{heroId:button.dataset.hero});
     case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill':return perform(action,{heroId:button.dataset.hero,skill:button.dataset.skill});
     case 'switchMatrix':return perform(action,{heroId:button.dataset.hero,itemId:button.dataset.item});
     case 'useMatrix':return perform('useItem',{heroId:button.dataset.hero,itemId:button.dataset.item});

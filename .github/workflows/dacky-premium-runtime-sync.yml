@@ -73,13 +73,13 @@ jobs:
           # E03 and owner-approved R2 reward-only adapter; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "b2e9d6d4fa00a849f38792edaa14d83c572280c8"
           # Owner-approved FTD P02 delta, exact replacements only; no relaxation of other frozen paths.
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "4f7854b319165c447fac9ab848d5ca0570df14f3"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/army-battle.js)" = "769bcbac342bb563a3afde2a5c49680dbca68d97"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/artifact-evolution.js)" = "4ca1b81514ff0cb5f3cdee73427a66c3c6091ec6"
           test "$(git rev-parse HEAD:DackyMobile/src/g03-armies.js)" = "b7176cb2ce0ebfca7700f0e86c9c4edd19679467"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/p02-policy.js)" = "d8c6ddc0854bfdd65bc70913dffa10417787c41c"
           # Owner-approved pre-HP-cap damage receipt, no duel calculation change.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/legacy-duel.js)" = "9e874609870f0eb759e73b6ce1d1dd416697d561"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "4918d85ba4fe68c1e98d2efc517722a62639813e"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "4bbeaaa52cbad2865518a99016a1e05893ea9f90"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/gem-d04.js)" = "f83e6f1549dd814c59eec8fd75e366a149958aba"
           test "$(git rev-parse HEAD:DackyMobile/src/combat/army-artifacts.js)" = "cbfec0c3ebd7db856c9288ca56e5a28ac757c6db"
           # Owner-approved integer display and licensed event VFX: freeze exact replacement blobs; all other combat and assets remain locked.
@@ -145,7 +145,7 @@ jobs:
           # TPE01 owner-approved mountain admission/source reward separation only.
           # Owner-approved D08 offline promotion: exact replacements; raw source rows remain frozen.
           # Owner-requested targeted construction queue/cancellation delta; all other frozen paths unchanged.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "51b8c67fd0825ecde12fe5e919b9b838c1cd8ca6"
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "01ec638a9da27551876d2ee4c1caf84a3580680c"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-runtime.js)" = "55d398ff2231d033db5924cca1a72765c24d08b8"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "e06f76ca7c8bcd71911a811234be50351baa3383"
           test "$(git rev-parse HEAD:DackyMobile/src/official-rank.js)" = "52fae57aa2b1989ac919d7f6af28f22a45db7c8e"
@@ -174,7 +174,7 @@ jobs:
           # Owner-authorized HERO V2 exact-path deltas; other combat/source/assets remain frozen.
           test "$(git rev-parse HEAD:DackyMobile/src/hero-rules-d01.js)" = "13aeb872f0a0a09914bf37e79838cfcd140b62e6"
           node --check src/hero-v2-runtime.js
-          node --test tests/hero-mechanics-v2.test.js tests/hero-v2-consumers.test.js
+          node --test tests/hero-mechanics-v2.test.js tests/hero-v2-consumers.test.js tests/hero-v2-transactions.test.js
           test "$(git rev-parse HEAD:DackyMobile/src/combat/battle-session-v10.js)" = "4f0c077d8ec9f0afe7ea154eb6ec1f5734fbee13"
           test "$(git rev-parse HEAD:DackyMobile/src/d04-runtime.js)" = "f2086d9ea5cfebde6e7aecb59112592cb2031cc8"
           node --check src/hero-progression-r2.js

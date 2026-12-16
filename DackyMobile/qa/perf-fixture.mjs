@@ -1,3 +1,10 @@
+import {heroV2Active,heroV2Row} from '../src/hero-v2-runtime.js';
+import {migratedPotential} from '../src/hero-mechanics-v2.js';
+// Prepared test-only roster: use approved V2 buckets for directly configured fixtures.
+function seedPreparedPotential(h,points){
+ h.potential=points;h.rootBonus=Math.max(h.rootBonus||0,2*(h.rebirths||0));
+ if(heroV2Active(h)){const {credit,ledger}=migratedPotential(heroV2Row(h),h);h.v2MigrationCredit=credit;h.v2AllocationLedger=ledger;}
+}
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createNewGame,migrateSave,advance,doAction,quoteCityPlot,cityPlotRecord,productionPerHour,cityPlotIds,cityPlotChoices,CITY_REPEATABLE,storageCapacity} from '../src/engine.js';
 import {g03Orders} from '../src/g03-ledger.js';
@@ -237,7 +244,7 @@ for(const zone of ['inner','outer']){
  }
  plotFill[zone]=cityPlotIds(zone).length;
 }
-const maxHero=h=>{Object.assign(h,{level:HERO_RULES.levelCap,highestLevel:HERO_RULES.levelCap,xp:0,affinity:100,skillLevel:10,ascensionCount:5,ascended:true,deified:true,rebirths:HERO_RULES.rebirthCap,divineLevel:HERO_RULES.divineCap,talentRank:5,specialtyXp:7500,shards:100,assigned:false});h.potential=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,Math.floor((HERO_RULES.levelCap*5+HERO_RULES.rebirthCap*10)/BASE_ATTRIBUTES.length)]));delete h.combatVitality;delete h.combatMana;return h;};
+const maxHero=h=>{Object.assign(h,{level:HERO_RULES.levelCap,highestLevel:HERO_RULES.levelCap,xp:0,affinity:100,skillLevel:10,ascensionCount:5,ascended:true,deified:true,rebirths:HERO_RULES.rebirthCap,divineLevel:HERO_RULES.divineCap,talentRank:5,specialtyXp:7500,shards:100,assigned:false});seedPreparedPotential(h,Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,Math.floor((HERO_RULES.levelCap*5+HERO_RULES.rebirthCap*10)/BASE_ATTRIBUTES.length)])));delete h.combatVitality;delete h.combatMana;return h;};
 fullOptions.heroes.forEach(maxHero);
 const newPlans=[],targetHeroes=deploymentCapacity(fullOptions),candidates=[...raw.heroes.map(h=>HEROES.find(d=>d.id===h.id)).filter(Boolean),...HEROES.filter(d=>d.mobileSourceId)];
 for(const def of candidates){

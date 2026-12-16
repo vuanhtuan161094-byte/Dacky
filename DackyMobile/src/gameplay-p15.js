@@ -169,7 +169,7 @@ const sourceHeroRestores=new Map([
 ]);
 const sourceHeroResetItems=new Map([
   ['4911',{kind:'heroPotentialReset',itemsPerTenLevels:true}],['4920',{kind:'heroFullReset',itemsPerTenLevels:true}],
-  ['8742',{kind:'heroFullReset',itemsPerTenLevels:true,requiresRebirth:true}],
+  ['8742',{kind:'heroFullReset',itemsPerTenLevels:true,requiresDeified:true}],
   ['4951',{kind:'heroLevelStepReset',clear:'potential'}],['8741',{kind:'heroLevelStepReset',clear:'skill'}]
 ]);
 const sourceGearProtections=new Map([

@@ -57,7 +57,11 @@ try:
    r['trm03Shell']=p.locator('#primary-nav img[data-shared-raster-icon],#resource-strip img[data-shared-raster-icon]').evaluate_all("""async els=>Promise.all(els.map(async e=>{try{await e.decode()}catch{}return {key:e.dataset.sharedRasterIcon,decoded:e.naturalWidth>0&&e.naturalHeight>0,raster:e.src.startsWith('data:image/webp')||e.src.endsWith('.webp')}}))""")
    need(len(r['trm03Shell'])==19 and all(x['decoded'] and x['raster'] for x in r['trm03Shell']),'TRM03 shell did not decode 13 navigation + 6 resource icons')
    r['groups']=p.locator('.hero01-nav-group').evaluate_all("els=>els.map(e=>({id:e.dataset.hero01Group,tabs:[...e.querySelectorAll('[data-live-hero-tab]')].map(b=>b.dataset.liveHeroTab)}))")
-   need(len(r['groups'])==5 and sum(len(x['tabs']) for x in r['groups'])==9,'Navigation lost a group or original view')
+   need([x['id'] for x in r['groups']]==['overview','attributes','growth','evolution','combat','formation'] and sum(len(x['tabs']) for x in r['groups'])==9,'V2 navigation lost a group or original view')
+   for sub in ['potential','path']:
+    click(p,'[data-hero-v2-sub="'+sub+'"]');p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
+    need(p.locator('.hero01-nav [aria-pressed="true"]').count()==1,'V2 workspace active state incorrect')
+    snap(p,'v2-workspace-'+sub)
    for tab in ['stats','growth','gear','artifacts','specialty','skills','matrix','formation','titles']:
     click(p,'[data-live-hero-tab="'+tab+'"]')
     p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible',timeout=10000)

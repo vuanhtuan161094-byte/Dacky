@@ -764,6 +764,27 @@ export function quoteStarterHero(s,heroId,now=s.lastTickAt){
 export function quoteArtifactEvolution(state,hero,item,branch){return artifactEvolutionQuote(state,hero,item,branch,ITEMS,combat().runtime.index);}
 export function heroPotentialRevision(hero,state){const {stats,commander}=heroCombatDetails(hero,state);return JSON.stringify([hero.id,hero.level,hero.highestLevel,hero.potential,hero.v2AllocationLedger,hero.equipment,hero.rootBonus,hero.sourceRootBonus,hero.mobileRootBonuses,hero.talentRank,stats,commander.vitality,commander.mana,leadership(hero,HEROES,state,stats).value]);}
 export function quotePotentialDraft(state,heroId,draft){const h=state.heroes.find(x=>x.id===heroId);if(!heroV2Active(h)||g03Busy(state,h.id)||heroCultivating(state,h.id))throw Error('Thần tiên đang bận hoặc chưa kích hoạt V2');const snapshot=hero=>{const {stats,commander}=heroCombatDetails(hero,state);return {...stats,leadership:leadership(hero,HEROES,state,stats).value,commandAttack:commander.commandAttack,commandDefense:commander.commandDefense,currentHP:commander.vitality,currentMP:commander.mana};};const revision=heroPotentialRevision(h,state),before=snapshot(h),trial=structuredClone(h);commitPotentialV2(trial,draft);v2ResourceDeficit(trial,before,combat().heroStats(trial,state));return {revision,before,after:snapshot(trial),remaining:potentialAvailable(trial)};}
+function applyHeroEvolutionV2(h,kind,q){
+ if(kind==='ascend'){normalizeHeroProgress(h);recordHeroLevel(h);sealInheritance(h);h.ascensionCount=q.count+1;h.ascended=true;h.level=1;h.xp=0;}
+ else if(kind==='deify'){h.deified=true;h.divineLevel=1;}
+ else if(kind==='divine')h.divineLevel++;
+ else if(kind==='rebirth'){recordHeroLevel(h);h.rebirths=(h.rebirths||0)+1;h.rootBonus=(h.rootBonus||0)+2;h.level=1;h.xp=0;}
+ else throw Error('Không nhận diện tiến hóa');
+}
+function evolutionSnapshot(h,s){
+ const {stats,commander}=heroCombatDetails(h,s),row=heroV2Row(h);
+ return {level:h.level,root:effectiveRoot(row,h),potential:potentialAvailable(h),attack:stats.attack,magic:stats.magic,defense:stats.defense,resistance:stats.resistance,speed:stats.speed,maxHp:stats.maxHp,maxMana:stats.maxMana,hp:commander.vitality,mp:commander.mana,leadership:leadership(h,HEROES,s,stats).value,retained:{...h.ascensionRetained}};
+}
+export function quoteHeroEvolution(s,heroId,kind){
+ const h=s.heroes.find(x=>x.id===heroId),q=kind==='ascend'?ascensionQuote(s,h,ITEMS):growthQuote(s,h,kind);
+ if(!q.available)return q;
+ const before=evolutionSnapshot(h,s),trial=structuredClone(h);applyHeroEvolutionV2(trial,kind,q);v2ResourceDeficit(trial,before,combat().heroStats(trial,s));
+ const after=evolutionSnapshot(trial,s);
+ return {...q,before,after,revision:JSON.stringify([heroPotentialRevision(h,s),kind,q.gold,q.itemId,q.owned,h.rebirths,h.divineLevel,h.ascensionCount,h.xp])};
+}
+function recordHeroEvolution(h,kind,q,now){
+ (h.v2EvolutionReceipts??=[]).push({serial:(h.v2EvolutionReceipts?.length||0)+1,kind,at:now,gold:q.gold,itemSourceId:q.sourceId??null,before:q.before,after:q.after});
+}
 export function heroCombatDetails(hero,state){return {stats:combat().heroStats(hero,state),identity:combat().heroIdentity(hero),commander:combat().commander(hero,state)};}
 export function heroPower(hero, state) {
   const def = HEROES.find(h => h.id === hero.id);
@@ -2113,7 +2134,7 @@ export function previewPracticeDuel(s,ids,seed=Date.now()){
  const battle=combat().runtime.duel({fighters,seed:Number(seed)>>>0,maxRounds:12,enableManaBurst:true});
  return {ids,winner:battle.winner,rounds:battle.rounds,events:battle.events,fighters:battle.fighters.map(h=>({id:h.id,hp:h.hp,mana:h.mana,maxHp:h.stats.maxHp,maxMana:h.stats.maxMana}))};
 }
-const scopedHeroActions=new Set(['equip','unequipGear','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGearGem','removeGearGem','starUpGear','trainHero','evolveArtifact','advanceCombatSkill','selectCombatSkill','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
+const scopedHeroActions=new Set(['equip','unequipGear','assignHero','setSquadWeight','allocatePotential','resetPotential','repairGear','switchMatrix','enhanceGear','socketGearGem','removeGearGem','starUpGear','trainHero','evolveArtifact','advanceCombatSkill','selectCombatSkill','unequipArtifact','ascendHero','deifyHero','rebirthHero','trainDivine','reinvestHeroXp','claimHeroTitle','assignGovernor','learnCombatSkill','upgradeCombatSkill','strategicCast']);
 function doG03Action(base,a,now){
  const s=advance(base,now).state;
  if(a.type==='farmConfigure')return farmSaveConfig(s,a.scope,a.config,now);
@@ -2157,21 +2178,19 @@ function doActionCore(state, action, now, prepared=false) {
     case 'territoryGarrison':case 'territoryRecall':case 'territoryAbandon': {const site=landMove(s,action,now,TROOPS);note(s,site.name+' · quân lệnh hành quân');break;}
 
     case 'ascendHero': {
-      const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
+      const h=s.heroes.find(x=>x.id===action.heroId),q=quoteHeroEvolution(s,action.heroId,'ascend');
       if(!q.available)throw Error(q.reason||'Chưa đủ điều kiện phi thăng');
-      normalizeHeroProgress(h);recordHeroLevel(h);const before=combat().heroStats(h,s);sealInheritance(h);
+      if(action.quoteRevision&&action.quoteRevision!==q.revision)throw Error('Trạng thái đã đổi; xem lại tiến hóa');
       debit(s,{gold:q.gold});s.items.splice(s.items.indexOf(q.itemId),1);
-      h.ascensionCount=q.count+1;h.ascended=true;h.level=1;h.xp=0;v2ResourceDeficit(h,before,combat().heroStats(h,s));
+      applyHeroEvolutionV2(h,'ascend',q);v2ResourceDeficit(h,q.before,combat().heroStats(h,s));recordHeroEvolution(h,'ascend',q,now);
       note(s,'Phi thăng lần '+h.ascensionCount+' · cấp 1 · tăng trưởng +'+(h.ascensionCount*10)+'%');break;
     }
     case 'deifyHero':case 'rebirthHero':case 'trainDivine': {
-      const h=s.heroes.find(x=>x.id===action.heroId),kind=action.type==='deifyHero'?'deify':action.type==='rebirthHero'?'rebirth':'divine',q=growthQuote(s,h,kind);
+      const h=s.heroes.find(x=>x.id===action.heroId),kind=action.type==='deifyHero'?'deify':action.type==='rebirthHero'?'rebirth':'divine',q=quoteHeroEvolution(s,action.heroId,kind);
       if(!q.available)throw Error(q.reason||'Chưa đủ điều kiện tiến hóa');
-      const before=combat().heroStats(h,s);debit(s,{gold:q.gold});
-      if(kind==='deify'){s.items.splice(s.items.indexOf(q.itemId),1);h.deified=true;h.divineLevel=1;}
-      else if(kind==='divine'){h.divineLevel++;}
-      else{recordHeroLevel(h);h.rebirths=(h.rebirths||0)+1;h.rootBonus=(h.rootBonus||0)+2;h.level=1;h.xp=0;}
-      v2ResourceDeficit(h,before,combat().heroStats(h,s));
+      if(action.quoteRevision&&action.quoteRevision!==q.revision)throw Error('Trạng thái đã đổi; xem lại tiến hóa');
+      debit(s,{gold:q.gold});if(kind==='deify')s.items.splice(s.items.indexOf(q.itemId),1);
+      applyHeroEvolutionV2(h,kind,q);v2ResourceDeficit(h,q.before,combat().heroStats(h,s));recordHeroEvolution(h,kind,q,now);
       note(s,kind==='deify'?'Phong thần thành công':kind==='divine'?'Phép thần thông cấp '+h.divineLevel:'Chuyển sinh thành công · căn cốt +2 · tiềm năng +20');break;
     }
     case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill': {
@@ -2485,6 +2504,12 @@ function doActionCore(state, action, now, prepared=false) {
       if(!id||ARTIFACT_SLOTS.includes(slot)||!bagFits(s,[id]))throw Error('Không thể tháo trang bị hoặc túi đã đầy');
       unequipGearCopy(s,h,slot);unbindGearSlot(s,h,slot,id);s.items.push(id);h.equipment[slot]=null;break;
     }
+    case 'reinvestHeroXp': {
+      const h=s.heroes.find(x=>x.id===action.heroId),reason=heroV2Idle(s,h);
+      if(reason)throw Error(reason);if(!heroV2Active(h)||h.level>=HERO_LEVEL_CAP||h.xp<experienceForLevel(h.level))throw Error('Không đủ EXP tích lũy để tăng cấp');
+      const before=combat().heroStats(h,s),levels=awardHeroXp(h,0);v2ResourceDeficit(h,before,combat().heroStats(h,s));
+      note(s,'Đã sử dụng EXP tích lũy · tăng '+levels+' cấp');break;
+    }
     case 'trainHero':case 'startCultivation': {
       const h=s.heroes.find(x=>x.id===action.heroId);
       r2StartRoom(s,h,action,now,ITEMS,itemBuff(s,'heroXp',now));
@@ -2497,7 +2522,7 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'refineHero': {
       const h=s.heroes.find(x=>x.id===action.heroId),q=quoteHeroRefinement(s,action.heroId,action.sourceId,action.incrementId,action.successId);
-      const before=combat().heroStats(h,s);r2Refine(s,h,q,now,note,action.allowClip===true);v2ResourceDeficit(h,before,combat().heroStats(h,s));break;
+      if(!h||!q?.available)throw Error(q?.reason||'Chưa đủ điều kiện Luyện Tiên');const before=combat().heroStats(h,s);r2Refine(s,h,q,now,note,action.allowClip===true);v2ResourceDeficit(h,before,combat().heroStats(h,s));break;
     }
     case 'exchangeProgression':r2Exchange(s,String(action.sourceId),Number(action.count)||1,now,ITEMS,bagFits,note);break;
     case 'claimProgressionPending':r2ClaimPending(s,ITEMS,bagFits,note);break;

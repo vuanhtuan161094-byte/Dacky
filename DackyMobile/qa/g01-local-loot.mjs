@@ -116,10 +116,11 @@ assert.equal(capReport.victory,true);assert.equal(capReport.localLoot.reason,'DA
 // One isolated storage regression, using a real tower battle (not campaign save).
 let tower=E.createNewGame('Tower capacity regression',start);
 tower.levels.citadel=5;tower.levels.granary=10;tower.levels.storehouse=5;
-tower.heroes[0].level=100;tower.heroes[0].highestLevel=100;tower.heroes[0].potential.physical=300;tower.heroes[0].potential.vitality=200;tower.heroes[0].assigned=true;
+tower.heroes[0].level=100;tower.heroes[0].highestLevel=100;tower.heroes[0].assigned=true;
 const towerGoldCap=E.storageCapacity(tower,'gold'),towerFoodCap=E.storageCapacity(tower,'food');
 tower.resources.gold=towerGoldCap-20;tower.resources.food=towerFoodCap-10;
 tower=E.migrateSave(tower,start);
+tower=E.doAction(tower,{type:'allocatePotential',heroId:tower.heroes[0].id,draft:{physical:300,vitality:200},commandId:'tower-allocate-fixture'},start);
 tower=E.doAction(tower,{type:'duel',mode:'tower',commandId:'tower-regression'},start);
 assert.equal(tower.reports[0].victory,true);assert.deepEqual(tower.reports[0].loot,{gold:20,food:10});
 assert.deepEqual(E.towerPendingTotals(tower),{gold:48,food:32});

@@ -6124,3 +6124,6 @@ body.native-ui .h01-potential-items{margin-top:8px}
 body.native-ui .h01-potential-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px;border-bottom:1px solid #54717a55}
 body.native-ui .h01-potential-item img{width:34px;height:34px;object-fit:contain}
 body.native-ui .h01-potential-item small{display:block;font-size:11px;color:#cbd8cf}
+
+/* HERO V2: six primary workspace groups fit on one desktop strip; original raster art retained. */
+@media (min-width: 1000px){body.native-ui.p4-paper-mode .hero01-studio>.hero01-nav{grid-template-columns:minmax(0,1.55fr) minmax(0,.66fr) minmax(0,.66fr) minmax(0,.88fr) minmax(0,1.55fr) minmax(0,1.05fr)!important;}}

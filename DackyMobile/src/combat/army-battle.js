@@ -67,7 +67,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  // Result echo must agree with the canonical local squad traversal, never mutate the frozen input.
  if(p02&&squadMode&&sides[0].squadStacks.some(g=>g.length>1))army[0].squadStacks=sides[0].squadStacks.map(g=>canonical(g,0));
  const viable=(i,j)=>(cfg.nativeHp||rosters[i][j].vitality>0)&&sum(groups[i][j])>0;
- const selectSquad=(i,j)=>{const c=rosters[i][j];army[i]={...army[i],legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,switchLocked:false,equipmentSet:null,...c,stacks:groups[i][j]};active[i]=j;};
+ const selectSquad=(i,j)=>{const c=rosters[i][j];army[i]={...army[i],legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,switchLocked:false,equipmentSet:null,heroMechanicsRevision:1,heroV2Talent:null,...c,stacks:groups[i][j]};active[i]=j;};
  if(squadMode)for(let i=0;i<2;i++){const j=rosters[i].findIndex((_,k)=>viable(i,k));selectSquad(i,j<0?0:j);}
  const allStacks=i=>squadMode?aggregateSquadStacks(groups[i]):army[i].stacks;
  const total=i=>sum(allStacks(i));
@@ -107,7 +107,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
    const s=army[i],candidateRoster=squadMode?rosters[i].map((c,j)=>viable(i,j)?c:{...c,vitality:0}):rosters[i];
    const forced=squadMode&&!viable(i,active[i])?candidateRoster.findIndex((c,j)=>viable(i,j)):-1;
    const c=forced>=0?{next:forced,reason:'SQUAD_DEFEATED'}:commanderChoice({side:s,roster:candidateRoster,active:active[i],round,index,enemy:army[1-i],plan:sides[i].switchPlan,mode:sides[i].commanderMode??'ordered',policy:cfg});
-   if(c.next!==active[i]){if(cfg.nativeHp&&forced<0)switched[i]=true;const old=rosters[i][active[i]];active[i]=c.next;const next=rosters[i][active[i]];if(squadMode)selectSquad(i,c.next);else army[i]={...s,legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,equipmentSet:null,...next};log('commanderSwitch',i,{from:old.heroId,to:next.heroId,instanceId:next.instanceId,reason:c.reason,...(squadMode?{fromSquadId:old.instanceId,toSquadId:next.instanceId}:{})});}
+   if(c.next!==active[i]){if(cfg.nativeHp&&forced<0)switched[i]=true;const old=rosters[i][active[i]];active[i]=c.next;const next=rosters[i][active[i]];if(squadMode)selectSquad(i,c.next);else army[i]={...s,legacyPassiveName:null,legacyDuelPassiveIds:[],ownedArtifactIds:undefined,equipmentSet:null,heroMechanicsRevision:1,heroV2Talent:null,...next};log('commanderSwitch',i,{from:old.heroId,to:next.heroId,instanceId:next.instanceId,reason:c.reason,...(squadMode?{fromSquadId:old.instanceId,toSquadId:next.instanceId}:{})});}
    else if(sides[i].switchPlan?.[round]!==undefined&&c.reason!=='MANUAL')log('switchRejected',i,{reason:c.reason});
   }
   const opening=army.map((s,i)=>{const key=i+':'+String(s.instanceId??s.heroId);if(!sum(s.stacks)||deployedSets.has(key))return false;deployedSets.add(key);return true;});

@@ -1,3 +1,10 @@
+import {heroV2Active,heroV2Row} from '../src/hero-v2-runtime.js';
+import {migratedPotential} from '../src/hero-mechanics-v2.js';
+// Prepared test-only roster: use approved V2 buckets for directly configured fixtures.
+function seedPreparedPotential(h,points){
+ h.potential=points;h.rootBonus=Math.max(h.rootBonus||0,2*(h.rebirths||0));
+ if(heroV2Active(h)){const {credit,ledger}=migratedPotential(heroV2Row(h),h);h.v2MigrationCredit=credit;h.v2AllocationLedger=ledger;}
+}
 // E04 targeted endgame playtest. All fights use the current product core.
 // Prepared advancement and inventory are fixtures, not earned progression.
 import assert from 'node:assert/strict';
@@ -89,7 +96,7 @@ for(const n of [16,20,25]){
  s.technologies['tech-10']=50;s.technologies['tech-11']=50;s.technologies['tech-12']=50;
  const heroes=[s.heroes[0].id,...['hero-02','hero-04','hero-05','hero-14','hero-16'].filter(id=>id!==s.heroes[0].id)].slice(0,6);
  for(const id of heroes.slice(1))if(HEROES.some(x=>x.id===id))s.heroes.push({id,level:300,highestLevel:300,xp:0,skillLevel:10,affinity:100,assigned:true,equipment:{}});
- for(const h of s.heroes){h.level=300;h.highestLevel=300;h.assigned=true;h.ascended=true;h.ascensionCount=5;h.rebirths=5;h.deified=true;h.divineLevel=20;h.potential={strategy:1000};h.combatMana=null;h.combatVitality=null;}
+ for(const h of s.heroes){h.level=300;h.highestLevel=300;h.assigned=true;h.ascended=true;h.ascensionCount=5;h.rebirths=5;h.deified=true;h.divineLevel=20;seedPreparedPotential(h,{strategy:1000});h.combatMana=null;h.combatVitality=null;}
  s.world.pveWins=Object.fromEntries(Array.from({length:25},(_,i)=>['advanced:'+(i+1),true]));s.world.pveLastClearDay={};
  s.d08Runtime.g01Loot={version:'G01_LOCAL_V1',daily:{day:-1,mountain:0,boss:0,nodes:{}},first:{[node.id]:'prepared-prior-clear'},receipts:{},boundBag:{},boundEquipped:{}};
  const t=troop('1050');s.army[t.id]=1800000;s.resources.food=1000000;s=E.migrateSave(s,s.lastTickAt);
