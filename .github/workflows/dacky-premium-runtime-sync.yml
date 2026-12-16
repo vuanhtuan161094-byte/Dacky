@@ -194,6 +194,18 @@ jobs:
           test -s dist/offline.html
           (cd dist && sha256sum offline.html > offline.sha256)
           cat dist/offline.sha256
+      - name: PLAYER 00.01 single-file cold boot without network
+        id: player0001
+        continue-on-error: true
+        run: |
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" "$(command -v python)" qa/player-00-01-offline.py
+      - name: Preserve 00.01 actual offline screenshot and receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-player-00-01-${{ github.sha }}
+          path: DackyMobile/qa/player-00-01-evidence
+          if-no-files-found: warn
       - name: G00 fresh account through first battle and chapter II
         run: |
           npm run serve > /tmp/dacky-p3-http.log 2>&1 &
@@ -236,6 +248,7 @@ jobs:
           printf 'HERO01 actual hero video gate: %s\n' "$hero01_status"
           printf 'GVS01 actual city video gate: %s\n' "$gvs_status"
           printf 'Browser gates: artifact=%s g00=%s g03=%s r2=%s ops=%s f01=%s quest=%s vfx=%s perf=%s\n' "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status"
+          if [ "${{ steps.player0001.outcome }}" != success ]; then exit 1; fi
           for status in "$artifact_status" "$g00_status" "$g03_status" "$r2_status" "$ops_status" "$f01_status" "$quest_status" "$vfx_status" "$perf_status" "$gvs_status" "$hero01_status" "$trm05_status" "$compact06_status" "$wc_status"; do
             if [ "$status" -ne 0 ]; then exit 1; fi
           done
