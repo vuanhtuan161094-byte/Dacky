@@ -50,6 +50,7 @@ import {specialtyMultiplier} from './combat/specialty-d02.js';
 import { createProductCombat } from './combat/product-v13.js';
 import { mobileEffectRate } from './mobile-effect-rate.js';
 import { sourceGrowth } from './combat/hero-progression.js';
+import {itemHoldReason} from './hero-mechanics-v2.js';
 import { matrixRule,ascensionQuote,normalizeLiveHero,normalizeLiveEvents,COMBAT_SKILLS,LIVE_EVENTS,claimLiveEvent,dropBonusForHeroes,LOCAL_GROWTH,growthQuote,skillQuote,matrixStats,isHoanHi,ascensionItem,matrixCatalog,MATRIX_TIERS } from './live-source-p1.js';
 
 export const SAVE_VERSION = 4;
@@ -556,7 +557,7 @@ export function migrateSave(input, now = Date.now()) {
   }
   s.combatReceipts=Array.isArray(s.combatReceipts)?[...new Set(s.combatReceipts.filter(x=>typeof x==='string'&&x.length<=200))]:[];
   s.combatSequence=Math.max(0,Math.floor(Number(s.combatSequence)||0));
-  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);normalizeHeroProgress(h);h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911','4716','4717','4723'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50,4716:35,4717:40,4723:5})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).slice(0,200).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE'}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
+  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);normalizeHeroProgress(h);h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911','4716','4717','4723'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50,4716:35,4717:40,4723:5})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE',...(typeof row.receiptId==='string'&&row.receiptId?{receiptId:row.receiptId}:{}),...(Number.isSafeInteger(row.at)?{at:row.at}:{})}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
   s.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(s);refreshProduct(s,now,ITEMS);refreshR4(s,now,TROOPS);normalizeSourceSquads(s,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(s,now);refreshV4Activities(s,now,TROOPS.map(t=>t.id));
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   if (sourceVersion < 3) s.settings.combatV13 = true;
@@ -2614,6 +2615,7 @@ function doActionCore(state, action, now, prepared=false) {
       const itemIndex = s.items.indexOf(action.itemId);
       const item = ITEMS.find(i => i.id === action.itemId);
       if (itemIndex < 0 || !item || item.type !== 'vật phẩm') throw new Error('Không thể sử dụng vật phẩm này.');
+      if(itemHoldReason(item.mobileSourceId))throw Error(itemHoldReason(item.mobileSourceId)+' Vật phẩm chưa bị tiêu hao.');
       if(d08Item(item.mobileSourceId)?.hold)throw Error('Vật phẩm đang khóa theo D08');
       const effect=item.useEffect??(s.settings.combatV13?itemUseRule(item):null);
       if(effect?.kind==='fieldTripTicket'){
@@ -2741,7 +2743,7 @@ function doActionCore(state, action, now, prepared=false) {
           hero.mobileRootBonusEvidence={...(hero.mobileRootBonusEvidence||{}),[effect.sourceId]:{evidence:'VERIFIED_MOBILE',sourceTable:effect.sourceTable,sourceField:effect.sourceField,sourceId:effect.sourceId,runtimeFormula:effect.runtimeFormula,rootCap:effect.rootCap}};
           note(s,`${definition.name} nhận +${gained} căn cốt · dải nguồn ${effect.minimum}–${effect.maximum}, kết quả SIMULATED_SEEDED_RANGE.`);
         }else{
-          hero.mobilePotentialBonuses??=[];hero.mobilePotentialBonuses.push({sourceId:effect.sourceId,points:roll,evidence:effect.evidence,runtimeFormula:effect.runtimeFormula});
+          hero.mobilePotentialBonuses??=[];hero.mobilePotentialBonuses.push({sourceId:effect.sourceId,points:roll,evidence:effect.evidence,runtimeFormula:effect.runtimeFormula,receiptId:'8957:'+useCount,at:now});
           note(s,`${definition.name} nhận ${roll} điểm tiềm năng để tự phân bổ · dải nguồn ${effect.minimum}–${effect.maximum}, SIMULATED_SEEDED_RANGE.`);
         }
         s.gameplay.actions[useKey]=useCount+1;s.items.splice(itemIndex,1);break;

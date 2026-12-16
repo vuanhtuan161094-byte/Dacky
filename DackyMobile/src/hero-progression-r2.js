@@ -18,12 +18,13 @@ export const heroCultivating=(s,id)=>!!s.d08Runtime?.heroProgressionR2?.rooms?.[
 export const r2RoomSlots=s=>{const n=num(s.levels?.manor);return n>=20?6:n>=15?4:n>=10?3:n>=5?2:n>=1?1:0;};
 export function r2Ledger(s){
  const rt=s.d08Runtime??={};
- return rt.heroProgressionR2??={version:1,serial:0,rooms:{},usage:{},refine:{},contribution:0,day:{day:-1,used:{},seen:{}},nextBookAt:{},pending:{},last:{}};
+ return rt.heroProgressionR2??={version:1,serial:0,rooms:{},usage:{},refine:{},refineReceipts:{},contribution:0,day:{day:-1,used:{},seen:{}},nextBookAt:{},pending:{},last:{}};
 }
 export function normalizeR2(s){
  const r=r2Ledger(s);if(r.version!==1)throw Error('Không nhận diện được sổ Tiên cảnh R2');
- for(const k of ['rooms','usage','refine','nextBookAt','pending','last'])r[k]=map(r[k]);
+ for(const k of ['rooms','usage','refine','refineReceipts','nextBookAt','pending','last'])r[k]=map(r[k]);
  r.serial=num(r.serial);r.contribution=num(r.contribution);
+ for(const [id,receipt] of Object.entries(r.refineReceipts)){if(!receipt||String(receipt.serial)!==id||!Number.isSafeInteger(receipt.serial)||receipt.serial<1)throw Error('Biên nhận Luyện Tiên không hợp lệ');r.serial=Math.max(r.serial,receipt.serial);}
  r.day=map(r.day);if(!Number.isSafeInteger(r.day.day))r.day.day=-1;r.day.used=map(r.day.used);r.day.seen=map(r.day.seen);
  for(const [id,q] of Object.entries(r.rooms)){
   if(!s.heroes.some(h=>h.id===id)||!q||q.heroId!==id||!Number.isSafeInteger(q.serial)||q.serial<1||!Number.isSafeInteger(q.startAt)||!Number.isSafeInteger(q.finishAt)||![2*H,6*H,12*H].includes(q.finishAt-q.startAt)||!Number.isFinite(q.rate)||q.rate<10000||q.rate>937500||!Number.isInteger(q.floor)||q.floor<0||q.floor>5||q.floor>0&&q.finishAt-q.startAt!==12*H||typeof q.cityId!=='string')throw Error('Sổ Tiên cảnh R2 không hợp lệ');
@@ -162,5 +163,6 @@ export function r2Refine(s,h,q,now,note,allowClip=false){
  tier.attempts=num(tier.attempts)+1;
  if(ok){h.mobileRootBonuses??={};h.mobileRootBonuses[q.sourceId]=num(h.mobileRootBonuses[q.sourceId])+q.delta;tier.gained=num(tier.gained)+q.delta;h.mobileRootBonusEvidence={...(h.mobileRootBonusEvidence||{}),[q.sourceId]:{evidence:'OWNER_R2_SIMULATED_ODDS',rootCap:q.cap,sourceId:q.sourceId}};}
  r.last[h.id]={kind:'refinement',serial,at:now,sourceId:q.sourceId,success:ok,probability:q.p,roll,gained:ok?q.delta:0,rootBefore:q.root,rootAfter:q.root+(ok?q.delta:0)};
+ (r.refineReceipts??={})[String(serial)]={...r.last[h.id],heroId:h.id,anchor:q.anchor,cap:q.cap,consumedItemIds:[...q.ids]};
  note(s,'Luyện Tiên · '+(ok?'Thành công +'+q.delta+' căn cốt':'Thất bại, giữ nguyên căn cốt')+' · tỷ lệ '+q.p+'%');return r.last[h.id];
 }
