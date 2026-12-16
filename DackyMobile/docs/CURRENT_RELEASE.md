@@ -7,6 +7,8 @@ Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE 
 - CI224 PASS: [run 49702763416](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416), exact revision 568711c78487ab1fe530b46bd0a315a7a5714088. [Build artifact 16957096046](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416/artifacts/16957096046). Labor allocation implemented; no claim of full visual acceptance.
 - CI225 candidate: [run 49706313331](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49706313331), exact revision 2e1301375b1cfc651515aaf5044303a1381af3dc. As of this checkpoint build and protected gates passed; browser job in progress, not accepted. NPC diplomacy simplification and retired benefits. This record does not claim its HTML is verified or delivered.
 
+- CI229 candidate: [run 49710031382](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49710031382), exact revision 2c73ac2be02b96076fe95d4c1c853a5a4244c546. Protected tests, npm build and standalone checksum passed; browser runtime acceptance not completed at checkpoint. CI228 cancelled. Rank source offer connected; not a new release.
+
 ## Last owner-accepted executable (historical baseline)
 
 - Accepted exact build revision: `f892dd09afa2c09c0695fea112e7c8969b777f6d`, branch `review/dacky-premium-visual-rebuild`.

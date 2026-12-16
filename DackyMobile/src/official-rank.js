@@ -63,8 +63,13 @@ export function settleOfficialPromotion(s,items,now,seal=null,sealItemId=null){
  receipts[q.row.id]={at:now,rank:q.rank,gold:q.gold,items:used,vouchers:q.row.reward.questVouchers};
  return q;
 }
-// Effective consumer overlays only the ten explicitly approved IDs. Source rows stay immutable.
+// The three final-rank source materials are already required by the approved ladder.
+// Their existing source chest is not a new price, source table or reward policy.
+export const OFFICIAL_RANK_SOURCE_CHEST='9014';
+const rankSourceMaterials=new Set(OFFICIAL_RANKS.flatMap(r=>r.materials.filter(m=>!m.alternative).map(m=>m.id)));
+export const isOfficialRankSourceMaterial=id=>rankSourceMaterials.has(String(id));
+// Effective consumer overlays the ten alternatives and three exact final-rank materials. Source rows stay immutable.
 export function effectiveRankItem(row){
  const original=rankMaterialOriginal(row?.id);
- return original?Object.freeze({...row,sourceConsumer:row.consumer,sourceHold:row.hold,consumer:'official.rank.material',sink:'atomic_promotion',hold:null,rankAlternativeFor:original,activation:'OWNER_APPROVED_OFFLINE_20261216'}):row;
+ return original?Object.freeze({...row,sourceConsumer:row.consumer,sourceHold:row.hold,consumer:'official.rank.material',sink:'atomic_promotion',hold:null,rankAlternativeFor:original,activation:'OWNER_APPROVED_OFFLINE_20261216'}):isOfficialRankSourceMaterial(row?.id)?Object.freeze({...row,sourceConsumer:row.consumer,sourceHold:row.hold,consumer:'official.rank.material',sink:'atomic_promotion',rankSourceChest:OFFICIAL_RANK_SOURCE_CHEST,activation:'OWNER_APPROVED_OFFLINE_20261216'}):row;
 }

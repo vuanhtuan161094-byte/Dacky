@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {OFFICIAL_RANKS,OFFICIAL_ALTERNATIVES,officialPromotionQuote,settleOfficialPromotion,normalizeOfficialRank} from '../src/official-rank.js';
+import {OFFICIAL_RANKS,OFFICIAL_ALTERNATIVES,officialPromotionQuote,settleOfficialPromotion,normalizeOfficialRank,OFFICIAL_RANK_SOURCE_CHEST,isOfficialRankSourceMaterial} from '../src/official-rank.js';
 import {D08_ACTIVE_ITEM_ROWS,d08Item} from '../src/d08-content-runtime.js';
 import {ITEMS} from '../src/catalog.js';
-import {createNewGame,doAction,migrateSave,quoteEarnedItem,storageCapacity} from '../src/engine.js';
+import {createNewGame,doAction,migrateSave,quoteEarnedItem,storageCapacity,quoteItemPurchase} from '../src/engine.js';
 const now=1810000000000;
 const item=id=>ITEMS.find(i=>String(i.mobileSourceId)===String(id)&&i.type==='vật phẩm');
 test('18 named ranks and all ten alternate inputs have exact catalog IDs, live consumers and offers',()=>{
@@ -40,4 +40,14 @@ test('rank 17–18 source chest 9014 uses the existing earned offer and exact op
  const beforeOpen=s.items.slice(),counts=id=>beforeOpen.filter(i=>i===id).length;
  s=doAction(s,{type:'useItem',itemId:box.id,commandId:'rank-source-9014-open'},now+1);assert.equal(s.items.filter(id=>id===box.id).length,before);
  assert.ok(opening.rewards.some(r=>{const [,category,sourceId]=r.link.match(/^(vat-pham|phap-bao)\/(.+)$/)||[];const target=ITEMS.find(i=>String(i.mobileSourceId)===sourceId&&i.fieldProvenance?.mobileSourceId?.sourceTable===category);return target&&s.items.filter(id=>id===target.id).length>counts(target.id);}), 'one existing source reward must reach inventory');
+});
+
+
+test('final rank material rows declare the actual promotion sink, not a reserved event exchange',()=>{
+ for(const id of ['8941','8942','8943']){assert.ok(isOfficialRankSourceMaterial(id));const r=d08Item(id);assert.equal(r.consumer,'official.rank.material');assert.equal(r.sink,'atomic_promotion');assert.equal(r.rankSourceChest,OFFICIAL_RANK_SOURCE_CHEST);assert.equal(r.sourceConsumer,'quest.event.exchange');assert.equal(r.offer,null);}
+ assert.equal(isOfficialRankSourceMaterial('4701'),false);
+});
+test('eight archived IDs remain in the catalog and are not newly sold by earned or NPC offers',()=>{
+ const s=createNewGame('Bảo lưu vật phẩm',now);s.levels.market=1;s.heroes[0].highestLevel=65;s.gameplay.questVouchers=1000;
+ for(const id of ['4915','4805','4806','4807','4406','6256','6625','95001']){const r=item(id);assert.ok(r,id);assert.equal(quoteEarnedItem(s,id,now),null,id);assert.equal(quoteItemPurchase(s,r.id),null,id);}
 });
