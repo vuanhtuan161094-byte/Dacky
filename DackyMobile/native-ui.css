@@ -6134,3 +6134,21 @@ body.native-ui .hero-recruit-filters>input{flex:1 1 160px;min-width:110px}
 body.native-ui .hero-recruit-filters>select{flex:1 1 100px;min-width:85px;max-width:175px}
 body.native-ui .hero-recruit-filters>button{flex:0 0 auto}
 body.native-ui .v4-artifact-dock article[data-gear-tip] button:disabled{pointer-events:none}
+
+/* HERO V2 — compact true-value visual cues and hover/focus disclosure. */
+body.native-ui .h01-v2-root-breakdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0}
+body.native-ui .h01-v2-root-breakdown>span{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 6px;border:1px solid #55665c;border-radius:4px;min-width:0}
+body.native-ui .h01-v2-root-breakdown small{font-size:10px;white-space:normal}
+body.native-ui .h01-v2-root-breakdown b{color:#e9d5a4;font-size:13px}
+body.native-ui .h01-v2-potential-budget{display:flex;align-items:center;gap:8px;grid-column:1/-1;min-width:0}
+body.native-ui .h01-v2-potential-budget progress{width:120px;max-width:40%;height:7px;accent-color:#b9d4a1}
+body.native-ui .h01-v2-potential-budget small{font-size:11px}
+body.native-ui .h01-v2-milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:5px}
+body.native-ui .h01-v2-milestones>span{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid #52636b;border-radius:5px;padding:4px;color:#c4d0d0;min-width:0}
+body.native-ui .h01-v2-milestones>span[data-reached="true"]{border-color:#b89e68;color:#f0dcb0;background:#30463e}
+body.native-ui .h01-v2-milestones img{width:20px;height:20px;object-fit:contain}
+body.native-ui .h01-v2-milestones small{font-size:10px;white-space:normal}
+body.native-ui .hero-potential-preview-controls label{display:flex;align-items:center;gap:6px}
+body.native-ui .hero-potential-preview-controls label img{width:18px;height:18px;object-fit:contain}
+body.native-ui .hero-potential-preview-table [data-delta="up"] strong{color:#9dcf9d}
+body.native-ui .hero-potential-preview-table [data-delta="down"] strong{color:#eea390}

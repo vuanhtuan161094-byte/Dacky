@@ -1,3 +1,5 @@
+import {heroV2Row} from './hero-v2-runtime.js';
+import {effectiveRoot,potentialRate} from './hero-mechanics-v2.js';
 import {farmBudget,farmConfig,farmResetQuote} from './auto-farm-policy.js';
 import {cityReserve,cityStock,ownedCity} from './d06-city-services.js';
 import {satelliteCapacity} from './d05-runtime.js';
@@ -419,7 +421,7 @@ function h01GearCue(action,data,before,after){
 function h01ActionSnapshot(action,data){
  const h=game.heroes.find(x=>x.id===data.heroId);if(!h)return null;
  const last=game.d08Runtime?.heroProgressionR2?.last?.[h.id],room=game.d08Runtime?.heroProgressionR2?.rooms?.[h.id];
- return {hero:h.id,level:h.level,xp:h.xp,talent:h.talentRank||1,ascension:Number(h.ascensionCount||0),rebirths:h.rebirths||0,divine:h.divineLevel||0,deified:!!h.deified,skill:h.combatSkills?.[data.skill]?.level||0,advanced:!!h.combatSkills?.[data.skill]?.advanced,points:h.combatSkillPoints||0,title:h.sourceTitle?.id||'',matrix:h.activeMatrix||'',matrices:[...(h.matrices||[])],potential:Number(h.potential?.[data.stat]||0),artifactTier:action==='evolveArtifact'?Number(equippedCopy(game,h,data.itemId)?.tier||0):0,troops:Number(h.sourceSquad?.[data.troopId]||0),last:last?{...last}:null,room:room?{...room}:null};
+ return {hero:h.id,level:h.level,xp:h.xp,talent:h.talentRank||1,ascension:Number(h.ascensionCount||0),rebirths:h.rebirths||0,divine:h.divineLevel||0,deified:!!h.deified,skill:h.combatSkills?.[data.skill]?.level||0,advanced:!!h.combatSkills?.[data.skill]?.advanced,points:h.combatSkillPoints||0,title:h.sourceTitle?.id||'',matrix:h.activeMatrix||'',matrices:[...(h.matrices||[])],potential:Number(h.potential?.[data.stat]||0),allocated:Object.values(h.potential||{}).reduce((n,v)=>n+Number(v||0),0),root:heroV2Row(h)?effectiveRoot(heroV2Row(h),h):null,giftPoints:(h.mobilePotentialBonuses||[]).reduce((n,v)=>n+Number(v.points||0),0),artifactTier:action==='evolveArtifact'?Number(equippedCopy(game,h,data.itemId)?.tier||0):0,troops:Number(h.sourceSquad?.[data.troopId]||0),last:last?{...last}:null,room:room?{...room}:null};
 }
 function h01ActionFeedback(action,data,before,after){
  if(activeView!=='heroes'||!before||!after)return;
@@ -427,7 +429,7 @@ function h01ActionFeedback(action,data,before,after){
  if(['learnCombatSkill','upgradeCombatSkill'].includes(action)&&after.skill>before.skill){icon='level';text=(data.skill||'Chiến Kỹ')+' · '+before.skill+' → '+after.skill+' · −'+(before.points-after.points)+' điểm'}
  else if(action==='advanceCombatSkill'&&after.advanced&&!before.advanced){icon='star';text=(data.skill||'Chiến Kỹ')+' · Nâng cao'}
  else if(action==='upgradeTalent'&&after.talent>before.talent){icon='star';text='Thiên phú '+before.talent+' → '+after.talent}
- else if(action==='allocatePotential'&&after.potential>before.potential){icon='level';text='Tiềm năng +'+(after.potential-before.potential)}
+ else if(action==='allocatePotential'&&after.allocated>before.allocated){icon='level';text='Tiềm năng +'+(after.allocated-before.allocated)}
  else if(action==='ascendHero'&&after.ascension>before.ascension){icon='level';text='Phi thăng '+before.ascension+' → '+after.ascension+' · Cấp '+after.level}
  else if(action==='evolveArtifact'&&after.artifactTier>before.artifactTier){icon='gem';text='Pháp bảo · Bậc '+before.artifactTier+' → '+after.artifactTier}
  else if(action==='deifyHero'&&after.deified&&!before.deified){icon='star';text='Phong thần'}
@@ -438,6 +440,10 @@ function h01ActionFeedback(action,data,before,after){
  else if(['cancelCultivation','finishCultivation'].includes(action)&&after.last?.kind==='cultivation'&&after.last.serial!==before.last?.serial){icon='clock';text='+'+after.last.xp.toLocaleString('vi-VN')+' EXP'}
  else if(action==='claimHeroTitle'&&after.title&&after.title!==before.title){icon='medal';text='Đã nhận danh hiệu'}
  else if(action==='useItem'&&after.matrices.includes(data.itemId)&&!before.matrices.includes(data.itemId)){fxAction='useMatrix';icon='matrix';text='Đã mở ma trận'}
+ else if(action==='useItem'&&after.root>before.root){fxAction='heroRootGift';icon='potion';text='Căn cốt '+before.root+' → '+after.root}
+ else if(action==='useItem'&&after.giftPoints>before.giftPoints){fxAction='heroRootGift';icon='star';text='Tiềm năng +'+(after.giftPoints-before.giftPoints)}
+ else if(action==='useItem'&&(after.level<before.level||after.allocated<before.allocated)){fxAction='heroReset';icon='path';text=after.level<before.level?'Hoàn nguyên · Cấp '+before.level+' → '+after.level:'Đã trả '+(before.allocated-after.allocated)+' điểm'}
+ else if(action==='reinvestHeroXp'&&after.level>before.level){fxAction='reinvestHeroXp';icon='level';text='Cấp '+before.level+' → '+after.level+' · dùng EXP tích lũy'}
  else if(action==='switchMatrix'&&after.matrix&&after.matrix!==before.matrix){icon='matrix';text='Ma trận đã kích hoạt'}
  else if(action==='setSourceTroops'&&after.troops!==before.troops){icon='army';text=before.troops.toLocaleString('vi-VN')+' → '+after.troops.toLocaleString('vi-VN')}
  if(!text)return;
@@ -509,7 +515,7 @@ function openPotentialPreview(heroId,stat,count){
   for(const k of BASE_ATTRIBUTES){
     const input=node('input');input.type='number';input.min='0';input.max=String(available);input.step='1';input.value=String(draft[k]);input.className='input';input.setAttribute('aria-label',labels[k]);inputs[k]=input;
     input.addEventListener('input',()=>{const other=Object.entries(draft).reduce((n,[key,v])=>n+(key===k?0:v),0);draft[k]=Math.max(0,Math.min(available-other,Math.floor(Number(input.value)||0)));input.value=String(draft[k]);refresh();});
-    controls.append(node('label',labels[k]),input);
+    const label=node('label',labels[k]);label.prepend(heroUxIcon(({physical:'sword',arcane:'fire',strategy:'scroll',vitality:'shield',spirit:'pulse'})[k]));controls.append(label,input);
   }
   function refresh(){
     table.replaceChildren();lastQuote=null;confirm.disabled=true;
@@ -518,7 +524,7 @@ function openPotentialPreview(heroId,stat,count){
     try{
       lastQuote=quotePotentialDraft(game,heroId,draft);confirm.disabled=false;
       for(const [key,label] of [['attack','Công kích'],['magic','Pháp công'],['defense','Phòng thủ'],['resistance','Kháng phép'],['speed','Tốc độ'],['leadership','Thống suất'],['commandAttack','Công chỉ huy'],['commandDefense','Thủ chỉ huy'],['maxHp','HP tối đa'],['currentHP','HP hiện tại'],['maxMana','MP tối đa'],['currentMP','MP hiện tại']]){
-        const a=lastQuote.before[key],b=lastQuote.after[key],row=node('div');row.dataset.previewStat=key;row.append(node('span',label),node('b',String(a)+' → '+String(b)),node('strong',b===a?'—':(b>a?'+':'')+String(Math.round((b-a)*10000)/10000)));table.append(row);
+        const a=lastQuote.before[key],b=lastQuote.after[key],row=node('div');row.dataset.previewStat=key;row.dataset.delta=b>a?'up':b<a?'down':'same';row.append(node('span',label),node('b',String(a)+' → '+String(b)),node('strong',b===a?'—':(b>a?'+':'')+String(Math.round((b-a)*10000)/10000)));table.append(row);
       }
     }catch(error){balance.textContent=error.message;}
   }
@@ -994,7 +1000,7 @@ document.body.addEventListener('click', async event => {
     case 'cancelCultivation':return perform(action,{heroId:button.dataset.hero});
     case 'exchangeProgression':return perform(action,{sourceId:button.dataset.sourceId,count:1});
     case 'claimProgressionPending':return perform(action,{});
-    case 'refineHero':{const box=button.closest('[data-r2-refine]'),heroId=button.dataset.hero,sourceId=button.dataset.sourceId,incrementId=box?.querySelector('[data-r2-increment]')?.value||'',successId=box?.querySelector('[data-r2-success]')?.value||'',q=quoteHeroRefinement(game,heroId,sourceId,incrementId,successId);if(!q.available)return showToast(q.reason,'warning');if(!window.confirm('Luyện Tiên: '+q.p+'% thành công, +'+q.delta+' căn cốt (giới hạn '+q.cap+'). Thất bại mất vật phẩm, giữ căn cốt. Tiếp tục?'))return;return perform(action,{heroId,sourceId,incrementId,successId,allowClip:true});}
+    case 'refineHero':{const box=button.closest('[data-r2-refine]'),heroId=button.dataset.hero,sourceId=button.dataset.sourceId,incrementId=box?.querySelector('[data-r2-increment]')?.value||'',successId=box?.querySelector('[data-r2-success]')?.value||'',q=quoteHeroRefinement(game,heroId,sourceId,incrementId,successId);if(!q.available)return showToast(q.reason,'warning');if(!window.confirm('Luyện Tiên: '+q.p+'% thành công · căn cốt '+q.root+' → '+(q.root+q.delta)+' (giới hạn '+q.cap+'). '+(q.delta<q.rawDelta?'Phần vượt giới hạn sẽ không được nhận. ':'')+'Tiêu hao: '+q.ids.map(id=>ITEMS.find(i=>i.id===id)?.name||'Vật phẩm').join(', ')+'. Thất bại mất nguyên liệu, giữ căn cốt. Tiếp tục?'))return;return perform(action,{heroId,sourceId,incrementId,successId,allowClip:true});}
     case 'selectHeroHunt': case 'redeemHeroHunt': case 'recruit': case 'recruitEarned': return perform(action,{heroId:button.dataset.hero});
     case 'assignHero': return perform('assignHero',{heroId:button.dataset.hero});
     case 'equip': return perform('equip',{itemId:button.dataset.item,heroId:document.querySelector(`[data-equip-select="${button.dataset.item}"]`)?.value||button.dataset.hero,slot:document.querySelector(`[data-artifact-slot="${button.dataset.item}"]`)?.value,copyId:document.querySelector(`[data-gear-copy="${button.dataset.item}"]`)?.value});
@@ -1460,7 +1466,7 @@ document.addEventListener('change',event=>{
   if(!card)continue;button.disabled=!q.available;button.title=q.reason||'Luyện Tiên';
   for(const [key,label,value] of [['root','Căn cốt',fmt(q.root)+'/'+fmt(q.cap)],['chance','Thành công',q.p+'%']]){const e=card.querySelector('[data-h01-metric="'+key+'"]');if(e){e.dataset.nativeTip=label+': '+value;e.querySelector('b').textContent=value}}
   const progress=card.querySelector('.h01-ga-refine-chance');if(progress)progress.value=q.p;
-  const result=card.querySelector('[data-h01-refine-result]');if(result)result.textContent=q.reason||'Nếu thành công: +'+q.delta+' căn cốt';
+  const result=card.querySelector('[data-h01-refine-result]');if(result)result.textContent=q.reason||'Nếu thành công: '+q.root+' → '+(q.root+q.delta)+' căn cốt'+(potentialRate(q.root+q.delta)>potentialRate(q.root)?' · Tăng điểm/cấp cao nhất':'');
   card.dataset.nativeTip=q.reason||q.p+'% thành công · +'+q.delta+' căn cốt';
  }
 });
