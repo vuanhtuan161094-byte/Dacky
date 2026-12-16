@@ -1,5 +1,5 @@
 # CURRENT PRODUCT REGISTER — 2026-12-16
-Single active status/decision index. Runtime behavior is determined by the actual consumer, not by this summary. Explicit owner decisions override earlier design notes; source tables are evidence, not automatically executable rules. Historical files remain in Git because Save v4 and provenance require stable IDs.
+Single active status/decision index. Canonical development branch: `review/dacky-premium-visual-rebuild` (contains the accepted CI220 history and later owner-approved changes). `integration/dacky-total-finalization` is a synchronized historical checkpoint, not a second development/release line. Do not resume work from its earlier commits. Runtime behavior is determined by the actual consumer, not by this summary. Explicit owner decisions override earlier design notes; source tables are evidence, not automatically executable rules. Historical files remain in Git because Save v4 and provenance require stable IDs.
 
 ## Canonical current systems
 | Area | Current consumer / data | Status |
@@ -11,7 +11,7 @@ Single active status/decision index. Runtime behavior is determined by the actua
 | D05 city/economy (27 buildings, 19 technologies) | src/d05-runtime.js, d05-governance.js, engine.js | ×5 production, ×10 training, ×20 march; labor CI224 PASS; effects pending |
 | D06 world (512×512, 73 cities, 624 mountains, 27 strongpoints, 5 advanced fields) | src/d06-world-data.js, d06-world.js, g03-armies.js, d06-logistics.js, d06-treatment.js, d06-occupation.js | preserve; fix defects only |
 | D07 progression (9999 tower floors; 19 Buzhou waves) | src/d07-runtime.js, d07-flex-runtime.js, g01-pve-reward.js, pve-campaign.js | endgame closure pending |
-| D08 official rank | src/d08-runtime-data.js, engine.js officialPromote, gameplay-p15.js officialSeal | numeric placeholder 1–19; owner requests reconstruction, proposal not active |
+| D08 official rank | src/d08-runtime-data.js, engine.js officialPromote, gameplay-p15.js officialSeal | numeric placeholder 1–19; owner requests reconstruction, owner approved offline reconstruction 2026-12-16; runtime integration pending |
 | Art/UI | src/ui.js, native-runtime.js, battle-canvas.js, visual-art-catalog.js | 13 views evidence; visual acceptance pending; DIVINE LEGION V3 not recovered |
 | Save | src/store.js, engine.js migrateSave | Save v4; no destructive cleanup |
 
@@ -25,7 +25,7 @@ A07-A: finish missing building/technology consumers, not economy rewrite.
 A08-A: preserve logistics/territory.
 A09-A: preserve PvE content, complete progression/rewards; no new modes.
 A10-B: sunset new VIP/online rewards, keep accrued rights; retire sale_11_11 and black_friday; candidate CI225.
-A11/B choice: [official rank reconstruction proposal](OFFICIAL_RANK_RECONSTRUCTION_PROPOSAL.md). No implementation until numerical contract approved.
+A11/B choice: [official rank reconstruction proposal](OFFICIAL_RANK_RECONSTRUCTION_PROPOSAL.md). Owner approved numerical offline ladder and ten alternate inputs on 2026-12-16; implementation pending; preserve rank 19 existing saves.
 B battle, C UI/UX follow A. No new art render, no merge main, no Codex Cloud. No final lock.
 
 ## Information policy

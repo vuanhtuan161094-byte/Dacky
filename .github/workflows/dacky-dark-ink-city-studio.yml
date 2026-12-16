@@ -1,11 +1,5 @@
 name: Dacky Dark Ink City Studio
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/dark-ink-city-studio/*.py'
-      - 'DackyMobile/docs/art-production/dark-ink-city-studio/*.html'
-      - '.github/workflows/dacky-dark-ink-city-studio.yml'
   workflow_dispatch:
 permissions:
   contents: write

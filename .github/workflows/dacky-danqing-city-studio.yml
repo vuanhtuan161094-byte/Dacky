@@ -1,11 +1,5 @@
 name: Dacky Danqing City Studio
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/danqing-city-studio/*.py'
-      - 'DackyMobile/docs/art-production/danqing-city-studio/*.html'
-      - '.github/workflows/dacky-danqing-city-studio.yml'
   workflow_dispatch:
 permissions:
   contents: write

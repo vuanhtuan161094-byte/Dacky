@@ -1,10 +1,6 @@
 name: Game production toolchain - on demand
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tools/game-production/**'
-      - '.github/workflows/game-production-toolchain.yml'
 permissions:
   contents: read
 concurrency:

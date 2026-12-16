@@ -1,10 +1,5 @@
 name: Dacky ART01 isolated Studio export
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/**'
-      - '.github/workflows/dacky-art01-studio.yml'
   workflow_dispatch:
 permissions:
   contents: read

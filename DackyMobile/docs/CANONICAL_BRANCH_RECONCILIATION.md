@@ -1,0 +1,9 @@
+# Canonical branch reconciliation — 2026-12-16
+
+Active product: review/dacky-premium-visual-rebuild. Accepted release: CI220 f892dd09 (historical). Adopt complete premium tree at b074f9cd67015b43a61cb61755a00c627bfc1acb; merge ancestry of integration cc960a4e7bb752ddfa3e83865f9fb699f0ca62db without overwriting newer runtime/assets with older engine/UI/legacy reward changes. The earlier 9c38ecdf placeholder rank refactor is superseded by the approved offline reconstruction; no legacy reward action is reactivated.
+
+The integration branch was 4 commits ahead and 249 behind the premium branch relative to 43130765. All integration-only diffs were CI or placeholder rank changes. Preserve CI consolidation (21 on-demand workflows); retain the exact premium regression/build workflow as the sole auto-trigger on active development. Former integration finalization becomes on-demand, not a separate release authority. No automatic deployment added. No main merge, force push, Save migration or asset changes.
+
+Branch disposition (GitHub compare vs cc960a4e): main, feature/dacky-v1-production, feature/dacky-product-completion, integration/dacky-one-game-v1, review/dacky-art01-city are ancestors. Other divergent historical review/feature branches are not automatically merged: combat-core +23, premium-combat +1, combat-fidelity +16, art-direction +32, asset-factory +33, combat-density +14; compare exact blobs/consumers before adopting unique changes. TRM raster, PF05 evidence and TRM04 QA branches are evidence/parallel candidates; no deletion or blanket merge. Deploy is output only. Do not read old work queues as pending tasks.
+
+Use CURRENT_PRODUCT_REGISTER and CURRENT_RELEASE as entry points. Historical D01–D08, source data, migrations, original assets and receipts remain preserved; delete only after reachability and Save v4 proof. Full per-ID/branch-only delta audit still pending. This merge is not final release acceptance.

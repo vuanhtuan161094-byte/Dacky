@@ -1,7 +1,5 @@
 name: Dacky total integration acceptance
 on:
-  push:
-    branches: [review/dacky-combat-density-r2, integration/dacky-total-finalization]
   workflow_dispatch:
 permissions:
   contents: read

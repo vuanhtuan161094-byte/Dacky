@@ -1,11 +1,5 @@
 name: Dacky Native HUD and VFX Studio
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/native-hud-studio/HUD_Studio.html'
-      - 'DackyMobile/docs/art-production/native-hud-studio/export.py'
-      - '.github/workflows/dacky-native-hud-studio.yml'
   workflow_dispatch:
 permissions:
   contents: write

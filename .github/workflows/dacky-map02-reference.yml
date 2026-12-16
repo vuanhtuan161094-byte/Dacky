@@ -1,8 +1,6 @@
 name: MAP02 original client evidence
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths: ['.github/workflows/dacky-map02-reference.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

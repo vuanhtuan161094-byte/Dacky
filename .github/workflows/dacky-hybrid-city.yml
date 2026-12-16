@@ -1,11 +1,5 @@
 name: Dacky Hybrid City Assembly Pilot
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/hybrid-painted-city/*.html'
-      - 'DackyMobile/docs/art-production/hybrid-painted-city/*.py'
-      - '.github/workflows/dacky-hybrid-city.yml'
   workflow_dispatch:
 permissions:
   contents: write
