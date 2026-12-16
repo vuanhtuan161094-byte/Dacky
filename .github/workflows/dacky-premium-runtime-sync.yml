@@ -3,6 +3,12 @@ on:
   push:
     branches: [review/dacky-premium-visual-rebuild]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Full regression or current player acceptance item'
+        type: choice
+        options: [full, '00.03']
+        default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
   cancel-in-progress: true
@@ -19,6 +25,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Resolve canonical CI scope
+        id: scope
+        env:
+          REQUESTED: ${{ inputs.mode }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          mode=full
+          if [ "$REQUESTED" = '00.03' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 00.03]'* ]]; }; then
+            mode=00.03
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "CI scope: $mode (full is default; frozen source checks always run)"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -198,6 +216,7 @@ jobs:
         id: player0001
         continue-on-error: true
         run: |
+          node qa/player-00-03-expected.mjs
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve 00.01 actual offline screenshot and receipt
         if: always()
@@ -206,7 +225,11 @@ jobs:
           name: dacky-player-00-01-${{ github.sha }}
           path: DackyMobile/qa/player-00-01-evidence
           if-no-files-found: warn
+      - name: Scoped player gate result
+        if: always() && steps.scope.outputs.mode == '00.03'
+        run: test "${{ steps.player0001.outcome }}" = success
       - name: G00 fresh account through first battle and chapter II
+        if: steps.scope.outputs.mode == 'full'
         run: |
           npm run serve > /tmp/dacky-p3-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
@@ -253,13 +276,14 @@ jobs:
             if [ "$status" -ne 0 ]; then exit 1; fi
           done
       - name: Preserve single offline HTML
+        if: steps.scope.outputs.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-offline-html-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
       - name: Preserve evidence (no release or deployment)
-        if: always()
+        if: always() && steps.scope.outputs.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-p3-runtime-sync-${{ github.sha }}
@@ -288,7 +312,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Preserve compact CITY-01 review (real runtime only)
-        if: always()
+        if: always() && steps.scope.outputs.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-city-review-${{ github.sha }}
@@ -321,7 +345,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Preserve compact HERO01 review (real runtime only)
-        if: always()
+        if: always() && steps.scope.outputs.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-hero01-review-${{ github.sha }}
@@ -341,7 +365,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Preserve compact TRM05 inventory review (real runtime only)
-        if: always()
+        if: always() && steps.scope.outputs.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-trm05-inventory-review-${{ github.sha }}
@@ -349,7 +373,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Preserve COMPACT06 density receipts and all 13 real views
-        if: always()
+        if: always() && steps.scope.outputs.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-compact06-review-${{ github.sha }}
@@ -357,7 +381,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Preserve WORLD COMMAND actual runtime
-        if: always()
+        if: always() && steps.scope.outputs.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-world-command-${{ github.sha }}

@@ -135,8 +135,39 @@ try:
                     need(page.locator('form[data-form="new-game"]').is_visible(), "Empty chooser changed game")
                     need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Startup interaction caused dependency/error")
                     startup["status"] = "PASS"
+                    # 00.03: actual fresh-account click; no injected state or resources.
+                    creation = {"status": "FAIL"}
+                    result["newAccount"] = creation
+                    contract = json.loads((OUT / "00.03-expected.json").read_text(encoding="utf-8"))
+                    name = contract["expected"]["name"]
+                    need(page.evaluate("localStorage.getItem('dacky-mobile-save-v1') === null"), "Not a fresh account")
+                    page.locator("#new-city-name").fill("  " + name + "  ")
+                    page.screenshot(path=str(OUT / "00.03-before-create.png"), timeout=20000)
+                    page.locator('form[data-form="new-game"] button').click()
+                    page.locator('#primary-nav [data-view="city"]').wait_for(state="visible", timeout=60000)
+                    page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1') !== null", timeout=30000)
+                    actual = page.evaluate("""() => {
+                      const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));
+                      return {version:s.version,name:s.profile.name,resources:s.resources,population:s.population,morale:s.morale,fame:s.fame,levels:s.levels,
+                        heroes:s.heroes.map(h=>({id:h.id,level:h.level,xp:h.xp,assigned:h.assigned,equipment:h.equipment})),
+                        army:s.army,wounded:s.wounded,cities:s.cities.map(c=>({id:c.id,name:c.name,level:c.level,population:c.population,isCapital:c.isCapital})),
+                        items:[...s.items].sort(),tutorialStep:s.tutorialStep,reports:s.reports.length,
+                        queues:Object.fromEntries(['construction','training','research','march'].map(k=>[k,s.queues[k]]))};
+                    }""")
+                    creation.update({"actual": actual, "expected": contract["expected"], "hero": contract["hero"], "troop": contract["troop"], "sourceItems": contract["sourceItems"]})
+                    page.evaluate("document.fonts.ready")
+                    page.screenshot(path=str(OUT / "00.03-after-create.png"), timeout=20000)
+                    creation["realmName"] = page.locator("#realm-title").inner_text()
+                    creation["cityVisible"] = page.locator(".city174-stage").is_visible()
+                    need(actual == contract["expected"], "Initial save differs from locked G00 contract: " + str({k: {"actual": actual.get(k), "expected": v} for k,v in contract["expected"].items() if actual.get(k)!=v}))
+                    need(creation["realmName"] == name and creation["cityVisible"], "Initial city/name not displayed")
+                    need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Creation caused dependency/error")
+                    creation["status"] = "PASS"
                 except Exception as exc:
-                    startup["failure"] = str(exc)
+                    if startup["status"] != "PASS":
+                        startup["failure"] = str(exc)
+                    elif "newAccount" in result:
+                        result["newAccount"]["failure"] = str(exc)
                     raise
             except Exception:
                 if not (OUT / "00.01-offline-startup.png").exists():
@@ -154,5 +185,5 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS":
+if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS":
     raise SystemExit(1)

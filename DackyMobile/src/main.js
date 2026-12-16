@@ -655,7 +655,8 @@ function launchCommand(request){return openMilitaryCommand({getState:()=>game,pe
 
 function resetPlayerSession(){resetPlayerNavigation();for(const key of Object.keys(uiState))delete uiState[key];Object.assign(uiState,freshPlayerUi());document.querySelector('[data-replay-close]')?.click();}
 function startGame(name) {
-  game = createNewGame(name, Date.now());primeBattleNotices(game);resetPlayerSession();
+  const cityName=String(name??'').trim().slice(0,22)||'Triều Ca';
+  game = createNewGame(cityName, Date.now());primeBattleNotices(game);resetPlayerSession();
   restoreFarmUi();uiState.worldFocus=false;
   activeView = 'city';
   uiState.chapter = 1;

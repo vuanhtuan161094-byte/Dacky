@@ -1,0 +1,28 @@
+// 00.03: independent locked G00 assertions, then the exact persisted creation contract.
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {createNewGame,migrateSave} from '../src/engine.js';
+import {HEROES,TROOPS,ITEMS} from '../src/catalog.js';
+const name='Tây Kỳ nghiệm thu', now=1797400000000;
+const state=migrateSave(createNewGame(name,now),now);
+const hero=HEROES.find(h=>h.id==='hero-01'), troop=TROOPS.find(t=>String(t.mobileSourceId)==='1000');
+assert.ok(hero&&troop);
+assert.equal(state.version,4);assert.equal(state.profile.name,name);
+assert.deepEqual(state.resources,{food:1600,timber:1300,stone:1150,iron:1200,gold:950,jade:6});
+assert.equal(state.population,180);assert.equal(state.morale,82);assert.equal(state.fame,0);
+assert.deepEqual(state.heroes.map(h=>[h.id,h.level,h.assigned]),[['hero-01',3,true]]);
+assert.equal(state.army[troop.id],18);
+assert.equal(Object.values(state.army).reduce((a,b)=>a+b,0),18);
+assert.equal(state.cities.length,1);assert.equal(state.cities[0].id,'capital');assert.equal(state.cities[0].name,name);
+const levels={government:1,housing:2,hostel:1,citadel:2,barracks:1,granary:1,farm:1,manor:1,storehouse:1,academy:1};
+assert.deepEqual(Object.fromEntries(Object.entries(state.levels).filter(([,v])=>v>0)),Object.fromEntries(Object.entries(state.levels).filter(([k])=>k in levels).map(([k,v])=>[k,levels[k]])));
+assert.equal(Object.keys(state.levels).filter(k=>state.levels[k]>0).length,Object.keys(levels).length);
+for(const [k,v] of Object.entries(levels))assert.equal(state.levels[k],v);
+const sourceItems=state.items.map(id=>String(ITEMS.find(i=>i.id===id)?.mobileSourceId||id));
+assert.ok(sourceItems.includes('5061')&&sourceItems.includes('5040')&&!state.items.includes('item-07'));
+assert.equal(state.tutorialStep,0);assert.equal(state.reports.length,0);
+assert.ok(['construction','training','research','march'].every(k=>state.queues[k]===null));
+const projection=s=>({version:s.version,name:s.profile.name,resources:s.resources,population:s.population,morale:s.morale,fame:s.fame,levels:s.levels,heroes:s.heroes.map(h=>({id:h.id,level:h.level,xp:h.xp,assigned:h.assigned,equipment:h.equipment})),army:s.army,wounded:s.wounded,cities:s.cities.map(c=>({id:c.id,name:c.name,level:c.level,population:c.population,isCapital:c.isCapital})),items:[...s.items].sort(),tutorialStep:s.tutorialStep,reports:s.reports.length,queues:Object.fromEntries(['construction','training','research','march'].map(k=>[k,s.queues[k]]))});
+await mkdir('qa/player-00-01-evidence',{recursive:true});
+await writeFile('qa/player-00-01-evidence/00.03-expected.json',JSON.stringify({basis:'G00 local approved starter; original live new account grant unverified',hero:{id:hero.id,name:hero.name},troop:{id:troop.id,sourceId:troop.mobileSourceId,name:troop.name},sourceItems,expected:projection(state)},null,2));
+console.log('PLAYER 00.03 starter contract PASS');
