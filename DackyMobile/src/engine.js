@@ -51,6 +51,7 @@ import { createProductCombat } from './combat/product-v13.js';
 import { mobileEffectRate } from './mobile-effect-rate.js';
 import { sourceGrowth } from './combat/hero-progression.js';
 import {itemHoldReason} from './hero-mechanics-v2.js';
+import {heroV2Row,heroV2Active,heroV2Idle,migrateHeroV2,commitPotentialV2,sealInheritance,resetPotentialV2,v2ResourceDeficit} from './hero-v2-runtime.js';
 import { matrixRule,ascensionQuote,normalizeLiveHero,normalizeLiveEvents,COMBAT_SKILLS,LIVE_EVENTS,claimLiveEvent,dropBonusForHeroes,LOCAL_GROWTH,growthQuote,skillQuote,matrixStats,isHoanHi,ascensionItem,matrixCatalog,MATRIX_TIERS } from './live-source-p1.js';
 
 export const SAVE_VERSION = 4;
@@ -386,7 +387,7 @@ export function createNewGame(name = 'Triều Ca', now = Date.now()) {
   normalizeGameplay(state);
   normalizeG02(state,now);
   state.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(state);refreshProduct(state,now,ITEMS);refreshR4(state,now,TROOPS);normalizeSourceSquads(state,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(state,now);refreshV4Activities(state,now,TROOPS.map(t=>t.id));
-  syncGearCopies(state);normalizeR2(state);return normalizeFarm(normalizeMilitaryEnergy(normalizeG03(state)));
+  syncGearCopies(state);normalizeR2(state);normalizeG03(state);return migrateSave(state,now);
 }
 
 export function migrateSave(input, now = Date.now()) {
@@ -421,7 +422,7 @@ export function migrateSave(input, now = Date.now()) {
     knownHeroes.add(h.id); return true;
   }).slice(0,HERO_RULES.ownedCap).map(h => {
     h.level = clamp(Number(h.level) || 1,1,HERO_LEVEL_CAP);
-    h.xp = clamp(Number(h.xp) || 0,0,10_000_000);
+    h.xp = clamp(Math.floor(Number(h.xp) || 0),0,Number.MAX_SAFE_INTEGER);
     h.skillLevel = clamp(Number(h.skillLevel) || 1,1,10);
     h.affinity = clamp(Number(h.affinity) || 0,0,100);
     h.assigned = Boolean(h.assigned);
@@ -557,8 +558,8 @@ export function migrateSave(input, now = Date.now()) {
   }
   s.combatReceipts=Array.isArray(s.combatReceipts)?[...new Set(s.combatReceipts.filter(x=>typeof x==='string'&&x.length<=200))]:[];
   s.combatSequence=Math.max(0,Math.floor(Number(s.combatSequence)||0));
-  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=clamp(Math.floor(Number(h.rootBonus)||0),0,5);h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);normalizeHeroProgress(h);h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911','4716','4717','4723'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50,4716:35,4717:40,4723:5})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE',...(typeof row.receiptId==='string'&&row.receiptId?{receiptId:row.receiptId}:{}),...(Number.isSafeInteger(row.at)?{at:row.at}:{})}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
-  s.heroes.forEach(normalizeLiveHero);normalizeLiveEvents(s);refreshProduct(s,now,ITEMS);refreshR4(s,now,TROOPS);normalizeSourceSquads(s,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(s,now);refreshV4Activities(s,now,TROOPS.map(t=>t.id));
+  for(const h of s.heroes){h.rebirths=clamp(Math.floor(Number(h.rebirths)||0),0,5);h.rootBonus=Math.max(0,Math.floor(Number(h.rootBonus)||0));h.sourceRootBonus=clamp(Math.floor(Number(h.sourceRootBonus)||0),0,21);normalizeHeroProgress(h);h.mobileRootBonuses=Object.fromEntries(Object.entries(h.mobileRootBonuses&&typeof h.mobileRootBonuses==='object'?h.mobileRootBonuses:{}).filter(([id])=>['4955','8011','8012','8954','8955','8956','95911','4716','4717','4723'].includes(id)).map(([id,n])=>[id,clamp(Math.floor(Number(n)||0),0,({4955:45,8011:41,8012:41,8954:45,8955:150,8956:150,95911:50,4716:35,4717:40,4723:5})[id])]));h.mobilePotentialBonuses=(Array.isArray(h.mobilePotentialBonuses)?h.mobilePotentialBonuses:[]).filter(row=>row&&row.sourceId==='8957'&&Number.isFinite(row.points)&&row.points>0).map(row=>({sourceId:'8957',points:clamp(Math.floor(row.points),1,3),evidence:'VERIFIED_MOBILE',runtimeFormula:'SIMULATED_SEEDED_RANGE',...(typeof row.receiptId==='string'&&row.receiptId?{receiptId:row.receiptId}:{}),...(Number.isSafeInteger(row.at)?{at:row.at}:{})}));h.matrices=[...new Set((Array.isArray(h.matrices)?h.matrices:[]).filter(id=>ITEMS.some(i=>i.id===id)))];for(const k of ['combatMana','combatVitality','combatUpdatedAt','combatLoyalty'])if(h[k]!==undefined){if(!Number.isFinite(h[k])||h[k]<0)delete h[k];else h[k]=Math.floor(h[k]);}}
+  s.heroes.forEach(normalizeLiveHero);s.heroMechanicsRevision=2;for(const h of s.heroes)migrateHeroV2(s,h,(hero,state)=>combat().heroStats(hero,state));normalizeLiveEvents(s);refreshProduct(s,now,ITEMS);refreshR4(s,now,TROOPS);normalizeSourceSquads(s,TROOPS,HEROES,(h,s)=>combat().heroStats(h,s));normalizeHeroTitles(s,now);refreshV4Activities(s,now,TROOPS.map(t=>t.id));
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   if (sourceVersion < 3) s.settings.combatV13 = true;
   for(const key of Object.keys(DEFAULT_SETTINGS))if(typeof s.settings[key]!=='boolean')s.settings[key]=DEFAULT_SETTINGS[key];
@@ -761,6 +762,8 @@ export function quoteStarterHero(s,heroId,now=s.lastTickAt){
 }
 
 export function quoteArtifactEvolution(state,hero,item,branch){return artifactEvolutionQuote(state,hero,item,branch,ITEMS,combat().runtime.index);}
+export function heroPotentialRevision(hero,state){const {stats,commander}=heroCombatDetails(hero,state);return JSON.stringify([hero.id,hero.level,hero.highestLevel,hero.potential,hero.v2AllocationLedger,hero.equipment,hero.rootBonus,hero.sourceRootBonus,hero.mobileRootBonuses,hero.talentRank,stats,commander.vitality,commander.mana,leadership(hero,HEROES,state,stats).value]);}
+export function quotePotentialDraft(state,heroId,draft){const h=state.heroes.find(x=>x.id===heroId);if(!heroV2Active(h)||g03Busy(state,h.id)||heroCultivating(state,h.id))throw Error('Thần tiên đang bận hoặc chưa kích hoạt V2');const snapshot=hero=>{const {stats,commander}=heroCombatDetails(hero,state);return {...stats,leadership:leadership(hero,HEROES,state,stats).value,commandAttack:commander.commandAttack,commandDefense:commander.commandDefense,currentHP:commander.vitality,currentMP:commander.mana};};const revision=heroPotentialRevision(h,state),before=snapshot(h),trial=structuredClone(h);commitPotentialV2(trial,draft);v2ResourceDeficit(trial,before,combat().heroStats(trial,state));return {revision,before,after:snapshot(trial),remaining:potentialAvailable(trial)};}
 export function heroCombatDetails(hero,state){return {stats:combat().heroStats(hero,state),identity:combat().heroIdentity(hero),commander:combat().commander(hero,state)};}
 export function heroPower(hero, state) {
   const def = HEROES.find(h => h.id === hero.id);
@@ -2155,20 +2158,21 @@ function doActionCore(state, action, now, prepared=false) {
 
     case 'ascendHero': {
       const h=s.heroes.find(x=>x.id===action.heroId),q=ascensionQuote(s,h,ITEMS);
-      if(!q.available)throw Error(q.requiredLevel===null?'Đã phi thăng tối đa 5 lần.':'Phi thăng cần cấp '+q.requiredLevel+', Lệnh Phi Thăng, '+q.gold+' đồng và thần tiên rảnh.');
-      normalizeHeroProgress(h);recordHeroLevel(h);
+      if(!q.available)throw Error(q.reason||'Chưa đủ điều kiện phi thăng');
+      normalizeHeroProgress(h);recordHeroLevel(h);const before=combat().heroStats(h,s);sealInheritance(h);
       debit(s,{gold:q.gold});s.items.splice(s.items.indexOf(q.itemId),1);
-      h.ascensionCount=q.count+1;h.ascended=true;h.level=1;h.xp=0;
+      h.ascensionCount=q.count+1;h.ascended=true;h.level=1;h.xp=0;v2ResourceDeficit(h,before,combat().heroStats(h,s));
       note(s,'Phi thăng lần '+h.ascensionCount+' · cấp 1 · tăng trưởng +'+(h.ascensionCount*10)+'%');break;
     }
     case 'deifyHero':case 'rebirthHero':case 'trainDivine': {
       const h=s.heroes.find(x=>x.id===action.heroId),kind=action.type==='deifyHero'?'deify':action.type==='rebirthHero'?'rebirth':'divine',q=growthQuote(s,h,kind);
-      if(!q.available)throw Error(kind==='rebirth'?'Cần Phi thăng, cấp 59, lò luyện, tướng rảnh và đủ vàng.':kind==='deify'?'Cần Phi thăng, tướng rảnh và đủ vàng.':'Cần Phong thần, tướng rảnh, chưa đạt tối đa và đủ vàng.');
-      debit(s,{gold:q.gold});
-      if(kind==='deify'){h.deified=true;h.divineLevel=1;}
+      if(!q.available)throw Error(q.reason||'Chưa đủ điều kiện tiến hóa');
+      const before=combat().heroStats(h,s);debit(s,{gold:q.gold});
+      if(kind==='deify'){s.items.splice(s.items.indexOf(q.itemId),1);h.deified=true;h.divineLevel=1;}
       else if(kind==='divine'){h.divineLevel++;}
-      else{recordHeroLevel(h);h.rebirths=(h.rebirths||0)+1;h.rootBonus=Math.min(5,(h.rootBonus||0)+1);h.level=1;h.xp=0;}
-      note(s,kind==='deify'?'Phong thần thành công':kind==='divine'?'Phép thần thông cấp '+h.divineLevel:'Chuyển sinh thành công · căn cốt +1');break;
+      else{recordHeroLevel(h);h.rebirths=(h.rebirths||0)+1;h.rootBonus=(h.rootBonus||0)+2;h.level=1;h.xp=0;}
+      v2ResourceDeficit(h,before,combat().heroStats(h,s));
+      note(s,kind==='deify'?'Phong thần thành công':kind==='divine'?'Phép thần thông cấp '+h.divineLevel:'Chuyển sinh thành công · căn cốt +2 · tiềm năng +20');break;
     }
     case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill': {
       const h=s.heroes.find(x=>x.id===action.heroId),name=action.skill;
@@ -2209,11 +2213,10 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'allocatePotential': {
       const h=s.heroes.find(x=>x.id===action.heroId),stat=action.stat;
-      if(!h||s.queues.march||!BASE_ATTRIBUTES.includes(stat))throw Error('Không thể phân bổ');
-      normalizeHeroProgress(h);
-      if(!potentialAvailable(h))throw Error('Hết điểm tiềm năng');
-      const count=Math.min(potentialAvailable(h),Math.max(1,Math.floor(Number(action.count)||1)));
-      h.potential[stat]+=count;break;
+      if(!h||g03Busy(s,h.id)||!heroV2Active(h))throw Error('Không thể phân bổ');
+      const draft=action.draft??{[stat]:Number(action.count??1)};const before=combat().heroStats(h,s);
+      if(action.quoteRevision&&action.quoteRevision!==heroPotentialRevision(h,s))throw Error('Trạng thái đã đổi; hãy thử lại');
+      commitPotentialV2(h,draft);v2ResourceDeficit(h,before,combat().heroStats(h,s));break;
     }
     case 'upgradeTalent': {
       const h=s.heroes.find(x=>x.id===action.heroId);if(!h||s.queues.march)throw Error('Thần tiên đang bận');
@@ -2617,6 +2620,7 @@ function doActionCore(state, action, now, prepared=false) {
       if (itemIndex < 0 || !item || item.type !== 'vật phẩm') throw new Error('Không thể sử dụng vật phẩm này.');
       if(itemHoldReason(item.mobileSourceId))throw Error(itemHoldReason(item.mobileSourceId)+' Vật phẩm chưa bị tiêu hao.');
       if(d08Item(item.mobileSourceId)?.hold)throw Error('Vật phẩm đang khóa theo D08');
+      if(['4724','4725','8746','8747'].includes(String(item.mobileSourceId)))throw Error('Dùng lệnh tại Tiến hóa thần tiên, không dùng trực tiếp');
       const effect=item.useEffect??(s.settings.combatV13?itemUseRule(item):null);
       if(effect?.kind==='fieldTripTicket'){
         if(s.world.storyStage<3)throw Error('Thắng trận chính tuyến để mở hoạt động ngoại dã; vật phẩm chưa bị tiêu hao.');
@@ -2727,10 +2731,12 @@ function doActionCore(state, action, now, prepared=false) {
         if(s.morale>=100)throw Error('Dân tâm đã ổn định; vật phẩm chưa bị tiêu hao.');
         s.morale=100;s.items.splice(itemIndex,1);note(s,'Cáo Thị An Bang khôi phục dân tâm lên 100 · chỉ số dân oán không được runtime theo dõi (PARTIAL_RUNTIME).');break;
       }
-      if(effect?.kind==='heroRootBoost'){const target=HEROES.find(row=>String(row.mobileSourceId)===effect.targetHeroSourceId),hero=target&&s.heroes.find(row=>row.id===target.id);if(hero&&heroCultivating(s,hero.id))throw Error('Thần tiên đang ở Tiên cảnh');if(!hero)throw new Error('Cần chiêu mộ Lý Tịnh trước khi dùng vật phẩm này.');if((hero.sourceRootBonus??0)>=effect.amount)throw Error('Lý Tịnh đã nhận tối đa căn cốt từ vật phẩm này.');hero.sourceRootBonus=effect.amount;hero.sourceRootBonusEvidence='VERIFIED_MOBILE';hero.sourceRootBonusSourceTable=effect.sourceTable;hero.sourceRootBonusSourceField=effect.sourceField;hero.sourceRootBonusSourceId=effect.sourceRecordId;hero.sourceRootBonusStackingEvidence=effect.stackingEvidence;s.items.splice(itemIndex,1);note(s,`Lý Tịnh nhận +${effect.amount} căn cốt · tác động tăng trưởng theo công thức SIMULATED.`);break;}
+      if(effect?.kind==='heroRootBoost'){const target=HEROES.find(row=>String(row.mobileSourceId)===effect.targetHeroSourceId),hero=target&&s.heroes.find(row=>row.id===target.id);if(!hero)throw new Error('Cần chiêu mộ Lý Tịnh trước khi dùng vật phẩm này.');const reason=heroV2Idle(s,hero);if(reason)throw Error(reason);if((hero.sourceRootBonus??0)>=effect.amount)throw Error('Lý Tịnh đã nhận tối đa căn cốt từ vật phẩm này.');const before=combat().heroStats(hero,s);hero.sourceRootBonus=effect.amount;v2ResourceDeficit(hero,before,combat().heroStats(hero,s));hero.sourceRootBonusEvidence='VERIFIED_MOBILE';hero.sourceRootBonusSourceTable=effect.sourceTable;hero.sourceRootBonusSourceField=effect.sourceField;hero.sourceRootBonusSourceId=effect.sourceRecordId;hero.sourceRootBonusStackingEvidence=effect.stackingEvidence;s.items.splice(itemIndex,1);note(s,`Lý Tịnh nhận +${effect.amount} căn cốt · tác động tăng trưởng theo công thức SIMULATED.`);break;}
       if(effect?.kind==='heroRootGift'||effect?.kind==='heroPotentialGift'){
         const hero=s.heroes.find(row=>row.id===action.heroId),definition=hero&&HEROES.find(row=>row.id===hero.id),sourceHeroId=String(definition?.mobileSourceId??'');
         if(!hero||!definition)throw Error('Chọn thần tiên hợp lệ; vật phẩm chưa bị tiêu hao.');
+         const idle=heroV2Idle(s,hero);if(idle)throw Error(idle);const before=combat().heroStats(hero,s);
+         if(effect.kind==='heroRootGift'&&!heroV2Row(hero)?.rootGiftIds.includes(String(effect.sourceId)))throw Error('Vật phẩm không đúng ID thần tiên');
         if(effect.targetHeroSourceIds&&!effect.targetHeroSourceIds.includes(sourceHeroId))throw Error('Vật phẩm này chỉ dùng được cho thần tiên được mô tả; vật phẩm chưa bị tiêu hao.');
         if(effect.requiresRebirth&&(hero.rebirths??0)<1)throw Error('Cần thần tiên đã chuyển sinh; vật phẩm chưa bị tiêu hao.');
         const useKey=`itemRoll:${effect.sourceId}`,useCount=Math.max(0,Math.floor(Number(s.gameplay.actions[useKey])||0));let hash=2166136261;for(const ch of `${s.profile.createdAt}|${effect.sourceId}|${hero.id}|${useCount}`){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619);}const roll=effect.minimum+((hash>>>0)%(effect.maximum-effect.minimum+1));
@@ -2739,35 +2745,37 @@ function doActionCore(state, action, now, prepared=false) {
           if(effect.minimumRoot&&currentRoot<effect.minimumRoot)throw Error(`Cần căn cốt ${effect.minimumRoot} trở lên (hiện ${currentRoot}); vật phẩm chưa bị tiêu hao.`);
           hero.mobileRootBonuses??={};const room=Math.max(0,effect.rootCap-currentRoot);
           if(!room)throw Error(`Thần tiên đã đạt giới hạn căn cốt ${effect.rootCap}; vật phẩm chưa bị tiêu hao.`);
-          const gained=Math.min(roll,room);hero.mobileRootBonuses[effect.sourceId]=(hero.mobileRootBonuses[effect.sourceId]||0)+gained;
+          if(room<effect.maximum&&action.allowClip!==true)throw Error('Cần xác nhận giới hạn căn cốt trước khi dùng');
+           const gained=Math.min(roll,room);hero.mobileRootBonuses[effect.sourceId]=(hero.mobileRootBonuses[effect.sourceId]||0)+gained;
           hero.mobileRootBonusEvidence={...(hero.mobileRootBonusEvidence||{}),[effect.sourceId]:{evidence:'VERIFIED_MOBILE',sourceTable:effect.sourceTable,sourceField:effect.sourceField,sourceId:effect.sourceId,runtimeFormula:effect.runtimeFormula,rootCap:effect.rootCap}};
           note(s,`${definition.name} nhận +${gained} căn cốt · dải nguồn ${effect.minimum}–${effect.maximum}, kết quả SIMULATED_SEEDED_RANGE.`);
         }else{
           hero.mobilePotentialBonuses??=[];hero.mobilePotentialBonuses.push({sourceId:effect.sourceId,points:roll,evidence:effect.evidence,runtimeFormula:effect.runtimeFormula,receiptId:'8957:'+useCount,at:now});
           note(s,`${definition.name} nhận ${roll} điểm tiềm năng để tự phân bổ · dải nguồn ${effect.minimum}–${effect.maximum}, SIMULATED_SEEDED_RANGE.`);
         }
-        s.gameplay.actions[useKey]=useCount+1;s.items.splice(itemIndex,1);break;
+        v2ResourceDeficit(hero,before,combat().heroStats(hero,s));s.gameplay.actions[useKey]=useCount+1;s.items.splice(itemIndex,1);break;
       }
       if(['heroPotentialReset','heroFullReset','heroLevelStepReset'].includes(effect?.kind)){
-        const hero=s.heroes.find(row=>row.id===action.heroId);
-        if(!hero)throw Error('Chọn thần tiên cần điều chỉnh; vật phẩm chưa bị tiêu hao.');
-        if(effect.requiresRebirth&&(hero.rebirths??0)<1)throw Error('Cần thần tiên đã chuyển sinh; vật phẩm chưa bị tiêu hao.');
-        if(s.queues.march)throw Error('Không điều chỉnh thần tiên đang hành quân; vật phẩm chưa bị tiêu hao.');
-        if(effect.kind==='heroLevelStepReset'&&hero.level<=1)throw Error('Thần tiên đã ở cấp thấp nhất; vật phẩm chưa bị tiêu hao.');
-        if(effect.kind==='heroPotentialReset'&&!Object.values(hero.potential||{}).some(value=>value>0))throw Error('Chưa có tiềm năng đã phân bổ để đặt lại.');
-        const required=effect.itemsPerTenLevels?Math.max(1,Math.ceil(hero.level/10)):1,owned=s.items.filter(id=>id===item.id).length;
-        if(owned<required)throw Error(`Cần ${required} ${item.name} theo cấp thần tiên ${hero.level}; vật phẩm chưa bị tiêu hao.`);
-        if(effect.kind==='heroPotentialReset'||effect.kind==='heroLevelStepReset'&&effect.clear==='potential')hero.potential=Object.fromEntries([...BASE_ATTRIBUTES,'attack','magic','defense'].map(k=>[k,0]));
-        if(effect.kind==='heroFullReset'){
+        const hero=s.heroes.find(row=>row.id===action.heroId),sid=String(item.mobileSourceId);
+        if(!heroV2Active(hero))throw Error('Chọn thần tiên đã kích hoạt V2');
+        const idle=heroV2Idle(s,hero);if(idle)throw Error(idle);
+        if(sid==='8742'&&!hero.deified)throw Error('Cần thần tiên đã Phong thần');
+        if(effect.kind!=='heroPotentialReset'&&hero.level<=1)throw Error('Thần tiên đã ở cấp 1');
+        const required=effect.itemsPerTenLevels?Math.ceil(hero.level/10):1,owned=s.items.filter(id=>id===item.id).length;
+        if(owned<required)throw Error('Cần '+required+' '+item.name);
+        const before=combat().heroStats(hero,s);
+        if(effect.kind==='heroPotentialReset')resetPotentialV2(hero);
+        else if(effect.kind==='heroLevelStepReset'){
+          if(sid!=='4951')throw Error('Consumer giảm cấp chưa đủ căn cứ');
+          const L=hero.level;if(hero.v2LoweredLevel&&L<hero.v2LoweredLevel)throw Error('Cần lên lại cấp '+hero.v2LoweredLevel);
+          resetPotentialV2(hero,'level:'+L);hero.v2LoweredLevel=L;hero.level--;hero.xp+=experienceForLevel(hero.level);
+        }else{
           let totalXp=Math.max(0,Number(hero.xp)||0);for(let level=1;level<hero.level;level++)totalXp+=experienceForLevel(level);
-          hero.level=1;hero.xp=totalXp;hero.skillLevel=1;delete hero.combatMana;delete hero.combatVitality;hero.combatUpdatedAt=now;
-        }else if(effect.kind==='heroLevelStepReset'){
-          const priorLevel=hero.level;hero.level--;hero.xp=(Number(hero.xp)||0)+experienceForLevel(hero.level);
-          if(effect.clear==='skill'&&priorLevel%4===0)hero.skillLevel=Math.max(1,(hero.skillLevel||1)-1);
+          hero.level=1;hero.xp=totalXp;hero.v2FullReset=true;
         }
+        v2ResourceDeficit(hero,before,combat().heroStats(hero,s));
         for(let i=0;i<required;i++)s.items.splice(s.items.indexOf(item.id),1);
-        const outcome=effect.kind==='heroPotentialReset'?'đặt lại điểm tiềm năng':effect.kind==='heroFullReset'?'trở về cấp 1 và giữ lại tổng kinh nghiệm':`giảm một cấp, giữ kinh nghiệm và ${effect.clear==='skill'?'điều chỉnh kỹ năng':'đặt lại tiềm năng'}`;
-        note(s,`${HEROES.find(row=>row.id===hero.id)?.name} ${outcome} · yêu cầu vật phẩm tăng theo mỗi 10 cấp (SIMULATED).`);break;
+        note(s,'Đã dùng '+item.name+' · giữ tổng EXP, kỹ năng và tiến trình đã đạt');break;
       }
       if(effect?.kind==='heroTimedBuff'){
         const hero=s.heroes.find(row=>row.id===action.heroId);

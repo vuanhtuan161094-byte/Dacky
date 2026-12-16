@@ -1052,13 +1052,13 @@ function heroScreen(state, _now, uiState={}) {
     const dq=growthQuote(state,save,'deify'),rq=growthQuote(state,save,'rebirth'),sq=growthQuote(state,save,'divine');
     const legacyAscension='<section class="live-growth"><h4>Con đường thành thần</h4><div class="live-stage-grid">'+
       button('ascendHero',aq.requiredLevel===null?'Phi thăng 5/5':'Phi thăng '+aq.count+'/5 · cấp '+aq.requiredLevel+' · '+fmt(aq.gold)+' vàng',!aq.available,'button small',attr)+
-      button('deifyHero',save.deified?'Đã Phong thần':'Phong thần · '+fmt(dq.gold)+' vàng',!dq.available,'button small',attr)+
+      button('deifyHero',save.deified?'Đã Phong thần':'Phong thần · '+fmt(dq.gold)+' vàng · '+(dq.itemName||'Thiếu lệnh'),!dq.available,'button small',attr)+
       button('rebirthHero','Chuyển sinh '+(save.rebirths||0)+'/5 · '+fmt(rq.gold)+' vàng',!rq.available,'button small',attr)+
       button('trainDivine','Thần thông '+(save.divineLevel||0)+'/20 · '+fmt(sq.gold)+' vàng',!sq.available,'button small',attr)+
       '</div><small>Chuyển sinh cần Phi thăng, cấp 59, Huyền Thiết Lò và tướng rảnh. Thần thông tăng thuộc tính sau Phong thần.</small></section>';
     const nativeGrowth='<section class="native-growth-path h01-growth-path">'+h01PanelHeading('skill','Tiến hóa')+'<div class="native-growth-grid">'+
        nativeStage('Phi thăng',aq.count+'/5',aq.requiredLevel===null?'Đã đạt giới hạn':'Cấp '+aq.requiredLevel+' · '+fmt(aq.gold)+' vàng · '+(ITEMS.find(x=>x.id===aq.itemId)?.name||'Lệnh phi thăng'),aq,button('ascendHero',aq.requiredLevel===null?'Đã tối đa':'Phi thăng',!aq.available,'button small',attr),'jade',aq.requiredLevel===null)+
-       nativeStage('Phong thần',save.deified?'Đã phong thần':'Chưa phong thần','Phi thăng · '+fmt(dq.gold)+' vàng',dq,button('deifyHero',save.deified?'Đã hoàn thành':'Phong thần',!dq.available,'button small',attr),'gold',Boolean(save.deified))+
+       nativeStage('Phong thần',save.deified?'Đã phong thần':'Chưa phong thần','Phi thăng · '+fmt(dq.gold)+' vàng · '+(dq.itemName||'Thiếu lệnh đúng ID'),dq,button('deifyHero',save.deified?'Đã hoàn thành':'Phong thần',!dq.available,'button small',attr),'gold',Boolean(save.deified))+
        nativeStage('Chuyển sinh',(save.rebirths||0)+'/5','Cần phi thăng · cấp 59 · Huyền Thiết Lò · '+fmt(rq.gold)+' vàng',rq,button('rebirthHero',(save.rebirths||0)>=5?'Đã tối đa':'Chuyển sinh',!rq.available,'button small',attr),'violet',(save.rebirths||0)>=5)+
        nativeStage('Thần thông',(save.divineLevel||0)+'/20','Phong thần · '+fmt(sq.gold)+' vàng',sq,button('trainDivine',(save.divineLevel||0)>=20?'Đã tối đa':'Tu thần thông',!sq.available,'button small',attr),'blue',(save.divineLevel||0)>=20)+'</div></section>';
      const ascension=nativePreview?nativeGrowth:legacyAscension;

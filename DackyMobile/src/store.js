@@ -72,6 +72,16 @@ async function databaseRequest(mode, operation) {
   } finally { db.close(); }
 }
 
+// Rollback archive is not an active save. Keep one original payload per account.
+async function preserveHeroV1Rollback(payload,raw=null){
+  if(!payload||payload.heroMechanicsRevision===2||!payload.heroes?.length)return;
+  const id='hero-v1-rollback:'+String(payload.profile?.createdAt??'legacy'),key=FALLBACK_KEY+'-'+id;
+  const bytes=raw??JSON.stringify(payload);
+  let saved=false;
+  try{if(localStorage.getItem(key)===null)localStorage.setItem(key,bytes);saved=true;}catch{}
+  if(!saved)try{const old=await databaseRequest('readonly',store=>store.get(id));if(!old)await databaseRequest('readwrite',store=>store.put({id,raw:bytes,rollback:true}));saved=true;}catch{}
+  if(!saved)throw Error('Không thể bảo toàn bản lưu trước HERO V2; chưa chuyển đổi.');
+}
 export async function loadGame(){
   let primary=null,backup=null,backupAt=0;
   try{primary=await databaseRequest('readonly',store=>store.get(SAVE_KEY));}
@@ -86,14 +96,14 @@ export async function loadGame(){
   const candidates=backupFirst?[backup,primary?.payload]:[primary?.payload,backup];
   let failure=null;
   for(const candidate of candidates)if(candidate!==null&&candidate!==undefined){
-    try{return migrateSave(candidate);}
+    try{await preserveHeroV1Rollback(candidate,candidate===backup?localStorage.getItem(FALLBACK_KEY):null);return migrateSave(candidate);}
     catch(error){failure=error;console.warn('Bản lưu không hợp lệ:',error.message);}
   }
   if(failure)throw failure;
   return null;
 }
 export async function saveGame(state){
-  const payload=migrateSave(state),{at,fallbackSaved}=createCheckpoint(payload);
+  await preserveHeroV1Rollback(state);const payload=migrateSave(state),{at,fallbackSaved}=createCheckpoint(payload);
   try{await enqueueDatabaseWrite(()=>databaseRequest('readwrite',store=>store.put({id:SAVE_KEY,payload,savedAt:at})));}
   catch(error){const failure=new Error(error.message||'Không lưu được IndexedDB.',{cause:error});failure.fallbackSaved=fallbackSaved;throw failure;}
   return payload;
@@ -109,7 +119,7 @@ export async function importSaveFile(file) {
   if (!file || file.size > 5 * 1024 * 1024) throw new Error('Tệp lưu trống hoặc lớn hơn giới hạn 5 MB.');
   const data = JSON.parse(await file.text());
   if (data.format !== 'dacky-mobile-save' || !data.save) throw new Error('Đây không phải tệp lưu Dacky Mobile hợp lệ.');
-  return migrateSave(data.save);
+  await preserveHeroV1Rollback(data.save);return migrateSave(data.save);
 }
 
 export async function eraseLocalSave() {

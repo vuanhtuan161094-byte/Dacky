@@ -1,4 +1,5 @@
 import {exactHero} from './d08-content-runtime.js';
+import {heroV2Active,heroV2Balance} from './hero-v2-runtime.js';
 // D01-07 canonical local policies. Source base facts are not modified.
 export const HERO_RULES=Object.freeze({levelCap:300,ownedCap:100,deployedCap:6,ascensionGates:Object.freeze([80,120,160,200,250]),rebirthCap:5,divineCap:20,skillCap:50});
 export const BASE_ATTRIBUTES=Object.freeze(['physical','arcane','strategy','vitality','spirit']);
@@ -16,6 +17,7 @@ export function normalizeHeroProgress(h){
  return h;
 }
 export function potentialAvailable(h){
+ if(heroV2Active(h))return heroV2Balance(h);
  const used=[...legacy,...BASE_ATTRIBUTES].reduce((n,k)=>n+int(h.potential?.[k]),0);
  const gifts=(h.mobilePotentialBonuses||[]).reduce((n,x)=>n+int(x.points),0);
  return Math.max(0,5*Math.max(int(h.highestLevel,300),int(h.level,300))+10*int(h.rebirths,5)+gifts-used);

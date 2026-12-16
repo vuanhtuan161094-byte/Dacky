@@ -1,6 +1,7 @@
 import {retiredProductEvent} from './product-scope.js';
 import {heroCultivating} from './hero-progression-r2.js';
 import {g03Busy} from './g03-ledger.js';
+import {heroV2Active,heroV2Idle,evolutionOrder} from './hero-v2-runtime.js';
 import {HERO_RULES,ascensionCount,normalizeHeroProgress} from './hero-rules-d01.js';
 // P1: source rules from research/live-client/database/{hero-growth,events}.json.
 // Server-side gaps remain explicit; no invented source IDs or free paid rewards.
@@ -24,7 +25,7 @@ export function matrixStats(hero,items){
  return {physical:points,arcane:points,strategy:points,counts,unknown};
 }
 export function ascensionItem(items){return items.find(i=>norm(i.name)==='lenh phi thang'&&i.mobileSourceId!=null)??items.find(i=>i.id==='offline-ascension-order');}
-export function ascensionQuote(state,hero,items){const item=ascensionItem(items),count=ascensionCount(hero),requiredLevel=HERO_RULES.ascensionGates[count]??null,gold=100000*(count+1);return {itemId:item?.id??null,gold,requiredLevel,count,available:!!hero&&requiredLevel!==null&&hero.level>=requiredLevel&&!hero.assigned&&!g03Busy(state,hero.id)&&!heroCultivating(state,hero.id)&&state.resources.gold>=gold&&!!item&&state.items.includes(item.id)};}
+export function ascensionQuote(state,hero,items){const count=ascensionCount(hero),requiredLevel=HERO_RULES.ascensionGates[count]??null,gold=100000*(count+1),order=evolutionOrder(state,hero,'ascend',items),reason=heroV2Idle(state,hero)||(!heroV2Active(hero)?'Chưa kích hoạt V2':requiredLevel===null?'Đã phi thăng tối đa':hero.level<requiredLevel?'Chưa đủ cấp':order.reason||((state.resources.gold||0)<gold?'Thiếu vàng':''));return {...order,gold,requiredLevel,count,reason,available:!reason};}
 export function normalizeLiveHero(h){
  normalizeHeroProgress(h);
  h.ascended=h.ascended===true;h.deified=h.ascended&&h.deified===true;h.divineLevel=h.deified?Math.min(20,Math.max(1,Math.floor(Number(h.divineLevel)||1))):0;
@@ -45,12 +46,13 @@ export function dropBonusForHeroes(heroes,sets,scope){
 // Local play policy only: replace individual fields as original evidence arrives.
 export const LOCAL_GROWTH=Object.freeze({deifyGold:150000,rebirthBaseGold:80000,rebirthGoldStep:20000,rebirthCap:5,divineGold:30000,divineCap:20,skillLearn:15000,skillAdvanced:25500,skillUpgradeBase:900,skillMax:50,skillBattleWin:600,skillBattleLoss:300,skillTraining:0});
 export function growthQuote(s,h,kind){
- const idle=!!h&&!h.assigned&&!g03Busy(s,h.id)&&!heroCultivating(s,h.id);
+ const idle=!!h&&heroV2Active(h)&&!heroV2Idle(s,h);
  let gold=0,eligible=false;
  if(kind==='deify'){gold=LOCAL_GROWTH.deifyGold;eligible=idle&&h.ascended&&!h.deified;}
  if(kind==='rebirth'){gold=LOCAL_GROWTH.rebirthBaseGold+LOCAL_GROWTH.rebirthGoldStep*(h?.rebirths||0);eligible=idle&&h.ascended&&h.level>=59&&(s.levels?.foundry||0)>=1&&(h.rebirths||0)<LOCAL_GROWTH.rebirthCap;}
  if(kind==='divine'){gold=LOCAL_GROWTH.divineGold*(h?.divineLevel||1);eligible=idle&&h.deified&&(h.divineLevel||0)<LOCAL_GROWTH.divineCap;}
- return {gold,available:eligible&&(s.resources?.gold||0)>=gold,evidence:'SIMULATED_LOCAL_POLICY'};
+ const order=kind==='deify'?evolutionOrder(s,h,'deify'):null,reason=heroV2Idle(s,h)||(!heroV2Active(h)?'Chưa kích hoạt V2':!eligible?'Chưa đủ điều kiện tiến hóa':order?.reason||((s.resources?.gold||0)<gold?'Thiếu vàng':''));
+ return {...order,gold,reason,available:!reason,evidence:'OWNER_HERO_V2_LOCAL_POLICY'};
 }
 export function skillQuote(h,name,kind){const row=h?.combatSkills?.[name],level=row?.level||0,points=kind==='learn'?LOCAL_GROWTH.skillLearn:kind==='advanced'?LOCAL_GROWTH.skillAdvanced:LOCAL_GROWTH.skillUpgradeBase*(level+1);return {points,available:COMBAT_SKILLS.includes(name)&&(h?.combatSkillPoints||0)>=points&&(kind==='learn'?!row:kind==='advanced'?!!row&&!row.advanced:!!row&&level<LOCAL_GROWTH.skillMax)};}
 export function skillBattlePolicy(h){const name=h?.activeCombatSkill,row=h?.combatSkills?.[name];return {name:row?name:null,level:row?.level||0,evidence:'SIMULATED_LOCAL_POLICY'};}
