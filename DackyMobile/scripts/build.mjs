@@ -125,6 +125,16 @@ for(const row of heroRasterManifest.assets){
  heroRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
 }
 console.log('HERO RASTER R2: 36 icon replacements, 7 unchanged stages, 23 unchanged VFX atlases embedded.');
+const heroVfxR2=JSON.parse(await readFile(path.join(root,'assets/hero-raster-r2/manifest.json'),'utf8'));
+const heroVfxR2Actions=new Set(['allocatePotential','ascendHero','deifyHero','rebirthHero','refineHero','dissipate']);
+if(heroVfxR2.schema!=='dacky.hero-vfx/2'||heroVfxR2.assets.length!==6||heroVfxR2.frameSize.join('x')!=='256x192')throw Error('HERO VFX R2 inventory mismatch');
+for(const row of heroVfxR2.assets){
+ if(!heroVfxR2Actions.delete(row.name)||row.path!=='./assets/hero-raster-r2/vfx/'+row.name+'.webp'||row.grid!==(['allocatePotential','dissipate'].includes(row.name)?4:6)||row.frames!==row.grid*row.grid)throw Error('Invalid HERO VFX R2 profile '+row.name);
+ const file=path.join(root,row.path),bytes=await readFile(file);
+ if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO VFX R2 hash mismatch '+row.name);
+ sourceAssetUrls.set(row.path,await dataUrlFile(file));
+}
+console.log('HERO VFX R2: six approved-source RGBA atlases, 176 frames verified and embedded offline.');
 // TRM03 shared artwork: exact offline paths; keep original premium SVGs for locked consumers.
 const sharedManifest=JSON.parse(await readFile(path.join(root,'assets/ui-raster-r1/manifest.json'),'utf8'));
 const {sharedRasterPath}=await import('../src/ui-raster.js');

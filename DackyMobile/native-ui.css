@@ -6184,3 +6184,12 @@ body.native-ui .hero01-studio .h01-v2-potential-budget progress{width:155px;heig
  body.native-ui.p4-paper-mode .hero01-studio .native-growth-card .h01-ux-stage-emblem img{width:36px;height:36px;object-fit:contain}
  body.native-ui.p4-paper-mode .hero01-studio .native-growth-card[data-h01-growth-state="ready"] .h01-ux-stage-emblem{filter:drop-shadow(0 0 5px #f4d69088)}
 }
+
+/* HERO VFX R2: actual atlas artwork in existing evolution emblems; no decorative text. */
+body.native-ui .hero01-studio .h01-ux-stage-emblem{position:relative;isolation:isolate;overflow:visible}
+body.native-ui .hero01-studio .h01-stage-raster{position:absolute;inset:-13px -23px;pointer-events:none;background-repeat:no-repeat;opacity:.88;z-index:-1}
+body.native-ui .hero01-studio .native-growth-card[data-h01-growth-state="locked"] .h01-stage-raster{opacity:.4;filter:saturate(.5)}
+body.native-ui .hero01-studio .h01-ux-stage-emblem>.h01-raster-icon{position:relative;z-index:1}
+body.native-ui .hero01-studio .native-growth-card[data-h01-growth-state="complete"] .h01-stage-raster{opacity:.65}
+body.native-ui .hero01-studio .v4-troop-row[data-hero-troop-fit="2"]{border-color:#a5c6a1;box-shadow:inset 2px 0 #b0d7a3}
+body.native-ui .hero01-studio .v4-troop-row[data-hero-troop-fit="1"]{border-color:#8caeac;box-shadow:inset 2px 0 #7eb9b0}

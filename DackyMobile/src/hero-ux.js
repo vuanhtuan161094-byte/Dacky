@@ -91,7 +91,12 @@ export function syncHeroExperience(scene){
  root.querySelectorAll('[data-live-hero-tab],[data-p02-growth-tab]').forEach(b=>decorateButton(b,viewIcons[b.dataset.liveHeroTab||b.dataset.p02GrowthTab]||'info'));
  root.querySelectorAll('button[data-action]').forEach(b=>{if(actionIcons[b.dataset.action])decorateButton(b,actionIcons[b.dataset.action]);if(b.disabled){const parent=b.closest('.target-card,.native-growth-card,.h01-skill-card,.native-forge-actions>article');const reason=b.title||b.dataset.nativeTip;if(parent&&reason&&!parent.dataset.nativeTip){parent.dataset.nativeTip=reason;parent.tabIndex=0}}});
  root.querySelectorAll('.h01-state-chip').forEach(c=>{const glyph=c.querySelector(':scope > span');if(glyph){const key=['ready','complete'].includes(c.dataset.state)?'check':c.dataset.state==='locked'?'lock':c.dataset.state==='unknown'?'alert':c.dataset.state==='empty'?'bag':c.dataset.state==='active'?'star':'gem';glyph.replaceChildren(heroUxIcon(key))}});
- root.querySelectorAll('.native-growth-card').forEach(c=>{const key={jade:'level',gold:'star',violet:'path',blue:'fire'}[c.dataset.stage]||'path';const icon=el('span','h01-ux-stage-emblem');icon.append(heroUxIcon(key));c.prepend(icon)});
+ root.querySelectorAll('.native-growth-card').forEach(c=>{
+  const key={jade:'level',gold:'star',violet:'path',blue:'fire'}[c.dataset.stage]||'path',icon=el('span','h01-ux-stage-emblem');
+  const art={jade:['ascendHero',6,20],gold:['deifyHero',6,20],violet:['rebirthHero',6,20],blue:['trainDivine',5,13]}[c.dataset.stage];
+  if(art){const [name,n,frame]=art,visual=el('span','h01-stage-raster');visual.setAttribute('aria-hidden','true');visual.style.backgroundImage='url("'+rasterAsset('./assets/hero-raster-'+(name==='trainDivine'?'r1':'r2')+'/vfx/'+name+'.webp')+'")';visual.style.backgroundSize=(n*100)+'% '+(n*100)+'%';visual.style.backgroundPosition=((frame%n)/(n-1)*100)+'% '+(Math.floor(frame/n)/(n-1)*100)+'%';icon.append(visual)}
+  icon.append(heroUxIcon(key));c.prepend(icon)
+ });
  initGear(root,view);
  syncHeroGameArt(root,heroUxIcon);
 }

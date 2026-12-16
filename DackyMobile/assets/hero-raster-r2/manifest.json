@@ -1,0 +1,58 @@
+{
+  "schema": "dacky.hero-vfx/2",
+  "source": "HERO-VFX-R2-production.zip",
+  "frameSize": [
+    256,
+    192
+  ],
+  "assets": [
+    {
+      "name": "allocatePotential",
+      "path": "./assets/hero-raster-r2/vfx/allocatePotential.webp",
+      "size": 404852,
+      "sha256": "92b06e2730ac5e90a8ad0a42d1c4d16779794b39dad8f3b9a3f0d5d5cdf4a7d2",
+      "grid": 4,
+      "frames": 16
+    },
+    {
+      "name": "ascendHero",
+      "path": "./assets/hero-raster-r2/vfx/ascendHero.webp",
+      "size": 1224494,
+      "sha256": "269594bf4275d7ca08c67c6fa01e8993895433db9f48122108905656e27b899a",
+      "grid": 6,
+      "frames": 36
+    },
+    {
+      "name": "deifyHero",
+      "path": "./assets/hero-raster-r2/vfx/deifyHero.webp",
+      "size": 1242530,
+      "sha256": "677ee0190e809924fe8757c283ea349dbd6d7f6a235acb58892fd34b7e5e71ba",
+      "grid": 6,
+      "frames": 36
+    },
+    {
+      "name": "rebirthHero",
+      "path": "./assets/hero-raster-r2/vfx/rebirthHero.webp",
+      "size": 1356236,
+      "sha256": "bd07c81dcf14cc3d9db8a2ff9e413a24fbf0cc604437b3dfca299a0fcbd758b6",
+      "grid": 6,
+      "frames": 36
+    },
+    {
+      "name": "refineHero",
+      "path": "./assets/hero-raster-r2/vfx/refineHero.webp",
+      "size": 1163234,
+      "sha256": "f39ea7ff2acb87163e965383fe03fd63ddd48caed02aa44bb85abe3487bc8c15",
+      "grid": 6,
+      "frames": 36
+    },
+    {
+      "name": "dissipate",
+      "path": "./assets/hero-raster-r2/vfx/dissipate.webp",
+      "size": 380700,
+      "sha256": "4dfe2030abafeeac7a4ae04ea6a7d05d79f19995668ca022b7911bd147471cf1",
+      "grid": 4,
+      "frames": 16
+    }
+  ]
+}

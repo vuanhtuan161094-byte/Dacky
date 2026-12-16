@@ -15,7 +15,8 @@ export function playHeroUiFx(anchor,action,ok=true){
  const major=ok&&['ascendHero','deifyHero','rebirthHero','trainDivine'].includes(action),width=compactAlchemy?Math.min(122,Math.max(92,r.width*1.8)):roomVisual?Math.min(170,Math.max(115,r.width)):major?Math.min(228,Math.max(180,r.width*2.4)):compactAction?Math.min(166,Math.max(118,r.width*1.5)):Math.min(252,Math.max(160,r.width*.76)),height=width*.75;
  const cx=r.left+(compactAlchemy||roomVisual||compactAction?r.width/2:Math.min(r.width/2,110)),cy=r.top+(compactAlchemy||roomVisual||compactAction?r.height/2:Math.min(r.height/2,62));
  layer.style.width=width+'px';layer.style.height=height+'px';layer.style.left=Math.max(0,Math.min(innerWidth-width,cx-width/2))+'px';layer.style.top=Math.max(0,Math.min(innerHeight-height,cy-height/2))+'px';
- const path='./assets/hero-raster-r1/vfx/'+(ok?(profile.asset||action):'dissipate')+'.webp',url=assetUrl(path),n=profile.grid;
+ const key=ok?(profile.asset||action):'dissipate',revision=['allocatePotential','ascendHero','deifyHero','rebirthHero','refineHero','dissipate'].includes(key)?'r2':'r1';
+ const path='./assets/hero-raster-'+revision+'/vfx/'+key+'.webp',url=assetUrl(path),n=profile.grid;layer.dataset.h01FxRevision=revision;
  layer.style.backgroundImage='url("'+url+'")';layer.style.backgroundSize=(n*100)+'% '+(n*100)+'%';layer.style.backgroundPosition='0% 0%';
  document.body.append(layer);const handle={layer,raf:0,timer:0};current=handle;
  const image=new Image();image.src=url;let start=null,last=-1;
