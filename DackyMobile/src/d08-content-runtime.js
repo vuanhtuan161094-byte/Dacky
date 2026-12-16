@@ -1,5 +1,7 @@
 import {D08_HERO_ROWS,D08_ITEM_ROWS,D07_TOWER_ROWS,D07_TOWER_ENTRY,D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './d08-content-data.js';
-const heroes=new Map(D08_HERO_ROWS.map(r=>[r.id,r])),items=new Map(D08_ITEM_ROWS.map(r=>[r.id,r]));
+import {effectiveRankItem} from './official-rank.js';
+export const D08_ACTIVE_ITEM_ROWS=Object.freeze(D08_ITEM_ROWS.map(effectiveRankItem));
+const heroes=new Map(D08_HERO_ROWS.map(r=>[r.id,r])),items=new Map(D08_ACTIVE_ITEM_ROWS.map(r=>[r.id,r]));
 export const d08Hero=id=>heroes.get(id)||null;
 export const d08Item=id=>items.get(String(id))||null;
 export function exactHero(profile){

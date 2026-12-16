@@ -1,9 +1,10 @@
-import { D08_LEVELS, D08_TROOPS, D08_RANKS } from './d08-runtime-data.js';
+import { D08_LEVELS, D08_TROOPS } from './d08-runtime-data.js';
+import { officialRank } from './official-rank.js';
 const levels=new Map(D08_LEVELS.map(r=>[r.key,r]));
 const troops=new Map(D08_TROOPS.map(r=>[r.id,r]));
 export const d08Level=(kind,id,level)=>levels.get(kind+':'+id+':'+level)||null;
 export const d08Troop=id=>troops.get(String(id))||null;
-export const d08Rank=rank=>D08_RANKS.find(r=>r.rank===rank)||null;
+export const d08Rank=officialRank;
 export function d08Effect(state,id,key){
  const rows=[state.levels?.[id]||0,...Object.values(state.cityPlots||{}).filter(p=>p.buildingId===id).map(p=>p.level)];
  return rows.reduce((n,lv)=>n+(Number(d08Level('building',id,lv)?.effects?.[key])||0),0);

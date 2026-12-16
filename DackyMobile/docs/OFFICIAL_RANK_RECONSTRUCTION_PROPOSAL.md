@@ -1,5 +1,5 @@
-# Official rank reconstruction — PROPOSAL ONLY
-Owner B, 2026-12-16. No code activation; exact numeric values below require approval and real quote/capacity checks. Source: quest-conditions-p16.js, Legacy quests 10010–10018 and 10024–10032. Mobile names cross-checked by ID in mobile-source-catalog.js; same ID and comparable name is a candidate semantic join, not proof of matching every rule.
+# Official rank reconstruction — historical approved design receipt
+Owner B and subsequent explicit approval, 2026-12-16. Effective implementation: `src/official-rank.js`; actual acceptance and remaining source feasibility: CURRENT_PRODUCT_REGISTER. The following table is the approved design history, not a second active database. Source: quest-conditions-p16.js, Legacy quests 10010–10018 and 10024–10032. Mobile names cross-checked by ID in mobile-source-catalog.js; same ID and comparable name is a candidate semantic join, not proof of matching every rule.
 
 Verified: source ranks 1–18, starting Toại Nhân rank 0. Existing numeric rank 19 has no matching promotion quest in this extracted set. Preserve existing rank 19 saves; do not invent a title or grant retroactive rewards. Source rank 16 requires fame 400m, impossible under current migration cap 99,999,999. Gold storage depends on citadel and storehouses; source 50m payments cannot simply be copied. G01 material pool does not currently include these promotion materials. Preserve source raw rows; replace old runtime promotion adapter only after approval, route seals through the same quote, avoid bypass.
 
@@ -42,7 +42,7 @@ Propose local alternative inputs (not ID aliases) to avoid adding a realm. One a
 | 4709 Thiên Đế Bảo Châu | 95828 Thần Thạch |
 | 4726 Côn Lôn Thần Ngọc | 95822 Ngũ Sắc Thạch |
 
-Use existing D08 earned offer prices (22/39/62/95/143 vouchers) and existing account/day quotas as candidate source, only once rank consumer is functional. Check level/market gates and accessible sources for 8941/42/43; do not force unknown legacy joins. Preserve G01 odds. Explain sources in UI. Existing 958xx HOLD remains until activation is approved.
+Use existing D08 earned offer prices (22/39/62/95/143 vouchers) and existing account/day quotas as candidate source, only once rank consumer is functional. Check level/market gates and accessible sources for 8941/42/43; do not force unknown legacy joins. Preserve G01 odds. Explain sources in UI. Owner has approved activation of the ten 958xx rows through the effective offline rank consumer; source rows retain original provenance.
 
 ## Implementation acceptance
 One canonical promotion quote/settlement with sequential rank, citadel/fame/gold, atomic inventory and receipt; rank UI name, next requirements, owned quantities and actual source route. No rank reduction, no re-awarding old rank on migration, no duplicate grant, no loss of old items/seals, no unsupported source rank 19 title. Distinguish old rank ownership from newly earned promotion. Check daily/weekly quest tier and rank tech gates. Preserve Save v4. Full game audit not completed by this proposal.

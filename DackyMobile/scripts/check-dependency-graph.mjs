@@ -1,4 +1,5 @@
 import { BUILDINGS, TECHNOLOGIES, TROOPS } from '../src/catalog.js';
+import {OFFICIAL_RANKS,OFFICIAL_MAX_NEW_RANK} from '../src/official-rank.js';
 
 const buildingsByName=new Map(BUILDINGS.map(row=>[row.name,row]));
 const technologiesByName=new Map(TECHNOLOGIES.map(row=>[row.name,row]));
@@ -10,7 +11,7 @@ function addRequirement(owner,text,domain){
   for(const term of requirementTerms(text)){
     const pop=term.match(/^Dân số\s+([\d.,]+)$/i),official=term.match(/^Quan chức\s+(\d+)$/i),blueprint=term.match(/^Bản Vẽ Xây Dựng\s*[×x]\s*(\d+)$/i),match=term.match(/^(.+?)\s+(\d+)$/);
     if(pop){const value=Math.ceil(localizedNumber(pop[1]));if(value>180+30*1400+30*700+73*350)impossible.push({owner,term,reason:'population cap'});else{populationConditions.add(value);edges.push([owner,`condition:population:${value}`]);}continue;}
-    if(official){const value=Number(official[1]);if(value>19)impossible.push({owner,term,reason:'official rank cap'});else{officialConditions.add(value);edges.push([owner,`official:${value}`]);}continue;}
+    if(official){const value=Number(official[1]);if(value>OFFICIAL_MAX_NEW_RANK)impossible.push({owner,term,reason:'official rank cap'});else{officialConditions.add(value);edges.push([owner,`official:${value}`]);}continue;}
     if(blueprint)continue; // Source item is consumable; a priced Workshop order exists.
     if(!match){unknown.push({owner,term});continue;}
     const [,name,raw]=match,level=Number(raw),building=buildingsByName.get(name),tech=technologiesByName.get(name);
@@ -41,13 +42,16 @@ for(const troop of TROOPS.filter(x=>x.mobileSourceId)){
 }
 for(const level of populationConditions)addNode(`condition:population:${level}`);
 for(let level=1;level<=73;level++)addNode(`cities:${level}`,level>1?[`cities:${level-1}`]:[]);
-for(let rank=0;rank<=19;rank++)addNode(`official:${rank}`,rank>0?[`official:${rank-1}`,`fame:${rank*rank*100}`,`gold:${rank*100}`]:[]);
-for(let rank=1;rank<=19;rank++)addNode(`fame:${rank*rank*100}`);
-for(let rank=1;rank<=19;rank++)addNode(`gold:${rank*100}`);
+addNode('official:0');
+for(const row of OFFICIAL_RANKS){
+ const materialNodes=row.materials.map(m=>'material:'+m.id+(m.alternative?'|'+m.alternative:'')+':'+m.count);
+ addNode('official:'+row.rank,['official:'+row.requiresRank,'building:citadel:'+row.citadel,'fame:'+row.fame,'gold:'+row.consumeGold,...materialNodes]);
+ addNode('fame:'+row.fame);addNode('gold:'+row.consumeGold);for(const id of materialNodes)addNode(id);
+}
 for(const [owner,dep] of edges){const list=graph.get(owner);if(list)list.push(dep);}
 const visiting=new Set(),visited=new Set(),cycles=[];
 function visit(id,path=[]){if(visiting.has(id)){cycles.push([...path.slice(path.indexOf(id)),id]);return;}if(visited.has(id))return;visiting.add(id);for(const next of graph.get(id)||[])if(graph.has(next))visit(next,[...path,id]);visiting.delete(id);visited.add(id);}
 for(const id of graph.keys())visit(id);
-const report={nodes:graph.size,edges:[...graph.values()].reduce((n,x)=>n+x.length,0),impossible,cycles,unknownUnique:[...new Map(unknown.map(x=>[`${x.owner}|${x.term}`,x])).values()],conditionNodes:{population:[...populationConditions].sort((a,b)=>a-b),official:[...officialConditions].sort((a,b)=>a-b),officialLevels:20,capturedCityMilestones:73},bridges:BUILDINGS.filter(x=>x.runtimeMaxEvidence==='SIMULATED_PREREQUISITE_BRIDGE').map(x=>({id:x.id,sourceMaxLevel:x.sourceMaxLevel,runtimeMaxLevel:x.maxLevel,reason:'Source Mobile research requirement cap',simulatedLevels:x.simulatedLevelCosts?.length||0})),mobile:{buildings:BUILDINGS.filter(x=>x.mobileSourceId).length,technologyBranches:TECHNOLOGIES.filter(x=>x.mobileSourceId).length,technologyLevels:TECHNOLOGIES.reduce((n,x)=>n+x.mobileLevelCosts.length,0),troops:TROOPS.filter(x=>x.mobileSourceId).length}};
+const report={nodes:graph.size,edges:[...graph.values()].reduce((n,x)=>n+x.length,0),impossible,cycles,unknownUnique:[...new Map(unknown.map(x=>[`${x.owner}|${x.term}`,x])).values()],conditionNodes:{population:[...populationConditions].sort((a,b)=>a-b),official:[...officialConditions].sort((a,b)=>a-b),officialLevels:OFFICIAL_MAX_NEW_RANK+1,capturedCityMilestones:73},bridges:BUILDINGS.filter(x=>x.runtimeMaxEvidence==='SIMULATED_PREREQUISITE_BRIDGE').map(x=>({id:x.id,sourceMaxLevel:x.sourceMaxLevel,runtimeMaxLevel:x.maxLevel,reason:'Source Mobile research requirement cap',simulatedLevels:x.simulatedLevelCosts?.length||0})),mobile:{buildings:BUILDINGS.filter(x=>x.mobileSourceId).length,technologyBranches:TECHNOLOGIES.filter(x=>x.mobileSourceId).length,technologyLevels:TECHNOLOGIES.reduce((n,x)=>n+x.mobileLevelCosts.length,0),troops:TROOPS.filter(x=>x.mobileSourceId).length}};
 console.log(JSON.stringify(report,null,2));
 if(cycles.length||impossible.length)process.exitCode=1;

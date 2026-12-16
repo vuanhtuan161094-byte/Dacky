@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNewGame, doAction, migrateSave, quoteGearGemSocket, quoteItemPurchase, storageCapacity } from '../src/engine.js';
+import {officialRank} from '../src/official-rank.js';
 import { HEROES, IMMORTAL_MOUNTAINS, ITEMS, TROOPS, WORLD_NODES } from '../src/catalog.js';
 import { cityEffects, claimSourceQuest, gameplayQuestList, itemBuff, itemUseRule, reservedQuestItemCount, sourceGearGemRule } from '../src/gameplay-p15.js';
 import { getMountainBattles, pveLock, pveSameDayCleared, resolvePveLootAward, resolvePveLootItem } from '../src/pve-campaign.js';
@@ -47,9 +48,9 @@ test('the source Anti-Demon seal removes only an active Cấm Ma effect and is p
 
 test('nine source Secret Scroll tiers advance matching official seals and preserve valid-use costs',()=>{
   for(let index=0;index<9;index++){
-    const rank=index*2+1,state=createNewGame('Thử Quan Ấn nguồn',now),book=sourceItem(6225+index);state.items.push(book.id);state.gameplay.official=rank-1;state.fame=rank*rank*100;state.resources.gold=rank*100;
+    const rank=index*2+1,state=createNewGame('Thử Quan Ấn nguồn',now),book=sourceItem(6225+index),row=officialRank(rank);state.items.push(book.id);state.gameplay.official=rank-1;state.levels.citadel=row.citadel;state.levels.storehouse=30;state.fame=row.fame;state.resources.gold=row.consumeGold;for(const m of row.materials)for(let n=0;n<m.count;n++)state.items.push(sourceItem(m.id).id);
     const promoted=doAction(state,{type:'useItem',itemId:book.id},now);assert.equal(promoted.gameplay.official,rank);assert.equal(promoted.resources.gold,0);assert.ok(!promoted.items.includes(book.id));
-    const upperRank=rank+1;if(upperRank<=18){const second=sourceItem(6225+Math.floor((upperRank-1)/2)),next=structuredClone(promoted);next.items.push(second.id);next.fame=upperRank*upperRank*100;next.resources.gold=upperRank*100;assert.equal(doAction(next,{type:'useItem',itemId:second.id},now).gameplay.official,upperRank);}
+    const upperRank=rank+1;if(upperRank<=18){const second=sourceItem(6225+Math.floor((upperRank-1)/2)),next=structuredClone(promoted);const nextRow=officialRank(upperRank);next.items.push(second.id);next.levels.citadel=nextRow.citadel;next.fame=nextRow.fame;next.resources.gold=nextRow.consumeGold;for(const m of nextRow.materials)for(let n=0;n<m.count;n++)next.items.push(sourceItem(m.id).id);assert.equal(doAction(next,{type:'useItem',itemId:second.id},now).gameplay.official,upperRank);}
     if(index<8){const wrong=sourceItem(6226+index),blocked=createNewGame('Thử quyển sai bậc',now);blocked.items.push(wrong.id);assert.throws(()=>doAction(blocked,{type:'useItem',itemId:wrong.id},now),/chỉ dùng cho Quan Ấn/);assert.ok(blocked.items.includes(wrong.id));}
   }
 });
