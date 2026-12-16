@@ -17,7 +17,7 @@ import {socketQuote,removalQuote} from './d04-sockets.js';
 import {D07_CYCLES,d07CycleQuote,earnedHeroQuote,d08Item,towerEntry} from './d08-content-runtime.js';
 import {capitalIndustry,capitalStorage,capitalPopulationCapacity,d05TradeQuote} from './d05-runtime.js';
 import {D07_CHAPTERS,D07_TASKS,d07TaskQuote,d07ChapterOpen,d07LegacyHold,recordD07} from './d07-runtime.js';
-import {d08Level,d08Troop,d08Rank,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
+import {d08Level,d08Troop,officialPromotionQuote,applyOfficialReward,d08Effect,d08Requirements,normalizeD08State,d08CommandId} from './d08-runtime.js';
 import {HERO_RULES,BASE_ATTRIBUTES,rosterCapacity,deploymentCapacity,normalizeHeroProgress,recordHeroLevel,potentialAvailable,talentCost,heroIdentity,recruitmentQuote} from './hero-rules-d01.js';
 import {territorySite,territoryView,territoryProduction,normalizeTerritory,validateTerritoryOrder,territoryDistance,territoryLocalAction,territoryThreatTick,territoryCount,territoryCapacity} from './territory-r5.js';
 import {ARTIFACT_SLOTS,normalizeSourceSquads,sourcePlan,setSourceTroops,releaseForMarch,settleSourceSquads,normalizeHeroTitles,claimHeroTitle,heroTitleBonus,refreshV4Activities,eventAvailable,eventTargets,settleV4Event,BUZHOU_ROUTES} from './source-v4.js';
@@ -1606,7 +1606,7 @@ function doActionCore(state, action, now) {
       s.profile.activeCosmetics??={frame:null,chatBubble:null};s.profile.activeCosmetics[slot]=itemId;
       note(s,itemId?`Đã dùng ${item.name} trong hồ sơ quân chủ.`:'Đã trở về kiểu hồ sơ mặc định.');break;
     }
-    case 'officialPromote': {const row=d08Rank(s.gameplay.official+1);if(!row||s.fame<row.fame||s.gameplay.official!==row.requiresRank)throw Error('Chưa đạt điều kiện quan chức D08');debit(s,{gold:row.consumeGold});s.gameplay.official=row.rank;break;}
+    case 'officialPromote': {const q=officialPromotionQuote(s);if(!q.available)throw Error('Chưa đạt điều kiện quan chức D08');debit(s,{gold:q.gold});applyOfficialReward(s,q.rank);break;}
     case 'guildDonate': {if(!s.world.guildLevel)throw Error('Chưa có minh hội');const n=clamp(Math.floor(Number(action.amount)||0),1,100000);debit(s,{gold:n});s.gameplay.guildDonation+=n;break;}
     case 'strategicCast': {if(!s.settings.combatV13)throw Error('Cần engine mới');const node=WORLD_NODES.find(n=>n.id===action.nodeId);if(action.nodeId&&!node)throw Error('Không tìm thấy mục tiêu');if(node&&!s.gameplay.strategic.npc[node.id])s.gameplay.strategic.npc[node.id]={morale:80,loyalty:100,troops:node.enemy.formation.reduce((o,r)=>(o[r.unitId]=(o[r.unitId]??0)+r.count,o),{}),effects:[]};castWorldSpell(s,{...action,now,combat:combat()});note(s,'Thi triển pháp thuật chiến lược');break;}
     case 'rename':
@@ -1944,11 +1944,11 @@ function doActionCore(state, action, now) {
         s.items.splice(s.items.indexOf(item.id),1);note(s,`${item.name} thi triển thành công · ${events.map(row=>row.type).join(', ')} · nguồn Mobile, phép toán theo adapter legacy SIMULATED.`);break;
       }
       if(effect?.kind==='officialSeal'){
-        const rank=(s.gameplay.official||0)+1;
-        if(rank<effect.minimumRank||rank>effect.maximumRank||rank>18)throw Error(`Quyển này chỉ dùng cho Quan Ấn cấp ${effect.minimumRank}–${effect.maximumRank}; vật phẩm chưa bị tiêu hao.`);
-        if(s.fame<rank*rank*100||s.resources.gold<rank*100)throw Error(`Cần ${formatNumber(rank*rank*100)} danh vọng và ${formatNumber(rank*100)} đồng để nâng Quan Ấn cấp ${rank}; vật phẩm chưa bị tiêu hao.`);
-        debit(s,{gold:rank*100});s.gameplay.official=rank;s.items.splice(itemIndex,1);
-        note(s,`Quan Ấn tăng lên cấp ${rank} bằng ${item.name} · số quyển mỗi cấp và công thức chi phí dùng adapter SIMULATED.`);break;
+        const q=officialPromotionQuote(s,effect);
+        if(!q.eligibleSeal)throw Error(`Quyển này chỉ dùng cho Quan Ấn cấp ${effect.minimumRank}–${effect.maximumRank}; vật phẩm chưa bị tiêu hao.`);
+        if(!q.available)throw Error(`Cần ${formatNumber(q.fame)} danh vọng và ${formatNumber(q.gold)} đồng để nâng Quan Ấn cấp ${q.rank}; vật phẩm chưa bị tiêu hao.`);
+        debit(s,{gold:q.gold});applyOfficialReward(s,q.rank);s.items.splice(itemIndex,1);
+        note(s,`Quan Ấn tăng lên cấp ${q.rank} bằng ${item.name} · chi phí theo D08; số quyển mỗi cấp theo chuyển đổi offline.`);break;
       }
       if(effect?.kind==='eventExchange'){
         const ingredients=effect.ingredients.map(row=>({row,item:ITEMS.find(candidate=>String(candidate.mobileSourceId)===String(row.sourceId))}));
