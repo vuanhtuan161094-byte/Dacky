@@ -1,4 +1,6 @@
 # CURRENT PRODUCT REGISTER — 2026-12-16
+
+**Player acceptance RESET:** [PLAYER_ACCEPTANCE_CHECKLIST](PLAYER_ACCEPTANCE_CHECKLIST.md) is the sole active player-facing acceptance work queue. All previous FINAL acceptance labels are historical; technical checks remain evidence, not owner approval. Start at 00.01, sequentially. Preserve owner-approved mechanics and Save v4; do not delete or rewrite blindly.
 Single active status/decision index. Canonical development branch: `review/dacky-premium-visual-rebuild` (contains the accepted CI220 history and later owner-approved changes). `integration/dacky-total-finalization` is a synchronized historical checkpoint, not a second development/release line. Do not resume work from its earlier commits. Runtime behavior is determined by the actual consumer, not by this summary. Explicit owner decisions override earlier design notes; source tables are evidence, not automatically executable rules. Historical files remain in Git because Save v4 and provenance require stable IDs.
 
 ## Canonical current systems

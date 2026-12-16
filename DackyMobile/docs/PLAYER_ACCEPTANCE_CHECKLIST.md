@@ -1,0 +1,253 @@
+# DACKY — PLAYER ACCEPTANCE CHECKLIST (RESET 2026-12-16)
+
+Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **All 138 rows reopened; NONE accepted by this checklist.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
+
+## Execution rule
+One row at a time, in order. Inspect the existing source game evidence and latest explicit owner decision; reproduce the actual click on a real offline build; capture BEFORE; correct only the defect; capture AFTER (video for animation, countdown and battle); compare actual engine/save deltas. A fixture is allowed for isolated late-game reachability only and must be identified; not a substitute for a fresh account journey. No new design phase, no parallel UI, no Codex Cloud, no main merge. Keep one canonical DB, one automatic CI, Save v4 and Web only. Do not open a new screen until the previous screen's rows are accepted or the owner explicitly permits a dependency skip. Use the existing workflow, no new test infrastructure or repeated CI just for screenshots. No status inflation.
+
+Visual rule: image/icon first, short label and real number/timer, details on click/hover, no prose blocks/provenance/technical jargon in ordinary play. Readable Vietnamese. Each row is PENDING until real evidence exists; record BLOCKED/FAIL/FIXED/ACCEPTED explicitly; FIXED is not ACCEPTED. Owner visual approval needed for subjective art. Evidence format per row: source reference | exact HEAD | actual interaction/result | before/after screenshot or video | blocker/decision. No new report per row; append the evidence here. Current pointer: **00.01**.
+
+Source entrypoints: DackyMobile/DECISIONS.md; docs/TOTAL_GAME_DESIGN_LOCK.md; docs/FINAL_MILITARY_DESIGN_PACKAGE.md; docs/CITY01_FINAL_LOCK.md; research/live-client; assets/mobile-source; src/mobile-source-catalog.js; src/approved-source-data.js; src/legacy-*-catalog.js; actual D01–D08 consumers. Historical decisions are evidence only where not superseded. The complete original playable source has NOT been independently verified in this turn; missing source evidence is a blocker, not permission to invent parity.
+
+## 00 — Khởi động / Save
+Source entry: `renderStartup, main.js, store.js`.
+
+- [ ] 00.01 — Mở HTML offline bằng trình duyệt, ngắt mạng; không tải asset ngoài.
+- [ ] 00.02 — Màn bắt đầu: hình, tên game, nút bắt đầu/nhập save; không có chữ kỹ thuật.
+- [ ] 00.03 — Tạo game mới: nhập tên, xác nhận; đúng tài nguyên, tướng, quân, thành ban đầu.
+- [ ] 00.04 — Tắt mở HTML: tiếp tục đúng tài khoản và tiến trình.
+- [ ] 00.05 — Xuất, nhập Save v4, nhập file lỗi; không mất tài sản.
+- [ ] 00.06 — Tạo game mới/reset: xác nhận rõ, không xóa nhầm save.
+
+## 01 — HUD / Điều hướng chung
+Source entry: `renderShell, renderScreen, native-runtime.js`.
+
+- [ ] 01.01 — 13 nút điều hướng: icon đúng, tên ngắn, trạng thái chọn rõ; đi và quay lại.
+- [ ] 01.02 — Tài nguyên 5 loại, dân số, sức chứa, thu chi; số đúng với engine, tooltip số đầy đủ.
+- [ ] 01.03 — Thông báo hoàn thành xây/luyện quân/đến nơi; bấm vào đúng việc.
+- [ ] 01.04 — Quân lệnh: nhìn số đạo quân, đếm ngược, đang chờ đánh, hồi quân từ mọi màn.
+- [ ] 01.05 — Modal, đóng/quay lại, cuộn, tooltip, không che nút; bàn phím và chuột.
+- [ ] 01.06 — Font Việt, icon, hình, màu, kích thước thống nhất; bỏ nội dung source/provenance khỏi UI chơi.
+
+## 02 — Thành trì — Nội thành I
+Source entry: `cityScreen, cityPlotChoices, quoteCityPlot`.
+
+- [ ] 02.01 — Kinh đô, tường thành, hình nền; chọn từng ô, kéo/zoom và trở về vị trí.
+- [ ] 02.02 — Đối chiếu danh sách công trình gốc và danh sách 27 ID hiện tại; loại trùng chức năng có bằng chứng.
+- [ ] 02.03 — Ô đất trống/đã xây/khóa/đang xây: phân biệt bằng hình.
+- [ ] 02.04 — Chọn từng loại công trình đủ điều kiện; đúng tên, hình, cấp, chi phí, thời gian.
+- [ ] 02.05 — Xây mới, nâng cấp, hàng đợi, đủ/thiếu tài nguyên, điều kiện mở khóa, đạt max.
+- [ ] 02.06 — Hủy hoặc phá dỡ theo cơ chế có sẵn; đúng hoàn trả/ảnh hưởng, không mất nhầm tài sản.
+- [ ] 02.07 — Mỗi công trình: bấm đúng màn chức năng, không hiển thị một mô tả dài thay chức năng.
+
+## 03 — Thành trì — Nội thành II
+Source entry: `cityPlotZone, cityInnerRequiredLevel, cityPlotRecord`.
+
+- [ ] 03.01 — Chuyển trang, 28 ô trang II, điều kiện mở từng ô.
+- [ ] 03.02 — Công trình trùng loại chỉ khi được phép xây nhiều; kiểm tra từng ô và mức nâng cấp.
+- [ ] 03.03 — Hàng đợi chung hai trang; tiến độ trên đúng ô, nhảy tới công trình đang xây.
+- [ ] 03.04 — Quay về trang I và reload: không đổi vị trí, cấp, loại công trình.
+
+## 04 — Thành trì — Ngoại thành
+Source entry: `CITY_PLOT_TYPES, CITY_REPEATABLE, productionPerHour`.
+
+- [ ] 04.01 — Đối chiếu 6 ID hiện hữu: lumber, quarry, farm, grove, mine, foundryfield với game gốc; xác minh 2 cặp trùng gỗ/đá.
+- [ ] 04.02 — Chốt 4 loại sản xuất hiệu lực (lương, gỗ, đá, đồng) theo source và quyết định chủ game; loại lựa chọn thừa, không tạo thêm ID.
+- [ ] 04.03 — Bảo toàn giá trị công trình cũ, sản lượng, tài nguyên và hàng đợi khi thống nhất ID; kiểm tra Save v4 cũ trước khi xóa.
+- [ ] 04.04 — Ô ngoại thành mở theo cấp Tử Vi Thành; kiểm tra đầu/cuối tiến trình và tổng 37 ô đang khai báo.
+- [ ] 04.05 — Chọn xây, nâng cấp, phá dỡ từng loại sản xuất; đúng icon tài nguyên và +/giờ.
+- [ ] 04.06 — Sản lượng thực tế, lao động, sức chứa kho, offline; không đếm hai lần.
+
+## 05 — Thành trì — Nội chính / thành phụ
+Source entry: `governancePanel, capitalEconomyPanel, satelliteManagementPanel`.
+
+- [ ] 05.01 — Dân số, lao động, thuế, dân tâm, bổng lộc; đổi chính sách và đối chiếu thu chi thực tế.
+- [ ] 05.02 — Quản thành: chọn/thu hồi thần tiên, hiệu ứng công trình; trạng thái tướng ở thành khác.
+- [ ] 05.03 — Xây/nâng thành phụ, công trình từng thành, tài nguyên/quân riêng; chuyển thành.
+- [ ] 05.04 — Quốc sách, chức năng bang hội/NPC, thị trường; bỏ tính năng online đã ngừng.
+- [ ] 05.05 — Tiên thuật chiến lược: 19 ID, điều kiện, hiệu ứng, MP/thời gian; không mở khóa giả.
+- [ ] 05.06 — Kiểm tra mỗi nút/phím tắt trong màn quản thành, chỉ để thông tin người chơi cần.
+
+## 06 — Nhiệm vụ / tân thủ
+Source entry: `newPlayerGuide, questScreen, D07`.
+
+- [ ] 06.01 — Tài khoản mới: theo từng nhiệm vụ từ xây đến xuất chinh, không dùng fixture cấp sẵn.
+- [ ] 06.02 — Mỗi nhiệm vụ: điều kiện, dẫn đường đến đúng thao tác, tiến độ, nhận thưởng.
+- [ ] 06.03 — Đủ/thiếu điều kiện, nhận lại lần hai, thưởng vượt túi/kho; không mất hoặc nhân bản.
+- [ ] 06.04 — Chính tuyến, ngày/tuần, tiến trình chương II trở đi; loại nhiệm vụ legacy trùng/online đã bỏ.
+- [ ] 06.05 — Thăng quan: 18 bậc, danh vọng/vàng/cấp thành, nguyên liệu và 10 thay thế, đổi nguyên liệu, thưởng, Save rank19.
+
+## 07 — Thần tiên — danh sách / chiêu mộ
+Source entry: `heroScreen, recruitment, hero-rules-d01.js`.
+
+- [ ] 07.01 — Danh sách 482 ID: ảnh, phẩm chất, nghề, tên Việt; tìm, lọc, cuộn, chọn.
+- [ ] 07.02 — Thần tiên sở hữu/không sở hữu: phân biệt rõ; không chiêu mộ trùng ngoài luật.
+- [ ] 07.03 — Chiêu mộ thường/đổi thẻ/nguồn nhiệm vụ, làm mới, sức chứa; trừ đúng chi phí.
+- [ ] 07.04 — Chi tiết một tướng: chân dung, cấp, HP/MP/HL, chỉ số và thống suất; tối giản chữ.
+- [ ] 07.05 — Phân công, quản thành, tu luyện, xuất quân, hồi quân: trạng thái loại trừ đúng.
+
+## 08 — Thần tiên — phát triển / trang bị
+Source entry: `hero-progression-r2.js, heroCombatDetails, ui.js`.
+
+- [ ] 08.01 — Kinh nghiệm/lên cấp, cấp tối đa, tăng tiềm năng, thiên phú và hoàn nguyên hợp lệ.
+- [ ] 08.02 — Tiên cảnh: chọn phòng, thời lượng, nguyên liệu, bắt đầu/hủy/nhận; tích lũy offline.
+- [ ] 08.03 — Luyện hóa, tiến hóa, chuyển sinh, phi thăng, phong thần, tu thần; từng điều kiện, hiệu quả, chi phí.
+- [ ] 08.04 — Chiến kỹ: học, nâng, chọn; ma trận: chọn, dùng và chuyển; chuyên tinh theo 4 họ quân.
+- [ ] 08.05 — Trang bị từng ô, pháp bảo, thay/tháo, so sánh; điều kiện cấp/nghề, đúng bản sao.
+- [ ] 08.06 — Phối binh cho thần tiên: chọn ID quân, số quân, giới hạn thống suất, thu hồi/thay đổi; không mất quân.
+
+## 09 — Túi đồ / rèn
+Source entry: `inventoryScreen, gameplay-p15.js, d04-runtime.js`.
+
+- [ ] 09.01 — Túi dạng lưới 6×4, phân trang/lọc/tìm; icon/phẩm chất/số lượng; không chữ kỹ thuật.
+- [ ] 09.02 — Chi tiết theo từng nhóm, stack/copy, khóa bán, túi đầy; 2036 item hiện khai báo phải đối chiếu registry.
+- [ ] 09.03 — Dùng vật phẩm tiêu hao, hồi phục, EXP, vé, rương; đúng nguồn/đích/chi phí, không nhân bản.
+- [ ] 09.04 — Cường hóa, tinh luyện, sao, sửa bền, khảm/tháo/ghép ngọc, rèn; đủ/thiếu/giới hạn.
+- [ ] 09.05 — 43 bộ ×3 mốc: trang bị đúng, tooltip hiệu lực thật, 18 hiệu ứng offline mới kiểm tra combat.
+- [ ] 09.06 — 151 pháp bảo: MP, điều kiện trang bị, tiến hóa, hiệu ứng; 8906 UI và combat khớp.
+- [ ] 09.07 — Bán, mua, đổi, chiến lợi phẩm bảo lưu và nhận; loại HOLD/online khỏi lựa chọn mới nhưng giữ tài sản đã có.
+
+## 10 — Binh doanh / thương binh
+Source entry: `armyScreen, quoteTrainingOrder, D02/D08`.
+
+- [ ] 10.01 — Đủ 25 binh chủng theo ID, bốn họ; mỗi ảnh đúng binh chủng, không lấy 6 mẫu thay toàn bộ.
+- [ ] 10.02 — Chỉ số, tương khắc, điều kiện mở, hình chiêu mộ/Idle/Attack; DIVINE LEGION V3 đối chiếu asset duyệt.
+- [ ] 10.03 — Chọn doanh trại, loại quân, số quân, tối đa; dân số/tài nguyên/thời gian huấn luyện.
+- [ ] 10.04 — Nhiều hàng đợi, hủy/hoàn thành/thu quân, offline; không nhân bản.
+- [ ] 10.05 — Quân dự bị từng thành, cấp phối/thu hồi; quân đang đi không dùng lại.
+- [ ] 10.06 — Thương binh: số sống/chết/bị thương, điều trị, hàng đợi, hủy, chi phí, công suất bệnh xá.
+
+## 11 — Thế giới — bản đồ / dã địa
+Source entry: `worldScreen, map02-renderer.js, territory-r5.js`.
+
+- [ ] 11.01 — 512×512, kéo/zoom/bản đồ nhỏ/toàn cảnh; đúng tọa độ, hình địa hình, điểm neo, không che nhau.
+- [ ] 11.02 — 73 danh thành, 624 Tiên Sơn và mốc nguồn khác; vị trí, tên, cấp, hình, tìm kiếm.
+- [ ] 11.03 — Mỗi loại ô đất: hình + cấp + trạng thái; chọn ô đúng, không mở nhầm ô.
+- [ ] 11.04 — Trinh sát: đúng quân phòng vệ và trữ lượng; chưa trinh sát không lộ sai số liệu.
+- [ ] 11.05 — Đất đã đánh: marker màu + đồng hồ từ raidReadyAt; stock chưa đủ hiển thị riêng; không báo sẵn sàng giả.
+- [ ] 11.06 — Đất sẵn sàng/đang bị quân tới/đất ta/địch: phân biệt bằng icon, màu và chú giải ngắn.
+- [ ] 11.07 — Lọc tìm đất theo loại/cấp/trạng thái, bao gồm đang hồi phục; kết quả đúng điều kiện.
+- [ ] 11.08 — Cướp/chiếm: nút đúng trạng thái, không gửi lệnh trùng; thời điểm hết cooldown tự cập nhật.
+
+## 12 — Xuất chinh — chọn đội / xác nhận
+Source entry: `openMilitaryCommand, militaryAction, militaryPreview`.
+
+- [ ] 12.01 — Bấm Xuất chinh/Cướp/Chiếm/PvE: mở cửa sổ chọn người, KHÔNG tự chọn bất kỳ tướng nào.
+- [ ] 12.02 — Toàn bộ tướng có ảnh; chọn/bỏ chọn tự do, thấy lý do không đủ điều kiện; không ẩn vì đã/chưa phối quân.
+- [ ] 12.03 — Chọn thành xuất phát và thần tiên; kiểm tra tướng rảnh, ở đúng thành, đủ HP/HL, không quản thành/tu luyện.
+- [ ] 12.04 — Chọn binh chủng, số quân hoặc dùng quân đã phối; hiển thị nguồn quân rõ, giới hạn theo từng tướng.
+- [ ] 12.05 — Chọn nhiều tướng đến giới hạn; xử lý hai nguồn quân theo luật hiện có, không đổi ngầm lựa chọn.
+- [ ] 12.06 — Mục tiêu, quân, lương, ETA một chiều, HL, chế độ tự động/chờ lệnh hiển thị icon + số.
+- [ ] 12.07 — Xác nhận đúng người và quân đã chọn, hủy không trừ gì, click kép không tạo lệnh trùng; kiểm tra lại commit 33ce2be1.
+
+## 13 — Hành quân / Quân lệnh
+Source entry: `g03-ledger.js, g03-armies.js, updateClock`.
+
+- [ ] 13.01 — Đồng hồ ngay trên quân đang đi và mục tiêu: còn bao lâu, hướng đi, tiến độ; tất cả đạo quân, không chỉ đạo được chọn.
+- [ ] 13.02 — Chọn bất kỳ đạo quân từ bản đồ/Quân lệnh, tìm vị trí, quay lại đúng mục tiêu.
+- [ ] 13.03 — Đến nơi: thông báo nổi + nút Vào chiến đấu; đúng chế độ auto/chờ lệnh.
+- [ ] 13.04 — Hồi quân/điều động liên thành: đồng hồ, lộ trình, đích, số quân, lương, tới nơi đúng.
+- [ ] 13.05 — Tiếp tế, thiếu lương, thay đường, kẹt đường, đánh chặn, vận tải: thao tác thực tế, không mất quân.
+- [ ] 13.06 — Nhiều đạo quân đồng thời, offline/reload, quân lệnh độc lập, không nhảy sai trận.
+
+## 14 — Chiến trường — hình ảnh và điều khiển
+Source entry: `fidelityBattlefield, battle-canvas.js, manualBattlePanel`.
+
+- [ ] 14.01 — Bố cục 3×3 mỗi phe, tỷ lệ lính/tướng/địa hình, phân biệt phe và loại quân.
+- [ ] 14.02 — Đúng sprite ID, alpha, điểm neo, hướng, đủ lính thực tế; kiểm tra 25 loại, không crop vũ khí.
+- [ ] 14.03 — Tướng đang chỉ huy, tiểu đội dự bị, HP/MP, quân số, hiệp, tốc độ, lệnh rõ ràng.
+- [ ] 14.04 — Idle, áp sát, đánh, va chạm, bị thương, rút lui, biến mất khi chết; không đứng xa đánh gió.
+- [ ] 14.05 — VFX đánh thường: khởi động → tiếp xúc → phản ứng → kết thúc, đúng mục tiêu và thời điểm trừ HP.
+- [ ] 14.06 — Pháp bảo/kỹ năng: tụ khí, thi triển, trúng đích, VFX, HP/MP/thương vong đồng bộ; không hiệu ứng giả.
+- [ ] 14.07 — Điều khiển: chọn pháp bảo, tối đa 2 lần, chiến thuật, đổi tướng, đấu pháp, auto, rút lui.
+- [ ] 14.08 — Trận thường, kỵ binh, cung, khiên, Tiên Sơn, công thành/tường thành, Boss; từng ảnh và video thật.
+- [ ] 14.09 — Combat cũ 6bd9651e chỉ sửa bố cục; phải nghiệm thu lại live và replay, không dùng ảnh đứng yên.
+
+## 15 — Chiến đấu — kết quả / luật
+Source entry: `combat/product-v13.js, army-battle.js, battle-session-v10.js`.
+
+- [ ] 15.01 — Thứ tự hành động theo tốc độ, đòn đánh thường, công/thủ, HP, sát thương, chí mạng, tương khắc, chuyên tinh.
+- [ ] 15.02 — 25×25 cặp tương khắc: đối chiếu bảng nguồn và kiểm tra consumer; test thật từng nhóm.
+- [ ] 15.03 — 19 hiệu ứng mới: siegeAttack, cityDefense, shieldPetrify và 8906; xác nhận tác dụng, giới hạn, MP, UI.
+- [ ] 15.04 — Đổi tướng, hết quân/HP/MP, hồi phục, hiệu ứng chặn/hủy, ma trận, pháp bảo, kỹ năng.
+- [ ] 15.05 — Công thành: HP tường, phá thành, thắng/thua, đồn trú, chiếm đóng/thu hồi.
+- [ ] 15.06 — Kết quả: quân sống/chết/thương, vật phẩm, EXP, danh vọng, tài nguyên; không thưởng khi thua nếu luật không cho.
+- [ ] 15.07 — Đọc chiến báo khớp từng sự kiện; không sửa combat chỉ vì VFX sai.
+
+## 16 — Lãnh địa / hậu cần
+Source entry: `d06-occupation.js, d06-logistics.js, d06-treatment.js`.
+
+- [ ] 16.01 — Chiếm đất, chọn đồn trú, cờ, nối lãnh địa, giới hạn và sản lượng; từ chối đất sai điều kiện.
+- [ ] 16.02 — Thành phụ, đổi chủ, bỏ đất, thu quân, quân địch tới, phòng thủ và hậu quả.
+- [ ] 16.03 — Tăng viện/tiếp tế/điều trị liên thành, sức tải và lương; xác minh đi/về và biên nhận.
+- [ ] 16.04 — Quân dự bị tại thành phụ và điều trị tại đúng thành; xử lý tuyến bị gián đoạn.
+- [ ] 16.05 — NPC/diplomacy: đúng quyền sở hữu và nguồn dữ liệu; không phát sinh tính năng online.
+
+## 17 — Thử thách / Tiên Sơn / Endgame
+Source entry: `pveScreen, D07, g01-pve-reward.js`.
+
+- [ ] 17.01 — Tiên Sơn: chọn địa điểm/tầng, đội hình, lượt ngày, reset, điều kiện, thưởng lần đầu/lặp.
+- [ ] 17.02 — Phong Thần Tháp: từng tầng có HP/MP nối tiếp, lượt, phần thưởng, dừng và nhận đúng.
+- [ ] 17.03 — Bất Chu Sơn: 19 đợt/cửa, tuyến, điều kiện, phần thưởng và giới hạn.
+- [ ] 17.04 — Boss/chiến dịch/5 bãi nâng cao/27 cứ điểm theo dữ liệu hiệu lực; từng loại mở khóa và thắng/thua.
+- [ ] 17.05 — Auto farm và luyện công: tự chọn chỉ trong chế độ auto do người chơi bật; bật/tắt, giới hạn, không mất tài nguyên.
+- [ ] 17.06 — Loot G01: nguồn ID, xác suất local rõ trong registry, giới hạn, túi đầy, claim đúng một lần.
+
+## 18 — Khoa kỹ
+Source entry: `techScreen, d05-runtime.js`.
+
+- [ ] 18.01 — 19 ngành: icon, cấp, tác dụng, điều kiện, tài nguyên, thời gian, nghiên cứu tối đa.
+- [ ] 18.02 — Mỗi ID/level khớp consumer thực tế, không ghi hiệu ứng có mà engine không dùng.
+- [ ] 18.03 — Hàng đợi nghiên cứu, hoàn thành/offline, kiểm tra thay đổi chỉ số đúng.
+
+## 19 — Thị trường / đổi vật phẩm
+Source entry: `marketScreen, D04/D08`.
+
+- [ ] 19.01 — Giao dịch NPC, tỷ giá, phí, giá và giới hạn; đúng tài nguyên, không mua bán âm.
+- [ ] 19.02 — Mua/đổi item, pháp bảo, nguyên liệu thăng quan bằng thẻ/Xu; kiểm tra điều kiện và tồn kho.
+- [ ] 19.03 — Mua bán bản sao trang bị, khóa bán, túi đầy, quota theo ngày; giữ quyền đã có.
+- [ ] 19.04 — Loại cửa hàng online/VIP/sự kiện hết hiệu lực và mô tả trùng; không tạo tiền tệ mới.
+
+## 20 — Sự kiện / thành tích
+Source entry: `eventScreen, D07/D08`.
+
+- [ ] 20.01 — Danh sách hoạt động offline còn hiệu lực, icon, tiến độ, phần thưởng và điều kiện.
+- [ ] 20.02 — Danh hiệu, sưu tập, nhiệm vụ ngày/tuần, nhận thưởng một lần và giới hạn.
+- [ ] 20.03 — Kiểm tra từng action event legacy còn mở; khóa action online không có consumer hợp lệ.
+
+## 21 — Chiến báo / replay
+Source entry: `reportsScreen, showBattleReplay`.
+
+- [ ] 21.01 — Danh sách báo cáo, lọc kết quả, mục tiêu, thời gian, chỉ huy, quân, loot.
+- [ ] 21.02 — Mở trận đã đánh; replay từ đội hình trước đòn, phản ứng/casualty đúng từng sự kiện.
+- [ ] 21.03 — Hiệp trước/sau, play/pause, tốc độ 1×/2×/4×, kết thúc và đóng; ảnh + video cả trận.
+- [ ] 21.04 — Replay giữ đúng ID, HP/MP, phép, thương vong; không dùng snapshot cuối hiệp làm quân biến mất từ đầu.
+- [ ] 21.05 — Thông báo trận đến/hoàn tất dẫn đúng báo cáo, không lặp thông báo.
+
+## 22 — Thư tịch / dữ liệu tham khảo
+Source entry: `sourceLibraryScreen, mobile-source-catalog.js`.
+
+- [ ] 22.01 — Danh mục nguồn chỉ là tra cứu, không chiếm chỗ chức năng chơi; tên/ID/tìm/lọc/trang.
+- [ ] 22.02 — Tách mô tả hiệu lực và dữ liệu lịch sử; không hiện provenance hoặc thông tin kỹ thuật trên màn chơi thường.
+- [ ] 22.03 — Đối chiếu D01–D08, 482/25/27/19 và toàn bộ ID vật phẩm; xử lý trùng và HOLD có chứng cứ.
+
+## 23 — Cài đặt / lưu trữ
+Source entry: `settingsScreen, store.js`.
+
+- [ ] 23.01 — Âm thanh/VFX/chuyển động, tùy chỉnh HUD, tên, lưu tự động; bật/tắt có tác dụng.
+- [ ] 23.02 — Xuất/import save, reload, offline, lỗi lưu và phục hồi, bảo toàn Save v4 cũ.
+- [ ] 23.03 — Không quảng cáo online, không nút không hoạt động; thao tác nguy hiểm có xác nhận.
+
+## 24 — Cân bằng / nghiệm thu cuối
+Source entry: `actual runtime, one automatic CI, dist/offline.html`.
+
+- [ ] 24.01 — Chơi tài khoản mới từ đầu qua xây, tuyển, trang bị, luyện quân, xuất chinh, thắng và hồi quân.
+- [ ] 24.02 — Đối chiếu nhịp đầu–giữa–cuối game bằng tiến trình thật; giữ ×5/×10/×20 trừ khi có bằng chứng mất cân bằng.
+- [ ] 24.03 — Kiểm tra từng màn chính ở 1280×720 và 1920×1080; ảnh không tràn/che nút; chữ tối thiểu.
+- [ ] 24.04 — Rà các 96 lượt khác blob/305 branch-only theo phụ thuộc; không xóa source/save/asset khi chưa rõ.
+- [ ] 24.05 — Chỉ khi toàn bộ mục đã nghiệm thu mới build đúng một HTML offline, checksum, kiểm tra file:// và bàn giao.
+
+## Evidence log
+| ID | Status | Exact HEAD | Source / result / evidence |
+|---|---|---|---|
+| 00.01 | PENDING | — | — |
