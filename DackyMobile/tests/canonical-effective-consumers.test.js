@@ -24,9 +24,8 @@ test('D07 compatibility uses one actual flex policy and rejects future receipts'
 import {D06_CITIES} from '../src/d06-world-data.js';
 import {getMountainBattles,getEndgameBattles} from '../src/pve-campaign.js';
 import {namedCityCap} from '../src/d06-geography.js';
-import {settleOccupation} from '../src/d06-occupation.js';
-import {SET_MILESTONES,sourceSetEffects} from '../src/e02-equipment-plan.js';
-import {ITEMS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
+import {SET_MILESTONES} from '../src/e02-equipment-plan.js';
+import {MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
 import {artifactManaCost} from '../src/combat/army-artifacts.js';
 import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
@@ -34,7 +33,7 @@ import {d08Item} from '../src/d08-content-runtime.js';
 test('D07 achievements validate actual IDs, deduplicate receipts and preserve P05 legacy hold',()=>{
  const s=createNewGame('D07 exact',now),city=D06_CITIES[0].id,boss=getEndgameBattles().find(n=>n.kind==='Boss'),mountain=getMountainBattles(4)[0];
  assert.ok(boss&&mountain);
- s.world.pveWins[boss.id]=true;
+ s.world.pveWins??={};s.world.pveWins[boss.id]=true;
  const q=id=>d07CycleQuote(s,D07_CYCLES.find(r=>r.id===id),now);
  assert.equal(q('d07-ach-boss-1').count,0);
  s.d08Runtime.events=[{event:'advancedBossWon',bossId:999999},{event:'advancedBossWon',bossId:Number(boss.id.split(':')[1])},{event:'advancedBossWon',bossId:Number(boss.id.split(':')[1])},{event:'buzhouFloorWon',floor:999},{event:'buzhouFloorWon',floor:1},{event:'mountainFloorWon',target:mountain.id},{event:'mountainFloorWon',target:'elfland:999999:1'},{event:'namedCitySiegeWon',target:city},{event:'namedCitySiegeWon',target:Number(city)},{event:'namedCitySiegeWon',target:'fake'}];
