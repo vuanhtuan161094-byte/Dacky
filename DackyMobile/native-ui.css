@@ -6114,3 +6114,13 @@ body.native-ui .hero01-studio .p02-potential-grid>[data-potential-remaining],bod
 body.native-ui .hero01-studio .h01-potential-effect{display:block;color:#bbcec8;font-size:11px;font-weight:400;line-height:1.2;margin-top:2px}
 body.native-ui .hero01-studio .h01-function-note,.h01-block-reason{color:#dfcfab;font-size:12px;line-height:1.35;margin:3px 0}
 body.native-ui .hero01-studio .h01-matrix-note{display:block;line-height:1.4}
+
+body.native-ui .hero-potential-preview{width:min(520px,90vw);max-height:85vh;overflow:auto}
+body.native-ui .hero-potential-preview-controls{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:6px}
+body.native-ui .hero-potential-preview-table{display:grid;gap:3px;margin:8px 0}
+body.native-ui .hero-potential-preview-table>div{display:grid;grid-template-columns:1.2fr 1fr .5fr;gap:8px;padding:4px;border-bottom:1px solid #54717a55}
+body.native-ui .hero-potential-preview-table strong{color:#a8dfae;text-align:right}
+body.native-ui .h01-potential-items{margin-top:8px}
+body.native-ui .h01-potential-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px;align-items:center;padding:5px;border-bottom:1px solid #54717a55}
+body.native-ui .h01-potential-item img{width:34px;height:34px;object-fit:contain}
+body.native-ui .h01-potential-item small{display:block;font-size:11px;color:#cbd8cf}

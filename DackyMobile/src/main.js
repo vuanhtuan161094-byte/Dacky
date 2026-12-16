@@ -10,7 +10,9 @@ import {heroUxIcon} from './hero-ux.js';
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge,primeBattleNotices,acknowledgeBattleNotices} from './operations-ui.js';
 import {cityStudioCue} from './visual-studio.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
-import {deploymentCapacity} from './hero-rules-d01.js';
+import {deploymentCapacity,potentialAvailable,BASE_ATTRIBUTES} from './hero-rules-d01.js';
+import {leadership} from './source-v4.js';
+import {heroPower} from './engine.js';
 import {quoteDispatchTroops} from './engine.js';
 import {openMilitaryCommand} from './world-command.js';
 import {MIL_R7,freeTowerEntry,towerReadyHeroes,towerDefaultParty,towerTarget} from './mil-r7.js';
@@ -490,6 +492,35 @@ function openConstructionDialog(mode,key,startAt){
  }
  d.append(btn('Đóng',close));document.body.append(d);d.showModal();
 }
+function openPotentialPreview(heroId,stat,count){
+  const h=game?.heroes.find(x=>x.id===heroId);if(!h||!BASE_ATTRIBUTES.includes(stat)||!potentialAvailable(h)||game.queues.march)return;
+  document.querySelector('#hero-potential-preview')?.remove();
+  const d=document.createElement('dialog');d.id='hero-potential-preview';d.className='hero-gear-action-dialog hero-potential-preview';d.setAttribute('aria-label','Xem trước tiềm năng');
+  const labels={physical:'Dũng Vũ',arcane:'Đạo Pháp',strategy:'Mưu Lược',vitality:'Thể Lực',spirit:'Tinh Lực'};
+  const node=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n;};
+  const title=node('h2','Thử tăng tiềm năng');const available=potentialAvailable(h);
+  const note=node('p','Chưa xác nhận: không mất điểm. Chỉ số tính từ bộ trang bị và trạng thái hiện tại.');
+  const select=node('select');select.setAttribute('aria-label','Thuộc tính thử');select.className='input';for(const key of BASE_ATTRIBUTES){const o=node('option',labels[key]);o.value=key;select.append(o);}select.value=stat;
+  const input=node('input');input.type='number';input.min='1';input.max=String(available);input.step='1';input.value=String(Math.min(available,Math.max(1,count)));input.className='input';input.setAttribute('aria-label','Số điểm thử');
+  const controls=node('div');controls.className='hero-potential-preview-controls';controls.append(node('label','Thuộc tính'),select,node('label','Số điểm'),input);
+  const balance=node('p');balance.dataset.previewRemaining='';const table=node('div');table.className='hero-potential-preview-table';
+  const cancel=node('button','Hủy thử');cancel.type='button';cancel.className='button small';cancel.addEventListener('click',()=>d.close());
+  const confirm=node('button','Xác nhận cộng điểm');confirm.type='button';confirm.className='button small';confirm.dataset.confirmPotential='';
+  const amount=()=>Math.min(available,Math.max(1,Math.floor(Number(input.value)||1)));
+  const stats=(hero,state)=>{const v=heroCombatDetails(hero,state).stats;return {...v,leadership:leadership(hero,HEROES,state,v).value,power:heroPower(hero,state)};};
+  function refresh(){
+    const n=amount(),key=select.value,trial=structuredClone(game),target=trial.heroes.find(x=>x.id===heroId);
+    target.potential={...target.potential,[key]:(Number(target.potential?.[key])||0)+n};
+    const a=stats(h,game),b=stats(target,trial);
+    balance.textContent='Điểm còn lại: '+available+' → '+(available-n)+' · '+labels[key]+' +'+n;
+    table.replaceChildren();for(const [key,label] of [['attack','Công kích'],['magic','Pháp công'],['defense','Phòng thủ'],['resistance','Kháng phép'],['speed','Tốc độ'],['leadership','Thống suất'],['maxHp','HP tối đa'],['maxMana','MP tối đa'],['power','Chiến lực']]){
+      const row=node('div');row.dataset.previewStat=key;row.append(node('span',label),node('b',String(a[key])+' → '+String(b[key])),node('strong',b[key]===a[key]?'—':(b[key]>a[key]?'+':'')+String(b[key]-a[key])));table.append(row);
+    }
+  }
+  select.addEventListener('change',refresh);input.addEventListener('input',refresh);
+  confirm.addEventListener('click',async()=>{const live=game.heroes.find(x=>x.id===heroId);if(!live||potentialAvailable(live)!==available||game.queues.march){showToast('Trạng thái đã đổi. Hãy thử lại.','warning');d.close();return;}confirm.disabled=true;if(await perform('allocatePotential',{heroId,stat:select.value,count:amount()}))d.close();else confirm.disabled=false;});
+  const actions=node('div');actions.className='hero-gear-dialog-actions';actions.append(cancel,confirm);d.append(title,note,controls,balance,table,actions);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);refresh();d.showModal();
+}
 async function perform(action, data={}) {
   if (!game || busy) return false;
   busy = true;
@@ -758,6 +789,7 @@ document.body.addEventListener('click', async event => {
     const hero=game?.heroes?.find(h=>h.id===forgeJump.dataset.h01ForgeHero),page=Number(forgeJump.dataset.h01ForgeJump);
     if(hero&&Number.isInteger(page)&&page>=0&&page<Object.values(hero.equipment||{}).filter(Boolean).length){uiState.selectedHeroId=hero.id;uiState.heroTab='gear';uiState.heroGearPage=page;renderCurrent();document.querySelector('.hero01-studio .native-forge-item')?.focus({preventScroll:true})}return;
   }
+  const potentialItem=event.target.closest('[data-potential-item]');if(potentialItem){if(potentialItem.disabled)return;const item=ITEMS.find(x=>x.id===potentialItem.dataset.potentialItem);if(item&&window.confirm('Dùng '+potentialItem.dataset.cost+' '+item.name+'? '+potentialItem.dataset.description))await perform('useItem',{itemId:item.id,heroId:potentialItem.dataset.hero});return;}
   if(event.target.closest('[data-hero-potential]')){uiState.heroTab='growth';uiState.p02GrowthTab='potential';renderCurrent();document.querySelector('[data-p02-growth-tab="potential"]')?.focus({preventScroll:true});return;}
   const heroGearSlotChoice=event.target.closest('[data-hero-gear-slot]');
   if(heroGearSlotChoice){
@@ -1023,7 +1055,7 @@ document.body.addEventListener('click', async event => {
     case 'fgPractice':{const fg=readGrowthUi();try{fg.practiceResult=previewPracticeDuel(game,[fg.pkA,fg.pkB],Date.now());fg.practiceOpen=true;renderCurrent();}catch(err){showToast(err.message,'warning');}return;}
     case 'duel':{if(button.dataset.mode==='tower'&&game.settings.combatV13){readGrowthUi();const ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh còn HP.','warning');return perform('duel',{mode:'tower',commanderIds:ids});}return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});}
     case 'claimSourceQuest':return perform(action,{questId:button.dataset.quest});
-    case 'allocatePotential':return perform(action,{heroId:button.dataset.hero,stat:button.dataset.stat,count:Number(button.dataset.count)||1});
+    case 'allocatePotential':if(nativePreview)return openPotentialPreview(button.dataset.hero,button.dataset.stat,Number(button.dataset.count)||1);return perform(action,{heroId:button.dataset.hero,stat:button.dataset.stat,count:Number(button.dataset.count)||1});
     case 'upgradeTalent':case 'repairGear':case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':return perform(action,{heroId:button.dataset.hero});
     case 'learnCombatSkill':case 'advanceCombatSkill':case 'upgradeCombatSkill':case 'selectCombatSkill':return perform(action,{heroId:button.dataset.hero,skill:button.dataset.skill});
     case 'switchMatrix':return perform(action,{heroId:button.dataset.hero,itemId:button.dataset.item});

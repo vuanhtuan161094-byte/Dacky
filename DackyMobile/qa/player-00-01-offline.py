@@ -20,7 +20,7 @@ result = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=Tru
 
 def capture(page, path, **kwargs):
     # Prior accepted stages are recreated for continuity, not photographed again.
-    if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume" and "00.06-ux2-" not in str(path) and "failure" not in str(path):
+    if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume" and "00.06-ux3-" not in str(path) and "failure" not in str(path):
         return
     return page.screenshot(path=path, **kwargs)
 
@@ -384,11 +384,20 @@ def first_hero_equipment(page, ctx, url, result):
             check(potential.is_visible() and potential.locator("[data-potential-remaining]").get_attribute("data-potential-remaining")==str(points),"one click opens exact remaining points")
             shot("ux-potential-before",reopened)
             prev=hero(restored).get("potential",{}).get("arcane",0)
+            potential.locator('[data-action="allocatePotential"][data-stat="strategy"]').first.click()
+            preview=reopened.locator("#hero-potential-preview")
+            check(preview.is_visible() and preview.locator("[data-preview-stat]").count()==9,"actual stat preview before confirmation")
+            check(saved(reopened)==restored,"preview never mutates saved state")
+            shot("ux3-preview",reopened)
+            preview.get_by_role("button",name="Hủy thử",exact=True).click()
+            check(saved(reopened)==restored,"cancel preserves all points")
             potential.locator('[data-action="allocatePotential"][data-stat="arcane"]').first.click()
+            preview.locator("[data-confirm-potential]").click()
             allocated=wait_save(lambda x:hero(x).get("potential",{}).get("arcane",0)==prev+1,reopened)
             check(potential.locator("[data-potential-remaining]").get_attribute("data-potential-remaining")==str(points-1),"allocation debits exactly one point")
             check(owned(allocated)==owned(restored) and allocated["resources"]==restored["resources"],"allocation does not consume items or resources")
-            shot("ux2-potential",reopened)
+            check(potential.locator("[data-potential-item]").count()==3,"related potential items and costs visible")
+            shot("ux3-potential",reopened)
             check(potential.locator(".h01-potential-effect").count()==5,"five attribute effects explained")
             # Review only the remaining hero workspaces on the genuine account.
             # Locked features are inspected, never seeded or forced open.
@@ -407,6 +416,11 @@ def first_hero_equipment(page, ctx, url, result):
                 functional.append({"view":name,"text":panel.inner_text()[:5000],"enabled":panel.locator("button:enabled").count(),"disabled":panel.locator("button:disabled").count()})
                 shot("ux2-"+name,reopened)
             report["functionalUX"]=functional
+            reopened.locator("[data-open-hero-support]").click()
+            recruit=reopened.locator(".hero-recruit-window")
+            check(recruit.is_visible(),"recruitment workspace opens from hero view")
+            shot("ux3-recruitment",reopened)
+            report["recruitmentUX"]={"text":recruit.inner_text()[:7000],"enabled":recruit.locator("button:enabled").count(),"disabled":recruit.locator("button:disabled").count()}
             report["potentialUX"]={"before":points,"after":points-1,"attribute":"arcane","allocated":prev+1}
             report["savedEquipment"]=occupied(restored)
             report["bagBefore"]=initial["items"]
