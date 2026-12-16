@@ -1,5 +1,8 @@
 import {D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './d08-content-data.js';
 import {exactHero,earnedHeroQuote} from './d08-content-runtime.js';
+import {getPveEncounter} from './pve-campaign.js';
+import {D06_CITIES} from './d06-world-data.js';
+const namedCityIds=new Set(D06_CITIES.map(c=>String(c.id)));
 // Owner C (2026-12-09): one bounded daily/weekly voucher budget. Original source IDs and non-voucher rewards stay intact.
 const DAY_MS=86400000;
 const week=t=>Math.floor((Math.floor(t/DAY_MS)+3)/7);
@@ -54,16 +57,17 @@ export function d07CycleQuote(s,row,now,periodPolicy=null){
  if(o.distinctOrders)count=new Set(ev.map(x=>x.order).filter(Boolean)).size;
  if(o.distinctDays)count=new Set(ev.filter(x=>Number.isFinite(x.at)).map(x=>Math.floor(x.at/DAY_MS))).size;
  if(o.kind==='milestone'){
-  const unique=(event,k)=>new Set(all.filter(x=>x.event===event).map(x=>x[k]).filter(x=>x!=null)).size;
+  // Actual earned receipts only. Legacy clear flags are not reward evidence (P05 lock).
+  const unique=(event,k,validate,normalize=x=>x)=>new Set(all.filter(x=>x.event===event).map(x=>normalize(x[k])).filter(validate)).size;
   switch(o.metric){
    case 'building':count=s.levels[o.id]||0;break;
    case 'highestOwnedHeroLevel':count=Math.max(0,...s.heroes.map(h=>h.highestLevel||h.level||0));break;
    case 'towerFloorWon':count=s.world.towerFloor||0;break;
    case 'ownedTerritoryCount':count=Object.values(s.world.territory||{}).filter(r=>r.owned).length;break;
-   case 'distinctMountainFloorsWon':count=unique('mountainFloorWon','target');break;
-   case 'distinctNamedCitiesCaptured':count=unique('namedCitySiegeWon','target');break;
-   case 'buzhouFloorWon':count=Math.max(0,...all.filter(x=>x.event==='buzhouFloorWon').map(x=>x.floor||0));break;
-   case 'distinctAdvancedBossWins':count=unique('advancedBossWon','bossId');break;
+   case 'distinctMountainFloorsWon':count=unique('mountainFloorWon','target',id=>typeof id==='string'&&id.startsWith('elfland:')&&getPveEncounter(id)?.kind==='Tiên Sơn');break;
+   case 'distinctNamedCitiesCaptured':count=unique('namedCitySiegeWon','target',id=>namedCityIds.has(id),String);break;
+   case 'buzhouFloorWon':count=Math.max(0,...all.filter(x=>x.event==='buzhouFloorWon'&&Number.isSafeInteger(x.floor)&&getPveEncounter('buzhou:'+x.floor)?.buzhouFloor===x.floor).map(x=>x.floor));break;
+   case 'distinctAdvancedBossWins':count=unique('advancedBossWon','bossId',id=>Number.isSafeInteger(id)&&getPveEncounter('advanced:'+id)?.kind==='Boss');break;
    default:count=0;
   }
  }

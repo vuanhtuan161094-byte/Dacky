@@ -27,3 +27,5 @@ Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE 
 Direct deterministic final rank material offers reuse the existing 9014 price and earned-shop quota. No new currency or source odds change. Candidate only; exact-head CI and acceptance pending. D04/D05/D07 full closure and semantic branch reconciliation remain open.
 
 Effective consumer candidate: D05 local transport speed/capacity and exact trade fee; D04 HOLD guards; D07 one flex quote and exact reward namespace. No new subsystem; acceptance pending.
+
+Unresolved mechanics candidate: D07 exact achievement receipts and contested recapture, D05 effective city UI, D04 source artifact and HOLD regression. CI232 protected gate/build/checksum passed; full browser not yet accepted.

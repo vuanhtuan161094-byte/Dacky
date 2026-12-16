@@ -26,12 +26,13 @@ import {gemRow} from './combat/gem-d04.js';
 import {sourceEquipmentSets,setThresholdLabels,sourceSetEffects} from './e02-equipment-plan.js';
 import {itemVisualFamily,ITEM_VISUAL_FAMILIES} from './item-visual.js';
 import {SPECIALTY_THRESHOLDS,SPECIALTY_BONUSES} from './combat/specialty-d02.js';
-import {NATIONAL_POLICIES,CAPITAL_ROLES,governanceEffect,governanceQuote,cityRoleQuote,governorEligible,governorCity,salaryRate,governorBonus,governorItemPoints,governorProfile,activeGovernorProfile,governorIndustryBonus,GOVERNOR_MODES,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
+import {NATIONAL_POLICIES,CAPITAL_ROLES,governanceEffect,governanceQuote,cityRoleQuote,governorEligible,governorCity,salaryRate,governorBonus,governorItemPoints,governorProfile,activeGovernorProfile,governorIndustryBonus,GOVERNOR_MODES,GOV_R3_EFFECTIVE_AT,warningDuration} from './d05-governance.js';
 import {earnedItemQuotes,quoteEarnedItem,questRewardShortage,towerPendingTotals,questPendingSummary} from './engine.js';
 import {g01BoundBagCount,g01RewardBudget,g01LootPreview,g01PendingRewards} from './g01-pve-reward.js';
 import {treatmentSummary} from './d06-treatment.js';
 import {convoyWounds} from './d06-logistics.js';
 import {d08Troop,d08Level,d08Effect} from './d08-runtime.js';
+import {namedCityCap,namedCityCount} from './d06-geography.js';
 import {officialPromotionQuote,officialRankName,rankMaterialOriginal,OFFICIAL_MAX_NEW_RANK,OFFICIAL_RANK_SOURCE_CHEST,isOfficialRankSourceMaterial} from './official-rank.js';
 import {localClinicQuote} from './d06-city-services.js';
 import {capitalPopulationCapacity,d05TradeQuote,satelliteProduction,satelliteCapacity,satelliteBuildingIds,satelliteBuildingQuote,satelliteRepeatable,nextSatellitePlot,satelliteQueueCapacity,cityLaborPolicy,convoyBuildingEffects} from './d05-runtime.js';
@@ -50,7 +51,7 @@ import {hdTroopFrame} from './troop-art-r121.js';
 import {allocateFigures,battleCanvasMarkup} from './battle-canvas.js';
 import {battleFeedback,battleEffectCue,battleMotion,battleVisualEvents,battleSpriteGeometry,battleEventLabel,battleTimeline,battlePlaybackMs,battleEventDetail,formatBattleNumber,battleDamageSummary} from './battle-presentation.js';
 import {quoteBattleArtifacts,battleDraft,syncBattleDeck,artifactVfxProfile,rejectionText} from './battle-command-ui.js';
-import {TERRITORY_HOME,territoryAt,territorySite,territoryView,territoryCapacity,territoryCount,territoryDistance,territoryShrines,territoryOwnedSites,validateTerritoryOrder} from './territory-r5.js';
+import {TERRITORY_HOME,territoryAt,territorySite,territoryView,territoryCapacity,territoryCount,territoryDistance,territoryShrines,territoryOwnedSites,validateTerritoryOrder,TERRITORY_NPC_WARNING} from './territory-r5.js';
 import {MAP02_TILES,MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02Terrain,map02NodeArt,map02CityArt,map02CellKind} from './map02-renderer.js';
 import {v4Effect} from './source-v4-visual.js';
 import {ARTIFACT_SLOTS,leadership,populationCost,squadCapacity,squadUsage,availableSquadCapacity,sourcePlan,BAG_GROUPS,bagGroup,HERO_TITLES,titleProgress,BUZHOU_ROUTES,eventTargets,eventAvailable,warMatrixProfile} from './source-v4.js';
@@ -553,7 +554,7 @@ const P2_BUILDING_ROLES={
 const P2_EFFECT_LABELS={
  outerPlots:'Lô ngoại thành',populationCapacity:'Sức chứa dân số',buildQueueCap:'Hàng đợi xây dựng',satelliteSlots:'Suất thành phụ',baseResourceStorage:'Sức chứa cơ sở',wallHP:'HP tường thành',repairGoldPerHP:'Vàng sửa mỗi HP (thiết kế)',taxAdministrationPct:'Hiệu suất thuế (%)',governorUnlock:'Mở quản thành',policyUnlock:'Mở quốc sách',researchSpeedPct:'Tốc độ nghiên cứu (%)',unlockResearchLevel:'Cấp nghiên cứu mở',jadePerHour:'Linh ngọc/giờ',heroCapacity:'Sức chứa thần tiên',recruitDiscountPct:'Giảm giá vàng theo cấp (%)',dailyOfferCount:'Tối đa khách mỗi ngày',refreshesPerDay:'Số lần làm mới/ngày',refreshGold:'Giá làm mới (vàng)',guildServiceLevel:'Cấp dịch vụ bang hội',admissionPopulationCapacity:'Sức chứa điều trị (dân số)',productivity:'Hệ số năng suất',growthPerHour:'Tăng dân số/giờ',goldPerHour:'Vàng/giờ',tradeVolumePerDay:'Hạn mức giao thương/ngày',laborDemand:'Nhu cầu lao động',foodStorage:'Sức chứa lương thực',eachMaterialStorage:'Kho mỗi loại gỗ, đá, đồng, vàng',transportSpeedPct:'Tốc độ vận tải (%)',tradeFeeReductionPct:'Giảm phí giao thương (%)',forgeLevel:'Cấp rèn',ironPerHour:'Đồng/giờ',trainingQueues:'Hàng đợi luyện quân',trainingSpeedPct:'Tốc độ luyện quân (%)',workshopLevel:'Cấp chế tạo',craftSpeedPct:'Tốc độ chế tạo (%)',blueprintUnlocked:'Mở bản vẽ',warningSeconds:'Thời gian cảnh báo (giây)',scoutCapacity:'Sức trinh sát',mountTrainingLevel:'Cấp luyện ngựa',convoyCapacityBonusPct:'Sức tải bổ sung (%)',timberPerHour:'Gỗ/giờ',stonePerHour:'Đá/giờ',foodPerHour:'Lương/giờ'
 };
-const P2_CONFIRMED_EFFECTS=new Set(['outerPlots','governorUnlock','policyUnlock','blueprintUnlocked','trainingQueues','populationCapacity','buildQueueCap','baseResourceStorage','taxAdministrationPct','researchSpeedPct','jadePerHour','heroCapacity','recruitDiscountPct','dailyOfferCount','refreshesPerDay','refreshGold','admissionPopulationCapacity','growthPerHour','goldPerHour','tradeVolumePerDay','laborDemand','foodStorage','eachMaterialStorage','ironPerHour','trainingSpeedPct','craftSpeedPct','timberPerHour','stonePerHour','foodPerHour','tradeFeeReductionPct','transportSpeedPct','convoyCapacityBonusPct']);
+const P2_CONFIRMED_EFFECTS=new Set(['outerPlots','governorUnlock','policyUnlock','blueprintUnlocked','trainingQueues','populationCapacity','buildQueueCap','baseResourceStorage','taxAdministrationPct','researchSpeedPct','jadePerHour','heroCapacity','recruitDiscountPct','dailyOfferCount','refreshesPerDay','refreshGold','admissionPopulationCapacity','growthPerHour','goldPerHour','tradeVolumePerDay','laborDemand','foodStorage','eachMaterialStorage','ironPerHour','trainingSpeedPct','craftSpeedPct','timberPerHour','stonePerHour','foodPerHour','tradeFeeReductionPct','transportSpeedPct','convoyCapacityBonusPct','satelliteSlots']);
 // P3 read-only presentation adapters. Preserve engine and Save v4.
 function p3Requirements(q){
  const name=id=>BUILDINGS.find(b=>b.id===id)?.name||TECHNOLOGIES.find(t=>t.id===id)?.name||id;
@@ -581,9 +582,11 @@ function p2BuildingEffects(id,level){
  for(const key of ['foodPerHour','timberPerHour','stonePerHour','ironPerHour','goldPerHour','jadePerHour'])if(Number.isFinite(effects[key]))effects[key]*=PLAYER_PRODUCTION_MULTIPLIER;
  // Locked consumers replace rather than supplement their obsolete columns.
  if(id==='manor')effects.heroCapacity=rosterCapacity({levels:{manor:level}});
- if(id==='citadel'){effects.outerPlots=outerLandCapacity({levels:{citadel:level}});effects.buildQueueCap=Math.max(3,Number(effects.buildQueueCap)||1);}
+ if(id==='citadel'){effects.outerPlots=outerLandCapacity({levels:{citadel:level}});effects.buildQueueCap=Math.max(3,Number(effects.buildQueueCap)||1);effects.satelliteSlots=namedCityCap({levels:{citadel:level}});}
  if(id==='government'){effects.governorUnlock=level>=1;effects.policyUnlock=level>=5;}
- if(id==='workshop')effects.blueprintUnlocked=level>=5;
+ if(id==='workshop'){effects.blueprintUnlocked=level>=5;delete effects.workshopLevel;}
+ if(id==='academy')delete effects.unlockResearchLevel; // exact per-tech D08 dependencies, not a universal level cap
+ if(id==='watch')delete effects.warningSeconds; // existing NPC warning lock replaces this obsolete source field
  if(id==='barracks')effects.trainingQueues=1;
  if(id==='hostel'){delete effects.recruitmentSlots;delete effects.refreshHours;Object.assign(effects,{dailyOfferCount:8,refreshesPerDay:1,refreshGold:50,recruitDiscountPct:Math.min(25,level)});}
  if(id==='clinic'){for(const key of ['treatmentSlots','treatmentPerHour','foodCostPct','goldCostPct'])delete effects[key];}
@@ -594,10 +597,10 @@ function p4BuildingLive(state,id,level,now){
  if(!level)return '<small>Chưa xây; các chỉ số kế tiếp là dự kiến, không cộng vào thành hiện tại.</small>';
  const all=productionPerHour(state),stock=k=>fmt(state.resources[k]||0)+' / '+fmt(storageCapacity(state,k)),out=k=>fmt(all[k])+' '+RESOURCE_INFO[k].short+'/giờ',research=state.queues.research,army=trainingSites(state),clinic=treatmentSummary(state),trade=d05TradeQuote(state,'food','gold',100,now),day=Math.floor(now/86400000),craft=state.d08Runtime?.blueprintCraft;
  const facts={
- citadel:[['Dân số',fmt(state.population)+' / '+fmt(capitalPopulationCapacity(state))],['Hàng đợi đang dùng',fmt(allConstructionQueues(state).filter(x=>!x.queue.cityId).length)+' / '+constructionQueueCapacity(state,now)],['Đất nội thành đã mở',innerLandCapacity(state)+'/56'],['Đất ngoại thành đã mở',outerLandCapacity(state)+'/37'],['Vị trí đội hình',state.heroes.filter(h=>h.assigned).length+'/'+(state.settings.combatV13?deploymentCapacity(state):Math.min(3,deploymentCapacity(state)))]],
+ citadel:[['Dân số',fmt(state.population)+' / '+fmt(capitalPopulationCapacity(state))],['Hàng đợi đang dùng',fmt(allConstructionQueues(state).filter(x=>!x.queue.cityId).length)+' / '+constructionQueueCapacity(state,now)],['Đất nội thành đã mở',innerLandCapacity(state)+'/56'],['Đất ngoại thành đã mở',outerLandCapacity(state)+'/37'],['Danh thành đang giữ',namedCityCount(state)+' / '+namedCityCap(state)],['Vị trí đội hình',state.heroes.filter(h=>h.assigned).length+'/'+(state.settings.combatV13?deploymentCapacity(state):Math.min(3,deploymentCapacity(state)))]],
  wall:[['Trạng thái','Cấp tường '+(state.levels.wall||0)],['Ghi chú','HP và giá sửa D08 chưa đối chiếu đủ với consumer công thành.']],
  government:[['Thuế đã đặt',(state.gameplay.taxRate??20)+'%'],['Lao động đã đặt',(state.gameplay.laborRate??100)+'%'],['Quản thành',state.d08Runtime?.governors?.capital?HEROES.find(h=>h.id===state.d08Runtime.governors.capital)?.name||'Đã phân công':'Chưa phân công'],['Bổng lộc',fmt(salaryRate(state))+' vàng/giờ']],
- academy:[['Hàng nghiên cứu',research?(TECHNOLOGIES.find(t=>t.id===research.techId)?.name||research.techId)+' · '+formatDuration(Math.max(0,research.finishAt-now)):'Rảnh'],['Tổng cấp nghiên cứu',fmt(Object.values(state.technologies||{}).reduce((n,v)=>n+v,0))]],
+ academy:[['Hàng nghiên cứu',research?(TECHNOLOGIES.find(t=>t.id===research.techId)?.name||research.techId)+' · '+formatDuration(Math.max(0,research.finishAt-now)):'Rảnh'],['Tổng cấp nghiên cứu',fmt(Object.values(state.technologies||{}).reduce((n,v)=>n+v,0))],['Điều kiện mở','Theo từng cấp tiên thuật D08; một số tiên thuật tới cấp 50.']],
  altar:[['Linh ngọc hiện có',stock('jade')],['Tổng sản lượng',out('jade')],['Chiêu mộ',state.levels.manor>=1?'Đủ cặp công trình mở chiêu mộ':'Cần '+(BUILDINGS.find(b=>b.id==='manor')?.name||'Tiên Gia Phủ')+' cấp 1']],
  manor:[['Thần tiên sở hữu',state.heroes.length+' / '+rosterCapacity(state)],['Vị trí đội hình',state.heroes.filter(h=>h.assigned).length+'/'+(state.settings.combatV13?deploymentCapacity(state):Math.min(3,deploymentCapacity(state)))]],
  hostel:[['Khách trong ngày UTC',recruitmentOffers(state,HEROES,now).length+'/8'],['Giảm giá vàng theo cấp',Math.min(25,state.levels.hostel||0)+'%'],['Làm mới hôm nay',state.gameplay.recruitmentRefresh>=day?'Đã dùng':'Còn 1 lượt · 50 vàng']],
@@ -612,7 +615,7 @@ function p4BuildingLive(state,id,level,now){
  barracks:[['Doanh trại đang có',army.length],['Doanh trại rảnh',army.filter(s=>!trainingQueue(state,s.id)).length],['Ghi chú','Hệ số năng suất D08 là HOLD; thời gian thật lấy từ báo giá luyện quân.']],
  training:[['Hệ số cơ sở toàn thành',fmt(d08Effect(state,'training','trainingSpeedPct'))+'%'],['Tốc độ luyện quân','×'+PLAYER_TRAINING_SPEED_MULTIPLIER+' · Xem thời gian theo binh chủng']],
  workshop:[['Bản vẽ xây dựng',highestBuildingLevel(state,'workshop')>=5?'Đã mở ở cấp 5':'Cần xưởng cấp 5'],['Hạn mức đã dùng',(craft?.day===day?craft.used:0)+'/3 · ngày UTC'],['Đơn chế tạo',craft?.job?formatDuration(Math.max(0,craft.job.finishAt-now)):'Rảnh']],
- watch:[['Cảnh giới','Giá trị thời gian cảnh báo là thiết kế; chưa xác nhận consumer riêng.']],
+ watch:[['Cảnh báo NPC lãnh địa',fmt(warningDuration(state,'capital',TERRITORY_NPC_WARNING)/60000)+' phút'],['Điều kiện','Tường thành và Vọng lâu cùng cấp 5 trở lên: +10% thời gian cảnh báo.']],
  skirmisher:[['Trinh sát','Xem báo giá trinh sát theo mục tiêu bản đồ; sức trinh sát D08 chưa xác nhận.']],
  stable:[['Sức tải đoàn vận tải mới','+'+fmt(convoyBuildingEffects(state).capacityPct)+'% từ công trình'],['Cấp luyện ngựa','Chưa xác minh consumer riêng.']],
  lumber:[['Tổng sản lượng gỗ toàn thành',out('timber')]],

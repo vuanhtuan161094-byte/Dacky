@@ -20,7 +20,7 @@ A01-C: NPC diplomacy, existing relation/discount, donation and campaign receipts
 A02 correction: 95821–95830 have an effective offline rank-material consumer with existing D08 earned offers. Original Mobile realm description remains historical source only; no separate realm or new IDs. 
 A03-C/A04-C: archive IDs 4805/4806/4807/4406/6256/6625/95001 plus 4915 (A01), keep acquired goods and receipts. D08 HOLD blocks earned offers; exact archived IDs also blocked in NPC purchase quote. Source catalog has no vat-pham reward link to these eight IDs. Preserve acquired items and existing receipts; no claim of all-route audit.
 A05-A: 151 artifacts, exact effect/MP/target/receipt; 8906 HOLD pending.
-A06-A: 43 sets, 129 milestones (111 ACTIVE, 18 HOLD) — no activation without mechanics evidence.
+A06-A: 43 sets, 129 milestones (111 ACTIVE, 18 HOLD) — no activation without mechanics evidence; descriptions alone do not establish timing/target/formula for siege extra kills, shield petrification or defending governance.
 A07-A: finish missing building/technology consumers, not economy rewrite.
 A08-A: preserve logistics/territory.
 A09-A: preserve PvE content, complete progression/rewards; no new modes.
@@ -52,3 +52,6 @@ Six other refs are ancestors (including main and integration/dacky-total-finaliz
 
 ## Effective consumer batch
 D05 caravan transportSpeedPct and stable convoyCapacityBonusPct use the owned origin city; additive to existing tech percentage, snapshot at dispatch (legacy redirects retain prior behavior). Trade fee uses exact D08 percentage. D04 HOLD/archive rewards from existing chest and NPC purchase are rejected without new grant. D07 compatibility exports delegate to flex; exact vat-pham namespace on legacy rewards including pending settlement, future events excluded. Full per-ID audit and 96 semantic branch deltas remain open. CI231 protected gate/build/checksum passed, browser pending at check.
+
+## Unresolved mechanics batch
+CI232 protected gate/build/checksum passed; browser remained in progress. D07 exact achievement IDs (actual mountain encounter, named city source ID, Buzhou gate, Boss) and deduplication aligned with P05 receipt-only lock. A contested recapture of a previously uncontested city now records its first siege receipt, independent of the one-time founding counter. Existing claims preserved; no legacy clears inferred. D05 UI now uses existing named-city capacity and NPC warning consumer rather than source-only values; removes obsolete universal research cap (630 exact tech rows, three techs to level 50), workshop duplicate level and old warning field from display only. D04 151 source artifact rows and exact three missing-MP overrides added to protected regression; 8906 and 18 set HOLD kept, no unsupported mechanics activated. No source data deletion or new system. Full runtime and branch semantic acceptance pending.

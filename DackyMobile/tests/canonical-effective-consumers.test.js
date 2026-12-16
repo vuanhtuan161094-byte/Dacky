@@ -20,3 +20,35 @@ test('D07 compatibility uses one actual flex policy and rejects future receipts'
  assert.equal(d07CycleQuote(s,row,now).ready,false);
  s.d08Runtime.events[0].at=now;assert.equal(d07CycleQuote(s,row,now).ready,true);
 });
+
+import {D06_CITIES} from '../src/d06-world-data.js';
+import {getMountainBattles,getEndgameBattles} from '../src/pve-campaign.js';
+import {namedCityCap} from '../src/d06-geography.js';
+import {settleOccupation} from '../src/d06-occupation.js';
+import {SET_MILESTONES,sourceSetEffects} from '../src/e02-equipment-plan.js';
+import {ITEMS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
+import {buildSourceIndex} from '../src/combat/source-rules.js';
+import {artifactManaCost} from '../src/combat/army-artifacts.js';
+import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
+import {d08Item} from '../src/d08-content-runtime.js';
+test('D07 achievements validate actual IDs, deduplicate receipts and preserve P05 legacy hold',()=>{
+ const s=createNewGame('D07 exact',now),city=D06_CITIES[0].id,boss=getEndgameBattles().find(n=>n.kind==='Boss'),mountain=getMountainBattles(4)[0];
+ assert.ok(boss&&mountain);
+ s.world.pveWins[boss.id]=true;
+ const q=id=>d07CycleQuote(s,D07_CYCLES.find(r=>r.id===id),now);
+ assert.equal(q('d07-ach-boss-1').count,0);
+ s.d08Runtime.events=[{event:'advancedBossWon',bossId:999999},{event:'advancedBossWon',bossId:Number(boss.id.split(':')[1])},{event:'advancedBossWon',bossId:Number(boss.id.split(':')[1])},{event:'buzhouFloorWon',floor:999},{event:'buzhouFloorWon',floor:1},{event:'mountainFloorWon',target:mountain.id},{event:'mountainFloorWon',target:'elfland:999999:1'},{event:'namedCitySiegeWon',target:city},{event:'namedCitySiegeWon',target:Number(city)},{event:'namedCitySiegeWon',target:'fake'}];
+ for(const id of ['d07-ach-boss-1','d07-ach-buzhou-1','d07-ach-mountain-1','d07-ach-namedcity-1'])assert.equal(q(id).count,1,id);
+});
+test('D05 effective city cap retains existing runtime override',()=>{
+ assert.deepEqual([1,8,16,24,30].map(citadel=>namedCityCap({levels:{citadel}})),[1,2,3,4,4]);
+});
+test('D04 151 source artifact IDs resolve with explicit MP policy and held set milestones remain inactive',()=>{
+ const index=buildSourceIndex(MOBILE_SOURCE_DATABASE),rows=Object.values(index.artifacts);
+ assert.equal(rows.length,151);
+ const unknown=rows.filter(a=>a.manaCost===null).map(a=>a.id).sort();assert.deepEqual(unknown,['8825','8827','8838']);
+ for(const a of rows){assert.equal(a.status,'MAPPED',a.id);assert.ok(a.ops.length,a.id);assert.ok(Number.isSafeInteger(a.requiredLevel)&&a.occupation,a.id);assert.ok(Number.isSafeInteger(artifactManaCost(a,PRODUCT_POLICY)),a.id);}
+ assert.ok(d08Item('8906').hold);assert.equal(SET_MILESTONES.length,43);
+ const held=SET_MILESTONES.flatMap(s=>s.milestones.filter(m=>m.status==='HOLD'));
+ assert.equal(held.length,18);assert.ok(held.every(m=>m.keys.length===0));
+});
