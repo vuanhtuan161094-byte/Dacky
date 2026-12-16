@@ -463,7 +463,8 @@ function constructionJobCard(state,{key,queue:q},now){
  const tag='data-queue-key="'+esc(key)+'" data-queue-start="'+q.startAt+'"';
  const speed=constructionSpeedQuote(state,key,q.startAt,now);
  const name=BUILDINGS.find(b=>b.id===(q.buildingId||q.satelliteBuilding))?.name||(q.satelliteClinic?'Hồi Xuân Đường':'Nâng thành phụ');
- const title=esc(name)+' · C.'+q.level;
+ const site=q.plotId||q.primarySite||q.satellitePlot;
+ const title=esc(name)+' · C.'+q.level+(site?' · '+esc(String(site).toUpperCase()):'');
  const locate=q.cityId?'<b>'+title+'</b>':q.plotId||q.primarySite?button('cityPlotSelect',title,false,'button small','data-plot="'+esc(q.plotId||q.primarySite)+'"'):button('cityLocate',title,false,'button small','data-building="'+esc(q.buildingId)+'"');
  const cancellation=constructionCancelQuote(state,key,q.startAt,now);
  const preview=cancellation.refund?Object.entries(cancellation.refund).filter(([,v])=>v>0).map(([k,v])=>fmt(v)+' '+(RESOURCE_INFO[k]?.short||k)).join(' · '):'';
