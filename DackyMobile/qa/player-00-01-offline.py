@@ -107,6 +107,37 @@ try:
                 need(not result["failedRequests"], "Resource request failed")
                 need(not result["errors"], "Browser errors")
                 result["status"] = "PASS"
+                # 00.02: same real offline page. Do not submit new-game or import a save.
+                startup = {"status": "FAIL", "viewports": [], "fileChooser": False}
+                result["startupUI"] = startup
+                try:
+                    for width, height in [(1280, 720), (1920, 1080)]:
+                        page.set_viewport_size({"width": width, "height": height})
+                        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                        layout = page.evaluate("""() => {
+                          const card = document.querySelector('.game-login-card');
+                          const controls = ['#new-city-name','form[data-form="new-game"] button','#import-file'];
+                          const rect = e => { const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; };
+                          return {card:rect(card),text:card.innerText,background:getComputedStyle(document.querySelector('.game-login')).backgroundImage.includes('data:'),
+                            controls:controls.map(s=>{const e=document.querySelector(s);if(!e)return {selector:s,missing:true};const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                            return {selector:s,...rect(e),hit:hit===e||e.contains(hit),disabled:e.disabled};})};
+                        }""")
+                        startup["viewports"].append({"width": width, "height": height, **layout})
+                        page.screenshot(path=str(OUT / f"00.02-startup-{width}x{height}.png"), timeout=20000)
+                        need(layout["background"], "Startup background is not embedded")
+                        need(layout["card"]["x"] >= 0 and layout["card"]["x"]+layout["card"]["w"] <= width, "Startup card clipped")
+                        need(all(not c.get("missing") and c["hit"] and not c["disabled"] and c["h"]>=44 and c["x"]>=0 and c["y"]>=0 and c["x"]+c["w"]<=width and c["y"]+c["h"]<=height for c in layout["controls"]), "Startup control clipped, disabled or obstructed")
+                    page.set_viewport_size({"width":1280,"height":720})
+                    with page.expect_file_chooser(timeout=10000) as chooser:
+                        page.locator("#import-file").click()
+                    chooser.value.set_files([])
+                    startup["fileChooser"] = True
+                    need(page.locator('form[data-form="new-game"]').is_visible(), "Empty chooser changed game")
+                    need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Startup interaction caused dependency/error")
+                    startup["status"] = "PASS"
+                except Exception as exc:
+                    startup["failure"] = str(exc)
+                    raise
             except Exception:
                 if not (OUT / "00.01-offline-startup.png").exists():
                     try:
@@ -123,5 +154,5 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if result["status"] != "PASS":
+if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS":
     raise SystemExit(1)

@@ -2413,7 +2413,7 @@ export function renderStartup() {
   document.body.classList.add('startup-mode');
   document.querySelector('#offline-status').textContent = 'Thế giới đơn · dữ liệu lưu trên thiết bị';
   document.querySelector('#page-heading').innerHTML = '';
-  document.querySelector('#scene').innerHTML = `<section class="game-login"><div class="game-login-card"><img src="./assets/crest.svg" alt="" class="login-crest"><span class="login-kicker">THẦN THOẠI · CHIẾN LƯỢC · THÀNH TRÌ</span><h1>Đắc Kỷ Trụ Vương</h1><p>Thiên hạ đang chờ một minh chủ.</p><form data-form="new-game" class="startup-form"><label for="new-city-name">Tên thành trì</label><div class="login-fields"><input class="input" id="new-city-name" name="name" maxlength="22" value="Triều Ca" autocomplete="off"><button class="button" type="submit">Khai mở cơ đồ</button></div></form><small>Chơi offline · Tự lưu trên thiết bị</small></div><div class="login-edge-caption">殷商 · 封神 · 天下</div></section>`;
+  document.querySelector('#scene').innerHTML = `<section class="game-login"><div class="game-login-card"><img src="./assets/crest.svg" alt="" class="login-crest"><h1>Đắc Kỷ Trụ Vương</h1><form data-form="new-game" class="startup-form"><label for="new-city-name">Tên thành trì</label><div class="login-fields"><input class="input" id="new-city-name" name="name" maxlength="22" value="Triều Ca" autocomplete="off"><button class="button" type="submit">Khai mở cơ đồ</button></div></form><label class="login-import"><span>Nhập bản lưu</span><input id="import-file" type="file" accept=".json,application/json" aria-label="Nhập bản lưu"></label><small>Chơi offline · Tự lưu</small></div></section>`;
 }
 
 export function updateClock(state, now = Date.now()) {
