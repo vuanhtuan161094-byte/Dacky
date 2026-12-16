@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03']
+        options: [full, '00.03', construction]
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -34,6 +34,9 @@ jobs:
           mode=full
           if [ "$REQUESTED" = '00.03' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 00.03]'* ]]; }; then
             mode=00.03
+          fi
+          if [ "$REQUESTED" = construction ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[construction]'* ]]; }; then
+            mode=construction
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -138,7 +141,8 @@ jobs:
           # Owner-authorized remaining product implementation: opt-in labor policy only. Core combat and source tables remain frozen.
           # TPE01 owner-approved mountain admission/source reward separation only.
           # Owner-approved D08 offline promotion: exact replacements; raw source rows remain frozen.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "46e8b0377abce337f0530fe496d919db364ebc2d"
+          # Owner-requested targeted construction queue/cancellation delta; all other frozen paths unchanged.
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "5f2e55084fa1bcf54a5c33ffd6c53a896ea850fa"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-runtime.js)" = "55d398ff2231d033db5924cca1a72765c24d08b8"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "e06f76ca7c8bcd71911a811234be50351baa3383"
           test "$(git rev-parse HEAD:DackyMobile/src/official-rank.js)" = "52fae57aa2b1989ac919d7f6af28f22a45db7c8e"
@@ -212,7 +216,21 @@ jobs:
           test -s dist/offline.html
           (cd dist && sha256sum offline.html > offline.sha256)
           cat dist/offline.sha256
+      - name: Construction queue scoped runtime
+        if: steps.scope.outputs.mode == 'construction'
+        run: |
+          node --test tests/construction-queue-closure.test.js
+          node qa/construction-queue-fixture.mjs
+          python qa/construction-queue-runtime.py
+      - name: Preserve construction runtime evidence
+        if: always() && steps.scope.outputs.mode == 'construction'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-construction-${{ github.sha }}
+          path: DackyMobile/qa/construction-evidence/
+          if-no-files-found: warn
       - name: PLAYER 00.01 single-file cold boot without network
+        if: steps.scope.outputs.mode != 'construction'
         id: player0001
         continue-on-error: true
         run: |
@@ -221,7 +239,7 @@ jobs:
           node qa/player-00-03-expected.mjs 2>&1 | tee qa/player-00-01-evidence/00.03-contract.log
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve 00.01 actual offline screenshot and receipt
-        if: always()
+        if: always() && steps.scope.outputs.mode != 'construction'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-player-00-01-${{ github.sha }}

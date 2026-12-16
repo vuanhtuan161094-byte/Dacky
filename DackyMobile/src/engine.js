@@ -291,7 +291,23 @@ export function constructionQueueSlot(state,now,cityId=null){
  for(let i=1;i<=capacity;i++){const id=city?'local-'+cityId+'-'+i:String(i);if(!used.has('extraConstruction:'+id))return {key:'extraConstruction:'+id,id};}
  return null;
 }
-function setConstructionQueue(state,slot,queue){if(slot.id){state.queues.extraConstruction??={};state.queues.extraConstruction[slot.id]=queue;}else state.queues.construction=queue;}
+function setConstructionQueue(state,slot,queue){queue.originalDurationMs=queue.finishAt-queue.startAt;if(slot.id){state.queues.extraConstruction??={};state.queues.extraConstruction[slot.id]=queue;}else state.queues.construction=queue;}
+export function constructionCancelQuote(s,key,startAt,now=s.lastTickAt){
+ const found=allConstructionQueues(s).find(row=>row.key===key&&row.queue.startAt===Number(startAt)),q=found?.queue;
+ if(!q||q.finishAt<=now||!q.cost||!Number.isFinite(q.startAt)||q.finishAt<=q.startAt)return {available:false,reason:'Lệnh đã thay đổi hoặc thiếu biên nhận chi phí.'};
+ const city=q.cityId?s.cities.find(c=>c.id===q.cityId&&!c.isCapital&&s.world.captures.includes(c.nodeId)):null;
+ if(q.cityId&&!city)return {available:false,reason:'Không còn sở hữu thành phụ.'};
+ const duration=Number(q.originalDurationMs)||q.finishAt-q.startAt;
+ const remaining=Math.max(0,Math.min(1,(q.finishAt-now)/duration));
+ const refund=Object.fromEntries(['food','timber','stone','iron','gold'].map(k=>[k,Math.floor(Math.max(0,Number(q.cost[k])||0)*0.8*remaining)]));
+ if(remaining===1&&!Array.isArray(q.paidItems))return {available:false,reason:'Thiếu biên nhận vật phẩm của lệnh cũ.',refund};
+ const blueprint=ITEMS.find(i=>String(i.mobileSourceId)==='4906')?.id;
+ const returned=remaining===1?(q.paidItems||[]).filter(x=>x.id===blueprint).flatMap(x=>Array.from({length:Math.max(0,Math.floor(x.count))},()=>x.id)):[];
+ if(returned.length&&!bagFits(s,returned))return {available:false,reason:'Túi đồ không đủ chỗ nhận lại bản vẽ.',refund};
+ const stock=city?city.resources:s.resources,cap=k=>city?satelliteCapacity(city,k,s):storageCapacity(s,k);
+ if(Object.entries(refund).some(([k,v])=>v>0&&(stock[k]||0)+v>Math.max(stock[k]||0,cap(k))))return {available:false,reason:'Kho không đủ chỗ nhận tài nguyên hoàn trả.',refund};
+ return {available:true,refund,returned,cityId:q.cityId||null,remaining};
+}
 export function canDemolishPlot(state,id){
  const p=cityPlotRecord(state,id);if(!p)return false;
  if(allConstructionQueues(state).some(({queue})=>!queue.cityId))return false;
@@ -2231,19 +2247,14 @@ function doActionCore(state, action, now, prepared=false) {
       break;
     }
     case 'cancelConstruction': {
-      const found=allConstructionQueues(s).find(row=>row.key===action.queueKey&&!row.queue.cityId&&row.queue.startAt===Number(action.queueStartAt));
-      const q=found?.queue;
-      if(!q||q.finishAt<=now||!q.cost||!Number.isFinite(q.startAt)||q.finishAt<=q.startAt)throw Error('Lệnh xây dựng đã thay đổi hoặc thiếu biên nhận chi phí.');
-      const remaining=Math.max(0,Math.min(1,(q.finishAt-now)/(q.finishAt-q.startAt)));
-      const refund=Object.fromEntries(['food','timber','stone','iron','gold'].map(k=>[k,Math.floor(Math.max(0,Number(q.cost[k])||0)*0.8*remaining)]));
-      if(now===q.startAt&&!Array.isArray(q.paidItems))throw Error('Thiếu biên nhận vật phẩm của lệnh cũ.');
-      const returned=now===q.startAt?(q.paidItems||[]).flatMap(x=>Array.from({length:Math.max(0,Math.floor(x.count))},()=>x.id)):[];
-      if(returned.length&&!bagFits(s,returned))throw Error('Túi đồ không đủ chỗ nhận lại bản vẽ.');
-      if(Object.entries(refund).some(([k,v])=>v>0&&s.resources[k]+v>Math.max(s.resources[k],storageCapacity(s,k))))throw Error('Kho không đủ chỗ nhận tài nguyên hoàn trả.');
-      for(const [k,v] of Object.entries(refund))s.resources[k]+=v;
-      s.items.push(...returned);
+      const found=allConstructionQueues(s).find(row=>row.key===action.queueKey&&row.queue.startAt===Number(action.queueStartAt));
+      const quote=constructionCancelQuote(s,action.queueKey,action.queueStartAt,now);
+      if(!quote.available)throw Error(quote.reason);
+      const q=found.queue,stock=quote.cityId?s.cities.find(c=>c.id===quote.cityId).resources:s.resources;
+      for(const [k,v] of Object.entries(quote.refund))stock[k]=(stock[k]||0)+v;
+      s.items.push(...quote.returned);
       if(found.key==='construction')s.queues.construction=null;else {delete s.queues.extraConstruction[found.key.slice('extraConstruction:'.length)];if(!Object.keys(s.queues.extraConstruction).length)delete s.queues.extraConstruction;}
-      note(s,'Đã hủy '+(BUILDINGS.find(b=>b.id===q.buildingId)?.name||'công trình')+' · hoàn trả '+Object.entries(refund).filter(([,v])=>v>0).map(([k,v])=>k+' '+v).join(' · '));
+      note(s,'Đã hủy '+(BUILDINGS.find(b=>b.id===(q.buildingId||q.satelliteBuilding))?.name||(q.satelliteClinic?'Hồi Xuân Đường':'Thành phụ'))+' · hoàn trả '+Object.entries(quote.refund).filter(([,v])=>v>0).map(([k,v])=>k+' '+v).join(' · '));
       break;
     }
     case 'upgradePlot':
@@ -2276,7 +2287,7 @@ function doActionCore(state, action, now, prepared=false) {
     case 'confirmOccupation':case 'cancelOccupation': {orderOccupation(s,action,now,TROOPS);break;}
     case 'redirectConvoy': {redirectConvoy(s,action,now,TROOPS);note(s,'Đã đổi tuyến vận tải');break;}
     case 'dispatchConvoy': {const id=dispatchConvoy(s,action,now,TROOPS);note(s,'Đã xuất đoàn vận tải '+id);break;}
-    case 'upgradeSatelliteClinic': {const q=localClinicQuote(s,action.cityId),slot=constructionQueueSlot(s,now,action.cityId),c=s.cities.find(x=>x.id===action.cityId);if(!q?.available||!slot||allConstructionQueues(s).some(({queue:j})=>j.cityId===c.id&&j.satelliteClinic))throw Error('Chưa đủ điều kiện xây Hồi Xuân Đường thành phụ');for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;setConstructionQueue(s,slot,{cityId:c.id,satelliteClinic:true,level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000});break;}
+    case 'upgradeSatelliteClinic': {const q=localClinicQuote(s,action.cityId),slot=constructionQueueSlot(s,now,action.cityId),c=s.cities.find(x=>x.id===action.cityId);if(!q?.available||!slot||allConstructionQueues(s).some(({queue:j})=>j.cityId===c.id&&j.satelliteClinic))throw Error('Chưa đủ điều kiện xây Hồi Xuân Đường thành phụ');for(const [k,v] of Object.entries(q.cost))c.resources[k]-=v;setConstructionQueue(s,slot,{cityId:c.id,satelliteClinic:true,level:q.level,cost:q.cost,paidItems:[],startAt:now,finishAt:now+q.seconds*1000});break;}
     case 'cancelSatelliteTreatment': {cancelCityTreatment(s,action.cityId,action.batchId,now);break;}
     case 'paySalary': {settleSalary(s,0);break;}
     case 'setNationalPolicy':case 'setCapitalRole': {setGovernance(s,action.type==='setNationalPolicy'?'nationalPolicy':'capitalRole',String(action.policyId),now);break;}
@@ -2293,10 +2304,11 @@ function doActionCore(state, action, now, prepared=false) {
     case 'upgradeSatelliteBuilding': {
       const city=s.cities.find(c=>c.id===action.cityId&&!c.isCapital),q=satelliteBuildingQuote(s,action.cityId,action.buildingId,action.plotId||null),slot=constructionQueueSlot(s,now,action.cityId);
       if(!city||!q?.available||!slot)throw Error('Thành phụ thiếu điều kiện hoặc hàng đợi xây dựng');
+      if(allConstructionQueues(s).some(({queue:j})=>j.cityId===city.id&&(action.plotId?j.satellitePlot===action.plotId:j.satelliteBuilding===action.buildingId&&!j.satellitePlot)))throw Error('Công trình thành phụ này đã có lệnh xây dựng.');
       for(const [k,v] of Object.entries(q.cost))city.resources[k]-=v;
       for(const it of q.requiredItems)for(let i=0;i<it.count;i++){const n=s.items.indexOf(it.id);if(n<0)throw Error('Thiếu vật phẩm '+it.sourceId);s.items.splice(n,1);}
       const speed=(1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed',false));
-      setConstructionQueue(s,slot,{cityId:city.id,satelliteBuilding:action.buildingId,...(action.plotId?{satellitePlot:action.plotId}:{}),level:q.level,cost:q.cost,startAt:now,finishAt:now+q.seconds*1000/speed});
+      setConstructionQueue(s,slot,{cityId:city.id,satelliteBuilding:action.buildingId,...(action.plotId?{satellitePlot:action.plotId}:{}),level:q.level,cost:q.cost,paidItems:q.requiredItems.map(({id,count})=>({id,count})),startAt:now,finishAt:now+q.seconds*1000/speed});
       break;
     }
     case 'upgradeCity': {
@@ -2311,7 +2323,7 @@ function doActionCore(state, action, now, prepared=false) {
       if(!quote.available)throw Error('Kho thành phụ thiếu nguyên liệu');for(const [k,v] of Object.entries(quote.cost))city.resources[k]-=v;
       for(const it of quote.requiredItems)for(let i=0;i<it.count;i++){const n=s.items.indexOf(it.id);if(n<0)throw Error('Thiếu vật phẩm '+it.sourceId);s.items.splice(n,1);}
       const speed=(1+(d08Level('technology','tech-08',s.technologies['tech-08']||0)?.effects?.effectPct||0)/100)*(1+governanceEffect(s,'constructionSpeed',false));
-      setConstructionQueue(s,queueSlot,{cityId:city.id,level:quote.level,cost:quote.cost,startAt:now,finishAt:now+quote.seconds*1000/speed});
+      setConstructionQueue(s,queueSlot,{cityId:city.id,level:quote.level,cost:quote.cost,paidItems:quote.requiredItems.map(({id,count})=>({id,count})),startAt:now,finishAt:now+quote.seconds*1000/speed});
       note(s,`Bắt đầu nâng ${city.name} lên thành phụ cấp ${quote.level}.`);
       break;
     }
@@ -2615,6 +2627,7 @@ function doActionCore(state, action, now, prepared=false) {
           :{key:effect.queue,queue:s.queues[effect.queue]};
         const q=found?.queue;
         if(!q||q.finishAt<=now||effect.once&&q.sourceSpeedupUsed)throw Error('Không có hàng đợi phù hợp hoặc đã dùng tăng tốc');
+        if(effect.queue==='construction'&&!q.originalDurationMs)q.originalDurationMs=q.finishAt-q.startAt;
         q.finishAt=Math.max(now,effect.once?now+(q.finishAt-now)*(1-effect.amount):q.finishAt-effect.amount*1000);
         if(effect.once)q.sourceSpeedupUsed=true;
         s.items.splice(itemIndex,1);

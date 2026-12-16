@@ -892,7 +892,7 @@ document.body.addEventListener('click', async event => {
     case 'cityCenter': {const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'demolishPlot': if(window.confirm('Phá dỡ công trình này? Không hoàn trả tài nguyên; sức chứa và sản lượng có thể giảm.'))return perform('demolishPlot',{plotId:button.dataset.plot});return;
     case 'speedConstruction': {const itemId=button.closest('[data-construction-job]')?.querySelector('[data-construction-item]')?.value;if(!itemId)return;return perform('useItem',{itemId,queueKey:button.dataset.queueKey,queueStartAt:Number(button.dataset.queueStart)});}
-    case 'cancelConstruction': {if(!window.confirm('Hủy đúng công trình này? Hoàn trả 80% chi phí theo phần chưa hoàn thành; vật phẩm tăng tốc không hoàn lại.'))return;return perform(action,{queueKey:button.dataset.queueKey,queueStartAt:Number(button.dataset.queueStart)});}
+    case 'cancelConstruction': {if(!window.confirm('Hủy đúng công trình này? Hoàn trả theo phần chưa hoàn thành (80%); vật phẩm tăng tốc không hoàn lại. Số tài nguyên dự kiến đã hiển thị tại lệnh.'))return;return perform(action,{queueKey:button.dataset.queueKey,queueStartAt:Number(button.dataset.queueStart)});}
     case 'upgradePlot': return perform('upgradePlot',{plotId:button.dataset.plot,buildingId:button.dataset.building});
     case 'upgrade': return perform('upgrade',{buildingId:button.dataset.building});
     case 'upgradeCity': return perform('upgradeCity',{cityId:button.dataset.city});
