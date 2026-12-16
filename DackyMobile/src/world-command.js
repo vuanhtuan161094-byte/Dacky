@@ -80,14 +80,12 @@ export function openMilitaryCommand({getState,perform,toast,request}){
  document.querySelector('#wc-command-dialog')?.remove();
  const d={...request,mode:request.mode||'march',commanderIds:request.commanderIds?[...request.commanderIds]:[],combatMode:request.combatMode==='squad'?'squad':'squad-auto',extraRations:request.extraRations||0,amount:100,count:request.count||1,troopId:request.troopId||''};
  const cities=cityList(s);
- const eligible=(state,city,owned)=>militaryParty(state,city,owned).filter(h=>militaryEnergy(h)>=marchEnergyCost(state,d));
- const readyCities=cities.filter(c=>eligible(s,c.id,true).length);
- d.originCityId=cityOf(s,request.originCityId)?.id||((d.mode==='march'&&readyCities[0]?.id)||cities[0]?.id);
- d.sourceOwned=typeof request.sourceOwned==='boolean'?request.sourceOwned:eligible(s,d.originCityId,true).length>0;
- const chooseDefaults=()=>{const state=getState(),list=eligible(state,d.originCityId,d.sourceOwned);d.commanderIds=list.filter(h=>h.assigned).slice(0,deploymentCapacity(state)).map(h=>h.id);if(!d.commanderIds.length&&list.length)d.commanderIds=[list[0].id];};
- if(!request.commanderIds)chooseDefaults();
+ d.originCityId=cityOf(s,request.originCityId)?.id||cities[0]?.id;
+ d.sourceOwned=typeof request.sourceOwned==='boolean'?request.sourceOwned:false;
+ if(d.commanderIds.length&&typeof request.sourceOwned!=='boolean')d.sourceOwned=sum(s.heroes.find(h=>h.id===d.commanderIds[0])?.sourceSquad)>0;
+ // Explicit player selection; never auto-pick commanders.
  const previous=document.activeElement;
- d.heroQuery='';d.showBusy=false;
+ d.heroQuery='';d.showBusy=true;
  const dialog=document.createElement('dialog');dialog.id='wc-command-dialog';dialog.className='wc-command-dialog';dialog.setAttribute('aria-label',labels[d.mode]||'Quân lệnh');document.body.append(dialog);
  let reviewed=null,inFlight=false,quoteTimer=0,backdropDown=false;
  const close=()=>{if(inFlight)return;clearTimeout(quoteTimer);dialog.close();dialog.remove();if(previous?.isConnected)previous.focus({preventScroll:true});else document.querySelector('#primary-nav [aria-current="page"]')?.focus({preventScroll:true});};
@@ -111,7 +109,7 @@ export function openMilitaryCommand({getState,perform,toast,request}){
  }
  function review(){
   clearTimeout(quoteTimer);if(!dialog.isConnected||inFlight)return;
-  try{const a=militaryAction(getState(),d);showQuote(a,militaryPreview(getState(),a));}catch(err){feedback(err.message||'Quân lệnh không hợp lệ.',true);}
+  try{if(d.mode==='march'&&!d.commanderIds.length){feedback('Chọn thần tiên để xuất chinh.');return;}const a=militaryAction(getState(),d);showQuote(a,militaryPreview(getState(),a));}catch(err){feedback(err.message||'Quân lệnh không hợp lệ.',true);}
  }
  function scheduleReview(){clearTimeout(quoteTimer);feedback('Đang tính quân lệnh…');quoteTimer=setTimeout(review,180);}
  function render(){
@@ -121,11 +119,11 @@ export function openMilitaryCommand({getState,perform,toast,request}){
   const origin=cityList(state).length===1?'<div class="wc-static-city"><small>'+(d.mode==='territoryRecall'||d.mode==='territoryAbandon'?'Thành nhận quân':'Thành xuất phát')+'</small><b>'+esc(city?.name||'')+'</b></div>':field(d.mode==='territoryRecall'||d.mode==='territoryAbandon'?'Thành nhận quân':'Thành xuất phát','<select class="input" data-wc-field="originCityId">'+cityList(state).map(c=>opt(c.id,c.name,c.id===d.originCityId)).join('')+'</select>');
   let body=origin;
   if(d.mode==='march'){
-   const cap=deploymentCapacity(state),hlCost=marchEnergyCost(state,d),list=militaryParty(state,d.originCityId,d.sourceOwned).filter(h=>militaryEnergy(h)>=hlCost),ok=new Set(list.map(h=>h.id));
-   d.commanderIds=d.commanderIds.filter(id=>ok.has(id)).slice(0,cap);
+   const cap=deploymentCapacity(state),hlCost=marchEnergyCost(state,d),list=state.heroes.filter(h=>!militaryHeroStatus(state,h,d.originCityId)&&militaryEnergy(h)>=hlCost),ok=new Set(list.map(h=>h.id));
+   d.commanderIds=d.commanderIds.filter(id=>ok.has(id)&&(sum(state.heroes.find(h=>h.id===id)?.sourceSquad)>0)===d.sourceOwned).slice(0,cap);
    const all=[...state.heroes].sort((a,b)=>Number(ok.has(b.id))-Number(ok.has(a.id))||Number(d.commanderIds.includes(b.id))-Number(d.commanderIds.includes(a.id)));
    const cards=all.map(h=>{
-    const def=HEROES.find(x=>x.id===h.id),status=militaryHeroStatus(state,h,d.originCityId),n=sum(h.sourceSquad),wrong=(n>0)!==d.sourceOwned,reason=status||(wrong?(n?'Đã phối binh':'Chưa phối binh'):'')||(militaryEnergy(h)<hlCost?'Thiếu '+hlCost+' HL':''),selected=d.commanderIds.includes(h.id);
+    const def=HEROES.find(x=>x.id===h.id),status=militaryHeroStatus(state,h,d.originCityId),n=sum(h.sourceSquad),wrong=d.commanderIds.length>0&&(n>0)!==d.sourceOwned,reason=status||(wrong?'Khác nguồn quân với đội đã chọn':'')||(militaryEnergy(h)<hlCost?'Thiếu '+hlCost+' HL':''),selected=d.commanderIds.includes(h.id);
     const portrait=premiumHeroPortrait(def,'avatar'),img=asset(portrait||sharedRasterPath('heroes')||premiumIconPath('heroes'));
     return '<button type="button" class="wc-hero wc-premium-hero" data-wc-hero="'+esc(h.id)+'" data-wc-search-text="'+esc(heroName(h.id)+' '+h.id+' '+Object.keys(h.sourceSquad||{}).map(troopName).join(' '))+'" aria-pressed="'+selected+'" '+(reason?'disabled':'')+' title="'+esc(reason||'Chọn thần tiên')+'"><span class="wc-portrait-stage"><img class="wc-portrait" src="'+esc(img)+'" alt="" loading="lazy" decoding="async">'+(selected?'<span class="wc-hero-check">'+militaryIcon('auto')+'</span>':'')+'<span class="wc-level">Lv.'+fmt(h.level)+'</span></span><span class="wc-hero-copy"><span class="wc-hero-name"><b>'+esc(heroName(h.id))+'</b></span><span class="wc-hero-troops">'+militaryIcon('unit')+' <strong>'+fmt(n)+'</strong> <small>quân</small></span><small class="wc-hero-role" title="'+esc(reason||Object.keys(h.sourceSquad||{}).map(troopName).join(', '))+'">'+esc(reason||Object.keys(h.sourceSquad||{}).map(troopName).join(', ')||'Sẵn sàng phối quân')+'</small>'+militaryVitals(h,state)+'</span></button>';
    }).join('');
@@ -155,13 +153,13 @@ export function openMilitaryCommand({getState,perform,toast,request}){
   scheduleReview();
  }
  dialog.addEventListener('input',e=>{const t=e.target;if(t.hasAttribute('data-wc-search')){d.heroQuery=t.value;filterHeroes();return;}const k=t.dataset.wcField;if(k&&t.type==='number'){d[k]=Number(t.value);scheduleReview();}});
- dialog.addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-wc-show-busy')){d.showBusy=t.checked;filterHeroes();return;}const k=t.dataset.wcField;if(!k||t.type==='number')return;d[k]=k==='sourceOwned'?t.value==='owned':t.value;if(k==='originCityId'||k==='sourceOwned'){if(k==='originCityId'&&d.mode==='march')d.sourceOwned=eligible(getState(),d.originCityId,true).length>0;d.troopId='';chooseDefaults();}render();});
+ dialog.addEventListener('change',e=>{const t=e.target;if(t.hasAttribute('data-wc-show-busy')){d.showBusy=t.checked;filterHeroes();return;}const k=t.dataset.wcField;if(!k||t.type==='number')return;d[k]=k==='sourceOwned'?t.value==='owned':t.value;if(k==='originCityId'||k==='sourceOwned'){d.troopId='';d.commanderIds=[];}render();});
  dialog.addEventListener('pointerdown',e=>{const r=dialog.getBoundingClientRect();backdropDown=e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);});
  dialog.addEventListener('click',e=>{if(!backdropDown||e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();backdropDown=false;});
  dialog.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();if(inFlight)return;
   if(b.hasAttribute('data-wc-close'))return close();
-  if(b.dataset.wcHero){const id=b.dataset.wcHero;if(d.commanderIds.includes(id))d.commanderIds=d.commanderIds.filter(x=>x!==id);else{if(d.commanderIds.length>=deploymentCapacity(getState()))return toast('Đã đủ số thần tiên xuất trận.','warning');d.commanderIds.push(id);}return render();}
+  if(b.dataset.wcHero){const id=b.dataset.wcHero;if(d.commanderIds.includes(id))d.commanderIds=d.commanderIds.filter(x=>x!==id);else{if(d.commanderIds.length>=deploymentCapacity(getState()))return toast('Đã đủ số thần tiên xuất trận.','warning');if(!d.commanderIds.length)d.sourceOwned=sum(getState().heroes.find(h=>h.id===id)?.sourceSquad)>0;d.commanderIds.push(id);}return render();}
   if(b.hasAttribute('data-wc-max')){d.count=quoteDispatchTroops(getState(),d.originCityId,d.commanderIds,d.troopId);return render();}
   if(b.hasAttribute('data-wc-review'))return review();
   if(b.hasAttribute('data-wc-confirm')&&reviewed){

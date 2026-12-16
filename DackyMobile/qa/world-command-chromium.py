@@ -54,6 +54,9 @@ try:
   target.click()
   dialog=p.locator('#wc-command-dialog')
   dialog.wait_for(timeout=30000)
+  assert dialog.locator('[data-wc-hero][aria-pressed="true"]').count()==0
+  assert dialog.locator('[data-wc-confirm]').is_disabled()
+  dialog.locator('[data-wc-hero="'+fixture['heroId']+'"]').click()
   assert dialog.locator('[data-wc-hero][aria-pressed="true"]').count()==1
   assert dialog.locator('[data-wc-hero][aria-pressed="true"]').get_attribute('data-wc-hero')==fixture['heroId']
   assert dialog.locator('[data-wc-field="sourceOwned"]').input_value()=='owned'
