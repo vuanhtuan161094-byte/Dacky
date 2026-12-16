@@ -6041,7 +6041,7 @@ body.startup-mode .startup-form>label{font-size:13px;color:#e0d2b6}
 body.startup-mode .login-fields{grid-template-columns:minmax(0,1fr);gap:12px}
 body.startup-mode .login-fields .input{width:100%;height:46px;min-width:0;background:#10191d;color:#f4e7cf;border:1px solid #806d49;padding:10px 12px;font-size:16px}
 body.startup-mode .login-fields .button{width:100%;min-height:48px;background:linear-gradient(#e8cd91,#ba9455);color:#172126;border:1px solid #f6dfa8;font-weight:700;font-size:15px;box-shadow:inset 0 1px #ffefc8}
-body.startup-mode .login-import{position:relative;display:grid;place-items:center;margin-top:10px;min-height:44px;width:100%;border:1px solid #907b52;border-radius:4px;background:#273339;color:#f0dbaf;font-size:14px;font-weight:600;cursor:pointer}
+body.startup-mode .login-import{position:relative;display:grid;place-items:center;margin-top:10px;min-height:48px;width:100%;border:1px solid #907b52;border-radius:4px;background:#273339;color:#f0dbaf;font-size:14px;font-weight:600;cursor:pointer}
 body.startup-mode .login-import input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 body.startup-mode .login-import:focus-within,body.startup-mode .login-fields :is(button,input):focus-visible{outline:2px solid #ffe1a1;outline-offset:3px}
 body.startup-mode .game-login-card>small{margin-top:14px;color:#d2c9b5;font-size:11px}
