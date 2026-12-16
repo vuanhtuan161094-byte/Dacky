@@ -29,6 +29,83 @@ def digest(path):
 def safe_url(url):
     return url.split(":", 1)[0] + ":<embedded>" if url.startswith(("data:", "blob:")) else url
 
+def city_and_resume(page, ctx, url, result, name):
+    """Real fresh-account journey: no injected save or resources."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["cityResume"]=report
+    def check(value,label):
+        need(value,label)
+        report["checks"].append(label)
+    def saved(p):
+        return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def snapshot(s):
+        return {k:s.get(k) for k in ["version","profile","resources","population","morale","fame","levels","cityPlots","heroes","army","wounded","items","queues","technologies","cities","claims","tutorialStep"]}
+    def wait_claim(p):
+        p.wait_for_function("""() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'{}').d08Runtime?.questClaims?.['d07-c1-q1']""",timeout=30000)
+    # Freeze wall clock only to distinguish persistence from offline production; all mutations are actual UI actions.
+    fixed=datetime.now(timezone.utc)
+    page.clock.set_fixed_time(fixed)
+    stage=page.locator(".city-tcr01")
+    page.screenshot(path=str(OUT/"city-01-before.png"))
+    page.locator('.city174-dock [data-action="cityGuide"]').click()
+    wait_claim(page)
+    report["claimedQuest"]="d07-c1-q1"
+    check(saved(page)["d08Runtime"]["questClaims"].get("d07-c1-q1"),"first real reward claimed")
+    for zone,expected,inner in [("inner2","inner","2"),("outer","outer","1"),("inner","inner","1")]:
+        page.locator('[data-action="cityZone"][data-zone="'+zone+'"]').click()
+        check(stage.get_attribute("data-p01-zone")==expected,"zone "+zone)
+        if zone!="outer": check(stage.get_attribute("data-inner-page")==inner,"inner page "+inner)
+        check(stage.locator(".city-building").count()>0,"plots rendered "+zone)
+        page.screenshot(path=str(OUT/("city-zone-"+zone+".png")))
+    page.locator('[data-action="cityLabels"]').click()
+    page.mouse.move(0,0)
+    check(stage.get_attribute("data-city-labels")=="compact","name toggle hides labels on sparse city")
+    check(stage.locator('.city-building[data-building-state="built"] .city-building-info').first.evaluate("(e)=>getComputedStyle(e).visibility")== "hidden","actual label hidden")
+    page.locator('[data-action="cityLabels"]').click()
+    check(stage.get_attribute("data-city-labels")=="all","labels restored")
+    page.locator('[data-action="cityZoom"]').click()
+    page.locator('[data-action="cityCenter"]').click()
+    page.locator('[data-action="cityZoom"]').click()
+    page.locator('.city174-map-tools [data-action="cityDirectory"]').click()
+    check(stage.locator(".city174-building-tile").count()==27,"27 catalogue buildings")
+    page.screenshot(path=str(OUT/"city-catalogue.png"))
+    stage.locator('.city174-building-tile[data-building="farm"]').click()
+    check(stage.locator(".art01-inspector").is_visible(),"catalogue opens farm")
+    page.screenshot(path=str(OUT/"city-farm.png"))
+    stage.locator('.art01-inspector [data-action="cityClose"]').click()
+    page.locator('.city-management-drawer summary').first.click()
+    for tab in ["guide","satellites","policy","queue","governor","production"]:
+        page.locator("#native-city-tab-"+tab).click()
+        check(page.locator("#native-city-page-"+tab).is_visible(),"management tab "+tab)
+        if tab in ["queue","governor","production"]:
+            page.screenshot(path=str(OUT/("city-manage-"+tab+".png")))
+    page.locator('.city-management-drawer summary').first.click()
+    # Start the next actual guide action only if it is an enabled construction order.
+    guide=page.locator('.city174-dock [data-action="cityGuide"]')
+    if guide.count() and guide.get_attribute("data-g00-action")=="upgrade" and guide.is_enabled():
+        guide.click()
+        page.wait_for_function("""() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.construction""",timeout=30000)
+        report["activeConstruction"]=True
+    before=saved(page)
+    check(before["version"]==4,"Save v4 before close")
+    page.screenshot(path=str(OUT/"00.04-before-close.png"))
+    page.close(run_before_unload=True)
+    reopened=ctx.new_page()
+    reopened.on("pageerror",lambda error:result["errors"].append(str(error)))
+    reopened.clock.set_fixed_time(fixed)
+    reopened.goto(url,wait_until="domcontentloaded",timeout=90000)
+    reopened.locator(".city174-stage").wait_for(timeout=60000)
+    after=saved(reopened)
+    check(reopened.locator("#realm-title").inner_text()==name,"same account restored without new game")
+    check(not reopened.locator('form[data-form="new-game"]').count(),"no new account screen")
+    check(snapshot(before)==snapshot(after),"all persisted asset and progression fields unchanged")
+    check(after["d08Runtime"]["questClaims"].get("d07-c1-q1")==before["d08Runtime"]["questClaims"].get("d07-c1-q1"),"claimed quest preserved")
+    check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"],"no browser errors or external dependencies")
+    reopened.screenshot(path=str(OUT/"00.04-after-reopen.png"))
+    report.update({"status":"PASS","before":snapshot(before),"after":snapshot(after),"claim":after["d08Runtime"]["questClaims"]["d07-c1-q1"],"method":"close actual tab and reopen exact same isolated HTML, same browser profile; fixed clock, no injected save"})
+    reopened.close()
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -163,6 +240,8 @@ try:
                     need(creation["realmName"] == name and creation["cityVisible"], "Initial city/name not displayed")
                     need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Creation caused dependency/error")
                     creation["status"] = "PASS"
+                    if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume":
+                        city_and_resume(page, ctx, url, result, name)
                 except Exception as exc:
                     if startup["status"] != "PASS":
                         startup["failure"] = str(exc)
@@ -185,5 +264,5 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS":
+if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and result.get("cityResume",{}).get("status")!="PASS"):
     raise SystemExit(1)

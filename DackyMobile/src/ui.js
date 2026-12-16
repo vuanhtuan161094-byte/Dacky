@@ -398,10 +398,10 @@ function queueCard(label, q, now, lookupName, glyph) {
 
 function queuePanel(state, now) {
   const construction=allConstructionQueues(state),constructionCap=constructionQueueCapacity(state,now),capitalCount=construction.filter(({queue})=>!queue.cityId).length;
-  const c = construction.map(({key,queue:q})=>queueCard('Xây dựng '+(key==='construction'?'chính':'· '+key.split(':')[1]),q,now,q=>q.cityId?`${state.cities.find(city=>city.id===q.cityId)?.name||'Thành phụ'} · cấp ${q.level}`:`${BUILDINGS.find(b => b.id === q.buildingId)?.name || ''} · cấp ${q.level}`, '營')).join('')||queueCard('Xây dựng',null,now,q=>'', '營');
-  const t = trainingSites(state).map(b=>queueCard('Binh doanh '+(b.id==='primary'?'chính':b.site.toUpperCase()),trainingQueue(state,b.id),now,q=>TROOPS.find(x=>x.id===q.troopId)?.name||'Đạo quân','兵')).join('')||queueCard('Huấn luyện',null,now,()=>'', '兵');
-  const r = queueCard('Nghiên cứu', state.queues.research, now, q => `${TECHNOLOGIES.find(x => x.id === q.techId)?.name || ''} · cấp ${q.level}`, '學');
-  const m = g03Orders(state).map(order=>queueCard(g03PhaseName(order),order,now,q=>g03SiteName(state,q.nodeId),'騎')).join('');
+  const c = construction.map(row=>'<div class="city-queue-overview">'+(row.queue.cityId?'<small>'+esc(state.cities.find(city=>city.id===row.queue.cityId)?.name||'Thành phụ')+'</small>':'')+constructionJobCard(state,row,now)+'</div>').join('')||queueCard('Xây dựng',null,now,()=>'',gvsHammerIcon());
+  const t = trainingSites(state).map(b=>queueCard('Binh doanh '+(b.id==='primary'?'chính':b.site.toUpperCase()),trainingQueue(state,b.id),now,q=>TROOPS.find(x=>x.id===q.troopId)?.name||'Đạo quân',constructionResourceIcon('army'))).join('')||queueCard('Huấn luyện',null,now,()=>'',constructionResourceIcon('army'));
+  const r = queueCard('Nghiên cứu', state.queues.research, now, q => `${TECHNOLOGIES.find(x => x.id === q.techId)?.name || ''} · cấp ${q.level}`, constructionResourceIcon('tech'));
+  const m = g03Orders(state).map(order=>queueCard(g03PhaseName(order),order,now,q=>g03SiteName(state,q.nodeId),constructionResourceIcon('mount'))).join('');
   return `<section class="panel">${subheading('Mệnh lệnh trong thành',`Thành chính ${capitalCount}/${constructionCap} · thành phụ ${construction.length-capitalCount} lệnh`)}<div class="panel-body">${c}${t}${r}${m}</div></section>`;
 }
 
@@ -851,13 +851,13 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   }).join('');
   const resources=cityZone==='outer' ? cityProductionRows(state) : '';
 
-  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 city-reset-r174 city-premium-r4 city-tcr01 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${uiState.cityLabelsAll?'all':pageBuilt>=15?'compact':'all'}">
+  return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 city-reset-r174 city-premium-r4 city-tcr01 art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${(uiState.cityLabelsAll??(pageBuilt<15))?'all':'compact'}">
     <header class="art07-toolbar">
       <div class="art07-identity city174-heading"><img src="${esc(assetUrl(cityBuildingArtPath('citadel')))}" alt=""><div><small>KINH ĐÔ · ${esc(cityArea)}</small><b>${esc(state.profile.name)}</b><span>Cấp ${fmt(state.levels.citadel||0)} · ${pageBuilt}/${pageOpen} ô</span></div></div>
       <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" aria-pressed="${cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" aria-pressed="${cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>
       <div class="city174-metrics" aria-label="Tình trạng kinh đô"><div><small>Dân số</small><b data-city174-population>${fmt(Math.floor(state.population))} / ${fmt(capitalPopulationCapacity(state))}</b></div><div><small>Dân tâm</small><b data-city174-morale>${Math.round(state.morale)}%</b></div></div>
       <details class="city-management-drawer city175-management" ${uiState.cityManagementOpen?'open':''}><summary><span class="city175-manage-label">Quản thành</span><span class="city175-manage-close">Đóng quản thành ×</span></summary><div class="city-drawer-content">${uiState.cityManagementOpen ? cityManagementContent(state, now) : ''}</div></details>
-      ${cityMapTools({overview:!!uiState.cityOverview,labels:!!uiState.cityLabelsAll,hammer:gvsHammerIcon()})}
+      ${cityMapTools({overview:!!uiState.cityOverview,labels:uiState.cityLabelsAll??(pageBuilt<15),hammer:gvsHammerIcon()})}
     </header>
     <div class="art07-body city174-stage">
       <div class="art07-map">
@@ -2475,7 +2475,7 @@ export function showToast(message, tone='normal') {
   toast.className='toast '+tone;
   toast.textContent=message;
   // Keep transient feedback readable without accumulating overlays over controls.
-  while(stack.children.length>=3)stack.firstElementChild.remove();
+  while(stack.children.length>=(document.querySelector('.city-tcr01')?1:3))stack.firstElementChild.remove();
   stack.append(toast);
   setTimeout(()=>toast.remove(),4000);
 }
