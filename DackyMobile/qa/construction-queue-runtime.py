@@ -24,6 +24,8 @@ with sync_playwright() as p:
         hud.wait_for(timeout=60000)
         jobs=hud.locator("[data-construction-job]")
         check(jobs.count()==2,"two real capital queue rows")
+        vacant=page.locator(".city174-dock .governor-vacant-raster")
+        check(vacant.count()==1 and vacant.evaluate("(i)=>i.complete&&i.naturalWidth>0&&!i.src.includes('image/svg+xml')"),"vacant governor uses loaded raster icon")
         check("O1" in jobs.nth(0).inner_text() and "O2" in jobs.nth(1).inner_text(),"same-name buildings distinguish plot IDs")
         def saved():
             return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
@@ -91,6 +93,9 @@ with sync_playwright() as p:
         local=page.locator(".satellite-construction [data-construction-job]")
         local.wait_for()
         check(local.count()==1,"satellite queue visible independently")
+        card=page.locator(".satellite-city-card")
+        check(card.count()==1 and card.bounding_box()["width"]>700,"satellite card uses available panel width")
+        check(card.locator(".satellite-stock-cell img").count()==6,"six local stock icons")
         page.screenshot(path=str(OUT/"07-satellite-queue.png"))
         local.get_by_role("button",name="Tăng tốc",exact=True).click()
         dialog.wait_for()
