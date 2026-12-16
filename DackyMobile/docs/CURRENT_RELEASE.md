@@ -31,3 +31,6 @@ Effective consumer candidate: D05 local transport speed/capacity and exact trade
 Unresolved mechanics candidate: D07 exact achievement receipts and contested recapture, D05 effective city UI, D04 source artifact and HOLD regression. CI232 protected gate/build/checksum passed; full browser not yet accepted.
 
 CI232 final: FAIL on standalone boot; do not deliver that HTML. Corrected unsupported direct ESM re-export and added actual generated-bundle syntax check; latest build/Chromium result pending.
+
+## Offline balance candidate
+CI235 completed success at 780941cb (single HTML 81,220,831 bytes, SHA-256 c3bf7c8c3c548114258517bb4f6d1ba8f0282ec8d1564eb63d714891a08f8f13). CI236 at 207a04a5 passed protected checks/build/checksum; browser gates still in progress when checked. 19 owner-authorized local effects and subsequent UI/actual battle regression are candidates, not a release designation. The sole automatic workflow additionally preserves a compact single-HTML artifact (no deployment).

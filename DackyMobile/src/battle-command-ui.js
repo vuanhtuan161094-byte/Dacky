@@ -5,6 +5,7 @@ import {ARTIFACT_SLOTS} from './source-v4.js';
 import {buildSourceIndex} from './combat/source-rules.js';
 import {canEquip,artifactManaCost} from './combat/army-artifacts.js';
 import {PRODUCT_POLICY} from './combat/product-v13.js';
+import {d08Item} from './d08-content-runtime.js';
 import {evolveCast} from './combat/artifact-evolution.js';
 import {exclusiveCast} from './combat/artifact-exclusive.js';
 import {expandedArtifact} from './combat/artifact-expanded.js';
@@ -35,7 +36,7 @@ export function artifactVfxProfile(id){
  if(has('troopLoss','setVitalityBoth'))return {signature,family:'strike',tint:'#ff9771',fx:'critical'};
  return {signature,family:'boost',tint:'#ffdb8a',fx:'artifact'};
 }
-export function quoteBattleArtifacts(hero,commander,rounds=[]){
+export function quoteBattleArtifacts(hero,commander,rounds=[],policy=PRODUCT_POLICY){
  const idx=source(),id=String(commander?.heroId??''),mp=Number(commander?.mana??0),equipped=commander?.equippedArtifactIds||[];
  const prior=(rounds||[]).flatMap(r=>(r.events||[]).filter(e=>e.type==='artifactCast'&&e.side===0&&(e.sideSquadId!=null?String(e.sideSquadId)===String(commander?.instanceId):String(r.sides?.[0]?.instanceId)===String(commander?.instanceId))&&!r.events.some(x=>x.type==='artifactCanceled'&&x.side===0&&x.castSlot===e.castSlot&&String(x.artifactId)===String(e.artifactId)&&String(x.by)==='8909')));
  return ARTIFACT_SLOTS.map((slot,i)=>{
@@ -45,10 +46,10 @@ export function quoteBattleArtifacts(hero,commander,rounds=[]){
   if(a){
    const first=!prior.some(e=>String(e.artifactId)===aid),used=prior.some(e=>String(e.artifactId)===aid&&e.variant==='EXPANDED');
    const actual=expandedArtifact(exclusiveCast(a,evolveCast(a,commander?.artifactEvolution?.[aid],first),id),id,used);
-   cost=artifactManaCost(actual,PRODUCT_POLICY,commander);
-   effect=actual.ops.map(opLabel).join(' · ')||a.text||effect;
+   cost=artifactManaCost(actual,policy,commander);
+   effect=(policy.offlineBalanceV1===true&&d08Item(aid)?.localEffect)||actual.ops.map(opLabel).join(' · ')||a.text||effect;
    const profile=idx.heroes[id],eligibility=profile?canEquip(a,profile,{level:commander?.level,ownedArtifactIds:commander?.ownedArtifactIds}):{ok:equipped.includes(aid),reason:'NOT_EQUIPPED'};
-   reason=aid==='8906'?'Đang khóa theo D04':a.status!=='MAPPED'?'Hiệu ứng chưa mở':!eligibility.ok?rejectionText(eligibility.reason):!equipped.includes(aid)?'Không có trong bộ pháp bảo xuất trận':cost===null?'Chưa rõ MP':'';
+   reason=aid==='8906'&&policy.offlineBalanceV1!==true?'Bản ghi trận cũ · chưa mở pháp bảo':a.status!=='MAPPED'?'Hiệu ứng chưa mở':!eligibility.ok?rejectionText(eligibility.reason):!equipped.includes(aid)?'Không có trong bộ pháp bảo xuất trận':cost===null?'Chưa rõ MP':'';
   }else reason='Không có ánh xạ Engine';
   if(!reason&&Number(commander?.vitality)===0)reason='Tướng kiệt sức';
   return {slot,index:i+1,item,id:aid,cost,effect,eligible:!reason,reason,affordable:cost!==null&&cost<=mp};

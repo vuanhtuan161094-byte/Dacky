@@ -145,6 +145,7 @@ const gemColor=id=>({'vàng':'gold','xanh dương':'blue','đỏ':'red'})[gemRow
 const gearVisualTier=item=>({'Kim':7,'Thần':8})[item?.mobileQuality]||rarityTier(item);
 const rankItemDescription=item=>{
  const id=String(item?.mobileSourceId),original=rankMaterialOriginal(id);
+ if(d08Item(id)?.localEffect)return d08Item(id).localEffect;
  if(original)return 'Thăng quan offline · thay thế 1:1 '+(ITEMS.find(i=>String(i.mobileSourceId)===original&&i.type==='vật phẩm')?.name||original)+' · đổi bằng thẻ nhiệm vụ tại Triều Ca Thị.';
  if(isOfficialRankSourceMaterial(id))return 'Nguyên liệu thăng quan bậc 17–18 · đổi trực tiếp tại Triều Ca Thị với '+fmt(d08Item(id)?.offer?.vouchers||0)+' thẻ; hoặc mở Thỏ Vàng ('+OFFICIAL_RANK_SOURCE_CHEST+') ngẫu nhiên.';
  if(id===OFFICIAL_RANK_SOURCE_CHEST)return 'Mở ngẫu nhiên 1 trong '+(item.mobileOpening?.rewards?.length||0)+' vật phẩm nguồn; có nguyên liệu thăng quan cuối cấp. Đổi tại Triều Ca Thị với '+(d08Item(id)?.offer?.vouchers||0)+' thẻ nhiệm vụ, theo hạn mức ngày.';
@@ -2342,7 +2343,7 @@ function manualBattlePanel(state,now,uiState={}){
   const blocked=h.id!==activeId&&(ownState?.switchLocked||hp===0||squad?.troops===0),why=ownState?.switchLocked?'Bị khóa đổi tướng':hp===0?'Kiệt sức':squad?.troops===0?'Hết quân':'Đổi tướng mất hành động';
   return '<button class="battle-commander-choice" type="button" data-battle-choice="switch" data-value="'+esc(h.id)+'" aria-pressed="false" '+(blocked?'disabled':'')+' title="'+esc(h.id===activeId?'Giữ chỉ huy':why)+'">'+(img?premiumHeroImage(d,'avatar','',d?.name||''):'<span>'+esc((d?.name||'?').slice(0,1))+'</span>')+'<small>'+esc(d?.name||h.id)+'</small><small>'+esc(h.id===activeId?'Đang đánh':blocked?why:'HP '+(hp??'—')+' · MP '+(mp??'—'))+'</small></button>';
  }).join('');
- const quotes=quoteBattleArtifacts(activeHero,currentCommander,result?.rounds||[]);
+ const quotes=quoteBattleArtifacts(activeHero,currentCommander,result?.rounds||[],q.battleInput?.policy);
  const artifactButtons=quotes.map(a=>{
   const item=a.item,tier=rarityTier(item),detail=a.effect||'Chưa trang bị';
   return '<button class="battle-artifact-choice combat-artifact-card" type="button" data-battle-choice="artifact-card" data-value="'+esc(a.id)+'" data-name="'+esc(item?.name||'Trống')+'" data-slot="'+a.index+'" data-cost="'+esc(a.cost??'')+'" data-eligible="'+(a.eligible?'1':'0')+'" data-reason="'+esc(a.reason)+'" data-tier="'+tier+'" aria-label="'+esc((item?.name||'Ô trống')+' · '+(a.cost==null?'— MP':fmt(a.cost)+' MP')+' · '+detail)+'" aria-pressed="false" '+(!a.eligible?'disabled':'')+' title="'+esc(detail)+'"><span class="combat-artifact-icon">'+itemArt(item,'premium-artifact-icon','artifact')+'<i data-cast-order>Ô '+a.index+'</i></span><span class="combat-artifact-copy"><b>'+esc(item?.name||'Ô trống')+'</b><strong>'+esc(a.cost==null?'— MP':fmt(a.cost)+' MP')+'</strong><small class="combat-artifact-effect">'+esc(detail)+'</small><small data-cast-status>'+esc(a.reason||'Có thể chọn')+'</small></span></button>';
