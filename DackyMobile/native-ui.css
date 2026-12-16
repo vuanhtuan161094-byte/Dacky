@@ -6161,3 +6161,26 @@ body.native-ui .h01-recruit-compare>summary img{width:15px;height:15px;object-fi
 body.native-ui .h01-recruit-compare[open]>.native-r7-source-body{position:fixed;left:50%;bottom:105px;transform:translateX(-50%);width:min(640px,90vw);max-height:55vh;overflow:auto;z-index:120;padding:12px;background:#192e37;color:#e6e6d6;border:1px solid #a58d61;border-radius:6px;box-shadow:0 8px 28px #000b}
 body.native-ui .h01-recruit-compare table{border-collapse:collapse}
 body.native-ui .h01-recruit-compare :is(th,td){padding:5px 6px;border-bottom:1px solid #65797077;vertical-align:top}
+
+/* HERO V2 visual density: preserve live actions and focusable disclosures. */
+body.native-ui .hero01-studio .h01-stage-hint{font-size:11px;line-height:1.2}
+body.native-ui .hero01-studio .native-growth-card[data-h01-growth-state="complete"]>.h01-stage-hint{display:none}
+body.native-ui .hero01-studio .h01-v2-milestones>span{gap:4px;padding:3px}
+body.native-ui .hero01-studio .h01-v2-milestones>span img{width:23px;height:23px;object-fit:contain}
+body.native-ui .hero01-studio .h01-v2-milestones>span:not([data-reached="true"]){opacity:.7}
+body.native-ui .hero01-studio .h01-v2-root-breakdown>span{border-radius:5px;background:#1e353e}
+body.native-ui .hero01-studio .h01-ga-attribute-icon{flex:none}
+body.native-ui .hero01-studio .h01-v2-potential-budget progress{width:155px;height:9px}
+@media(min-width:1150px) and (min-height:650px){
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>.p02-potential-stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px 4px;border-radius:5px;align-content:start;background:linear-gradient(150deg,#304a4b,#192f3b)}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat>b{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;text-align:center}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat .h01-ga-attribute-icon{width:36px;height:36px;flex-basis:100%;display:grid;place-items:center}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat .h01-ga-attribute-icon .h01-raster-icon{width:32px;height:32px;object-fit:contain}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat .h01-potential-effect{flex-basis:100%;font-size:10px;line-height:1.1;margin:0}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat>.button{min-width:0;min-height:28px;padding:2px 3px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .native-growth-card{gap:3px}
+ body.native-ui.p4-paper-mode .hero01-studio .native-growth-card .h01-ux-stage-emblem{width:44px;height:44px}
+ body.native-ui.p4-paper-mode .hero01-studio .native-growth-card .h01-ux-stage-emblem img{width:36px;height:36px;object-fit:contain}
+ body.native-ui.p4-paper-mode .hero01-studio .native-growth-card[data-h01-growth-state="ready"] .h01-ux-stage-emblem{filter:drop-shadow(0 0 5px #f4d69088)}
+}
