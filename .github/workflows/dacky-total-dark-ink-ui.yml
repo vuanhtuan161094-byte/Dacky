@@ -1,11 +1,5 @@
 name: Dacky Total Dark Ink UI Kit
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/dark-ink-ui-kit/*.py'
-      - 'DackyMobile/docs/art-production/dark-ink-ui-kit/*.html'
-      - '.github/workflows/dacky-total-dark-ink-ui.yml'
   workflow_dispatch:
 permissions:
   contents: write

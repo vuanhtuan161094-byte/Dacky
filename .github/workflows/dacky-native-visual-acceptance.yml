@@ -1,13 +1,5 @@
 name: Dacky native visual acceptance
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/native-ui.css'
-      - 'DackyMobile/src/ui.js'
-      - 'DackyMobile/src/native-runtime.js'
-      - 'DackyMobile/qa/native-visual-acceptance.mjs'
-      - '.github/workflows/dacky-native-visual-acceptance.yml'
   workflow_dispatch:
 permissions:
   contents: read

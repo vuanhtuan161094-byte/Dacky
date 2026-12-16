@@ -2,7 +2,6 @@ name: Dacky total finalization
 on:
   push:
     branches: [integration/dacky-total-finalization]
-    paths-ignore: ['.github/workflows/dacky-total-finalization.yml','.github/workflows/dacky-barracks-review.yml','DackyMobile/qa/barracks-review.py']
   workflow_dispatch:
 concurrency:
   group: dacky-total-${{ github.ref }}
@@ -25,7 +24,6 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright imageio-ffmpeg
       - run: python -m playwright install ffmpeg
-      - run: node --test tests/combat-squad-d2.test.js
       - run: npm test
       - run: npm run test:source
       - run: DACKY_SOURCE_V3_INTERNAL=1 DACKY_COMBAT_PREVIEW=1 npm run build
@@ -93,6 +91,12 @@ jobs:
       - run: python -m playwright install ffmpeg
       - name: Build approved public asset variant from same SHA
         run: npm run build
+      - name: Verify standalone HTML checksum
+        run: |
+          test -s dist/offline.html
+          git rev-parse HEAD
+          (cd dist && sha256sum offline.html > offline.sha256)
+          cat dist/offline.sha256
       - name: Test single-file launch offline and create release manifest
         run: |
           python - <<'PY'

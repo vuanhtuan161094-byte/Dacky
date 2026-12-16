@@ -1,11 +1,5 @@
 name: Dacky Dark Ink Frame Pilot
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/dark-ink-frame-pilot/Frame_Studio.html'
-      - 'DackyMobile/docs/art-production/dark-ink-frame-pilot/export.py'
-      - '.github/workflows/dacky-dark-ink-frame-pilot.yml'
   workflow_dispatch:
 permissions:
   contents: read

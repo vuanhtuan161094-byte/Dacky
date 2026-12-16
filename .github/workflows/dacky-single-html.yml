@@ -1,8 +1,6 @@
 name: Dacky single HTML build
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths: ['DackyMobile/src/**','DackyMobile/scripts/**','.github/workflows/dacky-single-html.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

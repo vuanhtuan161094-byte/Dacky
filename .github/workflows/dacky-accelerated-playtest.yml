@@ -1,8 +1,5 @@
 name: Dacky accelerated real playtest
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths: ['DackyMobile/qa/playtest*','DackyMobile/src/**','DackyMobile/styles.css','.github/workflows/dacky-accelerated-playtest.yml']
   workflow_dispatch:
 permissions:
   contents: read

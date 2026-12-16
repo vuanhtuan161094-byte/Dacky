@@ -1,11 +1,5 @@
 name: Dacky Native Button and VFX Studio
 on:
-  push:
-    branches: [integration/dacky-total-finalization]
-    paths:
-      - 'DackyMobile/docs/art-production/native-button-studio/Button_Studio.html'
-      - 'DackyMobile/docs/art-production/native-button-studio/export.py'
-      - '.github/workflows/dacky-native-button-studio.yml'
   workflow_dispatch:
 permissions:
   contents: write
