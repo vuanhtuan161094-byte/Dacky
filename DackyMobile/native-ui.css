@@ -6231,3 +6231,8 @@ body.native-ui .hero01-studio .h01-ga-alchemy-stand>.h01-ga-alchemy-seal{z-index
  body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-stand>img{width:44px;height:44px}
  body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-tray>.target-card{background:radial-gradient(ellipse at 14% 15%,#42655077,transparent 72%),linear-gradient(135deg,#294349,#172e37)!important}
 }
+
+/* 02.01: explicit desktop zoom must create a pannable world. Preserve the locked overview and art. */
+@media(min-width:901px){
+ body.native-ui .city-tcr01 .art01-camera:not(.art01-overview)>.art01-world{width:max(940px,125%,calc(100cqh * 2.36875));max-width:none;margin:0}
+}

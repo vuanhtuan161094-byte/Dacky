@@ -322,6 +322,51 @@ def hud_recall_resume(page,result):
     finally:
         context.close()
 
+def inner_city_camera_resume(page,result):
+    """02.01 missing camera evidence only. Reuse 28/28 plot-hit audit; no transactions."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["cityCamera"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def geometry():
+        return page.locator('.art01-camera').evaluate("""e=>({left:e.scrollLeft,top:e.scrollTop,w:e.clientWidth,h:e.clientHeight,maxX:e.scrollWidth-e.clientWidth,maxY:e.scrollHeight-e.clientHeight,world:e.querySelector('.art01-world').getBoundingClientRect().width,overview:e.classList.contains('art01-overview')})""")
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('#new-city-name').fill('Noi thanh QA')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1')!==null",timeout=30000)
+    before=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    camera=page.locator('.art01-camera')
+    fit=geometry()
+    check(fit['overview'],'desktop default remains locked overview')
+    capture(page,path=str(OUT/'02.01-overview.png'),animations='disabled')
+    page.locator('[data-action="cityZoom"]:visible').first.click()
+    zoom=geometry()
+    check(not zoom['overview'] and zoom['world']>fit['world']*1.1 and zoom['maxX']>40,'zoom creates real horizontal pan range')
+    capture(page,path=str(OUT/'02.01-zoom.png'),animations='disabled')
+    box=camera.bounding_box()
+    x=box['x']+box['width']*.50;y=box['y']+box['height']*.55
+    dx=-min(90,zoom['maxX']*.35) if zoom['left']<zoom['maxX']*.7 else min(90,zoom['maxX']*.35)
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x+dx,y,steps=12)
+    page.mouse.up()
+    pan=geometry()
+    check(abs(pan['left']-zoom['left'])>15,'real mouse drag displaces camera')
+    capture(page,path=str(OUT/'02.01-drag.png'),animations='disabled')
+    page.locator('[data-action="cityCenter"]:visible').first.click()
+    center=geometry()
+    check(abs(center['left']-center['maxX']/2)<=2 and abs(center['top']-center['maxY']/2)<=2,'center restores midpoint')
+    page.locator('[data-action="cityZoom"]:visible').first.click()
+    restored=geometry()
+    check(restored['overview'] and abs(restored['world']-fit['world'])<=2,'return to unchanged overview')
+    check(page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")==before,'camera controls do not modify Save')
+    check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser or network errors')
+    capture(page,path=str(OUT/'02.01-restored.png'),animations='disabled')
+    report.update(status='PASS',fit=fit,zoom=zoom,pan=pan,center=center,restored=restored,saveVersion=before['version'])
+
 def city_and_resume(page, ctx, url, result, name):
     """Real fresh-account journey: no injected save or resources."""
     from datetime import datetime, timezone
@@ -769,7 +814,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
+                    inner_city_camera_resume(page,result)
+                    result['scope']='02.01'
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
                     hud_completion_resume(page,result)
                     hud_recall_resume(page,result)
                     result['scope']='01.03–01.06'
@@ -903,7 +952,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
+    if result['status'] != 'PASS' or result.get('cityCamera',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
     if result['status'] != 'PASS' or result.get('hudCompletion',{}).get('status') != 'PASS' or result.get('hudRecall',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
