@@ -1,19 +1,12 @@
 # Dacky — CURRENT RELEASE / single entry
 
-Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE GAME · Web Desktop · Save v4. Active scope: [CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md).
+Updated 2026-12-17 ICT. ONE GAME · Web Desktop · Save v4. Development reopened; final owner acceptance pending.
 
-## Current owner pause — 2026-12-17
+## Current owner pause and technical evidence
 
-- Commercial R3 candidate: [b7172293](https://github.com/vuanhtuan161094-byte/Dacky/commit/b717229310ab82f0cc28faefecd50b299b308bc9), [CI274](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49966422785). CI274 was still pending at the tooling checkpoint; verify exact run before resuming.
-- Previous verified technical candidate: [CI273 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49963136037), exact revision 16fd73dbe904ee1be95ba628e11ade6b40a80717. Not an owner-accepted commercial release.
-- Active scope is development tooling only: [skill harness](../../.agents/harness/README.md). Keep R3 game files frozen. Historical candidates below remain evidence, not pending tasks.
-
-## Candidate evidence
-
-- CI224 PASS: [run 49702763416](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416), exact revision 568711c78487ab1fe530b46bd0a315a7a5714088. [Build artifact 16957096046](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416/artifacts/16957096046). Labor allocation implemented; no claim of full visual acceptance.
-- CI225 candidate: [run 49706313331](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49706313331), exact revision 2e1301375b1cfc651515aaf5044303a1381af3dc. As of this checkpoint build and protected gates passed; browser job in progress, not accepted. NPC diplomacy simplification and retired benefits. This record does not claim its HTML is verified or delivered.
-
-- CI229 candidate: [run 49710031382](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49710031382), exact revision 2c73ac2be02b96076fe95d4c1c853a5a4244c546. Protected tests, npm build and standalone checksum passed; browser runtime acceptance not completed at checkpoint. CI228 cancelled. Rank source offer connected; not a new release.
+- Commercial R3 remains paused. [CI274 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49966422785), exact game revision [b7172293](https://github.com/vuanhtuan161094-byte/Dacky/commit/b717229310ab82f0cc28faefecd50b299b308bc9), completed 2026-12-17 03:31:55 UTC. Technical success is not commercial art acceptance.
+- CI274 standalone HTML: 90,137,136 bytes; SHA-256 `089f68da1f257c6f7b939197545cfb06d248b488562c2dbf4df12bd48782a8c6` (CI log, not independently downloaded); [single HTML ZIP](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49966422785/artifacts/17076448925).
+- Active owner scope: repository optimization only. [Product register](CURRENT_PRODUCT_REGISTER.md) and [player checklist](PLAYER_ACCEPTANCE_CHECKLIST.md) remain references for the paused player work. No gameplay, art, database or Save changes.
 
 ## Last owner-accepted executable (historical baseline)
 
@@ -24,19 +17,11 @@ Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE 
 - Delivered file: `Dacky-FINAL-CI220.html`, extracted unchanged from the sole `dist/offline.html` archive entry. Size 81,201,593 bytes. Independently calculated HTML SHA-256: `9185733304dd453ba18ac1ed1fcde6f537d5737d5c51361af1a5990eb7e03711`.
 - Open the standalone HTML in a desktop browser. Export the current Save v4 JSON before replacing an older HTML; import that save if local browser storage is not shared across file paths. Preserve existing saves. No release deployment or GitHub Releases publication.
 
+## Repository optimization baseline
+
+Measured at `f1d3c391f703081657d4117417d88847ac7e73be` from full non-truncated Git tree: 4,958 blobs / 436,138,216 logical bytes; docs 172,537,238 B, research 136,151,358 B, src 55,849,606 B, assets 53,724,733 B. 162 identical-blob groups / 6,790,817 B of repeated logical paths; not proven removable or equivalent to Git pack savings. 28 workflow files, not 28 active triggers. GitHub repository size: 855,312 KiB. Preserve master art, provenance, ID aliases, migrations, history and guards.
+CI274: 844 s elapsed, 98 npm packages installed, build log 21 s, 8 artifacts / 675,147,331 compressed bytes. Build already reuses identical asset data and losslessly compresses JS; no runtime speedup claimed. Canonical full-run artifact policy: standalone ZIP is the primary HTML delivery; aggregate evidence retains checksum and includes HTML only if the standalone upload did not succeed. No prior artifact deleted. New CI measurement is required before claiming savings.
 
 ## Authority
 
-[CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md) → [DECISIONS](../DECISIONS.md) → actual consumer and relevant unsuperseded owner lock. [TOTAL_GAME_FINAL_LOCK](TOTAL_GAME_FINAL_LOCK.md) is a historical receipt, not current backlog authority. Preserve save, source data and historical receipts; no new release designation until owner acceptance.
-
-## Remaining consumer candidate
-Direct deterministic final rank material offers reuse the existing 9014 price and earned-shop quota. No new currency or source odds change. Candidate only; exact-head CI and acceptance pending. D04/D05/D07 full closure and semantic branch reconciliation remain open.
-
-Effective consumer candidate: D05 local transport speed/capacity and exact trade fee; D04 HOLD guards; D07 one flex quote and exact reward namespace. No new subsystem; acceptance pending.
-
-Unresolved mechanics candidate: D07 exact achievement receipts and contested recapture, D05 effective city UI, D04 source artifact and HOLD regression. CI232 protected gate/build/checksum passed; full browser not yet accepted.
-
-CI232 final: FAIL on standalone boot; do not deliver that HTML. Corrected unsupported direct ESM re-export and added actual generated-bundle syntax check; latest build/Chromium result pending.
-
-## Offline balance candidate
-CI235 completed success at 780941cb (single HTML 81,220,831 bytes, SHA-256 c3bf7c8c3c548114258517bb4f6d1ba8f0282ec8d1564eb63d714891a08f8f13). CI236 at 207a04a5 passed protected checks/build/checksum; browser gates still in progress when checked. 19 owner-authorized local effects and subsequent UI/actual battle regression are candidates, not a release designation. The sole automatic workflow additionally preserves a compact single-HTML artifact (no deployment).
+[CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md) → [DECISIONS](../DECISIONS.md) → actual consumer and unsuperseded owner locks. [Skill harness](../../.agents/harness/README.md). [Historical CI224–273 candidate notes and unresolved consumer evidence](https://github.com/vuanhtuan161094-byte/Dacky/blob/f1d3c391f703081657d4117417d88847ac7e73be/DackyMobile/docs/CURRENT_RELEASE.md) are preserved at the exact pre-optimization revision, not active tasks. No new release designation until owner acceptance.

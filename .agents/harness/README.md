@@ -17,4 +17,4 @@ For agents without terminal, manually select from catalog.json, then fetch only 
 
 The original registry contains candidate metadata, not 415 active skills. Keep at most three active task references. Nine local specialists (eight upstream references and one project maintenance skill) plus one entry router. No additional dependencies, scripts in the shipped game or network requests in routing.
 
-Commercial R3 paused at b717229310ab82f0cc28faefecd50b299b308bc9. CI273 at 16fd73dbe904ee1be95ba628e11ade6b40a80717 is the previous verified technical candidate. Verify exact CI274 result before resuming. This tooling-only commit skips game CI to avoid cancelling the R3 run. No measured game performance improvement claimed.
+Commercial R3 remains paused. Exact technical evidence and the current owner scope are maintained only in [CURRENT_RELEASE](../../DackyMobile/docs/CURRENT_RELEASE.md). No measured game performance improvement claimed.
