@@ -90,6 +90,81 @@ def save_import_resume(page, result):
     capture(page,path=str(OUT/'00.05-after-import.png'))
     report.update(status='PASS',beforeName=before['profile']['name'],afterName=after['profile']['name'],saveVersion=after['version'])
 
+def save_reset_resume(page, result):
+    """00.06 only: cancel, failed backup, archive and new campaign, recover archive."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["saveResetResume"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def settings():
+        page.locator('#primary-nav [data-view="settings"]').click()
+        page.locator('.native-deck-tab[aria-label="Sao lưu và chuyển thiết bị"]').click()
+    def open_reset():
+        page.locator('#new-campaign-name').fill('Co do moi QA')
+        page.locator('[data-action="newCampaign"]').click()
+        modal=page.locator('.native-modal[open]')
+        modal.wait_for(timeout=10000)
+        return modal
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('#new-city-name').fill('Co do cu QA')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.locator('.city174-dock [data-action="cityGuide"]').click()
+    page.wait_for_function("() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'{}').d08Runtime?.questClaims?.['d07-c1-q1']",timeout=30000)
+    settings()
+    before=saved()
+    modal=open_reset()
+    check('Co do cu QA' in modal.inner_text() and 'Co do moi QA' in modal.inner_text(),'explicit old and new account confirmation')
+    capture(page,path=str(OUT/'00.06-confirm.png'))
+    modal.locator('[data-dialog-cancel]').click()
+    modal.wait_for(state='detached',timeout=10000)
+    check(saved()==before,'cancel preserves entire old save')
+    page.evaluate("""()=>{window.__qaArchiveAdd=IDBObjectStore.prototype.add;IDBObjectStore.prototype.add=function(...args){if(String(args[0]?.id).startsWith('campaign-archive:'))throw Error('QA archive failure');return window.__qaArchiveAdd.apply(this,args)}}""")
+    try:
+        open_reset().locator('[data-dialog-confirm]').click()
+        page.locator('#toast-stack .toast').filter(has_text='Không thể tạo cơ đồ mới').wait_for(timeout=15000)
+        check(saved()==before,'failed backup leaves active save unchanged')
+        capture(page,path=str(OUT/'00.06-backup-failed.png'))
+    finally:
+        page.evaluate("()=>{IDBObjectStore.prototype.add=window.__qaArchiveAdd;delete window.__qaArchiveAdd}")
+    open_reset().locator('[data-dialog-confirm]').click()
+    page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.name==='Co do moi QA'",timeout=30000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    fresh=saved()
+    check(fresh['version']==4 and not fresh['d08Runtime']['questClaims'].get('d07-c1-q1'),'new campaign uses fresh G00 progress and Save v4')
+    capture(page,path=str(OUT/'00.06-new-campaign.png'))
+    page.reload(wait_until='domcontentloaded',timeout=90000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    check(page.locator('#realm-title').inner_text()=='Co do moi QA','new campaign survives reload')
+    settings()
+    page.locator('[data-action="campaignArchives"]').click()
+    dialog=page.locator('.native-modal[open]')
+    dialog.wait_for(timeout=15000)
+    backup=dialog.locator('[data-campaign-archive]')
+    check(backup.count()==1 and 'Co do cu QA' in backup.inner_text(),'old campaign remains in independent archive')
+    capture(page,path=str(OUT/'00.06-archive.png'))
+    with page.expect_download(timeout=15000) as download:
+        backup.click()
+    raw=Path(download.value.path()).read_bytes()
+    exported=json.loads(raw)
+    check(exported['format']=='dacky-mobile-save' and exported['save']==before,'downloaded archived Save v4 equals complete old campaign')
+    dialog.get_by_role('button',name='Đóng',exact=True).click()
+    page.locator('#import-file').set_input_files({'name':'old-campaign.json','mimeType':'application/json','buffer':raw})
+    modal=page.locator('.native-modal[open]')
+    modal.wait_for(timeout=10000)
+    modal.locator('[data-dialog-confirm]').click()
+    page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.name==='Co do cu QA'",timeout=30000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    after=saved()
+    check(all(after.get(k)==before.get(k) for k in ('version','profile','resources','levels','heroes','army','items','queues','d08Runtime')),'old earned property and progress recovered through normal import')
+    check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser or network errors')
+    capture(page,path=str(OUT/'00.06-restored.png'))
+    report.update(status='PASS',saveVersion=after['version'])
+
 def city_and_resume(page, ctx, url, result, name):
     """Real fresh-account journey: no injected save or resources."""
     from datetime import datetime, timezone
@@ -537,7 +612,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'save-import':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'save-reset':
+                    save_reset_resume(page,result)
+                    result['scope']='00.06'
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'save-import':
                     save_import_resume(page,result)
                     result['scope']='00.05'
                     result['status']='PASS'
@@ -658,7 +737,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'save-import':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'save-reset':
+    if result['status'] != 'PASS' or result.get('saveResetResume',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'save-import':
     if result['status'] != 'PASS' or result.get('saveImportResume',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and (result.get("cityResume",{}).get("status")!="PASS" or result.get("firstConstruction",{}).get("status")!="PASS" or result.get("firstHeroEquipment",{}).get("status")!="PASS")):

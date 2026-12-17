@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03', construction, city-resume, save-import]
+        options: [full, '00.03', construction, city-resume, save-import, save-reset]
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -43,6 +43,9 @@ jobs:
           fi
           if [ "$REQUESTED" = save-import ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player save-import]'* ]]; }; then
             mode=save-import
+          fi
+          if [ "$REQUESTED" = save-reset ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player save-reset]'* ]]; }; then
+            mode=save-reset
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -85,8 +88,8 @@ jobs:
 
           # Owner-approved GOV-R3 local industry/queue consumer; NPC economy and source tables unchanged.
           test "$(git rev-parse HEAD:DackyMobile/src/d05-runtime.js)" = "d75e90e84ca43f545335581251e69f694a4f2dfb"
-          # F01 owner-approved storage-order fix only; exact new store blob is frozen.
-          test "$(git rev-parse HEAD:DackyMobile/src/store.js)" = "d4765e75c516f5a52ffb18cde6b3ee4d775fb20b"
+          # F01 ordering retained; owner-authorized 00.06 atomic campaign archive only, exact store blob pinned.
+          test "$(git rev-parse HEAD:DackyMobile/src/store.js)" = "5b2906141bd8834dc6364d1e44aa362968fd13ec"
           # E03 and owner-approved R2 reward-only adapter; strong-v2 and restore-v1 retained. Exact blob checks remain mandatory.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/command-v8.js)" = "b2e9d6d4fa00a849f38792edaa14d83c572280c8"
           # Owner-approved FTD P02 delta, exact replacements only; no relaxation of other frozen paths.
@@ -265,7 +268,7 @@ jobs:
         run: |
           mkdir -p qa/player-00-01-evidence
           set -o pipefail
-          if [ '${{ steps.scope.outputs.mode }}' != save-import ]; then
+          if [ '${{ steps.scope.outputs.mode }}' != save-import ] && [ '${{ steps.scope.outputs.mode }}' != save-reset ]; then
             node qa/player-00-03-expected.mjs 2>&1 | tee qa/player-00-01-evidence/00.03-contract.log
           fi
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/player-00-01-offline.py
@@ -277,7 +280,7 @@ jobs:
           path: DackyMobile/qa/player-00-01-evidence
           if-no-files-found: warn
       - name: Scoped player gate result
-        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import')
+        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import' || steps.scope.outputs.mode == 'save-reset')
         run: test "${{ steps.player0001.outcome }}" = success
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'

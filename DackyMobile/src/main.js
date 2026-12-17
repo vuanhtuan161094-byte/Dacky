@@ -36,7 +36,7 @@ import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
-import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame } from './store.js';
+import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame, archiveAndStartCampaign, campaignArchives } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity, resetPlayerNavigation, focusPlayerReport } from './native-runtime.js';
 import { constructionItemIcon, constructionResourceIcon, CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
@@ -44,6 +44,7 @@ let game = null;
 let activeView = 'city';
 let dirty = false;
 let busy = false;
+let campaignSwitching = false;
 const freshGrowthUi=()=>({hero:'assigned',mode:'repeat',floor:null,rotate:true,rest:true,hp:50,mp:30,running:false,cursor:0,nextAt:0,status:'',practiceOpen:false,pkA:'',pkB:'',session:newFarmSession()});
 const freshMountainUi=()=>({running:false,status:'',nextAt:0,cursor:0,orders:{},deaths:0,baseline:0,panelOpen:false,draft:null});
 const freshPlayerUi=()=>({fg:freshGrowthUi(),amd:freshMountainUi(),worldFocus:false,worldFocusTools:false,worldFocusNav:false,mapInspector:false,g03Origin:'capital',chapter:1,nodeId:'node-001',combatMode:'squad',opsOpen:false,opsTab:'all',battleSuppressed:false,cityOverview:window.innerWidth>900});
@@ -153,7 +154,7 @@ function syncBattleMusic() {
 }
 
 async function persist(force=false) {
-  if (!game || (!dirty && !force)) return false;
+  if (campaignSwitching || !game || (!dirty && !force)) return false;
   if (!force && !game.settings.autosave) { setSaveStatus('Có thay đổi chưa lưu'); return false; }
   const snapshot=game;
   try {
@@ -730,20 +731,21 @@ function launchCommand(request){return openMilitaryCommand({getState:()=>game,pe
 },toast:showToast,request});}
 
 function resetPlayerSession(){resetPlayerNavigation();for(const key of Object.keys(uiState))delete uiState[key];Object.assign(uiState,freshPlayerUi());document.querySelector('[data-replay-close]')?.click();}
-function startGame(name) {
+function startGame(name, prepared=null) {
   const cityName=String(name??'').trim().slice(0,22)||'Triều Ca';
-  game = createNewGame(cityName, Date.now());primeBattleNotices(game);resetPlayerSession();
+  game = prepared??createNewGame(cityName, Date.now());primeBattleNotices(game);resetPlayerSession();
   restoreFarmUi();uiState.worldFocus=false;
   activeView = 'city';
   uiState.chapter = 1;
   uiState.nodeId = 'node-001';
   uiState.mapCenterX=TERRITORY_HOME.x;uiState.mapCenterY=TERRITORY_HOME.y;uiState.mapZoom=.85;uiState.mapTile={col:TERRITORY_HOME.col,row:TERRITORY_HOME.row,x:TERRITORY_HOME.x,y:TERRITORY_HOME.y};uiState.mapInspector=false;
-  dirty = true;
+  dirty = !prepared;
   document.body.classList.remove('startup-mode');
   history.replaceState(null,'','#city');
   renderCurrent();
   showToast(`Cơ đồ ${game.profile.name} đã khai mở.`);
-  persist(true).catch(()=>{});
+  if(!prepared)persist(true).catch(()=>{});
+  else setSaveStatus('Đã lưu cục bộ',true);
 }
 
 async function initialize() {
@@ -777,6 +779,7 @@ async function initialize() {
 }
 
 document.body.addEventListener('click', async event => {
+  if(campaignSwitching){event.preventDefault();return;}
   const hudButton=event.target.closest('[data-hud-action],[data-hud-key]');
   if(hudButton){setHud(hudButton.dataset.hudAction||'toggle',hudButton.dataset.hudKey);return;}
   if(hudMenuOpen&&!event.target.closest('#hud-controller')){hudMenuOpen=false;applyHud();}
@@ -1124,6 +1127,40 @@ document.body.addEventListener('click', async event => {
     case 'upgradeSatelliteClinic': return perform(action,{cityId:button.dataset.city});
     case 'cancelSatelliteTreatment': return perform(action,{cityId:button.dataset.city,batchId:button.dataset.batch});
     case 'cancelTreatment': return perform(action,{batchId:button.dataset.batch});
+    case 'newCampaign': {
+      if(busy||!game)return;
+      const name=String(document.querySelector('#new-campaign-name')?.value||'').trim().slice(0,22)||'Triều Ca';
+      const identity=game.profile.createdAt;
+      showDialog({title:'Khai mở cơ đồ mới?',message:'Cơ đồ '+game.profile.name+' sẽ được sao lưu riêng trên thiết bị trước khi chuyển sang '+name+'. Tài sản cũ không chuyển sang cơ đồ mới. Bạn có thể tải bản lưu cũ ở Cài đặt để nhập lại.',confirm:'Sao lưu và tạo mới',cancel:'Giữ cơ đồ hiện tại',onConfirm:async()=>{
+        if(busy||campaignSwitching||!game||game.profile.createdAt!==identity)return;
+        busy=true;campaignSwitching=true;
+        try{
+          const next=createNewGame(name,Date.now());
+          const prepared=await archiveAndStartCampaign(game,next);
+          startGame(name,prepared);
+          showToast('Đã sao lưu cơ đồ cũ. Có thể tải lại trong Cài đặt.');
+        }catch(error){showToast('Không thể tạo cơ đồ mới: '+error.message,'warning');}
+        finally{campaignSwitching=false;busy=false;}
+      }});return;
+    }
+    case 'campaignArchives': {
+      try{
+        const rows=await campaignArchives();
+        const root=document.querySelector('#modal-root'),d=document.createElement('dialog');
+        d.className='modal-card native-modal';d.setAttribute('aria-label','Bản sao lưu cơ đồ cũ');
+        const heading=document.createElement('h2');heading.textContent='Bản sao lưu cơ đồ cũ';d.append(heading);
+        const list=document.createElement('div');list.style.cssText='max-height:50vh;overflow:auto;display:grid;gap:8px';
+        if(!rows.length){const p=document.createElement('p');p.textContent='Chưa có bản sao lưu trước khi tạo mới.';list.append(p);}
+        for(const row of rows){
+          const b=document.createElement('button');b.type='button';b.className='button ghost';b.dataset.campaignArchive=row.id;
+          b.textContent='Tải '+row.name+' · '+new Date(row.archivedAt).toLocaleString('vi-VN');
+          b.addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([row.raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='dacky-backup-'+row.id.split(':').pop()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);});
+          list.append(b);
+        }
+        const close=document.createElement('button');close.type='button';close.className='button';close.textContent='Đóng';close.onclick=()=>d.close();
+        d.append(list,close);d.addEventListener('close',()=>d.remove(),{once:true});root.replaceChildren(d);d.showModal();
+      }catch(error){showToast('Không đọc được bản sao lưu: '+error.message,'warning');}return;
+    }
     case 'export': {
       const blob=exportSave(game), url=URL.createObjectURL(blob), anchor=document.createElement('a');
       anchor.href=url; anchor.download=`dacky-save-${fmtFileDate()}.json`; anchor.click();
@@ -1252,6 +1289,7 @@ document.body.addEventListener('wheel',event=>{
 window.addEventListener('resize',()=>applyWorldCamera(document.querySelector('[data-world-map]')));
 
 document.body.addEventListener('submit', async event => {
+  if(campaignSwitching){event.preventDefault();return;}
   const form=event.target;
   if(nativePreview&&['native-hero-roster','native-bag-search','native-market-search','native-army-search','native-land-search'].includes(form.dataset.form)){
     event.preventDefault();
@@ -1275,7 +1313,7 @@ document.body.addEventListener('submit', async event => {
   if (form.dataset.form==='new-game') {
     event.preventDefault();
     const name=new FormData(form).get('name');
-    startGame(name);
+    if(!game)startGame(name);
   } else if (form.dataset.form==='trade') {
     event.preventDefault();
     const data=Object.fromEntries(new FormData(form).entries());
@@ -1297,6 +1335,7 @@ function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b1
 function rememberTradeDraft(form){uiState.tradeDraft=Object.fromEntries(new FormData(form).entries());}
 document.body.addEventListener('input',event=>{if(game&&event.target.closest('[data-amd-panel]')){readMountainDraft();return;}if(game&&event.target.id==='fg-floor'){refreshFarmFloorQuote(game,uiState);return;}if(game&&['fg-hp','fg-mp'].includes(event.target.id)){const v=event.target.value;if(v!==''&&Number.isFinite(Number(v)))uiState.fg[event.target.id==='fg-hp'?'hp':'mp']=Number(v);return;}if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
 document.body.addEventListener('change', async event => {
+  if(campaignSwitching)return;
   const target=event.target;
   if(game&&target.closest('[data-amd-panel]')){readMountainDraft();return;}
   if(game&&target.id?.startsWith('fg-')){readGrowthUi();if(target.id==='fg-hero'||target.id==='fg-mode'){renderCurrent();}return;}
@@ -1347,7 +1386,7 @@ window.addEventListener('hashchange',()=>{
 });
 let exitCheckpoint=null;
 function checkpointOnExit(){
-  if(!game||!dirty||!game.settings.autosave||game===exitCheckpoint)return;
+  if(campaignSwitching||!game||!dirty||!game.settings.autosave||game===exitCheckpoint)return;
   if(checkpointGame(game))exitCheckpoint=game;
 }
 window.addEventListener('beforeunload',checkpointOnExit);
@@ -1367,7 +1406,7 @@ document.addEventListener('visibilitychange',()=>{
 
 let lastHud=0, lastSave=0,lastForeground=Date.now();
 setInterval(()=>{
-  if (!game) return;
+  if (campaignSwitching||!game) return;
   const readyBefore=new Set(g03Orders(game).filter(q=>awaitingBattle(q)||awaitingGarrison(q)).map(q=>q.armyId));
   const before=queueStamp(game),oldTreatment=JSON.stringify(game.d08Runtime?.treatment),now=Date.now(),seconds=Math.floor((now-lastForeground)/1000);lastForeground=now;
   const oldThreat=game.world?.territoryThreat?.nodeId,oldTerritoryEpoch=game.world?.territoryEpoch,previousTick=game.lastTickAt,oldDay=game.gameplay?.liveProduct?.day,due=game.gameplay?.liveProduct?.travelDue||0;

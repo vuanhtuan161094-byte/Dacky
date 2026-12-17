@@ -115,6 +115,32 @@ export function exportSave(state) {
   return new Blob([body], { type: 'application/json' });
 }
 
+// 00.06: archive and replace the active campaign in ONE IndexedDB transaction.
+// No erase, no overwrite of older archives; Save v4 envelope remains unchanged.
+const CAMPAIGN_ARCHIVE_PREFIX='campaign-archive:';
+export async function archiveAndStartCampaign(previous,next){
+  const blob=exportSave(previous);
+  if(blob.size>5*1024*1024)throw Error('Bản sao lưu vượt giới hạn nhập 5 MB; chưa tạo cơ đồ mới.');
+  const raw=await blob.text(),payload=migrateSave(next);
+  const id=CAMPAIGN_ARCHIVE_PREFIX+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2));
+  const archivedAt=Date.now(),archive={id,raw,name:previous.profile.name,archivedAt};
+  await enqueueDatabaseWrite(async()=>{
+    const at=lastCheckpoint=Math.max(Date.now(),lastCheckpoint+1,...readCheckpointStamps().map(r=>r.at+1));
+    await databaseRequest('readwrite',store=>{
+      store.add(archive);
+      return store.put({id:SAVE_KEY,payload,savedAt:at});
+    });
+    // The primary is already committed; fallback is best-effort, as in F01.
+    createCheckpoint(payload);
+  });
+  return payload;
+}
+export async function campaignArchives(){
+  const rows=await databaseRequest('readonly',store=>store.getAll());
+  return rows.filter(row=>row.id?.startsWith(CAMPAIGN_ARCHIVE_PREFIX)&&typeof row.raw==='string')
+    .sort((a,b)=>b.archivedAt-a.archivedAt||b.id.localeCompare(a.id));
+}
+
 export async function importSaveFile(file) {
   if (!file || file.size > 5 * 1024 * 1024) throw new Error('Tệp lưu trống hoặc lớn hơn giới hạn 5 MB.');
   const data = JSON.parse(await file.text());

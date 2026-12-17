@@ -4,7 +4,7 @@
 
 | Area | Effective rule |
 |---|---|
-| Product | ONE GAME, Web Desktop/offline HTML, Save v4; no reset or second game. |
+| Product | ONE GAME, Web Desktop/offline HTML, Save v4; no destructive reset or second game. Owner 2026-12-17 authorizes 00.06 safe new campaign only after durable independent backup, explicit confirmation, and preservation of old property; archive remains downloadable/importable. |
 | Economy | Production ×5, troop training ×10, march ×20. Opening construction capacity 3; use runtime gates for later capacity. |
 | Combat | Preserve strong-v2 and profession restore-v1, existing source IDs/percentages and owner-approved combat/formation rules; no unapproved rebalance. Overkill presentation may show uncapped damage, settlement uses actual HP. |
 | Heroes | R2 cultivation/XP, separate Luyện Tiên, real cultivation rooms and source-linked rewards; preserve progression and assignment constraints; no return to obsolete paid-resource trainHero behavior. |
