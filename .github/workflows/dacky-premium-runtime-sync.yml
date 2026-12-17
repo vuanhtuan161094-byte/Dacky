@@ -235,7 +235,7 @@ jobs:
       - name: Inventory tracked repository (measurement only, no new QA gate)
         continue-on-error: true
         run: python scripts/repository-inventory.py
-      - run: npm ci
+      # Web build uses Node built-ins and the Python dependencies above; Capacitor is historical native tooling only.
       - run: npm run build
       - name: Verify standalone HTML checksum
         run: |
