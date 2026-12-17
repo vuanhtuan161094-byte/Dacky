@@ -66,5 +66,53 @@
       "pass": true,
       "mode": "local-bundled"
     }
-  ]
+  ],
+  "controlExtension": {
+    "date": "2026-12-18",
+    "actualSourceHead": "42044b775e551dd27c2de0b4fb9f15b7b5d7611a",
+    "actualReceiptRun": 286,
+    "actualPolicyTests": {
+      "passed": 8,
+      "total": 8,
+      "mode": "JavaScript tool runtime with exact remote checklist and CI286 log receipt"
+    },
+    "nodeFixture": {
+      "node": "22.16.0",
+      "mode": "temporary local Git repository, synthetic checklist and candidates; not the real remote checkout",
+      "initialInvocations": [
+        "recover",
+        "context",
+        "evaluate"
+      ],
+      "finalAssertions": [
+        "correct receipt",
+        "wrong scope nonzero",
+        "valid synthetic admission",
+        "rejected method blocked",
+        "dirty tracked checkout nonzero",
+        "duplicate/large/binary context paths"
+      ],
+      "passed": 6,
+      "total": 6,
+      "expectedFinalBlobs": {
+        "control-policy.mjs": "48b673a10864d7af78c0e153d19e989790b4011e",
+        "control.mjs": "b3344b6cdf0fb4c5775c16d4d315bd585da4d2ef",
+        "route.mjs": "989900bac70a0ab32159c83debdf4cdbd2de6149",
+        "routing-policy.mjs": "ac0ec3dbc74be4dbe31b216757ec99998b558162"
+      }
+    },
+    "measurements": {
+      "releaseBeforeBytes": 7829,
+      "releaseAfterBytes": 5307,
+      "recoverySourceBytes": 58504,
+      "recoverySourceFiles": 3,
+      "addedCI": 0
+    },
+    "blockers": [
+      "No remote full checkout; DNS blocked clone",
+      "No full new upstream SkillRadar CLI invocation",
+      "CI286 artifact PNGs not independently inspected",
+      "No actual external candidate admission trial; synthetic scores not evidence of quality"
+    ]
+  }
 }

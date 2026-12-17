@@ -6,7 +6,7 @@ import {enrich,select} from './routing-policy.mjs';
 import {runControl} from './control.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../..');
 const args=process.argv.slice(2);
-if(['--recover','--context','--evaluate'].includes(args[0])){try{console.log(JSON.stringify(runControl(root,args),null,2))}catch(e){console.error(e.message);process.exitCode=1}if(process.exitCode)process.exit(process.exitCode);process.exit(0)}
+if(['--recover','--context','--evaluate','--verify-receipt'].includes(args[0])){try{const result=runControl(root,args);console.log(JSON.stringify(result,null,2));if(result.eligible===false||result.blockers?.length)process.exitCode=1}catch(e){console.error(e.message);process.exitCode=1}if(process.exitCode)process.exit(process.exitCode);process.exit(0)}
 const discover=args[0]==='--discover';
 if(discover)args.shift();
 const task=args.join(' ').trim();

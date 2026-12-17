@@ -43,8 +43,8 @@ export function contextBudget(entries,maxTotal=49152,maxFile=32768){
   for(const e of entries){
     const valid=typeof e.path==='string'&&/^[A-Za-z0-9._/-]+$/.test(e.path)&&!e.path.startsWith('/')&&!e.path.split('/').some(p=>p==='..'||p==='.'||p==='')&&/\.(md|json|mjs|cjs|js|ts|css|html|py|ya?ml|txt)$/i.test(e.path);
     if(!valid||e.tracked!==true||e.regular!==true||!Number.isSafeInteger(e.bytes)||e.bytes<0){deferred.push({path:e.path,reason:'not a tracked regular text path'});continue}
-    if(e.bytes>maxFile||used+e.bytes>maxTotal){deferred.push({path:e.path,reason:'byte budget; use exact line range or diff'});continue}
     if(allowed.some(x=>x.path===e.path))continue;
+    if(e.bytes>maxFile||used+e.bytes>maxTotal){deferred.push({path:e.path,reason:'byte budget; use exact line range or diff'});continue}
     used+=e.bytes;allowed.push({path:e.path,bytes:e.bytes});
   }
   return {allowed,deferred,bytes:used,maxTotal,maxFile,checkpointRequired:deferred.some(x=>x.reason.startsWith('byte budget'))};
