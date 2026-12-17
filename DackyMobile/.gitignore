@@ -37,3 +37,4 @@ __pycache__/
 
 # Locally resized CC0 master; all other direct VFX source sheets are tracked.
 /assets/reuse/direct-vfx/impact.png
+/qa/repository-inventory.json

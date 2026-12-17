@@ -37,12 +37,15 @@ for (const name of publicDocs) await cp(path.join(root,'docs',name),path.join(di
 
 const modules = new Map();
 const loading=new Set();
+let moduleReadBytes=0;
 function cleanId(file) { return '/' + path.relative(root, file).split(path.sep).join('/'); }
 async function loadModule(file) {
   const id = cleanId(file);
   if (modules.has(id)) return;
   if(loading.has(id))throw Error('Circular offline dependency: '+[...loading,id].join(' -> '));loading.add(id);
-  let source = await readFile(file, 'utf8');
+  const original = await readFile(file, 'utf8');
+  moduleReadBytes+=Buffer.byteLength(original,'utf8');
+  let source = original;
   if(/^\s*export\s*\{[^}]+\}\s*from\s*['"]/m.test(source))throw Error('Unsupported offline re-export in '+id+'; import then export local bindings');
   const imports = [...source.matchAll(/import\s+\{([\s\S]*?)\}\s+from\s+['"]([^'"]+)['"];?/g)];
   for (const match of imports) {
@@ -54,7 +57,6 @@ async function loadModule(file) {
   }
   const exported = [];
   source = source.replace(/\bexport\s+(?=(?:async\s+)?(?:function|const|let|class)\b)/g, '');
-  const original = await readFile(file, 'utf8');
   for (const match of original.matchAll(/\bexport\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/g)) exported.push(match[1]);
   const exportListBindings = [];
   for (const match of original.matchAll(/\bexport\s*\{([^}]+)\}\s*;?/g)) {
@@ -72,6 +74,7 @@ async function loadModule(file) {
 
 const entry = path.join(root, 'src/main.js');
 await loadModule(entry);
+console.log(`Build module I/O: ${modules.size} reads; avoided ${modules.size} repeated reads (${moduleReadBytes} UTF-8 bytes).`);
 let bundle = `(()=>{const __factories={${[...modules].map(([id,body])=>`${JSON.stringify(id)}:${body}`).join(',')}};const __cache={};function __require(id){if(__cache[id])return __cache[id];const out=__cache[id]={};if(!__factories[id])throw Error('Module missing: '+id);return __factories[id](__require,out)}__require(${JSON.stringify(cleanId(entry))})})();`;
 let html = await readFile(path.join(root,'index.html'),'utf8');
 let css = (await Promise.all(['styles.css','native-ui.css','commercial-ui.css'].map(name=>readFile(path.join(root,name),'utf8')))).join('\n');
@@ -81,10 +84,12 @@ html=html.replaceAll('__DACKY_BUILD_REV__',revision);
 await writeFile(path.join(dist,'index.html'),html);
 await writeFile(path.join(dist,'sw.js'),worker.replace('dacky-mobile-shell-release-local','dacky-mobile-shell-release-'+revision));
 const dataUrlCache=new Map();
-const dataUrlFile=async file=>{
+let verifiedAssetReadsReused=0,verifiedAssetBytesReused=0;
+const dataUrlFile=async (file,verifiedBytes)=>{
   const ext=path.extname(file).toLowerCase();
   const mime=({'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.avif':'image/avif','.mp3':'audio/mpeg','.ttf':'font/ttf'})[ext]||'application/octet-stream';
-  const bytes=await readFile(file),key=mime+':'+createHash('sha256').update(bytes).digest('hex');
+  const bytes=verifiedBytes??await readFile(file),key=mime+':'+createHash('sha256').update(bytes).digest('hex');
+  if(verifiedBytes!==undefined){verifiedAssetReadsReused++;verifiedAssetBytesReused+=bytes.length;}
   // Reuse byte-identical catalog art in the offline page's path lookup table.
   if(!dataUrlCache.has(key))dataUrlCache.set(key,`data:${mime};base64,${bytes.toString('base64')}`);
   return dataUrlCache.get(key);
@@ -108,7 +113,7 @@ if(finalRegistry.assets.length!==32||heroFinalLock.files.length!==65)throw Error
 for(const row of heroFinalLock.files){
  const relative=row.path.replace(/^DackyMobile\//,''),bytes=await readFile(path.join(root,relative));
  if(bytes.length!==row.bytes||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO STATIC FINAL original bytes changed: '+row.path);
- if(relative.endsWith('.webp'))sourceAssetUrls.set('./'+relative,await dataUrlFile(path.join(root,relative)));
+ if(relative.endsWith('.webp'))sourceAssetUrls.set('./'+relative,await dataUrlFile(path.join(root,relative),bytes));
 }
 for(const row of finalRegistry.assets)for(const variant of ['full','avatar'])if(!sourceAssetUrls.has(row[variant]))throw Error('Missing HERO STATIC FINAL embedded path: '+row[variant]);
 console.log('HERO STATIC FINAL: 64 original WebP verified and embedded; approved registry intact.');
@@ -122,7 +127,7 @@ for(const row of heroRasterManifest.assets){
  if(!/^\.\/assets\/hero-raster-r1\/(?:icons|stage|vfx)\/[A-Za-z0-9-]+\.webp$/.test(row.path)||heroRasterPaths.has(row.path))throw Error('Invalid raster path '+row.path);
  const file=path.join(root,row.path),bytes=await readFile(file);
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('RASTER R1 hash mismatch '+row.path);
- heroRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
+ heroRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file,bytes));
 }
 console.log('HERO RASTER R2: 36 icon replacements, 7 unchanged stages, 23 unchanged VFX atlases embedded.');
 const heroVfxR2=JSON.parse(await readFile(path.join(root,'assets/hero-raster-r2/manifest.json'),'utf8'));
@@ -132,28 +137,28 @@ for(const row of heroVfxR2.assets){
  if(!heroVfxR2Actions.delete(row.name)||row.path!=='./assets/hero-raster-r2/vfx/'+row.name+'.webp'||row.grid!==(['allocatePotential','dissipate'].includes(row.name)?4:6)||row.frames!==row.grid*row.grid)throw Error('Invalid HERO VFX R2 profile '+row.name);
  const file=path.join(root,row.path),bytes=await readFile(file);
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO VFX R2 hash mismatch '+row.name);
- sourceAssetUrls.set(row.path,await dataUrlFile(file));
+ sourceAssetUrls.set(row.path,await dataUrlFile(file,bytes));
 }
 console.log('HERO VFX R2: six approved-source RGBA atlases, 176 frames verified and embedded offline.');
 const commercialArt=[{"name":"portal","size":78504,"sha256":"f872674f361e1258c4f335f25c7a1161f7ab595f83aa58eb5d7c54c719405321"},{"name":"sky","size":16408,"sha256":"12fff4f5f82f11d68d75079337930a76a166485b62656059144d46388f9f2fa6"}];
 for(const row of commercialArt){
  const p='./assets/commercial-ui-r1/'+row.name+'.webp',file=path.join(root,p),bytes=await readFile(file);
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('Commercial mockup art mismatch '+row.name);
- sourceAssetUrls.set(p,await dataUrlFile(file));
+ sourceAssetUrls.set(p,await dataUrlFile(file,bytes));
 }
 console.log('Commercial R1: two exact mockup artwork crops verified and embedded.');
 const heroCommercialR2=[{"name":"buttons","size":20760,"sha256":"358880b78cf8dab0e44ef42efd7ac55f9e45de4370ab7179a067a658eff4ac0c"},{"name":"frames","size":97170,"sha256":"8ed18a5cb9d393638a9f0201fbe309444dc2ce795ce70e7d92d447cf03f13f40"},{"name":"ornaments","size":83774,"sha256":"01a80905c17547a476405d1b294818e1a1c691a47f6f68637cb27353861be1bc"},{"name":"stages","size":128046,"sha256":"a54c7bbb08992472822f4602637d4ae83f6d7719043811fbf691d0d5b88998dd"}];
 for(const row of heroCommercialR2){
  const p='./assets/hero-commercial-r2/'+row.name+'.webp',file=path.join(root,p),bytes=await readFile(file);
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO commercial R2 art mismatch '+row.name);
- sourceAssetUrls.set(p,await dataUrlFile(file));
+ sourceAssetUrls.set(p,await dataUrlFile(file,bytes));
 }
 console.log('HERO commercial R2: four alpha sheets, sixteen generated UI art components verified and embedded offline.');
 const ritualArtR3=[{"name":"cultivation","size":155190,"sha256":"43c4421ee83cfc2cd6ea80b5e91a3a07d315ace3c5a86514d2021a093ee6c432"},{"name":"refinement","size":119762,"sha256":"b1af24f1dbf859ceeaa4bfbab1fc58b60e4e7827e88b3e33fca57597ebfffb66"},{"name":"summoning","size":136208,"sha256":"0f92235338cd075db86cd2f59380611e15cb0b0f2c15cf405f025cb31a8481d9"}];
 for(const row of ritualArtR3){
  const p='./assets/hero-ritual-r3/'+row.name+'.webp',file=path.join(root,p),bytes=await readFile(file);
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO ritual R3 hash mismatch '+row.name);
- sourceAssetUrls.set(p,await dataUrlFile(file));
+ sourceAssetUrls.set(p,await dataUrlFile(file,bytes));
 }
 console.log('HERO ritual R3: three original scene artworks verified and embedded offline.');
 // TRM03 shared artwork: exact offline paths; keep original premium SVGs for locked consumers.
@@ -166,7 +171,7 @@ for(const row of sharedManifest.assets){
  if(!/^\.\/assets\/ui-raster-r1\/icons\/[a-z]+\.webp$/.test(row.path)||sharedPaths.has(row.path))throw Error('Invalid TRM03 path '+row.path);
  const file=path.join(root,row.path),bytes=await readFile(file);
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('TRM03 hash mismatch '+row.path);
- sharedPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
+ sharedPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file,bytes));
 }
 for(const key of PREMIUM_ICON_IDS){const p=sharedRasterPath(key);if(sharedManifest.roles[key]!==p||!sourceAssetUrls.has(p))throw Error('TRM03 role mismatch '+key);}
 console.log('TRM03: 39 semantic roles, 24 new shared icons, 15 reused HERO01 R2 icons verified and embedded.');
@@ -179,7 +184,7 @@ for(const row of itemRasterManifest.assets){
  if(!/^\.\/assets\/item-raster-r1\/items\/\d{4}\.webp$/.test(row.path)||itemRasterPath(row.id)!==row.path||itemRasterPaths.has(row.path))throw Error('Invalid TRM04 path '+row.path);
  const file=path.join(root,row.path),bytes=await readFile(file);
  if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('TRM04 hash mismatch '+row.path);
- itemRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file));
+ itemRasterPaths.add(row.path);sourceAssetUrls.set(row.path,await dataUrlFile(file,bytes));
 }
 for(const row of itemRasterManifest.held)if(itemRasterPath(row.id))throw Error('TRM04 HOLD changed '+row.id);
 console.log('TRM04: 69 exact source-ID WebP candidates verified and embedded, 8 glyph holds preserved.');
@@ -192,8 +197,9 @@ for(const row of sakuga.effects){
  const asset='reuse/sakuga/'+row.id+'.webp',compiled=path.join(sakugaDir,row.id+'.webp');
  const bytes=await readFile(compiled),receipt=sakugaAudit.effects.find(r=>r.id===row.id);
  if(!receipt||receipt.sourceSha!==row.sha||receipt.sha256!==createHash('sha256').update(bytes).digest('hex'))throw Error('SAKUGA compiled source mismatch '+row.id);
- sourceAssetUrls.set('./assets/'+asset,await dataUrlFile(compiled));
+ sourceAssetUrls.set('./assets/'+asset,await dataUrlFile(compiled,bytes));
 }
+console.log(`Build verified asset I/O: avoided ${verifiedAssetReadsReused} repeated reads (${verifiedAssetBytesReused} bytes).`);
 const vfxCredits='VFX: KanaWorks_AI (@KanaWorks_AI)\nhttps://github.com/kanaworksai-hue/kanaworks-sakuga-vfx\n'+(await readFile(path.join(sakugaDir,'LICENSE.md'),'utf8'));
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-license">'+vfxCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
