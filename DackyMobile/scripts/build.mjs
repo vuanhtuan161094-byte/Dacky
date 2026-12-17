@@ -22,7 +22,7 @@ await mkdir(dist, { recursive: true });
 // The browser game uses the bundled catalog in src/catalog.js. Keep the
 // optional source/provenance export out of product builds; `npm run data:export`
 // remains available for an explicit local inspection artifact.
-for (const name of ['index.html','styles.css','native-ui.css','manifest.webmanifest','sw.js','src','assets']) {
+for (const name of ['index.html','styles.css','native-ui.css','commercial-ui.css','manifest.webmanifest','sw.js','src','assets']) {
   await cp(path.join(root, name), path.join(dist, name), { recursive: true });
 }
 // R6: restore the owner's clear district layout and exact AI render masters.
@@ -74,7 +74,7 @@ const entry = path.join(root, 'src/main.js');
 await loadModule(entry);
 let bundle = `(()=>{const __factories={${[...modules].map(([id,body])=>`${JSON.stringify(id)}:${body}`).join(',')}};const __cache={};function __require(id){if(__cache[id])return __cache[id];const out=__cache[id]={};if(!__factories[id])throw Error('Module missing: '+id);return __factories[id](__require,out)}__require(${JSON.stringify(cleanId(entry))})})();`;
 let html = await readFile(path.join(root,'index.html'),'utf8');
-let css = (await Promise.all(['styles.css','native-ui.css'].map(name=>readFile(path.join(root,name),'utf8')))).join('\n');
+let css = (await Promise.all(['styles.css','native-ui.css','commercial-ui.css'].map(name=>readFile(path.join(root,name),'utf8')))).join('\n');
 const worker=await readFile(path.join(root,'sw.js'),'utf8');
 const revision=(process.env.GITHUB_SHA||createHash('sha256').update(bundle).update(css).update(worker).update(html).digest('hex')).slice(0,12);
 html=html.replaceAll('__DACKY_BUILD_REV__',revision);
@@ -135,6 +135,13 @@ for(const row of heroVfxR2.assets){
  sourceAssetUrls.set(row.path,await dataUrlFile(file));
 }
 console.log('HERO VFX R2: six approved-source RGBA atlases, 176 frames verified and embedded offline.');
+const commercialArt=[{"name":"portal","size":78504,"sha256":"f872674f361e1258c4f335f25c7a1161f7ab595f83aa58eb5d7c54c719405321"},{"name":"sky","size":16408,"sha256":"12fff4f5f82f11d68d75079337930a76a166485b62656059144d46388f9f2fa6"}];
+for(const row of commercialArt){
+ const p='./assets/commercial-ui-r1/'+row.name+'.webp',file=path.join(root,p),bytes=await readFile(file);
+ if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('Commercial mockup art mismatch '+row.name);
+ sourceAssetUrls.set(p,await dataUrlFile(file));
+}
+console.log('Commercial R1: two exact mockup artwork crops verified and embedded.');
 // TRM03 shared artwork: exact offline paths; keep original premium SVGs for locked consumers.
 const sharedManifest=JSON.parse(await readFile(path.join(root,'assets/ui-raster-r1/manifest.json'),'utf8'));
 const {sharedRasterPath}=await import('../src/ui-raster.js');
@@ -217,6 +224,7 @@ const embeddedSourceAssetTable=JSON.stringify({paths:assetIndexes,data:assetData
 const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},lookup={};for(const [path,index] of Object.entries(table.paths))lookup[path]=table.data[index];for(const [name,index] of table.css)document.documentElement.style.setProperty(name,"url('"+(index===null?'':table.data[index])+"')");return lookup})()`;
 html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
+html = html.replace(/^\s*<link rel="stylesheet" href="\.\/commercial-ui\.css">\n/m,'');
 html = html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>\n${css}\n</style>`);
 // CI57 measured: two catalog constants repeat the same two already embedded
 // map image URLs 96 times. Keep the exact string values, but reference the
