@@ -277,6 +277,51 @@ def hud_completion_resume(page,result):
     check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser or network errors')
     report.update(status='PASS',saveVersion=before['version'])
 
+def hud_recall_resume(page,result):
+    """01.04 missing action only: recall from global HUD on a separate late-game fixture."""
+    from datetime import datetime, timezone
+    fixture=json.loads(Path('qa/g03-evidence/two-armies.json').read_text())
+    order=next(q for q in fixture['d08Runtime']['g03']['active'].values() if q['originCityId']=='capital')
+    aid=order['armyId']
+    at=max(fixture['lastTickAt'],(order['startAt']+order['finishAt'])//2)
+    report={"status":"FAIL","fixture":"existing G03 two-armies, isolated; not fresh-account evidence","checks":[]}
+    result["hudRecall"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    context=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers='block',offline=True)
+    try:
+        context.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture,ensure_ascii=False))+");")
+        p=context.new_page()
+        p.on('pageerror',lambda e:result['errors'].append(str(e)))
+        p.clock.set_fixed_time(datetime.fromtimestamp(at/1000,tz=timezone.utc))
+        p.goto(page.url.split('#')[0]+'#city',wait_until='domcontentloaded',timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        p.locator('#primary-nav [data-view="settings"]').click()
+        p.keyboard.press('F3')
+        center=p.locator('#ops-center')
+        center.wait_for(state='visible',timeout=10000)
+        row=center.locator('[data-ops-army="'+aid+'"]')
+        check(center.locator('[data-ops-army]').count()==2,'two army orders available from non-world screen')
+        check(row.locator('.ops-time').is_visible(),'moving army displays countdown')
+        capture(p,path=str(OUT/'01.04-global-recall-before.png'),animations='disabled')
+        before=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        row.locator('[data-action="opsRecall"]').click()
+        p.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.phase==='RETURNING'",arg=aid,timeout=30000)
+        after=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        check(after['army']==before['army'],'recall does not instantly credit reserve troops')
+        check(order['battleId'] not in after['combatReceipts'],'recall creates no battle receipt')
+        check(after['version']==4,'Save v4 retained')
+        returning=center.locator('[data-ops-army="'+aid+'"][data-ops-phase="RETURNING"]')
+        returning.wait_for(state='visible',timeout=10000)
+        capture(p,path=str(OUT/'01.04-global-recall-after.png'),animations='disabled')
+        p.keyboard.press('Escape')
+        check(not center.is_visible(),'Escape closes operations overlay')
+        check(not result['errors'],'no browser errors')
+        report.update(status='PASS',armyId=aid,saveVersion=after['version'])
+    finally:
+        context.close()
+
 def city_and_resume(page, ctx, url, result, name):
     """Real fresh-account journey: no injected save or resources."""
     from datetime import datetime, timezone
@@ -726,7 +771,8 @@ try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
                     hud_completion_resume(page,result)
-                    result['scope']='01.03'
+                    hud_recall_resume(page,result)
+                    result['scope']='01.03–01.06'
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
                     hud_resources_resume(page,result)
@@ -858,7 +904,7 @@ finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
 if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
-    if result['status'] != 'PASS' or result.get('hudCompletion',{}).get('status') != 'PASS':
+    if result['status'] != 'PASS' or result.get('hudCompletion',{}).get('status') != 'PASS' or result.get('hudRecall',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
     if result['status'] != 'PASS' or result.get('hudResources',{}).get('status') != 'PASS':
