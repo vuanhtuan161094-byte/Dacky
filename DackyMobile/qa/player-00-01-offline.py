@@ -337,7 +337,24 @@ def inner_city_camera_resume(page,result):
     page.locator('form[data-form="new-game"] button').click()
     page.locator('.city174-stage').wait_for(timeout=60000)
     page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1')!==null",timeout=30000)
-    before=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def changed_paths(a,b,prefix=""):
+        if isinstance(a,dict) and isinstance(b,dict):
+            return [p for k in sorted(a.keys()|b.keys()) for p in
+                    ([prefix+"."+k] if k not in a or k not in b else changed_paths(a[k],b[k],prefix+"."+k))]
+        if isinstance(a,list) and isinstance(b,list) and len(a)==len(b):
+            return [p for i,(x,y) in enumerate(zip(a,b)) for p in changed_paths(x,y,prefix+"["+str(i)+"]")]
+        return [] if a==b else [prefix or "$"]
+    # Allow initial account normalization/checkpoint before the camera-only baseline.
+    # Date.now remains fixed; require an idle control interval with exact equality.
+    page.wait_for_timeout(2200)
+    before=saved()
+    page.wait_for_timeout(1200)
+    settled=saved()
+    report["idleSaveChangedPaths"]=changed_paths(before,settled)
+    check(settled==before,'fixed-clock idle Save is stable before camera inputs')
+    before=settled
     camera=page.locator('.art01-camera')
     fit=geometry()
     check(fit['overview'],'desktop default remains locked overview')
@@ -362,10 +379,53 @@ def inner_city_camera_resume(page,result):
     page.locator('[data-action="cityZoom"]:visible').first.click()
     restored=geometry()
     check(restored['overview'] and abs(restored['world']-fit['world'])<=2,'return to unchanged overview')
-    check(page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")==before,'camera controls do not modify Save')
+    after=saved()
+    report.update(fit=fit,zoom=zoom,pan=pan,center=center,restored=restored,saveVersion=before['version'],saveChangedPaths=changed_paths(before,after))
+    check(after==before,'camera controls do not modify Save')
     check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser or network errors')
     capture(page,path=str(OUT/'02.01-restored.png'),animations='disabled')
     report.update(status='PASS',fit=fit,zoom=zoom,pan=pan,center=center,restored=restored,saveVersion=before['version'])
+
+def inner_city_demolition_resume(page,result):
+    """02.06 missing demolition only; CI249 already proves paid construction cancellation."""
+    report={"status":"FAIL","checks":[]}
+    result["innerDemolition"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    before=saved()
+    plot=before["cityPrimarySites"]["housing"]
+    marker=page.locator('.city-extra-plot[data-plot="'+plot+'"]')
+    check(marker.get_attribute("data-type")=="housing" and marker.get_attribute("data-building-state")=="built","existing housing plot is built")
+    marker.click()
+    inspector=page.locator('.art10-plot-inspector')
+    inspector.locator('.art11-plot-actions summary').click()
+    demolish=inspector.locator('[data-action="demolishPlot"]')
+    check(demolish.is_enabled(),"idle housing demolition available")
+    capture(page,path=str(OUT/'02.06-demolish-before.png'),animations='disabled')
+    messages=[]
+    def cancel_dialog(dialog):
+        messages.append(dialog.message)
+        dialog.dismiss()
+    page.once("dialog",cancel_dialog)
+    demolish.click()
+    check(len(messages)==1 and "Không hoàn trả" in messages[0] and saved()==before,"decline destructive confirmation preserves entire Save")
+    def accept_dialog(dialog):
+        messages.append(dialog.message)
+        dialog.accept()
+    page.once("dialog",accept_dialog)
+    demolish.click()
+    page.wait_for_function("() => JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).levels.housing===0",timeout=30000)
+    after=saved()
+    check(after["resources"]==before["resources"] and after["items"]==before["items"],"demolition gives no refund and preserves items")
+    check(after["heroes"]==before["heroes"] and after["army"]==before["army"] and after["queues"]==before["queues"],"unrelated heroes troops and queues preserved")
+    check(all(after["levels"][k]==v for k,v in before["levels"].items() if k!="housing"),"other building levels unchanged")
+    check("housing" not in after["cityPrimarySites"] and marker.get_attribute("data-occupied")=="false" and marker.get_attribute("data-building-state")=="foundation","demolished plot returns to empty foundation")
+    check(after["version"]==4 and not result["errors"] and not result["networkAttempts"],"Save v4 and clean offline runtime")
+    capture(page,path=str(OUT/'02.06-demolish-after.png'),animations='disabled')
+    report.update(status="PASS",plot=plot,building="housing",beforeLevel=before["levels"]["housing"],afterLevel=after["levels"]["housing"],saveVersion=after["version"])
 
 def city_and_resume(page, ctx, url, result, name):
     """Real fresh-account journey: no injected save or resources."""
@@ -815,8 +875,9 @@ try:
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
+                    result['scope']='02.01/02.06'
                     inner_city_camera_resume(page,result)
-                    result['scope']='02.01'
+                    inner_city_demolition_resume(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
                     hud_completion_resume(page,result)
@@ -953,7 +1014,7 @@ finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
-    if result['status'] != 'PASS' or result.get('cityCamera',{}).get('status') != 'PASS':
+    if result['status'] != 'PASS' or result.get('cityCamera',{}).get('status') != 'PASS' or result.get('innerDemolition',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
     if result['status'] != 'PASS' or result.get('hudCompletion',{}).get('status') != 'PASS' or result.get('hudRecall',{}).get('status') != 'PASS':
