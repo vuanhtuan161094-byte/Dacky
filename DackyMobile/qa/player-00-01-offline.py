@@ -165,6 +165,54 @@ def save_reset_resume(page, result):
     capture(page,path=str(OUT/'00.06-restored.png'))
     report.update(status='PASS',saveVersion=after['version'])
 
+def hud_resources_resume(page,result):
+    """01.02 only: compare actual offline HUD and economy drawer to the engine."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[],"rows":{}}
+    result["hudResources"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('#new-city-name').fill('HUD QA')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1') !== null",timeout=30000)
+    state=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    # Read-only oracle from the exact checked-out engine and the earned UI state.
+    oracle="""import {readFileSync} from 'node:fs';
+import {formatNumber,capitalEconomyFlow,storageCapacity} from './src/engine.js';
+import {capitalPopulationCapacity} from './src/d05-runtime.js';
+const s=JSON.parse(readFileSync(0,'utf8')),f=capitalEconomyFlow(s);
+console.log(JSON.stringify({population:formatNumber(s.population)+' / '+formatNumber(capitalPopulationCapacity(s)),rows:Object.fromEntries(Object.keys(s.resources).map(k=>[k,{stock:formatNumber(s.resources[k]),capacity:formatNumber(storageCapacity(s,k)),gross:f.gross[k],rate:formatNumber(f.gross[k]),recurring:f.recurring[k],net:f.net[k]}]))}));"""
+    expected=json.loads(subprocess.check_output(['node','--input-type=module','-e',oracle],input=json.dumps(state),text=True).strip())
+    keys=['food','timber','stone','iron','gold','jade']
+    check(page.locator('#resource-strip [data-resource-key]').count()==6,'five ordinary resources plus jade')
+    for k in keys:
+        pill=page.locator('#resource-strip [data-resource-key="'+k+'"]')
+        pill.hover(timeout=10000)
+        tip=page.locator('#native-tooltip:not([hidden])')
+        tip.wait_for(timeout=10000)
+        text=tip.inner_text()
+        row=expected['rows'][k]
+        check(' · '+row['stock']+' · '+row['rate']+'/giờ' in text,'exact tooltip stock and gross '+k)
+        if k=='gold':capture(page,path=str(OUT/'01.02-resource-tooltip.png'))
+        report['rows'][k]={'tooltip':text,'expected':row}
+    page.mouse.move(1,110)
+    check(page.locator('[data-city174-population]').inner_text()==expected['population'],'capital population and capacity')
+    page.locator('.city-management-drawer summary').first.click()
+    page.locator('#native-city-tab-production').click()
+    panel=page.locator('#native-city-page-production .g04-economy')
+    panel.wait_for(timeout=10000)
+    for k in keys:
+        row=panel.locator('[data-g04-resource="'+k+'"]')
+        e=expected['rows'][k]
+        check(row.locator('[data-g04-stock]').inner_text()==e['stock']+' / '+e['capacity'],'stock and capacity '+k)
+        check(all(abs(float(row.locator('[data-g04-'+field+']').get_attribute('data-g04-'+field))-e[field])<1e-7 for field in ('gross','recurring','net')),'engine income expense net '+k)
+    capture(page,path=str(OUT/'01.02-economy.png'))
+    check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser or network errors')
+    report.update(status='PASS',population=expected['population'],saveVersion=state['version'])
+
 def city_and_resume(page, ctx, url, result, name):
     """Real fresh-account journey: no injected save or resources."""
     from datetime import datetime, timezone
@@ -612,7 +660,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'save-reset':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
+                    hud_resources_resume(page,result)
+                    result['scope']='01.02'
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'save-reset':
                     save_reset_resume(page,result)
                     result['scope']='00.06'
                     result['status']='PASS'
@@ -737,7 +789,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'save-reset':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
+    if result['status'] != 'PASS' or result.get('hudResources',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'save-reset':
     if result['status'] != 'PASS' or result.get('saveResetResume',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'save-import':
