@@ -93,9 +93,11 @@ export function syncHeroExperience(scene){
  root.querySelectorAll('.h01-state-chip').forEach(c=>{const glyph=c.querySelector(':scope > span');if(glyph){const key=['ready','complete'].includes(c.dataset.state)?'check':c.dataset.state==='locked'?'lock':c.dataset.state==='unknown'?'alert':c.dataset.state==='empty'?'bag':c.dataset.state==='active'?'star':'gem';glyph.replaceChildren(heroUxIcon(key))}});
  root.querySelectorAll('.native-growth-card').forEach(c=>{
   const key={jade:'level',gold:'star',violet:'path',blue:'fire'}[c.dataset.stage]||'path',icon=el('span','h01-ux-stage-emblem');
-  const art={jade:['ascendHero',6,20],gold:['deifyHero',6,20],violet:['rebirthHero',6,20],blue:['trainDivine',5,13]}[c.dataset.stage];
-  if(art){const [name,n,frame]=art,visual=el('span','h01-stage-raster');visual.setAttribute('aria-hidden','true');visual.style.backgroundImage='url("'+rasterAsset('./assets/hero-raster-'+(name==='trainDivine'?'r1':'r2')+'/vfx/'+name+'.webp')+'")';visual.style.backgroundSize=(n*100)+'% '+(n*100)+'%';visual.style.backgroundPosition=((frame%n)/(n-1)*100)+'% '+(Math.floor(frame/n)/(n-1)*100)+'%';icon.append(visual)}
-  icon.append(heroUxIcon(key));c.prepend(icon)
+  const idx={jade:0,gold:1,violet:2,blue:3}[c.dataset.stage];
+  if(root.classList.contains('commercial-hero')&&idx!==undefined){
+   const visual=el('span','commercial-stage-art');visual.dataset.stageIndex=String(idx);visual.setAttribute('aria-hidden','true');icon.append(visual);
+  }else icon.append(heroUxIcon(key));
+  c.prepend(icon)
  });
  initGear(root,view);
  syncHeroGameArt(root,heroUxIcon);

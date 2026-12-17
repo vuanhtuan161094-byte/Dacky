@@ -142,6 +142,13 @@ for(const row of commercialArt){
  sourceAssetUrls.set(p,await dataUrlFile(file));
 }
 console.log('Commercial R1: two exact mockup artwork crops verified and embedded.');
+const heroCommercialR2=[{"name":"buttons","size":20760,"sha256":"358880b78cf8dab0e44ef42efd7ac55f9e45de4370ab7179a067a658eff4ac0c"},{"name":"frames","size":97170,"sha256":"8ed18a5cb9d393638a9f0201fbe309444dc2ce795ce70e7d92d447cf03f13f40"},{"name":"ornaments","size":83774,"sha256":"01a80905c17547a476405d1b294818e1a1c691a47f6f68637cb27353861be1bc"},{"name":"stages","size":128046,"sha256":"a54c7bbb08992472822f4602637d4ae83f6d7719043811fbf691d0d5b88998dd"}];
+for(const row of heroCommercialR2){
+ const p='./assets/hero-commercial-r2/'+row.name+'.webp',file=path.join(root,p),bytes=await readFile(file);
+ if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO commercial R2 art mismatch '+row.name);
+ sourceAssetUrls.set(p,await dataUrlFile(file));
+}
+console.log('HERO commercial R2: four alpha sheets, sixteen generated UI art components verified and embedded offline.');
 // TRM03 shared artwork: exact offline paths; keep original premium SVGs for locked consumers.
 const sharedManifest=JSON.parse(await readFile(path.join(root,'assets/ui-raster-r1/manifest.json'),'utf8'));
 const {sharedRasterPath}=await import('../src/ui-raster.js');
