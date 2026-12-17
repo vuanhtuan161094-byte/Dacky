@@ -29,7 +29,7 @@ import {g03Orders,g03Ledger,g03Target,g03Slots,g03Station} from './g03-ledger.js
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
 import {chooseBattleDeck,readBattleDeck} from './battle-command-ui.js';
 import {d06ChunkBounds} from './d06-world.js';
-import { constructionSpeedQuote, constructionCancelQuote, allConstructionQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
+import { constructionSpeedQuote, constructionCancelQuote, allConstructionQueues, allTrainingQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
 import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
@@ -212,6 +212,44 @@ function questCityDrawer(tab){
  if(!content.childElementCount){content.innerHTML=cityManagementContent(game,Date.now());if(nativePreview)organizeNativeCity(drawer);}
  drawer.querySelector('#native-city-tab-'+CSS.escape(tab))?.click();
  return drawer;
+}
+// Completion links are view-only; identify real settled orders, never infer from toast text.
+function completionSnapshot(s){
+ const level=q=>{if(q.cityId){const c=s.cities.find(x=>x.id===q.cityId);return q.satellitePlot?c?.plots?.[q.satellitePlot]?.level||0:q.satelliteBuilding?c?.buildings?.[q.satelliteBuilding]||0:q.satelliteClinic?c?.clinicLevel||0:c?.level||0;}return q.plotId?cityPlotRecord(s,q.plotId)?.level||0:s.levels[q.buildingId]||0;};
+ return {build:allConstructionQueues(s).map(({queue:q})=>({...q,before:level(q)})),train:[...allTrainingQueues(s).map(q=>({...q,cityId:'capital'})),...s.cities.filter(c=>!c.isCapital&&s.world.captures.includes(c.nodeId)).flatMap(c=>Object.values(c.trainingJobs||{}).map(q=>({...q,cityId:c.id})))],trained:s.stats.troopsTrained||0};
+}
+function completedHudLinks(before){
+ const after=completionSnapshot(game),links=[],account=game.profile.createdAt,name=game.profile.name;
+ const route=fn=>()=>{if(game?.profile.createdAt===account&&game.profile.name===name&&!campaignSwitching)fn();};
+ const satellite=(q,training=false)=>{
+  setView('city');const drawer=questCityDrawer('satellites'),card=drawer?.querySelector('[data-satellite-city="'+CSS.escape(q.cityId)+'"]');
+  if(!card)return;
+  const target=training?card.querySelector('form[data-form="satelliteTrain"] select[name="troopId"]'):q.satelliteBuilding?card.querySelector('[data-action="upgradeSatelliteBuilding"][data-building="'+CSS.escape(q.satelliteBuilding)+'"]'+(q.satellitePlot?'[data-plot="'+CSS.escape(q.satellitePlot)+'"]':'')):card.querySelector('[data-action="'+(q.satelliteClinic?'upgradeSatelliteClinic':'upgradeCity')+'"]');
+  if(training&&target)target.value=q.troopId;
+  revealQuestControl(target||card);
+ };
+ for(const q of before.build){
+  const c=q.cityId?game.cities.find(x=>x.id===q.cityId):null;
+  const level=q.cityId?(q.satellitePlot?c?.plots?.[q.satellitePlot]?.level:q.satelliteBuilding?c?.buildings?.[q.satelliteBuilding]:q.satelliteClinic?c?.clinicLevel:c?.level):(q.plotId?cityPlotRecord(game,q.plotId)?.level:game.levels[q.buildingId]);
+  if(!(level>q.before&&level===q.level))continue;
+  const label=BUILDINGS.find(b=>b.id===(q.buildingId||q.satelliteBuilding))?.name||(q.satelliteClinic?'Hồi Xuân Đường':c?.name||'Công trình');
+  links.push({label:label+' · cấp '+level,onClick:route(()=>{
+   if(q.cityId)return satellite(q);
+   const site=q.plotId||q.primarySite||cityPrimarySite(game,q.buildingId);
+   uiState.cityZone=site?cityPlotZone(site)||'inner':CITY_OUTER_IDS.includes(q.buildingId)?'outer':'inner';
+   uiState.cityInnerPage=site?cityInnerPage(site)||1:1;uiState.cityPlotId=site||null;uiState.cityBuildingId=site?null:q.buildingId;uiState.cityResetCamera=true;setView('city');
+  })});
+ }
+ if(after.trained>before.trained)for(const q of before.train){
+  if(q.finishAt>Date.now()||after.train.some(x=>x.cityId===q.cityId&&x.startAt===q.startAt&&x.finishAt===q.finishAt&&x.troopId===q.troopId))continue;
+  const label=TROOPS.find(t=>t.id===q.troopId)?.name||'Quân sĩ';
+  links.push({label:label+' × '+q.count,onClick:route(()=>{
+   if(q.cityId!=='capital')return satellite(q,true);
+   uiState.armyTab='roster';uiState.armyFamily='all';uiState.armyPage=0;uiState.armySelected=q.troopId;uiState.nativeArmyQuery=label;uiState.nativeArmyAvailability='all';setView('army');
+  })});
+ }
+ if(links.length)showToast('Đã hoàn thành','normal',links);
+ return links.length;
 }
 function questSelectWorld(n){
  if(!n)return;
@@ -479,7 +517,7 @@ function openConstructionDialog(mode,key,startAt){
  d.append(heading,sub);
  const close=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});
  const btn=(label,fn,disabled=false)=>{const n=node('button',label,'button small');n.type='button';n.disabled=disabled;n.addEventListener('click',fn);return n;};
- const submit=async(action,data)=>{close();if(await perform(action,{queueKey:key,queueStartAt:startAt,...data}))showToast(action==='finishConstruction'?'Đã hoàn thành công trình':action==='cancelConstruction'?'Đã hủy công trình':'Đã sử dụng vật phẩm tăng tốc');};
+ const submit=async(action,data)=>{close();if(await perform(action,{queueKey:key,queueStartAt:startAt,...data})&&action!=='finishConstruction')showToast(action==='cancelConstruction'?'Đã hủy công trình':'Đã sử dụng vật phẩm tăng tốc');};
  if(mode==='finish'){
   const grid=node('div',undefined,'construction-plan-grid');for(const row of quote.plan){const line=node('div',undefined,'construction-dialog-row construction-plan-tile');line.dataset.constructionItem=row.itemId;line.title=row.name;line.append(itemIcon(row),node('span',g03FormatDuration(row.amountMs)),node('b','× '+row.count));grid.append(line);}d.append(grid);
   d.append(node('p',quote.canFinish?'Còn lại: 0':'Thiếu '+g03FormatDuration(quote.missingMs),'construction-dialog-result'));
@@ -546,6 +584,7 @@ async function perform(action, data={}) {
     const beforeGear=h01GearSnapshot(action,data);
     const beforeHeroUX=activeView==='heroes'?h01ActionSnapshot(action,data):null;
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march&&!data.armyId){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
+    const completionBefore=action==='finishConstruction'?completionSnapshot(game):null;
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
     dirty = true;
     if(action==='duel'&&data.mode==='tower'){const r=game.reports[0];recordFarmSession(uiState.fg.session,r);uiState.fg.status=r?.target+' · '+(r?.victory?'Thắng':'Thua');}
@@ -557,6 +596,7 @@ async function perform(action, data={}) {
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
     if(beforeGear)h01GearCue(action,data,beforeGear,h01GearSnapshot(action,data));
     if(beforeHeroUX&&!beforeGear)h01ActionFeedback(action,data,beforeHeroUX,h01ActionSnapshot(action,data));
+    if(completionBefore)completedHudLinks(completionBefore);
     // VAS02: do not duplicate generic action banners. Persisted values and specific receipts remain.
     if(action==='allocatePotential'&&activeView!=='heroes'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
 
@@ -1413,6 +1453,7 @@ setInterval(()=>{
   const dueConstruction=activeView==='city'?allConstructionQueues(game).map(x=>x.queue).filter(q=>!q.cityId&&q.finishAt<=now).map(q=>({plotId:q.plotId||q.primarySite,buildingId:q.buildingId,before:q.plotId?cityPlotRecord(game,q.plotId)?.level||0:game.levels[q.buildingId]||0})):[];
   const visibleCultivationId=activeView==='heroes'?document.querySelector('.hero01-studio .hero-dossier')?.dataset.p02Hero:null;
   const cultivationBefore=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
+  const completionBefore=completionSnapshot(game);
   const result=advance(game,now); game=result.state;
   syncMountainReceipts();
   const cultivationAfter=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
@@ -1431,7 +1472,8 @@ setInterval(()=>{
   if(newCultivationReceipt)h01ActionFeedback('finishCultivation',{heroId:visibleCultivationId},cultivationBefore,cultivationAfter);
   for(const q of dueConstruction){const level=q.plotId?cityPlotRecord(game,q.plotId)?.level||0:game.levels[q.buildingId]||0;if(level>q.before)p01PlotCue(q.plotId,q.buildingId,'Cấp '+level+' · Hoàn thành','jade');}
   if (queueChanged) {
-    const latest=game.notifications[0]; if (latest&&!(newCultivationReceipt&&String(latest).startsWith('Tiên cảnh · Hoàn tất'))) showToast(latest);
+    const linked=completedHudLinks(completionBefore);
+    const latest=game.notifications[0]; if (!linked&&latest&&!(newCultivationReceipt&&String(latest).startsWith('Tiên cảnh · Hoàn tất'))) showToast(latest);
     if(awaitingBattle(game.queues.march)&&!uiState.battleSuppressed)document.querySelector('.manual-battle-panel')?.scrollIntoView({behavior:'smooth',block:'center'});
   }
   if(queueChanged||refresh||treatmentChanged)persist(true).catch(()=>{});

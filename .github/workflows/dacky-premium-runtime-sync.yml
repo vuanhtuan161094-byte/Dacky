@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources]
+        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion]
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -49,6 +49,9 @@ jobs:
           fi
           if [ "$REQUESTED" = hud-resources ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player hud-resources]'* ]]; }; then
             mode=hud-resources
+          fi
+          if [ "$REQUESTED" = hud-completion ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player hud-completion]'* ]]; }; then
+            mode=hud-completion
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -271,7 +274,7 @@ jobs:
         run: |
           mkdir -p qa/player-00-01-evidence
           set -o pipefail
-          if [ '${{ steps.scope.outputs.mode }}' != save-import ] && [ '${{ steps.scope.outputs.mode }}' != save-reset ] && [ '${{ steps.scope.outputs.mode }}' != hud-resources ]; then
+          if [ '${{ steps.scope.outputs.mode }}' != save-import ] && [ '${{ steps.scope.outputs.mode }}' != save-reset ] && [ '${{ steps.scope.outputs.mode }}' != hud-resources ] && [ '${{ steps.scope.outputs.mode }}' != hud-completion ]; then
             node qa/player-00-03-expected.mjs 2>&1 | tee qa/player-00-01-evidence/00.03-contract.log
           fi
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/player-00-01-offline.py
@@ -283,7 +286,7 @@ jobs:
           path: DackyMobile/qa/player-00-01-evidence
           if-no-files-found: warn
       - name: Scoped player gate result
-        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import' || steps.scope.outputs.mode == 'save-reset' || steps.scope.outputs.mode == 'hud-resources')
+        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import' || steps.scope.outputs.mode == 'save-reset' || steps.scope.outputs.mode == 'hud-resources' || steps.scope.outputs.mode == 'hud-completion')
         run: test "${{ steps.player0001.outcome }}" = success
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'

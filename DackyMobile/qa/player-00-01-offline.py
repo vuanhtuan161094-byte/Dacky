@@ -213,6 +213,59 @@ console.log(JSON.stringify({population:formatNumber(s.population)+' / '+formatNu
     check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser or network errors')
     report.update(status='PASS',population=expected['population'],saveVersion=state['version'])
 
+def hud_completion_resume(page,result):
+    """01.03: actual completed construction/training notices navigate without spending."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["hudCompletion"]=report
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def settle(q,kind):
+        page.clock.set_fixed_time(datetime.fromtimestamp((q["finishAt"]+1000)/1000,tz=timezone.utc))
+        page.wait_for_function("""k=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues[k]""",arg=kind,timeout=30000)
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('#new-city-name').fill('HUD Notice QA')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.locator('.city174-dock [data-action="cityGuide"]').click()
+    page.wait_for_function("() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'{}').d08Runtime?.questClaims?.['d07-c1-q1']",timeout=30000)
+    page.locator('.city174-dock [data-action="cityGuide"]').click()
+    page.wait_for_function("() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.construction",timeout=30000)
+    q=saved()['queues']['construction']
+    page.locator('#primary-nav [data-view="settings"]').click()
+    settle(q,'construction')
+    link=page.locator('[data-completion-link]').filter(has_text='cấp')
+    link.wait_for(timeout=10000)
+    capture(page,path=str(OUT/'01.03-construction-notice.png'),animations='disabled')
+    before=saved()
+    link.click()
+    page.locator('.city174-stage').wait_for(timeout=10000)
+    check(page.locator('.art01-inspector').is_visible(),'construction notice opens completed plot inspector')
+    check(saved()==before,'construction notice is navigation only')
+    page.locator('#primary-nav [data-view="army"]').click()
+    page.locator('[data-army-tab="train"]').click()
+    page.locator('#train-count').fill('1')
+    page.locator('#train-count').dispatch_event('input')
+    train=page.locator('.b9-primary[data-action="train"]')
+    train.click(timeout=10000)
+    page.wait_for_function("() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.training",timeout=30000)
+    q=saved()['queues']['training']
+    page.locator('#primary-nav [data-view="settings"]').click()
+    settle(q,'training')
+    link=page.locator('[data-completion-link]').filter(has_text='× 1')
+    link.wait_for(timeout=10000)
+    capture(page,path=str(OUT/'01.03-training-notice.png'),animations='disabled')
+    before=saved()
+    link.click()
+    check(page.locator('[data-army-tab="roster"][aria-pressed="true"]').is_visible(),'training notice opens reserve roster')
+    check(saved()==before,'training notice is navigation only')
+    capture(page,path=str(OUT/'01.03-training-target.png'),animations='disabled')
+    check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser or network errors')
+    report.update(status='PASS',saveVersion=before['version'])
+
 def city_and_resume(page, ctx, url, result, name):
     """Real fresh-account journey: no injected save or resources."""
     from datetime import datetime, timezone
@@ -660,7 +713,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
+                    hud_completion_resume(page,result)
+                    result['scope']='01.03'
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
                     hud_resources_resume(page,result)
                     result['scope']='01.02'
                     result['status']='PASS'
@@ -789,7 +846,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
+    if result['status'] != 'PASS' or result.get('hudCompletion',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-resources':
     if result['status'] != 'PASS' or result.get('hudResources',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'save-reset':
