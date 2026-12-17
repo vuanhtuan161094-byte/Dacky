@@ -68,9 +68,23 @@ function enhanceFormation(root){
   input.addEventListener('input',()=>{const value=Number(input.value);const valid=Number.isInteger(value)&&value>=0&&value<=Number(input.max);draft.hidden=value===initial&&valid;draft.textContent=valid?initial.toLocaleString('vi-VN')+' → '+value.toLocaleString('vi-VN')+' · chưa lưu':'Vượt giới hạn';draft.dataset.valid=String(valid)});
  }
 }
+// R2 is already embedded by the canonical build. Reuse a real atlas frame as art, never as a fake transaction.
+function rasterStill(name,n,frame,cls){
+ const e=node('span',cls);e.setAttribute('aria-hidden','true');
+ const path='./assets/hero-raster-r2/vfx/'+name+'.webp';
+ e.style.backgroundImage='url("'+(globalThis.__DACKY_EMBEDDED_ASSETS__?.[path]||path)+'")';
+ e.style.backgroundSize=(n*100)+'% '+(n*100)+'%';
+ e.style.backgroundPosition=((frame%n)/(n-1)*100)+'% '+(Math.floor(frame/n)/(n-1)*100)+'%';
+ return e;
+}
+function enhanceCultivation(root){
+ const sessions=[...root.querySelectorAll('.r2-session-grid>.h01-ux-session')];
+ sessions.forEach((card,i)=>{const ring=card.querySelector('.h01-ux-time-ring');if(ring)ring.prepend(rasterStill('allocatePotential',4,[6,8,10][i]??8,'h01-ritual-still'))});
+ const active=root.querySelector('.h01-room-visual');if(active)active.prepend(rasterStill('ascendHero',6,19,'h01-active-ritual-still'));
+}
 function enhanceRefinement(root,icon){
  const grid=root.querySelector('.r2-refine-grid');if(!grid)return;grid.classList.add('h01-ga-alchemy-tray');
- for(const card of grid.querySelectorAll(':scope > .target-card')){const head=card.querySelector('.h01-ux-refine-head'),art=head?.querySelector('img');if(art){const stand=node('span','h01-ga-alchemy-stand');art.before(stand);stand.append(art,emblem(icon,'potion','h01-ga-alchemy-seal'))}}
+ for(const card of grid.querySelectorAll(':scope > .target-card')){const head=card.querySelector('.h01-ux-refine-head'),art=head?.querySelector('img');if(art){const stand=node('span','h01-ga-alchemy-stand');art.before(stand);stand.append(rasterStill('refineHero',6,20,'h01-ritual-still'),art,emblem(icon,'potion','h01-ga-alchemy-seal'))}}
 }
 function enhancePotential(root,icon){
  const icons=['sword','fire','scroll','shield','pulse'];[...root.querySelectorAll('.p02-potential-stat')].forEach((r,i)=>{const b=r.querySelector('b');if(b)b.prepend(emblem(icon,icons[i]||'star','h01-ga-attribute-icon'))});
@@ -80,5 +94,5 @@ export function syncHeroGameArt(root,icon){
  const view=root.dataset.hero01View;
  if(gallery[view])mountGallery(root,view,icon);
  if(view==='formation')enhanceFormation(root);
- if(view==='growth'){enhanceRefinement(root,icon);enhancePotential(root,icon)}
+ if(view==='growth'){enhanceCultivation(root);enhanceRefinement(root,icon);enhancePotential(root,icon)}
 }

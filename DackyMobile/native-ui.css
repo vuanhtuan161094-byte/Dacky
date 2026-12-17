@@ -6193,3 +6193,41 @@ body.native-ui .hero01-studio .h01-ux-stage-emblem>.h01-raster-icon{position:rel
 body.native-ui .hero01-studio .native-growth-card[data-h01-growth-state="complete"] .h01-stage-raster{opacity:.65}
 body.native-ui .hero01-studio .v4-troop-row[data-hero-troop-fit="2"]{border-color:#a5c6a1;box-shadow:inset 2px 0 #b0d7a3}
 body.native-ui .hero01-studio .v4-troop-row[data-hero-troop-fit="1"]{border-color:#8caeac;box-shadow:inset 2px 0 #7eb9b0}
+
+/* HERO art acceptance: CI270 shows potential buttons below the initial fold.
+   Reclaim repeated header space; keep all actual actions and tooltips. */
+body.native-ui .hero01-studio .h01-talent-brief{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:5px!important;padding:5px 7px!important}
+body.native-ui .hero01-studio .h01-talent-brief h4{margin:0!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui .hero01-studio .h01-talent-brief h4 img,.h01-growth-root-summary img{width:15px;height:15px;vertical-align:middle;object-fit:contain}
+body.native-ui .hero01-studio .h01-talent-brief>small{font-size:11px!important;line-height:1.2}
+body.native-ui .hero01-studio .h01-talent-brief>.button{min-height:28px!important;margin:0!important}
+body.native-ui .hero01-studio .h01-ritual-still,body.native-ui .hero01-studio .h01-active-ritual-still{position:absolute;pointer-events:none;background-repeat:no-repeat;z-index:0;opacity:.85}
+body.native-ui .hero01-studio .h01-ritual-still{inset:-15px -19px}
+body.native-ui .hero01-studio .h01-active-ritual-still{inset:0;opacity:.85}
+body.native-ui .hero01-studio .h01-room-visual{position:relative;isolation:isolate}
+body.native-ui .hero01-studio .h01-room-visual .h01-ux-time-ring{z-index:1}
+body.native-ui .hero01-studio .h01-ga-alchemy-stand>img{z-index:1;position:relative}
+body.native-ui .hero01-studio .h01-ga-alchemy-stand>.h01-ga-alchemy-seal{z-index:2}
+@media(min-width:1150px) and (min-height:650px){
+ body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="growth"]>.hero-affinity{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px!important;align-items:center;padding:3px 6px!important}
+ body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="growth"]>.hero-affinity>.hero-affinity-head{grid-column:1;grid-row:1;margin:0!important}
+ body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="growth"]>.hero-affinity>progress{grid-column:1;grid-row:2;margin:0!important;height:5px!important;min-height:5px!important}
+ body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="growth"]>.hero-affinity>.h01-growth-root-summary{grid-column:2;grid-row:1/3;white-space:nowrap;font-size:11px;margin:0!important}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel[data-p02-growth-panel="potential"] .p02-potential-grid{gap:4px!important;padding:4px!important}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>.h01-v2-potential-budget{grid-column:2/5;grid-row:1;justify-content:center}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>[data-potential-remaining]{grid-column:1/2;grid-row:1;align-self:center;font-size:12px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>.h01-potential-instruction{grid-column:5/6;grid-row:1;align-self:center;text-align:right;white-space:nowrap;font-size:10px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel[data-p02-growth-panel="potential"] .p02-potential-stat{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px 4px;min-height:0}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat>b{display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto auto;text-align:left;gap:1px 3px;align-items:center;justify-content:start}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat .h01-ga-attribute-icon{grid-column:1;grid-row:1/3;width:26px;height:26px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat .h01-ga-attribute-icon .h01-raster-icon{width:24px;height:24px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat .h01-potential-effect{grid-column:1/-1;text-align:center}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-potential-stat>.button{height:auto;min-height:28px!important}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel .h01-room-workspace>.r2-session-grid>.h01-ux-session{grid-template-columns:80px minmax(0,1fr);min-height:81px!important;gap:5px 8px!important;position:relative;background:radial-gradient(ellipse at 14% 50%,#375b526e,transparent 68%),linear-gradient(135deg,#28434a,#172e37)!important;border:1px solid #779d874f!important;border-radius:6px}
+ body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>.h01-ux-time-ring{width:54px;height:54px;isolation:isolate}
+ body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>.h01-ux-time-ring>b{z-index:2}
+ body.native-ui.p4-paper-mode .hero01-studio .h01-room-workspace .h01-ux-session>.h01-ux-time-ring>img{z-index:2}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-stand{width:56px;height:56px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-stand>img{width:44px;height:44px}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-tray>.target-card{background:radial-gradient(ellipse at 14% 15%,#42655077,transparent 72%),linear-gradient(135deg,#294349,#172e37)!important}
+}
