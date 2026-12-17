@@ -35,6 +35,61 @@ def digest(path):
 def safe_url(url):
     return url.split(":", 1)[0] + ":<embedded>" if url.startswith(("data:", "blob:")) else url
 
+def save_import_resume(page, result):
+    """Only missing 00.05 interactions. Fresh UI account is setup, not a repeated acceptance gate."""
+    from datetime import datetime, timezone
+    report = {"status":"FAIL","checks":[]}
+    result["saveImportResume"] = report
+    def check(ok, label):
+        need(ok, label)
+        report["checks"].append(label)
+    def saved():
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def assets(state):
+        return {k:state.get(k) for k in ("version","resources","population","morale","fame","levels","cityPlots","heroes","army","wounded","items","queues","technologies","tutorialStep","d08Runtime")}
+    def settings():
+        page.locator('#primary-nav [data-view="settings"]').click()
+        page.locator('.native-deck-tab[aria-label="Sao lưu và chuyển thiết bị"]').click()
+    page.clock.set_fixed_time(datetime.now(timezone.utc))
+    page.locator('#new-city-name').fill('Tay Ky Save QA')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.locator('.city174-dock [data-action="cityGuide"]').click()
+    page.wait_for_function("() => !!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')||'{}').d08Runtime?.questClaims?.['d07-c1-q1']",timeout=30000)
+    settings()
+    before=saved()
+    with page.expect_download(timeout=15000) as download:
+        page.locator('[data-action="export"]').click()
+    envelope=json.loads(Path(download.value.path()).read_text(encoding='utf-8'))
+    check(envelope['format']=='dacky-mobile-save' and envelope['save']['version']==4,'actual Save v4 export')
+    check(assets(envelope['save'])==assets(before),'export preserves earned property')
+    page.locator('.native-deck-tab[aria-label="Tùy chỉnh trải nghiệm"]').click()
+    page.locator('#rename-city').fill('Thanh thu import')
+    page.locator('[data-action="rename"]').click()
+    page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.name==='Thanh thu import'",timeout=30000)
+    settings()
+    renamed=saved()
+    page.locator('#import-file').set_input_files({'name':'broken.json','mimeType':'application/json','buffer':b'{broken'})
+    page.locator('#toast-stack .toast').filter(has_text='Không thể nhập save').wait_for(timeout=10000)
+    check(saved()==renamed and not page.locator('.native-modal[open]').count(),'invalid file rejected without replacing save')
+    capture(page,path=str(OUT/'00.05-invalid-file.png'))
+    payload=json.dumps(envelope,ensure_ascii=False).encode('utf-8')
+    page.locator('#import-file').set_input_files({'name':'earned-save.json','mimeType':'application/json','buffer':payload})
+    modal=page.locator('.native-modal[open]')
+    modal.wait_for(timeout=10000)
+    check('Tay Ky Save QA' in modal.inner_text(),'valid file identifies original account before confirmation')
+    check(saved()==renamed,'valid file does not overwrite before confirm')
+    capture(page,path=str(OUT/'00.05-confirm-import.png'))
+    modal.locator('[data-dialog-confirm]').click()
+    page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.name==='Tay Ky Save QA'",timeout=30000)
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    after=saved()
+    check(assets(after)==assets(envelope['save']),'confirmed import restores exact earned assets and progress')
+    check(page.locator('#realm-title').inner_text()=='Tay Ky Save QA','original account visible')
+    check(not result['errors'] and not result['networkAttempts'] and not result['localDependencies'] and not result['failedRequests'],'no browser errors or external dependencies')
+    capture(page,path=str(OUT/'00.05-after-import.png'))
+    report.update(status='PASS',beforeName=before['profile']['name'],afterName=after['profile']['name'],saveVersion=after['version'])
+
 def city_and_resume(page, ctx, url, result, name):
     """Real fresh-account journey: no injected save or resources."""
     from datetime import datetime, timezone
@@ -482,106 +537,111 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                page.locator('form[data-form="new-game"]').wait_for(state="visible", timeout=60000)
-                page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'", timeout=30000)
-                page.evaluate("document.fonts.ready")
-                page.wait_for_function("""() => [...document.images].filter(i=>i.getClientRects().length)
-                    .every(i=>i.complete && i.naturalWidth>0)""", timeout=15000)
-                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                result["runtime"] = page.evaluate("""() => ({
-                  protocol: location.protocol, online: navigator.onLine,
-                  boot: document.documentElement.dataset.offlineBoot,
-                  title: document.title, heading: document.querySelector('.game-login h1')?.textContent,
-                  start: document.querySelector('form[data-form="new-game"] button')?.textContent,
-                  images: [...document.images].filter(i=>i.getClientRects().length)
-                     .map(i=>({embedded:i.currentSrc.startsWith('data:'),width:i.naturalWidth,height:i.naturalHeight})),
-                  embeddedAssets: Object.keys(globalThis.__DACKY_EMBEDDED_ASSETS__||{}).length,
-                  resources: performance.getEntriesByType('resource').map(e=>({
-                     url: /^(data|blob):/.test(e.name)?e.name.split(':')[0]+':<embedded>':e.name,
-                     type:e.initiatorType
-                  }))
-                })""")
-                capture(page,path=str(OUT / "00.01-offline-startup.png"), timeout=20000)
-                runtime = result["runtime"]
-                need(runtime["protocol"] == "file:", "Not file://")
-                need(runtime["online"] is False, "Browser reports online")
-                need(runtime["heading"] == "Đắc Kỷ Trụ Vương", "Startup heading missing")
-                need(runtime["start"].strip() == "Khai mở cơ đồ", "Startup action missing")
-                need(runtime["embeddedAssets"] > 0, "Embedded asset registry missing")
-                need(runtime["images"] and all(i["embedded"] and i["width"] > 0 for i in runtime["images"]),
-                     "Visible startup image not embedded/decoded")
-                need(not result["networkAttempts"], "External request attempted")
-                need(not result["localDependencies"], "Companion file requested")
-                need(not result["failedRequests"], "Resource request failed")
-                need(not result["errors"], "Browser errors")
-                result["status"] = "PASS"
-                # 00.02: same real offline page. Do not submit new-game or import a save.
-                startup = {"status": "FAIL", "viewports": [], "fileChooser": False}
-                result["startupUI"] = startup
-                try:
-                    for width, height in [(1280, 720), (1920, 1080)]:
-                        page.set_viewport_size({"width": width, "height": height})
-                        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                        layout = page.evaluate("""() => {
-                          const card = document.querySelector('.game-login-card');
-                          const controls = ['#new-city-name','form[data-form="new-game"] button','#import-file'];
-                          const rect = e => { const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; };
-                          return {card:rect(card),text:card.innerText,background:getComputedStyle(document.querySelector('.game-login')).backgroundImage.includes('data:'),
-                            controls:controls.map(s=>{const e=document.querySelector(s);if(!e)return {selector:s,missing:true};const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-                            return {selector:s,...rect(e),hit:hit===e||e.contains(hit),disabled:e.disabled};})};
-                        }""")
-                        startup["viewports"].append({"width": width, "height": height, **layout})
-                        capture(page,path=str(OUT / f"00.02-startup-{width}x{height}.png"), timeout=20000)
-                        need(layout["background"], "Startup background is not embedded")
-                        need(layout["card"]["x"] >= 0 and layout["card"]["x"]+layout["card"]["w"] <= width, "Startup card clipped")
-                        need(all(not c.get("missing") and c["hit"] and not c["disabled"] and c["h"]>=44 and c["x"]>=0 and c["y"]>=0 and c["x"]+c["w"]<=width and c["y"]+c["h"]<=height for c in layout["controls"]), "Startup control clipped, disabled or obstructed")
-                    page.set_viewport_size({"width":1280,"height":720})
-                    with page.expect_file_chooser(timeout=10000) as chooser:
-                        page.locator("#import-file").click()
-                    chooser.value.set_files([])
-                    startup["fileChooser"] = True
-                    need(page.locator('form[data-form="new-game"]').is_visible(), "Empty chooser changed game")
-                    need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Startup interaction caused dependency/error")
-                    startup["status"] = "PASS"
-                    # 00.03: actual fresh-account click; no injected state or resources.
-                    creation = {"status": "FAIL"}
-                    result["newAccount"] = creation
-                    contract = json.loads((OUT / "00.03-expected.json").read_text(encoding="utf-8"))
-                    name = contract["expected"]["name"]
-                    need(page.evaluate("localStorage.getItem('dacky-mobile-save-v1') === null"), "Not a fresh account")
-                    page.locator("#new-city-name").fill("  " + name + "  ")
-                    capture(page,path=str(OUT / "00.03-before-create.png"), timeout=20000)
-                    # Freeze elapsed game time before actual new-account click; no injected state.
-                    from datetime import datetime, timezone
-                    page.clock.set_fixed_time(datetime.now(timezone.utc))
-                    page.locator('form[data-form="new-game"] button').click()
-                    page.locator('#primary-nav [data-view="city"]').wait_for(state="visible", timeout=60000)
-                    page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1') !== null", timeout=30000)
-                    actual = page.evaluate("""() => {
-                      const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));
-                      return {version:s.version,name:s.profile.name,resources:s.resources,population:s.population,morale:s.morale,fame:s.fame,levels:s.levels,
-                        heroes:s.heroes.map(h=>({id:h.id,level:h.level,xp:h.xp,assigned:h.assigned,equipment:h.equipment})),
-                        army:s.army,wounded:s.wounded,cities:s.cities.map(c=>({id:c.id,name:c.name,level:c.level,population:c.population,isCapital:c.isCapital})),
-                        items:[...s.items].sort(),tutorialStep:s.tutorialStep,reports:s.reports.length,
-                        queues:Object.fromEntries(['construction','training','research','march'].map(k=>[k,s.queues[k]]))};
-                    }""")
-                    creation.update({"actual": actual, "expected": contract["expected"], "hero": contract["hero"], "troop": contract["troop"], "sourceItems": contract["sourceItems"]})
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'save-import':
+                    save_import_resume(page,result)
+                    result['scope']='00.05'
+                    result['status']='PASS'
+                else:
+                    page.locator('form[data-form="new-game"]').wait_for(state="visible", timeout=60000)
+                    page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'", timeout=30000)
                     page.evaluate("document.fonts.ready")
-                    capture(page,path=str(OUT / "00.03-after-create.png"), timeout=20000)
-                    creation["realmName"] = page.locator("#realm-title").inner_text()
-                    creation["cityVisible"] = page.locator(".city174-stage").is_visible()
-                    need(actual == contract["expected"], "Initial save differs from locked G00 contract: " + str({k: {"actual": actual.get(k), "expected": v} for k,v in contract["expected"].items() if actual.get(k)!=v}))
-                    need(creation["realmName"] == name and creation["cityVisible"], "Initial city/name not displayed")
-                    need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Creation caused dependency/error")
-                    creation["status"] = "PASS"
-                    if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume":
-                        city_and_resume(page, ctx, url, result, name)
-                except Exception as exc:
-                    if startup["status"] != "PASS":
-                        startup["failure"] = str(exc)
-                    elif "newAccount" in result:
-                        result["newAccount"]["failure"] = str(exc)
-                    raise
+                    page.wait_for_function("""() => [...document.images].filter(i=>i.getClientRects().length)
+                        .every(i=>i.complete && i.naturalWidth>0)""", timeout=15000)
+                    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    result["runtime"] = page.evaluate("""() => ({
+                      protocol: location.protocol, online: navigator.onLine,
+                      boot: document.documentElement.dataset.offlineBoot,
+                      title: document.title, heading: document.querySelector('.game-login h1')?.textContent,
+                      start: document.querySelector('form[data-form="new-game"] button')?.textContent,
+                      images: [...document.images].filter(i=>i.getClientRects().length)
+                         .map(i=>({embedded:i.currentSrc.startsWith('data:'),width:i.naturalWidth,height:i.naturalHeight})),
+                      embeddedAssets: Object.keys(globalThis.__DACKY_EMBEDDED_ASSETS__||{}).length,
+                      resources: performance.getEntriesByType('resource').map(e=>({
+                         url: /^(data|blob):/.test(e.name)?e.name.split(':')[0]+':<embedded>':e.name,
+                         type:e.initiatorType
+                      }))
+                    })""")
+                    capture(page,path=str(OUT / "00.01-offline-startup.png"), timeout=20000)
+                    runtime = result["runtime"]
+                    need(runtime["protocol"] == "file:", "Not file://")
+                    need(runtime["online"] is False, "Browser reports online")
+                    need(runtime["heading"] == "Đắc Kỷ Trụ Vương", "Startup heading missing")
+                    need(runtime["start"].strip() == "Khai mở cơ đồ", "Startup action missing")
+                    need(runtime["embeddedAssets"] > 0, "Embedded asset registry missing")
+                    need(runtime["images"] and all(i["embedded"] and i["width"] > 0 for i in runtime["images"]),
+                         "Visible startup image not embedded/decoded")
+                    need(not result["networkAttempts"], "External request attempted")
+                    need(not result["localDependencies"], "Companion file requested")
+                    need(not result["failedRequests"], "Resource request failed")
+                    need(not result["errors"], "Browser errors")
+                    result["status"] = "PASS"
+                    # 00.02: same real offline page. Do not submit new-game or import a save.
+                    startup = {"status": "FAIL", "viewports": [], "fileChooser": False}
+                    result["startupUI"] = startup
+                    try:
+                        for width, height in [(1280, 720), (1920, 1080)]:
+                            page.set_viewport_size({"width": width, "height": height})
+                            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                            layout = page.evaluate("""() => {
+                              const card = document.querySelector('.game-login-card');
+                              const controls = ['#new-city-name','form[data-form="new-game"] button','#import-file'];
+                              const rect = e => { const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; };
+                              return {card:rect(card),text:card.innerText,background:getComputedStyle(document.querySelector('.game-login')).backgroundImage.includes('data:'),
+                                controls:controls.map(s=>{const e=document.querySelector(s);if(!e)return {selector:s,missing:true};const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                                return {selector:s,...rect(e),hit:hit===e||e.contains(hit),disabled:e.disabled};})};
+                            }""")
+                            startup["viewports"].append({"width": width, "height": height, **layout})
+                            capture(page,path=str(OUT / f"00.02-startup-{width}x{height}.png"), timeout=20000)
+                            need(layout["background"], "Startup background is not embedded")
+                            need(layout["card"]["x"] >= 0 and layout["card"]["x"]+layout["card"]["w"] <= width, "Startup card clipped")
+                            need(all(not c.get("missing") and c["hit"] and not c["disabled"] and c["h"]>=44 and c["x"]>=0 and c["y"]>=0 and c["x"]+c["w"]<=width and c["y"]+c["h"]<=height for c in layout["controls"]), "Startup control clipped, disabled or obstructed")
+                        page.set_viewport_size({"width":1280,"height":720})
+                        with page.expect_file_chooser(timeout=10000) as chooser:
+                            page.locator("#import-file").click()
+                        chooser.value.set_files([])
+                        startup["fileChooser"] = True
+                        need(page.locator('form[data-form="new-game"]').is_visible(), "Empty chooser changed game")
+                        need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Startup interaction caused dependency/error")
+                        startup["status"] = "PASS"
+                        # 00.03: actual fresh-account click; no injected state or resources.
+                        creation = {"status": "FAIL"}
+                        result["newAccount"] = creation
+                        contract = json.loads((OUT / "00.03-expected.json").read_text(encoding="utf-8"))
+                        name = contract["expected"]["name"]
+                        need(page.evaluate("localStorage.getItem('dacky-mobile-save-v1') === null"), "Not a fresh account")
+                        page.locator("#new-city-name").fill("  " + name + "  ")
+                        capture(page,path=str(OUT / "00.03-before-create.png"), timeout=20000)
+                        # Freeze elapsed game time before actual new-account click; no injected state.
+                        from datetime import datetime, timezone
+                        page.clock.set_fixed_time(datetime.now(timezone.utc))
+                        page.locator('form[data-form="new-game"] button').click()
+                        page.locator('#primary-nav [data-view="city"]').wait_for(state="visible", timeout=60000)
+                        page.wait_for_function("localStorage.getItem('dacky-mobile-save-v1') !== null", timeout=30000)
+                        actual = page.evaluate("""() => {
+                          const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));
+                          return {version:s.version,name:s.profile.name,resources:s.resources,population:s.population,morale:s.morale,fame:s.fame,levels:s.levels,
+                            heroes:s.heroes.map(h=>({id:h.id,level:h.level,xp:h.xp,assigned:h.assigned,equipment:h.equipment})),
+                            army:s.army,wounded:s.wounded,cities:s.cities.map(c=>({id:c.id,name:c.name,level:c.level,population:c.population,isCapital:c.isCapital})),
+                            items:[...s.items].sort(),tutorialStep:s.tutorialStep,reports:s.reports.length,
+                            queues:Object.fromEntries(['construction','training','research','march'].map(k=>[k,s.queues[k]]))};
+                        }""")
+                        creation.update({"actual": actual, "expected": contract["expected"], "hero": contract["hero"], "troop": contract["troop"], "sourceItems": contract["sourceItems"]})
+                        page.evaluate("document.fonts.ready")
+                        capture(page,path=str(OUT / "00.03-after-create.png"), timeout=20000)
+                        creation["realmName"] = page.locator("#realm-title").inner_text()
+                        creation["cityVisible"] = page.locator(".city174-stage").is_visible()
+                        need(actual == contract["expected"], "Initial save differs from locked G00 contract: " + str({k: {"actual": actual.get(k), "expected": v} for k,v in contract["expected"].items() if actual.get(k)!=v}))
+                        need(creation["realmName"] == name and creation["cityVisible"], "Initial city/name not displayed")
+                        need(not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"] and not result["errors"], "Creation caused dependency/error")
+                        creation["status"] = "PASS"
+                        if os.getenv("DACKY_PLAYER_SCOPE") == "city-resume":
+                            city_and_resume(page, ctx, url, result, name)
+                    except Exception as exc:
+                        if startup["status"] != "PASS":
+                            startup["failure"] = str(exc)
+                        elif "newAccount" in result:
+                            result["newAccount"]["failure"] = str(exc)
+                        raise
             except Exception:
                 if not (OUT / "00.01-offline-startup.png").exists():
                     try:
@@ -598,5 +658,8 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and (result.get("cityResume",{}).get("status")!="PASS" or result.get("firstConstruction",{}).get("status")!="PASS" or result.get("firstHeroEquipment",{}).get("status")!="PASS")):
+if os.getenv('DACKY_PLAYER_SCOPE') == 'save-import':
+    if result['status'] != 'PASS' or result.get('saveImportResume',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif result["status"] != "PASS" or result.get("startupUI", {}).get("status") != "PASS" or result.get("newAccount", {}).get("status") != "PASS" or (os.getenv("DACKY_PLAYER_SCOPE")=="city-resume" and (result.get("cityResume",{}).get("status")!="PASS" or result.get("firstConstruction",{}).get("status")!="PASS" or result.get("firstHeroEquipment",{}).get("status")!="PASS")):
     raise SystemExit(1)
