@@ -3,8 +3,11 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {enrich,select} from './routing-policy.mjs';
+import {runControl} from './control.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../..');
-const args=process.argv.slice(2),discover=args[0]==='--discover';
+const args=process.argv.slice(2);
+if(['--recover','--context','--evaluate'].includes(args[0])){try{console.log(JSON.stringify(runControl(root,args),null,2))}catch(e){console.error(e.message);process.exitCode=1}if(process.exitCode)process.exit(process.exitCode);process.exit(0)}
+const discover=args[0]==='--discover';
 if(discover)args.shift();
 const task=args.join(' ').trim();
 if(!task||task.length>2000){console.error('Usage: node .agents/harness/route.mjs [--discover] "task" (max 2000 chars)');process.exit(2)}

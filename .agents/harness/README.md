@@ -18,3 +18,19 @@ For agents without terminal, manually select from catalog.json, then fetch only 
 The original registry contains candidate metadata, not 415 active skills. Keep at most three active task references. Nine local specialists (eight upstream references and one project maintenance skill) plus one entry router. No additional dependencies, scripts in the shipped game or network requests in routing.
 
 Commercial R3 remains paused. Exact technical evidence and the current owner scope are maintained only in [CURRENT_RELEASE](../../DackyMobile/docs/CURRENT_RELEASE.md). No measured game performance improvement claimed.
+
+## Intelligent control extension (2026-12-18)
+
+Use the same offline route entry point:
+
+```sh
+node .agents/harness/route.mjs --recover
+node .agents/harness/route.mjs --context DackyMobile/DECISIONS.md DackyMobile/src/engine.js
+node .agents/harness/route.mjs --evaluate path/to/tracked-candidate.json
+```
+
+Recovery derives next row and accepted count from the canonical checklist, reports actual local Git HEAD/branch and tracked dirty state. Verify remote HEAD/CI separately; never treat recorded CI as current automatically. Context manifest permits only tracked regular text paths, 32 KiB per file and 48 KiB total, reports deferred reads and checkpoint need. These are source-byte limits, not token or model-context measurements. No file contents in manifest. For candidate JSON supply source (exact repository HTTPS URL), full commit, license/licenseEvidence/licenseVerified, securityEvidence/securityReviewed, compatibilityEvidence/compatible, dependencies/dependenciesReviewed, trialEvidence/trialPassed, rejectedPreviously/changedTechnicalBasis when applicable, and criteria with {score,evidence} for fit, effectiveness, integration, context, maintenance, securityLicense, reuse (25/20/15/15/10/10/5). Gate is fail-closed; reviewers must actually verify evidence before setting flags. No auto-admission, downloads, script execution or unpinned source. Preserve pinned SkillRadar and existing catalog; no new external package. Discovery scores are relevance only, not admission scores.
+
+Memory: DECISIONS for LOCKs and supersessions, CURRENT_RELEASE for exact evidence and high-level scope, PLAYER_ACCEPTANCE_CHECKLIST for work pointer/acceptance, existing relevant SKILL/references for successful and rejected methods; never duplicate active queue. Record method failures and changed technical basis before retrying. Checkpoint before a deferred large read or context reset: exact head, scope, changed paths, evidence links, blockers and next action in the existing relevant ledger, not a new parallel backlog. No automatic context telemetry is available.
+
+Validation: policy functions executed in isolated JavaScript tool runtime against exact HEAD checklist and CI286 log receipt. 8/8 checks passed (recovery, correct/wrong SHA/scope, admission missing evidence, path/byte budget, duplicate budget, updated pointer). Local Node/checkout end-to-end not yet validated; container network blocked GitHub clone. See existing route-smoke-receipt for historical upstream routing tests. Do not claim new game runtime or token savings from policy tests. Real evidence reused: CI286 54 quotes/27 routes; 02.05 and 02.07 closure, 02.04 visual level/image gap retained. No new CI needed for this tooling/receipt-only revision.
