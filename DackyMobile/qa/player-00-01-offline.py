@@ -322,6 +322,109 @@ def hud_recall_resume(page,result):
     finally:
         context.close()
 
+
+def inner_city_lock_resume(page,result):
+    """Only 02.04/02.05 quote controls and 02.07 destination gaps. No camera or demolition replay."""
+    from datetime import datetime, timezone
+    oracle=json.loads((OUT/'02.04-oracle.json').read_text())
+    report={"status":"FAIL","fixture":"fresh UI start; separate prepared 27-built save for late-game route reachability, not earned progression","quotes":[],"routes":[]}
+    result["innerCityLock"]=report
+    routes={
+        "citadel":("manage","queue"),"government":("manage","governor"),"housing":("manage","production"),
+        "granary":("manage","production"),"storehouse":("manage","production"),"lumber":("manage","production"),
+        "grove":("manage","production"),"farm":("manage","production"),"quarry":("manage","production"),
+        "mine":("manage","production"),"foundryfield":("manage","production"),"academy":("tech",""),
+        "altar":("heroes","recruit"),"hostel":("heroes","recruit"),"manor":("heroes",""),
+        "barracks":("army","train"),"training":("army","train"),"clinic":("army","roster"),"stable":("army","catalog"),
+        "skirmisher":("world",""),"watch":("world",""),"wall":("world",""),"embassy":("world",""),
+        "market":("market",""),"caravan":("manage","satellites"),"foundry":("inventory","forge"),"workshop":("inventory","merchant")}
+    fixed=datetime.fromtimestamp(oracle["now"]/1000,tz=timezone.utc)
+    def open_building(p,bid):
+        if p.evaluate("location.hash")!="#city":
+            p.locator('#primary-nav [data-view="city"]').click()
+        p.locator('.city174-stage').wait_for(timeout=30000)
+        if not p.locator('.city174-building-tile:visible').count():
+            p.locator('.city174-map-tools [data-action="cityDirectory"]').click()
+        p.locator('.city174-building-tile[data-building="'+bid+'"]').click()
+        panel=p.locator('.art01-inspector:visible')
+        panel.wait_for(timeout=15000)
+        need(panel.locator('[data-building-function="'+bid+'"]').count()==1,"wrong inspector "+bid)
+        return panel
+    def inspect_quote(p,row,phase):
+        bid=row["id"]
+        panel=open_building(p,bid)
+        control=panel.locator('[data-action="upgradePlot"][data-building="'+bid+'"],[data-action="upgrade"][data-building="'+bid+'"]')
+        need(control.count()==1,"missing upgrade button "+bid)
+        expected_enabled=not row["maxed"] and not row["locked"] and row["affordable"]
+        observed=control.is_enabled()
+        costs=panel.locator('.r3-resource-chips .r3-resource-chip>b').all_inner_texts()
+        report["quotes"].append({"phase":phase,"id":bid,"level":row["level"],"expectedCost":row["cost"],"displayedCost":costs,"duration":row["duration"],"maxed":row["maxed"],"locked":row["locked"],"affordable":row["affordable"],"enabled":observed})
+        need(row["name"] in panel.inner_text(),"incorrect name "+bid)
+        need(observed==expected_enabled,"quote enabled mismatch "+bid+" "+phase)
+        if not row["maxed"]:
+            need(costs==row["cost"],"quote cost mismatch "+bid+" "+phase)
+            need(row["duration"] in panel.inner_text(),"quote duration mismatch "+bid+" "+phase)
+        else:
+            need(not costs,"maxed quote shows a cost "+bid)
+        return panel
+    page.clock.set_fixed_time(fixed)
+    page.locator('#new-city-name').fill('QA Inner I')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.wait_for_timeout(2200)
+    # Existing 27 inspector / decode audit is reused; only missing numerical checks.
+    for row in oracle["fresh"]:
+        inspect_quote(page,row,"fresh")
+    capture(page,path=str(OUT/'02.04-fresh-quote.png'),animations='disabled')
+    context=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+    try:
+        context.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(oracle["save"],ensure_ascii=False))+");")
+        p=context.new_page()
+        p.on("pageerror",lambda e:result["errors"].append(str(e)))
+        p.on("console",lambda msg:result["errors"].append(msg.text[:500]) if msg.type=="error" else None)
+        context.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url),"type":req.resource_type}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else None)
+        p.clock.set_fixed_time(fixed)
+        p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        p.wait_for_timeout(2200)
+        before=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        seen=set()
+        for row in oracle["built"]:
+            bid=row["id"]
+            panel=inspect_quote(p,row,"built")
+            view,tab=routes[bid]
+            shortcut=panel.locator('[data-action="cityUseBuilding"]')
+            need(shortcut.count()==1,"missing destination shortcut "+bid)
+            need(shortcut.get_attribute("data-city-view")==view and (shortcut.get_attribute("data-city-tab") or "")==tab,"wrong route binding "+bid)
+            shortcut.click()
+            if view=="manage":
+                target=p.locator("#native-city-page-"+tab)
+            elif view=="army":
+                target=p.locator('[data-army-tab="'+tab+'"][aria-pressed="true"]')
+            elif view=="inventory":
+                target=p.locator('[data-inv05-tab="'+tab+'"]')
+            elif view=="heroes":
+                target=p.locator('.hero-recruit-view' if tab=="recruit" else '.hero-command-view:not(.hero-recruit-view)')
+            else:
+                target=p.locator('#primary-nav [data-view="'+view+'"][aria-current="page"]')
+            target.wait_for(state="visible",timeout=15000)
+            need(p.evaluate("location.hash")==("#city" if view=="manage" else "#"+view),"wrong destination hash "+bid)
+            if bid=="workshop":
+                need(p.locator('form[data-form="native-bag-search"] input').first.input_value()=="4906","wrong blueprint search")
+            report["routes"].append({"id":bid,"view":view,"tab":tab,"status":"PASS"})
+            key=view+"-"+tab
+            if key not in seen:
+                capture(p,path=str(OUT/("02.07-"+key+".png")),animations="disabled")
+                seen.add(key)
+        after=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        for key in ("version","resources","items","levels","cityPlots","cityPrimarySites","heroes","army","queues"):
+            need(before.get(key)==after.get(key),"navigation changed "+key)
+        need(len(report["routes"])==27 and len(report["quotes"])==54,"incomplete quote or route receipt")
+        need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"runtime error or dependency")
+        report.update(status="PASS",saveVersion=after["version"])
+    finally:
+        context.close()
+
 def inner_city_camera_resume(page,result):
     """02.01 missing camera evidence only. Reuse 28/28 plot-hit audit; no transactions."""
     from datetime import datetime, timezone
@@ -874,7 +977,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-inner-lock':
+                    result['scope']='02.04/02.05/02.07'
+                    inner_city_lock_resume(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
                     result['scope']='02.01/02.06'
                     inner_city_camera_resume(page,result)
                     inner_city_demolition_resume(page,result)
@@ -1013,7 +1120,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'city-inner-lock':
+    if result['status'] != 'PASS' or result.get('innerCityLock',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-camera':
     if result['status'] != 'PASS' or result.get('cityCamera',{}).get('status') != 'PASS' or result.get('innerDemolition',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'hud-completion':
