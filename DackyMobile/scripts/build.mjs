@@ -149,6 +149,13 @@ for(const row of heroCommercialR2){
  sourceAssetUrls.set(p,await dataUrlFile(file));
 }
 console.log('HERO commercial R2: four alpha sheets, sixteen generated UI art components verified and embedded offline.');
+const ritualArtR3=[{"name":"cultivation","size":155190,"sha256":"43c4421ee83cfc2cd6ea80b5e91a3a07d315ace3c5a86514d2021a093ee6c432"},{"name":"refinement","size":119762,"sha256":"b1af24f1dbf859ceeaa4bfbab1fc58b60e4e7827e88b3e33fca57597ebfffb66"},{"name":"summoning","size":136208,"sha256":"0f92235338cd075db86cd2f59380611e15cb0b0f2c15cf405f025cb31a8481d9"}];
+for(const row of ritualArtR3){
+ const p='./assets/hero-ritual-r3/'+row.name+'.webp',file=path.join(root,p),bytes=await readFile(file);
+ if(bytes.length!==row.size||createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('HERO ritual R3 hash mismatch '+row.name);
+ sourceAssetUrls.set(p,await dataUrlFile(file));
+}
+console.log('HERO ritual R3: three original scene artworks verified and embedded offline.');
 // TRM03 shared artwork: exact offline paths; keep original premium SVGs for locked consumers.
 const sharedManifest=JSON.parse(await readFile(path.join(root,'assets/ui-raster-r1/manifest.json'),'utf8'));
 const {sharedRasterPath}=await import('../src/ui-raster.js');

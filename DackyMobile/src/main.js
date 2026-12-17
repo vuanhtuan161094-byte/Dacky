@@ -453,8 +453,8 @@ function h01ActionFeedback(action,data,before,after){
  const attr=(key,v)=>'['+key+'="'+CSS.escape(String(v??''))+'"]';
  let focus=null;
  if(['learnCombatSkill','upgradeCombatSkill','advanceCombatSkill'].includes(action))focus=card.querySelector('.h01-skill-card'+attr('data-h01-skill',data.skill)+':not([hidden]) .h01-skill-icon');
- else if(action==='refineHero')focus=card.querySelector('[data-action="refineHero"]'+attr('data-source-id',data.sourceId))?.closest('.target-card')?.querySelector('.h01-ga-alchemy-stand,.h01-ux-refine-head');
- else if(['startCultivation','finishCultivation','cancelCultivation'].includes(action))focus=card.querySelector('[data-r2-room] .h01-room-visual')||card.querySelector('[data-r2-room] .h01-ux-time-ring');
+ else if(action==='refineHero')focus=card.querySelector('[data-r2-refine] .commercial-refinement-scene')||card.querySelector('[data-action="refineHero"]'+attr('data-source-id',data.sourceId))?.closest('.target-card')?.querySelector('.h01-ga-alchemy-stand,.h01-ux-refine-head');
+ else if(['startCultivation','finishCultivation','cancelCultivation'].includes(action))focus=card.querySelector('[data-r2-room] .commercial-cultivation-scene')||card.querySelector('[data-r2-room] .h01-room-visual')||card.querySelector('[data-r2-room] .h01-ux-time-ring');
  else if(['ascendHero','deifyHero','rebirthHero','trainDivine'].includes(action))focus=card.querySelector('[data-action="'+action+'"]')?.closest('.native-growth-card')?.querySelector('.h01-ux-stage-emblem');
  else if(fxAction==='useMatrix'||action==='switchMatrix')focus=card.querySelector('.live-matrix-card'+attr('data-item-id',data.itemId)+':not([hidden]) .h01-ga-matrix-seal');
  else if(action==='evolveArtifact')focus=card.querySelector('.v4-artifact-dock article'+attr('data-item-id',data.itemId)+' img');
@@ -464,7 +464,7 @@ function h01ActionFeedback(action,data,before,after){
  else if(fxAction==='heroRootGift'||fxAction==='heroReset')focus=card.querySelector('[data-potential-item]'+attr('data-potential-item',data.itemId))?.closest('.h01-potential-item')?.querySelector('img');
  else if(fxAction==='reinvestHeroXp')focus=card.querySelector('[data-action="reinvestHeroXp"]');
  // Offscreen targets use the actual dossier header; never float in an unrelated screen.
- const r=focus?.getBoundingClientRect();if(!r||r.bottom<=0||r.top>=innerHeight||r.width===0||r.height===0)focus=anchor;
+ const r=focus?.getBoundingClientRect();if(!r||r.bottom<=0||r.top>=innerHeight||r.width===0||r.height===0){focus=action==='refineHero'?card.querySelector('[data-action="refineHero"]'+attr('data-source-id',data.sourceId))?.closest('.target-card')?.querySelector('.h01-ga-alchemy-stand,.h01-ux-refine-head'):['startCultivation','finishCultivation','cancelCultivation'].includes(action)?card.querySelector('[data-r2-room] .h01-room-visual,[data-r2-room] .h01-ux-time-ring'):null;const b=focus?.getBoundingClientRect();if(!b||b.bottom<=0||b.top>=innerHeight||!b.width||!b.height)focus=anchor;}
  playHeroUiFx(focus,fxAction,ok);setTimeout(()=>cue.remove(),2500);
 }
 function openConstructionDialog(mode,key,startAt){

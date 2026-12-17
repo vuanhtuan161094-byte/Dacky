@@ -318,3 +318,80 @@ body.native-ui .commercial-recruit .commercial-compare-card>small:last-child{gri
  body.native-ui .commercial-city .city174-context[data-city175-mode="catalog"] .city174-building-tile>img{height:64px!important}
  body.native-ui .commercial-city .city174-context[data-city175-mode="catalog"] .city174-building-tile>i{padding:2px 4px!important}
 }
+
+/* R3 acceptance: dedicated ritual artwork and accessible actions.
+   Keep every quote, input, action, status and original transaction. No city selectors. */
+body.native-ui .commercial-hero .commercial-ritual-scene{display:none;min-width:0;min-height:0;position:relative;overflow:hidden;isolation:isolate;border:1px solid #c9ad71aa;border-radius:7px;background-position:50% 60%;background-size:cover;box-shadow:inset 0 0 16px #071b2a66}
+body.native-ui .commercial-hero .commercial-cultivation-scene{background-image:url('./assets/hero-ritual-r3/cultivation.webp')}
+body.native-ui .commercial-hero .commercial-refinement-scene{background-image:url('./assets/hero-ritual-r3/refinement.webp')}
+body.native-ui .commercial-recruit .hero-recruit-content{background:linear-gradient(180deg,#0a2331aa,#0a2432b8 50%,#0b2935ee),url('./assets/hero-ritual-r3/summoning.webp') center center/cover no-repeat!important}
+body.native-ui .commercial-recruit .hero-premium-header{background:linear-gradient(90deg,#092432e8 5%,#0b2a39b0 27%,#08243212 53%,#0b2a39d0 100%),url('./assets/hero-ritual-r3/summoning.webp') center 49%/cover no-repeat!important}
+body.native-ui .commercial-hero .commercial-ritual-scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#08242a08,transparent 65%,#102a3680)}
+body.native-ui .commercial-hero .h01-ga-detail-grid{background:radial-gradient(ellipse at 60% 28%,#3a6d6566,transparent 70%),linear-gradient(150deg,#21434a,#102a36)!important}
+body.native-ui .commercial-hero .h01-ga-detail-grid .h01-ga-matrix-seal,body.native-ui .commercial-hero .h01-ga-detail-grid .h01-ga-title-crest{filter:drop-shadow(0 2px 6px #89cfb855)}
+body.native-ui .commercial-hero .h01-ga-choice[aria-pressed="true"]{border-color:#dfbb73!important;background:linear-gradient(100deg,#52644d,#24434a)!important}
+body.native-ui .commercial-hero .h01-ga-choice-copy b{font-size:13px!important;line-height:1.14}
+body.native-ui .commercial-hero .h01-ga-choice-copy small{font-size:11px!important;line-height:1.12}
+body.native-ui .commercial-hero .p02-potential-stat b{color:#f4dfb1!important}
+body.native-ui .commercial-hero .p02-potential-stat [data-p02-allocated]{font-size:16px!important;color:#ffe1a2!important}
+body.native-ui .commercial-hero .p02-potential-stat>.button:not(:disabled){min-height:32px!important}
+body.native-ui .commercial-recruit .hero-recruit-caption>b{letter-spacing:.01em}
+body.native-ui .commercial-recruit .hero-recruit-caption>.p02-recruit-art-label{white-space:normal!important;line-height:1.1!important}
+@media(min-width:1180px) and (min-height:650px){
+ body.native-ui.p4-paper-mode .commercial-hero .hero-dossier[data-hero01-mode="task"] .hero-title-row{
+  min-height:46px!important;padding:2px 5px!important;gap:6px!important
+ }
+ body.native-ui.p4-paper-mode .commercial-hero .hero-dossier[data-hero01-mode="task"] .hero01-identity-avatar{width:42px!important;height:42px!important;min-width:42px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .hero-dossier[data-hero01-mode="task"] .hero-name{font-size:22px!important;line-height:1.05}
+ body.native-ui.p4-paper-mode .commercial-hero .hero-dossier[data-hero01-mode="task"] .hero-subtitle{font-size:12px!important;line-height:1.08}
+ body.native-ui.p4-paper-mode .commercial-hero .hero-dossier[data-hero01-mode="task"] .h01-function-help{margin:0!important;line-height:1.12;font-size:11px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-tabs{gap:4px!important;margin:2px 0!important;padding:1px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-tabs>.button{min-height:32px!important;padding:3px 5px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel .h01-room-workspace{
+  grid-template-columns:clamp(190px,20%,235px) minmax(0,1fr)!important;align-items:start;gap:4px 8px!important;padding:5px!important
+ }
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>.h01-room-heading{grid-column:1/-1;grid-row:1;background:transparent!important}
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>.commercial-cultivation-scene{
+  display:block;grid-column:1;grid-row:2/5;align-self:stretch;min-height:132px
+ }
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>.h01-room-options{grid-column:2;grid-row:2}
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>.r2-session-grid{grid-column:2;grid-row:3}
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>details{grid-column:2;grid-row:4}
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>.h01-active-room{grid-column:2;grid-row:2/5;min-height:132px!important;grid-template-columns:96px minmax(0,1fr)!important}
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>.h01-active-room .h01-room-visual{width:96px}
+ body.native-ui.p4-paper-mode .commercial-hero .h01-room-workspace>small{grid-column:1/-1}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]{
+  grid-template-columns:clamp(180px,19%,225px) minmax(0,1fr) minmax(0,1fr)!important;gap:3px 7px!important;padding:5px!important
+ }
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]>h4{grid-column:1!important;grid-row:1;background:transparent!important;padding:3px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]>h4+small{grid-column:2/4!important;grid-row:1}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]>label{grid-row:2;grid-column:2;gap:4px!important;font-size:11px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]>label+label{grid-column:3}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]>.commercial-refinement-scene{display:block;grid-column:1!important;grid-row:2/4;align-self:stretch;min-height:145px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]>.r2-refine-grid{
+  grid-column:2/4!important;grid-row:3;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;padding:0!important;border:0!important
+ }
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .r2-refine-grid>.target-card{
+  display:grid!important;grid-template-columns:minmax(125px,1.35fr) minmax(155px,1.3fr) minmax(26px,.35fr) 62px minmax(80px,.85fr)!important;
+  grid-template-rows:minmax(34px,auto)!important;align-items:center;gap:2px 4px!important;padding:2px 4px!important;min-height:38px!important;
+  background:linear-gradient(90deg,#254750,#17333e)!important;border:1px solid #b29a6350!important;border-radius:5px!important
+ }
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ux-refine-head{grid-column:1;grid-row:1;gap:4px;min-width:0}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ux-refine-head b{font-size:12px!important;line-height:1.05;overflow-wrap:anywhere}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-stand{width:30px!important;height:30px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-stand>img{width:27px!important;height:27px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ga-alchemy-stand:after{inset:-3px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ux-refine-metrics{grid-column:2;grid-row:1;gap:3px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ux-metric{grid-template-columns:13px minmax(0,1fr);gap:1px 2px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ux-metric>img{width:13px;height:13px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ux-metric>b{font-size:12px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ux-metric>small{font-size:10px!important;white-space:nowrap}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .h01-ga-refine-chance{grid-column:3;grid-row:1;width:100%;height:5px;min-height:5px}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] .r2-refine-grid>.target-card>.button{grid-column:4;grid-row:1;min-height:32px!important;padding:2px 3px!important;margin:0!important}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine] [data-h01-refine-result]{grid-column:5;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important;cursor:help}
+ body.native-ui.p4-paper-mode .commercial-hero .p02-growth-panel [data-r2-refine]>small:last-child:not(:nth-child(2)){grid-column:1/-1!important;grid-row:4}
+ body.native-ui.p4-paper-mode .commercial-hero .v4-artifact-dock article>img{max-height:82px!important;width:82px!important;height:82px!important;object-fit:contain}
+ body.native-ui.p4-paper-mode .commercial-hero .v4-artifact-dock article>b{font-size:15px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .v4-troop-row .v4-troop-art{width:48px!important;height:48px!important}
+ body.native-ui.p4-paper-mode .commercial-hero .v4-troop-copy>b{font-size:14px!important}
+}
