@@ -1,0 +1,19 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {enrich,select} from './routing-policy.mjs';
+const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../..');
+const args=process.argv.slice(2),discover=args[0]==='--discover';
+if(discover)args.shift();
+const task=args.join(' ').trim();
+if(!task||task.length>2000){console.error('Usage: node .agents/harness/route.mjs [--discover] "task" (max 2000 chars)');process.exit(2)}
+const local=JSON.parse(fs.readFileSync(path.join(here,'catalog.json'),'utf8'));
+const query=enrich(task,local);
+const vendor=path.join(here,'vendor/skillradar/scripts/skillradar.mjs'),registry=path.join(here,discover?'vendor/skillradar/data/registry.json':'catalog.json');
+const env={SKILLRADAR_OFFLINE:'1',SKILLRADAR_BASE_URL:'',SKILLRADAR_PROJECT_CONTEXT:'0',SKILLRADAR_REGISTRY_PATH:registry};
+if(process.env.SystemRoot)env.SystemRoot=process.env.SystemRoot;
+const run=spawnSync(process.execPath,[vendor,'match',query],{cwd:root,env,encoding:'utf8',maxBuffer:4*1024*1024,timeout:15000,shell:false});
+if(run.error||run.status!==0){console.error(run.error?.message||run.stderr||'SkillRadar failed');process.exit(1)}
+const selected=select(JSON.parse(run.stdout),local,discover);
+console.log(JSON.stringify({mode:discover?'offline discovery only':'local reference routing',engine:'SkillRadar 2.1',task,selected,capabilityGap:!selected.length,policy:'Read only; no skill execution or installation; project rules prevail.'},null,2));

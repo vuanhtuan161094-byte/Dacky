@@ -1,0 +1,70 @@
+{
+  "mode": "Upstream ranking function executed with injected offline registry and isolated filesystem/process stubs in tool runtime; Node spawn wrapper not end-to-end executed",
+  "source": "c36ac5126c612bcf5726bde76ee02e3a4eef8b5f",
+  "tests": [
+    {
+      "task": "sửa giao diện thần tiên và tooltip",
+      "ids": [
+        "game-ui-ux"
+      ],
+      "pass": true,
+      "mode": "local-bundled"
+    },
+    {
+      "task": "tối ưu fps và bộ nhớ",
+      "ids": [
+        "performance-optimization"
+      ],
+      "pass": true,
+      "mode": "local-bundled"
+    },
+    {
+      "task": "render atlas sprite alpha",
+      "ids": [
+        "create-game-assets"
+      ],
+      "pass": true,
+      "mode": "local-bundled"
+    },
+    {
+      "task": "Save v4 migration",
+      "ids": [
+        "save-systems"
+      ],
+      "pass": true,
+      "mode": "local-bundled"
+    },
+    {
+      "task": "nghiệm thu runtime Chromium",
+      "ids": [
+        "web-game-playtest"
+      ],
+      "pass": true,
+      "mode": "local-bundled"
+    },
+    {
+      "task": "sửa CI workflow build",
+      "ids": [
+        "dacky-repo-maintenance"
+      ],
+      "pass": true,
+      "mode": "local-bundled"
+    },
+    {
+      "task": "zzzz qqqq",
+      "ids": [],
+      "pass": true,
+      "mode": "local-bundled"
+    },
+    {
+      "task": "JavaScript browser game accessibility",
+      "ids": [
+        "sickn33/agentic-awesome-skills/accesslint-audit-438ed8",
+        "vercel-labs/agent-skills/web-design-guidelines",
+        "remotion-dev/skills/remotion-captions"
+      ],
+      "pass": true,
+      "mode": "local-bundled"
+    }
+  ]
+}

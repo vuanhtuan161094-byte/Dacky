@@ -2,6 +2,12 @@
 
 Updated 2026-12-16 ICT. **Development reopened; final acceptance pending.** ONE GAME · Web Desktop · Save v4. Active scope: [CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md).
 
+## Current owner pause — 2026-12-17
+
+- Commercial R3 candidate: [b7172293](https://github.com/vuanhtuan161094-byte/Dacky/commit/b717229310ab82f0cc28faefecd50b299b308bc9), [CI274](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49966422785). CI274 was still pending at the tooling checkpoint; verify exact run before resuming.
+- Previous verified technical candidate: [CI273 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49963136037), exact revision 16fd73dbe904ee1be95ba628e11ade6b40a80717. Not an owner-accepted commercial release.
+- Active scope is development tooling only: [skill harness](../../.agents/harness/README.md). Keep R3 game files frozen. Historical candidates below remain evidence, not pending tasks.
+
 ## Candidate evidence
 
 - CI224 PASS: [run 49702763416](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416), exact revision 568711c78487ab1fe530b46bd0a315a7a5714088. [Build artifact 16957096046](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49702763416/artifacts/16957096046). Labor allocation implemented; no claim of full visual acceptance.

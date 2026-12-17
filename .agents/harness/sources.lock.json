@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "baseline": "b717229310ab82f0cc28faefecd50b299b308bc9",
+  "external": [
+    {
+      "repo": "changchangidea-oss/SkillRadar",
+      "commit": "c36ac5126c612bcf5726bde76ee02e3a4eef8b5f",
+      "license": "MIT",
+      "registryCount": 415,
+      "files": [
+        {
+          "path": "packages/codex-plugin/scripts/skillradar.mjs",
+          "gitBlob": "63004d095849915e4cf9918480b6693cafdf2022"
+        },
+        {
+          "path": "packages/codex-plugin/data/registry.json",
+          "gitBlob": "b8c235400fbe39924b3bd2c150f3513f31e2b069"
+        },
+        {
+          "path": "LICENSE",
+          "gitBlob": "63166a45f5b0b2b3f3e96c0fee60bd43da5984d9"
+        }
+      ]
+    },
+    {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "commit": "70affc740b0922045f13f673e582c9605b3e7069",
+      "license": "Apache-2.0",
+      "licenseBlob": "c7fc0c6d59cb8129a0e30fe13f5a6118f3933c44",
+      "noticeBlob": "d4204881c3f79f39151a53a6aae476b188a8c51f",
+      "skills": [
+        {
+          "id": "game-ui-ux",
+          "sourcePath": "skills/disciplines/game-ui-ux/",
+          "localPath": ".agents/skills/game-ui-ux/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        },
+        {
+          "id": "game-visuals",
+          "sourcePath": "skills/disciplines/game-visuals/",
+          "localPath": ".agents/skills/game-visuals/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        },
+        {
+          "id": "create-game-assets",
+          "sourcePath": "skills/disciplines/create-game-assets/",
+          "localPath": ".agents/skills/create-game-assets/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        },
+        {
+          "id": "game-feel",
+          "sourcePath": "skills/disciplines/game-feel/",
+          "localPath": ".agents/skills/game-feel/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        },
+        {
+          "id": "performance-optimization",
+          "sourcePath": "skills/disciplines/performance-optimization/",
+          "localPath": ".agents/skills/performance-optimization/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        },
+        {
+          "id": "save-systems",
+          "sourcePath": "skills/disciplines/save-systems/",
+          "localPath": ".agents/skills/save-systems/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        },
+        {
+          "id": "web-game-playtest",
+          "sourcePath": "skills/web-engines/web-game-playtest/",
+          "localPath": ".agents/skills/web-game-playtest/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        },
+        {
+          "id": "game-docs",
+          "sourcePath": "skills/workflows/game-docs/",
+          "localPath": ".agents/skills/game-docs/",
+          "mode": "read-only markdown and directly linked Markdown references; executable helpers excluded"
+        }
+      ]
+    }
+  ],
+  "policy": "No external skill auto-install. B in local catalog is a conservative routing flag, not a formal security audit."
+}
