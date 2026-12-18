@@ -15,7 +15,46 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  harness:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[harness-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.agents/
+            /AGENTS.md
+            /DackyMobile/PROGRESS.md
+            /DackyMobile/DECISIONS.md
+            /DackyMobile/docs/CURRENT_RELEASE.md
+            /DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md
+            /.github/workflows/dacky-premium-runtime-sync.yml
+      - name: Fail closed on non-Harness changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          [[ "$BEFORE" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA"
+          git diff --name-only -z --no-renames "$BEFORE" "$GITHUB_SHA" | while IFS= read -r -d '' p; do
+            case "$p" in
+              .agents/harness/*|.agents/skills/dacky-project-router/SKILL.md|AGENTS.md|DackyMobile/PROGRESS.md|.github/workflows/dacky-premium-runtime-sync.yml) ;;
+              *) echo "Non-Harness change; full canonical CI required: $p"; exit 1 ;;
+            esac
+          done
+          git switch -C review/dacky-premium-visual-rebuild "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify exact checkout Harness without network or game rebuild
+        run: sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" node .agents/harness/selftest.mjs
   chromium:
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:

@@ -80,5 +80,27 @@
       ]
     }
   ],
-  "policy": "No external skill auto-install. B in local catalog is a conservative routing flag, not a formal security audit."
+  "policy": "No external skill auto-install. B in local catalog is a conservative routing flag, not a formal security audit.",
+  "evaluations": {
+    "verification-before-completion": {
+      "source": "https://github.com/obra/superpowers",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "skillBlob": "7d45333cc4a49c57a80df6c1fe2fa777a207afbc",
+      "license": "MIT",
+      "licenseEvidence": "LICENSE blob abf0390320aa14406af7a520b9b0739fdda9bf08 read at pinned commit; reference only, no copied source",
+      "licenseVerified": true,
+      "securityEvidence": "Full SKILL.md inspected: prose only, no runnable dependency required for isolated reference; no plugin/hooks allowed.",
+      "securityReviewed": true,
+      "dependencies": [],
+      "dependenciesReviewed": true,
+      "compatible": false,
+      "compatibilityEvidence": "As written, mandates full fresh command in every message and rejects previous run evidence. Dacky owner requires exact-SHA scoped evidence reuse and no redundant CI.",
+      "trialPassed": false,
+      "trialEvidence": "Applied the decision rule to actual CI286 (42044b775e551dd27c2de0b4fb9f15b7b5d7611a, run 50180024160) and Harness-only successor 75a379ab. Existing exact-scope receipt supports 54 quotes and 27 routes without rebuilding; the unmodified upstream rule would require another game run to assert historical test success. No external script or redundant run executed; candidate fails Dacky compatibility trial.",
+      "rejectedPreviously": true,
+      "changedTechnicalBasis": "",
+      "disposition": "HOLD_AS_IS; retain evidence-before-claims principle in existing Dacky gate, no installation or new skill; reconsider only with scope/provenance-aware evidence reuse."
+    }
+  }
 }
