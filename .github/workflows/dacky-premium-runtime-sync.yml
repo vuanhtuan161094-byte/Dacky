@@ -235,7 +235,7 @@ jobs:
           # TPE01 owner-approved mountain admission/source reward separation only.
           # Owner-approved D08 offline promotion: exact replacements; raw source rows remain frozen.
           # Owner-requested targeted construction queue/cancellation delta; all other frozen paths unchanged.
-          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "6fe96b243d3e0d5139839685e15bd3c1d673b88d"
+          test "$(git rev-parse HEAD:DackyMobile/src/engine.js)" = "0bca37198ca8de03424539d7ccbe91c2743dbd48"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-runtime.js)" = "55d398ff2231d033db5924cca1a72765c24d08b8"
           test "$(git rev-parse HEAD:DackyMobile/src/d08-content-runtime.js)" = "e06f76ca7c8bcd71911a811234be50351baa3383"
           test "$(git rev-parse HEAD:DackyMobile/src/official-rank.js)" = "52fae57aa2b1989ac919d7f6af28f22a45db7c8e"

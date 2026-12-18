@@ -798,7 +798,7 @@ export function quoteSourceSpell(s,spellId,heroId,nodeId,now=s.lastTickAt){
  const item=ITEMS.find(i=>i.type==='vật phẩm'&&String(i.mobileSourceId)===String(rule.id)&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham');
  if(!item||!itemUseRule(item)||itemHoldReason(item.mobileSourceId)||d08Item(item.mobileSourceId)?.hold)return fail('Vật phẩm chưa có consumer hợp lệ');
  if(s.items.filter(id=>id===item.id).length<=reservedQuestItemCount(s,item.id))return fail('Thiếu phù tiên thuật khả dụng');
- const readyAt=Number(s.gameplay.itemCooldowns?.[String(rule.id)])||0;if(readyAt>now)return {...fail('Hồi chiêu '+formatDuration(Math.ceil((readyAt-now)/1000))),readyAt};
+ const readyAt=Number(s.gameplay.itemCooldowns?.[String(rule.id)])||0;if(readyAt>now)return {...fail('Hồi chiêu '+formatDuration(readyAt-now)),readyAt};
  const station=g03Station(s,h.id),g=s.gameplay.strategic,sec=Math.floor(now/1000),active=e=>e.expiresAt>sec;
  if(rule.id===4569){
   if(station!=='capital'||(nodeId&&nodeId!=='capital'))return fail('Cấm Ma legacy chỉ có tại kinh đô');

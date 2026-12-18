@@ -335,9 +335,9 @@ def city_management_resume(page,result):
     def node(code,data=None):
         return json.loads(subprocess.check_output(["node","--input-type=module","-e",code],input=json.dumps(data),text=True))
     fixture=node("""import assert from 'node:assert/strict';
-import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteSourceSpell} from './src/engine.js';
+import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteSourceSpell,formatDuration} from './src/engine.js';
 import {ITEMS,WORLD_NODES} from './src/catalog.js';
-import {G02_SOURCE,quoteG02Reserve} from './src/g02-factions.js';
+import {G02_SOURCE,quoteG02Reserve,g02Conservation} from './src/g02-factions.js';
 import {territorySite} from './src/territory-r5.js';
 import {SOURCE_FIRST_SPELLS,sourceMarchSlow} from './src/combat/strategic-v6.js';
 import {reservedQuestItemCount,itemUseRule} from './src/gameplay-p15.js';
@@ -368,50 +368,69 @@ const nodes=WORLD_NODES.filter(n=>base.world.g02.cities[n.id]),pos=nodes.map(n=>
 const home=territorySite('capital',base),distance=(a,b)=>Math.max(Math.abs(a.mapCol-b.mapCol),Math.abs(a.mapRow-b.mapRow));
 let min=Infinity,pairs=[];for(const a of [home,...pos])for(const b of pos)if(a.id!==b.id){const d=distance(a,b);min=Math.min(min,d);if(d<=10&&d>5&&a.id!=='capital')pairs.push({origin:a.id,target:b.id,d})}
 assert(min>5,'actual map has a legal basic target: revisit HOLD');assert(pairs.length,'no legal intermediate source target');
-const engineChecks=[],engineFailures=[],pairDiagnostics=[];
+const engineChecks=[],engineFailures=[],pairDiagnostics=[],count=(x,id)=>x.items.filter(v=>v===id).length;
 function gate(name,fn){try{fn();engineChecks.push(name)}catch(e){engineFailures.push({name,reason:e.message});console.error('SOURCE_FIRST_GATE '+JSON.stringify({name,reason:e.message}));}}
-const count=(x,id)=>x.items.filter(v=>v===id).length;
-gate('D07 no dependency; chat rejects without state change',()=>{const before=JSON.stringify(base);assert.throws(()=>doAction(base,{type:'worldChat'},t),/ngừng/);assert.equal(JSON.stringify(base),before)});
-gate('16 held IDs reject',()=>{const before=JSON.stringify(base);assert.equal(SOURCE_FIRST_SPELLS.length,19);for(const row of SOURCE_FIRST_SPELLS.filter(x=>x.hold)){assert(!quoteSourceSpell(base,row.id,h.id,'capital',t).ready);assert.throws(()=>doAction(base,{type:'strategicCast',spellId:row.id,heroId:h.id,nodeId:'capital'},t));}assert.equal(JSON.stringify(base),before)});
-let management=null,managementPair=null,s=null,pair=null,q7=null,q8=null;
+const captureCity=(x,id)=>{x.world.captures.push(id);x.cities.push({id,nodeId:id,name:WORLD_NODES.find(n=>n.id===id)?.name||id,level:5,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1,farm:2,storehouse:2},isCapital:false});return migrateSave(x,t)};
+let slow=null,slowPair=null,kill=null,killPair=null,q7=null,reinforcement=null;
 for(const p of pairs){
- let x=structuredClone(base);x.world.captures.push(p.origin);x.cities.push({id:p.origin,nodeId:p.origin,name:'Thành phụ nghiệm thu',level:5,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1,farm:2,storehouse:2},isCapital:false});
- x.d08Runtime.g03.heroStation[h.id]=p.origin;x=migrateSave(x,t);
- if(!management){management=x;managementPair=p}
+ let x=captureCity(structuredClone(base),p.origin);x.d08Runtime.g03.heroStation[h.id]=p.origin;x=migrateSave(x,t);
  const a=quoteSourceSpell(x,4557,h.id,p.target,t),b=quoteSourceSpell(x,4558,h.id,p.target,t);
- pairDiagnostics.push({...p,station:x.d08Runtime.g03.heroStation[h.id],caster:heroCombatDetails(x.heroes[0],x).commander.finalStats.commandDaoPhap,mana:heroCombatDetails(x.heroes[0],x).commander.mana,army:x.world.g02.cities[p.target]?.army,q7:{ready:a.ready,reason:a.reason},q8:{ready:b.ready,reason:b.reason}});
- if(a.ready&&b.ready){s=x;pair=p;q7=a;q8=b;break}
+ pairDiagnostics.push({...p,army:x.world.g02.cities[p.target]?.army,q7:{ready:a.ready,reason:a.reason},q8:{ready:b.ready,reason:b.reason}});
+ if(!slow&&b.ready){slow=x;slowPair=p}
+ if(a.ready&&!kill){kill=x;killPair=p;q7=a}
+ if(!a.ready&&a.reason==='Không đủ quân dự bị để giảm 1%'&&!kill){
+  // Prepared owned-city scenario only: let existing G02 capture migration withdraw
+  // real source armies. Never inject troops, edit caps, or modify the 1% formula.
+  const target=x.world.g02.cities[p.target],donors=Object.values(x.world.g02.cities).filter(c=>c.id!==p.origin&&c.id!==p.target&&!x.world.captures.includes(c.id)&&c.faction===target.faction);
+  for(const donor of donors){
+   const y=captureCity(structuredClone(x),donor.id),quote=quoteSourceSpell(y,4557,h.id,p.target,t);
+   if(quote.ready&&g02Conservation(y).balanced){kill=y;killPair=p;q7=quote;reinforcement={donor:donor.id,target:p.target,initialArmy:target.army,reinforcedArmy:y.world.g02.cities[p.target].army,conservation:g02Conservation(y)};break}
+  }
+  // If one donor is insufficient, retain only genuine withdrawal into target and
+  // try the next donor. This is an isolated pre-captured fixture, not an earned campaign.
+  if(!kill){let y=x,used=[];for(const donor of donors){
+   const next=captureCity(structuredClone(y),donor.id);
+   if(JSON.stringify(next.world.g02.cities[p.target].army)===JSON.stringify(y.world.g02.cities[p.target].army))continue;
+   if(!g02Conservation(next).balanced)continue;y=next;used.push(donor.id);
+   const quote=quoteSourceSpell(y,4557,h.id,p.target,t);
+   if(quote.ready){kill=y;killPair=p;q7=quote;reinforcement={donors:used,target:p.target,initialArmy:target.army,reinforcedArmy:y.world.g02.cities[p.target].army,conservation:g02Conservation(y)};break}
+  }}
+ }
 }
 console.error('SOURCE_FIRST_PAIRS '+JSON.stringify(pairDiagnostics));
+console.error('SOURCE_FIRST_REINFORCEMENT '+JSON.stringify(reinforcement));
 let seven=null,eight=null,march=null,loss={};
-gate('4557 exact G02 loss and one scroll + 125 MP',()=>{
- assert(s,'no legal 4557/4558 fixture: '+JSON.stringify(pairDiagnostics));loss=q7.loss;
+gate('4557 zero loss rejected without debit',()=>{assert(slow,'no actual nearby city');const q=quoteSourceSpell(slow,4557,h.id,slowPair.target,t),before=JSON.stringify(slow);assert.equal(q.reason,'Không đủ quân dự bị để giảm 1%');assert.throws(()=>doAction(slow,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:slowPair.target},t),/Không đủ quân/);assert.equal(JSON.stringify(slow),before)});
+gate('4557 real reserve loss',()=>{
+ assert(kill,'no conserved capture-withdrawal fixture with legal positive loss');loss=q7.loss;
  const qty=Object.values(loss).reduce((a,b)=>a+b,0);
- seven=doAction(s,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:pair.target},t);
- assert(qty>0);assert.equal(seven.world.g02.dead-s.world.g02.dead,qty);assert.equal(count(seven,items[4557]),count(s,items[4557])-1);assert.equal(count(seven,pouch.id),count(s,pouch.id));
- assert.equal(seven.heroes[0].combatMana,q7.mana-125);assert.deepEqual(seven.gameplay.strategic.effects,s.gameplay.strategic.effects);assert.throws(()=>doAction(seven,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:pair.target},t),/Hồi chiêu/);
+ seven=doAction(kill,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:killPair.target},t);
+ assert(qty>0);assert.equal(seven.world.g02.dead-kill.world.g02.dead,qty);assert(g02Conservation(seven).balanced);assert.equal(count(seven,items[4557]),count(kill,items[4557])-1);assert.equal(count(seven,pouch.id),count(kill,pouch.id));assert.equal(seven.heroes[0].combatMana,q7.mana-125);assert.deepEqual(seven.gameplay.strategic.effects,kill.gameplay.strategic.effects);assert.throws(()=>doAction(seven,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:killPair.target},t),/Hồi chiêu/);
 });
-gate('4558 bag path one scroll + 125 MP and real reserve duration',()=>{
- assert(s,'no legal 4558 fixture: '+JSON.stringify(pairDiagnostics));
- // Prove speed on the full actual initial reserve, not a reserve already depleted by 4557.
- eight=doAction(s,{type:'useItem',itemId:items[4558],heroId:h.id,nodeId:pair.target},t);
- assert.equal(count(eight,items[4558]),count(s,items[4558])-1);assert.equal(count(eight,pouch.id),count(s,pouch.id));assert.equal(eight.heroes[0].combatMana,s.heroes[0].combatMana-125);
- assert.equal(sourceMarchSlow(eight,pair.target,t),.05);assert.equal(sourceMarchSlow(eight,pair.target,t+4*H),0);
- const npc=s.world.g02.cities[pair.target];
- for(const dest of G02_SOURCE){const a=quoteG02Reserve(s,npc,dest,s.world.territoryEpoch,t),b=quoteG02Reserve(eight,eight.world.g02.cities[pair.target],dest,eight.world.territoryEpoch,t),z=quoteG02Reserve(eight,eight.world.g02.cities[pair.target],dest,eight.world.territoryEpoch,t+4*H);if(a&&b&&z&&a.duration>30*60000&&b.duration>a.duration){march={normal:a.duration,slowed:b.duration,expired:z.duration,target:dest.id};break}}
- assert(march,'no actual NPC reserve quote with available food/route');assert.equal(march.expired,march.normal);assert(Math.abs(march.slowed/march.normal-1/.95)<.002);
+gate('4558 independent bag path and real NPC reserve quote',()=>{
+ assert(slow,'no legal 4558 fixture');
+ // Select an actual reserve quote with a duration above the existing floor.
+ // A 30-minute floor may legitimately hide a speed change; use an actual longer route.
+ for(const [x,p] of [[slow,slowPair],[kill,killPair]]){
+  if(!x||!quoteSourceSpell(x,4558,h.id,p.target,t).ready)continue;
+  const npc=x.world.g02.cities[p.target],next=doAction(x,{type:'useItem',itemId:items[4558],heroId:h.id,nodeId:p.target},t);
+  for(const dest of G02_SOURCE){const a=quoteG02Reserve(x,npc,dest,x.world.territoryEpoch,t),b=quoteG02Reserve(next,next.world.g02.cities[p.target],dest,next.world.territoryEpoch,t),z=quoteG02Reserve(next,next.world.g02.cities[p.target],dest,next.world.territoryEpoch,t+4*H);if(a&&b&&z&&a.duration>30*60000&&b.duration>a.duration){march={normal:a.duration,slowed:b.duration,expired:z.duration,target:dest.id};slow=x;slowPair=p;eight=next;break}}
+  if(march)break;
+ }
+ assert(march,'no actual NPC reserve quote with available food/route above duration floor');
+ assert.equal(count(eight,items[4558]),count(slow,items[4558])-1);assert.equal(count(eight,pouch.id),count(slow,pouch.id));assert.equal(eight.heroes[0].combatMana,slow.heroes[0].combatMana-125);assert.equal(sourceMarchSlow(eight,slowPair.target,t),.05);assert.equal(sourceMarchSlow(eight,slowPair.target,t+4*H),0);assert.equal(march.expired,march.normal);assert(Math.abs(march.slowed/march.normal-1/.95)<.002);
 });
-gate('HOLD registry unchanged',()=>assert.equal(SOURCE_FIRST_SPELLS.filter(x=>x.hold).length,16));
-gate('Save v4 round trip retains effects/items',()=>{assert(eight,'no new effect to reload');const restored=migrateSave(JSON.parse(JSON.stringify(eight)),t);assert.deepEqual(restored.gameplay.strategic,eight.gameplay.strategic);assert.deepEqual(restored.items,eight.items);assert.equal(restored.version,4)});
-let dispel=structuredClone(base);dispel.gameplay.strategic.effects.push({spellId:4568,kind:'flag',key:'blockMagic',value:1,expiresAt:t/1000+7200},{spellId:4568,kind:'flag',key:'blockMagic',value:1,expiresAt:t/1000-1});dispel=migrateSave(dispel,t);
-gate('4569 removes only active legacy seal at no MP debit',()=>{const d=quoteSourceSpell(dispel,4569,h.id,'capital',t);assert(d.ready,d.reason);const clean=doAction(dispel,{type:'useItem',itemId:items[4569],heroId:h.id},t);assert.equal(clean.heroes[0].combatMana,dispel.heroes[0].combatMana);assert.equal(count(clean,items[4569]),count(dispel,items[4569])-1);assert.equal(count(clean,pouch.id),count(dispel,pouch.id));assert.deepEqual(clean.gameplay.strategic.effects,dispel.gameplay.strategic.effects.filter(e=>!(e.spellId===4568&&e.expiresAt>t/1000)));assert(!quoteSourceSpell(clean,4569,h.id,'capital',t+2*H).ready)});
-console.log(JSON.stringify({enemy:s||management,enemyReady:!!s,dispel,hero:h.id,pair:pair||managementPair,items,pouch:pouch.id,held:SOURCE_FIRST_SPELLS.filter(x=>x.hold).map(x=>x.id),minDistance:min,loss,march,engineChecks,engineFailures,pairDiagnostics,casterTrials}));""")
-    report["engine"]={k:v for k,v in fixture.items() if k not in ("enemy","dispel")}
-    check(len(fixture["held"])==16 and fixture["minDistance"]>5,"05.05 canonical 19 IDs, actual legal range and 16 holds")
-    failures=[]
-    if fixture["engineFailures"]:failures.extend(fixture["engineFailures"])
+gate('Save v4 new effect round trip',()=>{assert(eight,'no new effect to reload');const restored=migrateSave(JSON.parse(JSON.stringify(eight)),t);assert.deepEqual(restored.gameplay.strategic,eight.gameplay.strategic);assert.deepEqual(restored.items,eight.items);assert.equal(restored.version,4)});
+const cooldown=structuredClone(base);cooldown.gameplay.itemCooldowns['4569']=t+2*H;
+const expectedCooldown='Hồi chiêu '+formatDuration(2*H),expectedPolicy='đổi sau '+formatDuration(7*86400000-1000);
+gate('4569 cooldown display matches 2h',()=>assert.equal(quoteSourceSpell(cooldown,4569,h.id,'capital',t).reason,expectedCooldown));
+console.log(JSON.stringify({slow,kill,cooldown,hero:h.id,slowPair,killPair,items,pouch:pouch.id,minDistance:min,loss,march,engineChecks,engineFailures,pairDiagnostics,casterTrials,reinforcement,expectedCooldown,expectedPolicy}));""")
+    report["engine"]={k:v for k,v in fixture.items() if k not in ("slow","kill","cooldown")}
+    report["retained"]["CI299"]=50314386510
+    report["retainedChecks"]=37
+    failures=list(fixture["engineFailures"])
     report["failures"]=failures
-    report["engineStatus"]="PASS" if not fixture["engineFailures"] else "FAIL"
+    report["engineStatus"]="PASS" if not failures else "FAIL"
     def saved(p):return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     def wait_save(p,pred):
         for _ in range(120):
@@ -457,87 +476,50 @@ console.log(JSON.stringify({enemy:s||management,enemyReady:!!s,dispel,hero:h.id,
         check(after["heroes"][0]["combatMana"]==before["heroes"][0]["combatMana"]-(0 if id==4569 else 125),"05.05 exact MP "+str(id))
         report["transactions"].append({"id":id,"beforeMana":before["heroes"][0]["combatMana"],"afterMana":after["heroes"][0]["combatMana"],"itemDelta":-1,"pouchDelta":0,"cooldown":after["gameplay"]["itemCooldowns"][str(id)]})
         return before,after
-    ctx,p=open_fixture(fixture["enemy"])
+    # CI299 already proved chat, six tabs/keyboard, 16 HOLD, 4569 transaction and currency labels.
+    # Only verify new timer labels and missing hostile spell transactions.
+    ctx,p=open_fixture(fixture["cooldown"])
     try:
-        gov=tab(p,"governor")
-        check(gov.locator('[data-action="worldChat"]').count()==0,"05.04 retired chat absent")
-        capture(p,path=str(OUT/'05.04-chat-retired.png'),animations='disabled')
-        if "D07 no dependency; chat rejects without state change" in fixture["engineChecks"]:report["chatStatus"]="PASS"
-        nav=p.locator('.native-city-tabs')
-        tabs=nav.locator('[role="tab"]')
-        ids=tabs.evaluate_all("els=>els.map(e=>e.id)")
-        check(set(["native-city-tab-"+x for x in ("guide","satellites","policy","queue","governor","production")]).issubset(ids),"05.06 six actual management tabs")
-        p.locator('#native-city-tab-governor').press("Home")
-        for j,id in enumerate(ids):
-            active=p.locator('#'+id)
-            check(active.get_attribute("aria-selected")=="true" and p.locator('#'+active.get_attribute("aria-controls")).is_visible(),"05.06 keyboard actual panel "+id)
-            if j+1<len(ids):active.press("ArrowRight")
-        p.locator('#'+ids[-1]).press("Home")
-        check(p.locator('#'+ids[0]).get_attribute("aria-selected")=="true","05.06 Home")
-        p.locator('#'+ids[0]).press("End")
-        check(p.locator('#'+ids[-1]).get_attribute("aria-selected")=="true","05.06 End")
-        p.locator('#'+ids[-1]).press("ArrowLeft")
-        check(p.locator('#'+ids[-2]).get_attribute("aria-selected")=="true","05.06 ArrowLeft")
         panel=tab(p,"policy")
-        check("Quốc sách · đổi sau" in panel.inner_text() and "Chuyên môn · đổi sau" in panel.inner_text(),"05.06 actual cooldown labels")
-        capture(p,path=str(OUT/'05.06-policy.png'),animations='disabled')
-        local=tab(p,"satellites").locator('[data-satellite-city="'+fixture["pair"]["origin"]+'"]')
-        local.locator('.satellite-economy > summary').click()
-        check(local.locator('[data-action="setSatelliteEconomy"][data-kind="tax"]').first.inner_text().startswith("Thuế") and local.locator('[data-action="setSatelliteEconomy"][data-kind="labor"]').first.inner_text().startswith("Lao động"),"05.06 localized local policy buttons")
-        capture(p,path=str(OUT/'05.06-local-labels.png'),animations='disabled')
+        check(panel.inner_text().count(fixture["expectedPolicy"])==2,"05.06 exact national and role cooldown (ms)")
+        capture(p,path=str(OUT/'05.06-policy-timer-corrected.png'),animations='disabled')
         magic(p)
-        check(p.locator('#spell-id option').count()==19,"05.05 all 19 real choices")
-        before=saved(p)
-        for id in fixture["held"]:
-            p.locator('#spell-id').select_option(str(id))
-            check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 held UI "+str(id))
-        check(saved(p)==before,"05.05 choosing held spells never debits")
-        capture(p,path=str(OUT/'05.05-hold.png'),animations='disabled')
-        target=fixture["pair"]["target"]
-        p.locator('.map02-management [data-action="mapManageClose"]').click()
-        p.locator('[data-map-search]').select_option(target)
-        p.locator('[data-action="mapManageSociety"]').first.click()
-        society=p.locator('.map02-management')
-        check("Minh ước tốn" in society.inner_text() and "vàng; cần Bát Phương Quán" in society.inner_text(),"05.06 actual treaty currency label")
-        capture(p,path=str(OUT/'05.06-treaty-currency.png'),animations='disabled')
-        report["uiStatus"]="PASS"
-        if fixture["enemyReady"]:
+        p.locator('#spell-id').select_option("4569")
+        check(fixture["expectedCooldown"] in p.locator('[data-source-spell-quote]').inner_text() and p.locator('[data-action="strategicCast"]').is_disabled(),"05.06 exact 2h spell cooldown (ms)")
+        capture(p,path=str(OUT/'05.06-spell-timer-corrected.png'),animations='disabled')
+        report["timerStatus"]="PASS"
+    except Exception as e:
+        failures.append({"name":"corrected timers","reason":str(e)})
+        try:capture(p,path=str(OUT/'05.06-timer-failure.png'),animations='disabled')
+        except Exception:pass
+    finally:ctx.close()
+    for id,key,pairkey in [(4557,"kill","killPair"),(4558,"slow","slowPair")]:
+        if not fixture[key]:
+            failures.append({"name":str(id)+" browser","reason":"No legal positive consumer fixture"})
+            continue
+        ctx,p=open_fixture(fixture[key])
+        try:
             magic(p)
-            a,b=cast(p,4557,target)
-            check(b["world"]["g02"]["dead"]-a["world"]["g02"]["dead"]==sum(fixture["loss"].values()) and all(a["world"]["g02"]["cities"][target]["army"][k]-b["world"]["g02"]["cities"][target]["army"].get(k,0)==v for k,v in fixture["loss"].items()),"05.05 actual local G02 reserve troop loss")
-            check(b["gameplay"]["strategic"]["effects"]==a["gameplay"]["strategic"]["effects"],"05.05 old capital effects unchanged")
-            p.locator('#spell-id').select_option("4557")
+            target=fixture[pairkey]["target"]
+            a,b=cast(p,id,target)
+            check(b["gameplay"]["strategic"]["effects"]==a["gameplay"]["strategic"]["effects"],"05.05 old capital effects unchanged "+str(id))
+            if id==4557:
+                check(b["world"]["g02"]["dead"]-a["world"]["g02"]["dead"]==sum(fixture["loss"].values()) and all(a["world"]["g02"]["cities"][target]["army"][k]-b["world"]["g02"]["cities"][target]["army"].get(k,0)==v for k,v in fixture["loss"].items()),"05.05 exact local G02 reserve troop loss")
+            else:
+                check(any(x.get("sourceFirst") and x["spellId"]==4558 and x["key"]=="sourceMarchSlow" and x["value"]==-.05 and x["expiresAt"]-x["startedAt"]==14400 for x in b["gameplay"]["strategic"]["npc"][target]["effects"]),"05.05 persisted 4h NPC march effect")
+            p.locator('#spell-id').select_option(str(id))
             p.locator('#spell-target').select_option(target)
-            check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 real shared cooldown")
-            a,b=cast(p,4558,target)
-            check(any(x.get("sourceFirst") and x["spellId"]==4558 and x["key"]=="sourceMarchSlow" and x["value"]==-.05 and x["expiresAt"]-x["startedAt"]==14400 for x in b["gameplay"]["strategic"]["npc"][target]["effects"]),"05.05 real persisted 4h NPC march effect")
-            capture(p,path=str(OUT/'05.05-4558-settled.png'),animations='disabled')
+            check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 real shared cooldown "+str(id))
+            capture(p,path=str(OUT/("05.05-"+str(id)+"-settled.png")),animations='disabled')
             p.reload(wait_until="domcontentloaded",timeout=90000)
             p.wait_for_timeout(2000)
-            check(saved(p)["gameplay"]["strategic"]==b["gameplay"]["strategic"] and saved(p)["items"]==b["items"] and saved(p)["version"]==4,"05.05 reload keeps old and new effects and stock")
-            report["enemyUIStatus"]="PASS"
-        else:
-            failures.append({"name":"4557/4558 browser","reason":"No legal pair; exact engine quotes recorded"})
-    except Exception as e:
-        failures.append({"name":"management/enemy browser","reason":str(e)})
-        try:capture(p,path=str(OUT/'05.04-05.06-failure.png'),animations='disabled')
-        except Exception:pass
-    finally:ctx.close()
-    ctx,p=open_fixture(fixture["dispel"])
-    try:
-        magic(p)
-        a,b=cast(p,4569,"capital")
-        expected=[e for e in a["gameplay"]["strategic"]["effects"] if not(e["spellId"]==4568 and e["expiresAt"]>now//1000)]
-        check(b["gameplay"]["strategic"]["effects"]==expected,"05.05 real dispel removes only active seal")
-        p.locator('#spell-id').select_option("4569")
-        check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 second dispel disabled")
-        capture(p,path=str(OUT/'05.05-4569-settled.png'),animations='disabled')
-        report["dispelUIStatus"]="PASS"
-    except Exception as e:
-        failures.append({"name":"4569 browser","reason":str(e)})
-        try:capture(p,path=str(OUT/'05.05-dispel-failure.png'),animations='disabled')
-        except Exception:pass
-    finally:ctx.close()
+            check(saved(p)["gameplay"]["strategic"]==b["gameplay"]["strategic"] and saved(p)["items"]==b["items"] and saved(p)["version"]==4,"05.05 reload keeps old and new effects and stock "+str(id))
+            report[str(id)+"UIStatus"]="PASS"
+        except Exception as e:
+            failures.append({"name":str(id)+" browser","reason":str(e)})
+            try:capture(p,path=str(OUT/("05.05-"+str(id)+"-failure.png")),animations='disabled')
+            except Exception:pass
+        finally:ctx.close()
     check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
     check(not failures,"05.04–05.06 unresolved evidence: "+json.dumps(failures,ensure_ascii=False))
     report["spellStatus"]="PASS"

@@ -6,17 +6,17 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "162a65fbd4e010c59f475c52ac670a3a16d2aaa9",
-  "scope": "CI298 build PASS / fixture FAIL; 32/138; source-first 05.04–05.06 open",
-  "nextAction": "Inspect next exact city-management receipt, pairDiagnostics and engineFailures. Reuse CI295/296; accept independent chat/4569/UI evidence only if proven. Fix only recorded rejection cause; do not change spell range/cap or skip gate. No repeat 00–05.03.",
+  "baseHead": "0daefb46e2db452f6742caa02ec0fd187ed1ad0d",
+  "scope": "CI299 37 checks; 05.04 accepted; 33/138; 05.05–05.06 targeted remaining",
+  "nextAction": "Read exact next scope receipt; accept 4557/4558 actual independent consumers, real withdrawal fixture conservation, reload, exact timer displays. Retain CI299 16 HOLD/4569/chat/keyboard/labels. If complete lock group05 and advance 06.01; no parameter change or replay.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50312360693",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50314386510",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50304254949",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50280625537"
   ],
   "blockers": [
-    "CI298 no legal 4557/4558 fixture, exact quote reasons not recorded",
-    "05.04–05.06 runtime pending",
+    "4557 positive loss and 4558 actual reserve consumer pending",
+    "05.06 timer text corrected, runtime pending",
     "Complete original playable source parity not verified"
   ],
   "watched": [
@@ -26,11 +26,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     },
     {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "320e8f7c6065d8819e8653b0b64271664cf0ab73"
+      "blob": "67d2f31d096944d81d99c2db5e100fb22a69281e"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "1689381aa82aec40eb00a3b95397cf60cee6e381"
+      "blob": "774cdee827385bec3af8d8554f8166670cc01237"
     }
   ]
 }
