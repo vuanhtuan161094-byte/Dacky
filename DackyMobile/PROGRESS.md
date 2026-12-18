@@ -6,27 +6,29 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c3c582d9bc2ce9ef421cf03045e655c76df75002",
-  "scope": "Group 04 LOCKED (6/6); 29/138; 05.01 ACTIVE",
-  "nextAction": "05.01: population, labor, tax, morale, salary and actual policy changes. Reuse CI281/277/294 economy and P03 labor evidence; inspect actual management controls and only verify missing real policy transactions/settlement. No repeat 00–04, no economy change. Then 05.02.",
+  "baseHead": "eb726aabaf4fd4d099c876af8b44f4d9a6064448",
+  "scope": "05.01 ACCEPTED (63 CI295 checks); 30/138; 05.02–05.04 scoped resume pending",
+  "nextAction": "Inspect exact latest city-management run. Retain CI295 four 05.02 assertions; verify local dismissal, satellite orders, policy, NPC and independent market PNG/receipts. Accept only complete rows. 05.05 design/runtime reconciliation HOLD (4567/4569 and other scope/effect mismatches); 05.06 open.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50280625537",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50269523405",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50254599840",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49771809719"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49753626573"
   ],
   "blockers": [
-    "05.01 actual management-policy transactions not yet accepted",
+    "05.02 dismissal not yet verified",
+    "05.03/05.04 scoped actual transactions pending",
+    "05.05 19-ID design/runtime conflicts, 4567 inactive, 4569 partial semantics",
     "Complete original playable source parity not verified"
   ],
   "watched": [
     {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "b0de9d0f3d1849fb5669dd34699028bf0c0d0ce5"
+      "blob": "974803cc8bf93174b1533065aaf8707daf7cc80e"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "b7f649b03df8b44e7482dcfbd7496ccc6adcd786"
+      "blob": "9d93f46da73291e45c3f94f9119b51dadc8c343d"
     },
     {
       "path": "DackyMobile/DECISIONS.md",
