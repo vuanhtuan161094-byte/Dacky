@@ -6358,3 +6358,58 @@ body.native-ui .city-tcr01 .governor-active-facts{gap:5px}
 .c05-envoy .field-row{display:flex;flex-wrap:wrap}
 .c05-envoy .input{max-width:120px}
 @media(max-width:900px){.c05-magic-layout{grid-template-columns:150px minmax(0,1fr)}.c05-spell-detail{grid-column:1/-1}.c05-policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.c05-local-grid,.c05-diplomacy-layout{grid-template-columns:1fr}}
+
+/* C05 visual correction, CI302 1280x720: keep commands inside the playable viewport. */
+@media(min-width:1000px) and (min-height:650px){
+ body.native-ui .city-tcr01 .city175-management[open]>.city-drawer-content{height:calc(100dvh - 177px)!important;max-height:calc(100dvh - 177px)!important;overscroll-behavior:contain;scrollbar-gutter:stable}
+ body.native-ui .city-tcr01 .c05-policy-body{grid-template-columns:1fr 1fr;gap:12px;padding:8px}
+ .c05-policy-group{min-width:0;padding:8px;border:1px solid #9a9a704f;border-radius:6px;background:radial-gradient(ellipse at 20% 0%,#2e4541,#142e37 65%)}
+ .c05-policy-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .c05-policy-card{padding:7px 6px;grid-template-rows:auto 1fr 1fr auto;min-height:124px;background:linear-gradient(150deg,#2e4741,#1b343b)}
+ .c05-policy-heading{align-items:center;gap:4px;min-height:38px;font-size:13px;line-height:1.15}
+ .c05-policy-heading img{width:38px;height:36px;flex:0 0 38px}
+ .c05-effect{font-size:12px;line-height:1.2;min-height:23px}
+ .c05-effect>span{white-space:normal;overflow:visible}
+ .c05-effect>b{font-size:13px;white-space:nowrap}
+ .c05-salary{grid-column:1/-1}
+ body.native-ui .city-tcr01 .c05-policy-card>.button:not(:disabled){background:linear-gradient(#47604d,#29463e)!important;border-color:#9db58b!important;color:#e9efd2!important;box-shadow:none!important}
+ body.native-ui .city-tcr01 .c05-policy-card>.button:not(:disabled):is(:hover,:focus-visible){background:linear-gradient(#cfb478,#8d6b39)!important;color:#1e2a28!important;border-color:#f3dca4!important}
+ body.native-ui .city-tcr01 .c05-policy-card[data-selected="true"]{border-color:#d9c17e;background:radial-gradient(ellipse at 5% 5%,#66754c,#25453d 65%)}
+ body.native-ui .city-tcr01 .c05-policy-card[data-selected="true"]>.button{background:#234c3e!important;border-color:#91bd8e!important;color:#bcdfaa!important}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""]{min-height:105px;grid-template-columns:92px minmax(0,1fr)}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art{width:92px;height:92px}
+ body.native-ui .city-tcr01 #native-city-page-governor .city175-governor-layout{gap:8px}
+ body.native-ui .city-tcr01 .g04-flow-table th{font-size:13px!important}
+ body.native-ui .city-tcr01 .g04-flow-table td{font-size:14px!important;padding:9px 6px}
+ body.native-ui .city-tcr01 .satellite-construction:not(:has(.city-queue-job)){display:flex;align-items:center;gap:12px;padding:5px 8px;margin:5px 0}
+ body.native-ui .city-tcr01 .satellite-construction:not(:has(.city-queue-job)) .satellite-worker-count{margin:0}
+ body.native-ui .city-tcr01 .satellite-city-actions{margin:5px 0 8px;flex-wrap:wrap}
+ body.native-ui .city-tcr01 .c05-upgrade-cost{flex:1 1 480px;min-width:0}
+ body.native-ui .city-tcr01 .satellite-city-details>details[open]{scroll-margin-top:48px}
+ .map02-r4 .map02-management:has(.c05-magic){width:min(1000px,calc(100% - 20px))}
+ .map02-r4 .map02-management:has(.c05-magic) .map02-management-body{padding:5px;overscroll-behavior:contain;scrollbar-gutter:stable}
+ .c05-magic{padding:6px}
+ .c05-magic-top{padding:0 3px 4px;margin-bottom:5px}
+ .c05-magic-top>div{display:flex;align-items:baseline;gap:8px}
+ .c05-magic-top h2{font-size:19px}
+ .c05-magic-layout{grid-template-columns:minmax(155px,19%) minmax(350px,1fr) minmax(255px,31%);gap:6px}
+ .c05-caster,.c05-grimoire,.c05-spell-detail{padding:6px}
+ .c05-caster [data-c05-caster-art]{height:147px}
+ .c05-section-head{margin-bottom:4px}
+ .c05-spell-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .c05-spell-tile{min-height:57px;gap:1px;padding:3px 2px}
+ .c05-spell-tile img{width:32px!important;height:32px!important}
+ .c05-spell-tile>span{white-space:normal;line-height:1.1;font-size:11px;min-height:12px;overflow-wrap:anywhere}
+ .c05-quick-select{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;margin-top:5px}
+ .c05-quick-select .input{min-height:27px!important}
+ .c05-selected-spell{margin-bottom:4px}
+ .c05-selected-spell>img{width:41px!important;height:41px!important}
+ .c05-selected-spell h3{font-size:15px}
+ .c05-spell-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .c05-spell-metrics>span{padding:4px;gap:2px;font-size:11px}
+ .c05-spell-metrics b{font-size:14px;line-height:1.15}
+ .c05-target-card{margin:3px 0;padding:3px}
+ .c05-target-card img{width:38px;height:30px}
+ .c05-magic [data-source-spell-quote]{min-height:26px;padding:5px;margin:4px 0;font-size:12px}
+ .map02-r4 .c05-magic .c05-cast{min-height:34px}
+}

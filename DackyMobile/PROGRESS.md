@@ -6,16 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "bcdfbe620718be5c5349081e57601ea6f1704b8b",
-  "scope": "CI301 PASS, 35/138 functional, group05 visual gate OPEN; premium UX candidate",
-  "nextAction": "Inspect exact candidate runtime images and functional sanity; prioritize visual hierarchy, asset identity, clipping, density, readable costs and interactions. Correct actual visual defects only; do not advance 06.01 until owner visual acceptance.",
+  "baseHead": "5617c5066a88e9bad19769ec79fdcdcfe553fae6",
+  "scope": "CI302 functional PASS, 05.VISUAL still OPEN; viewport candidate",
+  "nextAction": "Inspect exact next 1280x720 artifact, confirm spell last row and cast visible, both governance groups visible, satellite costs/actions before expanded panel. Retain CI302 settlement and all prior evidence. Owner visual acceptance before 06.01.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50319588492",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50316258723",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50314386510"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50319588492"
   ],
   "blockers": [
-    "New premium candidate screenshots not yet accepted",
+    "New viewport screenshot not yet accepted",
     "Complete original playable source parity not verified"
   ],
   "watched": [
@@ -25,11 +24,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     },
     {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "a1303e3e18149f04364a246d238e492a43a1219f"
+      "blob": "1aaa4c7c1f47f07e128ea3b55457dfdb8318de9a"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "b1ce88a97d5753fcddc2a98dd57ad353468a6d4b"
+      "blob": "11566b13d54eb0148738e4128966e56c0d8ecec5"
     }
   ]
 }

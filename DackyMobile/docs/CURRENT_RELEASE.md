@@ -51,3 +51,5 @@ Updated 2026-12-18 ICT. ONE GAME · Web Desktop · Save v4. Development reopened
 ## Authority
 
 [CURRENT_PRODUCT_REGISTER](CURRENT_PRODUCT_REGISTER.md) → [DECISIONS](../DECISIONS.md) → actual consumer and unsuperseded owner locks. [Skill harness](../../.agents/harness/README.md). [Historical CI224–273 candidate notes and unresolved consumer evidence](https://github.com/vuanhtuan161094-byte/Dacky/blob/f1d3c391f703081657d4117417d88847ac7e73be/DackyMobile/docs/CURRENT_RELEASE.md) are preserved at the exact pre-optimization revision, not active tasks. No new release designation until owner acceptance.
+
+- CI302 15/15 PASS exact 5617c5066a88e9bad19769ec79fdcdcfe553fae6 ([run](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564)); 11 screenshots hash verified and reviewed. Group 05 functional 6/6 retained. Visual still OPEN: viewport clipping corrected in candidate (spells, governance, satellite commands, empty governor), no art atlas needed; new runtime captures required. No engine or Save v4 changes.
