@@ -6,26 +6,26 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "5159671759fd9c567337f616af83465dc3b4e396",
-  "scope": "04.01 accepted; 04.02 four-resource-family presentation and 04.03 compatibility pending exact scoped runtime",
-  "nextAction": "Read exact latest city-outer-canonical run, inspect four-family and existing-property PNGs, verify actual saved data, source IDs and all original profile actions. Accept 04.02–04.03 only with evidence. Preserve six distinct D08 profiles, no migration or balance change. Then 04.04.",
+  "baseHead": "fa3a731a90b4a9bb064f9401b6a214f15e702beb",
+  "scope": "04.02–04.03 ACCEPTED CI293; group 04 3/6; 04.04 ACTIVE",
+  "nextAction": "04.04: reconcile all 37 outer lot IDs, citadel unlock formula and fresh/max boundaries. Reuse CI277 outer plot/hit evidence and current runtime source; only test missing boundary/locked interaction if needed. Then 04.05. Preserve six D08 profiles, Save v4 and locked art.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50216989735",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50213931948",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50254599840",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50223029540",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234"
   ],
   "blockers": [
-    "04.02/04.03 runtime receipt pending; literal reduction to four profile IDs conflicts with protected economic and quest dependencies",
+    "04.04 outer unlock progression not yet accepted",
     "Complete original playable source parity not verified"
   ],
   "watched": [
     {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "38f4e5df3ef0b926dd62be0c0771ed1fff444129"
+      "blob": "892bf2b964e76303618acd020186d09c5ff47ef6"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "979666d554ff643c4ecca9eb07987cc15ab0c577"
+      "blob": "3dada09ededad1ef36109526edf057853d8540a4"
     },
     {
       "path": "DackyMobile/DECISIONS.md",
