@@ -323,6 +323,154 @@ def hud_recall_resume(page,result):
         context.close()
 
 
+def outer_remaining_resume(page,result):
+    """04.04–04.06 only: retain CI257 paid builds, CI277 hit/labor and CI293 identity evidence."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[],"boundaries":[],"transactions":[],"retained":{"CI257":49771809719,"CI277":49975924234,"CI293":50254599840}}
+    result["outerRemaining"]=report
+    now=1797400000000
+    ids=["farm","lumber","quarry","grove","mine","foundryfield"]
+    keys=["food","timber","stone","iron","gold","jade"]
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def node(code,data=None):
+        return json.loads(subprocess.check_output(["node","--input-type=module","-e",code],input=json.dumps(data),text=True))
+    fixtures=node("""import {createNewGame,migrateSave,storageCapacity} from './src/engine.js';
+import {BUILDINGS} from './src/catalog.js';
+const t=1797400000000,ids=['farm','lumber','quarry','grove','mine','foundryfield'];
+function prepared(target=null){let s=createNewGame('QA Outer remaining',t);for(const b of BUILDINGS)s.levels[b.id]=b.maxLevel;s.levels.citadel=30;if(target)s.levels[target]=['grove','mine','foundryfield'].includes(target)?1:0;s=migrateSave(s,t);for(const k of Object.keys(s.resources))s.resources[k]=storageCapacity(s,k);return s}
+let low=prepared();low.levels.citadel=29;low=migrateSave(low,t);
+let offline=prepared();for(const k of Object.keys(offline.resources))offline.resources[k]=k==='timber'?storageCapacity(offline,k)-1:Math.min(100,storageCapacity(offline,k));
+console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.map(id=>[id,prepared(id)])),offline}));""")
+    def saved(p):
+        return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def fixed(p,t):
+        p.clock.set_fixed_time(datetime.fromtimestamp(t/1000,tz=timezone.utc))
+    def wait_save(p,pred):
+        for _ in range(120):
+            s=saved(p)
+            if s and pred(s):return s
+            p.wait_for_timeout(100)
+        raise AssertionError("expected persisted state missing")
+    def open_fixture(s,t=now):
+        ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+        ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(s,ensure_ascii=False))+");")
+        p=ctx.new_page()
+        p.on("pageerror",lambda e:result["errors"].append(str(e)))
+        p.on("console",lambda m:result["errors"].append(m.text[:500]) if m.type=="error" else None)
+        ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
+        ctx.on("requestfailed",lambda req:result["failedRequests"].append({"url":safe_url(req.url),"failure":req.failure}))
+        fixed(p,t)
+        p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        p.wait_for_timeout(1800)
+        return ctx,p
+    def outer(p):
+        p.locator('[data-zone="outer"]').click()
+        toggle=p.locator('.city-queue-toggle[data-hud-key="cityQueue"]')
+        if toggle.get_attribute("aria-pressed")=="true":toggle.click()
+    def select(p,site):
+        close=p.locator('.art10-plot-inspector:visible [data-action="cityClose"]')
+        if close.count():close.click()
+        p.locator('.city-extra-plot[data-plot="'+site+'"]').click(timeout=10000)
+        panel=p.locator('.art10-plot-inspector:visible')
+        panel.wait_for(timeout=15000)
+        return panel
+    def boundary(p,lv):
+        outer(p)
+        rows=p.locator('.city-extra-plot').evaluate_all("els=>els.map(e=>({id:e.dataset.plot,open:e.dataset.unlocked==='true'}))")
+        expected={**{"b-"+id:True for id in ids},**{"o"+str(i):i<=lv+1 for i in range(1,32)}}
+        check(len(rows)==37 and {x["id"]:x["open"] for x in rows}==expected,"04.04 exact 37 plot IDs and unlocks citadel "+str(lv))
+        report["boundaries"].append({"citadel":lv,"opened":sum(x["open"] for x in rows)})
+        if lv<30:
+            panel=select(p,"o"+str(lv+2))
+            check(panel.locator('[data-action="upgradePlot"]').count()==0 and "Nâng cấp Tử Vi Thành" in panel.inner_text(),"04.04 locked lot denies build at "+str(lv))
+        capture(p,path=str(OUT/("04.04-citadel-"+str(lv)+".png")),animations="disabled")
+    fixed(page,now)
+    page.locator('#new-city-name').fill("QA Outer fresh")
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.wait_for_timeout(1800)
+    check(saved(page)["levels"]["citadel"]==2,"04.04 actual fresh citadel level 2")
+    boundary(page,2)
+    for lv,s in [(29,fixtures["low"]),(30,fixtures["max"])]:
+        ctx,p=open_fixture(s)
+        try:boundary(p,lv)
+        finally:ctx.close()
+    quote_code="""import {readFileSync} from 'node:fs';import {quoteCityPlot} from './src/engine.js';const {s,site,id}=JSON.parse(readFileSync(0,'utf8'));console.log(JSON.stringify(quoteCityPlot(s,site,id)));"""
+    for id in ids:
+        ctx,p=open_fixture(fixtures["profiles"][id])
+        try:
+            outer(p)
+            site="b-"+id
+            first=1 if id in ("farm","lumber","quarry") else 2
+            for lv in range(first,3):
+                before=saved(p)
+                quote=node(quote_code,{"s":before,"site":site,"id":id})
+                panel=select(p,site)
+                action=panel.locator('[data-action="upgradePlot"][data-building="'+id+'"]')
+                check(quote and not quote["locked"] and quote["level"]==lv and action.is_enabled(),"04.05 available exact quote "+id+" "+str(lv))
+                action.click()
+                paid=wait_save(p,lambda s:bool(s["queues"].get("construction")))
+                job=paid["queues"]["construction"]
+                check(job["buildingId"]==id and job["level"]==lv and job["cost"]==quote["cost"] and all(abs(before["resources"][k]-paid["resources"][k]-v)<.001 for k,v in job["cost"].items()),"04.05 real debit "+id+" "+str(lv))
+                check(job["finishAt"]-job["startAt"]==quote["seconds"]*1000,"04.05 exact duration "+id+" "+str(lv))
+                fixed(p,job["finishAt"])
+                done=wait_save(p,lambda s:not s["queues"].get("construction") and s["levels"][id]==lv)
+                check(done["version"]==4 and done["items"]==paid["items"] and done["cityPrimarySites"][id]==site,"04.05 natural completion "+id+" "+str(lv))
+                report["transactions"].append({"id":id,"level":lv,"cost":job["cost"],"durationMs":job["finishAt"]-job["startAt"]})
+            panel=select(p,site)
+            check(panel.locator('progress[aria-label="Cấp công trình"]').get_attribute("value")=="2","04.05 displayed built level "+id)
+            capture(p,path=str(OUT/("04.05-"+id+"-level2.png")),animations="disabled")
+            panel.locator('.art11-plot-actions summary').click()
+            demolish=panel.locator('[data-action="demolishPlot"]')
+            before=saved(p)
+            check(demolish.is_enabled(),"04.05 demolition available "+id)
+            p.once("dialog",lambda d:d.accept())
+            demolish.click()
+            after=wait_save(p,lambda s:s["levels"][id]==0)
+            check(after["resources"]==before["resources"] and after["items"]==before["items"] and after["queues"]==before["queues"] and all(after["levels"][k]==v for k,v in before["levels"].items() if k!=id) and id not in after["cityPrimarySites"],"04.05 demolition no refund and other property intact "+id)
+            check(p.locator('.city-extra-plot[data-plot="'+site+'"]').get_attribute("data-building-state")=="foundation","04.05 empty foundation "+id)
+            capture(p,path=str(OUT/("04.05-"+id+"-demolished.png")),animations="disabled")
+        except Exception:
+            try:capture(p,path=str(OUT/("04.05-"+id+"-failure.png")),animations="disabled")
+            except Exception:pass
+            raise
+        finally:ctx.close()
+    # Exact engine oracle for the prepared offline save, no mutation in the browser.
+    offline=fixtures["offline"]
+    later=now+9*3600000
+    oracle=node("""import {readFileSync} from 'node:fs';import {advance,storageCapacity,capitalEconomyFlow} from './src/engine.js';const {s,t}=JSON.parse(readFileSync(0,'utf8'));const a=advance(s,t);console.log(JSON.stringify({elapsed:a.elapsedSeconds,capped:a.offlineCapped,resources:a.state.resources,flow:capitalEconomyFlow(a.state),caps:Object.fromEntries(Object.keys(s.resources).map(k=>[k,storageCapacity(a.state,k)]))}));""",{"s":offline,"t":later})
+    check(oracle["elapsed"]==28800 and oracle["capped"],"04.06 9h offline capped at 8h by engine")
+    ctx,p=open_fixture(offline,later)
+    try:
+        after=wait_save(p,lambda s:s["lastTickAt"]==later)
+        check(all(abs(after["resources"][k]-oracle["resources"][k])<.001 for k in keys),"04.06 actual offline stock equals exact engine settlement")
+        check(after["resources"]["timber"]==oracle["caps"]["timber"] and all(after["resources"][k]<=oracle["caps"][k]+.001 for k in keys),"04.06 storage cap and no overflow")
+        check(after["levels"]==offline["levels"] and after["cityPlots"]==offline["cityPlots"] and after["version"]==4,"04.06 offline preserves profile property")
+        p.reload(wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        p.wait_for_timeout(1800)
+        check(saved(p)["resources"]==after["resources"],"04.06 same-time reload cannot credit production twice")
+        p.locator('.city-management-drawer summary').first.click()
+        p.locator('#native-city-tab-production').click()
+        panel=p.locator('#native-city-page-production .g04-economy')
+        panel.wait_for(timeout=10000)
+        for k in keys:
+            row=panel.locator('[data-g04-resource="'+k+'"]')
+            check(all(abs(float(row.locator('[data-g04-'+field+']').get_attribute('data-g04-'+field))-oracle["flow"][field][k])<1e-7 for field in ("gross","recurring","net")),"04.06 exact actual rate "+k)
+        capture(p,path=str(OUT/'04.06-offline-production.png'),animations="disabled")
+        report["offline"]={"elapsedSeconds":oracle["elapsed"],"stock":after["resources"],"caps":oracle["caps"],"flow":oracle["flow"]}
+    except Exception:
+        try:capture(p,path=str(OUT/'04.06-failure.png'),animations="disabled")
+        except Exception:pass
+        raise
+    finally:ctx.close()
+    check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
+    report["status"]="PASS"
+
+
 def outer_canonical_resume(page,result):
     """Resume only remaining 04.02/04.03 after CI292; use real existing HUD toggle."""
     from datetime import datetime, timezone
@@ -1216,7 +1364,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
+                    result['scope']='04.04–04.06'
+                    outer_remaining_resume(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
                     result['scope']='04.02/04.03-resume'
                     outer_canonical_resume(page,result)
                     result['status']='PASS'
@@ -1367,7 +1519,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
+    if result['status'] != 'PASS' or result.get('outerRemaining',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
     if result['status'] != 'PASS' or result.get('outerCanonical',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
