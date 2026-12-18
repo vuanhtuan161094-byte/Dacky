@@ -416,6 +416,31 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
         p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
         p.locator('.city174-stage').wait_for(timeout=60000)
         p.wait_for_timeout(1800)
+        # CI301 baseline logic retained. Capture the new presentation from the same real isolated save.
+        d=p.locator('.city-management-drawer')
+        if d.get_attribute('open') is None:d.locator('summary').first.click()
+        for key in ("policy","satellites","governor","production","queue","guide"):
+            p.locator('#native-city-tab-'+key).click()
+            panel=p.locator('#native-city-page-'+key)
+            panel.wait_for(state='visible',timeout=15000)
+            capture(p,path=str(OUT/("05-ux-"+key+".png")),animations='disabled')
+            if key=="satellites":
+                detail=panel.locator('.satellite-economy').first
+                if detail.count():
+                    detail.locator(':scope > summary').click()
+                    capture(p,path=str(OUT/'05-ux-satellite-buildings.png'),animations='disabled')
+        p.locator('#primary-nav [data-view="world"]').click()
+        p.locator('[data-action="mapManageSociety"]').first.click()
+        p.locator('.c05-society').wait_for(state='visible',timeout=15000)
+        capture(p,path=str(OUT/'05-ux-diplomacy.png'),animations='disabled')
+        p.locator('.map02-management [data-action="mapManageMagic"]').click()
+        p.locator('.c05-magic').wait_for(state='visible',timeout=15000)
+        check(p.locator('[data-c05-spell]').count()==19,"05 UX all spell tiles from live registry")
+        p.locator('[data-c05-spell="4567"]').click()
+        check(p.locator('#spell-id').input_value()=="4567" and p.locator('[data-action="strategicCast"]').is_disabled(),"05 UX held tile selection uses real quote")
+        capture(p,path=str(OUT/'05-ux-spell-held.png'),animations='disabled')
+        p.locator('[data-c05-spell="4557"]').click()
+        check(p.locator('#spell-id').input_value()=="4557","05 UX tile uses canonical spell control")
         p.locator('#primary-nav [data-view="world"]').click()
         p.locator('[data-action="mapManageSociety"]').first.click()
         p.locator('.map02-management [data-action="mapManageMagic"]').click()
@@ -1498,7 +1523,7 @@ try:
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
-                    result['scope']='05.05-4557-final'
+                    result['scope']='05-premium-ux-candidate'
                     city_management_resume(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':

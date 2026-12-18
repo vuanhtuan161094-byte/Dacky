@@ -33,6 +33,8 @@ Updated 2026-12-18 ICT. ONE GAME · Web Desktop · Save v4. Development reopened
 
 - CI300 partial [run 50316258723](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50316258723), exact `25640350baf4668af09aa9853dec0d9fe857601d`, hash-verified 5 PNGs, **05.06 ACCEPTED**, 4558 actual engine/UI/Save accepted, 4557 zero-loss rejection valid; positive loss pending. Scoped prepared conserved same-faction roster exchange test only, no new gameplay; no naturally earned reachability claim. 34/138, current 05.05. Retain CI299/300 evidence.
 
+- CI301 PASS 12/12 at bcdfbe62, 4557 verified, group 05 functional 6/6 (35/138). Owner rejected prior UI quality; **group 05 visual gate OPEN**. Premium UX candidate changes presentation only, reuses actual art and canonical commands; next exact runtime capture and owner visual acceptance required, do not advance 06.01. [CI301](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50319588492).
+
 ## Last owner-accepted executable (historical baseline)
 
 - Accepted exact build revision: `f892dd09afa2c09c0695fea112e7c8969b777f6d`, branch `review/dacky-premium-visual-rebuild`.
