@@ -6,24 +6,26 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "696274cca49f87c8dbb2ec5b318f408b604bc51a",
-  "scope": "03.01–03.03 accepted; 03.04 pending-reload equality failure CI290",
-  "nextAction": "Read exact latest city-inner-two-resume run. Verify before/after changed keys, restored HUD/lot timers and completed locations; correct only proven defect. No repeated level boundary or queue jumps. Lock 03 only after 03.04 evidence.",
+  "baseHead": "e1f9f8c7dfb13e4d963f5b86625a7245ac27f7d4",
+  "scope": "Groups 00–03 locked; 04.01 outer-city source reconciliation active",
+  "nextAction": "Read canonical six outer IDs and retained Mobile source rows, compare D08 requirements/effects, production/labor, source IDs and Save v4/queues. Preserve existing property and art. Resolve 04.01–04.03 only with evidence; do not delete or migrate blindly. No replay of 00–03.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50216989735",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50213931948",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234"
   ],
   "blockers": [
-    "03.04 pending reload equality failed CI290, changed fields unknown; scoped resume not yet run"
+    "04.01–04.03: shared timber/stone output confirmed from catalog, full functional equivalence and safe canonicalization not yet proven",
+    "CI290 historical reload mismatch not reproduced; no original root cause proven"
   ],
   "watched": [
     {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "9605b9b6e0c6997748462877462a6a5d05b82527"
+      "blob": "05f80cb5b72eb8e21cb3ff48ac1986919066d40b"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "f8ccba2e990083601bd1d588b4706f6cdc0ef040"
+      "blob": "2585765ddd0f749efca4cb205ace24d3f94c8018"
     },
     {
       "path": "DackyMobile/DECISIONS.md",
