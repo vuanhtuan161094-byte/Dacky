@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining]
+        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining, city-management]
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -109,6 +109,9 @@ jobs:
           fi
           if [ "$REQUESTED" = city-outer-remaining ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player city-outer-remaining]'* ]]; }; then
             mode=city-outer-remaining
+          fi
+          if [ "$REQUESTED" = city-management ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player city-management]'* ]]; }; then
+            mode=city-management
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -331,7 +334,7 @@ jobs:
         run: |
           mkdir -p qa/player-00-01-evidence
           set -o pipefail
-          if [ '${{ steps.scope.outputs.mode }}' != save-import ] && [ '${{ steps.scope.outputs.mode }}' != save-reset ] && [ '${{ steps.scope.outputs.mode }}' != hud-resources ] && [ '${{ steps.scope.outputs.mode }}' != hud-completion ] && [ '${{ steps.scope.outputs.mode }}' != city-camera ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-lock ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two-resume ] && [ '${{ steps.scope.outputs.mode }}' != city-outer-canonical ] && [ '${{ steps.scope.outputs.mode }}' != city-outer-remaining ]; then
+          if [ '${{ steps.scope.outputs.mode }}' != save-import ] && [ '${{ steps.scope.outputs.mode }}' != save-reset ] && [ '${{ steps.scope.outputs.mode }}' != hud-resources ] && [ '${{ steps.scope.outputs.mode }}' != hud-completion ] && [ '${{ steps.scope.outputs.mode }}' != city-camera ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-lock ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two-resume ] && [ '${{ steps.scope.outputs.mode }}' != city-outer-canonical ] && [ '${{ steps.scope.outputs.mode }}' != city-outer-remaining ] && [ '${{ steps.scope.outputs.mode }}' != city-management ]; then
             node qa/player-00-03-expected.mjs 2>&1 | tee qa/player-00-01-evidence/00.03-contract.log
           fi
 
@@ -410,7 +413,7 @@ jobs:
           path: DackyMobile/qa/player-00-01-evidence
           if-no-files-found: warn
       - name: Scoped player gate result
-        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import' || steps.scope.outputs.mode == 'save-reset' || steps.scope.outputs.mode == 'hud-resources' || steps.scope.outputs.mode == 'hud-completion' || steps.scope.outputs.mode == 'city-camera' || steps.scope.outputs.mode == 'city-inner-lock' || steps.scope.outputs.mode == 'city-inner-two' || steps.scope.outputs.mode == 'city-inner-two-resume' || steps.scope.outputs.mode == 'city-outer-canonical' || steps.scope.outputs.mode == 'city-outer-remaining')
+        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import' || steps.scope.outputs.mode == 'save-reset' || steps.scope.outputs.mode == 'hud-resources' || steps.scope.outputs.mode == 'hud-completion' || steps.scope.outputs.mode == 'city-camera' || steps.scope.outputs.mode == 'city-inner-lock' || steps.scope.outputs.mode == 'city-inner-two' || steps.scope.outputs.mode == 'city-inner-two-resume' || steps.scope.outputs.mode == 'city-outer-canonical' || steps.scope.outputs.mode == 'city-outer-remaining' || steps.scope.outputs.mode == 'city-management')
         run: test "${{ steps.player0001.outcome }}" = success
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'

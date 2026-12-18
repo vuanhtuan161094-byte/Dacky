@@ -323,6 +323,191 @@ def hud_recall_resume(page,result):
         context.close()
 
 
+def city_management_resume(page,result):
+    """05.01 actual capital policies; 05.02 missing remote governor route, not replay of CI277 capital appointment."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[],"transactions":[],"retained":{"CI277":49975924234,"CI294":50269523405,"CI250":49753626573}}
+    result["cityManagement"]=report
+    now=1797400000000
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def node(code,data=None):
+        return json.loads(subprocess.check_output(["node","--input-type=module","-e",code],input=json.dumps(data),text=True))
+    fixtures=node("""import {createNewGame,migrateSave,storageCapacity,quoteGovernorAppointment} from './src/engine.js';
+import {satelliteCapacity} from './src/d05-runtime.js';
+const t=1797400000000;let s=createNewGame('QA Noi chinh',t);
+Object.assign(s.levels,{citadel:5,government:5,housing:5,farm:5,grove:5,mine:5,foundryfield:5,market:5,granary:5,storehouse:5});
+s.population=100;s.morale=75;s=migrateSave(s,t);
+for(const k of Object.keys(s.resources))s.resources[k]=Math.min(1000,storageCapacity(s,k)/2);
+s.d08Runtime.salaryArrears=20;
+let remote=structuredClone(s);const id='node-002',h=remote.heroes[0];
+remote.world.captures.push(id);remote.cities.push({id,nodeId:id,name:'Thành phụ nghiệm thu',level:5,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:500,timber:500,stone:500,iron:500,gold:500,jade:0},buildings:{government:1,farm:2,storehouse:2},isCapital:false});
+h.assigned=false;h.sourceSquad={};remote.d08Runtime.g03.heroStation[h.id]=id;remote=migrateSave(remote,t);
+if(!quoteGovernorAppointment(remote,id,h.id).available||quoteGovernorAppointment(remote,'capital',h.id).available)throw Error('invalid remote governor fixture');
+console.log(JSON.stringify({capital:s,remote,hero:h.id,city:id}));""")
+    def saved(p):
+        return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def wait_save(p,pred):
+        for _ in range(120):
+            s=saved(p)
+            if s and pred(s):return s
+            p.wait_for_timeout(100)
+        raise AssertionError("expected saved transaction not observed")
+    def fixed(p,t):
+        p.clock.set_fixed_time(datetime.fromtimestamp(t/1000,tz=timezone.utc))
+    def open_fixture(s,t=now):
+        ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+        ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(s,ensure_ascii=False))+");")
+        p=ctx.new_page()
+        p.on("pageerror",lambda e:result["errors"].append(str(e)))
+        p.on("console",lambda m:result["errors"].append(m.text[:500]) if m.type=="error" else None)
+        ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
+        ctx.on("requestfailed",lambda req:result["failedRequests"].append({"url":safe_url(req.url),"failure":req.failure}))
+        fixed(p,t)
+        p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        p.wait_for_timeout(1800)
+        return ctx,p
+    def tab(p,key):
+        drawer=p.locator('.city-management-drawer')
+        if drawer.get_attribute('open') is None:drawer.locator('summary').first.click()
+        p.locator('#native-city-tab-'+key).click()
+        panel=p.locator('#native-city-page-'+key)
+        panel.wait_for(state='visible',timeout=10000)
+        return panel
+    oracle_code="""import {readFileSync} from 'node:fs';import {capitalEconomyFlow,quoteCityLabor,doAction,advance} from './src/engine.js';import {satelliteProduction,capitalPopulationCapacity} from './src/d05-runtime.js';const {s,a,t}=JSON.parse(readFileSync(0,'utf8'));const next=a?doAction(s,a,t):t>s.lastTickAt?advance(s,t).state:s;console.log(JSON.stringify({state:next,flow:capitalEconomyFlow(next),labor:quoteCityLabor(next,'capital','AUTO'),cap:capitalPopulationCapacity(next),satellites:Object.fromEntries(next.cities.filter(c=>!c.isCapital).map(c=>[c.id,satelliteProduction(c,next)]))}));"""
+    def oracle(s,a=None,t=now):
+        return node(oracle_code,{"s":s,"a":a,"t":t})
+    def equal_property(a,b):
+        return all(a.get(k)==b.get(k) for k in ("version","resources","population","morale","fame","levels","cityPlots","cityPrimarySites","items","queues"))
+    def action(p,control,a,pred,label):
+        before=saved(p)
+        expected=oracle(before,a)["state"]
+        control.click()
+        after=wait_save(p,pred)
+        check(equal_property(after,expected),label+" exact state/debit")
+        report["transactions"].append({"action":a,"before":{"resources":before["resources"],"population":before["population"],"morale":before["morale"]},"after":{"resources":after["resources"],"population":after["population"],"morale":after["morale"]}})
+        return after
+    def verify_flow(p,s,label):
+        e=oracle(s)["flow"]
+        panel=tab(p,"production")
+        check(panel.locator('[data-g04-fact="tax"] b').inner_text()==str(e["tax"])+"%","05.01 actual tax display "+label)
+        for k in ("food","timber","stone","iron","gold","jade"):
+            row=panel.locator('[data-g04-resource="'+k+'"]')
+            check(all(abs(float(row.locator('[data-g04-'+field+']').get_attribute('data-g04-'+field))-e[field][k])<1e-7 for field in ("gross","recurring","net")),"05.01 actual "+label+" flow "+k)
+        report.setdefault("flows",{})[label]=e
+        return e
+    ctx,p=open_fixture(fixtures["capital"])
+    try:
+        before=saved(p)
+        check(before["version"]==4 and before["d08Runtime"]["salaryArrears"]==20,"05.01 prepared funded Save and salary arrears")
+        base=verify_flow(p,before,"before")
+        capture(p,path=str(OUT/'05.01-before.png'),animations='disabled')
+        gov=tab(p,"governor")
+        gov.locator('#tax-rate').select_option("35")
+        s=action(p,gov.locator('[data-action="setTaxRate"]'),{"type":"setTaxRate","rate":35},lambda s:s["gameplay"]["taxRate"]==35,"05.01 heavy tax")
+        heavy=verify_flow(p,s,"heavy")
+        check(heavy["gross"]["gold"]>base["gross"]["gold"] and heavy["moralePerHour"]<base["moralePerHour"],"05.01 tax increase has real tradeoff")
+        gov=tab(p,"governor")
+        gov.locator('#tax-rate').select_option("10")
+        s=action(p,gov.locator('[data-action="setTaxRate"]'),{"type":"setTaxRate","rate":10},lambda s:s["gameplay"]["taxRate"]==10,"05.01 relief tax")
+        relief=verify_flow(p,s,"relief")
+        check(relief["gross"]["gold"]<heavy["gross"]["gold"] and relief["moralePerHour"]>heavy["moralePerHour"],"05.01 relief changes real revenue and morale rate")
+        gov=tab(p,"governor")
+        gov.locator('#labor-rate').select_option("0")
+        s=action(p,gov.locator('[data-action="setLaborRate"]'),{"type":"setLaborRate","rate":0},lambda s:s["gameplay"]["laborRate"]==0,"05.01 zero labor")
+        zero=verify_flow(p,s,"zero-labor")
+        check(zero["gross"]["food"]<relief["gross"]["food"],"05.01 zero labor reduces production")
+        gov=tab(p,"governor")
+        gov.locator('#labor-rate').select_option("100")
+        s=action(p,gov.locator('[data-action="setLaborRate"]'),{"type":"setLaborRate","rate":100},lambda s:s["gameplay"]["laborRate"]==100,"05.01 restore labor")
+        panel=tab(p,"production")
+        panel.locator('[data-p01-budget-city="capital"] > summary').click()
+        labor=panel.locator('[data-p03-labor-city="capital"]')
+        labor.locator('summary').click()
+        prior=saved(p)
+        labor.locator('[data-p03-labor-mode]').select_option("MANUAL")
+        for field in labor.locator('[data-p03-manual]').all():field.fill("0")
+        check(saved(p)==prior,"05.01 labor preview never mutates Save")
+        capture(p,path=str(OUT/'05.01-labor-preview.png'),animations='disabled')
+        choices=labor.locator('[data-p03-manual]').evaluate_all("els=>Object.fromEntries(els.map(e=>[e.dataset.p03Manual,Number(e.value)]))")
+        s=action(p,labor.locator('[data-action="setLaborAllocation"]'),{"type":"setLaborAllocation","cityId":"capital","mode":"MANUAL","choices":choices},lambda s:s["d08Runtime"].get("laborAllocations",{}).get("capital",{}).get("mode")=="MANUAL","05.01 apply manual labor")
+        manual=verify_flow(p,s,"manual")
+        check(manual["gross"]["food"]<relief["gross"]["food"],"05.01 manual zero industry output")
+        panel=tab(p,"production")
+        budget=panel.locator('[data-p01-budget-city="capital"]')
+        if budget.get_attribute('open') is None:budget.locator('summary').first.click()
+        labor=budget.locator('[data-p03-labor-city="capital"]')
+        if labor.get_attribute('open') is None:labor.locator('summary').click()
+        labor.locator('[data-p03-labor-mode]').select_option("AUTO")
+        s=action(p,labor.locator('[data-action="setLaborAllocation"]'),{"type":"setLaborAllocation","cityId":"capital","mode":"AUTO","choices":{}},lambda s:"capital" not in s["d08Runtime"].get("laborAllocations",{}),"05.01 restore AUTO")
+        for kind in ("settlePopulation","bless","disciplineLabor","relieveLabor","collectLaborTaxes"):
+            gov=tab(p,"governor")
+            prior=saved(p)
+            s=action(p,gov.locator('[data-action="'+kind+'"]'),{"type":kind},lambda v:v["resources"]!=prior["resources"],"05.01 "+kind)
+        check(tab(p,"governor").locator('[data-action="collectLaborTaxes"]').is_disabled(),"05.01 daily tax collection cannot repeat")
+        policy=tab(p,"policy")
+        prior=saved(p)
+        s=action(p,policy.locator('[data-action="paySalary"]'),{"type":"paySalary"},lambda v:v["d08Runtime"]["salaryArrears"]==0,"05.01 pay salary arrears")
+        check(abs(prior["resources"]["gold"]-s["resources"]["gold"]-20)<.001,"05.01 exact arrears payment")
+        capture(p,path=str(OUT/'05.01-salary.png'),animations='disabled')
+        s=saved(p)
+        later=now+3600000
+        expected=oracle(s,t=later)
+        fixed(p,later)
+        p.reload(wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        after=wait_save(p,lambda v:v["lastTickAt"]==later)
+        check(all(abs(after["resources"][k]-expected["state"]["resources"][k])<.001 for k in s["resources"]) and abs(after["population"]-expected["state"]["population"])<1e-7 and abs(after["morale"]-expected["state"]["morale"])<1e-7 and after["d08Runtime"]["salaryArrears"]==expected["state"]["d08Runtime"]["salaryArrears"],"05.01 real one-hour population morale salary settlement")
+        verify_flow(p,after,"after")
+        capture(p,path=str(OUT/'05.01-after.png'),animations='disabled')
+        report["economyStatus"]="PASS"
+    except Exception:
+        try:capture(p,path=str(OUT/'05.01-failure.png'),animations='disabled')
+        except Exception:pass
+        raise
+    finally:ctx.close()
+    ctx,p=open_fixture(fixtures["remote"])
+    try:
+        h,city=fixtures["hero"],fixtures["city"]
+        gov=tab(p,"governor").locator('[data-governor-city="capital"]')
+        check(gov.locator('[data-governor-appoint][data-hero="'+h+'"]').count()==0,"05.02 remote hero excluded from capital appointment")
+        blocked=gov.locator('.governor-blocked')
+        check(blocked.count()==1,"05.02 unavailable hero explanation exists")
+        blocked.locator('summary').click()
+        capture(p,path=str(OUT/'05.02-remote-blocked.png'),animations='disabled')
+        card=tab(p,"satellites").locator('[data-satellite-city="'+city+'"]')
+        card.locator('.satellite-governor > summary').click()
+        gov=card.locator('[data-governor-city="'+city+'"]')
+        prior=saved(p)
+        before=oracle(prior)
+        expected=oracle(prior,{"type":"assignGovernor","cityId":city,"heroId":h})
+        gov.locator('[data-governor-appoint][data-hero="'+h+'"]').click()
+        s=wait_save(p,lambda v:v["d08Runtime"]["governors"].get(city)==h)
+        check(equal_property(s,prior) and s["d08Runtime"]["governors"]==expected["state"]["d08Runtime"]["governors"],"05.02 actual local appointment preserves property")
+        actual=oracle(s)
+        check(actual["flow"]==before["flow"] and actual["satellites"][city]==expected["satellites"][city] and actual["satellites"][city]!=before["satellites"][city],"05.02 governor affects local production only")
+        card=tab(p,"satellites").locator('[data-satellite-city="'+city+'"]')
+        detail=card.locator('.satellite-governor')
+        if detail.get_attribute('open') is None:detail.locator('summary').click()
+        gov=detail.locator('[data-governor-city="'+city+'"]')
+        check(gov.locator('[data-governor-active]').get_attribute("data-governor-active")==h,"05.02 active local governor shown")
+        capture(p,path=str(OUT/'05.02-local-appointed.png'),animations='disabled')
+        gov.locator('[data-governor-dismiss]').click()
+        after=wait_save(p,lambda v:city not in v["d08Runtime"]["governors"])
+        check(equal_property(after,prior) and oracle(after)["satellites"][city]==before["satellites"][city],"05.02 dismissal restores local rate and property")
+        capture(p,path=str(OUT/'05.02-local-dismissed.png'),animations='disabled')
+        report["governorStatus"]="PASS"
+    except Exception:
+        try:capture(p,path=str(OUT/'05.02-failure.png'),animations='disabled')
+        except Exception:pass
+        raise
+    finally:ctx.close()
+    check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
+    report["status"]="PASS"
+
+
 def outer_remaining_resume(page,result):
     """04.04–04.06 only: retain CI257 paid builds, CI277 hit/labor and CI293 identity evidence."""
     from datetime import datetime, timezone
@@ -1364,7 +1549,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
+                    result['scope']='05.01–05.02'
+                    city_management_resume(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
                     result['scope']='04.04–04.06'
                     outer_remaining_resume(page,result)
                     result['status']='PASS'
@@ -1519,7 +1708,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
+    if result['status'] != 'PASS' or result.get('cityManagement',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
     if result['status'] != 'PASS' or result.get('outerRemaining',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
