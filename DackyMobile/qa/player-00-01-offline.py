@@ -324,10 +324,10 @@ def hud_recall_resume(page,result):
 
 
 def outer_canonical_resume(page,result):
-    """04.01–04.03: grouping only, preserve existing profile IDs and player property."""
+    """Resume only remaining 04.02/04.03 after CI292; use real existing HUD toggle."""
     from datetime import datetime, timezone
     fixture=json.loads((OUT/'04-outer-canonical-fixture.json').read_text())
-    report={"status":"FAIL","checks":[],"fixture":"actual fresh account plus prepared six-profile Save v4 with real paid queue; not earned progression"}
+    report={"status":"FAIL","checks":[],"retainedEvidence":{"run":50223029540,"head":"8d1ceb1e1f9961d6430b1b530bb6b91323045780","passed":9,"scope":"fresh four families, six profiles/base rates, initial property and farm route"},"fixture":"prepared six-profile Save v4 with real paid queue; not earned progression","fixtureProduction":fixture["production"]}
     result["outerCanonical"]=report
     fixed=datetime.fromtimestamp(fixture["now"]/1000,tz=timezone.utc)
     def check(ok,label):
@@ -337,25 +337,12 @@ def outer_canonical_resume(page,result):
         return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     def select(p,id):
         p.locator('[data-zone="outer"]').click()
-        p.locator('.city-extra-plot[data-plot="'+id+'"]').click()
+        p.locator('.city-extra-plot[data-plot="'+id+'"]').click(timeout=10000)
         panel=p.locator('.art10-plot-inspector:visible')
         panel.wait_for(timeout=15000)
         return panel
     def groups(panel):
         return panel.locator('[data-outer-resource]').evaluate_all("els=>els.map(e=>e.dataset.outerResource)")
-    page.clock.set_fixed_time(fixed)
-    page.locator('#new-city-name').fill('QA Outer City')
-    page.locator('form[data-form="new-game"] button').click()
-    page.locator('.city174-stage').wait_for(timeout=60000)
-    page.wait_for_timeout(1800)
-    panel=select(page,'b-grove')
-    check(groups(panel)==["food","timber","stone","iron"],"04.02 four source resource families on fresh empty lot")
-    observed=panel.locator('[data-action="upgradePlot"]').evaluate_all("els=>els.map(e=>e.dataset.building)")
-    check(observed==["farm","lumber","grove","quarry","mine","foundryfield"],"04.02 six distinct existing profiles, grouped without removing eligibility")
-    for row in fixture["profiles"]:
-        caption=panel.locator('[data-outer-profile="'+row["id"]+'"]')
-        check(caption.count()==1 and str(row["rate"]) in caption.inner_text() and str(row["labor"]) in caption.inner_text(),"04.02 D08 base rate/labor "+row["id"])
-    capture(page,path=str(OUT/'04.02-four-resource-families.png'),animations='disabled')
     ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
     try:
         ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture["save"],ensure_ascii=False))+");")
@@ -368,29 +355,61 @@ def outer_canonical_resume(page,result):
         p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
         p.locator('.city174-stage').wait_for(timeout=60000)
         p.wait_for_timeout(1800)
-        keys=("version","levels","cityPlots","cityPrimarySites","resources","items","queues","population","gameplay","d08Runtime","cities")
-        initial=saved(p)
-        # Runtime must preserve existing actual placement/levels and all paid pending jobs.
         propertyKeys=("version","levels","cityPlots","cityPrimarySites","resources","items","queues","population")
-        check(all(initial.get(k)==fixture["save"].get(k) for k in propertyKeys),"04.03 legacy fixture property and paid queue retained")
+        initial=saved(p)
+        check(all(initial.get(k)==fixture["save"].get(k) for k in propertyKeys),"resume precondition: exact legacy property and paid queue")
+        # Recreate the prior farm selection for continuity, not a repeated gate.
+        select(p,initial["cityPrimarySites"]["farm"])
+        toggle=p.locator('.city-queue-toggle[data-hud-key="cityQueue"]')
+        body=p.locator('.city-queue-body')
+        job=body.locator('.construction-job-identity[data-plot="'+initial["cityPrimarySites"]["grove"]+'"]')
+        check(toggle.get_attribute("aria-pressed")=="true" and body.is_visible() and job.is_visible(),"04.03 existing queue expanded and paid grove job visible")
+        lumber=p.locator('.city-extra-plot[data-plot="'+initial["cityPrimarySites"]["lumber"]+'"]')
+        hit=lumber.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {lotHit:!!h&&(el===h||el.contains(h)),queueHit:!!h?.closest('.city-queue-hud')};}""")
+        report["beforeToggleHit"]=hit
+        capture(p,path=str(OUT/'04.03-hud-expanded.png'),animations='disabled')
+        toggle.click()
+        body.wait_for(state="hidden",timeout=10000)
+        check(toggle.get_attribute("aria-pressed")=="false" and saved(p)==initial,"04.03 user collapse hides queue without changing Save")
         for row in fixture["profiles"]:
             id=row["id"]
+            if id=="farm":continue
             site=initial["cityPrimarySites"][id]
             panel=select(p,site)
-            check(panel.locator('[data-action="upgradePlot"][data-building="'+id+'"]').count()==1 and not groups(panel),"04.03 existing profile and independent upgrade route "+id)
+            control=panel.locator('[data-action="upgradePlot"][data-building="'+id+'"]')
+            level=panel.locator('progress[aria-label="Cấp công trình"]')
+            check(control.count()==1 and not groups(panel) and level.count()==1 and level.get_attribute("value")==str(initial["levels"][id]),"04.03 original upgrade route and level "+id)
+            if id=="lumber":
+                capture(p,path=str(OUT/'04.03-lumber-after-collapse.png'),animations='disabled')
         panel=select(p,'o2')
         check(groups(panel)==["food","timber","stone","iron"],"04.02 four resource families with built primary variants")
         check(panel.locator('[data-action="upgradePlot"]').evaluate_all("els=>els.map(e=>e.dataset.building)")==["farm","grove","mine","foundryfield"],"04.02 existing unique profiles not offered twice")
         capture(p,path=str(OUT/'04.03-existing-properties.png'),animations='disabled')
+        panel.locator('[data-outer-resource="iron"]').scroll_into_view_if_needed()
+        capture(p,path=str(OUT/'04.02-existing-iron-family.png'),animations='disabled')
+        toggle.click()
+        body.wait_for(state="visible",timeout=10000)
+        check(toggle.get_attribute("aria-pressed")=="true" and job.is_visible() and saved(p)==initial,"04.03 user reopens original paid queue without mutation")
+        job.click()
+        panel=p.locator('.art10-plot-inspector:visible')
+        check(panel.locator('[data-action="upgradePlot"][data-building="grove"]').count()==1 and panel.locator('[data-queue-time="'+str(initial["queues"]["construction"]["finishAt"])+'"]').count()>=1,"04.03 queue identity opens original grove and timer")
         p.reload(wait_until="domcontentloaded",timeout=90000)
         p.locator('.city174-stage').wait_for(timeout=60000)
+        p.wait_for_timeout(1800)
         after=saved(p)
-        changed=[k for k in keys if initial.get(k)!=after.get(k)]
+        changed=[k for k in sorted(set(initial)|set(after)) if initial.get(k)!=after.get(k)]
         report["reload"]={"changedKeys":changed,"before":{k:initial.get(k) for k in propertyKeys},"after":{k:after.get(k) for k in propertyKeys}}
-        check(not changed and after["version"]==4,"04.03 exact existing state after reload; changed="+",".join(changed))
-        panel=select(p,initial["cityPrimarySites"]["grove"])
-        check(panel.locator('[data-action="upgradePlot"][data-building="grove"]').count()==1,"04.03 original grove queue route after reload")
+        check(not changed and after["version"]==4,"04.03 exact entire existing state after reload; changed="+",".join(changed))
+        job.wait_for(state="visible",timeout=15000)
+        job.click()
+        panel=p.locator('.art10-plot-inspector:visible')
+        check(panel.locator('[data-action="upgradePlot"][data-building="grove"]').count()==1 and panel.locator('[data-queue-time="'+str(initial["queues"]["construction"]["finishAt"])+'"]').count()>=1 and saved(p)==after,"04.03 original grove queue and timer after reload")
         capture(p,path=str(OUT/'04.03-legacy-queue-after-reload.png'),animations='disabled')
+    except Exception:
+        if 'p' in locals():
+            try:capture(p,path=str(OUT/'04.03-resume-failure.png'),animations='disabled')
+            except Exception:pass
+        raise
     finally:
         ctx.close()
     check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
@@ -1198,7 +1217,7 @@ try:
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
-                    result['scope']='04.01–04.03'
+                    result['scope']='04.02/04.03-resume'
                     outer_canonical_resume(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
