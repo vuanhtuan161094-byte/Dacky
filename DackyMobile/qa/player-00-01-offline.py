@@ -324,113 +324,79 @@ def hud_recall_resume(page,result):
 
 
 def city_management_resume(page,result):
-    """05.04–05.06 source-first acceptance. CI295/296 retained, only new owner-approved changes."""
+    """Only remaining 05.05 positive 4557 settlement; retain CI295/296/299/300."""
     from datetime import datetime, timezone
-    report={"status":"FAIL","checks":[],"transactions":[],"retained":{"CI295":50280625537,"CI296":50304254949}}
+    report={"status":"FAIL","checks":[],"transactions":[],"retained":{"CI295":50280625537,"CI296":50304254949,"CI299":50314386510,"CI300":50316258723},"retainedChecks":{"CI299":37,"CI300":10}}
     result["cityManagement"]=report
     now=1797400000000
     def check(ok,label):
         need(ok,label)
         report["checks"].append(label)
-    def node(code,data=None):
-        return json.loads(subprocess.check_output(["node","--input-type=module","-e",code],input=json.dumps(data),text=True))
-    fixture=node("""import assert from 'node:assert/strict';
-import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteSourceSpell,formatDuration} from './src/engine.js';
+    fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import assert from 'node:assert/strict';
+import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteSourceSpell} from './src/engine.js';
 import {ITEMS,WORLD_NODES} from './src/catalog.js';
-import {G02_SOURCE,quoteG02Reserve,g02Conservation} from './src/g02-factions.js';
-import {territorySite} from './src/territory-r5.js';
-import {SOURCE_FIRST_SPELLS,sourceMarchSlow} from './src/combat/strategic-v6.js';
-import {reservedQuestItemCount,itemUseRule} from './src/gameplay-p15.js';
-import {D07_CHAPTERS} from './src/d07-runtime.js';
-import {D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './src/d08-content-data.js';
-const t=1797400000000,H=3600000,legacy=JSON.stringify([D07_CHAPTERS,D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS]);
-assert(!legacy.includes('worldChat')&&!legacy.includes('Truyền âm')&&!legacy.includes('"4912"'),'live D07 dependency');
+import {g02Conservation} from './src/g02-factions.js';
+import {reservedQuestItemCount} from './src/gameplay-p15.js';
+const t=1797400000000,H=3600000,origin='node-001',target='node-110';
 const find=id=>ITEMS.find(i=>i.type==='vật phẩm'&&String(i.mobileSourceId)===String(id)&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham');
-const pouch=find(4912),spellIds=[4557,4558,4569],items=Object.fromEntries(spellIds.map(id=>{const i=find(id);assert(i&&itemUseRule(i),'missing source item '+id);return [id,i.id]}));
-assert(pouch,'missing retained pouch');
-let base=createNewGame('QA Tien thuat',t);Object.assign(base.levels,{citadel:8,government:5,embassy:1,market:5});
-base.world.storyStage=21;base.d08Runtime.nationalPolicy={id:'trong-thuong',at:t-1000};
-base.d08Runtime.capitalRole={id:'industry',at:t-1000};
-base.gameplay.worldDays.chat=Math.floor(t/86400000)-1;base.gameplay.actions.worldChat=2;
-base.gameplay.strategic.effects.push({spellId:4551,kind:'buff',key:'production',value:.05,expiresAt:t/1000+4*3600});
-// Prepared fixture selects a real source hero/level through actual commander stats, never overrides gates.
-const casterTrials=[];let h=base.heroes[0],c;
-for(const level of [75,150,300]){
- h=base.heroes[0];h.level=level;h.highestLevel=Math.max(h.highestLevel||0,level);h.assigned=false;h.sourceSquad={};base=migrateSave(base,t);
- h=base.heroes[0];c=heroCombatDetails(h,base).commander;h.combatMana=c.maxMana;h.combatVitality=c.maxVitality;h.combatUpdatedAt=t;
- casterTrials.push({id:h.id,level:h.level,dao:c.finalStats.commandDaoPhap,mp:c.maxMana});
- if(c.finalStats.commandDaoPhap>=150&&c.maxMana>=250)break;
-}
-console.error('SOURCE_FIRST_CASTER '+JSON.stringify(casterTrials));
-for(const id of spellIds){const i=items[id];for(let n=0;n<reservedQuestItemCount(base,i)+2;n++)base.items.push(i)}
-base.items.push(pouch.id);
-const nodes=WORLD_NODES.filter(n=>base.world.g02.cities[n.id]),pos=nodes.map(n=>({id:n.id,name:n.name,chapter:n.chapter,...territorySite(n.id,base)}));
-const home=territorySite('capital',base),distance=(a,b)=>Math.max(Math.abs(a.mapCol-b.mapCol),Math.abs(a.mapRow-b.mapRow));
-let min=Infinity,pairs=[];for(const a of [home,...pos])for(const b of pos)if(a.id!==b.id){const d=distance(a,b);min=Math.min(min,d);if(d<=10&&d>5&&a.id!=='capital')pairs.push({origin:a.id,target:b.id,d})}
-assert(min>5,'actual map has a legal basic target: revisit HOLD');assert(pairs.length,'no legal intermediate source target');
-const engineChecks=[],engineFailures=[],pairDiagnostics=[],count=(x,id)=>x.items.filter(v=>v===id).length;
-function gate(name,fn){try{fn();engineChecks.push(name)}catch(e){engineFailures.push({name,reason:e.message});console.error('SOURCE_FIRST_GATE '+JSON.stringify({name,reason:e.message}));}}
-const captureCity=(x,id)=>{x.world.captures.push(id);x.cities.push({id,nodeId:id,name:WORLD_NODES.find(n=>n.id===id)?.name||id,level:5,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1,farm:2,storehouse:2},isCapital:false});return migrateSave(x,t)};
-let slow=null,slowPair=null,kill=null,killPair=null,q7=null,reinforcement=null;
-for(const p of pairs){
- let x=captureCity(structuredClone(base),p.origin);x.d08Runtime.g03.heroStation[h.id]=p.origin;x=migrateSave(x,t);
- const a=quoteSourceSpell(x,4557,h.id,p.target,t),b=quoteSourceSpell(x,4558,h.id,p.target,t);
- pairDiagnostics.push({...p,army:x.world.g02.cities[p.target]?.army,q7:{ready:a.ready,reason:a.reason},q8:{ready:b.ready,reason:b.reason}});
- if(!slow&&b.ready){slow=x;slowPair=p}
- if(a.ready&&!kill){kill=x;killPair=p;q7=a}
- if(!a.ready&&a.reason==='Không đủ quân dự bị để giảm 1%'&&!kill){
-  // Prepared owned-city scenario only: let existing G02 capture migration withdraw
-  // real source armies. Never inject troops, edit caps, or modify the 1% formula.
-  const target=x.world.g02.cities[p.target],donors=Object.values(x.world.g02.cities).filter(c=>c.id!==p.origin&&c.id!==p.target&&!x.world.captures.includes(c.id)&&c.faction===target.faction);
-  for(const donor of donors){
-   const y=captureCity(structuredClone(x),donor.id),quote=quoteSourceSpell(y,4557,h.id,p.target,t);
-   if(quote.ready&&g02Conservation(y).balanced){kill=y;killPair=p;q7=quote;reinforcement={donor:donor.id,target:p.target,initialArmy:target.army,reinforcedArmy:y.world.g02.cities[p.target].army,conservation:g02Conservation(y)};break}
-  }
-  // If one donor is insufficient, retain only genuine withdrawal into target and
-  // try the next donor. This is an isolated pre-captured fixture, not an earned campaign.
-  if(!kill){let y=x,used=[];for(const donor of donors){
-   const next=captureCity(structuredClone(y),donor.id);
-   if(JSON.stringify(next.world.g02.cities[p.target].army)===JSON.stringify(y.world.g02.cities[p.target].army))continue;
-   if(!g02Conservation(next).balanced)continue;y=next;used.push(donor.id);
-   const quote=quoteSourceSpell(y,4557,h.id,p.target,t);
-   if(quote.ready){kill=y;killPair=p;q7=quote;reinforcement={donors:used,target:p.target,initialArmy:target.army,reinforcedArmy:y.world.g02.cities[p.target].army,conservation:g02Conservation(y)};break}
-  }}
+const item=find(4557).id,pouch=find(4912).id;
+let s=createNewGame('QA Giam Binh',t);Object.assign(s.levels,{citadel:8,government:5,embassy:1,market:5});
+s.world.storyStage=21;
+s.gameplay.strategic.effects.push({spellId:4551,kind:'buff',key:'production',value:.05,expiresAt:t/1000+4*3600});
+let h=s.heroes[0];h.level=75;h.highestLevel=75;h.assigned=false;h.sourceSquad={};
+s.world.captures.push(origin);
+s.cities.push({id:origin,nodeId:origin,name:WORLD_NODES.find(n=>n.id===origin).name,level:5,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1,farm:2,storehouse:2},isCapital:false});
+s.d08Runtime.g03.heroStation[h.id]=origin;s=migrateSave(s,t);
+h=s.heroes[0];const c=heroCombatDetails(h,s).commander;h.combatMana=c.maxMana;h.combatVitality=c.maxVitality;h.combatUpdatedAt=t;
+for(let n=0;n<reservedQuestItemCount(s,item)+2;n++)s.items.push(item);
+s.items.push(pouch);
+const total=a=>Object.values(a||{}).reduce((n,v)=>n+v,0);
+const units=x=>{const a={};for(const c of Object.values(x.world.g02.cities))for(const [k,v] of Object.entries(c.army))a[k]=(a[k]||0)+v;return Object.fromEntries(Object.entries(a).sort(([a],[b])=>a.localeCompare(b)))};
+const cityTotals=x=>Object.fromEntries(Object.entries(x.world.g02.cities).map(([id,c])=>[id,{total:total(c.army),cap:c.cap,faction:c.faction}]));
+const original=s.world.g02.cities[target],beforeArmy={...original.army},before=g02Conservation(s),beforeUnits=units(s),beforeTotals=cityTotals(s);
+assert(before.balanced,'original G02 ledger not conserved');
+const originalQuote=quoteSourceSpell(s,4557,h.id,target,t);
+assert.equal(originalQuote.reason,'Không đủ quân dự bị để giảm 1%','CI300 rejected-state baseline');
+const donors=Object.values(s.world.g02.cities).filter(x=>x.id!==target&&!s.world.captures.includes(x.id)&&x.faction===original.faction);
+// Explicit isolated pre-launch roster exchange, not an earned capture/transfer or game feature.
+// Exchange equal existing troop counts within one NPC faction; no new troops, no cap changes.
+// Prefer existing target unit with a sufficient same-faction supply.
+const type=Object.keys(original.army).sort((a,b)=>original.army[b]-original.army[a]).find(k=>original.army[k]<100&&total(original.army)>=100&&original.army[k]+donors.reduce((n,d)=>n+(d.army[k]||0),0)>=100);
+assert(type,'no conserved same-faction unit exchange can prepare positive loss');
+let missing=100-original.army[type];const exchanges=[];
+function take(a,k,n){assert(n>0&&a[k]>=n);a[k]-=n;if(!a[k])delete a[k]}
+function add(a,k,n){a[k]=(a[k]||0)+n}
+for(const donor of donors){
+ const n=Math.min(missing,donor.army[type]||0);if(!n)continue;
+ take(donor.army,type,n);add(original.army,type,n);
+ let remain=n;const returned={};
+ for(const k of Object.keys(original.army).filter(k=>k!==type)){
+  const q=Math.min(remain,original.army[k]);if(!q)continue;
+  take(original.army,k,q);add(donor.army,k,q);returned[k]=q;remain-=q;if(!remain)break
  }
+ assert.equal(remain,0);exchanges.push({donor:donor.id,unit:type,count:n,returned});missing-=n;if(!missing)break
 }
-console.error('SOURCE_FIRST_PAIRS '+JSON.stringify(pairDiagnostics));
-console.error('SOURCE_FIRST_REINFORCEMENT '+JSON.stringify(reinforcement));
-let seven=null,eight=null,march=null,loss={};
-gate('4557 zero loss rejected without debit',()=>{assert(slow,'no actual nearby city');const q=quoteSourceSpell(slow,4557,h.id,slowPair.target,t),before=JSON.stringify(slow);assert.equal(q.reason,'Không đủ quân dự bị để giảm 1%');assert.throws(()=>doAction(slow,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:slowPair.target},t),/Không đủ quân/);assert.equal(JSON.stringify(slow),before)});
-gate('4557 real reserve loss',()=>{
- assert(kill,'no conserved capture-withdrawal fixture with legal positive loss');loss=q7.loss;
- const qty=Object.values(loss).reduce((a,b)=>a+b,0);
- seven=doAction(kill,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:killPair.target},t);
- assert(qty>0);assert.equal(seven.world.g02.dead-kill.world.g02.dead,qty);assert(g02Conservation(seven).balanced);assert.equal(count(seven,items[4557]),count(kill,items[4557])-1);assert.equal(count(seven,pouch.id),count(kill,pouch.id));assert.equal(seven.heroes[0].combatMana,q7.mana-125);assert.deepEqual(seven.gameplay.strategic.effects,kill.gameplay.strategic.effects);assert.throws(()=>doAction(seven,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:killPair.target},t),/Hồi chiêu/);
-});
-gate('4558 independent bag path and real NPC reserve quote',()=>{
- assert(slow,'no legal 4558 fixture');
- // Select an actual reserve quote with a duration above the existing floor.
- // A 30-minute floor may legitimately hide a speed change; use an actual longer route.
- for(const [x,p] of [[slow,slowPair],[kill,killPair]]){
-  if(!x||!quoteSourceSpell(x,4558,h.id,p.target,t).ready)continue;
-  const npc=x.world.g02.cities[p.target],next=doAction(x,{type:'useItem',itemId:items[4558],heroId:h.id,nodeId:p.target},t);
-  for(const dest of G02_SOURCE){const a=quoteG02Reserve(x,npc,dest,x.world.territoryEpoch,t),b=quoteG02Reserve(next,next.world.g02.cities[p.target],dest,next.world.territoryEpoch,t),z=quoteG02Reserve(next,next.world.g02.cities[p.target],dest,next.world.territoryEpoch,t+4*H);if(a&&b&&z&&a.duration>30*60000&&b.duration>a.duration){march={normal:a.duration,slowed:b.duration,expired:z.duration,target:dest.id};slow=x;slowPair=p;eight=next;break}}
-  if(march)break;
- }
- assert(march,'no actual NPC reserve quote with available food/route above duration floor');
- assert.equal(count(eight,items[4558]),count(slow,items[4558])-1);assert.equal(count(eight,pouch.id),count(slow,pouch.id));assert.equal(eight.heroes[0].combatMana,slow.heroes[0].combatMana-125);assert.equal(sourceMarchSlow(eight,slowPair.target,t),.05);assert.equal(sourceMarchSlow(eight,slowPair.target,t+4*H),0);assert.equal(march.expired,march.normal);assert(Math.abs(march.slowed/march.normal-1/.95)<.002);
-});
-gate('Save v4 new effect round trip',()=>{assert(eight,'no new effect to reload');const restored=migrateSave(JSON.parse(JSON.stringify(eight)),t);assert.deepEqual(restored.gameplay.strategic,eight.gameplay.strategic);assert.deepEqual(restored.items,eight.items);assert.equal(restored.version,4)});
-const cooldown=structuredClone(base);cooldown.gameplay.itemCooldowns['4569']=t+2*H;
-const expectedCooldown='Hồi chiêu '+formatDuration(2*H),expectedPolicy='đổi sau '+formatDuration(7*86400000-1000);
-gate('4569 cooldown display matches 2h',()=>assert.equal(quoteSourceSpell(cooldown,4569,h.id,'capital',t).reason,expectedCooldown));
-console.log(JSON.stringify({slow,kill,cooldown,hero:h.id,slowPair,killPair,items,pouch:pouch.id,minDistance:min,loss,march,engineChecks,engineFailures,pairDiagnostics,casterTrials,reinforcement,expectedCooldown,expectedPolicy}));""")
-    report["engine"]={k:v for k,v in fixture.items() if k not in ("slow","kill","cooldown")}
-    report["retained"]["CI299"]=50314386510
-    report["retainedChecks"]=37
-    failures=list(fixture["engineFailures"])
-    report["failures"]=failures
-    report["engineStatus"]="PASS" if not failures else "FAIL"
+assert.equal(missing,0);assert.equal(original.army[type],100);
+assert.deepEqual(units(s),beforeUnits);assert.deepEqual(cityTotals(s),beforeTotals);assert.deepEqual(g02Conservation(s),before);
+s=migrateSave(s,t);
+assert.deepEqual(units(s),beforeUnits);assert.deepEqual(cityTotals(s),beforeTotals);assert.deepEqual(g02Conservation(s),before);
+const q=quoteSourceSpell(s,4557,h.id,target,t);assert(q.ready,q.reason);assert.equal(q.distance,6);assert.deepEqual(q.loss,{[type]:1});
+const after=doAction(s,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:target},t);
+const expectedUnits={...beforeUnits,[type]:beforeUnits[type]-1},expectedConservation={...before,stationed:before.stationed-1,dead:before.dead+1};
+assert.deepEqual(units(after),expectedUnits);assert.deepEqual(g02Conservation(after),expectedConservation);
+const expectedArmy={...s.world.g02.cities[target].army,[type]:99};
+assert.deepEqual(after.world.g02.cities[target].army,expectedArmy);
+for(const [id,city] of Object.entries(s.world.g02.cities))if(id!==target)assert.deepEqual(after.world.g02.cities[id],city);
+assert.deepEqual(after.world.g02.cities[target].wounded,s.world.g02.cities[target].wounded);
+assert.deepEqual(after.world.g02.orders,s.world.g02.orders);
+assert.deepEqual(after.gameplay.strategic.effects,s.gameplay.strategic.effects);
+const expectedItems=[...s.items];expectedItems.splice(expectedItems.indexOf(item),1);assert.deepEqual(after.items,expectedItems);assert.deepEqual(after.resources,s.resources);
+assert.equal(after.heroes[0].combatMana,q.mana-125);assert.equal(after.gameplay.itemCooldowns['4557'],t+2*H);
+assert.throws(()=>doAction(after,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:target},t),/Hồi chiêu/);
+const restored=migrateSave(JSON.parse(JSON.stringify(after)),t);assert.deepEqual(restored.world.g02,after.world.g02);assert.deepEqual(restored.gameplay.strategic,after.gameplay.strategic);assert.deepEqual(restored.items,after.items);assert.equal(restored.version,4);
+console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,beforeArmy,preparedArmy:s.world.g02.cities[target].army,exchanges,conservationBefore:before,conservationAfter:expectedConservation,loss:q.loss,expectedArmy,expectedG02:after.world.g02,expectedStrategic:after.gameplay.strategic,expectedItems,expectedMana:q.mana-125,cooldown:t+2*H,caster:{level:h.level,dao:q.dao,mana:q.mana,distance:q.distance}}));"""],text=True))
+    report["fixture"]={k:v for k,v in fixture.items() if k not in ("save","expectedG02","expectedStrategic","expectedItems")}
+    check(fixture["conservationBefore"]["balanced"] and fixture["conservationAfter"]["balanced"],"05.05 prepared per-unit/per-city conserved roster and engine loss")
     def saved(p):return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     def wait_save(p,pred):
         for _ in range(120):
@@ -438,90 +404,54 @@ console.log(JSON.stringify({slow,kill,cooldown,hero:h.id,slowPair,killPair,items
             if s and pred(s):return s
             p.wait_for_timeout(100)
         raise AssertionError("expected saved transaction not observed")
-    def open_fixture(s):
-        ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
-        ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(s,ensure_ascii=False))+");")
-        p=ctx.new_page()
-        p.on("pageerror",lambda e:result["errors"].append(str(e)))
-        p.on("console",lambda m:result["errors"].append(m.text[:500]) if m.type=="error" else None)
-        ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
-        ctx.on("requestfailed",lambda req:result["failedRequests"].append({"url":safe_url(req.url),"failure":req.failure}))
+    ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+    ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture["save"],ensure_ascii=False))+");")
+    p=ctx.new_page()
+    p.on("pageerror",lambda e:result["errors"].append(str(e)))
+    p.on("console",lambda m:result["errors"].append(m.text[:500]) if m.type=="error" else None)
+    ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
+    ctx.on("requestfailed",lambda req:result["failedRequests"].append({"url":safe_url(req.url),"failure":req.failure}))
+    try:
         p.clock.set_fixed_time(datetime.fromtimestamp(now/1000,tz=timezone.utc))
         p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
         p.locator('.city174-stage').wait_for(timeout=60000)
         p.wait_for_timeout(1800)
-        return ctx,p
-    def tab(p,key):
-        d=p.locator('.city-management-drawer')
-        if d.get_attribute('open') is None:d.locator('summary').first.click()
-        p.locator('#native-city-tab-'+key).click()
-        panel=p.locator('#native-city-page-'+key);panel.wait_for(state='visible',timeout=10000)
-        return panel
-    def magic(p):
         p.locator('#primary-nav [data-view="world"]').click()
         p.locator('[data-action="mapManageSociety"]').first.click()
         p.locator('.map02-management [data-action="mapManageMagic"]').click()
         p.locator('#spell-id').wait_for(state='visible',timeout=15000)
-    def cast(p,id,target):
-        p.locator('#spell-id').select_option(str(id))
+        p.locator('#spell-id').select_option("4557")
         p.locator('#spell-hero').select_option(fixture["hero"])
-        if id!=4569:p.locator('#spell-target').select_option(target)
+        p.locator('#spell-target').select_option(fixture["target"])
         b=p.locator('[data-action="strategicCast"]')
-        check(b.is_enabled(),"05.05 real UI ready "+str(id))
-        before=saved(p);item=fixture["items"][str(id)]
-        capture(p,path=str(OUT/("05.05-"+str(id)+"-quote.png")),animations='disabled')
+        check(b.is_enabled(),"05.05 4557 real UI ready")
+        before=saved(p)
+        check(before["world"]["g02"]["cities"][fixture["target"]]["army"]==fixture["preparedArmy"],"05.05 prepared roster survived browser load")
+        capture(p,path=str(OUT/'05.05-4557-quote.png'),animations='disabled')
         b.click()
-        after=wait_save(p,lambda s:s["items"].count(item)==before["items"].count(item)-1)
-        check(after["items"].count(fixture["pouch"])==before["items"].count(fixture["pouch"]) and after["resources"]==before["resources"] and after["version"]==4,"05.05 one scroll, no pouch or resource debit "+str(id))
-        check(after["heroes"][0]["combatMana"]==before["heroes"][0]["combatMana"]-(0 if id==4569 else 125),"05.05 exact MP "+str(id))
-        report["transactions"].append({"id":id,"beforeMana":before["heroes"][0]["combatMana"],"afterMana":after["heroes"][0]["combatMana"],"itemDelta":-1,"pouchDelta":0,"cooldown":after["gameplay"]["itemCooldowns"][str(id)]})
-        return before,after
-    # CI299 already proved chat, six tabs/keyboard, 16 HOLD, 4569 transaction and currency labels.
-    # Only verify new timer labels and missing hostile spell transactions.
-    ctx,p=open_fixture(fixture["cooldown"])
-    try:
-        panel=tab(p,"policy")
-        check(panel.inner_text().count(fixture["expectedPolicy"])==2,"05.06 exact national and role cooldown (ms)")
-        capture(p,path=str(OUT/'05.06-policy-timer-corrected.png'),animations='disabled')
-        magic(p)
-        p.locator('#spell-id').select_option("4569")
-        check(fixture["expectedCooldown"] in p.locator('[data-source-spell-quote]').inner_text() and p.locator('[data-action="strategicCast"]').is_disabled(),"05.06 exact 2h spell cooldown (ms)")
-        capture(p,path=str(OUT/'05.06-spell-timer-corrected.png'),animations='disabled')
-        report["timerStatus"]="PASS"
-    except Exception as e:
-        failures.append({"name":"corrected timers","reason":str(e)})
-        try:capture(p,path=str(OUT/'05.06-timer-failure.png'),animations='disabled')
+        after=wait_save(p,lambda s:s["items"].count(fixture["item"])==before["items"].count(fixture["item"])-1)
+        check(after["world"]["g02"]==fixture["expectedG02"],"05.05 actual full G02 ledger matches exact engine settlement")
+        check(after["world"]["g02"]["dead"]==before["world"]["g02"]["dead"]+1 and after["world"]["g02"]["cities"][fixture["target"]]["army"]==fixture["expectedArmy"],"05.05 100 to 99 and exactly one casualty")
+        check(after["items"]==fixture["expectedItems"] and after["items"].count(fixture["pouch"])==before["items"].count(fixture["pouch"]) and after["resources"]==before["resources"],"05.05 exactly one scroll, no pouch or resource debit")
+        check(after["heroes"][0]["combatMana"]==fixture["expectedMana"] and after["heroes"][0]["combatMana"]==before["heroes"][0]["combatMana"]-125,"05.05 exact 125 MP")
+        check(after["gameplay"]["strategic"]==fixture["expectedStrategic"] and after["gameplay"]["strategic"]["effects"]==before["gameplay"]["strategic"]["effects"],"05.05 receipt and legacy effects retained")
+        check(after["gameplay"]["itemCooldowns"]["4557"]==fixture["cooldown"] and after["version"]==4,"05.05 exact cooldown and Save v4")
+        p.locator('#spell-id').select_option("4557")
+        p.locator('#spell-target').select_option(fixture["target"])
+        check(b.is_disabled() and "Hồi chiêu 2 giờ 0 phút" in p.locator('[data-source-spell-quote]').inner_text(),"05.05 real cooldown blocks repeat")
+        capture(p,path=str(OUT/'05.05-4557-settled.png'),animations='disabled')
+        p.reload(wait_until="domcontentloaded",timeout=90000)
+        p.wait_for_timeout(2000)
+        reloaded=saved(p)
+        check(reloaded["world"]["g02"]==after["world"]["g02"] and reloaded["gameplay"]["strategic"]==after["gameplay"]["strategic"] and reloaded["gameplay"]["itemCooldowns"]==after["gameplay"]["itemCooldowns"] and reloaded["items"]==after["items"] and reloaded["heroes"][0]["combatMana"]==after["heroes"][0]["combatMana"] and reloaded["version"]==4,"05.05 same-clock reload preserves exact settled ledger")
+        report["transactions"].append({"id":4557,"target":fixture["target"],"loss":fixture["loss"],"beforeArmy":fixture["preparedArmy"],"afterArmy":fixture["expectedArmy"],"beforeMana":before["heroes"][0]["combatMana"],"afterMana":after["heroes"][0]["combatMana"],"itemDelta":-1,"pouchDelta":0,"cooldown":fixture["cooldown"],"conservationBefore":fixture["conservationBefore"],"conservationAfter":fixture["conservationAfter"]})
+        report["4557UIStatus"]="PASS"
+    except Exception:
+        try:capture(p,path=str(OUT/'05.05-4557-failure.png'),animations='disabled')
         except Exception:pass
+        raise
     finally:ctx.close()
-    for id,key,pairkey in [(4557,"kill","killPair"),(4558,"slow","slowPair")]:
-        if not fixture[key]:
-            failures.append({"name":str(id)+" browser","reason":"No legal positive consumer fixture"})
-            continue
-        ctx,p=open_fixture(fixture[key])
-        try:
-            magic(p)
-            target=fixture[pairkey]["target"]
-            a,b=cast(p,id,target)
-            check(b["gameplay"]["strategic"]["effects"]==a["gameplay"]["strategic"]["effects"],"05.05 old capital effects unchanged "+str(id))
-            if id==4557:
-                check(b["world"]["g02"]["dead"]-a["world"]["g02"]["dead"]==sum(fixture["loss"].values()) and all(a["world"]["g02"]["cities"][target]["army"][k]-b["world"]["g02"]["cities"][target]["army"].get(k,0)==v for k,v in fixture["loss"].items()),"05.05 exact local G02 reserve troop loss")
-            else:
-                check(any(x.get("sourceFirst") and x["spellId"]==4558 and x["key"]=="sourceMarchSlow" and x["value"]==-.05 and x["expiresAt"]-x["startedAt"]==14400 for x in b["gameplay"]["strategic"]["npc"][target]["effects"]),"05.05 persisted 4h NPC march effect")
-            p.locator('#spell-id').select_option(str(id))
-            p.locator('#spell-target').select_option(target)
-            check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 real shared cooldown "+str(id))
-            capture(p,path=str(OUT/("05.05-"+str(id)+"-settled.png")),animations='disabled')
-            p.reload(wait_until="domcontentloaded",timeout=90000)
-            p.wait_for_timeout(2000)
-            check(saved(p)["gameplay"]["strategic"]==b["gameplay"]["strategic"] and saved(p)["items"]==b["items"] and saved(p)["version"]==4,"05.05 reload keeps old and new effects and stock "+str(id))
-            report[str(id)+"UIStatus"]="PASS"
-        except Exception as e:
-            failures.append({"name":str(id)+" browser","reason":str(e)})
-            try:capture(p,path=str(OUT/("05.05-"+str(id)+"-failure.png")),animations='disabled')
-            except Exception:pass
-        finally:ctx.close()
     check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
-    check(not failures,"05.04–05.06 unresolved evidence: "+json.dumps(failures,ensure_ascii=False))
     report["spellStatus"]="PASS"
     report["status"]="PASS"
 
@@ -1568,7 +1498,7 @@ try:
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
-                    result['scope']='05.04–05.06-source-first'
+                    result['scope']='05.05-4557-final'
                     city_management_resume(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':
