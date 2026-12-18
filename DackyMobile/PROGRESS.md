@@ -6,17 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "8cc9457f88ac72f16634a44c2873b30f407e283e",
-  "scope": "Group 02 functional acceptance locked; group 03.01 active",
-  "nextAction": "Recover then select web-game-playtest and game-ui-ux. Reuse CI277 inner-II 28/28 hits and i10 upgrade; verify only missing citadel 2/3/29/30 and per-lot unlock boundaries, locked inspector and page navigation. No repeat groups 00–02.",
+  "baseHead": "e9f6702bf3179c153f15c431a0e588186cb76845",
+  "scope": "03.01–03.04 scoped functional evidence; CI289 running at recorded inspection",
+  "nextAction": "Read CI289 exact e9f6702b receipt and screenshots. Only accept each row on actual evidence; correct real failures only, reuse CI277 28/28 hits and i10 level 2. No new CI if receipt sufficient. R6 art unchanged; no Commercial R3 reopening.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50180024160",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50212624803",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50193040385"
   ],
   "blockers": [
-    "03.01 locked-state and unlock boundary UI evidence not yet verified",
-    "No claim of original playable source parity or 54 individual level screenshots"
+    "CI289 completion and runtime screenshots not yet verified; group 03 remains open"
   ],
   "watched": [
     {
