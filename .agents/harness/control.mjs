@@ -54,7 +54,7 @@ export function runControl(root,args){
      const lines=raw.toString('utf8').split('\n');
      if(n<m.bytes&&stop>=lines.length)throw Error('range beyond scan cap; use git diff or indexed lines');
      if(start>lines.length)throw Error('range beyond file');
-     const content=lines.slice(start,stop).join('\n');
+     const content=lines.slice(start-1,stop).join('\n');
      if(Buffer.byteLength(content)>16384)throw Error('range exceeds 16 KiB; narrow it');
      return {mode:'bounded read',path:p,start,stop:Math.min(stop,lines.length),bytes:Buffer.byteLength(content),content};
    }finally{fs.closeSync(fd)}
@@ -75,5 +75,5 @@ export function runControl(root,args){
    try{fs.renameSync(tmp,target)}catch(e){fs.unlinkSync(tmp);throw e}
    return {mode:'checkpoint saved',path:progressPath,checkpoint:cp,policy:'Review and commit the existing ledger; never force-push. No independent queue.'};
  }
- throw Error('Usage: route.mjs --recover | --context <tracked text paths, max 20> | --evaluate <candidate.json> | --verify-receipt <receipt.json> <full SHA> <scope>');
+ throw Error('Usage: route.mjs --recover | --context <tracked text paths, max 20> | --evaluate <candidate.json> | --verify-receipt <receipt.json> <full SHA> <scope> | --read-range <path> <start> <end> | --checkpoint <input.json>');
 }

@@ -8,14 +8,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
   "schema": 1,
   "baseHead": "75a379ab4c6a092b9ad22c80341065b5c85a512d",
   "scope": "FINAL INTELLIGENT HARNESS COMPLETION",
-  "nextAction": "Read exact Harness CI receipt; if PASS, resume 02.04 using CI286 images and existing checklist; no repeat game CI.",
+  "nextAction": "Read corrected Harness CI receipt; if PASS, resume 02.04 using CI286 images and existing checklist; no repeat game CI.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/commit/75a379ab4c6a092b9ad22c80341065b5c85a512d",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50180024160"
   ],
   "blockers": [
     "Local GitHub DNS blocked full clone; exact sparse checkout CI requested",
-    "CI286 images not independently reviewed"
+    "CI287 bounded range off-by-one fixed; corrected exact checkout receipt pending; CI286 images not independently reviewed"
   ],
   "watched": [
     {
