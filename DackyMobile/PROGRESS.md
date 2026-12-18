@@ -6,16 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "e9f6702bf3179c153f15c431a0e588186cb76845",
-  "scope": "03.01–03.04 scoped functional evidence; CI289 running at recorded inspection",
-  "nextAction": "Read CI289 exact e9f6702b receipt and screenshots. Only accept each row on actual evidence; correct real failures only, reuse CI277 28/28 hits and i10 level 2. No new CI if receipt sufficient. R6 art unchanged; no Commercial R3 reopening.",
+  "baseHead": "5e199dee92a5168bc794fd7511876661184dbdba",
+  "scope": "03.01–03.04 pending corrected scoped runtime CI290; CI289 fixture failure",
+  "nextAction": "Read CI290 exact 5e199dee receipt and screenshots. CI289 failed before Chromium because housing 2→3 requires government level 2 (D08); corrected fixture only. Accept rows only on evidence; preserve CI277 hits/upgrade evidence. No new CI if receipt sufficient; no art or gameplay changes.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50213931948",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50212624803",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50193040385"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234"
   ],
   "blockers": [
-    "CI289 completion and runtime screenshots not yet verified; group 03 remains open"
+    "CI290 runtime receipt and screenshots not yet verified; 03 remains open"
   ],
   "watched": [
     {
