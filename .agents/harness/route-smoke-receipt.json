@@ -114,5 +114,41 @@
       "CI286 artifact PNGs not independently inspected",
       "No actual external candidate admission trial; synthetic scores not evidence of quality"
     ]
+  },
+  "completion": {
+    "date": "2026-12-18",
+    "testedHead": "252fcbe5694c6c297596078b3f6a8724ab4cd712",
+    "run": 288,
+    "runId": 50193040385,
+    "jobId": 154794967984,
+    "previousRun": 287,
+    "previousFailure": "1-based bounded range off-by-one; fixed at tested head",
+    "receipt": {
+      "head": "252fcbe5694c6c297596078b3f6a8724ab4cd712",
+      "node": "v24.24.0",
+      "status": "PASS",
+      "tests": [
+        "pinned vendor exact blobs",
+        "real checkout recovery",
+        "actual game task route via Node spawn",
+        "actual offline candidate discovery via Node spawn",
+        "actual candidate admission HOLD",
+        "untracked first entry blocked, big registry deferred",
+        "actual bounded read",
+        "checkpoint roundtrip in ephemeral CI checkout"
+      ],
+      "scope": "exact GitHub checkout; no game build or runtime replay"
+    },
+    "scope": "canonical branch sparse checkout, isolated network, real Node spawn; no full game checkout or Chromium run",
+    "measuredFirstCheckToReceiptSeconds": 0.581,
+    "gameCITriggered": 0,
+    "externalCandidatesInstalled": 0,
+    "admission": "Superpowers verification-before-completion HOLD AS-IS; source and license verified, scope-compatibility trial failed; no fabricated score",
+    "limitations": [
+      "Local DNS still blocks git clone; exact GitHub sparse checkout passed",
+      "Context byte budgets do not measure model tokens; checkpoint requires explicit command/commit",
+      "Actual cross-chat recovery latency/token savings not measured",
+      "CI286 PNGs not reviewed; player row 02.04 remains partial"
+    ]
   }
 }

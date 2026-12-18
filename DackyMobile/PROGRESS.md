@@ -6,16 +6,17 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "75a379ab4c6a092b9ad22c80341065b5c85a512d",
-  "scope": "FINAL INTELLIGENT HARNESS COMPLETION",
-  "nextAction": "Read corrected Harness CI receipt; if PASS, resume 02.04 using CI286 images and existing checklist; no repeat game CI.",
+  "baseHead": "252fcbe5694c6c297596078b3f6a8724ab4cd712",
+  "scope": "HARNESS technical acceptance complete; player 02.04 resumes",
+  "nextAction": "Use --recover and local-first --auto; inspect existing CI286 images and displayed levels for 02.04, lock group 02 only if supported, then group 03. No repeat game CI.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/commit/75a379ab4c6a092b9ad22c80341065b5c85a512d",
+    "https://github.com/vuanhtuan161094-byte/Dacky/commit/252fcbe5694c6c297596078b3f6a8724ab4cd712",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50193040385",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50180024160"
   ],
   "blockers": [
-    "Local GitHub DNS blocked full clone; exact sparse checkout CI requested",
-    "CI287 bounded range off-by-one fixed; corrected exact checkout receipt pending; CI286 images not independently reviewed"
+    "CI286 images and displayed levels not independently reviewed",
+    "Model token savings and cross-chat recovery timing not measured"
   ],
   "watched": [
     {
