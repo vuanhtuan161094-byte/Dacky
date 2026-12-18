@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume]
+        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical]
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -103,6 +103,9 @@ jobs:
           fi
           if [ "$REQUESTED" = city-inner-two-resume ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player city-inner-two-resume]'* ]]; }; then
             mode=city-inner-two-resume
+          fi
+          if [ "$REQUESTED" = city-outer-canonical ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player city-outer-canonical]'* ]]; }; then
+            mode=city-outer-canonical
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -325,7 +328,7 @@ jobs:
         run: |
           mkdir -p qa/player-00-01-evidence
           set -o pipefail
-          if [ '${{ steps.scope.outputs.mode }}' != save-import ] && [ '${{ steps.scope.outputs.mode }}' != save-reset ] && [ '${{ steps.scope.outputs.mode }}' != hud-resources ] && [ '${{ steps.scope.outputs.mode }}' != hud-completion ] && [ '${{ steps.scope.outputs.mode }}' != city-camera ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-lock ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two-resume ]; then
+          if [ '${{ steps.scope.outputs.mode }}' != save-import ] && [ '${{ steps.scope.outputs.mode }}' != save-reset ] && [ '${{ steps.scope.outputs.mode }}' != hud-resources ] && [ '${{ steps.scope.outputs.mode }}' != hud-completion ] && [ '${{ steps.scope.outputs.mode }}' != city-camera ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-lock ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two ] && [ '${{ steps.scope.outputs.mode }}' != city-inner-two-resume ] && [ '${{ steps.scope.outputs.mode }}' != city-outer-canonical ]; then
             node qa/player-00-03-expected.mjs 2>&1 | tee qa/player-00-01-evidence/00.03-contract.log
           fi
 
@@ -373,6 +376,28 @@ jobs:
           writeFileSync('qa/player-00-01-evidence/03-inner2-fixtures.json',JSON.stringify({now,fixtures},null,2));
           JS
           fi
+          if [ '${{ steps.scope.outputs.mode }}' = city-outer-canonical ]; then
+            node --input-type=module <<'JS'
+          import {writeFileSync} from 'node:fs';
+          import {createNewGame,migrateSave,doAction,storageCapacity,productionPerHour,cityPlotRecord,quoteCityPlot} from './src/engine.js';
+          import {d08Level} from './src/d08-runtime.js';
+          import {BUILDINGS} from './src/catalog.js';
+          const now=1797400000000,ids=['farm','lumber','grove','quarry','mine','foundryfield'];
+          let s=createNewGame('QA Outer legacy',now);
+          Object.assign(s.levels,{citadel:30,storehouse:20,lumber:2,quarry:2,farm:2,grove:2,mine:2,foundryfield:2});
+          s.cityPlots.o1={buildingId:'mine',level:1};
+          s=migrateSave(s,now);
+          for(const k of Object.keys(s.resources))s.resources[k]=storageCapacity(s,k);
+          const site=s.cityPrimarySites.grove,q=quoteCityPlot(s,site,'grove');
+          if(!q||q.locked)throw Error('fixture invalid grove quote '+JSON.stringify(q));
+          s=doAction(s,{type:'upgradePlot',plotId:site,buildingId:'grove'},now);
+          s=migrateSave(s,now);
+          if(s.version!==4||s.queues.construction?.buildingId!=='grove'||cityPlotRecord(s,'o1')?.buildingId!=='mine')throw Error('invalid legacy fixture');
+          const profiles=ids.map(id=>{const b=BUILDINGS.find(b=>b.id===id),row=d08Level('building',id,1);return {id,sourceId:b.mobileSourceId,rate:row.effects[b.effect+'PerHour'],labor:row.effects.laborDemand};});
+          if(profiles.some(r=>!r.rate||!r.labor))throw Error('missing D08 profile '+JSON.stringify(profiles));
+          writeFileSync('qa/player-00-01-evidence/04-outer-canonical-fixture.json',JSON.stringify({now,profiles,production:productionPerHour(s),save:s},null,2));
+          JS
+          fi
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve 00.01 actual offline screenshot and receipt
         if: always() && steps.scope.outputs.mode != 'construction'
@@ -382,7 +407,7 @@ jobs:
           path: DackyMobile/qa/player-00-01-evidence
           if-no-files-found: warn
       - name: Scoped player gate result
-        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import' || steps.scope.outputs.mode == 'save-reset' || steps.scope.outputs.mode == 'hud-resources' || steps.scope.outputs.mode == 'hud-completion' || steps.scope.outputs.mode == 'city-camera' || steps.scope.outputs.mode == 'city-inner-lock' || steps.scope.outputs.mode == 'city-inner-two' || steps.scope.outputs.mode == 'city-inner-two-resume')
+        if: always() && (steps.scope.outputs.mode == '00.03' || steps.scope.outputs.mode == 'city-resume' || steps.scope.outputs.mode == 'save-import' || steps.scope.outputs.mode == 'save-reset' || steps.scope.outputs.mode == 'hud-resources' || steps.scope.outputs.mode == 'hud-completion' || steps.scope.outputs.mode == 'city-camera' || steps.scope.outputs.mode == 'city-inner-lock' || steps.scope.outputs.mode == 'city-inner-two' || steps.scope.outputs.mode == 'city-inner-two-resume' || steps.scope.outputs.mode == 'city-outer-canonical')
         run: test "${{ steps.player0001.outcome }}" = success
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'

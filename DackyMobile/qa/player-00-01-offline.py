@@ -323,6 +323,79 @@ def hud_recall_resume(page,result):
         context.close()
 
 
+def outer_canonical_resume(page,result):
+    """04.01–04.03: grouping only, preserve existing profile IDs and player property."""
+    from datetime import datetime, timezone
+    fixture=json.loads((OUT/'04-outer-canonical-fixture.json').read_text())
+    report={"status":"FAIL","checks":[],"fixture":"actual fresh account plus prepared six-profile Save v4 with real paid queue; not earned progression"}
+    result["outerCanonical"]=report
+    fixed=datetime.fromtimestamp(fixture["now"]/1000,tz=timezone.utc)
+    def check(ok,label):
+        need(ok,label)
+        report["checks"].append(label)
+    def saved(p):
+        return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def select(p,id):
+        p.locator('[data-zone="outer"]').click()
+        p.locator('.city-extra-plot[data-plot="'+id+'"]').click()
+        panel=p.locator('.art10-plot-inspector:visible')
+        panel.wait_for(timeout=15000)
+        return panel
+    def groups(panel):
+        return panel.locator('[data-outer-resource]').evaluate_all("els=>els.map(e=>e.dataset.outerResource)")
+    page.clock.set_fixed_time(fixed)
+    page.locator('#new-city-name').fill('QA Outer City')
+    page.locator('form[data-form="new-game"] button').click()
+    page.locator('.city174-stage').wait_for(timeout=60000)
+    page.wait_for_timeout(1800)
+    panel=select(page,'b-grove')
+    check(groups(panel)==["food","timber","stone","iron"],"04.02 four source resource families on fresh empty lot")
+    observed=panel.locator('[data-action="upgradePlot"]').evaluate_all("els=>els.map(e=>e.dataset.building)")
+    check(observed==["farm","lumber","grove","quarry","mine","foundryfield"],"04.02 six distinct existing profiles, grouped without removing eligibility")
+    for row in fixture["profiles"]:
+        caption=panel.locator('[data-outer-profile="'+row["id"]+'"]')
+        check(caption.count()==1 and str(row["rate"]) in caption.inner_text() and str(row["labor"]) in caption.inner_text(),"04.02 D08 base rate/labor "+row["id"])
+    capture(page,path=str(OUT/'04.02-four-resource-families.png'),animations='disabled')
+    ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+    try:
+        ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture["save"],ensure_ascii=False))+");")
+        p=ctx.new_page()
+        p.on("pageerror",lambda e:result["errors"].append(str(e)))
+        p.on("console",lambda msg:result["errors"].append(msg.text[:500]) if msg.type=="error" else None)
+        ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
+        ctx.on("requestfailed",lambda req:result["failedRequests"].append({"url":safe_url(req.url),"failure":req.failure}))
+        p.clock.set_fixed_time(fixed)
+        p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        p.wait_for_timeout(1800)
+        keys=("version","levels","cityPlots","cityPrimarySites","resources","items","queues","population","gameplay","d08Runtime","cities")
+        initial=saved(p)
+        # Runtime must preserve existing actual placement/levels and all paid pending jobs.
+        propertyKeys=("version","levels","cityPlots","cityPrimarySites","resources","items","queues","population")
+        check(all(initial.get(k)==fixture["save"].get(k) for k in propertyKeys),"04.03 legacy fixture property and paid queue retained")
+        for row in fixture["profiles"]:
+            id=row["id"]
+            site=initial["cityPrimarySites"][id]
+            panel=select(p,site)
+            check(panel.locator('[data-action="upgradePlot"][data-building="'+id+'"]').count()==1 and not groups(panel),"04.03 existing profile and independent upgrade route "+id)
+        panel=select(p,'o2')
+        check(groups(panel)==["food","timber","stone","iron"],"04.02 four resource families with built primary variants")
+        check(panel.locator('[data-action="upgradePlot"]').evaluate_all("els=>els.map(e=>e.dataset.building)")==["farm","grove","mine","foundryfield"],"04.02 existing unique profiles not offered twice")
+        capture(p,path=str(OUT/'04.03-existing-properties.png'),animations='disabled')
+        p.reload(wait_until="domcontentloaded",timeout=90000)
+        p.locator('.city174-stage').wait_for(timeout=60000)
+        after=saved(p)
+        changed=[k for k in keys if initial.get(k)!=after.get(k)]
+        report["reload"]={"changedKeys":changed,"before":{k:initial.get(k) for k in propertyKeys},"after":{k:after.get(k) for k in propertyKeys}}
+        check(not changed and after["version"]==4,"04.03 exact existing state after reload; changed="+",".join(changed))
+        panel=select(p,initial["cityPrimarySites"]["grove"])
+        check(panel.locator('[data-action="upgradePlot"][data-building="grove"]').count()==1,"04.03 original grove queue route after reload")
+        capture(p,path=str(OUT/'04.03-legacy-queue-after-reload.png'),animations='disabled')
+    finally:
+        ctx.close()
+    check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
+    report["status"]="PASS"
+
 def inner_city_two_resume(page,result):
     """03.01–03.04 only; fresh level-2 account and isolated prepared level boundaries."""
     from datetime import datetime, timezone
@@ -1124,7 +1197,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
+                    result['scope']='04.01–04.03'
+                    outer_canonical_resume(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
                     result['scope']='03.02/03.04-resume' if os.getenv('DACKY_PLAYER_SCOPE')=='city-inner-two-resume' else '03.01–03.04'
                     inner_city_two_resume(page,result)
                     result['status']='PASS'
@@ -1271,7 +1348,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
+if os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-canonical':
+    if result['status'] != 'PASS' or result.get('outerCanonical',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
     if result['status'] != 'PASS' or result.get('innerCityTwo',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-inner-lock':
