@@ -6,25 +6,24 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "5e199dee92a5168bc794fd7511876661184dbdba",
-  "scope": "03.01–03.04 pending corrected scoped runtime CI290; CI289 fixture failure",
-  "nextAction": "Read CI290 exact 5e199dee receipt and screenshots. CI289 failed before Chromium because housing 2→3 requires government level 2 (D08); corrected fixture only. Accept rows only on evidence; preserve CI277 hits/upgrade evidence. No new CI if receipt sufficient; no art or gameplay changes.",
+  "baseHead": "696274cca49f87c8dbb2ec5b318f408b604bc51a",
+  "scope": "03.01–03.03 accepted; 03.04 pending-reload equality failure CI290",
+  "nextAction": "Read exact latest city-inner-two-resume run. Verify before/after changed keys, restored HUD/lot timers and completed locations; correct only proven defect. No repeated level boundary or queue jumps. Lock 03 only after 03.04 evidence.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50213931948",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50212624803",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234"
   ],
   "blockers": [
-    "CI290 runtime receipt and screenshots not yet verified; 03 remains open"
+    "03.04 pending reload equality failed CI290, changed fields unknown; scoped resume not yet run"
   ],
   "watched": [
     {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "188382f1c6d5a07b5b2fc36d47b7f9c107bbda96"
+      "blob": "9605b9b6e0c6997748462877462a6a5d05b82527"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "a1d1bb2c1b3a5de035146b9f8b1a4f69415717f7"
+      "blob": "f8ccba2e990083601bd1d588b4706f6cdc0ef040"
     },
     {
       "path": "DackyMobile/DECISIONS.md",

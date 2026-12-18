@@ -329,6 +329,8 @@ def inner_city_two_resume(page,result):
     oracle=json.loads((OUT/'03-inner2-fixtures.json').read_text())
     report={"status":"FAIL","checks":[],"boundaries":[],"orders":[],"fixture":"fresh account at level 2; prepared citadel levels 3/29/30 for isolated reachability, no earned progression claim"}
     result["innerCityTwo"]=report
+    resume=os.getenv("DACKY_PLAYER_SCOPE")=="city-inner-two-resume"
+    report["retainedEvidence"]="CI290: 21 passed assertions, exact 5e199dee; no rerun of level boundaries or cross-page queue jumps" if resume else None
     fixed=lambda ms:datetime.fromtimestamp(ms/1000,tz=timezone.utc)
     def check(ok,label):
         need(ok,label)
@@ -369,15 +371,17 @@ def inner_city_two_resume(page,result):
             p.keyboard.press('Escape')
         zone(p,'inner')
         check(p.locator('.city-extra-plot[data-unlocked="true"]').count()==28,"03.01 all page-I lots remain open at "+str(lv))
-    page.clock.set_fixed_time(fixed(oracle["now"]))
-    page.locator('#new-city-name').fill('QA Inner II')
-    page.locator('form[data-form="new-game"] button').click()
-    page.locator('.city174-stage').wait_for(timeout=60000)
-    page.wait_for_timeout(2200)
-    check(saved(page)["levels"]["citadel"]==2,"03.01 actual fresh account level 2")
-    boundaries(page,2)
+    if not resume:
+        page.clock.set_fixed_time(fixed(oracle["now"]))
+        page.locator('#new-city-name').fill('QA Inner II')
+        page.locator('form[data-form="new-game"] button').click()
+        page.locator('.city174-stage').wait_for(timeout=60000)
+        page.wait_for_timeout(2200)
+        check(saved(page)["levels"]["citadel"]==2,"03.01 actual fresh account level 2")
+        boundaries(page,2)
     for entry in oracle["fixtures"]:
         lv=entry["level"]
+        if resume and lv!=30:continue
         ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
         try:
             ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(entry["save"],ensure_ascii=False))+");")
@@ -391,7 +395,7 @@ def inner_city_two_resume(page,result):
             p.locator('.city174-stage').wait_for(timeout=60000)
             p.wait_for_timeout(2200)
             check(saved(p)["levels"]["citadel"]==lv,"03.01 fixture retained citadel "+str(lv))
-            boundaries(p,lv)
+            if not resume:boundaries(p,lv)
             if lv!=30:continue
             initial=saved(p)
             primary=initial["cityPrimarySites"]["housing"]
@@ -411,18 +415,29 @@ def inner_city_two_resume(page,result):
             check(q2["level"]==initial["levels"]["housing"]+1 and q2["buildingId"]=="housing","03.02 independent primary level quote")
             hud=p.locator('.city-queue-hud')
             check(hud.locator('[data-construction-job]').count()==2 and lot(p,primary).locator('[data-queue-time]').count()==1,"03.03 two jobs and page I exact timer")
-            capture(p,path=str(OUT/'03.03-page-I-two-orders.png'),animations='disabled')
-            hud.locator('[data-construction-job] [data-action="cityPlotSelect"][data-plot="i10"]').click()
-            check(p.locator('[data-zone="inner2"][aria-pressed="true"]').count()==1 and lot(p,'i10').get_attribute("aria-pressed")=="true" and hud.locator('[data-construction-job]').count()==2,"03.03 queue jumps I to II with both orders")
-            capture(p,path=str(OUT/'03.03-page-II-queue-jump.png'),animations='disabled')
-            hud.locator('[data-construction-job] [data-action="cityPlotSelect"][data-plot="'+primary+'"]').click()
-            check(p.locator('[data-zone="inner"][aria-pressed="true"]').count()==1 and lot(p,primary).get_attribute("aria-pressed")=="true","03.03 queue jumps II to I")
+            if not resume:
+                capture(p,path=str(OUT/'03.03-page-I-two-orders.png'),animations='disabled')
+                hud.locator('[data-construction-job] [data-action="cityPlotSelect"][data-plot="i10"]').click()
+                check(p.locator('[data-zone="inner2"][aria-pressed="true"]').count()==1 and lot(p,'i10').get_attribute("aria-pressed")=="true" and hud.locator('[data-construction-job]').count()==2,"03.03 queue jumps I to II with both orders")
+                capture(p,path=str(OUT/'03.03-page-II-queue-jump.png'),animations='disabled')
+                hud.locator('[data-construction-job] [data-action="cityPlotSelect"][data-plot="'+primary+'"]').click()
+                check(p.locator('[data-zone="inner"][aria-pressed="true"]').count()==1 and lot(p,primary).get_attribute("aria-pressed")=="true","03.03 queue jumps II to I")
             before=saved(p)
+            capture(p,path=str(OUT/("03.04-pending-before-reload.png")),animations="disabled")
             p.reload(wait_until="domcontentloaded",timeout=90000)
             p.locator('.city174-stage').wait_for(timeout=60000)
             after=saved(p)
             keys=("version","levels","cityPlots","cityPrimarySites","resources","items","heroes","army","queues")
-            check(all(before.get(k)==after.get(k) for k in keys) and after["version"]==4,"03.04 reload preserves both pending jobs and property")
+            changes=[k for k in keys if before.get(k)!=after.get(k)]
+            report["reloadPending"]={"changedKeys":changes,"beforeLastTick":before.get("lastTickAt"),"afterLastTick":after.get("lastTickAt"),"clock":p.evaluate("Date.now()"),"beforeJobs":jobs(before),"afterJobs":jobs(after)}
+            (OUT/'03.04-pending-reload-diff.json').write_text(json.dumps({"changedKeys":changes,"before":{k:before.get(k) for k in keys},"after":{k:after.get(k) for k in keys},"clock":p.evaluate("Date.now()")},ensure_ascii=False,indent=2),encoding="utf-8")
+            capture(p,path=str(OUT/'03.04-pending-after-reload.png'),animations='disabled')
+            check(not changes and after["version"]==4,"03.04 reload preserves both pending jobs and property; changed="+",".join(changes))
+            check(hud.locator('[data-construction-job]').count()==2,"03.04 both pending jobs actually restored in UI")
+            check(lot(p,primary).locator('[data-queue-time]').count()==1,"03.04 primary timer restored")
+            zone(p,'inner2')
+            check(lot(p,'i10').locator('[data-queue-time]').count()==1,"03.04 extra timer restored")
+            zone(p,'inner')
             end=max(q1["finishAt"],q2["finishAt"])+2000
             p.clock.set_fixed_time(fixed(end))
             done=wait_state(p,lambda s:not jobs(s) and s["cityPlots"].get("i10",{}).get("level")==1 and s["levels"]["housing"]==q2["level"])
@@ -436,12 +451,22 @@ def inner_city_two_resume(page,result):
             p.reload(wait_until="domcontentloaded",timeout=90000)
             p.locator('.city174-stage').wait_for(timeout=60000)
             after=saved(p)
-            check(all(before.get(k)==after.get(k) for k in ("version","levels","cityPlots","cityPrimarySites","queues")),"03.04 completed locations/types/levels survive reload")
+            completedKeys=("version","levels","cityPlots","cityPrimarySites","queues")
+            changes=[k for k in completedKeys if before.get(k)!=after.get(k)]
+            report["reloadCompleted"]={"changedKeys":changes,"before":{k:before.get(k) for k in completedKeys},"after":{k:after.get(k) for k in completedKeys}}
+            capture(p,path=str(OUT/"03.04-completed-after-reload.png"),animations="disabled")
+            check(not changes,"03.04 completed locations/types/levels survive reload; changed="+",".join(changes))
+            zone(p,"inner2")
+            check(lot(p,"i10").get_attribute("data-type")=="housing" and lot(p,"i10").get_attribute("data-building-state")=="built","03.04 restored extra building on exact lot")
             report["orders"]=[{"plot":"i10","level":q1["level"],"cost":q1["cost"],"finishAt":q1["finishAt"]},{"plot":primary,"level":q2["level"],"cost":q2["cost"],"finishAt":q2["finishAt"]}]
             report["final"]={"save":after["version"],"primary":primary,"primaryLevel":after["levels"]["housing"],"extra":after["cityPlots"]["i10"]}
+        except Exception:
+            try:capture(p,path=str(OUT/"03.04-fixture-failure.png"),animations="disabled",timeout=5000)
+            except Exception:pass
+            raise
         finally:
             ctx.close()
-    check(len(report["boundaries"])==4 and len(report["orders"])==2,"03 scope complete")
+    check((resume or len(report["boundaries"])==4) and len(report["orders"])==2,"03 scope complete")
     check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"clean offline runtime")
     report["status"]="PASS"
 
@@ -1099,8 +1124,8 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-inner-two':
-                    result['scope']='03.01–03.04'
+                if os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
+                    result['scope']='03.02/03.04-resume' if os.getenv('DACKY_PLAYER_SCOPE')=='city-inner-two-resume' else '03.01–03.04'
                     inner_city_two_resume(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-inner-lock':
@@ -1246,7 +1271,7 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'city-inner-two':
+if os.getenv('DACKY_PLAYER_SCOPE') in ('city-inner-two','city-inner-two-resume'):
     if result['status'] != 'PASS' or result.get('innerCityTwo',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-inner-lock':
