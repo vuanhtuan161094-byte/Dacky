@@ -324,47 +324,75 @@ def hud_recall_resume(page,result):
 
 
 def city_management_resume(page,result):
-    """Resume 05.02 after CI295, then missing 05.03–05.04 transactions. 05.01 accepted separately."""
+    """05.04–05.06 source-first acceptance. CI295/296 retained, only new owner-approved changes."""
     from datetime import datetime, timezone
-    report={"status":"FAIL","checks":[],"transactions":[],"retained":{"CI277":49975924234,"CI294":50269523405,"CI250":49753626573}}
+    report={"status":"FAIL","checks":[],"transactions":[],"retained":{"CI295":50280625537,"CI296":50304254949}}
     result["cityManagement"]=report
-    report["retained"]["CI295"]=50280625537
-    report["retainedEconomyChecks"]=63
-    report["retainedGovernorChecks"]=4
     now=1797400000000
     def check(ok,label):
         need(ok,label)
         report["checks"].append(label)
     def node(code,data=None):
         return json.loads(subprocess.check_output(["node","--input-type=module","-e",code],input=json.dumps(data),text=True))
-    fixtures=node("""import {createNewGame,migrateSave,storageCapacity,quoteGovernorAppointment} from './src/engine.js';
-import {satelliteCapacity} from './src/d05-runtime.js';
-const t=1797400000000;let s=createNewGame('QA Noi chinh',t);
-Object.assign(s.levels,{citadel:5,government:5,housing:5,farm:5,grove:5,mine:5,foundryfield:5,market:5,granary:5,storehouse:5});
-s.population=100;s.morale=75;s=migrateSave(s,t);
-for(const k of Object.keys(s.resources))s.resources[k]=Math.min(1000,storageCapacity(s,k)/2);
-s.d08Runtime.salaryArrears=20;
-let remote=structuredClone(s);const id='node-002',h=remote.heroes[0];
-remote.world.captures.push(id);remote.cities.push({id,nodeId:id,name:'Thành phụ nghiệm thu',level:5,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:500,timber:500,stone:500,iron:500,gold:500,jade:0},buildings:{government:1,farm:2,storehouse:2},isCapital:false});
-h.assigned=false;h.sourceSquad={};remote.d08Runtime.g03.heroStation[h.id]=id;remote=migrateSave(remote,t);
-if(!quoteGovernorAppointment(remote,id,h.id).available||quoteGovernorAppointment(remote,'capital',h.id).available)throw Error('invalid remote governor fixture');
-let local=structuredClone(s);Object.assign(local.levels,{citadel:8,government:5,embassy:1,storehouse:5,granary:5,market:5});
-local.world.captures.push(id);local.cities.push({id,nodeId:id,name:'Thành phụ giao dịch',level:2,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:0,timber:0,stone:0,iron:0,gold:0,jade:0},buildings:{government:1,farm:1,market:2,storehouse:5,granary:5},army:{},isCapital:false});
-local=migrateSave(local,t);let c=local.cities.find(c=>c.id===id);
-for(const k of Object.keys(local.resources)){local.resources[k]=Math.min(2000,Math.floor(storageCapacity(local,k)/2));c.resources[k]=k==='jade'?0:Math.floor(satelliteCapacity(c,k,local)*.8)}
-const troop=Object.keys(local.army).find(k=>local.army[k]>0);if(troop)c.army[troop]=7;
-console.log(JSON.stringify({remote,local,hero:h.id,city:id}));""")
-    def saved(p):
-        return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    fixture=node("""import assert from 'node:assert/strict';
+import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteSourceSpell} from './src/engine.js';
+import {ITEMS,WORLD_NODES} from './src/catalog.js';
+import {G02_SOURCE,quoteG02Reserve} from './src/g02-factions.js';
+import {territorySite} from './src/territory-r5.js';
+import {SOURCE_FIRST_SPELLS,sourceMarchSlow} from './src/combat/strategic-v6.js';
+import {reservedQuestItemCount,itemUseRule} from './src/gameplay-p15.js';
+import {D07_CHAPTERS} from './src/d07-runtime.js';
+import {D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS} from './src/d08-content-data.js';
+const t=1797400000000,H=3600000,legacy=JSON.stringify([D07_CHAPTERS,D07_DAILY,D07_WEEKLY,D07_ACHIEVEMENTS]);
+assert(!legacy.includes('worldChat')&&!legacy.includes('Truyền âm')&&!legacy.includes('"4912"'),'live D07 dependency');
+const find=id=>ITEMS.find(i=>i.type==='vật phẩm'&&String(i.mobileSourceId)===String(id)&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham');
+const pouch=find(4912),spellIds=[4557,4558,4569],items=Object.fromEntries(spellIds.map(id=>{const i=find(id);assert(i&&itemUseRule(i),'missing source item '+id);return [id,i.id]}));
+assert(pouch,'missing retained pouch');
+let base=createNewGame('QA Tien thuat',t);Object.assign(base.levels,{citadel:8,government:5,embassy:1,market:5});
+base.world.storyStage=21;base.d08Runtime.nationalPolicy={id:'trong-thuong',at:t-1000};
+base.d08Runtime.capitalRole={id:'industry',at:t-1000};
+base.gameplay.worldDays.chat=Math.floor(t/86400000)-1;base.gameplay.actions.worldChat=2;
+base.gameplay.strategic.effects.push({spellId:4551,kind:'buff',key:'production',value:.05,expiresAt:t/1000+4*3600});
+let h=base.heroes[0];h.level=75;h.highestLevel=75;h.assigned=false;h.sourceSquad={};base=migrateSave(base,t);
+h=base.heroes[0];let c=heroCombatDetails(h,base).commander;h.combatMana=c.maxMana;h.combatVitality=c.maxVitality;h.combatUpdatedAt=t;
+for(const id of spellIds){const i=items[id];for(let n=0;n<reservedQuestItemCount(base,i)+2;n++)base.items.push(i)}
+base.items.push(pouch.id);
+const nodes=WORLD_NODES.filter(n=>base.world.g02.cities[n.id]),pos=nodes.map(n=>({id:n.id,name:n.name,chapter:n.chapter,...territorySite(n.id,base)}));
+const home=territorySite('capital',base),distance=(a,b)=>Math.max(Math.abs(a.mapCol-b.mapCol),Math.abs(a.mapRow-b.mapRow));
+let min=Infinity,pairs=[];for(const a of [home,...pos])for(const b of pos)if(a.id!==b.id){const d=distance(a,b);min=Math.min(min,d);if(d<=10&&d>5&&a.id!=='capital')pairs.push({origin:a.id,target:b.id,d})}
+assert(min>5,'actual map has a legal basic target: revisit HOLD');assert(pairs.length,'no legal intermediate source target');
+let s=null,pair=null,q7=null,q8=null;for(const p of pairs){let x=structuredClone(base);x.world.captures.push(p.origin);x.cities.push({id:p.origin,nodeId:p.origin,name:'Thành phụ nghiệm thu',level:5,population:100,morale:82,taxRate:20,laborRate:100,resources:{food:1000,timber:1000,stone:1000,iron:1000,gold:1000,jade:0},buildings:{government:1,farm:2,storehouse:2},isCapital:false});x.d08Runtime.g03.heroStation[h.id]=p.origin;x=migrateSave(x,t);const a=quoteSourceSpell(x,4557,h.id,p.target,t),b=quoteSourceSpell(x,4558,h.id,p.target,t);if(a.ready&&b.ready){s=x;pair=p;q7=a;q8=b;break}}
+assert(s,'no legal 4557/4558 fixture: '+JSON.stringify(pairs));
+const preserved=JSON.stringify(s),count=(x,id)=>x.items.filter(v=>v===id).length;
+assert.throws(()=>doAction(s,{type:'worldChat'},t),/ngừng/);assert.equal(JSON.stringify(s),preserved);
+for(const row of SOURCE_FIRST_SPELLS.filter(x=>x.hold)){assert(!quoteSourceSpell(s,row.id,h.id,pair.target,t).ready);assert.throws(()=>doAction(s,{type:'strategicCast',spellId:row.id,heroId:h.id,nodeId:pair.target},t));}
+assert.equal(JSON.stringify(s),preserved);
+const seven=doAction(s,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:pair.target},t),loss=Object.values(q7.loss).reduce((a,b)=>a+b,0);
+assert(loss>0);assert.equal(seven.world.g02.dead-s.world.g02.dead,loss);assert.equal(count(seven,items[4557]),count(s,items[4557])-1);assert.equal(count(seven,pouch.id),count(s,pouch.id));
+assert.equal(seven.heroes[0].combatMana,q7.mana-125);assert.deepEqual(seven.gameplay.strategic.effects,s.gameplay.strategic.effects);
+assert.throws(()=>doAction(seven,{type:'strategicCast',spellId:4557,heroId:h.id,nodeId:pair.target},t),/Hồi chiêu/);
+const eight=doAction(seven,{type:'useItem',itemId:items[4558],heroId:h.id,nodeId:pair.target},t);assert.equal(count(eight,items[4558]),count(seven,items[4558])-1);assert.equal(count(eight,pouch.id),count(seven,pouch.id));assert.equal(eight.heroes[0].combatMana,seven.heroes[0].combatMana-125);
+assert.equal(sourceMarchSlow(eight,pair.target,t),.05);assert.equal(sourceMarchSlow(eight,pair.target,t+4*H),0);
+let march=null;const npc=seven.world.g02.cities[pair.target];
+for(const dest of G02_SOURCE){const a=quoteG02Reserve(seven,npc,dest,seven.world.territoryEpoch,t),b=quoteG02Reserve(eight,eight.world.g02.cities[pair.target],dest,eight.world.territoryEpoch,t),z=quoteG02Reserve(eight,eight.world.g02.cities[pair.target],dest,eight.world.territoryEpoch,t+4*H);if(a&&b&&z&&a.duration>30*60000&&b.duration>a.duration){march={normal:a.duration,slowed:b.duration,expired:z.duration,target:dest.id};break}}
+assert(march,'no actual NPC reserve quote with available food/route');assert.equal(march.expired,march.normal);assert(Math.abs(march.slowed/march.normal-1/.95)<.002);
+const restored=migrateSave(JSON.parse(JSON.stringify(eight)),t);assert.deepEqual(restored.gameplay.strategic,eight.gameplay.strategic);assert.deepEqual(restored.items,eight.items);assert.equal(restored.version,4);
+let dispel=structuredClone(base);dispel.gameplay.strategic.effects.push({spellId:4568,kind:'flag',key:'blockMagic',value:1,expiresAt:t/1000+7200},{spellId:4568,kind:'flag',key:'blockMagic',value:1,expiresAt:t/1000-1});dispel=migrateSave(dispel,t);
+const d=quoteSourceSpell(dispel,4569,h.id,'capital',t);assert(d.ready,d.reason);const clean=doAction(dispel,{type:'useItem',itemId:items[4569],heroId:h.id},t);
+assert.equal(clean.heroes[0].combatMana,dispel.heroes[0].combatMana);assert.equal(count(clean,items[4569]),count(dispel,items[4569])-1);assert.equal(count(clean,pouch.id),count(dispel,pouch.id));assert.deepEqual(clean.gameplay.strategic.effects,dispel.gameplay.strategic.effects.filter(e=>!(e.spellId===4568&&e.expiresAt>t/1000)));
+assert(!quoteSourceSpell(clean,4569,h.id,'capital',t+2*H).ready);
+console.log(JSON.stringify({enemy:s,dispel,hero:h.id,pair,items,pouch:pouch.id,held:SOURCE_FIRST_SPELLS.filter(x=>x.hold).map(x=>x.id),minDistance:min,loss:q7.loss,march,engineChecks:['D07 no dependency; chat rejects without state change','16 held IDs reject','4557 exact G02 loss and one scroll + 125 MP','4558 bag path one scroll + 125 MP and real reserve duration','4559–4568 held as registered','4569 removes only active legacy seal at no MP debit','Save v4 round trip retains effects/items']}));""")
+    report["engine"]={k:v for k,v in fixture.items() if k not in ("enemy","dispel")}
+    check(len(fixture["held"])==16 and fixture["minDistance"]>5,"05.05 canonical 19 IDs, actual legal range and 16 holds")
+    check(len(fixture["engineChecks"])==7,"05.04–05.05 exact engine settlement and D07 safety")
+    def saved(p):return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     def wait_save(p,pred):
         for _ in range(120):
             s=saved(p)
             if s and pred(s):return s
             p.wait_for_timeout(100)
         raise AssertionError("expected saved transaction not observed")
-    def fixed(p,t):
-        p.clock.set_fixed_time(datetime.fromtimestamp(t/1000,tz=timezone.utc))
-    def open_fixture(s,t=now):
+    def open_fixture(s):
         ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
         ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(s,ensure_ascii=False))+");")
         p=ctx.new_page()
@@ -372,170 +400,106 @@ console.log(JSON.stringify({remote,local,hero:h.id,city:id}));""")
         p.on("console",lambda m:result["errors"].append(m.text[:500]) if m.type=="error" else None)
         ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
         ctx.on("requestfailed",lambda req:result["failedRequests"].append({"url":safe_url(req.url),"failure":req.failure}))
-        fixed(p,t)
+        p.clock.set_fixed_time(datetime.fromtimestamp(now/1000,tz=timezone.utc))
         p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
         p.locator('.city174-stage').wait_for(timeout=60000)
         p.wait_for_timeout(1800)
         return ctx,p
     def tab(p,key):
-        drawer=p.locator('.city-management-drawer')
-        if drawer.get_attribute('open') is None:drawer.locator('summary').first.click()
+        d=p.locator('.city-management-drawer')
+        if d.get_attribute('open') is None:d.locator('summary').first.click()
         p.locator('#native-city-tab-'+key).click()
-        panel=p.locator('#native-city-page-'+key)
-        panel.wait_for(state='visible',timeout=10000)
+        panel=p.locator('#native-city-page-'+key);panel.wait_for(state='visible',timeout=10000)
         return panel
-    oracle_code="""import {readFileSync} from 'node:fs';import {capitalEconomyFlow,quoteCityLabor,doAction,advance} from './src/engine.js';import {satelliteProduction,capitalPopulationCapacity} from './src/d05-runtime.js';const {s,a,t}=JSON.parse(readFileSync(0,'utf8'));const next=a?doAction(s,a,t):t>s.lastTickAt?advance(s,t).state:s;console.log(JSON.stringify({state:next,flow:capitalEconomyFlow(next),labor:quoteCityLabor(next,'capital','AUTO'),cap:capitalPopulationCapacity(next),satellites:Object.fromEntries(next.cities.filter(c=>!c.isCapital).map(c=>[c.id,satelliteProduction(c,next)]))}));"""
-    def oracle(s,a=None,t=now):
-        return node(oracle_code,{"s":s,"a":a,"t":t})
-    def equal_property(a,b):
-        return all(a.get(k)==b.get(k) for k in ("version","resources","population","morale","fame","levels","cityPlots","cityPrimarySites","items","queues"))
-    def action(p,control,a,pred,label):
-        before=saved(p)
-        expected=oracle(before,a)["state"]
-        control.click()
-        after=wait_save(p,pred)
-        check(equal_property(after,expected),label+" exact state/debit")
-        report["transactions"].append({"action":a,"before":{"resources":before["resources"],"population":before["population"],"morale":before["morale"]},"after":{"resources":after["resources"],"population":after["population"],"morale":after["morale"]}})
-        return after
-    def verify_flow(p,s,label):
-        e=oracle(s)["flow"]
-        panel=tab(p,"production")
-        check(panel.locator('[data-g04-fact="tax"] b').inner_text()==str(e["tax"])+"%","05.01 actual tax display "+label)
-        for k in ("food","timber","stone","iron","gold","jade"):
-            row=panel.locator('[data-g04-resource="'+k+'"]')
-            check(all(abs(float(row.locator('[data-g04-'+field+']').get_attribute('data-g04-'+field))-e[field][k])<1e-7 for field in ("gross","recurring","net")),"05.01 actual "+label+" flow "+k)
-        report.setdefault("flows",{})[label]=e
-        return e
-    ctx,p=open_fixture(fixtures["remote"])
+    def magic(p):
+        p.locator('#primary-nav [data-view="world"]').click()
+        p.locator('[data-action="mapManageSociety"]').first.click()
+        p.locator('.map02-management [data-action="mapManageMagic"]').click()
+        p.locator('#spell-id').wait_for(state='visible',timeout=15000)
+    def cast(p,id,target):
+        p.locator('#spell-id').select_option(str(id))
+        p.locator('#spell-hero').select_option(fixture["hero"])
+        if id!=4569:p.locator('#spell-target').select_option(target)
+        b=p.locator('[data-action="strategicCast"]')
+        check(b.is_enabled(),"05.05 real UI ready "+str(id))
+        before=saved(p);item=fixture["items"][str(id)]
+        capture(p,path=str(OUT/("05.05-"+str(id)+"-quote.png")),animations='disabled')
+        b.click()
+        after=wait_save(p,lambda s:s["items"].count(item)==before["items"].count(item)-1)
+        check(after["items"].count(fixture["pouch"])==before["items"].count(fixture["pouch"]) and after["resources"]==before["resources"] and after["version"]==4,"05.05 one scroll, no pouch or resource debit "+str(id))
+        check(after["heroes"][0]["combatMana"]==before["heroes"][0]["combatMana"]-(0 if id==4569 else 125),"05.05 exact MP "+str(id))
+        report["transactions"].append({"id":id,"beforeMana":before["heroes"][0]["combatMana"],"afterMana":after["heroes"][0]["combatMana"],"itemDelta":-1,"pouchDelta":0,"cooldown":after["gameplay"]["itemCooldowns"][str(id)]})
+        return before,after
+    ctx,p=open_fixture(fixture["enemy"])
     try:
-        h,city=fixtures["hero"],fixtures["city"]
-        gov=tab(p,"governor").locator('[data-governor-city="capital"]')
-        check(gov.locator('[data-governor-appoint][data-hero="'+h+'"]').count()==0,"05.02 remote hero excluded from capital appointment")
-        blocked=gov.locator('.governor-blocked')
-        check(blocked.count()==1,"05.02 unavailable hero explanation exists")
-        blocked.locator('summary').click()
-        capture(p,path=str(OUT/'05.02-remote-blocked.png'),animations='disabled')
-        card=tab(p,"satellites").locator('[data-satellite-city="'+city+'"]')
-        card.locator('.satellite-governor > summary').click()
-        gov=card.locator('[data-governor-city="'+city+'"]')
-        prior=saved(p)
-        before=oracle(prior)
-        expected=oracle(prior,{"type":"assignGovernor","cityId":city,"heroId":h})
-        gov.locator('[data-governor-appoint][data-hero="'+h+'"]').click()
-        s=wait_save(p,lambda v:v["d08Runtime"]["governors"].get(city)==h)
-        check(equal_property(s,prior) and s["d08Runtime"]["governors"]==expected["state"]["d08Runtime"]["governors"],"05.02 actual local appointment preserves property")
-        actual=oracle(s)
-        check(actual["flow"]==before["flow"] and actual["satellites"][city]==expected["satellites"][city] and actual["satellites"][city]!=before["satellites"][city],"05.02 governor affects local production only")
-        card=tab(p,"satellites").locator('[data-satellite-city="'+city+'"]')
-        detail=card.locator('.satellite-governor')
-        if detail.get_attribute('open') is None:detail.locator(':scope > summary').click()
-        gov=detail.locator('[data-governor-city="'+city+'"]')
-        check(gov.locator('[data-governor-active]').get_attribute("data-governor-active")==h,"05.02 active local governor shown")
-        capture(p,path=str(OUT/'05.02-local-appointed.png'),animations='disabled')
-        gov.locator('[data-governor-dismiss]').click()
-        after=wait_save(p,lambda v:city not in v["d08Runtime"]["governors"])
-        check(equal_property(after,prior) and oracle(after)["satellites"][city]==before["satellites"][city],"05.02 dismissal restores local rate and property")
-        capture(p,path=str(OUT/'05.02-local-dismissed.png'),animations='disabled')
-        report["governorStatus"]="PASS"
+        gov=tab(p,"governor")
+        check(gov.locator('[data-action="worldChat"]').count()==0,"05.04 retired chat absent")
+        nav=p.locator('.native-city-tabs')
+        tabs=nav.locator('[role="tab"]')
+        ids=tabs.evaluate_all("els=>els.map(e=>e.id)")
+        check(set(["native-city-tab-"+x for x in ("guide","satellites","policy","queue","governor","production")]).issubset(ids),"05.06 six actual management tabs")
+        p.locator('#native-city-tab-governor').press("Home")
+        for j,id in enumerate(ids):
+            active=p.locator('#'+id)
+            check(active.get_attribute("aria-selected")=="true" and p.locator('#'+active.get_attribute("aria-controls")).is_visible(),"05.06 keyboard actual panel "+id)
+            if j+1<len(ids):active.press("ArrowRight")
+        p.locator('#'+ids[-1]).press("Home")
+        check(p.locator('#'+ids[0]).get_attribute("aria-selected")=="true","05.06 Home")
+        p.locator('#'+ids[0]).press("End")
+        check(p.locator('#'+ids[-1]).get_attribute("aria-selected")=="true","05.06 End")
+        p.locator('#'+ids[-1]).press("ArrowLeft")
+        check(p.locator('#'+ids[-2]).get_attribute("aria-selected")=="true","05.06 ArrowLeft")
+        panel=tab(p,"policy")
+        check("Quốc sách · đổi sau" in panel.inner_text() and "Chuyên môn · đổi sau" in panel.inner_text(),"05.06 actual cooldown labels")
+        capture(p,path=str(OUT/'05.06-policy.png'),animations='disabled')
+        local=tab(p,"satellites").locator('[data-satellite-city="'+fixture["pair"]["origin"]+'"]')
+        local.locator('.satellite-economy > summary').click()
+        check(local.locator('[data-action="setSatelliteEconomy"][data-kind="tax"]').first.inner_text().startswith("Thuế") and local.locator('[data-action="setSatelliteEconomy"][data-kind="labor"]').first.inner_text().startswith("Lao động"),"05.06 localized local policy buttons")
+        capture(p,path=str(OUT/'05.06-local-labels.png'),animations='disabled')
+        magic(p)
+        check(p.locator('#spell-id option').count()==19,"05.05 all 19 real choices")
+        before=saved(p)
+        for id in fixture["held"]:
+            p.locator('#spell-id').select_option(str(id))
+            check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 held UI "+str(id))
+        check(saved(p)==before,"05.05 choosing held spells never debits")
+        capture(p,path=str(OUT/'05.05-hold.png'),animations='disabled')
+        target=fixture["pair"]["target"]
+        a,b=cast(p,4557,target)
+        check(b["world"]["g02"]["dead"]-a["world"]["g02"]["dead"]==sum(fixture["loss"].values()) and all(a["world"]["g02"]["cities"][target]["army"][k]-b["world"]["g02"]["cities"][target]["army"].get(k,0)==v for k,v in fixture["loss"].items()),"05.05 actual local G02 reserve troop loss")
+        check(b["gameplay"]["strategic"]["effects"]==a["gameplay"]["strategic"]["effects"],"05.05 old capital effects unchanged")
+        p.locator('#spell-id').select_option("4557")
+        p.locator('#spell-target').select_option(target)
+        check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 real shared cooldown")
+        a,b=cast(p,4558,target)
+        check(any(x.get("sourceFirst") and x["spellId"]==4558 and x["key"]=="sourceMarchSlow" and x["value"]==-.05 and x["expiresAt"]-x["startedAt"]==14400 for x in b["gameplay"]["strategic"]["npc"][target]["effects"]),"05.05 real persisted 4h NPC march effect")
+        capture(p,path=str(OUT/'05.05-4558-settled.png'),animations='disabled')
+        p.locator('.map02-management [data-action="mapManageClose"]').click()
+        p.locator('[data-map-search]').select_option(target)
+        p.locator('[data-action="mapManageSociety"]').first.click()
+        society=p.locator('.map02-management')
+        check("Minh ước tốn" in society.inner_text() and "vàng; cần Bát Phương Quán" in society.inner_text(),"05.06 actual treaty currency label")
+        capture(p,path=str(OUT/'05.06-treaty-currency.png'),animations='disabled')
+        p.reload(wait_until="domcontentloaded",timeout=90000)
+        p.wait_for_timeout(2000)
+        check(saved(p)["gameplay"]["strategic"]==b["gameplay"]["strategic"] and saved(p)["items"]==b["items"] and saved(p)["version"]==4,"05.05 reload keeps old and new effects and stock")
     except Exception:
-        try:capture(p,path=str(OUT/'05.02-failure.png'),animations='disabled')
+        try:capture(p,path=str(OUT/'05.04-05.06-failure.png'),animations='disabled')
         except Exception:pass
         raise
     finally:ctx.close()
-    # 05.03: one actual local citadel order and one existing local farm upgrade.
-    # CI250 already proved cancellation/refund; avoid replay. Fresh isolated prepared city, not earned capture.
-    ctx,p=open_fixture(fixtures["local"])
+    ctx,p=open_fixture(fixture["dispel"])
     try:
-        city=fixtures["city"]
-        def local(s):return next(c for c in s["cities"] if c["id"]==city)
-        def card():return tab(p,"satellites").locator('[data-satellite-city="'+city+'"]')
-        def local_job(s):
-            return next((j for j in [s["queues"].get("construction"),*s["queues"].get("extraConstruction",{}).values()] if j and j.get("cityId")==city),None)
-        before=saved(p)
-        check(before["version"]==4 and local(before)["level"]==2 and card().locator('.satellite-stock-cell').count()==6,"05.03 distinct local stock and city level")
-        check(sum(local(before)["army"].values())==7 and card().locator('.satellite-city-reserve').first.inner_text().strip()=="7","05.03 independent local reserve shown")
-        for kind in ("upgradeCity","upgradeSatelliteBuilding"):
-            prior=saved(p)
-            t=p.evaluate("Date.now()")
-            a={"type":kind,"cityId":city}
-            if kind=="upgradeSatelliteBuilding":a["buildingId"]="farm"
-            expected=oracle(prior,a,t)["state"]
-            expected_job=local_job(expected)
-            c=card()
-            if kind=="upgradeCity":
-                control=c.locator('[data-action="upgradeCity"]')
-            else:
-                econ=c.locator('.satellite-economy')
-                if econ.get_attribute("open") is None:econ.locator(':scope > summary').click()
-                control=econ.locator('[data-action="upgradeSatelliteBuilding"][data-building="farm"]:not([data-plot])')
-            check(control.is_enabled(),"05.03 legal UI "+kind)
-            control.click()
-            paid=wait_save(p,lambda s:local_job(s) is not None)
-            job=local_job(paid)
-            check(job==expected_job and local(paid)["resources"]==local(expected)["resources"] and paid["resources"]==prior["resources"] and paid["army"]==prior["army"] and local(paid)["army"]==local(prior)["army"],"05.03 exact local debit and independent capital "+kind)
-            capture(p,path=str(OUT/("05.03-"+kind+"-pending.png")),animations='disabled')
-            expected_done=oracle(paid,t=job["finishAt"])["state"]
-            fixed(p,job["finishAt"])
-            done=wait_save(p,lambda s:local_job(s) is None)
-            check(local(done)["level"]==local(expected_done)["level"] and local(done)["buildings"]==local(expected_done)["buildings"] and local(done)["army"]==local(expected_done)["army"] and all(abs(local(done)["resources"][k]-local(expected_done)["resources"][k])<.001 for k in done["resources"]) and all(abs(done["resources"][k]-expected_done["resources"][k])<.001 for k in done["resources"]),"05.03 real local completion "+kind)
-            report["transactions"].append({"action":a,"job":job,"beforeLocal":local(prior),"paidLocal":local(paid),"completedLocal":local(done)})
-            capture(p,path=str(OUT/("05.03-"+kind+"-complete.png")),animations='disabled')
-        stable=saved(p)
-        p.reload(wait_until="domcontentloaded",timeout=90000)
-        p.locator('.city174-stage').wait_for(timeout=60000)
-        p.wait_for_timeout(1800)
-        check(local(saved(p))==local(stable) and saved(p)["resources"]==stable["resources"] and saved(p)["version"]==4,"05.03 local property reload")
-        report["satelliteStatus"]="PASS"
-        # 05.04: actual national policy and capital specialty, plus cooldown.
-        for kind,field,id in [("setNationalPolicy","nationalPolicy","trong-thuong"),("setCapitalRole","capitalRole","industry")]:
-            prior=saved(p)
-            a={"type":kind,"policyId":id}
-            t=p.evaluate("Date.now()")
-            expected=oracle(prior,a,t)
-            policy=tab(p,"policy")
-            control=policy.locator('[data-action="'+kind+'"][data-policy="'+id+'"]')
-            check(control.is_enabled(),"05.04 legal policy "+id)
-            control.click()
-            s=wait_save(p,lambda v:v["d08Runtime"].get(field,{}).get("id")==id)
-            check(s["d08Runtime"][field]==expected["state"]["d08Runtime"][field] and equal_property(s,expected["state"]),"05.04 exact saved policy "+id)
-            check(oracle(s,t=t)["flow"]==expected["flow"],"05.04 policy consumer flow "+id)
-            check(all(x.is_disabled() for x in tab(p,"policy").locator('[data-action="'+kind+'"]').all()),"05.04 immediate switch blocked for seven days "+id)
-        capture(p,path=str(OUT/'05.04-policy.png'),animations='disabled')
-        # Existing NPC diplomacy panel, not a live guild server.
-        p.locator('#primary-nav [data-view="world"]').click()
-        p.locator('[data-action="mapManageSociety"]').first.click()
-        panel=p.locator('.map02-management')
-        panel.wait_for(state='visible',timeout=15000)
-        prior=saved(p)
-        t=p.evaluate("Date.now()")
-        expected=oracle(prior,{"type":"guild"},t)["state"]
-        panel.locator('[data-action="guild"]').click()
-        s=wait_save(p,lambda v:v["world"]["guildLevel"]==expected["world"]["guildLevel"])
-        check(s["resources"]==expected["resources"] and "Không có thành viên hay chức vụ bang hội" in panel.inner_text(),"05.04 actual NPC relation upgrade without multiplayer")
-        capture(p,path=str(OUT/'05.04-npc.png'),animations='disabled')
-        # Same market form, change actual city context and settle only its stock.
-        p.locator('#primary-nav [data-view="market"]').click()
-        form=p.locator('form[data-form="trade"]')
-        if not form.is_visible():
-            p.get_by_role('tab',name='Thị trường Triều Ca',exact=True).click()
-        form.wait_for(state='visible',timeout=15000)
-        for city_id in ("capital",city):
-            form.locator('select[name="cityId"]').select_option(city_id)
-            form.locator('[data-trade-side="from"][data-trade-resource="food"]').click()
-            form.locator('[data-trade-side="to"][data-trade-resource="timber"]').click()
-            form.locator('input[name="amount"]').fill("10")
-            prior=saved(p)
-            a={"type":"trade","cityId":city_id,"from":"food","to":"timber","amount":10}
-            t=p.evaluate("Date.now()")
-            expected=oracle(prior,a,t)["state"]
-            check(form.locator('button[type="submit"]').is_enabled(),"05.04 valid market quote "+city_id)
-            capture(p,path=str(OUT/("05.04-market-"+city_id+".png")),animations='disabled')
-            form.locator('button[type="submit"]').click()
-            s=wait_save(p,lambda v:v["stats"]["tradeCount"]==expected["stats"]["tradeCount"])
-            check(s["resources"]==expected["resources"] and local(s)["resources"]==local(expected)["resources"],"05.03/05.04 exact independent market settlement "+city_id)
-        report["policyStatus"]="PASS"
+        magic(p)
+        a,b=cast(p,4569,"capital")
+        expected=[e for e in a["gameplay"]["strategic"]["effects"] if not(e["spellId"]==4568 and e["expiresAt"]>now//1000)]
+        check(b["gameplay"]["strategic"]["effects"]==expected,"05.05 real dispel removes only active seal")
+        p.locator('#spell-id').select_option("4569")
+        check(p.locator('[data-action="strategicCast"]').is_disabled(),"05.05 second dispel disabled")
+        capture(p,path=str(OUT/'05.05-4569-settled.png'),animations='disabled')
+        report["spellStatus"]="PASS"
     except Exception:
-        try:capture(p,path=str(OUT/'05.03-05.04-failure.png'),animations='disabled')
+        try:capture(p,path=str(OUT/'05.05-dispel-failure.png'),animations='disabled')
         except Exception:pass
         raise
     finally:ctx.close()
@@ -1585,7 +1549,7 @@ try:
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
                 if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
-                    result['scope']='05.02–05.04-resume'
+                    result['scope']='05.04–05.06-source-first'
                     city_management_resume(page,result)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':

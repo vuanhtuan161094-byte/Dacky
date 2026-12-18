@@ -1,4 +1,5 @@
 import {g03Target} from './g03-ledger.js';
+import {sourceMarchSlow} from './combat/strategic-v6.js';
 // G02 source identity is verified; strategic and economic rules are local gameplay design.
 // No direct Combat Engine changes. All armies, training and expeditions are saved.
 import {WORLD_NODES,TROOPS} from './catalog.js';
@@ -159,14 +160,14 @@ function economy(s,c,at){
   break;
  }
 }
-function reserve(c,target,epoch,at){
+export function quoteG02Reserve(s,c,target,epoch,at){
  const p=G02_POLICY[c.faction],force=Object.fromEntries(Object.entries(c.army).map(([id,n])=>[id,Math.floor(n*(1-p.keep))]).filter(([,n])=>n>0));
  if(!sum(force)||sum(c.army)-sum(force)<Math.ceil(c.cap*p.keep))return null;
  if(c.resources.food<upkeep(c.army)*p.foodHours)return null;
  const a=meta(c.id),b=target,route=d06Route({col:a.x,row:a.y},{col:b.x,row:b.y},epoch);
  if(!route)return null;
  const speed=Math.min(...Object.keys(force).map(id=>unit(id)?.stats?.['Tốc']||0));if(speed<=0)return null;
- const duration=Math.max(30*60000,Math.ceil(route.weightedEdges*60*100/speed)*1000),food=Math.ceil(upkeep(force)*2*duration/H);
+ const duration=Math.max(30*60000,Math.ceil(route.weightedEdges*60*100/(speed*(1-sourceMarchSlow(s,c.id,at))))*1000),food=Math.ceil(upkeep(force)*2*duration/H);
  if(c.resources.food<food+upkeep(c.army)*p.foodHours)return null;
  return {force,food,duration,route:{weightedEdges:route.weightedEdges}};
 }
@@ -209,7 +210,7 @@ function strategicCycle(s,at){
    if(!sum(possible)||sum(c.army)-sum(possible)<Math.ceil(c.cap*p.keep))continue;
    const targets=Object.values(g.cities).filter(t=>activeNpc(s,t.id)&&t.faction!==f&&!locked(s,t.id)&&!g.orders.some(q=>q.target===t.id)&&strength(possible)>=p.advantage*strength(t.army)).sort((a,b)=>dist(meta(c.id),meta(a.id))-dist(meta(c.id),meta(b.id))||a.id.localeCompare(b.id));
    for(const t of targets.slice(0,1)){
-    const o=reserve(c,meta(t.id),s.world.territoryEpoch,at);if(!o)continue;
+    const o=quoteG02Reserve(s,c,meta(t.id),s.world.territoryEpoch,at);if(!o)continue;
     debitOrder(c,o);g.orders.push({id:'g02:'+ (++g.serial),origin:c.id,target:t.id,faction:f,force:o.force,food:o.food,startAt:at,finishAt:at+o.duration,seed:(at^g.serial)>>>0,route:o.route});log(s,{at,type:'MARCH',city:t.id,faction:f,origin:c.id,count:sum(o.force),finishAt:at+o.duration});launched=true;break;
    }
    if(launched)break;
@@ -238,7 +239,7 @@ export function reserveG02Threat(s,q,site,at){
  const candidates=Object.values(ledger(s).cities).filter(c=>activeNpc(s,c.id)&&!locked(s,c.id)&&!busyFaction(s,c.faction)).sort((a,b)=>dist(meta(a.id),target)-dist(meta(b.id),target)||a.id.localeCompare(b.id));
  for(const c of candidates.slice(0,6)){
   const p=G02_POLICY[c.faction],force=Object.fromEntries(Object.entries(c.army).map(([id,n])=>[id,Math.floor(n*(1-p.keep))]).filter(([,n])=>n>0));if(strength(force)<p.advantage*strength(defense))continue;
-  const o=reserve(c,target,s.world.territoryEpoch,at);if(!o)continue;
+  const o=quoteG02Reserve(s,c,target,s.world.territoryEpoch,at);if(!o)continue;
   debitOrder(c,o);q.g02Origin=c.id;q.g02Faction=c.faction;q.g02Food=o.food;g.lastWarningAt=at;q.finishAt=Math.max(q.finishAt,at+o.duration);q.force=Object.entries(o.force).map(([id,count])=>({id,count}));log(s,{at,type:'PLAYER_WARNING',city:site.id,faction:c.faction,origin:c.id,count:sum(o.force),finishAt:q.finishAt});syncG02Strategic(s);return q.force;
  }
  return [];

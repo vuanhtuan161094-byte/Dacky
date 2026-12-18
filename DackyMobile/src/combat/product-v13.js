@@ -106,7 +106,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   gemPercent(effects,out);
   const t=identity.talent;if(Number.isFinite(out[t.stat]))out[t.stat]=out[t.stat]*(1+t.perRank*clamp(save.talentRank??1,1,5));
   for(const k of ['maxHp','maxMana'])out[k]=Math.max(k==='maxHp'?1:0,Math.round(out[k]));
-  out.commandStrategy=commandStrategy;out.commandLeadBonus=promoted?(dao?.10:.05):0;out.commandCapacityBonus=state?Math.max(0,itemBuff(state,'marchCapacity',now),pendingBattleBuff(state,'marchCapacity')):0;
+  out.commandDaoPhap=generated.progress.values.arcane;out.commandStrategy=commandStrategy;out.commandLeadBonus=promoted?(dao?.10:.05):0;out.commandCapacityBonus=state?Math.max(0,itemBuff(state,'marchCapacity',now),pendingBattleBuff(state,'marchCapacity')):0;
   return out;
  }
  function commander(save,state){

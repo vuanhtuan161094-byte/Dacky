@@ -25,6 +25,8 @@ Updated 2026-12-18 ICT. ONE GAME · Web Desktop · Save v4. Development reopened
 
 - [CI296 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50304254949), exact `844ce09976e6b940bbc7a479d75fd73c57d96256`, 29/29, artifact 17229739412 independently hash verified and 11 PNGs inspected. **05.02–05.03 ACCEPTED** with CI250/277/295 retained; 05.04 policy/NPC/trade functional PASS, offline Truyền âm disposition pending. 05.05 source-first 19-ID proposal and 05.06 UI review recorded in checklist, not approved or implemented. Corrected two UI label defects only (treaty currency Vàng, local tax/labor Vietnamese); next focused runtime must verify labels, no gameplay changes. 32/138; pointer 05.04.
 
+- Owner approved SOURCE-FIRST STRATEGIC SPELL LOCK after ea987b7d. Candidate source patch retires paid no-message Truyền âm after live D07 dependency review; one source scroll + approved MP, no pouch debit, preserve old effects/stock. Three candidate consumers 4557/4558/4569; 16 HOLD (11 prior B plus reachability/target/pool gaps in conditional A), not yet runtime accepted. Existing city-management CI scope reused, no new workflow. 05.04–05.06 pending; 32/138 unchanged.
+
 ## Last owner-accepted executable (historical baseline)
 
 - Accepted exact build revision: `f892dd09afa2c09c0695fea112e7c8969b777f6d`, branch `review/dacky-premium-visual-rebuild`.

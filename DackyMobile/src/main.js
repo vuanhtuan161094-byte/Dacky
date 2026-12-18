@@ -19,7 +19,7 @@ import {quoteDispatchTroops} from './engine.js';
 import {openMilitaryCommand} from './world-command.js';
 import {MIL_R7,freeTowerEntry,towerReadyHeroes,towerDefaultParty,towerTarget} from './mil-r7.js';
 import {newFarmSession,recordFarmSession,farmTowerQuote,suggestFarmMountain,farmMountainRows,filterFarmMountains} from './farm-experience.js';
-import {refreshFarmFloorQuote,refreshFarmDashboard} from './ui.js';
+import {refreshFarmFloorQuote,refreshFarmDashboard,refreshSourceSpellQuote} from './ui.js';
 import {heroCombatDetails,previewPracticeDuel,quotePotentialDraft,quoteHeroEvolution} from './engine.js';
 import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
@@ -398,7 +398,7 @@ function renderCurrent(preserveDraft=false) {
   clearHeroUiFx();
   if (game) { applyHud();renderScreen(game, activeView, uiState);renderOperations(game,uiState.opsOpen,uiState.opsTab);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic();syncCombatCues(); }
   else {renderStartup();applyHud();}
-  updateFarmStop();restoreFocusedDraft(draft);
+  updateFarmStop();restoreFocusedDraft(draft);if(game)refreshSourceSpellQuote(game);
 }
 
 function markChanged(message) {
@@ -1148,7 +1148,7 @@ document.body.addEventListener('click', async event => {
     case 'setTaxRate':return perform(action,{rate:document.querySelector('#tax-rate')?.value});
     case 'setLaborRate':return perform(action,{rate:document.querySelector('#labor-rate')?.value});
     case 'guildDonate':return perform(action,{amount:document.querySelector('#guild-donate')?.value});
-    case 'bless':case 'sacrifice':case 'settlePopulation':case 'officialPromote':case 'worldChat':case 'disciplineLabor':case 'relieveLabor':case 'collectLaborTaxes':case 'leaveMountain':return perform(action,{});
+    case 'bless':case 'sacrifice':case 'settlePopulation':case 'officialPromote':case 'disciplineLabor':case 'relieveLabor':case 'collectLaborTaxes':case 'leaveMountain':return perform(action,{});
     case 'strategicCast':return perform(action,{heroId:document.querySelector('#spell-hero')?.value,spellId:Number(document.querySelector('#spell-id')?.value),nodeId:document.querySelector('#spell-target')?.value});
     case 'buyEarnedItem': return perform(action,{sourceId:button.dataset.sourceId});
     case 'earnedItemPage':uiState.earnedItemPage=Number(button.dataset.page)||0;renderCurrent();return;
@@ -1377,6 +1377,7 @@ document.body.addEventListener('input',event=>{if(game&&event.target.closest('[d
 document.body.addEventListener('change', async event => {
   if(campaignSwitching)return;
   const target=event.target;
+  if(game&&target.matches?.('#spell-id,#spell-hero,#spell-target,[data-item-target],[data-item-node]'))refreshSourceSpellQuote(game);
   if(game&&target.closest('[data-amd-panel]')){readMountainDraft();return;}
   if(game&&target.id?.startsWith('fg-')){readGrowthUi();if(target.id==='fg-hero'||target.id==='fg-mode'){renderCurrent();}return;}
   if(game&&target.matches('[data-p01-reserve]')){refreshFoundationForecast(game);return;}
@@ -1480,6 +1481,7 @@ setInterval(()=>{
   if (Date.now()-lastHud>9000) {
     renderShell(game,activeView);
     if(activeView==='market')refreshTradeQuote(game);
+    if(activeView==='world'||activeView==='inventory')refreshSourceSpellQuote(game);
     lastHud=Date.now();
   }
   if (game.settings.autosave && dirty && Date.now()-lastSave>25000) { lastSave=Date.now(); persist().catch(()=>{}); }

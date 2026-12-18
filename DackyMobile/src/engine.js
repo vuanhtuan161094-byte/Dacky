@@ -7,6 +7,7 @@ import {inventorySlots,bagFits,copiesOf,syncGearCopies,gearBagCopies,equipGearCo
 import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g03View,g03Writable,normalizeG03,g03Select,g03Order} from './g03-ledger.js';
 import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
+import {sourceFirstSpell} from './combat/strategic-v6.js';
 import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
 import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
@@ -43,7 +44,7 @@ import { experienceForLevel, recruitmentPromotion, worldOffer } from './simulate
 import { getPveEncounter, getMountainBattles, pveAssaultProgress, pveLock, rollPveLoot, resolvePveLootAward, pveSameDayCleared, isMountainEncounter } from './pve-campaign.js';
 import { BUILDINGS, HEROES, HERO_QUALITY_MULTIPLIERS, HERO_SKILLS, IMMORTAL_MOUNTAINS, ITEMS, MOBILE_SOURCE_DATABASE, QUESTS, RESOURCE_INFO, TECHNOLOGIES, TROOPS, WORLD_NODES, TOWER_FLOORS, BUZHOU_FLOORS } from './catalog.js';
 
-import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,castWorldSpell,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets,mountEligibilityReason } from './gameplay-p15.js';
+import { populationCapacity,questQuote,claimSourceQuest,itemUseRule,sourceGearGemRule,gearProtectionRule,reservedQuestItemCount,normalizeGameplay,trackAction,cityEffects,itemBuff,pendingBattleBuff,equipmentSlot,equipmentSets,mountEligibilityReason } from './gameplay-p15.js';
 import {artifactEvolutionQuote,buyArtifactEvolution,normalizeArtifactProgress} from './combat/artifact-evolution.js';
 import {equipArtifactCopy,unequipArtifactCopy,sellArtifactCopy} from './combat/artifact-copies.js';
 import {specialtyMultiplier} from './combat/specialty-d02.js';
@@ -784,6 +785,53 @@ export function quoteHeroEvolution(s,heroId,kind){
 }
 function recordHeroEvolution(h,kind,q,now){
  (h.v2EvolutionReceipts??=[]).push({serial:(h.v2EvolutionReceipts?.length||0)+1,kind,at:now,gold:q.gold,itemSourceId:q.sourceId??null,before:q.before,after:q.after});
+}
+// One legal quote for both world and bag paths; no pouch debit and no new Save schema.
+export function quoteSourceSpell(s,spellId,heroId,nodeId,now=s.lastTickAt){
+ const rule=sourceFirstSpell(spellId),fail=reason=>({ready:false,reason,rule});
+ if(!rule||rule.hold)return fail(rule?.hold||'Không có tiên thuật này');
+ if(!s.settings?.combatV13)return fail('Chưa mở pháp thuật');
+ const h=s.heroes.find(x=>x.id===heroId),idle=heroV2Idle(s,h);if(idle)return fail(idle);
+ const c=combat().commander(h,s),dao=c.finalStats.commandDaoPhap;
+ if(!Number.isFinite(dao)||dao<rule.dao)return fail('Cần Đạo pháp '+rule.dao+' · hiện '+(Number.isFinite(dao)?Math.floor(dao):'—'));
+ if(c.mana<rule.mp)return fail('Cần '+rule.mp+' MP · hiện '+c.mana);
+ const item=ITEMS.find(i=>i.type==='vật phẩm'&&String(i.mobileSourceId)===String(rule.id)&&i.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham');
+ if(!item||!itemUseRule(item)||itemHoldReason(item.mobileSourceId)||d08Item(item.mobileSourceId)?.hold)return fail('Vật phẩm chưa có consumer hợp lệ');
+ if(s.items.filter(id=>id===item.id).length<=reservedQuestItemCount(s,item.id))return fail('Thiếu phù tiên thuật khả dụng');
+ const readyAt=Number(s.gameplay.itemCooldowns?.[String(rule.id)])||0;if(readyAt>now)return {...fail('Hồi chiêu '+formatDuration(Math.ceil((readyAt-now)/1000))),readyAt};
+ const station=g03Station(s,h.id),g=s.gameplay.strategic,sec=Math.floor(now/1000),active=e=>e.expiresAt>sec;
+ if(rule.id===4569){
+  if(station!=='capital'||(nodeId&&nodeId!=='capital'))return fail('Cấm Ma legacy chỉ có tại kinh đô');
+  if(!g.effects.some(e=>Number(e.spellId)===4568&&active(e)))return fail('Kinh đô không có Cấm Ma đang hiệu lực');
+  return {ready:true,rule,itemId:item.id,heroId,targetId:'capital',mana:c.mana,dao};
+ }
+ if(station==='capital'&&cityEffects(s,now).blockMagic)return fail('Kinh đô đang bị Cấm Ma');
+ const npc=s.world.g02?.cities?.[nodeId],origin=territorySite(station,s),target=territorySite(nodeId,s);
+ if(!npc||!target||!origin||s.world.captures.includes(nodeId)||s.world.treaties.includes(nodeId)||target.chapter>unlockedChapter(s))return fail('Chọn danh thành NPC thù địch đã mở');
+ if(g03Target(s,nodeId)||s.world.territoryThreat?.nodeId===nodeId)return fail('Mục tiêu đang giao chiến hoặc có quân lệnh');
+ if((g.npc?.[nodeId]?.effects||[]).some(e=>e.key==='peace'&&active(e)))return fail('Mục tiêu đang miễn chiến');
+ const distance=Math.max(Math.abs(origin.mapCol-target.mapCol),Math.abs(origin.mapRow-target.mapRow));if(!Number.isFinite(distance)||distance>rule.range)return fail('Ngoài '+rule.range+' ô · khoảng cách '+(Number.isFinite(distance)?distance:'—'));
+ const loss=rule.id===4557?Object.fromEntries(Object.entries(npc.army).map(([id,n])=>[id,Math.floor(n*.01)]).filter(([,n])=>n>0)):{};
+ if(rule.id===4557&&!Object.keys(loss).length)return fail('Không đủ quân dự bị để giảm 1%');
+ if(rule.id===4558&&(g.npc?.[nodeId]?.effects||[]).some(e=>e.sourceFirst===true&&e.spellId===4558&&active(e)))return fail('Trì Hoãn đang có hiệu lực');
+ return {ready:true,rule,itemId:item.id,heroId,targetId:nodeId,mana:c.mana,dao,distance,loss};
+}
+function settleSourceSpell(s,a,now){
+ const q=quoteSourceSpell(s,a.spellId,a.heroId,a.nodeId,now);if(!q.ready)throw Error(q.reason+'; phù chưa bị tiêu hao.');
+ const g=s.gameplay.strategic,h=s.heroes.find(x=>x.id===q.heroId),sec=Math.floor(now/1000),id=q.rule.id;
+ if(id===4569){g.effects=g.effects.filter(e=>!(Number(e.spellId)===4568&&e.expiresAt>sec));}
+ else{
+  g02BeforeSpell(s,q.targetId);
+  const n=g.npc[q.targetId];
+  if(id===4557){for(const [k,v] of Object.entries(q.loss))n.troops[k]-=v;g02AfterSpell(s,q.targetId,now);}
+  else if(id===4558){n.effects??=[];n.effects.push({spellId:id,kind:'buff',key:'sourceMarchSlow',value:-.05,sourceFirst:true,startedAt:sec,expiresAt:sec+q.rule.hours*3600});}
+  else throw Error('Tiên thuật chưa có quyết toán');
+ }
+ s.items.splice(s.items.indexOf(q.itemId),1);
+ if(q.rule.mp){h.combatMana=q.mana-q.rule.mp;h.combatUpdatedAt=now;}
+ s.gameplay.itemCooldowns[String(id)]=now+q.rule.cd*3600000;
+ g.receipts.push('source-first:'+s.profile.createdAt+':'+(++s.combatSequence)+':'+id+':'+q.targetId);
+ note(s,q.rule.name+' · '+q.rule.description+' · đã dùng 1 phù'+(q.rule.mp?' và '+q.rule.mp+' MP':''));
 }
 export function heroCombatDetails(hero,state){return {stats:combat().heroStats(hero,state),identity:combat().heroIdentity(hero),commander:combat().commander(hero,state)};}
 export function heroPower(hero, state) {
@@ -2253,7 +2301,7 @@ function doActionCore(state, action, now, prepared=false) {
     case 'bless': {debit(s,{gold:30});s.morale=clamp(s.morale+5,0,100);break;}
     case 'sacrifice': {debit(s,{food:50});s.fame+=3;break;}
     case 'settlePopulation': {const cap=capitalPopulationCapacity(s);if(s.population>=cap)throw Error('Dân số đã đạt sức chứa, cần thêm Nhà dân.');debit(s,{food:100,gold:50});s.population=Math.min(cap,s.population+10);break;}
-    case 'worldChat': {const day=Math.floor(now/86400000);if(s.gameplay.worldDays.chat===day)throw Error('Hôm nay đã gửi thư truyền âm.');debit(s,{gold:5});s.gameplay.worldDays.chat=day;break;}
+    case 'worldChat': {throw Error('Truyền âm trực tuyến đã ngừng; không tiêu hao vàng.');}
     case 'disciplineLabor': {debit(s,{gold:30});s.morale=clamp(s.morale-1,0,100);break;}
     case 'relieveLabor': {debit(s,{food:100,gold:50});s.population=Math.min(Math.max(s.population,capitalPopulationCapacity(s)),s.population+10);s.morale=clamp(s.morale+1,0,100);break;}
     case 'collectLaborTaxes': {const day=Math.floor(now/86400000);if(s.gameplay.worldDays.laborTax===day)throw Error('Đã trưng thu hôm nay.');if(s.morale<2)throw Error('Dân tâm quá thấp để trưng thu.');s.gameplay.worldDays.laborTax=day;credit(s,{gold:100+Math.floor(s.population*.02)});s.morale=clamp(s.morale-2,0,100);note(s,'Trưng thu một lần mỗi ngày (SIMULATED).');break;}
@@ -2267,7 +2315,7 @@ function doActionCore(state, action, now, prepared=false) {
     }
     case 'officialPromote': {const q=settleOfficialPromotion(s,ITEMS,now);note(s,'Thăng quan '+q.row.name+' · nhận '+q.row.reward.questVouchers+' thẻ nhiệm vụ');break;}
     case 'guildDonate': {if(!s.world.guildLevel)throw Error('Chưa có minh hội');const n=clamp(Math.floor(Number(action.amount)||0),1,100000);debit(s,{gold:n});s.gameplay.guildDonation+=n;break;}
-    case 'strategicCast': {if(!s.settings.combatV13)throw Error('Cần engine mới');const node=WORLD_NODES.find(n=>n.id===action.nodeId);if(action.nodeId&&!node)throw Error('Không tìm thấy mục tiêu');if(node&&!s.gameplay.strategic.npc[node.id])s.gameplay.strategic.npc[node.id]={morale:80,loyalty:100,troops:node.enemy.formation.reduce((o,r)=>(o[r.unitId]=(o[r.unitId]??0)+r.count,o),{}),effects:[]};g02BeforeSpell(s,node?.id);castWorldSpell(s,{...action,now,combat:combat()});g02AfterSpell(s,node?.id,now);note(s,'Thi triển pháp thuật chiến lược');break;}
+    case 'strategicCast': {settleSourceSpell(s,action,now);break;}
     case 'rename':
       s.profile.name = String(action.name || '').trim().slice(0, 22) || 'Triều Ca';
       if(s.cities[0]?.isCapital)s.cities[0].name=s.profile.name;
@@ -2646,30 +2694,15 @@ function doActionCore(state, action, now, prepared=false) {
       if(itemHoldReason(item.mobileSourceId))throw Error(itemHoldReason(item.mobileSourceId)+' Vật phẩm chưa bị tiêu hao.');
       if(d08Item(item.mobileSourceId)?.hold)throw Error('Vật phẩm đang khóa theo D08');
       if(['4724','4725','8746','8747'].includes(String(item.mobileSourceId)))throw Error('Dùng lệnh tại Tiến hóa thần tiên, không dùng trực tiếp');
+      const spell=sourceFirstSpell(item.mobileSourceId);if(spell){if(spell.hold)throw Error(spell.hold+'; phù chưa bị tiêu hao.');settleSourceSpell(s,{spellId:spell.id,heroId:action.heroId,nodeId:action.nodeId},now);break;}
       const effect=item.useEffect??(s.settings.combatV13?itemUseRule(item):null);
       if(effect?.kind==='fieldTripTicket'){
         if(s.world.storyStage<3)throw Error('Thắng trận chính tuyến để mở hoạt động ngoại dã; vật phẩm chưa bị tiêu hao.');
         if(s.gameplay.fieldTripBonus>=99)throw Error('Đã tích trữ tối đa vé ngoại dã; vật phẩm chưa bị tiêu hao.');
         s.gameplay.fieldTripBonus++;s.items.splice(itemIndex,1);note(s,'Dùng '+item.name+' · mở thêm một chuyến dã ngoại trong ngày · cách quy đổi SIMULATED.');break;
       }
-      if(effect?.kind==='dispelStrategicCurse'){
-        const effects=s.gameplay.strategic.effects??[],active=effects.some(row=>row.spellId===effect.spellId&&row.expiresAt>Math.floor(now/1000));
-        if(!active)throw Error('Thành trì không bị Cấm Ma đang hiệu lực; vật phẩm chưa bị tiêu hao.');
-        s.gameplay.strategic.effects=effects.filter(row=>row.spellId!==effect.spellId);s.items.splice(itemIndex,1);
-        note(s,item.name+' đã giải trừ Cấm Ma khỏi thành trì · kỹ năng giải trừ dùng adapter SIMULATED.');break;
-      }
       if(effect?.kind==='strategicScroll'){
-        if(!s.settings.combatV13)throw Error('Cần engine mới để thi triển phù chiến lược.');
-        if(s.queues.march)throw Error('Thần tiên đang hành quân; phù chưa bị tiêu hao.');
-        const hero=s.heroes.find(row=>row.id===action.heroId);if(!hero)throw Error('Chọn thần tiên thi triển; phù chưa bị tiêu hao.');
-        const sourceId=String(effect.spellId),readyAt=Number(s.gameplay.itemCooldowns[sourceId])||0;
-        if(readyAt>now)throw Error('Phù đang hồi chiêu '+formatDuration(Math.ceil((readyAt-now)/1000))+'; vật phẩm chưa bị tiêu hao.');
-        const node=effect.scope==='enemy'?WORLD_NODES.find(row=>row.id===action.nodeId):null;
-        if(effect.scope==='enemy'&&(!node||s.world.captures.includes(node.id)))throw Error('Chọn một thành NPC chưa chiếm; phù chưa bị tiêu hao.');
-        if(node&&!s.gameplay.strategic.npc[node.id])s.gameplay.strategic.npc[node.id]={morale:80,loyalty:100,troops:node.enemy.formation.reduce((out,row)=>(out[row.unitId]=(out[row.unitId]||0)+row.count,out),{}),effects:[]};
-        g02BeforeSpell(s,node?.id);const events=castWorldSpell(s,{spellId:effect.spellId,heroId:hero.id,nodeId:node?.id,now,combat:combat()});g02AfterSpell(s,node?.id,now);
-        if(effect.cooldownSeconds)s.gameplay.itemCooldowns[sourceId]=now+effect.cooldownSeconds*1000;
-        s.items.splice(s.items.indexOf(item.id),1);note(s,`${item.name} thi triển thành công · ${events.map(row=>row.type).join(', ')} · nguồn Mobile, phép toán theo adapter legacy SIMULATED.`);break;
+        settleSourceSpell(s,{spellId:effect.spellId,heroId:action.heroId,nodeId:action.nodeId},now);break;
       }
       if(effect?.kind==='officialSeal'){
         const q=officialPromotionQuote(s,ITEMS,effect);

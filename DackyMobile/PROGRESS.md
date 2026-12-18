@@ -6,33 +6,30 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "844ce09976e6b940bbc7a479d75fd73c57d96256",
-  "scope": "05.02–05.03 ACCEPTED CI296; 32/138; 05.04 functional PASS, legacy action decision open",
-  "nextAction": "Owner decision on 19-ID source-first proposal, scroll/pouch cost, 4567 pool/MP, 4569 MP, deliberate HOLD and Truyền âm retirement. Verify D07 dependencies before retiring; only approved spell changes. 05.06 targeted runtime label/shortcut/route check (UI text fix pending visual verification). Retain CI296, no repeat 00–05.03.",
+  "baseHead": "ea987b7d94f698ef659b72bf64586dd946576cc0",
+  "scope": "Owner SOURCE-FIRST approved; 32/138; 05.04–05.06 candidate source-first runtime pending",
+  "nextAction": "Read exact city-management source-first CI, inspect actual receipt and PNGs. Retain CI295/296. Verify three candidates, 16 deliberate HOLD, 4912 preservation, old effects and Save v4, D07/chat retirement, cooldown/keyboard/local labels. Accept only completed rows; any additional range/consumer decisions require owner. No replay 00–05.03.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50304254949",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50280625537",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49753626573"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50280625537"
   ],
   "blockers": [
-    "05.04 Truyền âm owner disposition",
-    "05.05 source-first 19-ID proposal not approved, consumer gaps and legacy conflicts",
-    "05.06 keyboard/routes and corrected labels runtime pending",
+    "05.04–05.06 source-first runtime pending",
+    "4551/4554/4555 range5 and 4567 no legal pool; 4565 no exact NPC city expedition; 11 original holds",
     "Complete original playable source parity not verified"
   ],
   "watched": [
     {
+      "path": "DackyMobile/DECISIONS.md",
+      "blob": "f111c233674f07dc93597234a7df420d9e92fc5b"
+    },
+    {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "e486a81631ce24c0b05cbe9736c0811c5ba9a65d"
+      "blob": "c1548f8c4e2c8ac7251513d6c8af3606b0477eff"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "d25cb38e9bf4da8d3399e4026a2e34f034ffa050"
-    },
-    {
-      "path": "DackyMobile/DECISIONS.md",
-      "blob": "220d1a2539116875b0379fcf3fae2e4c5c5514ee"
+      "blob": "34227bb3880f05c90ba2e111ee046831fa2b368f"
     }
   ]
 }

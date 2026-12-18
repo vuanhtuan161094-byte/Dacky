@@ -5,7 +5,7 @@ import { BUILDINGS, HEROES, ITEMS, TROOPS, TECHNOLOGIES, LEGACY_QUESTS, MOBILE_S
 import { LEGACY_TROOP_REQUIREMENT_FACTS } from './legacy-troop-requirement-catalog.js';
 import { LEGACY_BUZHOU_FLOORS, LEGACY_BUZHOU_FORMATIONS } from './legacy-buzhou-catalog.js';
 import { LEGACY_PROGRESSION_FACTS } from './combat/legacy-progression-facts.js';
-import { castStrategic, strategicCatalog, strategicEffects } from './combat/strategic-v6.js';
+import { strategicEffects, sourceFirstSpell, SOURCE_FIRST_SPELLS } from './combat/strategic-v6.js';
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),num=n=>Math.max(0,Math.floor(Number(n)||0));
 const norm=x=>String(x??'').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
 const byBuilding=new Map(BUILDINGS.filter(x=>x.mobileSourceId).map(x=>[Number(x.mobileSourceId),x]));
@@ -242,14 +242,10 @@ export function itemUseRule(item){
  const name=norm(item.name),d=norm(item.mobileDescription??''),sid=String(item.mobileSourceId);
  if(heldHeroProgression.has(sid))return null;
  if(sourceFixedHeroXp.has(sid)&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')return {kind:'heroXp',scope:'hero',amount:sourceFixedHeroXp.get(sid),evidence:'VERIFIED_MOBILE',sourceId:sid};
- const legacySpell=Number(sid),spell=strategicCatalog().find(row=>row.row.ID===legacySpell&&row.rule&&item.mobileGroup==='Bảo vật');
- if(spell&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE'){
-  const cooldown=norm(item.mobileDescription).match(/(\d+(?:[.,]\d+)?)\s*(?:gio|h)\s*(?:hoi chieu|cooldown)/);
-  return {kind:'strategicScroll',spellId:legacySpell,scope:spell.rule[0],cooldownSeconds:Math.max(0,Math.floor((Number(cooldown?.[1]?.replace(',','.'))||0)*3600)),evidence:'MIXED',sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'SIMULATED_LEGACY_THEURGY_ADAPTER'};
- }
+ const spell=sourceFirstSpell(sid);
+ if(spell)return !spell.hold&&item.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham'&&item.mobileGroup==='Bảo vật'&&(spell.id===4569||item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE')?{kind:'strategicScroll',spellId:spell.id,scope:spell.scope,cooldownSeconds:spell.cd*3600,evidence:'OWNER_SOURCE_FIRST'}:null;
  if(sid==='4917')return {kind:'renameVoucher',evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description'};
  if(sid==='4916')return {kind:'flagVoucher',evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description'};
- if(sid==='4569')return {kind:'dispelStrategicCurse',spellId:4568,evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'SIMULATED_LOCAL_CURSE_DISPEL'};
  if(sourceOfficialSeals.has(sid))return {kind:'officialSeal',...sourceOfficialSeals.get(sid),evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'OWNER_APPROVED_OFFLINE_RANK_QUOTE'};
  if(sid==='6036')return {kind:'eventExchange',ingredients:[{sourceId:'6036',count:1},{sourceId:'6037',count:1},{sourceId:'6043',count:1},{sourceId:'6044',count:1}],rewardSourceId:'6039',evidence:'VERIFIED_MOBILE',sourceTable:'vat-pham',sourceField:'Description',runtimeFormula:'SIMULATED_EVENT_EXCHANGE_QUANTITY'};
  if(sid==='4408')return {kind:'mountainRefresh',evidence:'VERIFIED_MOBILE',sourceId:sid,sourceTable:'vat-pham',sourceField:'Description',runtimeScopeEvidence:'SIMULATED_SELECTED_MOUNTAIN_DAILY_RESET'};
@@ -300,28 +296,12 @@ function normalizeAssaults(value){return Object.fromEntries(Object.entries(value
 export function normalizeGameplay(s){const g=s.gameplay&&typeof s.gameplay==='object'?s.gameplay:{};s.gameplay={...g,questClaims:[...new Set((Array.isArray(g.questClaims)?g.questClaims:[]).filter(x=>quests.has(x)))],questClaimDays:Object.fromEntries(Object.entries(g.questClaimDays||{}).filter(([id,day])=>quests.has(id)&&Number.isSafeInteger(day))),questVouchers:num(g.questVouchers),tradeVouchers:clamp(num(g.tradeVouchers),0,100),fieldTripBonus:clamp(Math.floor(num(g.fieldTripBonus)),0,99),fieldTrips:g.fieldTrips&&Number.isSafeInteger(g.fieldTrips.day)&&Number.isSafeInteger(g.fieldTrips.used)?{day:clamp(g.fieldTrips.day,0,Number.MAX_SAFE_INTEGER),used:clamp(g.fieldTrips.used,0,100)}:null,endgameAssaults:normalizeAssaults(g.endgameAssaults),actions:g.actions&&typeof g.actions==='object'?g.actions:{},official:normalizeOfficialRank(g.official),guildDonation:num(g.guildDonation),scoutRank:num(g.scoutRank),fieldRank:num(g.fieldRank),fieldOccupationRank:num(g.fieldOccupationRank),mountainRank:num(g.mountainRank),taxRate:clamp(num(g.taxRate??20),0,50),laborRate:clamp(num(g.laborRate??100),0,100),flag:String(g.flag??'周').slice(0,4),itemBuffs:(Array.isArray(g.itemBuffs)?g.itemBuffs:[]).filter(x=>x&&typeof x.key==='string'&&Number.isFinite(x.expiresAt)&&Number.isFinite(x.ratio)),nextBattleBuffs:(Array.isArray(g.nextBattleBuffs)?g.nextBattleBuffs:[]).filter(x=>x&&typeof x.key==='string'&&typeof x.sourceId==='string'&&Number.isFinite(x.ratio)).map(x=>({...x,ratio:clamp(x.ratio,0,1)})),itemCooldowns:Object.fromEntries(Object.entries(g.itemCooldowns||{}).filter(([id,until])=>/^\d+$/.test(id)&&Number.isFinite(until)&&until>0).map(([id,until])=>[id,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(until))])),strategic:{effects:Array.isArray(g.strategic?.effects)?g.strategic.effects:[],npc:g.strategic?.npc&&typeof g.strategic.npc==='object'?g.strategic.npc:{},receipts:Array.isArray(g.strategic?.receipts)?g.strategic.receipts:[]}};return s.gameplay;}
 export function trackAction(s,action){const a=s.gameplay.actions;const inc=k=>a[k]=num(a[k])+1;inc(action.type);if(action.type==='useItem')inc('useItem:'+action.itemId);}
 export function gameplayQuestList(){return [...quests.values()];}
-export function strategicQuote(){return strategicCatalog();}
+export function strategicQuote(){return SOURCE_FIRST_SPELLS;}
 export function cityEffects(s,now){
  const out=strategicEffects({effects:s.gameplay?.strategic?.effects??[]},Math.floor(now/1000));
  for(const key of ['attack','defense','wallDefense','marchSpeed']){const bonus=itemBuff(s,key,now);if(bonus)out[key]=clamp((out[key]??0)+bonus,-.8,2);}
  return out;
 }
 export function npcEffects(s,id,now){return strategicEffects({effects:s.gameplay?.strategic?.npc?.[id]?.effects??[]},Math.floor(now/1000));}
-export function castWorldSpell(s,{spellId,heroId,nodeId,now,combat}){
- const h=s.heroes.find(x=>x.id===heroId);
- if(!h||s.queues.march)throw Error('Thần tiên không sẵn sàng');
- const c=combat.commander(h,s),row=strategicCatalog().find(x=>x.row.ID===Number(spellId));
- if(!row?.rule)throw Error('Pháp thuật HOLD');
- const pouch=ITEMS.find(item=>String(item.mobileSourceId)==='4912'),pouchIndex=pouch?s.items.indexOf(pouch.id):-1;
- if(pouchIndex<0)throw Error('Thi triển pháp thuật cần Túi Gấm (4912); hãy mua tại Triều Ca Thị.');
- const own=row.rule[0]==='own',target=own?'capital':nodeId;
- if(!target||(!own&&s.world.captures.includes(target)))throw Error('Mục tiêu không hợp lệ');
- const g=s.gameplay.strategic,npc=g.npc?.[target]??{morale:80,loyalty:100,troops:{},effects:[]};
- const world={casters:{h:{cityId:'capital',ownerId:'p',energy:c.mana,spellTier:Math.min(10,Math.max(1,Math.floor(h.level/10)+1))}},cities:{capital:{ownerId:'p',morale:s.morale,loyalty:100,troops:s.army,effects:g.effects??[]},...(!own?{[target]:{ownerId:'npc',...npc}}:{})},receipts:g.receipts??[]};
- const castId='spell:'+s.profile.createdAt+':'+(++s.combatSequence),r=castStrategic({world,casterId:'h',targetId:target,spellId:Number(spellId),castId,now:Math.floor(now/1000)});
- if(!r.ok)throw Error(r.reason);
- s.items.splice(pouchIndex,1);
- h.combatMana=r.world.casters.h.energy;h.combatUpdatedAt=now;g.effects=r.world.cities.capital.effects??[];s.morale=r.world.cities.capital.morale;g.receipts=r.world.receipts;
- if(!own)g.npc[target]={...r.world.cities[target]};
- return r.events;
-}
+// Retired legacy public entry; all new live casts settle through engine's canonical source-first quote.
+export function castWorldSpell(){throw Error('Dùng lệnh thi triển tiên thuật theo nguồn hiện hành.');}
