@@ -6,16 +6,17 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "ea987b7d94f698ef659b72bf64586dd946576cc0",
-  "scope": "Owner SOURCE-FIRST approved; 32/138; 05.04–05.06 candidate source-first runtime pending",
-  "nextAction": "Read exact city-management source-first CI, inspect actual receipt and PNGs. Retain CI295/296. Verify three candidates, 16 deliberate HOLD, 4912 preservation, old effects and Save v4, D07/chat retirement, cooldown/keyboard/local labels. Accept only completed rows; any additional range/consumer decisions require owner. No replay 00–05.03.",
+  "baseHead": "162a65fbd4e010c59f475c52ac670a3a16d2aaa9",
+  "scope": "CI298 build PASS / fixture FAIL; 32/138; source-first 05.04–05.06 open",
+  "nextAction": "Inspect next exact city-management receipt, pairDiagnostics and engineFailures. Reuse CI295/296; accept independent chat/4569/UI evidence only if proven. Fix only recorded rejection cause; do not change spell range/cap or skip gate. No repeat 00–05.03.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50312360693",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50304254949",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50280625537"
   ],
   "blockers": [
-    "05.04–05.06 source-first runtime pending",
-    "4551/4554/4555 range5 and 4567 no legal pool; 4565 no exact NPC city expedition; 11 original holds",
+    "CI298 no legal 4557/4558 fixture, exact quote reasons not recorded",
+    "05.04–05.06 runtime pending",
     "Complete original playable source parity not verified"
   ],
   "watched": [
@@ -25,11 +26,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     },
     {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "c1548f8c4e2c8ac7251513d6c8af3606b0477eff"
+      "blob": "320e8f7c6065d8819e8653b0b64271664cf0ab73"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "34227bb3880f05c90ba2e111ee046831fa2b368f"
+      "blob": "1689381aa82aec40eb00a3b95397cf60cee6e381"
     }
   ]
 }

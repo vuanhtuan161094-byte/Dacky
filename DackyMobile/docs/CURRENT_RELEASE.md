@@ -27,6 +27,8 @@ Updated 2026-12-18 ICT. ONE GAME · Web Desktop · Save v4. Development reopened
 
 - Owner approved SOURCE-FIRST STRATEGIC SPELL LOCK after ea987b7d. Candidate source patch retires paid no-message Truyền âm after live D07 dependency review; one source scroll + approved MP, no pouch debit, preserve old effects/stock. Three candidate consumers 4557/4558/4569; 16 HOLD (11 prior B plus reachability/target/pool gaps in conditional A), not yet runtime accepted. Existing city-management CI scope reused, no new workflow. 05.04–05.06 pending; 32/138 unchanged.
 
+- CI298 source-first build/frozen guards PASS but scoped player FAIL before Chromium fixture: [run 50312360693](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50312360693), exact `162a65fbd4e010c59f475c52ac670a3a16d2aaa9`. Hash-verified artifact 17234290645 contains only blank failure screenshot and FAIL receipt. Real map min >5, node-001↔node-110 at 6 tiles; no accepted hostile spell quote. Scoped fixture now records exact quote rejection reasons and independent evidence; no gameplay change. 32/138 remains, no 05 closure.
+
 ## Last owner-accepted executable (historical baseline)
 
 - Accepted exact build revision: `f892dd09afa2c09c0695fea112e7c8969b777f6d`, branch `review/dacky-premium-visual-rebuild`.
