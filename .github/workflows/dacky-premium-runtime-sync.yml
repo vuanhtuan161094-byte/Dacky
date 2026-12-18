@@ -358,12 +358,12 @@ jobs:
           const fixtures=[3,29,30].map(level=>{
             let s=createNewGame('QA Inner II '+level,now);
             s.levels.citadel=level;
-            if(level===30)s.levels.storehouse=20;
+            if(level===30){s.levels.storehouse=20;s.levels.government=2;} // housing 2→3 requires government 2 (D08)
             s=migrateSave(s,now);
             for(const k of Object.keys(s.resources))s.resources[k]=storageCapacity(s,k);
             if(level===30){
               const a=quoteCityPlot(s,'i10','housing'),b=quoteCityPlot(s,s.cityPrimarySites.housing,'housing');
-              if(!a||a.locked||!b||b.locked||!cityPlotChoices(s,'i10').includes('housing')||cityPlotChoices(s,'i10').includes('government'))throw Error('fixture cannot exercise exact repeatable/unique controls');
+              if(!a||a.locked||!b||b.locked||!cityPlotChoices(s,'i10').includes('housing')||cityPlotChoices(s,'i10').includes('government'))throw Error('fixture cannot exercise exact repeatable/unique controls: '+JSON.stringify({extra:a,primary:b,choices:cityPlotChoices(s,'i10'),levels:s.levels}));
             }
             return {level,save:s};
           });
