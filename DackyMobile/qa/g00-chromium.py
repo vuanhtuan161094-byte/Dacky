@@ -1,19 +1,33 @@
 """Focused real UI test: no injected save/resources, no fake battle receipt."""
-import json,os,traceback
+import json,os,traceback,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/g00-evidence');OUT.mkdir(exist_ok=True,parents=True)
+scoped=os.environ.get('DACKY_PLAYER_SCOPE')=='06.01'
 result={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','actions':[],'errors':[]}
+if scoped:
+    offline=Path('dist/offline.html').resolve()
+    result.update(scope='06.01',htmlBytes=offline.stat().st_size,sha256=hashlib.sha256(offline.read_bytes()).hexdigest(),networkAttempts=[],localDependencies=[],freshAccount=True,clock='advance scheduled jobs only; no injected save or resource grants')
 def need(x,m):
     if not x:raise AssertionError(m)
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
-        page=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
+        page=browser.new_page(viewport={'width':1280,'height':720},service_workers='block',offline=scoped)
         page.on('pageerror',lambda e:result['errors'].append(str(e)))
+        if scoped:
+            def request(req):
+                url=req.url.split('#')[0]
+                if url.startswith(('http:','https:','ws:','wss:')):
+                    result['networkAttempts'].append(url)
+                elif url.startswith('file:') and url!=offline.as_uri():
+                    result['localDependencies'].append(url)
+            page.on('request',request)
+            page.on('console',lambda m:result['errors'].append(m.text[:500]) if m.type=='error' else None)
         page.clock.install()
-        page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+        page.goto(offline.as_uri() if scoped else 'http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
         page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+        if scoped:need(page.evaluate("localStorage.getItem('dacky-mobile-save-v1')===null"),'Fresh account must not contain an injected save')
         page.locator('#new-city-name').fill('QA Tân Chủ G00')
         page.locator('form[data-form="new-game"] button').click()
         page.locator('.art01-guide [data-g00-action="claimD07Task"]').wait_for(timeout=90000)
@@ -95,32 +109,42 @@ try:
         page.wait_for_function("()=>Boolean(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.questClaims?.['d07-c2-q1'])",timeout=30000)
         result['chapterTwoClaim']='d07-c2-q1'
         page.screenshot(path=str(OUT/'p11-chapter-two-claimed.png'))
-        # Real first-win report, not the empty report view of the five-army fixture.
-        click_visible(page.locator('#primary-nav [data-view="reports"]'))
-        page.locator('.p10-record-detail .report-card:visible').wait_for(timeout=30000)
-        replay=page.locator('.p10-record-detail .report-card:visible [data-action="battleReplay"]').first
-        page.screenshot(path=str(OUT/'p10-earned-report.png'))
-        click_visible(replay)
-        page.locator('.replay-theater').wait_for(timeout=30000)
-        page.screenshot(path=str(OUT/'p10-earned-replay.png'))
-        click_visible(page.locator('[data-replay-close]').first)
-        result['earnedReportReplay']=True
-        click_visible(page.locator('#primary-nav [data-view="library"]'))
-        cards=page.locator('.p10-record-rail [data-p10-source-choice]')
-        cards.nth(1).wait_for(timeout=30000)
-        click_visible(cards.nth(1))
-        need(cards.nth(1).get_attribute('aria-pressed')=='true','Source record did not select')
-        page.screenshot(path=str(OUT/'p10-source-record.png'))
-        result['sourceRecord']=page.locator('.p10-record-detail .source-entry:visible').get_attribute('data-p10-source-id')
-        click_visible(page.locator('#primary-nav [data-view="settings"]'))
-        toggle=page.locator('[data-setting="reducedMotion"]')
-        old=save()['settings']['reducedMotion']
-        click_visible(toggle)
-        page.wait_for_function("old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).settings.reducedMotion!==old",arg=old,timeout=30000)
-        page.screenshot(path=str(OUT/'p10-settings.png'))
-        page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).settings.reducedMotion!==old",arg=old,timeout=30000)
-        result['settingsPersisted']=True
+        if scoped:
+            result['claims']=list(save()['d08Runtime'].get('questClaims',{}))
+            need(all('d07-c1-q'+str(i) in result['claims'] for i in range(1,7)),'All six starter task claims required')
+            result['heroes']=[h['id'] for h in save()['heroes']]
+            result['victories']=sum(bool(r.get('victory')) for r in save()['reports'])
+            need(not result['networkAttempts'] and not result['localDependencies'],'Standalone dependencies')
+            # Real player navigation to next group item; no further acceptance asserted.
+            click_visible(page.locator('#primary-nav [data-view="quests"]'))
+            page.screenshot(path=str(OUT/'06.02-quest-screen.png'))
+        else:
+            # Real first-win report, not the empty report view of the five-army fixture.
+            click_visible(page.locator('#primary-nav [data-view="reports"]'))
+            page.locator('.p10-record-detail .report-card:visible').wait_for(timeout=30000)
+            replay=page.locator('.p10-record-detail .report-card:visible [data-action="battleReplay"]').first
+            page.screenshot(path=str(OUT/'p10-earned-report.png'))
+            click_visible(replay)
+            page.locator('.replay-theater').wait_for(timeout=30000)
+            page.screenshot(path=str(OUT/'p10-earned-replay.png'))
+            click_visible(page.locator('[data-replay-close]').first)
+            result['earnedReportReplay']=True
+            click_visible(page.locator('#primary-nav [data-view="library"]'))
+            cards=page.locator('.p10-record-rail [data-p10-source-choice]')
+            cards.nth(1).wait_for(timeout=30000)
+            click_visible(cards.nth(1))
+            need(cards.nth(1).get_attribute('aria-pressed')=='true','Source record did not select')
+            page.screenshot(path=str(OUT/'p10-source-record.png'))
+            result['sourceRecord']=page.locator('.p10-record-detail .source-entry:visible').get_attribute('data-p10-source-id')
+            click_visible(page.locator('#primary-nav [data-view="settings"]'))
+            toggle=page.locator('[data-setting="reducedMotion"]')
+            old=save()['settings']['reducedMotion']
+            click_visible(toggle)
+            page.wait_for_function("old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).settings.reducedMotion!==old",arg=old,timeout=30000)
+            page.screenshot(path=str(OUT/'p10-settings.png'))
+            page.reload(wait_until='domcontentloaded')
+            page.wait_for_function("old=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).settings.reducedMotion!==old",arg=old,timeout=30000)
+            result['settingsPersisted']=True
         need(save()['version']==4,'Save version changed')
         need(not result['errors'],str(result['errors']))
         result.update(status='PASS',save=4,city=3,progress=6,casts=casts[:2])

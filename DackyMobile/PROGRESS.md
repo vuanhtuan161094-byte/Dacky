@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "f666005f509f590efdba3d7e59d5bb17329eb659",
-  "scope": "CI327 PASS; desktop visual review complete for captured 00–05 and GS01/D07, enable single HTML delivery on existing successful scoped CI",
-  "nextAction": "Download exact successful scoped standalone HTML artifact, verify its SHA256 against receipt, hand off one HTML for owner play. No more VFX production or separate QA; resume group06 only after owner decision.",
+  "baseHead": "190424eea9388acc034cc740d15a21db19df0c31",
+  "scope": "CI328 exact single HTML delivered; 06.01 fresh player journey resumed via existing G00 browser route",
+  "nextAction": "Inspect scoped 06.01 G00 fresh account evidence. Fix only actual journey/UX issues. If sufficient, accept 06.01 and continue 06.02–06.05 sequentially using existing VFX; no separate VFX CI.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465809849",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465185248",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50464334175",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50463361250",
@@ -34,8 +35,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "CI327 evidence excludes HTML; packaging-only upload amendment pending",
-    "Unexercised consumers remain unverified, notably legendary/hero XP/craft/replay",
+    "06.01 scoped native evidence pending; local administrator blocked file URL before launch",
     "Owner play acceptance pending"
   ],
   "watched": [
