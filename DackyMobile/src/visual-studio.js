@@ -278,9 +278,9 @@ export function gs01Publish(entries,renderRow){
 
 /* Shared presentation library: one short raster specular pass for verified
    receipts, no click-to-success inference, no new asset, no permanent loop. */
-const studioAccents=new Set();
+const studioAccents=new Set(),studioFlights=new Set();
 function dropStudioAccent(r){r.motion?.pause();r.el.remove();studioAccents.delete(r);}
-export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);}
+export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);for(const r of [...studioFlights]){r.motion?.pause();r.el.remove();studioFlights.delete(r);}}
 export function studioAccent(target,tier='normal'){
  if(!allowed()||document.hidden||!target?.isConnected||document.body.matches('.startup-mode,.battle-mode'))return;
  const b=target.getBoundingClientRect(),dock=document.querySelector('#primary-nav')?.getBoundingClientRect();
@@ -306,6 +306,25 @@ export function studioNavigation(){
  if(!allowed()||document.hidden||document.body.matches('.startup-mode,.battle-mode'))return;
  const active=document.querySelector('#primary-nav [aria-current="page"]');
  if(active)studioAccent(active);
- const head=document.querySelector('#scene .page-heading');
+ const head=document.querySelector('#page-heading');
  if(head){anime.remove(head);anime({targets:head,opacity:[.9,1],duration:150,easing:'easeOutCubic',complete:()=>head.style.removeProperty('opacity')});}
+}
+
+/* GS07: visual trail only when a real focused claim control supplied a source
+   and the corresponding real capital HUD resource has increased. */
+export function studioResourceFlight(origin,before,after){
+ if(!allowed()||document.hidden||!origin?.width||!origin?.height||document.body.matches('.battle-mode,.startup-mode,.hud-hide-top'))return;
+ const x=origin.left+origin.width/2,y=origin.top+origin.height/2;
+ if(x<0||x>innerWidth||y<0||y>innerHeight)return;
+ const gains=[...document.querySelectorAll('#resource-strip .resource-pill')].filter(p=>Number(after[p.dataset.resourceKey])>Number(before[p.dataset.resourceKey])).slice(0,3);
+ for(const [i,p] of gains.entries()){
+  const glyph=p.querySelector('.resource-glyph img'),b=p.getBoundingClientRect();
+  if(!glyph?.src.startsWith('data:image/')||!b.width||!b.height||b.top<0||b.bottom>innerHeight)continue;
+  if(studioFlights.size>=3)break;
+  const el=document.createElement('span');el.className='gvs-resource-flight';el.setAttribute('aria-hidden','true');
+  const art=glyph.cloneNode(false);art.alt='';art.removeAttribute('id');el.append(art);
+  Object.assign(el.style,{left:(x-12)+'px',top:(y-12)+'px'});document.body.append(el);
+  const r={el,motion:null};studioFlights.add(r);
+  r.motion=anime({targets:el,translateX:[0,b.left+b.width/2-x],translateY:[0,b.top+b.height/2-y],scale:[.9,1.1,.45],opacity:[{value:.95,duration:100},{value:.85,duration:320},{value:0,duration:180}],duration:600,delay:i*70,easing:'easeInOutCubic',complete:()=>{el.remove();studioFlights.delete(r);}});
+ }
 }

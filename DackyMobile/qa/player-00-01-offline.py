@@ -516,7 +516,7 @@ try{
                         if cp.returncode==0 and dest.exists():record[suffix]={"bytes":dest.stat().st_size,"sha256":digest(dest)}
 
 
-def city_management_resume(page,result):
+def city_management_resume(page,result,visual_only=False):
     """Only remaining 05.05 positive 4557 settlement; retain CI295/296/299/300."""
     from datetime import datetime, timezone
     report={"status":"FAIL","checks":[],"transactions":[],"retained":{"CI295":50280625537,"CI296":50304254949,"CI299":50314386510,"CI300":50316258723},"retainedChecks":{"CI299":37,"CI300":10}}
@@ -642,6 +642,10 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
         p.locator('[data-action="mapManageSociety"]').first.click()
         p.locator('.c05-society').wait_for(state='visible',timeout=15000)
         capture(p,path=str(OUT/'05-ux-diplomacy.png'),animations='disabled')
+        if visual_only:
+            report["status"]="PASS"
+            report["captureOnly"]="00–05 actual desktop navigation; no gameplay acceptance reopened"
+            return
         from visual_audit_studio import scan_diplomacy
         report["diplomacyVisualAudit"]=scan_diplomacy(p)
         check(bool(report["diplomacyVisualAudit"]),"C05 existing Visual Audit Studio geometry captured")
@@ -1754,6 +1758,7 @@ try:
                     result['scope']='GS01'
                     gs01_reward_resume(page,result)
                     gs01_endgame_capture(page,result)
+                    city_management_resume(page,result,visual_only=True)
                     result['status']='PASS'
                 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
                     result['scope']='05-premium-ux-viewport'

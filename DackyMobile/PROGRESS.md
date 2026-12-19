@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "ecdf33b7c2e7bbf8229e6213865b07ed463cea11",
-  "scope": "Owner authorizes batch visual production; GS01/02 mirror polish and shared GS03/04/05/07/08/10/11 presentation consumers candidate",
-  "nextAction": "Review integrated batch artifact, fix only observed issues, continue remaining visual families GS06/09/12 and exact resource flight in grouped production without per-effect CI. Desktop ONE HTML; no gameplay changes.",
+  "baseHead": "07bc1f0d099150e35b58d4138bbbc27baf6a1ce4",
+  "scope": "TOTAL VISUAL EXPERIENCE Batch02: shared 00–05 UI + GS06/07/09/12 verified-event consumer candidates, retain GS01/02 CI321 evidence",
+  "nextAction": "Inspect grouped native 00–05 captures and GS01 receipts; fix visible issues in one batch, verify new reward consumers with existing actual events where available. Present A/B/C next options. No 06.01 unless explicitly approved.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50457729923",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50456250489",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50447192142",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50444010886",
@@ -27,8 +28,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Batch candidate runtime pending",
-    "GS06/09/12 and source-aware resource flight not yet implemented",
+    "Batch02 runtime images pending",
+    "New GS06/07/09/12 runtime transaction evidence pending",
+    "Other achievements and non-D07 resource routes not mapped",
     "Reference frame study incomplete"
   ],
   "watched": [

@@ -787,3 +787,25 @@ body:is(.effects-off,.reduce-motion) :is(#primary-nav .nav-illustrated,#scene .n
  .gs01-metal-glint,.gvs-studio-accent{display:none!important}
  :is(#primary-nav .nav-illustrated,#scene .native-deck-tab,#scene .city-r3-shortcut,#scene .city-r1-tool,#scene .gear-loot-chip,#scene .native-forge-item){transition:none!important}
 }
+
+/* Desktop visual batch 02 — shared interaction hierarchy; retain layout, hit boxes,
+   canonical text and real art. No ambient infinite animation or new renderer. */
+.gvs-reward-toast{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;min-height:84px;max-width:360px;border:1px solid #bc995e;
+ background:url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-TL.png') left top/26px 26px no-repeat,url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-BR.png') right bottom/26px 26px no-repeat,linear-gradient(105deg,#483a23e8,#151b20f2 57%),var(--di-material) center/cover no-repeat;box-shadow:0 6px 16px #080a0fa8}
+.gvs-reward-seal{width:66px;height:66px;display:grid;place-items:center;padding:5px;box-sizing:border-box;background:var(--di-selected) center/100% 100% no-repeat}
+.gvs-reward-seal img{width:100%;height:100%;object-fit:contain}
+.gvs-reward-copy{display:grid;gap:3px;min-width:0}.gvs-reward-copy small{font-size:10px;letter-spacing:.08em;color:#e6c38a}.gvs-reward-copy b{font-size:16px;color:#f5e5bd;line-height:1.2}.gvs-reward-copy>span{font-size:12px;color:#d8d0bb}
+.gvs-resource-flight{position:fixed;display:block;width:24px;height:24px;z-index:85;pointer-events:none;filter:drop-shadow(0 0 6px #e9c87999)}
+.gvs-resource-flight img{width:100%;height:100%;object-fit:contain}
+@media(min-width:1024px){
+ body.native-ui :is(.game-login-card .button,.login-import,.art06-zone-tabs button,.city-queue-toggle,.city-management-drawer .button,.c05-policy-card .button,.satellite-city-actions .button,.native-city-tabs button,.native-deck-tab,.c05-court .button){transition:filter 140ms ease,box-shadow 140ms ease,border-color 140ms ease}
+ body.native-ui :is(.game-login-card .button,.login-import,.art06-zone-tabs button,.city-queue-toggle,.city-management-drawer .button,.c05-policy-card .button,.satellite-city-actions .button,.native-city-tabs button,.native-deck-tab,.c05-court .button):not(:disabled):is(:hover,:focus-visible){filter:brightness(1.10);box-shadow:inset 0 0 0 1px #d9ba7d99}
+ body.native-ui :is(.game-login-card .button,.art06-zone-tabs button,.city-queue-toggle,.city-management-drawer .button,.native-city-tabs button,.c05-court .button):not(:disabled):active{filter:brightness(.92)}
+ body.native-ui .art06-zone-tabs button[aria-pressed="true"]{box-shadow:inset 0 -2px 0 #d2b27b}
+ body.native-ui .city174-metrics [data-native-tip]:focus-visible,body.native-ui .g04-flow-table [data-native-tip]:focus-visible{outline:1px solid #d6bb80;outline-offset:2px}
+ body.native-ui .c05-policy-card[data-selected="true"]{box-shadow:inset 0 0 0 1px #c8b07877,0 3px 9px #080b0d66}
+ body.native-ui .g04-flow-table .g04-surplus{color:#a8d8a5}body.native-ui .g04-flow-table .g04-deficit{color:#f2a395}
+}
+body:is(.effects-off,.reduce-motion) .gvs-resource-flight{display:none!important}
+body:is(.effects-off,.reduce-motion) :is(.game-login-card .button,.login-import,.art06-zone-tabs button,.city-queue-toggle,.city-management-drawer .button,.native-city-tabs button,.c05-court .button){transition:none!important}
+@media(prefers-reduced-motion:reduce){.gvs-resource-flight{display:none!important}:is(.game-login-card .button,.login-import,.art06-zone-tabs button,.city-queue-toggle,.city-management-drawer .button,.native-city-tabs button,.c05-court .button){transition:none!important}}

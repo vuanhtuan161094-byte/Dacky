@@ -610,7 +610,7 @@ function governancePanel(state,now){
   const current=state.d08Runtime?.[kind],remaining=current?Math.max(0,governanceQuote(state,kind,current.id,now).readyAt-now):0;
   return '<section class="c05-policy-group"><header><div><h3>'+title+'</h3><small>'+req+'</small></div><small class="c05-policy-timer">'+(remaining?'Đổi sau '+city05Duration(remaining):'Có thể chọn')+'</small></header><div class="c05-policy-grid">'+Object.entries(options).map(([id,p])=>{
    const selected=current?.id===id,q=governanceQuote(state,kind,id,now),effects=Object.entries(p).filter(([k])=>k!=='name').map(([k,v])=>'<span class="c05-effect '+((costKeys.has(k)?v<0:v>0)?'c05-good':'c05-bad')+'" title="'+esc(labels[k]||k)+'">'+constructionResourceIcon(icons[k]||'scroll')+'<span>'+esc(labels[k]||k)+'</span><b>'+(v>0?'+':'')+v+'%</b></span>').join('');
-   return '<article class="c05-policy-card" data-selected="'+selected+'"><div class="c05-policy-heading">'+city05Art(art[id],1)+'<strong>'+esc(p.name)+'</strong></div>'+effects+button(action,selected?'Đang áp dụng':q.available?'Chọn':'Chưa thể đổi',!q.available,'button small','data-policy="'+id+'" title="'+esc(selected?'Đang áp dụng':remaining?'Đổi sau '+city05Duration(remaining):req)+'"')+'</article>';
+   return '<article class="c05-policy-card" data-selected="'+selected+'"><div class="c05-policy-heading">'+city05Art(art[id],1)+'<strong>'+esc(p.name)+'</strong></div>'+effects+button(action,selected?'Đang áp dụng':q.available?'Chọn':'Chưa thể đổi',!q.available,'button small','data-policy="'+id+'" data-native-tip="'+esc(selected?'Đang áp dụng':remaining?'Đổi sau '+city05Duration(remaining):req)+'" title="'+esc(selected?'Đang áp dụng':remaining?'Đổi sau '+city05Duration(remaining):req)+'"')+'</article>';
   }).join('')+'</div></section>';
  };
  const arrears=state.d08Runtime?.salaryArrears||0;
@@ -792,9 +792,9 @@ export function refreshFoundationForecast(state){
 
 function capitalEconomyPanel(state){
  const f=capitalEconomyFlow(state);
- const rows=Object.entries(RESOURCE_INFO).map(([k,r])=>'<tr data-g04-resource="'+k+'"><th scope="row">'+premiumIcon(k)+' '+esc(r.short)+'</th><td data-g04-gross="'+f.gross[k]+'">'+g04Rate(f.gross[k])+'</td><td data-g04-recurring="'+f.recurring[k]+'">'+g04Rate(f.recurring[k])+'</td><td class="'+(f.net[k]<0?'g04-deficit':'g04-surplus')+'" data-g04-net="'+f.net[k]+'">'+g04Signed(f.net[k])+'</td><td><span data-g04-stock>'+fmt(state.resources[k])+' / '+fmt(storageCapacity(state,k))+'</span><div class="c05-meter" title="Sức chứa kho"><i data-c05-stock-bar style="width:'+city05StockPct(state.resources[k],storageCapacity(state,k))+'%"></i></div></td></tr>').join('');
+ const rows=Object.entries(RESOURCE_INFO).map(([k,r])=>'<tr data-g04-resource="'+k+'"><th scope="row">'+premiumIcon(k)+' '+esc(r.short)+'</th><td data-g04-gross="'+f.gross[k]+'">'+g04Rate(f.gross[k])+'</td><td data-g04-recurring="'+f.recurring[k]+'">'+g04Rate(f.recurring[k])+'</td><td class="'+(f.net[k]<0?'g04-deficit':'g04-surplus')+'" data-g04-net="'+f.net[k]+'">'+g04Signed(f.net[k])+'</td><td><span data-g04-stock>'+fmt(state.resources[k])+' / '+fmt(storageCapacity(state,k))+'</span><div class="c05-meter" tabindex="0" data-native-tip="Sức chứa kho: số hiện tại / giới hạn ở ngay phía trên." title="Sức chứa kho"><i data-c05-stock-bar style="width:'+city05StockPct(state.resources[k],storageCapacity(state,k))+'%"></i></div></td></tr>').join('');
  const facts=Object.entries(g04Facts(state,f)).map(([key,[label,value]])=>'<div class="native-fact" data-g04-fact="'+key+'"><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>').join('');
- return '<div class="production-list g04-economy"><h3>Thu chi thành chính · mỗi giờ</h3><div class="g04-economy-facts">'+facts+'</div><table class="g04-flow-table"><thead><tr><th>Tài nguyên</th><th>Thu/giờ</th><th>Chi/giờ</th><th>Ròng/giờ</th><th>Kho hiện tại / giới hạn</th></tr></thead><tbody>'+rows+'</tbody></table><details class="c05-explanation"><summary>Cách tính thu chi</summary><p class="tiny" data-g04-note>'+esc(g04Note(f))+'</p></details>'+p01BudgetPanel(state,'capital')+'</div>';
+ return '<div class="production-list g04-economy"><h3>Thu chi thành chính · mỗi giờ</h3><div class="g04-economy-facts">'+facts+'</div><table class="g04-flow-table"><thead><tr><th>Tài nguyên</th><th tabindex="0" data-native-tip="Tổng sản lượng theo giờ trước chi phí duy trì.">Thu/giờ</th><th tabindex="0" data-native-tip="Chi phí duy trì theo giờ.">Chi/giờ</th><th tabindex="0" data-native-tip="Thu trừ chi. Giá trị âm thể hiện thiếu hụt.">Ròng/giờ</th><th tabindex="0" data-native-tip="Lượng đang có và mức tối đa của kho.">Kho hiện tại / giới hạn</th></tr></thead><tbody>'+rows+'</tbody></table><details class="c05-explanation"><summary>Cách tính thu chi</summary><p class="tiny" data-g04-note>'+esc(g04Note(f))+'</p></details>'+p01BudgetPanel(state,'capital')+'</div>';
 }
 // Existing shell refresh cadence (9s). Do not rebuild a drawer, move focus, or run a second simulation.
 function syncCapitalEconomyPanel(state,gross){
@@ -941,8 +941,8 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
   return `<section class="city-board art01-city art07-city art09-city p01-living-city city-ux-r1 city-rebuild-r3 city-asset-r4 city-ai-r6 city-reset-r174 city-premium-r4 city-tcr01 commercial-city art06-${cityZone}" data-p01-zone="${cityZone}" data-inner-page="${innerPage}" data-city-labels="${(uiState.cityLabelsAll??(pageBuilt<15))?'all':'compact'}">
     <header class="art07-toolbar">
       <div class="art07-identity city174-heading"><img src="${esc(assetUrl(cityBuildingArtPath('citadel')))}" alt=""><div><small>KINH ĐÔ · ${esc(cityArea)}</small><b>${esc(state.profile.name)}</b><span>Cấp ${fmt(state.levels.citadel||0)} · ${pageBuilt}/${pageOpen} ô</span></div></div>
-      <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" aria-pressed="${cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" aria-pressed="${cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>
-      <div class="city174-metrics" aria-label="Tình trạng kinh đô"><div><small>Dân số</small><b data-city174-population>${fmt(Math.floor(state.population))} / ${fmt(capitalPopulationCapacity(state))}</b></div><div><small>Dân tâm</small><b data-city174-morale>${Math.round(state.morale)}%</b></div></div>
+      <nav class="art06-zone-tabs" aria-label="Khu vực thành trì"><button data-action="cityZone" data-zone="inner" data-native-tip="Nội thành I · công trình trung tâm và các chức năng chính." aria-pressed="${cityZone==='inner'&&innerPage===1}">Nội thành I</button><button data-action="cityZone" data-zone="inner2" data-native-tip="Nội thành II · các ô mở thêm theo cấp Tử Vi Thành." aria-pressed="${cityZone==='inner'&&innerPage===2}">Nội thành II</button><button data-action="cityZone" data-zone="outer" data-native-tip="Ngoại thành · xây công trình sản xuất; xem điều kiện mở khi chọn ô." aria-pressed="${cityZone==='outer'}">Ngoại thành</button><button data-view="world">Bản đồ</button></nav>
+      <div class="city174-metrics" aria-label="Tình trạng kinh đô"><div tabindex="0" data-native-tip="Dân số hiện tại / sức chứa kinh đô. Phân bổ lao động tại Quản lý thành."><small>Dân số</small><b data-city174-population>${fmt(Math.floor(state.population))} / ${fmt(capitalPopulationCapacity(state))}</b></div><div tabindex="0" data-native-tip="Dân tâm hiện tại. Xem thuế, lao động và chính sách tại Quản lý thành."><small>Dân tâm</small><b data-city174-morale>${Math.round(state.morale)}%</b></div></div>
       <details class="city-management-drawer city175-management" ${uiState.cityManagementOpen?'open':''}><summary><span class="city175-manage-label">Quản thành</span><span class="city175-manage-close">Đóng quản thành ×</span></summary><div class="city-drawer-content">${uiState.cityManagementOpen ? cityManagementContent(state, now) : ''}</div></details>
       ${cityMapTools({overview:!!uiState.cityOverview,labels:uiState.cityLabelsAll??(pageBuilt<15),hammer:gvsHammerIcon()})}
     </header>
@@ -2582,7 +2582,7 @@ export function renderStartup() {
   document.body.classList.add('startup-mode');
   document.querySelector('#offline-status').textContent = 'Thế giới đơn · dữ liệu lưu trên thiết bị';
   document.querySelector('#page-heading').innerHTML = '';
-  document.querySelector('#scene').innerHTML = `<section class="game-login"><div class="game-login-card"><img src="./assets/crest.svg" alt="" class="login-crest"><h1>Đắc Kỷ Trụ Vương</h1><form data-form="new-game" class="startup-form"><label for="new-city-name">Tên thành trì</label><div class="login-fields"><input class="input" id="new-city-name" name="name" maxlength="22" value="Triều Ca" autocomplete="off"><button class="button" type="submit">Khai mở cơ đồ</button></div></form><label class="login-import"><span>Nhập bản lưu</span><input id="import-file" type="file" accept=".json,application/json" aria-label="Nhập bản lưu"></label><small>Chơi offline · Tự lưu</small></div></section>`;
+  document.querySelector('#scene').innerHTML = `<section class="game-login"><div class="game-login-card"><img src="./assets/crest.svg" alt="" class="login-crest"><h1>Đắc Kỷ Trụ Vương</h1><form data-form="new-game" class="startup-form"><label for="new-city-name">Tên thành trì</label><div class="login-fields"><input class="input" id="new-city-name" name="name" maxlength="22" value="Triều Ca" autocomplete="off"><button class="button" type="submit" data-native-tip="Tạo thành trì mới với tài sản khởi đầu theo quy định hiện hành.">Khai mở cơ đồ</button></div></form><label class="login-import" data-native-tip="Chọn tệp Save JSON đã xuất để tiếp tục tiến trình. Bản lưu sẽ được kiểm tra trước khi nhập."><span>Nhập bản lưu</span><input id="import-file" type="file" accept=".json,application/json" aria-label="Nhập bản lưu"></label><small>Chơi offline · Tự lưu</small></div></section>`;
 }
 
 export function updateClock(state, now = Date.now()) {
@@ -2637,6 +2637,17 @@ export function showToast(message, tone='normal', links=[]) {
   stack.append(toast);
   const expire=()=>{if(links.length&&(toast.matches(':hover')||toast.contains(document.activeElement)))setTimeout(expire,2000);else toast.remove();};
   setTimeout(expire,links.length?12000:4000);
+  return toast;
+}
+// Existing art resolvers and toast stack: no fabricated portrait, grant or new modal.
+export function showStudioReward(kind,id,label,detail){
+ const hero=kind==='recruit'?HEROES.find(x=>x.id===id):null,item=kind==='craft'?ITEMS.find(x=>x.id===id):null;
+ if((kind==='recruit'&&!hero)||(kind==='craft'&&!item))return null;
+ const t=showToast('', 'normal');if(!t)return null;
+ t.classList.add('gvs-reward-toast');t.dataset.studioReward=kind;t.setAttribute('role','status');
+ const art=hero?premiumHeroImage(hero,'avatar','gvs-reward-art',hero.name):item?itemArt(item,'gvs-reward-art'):premiumIcon('quests','gvs-reward-art');
+ t.innerHTML='<span class="gvs-reward-seal">'+art+'</span><span class="gvs-reward-copy"><small>'+esc(kind==='recruit'?'TIÊN GIA PHỦ':kind==='craft'?'CHẾ TẠO HOÀN THÀNH':'THÀNH TỰU')+'</small><b>'+esc(label)+'</b><span>'+esc(detail||'')+'</span></span>';
+ return t;
 }
 
 function battleLedger(events){

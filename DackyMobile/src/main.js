@@ -10,8 +10,8 @@ import {playHeroUiFx,clearHeroUiFx} from './hero-ui-fx.js';
 import {equippedCopy} from './combat/artifact-copies.js';
 import {heroUxIcon} from './hero-ux.js';
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge,primeBattleNotices,acknowledgeBattleNotices} from './operations-ui.js';
-import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear,studioAccent,studioNavigation,clearStudioAccents} from './visual-studio.js';
-import {gs01LootRow} from './ui.js';
+import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear,studioAccent,studioNavigation,clearStudioAccents,studioResourceFlight} from './visual-studio.js';
+import {gs01LootRow,showStudioReward} from './ui.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity,potentialAvailable,BASE_ATTRIBUTES} from './hero-rules-d01.js';
 import {leadership} from './source-v4.js';
@@ -219,6 +219,26 @@ function questCityDrawer(tab){
 function completionSnapshot(s){
  const level=q=>{if(q.cityId){const c=s.cities.find(x=>x.id===q.cityId);return q.satellitePlot?c?.plots?.[q.satellitePlot]?.level||0:q.satelliteBuilding?c?.buildings?.[q.satelliteBuilding]||0:q.satelliteClinic?c?.clinicLevel||0:c?.level||0;}return q.plotId?cityPlotRecord(s,q.plotId)?.level||0:s.levels[q.buildingId]||0;};
  return {build:allConstructionQueues(s).map(({queue:q})=>({...q,before:level(q)})),train:[...allTrainingQueues(s).map(q=>({...q,cityId:'capital'})),...s.cities.filter(c=>!c.isCapital&&s.world.captures.includes(c.nodeId)).flatMap(c=>Object.values(c.trainingJobs||{}).map(q=>({...q,cityId:c.id})))],trained:s.stats.troopsTrained||0};
+}
+// Snapshot only actual active production jobs; never grant or mutate inventory.
+function studioBlueprintSnapshot(s){
+ const jobs=[['capital',s.d08Runtime?.blueprintCraft?.job],...Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).map(([id,c])=>[id,c.job])].filter(([,q])=>q&&Number.isSafeInteger(q.count)&&q.count>0);
+ if(!jobs.length)return null;
+ return {jobs:jobs.map(([id,q])=>[id,{...q}]),counts:Object.fromEntries(jobs.map(([,q])=>[q.itemId,s.items.filter(x=>x===q.itemId).length]))};
+}
+function studioBlueprintComplete(before,s,now){
+ if(!before)return;
+ const totals={};
+ for(const [id,q] of before.jobs){
+  const live=id==='capital'?s.d08Runtime?.blueprintCraft?.job:s.d08Runtime?.cityBlueprintCraft?.[id]?.job;
+  if(live||q.finishAt>now||!ITEMS.some(x=>x.id===q.itemId&&String(x.mobileSourceId)==='4906'))continue;
+  totals[q.itemId]=(totals[q.itemId]||0)+q.count;
+ }
+ for(const [id,n] of Object.entries(totals)){
+  if(s.items.filter(x=>x===id).length-(before.counts[id]||0)<n)continue;
+  const item=ITEMS.find(x=>x.id===id);
+  const t=showStudioReward('craft',id,item.name,'×'+n+' · Đã nhận vào túi');studioAccent(t,'rare');
+ }
 }
 function completedHudLinks(before){
  const after=completionSnapshot(game),links=[],account=game.profile.createdAt,name=game.profile.name;
@@ -580,9 +600,14 @@ async function perform(action, data={}) {
   try {
     const priorBattle=awaitingBattle(game.queues?.march)?game.queues.march.battleId:null;
     const combatId=action==='battleAuto'?game.queues?.march?.battleId:null;
-    const previousHero=['trainHero','recruit','recruitEarned','allocatePotential','upgradeTalent'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
+    const previousHero=['trainHero','recruit','recruitEarned','redeemHeroHunt','allocatePotential','upgradeTalent'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
     const beforePotential=Number(previousHero?.potential?.[data.stat]||0);
-    const hadHero=Boolean(previousHero);
+    const hadHero=Boolean(previousHero),oldShards=Number(previousHero?.shards||0);
+    const isD07Claim=['claimD07Task','claimD07Cycle','claimD07Pending'].includes(action);
+    const priorClaimKeys=isD07Claim?new Set(Object.keys(game.d08Runtime?.[action==='claimD07Cycle'?'cycleClaims':'questClaims']||{})):null;
+    const oldVouchers=isD07Claim?Number(game.gameplay.questVouchers||0):0;
+    const trigger=document.activeElement?.closest?.('[data-action]');
+    const rewardOrigin=isD07Claim&&trigger?.dataset.action===action?trigger.getBoundingClientRect():null;
     const diplomacyBefore=activeView==='world'&&document.querySelector('.c05-court')&&['guild','guildDonate','diplomacy'].includes(action)?{level:game.world.guildLevel||0,donation:game.gameplay.guildDonation||0,treaty:game.world.treaties.includes(data.nodeId)}:null;
     const hudBefore=!data._freeGrowthAuto&&['city','world','quests','market'].includes(activeView)&&['guild','guildDonate','diplomacy','upgrade','upgradePlot','finishConstruction','claimQuest','claimD07Task','claimD07Cycle','claimD07Pending','strategicCast','dispatchConvoy','upgradeSatelliteBuilding','upgradeCity','train','marketTrade'].includes(action)?{...game.resources}:null;
     const gs01Before=gs01Snapshot(game);
@@ -611,13 +636,21 @@ async function perform(action, data={}) {
     await persist();
     if(game?.profile?.createdAt===gs01Profile)gs01Publish(gs01New,gs01LootRow);
     if(hudBefore)hudStudioReceipt(hudBefore,game.resources);
+    if(isD07Claim&&hudBefore&&rewardOrigin&&game?.profile?.createdAt===gs01Profile)studioResourceFlight(rewardOrigin,hudBefore,game.resources);
+    if(isD07Claim&&action!=='claimD07Pending'&&game?.profile?.createdAt===gs01Profile){
+      const records=game.d08Runtime?.[action==='claimD07Cycle'?'cycleClaims':'questClaims']||{};
+      const key=Object.keys(records).find(k=>!priorClaimKeys.has(k));
+      if(key){const r=records[key],delta=Number(game.gameplay.questVouchers||0)-oldVouchers;
+        const t=showStudioReward('milestone',null,'Đã nhận thưởng nhiệm vụ',r.pendingResources||r.pendingItems?'Một phần thưởng đang bảo lưu':delta>0?'+'+delta.toLocaleString('vi-VN')+' thẻ nhiệm vụ':'Xem chi tiết tại Nhiệm vụ');studioAccent(t,'rare');}
+    }
     if(diplomacyBefore){const increased=action==='guild'&&game.world.guildLevel>diplomacyBefore.level,donated=action==='guildDonate'&&game.gameplay.guildDonation>diplomacyBefore.donation,signed=action==='diplomacy'&&!diplomacyBefore.treaty&&game.world.treaties.includes(data.nodeId);if(increased||donated||signed){const target=document.querySelector(signed?'.c05-court-treaty-action':increased?'.c05-court-rating':'.c05-court-donation');if(target){target.dataset.studioReceipt=action;cityStudioCue(target,'jade');}}else if(action==='diplomacy')showToast('Sứ giả chưa đạt thỏa thuận.','warning');}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
     if(action==='startCultivation'&&activeView!=='heroes')showToast('Đã vào Tiên cảnh.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
     if(['recruit','recruitEarned','redeemHeroHunt'].includes(action)){
       const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
-      if(hero)showToast(name+(hadHero?' · Đã nhận mảnh':' · Đã gia nhập Tiên Gia Phủ'));
+      if(hero&&!hadHero){const t=showStudioReward('recruit',hero.id,name,'Đã gia nhập · Cấp '+hero.level);studioAccent(t,'rare');}
+      else if(hero&&Number(hero.shards||0)>oldShards)showToast(name+' · +'+(Number(hero.shards)-oldShards)+' mảnh');
     }
     return true;
   } catch (error) {
@@ -779,7 +812,7 @@ function launchCommand(request){return openMilitaryCommand({getState:()=>game,pe
  const ok=await perform(action,data);if(manual&&!ok)uiState.battleSuppressed=prior;return ok;
 },toast:showToast,request});}
 
-function resetPlayerSession(){gs01Clear();resetPlayerNavigation();for(const key of Object.keys(uiState))delete uiState[key];Object.assign(uiState,freshPlayerUi());document.querySelector('[data-replay-close]')?.click();}
+function resetPlayerSession(){gs01Clear();clearStudioAccents();resetPlayerNavigation();for(const key of Object.keys(uiState))delete uiState[key];Object.assign(uiState,freshPlayerUi());document.querySelector('[data-replay-close]')?.click();}
 function startGame(name, prepared=null) {
   const cityName=String(name??'').trim().slice(0,22)||'Triều Ca';
   game = prepared??createNewGame(cityName, Date.now());primeBattleNotices(game);resetPlayerSession();
@@ -985,7 +1018,7 @@ document.body.addEventListener('click', async event => {
     case 'mapReset':{const n=(uiState.mapTile&&territoryAt(uiState.mapTile.col,uiState.mapTile.row,game))||map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
     case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;const page=cityInnerPage(id);if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
     case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCitySelection();return;
-    case 'cityZone': {closeCityManagement();const zone=button.dataset.zone==='outer'?'outer':'inner',page=button.dataset.zone==='inner2'?2:1;if((uiState.cityZone||'inner')===zone&&(zone==='outer'||(uiState.cityInnerPage||1)===page))return;uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();return;}
+    case 'cityZone': {closeCityManagement();const zone=button.dataset.zone==='outer'?'outer':'inner',page=button.dataset.zone==='inner2'?2:1;if((uiState.cityZone||'inner')===zone&&(zone==='outer'||(uiState.cityInnerPage||1)===page))return;uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();studioAccent(document.querySelector('.art06-zone-tabs [aria-pressed="true"]'));return;}
     case 'cityLocate': {
       closeCityManagement();
       const id=button.dataset.building,site=cityPrimarySite(game,id),zone=CITY_OUTER_IDS.includes(id)?'outer':'inner',page=cityInnerPage(site);
@@ -1464,6 +1497,7 @@ setInterval(()=>{
   const visibleCultivationId=activeView==='heroes'?document.querySelector('.hero01-studio .hero-dossier')?.dataset.p02Hero:null;
   const cultivationBefore=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
   const completionBefore=completionSnapshot(game);
+  const blueprintBefore=studioBlueprintSnapshot(game);
   const gs01Before=gs01Snapshot(game);
   const result=advance(game,now); game=result.state;
   const gs01New=gs01Delivered(gs01Before,game);
@@ -1488,6 +1522,7 @@ setInterval(()=>{
     const latest=game.notifications[0]; if (!linked&&latest&&!(newCultivationReceipt&&String(latest).startsWith('Tiên cảnh · Hoàn tất'))) showToast(latest);
     if(awaitingBattle(game.queues.march)&&!uiState.battleSuppressed)document.querySelector('.manual-battle-panel')?.scrollIntoView({behavior:'smooth',block:'center'});
   }
+  if(!document.hidden)studioBlueprintComplete(blueprintBefore,game,now);
   if(queueChanged||refresh||treatmentChanged)persist(true).catch(()=>{});
   if(gs01New.length)gs01Publish(gs01New,gs01LootRow);
   if (Date.now()-lastHud>9000) {
