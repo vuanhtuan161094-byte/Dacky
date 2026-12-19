@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "e7e6ab0f90cfdf05ee8200db022e57131e9e2aeb",
-  "scope": "GS01 Common technical PASS CI316; visual R2 and bounded endgame capture candidate",
-  "nextAction": "Inspect R2 PNG/GIF/MP4 and exact receipts Common/Rare/Batch; distinguish actual missing legal variant from visual failure. No rollout.",
+  "baseHead": "022948303b97dff4d9564d3c6df70e6775daddb8",
+  "scope": "GS01 R3 art-first layered reveal candidate; CI317 all three real receipts technically verified, visual OPEN",
+  "nextAction": "Retrieve exact R3 runtime artifact and inspect all three videos; execute authorized visual corrections directly, no repeated production brief or planning approval. Do not rollout.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50442639564",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50441904145",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50440861439",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50437890577",
@@ -23,9 +24,8 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "R2 runtime evidence pending",
-    "Rare and Batch actual receipt not yet verified",
-    "Reference frame study incomplete",
+    "R3 runtime not yet captured",
+    "Reference video frame study incomplete",
     "Owner beauty approval pending"
   ],
   "watched": [

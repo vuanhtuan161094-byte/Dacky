@@ -126,6 +126,16 @@
       "source": "docs/art-production/dark-ink-ui-kit/output/extra/INK-SLOT-SELECTED.png",
       "gitBlob": "88d3cb79c52fc753add7506197070561ad26b8bf",
       "bytes": 7700
+    },
+    {
+      "source": "docs/art-production/dark-ink-ui-kit/output/extra/INK-SLOT-EMPTY.png",
+      "gitBlob": "0b39f45c15d87235f0d4a3a1c375544bcbb6dc39",
+      "bytes": 7354
+    },
+    {
+      "source": "docs/art-production/dark-ink-ui-kit/output/frame/FRAME-DIALOG-ORNAMENT.png",
+      "gitBlob": "803d9d3d8faf15c8a6f8bfecb86c93d75314a851",
+      "bytes": 64949
     }
   ]
 }
