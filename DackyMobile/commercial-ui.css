@@ -1270,3 +1270,9 @@ body.native-ui #scene[data-native-view="quests"] .g06-period-head .g06-period-qu
 body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-aura{animation:gvs-reward-aura-pass 680ms ease-out both}
 body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-seal>img{animation:gvs-reward-art-in 350ms ease-out both}
 @media(prefers-reduced-motion:reduce){.gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-aura,.gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-seal>img{animation:none!important}}
+
+/* CI334 actual visual corrections: equal-width but independently sized slips;
+   notification not over the daily quota or rank gate. */
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list){align-items:start!important}
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list)>.p09-task-ticket{align-self:start!important;height:auto!important;min-height:0!important}
+body.native-ui:has(#scene[data-native-view="quests"]) #toast-stack:has(.gvs-reward-toast[data-studio-reward="quest"]){top:auto!important;bottom:76px!important;right:16px!important}
