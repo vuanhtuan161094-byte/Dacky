@@ -1322,3 +1322,16 @@ body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .hero-recru
 body.native-ui #scene[data-native-view="heroes"] .hero-roster-icon[data-hero-face-crop]{object-fit:contain!important;object-position:center!important}
 .gvs-reward-seal>img[data-hero-face-crop]{object-fit:contain!important;object-position:center!important}
 body.native-ui #toast-stack:has(.gvs-reward-toast:is([data-studio-reward="recruit"],[data-studio-reward="recruit-shards"])){top:auto!important;bottom:75px!important;right:16px!important}
+
+/* Dossier uses the live military-energy consumer; all three vitals on one row. */
+body.native-ui #scene[data-native-view="heroes"] .commercial-hero .native-vitality-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-hero .native-vitality-grid .p5-vital{min-width:0!important;gap:4px!important;padding:4px!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-hero .native-vitality-grid .p5-vital-numbers{gap:2px!important;white-space:nowrap;font-size:11px!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-hero .native-vitality-grid [data-vital="hl"] .p5-vital-track>span{background:linear-gradient(90deg,#b68c35,#f5d882)!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-hero .native-vitality-grid [data-vital="hl"] .p5-vital-numbers>b{color:#ffe0a0!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-hero .hero-roster-choice{min-height:43px}
+@media(min-width:1180px) and (min-height:650px){
+ body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .commercial-hero .commercial-milestone-art{width:39px;height:39px}
+ body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .commercial-hero .commercial-milestone{grid-template-rows:39px auto auto}
+ body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .commercial-hero .commercial-potential-strip>span{padding:2px!important;gap:0 2px!important}
+}

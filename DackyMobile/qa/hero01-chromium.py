@@ -332,6 +332,121 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
   (OUT/('07.04-receipt.json' if visual_only else '07.02-receipt.json')).write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
   print('PLAYER 07.02–07.03 '+json.dumps(receipt,ensure_ascii=False))
  raise SystemExit(0 if receipt['status']=='PASS' else 1)
+# 07.05: current dossier status and HL; prior accepted recruitment is not replayed.
+if os.environ.get('DACKY_PLAYER_SCOPE')=='07.05':
+ receipt={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','scope':'07.04 HL / 07.05 exclusion / 08.01 potential resume','fixture':'Prepared via canonical engine actions; not earned progression','errors':[],'networkAttempts':[],'localDependencies':[],'checks':{}}
+ offline=Path('dist/offline.html').resolve()
+ receipt.update(htmlBytes=offline.stat().st_size,sha256=hashlib.sha256(offline.read_bytes()).hexdigest())
+ try:
+  source="""
+import * as E from './src/engine.js';
+import {HEROES} from './src/catalog.js';
+import {militaryEnergy} from './src/mil-r7.js';
+import {g03Orders,g03Busy} from './src/g03-ledger.js';
+import {militaryPreview} from './src/world-command.js';
+import {TERRITORY_HOME,territoryFind,validateTerritoryOrder} from './src/territory-r5.js';
+const now=Date.now(),act=(s,type,data={},at=s.lastTickAt)=>E.doAction(s,{type,...data},at);
+let s=E.createNewGame('QA Trạng thái',now);
+Object.assign(s.levels,{citadel:12,storehouse:12,manor:4,altar:8,hostel:8,market:8});
+s.resources.gold=Math.min(100000,E.storageCapacity(s,'gold'));s.resources.jade=100;
+s=E.migrateSave(s,now);
+while(s.heroes.length<4){
+ const h=HEROES.find(h=>{const q=E.quoteHeroRecruitment(s,h,now);return h.mobileSourceId&&!q.owned&&q.grade<=2&&q.available;});
+ if(!h)throw Error('Missing recruit for prepared roster');s=act(s,'recruit',{heroId:h.id});
+}
+const [march,governor,cultivation,reserve]=s.heroes.map(h=>h.id);
+for(const id of [governor,cultivation,reserve])if(s.heroes.find(h=>h.id===id).assigned)s=act(s,'assignHero',{heroId:id});
+s=act(s,'assignGovernor',{cityId:'capital',heroId:governor});
+s=act(s,'startCultivation',{heroId:cultivation,hours:2});
+const unit=Object.keys(s.army).find(id=>s.army[id]>0);if(!unit)throw Error('Missing prepared troops');
+s=act(s,'setSourceTroops',{heroId:march,troopId:unit,count:s.army[unit]});
+const draft={type:'march',territoryOrder:'raid',originCityId:'capital',commanderIds:[march],sourceOwned:true,combatMode:'squad-auto'};
+const n=territoryFind('flat',1,TERRITORY_HOME.x,TERRITORY_HOME.y,null,s,site=>{try{validateTerritoryOrder(s,site.id,'raid',now,E.unlockedChapter(s));militaryPreview(s,{...draft,nodeId:site.id});return true}catch{return false}});
+if(!n)throw Error('No canonical raid site');
+s=act(s,'march',{...draft,nodeId:n.id});
+if(!g03Busy(s,march)||militaryEnergy(s.heroes.find(h=>h.id===march))!==236)throw Error('Raid fixture energy');
+const order=g03Orders(s)[0],mid=Math.floor((order.startAt+order.finishAt)/2);
+let returning=E.advance(s,mid).state;const q=g03Orders(returning)[0];
+returning=act(returning,'recallArmy',{armyId:q.armyId,armyVersion:q.version});
+const ret=g03Orders(returning)[0];if(ret.phase!=='RETURNING')throw Error('Recall fixture phase');
+const done=E.advance(returning,ret.finishAt).state;
+if(g03Busy(done,march))throw Error('Return did not release hero');
+const expected=(x,id)=>({id,energy:militaryEnergy(x.heroes.find(h=>h.id===id)),assigned:!!x.heroes.find(h=>h.id===id).assigned});
+console.log(JSON.stringify({s,returning,done,roles:{march,governor,cultivation,reserve},expected:[march,governor,cultivation,reserve].map(id=>expected(s,id)),returningExpected:expected(returning,march),doneExpected:expected(done,march)}));
+"""
+  f=json.loads(subprocess.check_output(['node','--input-type=module','-e',source],text=True).strip().splitlines()[-1])
+  with sync_playwright() as pw:
+   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+   def prepared(payload):
+    ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',offline=True)
+    p=ctx.new_page()
+    p.on('pageerror',lambda e:receipt['errors'].append(str(e)))
+    p.on('console',lambda m:receipt['errors'].append(m.text[:500]) if m.type=='error' else None)
+    def request(req):
+     url=req.url.split('#')[0]
+     if url.startswith(('http:','https:','ws:','wss:')):receipt['networkAttempts'].append(url)
+     elif url.startswith('file:') and url!=URL:receipt['localDependencies'].append(url)
+    p.on('request',request)
+    p.clock.set_fixed_time(datetime.fromtimestamp(payload['lastTickAt']/1000,tz=timezone.utc))
+    raw=json.dumps(payload,ensure_ascii=True)
+    p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(raw)+");")
+    p.goto(URL+'#heroes',wait_until='domcontentloaded',timeout=90000)
+    p.locator('.hero-dossier').wait_for(state='visible',timeout=60000)
+    return ctx,p
+   def saved(p):return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+   def snap(p,name):p.screenshot(path=str(OUT/(name+'.png')),animations='allow',timeout=20000)
+   def inspect(p,expected,status,label,enabled,tag):
+    id=expected['id'];click(p,'[data-select-hero="'+id+'"]')
+    d=p.locator('.hero-dossier[data-p02-hero="'+id+'"]')
+    d.wait_for(state='visible')
+    hl=d.locator('.native-vitality-grid [data-vital="hl"]')
+    need(hl.is_visible(),'Missing dossier HL')
+    energy=int(hl.locator('[role="progressbar"]').get_attribute('aria-valuenow'))
+    need(energy==expected['energy'] and hl.locator('[role="progressbar"]').get_attribute('aria-valuemax')=='240','HL not canonical')
+    state=d.get_attribute('data-p02-status')
+    need(state==status and label in d.locator('.p02-portrait-status').inner_text(),'Dossier state '+str([state,label]))
+    b=d.locator('[data-action="assignHero"]');need(b.is_enabled()==enabled,'Priority exclusion mismatch '+tag)
+    snap(p,tag)
+    receipt['checks'][tag]={'id':id,'status':state,'label':d.locator('.p02-portrait-status').inner_text(),'energy':energy,'priorityEnabled':enabled,'reason':b.get_attribute('title')}
+    return d
+   ctx,p=prepared(f['s'])
+   rows=f['expected']
+   inspect(p,rows[0],'busy','Đang xuất chinh',False,'07.05-marching')
+   inspect(p,rows[1],'governor','Thành chủ',False,'07.05-governor')
+   inspect(p,rows[2],'cultivation','Đang ở Tiên cảnh',False,'07.05-cultivating')
+   click(p,'[data-hero-potential]')
+   p.locator('.p02-potential-grid').wait_for(state='visible')
+   need(all(b.is_disabled() for b in p.locator('.p02-potential-grid [data-action="allocatePotential"]').all()),'Cultivation exposes invalid allocation controls')
+   receipt['checks']['cultivationPotentialBlocked']=True
+   click(p,'[data-live-hero-tab="stats"]')
+   d=inspect(p,rows[3],'reserve','Dự bị',True,'07.05-reserve')
+   # Resume 08.01 at the existing non-mutating preview, not a new growth system.
+   before=saved(p);h=next(x for x in before['heroes'] if x['id']==rows[3]['id'])
+   click(p,'[data-hero-potential]')
+   click(p,'.p02-potential-grid [data-action="allocatePotential"][data-stat="physical"]')
+   dialog=p.locator('#hero-potential-preview[open]');dialog.wait_for(state='visible')
+   need(dialog.locator('[data-confirm-potential]').is_enabled() and dialog.locator('[data-preview-stat]').count()==12,'Potential preview unavailable')
+   snap(p,'08.01-potential-preview')
+   dialog.get_by_role('button',name='Hủy thử',exact=True).click()
+   after=next(x for x in saved(p)['heroes'] if x['id']==h['id'])
+   need(after['potential']==h['potential'],'Preview canceled but allocation mutated')
+   receipt['checks']['08.01-previewCancel']={'id':h['id'],'noMutation':True,'statsCompared':12}
+   ctx.close()
+   ctx,p=prepared(f['returning'])
+   inspect(p,f['returningExpected'],'busy','Đang hồi quân',False,'07.05-returning')
+   ctx.close()
+   ctx,p=prepared(f['done']);row=f['doneExpected']
+   inspect(p,row,'assigned' if row['assigned'] else 'reserve','Ưu tiên xuất chiến' if row['assigned'] else 'Dự bị',True,'07.05-returned')
+   need(saved(p)['version']==4,'Save schema changed')
+   ctx.close();browser.close()
+   need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline runtime errors '+str(receipt['errors']))
+  receipt['status']='PASS'
+ except Exception as e:
+  receipt['failure']=str(e);traceback.print_exc()
+ finally:
+  (OUT/'07.05-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+  print('PLAYER 07.05 '+json.dumps(receipt,ensure_ascii=False))
+ raise SystemExit(0 if receipt['status']=='PASS' else 1)
 studio=VisualAuditStudio(OUT,os.environ.get('GITHUB_SHA'))
 def snap(p,name):
  p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')
