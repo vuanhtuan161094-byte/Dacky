@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "0dfddf9a37bf282da9216a7c9086daf98d05fe2c",
-  "scope": "CI323 locator recovery + taxonomy crosswalk + batch04 actual equip/trade/craft-start/research/tab presentation",
-  "nextAction": "Retrieve grouped CI, inspect real D07 claim and corrected production fact layout, validate newly mapped events using existing evidence as available; continue applicable VFX families in batches. Preserve functional locks; offer A/B/C.",
+  "baseHead": "e82d6a15519465252d24381121f6e09adcb31582",
+  "scope": "CI324 Node import recovery + Batch05 interaction HUD transition atmosphere source candidates",
+  "nextAction": "Inspect one grouped CI: unchanged guards, actual D07 claim, 00–05 screenshots and native GS01. Verify new feedback consumers in grouped evidence, continue remaining applicable library families, no per-effect CI or 06.01.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50462812030",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50459582219",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50458793922",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50457729923",
@@ -30,9 +31,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Batch04 runtime pending",
-    "New equip/trade/craft-start/research consumers not runtime verified",
-    "Other O/H taxonomy rows not complete",
+    "CI324 failed before browser, corrected import not yet verified",
+    "Batch04 and Batch05 runtime evidence pending",
+    "Remaining taxonomy consumer audit / locked combat",
     "Reference video frame study incomplete"
   ],
   "watched": [

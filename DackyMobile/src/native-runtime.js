@@ -1,5 +1,5 @@
 import {syncHeroExperience} from './hero-ux.js';
-import {studioAccent} from './visual-studio.js';
+import {studioAccent,studioPanelOpen} from './visual-studio.js';
 import {syncSharedSceneRaster,sharedRasterPath} from './ui-raster.js';
 /** Desktop presentation profile. Product skin shares the canonical Save; QA stays isolated. */
 export function resolveUiProfile(mode, desktop) {
@@ -121,6 +121,8 @@ export function initNativePreview() {
   document.body.addEventListener('focusin',open);
   document.body.addEventListener('pointerout',leave);
   document.body.addEventListener('focusout',leave);
+  // Existing city drawer only; no generic mutation observer or repeated tick.
+  document.addEventListener('toggle',event=>{if(event.target.matches?.('.city-management-drawer[open]'))studioPanelOpen(event.target);},true);
   const pinHeroTip=event=>{const target=event.target.closest?.('.hero01-studio [data-gear-tip]');if(!target)return false;if(heroPinned){close();return true;}if(owner!==target)open({target,type:'focusin'});if(owner===target&&tooltip.dataset.tipScope==='hero'){heroPinned=true;tooltip.dataset.pinned='true';const hint=tooltip.querySelector('.h01-pin-hint');if(hint)hint.textContent='Esc · Đóng';return true;}return false;};
   document.body.addEventListener('contextmenu',event=>{if(pinHeroTip(event))event.preventDefault()});
   document.body.addEventListener('click',event=>{if(!heroPinned||!tooltip.contains(event.target))close()});
@@ -925,4 +927,5 @@ export function openNativeDialog({ title, message, confirm, cancel, onConfirm })
   dialog.append(heading,node('p','',message),actions);
   root.replaceChildren(dialog);
   dialog.showModal();
+  studioPanelOpen(dialog);
 }

@@ -266,7 +266,7 @@ async function gsPump(){
  if(gsQueue.length)gsSchedule(rare?220:105);
 }
 // Only react to desktop viewport changes while a feed is present.
-window.addEventListener('resize',()=>{if(gsRoot?.isConnected)gsPlace();});
+globalThis.window?.addEventListener('resize',()=>{if(gsRoot?.isConnected)gsPlace();});
 export function gs01Publish(entries,renderRow){
  if(!GS01_ENABLED||!entries?.length||document.hidden||document.body.matches('.startup-mode,.hud-focus'))return;
  for(const entry of entries){
@@ -280,7 +280,7 @@ export function gs01Publish(entries,renderRow){
    receipts, no click-to-success inference, no new asset, no permanent loop. */
 const studioAccents=new Set(),studioFlights=new Set();
 function dropStudioAccent(r){r.motion?.pause();r.el.remove();studioAccents.delete(r);}
-export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);for(const r of [...studioFlights]){r.motion?.pause();r.el.remove();studioFlights.delete(r);}}
+export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);for(const r of [...studioFlights]){r.motion?.pause();r.el.remove();studioFlights.delete(r);}clearStudioAtmosphere();}
 export function studioAccent(target,tier='normal'){
  if(!allowed()||document.hidden||!target?.isConnected||document.body.matches('.startup-mode,.battle-mode'))return;
  const b=target.getBoundingClientRect(),dock=document.querySelector('#primary-nav')?.getBoundingClientRect();
@@ -299,9 +299,9 @@ export function studioAccent(target,tier='normal'){
  .add({targets:light,translateX:['-120%','430%'],opacity:[{value:tier==='rare'?.48:.27,duration:75},{value:0,duration:duration-75}],duration,easing:'easeOutQuad'},0)
  .add({targets:spark,scale:[.35,.85,.2],opacity:[{value:.65,duration:65},{value:0,duration:175}],easing:'easeOutQuad'},tier==='rare'?270:125);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearStudioAccents();});
-window.addEventListener('resize',clearStudioAccents);
-window.addEventListener('scroll',clearStudioAccents,true);
+globalThis.document?.addEventListener('visibilitychange',()=>{if(document.hidden)clearStudioAccents();});
+globalThis.window?.addEventListener('resize',clearStudioAccents);
+globalThis.window?.addEventListener('scroll',clearStudioAccents,true);
 export function studioNavigation(){
  if(!allowed()||document.hidden||document.body.matches('.startup-mode,.battle-mode'))return;
  const active=document.querySelector('#primary-nav [aria-current="page"]');
@@ -327,4 +327,30 @@ export function studioResourceFlight(origin,before,after,delivered){
   const r={el,motion:null};studioFlights.add(r);
   r.motion=anime({targets:el,translateX:[0,b.left+b.width/2-x],translateY:[0,b.top+b.height/2-y],scale:[.9,1.1,.45],opacity:[{value:.95,duration:100},{value:.85,duration:320},{value:0,duration:180}],duration:600,delay:i*70,easing:'easeInOutCubic',complete:()=>{el.remove();studioFlights.delete(r);}});
  }
+}
+
+/* Batch05: a finite authored smoke texture on actual city-zone entry, no
+   simulation changes, no perpetual animation. Keep it inside the terrain. */
+let studioAtmosphere=null;
+function clearStudioAtmosphere(){if(studioAtmosphere){studioAtmosphere.motion?.pause();studioAtmosphere.el.remove();studioAtmosphere=null;}}
+export function studioZoneAtmosphere(){
+ clearStudioAtmosphere();
+ if(!allowed()||document.hidden||document.body.matches('.battle-mode,.startup-mode'))return;
+ const terrain=document.querySelector('#scene .city-tcr01 .art01-world .p01-ambient');
+ if(!terrain?.isConnected||!terrain.getClientRects().length)return;
+ const el=document.createElement('span');el.className='gvs-zone-atmosphere';el.setAttribute('aria-hidden','true');
+ const clouds=[];
+ for(let i=0;i<2;i++){const im=document.createElement('img');im.alt='';im.className='gvs-zone-mist';im.src=src(SMOKE);el.append(im);clouds.push(im);}
+ terrain.append(el);
+ const row={el,motion:null};studioAtmosphere=row;
+ row.motion=anime({targets:clouds,translateX:(_,i)=>i?[16,-42]:[-12,42],translateY:[8,-8],scale:[.9,1.16],opacity:[{value:.16,duration:220},{value:0,duration:900}],delay:anime.stagger(120),easing:'easeOutQuad',complete:()=>{if(studioAtmosphere===row){el.remove();studioAtmosphere=null;}}});
+}
+/* Motion is tied to the actual opened state; never delay dismissal or
+   intercept a click. Only the panel paint is animated, not its hit boxes. */
+export function studioPanelOpen(target){
+ if(!target?.isConnected||!allowed()||document.hidden||document.body.matches('.battle-mode,.startup-mode'))return;
+ const panel=target.matches('dialog[open]')?target:target.matches('details[open]')?target.querySelector(':scope > .city-drawer-content'):null;
+ if(!panel?.isConnected||!panel.getClientRects().length)return;
+ panel.classList.remove('gvs-panel-enter');void panel.offsetWidth;panel.classList.add('gvs-panel-enter');
+ panel.addEventListener('animationend',()=>panel.classList.remove('gvs-panel-enter'),{once:true});
 }

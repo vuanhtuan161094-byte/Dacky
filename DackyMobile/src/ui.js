@@ -2623,6 +2623,7 @@ export function showToast(message, tone='normal', links=[]) {
   const toast=document.createElement('div');
   toast.className='toast '+tone;
   toast.textContent=message;
+  if(tone==='warning'){toast.setAttribute('role','alert');toast.classList.add('gvs-warning-notice');}
   // Keep transient feedback readable without accumulating overlays over controls.
   // Replace stale passive feedback; do not let it accumulate over controls.
   for(const prior of stack.querySelectorAll('.toast:not([data-completion-notice])'))prior.remove();

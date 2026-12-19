@@ -867,3 +867,30 @@ body.native-ui #native-tooltip:not([hidden]):not(.gear-tooltip){border-color:#bc
 body.native-ui :is(.native-deck-tab,.native-city-tabs button)[aria-selected="true"]{box-shadow:inset 0 -2px #d4b77a}
 body.native-ui :is(.native-deck-tab,.native-city-tabs button,.gvs-claim-tip):focus-visible{outline:1px solid #e8cb92;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.gvs-reward-seal>*,.gvs-reward-sheen,.gvs-reward-aura{animation:none!important}}
+
+
+/* Batch05 — bounded UI state feedback, not a replacement for locked gameplay.
+   Reuse the exact packaged Dark Ink raster and CC0 particles. */
+.gvs-zone-atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.gvs-zone-mist{position:absolute;width:36%;height:26%;object-fit:fill;opacity:0;pointer-events:none;filter:sepia(.16);mix-blend-mode:screen}
+.gvs-zone-mist:first-child{left:-6%;top:7%}
+.gvs-zone-mist:last-child{right:-6%;bottom:5%}
+body.native-ui:not(.effects-off):not(.reduce-motion) .gvs-panel-enter{animation:gvs-panel-enter 180ms ease-out both}
+@keyframes gvs-panel-enter{from{opacity:.78}to{opacity:1}}
+body.native-ui #native-tooltip:not([hidden]):not(.gear-tooltip){background:linear-gradient(110deg,#29271fe8,#14181cf5 70%),var(--di-material) center/cover no-repeat;color:#f1e4c8}
+body.native-ui .gvs-warning-notice{border-left:3px solid #cf8b70;border-color:#bd715e;box-shadow:0 3px 12px #080a0faa;background:linear-gradient(105deg,#4a2e29f2,#191b20f5 60%);color:#ffe2cd}
+body.native-ui:not(.effects-off):not(.reduce-motion) .gvs-warning-notice{animation:gvs-warning-enter 180ms ease-out both}
+@keyframes gvs-warning-enter{from{opacity:.6}to{opacity:1}}
+@media(min-width:1024px){
+ body.native-ui :is(#primary-nav .nav-item,#scene .native-deck-tab,#scene .art06-zone-tabs button,#scene .native-city-tabs button,#scene .city-queue-toggle,#scene .city-management-drawer .button,#scene .c05-court .button,#scene .gear-loot-chip):focus-visible{outline:2px solid #e1c489;outline-offset:2px}
+ body.native-ui :is(#primary-nav .nav-item,#scene .native-deck-tab,#scene .art06-zone-tabs button,#scene .native-city-tabs button,#scene .city-queue-toggle,#scene .city-management-drawer .button,#scene .c05-court .button):is(:disabled,[aria-disabled="true"]){filter:saturate(.5);cursor:not-allowed}
+ body.native-ui :is(#scene .native-deck-tab,#scene .native-city-tabs button,#scene .art06-zone-tabs button)[aria-selected="false"]:not(:hover),body.native-ui #scene .art06-zone-tabs button[aria-pressed="false"]:not(:hover){box-shadow:none}
+ body.native-ui :is(#hud-menu [data-hud-key],#scene .art06-zone-tabs button)[aria-pressed="true"]{box-shadow:inset 0 -2px #d6b77d}
+ body.native-ui :is(#hud-menu [data-hud-key],#scene .art06-zone-tabs button)[aria-pressed="false"]{border-color:#86775755}
+ body.native-ui #primary-nav .nav-counter:not([hidden]){box-shadow:0 0 7px #e4b16477}
+ body.native-ui #toast-stack [data-completion-notice] [data-completion-link]:focus-visible{outline:2px solid #e7c987;outline-offset:2px}
+ body.native-ui :is(#modal-root .native-modal,#construction-action-dialog) :is([data-dialogConfirm],[data-dialog-confirm],button.button:not(.ghost)):not(:disabled):hover{filter:brightness(1.1)}
+}
+body:is(.effects-off,.reduce-motion) :is(.gvs-zone-atmosphere,.gvs-panel-enter,.gvs-warning-notice){animation:none!important}
+body:is(.effects-off,.reduce-motion) .gvs-zone-atmosphere{display:none!important}
+@media(prefers-reduced-motion:reduce){.gvs-zone-atmosphere{display:none!important}.gvs-panel-enter,.gvs-warning-notice{animation:none!important}}
