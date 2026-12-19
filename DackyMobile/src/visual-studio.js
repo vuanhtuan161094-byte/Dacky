@@ -91,7 +91,7 @@ export function syncCityVisualStudio(){
  if(!visibleMap())stopFrame();
 }
 export function cityStudioCue(target,tone){
- if(!target?.isConnected||!(target.closest(SELECTOR)||target.closest('.c05-court'))||!allowed())return;
+ if(!target?.isConnected||!(target.closest(SELECTOR)||target.closest('.c05-court')||target.matches('#resource-strip .resource-pill'))||!allowed())return;
  cleanupBursts();while(bursts.length>=2)dropBurst(bursts[0]);
  const el=document.createElement('span');el.className='gvs-city-burst';el.dataset.tone=tone==='jade'?'jade':'gold';el.setAttribute('aria-hidden','true');
  const ring=document.createElement('span');ring.className='gvs-city-ring';el.append(ring);
@@ -106,4 +106,21 @@ export function cityStudioCue(target,tone){
  timeline.add({targets:sparks,translateX:(_,i)=>Math.cos(i*Math.PI/4)*radius,translateY:(_,i)=>Math.sin(i*Math.PI/4)*radius*.55-16,scale:[.65,1.05,.25],opacity:[{value:1,duration:110},{value:0,duration:610}],delay:anime.stagger(18),duration:720,easing:'easeOutCubic'},0);
  timeline.add({targets:smoke,translateX:(_,i)=>i?14:-14,translateY:[0,-27],scale:[.55,1.45],opacity:[{value:.38,duration:160},{value:0,duration:700}],duration:860,easing:'easeOutQuad'},0);
  row.animation=timeline;
+}
+
+/* Shared HUD receipt: only explicit settled actions, not passive income ticks.
+   Keep actual text and hit geometry stable; no simulated resource counter. */
+export function hudStudioReceipt(before,after){
+ if(!before||!after||!document.body.classList.contains('native-ui')||document.body.matches('.battle-mode,.startup-mode,.hud-hide-top'))return;
+ const pills=[...document.querySelectorAll('#resource-strip .resource-pill')];let gain=null;
+ for(const pill of pills){
+  const key=pill.dataset.resourceKey,delta=Math.round((Number(after[key])||0)-(Number(before[key])||0));
+  delete pill.dataset.studioDelta;if(!delta)continue;
+  pill.dataset.studioDelta=String(delta);
+  const value=pill.querySelector('.resource-value');if(!value||!allowed())continue;
+  anime.remove(value);value.style.removeProperty('opacity');
+  anime({targets:value,opacity:[.65,1],duration:260,easing:'easeOutCubic',complete:()=>value.style.removeProperty('opacity')});
+  if(delta>0&&!gain)gain=pill;
+ }
+ if(gain&&allowed())cityStudioCue(gain,'jade');
 }

@@ -116,6 +116,16 @@
       "source": "docs/art-production/dark-ink-ui-kit/output/extra/INK-NAV-QUEST.png",
       "gitBlob": "081f4429ac423f50525bf4849c3f4aa6a5ae6e0b",
       "bytes": 1639
+    },
+    {
+      "source": "docs/art-production/dark-ink-ui-kit/output/hud/HUD-RESOURCE-CAPSULE.png",
+      "gitBlob": "0f6eee379bf4e9ae394855e96e0b0b8389c25c5c",
+      "bytes": 10773
+    },
+    {
+      "source": "docs/art-production/dark-ink-ui-kit/output/extra/INK-SLOT-SELECTED.png",
+      "gitBlob": "88d3cb79c52fc753add7506197070561ad26b8bf",
+      "bytes": 7700
     }
   ]
 }

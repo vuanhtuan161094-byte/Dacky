@@ -230,7 +230,7 @@ const cssAssets=new Map([...inlineImages.map(([name,url])=>['./assets/'+name,url
 const diplomacyStudio=JSON.parse(await readFile(path.join(root,'docs/art-production/dark-ink-ui-kit/DIPLOMACY_RUNTIME_MANIFEST.json'),'utf8'));
 const studioPrefix='docs/art-production/dark-ink-ui-kit/output/';
 const studioSeen=new Set();
-if(diplomacyStudio.assets.length!==23)throw Error('C05 Studio manifest count');
+if(diplomacyStudio.assets.length!==25)throw Error('C05 Studio manifest count');
 for(const row of diplomacyStudio.assets){
  if(!/^docs\/art-production\/dark-ink-ui-kit\/output\/(frame|button|hud|extra)\/[A-Z0-9-]+\.png$/.test(row.source)||!row.source.startsWith(studioPrefix)||studioSeen.has(row.source))throw Error('Invalid Studio source path: '+row.source);
  studioSeen.add(row.source);

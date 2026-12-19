@@ -440,6 +440,8 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
         from visual_audit_studio import scan_diplomacy
         report["diplomacyVisualAudit"]=scan_diplomacy(p)
         check(bool(report["diplomacyVisualAudit"]),"C05 existing Visual Audit Studio geometry captured")
+        report["sharedStudioHud"]=p.evaluate("""()=>({resources:document.querySelectorAll('#resource-strip .resource-pill').length,nav:document.querySelectorAll('#primary-nav [data-view]').length,raster:getComputedStyle(document.querySelector('#resource-strip .resource-pill')).backgroundImage.includes('data:image/png')})""")
+        check(report["sharedStudioHud"]=={"resources":6,"nav":13,"raster":True},"Shared Studio HUD six resources and thirteen canonical destinations")
         art=p.locator('.c05-court')
         check(art.evaluate("""el=>{const bg=e=>getComputedStyle(e).backgroundImage;return bg(el.querySelector('.c05-court-primary .button')).includes('data:image/png')&&bg(el.querySelector('.c05-studio-track')).includes('data:image/png')&&getComputedStyle(el.querySelector('.c05-diplomacy'),'::after').backgroundImage.includes('data:image/png')}"""),"C05 actual offline Studio raster consumers")
         report["diplomacyControls"]=art.evaluate("""el=>[...el.querySelectorAll('button[data-action="guild"],button[data-action="guildDonate"],button[data-action="diplomacy"],button[data-action="view-market"],button[data-action="view-quests"]')].map(e=>{const b=e.getBoundingClientRect(),a=e.closest('.map02-management-body').getBoundingClientRect();return {action:e.dataset.action,disabled:e.disabled,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1&&b.left>=a.left-1&&b.right<=a.right+1}})""")
@@ -480,6 +482,8 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
             burst.wait_for(state='attached',timeout=1500)
             report["diplomacyReceipt"]["particles"]=burst.evaluate("el=>({sparks:el.querySelectorAll('.gvs-spark').length,smoke:el.querySelectorAll('.gvs-smoke').length,tone:el.dataset.tone,embedded:[...el.querySelectorAll('img')].every(i=>i.src.startsWith('data:image/'))})")
             check(report["diplomacyReceipt"]["particles"]=={"sparks":8,"smoke":2,"tone":"jade","embedded":True},"C05 real guild receipt GVS particle consumer")
+            report["diplomacyReceipt"]["hudDeltas"]=p.evaluate("""()=>Object.fromEntries([...document.querySelectorAll('#resource-strip [data-studio-delta]')].map(e=>[e.dataset.resourceKey,Number(e.dataset.studioDelta)]))""")
+            check(report["diplomacyReceipt"]["hudDeltas"].get("gold")==-200 and report["diplomacyReceipt"]["hudDeltas"].get("timber")==-90,"Shared HUD receipt follows actual guild debit")
             capture(p,path=str(OUT/'05-ux-diplomacy-receipt.png'),animations='allow')
         else:
             report["diplomacyReceipt"]={"status":"not available in current fixture"}

@@ -6,19 +6,20 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "e0216ea003b160a4e2dd683957a793e17d247634",
-  "scope": "CI309 source raster PASS; viewport 3/5 FAIL; targeted header/shortcut repair",
-  "nextAction": "Review next exact runtime: five commands visible, material/labels, VAS, actual guild increase and particles. No 06.01.",
+  "baseHead": "3c6ed232daba8975ced08f12f5f8d18a586e77b0",
+  "scope": "Owner reopens 00–05 art only; shared Dark Ink shell and group 05 material candidate; functional LOCK retained",
+  "nextAction": "Inspect exact new scoped CI images/receipt; check shared HUD six resources/13 destinations, real debit pulse and group 05. Then compare existing 00–04 evidence and take only necessary updated screenshots; no 06.01.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50433067572",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50432486840",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50431643314",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50429090807",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Updated diplomacy runtime pending",
-    "Actual transaction VFX not yet verified",
-    "Owner commercial approval pending",
+    "New shared material runtime pending",
+    "00–04 individual visual reacceptance pending",
+    "Full motion video and owner commercial acceptance pending",
     "Complete original playable source parity unverified"
   ],
   "watched": [
