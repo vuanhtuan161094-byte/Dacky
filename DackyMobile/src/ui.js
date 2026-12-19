@@ -536,7 +536,7 @@ function governorReadyBuilding(state,cityId){
  const city=state.cities.find(c=>c.id===cityId);
  return !!city&&quoteGovernorAppointment(state,cityId).available;
 }
-function governorVacantIcon(){return '<img class="governor-vacant-raster" src="'+esc(assetUrl(sharedRasterPath('heroes')))+'" alt="" title="Chưa bổ nhiệm Thành chủ" decoding="async">';}
+function governorVacantIcon(){return '<img class="governor-vacant-raster" src="'+esc(assetUrl(cityBuildingArtPath('government',1)))+'" alt="" title="Chưa bổ nhiệm Thành chủ" decoding="async">';}
 function governorPortrait(state,hero,kind='avatar'){
  const d=hero&&HEROES.find(x=>x.id===hero.id);
  return d?premiumHeroImage(d,kind,'governor-portrait',d.name):governorVacantIcon();

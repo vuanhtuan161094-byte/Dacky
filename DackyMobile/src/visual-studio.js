@@ -119,11 +119,10 @@ export function hudStudioReceipt(before,after){
   pill.dataset.studioDelta=String(delta);
   const previous=pill.querySelector('.gvs-hud-delta');if(previous){anime.remove(previous);previous.remove();}
   const value=pill.querySelector('.resource-value');if(!value||!allowed())continue;
-  anime.remove(value);value.style.removeProperty('opacity');
-  anime({targets:value,opacity:[.65,1],duration:260,easing:'easeOutCubic',complete:()=>value.style.removeProperty('opacity')});
+  anime.remove(value);value.style.removeProperty('opacity'); // keep the actual balance fully legible
   const cue=document.createElement('span');cue.className='gvs-hud-delta';cue.dataset.gain=String(delta>0);cue.setAttribute('aria-hidden','true');
   cue.textContent=(delta>0?'+':'−')+Math.abs(delta).toLocaleString('vi-VN');pill.append(cue);
-  anime({targets:cue,translateY:[4,-12],opacity:[{value:1,duration:100},{value:1,duration:300},{value:0,duration:350}],duration:750,easing:'easeOutCubic',complete:()=>cue.remove()});
+  anime({targets:cue,opacity:[{value:1,duration:100},{value:1,duration:350},{value:0,duration:300}],duration:750,easing:'easeOutCubic',complete:()=>cue.remove()});
   if(delta>0&&!gain)gain=pill;
  }
  if(gain&&allowed())cityStudioCue(gain,'jade');

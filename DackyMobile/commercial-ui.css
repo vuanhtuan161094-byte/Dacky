@@ -587,3 +587,50 @@ body.native-ui .city-tcr01.commercial-city .native-city-page .panel>header{backg
 #resource-strip .resource-pill>.gvs-hud-delta[data-gain="true"]{color:#c4e0c9}
 body:is(.effects-off,.reduce-motion) #resource-strip .gvs-hud-delta{display:none!important}
 @media(prefers-reduced-motion:reduce){#resource-strip .gvs-hud-delta{display:none!important}}
+
+
+/* R3 exact visual acceptance corrections from CI313. Keep atlas material
+   on authored surfaces; do not enlarge decorative motifs to fill empty space. */
+body.native-ui #scene .city-tcr01.commercial-city .city175-management[open]>.city-drawer-content:has(.native-city-tabs){
+ background:linear-gradient(180deg,#20262b 0,#15191d 130px,#171b20 100%)!important;
+ border-color:#b79a6190!important;box-shadow:inset 0 0 0 1px #b79a6130!important
+}
+body.native-ui #scene .city-tcr01.commercial-city .city174-dock.city-control-studio{
+ background:var(--di-top) top center/100% 10px no-repeat,var(--di-bottom) bottom center/100% 10px no-repeat,#171b20!important
+}
+body.native-ui #scene .city-tcr01.commercial-city .city175-management .native-city-tabs{
+ background:#20262b!important;border-bottom:1px solid #b79a6177!important
+}
+body.native-ui #scene .city-tcr01.commercial-city .city175-management .native-city-tabs>.native-deck-tab[aria-selected="false"]{
+ background:#171b20!important;color:#d6cbb7!important;border-color:#b79a6130!important;box-shadow:none!important
+}
+body.native-ui #scene .city-tcr01.commercial-city .city175-management .native-city-tabs>.native-deck-tab[aria-selected="true"]{
+ background:#65342e!important;border-color:#b79a61!important;color:#fff0cf!important;box-shadow:inset 0 -2px #b79a61!important
+}
+body.native-ui #scene .city-tcr01.commercial-city .city175-management .native-city-tabs>.native-deck-tab[aria-selected="false"]:hover{
+ background:#38342b!important;color:#fff0cf!important
+}
+body.native-ui #scene .city-tcr01.commercial-city .city174-governor .governor-quick .governor-vacant-raster{
+ object-fit:contain!important;filter:drop-shadow(0 3px 3px #080a0f90)
+}
+body.native-ui #scene .city-tcr01.commercial-city .native-city-page :is(.panel,.production-list) .c05-explanation{
+ background:#20262b!important;border-color:#b79a6150!important;color:#e7dfcd!important
+}
+body.native-ui #scene .city-tcr01.commercial-city .native-city-page :is(.panel,.production-list) .c05-explanation>summary{
+ color:#e7dfcd!important
+}
+/* Numeric receipt uses the secondary label row instead of covering balance.
+   Resource icon and current value remain stable; original label is restored
+   when the short receipt ends. The DOM label remains accessible. */
+body.native-ui.hud-ready #resource-strip .resource-pill>.gvs-hud-delta{
+ position:relative;grid-column:2;grid-row:2;align-self:center;justify-self:start;
+ inset:auto;z-index:1;padding:0;border:0;border-radius:0;background:none;
+ font-size:10px;line-height:1.1;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+ color:#ffc1ae;text-shadow:0 1px 2px #101318;pointer-events:none
+}
+body.native-ui.hud-ready #resource-strip .resource-pill:has(>.gvs-hud-delta)>.resource-name{
+ opacity:0!important;grid-column:2;grid-row:2
+}
+body.native-ui.hud-ready #resource-strip .resource-pill>.gvs-hud-delta[data-gain="true"]{color:#c4e0c9}
+body:is(.effects-off,.reduce-motion) #resource-strip .resource-pill:has(>.gvs-hud-delta)>.resource-name{opacity:1!important}
+@media(prefers-reduced-motion:reduce){#resource-strip .resource-pill:has(>.gvs-hud-delta)>.resource-name{opacity:1!important}}

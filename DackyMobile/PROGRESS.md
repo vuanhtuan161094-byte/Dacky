@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "50432eb89a26a8ae4b978fef1748c743dd21f830",
-  "scope": "00–05 visual-only R3; CI312 exact review complete; shared city shell and HUD receipt polish candidate; functional LOCK retained",
-  "nextAction": "Review exact R3 scoped artifact; compare city dock/toolbar and signed HUD receipt with CI312. Retain existing 00–05 evidence, no prior functional replay, no 06.01.",
+  "baseHead": "2a7111d221e6aae689e20a4e4654f3c275c309bc",
+  "scope": "CI313 R3 exact acceptance reviewed; targeted visual fixes candidate; functional LOCK retained",
+  "nextAction": "Review exact next artifact: vacant governor raster, selected tabs, quiet empty space, signed HUD label-row cue. No extra QA or prior transaction replay; no 06.01.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50436222070",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50435395317",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50434472969",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50433067572",
@@ -19,8 +20,8 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "R3 actual runtime pending",
-    "Individual workspace commercial acceptance pending",
+    "Corrected runtime not yet captured",
+    "Individual modal and commercial acceptance incomplete",
     "Continuous motion video not available",
     "Complete original playable source parity unverified"
   ],
