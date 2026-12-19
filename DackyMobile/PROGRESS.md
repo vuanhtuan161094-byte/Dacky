@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "190424eea9388acc034cc740d15a21db19df0c31",
-  "scope": "CI328 exact single HTML delivered; 06.01 fresh player journey resumed via existing G00 browser route",
-  "nextAction": "Inspect scoped 06.01 G00 fresh account evidence. Fix only actual journey/UX issues. If sufficient, accept 06.01 and continue 06.02–06.05 sequentially using existing VFX; no separate VFX CI.",
+  "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
+  "scope": "CI329 06.01 technical PASS; 06.02 navigation and grouped quest/rank UX candidate",
+  "nextAction": "Review 06.02 scoped quest navigation and 06.03–06.05 captured UI, close only rows with adequate actual evidence, verify pending and later cycles/rank using existing contracts; no full QA or group07 before 06 closure.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50469462777",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465809849",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465185248",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50464334175",
@@ -35,8 +36,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "06.01 scoped native evidence pending; local administrator blocked file URL before launch",
-    "Owner play acceptance pending"
+    "06.02 candidate native evidence pending",
+    "06.03 capacity and pending delivery still need evidence",
+    "06.04 later cycle UI and 06.05 rank UI transaction evidence incomplete",
+    "Owner visual approval pending"
   ],
   "watched": [
     {

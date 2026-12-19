@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining, city-management, gs01, '06.01']
+        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining, city-management, gs01, '06.01', '06.02']
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -118,6 +118,9 @@ jobs:
           fi
           if [ "$REQUESTED" = '06.01' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 06.01]'* ]]; }; then
             mode=06.01
+          fi
+          if [ "$REQUESTED" = '06.02' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 06.02]'* ]]; }; then
+            mode=06.02
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -345,7 +348,7 @@ jobs:
           path: DackyMobile/qa/construction-evidence/
           if-no-files-found: warn
       - name: PLAYER 00.01 single-file cold boot without network
-        if: steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01'
+        if: steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02'
         id: player0001
         continue-on-error: true
         run: |
@@ -423,7 +426,7 @@ jobs:
           fi
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve 00.01 actual offline screenshot and receipt
-        if: always() && steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01'
+        if: always() && steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-player-00-01-${{ github.sha }}
@@ -441,6 +444,16 @@ jobs:
         with:
           name: dacky-player-06-01-${{ github.sha }}
           path: DackyMobile/qa/g00-evidence
+          if-no-files-found: error
+      - name: PLAYER 06.02 existing quest navigation and grouped task presentation
+        if: steps.scope.outputs.mode == '06.02'
+        run: sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=06.02 "$(command -v python)" qa/quest-navigation.py
+      - name: Preserve quest navigation and task presentation evidence
+        if: always() && steps.scope.outputs.mode == '06.02'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-player-06-02-${{ github.sha }}
+          path: DackyMobile/qa/quest-navigation-evidence
           if-no-files-found: error
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'
@@ -491,7 +504,7 @@ jobs:
           done
       - name: Preserve single offline HTML
         id: offline_upload
-        if: success() && (steps.scope.outputs.mode == 'full' || steps.scope.outputs.mode == '06.01' || (steps.scope.outputs.mode == 'gs01' && steps.player0001.outcome == 'success'))
+        if: success() && (steps.scope.outputs.mode == 'full' || steps.scope.outputs.mode == '06.01' || steps.scope.outputs.mode == '06.02' || (steps.scope.outputs.mode == 'gs01' && steps.player0001.outcome == 'success'))
         uses: actions/upload-artifact@v4
         with:
           name: dacky-offline-html-${{ github.sha }}
