@@ -224,7 +224,7 @@ export function gs01LootRow(row){
  const item=ITEMS.find(x=>x.id===row.itemId&&String(x.mobileSourceId)===String(row.sourceId));
  if(!item)return '';
  const quality=String(row.quality||'').trim(),rare=['Tím','Cam','Đỏ','Kim','Thần'].includes(quality);
- return '<article class="gs01-loot-row" data-item-id="'+esc(row.itemId)+'" data-source-id="'+esc(row.sourceId)+'" data-qty="'+esc(row.qty)+'" data-bound="'+!!row.bound+'" data-quality="'+esc(quality)+'" data-rare="'+rare+'"><span class="gs01-icon-stage"><span class="gs01-halo" aria-hidden="true"></span><span class="gs01-aura" aria-hidden="true"></span><span class="gs01-burst" aria-hidden="true"></span><span class="gs01-icon">'+itemArt(item)+'</span><span class="gs01-edge-light" aria-hidden="true"></span></span><span class="gs01-loot-copy">'+(rare?'<span class="gs01-rarity-label">CHIẾN LỢI PHẨM QUÝ</span>':'')+'<b>'+esc(row.name)+'</b><small>'+esc(quality||'Vật phẩm')+(row.bound?' · Khóa bán':'')+'</small></span><strong class="gs01-qty">×'+fmt(row.qty)+'</strong><span class="gs01-sweep" aria-hidden="true"></span><span class="gs01-ornament" aria-hidden="true"></span></article>';
+ return '<article class="gs01-loot-row" data-item-id="'+esc(row.itemId)+'" data-source-id="'+esc(row.sourceId)+'" data-qty="'+esc(row.qty)+'" data-bound="'+!!row.bound+'" data-quality="'+esc(quality)+'" data-rare="'+rare+'"><span class="gs01-icon-stage"><span class="gs01-halo" aria-hidden="true"></span><span class="gs01-aura" aria-hidden="true"></span><span class="gs01-burst" aria-hidden="true"></span><span class="gs01-icon">'+itemArt(item)+'</span><span class="gs01-mirror" aria-hidden="true"></span><span class="gs01-edge-light" aria-hidden="true"></span></span><span class="gs01-loot-copy">'+(rare?'<span class="gs01-rarity-label">CHIẾN LỢI PHẨM QUÝ</span>':'')+'<b>'+esc(row.name)+'</b><small>'+esc(quality||'Vật phẩm')+(row.bound?' · Khóa bán':'')+'</small></span><strong class="gs01-qty">×'+fmt(row.qty)+'</strong><span class="gs01-sweep" aria-hidden="true"></span><span class="gs01-ornament" aria-hidden="true"></span></article>';
 }
 const recipeChip=x=>x.item?'<span class="gear-recipe-chip" tabindex="0"'+itemFxAttrs(x.item,null,{count:x.qty})+'>'+itemArt(x.item)+'<span>'+esc(x.item.name)+' ×'+fmt(x.qty)+'</span></span>':esc(x.id);
 const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
@@ -320,7 +320,7 @@ const NAV_ART=Object.freeze({
 });
 const NAV_GROUP={city:'domain',heroes:'domain',inventory:'domain',army:'domain',world:'campaign',pve:'campaign',tech:'campaign',library:'service',quests:'service',events:'service',market:'service',reports:'service',settings:'service'};
 function navMarkup(active) {
-  return NAV.map(([id,glyph,label,description]) => `<button type="button" class="nav-item nav-illustrated ${id === active ? 'active' : ''}" data-nav-group="${NAV_GROUP[id]}" data-view="${id}" title="${esc(description?label+' · '+description:label)}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-art premium-nav-art">${premiumIcon(id)}</span><span class="nav-label">${esc(label)}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
+  return NAV.map(([id,glyph,label,description]) => `<button type="button" class="nav-item nav-illustrated ${id === active ? 'active' : ''}" data-nav-group="${NAV_GROUP[id]}" data-view="${id}" data-native-tip="${esc(description?label+' · '+description:label)}" title="${esc(description?label+' · '+description:label)}" aria-current="${id === active ? 'page' : 'false'}"><span class="nav-art premium-nav-art">${premiumIcon(id)}</span><span class="nav-label">${esc(label)}</span>${id === 'quests' ? '<span class="nav-counter" id="quest-counter">!</span>' : ''}</button>`).join('');
 }
 
 function updateMarchHud(state,now=Date.now()){
@@ -387,7 +387,7 @@ export function renderShell(state, activeView) {
   if(realm.textContent!==state.profile.name)realm.textContent=state.profile.name;
   if(fame.textContent!==fameText)fame.textContent=fameText;
   const strip=document.querySelector('#resource-strip');
-  if(strip.children.length!==Object.keys(RESOURCE_INFO).length)strip.innerHTML=Object.entries(RESOURCE_INFO).map(([key,resource])=>`<div class="resource-pill" data-resource-key="${esc(key)}"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${hudResourceValue(state.resources[key])}</span><span class="resource-name">${esc(resource.name)}</span></div>`).join('');
+  if(strip.children.length!==Object.keys(RESOURCE_INFO).length)strip.innerHTML=Object.entries(RESOURCE_INFO).map(([key,resource])=>`<div class="resource-pill" tabindex="0" data-native-tip="" data-resource-key="${esc(key)}"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${hudResourceValue(state.resources[key])}</span><span class="resource-name">${esc(resource.name)}</span></div>`).join('');
   syncResourceValues(state,productionPerHour(state));
   syncNavigation(document.querySelector('#primary-nav'),activeView);
   syncNavigation(document.querySelector('#mobile-nav'),activeView);
@@ -1644,7 +1644,14 @@ function pveMarchPanel(state, uiState) {
 }
 
 // G01 local loot and existing D07/market/equipment actions remain separate.
-function g01PendingPanel(state){const rows=g01PendingRewards(state);return rows.length?panel('Chiến lợi phẩm bảo lưu · '+rows.length,rows.map(r=>'<div class="setting-row"><span>'+esc(r.nodeId)+' · '+r.items.map(x=>{const i=ITEMS.find(row=>row.id===x.itemId);return rewardChip(i,x.qty,x.bound)}).join('')+'</span>'+button('claimG01Reward','Nhận vào túi',!bagFits(state,r.items.flatMap(x=>Array(x.qty).fill(x.itemId))),'button small','data-battle-id="'+esc(r.battleId)+'"')+'</div>').join(''),'g01-reward-route'):'';}
+function g01PendingPanel(state){
+ const rows=g01PendingRewards(state);
+ return rows.length?panel('Chiến lợi phẩm bảo lưu · '+rows.length,rows.map(r=>{
+  const fits=bagFits(state,r.items.flatMap(x=>Array(x.qty).fill(x.itemId)));
+  const tip=fits?'Nhận toàn bộ vật phẩm của chiến báo này vào túi. Vật phẩm khóa bán vẫn giữ trạng thái khóa.':'Túi chưa đủ chỗ cho toàn bộ chiến lợi phẩm. Giải phóng chỗ trong túi rồi nhận lại; thưởng vẫn được bảo lưu.';
+  return '<div class="setting-row"><span>'+esc(r.nodeId)+' · '+r.items.map(x=>{const i=ITEMS.find(row=>row.id===x.itemId);return rewardChip(i,x.qty,x.bound)}).join('')+'</span><span class="gvs-claim-tip" tabindex="0" data-native-tip="'+esc(tip)+'">'+button('claimG01Reward','Nhận vào túi',!fits,'button small','data-battle-id="'+esc(r.battleId)+'"')+'</span></div>';
+ }).join(''),'g01-reward-route'):'';
+}
 function g01RewardPanel(state,now,view){
  const vouchers=state.gameplay.questVouchers||0;
  const balance='<p><b>'+fmt(vouchers)+' thẻ nhiệm vụ · '+fmt(state.d08Runtime?.xu||0)+' Xu</b></p>';

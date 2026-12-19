@@ -125,7 +125,7 @@ export function hudStudioReceipt(before,after){
   anime({targets:cue,opacity:[{value:1,duration:100},{value:1,duration:350},{value:0,duration:300}],duration:750,easing:'easeOutCubic',complete:()=>cue.remove()});
   if(delta>0&&!gain)gain=pill;
  }
- if(gain&&allowed())cityStudioCue(gain,'jade');
+ if(gain&&allowed()){cityStudioCue(gain,'jade');studioAccent(gain);}
 }
 
 /* GS01 G01 delivery presentation: runtime-only receipt diff, no ledger writes.
@@ -216,6 +216,9 @@ async function gsPump(){
  gsPreparing=false;
  if(gsQueue[0]!==entry){gsPump();return;}
  if(!ready){gsQueue.shift();gsSchedule(110);return;}
+ // True reflection of the decoded source icon, never an invented item.
+ const mirror=el.querySelector('.gs01-mirror');
+ if(mirror&&img){const reflection=img.cloneNode(false);reflection.alt='';reflection.removeAttribute('title');reflection.removeAttribute('id');reflection.setAttribute('aria-hidden','true');mirror.append(reflection);}
  if(document.hidden||document.body.matches('.startup-mode,.hud-focus')){gs01Clear();return;}
  if(document.body.matches('.battle-mode')||document.querySelector('#modal-root [role="dialog"],#modal-root .replay-theater')){gsSchedule(180);return;}
  if(!gsRoot||!gsRoot.isConnected){
@@ -251,6 +254,9 @@ async function gsPump(){
   tl.add({targets:sweep,translateX:['-100%','660%'],opacity:[{value:rare?.46:.32,duration:70},{value:0,duration:rare?350:200}],duration:rare?430:270,easing:'easeOutQuad'},rare?160:75);
   tl.add({targets:edge,opacity:[{value:rare?.9:.6,duration:60},{value:0,duration:rare?320:155}],scale:[.6,1.16],easing:'easeOutQuad'},rare?245:140);
   tl.add({targets:copy,translateX:[rare?5:3,0],opacity:[.8,1],duration:rare?220:160,easing:'easeOutCubic'},rare?145:60);
+  if(mirror)tl.add({targets:mirror,opacity:[0,rare?.62:.33,rare?.36:.20],duration:rare?650:370,easing:'easeOutQuad'},rare?160:90);
+  const glint=document.createElement('img');glint.className='gs01-metal-glint';glint.src=src(SPARK);glint.alt='';glint.setAttribute('aria-hidden','true');el.append(glint);
+  tl.add({targets:glint,scale:[.35,rare?1.15:.85,.25],opacity:[{value:rare?.88:.58,duration:65},{value:0,duration:rare?290:170}],easing:'easeOutCubic'},rare?390:190);
  }
  row.timer=setTimeout(()=>{
   if(!el.isConnected){gsDrop(row);gsPump();return;}
@@ -268,4 +274,38 @@ export function gs01Publish(entries,renderRow){
   const html=renderRow(entry.row);if(html)gsQueue.push({...entry,html});
  }
  if(!gsTimer&&performance.now()-gsLastStart>=110)gsPump();else gsSchedule(110);
+}
+
+/* Shared presentation library: one short raster specular pass for verified
+   receipts, no click-to-success inference, no new asset, no permanent loop. */
+const studioAccents=new Set();
+function dropStudioAccent(r){r.motion?.pause();r.el.remove();studioAccents.delete(r);}
+export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);}
+export function studioAccent(target,tier='normal'){
+ if(!allowed()||document.hidden||!target?.isConnected||document.body.matches('.startup-mode,.battle-mode'))return;
+ const b=target.getBoundingClientRect(),dock=document.querySelector('#primary-nav')?.getBoundingClientRect();
+ if(b.width<20||b.height<12||b.bottom<0||b.top>=innerHeight||b.right<0||b.left>=innerWidth)return;
+ const l=Math.max(0,b.left),t=Math.max(0,b.top),w=Math.min(innerWidth,b.right)-l,limit=target.closest('#primary-nav')?innerHeight:dock?.height&&dock.top>t&&dock.top<innerHeight?dock.top:innerHeight,h=Math.min(limit,b.bottom)-t;
+ if(w<20||h<12)return;
+ while(studioAccents.size>=3)dropStudioAccent(studioAccents.values().next().value);
+ const el=document.createElement('span');el.className='gvs-studio-accent';el.dataset.tier=tier;el.setAttribute('aria-hidden','true');
+ Object.assign(el.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
+ const light=document.createElement('span');light.className='gvs-studio-specular';
+ const spark=document.createElement('img');spark.className='gvs-studio-glint';spark.alt='';spark.src=src(SPARK);
+ el.append(light,spark);document.body.append(el);
+ const r={el,motion:null};studioAccents.add(r);
+ const duration=tier==='rare'?580:340;
+ r.motion=anime.timeline({autoplay:true,complete:()=>dropStudioAccent(r)})
+ .add({targets:light,translateX:['-120%','430%'],opacity:[{value:tier==='rare'?.48:.27,duration:75},{value:0,duration:duration-75}],duration,easing:'easeOutQuad'},0)
+ .add({targets:spark,scale:[.35,.85,.2],opacity:[{value:.65,duration:65},{value:0,duration:175}],easing:'easeOutQuad'},tier==='rare'?270:125);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearStudioAccents();});
+window.addEventListener('resize',clearStudioAccents);
+window.addEventListener('scroll',clearStudioAccents,true);
+export function studioNavigation(){
+ if(!allowed()||document.hidden||document.body.matches('.startup-mode,.battle-mode'))return;
+ const active=document.querySelector('#primary-nav [aria-current="page"]');
+ if(active)studioAccent(active);
+ const head=document.querySelector('#scene .page-heading');
+ if(head){anime.remove(head);anime({targets:head,opacity:[.9,1],duration:150,easing:'easeOutCubic',complete:()=>head.style.removeProperty('opacity')});}
 }

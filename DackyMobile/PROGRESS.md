@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "f024dccd05f20a91ac6ba130a19e2dde46757173",
-  "scope": "CI319 GS01 R4 all real variants technical PASS; desktop dock clearance and icon readiness correction candidate",
-  "nextAction": "Retrieve exact corrected GS01 artifact, inspect three native videos and geometry receipt; only close if owner approves commercial art. No repeated planning, no rollout, desktop single HTML.",
+  "baseHead": "ecdf33b7c2e7bbf8229e6213865b07ed463cea11",
+  "scope": "Owner authorizes batch visual production; GS01/02 mirror polish and shared GS03/04/05/07/08/10/11 presentation consumers candidate",
+  "nextAction": "Review integrated batch artifact, fix only observed issues, continue remaining visual families GS06/09/12 and exact resource flight in grouped production without per-effect CI. Desktop ONE HTML; no gameplay changes.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50456250489",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50447192142",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50444010886",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50442639564",
@@ -26,9 +27,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Corrected runtime not yet captured",
-    "Reference frame study incomplete",
-    "Owner beauty approval pending"
+    "Batch candidate runtime pending",
+    "GS06/09/12 and source-aware resource flight not yet implemented",
+    "Reference frame study incomplete"
   ],
   "watched": [
     {

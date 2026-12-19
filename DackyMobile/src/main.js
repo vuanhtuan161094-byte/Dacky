@@ -10,7 +10,7 @@ import {playHeroUiFx,clearHeroUiFx} from './hero-ui-fx.js';
 import {equippedCopy} from './combat/artifact-copies.js';
 import {heroUxIcon} from './hero-ux.js';
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge,primeBattleNotices,acknowledgeBattleNotices} from './operations-ui.js';
-import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear} from './visual-studio.js';
+import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear,studioAccent,studioNavigation,clearStudioAccents} from './visual-studio.js';
 import {gs01LootRow} from './ui.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity,potentialAvailable,BASE_ATTRIBUTES} from './hero-rules-d01.js';
@@ -183,7 +183,7 @@ function setView(view, updateHash=true, intent=null) {
   if(view!=='heroes'&&activeView==='heroes')uiState.heroReturnArmy=false;
   uiState.opsOpen=false;if(awaitingBattle(game?.queues?.march))uiState.battleSuppressed=true;
   if(view==='heroes'&&(view!==activeView||intent==='recruit')){uiState.heroSupportOpen=intent==='recruit';if(intent==='recruit')uiState.heroPage=0;}
-  const changed=activeView!==view;if(changed){uiState.bagDetailOpen=false;gs01Clear();}activeView = view;
+  const changed=activeView!==view;if(changed){uiState.bagDetailOpen=false;gs01Clear();clearStudioAccents();}activeView = view;
   if(changed){const scene=document.querySelector('#scene');if(scene)scene.scrollTop=0;window.scrollTo(0,0);}
   if(view!=='world')uiState.mapManagement=null;
   document.body.classList.remove('startup-mode');
@@ -192,6 +192,7 @@ function setView(view, updateHash=true, intent=null) {
   renderScreen(game, activeView, uiState);
   renderOperations(game,uiState.opsOpen,uiState.opsTab);
   applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));
+  if(changed)studioNavigation();
 }
 
 // Route to existing controls only. No purchase, claim, combat or construction on navigation.
@@ -249,7 +250,7 @@ function completedHudLinks(before){
    uiState.armyTab='roster';uiState.armyFamily='all';uiState.armyPage=0;uiState.armySelected=q.troopId;uiState.nativeArmyQuery=label;uiState.nativeArmyAvailability='all';setView('army');
   })});
  }
- if(links.length)showToast('Đã hoàn thành','normal',links);
+ if(links.length){showToast('Đã hoàn thành','normal',links);studioAccent(document.querySelector('#toast-stack [data-completion-notice]:last-child'),'rare');}
  return links.length;
 }
 function questSelectWorld(n){
@@ -455,7 +456,7 @@ function h01GearCue(action,data,before,after){
  const message=changed?(action==='socketGearGem'&&from===to?'Đã thay ngọc':label+' · '+prefix+from+' → '+prefix+to+suffix):(label+' · giữ '+prefix+to+suffix);
  cue.removeAttribute('aria-hidden');cue.setAttribute('role','status');cue.setAttribute('aria-live','polite');
  const result=document.createElement('span');result.className='h01-ux-forge-result';result.append(heroUxIcon(changed?(action==='starUpGear'?'star':action==='enhanceGear'?'level':'gem'):'alert'),document.createTextNode(message));cue.append(result);
- target.append(cue);playHeroUiFx(target.querySelector('img')||target,action,changed);setTimeout(()=>cue.remove(),2350);
+ target.append(cue);playHeroUiFx(target.querySelector('img')||target,action,changed);if(changed)studioAccent(target,'rare');setTimeout(()=>cue.remove(),2350);
 }
 // Actual persisted progression signal; never infer success from clicking a button.
 function h01ActionSnapshot(action,data){
@@ -505,7 +506,7 @@ function h01ActionFeedback(action,data,before,after){
  else if(fxAction==='reinvestHeroXp')focus=card.querySelector('[data-action="reinvestHeroXp"]');
  // Offscreen targets use the actual dossier header; never float in an unrelated screen.
  const r=focus?.getBoundingClientRect();if(!r||r.bottom<=0||r.top>=innerHeight||r.width===0||r.height===0){focus=action==='refineHero'?card.querySelector('[data-action="refineHero"]'+attr('data-source-id',data.sourceId))?.closest('.target-card')?.querySelector('.h01-ga-alchemy-stand,.h01-ux-refine-head'):['startCultivation','finishCultivation','cancelCultivation'].includes(action)?card.querySelector('[data-r2-room] .h01-room-visual,[data-r2-room] .h01-ux-time-ring'):null;const b=focus?.getBoundingClientRect();if(!b||b.bottom<=0||b.top>=innerHeight||!b.width||!b.height)focus=anchor;}
- playHeroUiFx(focus,fxAction,ok);setTimeout(()=>cue.remove(),2500);
+ playHeroUiFx(focus,fxAction,ok);if(ok)studioAccent(focus,['ascendHero','deifyHero','rebirthHero','evolveArtifact'].includes(fxAction)?'rare':'normal');setTimeout(()=>cue.remove(),2500);
 }
 function openConstructionDialog(mode,key,startAt){
  const quote=constructionSpeedQuote(game,key,startAt,Date.now());if(!quote.available)return showToast('Công trình đã hoàn thành hoặc không còn tồn tại.','warning');
