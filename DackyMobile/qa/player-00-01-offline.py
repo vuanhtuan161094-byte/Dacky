@@ -416,6 +416,18 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
         p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
         p.locator('.city174-stage').wait_for(timeout=60000)
         p.wait_for_timeout(1800)
+        # Capture previously accepted screens without replaying their transactions.
+        # The initial page is the untouched empty-save startup context.
+        if page.locator('.game-login-card').is_visible():
+            capture(page,path=str(OUT/'00-visual-startup.png'),animations='disabled')
+        for zone,filename in (("inner","02-visual-inner-I.png"),("inner2","03-visual-inner-II.png"),("outer","04-visual-outer.png")):
+            tab=p.locator('.art06-zone-tabs [data-zone="'+zone+'"]')
+            if tab.get_attribute("aria-pressed")!="true":tab.click()
+            p.locator('.city174-stage').wait_for(state='visible',timeout=15000)
+            capture(p,path=str(OUT/filename),animations='disabled')
+        p.locator('.art06-zone-tabs [data-zone="inner"]').click()
+        capture(p,path=str(OUT/'01-visual-shared-hud.png'),animations='disabled')
+        report["earlierVisualCapture"]="Read-only prepared-save navigation; no prior transaction replay; startup is unseeded"
         # CI301 baseline logic retained. Capture the new presentation from the same real isolated save.
         d=p.locator('.city-management-drawer')
         if d.get_attribute('open') is None:d.locator('summary').first.click()
@@ -485,6 +497,13 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
             report["diplomacyReceipt"]["hudDeltas"]=p.evaluate("""()=>Object.fromEntries([...document.querySelectorAll('#resource-strip [data-studio-delta]')].map(e=>[e.dataset.resourceKey,Number(e.dataset.studioDelta)]))""")
             check(report["diplomacyReceipt"]["hudDeltas"].get("gold")==-200 and report["diplomacyReceipt"]["hudDeltas"].get("timber")==-90,"Shared HUD receipt follows actual guild debit")
             capture(p,path=str(OUT/'05-ux-diplomacy-receipt.png'),animations='allow')
+            # Observe actual animation progression, not a synthesized replay.
+            motion=[]
+            for idx in range(3):
+                motion.append(p.evaluate("""()=>{const b=document.querySelector('.c05-court-rating .gvs-city-burst');return {t:performance.now(),active:!!b,transform:b?getComputedStyle(b.querySelector('.gvs-city-ring')).transform:null}}"""))
+                capture(p,path=str(OUT/("05-motion-"+str(idx)+".png")),animations='allow')
+                p.wait_for_timeout(120)
+            report["diplomacyReceipt"]["motionSamples"]=motion
         else:
             report["diplomacyReceipt"]={"status":"not available in current fixture"}
     except Exception:

@@ -486,3 +486,58 @@ body.native-ui .city-tcr01 .c05-policy-card>.button:disabled,body.native-ui .cit
 #resource-strip .resource-pill .gvs-smoke{width:29px;height:25px;margin:-14px 0 0 -12px;object-fit:contain;opacity:0;mix-blend-mode:screen}
 body:is(.effects-off,.reduce-motion) #resource-strip .gvs-city-burst{display:none!important}
 @media(prefers-reduced-motion:reduce){#resource-strip .gvs-city-burst{display:none!important}}
+
+
+/* Commercial reconstruction R2 — observed CI311 cascade and hierarchy fixes.
+   Existing authored raster, no new source assets. Scope visual consumers only. */
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated{grid-template-rows:minmax(0,1fr) 15px!important;gap:0!important;padding:1px 3px!important}
+ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated .premium-nav-art{height:100%!important;min-height:0!important;display:grid!important;place-items:center}
+ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated .premium-nav-art .premium-icon{height:100%!important;max-height:100%!important;width:auto!important;max-width:100%!important;object-fit:contain!important;filter:drop-shadow(0 2px 2px #080a0f99)}
+ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-illustrated[aria-current="page"] .premium-nav-art{background:var(--di-selected) center/auto 100% no-repeat!important}
+}
+body.native-ui .city-tcr01 .city175-management .native-city-tabs{background:#20262b!important;border-bottom:1px solid #b79a6166!important;border-radius:0!important}
+body.native-ui .city-tcr01 .city175-management .native-city-tabs>.native-deck-tab[aria-selected="true"]{background:#65342e!important;color:#fff0cf!important;box-shadow:inset 0 -2px #b79a61!important}
+body.native-ui .city-tcr01 .city175-management .native-city-page .panel{background:#171b20e8!important;border-color:#b79a6155!important;color:#e7dfcd!important}
+body.native-ui .city-tcr01 .city175-management .native-city-page .panel>header{background:#20262b!important;border-color:#b79a6155!important}
+body.native-ui .city-tcr01 .city175-management .p09-guide>.panel-body{grid-template-columns:minmax(0,43%) minmax(0,1fr);border-color:#b79a61!important}
+body.native-ui .city-tcr01 .city175-management .p09-guide-art{min-height:285px;background-position:76% center!important}
+body.native-ui .city-tcr01 .city175-management .p09-guide-main{padding:20px!important;gap:10px!important}
+body.native-ui .city-tcr01 .city175-management .p09-guide-condition{background:#101318!important;padding:8px 9px!important;border-left:2px solid #b79a61!important}
+body.native-ui .city-tcr01 .p09-guide .c05-guide-quote{display:grid;grid-template-columns:minmax(68px,auto) minmax(0,1fr);align-items:center;gap:8px;margin:3px 0}
+body.native-ui .city-tcr01 .p09-guide .c05-guide-quote>small{font-size:12px;color:#e4c98e;font-weight:700}
+body.native-ui .city-tcr01 .p09-guide .r3-resource-chips{gap:4px}
+body.native-ui .city-tcr01 .p09-guide .r3-resource-chip{background:var(--di-capsule) center/100% 100% no-repeat!important;border:0!important;padding:5px 9px!important;font-size:12px;min-height:30px;color:#e7dfcd!important}
+body.native-ui .city-tcr01 .p09-guide .r3-resource-chip img{width:22px!important;height:22px!important}
+body.native-ui .city-tcr01 .p09-guide .c05-guide-reason{display:block;color:#e7dfcd;line-height:1.3;margin:4px 0}
+body.native-ui .city-tcr01 .p09-guide .native-meter progress{appearance:none;background:var(--di-track) center/100% 100% no-repeat!important;border:0!important}
+body.native-ui .city-tcr01 .p09-guide .native-meter progress::-webkit-progress-bar{background:transparent}
+body.native-ui .city-tcr01 .p09-guide .native-meter progress::-webkit-progress-value{background:var(--di-fill) center/100% 100% no-repeat!important}
+body.native-ui .city-tcr01 .city175-management .p09-guide-actions>.button:not(.ghost){min-width:150px;padding-inline:24px!important}
+body.native-ui .city-tcr01 #native-city-page-queue .queue-card.c05-queue-station:not(:has(.queue-progress)){
+ display:grid;grid-template-rows:auto minmax(96px,1fr) auto;align-items:center;min-height:184px!important;padding:10px!important;gap:7px;background:var(--di-material) center/cover!important;border:1px solid #b79a6177!important;border-radius:3px!important
+}
+body.native-ui .city-tcr01 #native-city-page-queue .c05-queue-station .queue-title{display:flex;justify-content:space-between;align-items:center;font-size:16px!important;color:#e7dfcd!important}
+body.native-ui .city-tcr01 #native-city-page-queue .c05-queue-station-art{display:grid;place-items:center;min-height:96px;background:radial-gradient(ellipse at 50% 72%,#b79a612b,transparent 72%)}
+body.native-ui .city-tcr01 #native-city-page-queue .c05-queue-station-art img{width:100%;height:106px;object-fit:contain;filter:drop-shadow(0 5px 4px #080a0fa0)}
+body.native-ui .city-tcr01 #native-city-page-queue .c05-queue-station-foot{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;border-top:1px solid #b79a6144;font-size:12px;color:#d3ccba}
+body.native-ui .city-tcr01 #native-city-page-queue .c05-queue-station-foot :is(img,svg){width:22px!important;height:22px!important;object-fit:contain}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active{background:var(--di-material) center/cover!important;border:1px solid #b79a6166!important;border-radius:3px!important}
+body.native-ui .city-tcr01 #native-city-page-governor :is(.governor-benefit,.c05-civic-summary)>span{background:#20262b!important;border-color:#b79a6155!important}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active-facts>strong{color:#f1dcac!important}
+body.native-ui .city-tcr01 #native-city-page-policy .c05-policy-card>.button:not(:disabled){background:var(--di-secondary) center/100% 100% no-repeat!important;color:#f0e3c6!important;border-color:transparent!important;box-shadow:none!important;text-shadow:0 1px 2px #101318!important}
+body.native-ui .city-tcr01 #native-city-page-policy .c05-policy-card>.button:not(:disabled):is(:hover,:focus-visible){background:var(--di-secondary-hover) center/100% 100% no-repeat!important;color:#fff1d4!important}
+body.native-ui .city-tcr01 #native-city-page-policy .c05-policy-card>.button:not(:disabled):active{background:var(--di-secondary-pressed) center/100% 100% no-repeat!important}
+body.native-ui .city-tcr01 #native-city-page-policy .c05-policy-card>.button:disabled{background:var(--di-secondary-disabled) center/100% 100% no-repeat!important;color:#b7ae9e!important;border-color:transparent!important}
+body.native-ui .city-tcr01 #native-city-page-policy .c05-policy-card[data-selected="true"]>.button{color:#c4e0c9!important}
+body.native-ui .city-tcr01 .satellite-city-card .satellite-city-actions .button:not(:disabled),body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"] button[type="submit"]:not(:disabled){background:var(--di-primary) center/100% 100% no-repeat!important;color:#f0e3c6!important;border-color:transparent!important;text-shadow:0 1px 2px #101318!important;box-shadow:none!important}
+.map02-r4 .map02-management:has(.c05-magic)>header,.map02-r4 .map02-management:has(.c05-magic)>nav{background:#20262b!important;color:#e7dfcd!important;border-color:#b79a6155!important}
+.map02-r4 .map02-management:has(.c05-magic)>:is(header,nav) .button{background:#24282b!important;border:1px solid #a18a5d!important;color:#e7dfcd!important;border-radius:2px!important;box-shadow:none!important}
+.map02-r4 .map02-management:has(.c05-magic)>nav [data-action="mapManageMagic"]{background:#65342e!important;border-color:#c4a873!important}
+.map02-r4 .c05-magic :is(.c05-caster,.c05-grimoire,.c05-spell-detail){background:#20262b!important;border-color:#b79a6166!important}
+.map02-r4 .c05-magic .input{background:#101318!important;color:#e7dfcd!important;border-color:#b79a6166!important}
+.map02-r4 .c05-magic .c05-cast:not(:disabled){background:var(--di-primary) center/100% 100% no-repeat!important;color:#fff2d0!important;text-shadow:0 1px 2px #101318!important;border-color:transparent!important}
+.map02-r4 .c05-magic .c05-cast:not(:disabled):is(:hover,:focus-visible){background:var(--di-primary-hover) center/100% 100% no-repeat!important}
+.map02-r4 .c05-magic .c05-cast:not(:disabled):active{background:var(--di-primary-pressed) center/100% 100% no-repeat!important}
+.map02-r4 .c05-magic .c05-cast:disabled{background:var(--di-primary-disabled) center/100% 100% no-repeat!important;border-color:transparent!important}
+@media(max-width:850px){body.native-ui .city-tcr01 .city175-management .p09-guide>.panel-body{grid-template-columns:minmax(0,1fr)}body.native-ui .city-tcr01 .city175-management .p09-guide-art{min-height:136px}body.native-ui .city-tcr01 .city175-management .p09-guide-main{padding:12px!important}}

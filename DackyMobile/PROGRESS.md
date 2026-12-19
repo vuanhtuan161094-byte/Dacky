@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "3c6ed232daba8975ced08f12f5f8d18a586e77b0",
-  "scope": "Owner reopens 00–05 art only; shared Dark Ink shell and group 05 material candidate; functional LOCK retained",
-  "nextAction": "Inspect exact new scoped CI images/receipt; check shared HUD six resources/13 destinations, real debit pulse and group 05. Then compare existing 00–04 evidence and take only necessary updated screenshots; no 06.01.",
+  "baseHead": "5dba38f8484eec24218346efd9b050626e44822a",
+  "scope": "00–05 art-only reconstruction R2; CI311 verified; functional 35/138 retained",
+  "nextAction": "Inspect exact new artifact, earlier startup/HUD/three zones and all group 05 images, reward and queue composition, VFX sampled motion. Do not open 06.01.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50434472969",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50433067572",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50432486840",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50431643314",
@@ -17,9 +18,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "New shared material runtime pending",
-    "00–04 individual visual reacceptance pending",
-    "Full motion video and owner commercial acceptance pending",
+    "New reconstruction runtime pending",
+    "Earlier screen individual art acceptance pending",
+    "Complete motion video and commercial approval pending",
     "Complete original playable source parity unverified"
   ],
   "watched": [

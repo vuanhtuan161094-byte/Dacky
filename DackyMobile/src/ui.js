@@ -391,7 +391,8 @@ export function renderShell(state, activeView) {
   decorateNativeShell();
 }
 
-function queueCard(label, q, now, lookupName, glyph) {
+function queueCard(label, q, now, lookupName, glyph, emptyArt='') {
+  if (!q && emptyArt) return '<article class="queue-card c05-queue-station"><div class="queue-title"><span>'+esc(label)+'</span><span class="muted">Trống</span></div><div class="c05-queue-station-art">'+emptyArt+'</div><div class="c05-queue-station-foot">'+glyph+'<span>Sẵn sàng tiếp nhận mệnh lệnh</span></div></article>';
   if (!q) return `<div class="queue-card"><div class="queue-title"><span>${label}</span><span class="muted">Trống</span></div><div class="queue-meta"><span>Sẵn sàng tiếp nhận mệnh lệnh</span><span>${glyph}</span></div></div>`;
   const total = Math.max(1, q.finishAt - q.startAt);
   const remaining = Math.max(0, q.finishAt - now);
@@ -401,9 +402,9 @@ function queueCard(label, q, now, lookupName, glyph) {
 
 function queuePanel(state, now) {
   const construction=allConstructionQueues(state),constructionCap=constructionQueueCapacity(state,now),capitalCount=construction.filter(({queue})=>!queue.cityId).length;
-  const c = construction.map(row=>'<div class="city-queue-overview">'+(row.queue.cityId?'<small>'+esc(state.cities.find(city=>city.id===row.queue.cityId)?.name||'Thành phụ')+'</small>':'')+constructionJobCard(state,row,now)+'</div>').join('')||queueCard('Xây dựng',null,now,()=>'',gvsHammerIcon());
-  const t = trainingSites(state).map(b=>queueCard('Binh doanh '+(b.id==='primary'?'chính':b.site.toUpperCase()),trainingQueue(state,b.id),now,q=>TROOPS.find(x=>x.id===q.troopId)?.name||'Đạo quân',constructionResourceIcon('army'))).join('')||queueCard('Huấn luyện',null,now,()=>'',constructionResourceIcon('army'));
-  const r = queueCard('Nghiên cứu', state.queues.research, now, q => `${TECHNOLOGIES.find(x => x.id === q.techId)?.name || ''} · cấp ${q.level}`, constructionResourceIcon('tech'));
+  const c = construction.map(row=>'<div class="city-queue-overview">'+(row.queue.cityId?'<small>'+esc(state.cities.find(city=>city.id===row.queue.cityId)?.name||'Thành phụ')+'</small>':'')+constructionJobCard(state,row,now)+'</div>').join('')||queueCard('Xây dựng',null,now,()=>'',gvsHammerIcon(),city05Art('government',1));
+  const t = trainingSites(state).map(b=>queueCard('Binh doanh '+(b.id==='primary'?'chính':b.site.toUpperCase()),trainingQueue(state,b.id),now,q=>TROOPS.find(x=>x.id===q.troopId)?.name||'Đạo quân',constructionResourceIcon('army'),city05Art('barracks',1))).join('')||queueCard('Huấn luyện',null,now,()=>'',constructionResourceIcon('army'),city05Art('barracks',1));
+  const r = queueCard('Nghiên cứu', state.queues.research, now, q => `${TECHNOLOGIES.find(x => x.id === q.techId)?.name || ''} · cấp ${q.level}`, constructionResourceIcon('tech'),city05Art('academy',1));
   const m = g03Orders(state).map(order=>queueCard(g03PhaseName(order),order,now,q=>g03SiteName(state,q.nodeId),constructionResourceIcon('mount'))).join('');
   return `<section class="panel">${subheading('Mệnh lệnh trong thành',`Thành chính ${capitalCount}/${constructionCap} · thành phụ ${construction.length-capitalCount} lệnh`)}<div class="panel-body">${c}${t}${r}${m}</div></section>`;
 }
@@ -416,9 +417,18 @@ function g00GuideDetail(guide){
  const vouchers=task?.reward?.questVouchers||0;
  return [guide.cost?'Chi phí: '+cityCostText(guide.cost):'',guide.reward?'Thưởng: '+cityCostText(guide.reward)+(vouchers?' · '+fmt(vouchers)+' thẻ nhiệm vụ':''):'',guide.reason||'',guide.pendingStorageClaims?guide.pendingStorageClaims+' thưởng chờ chỗ kho; xem Nhiệm vụ':''].filter(Boolean).join(' · ');
 }
+function guideQuoteArt(g){
+ const task=g.action==='claimD07Task'?D07_CHAPTERS.flatMap(c=>c.tasks).find(t=>t.id===g.data?.questId):null;
+ const rows=[];
+ if(g.cost)rows.push('<div class="c05-guide-quote"><small>Chi phí</small>'+r3ResourceChips(g.cost)+'</div>');
+ if(g.reward){const reward={...g.reward};if(task?.reward?.questVouchers)reward.questVouchers=task.reward.questVouchers;rows.push('<div class="c05-guide-quote"><small>Phần thưởng</small>'+r3ResourceChips(reward)+'</div>');}
+ if(g.reason)rows.push('<small class="c05-guide-reason">'+esc(g.reason)+'</small>');
+ if(g.pendingStorageClaims)rows.push('<small class="c05-guide-reason">'+esc(g.pendingStorageClaims+' thưởng chờ chỗ kho; xem Nhiệm vụ')+'</small>');
+ return rows.join('');
+}
 function tutorialPanel(state,extra='',navigate=false) {
  const g=newPlayerGuide(state);
- return '<section class="panel tutorial-panel p09-guide" data-guide-blocked="'+Boolean(g.blocked)+'">'+subheading('Chỉ dẫn chính tuyến D07',g.chapterLabel||(g.complete?'Chính tuyến':g.progress+'/'+g.total+' mục tiêu'))+'<div class="panel-body"><div class="p09-guide-art">'+premiumIcon('quests')+'</div><div class="p09-guide-main"><small>HÀNH TRÌNH CHÍNH TUYẾN</small><h3>'+esc(g.title)+'</h3><p>'+esc(g.description)+'</p>'+nativeMeter('Mục tiêu chỉ dẫn',g.chapterProgress??g.progress,g.chapterTotal??g.total,'jade')+'<div class="p09-guide-condition">'+esc(g00GuideDetail(g))+'</div><div class="p09-guide-actions">'+(navigate&&guideQuestObjective(g)?questGo(guideQuestObjective(g)):g00GuideButton(g))+(g.blocked?'<button type="button" data-view="city" class="button ghost small">Về thành trì</button>':'')+'</div>'+extra+'</div></div></section>';
+ return '<section class="panel tutorial-panel p09-guide" data-guide-blocked="'+Boolean(g.blocked)+'">'+subheading('Chỉ dẫn chính tuyến D07',g.chapterLabel||(g.complete?'Chính tuyến':g.progress+'/'+g.total+' mục tiêu'))+'<div class="panel-body"><div class="p09-guide-art">'+premiumIcon('quests')+'</div><div class="p09-guide-main"><small>HÀNH TRÌNH CHÍNH TUYẾN</small><h3>'+esc(g.title)+'</h3><p>'+esc(g.description)+'</p>'+nativeMeter('Mục tiêu chỉ dẫn',g.chapterProgress??g.progress,g.chapterTotal??g.total,'jade')+'<div class="p09-guide-condition" title="'+esc(g00GuideDetail(g))+'">'+guideQuoteArt(g)+'</div><div class="p09-guide-actions">'+(navigate&&guideQuestObjective(g)?questGo(guideQuestObjective(g)):g00GuideButton(g))+(g.blocked?'<button type="button" data-view="city" class="button ghost small">Về thành trì</button>':'')+'</div>'+extra+'</div></div></section>';
 }
 
 function satelliteManagementPanel(state) {
