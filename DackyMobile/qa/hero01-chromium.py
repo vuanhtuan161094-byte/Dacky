@@ -115,8 +115,9 @@ console.log(JSON.stringify(rows));
   print('PLAYER 07.01 '+json.dumps(receipt,ensure_ascii=False))
  raise SystemExit(0 if receipt['status']=='PASS' else 1)
 # 07.02–03: exact existing transaction controls; do not repeat accepted roster or quests.
-if os.environ.get('DACKY_PLAYER_SCOPE')=='07.02':
- receipt={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','scope':'07.02–07.03','fixture':'Prepared canonical saves; not earned progression','errors':[],'networkAttempts':[],'localDependencies':[],'checks':{}}
+if os.environ.get('DACKY_PLAYER_SCOPE') in ('07.02','07.04'):
+ visual_only=os.environ.get('DACKY_PLAYER_SCOPE')=='07.04'
+ receipt={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','scope':'07.04 visual/assignment resume' if visual_only else '07.02–07.03','fixture':'Prepared canonical saves; not earned progression','errors':[],'networkAttempts':[],'localDependencies':[],'checks':{}}
  offline=Path('dist/offline.html').resolve()
  receipt.update(htmlBytes=offline.stat().st_size,sha256=hashlib.sha256(offline.read_bytes()).hexdigest())
  try:
@@ -204,11 +205,44 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
    ctx,p=prepared(f['s'])
    h=f['paid'];card=find(p,h);btn=card.locator('[data-action="recruit"]')
    need(card.get_attribute('data-h01-recruit-state')=='ready' and btn.is_enabled(),'Ready candidate state')
-   snap07(p,'07.02-unowned-ready')
+   if visual_only:
+    art=card.locator('.hero-recruit-art').evaluate("""async im=>{await im.decode();const css=getComputedStyle(im),a=im.getBoundingClientRect(),p=im.parentElement.getBoundingClientRect();return {variant:im.dataset.heroArtVariant||'dedicated',decoded:im.naturalWidth>0,fit:css.objectFit,transform:css.transform,within:a.top>=p.top&&a.bottom<=p.bottom+.5&&a.left>=p.left&&a.right<=p.right+.5}}""")
+    need(art['decoded'] and art['fit']=='contain' and art['transform']=='none' and art['within'] and art['variant']=='avatar','Avatar presentation '+str(art))
+    receipt['checks']['avatar']=art
+    snap07(p,'07.04-avatar-ready')
+   else:snap07(p,'07.02-unowned-ready')
    before=saved(p);btn.click();wait_owned(p,h['id']);after=saved(p)
    need(len(after['heroes'])==len(before['heroes'])+1,'Recruit count')
    need(before['resources']['gold']-after['resources']['gold']==f['first']['gold'] and before['resources']['jade']-after['resources']['jade']==f['first']['jade'],'Direct debit mismatch')
    need(card.get_attribute('data-h01-recruit-state')=='owned' and '10 mảnh' in btn.inner_text(),'Owned state/shard label')
+   if visual_only:
+    reveal=p.locator('[data-studio-recruit-reveal="'+h['id']+'"]')
+    reveal.wait_for(state='visible',timeout=3000)
+    p.wait_for_timeout(530)
+    need(reveal.locator('.g07-summon-hero').evaluate('im=>im.complete&&im.naturalWidth>0'),'Reveal full portrait failed')
+    snap07(p,'07.04-summon-reveal')
+    receipt['checks']['summon']={'id':h['id'],'layers':reveal.locator('img').count(),'nonblocking':reveal.evaluate("e=>getComputedStyle(e).pointerEvents==='none'")}
+    need(receipt['checks']['summon']['nonblocking'],'Reveal intercepts input')
+    reveal.wait_for(state='detached',timeout=3500)
+    snap07(p,'07.04-avatar-owned')
+    click(p,'.hero-support-drawer > summary')
+    click(p,'[data-select-hero="'+h['id']+'"]')
+    dossier=p.locator('.hero-dossier[data-p02-hero="'+h['id']+'"]')
+    dossier.wait_for(state='visible')
+    need(dossier.locator('.portrait-source img').first.is_visible() and dossier.locator('.native-final-stats [data-h01-stat="leadership"]').is_visible(),'Dossier portrait/leadership absent')
+    snap07(p,'07.04-dossier')
+    receipt['checks']['dossier']={'id':h['id'],'stats':dossier.locator('.native-final-stats [data-h01-stat]').count(),'vitals':dossier.locator('.native-vitality-grid').inner_text()}
+    previous=bool(hero(saved(p),h['id']).get('assigned'))
+    assign=dossier.locator('[data-action="assignHero"]')
+    need(assign.is_enabled(),'Priority toggle unavailable')
+    assign.click()
+    p.wait_for_function("x=>Boolean(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===x.id)?.assigned)===x.value",arg={'id':h['id'],'value':not previous})
+    receipt['checks']['assignment']={'before':previous,'after':not previous,'status':dossier.get_attribute('data-p02-status')}
+    snap07(p,'07.05-priority-toggle')
+    need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline visual errors')
+    receipt['status']='PASS'
+    ctx.close();browser.close()
+    raise SystemExit(0)
    snap07(p,'07.02-owned-after')
    receipt['checks']['direct']={'hero':h,'gold':f['first']['gold'],'jade':f['first']['jade'],'count':len(after['heroes'])}
    # Owned/unowned filters on the same exact profile.
@@ -281,7 +315,7 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
  except Exception as e:
   receipt['failure']=str(e);traceback.print_exc()
  finally:
-  (OUT/'07.02-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+  (OUT/('07.04-receipt.json' if visual_only else '07.02-receipt.json')).write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
   print('PLAYER 07.02–07.03 '+json.dumps(receipt,ensure_ascii=False))
  raise SystemExit(0 if receipt['status']=='PASS' else 1)
 studio=VisualAuditStudio(OUT,os.environ.get('GITHUB_SHA'))

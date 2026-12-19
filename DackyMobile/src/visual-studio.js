@@ -279,8 +279,33 @@ export function gs01Publish(entries,renderRow){
 /* Shared presentation library: one short raster specular pass for verified
    receipts, no click-to-success inference, no new asset, no permanent loop. */
 const studioAccents=new Set(),studioFlights=new Set();
+let studioSummon=null;
+function clearStudioSummon(){if(!studioSummon)return;const r=studioSummon;studioSummon=null;r.motion?.pause();anime.remove(r.targets);r.el.remove();}
+// Actual new-hero receipt only; one finite raster ritual using existing Studio.
+export function studioSummonReveal(heroId,artPath,name,detail,quality){
+ if(!allowed()||document.hidden||!artPath||document.body.matches('.startup-mode,.battle-mode'))return;
+ clearStudioSummon();
+ const el=document.createElement('section');el.className='g07-summon-reveal';el.dataset.studioRecruitReveal=heroId;el.dataset.quality=quality;el.setAttribute('aria-hidden','true');
+ const part=(cls,path)=>{const n=document.createElement('img');n.className=cls;n.src=src(path);n.alt='';n.draggable=false;return n;};
+ const aura=part('g07-summon-aura','./assets/reuse/kenney-particles/light_03.png'),ring=part('g07-summon-ring','./assets/reuse/kenney-particles/circle_03.png');
+ const mist=part('g07-summon-mist',SMOKE),portrait=part('g07-summon-hero',artPath);
+ const copy=document.createElement('div');copy.className='g07-summon-copy';
+ for(const [tag,str] of [['small','TIÊN GIA GIÁNG LÂM'],['b',name],['span',detail]]){const n=document.createElement(tag);n.textContent=str;copy.append(n);}
+ el.append(mist,aura,ring,portrait,copy);
+ const sparks=Array.from({length:12},()=>part('g07-summon-spark',SPARK));el.append(...sparks);document.body.append(el);
+ const r={el,targets:[el,mist,aura,ring,portrait,copy,...sparks],motion:null};studioSummon=r;
+ r.motion=anime.timeline({autoplay:true,complete:()=>{if(studioSummon===r)clearStudioSummon();}})
+ .add({targets:el,opacity:[0,1],duration:180,easing:'easeOutQuad'},0)
+ .add({targets:mist,opacity:[0,.48,.12],scale:[.65,1.35],duration:900,easing:'easeOutQuad'},0)
+ .add({targets:ring,scale:[.36,1.04,1.12],rotate:[-30,30],opacity:[0,.82,.15],duration:1080,easing:'easeOutCubic'},60)
+ .add({targets:aura,scale:[.35,1.5,.95],opacity:[0,.65,.10],duration:1000,easing:'easeOutCubic'},150)
+ .add({targets:portrait,opacity:[0,1],translateY:[22,0],scale:[.91,1],duration:440,easing:'easeOutCubic'},240)
+ .add({targets:sparks,translateX:(_,i)=>Math.cos(i*Math.PI/6)*145,translateY:(_,i)=>Math.sin(i*Math.PI/6)*110-25,opacity:[0,.95,0],scale:[.3,.9,.25],duration:760,delay:anime.stagger(18),easing:'easeOutCubic'},300)
+ .add({targets:copy,opacity:[0,1],translateY:[10,0],duration:300,easing:'easeOutCubic'},430)
+ .add({targets:el,opacity:[1,0],duration:250,easing:'easeInQuad'},1630);
+}
 function dropStudioAccent(r){r.motion?.pause();r.el.remove();studioAccents.delete(r);}
-export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);for(const r of [...studioFlights]){r.motion?.pause();r.el.remove();studioFlights.delete(r);}clearStudioAtmosphere();clearStudioProgress();}
+export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);for(const r of [...studioFlights]){r.motion?.pause();r.el.remove();studioFlights.delete(r);}clearStudioAtmosphere();clearStudioProgress();clearStudioSummon();}
 export function studioAccent(target,tier='normal'){
  if(!allowed()||document.hidden||!target?.isConnected||document.body.matches('.startup-mode,.battle-mode'))return;
  const b=target.getBoundingClientRect(),dock=document.querySelector('#primary-nav')?.getBoundingClientRect();

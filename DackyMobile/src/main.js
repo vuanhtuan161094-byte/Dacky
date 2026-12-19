@@ -10,7 +10,8 @@ import {playHeroUiFx,clearHeroUiFx} from './hero-ui-fx.js';
 import {equippedCopy} from './combat/artifact-copies.js';
 import {heroUxIcon} from './hero-ux.js';
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge,primeBattleNotices,acknowledgeBattleNotices} from './operations-ui.js';
-import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear,studioAccent,studioNavigation,clearStudioAccents,studioResourceFlight,studioZoneAtmosphere,studioPanelOpen,studioHeroProgress,studioMapReveal} from './visual-studio.js';
+import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear,studioAccent,studioNavigation,clearStudioAccents,studioResourceFlight,studioZoneAtmosphere,studioPanelOpen,studioHeroProgress,studioMapReveal,studioSummonReveal} from './visual-studio.js';
+import {premiumHeroPortrait} from './premium-art.js';
 import {gs01LootRow,showStudioReward} from './ui.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity,potentialAvailable,BASE_ATTRIBUTES} from './hero-rules-d01.js';
@@ -715,9 +716,13 @@ async function perform(action, data={}, originControl=null) {
     if(action==='startCultivation'&&activeView!=='heroes')showToast('Đã vào Tiên cảnh.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
     if(['recruit','recruitEarned','redeemHeroHunt'].includes(action)){
-      const hero=game.heroes.find(h=>h.id===data.heroId),name=HEROES.find(h=>h.id===data.heroId)?.name||'Thần tiên';
-      if(hero&&!hadHero){const t=showStudioReward('recruit',hero.id,name,'Đã gia nhập · Cấp '+hero.level);studioAccent(t,'rare');}
-      else if(hero&&Number(hero.shards||0)>oldShards)showToast(name+' · +'+(Number(hero.shards)-oldShards)+' mảnh');
+      const hero=game.heroes.find(h=>h.id===data.heroId),def=HEROES.find(h=>h.id===data.heroId),name=def?.name||'Thần tiên';
+      if(hero&&!hadHero){
+        const detail='Đã gia nhập · Cấp '+hero.level,t=showStudioReward('recruit',hero.id,name,detail);
+        studioAccent(t,'rare');studioSummonReveal(hero.id,premiumHeroPortrait(def),name,detail,String(def?.mobileQuality??def?.quality??1));
+      }else if(hero&&Number(hero.shards||0)>oldShards){
+        const t=showStudioReward('recruit-shards',hero.id,name,'+'+(Number(hero.shards)-oldShards)+' mảnh · Tổng '+Number(hero.shards||0));studioAccent(t,'normal');
+      }
     }
     return true;
   } catch (error) {

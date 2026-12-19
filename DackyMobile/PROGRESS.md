@@ -7,9 +7,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "07.01 functional LOCK at CI337; 07.02–07.03 scoped recruitment transactions",
-  "nextAction": "Review exact 07.02–07.03 transaction receipts and actual images; lock only supported rows. No group06 or 07.01 reopen.",
+  "scope": "07.02–07.03 functional LOCK at CI338; avatar/reveal correction and 07.04–07.05 resume",
+  "nextAction": "Inspect actual 07.04 avatar and ritual screenshots, dossier/priority receipt; close only supported 07.04–07.05. Reuse prior governor, cultivation and recall evidence.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50515013906",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50479515516",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478981133",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478172866",
@@ -45,7 +46,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "07.02–07.03 exact-head recruitment transaction receipt pending",
+    "Owner reported face clipping; corrected avatar and ritual candidate runtime pending",
     "Shared/fallback portrait bindings remain labelled, not approved as unique art"
   ],
   "watched": [
