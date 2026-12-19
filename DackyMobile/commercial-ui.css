@@ -914,3 +914,29 @@ body.native-ui:not(.effects-off):not(.reduce-motion) .gvs-map-reveal{animation:g
 @keyframes gvs-map-reveal{from{opacity:.8}to{opacity:1}}
 body:is(.effects-off,.reduce-motion) .gvs-map-reveal{animation:none!important}
 @media(prefers-reduced-motion:reduce){.gvs-map-reveal{animation:none!important}}
+
+
+/* Batch07 closure: exact blueprint production status, XP earned interval,
+   and stored replay outcome. No alternate combat renderer or simulated prize. */
+.gvs-craft-progress{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;margin:5px 0;border:1px solid #b79a615f;background:linear-gradient(108deg,#302a20,#171b20 72%);color:#eadbc1;box-shadow:inset 0 1px #e2bf7722;min-width:0}
+.gvs-craft-progress[hidden]{display:none!important}
+.gvs-craft-progress>img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 2px 3px #0007)}
+.gvs-craft-progress>span{display:grid;gap:3px;min-width:0}
+.gvs-craft-progress b{font-size:12px;line-height:1.2;color:#f1dfb6}
+.gvs-craft-progress small{font-size:11px;color:#cfd8c5}
+.gvs-craft-progress progress{appearance:none;width:100%;height:5px;border:0;border-radius:2px;overflow:hidden;background:#101418}
+.gvs-craft-progress progress::-webkit-progress-bar{background:#101418}
+.gvs-craft-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#897042,#edce8a)}
+.gvs-craft-progress progress::-moz-progress-bar{background:linear-gradient(90deg,#897042,#edce8a)}
+.gvs-craft-progress[data-held="true"]{border-color:#cc8967aa}
+.gvs-craft-progress[data-held="true"] small{color:#f3ba95}
+.gvs-craft-progress:focus-visible,.gvs-replay-outcome:focus-visible{outline:1px solid #e2c68e;outline-offset:2px}
+.gvs-xp-gain{position:fixed;z-index:83;pointer-events:none;transform-origin:left center;border-radius:3px;opacity:0;background:url('./assets/reuse/kenney-particles/trace_06.png') center/100% 100% no-repeat;filter:sepia(.7);mix-blend-mode:screen}
+.gvs-replay-outcome{white-space:nowrap;font-size:12px;padding:4px 9px;border:1px solid #a2ae8877;background:linear-gradient(105deg,#3a3824,#1b2726);color:#dbedc9;font-weight:700}
+.gvs-replay-outcome[data-victory="false"]{background:#3a2826;border-color:#b77a68;color:#f3b8a3}
+.gvs-replay-outcome[data-victory="true"]{border-color:#c0a46d;color:#f6deb0}
+body:not(.effects-off):not(.reduce-motion) .gvs-replay-entry.replay-effects .battle-header{animation:gvs-replay-header-in 180ms ease-out both}
+@keyframes gvs-replay-header-in{from{opacity:.78}to{opacity:1}}
+body:is(.effects-off,.reduce-motion) .gvs-xp-gain{display:none!important}
+body:is(.effects-off,.reduce-motion) .gvs-replay-entry .battle-header{animation:none!important}
+@media(prefers-reduced-motion:reduce){.gvs-xp-gain{display:none!important}.gvs-replay-entry .battle-header{animation:none!important}}

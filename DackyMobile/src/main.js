@@ -237,7 +237,7 @@ function studioVisibleHeroFeedback(before,s){
  if(!h||!card||!card.getClientRects().length)return;
  const level=Number(h.level),xp=Number(h.xp||0);
  if(level>before.level)studioHeroProgress(card,'Cấp '+before.level+' → '+level,true);
- else if(level===before.level&&xp>before.xp)studioHeroProgress(card,'+'+Math.round(xp-before.xp).toLocaleString('vi-VN')+' EXP',false);
+ else if(level===before.level&&xp>before.xp)studioHeroProgress(card,'+'+Math.round(xp-before.xp).toLocaleString('vi-VN')+' EXP',false,before.xp);
 }
 
 function studioBlueprintSnapshot(s){

@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "e64b0d996674624f2dfae8c202e97dd533ee783e",
-  "scope": "Batch06 selected hero EXP and level delta, actual source spell cooldown/status HUD, conditional legendary, map transition",
-  "nextAction": "Inspect integrated CI and existing actual receipts; review 00–05 visual library as a whole. Audit remaining combat and crafting consumers without touching locked engine; no per-effect CI or 06.01.",
+  "baseHead": "d282c0b6b4c6640fe6b85bd2fbc268c05d788e79",
+  "scope": "CI326 PASS; Batch07 library source closure, live blueprint progress, XP interval and saved replay outcome",
+  "nextAction": "Inspect exact Batch07 grouped runtime and use prior native evidence. Move to desktop commercial acceptance and standalone HTML handoff; no individual VFX CI or synthetic coverage. Preserve P/H for applicable future player journey.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50464334175",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50463361250",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50462812030",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50459582219",
@@ -32,9 +33,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Batch06 runtime evidence pending",
-    "No verified legendary G01 receipt; G01 quality capped at Cam",
-    "Remaining crafting/ambient/combat taxonomy coverage partial",
+    "Batch07 native evidence pending",
+    "Batch06 hero/legendary and new crafting/replay consumers not independently captured",
+    "Taxonomy partial/conditional rows retained, not falsely closed",
+    "Owner visual approval pending",
     "Reference video frame study incomplete"
   ],
   "watched": [

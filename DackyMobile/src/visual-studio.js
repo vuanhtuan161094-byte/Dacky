@@ -358,8 +358,8 @@ export function studioPanelOpen(target){
 /* Batch06 — finite progression cue on the real selected hero, plus a
    map reveal that never changes camera coordinates or input geometry. */
 let studioProgress=null;
-function clearStudioProgress(){if(studioProgress){clearTimeout(studioProgress.timer);studioProgress.motion?.pause();studioProgress.el.remove();studioProgress=null;}}
-export function studioHeroProgress(card,label,levelUp=false){
+function clearStudioProgress(){if(studioProgress){clearTimeout(studioProgress.timer);studioProgress.motion?.pause();studioProgress.sheenMotion?.pause();studioProgress.sheen?.remove();studioProgress.el.remove();studioProgress=null;}}
+export function studioHeroProgress(card,label,levelUp=false,previousXp=null){
  if(!card?.isConnected||document.hidden||document.body.matches('.startup-mode,.battle-mode'))return;
  const anchor=card.querySelector('.hero-stat-exp')||card.querySelector('.p4-hero-portrait')||card.querySelector('.hero-title-row');
  if(!anchor?.getClientRects().length)return;
@@ -373,9 +373,21 @@ export function studioHeroProgress(card,label,levelUp=false){
  document.body.append(el);const row={el,motion:null,timer:0};studioProgress=row;
  if(allowed()){
    studioAccent(anchor,levelUp?'rare':'normal');
+   // The progress element keeps its true value. Shine only across the
+   // actual newly earned interval; no temporary false value or new XP.
+   const bar=anchor.querySelector('progress')||card.querySelector('.hero-affinity progress');
+   if(!levelUp&&bar?.isConnected&&bar.getClientRects().length&&Number.isFinite(previousXp)&&previousXp>=0&&bar.max>0&&bar.value>previousXp){
+     const b=bar.getBoundingClientRect(),from=Math.min(1,previousXp/bar.max),to=Math.min(1,bar.value/bar.max);
+     if(b.top>=0&&b.bottom<=safe&&b.left>=0&&b.right<=innerWidth&&b.width*(to-from)>=1){
+       const sheen=document.createElement('span');sheen.className='gvs-xp-gain';sheen.setAttribute('aria-hidden','true');
+       Object.assign(sheen.style,{left:(b.left+b.width*from)+'px',top:b.top+'px',width:b.width*(to-from)+'px',height:b.height+'px'});
+       document.body.append(sheen);row.sheen=sheen;
+       row.sheenMotion=anime({targets:sheen,scaleX:[0,1],opacity:[{value:.8,duration:170},{value:0,duration:500}],easing:'easeOutCubic',complete:()=>sheen.remove()});
+     }
+   }
    row.motion=anime({targets:el,translateY:[7,0],opacity:[.65,1],duration:250,easing:'easeOutCubic'});
  }
- row.timer=setTimeout(()=>{if(studioProgress===row){row.motion?.pause();el.remove();studioProgress=null;}},levelUp?2500:1450);
+ row.timer=setTimeout(()=>{if(studioProgress===row){row.motion?.pause();row.sheenMotion?.pause();row.sheen?.remove();el.remove();studioProgress=null;}},levelUp?2500:1450);
 }
 export function studioMapReveal(){
  if(!allowed()||document.hidden||document.body.matches('.startup-mode,.battle-mode'))return;
