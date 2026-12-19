@@ -1276,3 +1276,11 @@ body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast[data-studio-reward=
 body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list){align-items:start!important}
 body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list)>.p09-task-ticket{align-self:start!important;height:auto!important;min-height:0!important}
 body.native-ui:has(#scene[data-native-view="quests"]) #toast-stack:has(.gvs-reward-toast[data-studio-reward="quest"]){top:auto!important;bottom:76px!important;right:16px!important}
+
+/* 07.01 — preserve commercial portrait cards; visible search, no new art. */
+body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .hero-recruit-filters{display:grid!important;grid-template-columns:minmax(245px,1.9fr) repeat(5,minmax(100px,1fr))!important;gap:6px!important;align-items:center!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .g07-recruit-search{display:grid!important;grid-template-columns:minmax(0,1fr) 47px;gap:4px;min-width:0}
+body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .g07-recruit-search>.input{min-width:0!important;width:100%!important;background:linear-gradient(#24474c,#102b36)!important;border:1px solid #bca26d!important;border-radius:7px!important;color:#f0dec1!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .g07-search-button{display:inline-flex!important;visibility:visible!important;align-items:center;justify-content:center;min-width:44px!important;width:47px!important;height:32px!important;padding:4px!important;background:var(--di-primary) center/100% 100% no-repeat!important;color:#f1dfb7!important;border:0!important}
+@media(max-width:1000px){body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .hero-recruit-filters{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:600px){body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .hero-recruit-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}.g07-recruit-search{grid-column:1/-1}}

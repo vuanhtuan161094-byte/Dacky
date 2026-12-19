@@ -7,9 +7,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "CI334 verified; final quest scoped transaction evidence candidate",
-  "nextAction": "Inspect final scoped CI receipt and actual promotion screenshots, lock 06.02–06.05 if PASS, then resume 07.01. No new workflow or broad QA.",
+  "scope": "GROUP 06 LOCKED at CI335; 07.01 roster search/filter candidate",
+  "nextAction": "Review 07.01 scoped roster receipt and runtime; close only if supported, then continue 07.02. No group06 reopen.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478172866",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234/artifacts/17082045473",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50476912397",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50476099945",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50473118963",
@@ -41,10 +43,8 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "CI334 routes and R4 visual inspected; final scoped candidate pending",
-    "06.03 capacity and pending delivery still need evidence",
-    "06.04 later cycle UI and 06.05 rank UI transaction evidence incomplete",
-    "Owner visual approval pending"
+    "07.01 exact-head roster-only browser receipt pending",
+    "Shared/fallback portrait bindings remain labelled, not approved as unique art"
   ],
   "watched": [
     {

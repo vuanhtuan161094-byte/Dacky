@@ -1,6 +1,6 @@
 """HERO01 real offline workspace review. Reuse full-options fixture, not earned progression.
 All clicks go through the current HTML, no synthetic states or changed gameplay."""
-import json, os, traceback
+import json, os, traceback, hashlib, subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from visual_audit_studio import VisualAuditStudio
@@ -24,6 +24,87 @@ def raster_fx(loc,expected_action,kind,result,grid,frames,duration):
  loc.page.wait_for_function("a=>{const e=[...document.querySelectorAll('.h01-raster-fx')].find(x=>x.dataset.h01FxAction===a.action);return e&&+e.dataset.h01FxFrame>a.frame}",arg=data,timeout=1500)
  data['advancedFrame']=int(loc.get_attribute('data-h01-fx-frame'))
  return data
+# Isolated roster-only scope: retain previous HERO01 receipts instead of
+# replaying growth, forge, combat, cultivation or the locked quest group.
+if os.environ.get('DACKY_PLAYER_SCOPE')=='07.01':
+ receipt={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','scope':'07.01','errors':[],'networkAttempts':[],'localDependencies':[]}
+ offline=Path('dist/offline.html').resolve()
+ receipt.update(htmlBytes=offline.stat().st_size,sha256=hashlib.sha256(offline.read_bytes()).hexdigest())
+ try:
+  source="""
+import {HEROES} from './src/catalog.js';
+import {premiumHeroPortrait,premiumHeroPresentation,heroStaticBinding} from './src/premium-art.js';
+const rows=HEROES.filter(h=>h.mobileSourceId).map(h=>({id:h.id,source:String(h.mobileSourceId),name:h.name,occupation:h.mobileOccupation||h.role,quality:String(h.mobileQuality??h.quality),art:premiumHeroPresentation(h)?'dedicated':heroStaticBinding(h)?.kind||(premiumHeroPortrait(h)?'source':'category'),path:premiumHeroPortrait(h)||null}));
+console.log(JSON.stringify(rows));
+"""
+  rows=json.loads(subprocess.check_output(['node','--input-type=module','-e',source],text=True).strip().splitlines()[-1])
+  need(len(rows)==482 and len({x['source'] for x in rows})==482 and len({x['id'] for x in rows})==482,'Expected 482 unique canonical IDs')
+  need(all(x['name'] and x['occupation'] and x['quality'] for x in rows),'Missing identity fields')
+  counts={}
+  for x in rows:counts[x['art']]=counts.get(x['art'],0)+1
+  receipt['catalog']={'count':len(rows),'artKinds':counts,'uniquePortraitPaths':len({x['path'] for x in rows if x['path']})}
+  with sync_playwright() as pw:
+   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+   ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',offline=True)
+   p=ctx.new_page()
+   p.on('pageerror',lambda e:receipt['errors'].append(str(e)))
+   p.on('console',lambda m:receipt['errors'].append(m.text[:500]) if m.type=='error' else None)
+   def request(req):
+    url=req.url.split('#')[0]
+    if url.startswith(('http:','https:','ws:','wss:')):receipt['networkAttempts'].append(url)
+    elif url.startswith('file:') and url!=URL:receipt['localDependencies'].append(url)
+   p.on('request',request)
+   p.goto(URL,wait_until='domcontentloaded',timeout=90000)
+   p.locator('#new-city-name').fill('QA Danh sách',timeout=60000)
+   p.locator('form[data-form="new-game"] button').first.click()
+   p.locator('.art01-guide').wait_for(timeout=60000)
+   click(p,'#primary-nav [data-view="heroes"]')
+   p.locator('.hero-roster-choice').first.wait_for(state='visible',timeout=30000)
+   owned=p.locator('.hero-roster-choice').first.get_attribute('data-select-hero')
+   click(p,'.hero-roster-choice')
+   need(p.locator('.hero-dossier').get_attribute('data-p02-hero')==owned,'Owned hero selection mismatch')
+   p.screenshot(path=str(OUT/'07.01-owned-selection.png'))
+   click(p,'[data-open-hero-support]')
+   p.locator('.p02-recruit-card').first.wait_for(state='visible')
+   def read_cards():
+    cards=p.locator('.p02-recruit-card').evaluate_all("""async els=>Promise.all(els.map(async e=>{const im=e.querySelector('.hero-recruit-art');if(im){try{await im.decode()}catch{}}return {id:e.dataset.p02Hero,source:e.dataset.recruitSourceId,name:e.querySelector('.hero-recruit-caption>b')?.textContent,occupation:e.dataset.recruitOccupation,quality:e.dataset.recruitQuality,art:e.dataset.p02ArtKind,decoded:!!im&&im.naturalWidth>0};}))""")
+    expected={x['source']:x for x in rows}
+    need(all(x['source'] in expected and x['id']==expected[x['source']]['id'] and x['name']==expected[x['source']]['name'] and x['occupation']==expected[x['source']]['occupation'] and x['quality']==expected[x['source']]['quality'] and x['decoded'] for x in cards),'Card identity or art mismatch '+str(cards))
+    return cards
+   first=read_cards()
+   need(len(first)==6 and '482' in p.locator('.hero-recruit-content .catalog-pages').inner_text(),'Roster total/pagination')
+   p.screenshot(path=str(OUT/'07.01-roster-page1.png'))
+   click(p,'.hero-recruit-content [data-page-key="heroPage"][data-page="1"]')
+   second=read_cards()
+   need(not ({x['source'] for x in first}&{x['source'] for x in second}),'Page overlap')
+   p.screenshot(path=str(OUT/'07.01-roster-page2.png'))
+   # Source ID is exact, not substring matching (first and last actual IDs).
+   for expected in (rows[0],rows[-1]):
+    p.locator('#hero-recruit-query').fill('#'+expected['source'])
+    click(p,'[data-hero-recruit-search]')
+    found=read_cards()
+    need(len(found)==1 and found[0]['source']==expected['source'],'Exact ID search mismatch')
+   p.screenshot(path=str(OUT/'07.01-exact-id.png'))
+   p.locator('#hero-recruit-query').fill('')
+   p.locator('#hero-recruit-query').press('Enter')
+   target=rows[0];p.locator('#hero-recruit-quality').select_option(target['quality'])
+   p.locator('#hero-recruit-profession').select_option(target['occupation'])
+   filtered=read_cards();expected_count=sum(x['quality']==target['quality'] and x['occupation']==target['occupation'] for x in rows)
+   need(expected_count>0 and len(filtered)==min(6,expected_count) and all(x['quality']==target['quality'] and x['occupation']==target['occupation'] for x in filtered),'Combined filters mismatch')
+   need(('· '+str(expected_count)+' thần tiên') in p.locator('.hero-recruit-content .catalog-pages').inner_text(),'Filtered total mismatch')
+   p.screenshot(path=str(OUT/'07.01-filter.png'))
+   p.locator('#hero-recruit-query').fill('#000000000');p.locator('#hero-recruit-query').press('Enter')
+   need(p.locator('.hero-empty-note').is_visible() and p.locator('.p02-recruit-card').count()==0,'Empty search mismatch')
+   need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline runtime errors')
+   receipt['checks']={'ownedSelection':owned,'page1':first,'page2':second,'exactIds':[rows[0]['source'],rows[-1]['source']],'combinedFilterCount':expected_count,'emptySearch':True}
+   ctx.close();browser.close()
+  receipt['status']='PASS'
+ except Exception as e:
+  receipt['failure']=str(e);traceback.print_exc()
+ finally:
+  (OUT/'07.01-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+  print('PLAYER 07.01 '+json.dumps(receipt,ensure_ascii=False))
+ raise SystemExit(0 if receipt['status']=='PASS' else 1)
 studio=VisualAuditStudio(OUT,os.environ.get('GITHUB_SHA'))
 def snap(p,name):
  p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')

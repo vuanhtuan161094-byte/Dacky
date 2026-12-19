@@ -1368,6 +1368,10 @@ function endCityDrag(event) {
   cityDrag = null;
 }
 document.body.addEventListener('pointerup',endCityDrag);document.body.addEventListener('pointercancel',endCityDrag);
+// 07.01: Apply selection filters without an invisible/extra submit action.
+document.body.addEventListener('change',event=>{
+ if(game&&activeView==='heroes'&&uiState.heroSupportOpen&&['hero-recruit-quality','native-recruit-status','hero-recruit-profession','hero-recruit-root','hero-recruit-path'].includes(event.target?.id))document.querySelector('[data-hero-recruit-search]')?.click();
+});
 document.body.addEventListener('keydown',event=>{
  if(!game||document.querySelector('dialog[open]'))return;
  const replay=document.querySelector('#modal-root .replay-theater');if(replay){if(event.key==='Escape'){event.preventDefault();replay.querySelector('[data-replay-close]')?.click();}return;}
