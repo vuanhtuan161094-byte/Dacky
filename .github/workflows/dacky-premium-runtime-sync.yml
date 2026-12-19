@@ -311,6 +311,13 @@ jobs:
           node qa/p7-art-contract.mjs
           node qa/hero-static-final-contract.mjs
       - run: python -m pip install Pillow playwright fonttools
+      - name: Prepare GS01 native video capture before network isolation
+        if: steps.scope.outputs.mode == 'gs01'
+        run: |
+          python -m playwright install ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            python -m pip install imageio-ffmpeg
+          fi
       - name: Inventory tracked repository (measurement only, no new QA gate)
         continue-on-error: true
         run: python scripts/repository-inventory.py

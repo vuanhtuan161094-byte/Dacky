@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "ad895440fb5954541456b2624a4f834faec8889f",
-  "scope": "GS01 G01 actual delivered receipt pilot only; all previous functional LOCKs preserved",
-  "nextAction": "Inspect exact GS01 scoped artifact and actual claim video; resolve observed art/runtime issues; verify common/rare/batch/automatic settlement before owner approval. No rollout or group 06.",
+  "baseHead": "1f621cc8b37f8eb3ecda3d252d60fa4f40aac732",
+  "scope": "CI315 GS01 capture blocked by missing Playwright FFmpeg; scoped recorder repair, game runtime unchanged",
+  "nextAction": "Inspect exact new GS01 claim artifact, native WebM/MP4/GIF and frames; only then refine material or choreography. Rare/Batch/Auto require actual legal receipt evidence. No GS02–GS12 or group 06.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50440861439",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50437890577",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50436222070",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50435395317",
@@ -21,8 +22,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "GS01 native capture pending",
-    "Rare/batch and automatic settlement evidence pending",
+    "CI315 no GS01 frames: recorder unavailable",
+    "Common actual delivery runtime pending",
+    "Rare/batch/automatic settlement evidence pending",
     "Reference video frames not retrieved",
     "Owner visual approval pending"
   ],

@@ -385,11 +385,19 @@ console.log(JSON.stringify({save:s,receipt,now:s.lastTickAt}));"""],text=True))
             v=Path(video.path())
             if v.exists():
                 dst=OUT/"GS01-native.webm";shutil.move(str(v),str(dst))
+                report["nativeWebM"]={"bytes":dst.stat().st_size,"sha256":digest(dst)}
                 ff=shutil.which("ffmpeg")
+                if not ff:
+                    try:
+                        import imageio_ffmpeg
+                        ff=imageio_ffmpeg.get_ffmpeg_exe()
+                    except ImportError:
+                        report["conversion"]="BLOCKED: no system or imageio ffmpeg"
                 if ff:
                     for name,args in [("GS01-native.mp4",["-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart"]),("GS01-native.gif",["-vf","fps=20,scale=960:-1:flags=lanczos","-loop","0"])]:
-                        cp=subprocess.run([ff,"-y","-i",str(dst),*args,str(OUT/name)],capture_output=True)
-                        report[name]="CREATED" if cp.returncode==0 else "UNVERIFIED conversion failed"
+                        target=OUT/name
+                        cp=subprocess.run([ff,"-y","-i",str(dst),*args,str(target)],capture_output=True)
+                        report[name]={"status":"CREATED","bytes":target.stat().st_size,"sha256":digest(target)} if cp.returncode==0 and target.is_file() and target.stat().st_size>0 else {"status":"UNVERIFIED","error":cp.stderr.decode(errors="replace")[-1200:]}
 
 
 def city_management_resume(page,result):
