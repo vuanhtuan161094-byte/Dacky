@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "d282c0b6b4c6640fe6b85bd2fbc268c05d788e79",
-  "scope": "CI326 PASS; Batch07 library source closure, live blueprint progress, XP interval and saved replay outcome",
-  "nextAction": "Inspect exact Batch07 grouped runtime and use prior native evidence. Move to desktop commercial acceptance and standalone HTML handoff; no individual VFX CI or synthetic coverage. Preserve P/H for applicable future player journey.",
+  "baseHead": "f666005f509f590efdba3d7e59d5bb17329eb659",
+  "scope": "CI327 PASS; desktop visual review complete for captured 00–05 and GS01/D07, enable single HTML delivery on existing successful scoped CI",
+  "nextAction": "Download exact successful scoped standalone HTML artifact, verify its SHA256 against receipt, hand off one HTML for owner play. No more VFX production or separate QA; resume group06 only after owner decision.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465185248",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50464334175",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50463361250",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50462812030",
@@ -33,11 +34,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Batch07 native evidence pending",
-    "Batch06 hero/legendary and new crafting/replay consumers not independently captured",
-    "Taxonomy partial/conditional rows retained, not falsely closed",
-    "Owner visual approval pending",
-    "Reference video frame study incomplete"
+    "CI327 evidence excludes HTML; packaging-only upload amendment pending",
+    "Unexercised consumers remain unverified, notably legendary/hero XP/craft/replay",
+    "Owner play acceptance pending"
   ],
   "watched": [
     {

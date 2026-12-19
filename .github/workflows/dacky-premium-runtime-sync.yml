@@ -478,7 +478,7 @@ jobs:
           done
       - name: Preserve single offline HTML
         id: offline_upload
-        if: steps.scope.outputs.mode == 'full'
+        if: success() && (steps.scope.outputs.mode == 'full' || (steps.scope.outputs.mode == 'gs01' && steps.player0001.outcome == 'success'))
         uses: actions/upload-artifact@v4
         with:
           name: dacky-offline-html-${{ github.sha }}
