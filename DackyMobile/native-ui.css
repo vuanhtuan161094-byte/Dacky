@@ -6587,3 +6587,101 @@ body.native-ui .city-tcr01 .g04-flow-table .c05-meter{height:6px;background:#0c2
 }
 /* Preserve a readable empty state without presenting a vacant office as occupied. */
 body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art{filter:none;opacity:.55}
+
+
+/* C05 raster material finalization — CI305. Reuse existing authored/embedded
+   city panorama and city refinement art, not a new atlas or simulated gameplay.
+   Scoped to city management and NPC diplomacy; locked workspaces unchanged. */
+body.native-ui .city-tcr01 .city175-management .p09-guide>.panel-body{
+  grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:0!important;
+  padding:0!important;overflow:hidden;border:1px solid #b29a65!important;
+  border-radius:4px;background:#142b32!important;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-art{
+  position:relative;min-height:252px;isolation:isolate;
+  align-items:end;justify-items:start;padding:15px!important;
+  background:linear-gradient(0deg,#091d24c9 0%,transparent 42%),url('./assets/city-panorama.jpg') 76% center/cover no-repeat!important;
+  box-shadow:inset -1px 0 #d4ba82a8!important;
+  border:0!important;border-radius:0!important;overflow:hidden;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-art :is(.premium-icon,img){
+  width:74px!important;height:74px!important;
+  filter:drop-shadow(0 4px 4px #0a151bd9)!important;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-main{
+  gap:10px!important;padding:18px 20px!important;align-content:center;
+  background:linear-gradient(90deg,#172e34,#213a38)!important;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-main>small{
+  color:#c9b17d!important;letter-spacing:.1em;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-main h3{
+  font-size:26px!important;color:#ffdfa1!important;line-height:1.22;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-condition{
+  background:#0e272e!important;border:1px solid #94815477!important;
+  border-left:3px solid #c3a268!important;padding:10px!important;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-condition:empty{display:none}
+body.native-ui .city-tcr01 .city175-management .p09-guide-actions>.button{
+  background:linear-gradient(#e0c48a,#a78146)!important;color:#142e30!important;
+  border-color:#f2d59b!important;text-shadow:none!important;
+  box-shadow:inset 0 1px #ffe6ba99,0 2px 5px #0005!important;
+}
+body.native-ui .city-tcr01 .city175-management .p09-guide-actions>.button:disabled{opacity:.6!important}
+body.native-ui .city-tcr01 .city175-management .p09-guide-actions>.button.ghost{
+  background:#29423f!important;color:#e9d8af!important;border-color:#9e936b!important;box-shadow:none!important;
+}
+/* Vacant office: depict the administrative hall, not an imaginary appointee.
+   Occupied offices keep the exact canonical hero portrait. */
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""]{
+  grid-template-columns:minmax(122px,36%) minmax(0,1fr);
+  gap:10px;background:#203b3a!important;min-height:105px;
+}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art{
+  width:100%!important;height:102px!important;opacity:1!important;filter:none!important;
+  background:url('./assets/city-refinement/government.webp') center/contain no-repeat!important;
+}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art>.governor-vacant-raster{
+  display:none!important;
+}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active:not([data-governor-active=""]) .governor-active-art{
+  background:radial-gradient(ellipse,#b09a6952,transparent 67%)!important;
+}
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active-facts>strong{
+  color:#ffe2a4!important;font-size:18px!important;line-height:1.2;
+}
+/* NPC relations and treaty: illustrated architectural headers using the
+   existing canonical building art in the DOM, not new or fake NPC portraits. */
+.map02-r4 .map02-management:has(.c05-society) .c05-envoy{
+  padding:8px!important;gap:5px!important;
+  background:#172e35!important;border-color:#b39a66a6!important;
+}
+.c05-society .c05-envoy-heading{
+  display:grid!important;grid-template-columns:minmax(90px,42%) minmax(0,1fr);
+  align-items:center;gap:7px!important;padding:5px 4px 7px!important;
+  margin-bottom:2px;border:0!important;border-bottom:1px solid #a88d595f!important;
+  background:radial-gradient(ellipse at 23% 58%,#8f70434f,transparent 67%),#203b3a!important;
+}
+.c05-society .c05-envoy:nth-child(2) .c05-envoy-heading{
+  background:radial-gradient(ellipse at 23% 58%,#ae8a4c49,transparent 67%),#283c36!important;
+}
+.c05-society .c05-envoy-heading>img{
+  display:block;width:100%!important;height:101px!important;max-width:none!important;
+  object-fit:contain!important;filter:drop-shadow(0 5px 4px #09191c99)!important;
+}
+.c05-society .c05-envoy-heading h3{
+  font-size:19px!important;line-height:1.15;color:#ffe0a0!important;
+}
+.c05-society .c05-envoy-heading>div{min-width:0}
+.c05-society .c05-envoy-heading>div>b{overflow-wrap:anywhere}
+.c05-society .c05-envoy>.tiny.muted{line-height:1.4}
+.c05-society .c05-envoy>.field-row .button{white-space:normal}
+@media(max-width:850px){
+ body.native-ui .city-tcr01 .city175-management .p09-guide>.panel-body{grid-template-columns:minmax(0,1fr)}
+ body.native-ui .city-tcr01 .city175-management .p09-guide-art{min-height:136px;background-position:76% 54%!important}
+ body.native-ui .city-tcr01 .city175-management .p09-guide-main{padding:12px!important}
+ body.native-ui .city-tcr01 .city175-management .p09-guide-main h3{font-size:21px!important}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""]{grid-template-columns:100px minmax(0,1fr)}
+ .c05-society .c05-envoy-heading>img{height:84px!important}
+}
