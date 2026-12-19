@@ -760,6 +760,10 @@ function commercial08Icon(key){
 }
 function commercial08Workspace(scene,view){
  const mapping=commercial08TabArt[view];
+ if(view==='quests'){
+  const story=scene.querySelector('.g06-story-panel>.panel-title'),rank=scene.querySelector('.g06-rank-panel>.panel-title');
+  for(const [el,label] of [[story,'Sổ thiên mệnh'],[rank,'Điện sắc phong']])if(el&&!el.dataset.g06DisplayTitle){el.dataset.g06DisplayTitle='true';const first=[...el.childNodes].find(n=>n.nodeType===3);if(first)first.nodeValue=label;}
+ }
  if(mapping){
   for(const tab of scene.querySelectorAll('.native-deck-tabs>.native-deck-tab')){
    if(tab.querySelector('.commercial08-tab-icon'))continue;
