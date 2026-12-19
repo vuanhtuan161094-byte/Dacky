@@ -6,17 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c3dc5e4afd7069a2b6d4319cdf155203bd75f6be",
-  "scope": "Group 05 LOCKED; CI306 scoped visual PASS; 35/138 functional; paused before 06.01",
-  "nextAction": "Do not start 06.01 until explicit owner instruction. Preserve CI306 executable and CI302 settlement/Save v4 evidence; reopen 05 only for actual defect or owner request.",
+  "baseHead": "3b153de268ae6a03a881feb7dfb41fa9e1621ad3",
+  "scope": "05.VISUAL diplomacy only reopened by owner; commercial court candidate; other locks retained",
+  "nextAction": "Review exact new 1280x720 diplomacy image and receipt, all primary controls and shortcuts. Compare against CI306. Retain CI302/306. No 06.01 or unrelated art changes.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50425230783",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50422935672",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50425230783"
   ],
   "blockers": [
-    "Complete original playable source parity not verified",
-    "06.01 paused pending explicit owner instruction"
+    "New diplomacy candidate not yet captured",
+    "Owner commercial visual review pending",
+    "Complete original playable source parity not verified"
   ],
   "watched": [
     {
@@ -24,12 +23,20 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
       "blob": "f111c233674f07dc93597234a7df420d9e92fc5b"
     },
     {
+      "path": "DackyMobile/src/ui.js",
+      "blob": "b0047f61545822d401eb7abac7a8ddc37755fce9"
+    },
+    {
+      "path": "DackyMobile/native-ui.css",
+      "blob": "de2d786abae0cdf539a52f568a88dcc30fac9a3a"
+    },
+    {
       "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "f58faa65459e49b3e566243bab30df2a87a44d71"
+      "blob": "836f6407eb969046da6244f04adebc7fed167af3"
     },
     {
       "path": "DackyMobile/docs/CURRENT_RELEASE.md",
-      "blob": "6668853e248d5178b0b328b9d4f712426a55bc09"
+      "blob": "e4095147c48c0ded2a5296bff64e9bbf5cacd2b2"
     }
   ]
 }
