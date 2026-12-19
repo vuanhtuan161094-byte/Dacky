@@ -224,11 +224,30 @@ const fontLicense=await readFile(path.join(root,'assets/fonts/OFL.txt'),'utf8');
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-font-license">'+fontLicense.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // Preserve every relative CSS image; the old early replacement erased non-inline URLs.
 const cssAssets=new Map([...inlineImages.map(([name,url])=>['./assets/'+name,url]),...sourceAssetUrls]);
-for(const match of css.matchAll(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g)){const url=match[1];if(cssAssets.has(url))continue;try{cssAssets.set(url,await dataUrl(url.slice('./assets/'.length)));}catch(err){if(err.code!=='ENOENT')throw err;console.warn('Unresolved optional CSS asset:',url);cssAssets.set(url,'');}}
+/* C05: consume exact, previously authored Dark Ink Studio PNGs directly.
+   Keep frozen assets unchanged. Package only the explicit source-art allowlist,
+   verify the actual Git blob and length before offline embedding. */
+const diplomacyStudio=JSON.parse(await readFile(path.join(root,'docs/art-production/dark-ink-ui-kit/DIPLOMACY_RUNTIME_MANIFEST.json'),'utf8'));
+const studioPrefix='docs/art-production/dark-ink-ui-kit/output/';
+const studioSeen=new Set();
+if(diplomacyStudio.assets.length!==23)throw Error('C05 Studio manifest count');
+for(const row of diplomacyStudio.assets){
+ if(!/^docs\/art-production\/dark-ink-ui-kit\/output\/(frame|button|hud|extra)\/[A-Z0-9-]+\.png$/.test(row.source)||!row.source.startsWith(studioPrefix)||studioSeen.has(row.source))throw Error('Invalid Studio source path: '+row.source);
+ studioSeen.add(row.source);
+ const file=path.join(root,row.source),bytes=await readFile(file);
+ const blob=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+ if(bytes.length!==row.bytes||blob!==row.gitBlob)throw Error('C05 Studio source blob mismatch: '+row.source);
+ const relative='./'+row.source;
+ if(!css.includes(relative))throw Error('C05 Studio unused source: '+relative);
+ cssAssets.set(relative,await dataUrlFile(file,bytes));
+ const built=path.join(dist,row.source);await mkdir(path.dirname(built),{recursive:true});await writeFile(built,bytes);
+}
+
+for(const match of css.matchAll(/url\(['"]?(\.\/(?:assets\/[^)'"\s]+|docs\/art-production\/dark-ink-ui-kit\/output\/(?:frame|button|hud|extra)\/[A-Z0-9-]+\.png))['"]?\)/g)){const url=match[1];if(cssAssets.has(url))continue;try{cssAssets.set(url,await dataUrl(url.slice('./assets/'.length)));}catch(err){if(err.code!=='ENOENT')throw err;console.warn('Unresolved optional CSS asset:',url);cssAssets.set(url,'');}}
 // A larger scene image can appear in several responsive rules. Keep one data
 // URL per image in the single-file stylesheet, including its existing placeholders.
 const offlineCssImages=new Map();
-css=css.replace(/url\(['"]?(\.\/assets\/[^)'"\s]+)['"]?\)/g,(_,url)=>{
+css=css.replace(/url\(['"]?(\.\/(?:assets\/[^)'"\s]+|docs\/art-production\/dark-ink-ui-kit\/output\/(?:frame|button|hud|extra)\/[A-Z0-9-]+\.png))['"]?\)/g,(_,url)=>{
   const value=cssAssets.get(url)||'';
   if(!offlineCssImages.has(value))offlineCssImages.set(value,`--dacky-offline-image-${offlineCssImages.size}`);
   return `var(${offlineCssImages.get(value)})`;

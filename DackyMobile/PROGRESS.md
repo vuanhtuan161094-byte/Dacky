@@ -6,15 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "f2b1b330336d1b070a4cee80b130fe01f282d413",
-  "scope": "Existing Studio integration candidate, diplomacy visual OPEN",
-  "nextAction": "Inspect exact new city-management artifact: Dark Ink frame, controls, VAS and real guild receipt. No 06.01.",
+  "baseHead": "d26f57cef12e06207c8e1e344978c9ad56519017",
+  "scope": "CI308 blocked at frozen assets; direct existing Studio source packaging candidate; diplomacy OPEN",
+  "nextAction": "Inspect exact next CI: unchanged frozen guard, successful build, offline source raster consumers, VAS, viewport and real transaction cue. No 06.01.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50431643314",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50429090807",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "New raster and motion runtime pending",
+    "Corrected runtime not yet captured",
     "Owner commercial visual approval pending",
     "Complete original playable source parity unverified"
   ],
