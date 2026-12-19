@@ -658,11 +658,17 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
             # One genuine existing city-guide claim, only if the prepared fixture
             # exposes a ready claim. No fabricated grant or new player-06 acceptance.
             p.locator('#primary-nav [data-view="city"]').click()
-            guide=p.locator('.city-r1-quest [data-g00-action="claimD07Task"]:not([disabled])').first
+            drawer=p.locator('.city-management-drawer')
+            if drawer.get_attribute('open') is not None:
+                p.locator('#native-city-tab-guide').click()
+                guide=p.locator('#native-city-page-guide [data-g00-action="claimD07Task"]:not([disabled])').first
+            else:
+                guide=p.locator('.city-r1-quest [data-g00-action="claimD07Task"]:not([disabled])').first
             report["D07Visual"]={"status":"OPEN","reason":"ready guide claim not visible"}
             if guide.count() and guide.is_visible():
                 old=saved(p); oldkeys=set(old.get("d08Runtime",{}).get("questClaims",{}))
-                guide.click()
+                guide.click(trial=True,timeout=5000)
+                guide.click(timeout=5000)
                 toast=p.locator('.gvs-reward-toast[data-studio-reward="milestone"]')
                 try:
                     toast.wait_for(state='visible',timeout=5000)

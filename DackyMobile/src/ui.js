@@ -2642,12 +2642,13 @@ export function showToast(message, tone='normal', links=[]) {
 }
 // Existing art resolvers and toast stack: no fabricated portrait, grant or new modal.
 export function showStudioReward(kind,id,label,detail){
- const hero=kind==='recruit'?HEROES.find(x=>x.id===id):null,item=kind==='craft'?ITEMS.find(x=>x.id===id):null;
- if((kind==='recruit'&&!hero)||(kind==='craft'&&!item))return null;
+ const itemKinds=['craft','craft-start','equip','trade'],hero=kind==='recruit'?HEROES.find(x=>x.id===id):null,item=itemKinds.includes(kind)?ITEMS.find(x=>x.id===id):null;
+ if((kind==='recruit'&&!hero)||(itemKinds.includes(kind)&&!item))return null;
  const t=showToast('', 'normal');if(!t)return null;
  t.classList.add('gvs-reward-toast');t.dataset.studioReward=kind;t.setAttribute('role','status');
- const art=hero?premiumHeroImage(hero,'avatar','gvs-reward-art',hero.name):item?itemArt(item,'gvs-reward-art'):premiumIcon('quests','gvs-reward-art');
- t.innerHTML='<span class="gvs-reward-seal">'+art+'</span><span class="gvs-reward-copy"><small>'+esc(kind==='recruit'?'TIÊN GIA PHỦ':kind==='craft'?'CHẾ TẠO HOÀN THÀNH':'THÀNH TỰU')+'</small><b>'+esc(label)+'</b><span>'+esc(detail||'')+'</span></span>';
+ const art=hero?premiumHeroImage(hero,'avatar','gvs-reward-art',hero.name):item?itemArt(item,'gvs-reward-art'):premiumIcon(kind==='research'?'tech':'quests','gvs-reward-art');
+ const headings={recruit:'TIÊN GIA PHỦ',craft:'CHẾ TẠO HOÀN THÀNH','craft-start':'XƯỞNG CHẾ TẠO',equip:'TRANG BỊ',trade:'THƯƠNG HỘI',research:'THÁI HỌC VIỆN',milestone:'THÀNH TỰU'};
+ t.innerHTML='<span class="gvs-reward-seal"><span class="gvs-reward-aura" aria-hidden="true"></span>'+art+'<span class="gvs-reward-sheen" aria-hidden="true"></span></span><span class="gvs-reward-copy"><small>'+esc(headings[kind]||'THÔNG BÁO')+'</small><b>'+esc(label)+'</b><span>'+esc(detail||'')+'</span></span>';
  return t;
 }
 

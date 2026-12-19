@@ -614,6 +614,11 @@ async function perform(action, data={}, originControl=null) {
     const diplomacyBefore=activeView==='world'&&document.querySelector('.c05-court')&&['guild','guildDonate','diplomacy'].includes(action)?{level:game.world.guildLevel||0,donation:game.gameplay.guildDonation||0,treaty:game.world.treaties.includes(data.nodeId)}:null;
     const hudBefore=!data._freeGrowthAuto&&['city','world','quests','market'].includes(activeView)&&['guild','guildDonate','diplomacy','upgrade','upgradePlot','finishConstruction','claimQuest','claimD07Task','claimD07Cycle','claimD07Pending','strategicCast','dispatchConvoy','upgradeSatelliteBuilding','upgradeCity','train','marketTrade'].includes(action)?{...game.resources}:null;
     const gs01Before=gs01Snapshot(game);
+    // Additional presentation consumers: snapshot existing transactions, never infer a grant from a click.
+    const studioItemAction=['equip','buyItem','buyArtifact','sellItem'].includes(action);
+    const itemBefore=studioItemAction?{count:game.items.filter(x=>x===data.itemId).length,equipped:game.stats.itemsEquipped||0,gold:Number(game.resources.gold||0),purchases:game.stats.itemPurchases||0}:null;
+    const craftBefore=['buyItem','craftSatelliteBlueprint'].includes(action)?studioBlueprintSnapshot(game):null;
+    const researchBefore=action==='research'?game.queues.research?.techId:null;
     const beforeGear=h01GearSnapshot(action,data);
     const beforeHeroUX=activeView==='heroes'?h01ActionSnapshot(action,data):null;
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march&&!data.armyId){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
@@ -639,6 +644,24 @@ async function perform(action, data={}, originControl=null) {
     await persist();
     if(game?.profile?.createdAt===gs01Profile)gs01Publish(gs01New,gs01LootRow);
     if(hudBefore)hudStudioReceipt(hudBefore,game.resources);
+    if(game?.profile?.createdAt===gs01Profile&&!document.hidden&&!data._freeGrowthAuto){
+      const item=itemBefore&&ITEMS.find(x=>x.id===data.itemId);
+      const count=item?game.items.filter(x=>x===item.id).length:0;
+      if(item&&action==='equip'&&(game.stats.itemsEquipped||0)>itemBefore.equipped&&game.heroes.some(h=>h.id===data.heroId&&Object.values(h.equipment||{}).includes(item.id))){
+        const t=showStudioReward('equip',item.id,item.name,'Đã trang bị');studioAccent(t,'normal');
+      }else if(item&&['buyItem','buyArtifact'].includes(action)&&count>itemBefore.count&&(game.stats.itemPurchases||0)>itemBefore.purchases){
+        const t=showStudioReward('trade',item.id,item.name,'Đã mua ×'+(count-itemBefore.count));studioAccent(t,'normal');
+      }else if(item&&action==='sellItem'&&count<itemBefore.count&&Number(game.resources.gold)>itemBefore.gold){
+        const t=showStudioReward('trade',item.id,item.name,'Đã bán · +'+Math.round(Number(game.resources.gold)-itemBefore.gold).toLocaleString('vi-VN')+' Vàng');studioAccent(t,'normal');
+      }
+      if(['buyItem','craftSatelliteBlueprint'].includes(action)){
+        const started=studioBlueprintSnapshot(game)?.jobs.find(([id,q])=>id===(action==='craftSatelliteBlueprint'?data.cityId:'capital')&&!craftBefore?.jobs.some(([oldId,old])=>oldId===id&&old.startAt===q.startAt&&old.finishAt===q.finishAt));
+        if(started){const q=started[1],def=ITEMS.find(x=>x.id===q.itemId&&String(x.mobileSourceId)==='4906');if(def){const t=showStudioReward('craft-start',def.id,def.name,'Đang chế tạo ×'+q.count);studioAccent(t,'normal');}}
+      }
+      if(action==='research'&&!researchBefore&&game.queues.research?.techId===data.techId){
+        const t=showStudioReward('research',null,'Đã bắt đầu nghiên cứu','Cấp '+game.queues.research.level+' · Xem hàng chờ');studioAccent(t,'normal');
+      }
+    }
     if(isD07Claim&&hudBefore&&rewardOrigin&&activeView===rewardView&&game?.profile?.createdAt===gs01Profile){
       const delivered={};
       if(action==='claimD07Task'){

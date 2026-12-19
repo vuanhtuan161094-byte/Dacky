@@ -831,15 +831,39 @@ body:is(.effects-off,.reduce-motion) :is(.game-login-card .button,.login-import,
  }
  body.native-ui #scene .city-tcr01.commercial-city .satellite-city-card .satellite-stock-cell .satellite-rate.c05-bad{color:#f2a395!important}
  body.native-ui #scene .city-tcr01.commercial-city .satellite-city-card .satellite-stock-cell .satellite-rate.c05-good{color:#b4e0b9!important}
- body.native-ui #scene .city-tcr01.commercial-city .g04-economy-fact{
+ body.native-ui #scene .city-tcr01.commercial-city .gvs-economy-fact{
   display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:1px;align-items:center
  }
- body.native-ui #scene .city-tcr01.commercial-city .g04-economy-fact>img{grid-column:1;grid-row:1/3;width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 2px #080a0f85)}
- body.native-ui #scene .city-tcr01.commercial-city .g04-economy-fact>small{grid-column:2;grid-row:1;font-size:11px;color:#cdbfa6}
- body.native-ui #scene .city-tcr01.commercial-city .g04-economy-fact>b{grid-column:2;grid-row:2;font-size:15px!important;color:#f1dfb8!important}
+ body.native-ui #scene .city-tcr01.commercial-city .gvs-economy-fact>img{grid-column:1;grid-row:1/3;width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 2px #080a0f85)}
+ body.native-ui #scene .city-tcr01.commercial-city .gvs-economy-fact>small{grid-column:2;grid-row:1;font-size:11px;color:#cdbfa6}
+ body.native-ui #scene .city-tcr01.commercial-city .gvs-economy-fact>b{grid-column:2;grid-row:2;font-size:15px!important;color:#f1dfb8!important}
  body.native-ui #scene .city-tcr01.commercial-city .g04-flow-table th{color:#e3d2b1}
  body.native-ui #scene .city-tcr01.commercial-city .g04-flow-table td{font-variant-numeric:tabular-nums}
  body.native-ui #scene .city-tcr01.commercial-city .g04-flow-table tbody td:nth-child(4){font-weight:700}
- body.native-ui #scene .city-tcr01.commercial-city :is(.g04-economy-fact,.satellite-stock-cell,.c05-civic-summary>span,.governor-benefit>span):focus-visible{outline:1px solid #e4c98e;outline-offset:2px}
- body.native-ui #scene .city-tcr01.commercial-city :is(.g04-economy-fact,.satellite-stock-cell,.c05-civic-summary>span):hover{border-color:#c7a66d99!important}
+ body.native-ui #scene .city-tcr01.commercial-city :is(.gvs-economy-fact,.satellite-stock-cell,.c05-civic-summary>span,.governor-benefit>span):focus-visible{outline:1px solid #e4c98e;outline-offset:2px}
+ body.native-ui #scene .city-tcr01.commercial-city :is(.gvs-economy-fact,.satellite-stock-cell,.c05-civic-summary>span):hover{border-color:#c7a66d99!important}
 }
+
+/* Batch04 — exact fact class, a compact icon/label/value composition rather
+   than unrelated full-width cells. Shared atlas-backed reward materials. */
+@media(min-width:1024px){
+ body.native-ui #scene .city-tcr01.commercial-city .g04-economy-facts .gvs-economy-fact{display:grid!important;grid-template-columns:34px minmax(0,1fr) auto!important;grid-template-rows:1fr!important;align-items:center;min-height:42px;gap:8px!important;text-align:left}
+ body.native-ui #scene .city-tcr01.commercial-city .gvs-economy-fact>img{grid-column:1!important;grid-row:1!important;justify-self:center}
+ body.native-ui #scene .city-tcr01.commercial-city .gvs-economy-fact>small{grid-column:2!important;grid-row:1!important;justify-self:start;text-align:left}
+ body.native-ui #scene .city-tcr01.commercial-city .gvs-economy-fact>b{grid-column:3!important;grid-row:1!important;justify-self:end;text-align:right}
+}
+.gvs-reward-seal{position:relative;isolation:isolate;overflow:hidden}
+.gvs-reward-seal>img{z-index:2;position:relative}
+.gvs-reward-aura,.gvs-reward-sheen{position:absolute;pointer-events:none;inset:0;opacity:0}
+.gvs-reward-aura{z-index:1;background:url('./assets/reuse/kenney-particles/light_03.png') center/contain no-repeat;mix-blend-mode:screen}
+.gvs-reward-sheen{z-index:3;inset:0 auto 0 0;width:35%;background:url('./assets/reuse/kenney-particles/trace_06.png') center/100% 100% no-repeat;mix-blend-mode:screen;filter:sepia(.6)}
+body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast .gvs-reward-sheen{animation:gvs-reward-sheen-pass 520ms ease-out 120ms both}
+body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast:is([data-studio-reward="recruit"],[data-studio-reward="craft"],[data-studio-reward="milestone"]) .gvs-reward-aura{animation:gvs-reward-aura-pass 680ms ease-out both}
+body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast:is([data-studio-reward="recruit"],[data-studio-reward="craft"],[data-studio-reward="milestone"]) .gvs-reward-seal>img{animation:gvs-reward-art-in 350ms ease-out both}
+@keyframes gvs-reward-sheen-pass{0%{transform:translateX(-110%);opacity:0}22%{opacity:.46}100%{transform:translateX(330%);opacity:0}}
+@keyframes gvs-reward-aura-pass{0%{transform:scale(.75);opacity:0}25%{opacity:.58}100%{transform:scale(1.26);opacity:.1}}
+@keyframes gvs-reward-art-in{0%{transform:scale(.88)}46%{transform:scale(1.04)}100%{transform:scale(1)}}
+body.native-ui #native-tooltip:not([hidden]):not(.gear-tooltip){border-color:#bc9b6399;box-shadow:0 5px 14px #080a0fcc,inset 0 1px #e1c48b26}
+body.native-ui :is(.native-deck-tab,.native-city-tabs button)[aria-selected="true"]{box-shadow:inset 0 -2px #d4b77a}
+body.native-ui :is(.native-deck-tab,.native-city-tabs button,.gvs-claim-tip):focus-visible{outline:1px solid #e8cb92;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.gvs-reward-seal>*,.gvs-reward-sheen,.gvs-reward-aura{animation:none!important}}

@@ -1,4 +1,5 @@
 import {syncHeroExperience} from './hero-ux.js';
+import {studioAccent} from './visual-studio.js';
 import {syncSharedSceneRaster,sharedRasterPath} from './ui-raster.js';
 /** Desktop presentation profile. Product skin shares the canonical Save; QA stays isolated. */
 export function resolveUiProfile(mode, desktop) {
@@ -284,7 +285,7 @@ function installDeck(scene, view) {
     const selected=tabs[index];if(selected){const a=selected.getBoundingClientRect(),b=nav.getBoundingClientRect();if(nav.scrollWidth>nav.clientWidth){if(a.left<b.left)nav.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)nav.scrollLeft+=a.right-b.right+4;}if(nav.scrollHeight>nav.clientHeight){if(a.top<b.top)nav.scrollTop+=a.top-b.top-4;else if(a.bottom>b.bottom)nav.scrollTop+=a.bottom-b.bottom+4;}}
   }
 
-  tabs.forEach((tab,i)=>tab.onclick = ()=>choose(i));
+  tabs.forEach((tab,i)=>tab.onclick = ()=>{const changed=tab.getAttribute('aria-selected')!=='true';choose(i);if(changed)studioAccent(tab);});
   nav.addEventListener('keydown',event=>{
     const index = tabs.indexOf(event.target);
     if (index<0) return;
@@ -490,7 +491,7 @@ export function organizeNativeCity(scene) {
         for(const item of items){const active=item===selected;item.tab.setAttribute('aria-selected',String(active));item.tab.tabIndex=active?0:-1;item.page.hidden=!active;}
         if(focus)selected.tab.focus();
       }
-      for(const item of items)item.tab.addEventListener('click',()=>select(item.key));
+      for(const item of items)item.tab.addEventListener('click',()=>{const changed=item.tab.getAttribute('aria-selected')!=='true';select(item.key);if(changed)studioAccent(item.tab);});
       tabs.addEventListener('keydown',event=>{
         const index=items.findIndex(item=>item.tab===event.target);if(index<0)return;
         const next=event.key==='Home'?0:event.key==='End'?items.length-1:event.key==='ArrowLeft'?(index+items.length-1)%items.length:event.key==='ArrowRight'?(index+1)%items.length:-1;
