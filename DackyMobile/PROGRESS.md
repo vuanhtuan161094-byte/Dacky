@@ -7,9 +7,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "CI329 06.01 technical PASS; 06.02 navigation and grouped quest/rank UX candidate",
-  "nextAction": "Review 06.02 scoped quest navigation and 06.03–06.05 captured UI, close only rows with adequate actual evidence, verify pending and later cycles/rank using existing contracts; no full QA or group07 before 06 closure.",
+  "scope": "CI330 verified 06.02 routes; 06.02–06.05 targeted presentation corrections pending exact runtime",
+  "nextAction": "Review scoped candidate runtime and exact existing consumer receipts; verify pending and rank transactions before closure, no full QA or group07 before 06 closure.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50470207997",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50469462777",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465809849",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465185248",
@@ -36,7 +37,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "06.02 candidate native evidence pending",
+    "CI330 six routes passed; corrected presentation native evidence pending",
     "06.03 capacity and pending delivery still need evidence",
     "06.04 later cycle UI and 06.05 rank UI transaction evidence incomplete",
     "Owner visual approval pending"

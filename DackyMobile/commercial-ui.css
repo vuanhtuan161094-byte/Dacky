@@ -974,3 +974,27 @@ body.native-ui .g06-rank-panel .panel-body{display:grid;gap:12px;background:var(
 .g06-rank-alternative{display:flex;align-items:center;gap:6px;border-top:1px solid #b79a6133;padding-top:6px}
 .g06-rank-alternative img{width:30px;height:30px;object-fit:contain}
 .g06-rank-alternative>div{display:grid;gap:2px}
+
+/* 06.02–06.05: scoped quest presentation; existing Dark Ink raster / canonical commands. */
+.p09-task-ticket.p09-quest[data-p09-status]{background:linear-gradient(110deg,#242d2c,#182126 72%);border-color:#87734e99}
+.p09-task-ticket.p09-quest[data-p09-status="ready"]{background:linear-gradient(110deg,#403524,#202923 72%);border-color:#d7b575}
+.p09-task-ticket.p09-quest[data-p09-status="full"]{background:linear-gradient(110deg,#443025,#22272a 72%);border-color:#be8a62}
+.p09-task-ticket.p09-quest[data-p09-status="received"]{border-color:#638d7e}
+.p09-task-ticket.p09-quest .quest-mark{background:var(--di-selected) center/100% 100% no-repeat;border:0;align-self:start}
+.p09-task-ticket.p09-quest .p09-task-heading .quest-title{font-size:15px;color:#f1d8a1}
+.p09-task-ticket.p09-quest .p09-task-heading small{font-size:12px}
+.p09-task-ticket.p09-quest[data-p09-status="full"] .p09-task-heading small{color:#f0bc8c}
+.p09-task-ticket.p09-quest[data-p09-status="ready"] .p09-task-heading small{color:#f3d393}
+.p09-task-ticket.p09-quest .g06-cycle-reward,.g06-pending-rewards{flex-wrap:wrap}
+.g06-cycle-reward>span img,.g06-pending-rewards>span img{width:23px;height:23px;object-fit:contain;vertical-align:middle}
+.g06-pending-rewards>span b{display:inline-flex;align-items:center;gap:5px}
+.g06-rank-panel .g06-rank-head{background:linear-gradient(110deg,#473a25,#202727 70%);border-color:#a68a55;padding:14px 18px}
+.g06-rank-panel .g06-rank-head .g06-rank-emblem{width:64px!important;height:64px!important;object-fit:contain}
+.g06-rank-panel .g06-rank-head h3{font-size:26px;margin:4px 0}
+.g06-rank-panel .g06-rank-target{background:linear-gradient(110deg,#242b29,#171d22 75%)}
+.g06-rank-panel .g06-rank-target h3{font-size:21px}
+.g06-rank-target h3 small{font-size:12px;color:#c1b397;font-weight:normal}
+.g06-rank-reason{margin:8px 0 0;padding:8px 10px;border-left:3px solid #c28b65;color:#efc7a6;background:#372b25;font-size:13px}
+.g06-rank-reason[data-ready="true"]{border-color:#82b59d;color:#bde5cd;background:#21362d}
+.g06-rank-exchange{display:grid;justify-items:start;gap:4px;margin-top:6px}
+.g06-rank-material .g06-rank-exchange small{line-height:1.4}

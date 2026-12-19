@@ -746,7 +746,7 @@ function compact07Unlocked(scene,view){
 
 // COMMERCIAL08: screen-local visual hierarchy; all source data/actions remain in their original DOM.
 const commercial08TabArt=Object.freeze({
- 'quests':{'Việc cần làm':'quests','Mục tiêu dài hạn':'path','Hằng ngày':'clock','Hằng tuần':'clock','Thành tựu':'medal','Săn thần tiên':'heroes','Săn đồ':'armor','Chính tuyến':'scroll','Đổi thưởng':'chest','Tra cứu cũ':'library','Sự kiện Đắc Kỷ':'events','Thưởng chờ kho':'bag'},
+ 'quests':{'Việc cần làm':'quests','Mục tiêu dài hạn':'path','Hằng ngày':'clock','Hằng tuần':'clock','Thành tựu':'medal','Săn thần tiên':'heroes','Săn đồ':'armor','Chính tuyến':'scroll','Đổi thưởng':'chest','Tra cứu cũ':'library','Sự kiện Đắc Kỷ':'events','Thưởng chờ kho':'bag','Thưởng bảo lưu':'bag','Thăng quan':'medal'},
  'pve':{'Phong Thần Tháp':'pve','Chọn thử thách':'pve','Thử thách':'pve','Đổi thưởng':'chest','Hằng ngày':'clock','Boss & Bất Chu':'siege','Chinh phạt':'world','Đội hình':'army','Thành tích':'medal','Bất Chu · chuẩn bị hành quân':'formation'},
  'settings':{'Trải nghiệm':'settings','Lưu & khôi phục':'shield','Kết nối':'world','Phiên bản':'info','Mỹ phẩm':'heroes','Dữ liệu nguồn':'library'}
 });
