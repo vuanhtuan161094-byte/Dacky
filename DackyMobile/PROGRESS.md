@@ -7,9 +7,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "CI332 verified; Commercial Quest scenic court and illustrated ledger candidate",
-  "nextAction": "Inspect exact Commercial Quest runtime, verify visual hierarchy/visible promotion and preserve existing consumer receipts; missing pending/rank browser transactions before closure; no group07.",
+  "scope": "CI333 verified; Quest Signature Art candidate with exact official seal and receipt-only promotion feedback",
+  "nextAction": "Inspect exact Signature Art runtime and targeted promotion/pending browser receipts; no duplicate QA, no group07.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50476099945",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50473118963",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50472160191",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50470207997",

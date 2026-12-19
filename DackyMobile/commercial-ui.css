@@ -1214,3 +1214,59 @@ body.native-ui #scene[data-native-view="quests"] .g06-ladder-step[data-rank-stat
 @media(max-width:1100px){body.native-ui #scene[data-native-view="quests"] .g06-ladder-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:900px){body.native-ui #scene[data-native-view="quests"] .g06-story-grid,body.native-ui #scene[data-native-view="quests"] .p09-cycle-panel .quest-list,body.native-ui #scene[data-native-view="quests"] .g06-rank-panel .g06-court-layout{grid-template-columns:1fr!important}}
 @media(max-width:640px){body.native-ui #scene[data-native-view="quests"] .g06-ladder-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* SIGNATURE ART — actual source seals and Dark Ink raster corners.
+   No asset generation, no new effect runtime. Only quest and promotion presentation. */
+body.native-ui #scene[data-native-view="quests"] .g06-court-scene>.g06-court-landscape{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:50% 54%!important;opacity:.75!important;z-index:-2!important;border:0!important;display:block!important;
+}
+body.native-ui #scene[data-native-view="quests"] .g06-court-scene::after{background:linear-gradient(180deg,#151d2444 0%,#151d2420 30%,#14191dbd 70%,#101518 100%)}
+body.native-ui #scene[data-native-view="quests"] .g06-court-architecture .g06-court-art{width:100%!important;height:100%!important;max-height:208px!important;max-width:none!important;object-fit:contain!important;filter:drop-shadow(0 12px 10px #0009)}
+body.native-ui #scene[data-native-view="quests"] .g06-court-caption{padding:9px 12px;background:linear-gradient(95deg,#15181be6,#15181b66);border-top:1px solid #c1a36c88}
+body.native-ui #scene[data-native-view="quests"] .g06-court-caption .g06-rank-emblem{width:46px!important;height:46px!important;object-fit:contain!important}
+body.native-ui #scene[data-native-view="quests"] .g06-edict-title{
+ display:grid;grid-template-columns:46px minmax(0,1fr) 52px;align-items:center;gap:10px;padding:9px 12px;
+ background:linear-gradient(100deg,#59462f,#302a22 70%,#24282a)!important;border:1px solid #be9b5d99;box-shadow:inset 0 1px #ebc98128;
+}
+.g06-edict-title>div:first-child,.g06-edict-seal{display:grid;place-items:center;width:46px;height:46px}
+body.native-ui #scene[data-native-view="quests"] .g06-edict-title img{width:44px!important;height:44px!important;max-width:none!important;object-fit:contain!important;filter:drop-shadow(0 2px 3px #0008)}
+.g06-edict-title small{color:#dbc08c;font-size:10px;letter-spacing:.6px}
+body.native-ui #scene[data-native-view="quests"] .g06-edict-title h3{font-size:23px!important}
+.g06-edict-seal{border:1px solid #a8795555;background:#181c20;transform:rotate(-5deg)}
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list)>.p09-task-ticket.p09-quest{
+ grid-template-rows:auto auto!important;align-content:start!important;align-items:start!important;min-height:0!important;gap:6px 12px!important;padding:10px 12px!important;
+ background:url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-TL.png') left top/20px 20px no-repeat,url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-BR.png') right bottom/20px 20px no-repeat,linear-gradient(115deg,#2f342f,#1d2527 72%)!important;
+}
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list)>.p09-task-ticket[data-p09-status="ready"]{
+ background:url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-TL.png') left top/20px 20px no-repeat,url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-BR.png') right bottom/20px 20px no-repeat,linear-gradient(115deg,#59472d,#2e342b 60%,#252d29)!important;
+}
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list)>.p09-task-ticket[data-p09-status="full"]{background:linear-gradient(115deg,#563a2a,#292e2c)!important}
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list)>.p09-task-ticket[data-p09-status="received"]{background:linear-gradient(115deg,#29362f,#202829)!important}
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list)>.p09-task-ticket[data-p09-status="locked"]{background:#212527!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-main{align-self:start!important;min-width:0!important;width:100%!important;display:grid!important;gap:5px!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-heading{align-self:start!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .g06-state-label{
+ display:inline-flex!important;justify-self:start;align-items:center;min-height:17px;padding:1px 5px!important;background:#171e21aa;border-left:2px solid #a59473;color:#d6c5a5!important;line-height:1.2!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket[data-p09-status="ready"] .g06-state-label{border-left-color:#e8c579;color:#ffe2a0!important;background:#70542c66}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket[data-p09-status="received"] .g06-state-label{border-left-color:#8dbba0;color:#bde1c6!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket[data-p09-status="full"] .g06-state-label{border-left-color:#d39a72;color:#f2bd9b!important}
+body.native-ui #scene[data-native-view="quests"] :is(.g06-story-grid,.p09-cycle-panel .quest-list) .p09-task-ticket .p09-task-action{
+ display:flex!important;flex-flow:row wrap!important;align-content:start!important;align-items:center!important;justify-content:flex-start!important;max-width:none!important;width:100%!important;gap:5px!important;margin:0!important;padding:6px 0 0!important;min-height:0!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-action>.button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;
+ width:auto!important;max-width:100%!important;min-width:92px!important;height:auto!important;min-height:30px!important;font-size:12px!important;padding:6px 9px!important;line-height:1.25!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-action>.button:not(:disabled):not(.ghost){min-width:112px!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-action>.button:disabled{color:#b1ac9d!important}
+body.native-ui #scene[data-native-view="quests"] .g06-period-head .g06-period-quota{justify-self:end}
+.gvs-reward-toast[data-studio-reward="quest"]{min-width:0!important;width:260px!important;max-width:calc(100vw - 24px)!important;grid-template-columns:42px 1fr!important;padding:6px 9px!important;gap:8px!important}
+.gvs-reward-toast[data-studio-reward="quest"] .gvs-reward-seal{width:42px!important;height:42px!important}
+.gvs-reward-toast[data-studio-reward="quest"] .gvs-reward-copy>b{font-size:13px!important}
+.gvs-reward-toast[data-studio-reward="quest"] .gvs-reward-copy>small,.gvs-reward-toast[data-studio-reward="quest"] .gvs-reward-copy>span{font-size:10px!important}
+.gvs-reward-toast[data-studio-reward="promotion"]{background:url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-TL.png') left top/24px 24px no-repeat,url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-BR.png') right bottom/24px 24px no-repeat,linear-gradient(110deg,#6a4d2b,#222c2d 75%)!important;border-color:#d3b272!important}
+.gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-copy>b{color:#ffe0a2!important;font-size:21px!important}
+body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-aura{animation:gvs-reward-aura-pass 680ms ease-out both}
+body:not(.effects-off):not(.reduce-motion) .gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-seal>img{animation:gvs-reward-art-in 350ms ease-out both}
+@media(prefers-reduced-motion:reduce){.gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-aura,.gvs-reward-toast[data-studio-reward="promotion"] .gvs-reward-seal>img{animation:none!important}}

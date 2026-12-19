@@ -25,6 +25,7 @@ import {heroCombatDetails,previewPracticeDuel,quotePotentialDraft,quoteHeroEvolu
 import {g03Cell} from './g03-armies.js';
 import {heroXpRoom} from './simulated-world.js';
 import {itemUseRule} from './gameplay-p15.js';
+import {officialRankName} from './official-rank.js';
 import {formatDuration as g03FormatDuration} from './engine.js';
 import {g03Orders,g03Ledger,g03Target,g03Slots,g03Station} from './g03-ledger.js';
 import {renderMap02Chunk,map02RenderBounds,map02TerrainKey,syncMap02Markers} from './ui.js';
@@ -623,6 +624,7 @@ async function perform(action, data={}, originControl=null) {
     const beforePotential=Number(previousHero?.potential?.[data.stat]||0);
     const hadHero=Boolean(previousHero),oldShards=Number(previousHero?.shards||0);
     const isD07Claim=['claimD07Task','claimD07Cycle','claimD07Pending'].includes(action);
+    const rankBefore=['officialPromote','useItem'].includes(action)?{rank:Number(game.gameplay.official||0),keys:new Set(Object.keys(game.d08Runtime?.officialPromotionReceipts||{}))}:null;
     const priorClaimKeys=isD07Claim?new Set(Object.keys(game.d08Runtime?.[action==='claimD07Cycle'?'cycleClaims':'questClaims']||{})):null;
     const oldVouchers=isD07Claim?Number(game.gameplay.questVouchers||0):0;
     const trigger=originControl||document.activeElement?.closest?.('[data-action]');
@@ -697,7 +699,16 @@ async function perform(action, data={}, originControl=null) {
       const records=game.d08Runtime?.[action==='claimD07Cycle'?'cycleClaims':'questClaims']||{};
       const key=Object.keys(records).find(k=>!priorClaimKeys.has(k));
       if(key){const r=records[key],delta=Number(game.gameplay.questVouchers||0)-oldVouchers;
-        const t=showStudioReward('milestone',null,'Đã nhận thưởng nhiệm vụ',r.pendingResources||r.pendingItems?'Một phần thưởng đang bảo lưu':delta>0?'+'+delta.toLocaleString('vi-VN')+' thẻ nhiệm vụ':'Xem chi tiết tại Nhiệm vụ');studioAccent(t,'rare');}
+        const t=showStudioReward('quest',null,'Đã nhận thưởng nhiệm vụ',r.pendingResources||r.pendingItems?'Một phần thưởng đang bảo lưu':delta>0?'+'+delta.toLocaleString('vi-VN')+' thẻ nhiệm vụ':'Xem chi tiết tại Nhiệm vụ');studioAccent(t,'rare');}
+    }
+    if(rankBefore&&game?.profile?.createdAt===gs01Profile&&!document.hidden){
+      const rank=Number(game.gameplay.official||0),key='official-rank-'+rank,receipt=game.d08Runtime?.officialPromotionReceipts?.[key];
+      if(rank===rankBefore.rank+1&&!rankBefore.keys.has(key)&&receipt?.rank===rank){
+        const t=showStudioReward('promotion',rank,officialRankName(rank),'Bậc '+rank+' · +'+Number(receipt.vouchers||0).toLocaleString('vi-VN')+' thẻ nhiệm vụ');
+        studioAccent(t,'rare');
+        const court=document.querySelector('.g06-court-scene');
+        if(activeView==='quests'&&court?.getClientRects().length&&!court.closest('[hidden]'))studioAccent(court.querySelector('.g06-rank-emblem-frame'),'rare');
+      }
     }
     if(diplomacyBefore){const increased=action==='guild'&&game.world.guildLevel>diplomacyBefore.level,donated=action==='guildDonate'&&game.gameplay.guildDonation>diplomacyBefore.donation,signed=action==='diplomacy'&&!diplomacyBefore.treaty&&game.world.treaties.includes(data.nodeId);if(increased||donated||signed){const target=document.querySelector(signed?'.c05-court-treaty-action':increased?'.c05-court-rating':'.c05-court-donation');if(target){target.dataset.studioReceipt=action;cityStudioCue(target,'jade');}}else if(action==='diplomacy')showToast('Sứ giả chưa đạt thỏa thuận.','warning');}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
