@@ -203,11 +203,23 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
    def snap07(p,name):p.screenshot(path=str(OUT/(name+'.png')),animations='allow',timeout=20000)
    def wait_owned(p,id):p.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.some(h=>h.id===id)",arg=id)
    ctx,p=prepared(f['s'])
+   if visual_only:
+    def face_info(loc):
+     return loc.evaluate("""async im=>{await im.decode();const css=getComputedStyle(im),a=im.getBoundingClientRect(),p=im.parentElement.getBoundingClientRect();return {key:im.dataset.heroFaceCrop||'',variant:im.dataset.heroArtVariant||'dedicated',decoded:im.naturalWidth>0,fit:css.objectFit,viewBox:css.objectViewBox,transform:css.transform,within:a.top>=p.top-.5&&a.bottom<=p.bottom+.5&&a.left>=p.left-.5&&a.right<=p.right+.5}}""")
+    gallery=p.locator('.p02-recruit-card .hero-recruit-art')
+    faces=[face_info(gallery.nth(i)) for i in range(gallery.count())]
+    need(len(faces)==6 and all(x['key'] and x['decoded'] and x['fit']=='contain' and x['viewBox'].startswith('inset(') and x['within'] for x in faces),'Gallery source crop failure '+str(faces))
+    receipt['checks']['galleryFaces']=faces
+    snap07(p,'07.04-gallery-faces')
+    other=find(p,f['earned']);other_face=face_info(other.locator('.hero-recruit-art'))
+    need(other_face['key'] and other_face['viewBox'].startswith('inset(') and other_face['within'],'Second source face failure '+str(other_face))
+    receipt['checks']['secondFace']=other_face
+    snap07(p,'07.04-avatar-second')
    h=f['paid'];card=find(p,h);btn=card.locator('[data-action="recruit"]')
    need(card.get_attribute('data-h01-recruit-state')=='ready' and btn.is_enabled(),'Ready candidate state')
    if visual_only:
-    art=card.locator('.hero-recruit-art').evaluate("""async im=>{await im.decode();const css=getComputedStyle(im),a=im.getBoundingClientRect(),p=im.parentElement.getBoundingClientRect();return {variant:im.dataset.heroArtVariant||'dedicated',decoded:im.naturalWidth>0,fit:css.objectFit,transform:css.transform,within:a.top>=p.top&&a.bottom<=p.bottom+.5&&a.left>=p.left&&a.right<=p.right+.5}}""")
-    need(art['decoded'] and art['fit']=='contain' and art['transform']=='none' and art['within'] and art['variant']=='avatar','Avatar presentation '+str(art))
+    art=face_info(card.locator('.hero-recruit-art'))
+    need(art['decoded'] and art['fit']=='contain' and art['transform']=='none' and art['within'] and art['key'] and art['viewBox'].startswith('inset(') and art['variant'] in ('full','dedicated'),'Face source presentation '+str(art))
     receipt['checks']['avatar']=art
     snap07(p,'07.04-avatar-ready')
    else:snap07(p,'07.02-unowned-ready')
@@ -219,7 +231,9 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
     reveal=p.locator('[data-studio-recruit-reveal="'+h['id']+'"]')
     reveal.wait_for(state='visible',timeout=3000)
     p.wait_for_timeout(530)
-    need(reveal.locator('.g07-summon-hero').evaluate('im=>im.complete&&im.naturalWidth>0'),'Reveal full portrait failed')
+    layers=reveal.locator('img').evaluate_all("""async imgs=>Promise.all(imgs.map(async im=>{try{await im.decode()}catch{}return {class:im.className,decoded:im.complete&&im.naturalWidth>0,embedded:im.src.startsWith('data:')}}))""")
+    need(len(layers)==16 and all(x['decoded'] and x['embedded'] for x in layers),'Reveal raster layer decode/embed '+str(layers))
+    receipt['checks']['summonRaster']=layers
     snap07(p,'07.04-summon-reveal')
     receipt['checks']['summon']={'id':h['id'],'layers':reveal.locator('img').count(),'nonblocking':reveal.evaluate("e=>getComputedStyle(e).pointerEvents==='none'")}
     need(receipt['checks']['summon']['nonblocking'],'Reveal intercepts input')

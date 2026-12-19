@@ -103,7 +103,7 @@ for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(file==='city-refinement/manifest.json'?dist:root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
 // GVS01: reuse approved Kenney CC0 sprites without modifying locked art.
-for(const file of ['spark_07.png','smoke_03.png','light_03.png','trace_06.png']){const name='reuse/kenney-particles/'+file;sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
+for(const file of ['spark_07.png','smoke_03.png','light_03.png','trace_06.png','circle_03.png']){const name='reuse/kenney-particles/'+file;sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 const visualCredits=await readFile(path.join(root,'docs','GVS01_THIRD_PARTY_LICENSES.txt'),'utf8');
 html=html.replace('</head>',()=>'<script type="text/plain" id="gvs-third-party-credits">'+visualCredits.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // HERO STATIC FINAL is mandatory for every official build; verify archive-derived SHA256s.

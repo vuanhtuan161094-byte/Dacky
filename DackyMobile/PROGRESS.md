@@ -7,9 +7,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "07.02–07.03 functional LOCK at CI338; avatar/reveal correction and 07.04–07.05 resume",
-  "nextAction": "Inspect actual 07.04 avatar and ritual screenshots, dossier/priority receipt; close only supported 07.04–07.05. Reuse prior governor, cultivation and recall evidence.",
+  "scope": "CI339 partial FAIL; exact source crop and missing ring embed repair",
+  "nextAction": "Inspect CI340 actual gallery, individual faces and 16 decoded raster layers; accept 07.04 only if actual visual and technical results pass. Continue 07.05 remaining exclusions using evidence.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50516375701",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50515013906",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50479515516",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478981133",
@@ -46,7 +47,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Owner reported face clipping; corrected avatar and ritual candidate runtime pending",
+    "CI339 old source avatar itself clipped, missing embedded circle layer; exact per-source crop and embed correction pending runtime",
     "Shared/fallback portrait bindings remain labelled, not approved as unique art"
   ],
   "watched": [

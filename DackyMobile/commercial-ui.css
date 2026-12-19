@@ -1313,3 +1313,12 @@ body.native-ui .commercial-recruit .hero-empty-note{max-width:360px;padding:18px
 .g07-summon-reveal[data-quality="5"]{border-color:#ffe19b;box-shadow:0 0 48px #eac27880,0 12px 48px #000c}
 body:is(.effects-off,.reduce-motion) .g07-summon-reveal{display:none!important}
 @media(prefers-reduced-motion:reduce){.g07-summon-reveal{display:none!important}}
+
+/* Correct face regions from full raster; no source-pixel alteration.
+   Browser without object-view-box safely shows the complete art instead of clipped avatar. */
+img[data-hero-face-crop]{object-fit:contain!important;object-position:center!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .commercial-recruit-portrait>.hero-recruit-art[data-hero-face-crop]{object-fit:contain!important;object-position:center!important}
+body.native-ui #scene[data-native-view="heroes"] .commercial-recruit .hero-recruit-rank{max-width:64px}
+body.native-ui #scene[data-native-view="heroes"] .hero-roster-icon[data-hero-face-crop]{object-fit:contain!important;object-position:center!important}
+.gvs-reward-seal>img[data-hero-face-crop]{object-fit:contain!important;object-position:center!important}
+body.native-ui #toast-stack:has(.gvs-reward-toast:is([data-studio-reward="recruit"],[data-studio-reward="recruit-shards"])){top:auto!important;bottom:75px!important;right:16px!important}
