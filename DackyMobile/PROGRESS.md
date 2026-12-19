@@ -7,9 +7,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "CI340 avatar/reveal visual PASS; canonical HL and 07.05 state repair with 08.01 preview resume",
-  "nextAction": "Inspect 07.05 actual HL and six states, lock 07.04–07.05 if exact evidence supports; continue 08.01. Reuse CI277/283/296 and no recruit/group06 replay.",
+  "scope": "CI341 PASS group07 LOCK; 08.01 potential comparison and growth resume",
+  "nextAction": "Inspect 08.01 actual comparison, allocation/talent/reset/XP receipts; reuse other V2 reset evidence and lock if sufficient. Continue 08.02 cultivation.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50520891706",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50517921286",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50516375701",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50515013906",
@@ -48,7 +49,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "CI340 visual repair passed; new exact HL/state runtime receipt pending",
+    "08.01 new compact comparison and growth transaction runtime pending",
     "Shared/fallback portrait bindings remain labelled, not approved as unique art"
   ],
   "watched": [

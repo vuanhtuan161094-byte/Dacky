@@ -447,6 +447,102 @@ console.log(JSON.stringify({s,returning,done,roles:{march,governor,cultivation,r
   (OUT/'07.05-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
   print('PLAYER 07.05 '+json.dumps(receipt,ensure_ascii=False))
  raise SystemExit(0 if receipt['status']=='PASS' else 1)
+# 08.01: fresh prepared progression only; reuse CI341 cancellation and six-state receipts.
+if os.environ.get('DACKY_PLAYER_SCOPE')=='08.01':
+ receipt={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','scope':'08.01','fixture':'Prepared XP, shards and reset item; all settlement through actual UI','errors':[],'networkAttempts':[],'localDependencies':[],'checks':{}}
+ offline=Path('dist/offline.html').resolve()
+ receipt.update(htmlBytes=offline.stat().st_size,sha256=hashlib.sha256(offline.read_bytes()).hexdigest())
+ try:
+  source="""
+import * as E from './src/engine.js';
+import {ITEMS} from './src/catalog.js';
+import {experienceForLevel} from './src/simulated-world.js';
+import {potentialAvailable,HERO_RULES} from './src/hero-rules-d01.js';
+const now=Date.now();let s=E.createNewGame('QA Tiềm năng',now),id=s.heroes[0].id;
+s=E.doAction(s,{type:'assignHero',heroId:id},now);
+let h=s.heroes[0];h.xp=experienceForLevel(h.level);h.shards=10;
+const reset=ITEMS.find(i=>String(i.mobileSourceId)==='4911');
+if(!reset)throw Error('Missing reset source 4911');
+s.items.push(reset.id);s=E.migrateSave(s,now);
+h=s.heroes[0];const draft={physical:2,arcane:1,vitality:1},q=E.quotePotentialDraft(s,id,draft);
+const cap=structuredClone(s);cap.heroes[0].level=HERO_RULES.levelCap;cap.heroes[0].highestLevel=HERO_RULES.levelCap;cap.heroes[0].xp=0;
+console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvailable(h),level:h.level,xp:h.xp,cap:E.migrateSave(cap,now)}));
+"""
+  f=json.loads(subprocess.check_output(['node','--input-type=module','-e',source],text=True).strip().splitlines()[-1])
+  with sync_playwright() as pw:
+   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+   def prep(payload):
+    ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',offline=True)
+    p=ctx.new_page()
+    p.on('pageerror',lambda e:receipt['errors'].append(str(e)))
+    p.on('console',lambda m:receipt['errors'].append(m.text[:500]) if m.type=='error' else None)
+    def request(req):
+     url=req.url.split('#')[0]
+     if url.startswith(('http:','https:','ws:','wss:')):receipt['networkAttempts'].append(url)
+     elif url.startswith('file:') and url!=URL:receipt['localDependencies'].append(url)
+    p.on('request',request)
+    p.clock.set_fixed_time(datetime.fromtimestamp(payload['lastTickAt']/1000,tz=timezone.utc))
+    p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(payload,ensure_ascii=True))+");")
+    p.goto(URL+'#heroes',wait_until='domcontentloaded',timeout=90000)
+    p.locator('.hero-dossier').wait_for(state='visible',timeout=60000)
+    click(p,'[data-hero-potential]')
+    return ctx,p
+   def saved(p):return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+   def h(p):return next(x for x in saved(p)['heroes'] if x['id']==f['id'])
+   def snap08(p,name):p.screenshot(path=str(OUT/(name+'.png')),animations='allow',timeout=20000)
+   ctx,p=prep(f['s'])
+   old=h(p)
+   click(p,'.p02-potential-grid [data-action="allocatePotential"][data-stat="physical"]')
+   d=p.locator('#hero-potential-preview[open]');d.wait_for(state='visible')
+   for k,n in f['draft'].items():d.locator('#g08-potential-'+k).fill(str(n))
+   need(d.locator('[data-preview-remaining]').get_attribute('data-remaining')==str(f['q']['remaining']),'Quoted remaining differs')
+   need(d.locator('[data-preview-stat]').count()==12,'Missing 12 compared stats')
+   geometry=d.evaluate("""el=>{const b=el.getBoundingClientRect(),f=el.querySelector('[data-confirm-potential]'),r=f.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {dialogInside:b.top>=0&&b.bottom<=innerHeight,footerInside:r.top>=b.top&&r.bottom<=b.bottom,hit:hit===f||f.contains(hit),allRows:el.querySelectorAll('[data-preview-stat]').length};}""")
+   need(geometry['dialogInside'] and geometry['footerInside'] and geometry['hit'],'Confirmation clipped '+str(geometry))
+   snap08(p,'08.01-potential-comparison')
+   need(h(p)['potential']==old['potential'],'Draft mutated save before commit')
+   d.locator('[data-confirm-potential]').click()
+   p.wait_for_function("a=>{const h=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a.id);return Object.entries(a.draft).every(([k,n])=>h.potential[k]===n)}",arg={'id':f['id'],'draft':f['draft']})
+   need(p.locator('[data-potential-remaining]').get_attribute('data-potential-remaining')==str(f['q']['remaining']),'Committed remaining mismatch')
+   receipt['checks']['allocation']={'draft':f['draft'],'remaining':f['q']['remaining'],'geometry':geometry,'ledger':h(p)['v2AllocationLedger']}
+   fx=p.locator('.h01-raster-fx[data-h01-fx-action="allocatePotential"]').first
+   receipt['checks']['allocationFx']=raster_fx(fx,'allocatePotential','essence','success',4,16,1200)
+   snap08(p,'08.01-allocation-fx')
+   before=h(p);click(p,'[data-action="upgradeTalent"]')
+   p.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a.id).talentRank===a.rank",arg={'id':f['id'],'rank':before['talentRank']+1})
+   need(before['shards']-h(p)['shards']==10 and p.locator('[data-action="upgradeTalent"]').is_disabled(),'Talent cost or shortage mismatch')
+   receipt['checks']['talent']={'before':before['talentRank'],'after':h(p)['talentRank'],'shardsSpent':10}
+   snap08(p,'08.01-talent')
+   items=p.locator('.h01-potential-items').first
+   if not items.evaluate('e=>e.open'):items.locator('summary').click()
+   reset=items.locator('[data-potential-item="'+f['reset']+'"]')
+   need(reset.is_enabled(),'Prepared reset unavailable')
+   old=saved(p);cost=int(reset.get_attribute('data-cost'))
+   p.once('dialog',lambda dialog:dialog.accept());reset.click()
+   p.wait_for_function("id=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id).potential).every(n=>n===0)",arg=f['id'])
+   need(old['items'].count(f['reset'])-saved(p)['items'].count(f['reset'])==cost and h(p)['level']==old['heroes'][0]['level'] and h(p)['xp']==old['heroes'][0]['xp'],'Reset receipt')
+   receipt['checks']['reset']={'source':'4911','consumed':cost,'pointsReturned':sum(f['draft'].values()),'levelPreserved':True,'xpPreserved':True}
+   snap08(p,'08.01-reset')
+   before=h(p);p.once('dialog',lambda dialog:dialog.accept());click(p,'.g08-xp-reinvest')
+   p.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a.id).level===a.level",arg={'id':f['id'],'level':before['level']+1})
+   need(h(p)['xp']==0 and h(p)['highestLevel']>=h(p)['level'],'XP settlement')
+   receipt['checks']['xp']={'before':before['level'],'after':h(p)['level'],'spent':before['xp'],'remaining':h(p)['xp']}
+   snap08(p,'08.01-level-up')
+   ctx.close()
+   ctx,p=prep(f['cap'])
+   need('Đã đạt cấp tối đa' in p.locator('.hero-affinity').inner_text() and p.locator('.g08-xp-reinvest').count()==0,'Level cap UI mismatch')
+   receipt['checks']['levelCap']=h(p)['level']
+   snap08(p,'08.01-level-cap')
+   need(saved(p)['version']==4,'Save schema')
+   ctx.close();browser.close()
+   need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline runtime errors '+str(receipt['errors']))
+  receipt['status']='PASS'
+ except Exception as e:
+  receipt['failure']=str(e);traceback.print_exc()
+ finally:
+  (OUT/'08.01-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+  print('PLAYER 08.01 '+json.dumps(receipt,ensure_ascii=False))
+ raise SystemExit(0 if receipt['status']=='PASS' else 1)
 studio=VisualAuditStudio(OUT,os.environ.get('GITHUB_SHA'))
 def snap(p,name):
  p.screenshot(path=str(OUT/(name+'.png')),timeout=20000,animations='allow')

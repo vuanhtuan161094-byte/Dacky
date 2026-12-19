@@ -1335,3 +1335,30 @@ body.native-ui #scene[data-native-view="heroes"] .commercial-hero .hero-roster-c
  body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .commercial-hero .commercial-milestone{grid-template-rows:39px auto auto}
  body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .commercial-hero .commercial-potential-strip>span{padding:2px!important;gap:0 2px!important}
 }
+
+/* G08 — a bounded two-column comparison, with the commitment controls always visible. */
+#hero-potential-preview[open]{width:min(800px,calc(100vw - 24px))!important;max-width:none!important;max-height:calc(100dvh - 32px)!important;display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;gap:8px!important;padding:16px!important;overflow:hidden!important;background:linear-gradient(145deg,#1c3944,#102630)!important;border:1px solid #c4a76c!important;border-radius:10px!important;box-sizing:border-box}
+#hero-potential-preview h2{margin:0!important;color:#f8e1ac;font-size:21px!important}
+#hero-potential-preview>p{margin:0!important;font-size:13px!important;color:#bacdcd}
+#hero-potential-preview .g08-potential-layout{display:grid;grid-template-columns:minmax(240px, .84fr) minmax(0,1.35fr);gap:12px;min-height:0;overflow:auto;align-items:start}
+#hero-potential-preview .g08-potential-editor,#hero-potential-preview .g08-potential-results{min-width:0;padding:10px;background:#0f252eaa;border:1px solid #af955944;border-radius:6px}
+#hero-potential-preview .g08-potential-editor h3{margin:0 0 8px;font-size:15px;color:#e4ce98}
+#hero-potential-preview [data-preview-remaining]{margin:0 0 10px!important;background:#263d37;color:#dce8bf;padding:8px;border-radius:4px;font-weight:700;font-size:13px}
+#hero-potential-preview .hero-potential-preview-controls{display:grid!important;grid-template-columns:minmax(84px,1fr) minmax(110px,1fr)!important;align-items:center;gap:9px 6px!important}
+#hero-potential-preview .hero-potential-preview-controls label{font-size:13px!important;display:flex;align-items:center;gap:5px}
+#hero-potential-preview .g08-potential-adjust{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:3px;align-items:center}
+#hero-potential-preview .g08-potential-adjust .button{min-width:0!important;padding:0!important;min-height:31px!important}
+#hero-potential-preview .g08-potential-adjust input{width:100%!important;min-width:0!important;box-sizing:border-box;padding:5px!important;text-align:center;font-size:14px!important;appearance:textfield}
+#hero-potential-preview input::-webkit-inner-spin-button,#hero-potential-preview input::-webkit-outer-spin-button{appearance:none;margin:0}
+#hero-potential-preview .g08-result-heading,#hero-potential-preview .hero-potential-preview-table>div{display:grid!important;grid-template-columns:minmax(90px,.9fr) minmax(100px,1.2fr) minmax(46px,.55fr)!important;align-items:center;gap:5px!important;padding:5px 3px!important;font-size:12px!important;line-height:1.25}
+#hero-potential-preview .g08-result-heading{color:#d1b97e;border-bottom:1px solid #a78e5b77}
+#hero-potential-preview .g08-result-heading>span:last-child{text-align:right}
+#hero-potential-preview .hero-potential-preview-table>div[data-delta="up"]{background:#36533b55}
+#hero-potential-preview .hero-potential-preview-table>div[data-delta="down"]{background:#6b343444}
+#hero-potential-preview .hero-potential-preview-table>div strong{text-align:right;font-variant-numeric:tabular-nums}
+#hero-potential-preview .hero-potential-preview-table>div b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#hero-potential-preview .hero-gear-dialog-actions{display:flex!important;justify-content:flex-end;gap:8px;margin:0!important;padding-top:8px;border-top:1px solid #a78e5b66;background:transparent}
+#hero-potential-preview .hero-gear-dialog-actions>.button{min-height:38px!important;padding:5px 12px!important}
+#hero-potential-preview [data-confirm-potential]:not(:disabled){color:#281d10!important;background:linear-gradient(180deg,#f5d99a,#c2944e)!important;font-weight:700;box-shadow:0 0 10px #d6b56b44}
+#scene .g08-xp-reinvest{justify-self:end;font-size:12px!important;min-height:28px!important}
+@media(max-width:620px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr}#hero-potential-preview .hero-gear-dialog-actions>.button{padding:4px 6px!important;font-size:12px!important}}

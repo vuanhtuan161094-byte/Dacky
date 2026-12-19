@@ -602,7 +602,7 @@ function openPotentialPreview(heroId,stat,count){
   const d=document.createElement('dialog');d.id='hero-potential-preview';d.className='hero-gear-action-dialog hero-potential-preview';d.setAttribute('aria-label','Xem trước tiềm năng');
   const labels={physical:'Dũng Vũ',arcane:'Đạo Pháp',strategy:'Mưu Lược',vitality:'Thể Lực',spirit:'Tinh Lực'},available=potentialAvailable(h);
   const node=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n;};
-  const title=node('h2','Thử phân bổ tiềm năng'),note=node('p','Thử đồng thời 5 thuộc tính. Chưa xác nhận sẽ không tiêu điểm.');
+  const title=node('h2','Phân bổ tiềm năng'),note=node('p','Thử chỉ số trước khi cộng điểm. Hủy không tiêu hao.');
   const controls=node('div');controls.className='hero-potential-preview-controls';
   const draft=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,k===stat?Math.min(available,Math.max(1,count)):0])),inputs={};
   const balance=node('p');balance.dataset.previewRemaining='';const table=node('div');table.className='hero-potential-preview-table';
@@ -613,11 +613,17 @@ function openPotentialPreview(heroId,stat,count){
   for(const k of BASE_ATTRIBUTES){
     const input=node('input');input.type='number';input.min='0';input.max=String(available);input.step='1';input.value=String(draft[k]);input.className='input';input.setAttribute('aria-label',labels[k]);inputs[k]=input;
     input.addEventListener('input',()=>{const other=Object.entries(draft).reduce((n,[key,v])=>n+(key===k?0:v),0);draft[k]=Math.max(0,Math.min(available-other,Math.floor(Number(input.value)||0)));input.value=String(draft[k]);refresh();});
-    const label=node('label',labels[k]);label.prepend(heroUxIcon(({physical:'sword',arcane:'fire',strategy:'scroll',vitality:'shield',spirit:'pulse'})[k]));controls.append(label,input);
+    input.id='g08-potential-'+k;
+    const label=node('label',labels[k]);label.htmlFor=input.id;label.prepend(heroUxIcon(({physical:'sword',arcane:'fire',strategy:'scroll',vitality:'shield',spirit:'pulse'})[k]));
+    const adjust=node('div');adjust.className='g08-potential-adjust';
+    const change=n=>{input.value=String(n);input.dispatchEvent(new Event('input'));};
+    const minus=node('button','−');minus.type='button';minus.className='button small ghost';minus.setAttribute('aria-label','Giảm '+labels[k]);minus.onclick=()=>change(draft[k]-1);
+    const plus=node('button','+');plus.type='button';plus.className='button small';plus.setAttribute('aria-label','Tăng '+labels[k]);plus.onclick=()=>change(draft[k]+1);
+    adjust.append(minus,input,plus);controls.append(label,adjust);
   }
   function refresh(){
     table.replaceChildren();lastQuote=null;confirm.disabled=true;
-    const total=Object.values(draft).reduce((a,b)=>a+b,0);balance.textContent='Điểm còn lại: '+available+' → '+(available-total);
+    const total=Object.values(draft).reduce((a,b)=>a+b,0);balance.textContent='Đã chọn '+total+' · Còn '+(available-total)+' / '+available;balance.dataset.remaining=String(available-total);balance.dataset.allocated=String(total);
     if(!total)return;
     try{
       lastQuote=quotePotentialDraft(game,heroId,draft);confirm.disabled=false;
@@ -627,7 +633,11 @@ function openPotentialPreview(heroId,stat,count){
     }catch(error){balance.textContent=error.message;}
   }
   confirm.addEventListener('click',async()=>{if(!lastQuote)return;confirm.disabled=true;if(await perform('allocatePotential',{heroId,stat,draft:{...draft},quoteRevision:lastQuote.revision}))d.close();else refresh();});
-  const actions=node('div');actions.className='hero-gear-dialog-actions';actions.append(clear,cancel,confirm);d.append(title,note,controls,balance,table,actions);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);refresh();d.showModal();
+  const actions=node('div');actions.className='hero-gear-dialog-actions';actions.append(clear,cancel,confirm);
+  const layout=node('div');layout.className='g08-potential-layout';
+  const editor=node('section');editor.className='g08-potential-editor';editor.append(node('h3','5 thuộc tính'),balance,controls);
+  const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Chỉ số'),node('span','Hiện tại → Sau cộng'),node('span','Tăng'));results.append(heading,table);layout.append(editor,results);
+  d.append(title,note,layout,actions);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);refresh();d.showModal();
 }
 async function perform(action, data={}, originControl=null) {
   if (!game || busy) return false;
