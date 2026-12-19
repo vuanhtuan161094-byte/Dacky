@@ -6554,3 +6554,36 @@ body.native-ui .city-tcr01 .g04-flow-table .c05-meter{height:6px;background:#0c2
  body.native-ui .city-tcr01 .city175-management .p09-guide-art :is(.premium-icon,img){width:72px!important;height:72px!important}
  body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]>.field-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* CI304 visual correction: desktop logistics and ledger density.
+   Keep the viewport, canonical data, and all form controls unchanged. */
+@media(min-width:1000px) and (min-height:650px){
+ body.native-ui .city-tcr01 .satellite-management-panel>.panel-body{padding:6px!important}
+ body.native-ui .city-tcr01 .satellite-management-panel .satellite-city-card{padding:7px}
+ body.native-ui .city-tcr01 .satellite-city-card .satellite-city-head{padding:0 4px 4px;margin-bottom:4px;min-height:42px}
+ body.native-ui .city-tcr01 .satellite-city-card .satellite-city-head>img{width:48px!important;height:44px!important}
+ body.native-ui .city-tcr01 .satellite-city-card .satellite-stock-cell{padding:4px;gap:3px 5px}
+ body.native-ui .city-tcr01 .satellite-city-card .satellite-stock-cell .c05-meter{height:4px}
+ body.native-ui .city-tcr01 .satellite-city-card .satellite-city-actions{margin:4px 0;gap:5px}
+ body.native-ui .city-tcr01 .satellite-city-card .c05-upgrade-cost{padding:4px}
+ body.native-ui .city-tcr01 .satellite-city-card .satellite-city-details>details>summary{padding:4px 6px!important;min-height:30px!important}
+ body.native-ui .city-tcr01 .satellite-city-card .satellite-city-details>details>summary img{width:28px!important;height:28px!important;object-fit:contain}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]{margin-top:6px;padding:7px!important}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]>b{font-size:15px;margin-bottom:2px}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]>small{font-size:12px;line-height:1.25}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]>.field-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important;margin-top:5px}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]>.field-row:nth-of-type(2){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.6fr);align-items:center}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]>.field-row:nth-of-type(2)>label{display:flex;gap:5px;align-items:center;font-size:12px}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"]>.field-row:nth-of-type(2)>label>.input{width:65px!important;flex:0 0 65px}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"] .input{font-size:13px!important;min-height:30px!important;height:30px!important;padding:3px 5px!important}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"] .button{font-size:12px!important;min-height:30px!important;padding:3px 6px!important;line-height:1.2;white-space:normal}
+ body.native-ui .city-tcr01 .satellite-management-panel form[data-form="convoy"] button[type="submit"]{grid-column:span 2}
+ body.native-ui .city-tcr01 .g04-economy-facts{gap:4px;margin-bottom:5px}
+ body.native-ui .city-tcr01 .g04-economy-facts .native-fact{padding:4px 8px!important}
+ body.native-ui .city-tcr01 .g04-flow-table td{padding:6px 5px!important}
+ body.native-ui .city-tcr01 .g04-flow-table tbody th img{width:23px!important;height:23px!important}
+ body.native-ui .city-tcr01 .g04-flow-table td:last-child .c05-meter{margin:2px 0;height:5px}
+}
+/* Preserve a readable empty state without presenting a vacant office as occupied. */
+body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art{filter:none;opacity:.55}
