@@ -6738,3 +6738,57 @@ body.native-ui .city-tcr01 #native-city-page-governor .governor-active-facts>str
 @media(min-width:1000px) and (min-height:650px){.c05-court-banner{min-height:105px}.c05-court-landmark{height:105px}.c05-court-intro h2{font-size:25px!important}.map02-r4 .c05-court .c05-court-body{padding:5px!important}}
 @media(max-width:850px){.c05-court .c05-court-main{grid-template-columns:minmax(0,1fr)}.map02-r4 .map02-management:has(.c05-court) .c05-court-treaty{border-left:0!important;border-top:1px solid #b5a16d55!important;padding-top:8px!important}.c05-court-banner{grid-template-columns:minmax(90px,34%) minmax(0,1fr)}.c05-court-intro h2{font-size:22px!important}}
 @media(max-width:400px){.c05-court-donation{grid-template-columns:auto minmax(0,1fr)}.c05-court-donation .button{grid-column:1/-1}}
+
+
+/* C05 Dark Ink Studio integration: exact existing raster blobs, H01B-H16B. */
+.map02-r4 .map02-management:has(.c05-court){background:#101318!important;border-color:#b79a61!important;box-shadow:0 8px 24px #080a0fbb}
+.map02-r4 .map02-management:has(.c05-court)>nav{background:#20262b!important;border-color:#b79a6166}
+.map02-r4 .c05-court .c05-diplomacy{position:relative;isolation:isolate;padding:8px!important;background:#101318!important;border:0!important;border-radius:0!important;color:#e7dfcd!important}
+.c05-court .c05-diplomacy::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:url('./assets/diplomacy-studio/FRAME-MAIN-TL.png') left top/45px 45px no-repeat,url('./assets/diplomacy-studio/FRAME-MAIN-TR.png') right top/45px 45px no-repeat,url('./assets/diplomacy-studio/FRAME-MAIN-BL.png') left bottom/45px 45px no-repeat,url('./assets/diplomacy-studio/FRAME-MAIN-BR.png') right bottom/45px 45px no-repeat,url('./assets/diplomacy-studio/FRAME-MAIN-TOP.png') center top/calc(100% - 88px) 45px no-repeat,url('./assets/diplomacy-studio/FRAME-MAIN-BOTTOM.png') center bottom/calc(100% - 88px) 45px no-repeat,url('./assets/diplomacy-studio/FRAME-MAIN-LEFT.png') left center/45px calc(100% - 88px) no-repeat,url('./assets/diplomacy-studio/FRAME-MAIN-RIGHT.png') right center/45px calc(100% - 88px) no-repeat}
+.c05-court .c05-court-banner{background:linear-gradient(90deg,#10131812,#10131880 38%,#101318e8 72%),url('./assets/city-panorama.jpg') 73% 61%/cover no-repeat!important;border-bottom:1px solid #b79a6199;min-height:100px;padding-left:22px}
+.c05-court .c05-court-landmark{height:100px}
+.c05-court .c05-court-intro{background:url('./assets/diplomacy-studio/FRAME-MAIN-ORNAMENT.png') right 8px center/100px auto no-repeat;padding-right:108px}
+.c05-court .c05-court-intro h2{font-size:26px!important;color:#e7dfcd!important;letter-spacing:.025em;text-shadow:0 2px 3px #101318}
+.c05-court .c05-court-intro>small{color:#d0b67e!important}
+.c05-court .c05-court-intro p{color:#b7ae9e}
+.map02-r4 .c05-court .c05-court-body{background:url('./assets/diplomacy-studio/FRAME-MAIN-MATERIAL.png') center/cover no-repeat!important;padding:6px 13px!important}
+.c05-court .c05-court-title{border-bottom:1px solid #b79a6166}
+.c05-court .c05-court-title h3{color:#e7dfcd!important;font-size:17px!important}
+.c05-court .c05-court-title>b{display:grid;place-items:center;width:50px;height:35px;background:url('./assets/diplomacy-studio/HUD-BADGE-LEVEL.png') center/contain no-repeat;color:#f3e0a6;font-size:13px}
+.c05-court .c05-court-status{background:url('./assets/diplomacy-studio/HUD-BADGE-STATUS.png') center/100% 100% no-repeat!important;border:0!important;padding:6px 10px;color:#e7dfcd!important;font-size:11px}
+.c05-court .c05-court-status[data-ready="true"]{color:#c4e0c9!important}
+.c05-court .c05-court-rating small,.c05-court .c05-court-quote>small,.c05-court .c05-court-target small,.c05-court .c05-court-reason{color:#d1c8b6!important}
+.c05-court .c05-court-rating strong{color:#a9c9b2!important}
+.c05-court .c05-court-seals{display:block;margin-top:5px;max-width:180px}
+.c05-studio-track{height:16px;padding:4px 5px;box-sizing:border-box;background:url('./assets/diplomacy-studio/HUD-TRACK-PROGRESS.png') center/100% 100% no-repeat;overflow:hidden}
+.c05-studio-track>span{display:block;height:100%;background:url('./assets/diplomacy-studio/HUD-FILL-PROGRESS.png') left center/100% 100% no-repeat}
+.c05-studio-ticks{display:flex;justify-content:space-around;margin-top:1px}
+.c05-studio-ticks>i{height:3px;width:3px;background:#706858;transform:rotate(45deg)}
+.c05-studio-ticks>i[data-earned="true"]{background:#b79a61}
+.c05-court .c05-court-quote{background:#101318a8;border-left:2px solid #b79a61}
+.c05-court .c05-court-target strong{color:#e7dfcd}
+.c05-court .c05-court-donation label{color:#e7dfcd!important}
+.c05-court .c05-court-donation #guild-donate{background:#101318!important;border:1px solid #b79a6188!important;color:#e7dfcd!important}
+.c05-court .c05-court-shortcuts{border-top:1px solid #b79a6166}
+.c05-studio-quest-icon{display:block;width:26px;height:26px;background:url('./assets/diplomacy-studio/INK-NAV-QUEST.png') center/contain no-repeat}
+.c05-court .c05-court-details{background:#20262b!important;border-color:#b79a6155!important}
+.c05-court .c05-court-details>summary{color:#e7dfcd!important}
+.map02-r4 .c05-court :is(.c05-court-primary,.c05-court-donation,.c05-court-treaty-action,.c05-court-shortcuts) .button{--court-normal:url('./assets/diplomacy-studio/BTN-PRIMARY-NORMAL-COMPOSITE.png');--court-hover:url('./assets/diplomacy-studio/BTN-PRIMARY-HOVER-COMPOSITE.png');--court-pressed:url('./assets/diplomacy-studio/BTN-PRIMARY-PRESSED-COMPOSITE.png');--court-disabled:url('./assets/diplomacy-studio/BTN-PRIMARY-DISABLED-COMPOSITE.png');width:160px!important;height:40px!important;min-height:40px!important;max-width:100%;padding:4px 15px!important;line-height:1.15!important;font-size:12px!important;font-weight:700!important;color:#f0e6cf!important;text-shadow:0 1px 2px #101318!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--court-normal) center/100% 100% no-repeat!important;position:relative}
+.map02-r4 .c05-court :is(.c05-court-donation,.c05-court-shortcuts) .button{--court-normal:url('./assets/diplomacy-studio/BTN-SECONDARY-NORMAL-COMPOSITE.png');--court-hover:url('./assets/diplomacy-studio/BTN-SECONDARY-HOVER-COMPOSITE.png');--court-pressed:url('./assets/diplomacy-studio/BTN-SECONDARY-PRESSED-COMPOSITE.png');--court-disabled:url('./assets/diplomacy-studio/BTN-SECONDARY-DISABLED-COMPOSITE.png')}
+.map02-r4 .c05-court :is(.c05-court-primary,.c05-court-donation,.c05-court-treaty-action,.c05-court-shortcuts) .button:not(:disabled):is(:hover,:focus-visible){background:var(--court-hover) center/100% 100% no-repeat!important;color:#fff1d4!important;outline-offset:0}
+.map02-r4 .c05-court :is(.c05-court-primary,.c05-court-donation,.c05-court-treaty-action,.c05-court-shortcuts) .button:not(:disabled):active{background:var(--court-pressed) center/100% 100% no-repeat!important}
+.map02-r4 .c05-court :is(.c05-court-primary,.c05-court-donation,.c05-court-treaty-action,.c05-court-shortcuts) .button:disabled{background:var(--court-disabled) center/100% 100% no-repeat!important;color:#b7ae9e!important}
+.map02-r4 .c05-court .c05-court-shortcuts .button:not(:disabled){background:var(--court-normal) center/100% 100% no-repeat!important;color:#f0e6cf!important;border:0!important}
+.map02-r4 .c05-court .c05-court-shortcuts .button:not(:disabled):is(:hover,:focus-visible){background:var(--court-hover) center/100% 100% no-repeat!important}
+.map02-r4 .c05-court .c05-court-shortcuts .button:not(:disabled):active{background:var(--court-pressed) center/100% 100% no-repeat!important}
+.c05-court .c05-court-donation{grid-template-columns:auto minmax(42px,65px) minmax(0,1fr)}
+.c05-court .c05-court-donation .button{justify-self:end}
+.c05-court :is(.c05-court-rating,.c05-court-treaty-action,.c05-court-donation){position:relative}
+.c05-court .gvs-city-burst{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:visible}
+.c05-court .gvs-city-burst>*{position:absolute;left:50%;top:50%;pointer-events:none;transform-origin:center;user-select:none}
+.c05-court .gvs-city-ring{width:44px;height:25px;margin:-12px 0 0 -22px;border:1px solid #b79a61;border-radius:50%;box-shadow:0 0 9px #b79a61}
+.c05-court .gvs-spark{width:14px;height:14px;margin:-7px 0 0 -7px;object-fit:contain;filter:sepia(1) saturate(1.5);mix-blend-mode:screen}
+.c05-court .gvs-smoke{width:38px;height:32px;margin:-16px 0 0 -19px;object-fit:contain;opacity:0;mix-blend-mode:screen}
+body:is(.effects-off,.reduce-motion) .c05-court .gvs-city-burst{display:none!important}
+@media(prefers-reduced-motion:reduce){.c05-court .gvs-city-burst{display:none!important}}
+@media(max-width:850px){.c05-court .c05-court-intro{background:none;padding-right:4px}}

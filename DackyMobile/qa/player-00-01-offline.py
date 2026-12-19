@@ -437,6 +437,13 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
         p.locator('[data-action="mapManageSociety"]').first.click()
         p.locator('.c05-society').wait_for(state='visible',timeout=15000)
         capture(p,path=str(OUT/'05-ux-diplomacy.png'),animations='disabled')
+        from visual_audit_studio import scan_diplomacy
+        report["diplomacyVisualAudit"]=scan_diplomacy(p)
+        check(bool(report["diplomacyVisualAudit"]),"C05 existing Visual Audit Studio geometry captured")
+        art=p.locator('.c05-court')
+        check(art.evaluate("""el=>{const bg=e=>getComputedStyle(e).backgroundImage;return bg(el.querySelector('.c05-court-primary .button')).includes('data:image/png')&&bg(el.querySelector('.c05-studio-track')).includes('data:image/png')&&getComputedStyle(el.querySelector('.c05-diplomacy'),'::after').backgroundImage.includes('data:image/png')}"""),"C05 actual offline Studio raster consumers")
+        report["diplomacyControls"]=art.evaluate("""el=>[...el.querySelectorAll('button[data-action="guild"],button[data-action="guildDonate"],button[data-action="diplomacy"],button[data-action="view-market"],button[data-action="view-quests"]')].map(e=>{const b=e.getBoundingClientRect(),a=e.closest('.map02-management-body').getBoundingClientRect();return {action:e.dataset.action,disabled:e.disabled,inside:b.top>=a.top-1&&b.bottom<=a.bottom+1&&b.left>=a.left-1&&b.right<=a.right+1}})""")
+        check(len(report["diplomacyControls"])==5 and all(x["inside"] for x in report["diplomacyControls"]),"C05 five diplomacy commands inside viewport")
         p.locator('.map02-management [data-action="mapManageMagic"]').click()
         p.locator('.c05-magic').wait_for(state='visible',timeout=15000)
         check(p.locator('[data-c05-spell]').count()==19,"05 UX all spell tiles from live registry")
@@ -458,6 +465,18 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
         check(b.evaluate("el=>{const r=el.getBoundingClientRect(),b=el.closest('.map02-management-body').getBoundingClientRect();return r.bottom<=b.bottom+1&&r.top>=b.top}"),"05 UX cast control inside viewport")
         capture(p,path=str(OUT/'05.05-4557-quote.png'),animations='disabled')
         report["retainedSettlement"]="CI302 exact 4557 transaction and Save v4 reload PASS; no repeat"
+        p.locator('.map02-management [data-action="mapManageSociety"]').click()
+        p.locator('.c05-court').wait_for(state='visible')
+        relation=p.locator('.c05-court [data-action="guild"]')
+        if relation.is_enabled():
+            before=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.guildLevel||0")
+            relation.click()
+            p.wait_for_function("n=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.guildLevel||0)>n",arg=before,timeout=15000)
+            p.locator('.c05-court-rating[data-studio-receipt="guild"]').wait_for(state='visible',timeout=10000)
+            capture(p,path=str(OUT/'05-ux-diplomacy-receipt.png'),animations='allow')
+            report["diplomacyReceipt"]={"before":before,"after":p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.guildLevel"),"cue":"real guild settlement"}
+        else:
+            report["diplomacyReceipt"]={"status":"not available in current fixture"}
     except Exception:
         try:capture(p,path=str(OUT/'05.05-4557-failure.png'),animations='disabled')
         except Exception:pass

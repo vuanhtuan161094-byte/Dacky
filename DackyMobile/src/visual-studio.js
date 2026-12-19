@@ -91,7 +91,7 @@ export function syncCityVisualStudio(){
  if(!visibleMap())stopFrame();
 }
 export function cityStudioCue(target,tone){
- if(!target?.isConnected||!target.closest(SELECTOR)||!allowed())return;
+ if(!target?.isConnected||!(target.closest(SELECTOR)||target.closest('.c05-court'))||!allowed())return;
  cleanupBursts();while(bursts.length>=2)dropBurst(bursts[0]);
  const el=document.createElement('span');el.className='gvs-city-burst';el.dataset.tone=tone==='jade'?'jade':'gold';el.setAttribute('aria-hidden','true');
  const ring=document.createElement('span');ring.className='gvs-city-ring';el.append(ring);

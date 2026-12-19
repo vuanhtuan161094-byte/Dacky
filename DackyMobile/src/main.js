@@ -581,6 +581,7 @@ async function perform(action, data={}) {
     const previousHero=['trainHero','recruit','recruitEarned','allocatePotential','upgradeTalent'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
     const beforePotential=Number(previousHero?.potential?.[data.stat]||0);
     const hadHero=Boolean(previousHero);
+    const diplomacyBefore=activeView==='world'&&document.querySelector('.c05-court')&&['guild','guildDonate','diplomacy'].includes(action)?{level:game.world.guildLevel||0,donation:game.gameplay.guildDonation||0,treaty:game.world.treaties.includes(data.nodeId)}:null;
     const beforeGear=h01GearSnapshot(action,data);
     const beforeHeroUX=activeView==='heroes'?h01ActionSnapshot(action,data):null;
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march&&!data.armyId){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
@@ -603,6 +604,7 @@ async function perform(action, data={}) {
     // Present the requested replay before yielding to asynchronous persistence.
     if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report?.rounds?.some(x=>x.sides?.length===2)){acknowledgeBattleNotices(game,report.id);showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}}
     await persist();
+    if(diplomacyBefore){const increased=action==='guild'&&game.world.guildLevel>diplomacyBefore.level,donated=action==='guildDonate'&&game.gameplay.guildDonation>diplomacyBefore.donation,signed=action==='diplomacy'&&!diplomacyBefore.treaty&&game.world.treaties.includes(data.nodeId);if(increased||donated||signed){const target=document.querySelector(signed?'.c05-court-treaty-action':increased?'.c05-court-rating':'.c05-court-donation');if(target){target.dataset.studioReceipt=action;cityStudioCue(target,'jade');}}else if(action==='diplomacy')showToast('Sứ giả chưa đạt thỏa thuận.','warning');}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
     if(action==='startCultivation'&&activeView!=='heroes')showToast('Đã vào Tiên cảnh.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}

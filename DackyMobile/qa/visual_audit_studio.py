@@ -110,3 +110,9 @@ class VisualAuditStudio:
   page='<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Dacky Visual Audit Studio</title><style>body{font:14px system-ui;background:#142732;color:#ece6d7;margin:24px}h1,h2{color:#f3d9a5}article{max-width:1280px;margin:16px auto;padding:12px;background:#203743;border:1px solid #50717a;border-radius:6px}.shot{position:relative}.shot img{display:block;width:100%}.shot svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}body.mark .shot svg{opacity:1}li{margin:5px 0;overflow-wrap:anywhere}button{padding:8px}details{margin:8px 0}</style><h1>Dacky — Visual Audit Studio PF05</h1><p>Commit '+esc(self.head)+' · '+esc(result['status'])+' · manual review PENDING</p><p>Coverage '+str(len(self.captures))+' · missing '+esc(missing)+' · contracts '+str(len(violations))+' · scan errors '+str(len(self.errors))+'</p><button onclick="document.body.classList.toggle(\'mark\')">Show / hide detected regions</button>'+''.join(cards)+'</html>'
   (self.out/'visual-audit.html').write_text(page,encoding='utf-8')
   return {k:v for k,v in result.items() if k!='captures'}
+
+
+# C05: reuse generic geometry, without hero-specific contracts.
+DIPLOMACY_SCAN=SCAN.replace("document.querySelector('.hero01-studio')","document.querySelector('.c05-court')").replace(" const view=root.dataset.hero01View||'recruitment';"," return {view:'diplomacy',viewport:bounds,componentCount:elements.length,elements,issues,strict};\n const view=root.dataset.hero01View||'recruitment';")
+def scan_diplomacy(page):
+ return page.evaluate(DIPLOMACY_SCAN)
