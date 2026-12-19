@@ -998,3 +998,117 @@ body.native-ui .g06-rank-panel .panel-body{display:grid;gap:12px;background:var(
 .g06-rank-reason[data-ready="true"]{border-color:#82b59d;color:#bde5cd;background:#21362d}
 .g06-rank-exchange{display:grid;justify-items:start;gap:4px;margin-top:6px}
 .g06-rank-material .g06-rank-exchange small{line-height:1.4}
+
+/* QUEST PREMIUM R2 — scope stronger than the legacy P4 !important reset.
+   Existing embedded Dark Ink materials, no new binaries, no global changes. */
+body.native-ui #scene[data-native-view="quests"] .native-deck.ux170-side-deck{
+ background:#171b20!important;border-color:#a88d5a88!important;box-shadow:inset 0 0 0 1px #b49c5b30!important;
+}
+body.native-ui #scene[data-native-view="quests"] .native-deck.ux170-side-deck>.native-deck-tabs{
+ background:linear-gradient(100deg,#171b20ed,#1d2225ed),var(--di-material) center/cover!important;border-color:#9d845955!important;
+}
+body.native-ui #scene[data-native-view="quests"] .native-deck-tabs>.native-deck-tab{
+ background:linear-gradient(90deg,#22282a,#171b20)!important;border:1px solid #87734e55!important;color:#ddd0b6!important;
+ box-shadow:none!important;border-radius:3px!important;text-align:left!important;
+}
+body.native-ui #scene[data-native-view="quests"] .native-deck-tabs>.native-deck-tab[aria-selected="true"]{
+ background:linear-gradient(100deg,#51432b,#292924 85%)!important;border-color:#cba96c!important;color:#ffe6ad!important;box-shadow:inset 3px 0 #d4b475!important;
+}
+body.native-ui #scene[data-native-view="quests"] .native-deck-tabs>.native-deck-tab:hover{border-color:#cba96c!important}
+body.native-ui #scene[data-native-view="quests"] .native-deck-tabs .ux170-tab-count{background:#171b20!important;border-color:#ab905a88!important;color:#f0d5a1!important}
+body.native-ui #scene[data-native-view="quests"] :is(.native-deck-pages,.native-deck-page,.native-deck-page>.panel,.native-deck-page>.panel>.panel-body){
+ background:linear-gradient(115deg,#242825,#171b20 75%)!important;border-color:#8f79564f!important;color:#e9dfc9!important;
+}
+body.native-ui #scene[data-native-view="quests"] .native-deck-page>.panel>.panel-title{
+ background:var(--di-top) top center/100% 8px no-repeat,linear-gradient(90deg,#483a27,#1d2225 70%),var(--di-material) center/cover!important;
+ color:#f7dfad!important;border-color:#ae925e88!important;font-size:17px!important;letter-spacing:.25px;padding:10px 12px!important;
+}
+body.native-ui #scene[data-native-view="quests"] :is(.native-r3-toolbar,.native-search-form,.p09-guide-condition,.hint){
+ background:#202629!important;border-color:#8f795666!important;color:#d8d2c1!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-chapter>summary{
+ background:linear-gradient(90deg,#45372399,#252927 80%)!important;border:1px solid #a3875266!important;color:#ebd2a1!important;padding:9px 12px!important;border-radius:3px;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-chapter>summary small{color:#cebea1!important}
+body.native-ui #scene[data-native-view="quests"] .g06-chapter-name{display:flex;align-items:center;gap:10px;min-width:0}
+body.native-ui #scene[data-native-view="quests"] .g06-chapter-name>img{width:36px;height:36px;object-fit:contain}
+body.native-ui #scene[data-native-view="quests"] .g06-chapter-name>span{display:grid;gap:2px}
+body.native-ui #scene[data-native-view="quests"] .g06-chapter-name b{font-size:16px;color:#f3dbac}
+body.native-ui #scene[data-native-view="quests"] .g06-story-chapter[data-chapter-state="locked"]>summary{background:#202427!important;border-color:#706b5a55!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket.p09-quest{
+ grid-template-columns:46px minmax(0,1fr) minmax(110px,auto)!important;gap:12px!important;padding:10px 12px!important;
+ background:linear-gradient(105deg,#30312b,#202629 74%)!important;border:1px solid #8f795655!important;
+ box-shadow:inset 3px 0 #8c7853,inset 0 1px #c5a66916!important;border-radius:3px!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket.p09-quest[data-p09-status="ready"]{
+ background:linear-gradient(105deg,#524329,#282d26 76%)!important;border-color:#c4a366!important;box-shadow:inset 3px 0 #edc879,inset 0 1px #e2c27d33!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket.p09-quest[data-p09-status="full"]{
+ background:linear-gradient(105deg,#503626,#272a28 76%)!important;border-color:#b7825a!important;box-shadow:inset 3px 0 #cb9065!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket.p09-quest[data-p09-status="received"]{background:#222b29!important;box-shadow:inset 3px 0 #6c9988!important;border-color:#66887855!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket.p09-quest[data-p09-status="locked"]{background:#202326!important;border-color:#776c5540!important;box-shadow:none!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .quest-mark{
+ width:46px!important;height:46px!important;display:grid!important;place-items:center;background:var(--di-selected) center/100% 100% no-repeat!important;border:0!important;padding:5px!important;
+}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .quest-mark img{width:34px!important;height:34px!important;object-fit:contain}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .quest-title{font-size:16px!important;color:#f0d5a2!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .quest-desc{color:#d0c9b8!important;font-size:12px!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-heading small{font-size:12px!important;color:#d5c7aa!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket[data-p09-status="ready"] .p09-task-heading small{color:#ffe0a0!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket[data-p09-status="full"] .p09-task-heading small{color:#f4b78c!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket[data-p09-status="received"] .p09-task-heading small{color:#a9d5c3!important}
+body.native-ui #scene[data-native-view="quests"] .native-meter progress{
+ appearance:none!important;height:7px!important;background:var(--di-track) center/100% 100% no-repeat!important;border:0!important;overflow:hidden!important;
+}
+body.native-ui #scene[data-native-view="quests"] .native-meter progress::-webkit-progress-bar{background:transparent!important}
+body.native-ui #scene[data-native-view="quests"] .native-meter progress::-webkit-progress-value{background:var(--di-fill) center/100% 100% no-repeat!important}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .native-meter{max-width:660px}
+body.native-ui #scene[data-native-view="quests"] .p09-task-ticket .p09-task-action>.button,
+body.native-ui #scene[data-native-view="quests"] .g06-rank-panel .button{
+ min-height:32px!important;padding:6px 12px!important;box-shadow:none!important;border:0!important;color:#f2e2c2!important;text-shadow:0 1px 2px #111!important;background:var(--di-primary) center/100% 100% no-repeat!important;
+}
+body.native-ui #scene[data-native-view="quests"] :is(.p09-task-action,.g06-rank-panel) .button.ghost{background:var(--di-secondary) center/100% 100% no-repeat!important}
+body.native-ui #scene[data-native-view="quests"] :is(.p09-task-action,.g06-rank-panel) .button:not(:disabled):not(.ghost):is(:hover,:focus-visible){background:var(--di-primary-hover) center/100% 100% no-repeat!important}
+body.native-ui #scene[data-native-view="quests"] :is(.p09-task-action,.g06-rank-panel) .button.ghost:not(:disabled):is(:hover,:focus-visible){background:var(--di-secondary-hover) center/100% 100% no-repeat!important}
+body.native-ui #scene[data-native-view="quests"] :is(.p09-task-action,.g06-rank-panel) .button:disabled{background:var(--di-primary-disabled) center/100% 100% no-repeat!important;color:#a8a394!important;text-shadow:none!important}
+body.native-ui #scene[data-native-view="quests"] .g06-period-head{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(170px,auto);align-items:center;gap:8px 12px;padding:12px 15px;margin-bottom:9px;background:linear-gradient(100deg,#473a25df,#202629e8),var(--di-material) center/cover;border:1px solid #ae925e99}
+.g06-period-icon{display:grid;place-items:center;width:54px;height:54px;background:var(--di-selected) center/100% 100% no-repeat}
+.g06-period-icon img{width:39px;height:39px;object-fit:contain}
+.g06-period-head>div:nth-child(2),.g06-period-quota{display:grid;gap:4px}
+.g06-period-head>div:nth-child(2)>b{font-size:19px;color:#f6dcaa}
+.g06-period-head small{color:#d0c4ac;font-size:11px}
+.g06-period-quota>b{color:#f1d7a2;font-size:15px}
+.g06-period-slots{display:flex;gap:5px}
+.g06-period-slots>span{display:grid;place-items:center;width:35px;height:35px;background:var(--di-capsule) center/100% 100% no-repeat;opacity:.65}
+.g06-period-slots>span[data-used="true"]{background:var(--di-selected) center/100% 100% no-repeat;opacity:1}
+.g06-period-slots img{width:25px;height:25px;object-fit:contain}
+.g06-period-note{grid-column:2/-1}
+body.native-ui #scene[data-native-view="quests"] .g06-rank-panel .g06-rank-head{
+ position:relative;isolation:isolate;overflow:hidden;min-height:132px;padding:16px 24px;
+ background:linear-gradient(105deg,#554226,#252927 62%,#161b20)!important;border:1px solid #b69a63!important;
+}
+.g06-rank-scenic{position:absolute;inset:0 0 0 auto;width:48%;z-index:-1;display:grid;place-items:center;background:radial-gradient(ellipse,#b3945440,transparent 72%);overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 28%)}
+.g06-rank-scenic .g06-court-art{width:100%;height:145%;object-fit:contain;object-position:center;filter:drop-shadow(0 6px 10px #080a0e88)}
+.g06-rank-emblem-frame{flex:none;width:86px;height:86px;display:grid;place-items:center;background:var(--di-selected) center/100% 100% no-repeat}
+.g06-rank-identity{position:relative;z-index:1}
+body.native-ui #scene[data-native-view="quests"] .g06-rank-head h3{font-size:29px!important;text-shadow:0 2px 3px #111}
+.g06-ladder{padding:9px 12px;background:#1b2022;border:1px solid #9a835459}
+.g06-ladder>header{display:flex;justify-content:space-between;align-items:center;color:#e8d1a1;margin-bottom:8px;font-size:13px}
+.g06-ladder-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.g06-ladder-step{display:flex;align-items:center;gap:5px;min-width:0;padding:5px;background:#25292a;border:1px solid #786e5455;color:#b5ad9b}
+.g06-ladder-step>span{display:grid;place-items:center;flex:none;width:22px;height:22px;background:#171b20;border:1px solid #8d7a5066;color:#c7ba9b;font-size:12px}
+.g06-ladder-step>small{font-size:11px;white-space:normal;line-height:1.15}
+.g06-ladder-step[data-rank-state="earned"]{color:#b8d9bf;background:#26372f;border-color:#72957d99}
+.g06-ladder-step[data-rank-state="next"]{background:#4c3c25;border-color:#d5b06d;color:#ffe5aa}
+.g06-ladder-step[data-rank-state="next"]>span{background:#9a7540;color:#fff3cb;border-color:#d5b06d}
+body.native-ui #scene[data-native-view="quests"] .g06-rank-target{background:linear-gradient(110deg,#292d29,#1b2022)!important;border-color:#a68c586e!important}
+.g06-rank-gate{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px;padding:8px;align-items:center;background:#171c20;border:1px solid #987f514f}
+.g06-rank-gate[data-ready="true"]{border-color:#739c875f}
+.g06-gate-icon{display:grid;place-items:center}
+.g06-gate-icon img{width:34px;height:34px;object-fit:contain}
+.g06-rank-gate>div>small{color:#e8b493;font-size:11px}
+.g06-rank-gate[data-ready="true"]>div>small{color:#a9d5c3}
+.g06-rank-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#202629;border:1px solid #a58b5866;padding:9px 12px}
+@media(max-width:1000px){.g06-ladder-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.g06-rank-scenic{width:38%}}
+@media(max-width:640px){.g06-ladder-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.g06-period-head{grid-template-columns:44px 1fr!important}.g06-period-quota,.g06-period-note{grid-column:2}.g06-rank-scenic{display:none}body.native-ui #scene[data-native-view="quests"] .p09-task-ticket.p09-quest{grid-template-columns:40px minmax(0,1fr)!important}.p09-task-ticket .p09-task-action{grid-column:2}}

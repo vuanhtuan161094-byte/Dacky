@@ -7,9 +7,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "CI330 verified 06.02 routes; 06.02–06.05 targeted presentation corrections pending exact runtime",
-  "nextAction": "Review scoped candidate runtime and exact existing consumer receipts; verify pending and rank transactions before closure, no full QA or group07 before 06 closure.",
+  "scope": "CI331 verified; Quest Premium R2 candidate correcting legacy cascade and rank/cycle hierarchy",
+  "nextAction": "Inspect exact Quest Premium R2 runtime, use existing consumer receipts, verify missing pending/rank browser transactions only before closure; no group07.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50472160191",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50470207997",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50469462777",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465809849",
