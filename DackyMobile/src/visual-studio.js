@@ -154,13 +154,32 @@ export function gs01Delivered(before,state){
  }
  return out;
 }
-function gsDrop(row){if(!row)return;clearTimeout(row.timer);anime.remove([row.el,...row.el.querySelectorAll('*')]);row.el.remove();gsRows=gsRows.filter(x=>x!==row);}
+function gsDrop(row){if(!row)return;clearTimeout(row.timer);row.timeline?.pause();anime.remove([row.el,...row.el.querySelectorAll('*')]);row.el.remove();gsRows=gsRows.filter(x=>x!==row);}
 export function gs01Clear(){
  clearTimeout(gsTimer);gsTimer=0;gsQueue=[];gsDeferredAt=0;gsLastStart=0;
  for(const r of [...gsRows])gsDrop(r);
  gsRoot?.remove();gsRoot=null;
 }
 function gsSchedule(delay){if(gsTimer)return;gsTimer=setTimeout(()=>{gsTimer=0;gsPump();},delay);}
+// Use the unused lower report rail only when measured free space fits the entire current stack.
+// The global fallback remains pointer-free; never move the actual report controls.
+function gsPlace(){
+ if(!gsRoot)return;
+ gsRoot.style.removeProperty('left');gsRoot.style.removeProperty('right');gsRoot.style.removeProperty('bottom');gsRoot.style.removeProperty('width');
+ gsRoot.dataset.anchor='hud';
+ const rail=document.querySelector('#scene[data-native-view="reports"] .p10-record-rail');
+ if(!rail||innerWidth<1024)return;
+ const box=rail.getBoundingClientRect();
+ if(box.width<260||box.height<180||rail.scrollHeight>rail.clientHeight+4)return;
+ const controls=[...rail.querySelectorAll('button,a,input,select,[role="button"]')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.top<box.bottom&&r.bottom>box.top);
+ const occupied=Math.max(box.top,...controls.map(r=>r.bottom));
+ const pending=gsQueue.slice(0,Math.max(0,GS01_VISIBLE-gsRows.length));
+ const height=38+gsRows.reduce((n,r)=>n+Math.max(r.el.getBoundingClientRect().height,64)+6,0)+pending.reduce((n,x)=>n+(['Tím','Cam','Đỏ','Kim','Thần'].includes(x.row.quality)?126:70),0);
+ if(box.bottom-occupied<height+18)return;
+ gsRoot.dataset.anchor='report-rail';
+ gsRoot.style.left=(box.left+8)+'px';gsRoot.style.right='auto';gsRoot.style.width=Math.min(350,box.width-16)+'px';
+ gsRoot.style.bottom=(innerHeight-box.bottom+10)+'px';
+}
 function gsPump(){
  if(!gsQueue.length){if(!gsRows.length){gsRoot?.remove();gsRoot=null;}return;}
  if(document.hidden||document.body.matches('.startup-mode,.hud-focus')){gs01Clear();return;}
@@ -176,6 +195,7 @@ function gsPump(){
   gsRoot.innerHTML='<div class="gs01-feed-heading">CHIẾN LỢI PHẨM <small>Đã nhận vào túi</small></div><div class="gs01-feed-rows" role="status" aria-live="polite"></div>';
   document.body.append(gsRoot);
  }
+ gsPlace();
  const entry=gsQueue.shift(),tmp=document.createElement('template');tmp.innerHTML=entry.html;
  const el=tmp.content.firstElementChild;
  if(!el){gsSchedule(110);return;}
@@ -185,17 +205,22 @@ function gsPump(){
  const rare=el.dataset.rare==='true',motion=allowed(),icon=el.querySelector('.gs01-icon'),sweep=el.querySelector('.gs01-sweep'),ornament=el.querySelector('.gs01-ornament');
  gsLastStart=performance.now();
  if(motion){
-  const halo=el.querySelector('.gs01-halo'),burst=el.querySelector('.gs01-burst'),edge=el.querySelector('.gs01-edge-light'),copy=el.querySelector('.gs01-loot-copy');
+  const halo=el.querySelector('.gs01-halo'),aura=el.querySelector('.gs01-aura'),burst=el.querySelector('.gs01-burst'),edge=el.querySelector('.gs01-edge-light'),copy=el.querySelector('.gs01-loot-copy');
   // The CC0 5-cell light-magic atlas is played once, behind the exact icon.
   // No generated ring, repeated flash, camera shake or fake item.
-  const tl=anime.timeline({autoplay:true});
-  tl.add({targets:el,translateX:[rare?16:9,0],opacity:[.65,1],duration:rare?180:135,easing:'easeOutCubic'},0);
+  const tl=anime.timeline({autoplay:true});row.timeline=tl;
+  tl.add({targets:el,translateY:[rare?12:5,0],opacity:[.72,1],duration:rare?230:135,easing:'easeOutCubic'},0);
   tl.add({targets:halo,opacity:[{value:rare?.76:.35,duration:rare?145:85},{value:rare?.24:.08,duration:rare?420:245}],scale:[.76,1.13],easing:'easeOutQuad'},0);
-  tl.add({targets:icon,scale:[{value:.83,duration:0},{value:rare?1.12:1.07,duration:rare?175:110},{value:1,duration:rare?255:190}],easing:'easeOutCubic'},30);
+  tl.add({targets:icon,translateY:[rare?12:3,0],scale:[{value:rare?.7:.9,duration:0},{value:rare?1.08:1.04,duration:rare?245:110},{value:1,duration:rare?255:190}],easing:'easeOutCubic'},30);
   if(rare){
+   // Reuse the verified 36-frame cultivation material atlas for a one-shot depth layer.
+   // Separate stage framing, not a new hero event or a modification of its source asset.
+   const atmosphere={n:0};aura.style.backgroundPosition='0% 0%';
+   tl.add({targets:atmosphere,n:35,round:1,duration:1060,easing:'linear',update:()=>{const n=Math.min(35,Math.max(0,atmosphere.n));aura.style.backgroundPosition=((n%6)*20)+'% '+(Math.floor(n/6)*20)+'%';}},0);
+   tl.add({targets:aura,opacity:[{value:.8,duration:160},{value:.65,duration:510},{value:0,duration:390}],easing:'linear'},0);
    const cell={n:0};burst.style.backgroundPosition='0% 0%';
-   tl.add({targets:cell,n:4,round:1,duration:220,easing:'linear',update:()=>{burst.style.backgroundPosition=(Math.min(4,Math.max(0,cell.n))*25)+'% 0%';}},85);
-   tl.add({targets:burst,opacity:[{value:.85,duration:85},{value:0,duration:245}],scale:[.72,1.16],easing:'easeOutCubic'},85);
+   tl.add({targets:cell,n:4,round:1,duration:280,easing:'linear',update:()=>{burst.style.backgroundPosition=(Math.min(4,Math.max(0,cell.n))*25)+'% 0%';}},215);
+   tl.add({targets:burst,opacity:[{value:.67,duration:85},{value:0,duration:245}],scale:[.7,1.18],easing:'easeOutCubic'},215);
    tl.add({targets:ornament,opacity:[0,1],translateY:[4,0],scale:[.88,1],duration:350,easing:'easeOutCubic'},175);
   }
   tl.add({targets:sweep,translateX:['-100%','660%'],opacity:[{value:rare?.46:.32,duration:70},{value:0,duration:rare?350:200}],duration:rare?430:270,easing:'easeOutQuad'},rare?160:75);
@@ -207,7 +232,7 @@ function gsPump(){
   if(allowed())anime({targets:el,opacity:[1,0],translateY:[0,-5],duration:180,easing:'easeOutQuad',complete:()=>{gsDrop(row);gsPump();}});
   else {gsDrop(row);gsPump();}
  },rare?3850:2850);
- if(gsQueue.length)gsSchedule(rare?155:105);
+ if(gsQueue.length)gsSchedule(rare?220:105);
 }
 export function gs01Publish(entries,renderRow){
  if(!GS01_ENABLED||!entries?.length||document.hidden||document.body.matches('.startup-mode,.hud-focus'))return;

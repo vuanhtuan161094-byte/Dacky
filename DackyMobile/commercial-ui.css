@@ -730,3 +730,29 @@ body:is(.effects-off,.reduce-motion) .gs01-loot-feed :is(.gs01-glint,.gs01-sweep
 body:is(.effects-off,.reduce-motion) .gs01-loot-feed :is(.gs01-halo,.gs01-burst,.gs01-edge-light,.gs01-sweep){display:none!important}
 @media(prefers-reduced-motion:reduce){.gs01-loot-feed :is(.gs01-halo,.gs01-burst,.gs01-edge-light,.gs01-sweep){display:none!important}}
 @media(max-width:850px){.gs01-loot-feed{right:8px;bottom:78px;width:min(340px,calc(100vw - 16px))}}
+
+
+/* GS01 R4 — exact CI318 frame review. A larger authored aura can breathe
+   behind the trophy; brief foreground glint is offset from the item artwork.
+   The reports rail anchor is only used when measured unused space fits. */
+.gs01-loot-feed[data-anchor="report-rail"] .gs01-feed-heading{background:#171d20eb}
+.gs01-loot-row{isolation:isolate;overflow:hidden}
+.gs01-aura{display:none;position:absolute;pointer-events:none;opacity:0}
+.gs01-loot-row[data-rare="true"]{grid-template-columns:90px minmax(0,1fr) auto;min-height:116px;gap:10px;padding:8px 12px 10px 9px;
+ background:url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-TL.png') left top/34px 34px no-repeat,
+ url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-BR.png') right bottom/34px 34px no-repeat,
+ linear-gradient(105deg,#68512caa 0%,#343329b8 34%,#13181ceb 74%),var(--di-material) center/cover no-repeat;
+ border-color:#d4b275;box-shadow:0 5px 16px #080a0fb8,inset 0 0 0 1px #b79a6144}
+.gs01-loot-row[data-rare="true"] .gs01-icon-stage{width:90px;height:96px;isolation:auto}
+.gs01-loot-row[data-rare="true"] .gs01-icon{width:80px;height:80px;padding:6px;z-index:3}
+.gs01-loot-row[data-rare="true"] .gs01-aura{display:block;width:170px;height:127.5px;left:-40px;top:-14px;z-index:1;background:url('./assets/hero-raster-r2/vfx/refineHero.webp') 0% 0%/600% 600% no-repeat;mix-blend-mode:screen;filter:saturate(.8)}
+.gs01-loot-row[data-rare="true"] .gs01-burst{display:block;width:64px;height:64px;inset:auto;left:48px;top:2px;z-index:4;mix-blend-mode:screen;filter:grayscale(1) sepia(.6);opacity:0}
+.gs01-loot-row[data-rare="true"] .gs01-halo{inset:-22px;z-index:0;opacity:.1}
+.gs01-loot-row[data-rare="true"] .gs01-edge-light{left:70px;top:0;z-index:5}
+.gs01-loot-row[data-rare="true"] .gs01-loot-copy{z-index:6;gap:4px}
+.gs01-loot-row[data-rare="true"] .gs01-loot-copy b{font-size:16px;line-height:1.2}
+.gs01-rarity-label{font-size:9px;letter-spacing:.06em;color:#e7be7c}
+.gs01-loot-row[data-rare="true"] .gs01-qty{z-index:6;font-size:19px}
+.gs01-loot-row[data-rare="true"] .gs01-ornament{width:90px;height:24px;bottom:1px;right:7px}
+body:is(.effects-off,.reduce-motion) .gs01-loot-feed .gs01-aura{display:none!important}
+@media(prefers-reduced-motion:reduce){.gs01-loot-feed .gs01-aura{display:none!important}}
