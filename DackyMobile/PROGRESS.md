@@ -6,17 +6,19 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "d26f57cef12e06207c8e1e344978c9ad56519017",
-  "scope": "CI308 blocked at frozen assets; direct existing Studio source packaging candidate; diplomacy OPEN",
-  "nextAction": "Inspect exact next CI: unchanged frozen guard, successful build, offline source raster consumers, VAS, viewport and real transaction cue. No 06.01.",
+  "baseHead": "e0216ea003b160a4e2dd683957a793e17d247634",
+  "scope": "CI309 source raster PASS; viewport 3/5 FAIL; targeted header/shortcut repair",
+  "nextAction": "Review next exact runtime: five commands visible, material/labels, VAS, actual guild increase and particles. No 06.01.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50432486840",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50431643314",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50429090807",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Corrected runtime not yet captured",
-    "Owner commercial visual approval pending",
+    "Updated diplomacy runtime pending",
+    "Actual transaction VFX not yet verified",
+    "Owner commercial approval pending",
     "Complete original playable source parity unverified"
   ],
   "watched": [

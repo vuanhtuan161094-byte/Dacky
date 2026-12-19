@@ -472,9 +472,15 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
             before=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.guildLevel||0")
             relation.click()
             p.wait_for_function("n=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.guildLevel||0)>n",arg=before,timeout=15000)
-            p.locator('.c05-court-rating[data-studio-receipt="guild"]').wait_for(state='visible',timeout=10000)
+            cue=p.locator('.c05-court-rating[data-studio-receipt="guild"]')
+            cue.wait_for(state='visible',timeout=10000)
+            report["diplomacyReceipt"]={"before":before,"after":p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.guildLevel"),"cue":"real guild settlement","effects":p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).settings")}
+            # Capture real authored particles during the existing GVS timeline, never synthesize a cue.
+            burst=cue.locator('.gvs-city-burst')
+            burst.wait_for(state='attached',timeout=1500)
+            report["diplomacyReceipt"]["particles"]=burst.evaluate("el=>({sparks:el.querySelectorAll('.gvs-spark').length,smoke:el.querySelectorAll('.gvs-smoke').length,tone:el.dataset.tone,embedded:[...el.querySelectorAll('img')].every(i=>i.src.startsWith('data:image/'))})")
+            check(report["diplomacyReceipt"]["particles"]=={"sparks":8,"smoke":2,"tone":"jade","embedded":True},"C05 real guild receipt GVS particle consumer")
             capture(p,path=str(OUT/'05-ux-diplomacy-receipt.png'),animations='allow')
-            report["diplomacyReceipt"]={"before":before,"after":p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.guildLevel"),"cue":"real guild settlement"}
         else:
             report["diplomacyReceipt"]={"status":"not available in current fixture"}
     except Exception:

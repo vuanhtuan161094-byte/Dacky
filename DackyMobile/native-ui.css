@@ -6792,3 +6792,45 @@ body.native-ui .city-tcr01 #native-city-page-governor .governor-active-facts>str
 body:is(.effects-off,.reduce-motion) .c05-court .gvs-city-burst{display:none!important}
 @media(prefers-reduced-motion:reduce){.c05-court .gvs-city-burst{display:none!important}}
 @media(max-width:850px){.c05-court .c05-court-intro{background:none;padding-right:4px}}
+
+
+/* CI309: preserve the exact Studio material. Recover secondary commands in
+   the banner instead of reducing readable action targets or clipping content. */
+.map02-r4 .map02-management:has(.c05-court)>header{
+ background:#20262b!important;color:#e7dfcd!important;border-bottom:1px solid #b79a6155
+}
+.map02-r4 .map02-management:has(.c05-court)>header>b{color:#e7dfcd!important;font-size:17px!important;letter-spacing:.025em}
+.map02-r4 .map02-management:has(.c05-court)>nav{background:#101318!important;border-bottom:1px solid #b79a6155!important}
+.map02-r4 .map02-management:has(.c05-court)>:is(header,nav) .button{
+ background:#24282b!important;border:1px solid #a18a5d!important;color:#e7dfcd!important;
+ border-radius:2px!important;box-shadow:none!important;text-shadow:none!important
+}
+.map02-r4 .map02-management:has(.c05-court)>nav [data-action="mapManageSociety"]{
+ background:#65342e!important;border-color:#c4a873!important;color:#fff1d4!important
+}
+.c05-court .c05-court-intro{background:none;padding-right:0}
+.c05-court .c05-court-banner{grid-template-columns:minmax(105px,28%) minmax(0,1fr) minmax(178px,23%);gap:8px;padding:0 19px 0 17px}
+.c05-court .c05-court-landmark{height:108px}
+.c05-court .c05-court-landmark>img{filter:drop-shadow(0 5px 5px #101318aa) brightness(1.1)!important}
+.c05-court .c05-court-intro>small{font-size:11px!important}
+.c05-court .c05-court-intro h2{font-size:26px!important;line-height:1.15}
+.c05-court .c05-court-shortcuts{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin:0;padding:4px 0;border:0;background:url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-ORNAMENT.png') center bottom/72px auto no-repeat;padding-bottom:12px}
+.c05-court .c05-court-shortcuts>div{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:3px}
+.map02-r4 .c05-court .c05-court-shortcuts .button{width:144px!important;height:36px!important;min-height:36px!important;justify-self:end}
+.map02-r4 .c05-court :is(.c05-court-primary,.c05-court-donation,.c05-court-treaty-action) .button{padding-inline:31px!important}
+.map02-r4 .c05-court .c05-court-shortcuts .button{padding-inline:24px!important}
+.c05-court .c05-court-rating small,.c05-court .c05-court-quote>small,.c05-court .c05-court-target small,.c05-court .c05-court-reason{font-size:12px!important;line-height:1.2}
+.c05-court .c05-court-status{font-size:12px!important;padding:6px 12px}
+.c05-court .c05-court-title>b{height:32px;width:46px}
+@media(min-width:1000px) and (min-height:650px){
+ .map02-r4 .c05-court .c05-court-body{padding:5px 13px!important}
+ .map02-r4 .map02-management:has(.c05-court) .c05-envoy{gap:4px!important;padding-bottom:4px!important}
+ .c05-court .c05-court-rating{padding:2px 0}
+ .c05-court .c05-court-donation{padding-top:4px}
+}
+@media(max-width:850px){
+ .c05-court .c05-court-banner{grid-template-columns:minmax(85px,30%) minmax(0,1fr);padding:5px 12px}
+ .c05-court .c05-court-intro h2{font-size:22px!important}
+ .c05-court .c05-court-shortcuts{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));background:none;padding:0}
+ .c05-court .c05-court-shortcuts>div{grid-template-columns:24px minmax(0,1fr)}
+}
