@@ -10,7 +10,8 @@ import {playHeroUiFx,clearHeroUiFx} from './hero-ui-fx.js';
 import {equippedCopy} from './combat/artifact-copies.js';
 import {heroUxIcon} from './hero-ux.js';
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge,primeBattleNotices,acknowledgeBattleNotices} from './operations-ui.js';
-import {cityStudioCue,hudStudioReceipt} from './visual-studio.js';
+import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear} from './visual-studio.js';
+import {gs01LootRow} from './ui.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity,potentialAvailable,BASE_ATTRIBUTES} from './hero-rules-d01.js';
 import {leadership} from './source-v4.js';
@@ -182,7 +183,7 @@ function setView(view, updateHash=true, intent=null) {
   if(view!=='heroes'&&activeView==='heroes')uiState.heroReturnArmy=false;
   uiState.opsOpen=false;if(awaitingBattle(game?.queues?.march))uiState.battleSuppressed=true;
   if(view==='heroes'&&(view!==activeView||intent==='recruit')){uiState.heroSupportOpen=intent==='recruit';if(intent==='recruit')uiState.heroPage=0;}
-  const changed=activeView!==view;if(changed)uiState.bagDetailOpen=false;activeView = view;
+  const changed=activeView!==view;if(changed){uiState.bagDetailOpen=false;gs01Clear();}activeView = view;
   if(changed){const scene=document.querySelector('#scene');if(scene)scene.scrollTop=0;window.scrollTo(0,0);}
   if(view!=='world')uiState.mapManagement=null;
   document.body.classList.remove('startup-mode');
@@ -583,11 +584,13 @@ async function perform(action, data={}) {
     const hadHero=Boolean(previousHero);
     const diplomacyBefore=activeView==='world'&&document.querySelector('.c05-court')&&['guild','guildDonate','diplomacy'].includes(action)?{level:game.world.guildLevel||0,donation:game.gameplay.guildDonation||0,treaty:game.world.treaties.includes(data.nodeId)}:null;
     const hudBefore=!data._freeGrowthAuto&&['city','world','quests','market'].includes(activeView)&&['guild','guildDonate','diplomacy','upgrade','upgradePlot','finishConstruction','claimQuest','claimD07Task','claimD07Cycle','claimD07Pending','strategicCast','dispatchConvoy','upgradeSatelliteBuilding','upgradeCity','train','marketTrade'].includes(action)?{...game.resources}:null;
+    const gs01Before=gs01Snapshot(game);
     const beforeGear=h01GearSnapshot(action,data);
     const beforeHeroUX=activeView==='heroes'?h01ActionSnapshot(action,data):null;
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march&&!data.armyId){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     const completionBefore=action==='finishConstruction'?completionSnapshot(game):null;
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
+    const gs01New=gs01Delivered(gs01Before,game),gs01Profile=game.profile?.createdAt;
     dirty = true;
     if(action==='duel'&&data.mode==='tower'){const r=game.reports[0];recordFarmSession(uiState.fg.session,r);uiState.fg.status=r?.target+' · '+(r?.victory?'Thắng':'Thua');}
     if(action==='battleCommand')unlockCombatAudio();
@@ -605,6 +608,7 @@ async function perform(action, data={}) {
     // Present the requested replay before yielding to asynchronous persistence.
     if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report?.rounds?.some(x=>x.sides?.length===2)){acknowledgeBattleNotices(game,report.id);showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}}
     await persist();
+    if(game?.profile?.createdAt===gs01Profile)gs01Publish(gs01New,gs01LootRow);
     if(hudBefore)hudStudioReceipt(hudBefore,game.resources);
     if(diplomacyBefore){const increased=action==='guild'&&game.world.guildLevel>diplomacyBefore.level,donated=action==='guildDonate'&&game.gameplay.guildDonation>diplomacyBefore.donation,signed=action==='diplomacy'&&!diplomacyBefore.treaty&&game.world.treaties.includes(data.nodeId);if(increased||donated||signed){const target=document.querySelector(signed?'.c05-court-treaty-action':increased?'.c05-court-rating':'.c05-court-donation');if(target){target.dataset.studioReceipt=action;cityStudioCue(target,'jade');}}else if(action==='diplomacy')showToast('Sứ giả chưa đạt thỏa thuận.','warning');}
     if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
@@ -774,7 +778,7 @@ function launchCommand(request){return openMilitaryCommand({getState:()=>game,pe
  const ok=await perform(action,data);if(manual&&!ok)uiState.battleSuppressed=prior;return ok;
 },toast:showToast,request});}
 
-function resetPlayerSession(){resetPlayerNavigation();for(const key of Object.keys(uiState))delete uiState[key];Object.assign(uiState,freshPlayerUi());document.querySelector('[data-replay-close]')?.click();}
+function resetPlayerSession(){gs01Clear();resetPlayerNavigation();for(const key of Object.keys(uiState))delete uiState[key];Object.assign(uiState,freshPlayerUi());document.querySelector('[data-replay-close]')?.click();}
 function startGame(name, prepared=null) {
   const cityName=String(name??'').trim().slice(0,22)||'Triều Ca';
   game = prepared??createNewGame(cityName, Date.now());primeBattleNotices(game);resetPlayerSession();
@@ -1439,7 +1443,7 @@ window.addEventListener('pagehide',checkpointOnExit);
 // G04: blueprint orders live outside s.queues, but completion must refresh and persist just like construction.
 const queueStamp=s=>JSON.stringify([s.queues,Object.values(s.d08Runtime?.heroProgressionR2?.rooms||{}).map(q=>[q.heroId,q.finishAt]),Object.values(s.d08Runtime?.convoys||{}).map(q=>[q.id,q.status,q.arriveAt,q.returnAt]),Object.values(s.d08Runtime?.landMoves||{}).map(q=>[q.id,q.status,q.finishAt]),s.cities.map(c=>[c.id,c.trainingJobs]),s.d08Runtime?.blueprintCraft?.job||null,Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).filter(([,c])=>c.job).map(([id,c])=>[id,c.job]),g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'){checkpointOnExit();syncBattleMusic();syncCombatCues();return;}
+  if(document.visibilityState!=='visible'){gs01Clear();checkpointOnExit();syncBattleMusic();syncCombatCues();return;}
   exitCheckpoint=null;
   if(!game)return;
   const oldQueues=queueStamp(game);
@@ -1459,7 +1463,9 @@ setInterval(()=>{
   const visibleCultivationId=activeView==='heroes'?document.querySelector('.hero01-studio .hero-dossier')?.dataset.p02Hero:null;
   const cultivationBefore=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
   const completionBefore=completionSnapshot(game);
+  const gs01Before=gs01Snapshot(game);
   const result=advance(game,now); game=result.state;
+  const gs01New=gs01Delivered(gs01Before,game);
   syncMountainReceipts();
   const cultivationAfter=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
   const newCultivationReceipt=!!(cultivationBefore?.room&&!cultivationAfter?.room&&cultivationAfter?.last?.kind==='cultivation'&&cultivationAfter.last.finished&&cultivationAfter.last.serial!==cultivationBefore.last?.serial);
@@ -1482,6 +1488,7 @@ setInterval(()=>{
     if(awaitingBattle(game.queues.march)&&!uiState.battleSuppressed)document.querySelector('.manual-battle-panel')?.scrollIntoView({behavior:'smooth',block:'center'});
   }
   if(queueChanged||refresh||treatmentChanged)persist(true).catch(()=>{});
+  if(gs01New.length)gs01Publish(gs01New,gs01LootRow);
   if (Date.now()-lastHud>9000) {
     renderShell(game,activeView);
     if(activeView==='market')refreshTradeQuote(game);

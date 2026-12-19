@@ -323,6 +323,75 @@ def hud_recall_resume(page,result):
         context.close()
 
 
+
+def gs01_reward_resume(page,result):
+    """Isolated G01 receipt capture. Existing deterministic battle fixture; no new reward logic."""
+    from datetime import datetime, timezone
+    report={"status":"FAIL","checks":[]}
+    result["gs01"]=report
+    fixture=json.loads(subprocess.check_output(["node","--input-type=module","-e","""import assert from 'node:assert/strict';
+import * as E from './src/engine.js';
+import {TROOPS} from './src/catalog.js';
+import {getPveEncounter} from './src/pve-campaign.js';
+const start=1796608365920,target=getPveEncounter('elfland:496:3'),troop=TROOPS.find(t=>String(t.mobileSourceId)==='1000');
+let s=E.createNewGame('GS01 visual QA',start);s.heroes[0].level=40;s.heroes[0].highestLevel=40;s.army[troop.id]=30000;s.levels.granary=30;s.resources.food=1000000;
+s.world.pveWins={};for(let p=target.previousId;p;p=getPveEncounter(p).previousId)s.world.pveWins[p]=true;
+s.items=Array(499).fill('item-01').concat('item-13');s=E.migrateSave(s,start);
+const act=(type,data,id)=>s=E.doAction(s,{type,...data,commandId:id},s.lastTickAt);
+act('march',{nodeId:target.id,troopId:troop.id,count:Math.min(s.army[troop.id],E.marchTroopCapacity(s,troop.id)),combatMode:'squad-auto'},'g01-march-0');
+const id=s.queues.march.battleId;s=E.advance(s,Math.ceil(s.queues.march.finishAt)).state;
+const receipt=s.d08Runtime.g01Loot.receipts[id];assert.equal(receipt.status,'PENDING');
+if(s.queues.march?.phase==='RETURNING')s=E.advance(s,Math.ceil(s.queues.march.finishAt)).state;
+act('useItem',{itemId:'item-13',heroId:'hero-01'},'gs01-free-slot');assert.equal(s.items.length,499);
+s.settings.effects=true;s.settings.reducedMotion=false;s.settings.autosave=true;
+console.log(JSON.stringify({save:s,receipt,now:s.lastTickAt}));"""],text=True))
+    report["before"]=fixture["receipt"]
+    ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True,record_video_dir=str(OUT/"gs01-video"),record_video_size={"width":1280,"height":720})
+    ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture["save"],ensure_ascii=False))+");")
+    p=ctx.new_page()
+    p.on("pageerror",lambda e:result["errors"].append(str(e)))
+    p.on("console",lambda m:result["errors"].append(m.text[:500]) if m.type=="error" else None)
+    ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else result["localDependencies"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme=="file" and req.url.split("#")[0]!=page.url.split("#")[0] else None)
+    ctx.on("requestfailed",lambda req:result["failedRequests"].append({"url":safe_url(req.url),"failure":req.failure}))
+    video=p.video
+    try:
+        p.clock.set_fixed_time(datetime.fromtimestamp(fixture["now"]/1000,tz=timezone.utc))
+        p.goto(page.url.split("#")[0]+"#reports",wait_until="domcontentloaded",timeout=90000)
+        claim=p.locator('[data-action="claimG01Reward"][data-battle-id="'+fixture["receipt"]["battleId"]+'"]').first
+        claim.wait_for(state="visible",timeout=60000)
+        need(claim.is_enabled(),"prepared real pending receipt claim disabled")
+        capture(p,path=str(OUT/"GS01-before.png"),animations="disabled")
+        need(p.locator(".gs01-loot-row").count()==0,"no replay on load")
+        claim.click()
+        row=p.locator(".gs01-loot-row").first
+        row.wait_for(state="visible",timeout=15000)
+        capture(p,path=str(OUT/"GS01-reveal.png"),animations="allow")
+        report["visual"]=row.evaluate("""el=>({id:el.dataset.itemId,sourceId:el.dataset.sourceId,qty:Number(el.dataset.qty),bound:el.dataset.bound==="true",quality:el.dataset.quality,rare:el.dataset.rare,art:el.querySelector('img').dataset.itemArtKind,embedded:el.querySelector('img').src.startsWith('data:image/'),pointer:getComputedStyle(el.closest('.gs01-loot-feed')).pointerEvents})""")
+        expected=fixture["receipt"]["items"][0]
+        need(report["visual"]["id"]==expected["itemId"] and report["visual"]["qty"]==expected["qty"] and report["visual"]["sourceId"]==expected["sourceId"] and report["visual"]["bound"]==expected["bound"],"receipt exact ID/quantity/binding")
+        need(report["visual"]["embedded"] and report["visual"]["pointer"]=="none","offline raster and click-through")
+        p.wait_for_timeout(500)
+        capture(p,path=str(OUT/"GS01-settle.png"),animations="allow")
+        p.wait_for_function("""id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))?.d08Runtime?.g01Loot?.receipts?.[id]?.status==='DELIVERED'""",arg=fixture["receipt"]["battleId"],timeout=15000)
+        after=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        report["after"]=after["d08Runtime"]["g01Loot"]["receipts"][fixture["receipt"]["battleId"]]
+        need(report["after"]["items"]==fixture["receipt"]["items"],"no change in reward")
+        p.locator(".gs01-loot-row").wait_for(state="detached",timeout=6000)
+        report["checks"]=["actual G01 PENDING to DELIVERED","exact item and binding","offline raster and click-through","no replay on load","cleanup"]
+        report["status"]="PASS"
+    finally:
+        ctx.close()
+        if video:
+            v=Path(video.path())
+            if v.exists():
+                dst=OUT/"GS01-native.webm";shutil.move(str(v),str(dst))
+                ff=shutil.which("ffmpeg")
+                if ff:
+                    for name,args in [("GS01-native.mp4",["-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart"]),("GS01-native.gif",["-vf","fps=20,scale=960:-1:flags=lanczos","-loop","0"])]:
+                        cp=subprocess.run([ff,"-y","-i",str(dst),*args,str(OUT/name)],capture_output=True)
+                        report[name]="CREATED" if cp.returncode==0 else "UNVERIFIED conversion failed"
+
+
 def city_management_resume(page,result):
     """Only remaining 05.05 positive 4557 settlement; retain CI295/296/299/300."""
     from datetime import datetime, timezone
@@ -1557,7 +1626,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':
+                    result['scope']='GS01'
+                    gs01_reward_resume(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
                     result['scope']='05-premium-ux-viewport'
                     city_management_resume(page,result)
                     result['status']='PASS'
@@ -1716,7 +1789,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':
+    if result['status'] != 'PASS' or result.get('gs01',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':
     if result['status'] != 'PASS' or result.get('cityManagement',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-outer-remaining':

@@ -219,6 +219,13 @@ const equippedFx=(hero,id)=>({durability:hero.combatDurability?.[id]??100});
 const shopPreview=(item,price,context={})=>item?'<div class="gear-shop-preview" tabindex="0"'+itemFxAttrs(item,null,{...context,price})+'><span class="item-relic-frame">'+itemArt(item)+'</span><b>'+esc(item.name)+'</b><small class="gear-shop-price">'+esc(price)+'</small></div>':'';
 const shopTile=(item,price,action,context={},kind='item')=>'<article class="gear-shop-tile" data-shop-kind="'+esc(kind)+'">'+shopPreview(item,price,context)+action+'</article>';
 const rewardChip=(item,count,bound=false)=>item?'<span class="gear-loot-chip" tabindex="0"'+itemFxAttrs(item,null,{count,bound,origin:'loot'})+'><span class="item-relic-frame">'+itemArt(item)+'</span><span><b>'+esc(item.name)+'</b><small>×'+fmt(count)+(bound?' · khóa bán':'')+'</small></span></span>':'';
+// GS01: exact existing item resolver, receipt data only. No inventory mutation.
+export function gs01LootRow(row){
+ const item=ITEMS.find(x=>x.id===row.itemId&&String(x.mobileSourceId)===String(row.sourceId));
+ if(!item)return '';
+ const quality=String(row.quality||'').trim(),rare=['Tím','Cam','Đỏ','Kim','Thần'].includes(quality);
+ return '<article class="gs01-loot-row" data-item-id="'+esc(row.itemId)+'" data-source-id="'+esc(row.sourceId)+'" data-qty="'+esc(row.qty)+'" data-bound="'+!!row.bound+'" data-quality="'+esc(quality)+'" data-rare="'+rare+'"><span class="gs01-icon">'+itemArt(item)+'</span><span class="gs01-loot-copy"><b>'+esc(row.name)+'</b><small>'+esc(quality||'Vật phẩm')+(row.bound?' · Khóa bán':'')+'</small></span><strong class="gs01-qty">×'+fmt(row.qty)+'</strong><span class="gs01-sweep" aria-hidden="true"></span><span class="gs01-ornament" aria-hidden="true"></span></article>';
+}
 const recipeChip=x=>x.item?'<span class="gear-recipe-chip" tabindex="0"'+itemFxAttrs(x.item,null,{count:x.qty})+'>'+itemArt(x.item)+'<span>'+esc(x.item.name)+' ×'+fmt(x.qty)+'</span></span>':esc(x.id);
 const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
  const art=itemArtBinding(item),id=String(item?.mobileSourceId??item?.id??''),trm04=itemRasterCandidate(item,art);

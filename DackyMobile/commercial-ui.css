@@ -634,3 +634,30 @@ body.native-ui.hud-ready #resource-strip .resource-pill:has(>.gvs-hud-delta)>.re
 body.native-ui.hud-ready #resource-strip .resource-pill>.gvs-hud-delta[data-gain="true"]{color:#c4e0c9}
 body:is(.effects-off,.reduce-motion) #resource-strip .resource-pill:has(>.gvs-hud-delta)>.resource-name{opacity:1!important}
 @media(prefers-reduced-motion:reduce){#resource-strip .resource-pill:has(>.gvs-hud-delta)>.resource-name{opacity:1!important}}
+
+
+/* GS01 authored Dark Ink material, exact existing asset sources.
+   Visual-only overlay; never intercept input or cover a modal. */
+.gs01-loot-feed{position:fixed;right:22px;top:112px;width:min(334px,calc(100vw - 44px));z-index:80;pointer-events:none;isolation:isolate;color:#e7dfcd;font-family:inherit}
+.gs01-feed-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px;padding:5px 9px;border-bottom:1px solid #b79a6177;background:#101318e8;font-size:11px;letter-spacing:.08em;font-weight:800;color:#e4c98e}
+.gs01-feed-heading small{font-size:10px;letter-spacing:0;font-weight:400;color:#c9c3b6}
+.gs01-feed-rows{display:grid;gap:5px}
+.gs01-loot-row{position:relative;isolation:isolate;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:54px;padding:5px 12px 5px 6px;overflow:hidden;background:var(--di-top) center top/100% 8px no-repeat,linear-gradient(90deg,#20262b,#101318 75%);border:1px solid #b79a6188;box-shadow:0 4px 10px #0007}
+.gs01-icon{display:grid;place-items:center;width:44px;height:44px;position:relative;z-index:2;background:var(--di-selected) center/100% 100% no-repeat;padding:4px;box-sizing:border-box}
+.gs01-icon img{width:100%;height:100%;object-fit:contain;filter:none!important}
+.gs01-loot-copy{display:grid;gap:3px;min-width:0;position:relative;z-index:3;text-shadow:0 1px 2px #101318}
+.gs01-loot-copy b{font-size:13px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.gs01-loot-copy small{font-size:10px;color:#c9c3b6}
+.gs01-qty{font-size:15px;z-index:3;font-variant-numeric:tabular-nums;color:#f1ddb0}
+.gs01-loot-row[data-rare="true"]{background:var(--di-top) center top/100% 12px no-repeat,linear-gradient(100deg,#463821,#171b20 60%);border-color:#c5a468;min-height:60px}
+.gs01-loot-row[data-rare="true"] .gs01-loot-copy b{color:#f1d9a1}
+.gs01-loot-row[data-quality="Tím"] .gs01-loot-copy small{color:#d9bde7}
+.gs01-loot-row[data-quality="Cam"] .gs01-loot-copy small{color:#ffc288}
+.gs01-sweep{position:absolute;left:0;top:0;height:100%;width:40%;z-index:1;opacity:0;background:url('./assets/reuse/kenney-particles/light_03.png') center/100% 100% no-repeat;mix-blend-mode:screen;transform:translateX(-140%)}
+.gs01-glint{position:absolute;left:35px;top:1px;width:24px;height:24px;object-fit:contain;z-index:4;opacity:0;mix-blend-mode:screen;filter:sepia(.7)}
+.gs01-ornament{display:none}
+.gs01-loot-row[data-rare="true"] .gs01-ornament{display:block;position:absolute;right:0;bottom:1px;width:72px;height:13px;opacity:.75;background:url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-ORNAMENT.png') right bottom/contain no-repeat;z-index:1}
+body:is(.battle-mode,.startup-mode,.hud-focus) .gs01-loot-feed,body:has(#modal-root [role="dialog"]) .gs01-loot-feed{display:none!important}
+body:is(.effects-off,.reduce-motion) .gs01-loot-feed :is(.gs01-glint,.gs01-sweep){display:none!important}
+@media(prefers-reduced-motion:reduce){.gs01-loot-feed :is(.gs01-glint,.gs01-sweep){display:none!important}}
+@media(max-width:850px){.gs01-loot-feed{top:92px;right:8px;width:min(300px,calc(100vw - 16px))}}

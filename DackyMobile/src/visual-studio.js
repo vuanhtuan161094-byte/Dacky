@@ -127,3 +127,84 @@ export function hudStudioReceipt(before,after){
  }
  if(gain&&allowed())cityStudioCue(gain,'jade');
 }
+
+/* GS01 G01 delivery presentation: runtime-only receipt diff, no ledger writes.
+   Existing Dark Ink raster/particle sources; no gameplay or save dependency. */
+const GS01_ENABLED=true, GS01_CAP=12, GS01_VISIBLE=4;
+let gsQueue=[],gsTimer=0,gsRoot=null,gsRows=[],gsDeferredAt=0,gsLastStart=0;
+export function gs01Snapshot(state){
+ const m=new Map();
+ for(const [key,r] of Object.entries(state?.d08Runtime?.g01Loot?.receipts||{}))
+  if(r?.status==='DELIVERED')m.set(key,String(r.claimedAt));
+ return m;
+}
+export function gs01Delivered(before,state){
+ if(!GS01_ENABLED||!before)return [];
+ const out=[];
+ for(const [key,r] of Object.entries(state?.d08Runtime?.g01Loot?.receipts||{})){
+  if(r?.status!=='DELIVERED'||before.has(key)||key!==r.battleId||!Number.isFinite(r.claimedAt))continue;
+  const merged=new Map();
+  for(const i of r.items||[]){
+   if(!i.itemId||!i.sourceId||!Number.isSafeInteger(i.qty)||i.qty<=0)continue;
+   const k=JSON.stringify([i.itemId,i.sourceId,i.quality,i.bound]);
+   const prior=merged.get(k);
+   if(prior)prior.qty+=i.qty;else merged.set(k,{...i});
+  }
+  for(const row of merged.values())out.push({battleId:key,claimedAt:r.claimedAt,row});
+ }
+ return out;
+}
+function gsDrop(row){if(!row)return;clearTimeout(row.timer);anime.remove([row.el,...row.el.querySelectorAll('*')]);row.el.remove();gsRows=gsRows.filter(x=>x!==row);}
+export function gs01Clear(){
+ clearTimeout(gsTimer);gsTimer=0;gsQueue=[];gsDeferredAt=0;gsLastStart=0;
+ for(const r of [...gsRows])gsDrop(r);
+ gsRoot?.remove();gsRoot=null;
+}
+function gsSchedule(delay){if(gsTimer)return;gsTimer=setTimeout(()=>{gsTimer=0;gsPump();},delay);}
+function gsPump(){
+ if(!gsQueue.length){if(!gsRows.length){gsRoot?.remove();gsRoot=null;}return;}
+ if(document.hidden||document.body.matches('.startup-mode,.hud-focus')){gs01Clear();return;}
+ if(document.body.matches('.battle-mode')||document.querySelector('#modal-root [role="dialog"],#modal-root .replay-theater')){
+  if(!gsDeferredAt)gsDeferredAt=Date.now();
+  if(Date.now()-gsDeferredAt>12000){gs01Clear();return;}
+  gsSchedule(180);return;
+ }
+ gsDeferredAt=0;
+ if(gsRows.length>=GS01_VISIBLE){gsSchedule(150);return;}
+ if(!gsRoot||!gsRoot.isConnected){
+  gsRoot=document.createElement('aside');gsRoot.className='gs01-loot-feed';gsRoot.setAttribute('aria-label','Chiến lợi phẩm vừa nhận');
+  gsRoot.innerHTML='<div class="gs01-feed-heading">CHIẾN LỢI PHẨM <small>Đã nhận vào túi</small></div><div class="gs01-feed-rows" role="status" aria-live="polite"></div>';
+  document.body.append(gsRoot);
+ }
+ const entry=gsQueue.shift(),tmp=document.createElement('template');tmp.innerHTML=entry.html;
+ const el=tmp.content.firstElementChild;
+ if(!el){gsSchedule(110);return;}
+ el.dataset.battleId=entry.battleId;el.dataset.claimedAt=String(entry.claimedAt);
+ gsRoot.querySelector('.gs01-feed-rows').append(el);
+ const row={el,timer:0};gsRows.push(row);
+ const rare=el.dataset.rare==='true',motion=allowed(),icon=el.querySelector('.gs01-icon'),sweep=el.querySelector('.gs01-sweep'),ornament=el.querySelector('.gs01-ornament');
+ gsLastStart=performance.now();
+ if(motion){
+  const star=document.createElement('img');star.className='gs01-glint';star.src=src(SPARK);star.alt='';star.setAttribute('aria-hidden','true');el.append(star);
+  const tl=anime.timeline({autoplay:true});
+  tl.add({targets:el,translateX:[12,0],opacity:[0,1],duration:160,easing:'easeOutCubic'},0);
+  tl.add({targets:icon,scale:[.92,1.06,1],duration:rare?440:320,easing:'easeOutCubic'},0);
+  tl.add({targets:sweep,translateX:['-140%','220%'],opacity:[{value:.64,duration:65},{value:0,duration:rare?430:180}],duration:rare?540:260,easing:'easeOutCubic'},60);
+  tl.add({targets:star,scale:[.35,rare?1.25:.85,.2],opacity:[{value:.95,duration:70},{value:0,duration:rare?380:160}],duration:rare?560:300,easing:'easeOutCubic'},120);
+  if(rare)tl.add({targets:ornament,opacity:[0,1],scale:[.88,1],duration:480,easing:'easeOutCubic'},100);
+ }
+ row.timer=setTimeout(()=>{
+  if(!el.isConnected){gsDrop(row);gsPump();return;}
+  if(allowed())anime({targets:el,opacity:[1,0],translateY:[0,-5],duration:180,easing:'easeOutQuad',complete:()=>{gsDrop(row);gsPump();}});
+  else {gsDrop(row);gsPump();}
+ },rare?3600:3000);
+ if(gsQueue.length)gsSchedule(110);
+}
+export function gs01Publish(entries,renderRow){
+ if(!GS01_ENABLED||!entries?.length||document.hidden||document.body.matches('.startup-mode,.hud-focus'))return;
+ for(const entry of entries){
+  if(gsQueue.length>=GS01_CAP)break; // history and inventory retain every authoritative reward
+  const html=renderRow(entry.row);if(html)gsQueue.push({...entry,html});
+ }
+ if(!gsTimer&&performance.now()-gsLastStart>=110)gsPump();else gsSchedule(110);
+}
