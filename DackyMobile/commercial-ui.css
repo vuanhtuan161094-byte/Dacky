@@ -661,3 +661,30 @@ body:is(.battle-mode,.startup-mode,.hud-focus) .gs01-loot-feed,body:has(#modal-r
 body:is(.effects-off,.reduce-motion) .gs01-loot-feed :is(.gs01-glint,.gs01-sweep){display:none!important}
 @media(prefers-reduced-motion:reduce){.gs01-loot-feed :is(.gs01-glint,.gs01-sweep){display:none!important}}
 @media(max-width:850px){.gs01-loot-feed{top:92px;right:8px;width:min(300px,calc(100vw - 16px))}}
+
+
+/* GS01 R2 — observed CI316: ring-as-sweep rejected; use authored straight
+   trace, compact raster corners and larger exact item art. Keep pointer-free.
+   Bottom anchor leaves report command and filter rows unobscured. */
+.gs01-loot-feed{top:auto;bottom:84px;right:26px;width:min(352px,calc(100vw - 52px))}
+.gs01-feed-heading{margin:0 0 5px;padding:5px 12px;background:#171b20;border:1px solid #b79a6155;border-bottom-color:#b79a61;color:#f2d9a1;font-size:11px;letter-spacing:.11em}
+.gs01-feed-heading small{color:#ddd3bd}
+.gs01-feed-rows{gap:6px}
+.gs01-loot-row{grid-template-columns:54px minmax(0,1fr) auto;min-height:66px;padding:5px 15px 5px 7px;gap:10px;background:
+ url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-TL.png') left top/23px 23px no-repeat,
+ url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-BR.png') right bottom/23px 23px no-repeat,
+ linear-gradient(105deg,#30322a,#191d21 48%,#101318);border:1px solid #a78f5c;box-shadow:0 5px 14px #080a0faa}
+.gs01-icon{width:54px;height:54px;padding:4px;background:var(--di-selected) center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #0008)}
+.gs01-loot-copy b{font-size:14px;line-height:1.2;color:#f0e7d2}
+.gs01-loot-copy small{font-size:11px;color:#cfc5b4}
+.gs01-qty{font-size:17px;color:#f3dca9}
+.gs01-loot-row[data-rare="true"]{min-height:70px;background:
+ url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-TL.png') left top/27px 27px no-repeat,
+ url('./docs/art-production/dark-ink-ui-kit/output/frame/FRAME-MAIN-BR.png') right bottom/27px 27px no-repeat,
+ linear-gradient(100deg,#514129,#252326 55%,#15171c);border-color:#dec18b;box-shadow:0 5px 15px #000a,inset 0 0 0 1px #b79a6155}
+.gs01-loot-row[data-quality="Tím"]{border-color:#bc93d4}
+.gs01-loot-row[data-quality="Cam"]{border-color:#e4ad6d}
+.gs01-sweep{width:18%;height:116%;top:-8%;background:url('./assets/reuse/kenney-particles/trace_06.png') center/100% 100% no-repeat;mix-blend-mode:screen;opacity:0;transform:translateX(-100%);filter:sepia(.85) saturate(1.3);z-index:1}
+.gs01-glint{left:45px;top:0;width:18px;height:34px;filter:sepia(.8) saturate(1.4);opacity:0}
+.gs01-loot-row[data-rare="true"] .gs01-ornament{right:11px;bottom:1px;width:80px;height:17px;opacity:.85}
+@media(max-width:850px){.gs01-loot-feed{right:8px;bottom:78px;top:auto;width:min(324px,calc(100vw - 16px))}}
