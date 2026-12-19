@@ -617,8 +617,10 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
             tab=p.locator('.art06-zone-tabs [data-zone="'+zone+'"]')
             if tab.get_attribute("aria-pressed")!="true":tab.click()
             p.locator('.city174-stage').wait_for(state='visible',timeout=15000)
+            if visual_only:p.mouse.move(5,5)
             capture(p,path=str(OUT/filename),animations='disabled')
         p.locator('.art06-zone-tabs [data-zone="inner"]').click()
+        if visual_only:p.mouse.move(5,5)
         capture(p,path=str(OUT/'01-visual-shared-hud.png'),animations='disabled')
         report["earlierVisualCapture"]="Read-only prepared-save navigation; no prior transaction replay; startup is unseeded"
         # CI301 baseline logic retained. Capture the new presentation from the same real isolated save.
@@ -628,7 +630,17 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
             p.locator('#native-city-tab-'+key).click()
             panel=p.locator('#native-city-page-'+key)
             panel.wait_for(state='visible',timeout=15000)
+            if visual_only:p.mouse.move(5,5)
             capture(p,path=str(OUT/("05-ux-"+key+".png")),animations='disabled')
+            if visual_only and key=="production":
+                fact=panel.locator('.gvs-economy-fact').first
+                if fact.count() and fact.is_visible():
+                    fact.hover()
+                    tip=p.locator('#native-tooltip:not([hidden])')
+                    if tip.is_visible():
+                        report["productionTooltip"]=tip.inner_text()
+                        capture(p,path=str(OUT/'05-ux-production-tooltip.png'),animations='disabled')
+                    p.mouse.move(5,5)
             if key=="policy":
                 check(panel.locator('.c05-policy-card').count()==11,"05 UX all 11 governance cards")
                 check(panel.locator('.c05-policy-card').last.evaluate("el=>{const b=el.getBoundingClientRect(),a=el.closest('.city-drawer-content').getBoundingClientRect();return b.bottom<=a.bottom+1&&b.top>=a.top}"),"05 UX both policy groups in viewport")
@@ -643,8 +655,27 @@ console.log(JSON.stringify({save:s,hero:h.id,item,pouch,target,origin,type,befor
         p.locator('.c05-society').wait_for(state='visible',timeout=15000)
         capture(p,path=str(OUT/'05-ux-diplomacy.png'),animations='disabled')
         if visual_only:
+            # One genuine existing city-guide claim, only if the prepared fixture
+            # exposes a ready claim. No fabricated grant or new player-06 acceptance.
+            p.locator('#primary-nav [data-view="city"]').click()
+            guide=p.locator('.city-r1-quest [data-g00-action="claimD07Task"]:not([disabled])').first
+            report["D07Visual"]={"status":"OPEN","reason":"ready guide claim not visible"}
+            if guide.count() and guide.is_visible():
+                old=saved(p); oldkeys=set(old.get("d08Runtime",{}).get("questClaims",{}))
+                guide.click()
+                toast=p.locator('.gvs-reward-toast[data-studio-reward="milestone"]')
+                try:
+                    toast.wait_for(state='visible',timeout=5000)
+                    report["D07Visual"]["flightKeys"]=p.locator('.gvs-resource-flight').evaluate_all("els=>els.map(e=>e.dataset.resourceKey)")
+                    capture(p,path=str(OUT/'05-ux-d07-reward.png'),animations='allow')
+                    after=wait_save(p,lambda s:bool(set(s.get("d08Runtime",{}).get("questClaims",{}))-oldkeys))
+                    keys=sorted(set(after.get("d08Runtime",{}).get("questClaims",{}))-oldkeys)
+                    report["D07Visual"].update({"status":"OBSERVED","claimKeys":keys,"resourcesBefore":old.get("resources"),"resourcesAfter":after.get("resources"),"receipt":{k:after["d08Runtime"]["questClaims"][k] for k in keys}})
+                    report["D07Visual"].pop("reason",None)
+                except Exception as exc:
+                    report["D07Visual"]["reason"]=str(exc)
             report["status"]="PASS"
-            report["captureOnly"]="00–05 actual desktop navigation; no gameplay acceptance reopened"
+            report["captureOnly"]="00–05 actual desktop navigation and optional real guide-claim visual; no gameplay acceptance reopened"
             return
         from visual_audit_studio import scan_diplomacy
         report["diplomacyVisualAudit"]=scan_diplomacy(p)

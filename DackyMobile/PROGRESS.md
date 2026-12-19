@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "07bc1f0d099150e35b58d4138bbbc27baf6a1ce4",
-  "scope": "TOTAL VISUAL EXPERIENCE Batch02: shared 00–05 UI + GS06/07/09/12 verified-event consumer candidates, retain GS01/02 CI321 evidence",
-  "nextAction": "Inspect grouped native 00–05 captures and GS01 receipts; fix visible issues in one batch, verify new reward consumers with existing actual events where available. Present A/B/C next options. No 06.01 unless explicitly approved.",
+  "baseHead": "787fae04c635e365f202da6d12f9f6898345cdd4",
+  "scope": "CI322 13 actual screenshots reviewed; batch03 material unity and exact D07 guide resource-flight fix candidate",
+  "nextAction": "Retrieve integrated batch03 artifact; compare governor/production/satellite and actual D07 claim/tooltip. Verify unexercised GS06/09 using existing authorized fixtures only when available; keep 35/138 LOCK, 06.01 not started. Offer A/B/C next actions.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50458793922",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50457729923",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50456250489",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50447192142",
@@ -28,10 +29,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "Batch02 runtime images pending",
-    "New GS06/07/09/12 runtime transaction evidence pending",
-    "Other achievements and non-D07 resource routes not mapped",
-    "Reference frame study incomplete"
+    "Batch03 runtime pending",
+    "GS06/09 and additional GS families not independently exercised",
+    "Reference frame study incomplete",
+    "Owner final visual acceptance pending"
   ],
   "watched": [
     {

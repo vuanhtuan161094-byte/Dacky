@@ -312,16 +312,16 @@ export function studioNavigation(){
 
 /* GS07: visual trail only when a real focused claim control supplied a source
    and the corresponding real capital HUD resource has increased. */
-export function studioResourceFlight(origin,before,after){
+export function studioResourceFlight(origin,before,after,delivered){
  if(!allowed()||document.hidden||!origin?.width||!origin?.height||document.body.matches('.battle-mode,.startup-mode,.hud-hide-top'))return;
  const x=origin.left+origin.width/2,y=origin.top+origin.height/2;
  if(x<0||x>innerWidth||y<0||y>innerHeight)return;
- const gains=[...document.querySelectorAll('#resource-strip .resource-pill')].filter(p=>Number(after[p.dataset.resourceKey])>Number(before[p.dataset.resourceKey])).slice(0,3);
+ const gains=[...document.querySelectorAll('#resource-strip .resource-pill')].filter(p=>Number(delivered?.[p.dataset.resourceKey])>0&&Number(after[p.dataset.resourceKey])>Number(before[p.dataset.resourceKey])).slice(0,3);
  for(const [i,p] of gains.entries()){
   const glyph=p.querySelector('.resource-glyph img'),b=p.getBoundingClientRect();
   if(!glyph?.src.startsWith('data:image/')||!b.width||!b.height||b.top<0||b.bottom>innerHeight)continue;
   if(studioFlights.size>=3)break;
-  const el=document.createElement('span');el.className='gvs-resource-flight';el.setAttribute('aria-hidden','true');
+  const el=document.createElement('span');el.className='gvs-resource-flight';el.dataset.resourceKey=p.dataset.resourceKey;el.setAttribute('aria-hidden','true');
   const art=glyph.cloneNode(false);art.alt='';art.removeAttribute('id');el.append(art);
   Object.assign(el.style,{left:(x-12)+'px',top:(y-12)+'px'});document.body.append(el);
   const r={el,motion:null};studioFlights.add(r);

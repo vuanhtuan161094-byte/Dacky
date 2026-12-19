@@ -33,6 +33,7 @@ import {d06ChunkBounds} from './d06-world.js';
 import { constructionSpeedQuote, constructionCancelQuote, allConstructionQueues, allTrainingQueues, cityPlotRecord, cityPlotZone, cityInnerPage, cityPrimarySite, quoteTraining, quoteTrainingOrder, trainingAvailable, activeQuest, advance, createNewGame, doAction, newPlayerGuide, marchTroopCapacity, unlockedChapter } from './engine.js';
 import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
+import {D07_TASKS} from './d07-runtime.js';
 import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder} from './territory-r5.js';
 import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
@@ -594,7 +595,7 @@ function openPotentialPreview(heroId,stat,count){
   confirm.addEventListener('click',async()=>{if(!lastQuote)return;confirm.disabled=true;if(await perform('allocatePotential',{heroId,stat,draft:{...draft},quoteRevision:lastQuote.revision}))d.close();else refresh();});
   const actions=node('div');actions.className='hero-gear-dialog-actions';actions.append(clear,cancel,confirm);d.append(title,note,controls,balance,table,actions);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);refresh();d.showModal();
 }
-async function perform(action, data={}) {
+async function perform(action, data={}, originControl=null) {
   if (!game || busy) return false;
   busy = true;
   try {
@@ -606,8 +607,10 @@ async function perform(action, data={}) {
     const isD07Claim=['claimD07Task','claimD07Cycle','claimD07Pending'].includes(action);
     const priorClaimKeys=isD07Claim?new Set(Object.keys(game.d08Runtime?.[action==='claimD07Cycle'?'cycleClaims':'questClaims']||{})):null;
     const oldVouchers=isD07Claim?Number(game.gameplay.questVouchers||0):0;
-    const trigger=document.activeElement?.closest?.('[data-action]');
-    const rewardOrigin=isD07Claim&&trigger?.dataset.action===action?trigger.getBoundingClientRect():null;
+    const trigger=originControl||document.activeElement?.closest?.('[data-action]');
+    const rewardOrigin=isD07Claim&&trigger?.isConnected&&(trigger.dataset.action===action||trigger.dataset.g00Action===action)?trigger.getBoundingClientRect():null;
+    const rewardView=activeView;
+    const pendingBefore=action==='claimD07Pending'?Object.values(game.d08Runtime?.questClaims||{}).reduce((sum,r)=>{for(const [k,n] of Object.entries(r.pendingResources||{}))sum[k]=(sum[k]||0)+Number(n||0);return sum;},{}):null;
     const diplomacyBefore=activeView==='world'&&document.querySelector('.c05-court')&&['guild','guildDonate','diplomacy'].includes(action)?{level:game.world.guildLevel||0,donation:game.gameplay.guildDonation||0,treaty:game.world.treaties.includes(data.nodeId)}:null;
     const hudBefore=!data._freeGrowthAuto&&['city','world','quests','market'].includes(activeView)&&['guild','guildDonate','diplomacy','upgrade','upgradePlot','finishConstruction','claimQuest','claimD07Task','claimD07Cycle','claimD07Pending','strategicCast','dispatchConvoy','upgradeSatelliteBuilding','upgradeCity','train','marketTrade'].includes(action)?{...game.resources}:null;
     const gs01Before=gs01Snapshot(game);
@@ -636,7 +639,17 @@ async function perform(action, data={}) {
     await persist();
     if(game?.profile?.createdAt===gs01Profile)gs01Publish(gs01New,gs01LootRow);
     if(hudBefore)hudStudioReceipt(hudBefore,game.resources);
-    if(isD07Claim&&hudBefore&&rewardOrigin&&game?.profile?.createdAt===gs01Profile)studioResourceFlight(rewardOrigin,hudBefore,game.resources);
+    if(isD07Claim&&hudBefore&&rewardOrigin&&activeView===rewardView&&game?.profile?.createdAt===gs01Profile){
+      const delivered={};
+      if(action==='claimD07Task'){
+        const rec=game.d08Runtime?.questClaims?.[data.questId];
+        if(rec&&!priorClaimKeys.has(data.questId)&&!rec.pendingResources)Object.assign(delivered,D07_TASKS.find(t=>t.id===data.questId)?.reward?.resources||{});
+      }else if(action==='claimD07Pending'&&pendingBefore){
+        const left=Object.values(game.d08Runtime?.questClaims||{}).reduce((sum,r)=>{for(const [k,n] of Object.entries(r.pendingResources||{}))sum[k]=(sum[k]||0)+Number(n||0);return sum;},{});
+        for(const [k,n] of Object.entries(pendingBefore))if(n>(left[k]||0))delivered[k]=n-(left[k]||0);
+      }
+      studioResourceFlight(rewardOrigin,hudBefore,game.resources,delivered);
+    }
     if(isD07Claim&&action!=='claimD07Pending'&&game?.profile?.createdAt===gs01Profile){
       const records=game.d08Runtime?.[action==='claimD07Cycle'?'cycleClaims':'questClaims']||{};
       const key=Object.keys(records).find(k=>!priorClaimKeys.has(k));
@@ -1059,7 +1072,7 @@ document.body.addEventListener('click', async event => {
       // any queued action or manual battle has settled.
       if(activeView!=='city')setView('city');
       if(guide.action==='march')uiState.battleSuppressed=false;
-      return perform(guide.action,guide.data);
+      return perform(guide.action,guide.data,button);
     }
     case 'cityClose': uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;
     case 'cityLabels': {const board=document.querySelector('.city-ux-r1');if(!board)return;uiState.cityLabelsAll=board.dataset.cityLabels!=='all';board.dataset.cityLabels=uiState.cityLabelsAll?'all':'compact';button.setAttribute('aria-pressed',String(uiState.cityLabelsAll));return;}
@@ -1196,8 +1209,8 @@ document.body.addEventListener('click', async event => {
     case 'earnedItemPage':uiState.earnedItemPage=Number(button.dataset.page)||0;renderCurrent();return;
     case 'buyXu': return perform(action,{skuId:button.dataset.sku});
     case 'combineGemD04': return perform(action,{recipeId:button.dataset.recipe});
-    case 'claimD07Task': case 'claimD07Cycle': return perform(action,{questId:button.dataset.quest});
-    case 'claimD07Pending': return perform(action,{});
+    case 'claimD07Task': case 'claimD07Cycle': return perform(action,{questId:button.dataset.quest},button);
+    case 'claimD07Pending': return perform(action,{},button);
     case 'claimQuest': {
       await perform('claimQuest',{questId:button.dataset.quest});
       const current=activeQuest(game);
