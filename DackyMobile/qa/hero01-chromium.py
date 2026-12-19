@@ -72,18 +72,26 @@ console.log(JSON.stringify(rows));
     need(all(x['source'] in expected and x['id']==expected[x['source']]['id'] and x['name']==expected[x['source']]['name'] and x['occupation']==expected[x['source']]['occupation'] and x['quality']==expected[x['source']]['quality'] and x['decoded'] for x in cards),'Card identity or art mismatch '+str(cards))
     return cards
    first=read_cards()
+   receipt['page1']=first
    need(len(first)==6 and '482' in p.locator('.hero-recruit-content .catalog-pages').inner_text(),'Roster total/pagination')
    p.screenshot(path=str(OUT/'07.01-roster-page1.png'))
    click(p,'.hero-recruit-content [data-page-key="heroPage"][data-page="1"]')
    second=read_cards()
+   receipt['page2']=second
    need(not ({x['source'] for x in first}&{x['source'] for x in second}),'Page overlap')
    p.screenshot(path=str(OUT/'07.01-roster-page2.png'))
    # Source ID is exact, not substring matching (first and last actual IDs).
    for expected in (rows[0],rows[-1]):
-    p.locator('#hero-recruit-query').fill('#'+expected['source'])
+    requested='#'+expected['source']
+    p.locator('#hero-recruit-query').fill(requested)
     click(p,'[data-hero-recruit-search]')
+    # Inspect applied query and resulting source IDs before asserting.
     found=read_cards()
-    need(len(found)==1 and found[0]['source']==expected['source'],'Exact ID search mismatch')
+    applied=p.locator('.hero-recruit-grid').get_attribute('data-recruit-query')
+    detail={'requested':requested,'applied':applied,'input':p.locator('#hero-recruit-query').input_value(),'found':[x['source'] for x in found]}
+    receipt.setdefault('exactSearchAttempts',[]).append(detail)
+    p.screenshot(path=str(OUT/('07.01-search-'+expected['source']+'.png')))
+    need(applied==requested and len(found)==1 and found[0]['source']==expected['source'],'Exact ID search mismatch '+json.dumps(detail,ensure_ascii=False))
    p.screenshot(path=str(OUT/'07.01-exact-id.png'))
    p.locator('#hero-recruit-query').fill('')
    p.locator('#hero-recruit-query').press('Enter')

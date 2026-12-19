@@ -345,7 +345,7 @@ function openQuestDestination(o){
  }else if(view==='heroes'){
    uiState.nativeRosterQuery='';uiState.nativeRosterAssignment='all';uiState.heroSupportOpen=false;
    if(focus==='recruit'){
-     intent='recruit';uiState.heroRecruitQuery=o.heroId?HEROES.find(h=>h.id===o.heroId)?.name||'':'';uiState.heroRecruitQuality='all';uiState.heroRecruitProfession='all';uiState.heroRecruitRoot='all';uiState.heroRecruitPath='all';uiState.nativeRecruitStatus='all';uiState.heroPage=0;
+     intent='recruit';uiState.heroRecruitQuery=o.heroId?HEROES.find(h=>h.id===o.heroId)?.name||'':'';uiState.heroRecruitDraft=uiState.heroRecruitQuery;uiState.heroRecruitQuality='all';uiState.heroRecruitProfession='all';uiState.heroRecruitRoot='all';uiState.heroRecruitPath='all';uiState.nativeRecruitStatus='all';uiState.heroPage=0;
    }else{
      const hero=game.heroes.find(h=>h.id===o.heroId)||(focus==='growth'?[...game.heroes].sort((a,b)=>b.level-a.level)[0]:game.heroes.find(h=>h.assigned)||game.heroes[0]);
      if(hero){uiState.selectedHeroId=hero.id;uiState.heroRosterPage=Math.floor(game.heroes.indexOf(hero)/(innerHeight<500?3:6));}
@@ -927,6 +927,18 @@ async function initialize() {
   }
 }
 
+function applyHeroRecruitFilters(){
+ if(!game||activeView!=='heroes'||!uiState.heroSupportOpen)return;
+ const root=document.querySelector('.hero-recruit-content');
+ if(!root)return;
+ for(const [id,key,defaultValue] of [['hero-recruit-query','heroRecruitQuery',''],['hero-recruit-quality','heroRecruitQuality','all'],['hero-recruit-profession','heroRecruitProfession','all'],['hero-recruit-root','heroRecruitRoot','all'],['hero-recruit-path','heroRecruitPath','all'],['native-recruit-status','nativeRecruitStatus','all']]){
+  const field=root.querySelector('#'+id);
+  uiState[key]=field?.value??uiState[key]??defaultValue;
+ }
+ uiState.heroRecruitDraft=uiState.heroRecruitQuery;
+ uiState.heroPage=0;
+ renderCurrent();
+}
 document.body.addEventListener('click', async event => {
   if(campaignSwitching){event.preventDefault();return;}
   const hudButton=event.target.closest('[data-hud-action],[data-hud-key]');
@@ -989,7 +1001,7 @@ document.body.addEventListener('click', async event => {
   if(heroChoice){const changed=uiState.selectedHeroId!==heroChoice.dataset.selectHero;uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();const selected=document.querySelector('[data-select-hero="'+CSS.escape(uiState.selectedHeroId)+'"]');selected?.focus({preventScroll:true});if(changed)studioAccent(selected);return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
-  if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';uiState.heroRecruitProfession=document.querySelector('#hero-recruit-profession')?.value||'all';uiState.heroRecruitRoot=document.querySelector('#hero-recruit-root')?.value||'all';uiState.heroRecruitPath=document.querySelector('#hero-recruit-path')?.value||'all';if(nativePreview)uiState.nativeRecruitStatus=document.querySelector('#native-recruit-status')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
+  if(event.target.closest('[data-hero-recruit-search]')){event.preventDefault();applyHeroRecruitFilters();return;}
   const battleChoice=event.target.closest('[data-battle-choice]');
   if(battleChoice){
     chooseBattleDeck(battleChoice.closest('.battle-theater'),uiState.battleDraft,battleChoice);
@@ -1003,7 +1015,7 @@ document.body.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled) return;
   const action = button.dataset.action;
-  if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitQuality='all';uiState.heroRecruitProfession='all';uiState.heroRecruitRoot='all';uiState.heroRecruitPath='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
+  if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitDraft=uiState.heroRecruitQuery;uiState.heroRecruitQuality='all';uiState.heroRecruitProfession='all';uiState.heroRecruitRoot='all';uiState.heroRecruitPath='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
   switch(action) {
     case 'planConvoy':case 'quoteConvoy':{refreshP03Convoy(game,button.closest('form[data-form="convoy"]'),action==='planConvoy');return;}
     case 'questNavigate': {try{return openQuestDestination(JSON.parse(button.dataset.questObjective||'null'));}catch(error){showToast(error.message||'Không mở được mục tiêu nhiệm vụ.','warning');return;}}
@@ -1370,12 +1382,12 @@ function endCityDrag(event) {
 document.body.addEventListener('pointerup',endCityDrag);document.body.addEventListener('pointercancel',endCityDrag);
 // 07.01: Apply selection filters without an invisible/extra submit action.
 document.body.addEventListener('change',event=>{
- if(game&&activeView==='heroes'&&uiState.heroSupportOpen&&['hero-recruit-quality','native-recruit-status','hero-recruit-profession','hero-recruit-root','hero-recruit-path'].includes(event.target?.id))document.querySelector('[data-hero-recruit-search]')?.click();
+ if(game&&activeView==='heroes'&&uiState.heroSupportOpen&&['hero-recruit-quality','native-recruit-status','hero-recruit-profession','hero-recruit-root','hero-recruit-path'].includes(event.target?.id))applyHeroRecruitFilters();
 });
 document.body.addEventListener('keydown',event=>{
  if(!game||document.querySelector('dialog[open]'))return;
  const replay=document.querySelector('#modal-root .replay-theater');if(replay){if(event.key==='Escape'){event.preventDefault();replay.querySelector('[data-replay-close]')?.click();}return;}
- if(event.key==='Enter'&&event.target?.id==='hero-recruit-query'){event.preventDefault();document.querySelector('[data-hero-recruit-search]')?.click();return;}
+ if(event.key==='Enter'&&event.target?.id==='hero-recruit-query'){event.preventDefault();applyHeroRecruitFilters();return;}
  if(event.key==='F3'&&!event.repeat){event.preventDefault();uiState.opsOpen=!uiState.opsOpen;renderOperations(game,uiState.opsOpen,uiState.opsTab);return;}
  if(event.key==='Escape'&&uiState.opsOpen){uiState.opsOpen=false;renderOperations(game,false,uiState.opsTab);return;}
  if(event.key==='F2'&&!event.repeat){event.preventDefault();setHud('focus');return;}
@@ -1486,7 +1498,7 @@ document.body.addEventListener('submit', async event => {
 
 function refreshArmyQuote(){if(!game)return;const id=document.querySelector('.b16-family-list [data-army-unit][aria-pressed="true"]')?.dataset.armyUnit||uiState.armySelected,count=document.querySelector('#train-count')?.value,site=document.querySelector('#train-barracks')?.value,box=document.querySelector('#b9-quote');if(!id||!box)return;uiState.armySelected=id;uiState.armyCount=count;uiState.armySite=site;box.innerHTML=armyTrainingQuote(game,id,count,site);const q=quoteTrainingOrder(game,id,count,site||null),btn=document.querySelector('.b9-primary[data-action="train"]'),max=document.querySelector('[data-army-count="max"]');if(btn)btn.disabled=!q?.ready||Number(count)<1||Number(count)>500;if(max)max.disabled=!q?.maxCount;for(const b of document.querySelectorAll('.r2-army-presets [data-army-count]'))b.disabled=Number(b.dataset.armyCount)>(q?.maxCount||0);}
 function rememberTradeDraft(form){uiState.tradeDraft=Object.fromEntries(new FormData(form).entries());}
-document.body.addEventListener('input',event=>{if(game&&event.target.closest('[data-amd-panel]')){readMountainDraft();return;}if(game&&event.target.id==='fg-floor'){refreshFarmFloorQuote(game,uiState);return;}if(game&&['fg-hp','fg-mp'].includes(event.target.id)){const v=event.target.value;if(v!==''&&Number.isFinite(Number(v)))uiState.fg[event.target.id==='fg-hp'?'hp':'mp']=Number(v);return;}if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
+document.body.addEventListener('input',event=>{if(game&&event.target.id==='hero-recruit-query'){uiState.heroRecruitDraft=event.target.value.slice(0,80);return;}if(game&&event.target.closest('[data-amd-panel]')){readMountainDraft();return;}if(game&&event.target.id==='fg-floor'){refreshFarmFloorQuote(game,uiState);return;}if(game&&['fg-hp','fg-mp'].includes(event.target.id)){const v=event.target.value;if(v!==''&&Number.isFinite(Number(v)))uiState.fg[event.target.id==='fg-hp'?'hp':'mp']=Number(v);return;}if(event.target.id==='train-count')refreshArmyQuote();else if(game&&event.target.closest('form[data-form="trade"]')){rememberTradeDraft(event.target.closest('form[data-form="trade"]'));refreshTradeQuote(game);}});
 document.body.addEventListener('change', async event => {
   if(campaignSwitching)return;
   const target=event.target;
