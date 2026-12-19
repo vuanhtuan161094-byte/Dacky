@@ -230,7 +230,7 @@ async function gsPump(){
  el.dataset.battleId=entry.battleId;el.dataset.claimedAt=String(entry.claimedAt);
  gsRoot.querySelector('.gs01-feed-rows').append(el);
  const row={el,timer:0};gsRows.push(row);
- const rare=el.dataset.rare==='true',motion=allowed(),icon=el.querySelector('.gs01-icon'),sweep=el.querySelector('.gs01-sweep'),ornament=el.querySelector('.gs01-ornament');
+ const rare=el.dataset.rare==='true',legendary=el.dataset.legendary==='true',motion=allowed(),icon=el.querySelector('.gs01-icon'),sweep=el.querySelector('.gs01-sweep'),ornament=el.querySelector('.gs01-ornament');
  gsLastStart=performance.now();
  if(motion){
   const halo=el.querySelector('.gs01-halo'),aura=el.querySelector('.gs01-aura'),burst=el.querySelector('.gs01-burst'),edge=el.querySelector('.gs01-edge-light'),copy=el.querySelector('.gs01-loot-copy');
@@ -244,8 +244,8 @@ async function gsPump(){
    // Reuse the verified 36-frame cultivation material atlas for a one-shot depth layer.
    // Separate stage framing, not a new hero event or a modification of its source asset.
    const atmosphere={n:0};aura.style.backgroundPosition='0% 0%';
-   tl.add({targets:atmosphere,n:35,round:1,duration:1060,easing:'linear',update:()=>{const n=Math.min(35,Math.max(0,atmosphere.n));aura.style.backgroundPosition=((n%6)*20)+'% '+(Math.floor(n/6)*20)+'%';}},0);
-   tl.add({targets:aura,opacity:[{value:.8,duration:160},{value:.65,duration:510},{value:0,duration:390}],easing:'linear'},0);
+   tl.add({targets:atmosphere,n:35,round:1,duration:legendary?1380:1060,easing:'linear',update:()=>{const n=Math.min(35,Math.max(0,atmosphere.n));aura.style.backgroundPosition=((n%6)*20)+'% '+(Math.floor(n/6)*20)+'%';}},0);
+   tl.add({targets:aura,opacity:[{value:legendary?.94:.8,duration:160},{value:legendary?.82:.65,duration:legendary?830:510},{value:0,duration:390}],easing:'linear'},0);
    const cell={n:0};burst.style.backgroundPosition='0% 0%';
    tl.add({targets:cell,n:4,round:1,duration:280,easing:'linear',update:()=>{burst.style.backgroundPosition=(Math.min(4,Math.max(0,cell.n))*25)+'% 0%';}},215);
    tl.add({targets:burst,opacity:[{value:.67,duration:85},{value:0,duration:245}],scale:[.7,1.18],easing:'easeOutCubic'},215);
@@ -262,7 +262,7 @@ async function gsPump(){
   if(!el.isConnected){gsDrop(row);gsPump();return;}
   if(allowed())anime({targets:el,opacity:[1,0],translateY:[0,-5],duration:180,easing:'easeOutQuad',complete:()=>{gsDrop(row);gsPump();}});
   else {gsDrop(row);gsPump();}
- },rare?3850:2850);
+ },legendary?4450:rare?3850:2850);
  if(gsQueue.length)gsSchedule(rare?220:105);
 }
 // Only react to desktop viewport changes while a feed is present.
@@ -280,7 +280,7 @@ export function gs01Publish(entries,renderRow){
    receipts, no click-to-success inference, no new asset, no permanent loop. */
 const studioAccents=new Set(),studioFlights=new Set();
 function dropStudioAccent(r){r.motion?.pause();r.el.remove();studioAccents.delete(r);}
-export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);for(const r of [...studioFlights]){r.motion?.pause();r.el.remove();studioFlights.delete(r);}clearStudioAtmosphere();}
+export function clearStudioAccents(){for(const r of [...studioAccents])dropStudioAccent(r);for(const r of [...studioFlights]){r.motion?.pause();r.el.remove();studioFlights.delete(r);}clearStudioAtmosphere();clearStudioProgress();}
 export function studioAccent(target,tier='normal'){
  if(!allowed()||document.hidden||!target?.isConnected||document.body.matches('.startup-mode,.battle-mode'))return;
  const b=target.getBoundingClientRect(),dock=document.querySelector('#primary-nav')?.getBoundingClientRect();
@@ -353,4 +353,34 @@ export function studioPanelOpen(target){
  if(!panel?.isConnected||!panel.getClientRects().length)return;
  panel.classList.remove('gvs-panel-enter');void panel.offsetWidth;panel.classList.add('gvs-panel-enter');
  panel.addEventListener('animationend',()=>panel.classList.remove('gvs-panel-enter'),{once:true});
+}
+
+/* Batch06 — finite progression cue on the real selected hero, plus a
+   map reveal that never changes camera coordinates or input geometry. */
+let studioProgress=null;
+function clearStudioProgress(){if(studioProgress){clearTimeout(studioProgress.timer);studioProgress.motion?.pause();studioProgress.el.remove();studioProgress=null;}}
+export function studioHeroProgress(card,label,levelUp=false){
+ if(!card?.isConnected||document.hidden||document.body.matches('.startup-mode,.battle-mode'))return;
+ const anchor=card.querySelector('.hero-stat-exp')||card.querySelector('.p4-hero-portrait')||card.querySelector('.hero-title-row');
+ if(!anchor?.getClientRects().length)return;
+ clearStudioProgress();
+ const r=anchor.getBoundingClientRect(),dock=document.querySelector('#primary-nav')?.getBoundingClientRect();
+ if(r.top<0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return;
+ const safe=dock?.top>0&&dock.top<innerHeight?dock.top:innerHeight;
+ if(r.top>=safe-30)return;
+ const el=document.createElement('span');el.className='gvs-hero-progress';el.dataset.levelUp=String(levelUp);el.setAttribute('aria-hidden','true');el.textContent=label;
+ Object.assign(el.style,{left:Math.max(8,Math.min(innerWidth-195,r.left+8))+'px',top:Math.max(8,Math.min(safe-38,r.top+5))+'px'});
+ document.body.append(el);const row={el,motion:null,timer:0};studioProgress=row;
+ if(allowed()){
+   studioAccent(anchor,levelUp?'rare':'normal');
+   row.motion=anime({targets:el,translateY:[7,0],opacity:[.65,1],duration:250,easing:'easeOutCubic'});
+ }
+ row.timer=setTimeout(()=>{if(studioProgress===row){row.motion?.pause();el.remove();studioProgress=null;}},levelUp?2500:1450);
+}
+export function studioMapReveal(){
+ if(!allowed()||document.hidden||document.body.matches('.startup-mode,.battle-mode'))return;
+ const map=document.querySelector('#scene .world-screen-panel');
+ if(!map?.getClientRects().length)return;
+ map.classList.remove('gvs-map-reveal');void map.offsetWidth;map.classList.add('gvs-map-reveal');
+ map.addEventListener('animationend',()=>map.classList.remove('gvs-map-reveal'),{once:true});
 }

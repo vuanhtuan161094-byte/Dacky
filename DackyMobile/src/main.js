@@ -10,7 +10,7 @@ import {playHeroUiFx,clearHeroUiFx} from './hero-ui-fx.js';
 import {equippedCopy} from './combat/artifact-copies.js';
 import {heroUxIcon} from './hero-ux.js';
 import {awaitingBattle,awaitingGarrison,renderOperations,updateOperationsBadge,primeBattleNotices,acknowledgeBattleNotices} from './operations-ui.js';
-import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear,studioAccent,studioNavigation,clearStudioAccents,studioResourceFlight,studioZoneAtmosphere,studioPanelOpen} from './visual-studio.js';
+import {cityStudioCue,hudStudioReceipt,gs01Snapshot,gs01Delivered,gs01Publish,gs01Clear,studioAccent,studioNavigation,clearStudioAccents,studioResourceFlight,studioZoneAtmosphere,studioPanelOpen,studioHeroProgress,studioMapReveal} from './visual-studio.js';
 import {gs01LootRow,showStudioReward} from './ui.js';
 import {quoteHeroRefinement,quoteHeroCultivation} from './engine.js';
 import {deploymentCapacity,potentialAvailable,BASE_ATTRIBUTES} from './hero-rules-d01.js';
@@ -193,7 +193,7 @@ function setView(view, updateHash=true, intent=null) {
   renderScreen(game, activeView, uiState);
   renderOperations(game,uiState.opsOpen,uiState.opsTab);
   applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));
-  if(changed)studioNavigation();
+  if(changed){studioNavigation();if(view==='world')studioMapReveal();}
 }
 
 // Route to existing controls only. No purchase, claim, combat or construction on navigation.
@@ -222,6 +222,24 @@ function completionSnapshot(s){
  return {build:allConstructionQueues(s).map(({queue:q})=>({...q,before:level(q)})),train:[...allTrainingQueues(s).map(q=>({...q,cityId:'capital'})),...s.cities.filter(c=>!c.isCapital&&s.world.captures.includes(c.nodeId)).flatMap(c=>Object.values(c.trainingJobs||{}).map(q=>({...q,cityId:c.id})))],trained:s.stats.troopsTrained||0};
 }
 // Snapshot only actual active production jobs; never grant or mutate inventory.
+// Presentation snapshots only, for the currently visible hero. Never infer EXP
+// from a click, advance a level, or replay historical/offline gains.
+function studioVisibleHero(s){
+ if(activeView!=='heroes'||document.hidden||!s)return null;
+ const id=document.querySelector('.hero01-studio .hero-dossier')?.dataset.p02Hero;
+ const h=s.heroes.find(x=>x.id===id);
+ return h?{id:h.id,level:Number(h.level),xp:Number(h.xp||0)}:null;
+}
+function studioVisibleHeroFeedback(before,s){
+ if(!before||document.hidden||activeView!=='heroes')return;
+ const h=s.heroes.find(x=>x.id===before.id);
+ const card=document.querySelector('.hero01-studio .hero-dossier[data-p02-hero="'+CSS.escape(before.id)+'"]');
+ if(!h||!card||!card.getClientRects().length)return;
+ const level=Number(h.level),xp=Number(h.xp||0);
+ if(level>before.level)studioHeroProgress(card,'Cấp '+before.level+' → '+level,true);
+ else if(level===before.level&&xp>before.xp)studioHeroProgress(card,'+'+Math.round(xp-before.xp).toLocaleString('vi-VN')+' EXP',false);
+}
+
 function studioBlueprintSnapshot(s){
  const jobs=[['capital',s.d08Runtime?.blueprintCraft?.job],...Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).map(([id,c])=>[id,c.job])].filter(([,q])=>q&&Number.isSafeInteger(q.count)&&q.count>0);
  if(!jobs.length)return null;
@@ -614,6 +632,7 @@ async function perform(action, data={}, originControl=null) {
     const diplomacyBefore=activeView==='world'&&document.querySelector('.c05-court')&&['guild','guildDonate','diplomacy'].includes(action)?{level:game.world.guildLevel||0,donation:game.gameplay.guildDonation||0,treaty:game.world.treaties.includes(data.nodeId)}:null;
     const hudBefore=!data._freeGrowthAuto&&['city','world','quests','market'].includes(activeView)&&['guild','guildDonate','diplomacy','upgrade','upgradePlot','finishConstruction','claimQuest','claimD07Task','claimD07Cycle','claimD07Pending','strategicCast','dispatchConvoy','upgradeSatelliteBuilding','upgradeCity','train','marketTrade'].includes(action)?{...game.resources}:null;
     const gs01Before=gs01Snapshot(game);
+    const studioHeroBefore=data._freeGrowthAuto?null:studioVisibleHero(game);
     // Additional presentation consumers: snapshot existing transactions, never infer a grant from a click.
     const studioItemAction=['equip','buyItem','buyArtifact','sellItem'].includes(action);
     const itemBefore=studioItemAction?{count:game.items.filter(x=>x===data.itemId).length,equipped:game.stats.itemsEquipped||0,gold:Number(game.resources.gold||0),purchases:game.stats.itemPurchases||0}:null;
@@ -635,6 +654,7 @@ async function perform(action, data={}, originControl=null) {
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
     if(beforeGear)h01GearCue(action,data,beforeGear,h01GearSnapshot(action,data));
     if(beforeHeroUX&&!beforeGear)h01ActionFeedback(action,data,beforeHeroUX,h01ActionSnapshot(action,data));
+    if(studioHeroBefore)studioVisibleHeroFeedback(studioHeroBefore,game);
     if(completionBefore)completedHudLinks(completionBefore);
     // VAS02: do not duplicate generic action banners. Persisted values and specific receipts remain.
     if(action==='allocatePotential'&&activeView!=='heroes'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
@@ -955,7 +975,7 @@ document.body.addEventListener('click', async event => {
   const heroTabChoice=event.target.closest('[data-live-hero-tab]');
   if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;if(uiState.heroTab==='growth'&&['potential','path'].includes(uiState.p02GrowthTab))uiState.p02GrowthTab='cultivation';renderCurrent();document.querySelector('[data-live-hero-tab="'+CSS.escape(uiState.heroTab)+'"]')?.focus({preventScroll:true});return;}
   const heroChoice=event.target.closest('[data-select-hero]');
-  if(heroChoice){uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();document.querySelector('[data-select-hero="'+CSS.escape(uiState.selectedHeroId)+'"]')?.focus({preventScroll:true});return;}
+  if(heroChoice){const changed=uiState.selectedHeroId!==heroChoice.dataset.selectHero;uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();const selected=document.querySelector('[data-select-hero="'+CSS.escape(uiState.selectedHeroId)+'"]');selected?.focus({preventScroll:true});if(changed)studioAccent(selected);return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
   if(event.target.closest('[data-hero-recruit-search]')){uiState.heroRecruitQuery=document.querySelector('#hero-recruit-query')?.value||'';uiState.heroRecruitQuality=document.querySelector('#hero-recruit-quality')?.value||'all';uiState.heroRecruitProfession=document.querySelector('#hero-recruit-profession')?.value||'all';uiState.heroRecruitRoot=document.querySelector('#hero-recruit-root')?.value||'all';uiState.heroRecruitPath=document.querySelector('#hero-recruit-path')?.value||'all';if(nativePreview)uiState.nativeRecruitStatus=document.querySelector('#native-recruit-status')?.value||'all';uiState.heroPage=0;renderCurrent();return;}
@@ -1534,6 +1554,7 @@ setInterval(()=>{
   const cultivationBefore=visibleCultivationId?h01ActionSnapshot('finishCultivation',{heroId:visibleCultivationId}):null;
   const completionBefore=completionSnapshot(game);
   const blueprintBefore=studioBlueprintSnapshot(game);
+  const studioHeroBefore=studioVisibleHero(game);
   const gs01Before=gs01Snapshot(game);
   const result=advance(game,now); game=result.state;
   const gs01New=gs01Delivered(gs01Before,game);
@@ -1552,6 +1573,7 @@ setInterval(()=>{
   if(queueChanged||refresh){dirty=true;renderCurrent(true);}
   else if(activeView==='pve'&&document.visibilityState==='visible')refreshFarmDashboard(game,now);
   if(newCultivationReceipt)h01ActionFeedback('finishCultivation',{heroId:visibleCultivationId},cultivationBefore,cultivationAfter);
+  if(studioHeroBefore)studioVisibleHeroFeedback(studioHeroBefore,game);
   for(const q of dueConstruction){const level=q.plotId?cityPlotRecord(game,q.plotId)?.level||0:game.levels[q.buildingId]||0;if(level>q.before)p01PlotCue(q.plotId,q.buildingId,'Cấp '+level+' · Hoàn thành','jade');}
   if (queueChanged) {
     const linked=completedHudLinks(completionBefore);

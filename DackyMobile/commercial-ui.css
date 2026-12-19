@@ -894,3 +894,23 @@ body.native-ui:not(.effects-off):not(.reduce-motion) .gvs-warning-notice{animati
 body:is(.effects-off,.reduce-motion) :is(.gvs-zone-atmosphere,.gvs-panel-enter,.gvs-warning-notice){animation:none!important}
 body:is(.effects-off,.reduce-motion) .gvs-zone-atmosphere{display:none!important}
 @media(prefers-reduced-motion:reduce){.gvs-zone-atmosphere{display:none!important}.gvs-panel-enter,.gvs-warning-notice{animation:none!important}}
+
+
+/* Batch06: actual quality tiers, real XP/level delta, actual spell status.
+   No continuous overlays on counters, no custom simulation clock. */
+.gs01-loot-row[data-legendary="true"]{border-color:#f1d594;box-shadow:0 5px 15px #080a0fc8,inset 0 0 0 1px #eac78388,inset 0 0 16px #d2a55b22}
+.gs01-loot-row[data-legendary="true"] .gs01-rarity-label{color:#ffe0a0;font-weight:800}
+.gs01-loot-row[data-legendary="true"] .gs01-ornament{opacity:1;filter:brightness(1.25)}
+.gvs-hero-progress{position:fixed;z-index:83;pointer-events:none;max-width:185px;white-space:nowrap;padding:5px 12px;color:#c9ecd0;font-size:13px;font-weight:700;border:1px solid #7c9f8588;background:linear-gradient(110deg,#24392ce8,#141a1ff2);box-shadow:0 3px 9px #080a0f88}
+.gvs-hero-progress[data-level-up="true"]{color:#ffe3a8;border-color:#cba35e;background:linear-gradient(105deg,#483a23ed,#181b20f5),var(--di-material) center/cover no-repeat;font-size:15px}
+body.native-ui .hero-stat-exp:focus-visible{outline:1px solid #e1c489;outline-offset:2px}
+body.native-ui .c05-active-effects>span{border:1px solid #84795e88;background:#161e24;box-shadow:inset 0 1px #c4ad7733}
+body.native-ui .c05-active-effects>span[data-gvs-effect="benefit"]{border-color:#79a98b;background:#1c3028;color:#bce8c5}
+body.native-ui .c05-active-effects>span[data-gvs-effect="harm"]{border-color:#b77a68;background:#392624;color:#f4b6a4}
+body.native-ui .c05-spell-tile[data-gvs-cooling="true"]{box-shadow:inset 0 -2px #b68b57}
+body.native-ui .gvs-cooldown[data-active="true"] b{color:#f0bd88}
+body.native-ui :is(.gvs-cooldown,.c05-active-effects>span):focus-visible{outline:1px solid #e0c18a}
+body.native-ui:not(.effects-off):not(.reduce-motion) .gvs-map-reveal{animation:gvs-map-reveal 240ms ease-out both}
+@keyframes gvs-map-reveal{from{opacity:.8}to{opacity:1}}
+body:is(.effects-off,.reduce-motion) .gvs-map-reveal{animation:none!important}
+@media(prefers-reduced-motion:reduce){.gvs-map-reveal{animation:none!important}}
