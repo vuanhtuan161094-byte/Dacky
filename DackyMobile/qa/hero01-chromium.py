@@ -2,6 +2,7 @@
 All clicks go through the current HTML, no synthetic states or changed gameplay."""
 import json, os, traceback, hashlib, subprocess
 from pathlib import Path
+from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 from visual_audit_studio import VisualAuditStudio
 OUT=Path('qa/hero01-evidence');OUT.mkdir(parents=True,exist_ok=True)
@@ -112,6 +113,176 @@ console.log(JSON.stringify(rows));
  finally:
   (OUT/'07.01-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
   print('PLAYER 07.01 '+json.dumps(receipt,ensure_ascii=False))
+ raise SystemExit(0 if receipt['status']=='PASS' else 1)
+# 07.02–03: exact existing transaction controls; do not repeat accepted roster or quests.
+if os.environ.get('DACKY_PLAYER_SCOPE')=='07.02':
+ receipt={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','scope':'07.02–07.03','fixture':'Prepared canonical saves; not earned progression','errors':[],'networkAttempts':[],'localDependencies':[],'checks':{}}
+ offline=Path('dist/offline.html').resolve()
+ receipt.update(htmlBytes=offline.stat().st_size,sha256=hashlib.sha256(offline.read_bytes()).hexdigest())
+ try:
+  source="""
+import * as E from './src/engine.js';
+import {HEROES} from './src/catalog.js';
+import {rosterCapacity,recruitmentOffers} from './src/hero-rules-d01.js';
+import {recordD07} from './src/d07-runtime.js';
+const now=Date.now(),defs=HEROES.filter(h=>h.mobileSourceId),act=(s,type,data={})=>E.doAction(s,{type,...data},now);
+const refill=s=>{s.resources.gold=Math.min(100000,E.storageCapacity(s,'gold'));s.resources.jade=100;return s;};
+function fresh(name,manor=4){
+ let s=E.createNewGame(name,now);Object.assign(s.levels,{citadel:12,storehouse:12,market:8,altar:8,manor,hostel:8});
+ s.heroes[0].highestLevel=65;s.gameplay.questVouchers=3000;s.gameplay.recruitmentRefresh=-1;refill(s);return E.migrateSave(s,now);
+}
+const identity=h=>({id:h.id,source:String(h.mobileSourceId),name:h.name});
+let s=fresh('QA Chiêu mộ');
+const paid=defs.find(h=>{const q=E.quoteHeroRecruitment(s,h,now);return !q.owned&&q.grade<=2&&q.available;});
+if(!paid)throw Error('No payable direct candidate');
+const first=E.quoteHeroRecruitment(s,paid,now);
+let preview=act(structuredClone(s),'recruit',{heroId:paid.id}),repeat=E.quoteHeroRecruitment(preview,paid,now);
+if(!repeat.available||!repeat.owned)throw Error('Repeat quote not ready');
+preview=act(preview,'recruit',{heroId:paid.id});
+const afterRefresh=act(structuredClone(preview),'refreshRecruitment');
+const earned=defs.find(h=>!afterRefresh.heroes.some(x=>x.id===h.id)&&E.quoteEarnedHero(afterRefresh,h.id,now)?.available);
+if(!earned)throw Error('No available earned candidate');
+const eQuote=E.quoteEarnedHero(afterRefresh,earned.id,now);
+const afterEarned=act(structuredClone(afterRefresh),'recruitEarned',{heroId:earned.id});
+const huntEntry=defs.find(h=>!afterEarned.heroes.some(x=>x.id===h.id)&&E.quoteHeroHunt(afterEarned,h.id,now)?.offer);
+if(!huntEntry)throw Error('No available hunt entry');
+let full=fresh('QA Phủ đầy',1);
+while(full.heroes.length<rosterCapacity(full)){
+ refill(full);
+ const h=defs.find(h=>{const q=E.quoteHeroRecruitment(full,h,now);return !q.owned&&q.grade<=2&&q.available;});
+ if(!h)throw Error('Cannot prepare full roster via canonical actions');
+ full=act(full,'recruit',{heroId:h.id});
+}
+refill(full);full=E.migrateSave(full,now);
+const blocked=defs.find(h=>{const q=E.quoteHeroRecruitment(full,h,now);return !q.owned&&q.grade<=2&&q.unlocked;});
+const owned=defs.find(h=>{const q=E.quoteHeroRecruitment(full,h,now);return q.owned&&q.available;});
+if(!blocked||!owned||E.quoteHeroRecruitment(full,blocked,now).available)throw Error('Full roster fixture invalid');
+let hunt=fresh('QA Săn thần tiên');
+const target=defs.find(h=>!hunt.heroes.some(x=>x.id===h.id)&&E.quoteEarnedHero(hunt,h.id,now)?.available&&E.quoteHeroHunt(hunt,h.id,now)?.row.sourceOccupation==='Giáp sĩ');
+if(!target)throw Error('No hunt fixture candidate');
+hunt=act(hunt,'selectHeroHunt',{heroId:target.id});
+let hq=E.quoteHeroHunt(hunt,target.id,now);
+for(let i=0;i<hq.challengeNeed;i++)recordD07(hunt,'landRaidWon',{level:9,target:'fixture-land-'+i,at:now});
+hq=E.quoteHeroHunt(hunt,target.id,now);
+if(!hq.routeReady)throw Error('Prepared hunt not ready');
+console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identity(earned),earnedCost:eQuote.offer.costVouchers,huntEntry:identity(huntEntry),offersBefore:recruitmentOffers(preview,HEROES,now),offersAfter:recruitmentOffers(afterRefresh,HEROES,now),full,cap:rosterCapacity(full),blocked:identity(blocked),owned:identity(owned),hunt,target:identity(target),huntCost:hq.need,huntCount:hq.challengeCount}));
+"""
+  f=json.loads(subprocess.check_output(['node','--input-type=module','-e',source],text=True).strip().splitlines()[-1])
+  with sync_playwright() as pw:
+   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+   def prepared(payload,view='heroes'):
+    ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',offline=True)
+    p=ctx.new_page()
+    p.on('pageerror',lambda e:receipt['errors'].append(str(e)))
+    p.on('console',lambda m:receipt['errors'].append(m.text[:500]) if m.type=='error' else None)
+    def request(req):
+     url=req.url.split('#')[0]
+     if url.startswith(('http:','https:','ws:','wss:')):receipt['networkAttempts'].append(url)
+     elif url.startswith('file:') and url!=URL:receipt['localDependencies'].append(url)
+    p.on('request',request)
+    p.clock.set_fixed_time(datetime.fromtimestamp(f['now']/1000,tz=timezone.utc))
+    raw=json.dumps(payload,ensure_ascii=True)
+    p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(raw)+");")
+    p.goto(URL+'#'+view,wait_until='domcontentloaded',timeout=90000)
+    p.locator('#primary-nav [data-view="'+view+'"]').wait_for(state='visible',timeout=60000)
+    if view=='heroes':
+     p.locator('[data-open-hero-support]').wait_for(state='visible',timeout=30000)
+     click(p,'[data-open-hero-support]')
+     p.locator('.p02-recruit-card').first.wait_for(state='visible')
+    return ctx,p
+   def saved(p):return p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+   def hero(s,id):return next((x for x in s['heroes'] if x['id']==id),None)
+   def find(p,h):
+    p.locator('#hero-recruit-query').fill('#'+h['source'])
+    p.locator('#hero-recruit-query').press('Enter')
+    card=p.locator('.p02-recruit-card[data-p02-hero="'+h['id']+'"]')
+    card.wait_for(state='visible')
+    need(p.locator('.p02-recruit-card').count()==1,'Unexpected search result')
+    return card
+   def snap07(p,name):p.screenshot(path=str(OUT/(name+'.png')),animations='allow',timeout=20000)
+   def wait_owned(p,id):p.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.some(h=>h.id===id)",arg=id)
+   ctx,p=prepared(f['s'])
+   h=f['paid'];card=find(p,h);btn=card.locator('[data-action="recruit"]')
+   need(card.get_attribute('data-h01-recruit-state')=='ready' and btn.is_enabled(),'Ready candidate state')
+   snap07(p,'07.02-unowned-ready')
+   before=saved(p);btn.click();wait_owned(p,h['id']);after=saved(p)
+   need(len(after['heroes'])==len(before['heroes'])+1,'Recruit count')
+   need(before['resources']['gold']-after['resources']['gold']==f['first']['gold'] and before['resources']['jade']-after['resources']['jade']==f['first']['jade'],'Direct debit mismatch')
+   need(card.get_attribute('data-h01-recruit-state')=='owned' and '10 mảnh' in btn.inner_text(),'Owned state/shard label')
+   snap07(p,'07.02-owned-after')
+   receipt['checks']['direct']={'hero':h,'gold':f['first']['gold'],'jade':f['first']['jade'],'count':len(after['heroes'])}
+   # Owned/unowned filters on the same exact profile.
+   p.locator('#native-recruit-status').select_option('unowned')
+   need(p.locator('.p02-recruit-card').count()==0,'Owned candidate leaked into unowned filter')
+   p.locator('#native-recruit-status').select_option('owned')
+   card.wait_for(state='visible')
+   before=saved(p);shards=hero(before,h['id']).get('shards',0)
+   need(btn.is_enabled(),'Owned repeat unavailable')
+   btn.click();p.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a.id)?.shards===a.shards",arg={'id':h['id'],'shards':shards+10})
+   after=saved(p)
+   need(len(after['heroes'])==len(before['heroes']) and sum(x['id']==h['id'] for x in after['heroes'])==1,'Duplicate hero')
+   need(before['resources']['gold']-after['resources']['gold']==f['repeat']['gold'] and before['resources']['jade']-after['resources']['jade']==f['repeat']['jade'],'Shard debit mismatch')
+   snap07(p,'07.02-shards')
+   receipt['checks']['repeat']={'hero':h['id'],'shards':10,'countUnchanged':True,'gold':f['repeat']['gold'],'jade':f['repeat']['jade']}
+   p.locator('#native-recruit-status').select_option('all')
+   p.locator('#hero-recruit-query').fill('');p.locator('#hero-recruit-query').press('Enter')
+   guest=p.locator('.hero-guest')
+   if not guest.evaluate('e=>e.open'):guest.locator(':scope > summary').click()
+   refresh=guest.locator('[data-action="refreshRecruitment"]')
+   need(refresh.is_enabled(),'Guest refresh unavailable')
+   before=saved(p);refresh.click()
+   p.wait_for_function("day=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.recruitmentRefresh===day",arg=f['now']//86400000)
+   after=saved(p)
+   need(before['resources']['gold']-after['resources']['gold']==50,'Refresh debit')
+   if not guest.evaluate('e=>e.open'):guest.locator(':scope > summary').click()
+   need(refresh.is_disabled(),'Refresh repeated within same day')
+   snap07(p,'07.03-guest-refresh')
+   receipt['checks']['refresh']={'gold':50,'repeatDisabled':True,'offersBefore':f['offersBefore'],'offersAfter':f['offersAfter']}
+   e=f['earned'];card=find(p,e);exchange=card.locator('[data-action="recruitEarned"]')
+   need(exchange.is_enabled(),'Earned quote unavailable')
+   snap07(p,'07.03-exchange-ready')
+   before=saved(p);exchange.click();wait_owned(p,e['id']);after=saved(p)
+   need(before['gameplay']['questVouchers']-after['gameplay']['questVouchers']==f['earnedCost'],'Voucher debit mismatch')
+   need(len(after['heroes'])==len(before['heroes'])+1 and after['d08Runtime']['earnedShop']['heroUsed'],'Earned recruit quota')
+   need(exchange.is_disabled(),'Second earned hero exchange enabled')
+   snap07(p,'07.03-exchange-settled')
+   receipt['checks']['earned']={'hero':e,'cost':f['earnedCost'],'dailyHeroUsed':True}
+   entry=f['huntEntry'];card=find(p,entry);before=saved(p)
+   card.locator('[data-action="selectHeroHunt"]').click()
+   p.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroHunt?.active===id",arg=entry['id'])
+   p.locator('.p09-hunt-route').wait_for(state='visible',timeout=15000)
+   after=saved(p)
+   need(after['gameplay']['questVouchers']==before['gameplay']['questVouchers'] and len(after['heroes'])==len(before['heroes']),'Hunt selection debited or granted')
+   need(p.locator('.p09-hunt-route [data-action="redeemHeroHunt"]').is_disabled(),'Incomplete hunt can redeem')
+   snap07(p,'07.03-hunt-entry');receipt['checks']['huntEntry']={'hero':entry,'noDebit':True,'incompleteBlocked':True}
+   ctx.close()
+   ctx,p=prepared(f['full'])
+   card=find(p,f['blocked']);need(card.locator('[data-action="recruit"]').is_disabled(),'Full roster permits new recruit')
+   need('đầy' in card.locator('[data-action="recruit"]').get_attribute('title').lower(),'Missing full roster explanation')
+   snap07(p,'07.02-capacity-full')
+   card=find(p,f['owned']);need(card.locator('[data-action="recruit"]').is_enabled(),'Full roster blocks owned shards')
+   receipt['checks']['capacity']={'cap':f['cap'],'count':len(saved(p)['heroes']),'newBlocked':True,'ownedShardAvailable':True}
+   ctx.close()
+   ctx,p=prepared(f['hunt'],'quests')
+   p.get_by_role('tab',name='Săn thần tiên',exact=True).click()
+   redeem=p.locator('.p09-hunt-route [data-action="redeemHeroHunt"]')
+   need(redeem.is_enabled(),'Prepared eligible hunt blocked')
+   snap07(p,'07.03-hunt-ready')
+   before=saved(p);redeem.click();wait_owned(p,f['target']['id']);after=saved(p)
+   need(before['gameplay']['questVouchers']-after['gameplay']['questVouchers']==f['huntCost'],'Hunt voucher debit')
+   need(len(after['heroes'])==len(before['heroes'])+1 and after['d08Runtime']['heroHunt']['targets'][f['target']['id']]['completedAt'],'Hunt receipt')
+   need(p.locator('.p09-hunt-route [data-action="redeemHeroHunt"]').count()==0,'Hunt remains redeemable')
+   snap07(p,'07.03-hunt-settled')
+   receipt['checks']['huntRedeem']={'hero':f['target'],'cost':f['huntCost'],'preparedChallengeCount':f['huntCount'],'completed':True}
+   need(after['version']==4,'Save schema')
+   ctx.close();browser.close()
+   need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline runtime errors '+str(receipt['errors']))
+  receipt['status']='PASS'
+ except Exception as e:
+  receipt['failure']=str(e);traceback.print_exc()
+ finally:
+  (OUT/'07.02-receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+  print('PLAYER 07.02–07.03 '+json.dumps(receipt,ensure_ascii=False))
  raise SystemExit(0 if receipt['status']=='PASS' else 1)
 studio=VisualAuditStudio(OUT,os.environ.get('GITHUB_SHA'))
 def snap(p,name):

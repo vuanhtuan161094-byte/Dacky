@@ -7,9 +7,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 {
   "schema": 1,
   "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "CI336 partial FAIL; 07.01 exact source search correction candidate",
-  "nextAction": "Review exact ID diagnostic and remaining filter receipt; lock 07.01 only if PASS, then 07.02–07.03. No group06 reopen.",
+  "scope": "07.01 functional LOCK at CI337; 07.02–07.03 scoped recruitment transactions",
+  "nextAction": "Review exact 07.02–07.03 transaction receipts and actual images; lock only supported rows. No group06 or 07.01 reopen.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50479515516",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478981133",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478172866",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234/artifacts/17082045473",
@@ -44,7 +45,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "CI336 exact ID search mismatch; correction candidate pending",
+    "07.02–07.03 exact-head recruitment transaction receipt pending",
     "Shared/fallback portrait bindings remain labelled, not approved as unique art"
   ],
   "watched": [
