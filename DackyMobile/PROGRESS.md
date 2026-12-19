@@ -6,10 +6,11 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "e3c31cd8f17d3422d4a5492300079d53c14c37cb",
-  "scope": "GS01 desktop art-first R4 candidate; CI318 technical PASS all three variants; no rollout",
-  "nextAction": "Inspect actual R4 native video Common/Rare/Batch and the report rail anchor, not another planning prompt. Preserve single offline desktop HTML and all LOCKs.",
+  "baseHead": "f024dccd05f20a91ac6ba130a19e2dde46757173",
+  "scope": "CI319 GS01 R4 all real variants technical PASS; desktop dock clearance and icon readiness correction candidate",
+  "nextAction": "Retrieve exact corrected GS01 artifact, inspect three native videos and geometry receipt; only close if owner approves commercial art. No repeated planning, no rollout, desktop single HTML.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50447192142",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50444010886",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50442639564",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50441904145",
@@ -25,8 +26,8 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
   ],
   "blockers": [
-    "R4 actual runtime pending",
-    "Reference video frames not decoded",
+    "Corrected runtime not yet captured",
+    "Reference frame study incomplete",
     "Owner beauty approval pending"
   ],
   "watched": [

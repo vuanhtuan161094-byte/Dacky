@@ -131,7 +131,7 @@ export function hudStudioReceipt(before,after){
 /* GS01 G01 delivery presentation: runtime-only receipt diff, no ledger writes.
    Existing Dark Ink raster/particle sources; no gameplay or save dependency. */
 const GS01_ENABLED=true, GS01_CAP=12, GS01_VISIBLE=4;
-let gsQueue=[],gsTimer=0,gsRoot=null,gsRows=[],gsDeferredAt=0,gsLastStart=0;
+let gsQueue=[],gsTimer=0,gsRoot=null,gsRows=[],gsDeferredAt=0,gsLastStart=0,gsPreparing=false,gsEpoch=0;
 export function gs01Snapshot(state){
  const m=new Map();
  for(const [key,r] of Object.entries(state?.d08Runtime?.g01Loot?.receipts||{}))
@@ -156,6 +156,7 @@ export function gs01Delivered(before,state){
 }
 function gsDrop(row){if(!row)return;clearTimeout(row.timer);row.timeline?.pause();anime.remove([row.el,...row.el.querySelectorAll('*')]);row.el.remove();gsRows=gsRows.filter(x=>x!==row);}
 export function gs01Clear(){
+ gsEpoch++;gsPreparing=false;
  clearTimeout(gsTimer);gsTimer=0;gsQueue=[];gsDeferredAt=0;gsLastStart=0;
  for(const r of [...gsRows])gsDrop(r);
  gsRoot?.remove();gsRoot=null;
@@ -165,22 +166,29 @@ function gsSchedule(delay){if(gsTimer)return;gsTimer=setTimeout(()=>{gsTimer=0;g
 // The global fallback remains pointer-free; never move the actual report controls.
 function gsPlace(){
  if(!gsRoot)return;
- gsRoot.style.removeProperty('left');gsRoot.style.removeProperty('right');gsRoot.style.removeProperty('bottom');gsRoot.style.removeProperty('width');
+ gsRoot.style.removeProperty('left');gsRoot.style.removeProperty('right');gsRoot.style.removeProperty('width');
  gsRoot.dataset.anchor='hud';
+ // The rail can extend underneath a fixed dock. Clamp against the actual
+ // visible dock and viewport, not the rail's unoccluded DOM rectangle.
+ const dock=document.querySelector('#primary-nav'),d=dock?.getBoundingClientRect();
+ const dockVisible=!!d&&d.width>0&&d.height>0&&d.top>=0&&d.top<innerHeight&&getComputedStyle(dock).visibility!=='hidden';
+ const safeBottom=Math.min(innerHeight-12,dockVisible?d.top-12:innerHeight-12);
+ gsRoot.style.bottom=Math.max(84,innerHeight-safeBottom)+'px';
  const rail=document.querySelector('#scene[data-native-view="reports"] .p10-record-rail');
  if(!rail||innerWidth<1024)return;
- const box=rail.getBoundingClientRect();
- if(box.width<260||box.height<180||rail.scrollHeight>rail.clientHeight+4)return;
- const controls=[...rail.querySelectorAll('button,a,input,select,[role="button"]')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.top<box.bottom&&r.bottom>box.top);
+ const box=rail.getBoundingClientRect(),usableBottom=Math.min(box.bottom,safeBottom);
+ if(box.width<260||usableBottom-box.top<180||rail.scrollHeight>rail.clientHeight+4)return;
+ const controls=[...rail.querySelectorAll('button,a,input,select,[role="button"]')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.top<usableBottom&&r.bottom>box.top);
  const occupied=Math.max(box.top,...controls.map(r=>r.bottom));
  const pending=gsQueue.slice(0,Math.max(0,GS01_VISIBLE-gsRows.length));
  const height=38+gsRows.reduce((n,r)=>n+Math.max(r.el.getBoundingClientRect().height,64)+6,0)+pending.reduce((n,x)=>n+(['Tím','Cam','Đỏ','Kim','Thần'].includes(x.row.quality)?126:70),0);
- if(box.bottom-occupied<height+18)return;
+ if(usableBottom-occupied<height+18)return;
  gsRoot.dataset.anchor='report-rail';
  gsRoot.style.left=(box.left+8)+'px';gsRoot.style.right='auto';gsRoot.style.width=Math.min(350,box.width-16)+'px';
- gsRoot.style.bottom=(innerHeight-box.bottom+10)+'px';
+ gsRoot.style.bottom=(innerHeight-usableBottom+6)+'px';
 }
-function gsPump(){
+async function gsPump(){
+ if(gsPreparing)return;
  if(!gsQueue.length){if(!gsRows.length){gsRoot?.remove();gsRoot=null;}return;}
  if(document.hidden||document.body.matches('.startup-mode,.hud-focus')){gs01Clear();return;}
  if(document.body.matches('.battle-mode')||document.querySelector('#modal-root [role="dialog"],#modal-root .replay-theater')){
@@ -190,15 +198,32 @@ function gsPump(){
  }
  gsDeferredAt=0;
  if(gsRows.length>=GS01_VISIBLE){gsSchedule(150);return;}
+ // Decode the exact embedded art before the first animated frame. The
+ // imported row belongs to the live document, not the inert template document.
+ const entry=gsQueue[0],tmp=document.createElement('template');tmp.innerHTML=entry.html;
+ const raw=tmp.content.firstElementChild;
+ if(!raw){gsQueue.shift();gsSchedule(110);return;}
+ const el=document.importNode(raw,true),img=el.querySelector('img');
+ const epoch=gsEpoch;gsPreparing=true;
+ let ready=false,decodeTimer=0;
+ try{
+  if(img){
+   const url=img.getAttribute('src');img.loading='eager';img.decoding='sync';img.removeAttribute('src');img.src=url;
+   ready=await Promise.race([img.decode().then(()=>img.naturalWidth>0,()=>false),new Promise(resolve=>{decodeTimer=setTimeout(()=>resolve(img.complete&&img.naturalWidth>0),700);})]);
+  }
+ }catch{ready=false;}finally{clearTimeout(decodeTimer);}
+ if(epoch!==gsEpoch)return;
+ gsPreparing=false;
+ if(gsQueue[0]!==entry){gsPump();return;}
+ if(!ready){gsQueue.shift();gsSchedule(110);return;}
+ if(document.hidden||document.body.matches('.startup-mode,.hud-focus')){gs01Clear();return;}
+ if(document.body.matches('.battle-mode')||document.querySelector('#modal-root [role="dialog"],#modal-root .replay-theater')){gsSchedule(180);return;}
  if(!gsRoot||!gsRoot.isConnected){
   gsRoot=document.createElement('aside');gsRoot.className='gs01-loot-feed';gsRoot.setAttribute('aria-label','Chiến lợi phẩm vừa nhận');
   gsRoot.innerHTML='<div class="gs01-feed-heading">CHIẾN LỢI PHẨM <small>Đã nhận vào túi</small></div><div class="gs01-feed-rows" role="status" aria-live="polite"></div>';
   document.body.append(gsRoot);
  }
- gsPlace();
- const entry=gsQueue.shift(),tmp=document.createElement('template');tmp.innerHTML=entry.html;
- const el=tmp.content.firstElementChild;
- if(!el){gsSchedule(110);return;}
+ gsPlace();gsQueue.shift();
  el.dataset.battleId=entry.battleId;el.dataset.claimedAt=String(entry.claimedAt);
  gsRoot.querySelector('.gs01-feed-rows').append(el);
  const row={el,timer:0};gsRows.push(row);
@@ -234,6 +259,8 @@ function gsPump(){
  },rare?3850:2850);
  if(gsQueue.length)gsSchedule(rare?220:105);
 }
+// Only react to desktop viewport changes while a feed is present.
+window.addEventListener('resize',()=>{if(gsRoot?.isConnected)gsPlace();});
 export function gs01Publish(entries,renderRow){
  if(!GS01_ENABLED||!entries?.length||document.hidden||document.body.matches('.startup-mode,.hud-focus'))return;
  for(const entry of entries){

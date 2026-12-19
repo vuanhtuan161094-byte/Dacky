@@ -324,6 +324,17 @@ def hud_recall_resume(page,result):
 
 
 
+def gs01_visual_bounds(p):
+    """Measure the real reveal and fixed desktop dock in the existing capture."""
+    return p.locator(".gs01-loot-feed").evaluate("""el=>{
+        const rect=el.getBoundingClientRect(),dock=document.querySelector('#primary-nav').getBoundingClientRect();
+        const rows=[...el.querySelectorAll('.gs01-loot-row')];
+        const bottom=Math.max(rect.bottom,...rows.map(x=>x.getBoundingClientRect().bottom));
+        return {anchor:el.dataset.anchor,feedTop:rect.top,feedBottom:bottom,dockTop:dock.top,
+            clear:bottom<=dock.top-4&&rect.top>=0,ready:rows.every(x=>{const img=x.querySelector('img');return img?.complete&&img.naturalWidth>0;})};
+    }""")
+
+
 def gs01_reward_resume(page,result):
     """Isolated G01 receipt capture. Existing deterministic battle fixture; no new reward logic."""
     from datetime import datetime, timezone
@@ -372,6 +383,8 @@ console.log(JSON.stringify({save:s,receipt,now:s.lastTickAt}));"""],text=True))
         need(report["visual"]["embedded"] and report["visual"]["pointer"]=="none","offline raster and click-through")
         p.wait_for_timeout(500)
         capture(p,path=str(OUT/"GS01-settle.png"),animations="allow")
+        report["layout"]=gs01_visual_bounds(p)
+        need(report["layout"]["clear"] and report["layout"]["ready"],"GS01 desktop dock clearance and decoded icon")
         p.wait_for_function("""id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))?.d08Runtime?.g01Loot?.receipts?.[id]?.status==='DELIVERED'""",arg=fixture["receipt"]["battleId"],timeout=15000)
         after=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         report["after"]=after["d08Runtime"]["g01Loot"]["receipts"][fixture["receipt"]["battleId"]]
@@ -470,6 +483,8 @@ try{
             capture(p,path=str(OUT/("GS01-"+variant+"-reveal.png")),animations="allow")
             rows=p.locator(".gs01-loot-row").evaluate_all("""els=>els.map(el=>({sourceId:el.dataset.sourceId,itemId:el.dataset.itemId,qty:Number(el.dataset.qty),quality:el.dataset.quality,bound:el.dataset.bound==='true',embedded:el.querySelector('img').src.startsWith('data:image/')}))""")
             record["rows"]=rows
+            record["layout"]=gs01_visual_bounds(p)
+            need(record["layout"]["clear"] and record["layout"]["ready"],"GS01 desktop dock clearance and decoded icon")
             expected=[{k:i[k] for k in ("sourceId","itemId","qty","quality","bound")} for i in fixture["receipt"]["items"]]
             got=[{k:i[k] for k in ("sourceId","itemId","qty","quality","bound")} for i in rows]
             need(got==expected and all(i["embedded"] for i in rows),"actual delivered rows match receipt")
