@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {portraitCell,itemCell,unitCell,cellInset} from '../src/factory-r2.js';
-const root=new URL('../assets/factory-r2/',import.meta.url);
+const root=new URL('../factory-r2/',import.meta.url);
 const read=file=>readFileSync(new URL(file,root),'utf8');
 const seen=new Set();
 function check(c,file,i){
- assert.equal(c.path,'./assets/factory-r2/'+file+'.webp');
+ assert.equal(c.path,'./factory-r2/'+file+'.webp');
  assert.ok(existsSync(new URL('../'+c.path,import.meta.url)));
  assert.equal(c.row*c.cols+c.col,i);
  assert.ok(!cellInset(c).includes('NaN'));
