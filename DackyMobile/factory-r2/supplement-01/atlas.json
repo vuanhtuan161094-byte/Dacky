@@ -1,0 +1,489 @@
+{
+  "origin": "Dacky original ImageGen sheets, isolated review assets",
+  "basedOn": "../troop-proposed.json",
+  "idStatus": "provisional inherited mapping",
+  "coordinates": "top left px, pivot relative to cell",
+  "sheets": [
+    {
+      "file": "run-1000.webp",
+      "sha256": "823c5389a19e9cf6018293813eb9f736ea4efe583d25657286ae267bf68301dc",
+      "cols": 2,
+      "rows": 4,
+      "cell": 352,
+      "pivot": [
+        176,
+        336
+      ],
+      "frames": [
+        {
+          "id": "1000",
+          "pose": "run-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "1000",
+          "pose": "run-b",
+          "x": 352,
+          "y": 0
+        },
+        {
+          "id": "1001",
+          "pose": "run-a",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "id": "1001",
+          "pose": "run-b",
+          "x": 352,
+          "y": 352
+        },
+        {
+          "id": "1002",
+          "pose": "run-a",
+          "x": 0,
+          "y": 704
+        },
+        {
+          "id": "1002",
+          "pose": "run-b",
+          "x": 352,
+          "y": 704
+        },
+        {
+          "id": "1003",
+          "pose": "run-a",
+          "x": 0,
+          "y": 1056
+        },
+        {
+          "id": "1003",
+          "pose": "run-b",
+          "x": 352,
+          "y": 1056
+        }
+      ]
+    },
+    {
+      "file": "run-1010-1020.webp",
+      "sha256": "5f207e74006f36c68a2ce37ce634bfb293a43558d8db3cac4cebf7b48b8c959a",
+      "cols": 4,
+      "rows": 4,
+      "cell": 352,
+      "pivot": [
+        176,
+        336
+      ],
+      "frames": [
+        {
+          "id": "1010",
+          "pose": "run-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "1010",
+          "pose": "run-b",
+          "x": 352,
+          "y": 0
+        },
+        {
+          "id": "1011",
+          "pose": "run-a",
+          "x": 704,
+          "y": 0
+        },
+        {
+          "id": "1011",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 0
+        },
+        {
+          "id": "1012",
+          "pose": "run-a",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "id": "1012",
+          "pose": "run-b",
+          "x": 352,
+          "y": 352
+        },
+        {
+          "id": "1013",
+          "pose": "run-a",
+          "x": 704,
+          "y": 352
+        },
+        {
+          "id": "1013",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 352
+        },
+        {
+          "id": "1020",
+          "pose": "run-a",
+          "x": 0,
+          "y": 704
+        },
+        {
+          "id": "1020",
+          "pose": "run-b",
+          "x": 352,
+          "y": 704
+        },
+        {
+          "id": "1021",
+          "pose": "run-a",
+          "x": 704,
+          "y": 704
+        },
+        {
+          "id": "1021",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 704
+        },
+        {
+          "id": "1022",
+          "pose": "run-a",
+          "x": 0,
+          "y": 1056
+        },
+        {
+          "id": "1022",
+          "pose": "run-b",
+          "x": 352,
+          "y": 1056
+        },
+        {
+          "id": "1023",
+          "pose": "run-a",
+          "x": 704,
+          "y": 1056
+        },
+        {
+          "id": "1023",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 1056
+        }
+      ]
+    },
+    {
+      "file": "run-1030-1040.webp",
+      "sha256": "0e754307bc9dbb19c25f94fcd7973f0bd8e969c1de43d6ae4c76ed960cf30b57",
+      "cols": 4,
+      "rows": 4,
+      "cell": 352,
+      "pivot": [
+        176,
+        336
+      ],
+      "frames": [
+        {
+          "id": "1030",
+          "pose": "run-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "1030",
+          "pose": "run-b",
+          "x": 352,
+          "y": 0
+        },
+        {
+          "id": "1031",
+          "pose": "run-a",
+          "x": 704,
+          "y": 0
+        },
+        {
+          "id": "1031",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 0
+        },
+        {
+          "id": "1032",
+          "pose": "run-a",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "id": "1032",
+          "pose": "run-b",
+          "x": 352,
+          "y": 352
+        },
+        {
+          "id": "1033",
+          "pose": "run-a",
+          "x": 704,
+          "y": 352
+        },
+        {
+          "id": "1033",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 352
+        },
+        {
+          "id": "1040",
+          "pose": "run-a",
+          "x": 0,
+          "y": 704
+        },
+        {
+          "id": "1040",
+          "pose": "run-b",
+          "x": 352,
+          "y": 704
+        },
+        {
+          "id": "1041",
+          "pose": "run-a",
+          "x": 704,
+          "y": 704
+        },
+        {
+          "id": "1041",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 704
+        },
+        {
+          "id": "1042",
+          "pose": "run-a",
+          "x": 0,
+          "y": 1056
+        },
+        {
+          "id": "1042",
+          "pose": "run-b",
+          "x": 352,
+          "y": 1056
+        },
+        {
+          "id": "1043",
+          "pose": "run-a",
+          "x": 704,
+          "y": 1056
+        },
+        {
+          "id": "1043",
+          "pose": "run-b",
+          "x": 1056,
+          "y": 1056
+        }
+      ]
+    },
+    {
+      "file": "run-1050-1063.webp",
+      "sha256": "589c5149adc153eb95c309b3d47615d40a4029b7e2fd7065c7bf2e8cb4d1bfd2",
+      "cols": 2,
+      "rows": 5,
+      "cell": 448,
+      "pivot": [
+        224,
+        432
+      ],
+      "frames": [
+        {
+          "id": "1050",
+          "pose": "run-a",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "1050",
+          "pose": "run-b",
+          "x": 448,
+          "y": 0
+        },
+        {
+          "id": "1051",
+          "pose": "run-a",
+          "x": 0,
+          "y": 448
+        },
+        {
+          "id": "1051",
+          "pose": "run-b",
+          "x": 448,
+          "y": 448
+        },
+        {
+          "id": "1052",
+          "pose": "run-a",
+          "x": 0,
+          "y": 896
+        },
+        {
+          "id": "1052",
+          "pose": "run-b",
+          "x": 448,
+          "y": 896
+        },
+        {
+          "id": "1053",
+          "pose": "run-a",
+          "x": 0,
+          "y": 1344
+        },
+        {
+          "id": "1053",
+          "pose": "run-b",
+          "x": 448,
+          "y": 1344
+        },
+        {
+          "id": "1063",
+          "pose": "run-a",
+          "x": 0,
+          "y": 1792
+        },
+        {
+          "id": "1063",
+          "pose": "run-b",
+          "x": 448,
+          "y": 1792
+        }
+      ]
+    },
+    {
+      "file": "hud-map.webp",
+      "sha256": "69e9b7c1cf9d6cdee341163e718fa2cb9c472d0085d7cac5be9cf9ad120e0f75",
+      "cols": 4,
+      "rows": 3,
+      "cell": 352,
+      "pivot": [
+        176,
+        176
+      ],
+      "frames": [
+        {
+          "key": "troop-count",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "key": "morale",
+          "x": 352,
+          "y": 0
+        },
+        {
+          "key": "target",
+          "x": 704,
+          "y": 0
+        },
+        {
+          "key": "miss",
+          "x": 1056,
+          "y": 0
+        },
+        {
+          "key": "debuff",
+          "x": 0,
+          "y": 352
+        },
+        {
+          "key": "cooldown",
+          "x": 352,
+          "y": 352
+        },
+        {
+          "key": "round",
+          "x": 704,
+          "y": 352
+        },
+        {
+          "key": "guard-break",
+          "x": 1056,
+          "y": 352
+        },
+        {
+          "key": "boss",
+          "x": 0,
+          "y": 704
+        },
+        {
+          "key": "strongpoint",
+          "x": 352,
+          "y": 704
+        },
+        {
+          "key": "occupied",
+          "x": 704,
+          "y": 704
+        },
+        {
+          "key": "contested",
+          "x": 1056,
+          "y": 704
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "base": "c2dcd701e19d5fe1e430488c8fea526a0bedf39c",
+    "A04": "25 proposed troop IDs, run A/B only. Source character references troop0–troop6. Excluded hit and defeat. Native strips unchanged.",
+    "A07": "8 additional HUD symbols, independent of game logic.",
+    "A08": {
+      "source": "src/ui-raster.js",
+      "direct": 24,
+      "reuse": {
+        "inventory": "bag",
+        "army": "army",
+        "pve": "combat",
+        "gold": "gold",
+        "hp": "pulse",
+        "damage": "sword",
+        "heal": "potion",
+        "guard": "shield",
+        "skill": "scroll",
+        "armor": "armor",
+        "gem": "gem",
+        "scroll": "scroll",
+        "potion": "potion",
+        "unknown": "info",
+        "auto": "check"
+      }
+    },
+    "A10": {
+      "source": "src/visual-studio.js + src/hero-ui-fx.js",
+      "reuse": [
+        "gs01Publish",
+        "studioHeroProgress",
+        "studioSummonReveal",
+        "ascendHero",
+        "enhanceGear",
+        "evolveArtifact",
+        "cityStudioCue",
+        "hudStudioReceipt"
+      ],
+      "scope": "Reusable cues and textures only. No trigger or runtime validation."
+    },
+    "A12": {
+      "source": "scripts/prepare-map02.py",
+      "reuse": [
+        "4 seasonal terrain sets",
+        "flat",
+        "forest",
+        "hill",
+        "mount",
+        "bog",
+        "lake",
+        "wonderland",
+        "city variants",
+        "march-army00"
+      ],
+      "additional": "4 marker icons only. Build-time map downloads unchanged."
+    }
+  }
+}
