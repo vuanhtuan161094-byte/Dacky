@@ -131,8 +131,29 @@ const p7BuildingPreview=(b,level)=>{const stage=Math.max(1,Number(level)||0),nex
 // Never reuse the already-clipped avatar for these hero UI surfaces.
 const G07_FACE_INSETS=Object.freeze({"ba-trieu":[0,11.931,66.035,29.718],"ba-trung":[0,22.27,66.035,20.128],"bich-tieu-tien-tu":[0,8.485,66.048,28.687],"chuc-dung":[0,16.557,66.048,32.459],"class-chan-nhan":[0,24.212,66.048,24.212],"class-dao-si":[0,18.525,66.048,30.492],"class-giap-si":[0,26.634,66.048,22.549],"cong-cong":[0,22.115,66.048,18.077],"dang-thien-ngoc":[0,18.841,65.944,16.667],"dat-ky":[0,24.298,66.048,24.298],"hau-tho":[0,21.468,66.048,21.468],"hoang-phi-ho":[0,33.874,65.944,11.968],"hoang-thien-hoa":[0,25.056,65.944,15.213],"hung-dao-vuong":[0,18.843,66.035,30.97],"khong-tuyen":[0,6.667,66.048,28.542],"loi-chan-tu":[0,14.773,66.048,34.74],"long-cat-cong-chua":[0,20.232,66.048,28.192],"ly-tinh":[0,20.705,66.048,10.793],"na-tra":[0,18.831,66.048,30.682],"ngao-binh":[0,0,66.035,35.181],"ngao-quang":[0,15.641,66.035,15.385],"ngoc-dinh-chan-nhan":[0,0,66.035,23.796],"quynh-tieu-tien-tu":[0,10.924,66.048,36.807],"thai-at-chan-nhan":[0,26.557,66.048,16.484],"thai-thuong-lao-quan":[0,19.395,66.048,25.267],"than-cong-bao":[0,18.018,66.048,25.946],"thanh-giong":[0,7.674,65.992,29.767],"trieu-cong-minh":[0,19.196,66.048,11.384],"tu-hang-dao-nhan":[0,19.253,66.035,3.448],"van-tieu-tien-tu":[0,26.786,66.048,22.727],"vi-ho":[0,7.553,65.944,11.782],"vo-dang-thanh-mau":[0,13.665,65.944,3.416],"khuong-tu-nha":[0,18.594,66.042,30.469],"duong-tien":[0,18.525,66.011,30.492]});
 const G07_FACE_SURFACES=new Set(['hero-recruit-art','hero-roster-icon','commercial-compare-avatar','gvs-reward-art']);
+// Commander art uses a real isolated pixel crop. object-view-box + contain may
+// expose the neighbouring atlas cell in a non-square battlefield slot.
+const commanderCellCache=new Map();
+if(typeof document!=='undefined')document.addEventListener('load',e=>{
+ const img=e.target,raw=img?.dataset?.factoryCommanderCell;
+ if(img?.tagName!=='IMG'||!raw||img.dataset.factoryCommanderCropped)return;
+ try{
+  const [col,row,cols,rows]=raw.split(',').map(Number),key=img.dataset.factorySheet+'#'+raw;
+  let url=commanderCellCache.get(key);
+  if(!url){
+   const w=img.naturalWidth/cols,h=img.naturalHeight/rows;
+   const sx=Math.ceil(col*w)+2,sy=Math.ceil(row*h)+2,ex=Math.floor((col+1)*w)-2,ey=Math.floor((row+1)*h)-2;
+   if(ex<=sx||ey<=sy)return;
+   const c=document.createElement('canvas');c.width=ex-sx;c.height=ey-sy;
+   c.getContext('2d').drawImage(img,sx,sy,c.width,c.height,0,0,c.width,c.height);
+   url=c.toDataURL('image/png');commanderCellCache.set(key,url);
+  }
+  img.dataset.factoryCommanderCropped='1';img.style.removeProperty('object-view-box');img.src=url;
+ }catch(err){console.warn('Commander atlas crop unavailable',String(err));}
+},true);
 function factoryImage(cell,original,cls,alt,attrs,fit){
  if(!cell||!globalThis.CSS?.supports?.('object-view-box','inset(1%)'))return '';
+ if(cls==='r5-commander-art')attrs+=' data-factory-commander-cell="'+[cell.col,cell.row,cell.cols,cell.rows].join(',')+'"';
  return '<img class="'+esc(cls)+'" src="'+esc(mapAssetUrl(cell.path))+'" data-factory-source="'+esc(original)+'" data-factory-sheet="'+esc(cell.path)+'" style="object-view-box:'+cellInset(cell)+';object-fit:'+fit+';object-position:center" alt="'+esc(alt)+'" '+attrs+' decoding="async">';
 }
 const premiumHeroImage=(hero,variant='full',cls='',alt='')=>{

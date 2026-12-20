@@ -6,9 +6,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "8b601090b75c37b8e4a7f3accd27b3e1c2d2af31",
-  "scope": "CI351 runtime visual acceptance; 55 decoded offline atlases, 151 artifact pixel checks and 20 native VFX captures. Correct observed RGB black matte in fx18 on transparent arena.",
-  "nextAction": "Inspect exact new CI 5040 guard/impact frames for black matte removal; preserve all original atlas bytes and locked gameplay. Remaining full troop variant playback, boss name ambiguity and unused HUD semantics stay open.",
+  "baseHead": "68f2b800597196cc3fbb064f9efd97971134acd2",
+  "scope": "CI351 runtime visual acceptance; 55 decoded offline atlases, 151 artifact pixel checks and 20 native VFX captures. Correct observed RGB black matte in fx18 on transparent arena.; repair observed commander portrait adjacent-cell bleed using exact cell pixel crop",
+  "nextAction": "Inspect latest exact-SHA CI for 5040 matte and Trần Ngô commander portrait; no new broad QA, no gameplay changes. Remaining 25-ID animation coverage, 5 boss identity rows and unused HUD semantics stay open.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50635091599",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50635091599/artifacts/17370710867",
@@ -21,6 +21,10 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     {
       "path": "DackyMobile/src/battle-canvas.js",
       "blob": "d5edf3f6aca18c3f581e310e4efef5eeaaf47abf"
+    },
+    {
+      "path": "DackyMobile/src/ui.js",
+      "blob": "0a16278f00272949481c8acd15ca8e4a0c1f898f"
     }
   ]
 }
