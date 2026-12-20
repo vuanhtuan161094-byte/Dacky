@@ -6,56 +6,56 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "edffc7d804db5f2e9d5c77a841f9b472069a704f",
-  "scope": "CI341 PASS group07 LOCK; 08.01 potential comparison and growth resume",
-  "nextAction": "Inspect 08.01 actual comparison, allocation/talent/reset/XP receipts; reuse other V2 reset evidence and lock if sufficient. Continue 08.02 cultivation.",
+  "baseHead": "24f1dcbdbe54be204f624752c579fe67fe9e1dcd",
+  "scope": "CB01–11 combat, replay, map, HUD and Studio candidate 2a9f920, 45/138 retained",
+  "nextAction": "Review multi-squad, duel, retreat, Boss and full arrival-to-return coverage. Inspect partial control bounds and siege frame pacing. Verify file protocol and branch CI, retain 08.01 as paused player pointer.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50520891706",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50517921286",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50516375701",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50515013906",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50479515516",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478981133",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50478172866",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49975924234/artifacts/17082045473",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50476912397",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50476099945",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50473118963",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50472160191",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50470207997",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50469462777",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465809849",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50465185248",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50464334175",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50463361250",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50462812030",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50459582219",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50458793922",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50457729923",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50456250489",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50447192142",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50444010886",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50442639564",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50441904145",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50440861439",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50437890577",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50436222070",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50435395317",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50434472969",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50433067572",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50432486840",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50431643314",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50429090807",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50332553564"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50577897729"
   ],
   "blockers": [
-    "08.01 new compact comparison and growth transaction runtime pending",
-    "Shared/fallback portrait bindings remain labelled, not approved as unique art"
+    "Baseline failed grouped Chromium step. Candidate only tested locally. Managed browser blocked file URL. See CURRENT_RELEASE for evidence.",
+    "Shared HD roles lack distinct action strips outside spear. Full commercial acceptance pending."
   ],
   "watched": [
     {
-      "path": "DackyMobile/DECISIONS.md",
-      "blob": "f111c233674f07dc93597234a7df420d9e92fc5b"
+      "path": "DackyMobile/src/battle-presentation.js",
+      "blob": "739142bd15d38639a4893facf29eac9ecba306d4"
+    },
+    {
+      "path": "DackyMobile/src/battle-canvas.js",
+      "blob": "0ba777da0ad6227b70c6f9ba817cc19a20e18465"
+    },
+    {
+      "path": "DackyMobile/src/ui.js",
+      "blob": "01744f344afa849ffc31b6ec7c98c3f2956a6fd1"
+    },
+    {
+      "path": "DackyMobile/src/main.js",
+      "blob": "54e36e22bc9f0ac9c7064a140e3ec1be1999de10"
+    },
+    {
+      "path": "DackyMobile/src/operations-ui.js",
+      "blob": "447cdb99dc15a057bed0aacea1fbcbdf39122358"
+    },
+    {
+      "path": "DackyMobile/src/visual-studio.js",
+      "blob": "7a08752ee67e318f0b98ce5bef9fe4c97b2fc7c8"
+    },
+    {
+      "path": "DackyMobile/scripts/combat-atlas.json",
+      "blob": "6a5f5fa1d8fa0a193a8527f98f7759063621b1b3"
+    },
+    {
+      "path": "DackyMobile/native-ui.css",
+      "blob": "cfffc48b0880f1975304fcaf6b3b456af7ac78c4"
+    },
+    {
+      "path": "DackyMobile/scripts/build.mjs",
+      "blob": "ff2cab99d7a12ad295c340932ba7023769e4bedd"
+    },
+    {
+      "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
+      "blob": "133d11e0aebf04818f19011f572263663947ccc9"
     }
   ]
 }
