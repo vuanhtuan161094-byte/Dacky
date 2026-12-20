@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "6f5b4a22222a7acf8897b63b01447759d5ff88e4",
-  "scope": "Owner B — asset closure. Preserve original image dimensions and bytes, including Cấm Vệ Quân 1063. Explicit 25 advanced Boss ID presentation bindings (5 shared references, no identity change); semantic HUD integration, no combat movement or gameplay changes.",
-  "nextAction": "Verify only the exact asset closure commit's generated CI and standalone HTML. Confirm Boss/HUD visual bindings. No repeat asset audit or combat redesign.",
+  "baseHead": "7a329e12d20c32b7aa8bab81bb2d6c09c0854435",
+  "scope": "Owner B: lock existing asset integration baseline and resume player 08.01 only. Combat presentation explicitly deferred. Preserve original master pixels, shared portrait policy, 1063 art, all gameplay and Save v4.",
+  "nextAction": "Read only scoped 08.01 runtime receipt and actual 1280x720 progression images, fix observed defects, reuse CI341 cancellation evidence and existing V2 reset receipts. Continue 08.02 only after 08.01 functional acceptance.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50638930761",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50638930761/artifacts/17371642657"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820/artifacts/17373275975"
   ],
   "blockers": [
-    "CI354 is verified before new UI bindings; exact new build pending. Miss icon is reserved until genuine miss receipt exists. Legacy unknown item art must remain labelled unknown; do not invent source identities."
+    "08.01 scoped progression receipt not yet produced; 4951/4920/8742 coverage still to establish from existing evidence. Asset lock covers existing mapped/labelled baseline, not unique art or unidentified legacy item provenance."
   ],
   "watched": [
     {
@@ -24,14 +24,6 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     {
       "path": "DackyMobile/src/ui.js",
       "blob": "82c19e9d08bb921dde98cf8532e27a158356a723"
-    },
-    {
-      "path": "DackyMobile/native-ui.css",
-      "blob": "79e261d95557380d90cf0db89cad1fba7642c5cd"
-    },
-    {
-      "path": "DackyMobile/tests/factory-r2.test.js",
-      "blob": "cb023edbecccfffe1eba5a037a8445a2ccef8b1a"
     }
   ]
 }
