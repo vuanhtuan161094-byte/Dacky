@@ -6897,3 +6897,30 @@ body.native-ui .hero01-studio .g08-growth-feedback .h01-ux-event{position:static
 body.native-ui .hero01-studio .p02-potential-stat.g08-attribute-received{border-color:#d9bd76!important;box-shadow:inset 0 0 16px #ddbc5c38,0 0 9px #edc66a40;transition:border-color .18s,box-shadow .18s}
 body.effects-off .hero01-studio .g08-attribute-received,body.reduce-motion .hero01-studio .g08-attribute-received{transition:none;box-shadow:none}
 @media(prefers-reduced-motion:reduce){body.native-ui .hero01-studio .g08-attribute-received{transition:none;box-shadow:none}}
+
+/* G08 Army-first: compact five-way editor and one reversible recommendation. */
+body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>.g08-quick-recommend{grid-column:5/6;grid-row:1;justify-self:end}
+body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>.h01-v2-potential-budget{grid-column:2/4;grid-row:1}
+body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>.h01-potential-instruction{grid-column:4/5;grid-row:1;white-space:normal!important;text-align:center}
+body.native-ui.p4-paper-mode .hero01-studio .p02-potential-grid>.p02-potential-stat{background:linear-gradient(155deg,#253b38,#132c33)!important;border:1px solid #b49b604d!important}
+body.native-ui .hero01-studio .p02-potential-stat>[data-action="allocatePotential"]{grid-column:1/-1;min-height:25px}
+#hero-potential-preview.hero-potential-preview{width:min(940px,96vw);max-height:min(90vh,660px);background:linear-gradient(130deg,#273d37,#172c32 46%,#13272f);border-color:#bba066}
+#hero-potential-preview .g08-sanctuary-head{display:flex;align-items:center;gap:12px;padding:5px 8px;background:linear-gradient(110deg,#b59a5430,#23454120);border:1px solid #b59a5455;border-radius:6px}
+#hero-potential-preview .g08-sanctuary-art{width:76px;height:86px;overflow:hidden;flex:none;display:grid;place-items:center}
+#hero-potential-preview .g08-sanctuary-portrait{width:100%;height:100%;object-fit:contain!important;object-position:center;image-rendering:auto}
+#hero-potential-preview .g08-sanctuary-head h3{margin:0 0 3px;font-size:16px;color:#f0d9a4}
+#hero-potential-preview .g08-sanctuary-head small{display:block;color:#b4c8b6;font-size:11px}
+#hero-potential-preview .g08-sanctuary-head b{display:block;font-size:17px;color:#f4d18a;margin-top:4px}
+#hero-potential-preview .g08-recommend-tools{display:flex;gap:6px;align-items:center;margin:8px 0 4px}
+#hero-potential-preview .g08-recommend-tools select{flex:1;min-width:0}
+#hero-potential-preview .g08-recommend-tools button{white-space:nowrap}
+#hero-potential-preview .g08-recommend-explanation{display:block;font-size:11px;line-height:1.25;color:#b9cbbf;min-height:28px}
+#hero-potential-preview .g08-potential-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr)}
+#hero-potential-preview .hero-potential-preview-table [data-preview-stat]:nth-child(-n+5){border-left:2px solid #c9ad66;padding-left:6px}
+#hero-potential-preview .hero-potential-preview-table [data-preview-stat]:nth-child(n+8){font-size:11px;opacity:.82}
+body.native-ui .hero01-studio .p02-potential-stat.g08-attribute-received{position:relative;isolation:isolate}
+body.native-ui .hero01-studio .p02-potential-stat.g08-attribute-received::after{content:attr(data-g08-gain);position:absolute;right:7px;top:2px;z-index:3;color:#fff0b5;font-size:18px;font-weight:bold;text-shadow:0 1px 4px #1b251f,0 0 11px #e8bb63;pointer-events:none;animation:g08-gain-rise 1.35s ease-out both}
+@keyframes g08-gain-rise{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.12)}70%{opacity:1;transform:translateY(-6px) scale(1)}100%{opacity:0;transform:translateY(-18px)}}
+body.effects-off .g08-attribute-received::after,body.reduce-motion .g08-attribute-received::after{display:none}
+@media(prefers-reduced-motion:reduce){.g08-attribute-received::after{display:none!important}}
+@media(max-width:680px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr}}

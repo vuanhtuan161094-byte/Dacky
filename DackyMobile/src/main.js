@@ -1,4 +1,6 @@
 import {heroV2Row} from './hero-v2-runtime.js';
+import {recommendPotential,recommendationContext,potentialDirections} from './hero-potential-recommend.js';
+import {heroPotentialPortrait} from './ui.js';
 import {effectiveRoot,potentialRate} from './hero-mechanics-v2.js';
 import {farmBudget,farmConfig,farmResetQuote} from './auto-farm-policy.js';
 import {cityReserve,cityStock,ownedCity} from './d06-city-services.js';
@@ -570,7 +572,7 @@ function h01ActionFeedback(action,data,before,after){
  else if(action==='evolveArtifact')focus=card.querySelector('.v4-artifact-dock article'+attr('data-item-id',data.itemId)+' img');
  else if(action==='claimHeroTitle')focus=card.querySelector('.hero-title-grid article:not([hidden]) .h01-ga-title-crest');
  else if(action==='setSourceTroops')focus=card.querySelector('[data-source-troop]'+attr('data-source-troop',after.hero+':'+data.troopId))?.closest('.v4-troop-row')?.querySelector('.v4-troop-art');
- else if(action==='allocatePotential'){const selected=Object.entries(data.draft||{[data.stat]:1}).filter(([,n])=>Number(n)>0).sort((a,b)=>b[1]-a[1]);for(const [stat] of selected){const tile=card.querySelector('[data-p02-allocated]'+attr('data-p02-allocated',stat))?.closest('.p02-potential-stat');if(tile){tile.classList.add('g08-attribute-received');setTimeout(()=>tile.classList.remove('g08-attribute-received'),1400);}}focus=card.querySelector('[data-p02-allocated]'+attr('data-p02-allocated',selected[0]?.[0]||data.stat))?.closest('.p02-potential-stat')?.querySelector('.h01-ga-attribute-icon');}else if(action==='upgradeTalent')focus=card.querySelector('.h01-talent-brief h4');
+ else if(action==='allocatePotential'){const selected=Object.entries(data.draft||{[data.stat]:1}).filter(([,n])=>Number(n)>0).sort((a,b)=>b[1]-a[1]);for(const [stat,amount] of selected){const tile=card.querySelector('[data-p02-allocated]'+attr('data-p02-allocated',stat))?.closest('.p02-potential-stat');if(tile){tile.dataset.g08Gain='+'+Number(amount).toLocaleString('vi-VN');tile.classList.add('g08-attribute-received');setTimeout(()=>{tile.classList.remove('g08-attribute-received');delete tile.dataset.g08Gain},1400);}}focus=card.querySelector('.p02-potential-grid');}else if(action==='upgradeTalent')focus=card.querySelector('.h01-talent-brief h4');
  else if(fxAction==='heroRootGift'||fxAction==='heroReset')focus=card.querySelector('[data-potential-item]'+attr('data-potential-item',data.itemId))?.closest('.h01-potential-item')?.querySelector('img');
  else if(fxAction==='reinvestHeroXp')focus=card.querySelector('.hero-affinity progress')||card.querySelector('.hero-affinity-head');
  // Offscreen targets use the actual dossier header; never float in an unrelated screen.
@@ -610,22 +612,26 @@ function openConstructionDialog(mode,key,startAt){
  }
  d.append(btn('Đóng',close));document.body.append(d);d.showModal();studioPanelOpen(d);
 }
-function openPotentialPreview(heroId,stat,count){
+function openPotentialPreview(heroId,stat,count,recommend=false){
   const h=game?.heroes.find(x=>x.id===heroId);if(!h||!BASE_ATTRIBUTES.includes(stat)||!potentialAvailable(h))return;
   document.querySelector('#hero-potential-preview')?.remove();
   const d=document.createElement('dialog');d.id='hero-potential-preview';d.className='hero-gear-action-dialog hero-potential-preview';d.setAttribute('aria-label','Xem trước tiềm năng');
   const labels={physical:'Dũng Vũ',arcane:'Đạo Pháp',strategy:'Mưu Lược',vitality:'Thể Lực',spirit:'Tinh Lực'},available=potentialAvailable(h);
   const node=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n;};
-  const title=node('h2','Phân bổ tiềm năng'),note=node('p','Chọn hướng phát triển · xem tác động thật trước khi xác nhận. Hủy không tiêu hao.');
-  const purpose={physical:'Công vật lý · công quân',arcane:'Pháp công · công quân',strategy:'Thủ · kháng · tốc độ · thống suất',vitality:'HP · phòng thủ',spirit:'MP · kháng phép'};
+  const title=node('h2','Tu dưỡng thống soái'),note=node('p','Đề cử hoặc tự phân bổ · xem tác động quân sự trước khi xác nhận.');
+  const identity=HEROES.find(x=>x.id===heroId),context=recommendationContext(game,h),heroHead=node('div');heroHead.className='g08-sanctuary-head';const art=node('div');art.className='g08-sanctuary-art';art.innerHTML=heroPotentialPortrait(identity);const identityText=node('div');identityText.append(node('h3',identity?.name||heroId),node('small',(context.family?'Đang thống lĩnh: '+context.family:context.preferred.length?'Chuyên tinh: '+context.preferred.join(' / '):context.occupation)+' · Cấp '+h.level),node('b','Còn '+available.toLocaleString('vi-VN')+' điểm'));heroHead.append(art,identityText);
+  const purpose={physical:'Cường công đạo quân',arcane:'Công quân · HP lính theo ngưỡng',strategy:'Thống suất · thủ quân',vitality:'HP chỉ huy · thủ quân',spirit:'MP pháp bảo'};
   const display=(key,v,delta=false)=>{const n=Number(v),ratio=key==='commandAttack'||key==='commandDefense';if(!Number.isFinite(n))return '—';return (delta&&n>0?'+':'')+new Intl.NumberFormat('vi-VN',{maximumFractionDigits:ratio?3:2}).format(ratio?n*100:n)+(ratio?(delta?' đpt':'%'):'');};
   const controls=node('div');controls.className='hero-potential-preview-controls';
   const draft=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,k===stat?Math.min(available,Math.max(1,count)):0])),inputs={};
   const balance=node('p');balance.dataset.previewRemaining='';const table=node('div');table.className='hero-potential-preview-table';
+  const toolbar=node('div');toolbar.className='g08-recommend-tools';const mode=node('select');mode.className='input';mode.setAttribute('aria-label','Hướng đề cử');for(const [key,name] of Object.entries(potentialDirections)){const opt=node('option',name);opt.value=key;mode.append(opt);}const suggest=node('button','Đề cử toàn bộ');suggest.type='button';suggest.className='button small g08-suggest';suggest.dataset.recommendPotential='';const explanation=node('small','Đề cử dựa trên chỉ số Engine; không tự tiêu điểm.');explanation.className='g08-recommend-explanation';toolbar.append(mode,suggest);
   const cancel=node('button','Hủy thử');cancel.type='button';cancel.className='button small';cancel.addEventListener('click',()=>d.close());
   const clear=node('button','Xóa bản thử');clear.type='button';clear.className='button small';clear.addEventListener('click',()=>{for(const k of BASE_ATTRIBUTES){draft[k]=0;inputs[k].value='0';}refresh();});
   const confirm=node('button','Xác nhận cộng điểm');confirm.type='button';confirm.className='button small';confirm.dataset.confirmPotential='';
   let lastQuote=null;
+  function applySuggestion(){try{const result=recommendPotential(game,heroId,mode.value);for(const k of BASE_ATTRIBUTES){draft[k]=result.draft[k];inputs[k].value=String(draft[k]);}explanation.textContent='Đề cử '+(mode.value==='auto'?(result.role==='guard'?'kiên thủ':result.role==='attack'?'cường công':'cân bằng quân sự'):potentialDirections[mode.value])+' · '+(context.costs.length?'Xét MP của '+context.costs.length+' pháp bảo.':'Chưa trang bị pháp bảo có chi phí xác định.')+' Có thể chỉnh lại.';refresh();}catch(e){explanation.textContent=e.message;}}
+  suggest.onclick=applySuggestion;
   for(const k of BASE_ATTRIBUTES){
     const input=node('input');input.type='number';input.min='0';input.max=String(available);input.step='1';input.value=String(draft[k]);input.className='input';input.setAttribute('aria-label',labels[k]);inputs[k]=input;
     input.addEventListener('input',()=>{const other=Object.entries(draft).reduce((n,[key,v])=>n+(key===k?0:v),0);draft[k]=Math.max(0,Math.min(available-other,Math.floor(Number(input.value)||0)));input.value=String(draft[k]);refresh();});
@@ -643,7 +649,7 @@ function openPotentialPreview(heroId,stat,count){
     if(!total)return;
     try{
       lastQuote=quotePotentialDraft(game,heroId,draft);confirm.disabled=false;
-      for(const [key,label] of [['attack','Công kích'],['magic','Pháp công'],['defense','Phòng thủ'],['resistance','Kháng phép'],['speed','Tốc độ'],['leadership','Thống suất'],['commandAttack','Công quân'],['commandDefense','Thủ quân'],['maxHp','HP tối đa'],['currentHP','HP hiện tại'],['maxMana','MP tối đa'],['currentMP','MP hiện tại']]){
+      for(const [key,label] of [['commandAttack','Công quân'],['commandDefense','Thủ quân'],['leadership','Thống suất'],['maxHp','HP chỉ huy'],['maxMana','MP tối đa'],['currentHP','HP hiện tại'],['currentMP','MP hiện tại'],['attack','Công cá nhân'],['magic','Pháp công'],['defense','Thủ cá nhân'],['resistance','Kháng phép'],['speed','Tốc cá nhân']]){
         const a=lastQuote.before[key],b=lastQuote.after[key],row=node('div');row.dataset.previewStat=key;row.dataset.delta=b>a?'up':b<a?'down':'same';row.append(node('span',label),node('b',display(key,a)+' → '+display(key,b)),node('strong',Math.abs(b-a)<1e-10?'—':display(key,b-a,true)));table.append(row);
       }
     }catch(error){balance.textContent=error.message;}
@@ -651,9 +657,9 @@ function openPotentialPreview(heroId,stat,count){
   confirm.addEventListener('click',async()=>{if(!lastQuote)return;confirm.disabled=true;if(await perform('allocatePotential',{heroId,stat,draft:{...draft},quoteRevision:lastQuote.revision}))d.close();else refresh();});
   const actions=node('div');actions.className='hero-gear-dialog-actions';actions.append(clear,cancel,confirm);
   const layout=node('div');layout.className='g08-potential-layout';
-  const editor=node('section');editor.className='g08-potential-editor';editor.append(node('h3','Hướng phát triển'),balance,controls);
-  const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Chỉ số'),node('span','Hiện tại → Sau cộng'),node('span','Tăng'));results.append(heading,table);layout.append(editor,results);
-  d.append(title,note,layout,actions);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);refresh();d.showModal();
+  const editor=node('section');editor.className='g08-potential-editor';editor.append(heroHead,toolbar,explanation,balance,controls);
+  const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Hiệu quả điều binh'),node('span','Trước → Sau'),node('span','Tăng'));results.append(heading,table);layout.append(editor,results);
+  d.append(title,note,layout,actions);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);if(recommend)applySuggestion();else refresh();d.showModal();
 }
 async function perform(action, data={}, originControl=null) {
   if (!game || busy) return false;
@@ -1284,7 +1290,7 @@ document.body.addEventListener('click', async event => {
     case 'fgPractice':{const fg=readGrowthUi();try{fg.practiceResult=previewPracticeDuel(game,[fg.pkA,fg.pkB],Date.now());fg.practiceOpen=true;renderCurrent();}catch(err){showToast(err.message,'warning');}return;}
     case 'duel':{if(button.dataset.mode==='tower'&&game.settings.combatV13){readGrowthUi();const ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh còn HP.','warning');return perform('duel',{mode:'tower',commanderIds:ids});}return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});}
     case 'claimSourceQuest':return perform(action,{questId:button.dataset.quest});
-    case 'allocatePotential':return openPotentialPreview(button.dataset.hero,button.dataset.stat,Number(button.dataset.count)||1);
+    case 'allocatePotential':return openPotentialPreview(button.dataset.hero,button.dataset.stat,Number(button.dataset.count)||1,button.dataset.recommend==='true');
     case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':{
       const heroId=button.dataset.hero,kind={rebirthHero:'rebirth',ascendHero:'ascend',deifyHero:'deify',trainDivine:'divine'}[action],q=quoteHeroEvolution(game,heroId,kind);
       if(!q.available)return showToast(q.reason,'warning');

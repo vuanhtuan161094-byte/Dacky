@@ -6,29 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "3ec92fa53d5c8e23690824c79ec51eb7436d8c20",
-  "scope": "08.01 observed visual defect correction. CI356 functional pass: multi-stat allocation, talent, 4911 reset, EXP and cap. Format stats, clarify five roles, anchor progression raster/receipt to actual controls, no coefficient or master changes.",
-  "nextAction": "Use scoped 08.01 evidence only; inspect before/after comparison and VFX. Owner requests deeper hero art/UX review; do not claim commercial acceptance. Check remaining reset coverage from prior evidence before lock. No Combat reopening.",
+  "baseHead": "4f0f1a00359a03ff71cd2c54ab0427dc96f85ddb",
+  "scope": "Owner A — Army-first simplified growth. Existing five attributes and all locked coefficients preserved. Bounded recommendation over exact legal quotes, editable/cancellable; compact command-oriented display and actual receipt-driven raster/attribute VFX.",
+  "nextAction": "Inspect exact scoped 08.01 screenshot, recommendation conservation and existing growth receipt. Fix observed UI issues only; no combat or formula changes. Do not lock balance or claim optimizer global optimum.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50644938988",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50644938988/artifacts/17374255641"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50646520077"
   ],
   "blockers": [
-    "Visual quality not accepted by owner. New presentation correction not yet runtime verified. Broader 5-attribute balance needs separate owner decision; no formula changes. 4951/4920/8742 coverage remains open."
-  ],
-  "watched": [
-    {
-      "path": "DackyMobile/src/main.js",
-      "blob": "619eea77489b5aa07e2871acb4a0628fa55142ff"
-    },
-    {
-      "path": "DackyMobile/src/ui.js",
-      "blob": "a8a44e7dc1d669e2c1f3f2d185f3784d862a219f"
-    },
-    {
-      "path": "DackyMobile/native-ui.css",
-      "blob": "828999570b012a2a78786e3ce3145bba19b43ab9"
-    }
+    "Recommendation score weights are UI heuristic; full 482-hero balance and endgame tuning not approved or simulated. New runtime images pending. Other group08 screens not redesigned yet."
   ]
 }
 ```
