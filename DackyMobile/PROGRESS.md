@@ -6,24 +6,28 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "7a329e12d20c32b7aa8bab81bb2d6c09c0854435",
-  "scope": "Owner B: lock existing asset integration baseline and resume player 08.01 only. Combat presentation explicitly deferred. Preserve original master pixels, shared portrait policy, 1063 art, all gameplay and Save v4.",
-  "nextAction": "Read only scoped 08.01 runtime receipt and actual 1280x720 progression images, fix observed defects, reuse CI341 cancellation evidence and existing V2 reset receipts. Continue 08.02 only after 08.01 functional acceptance.",
+  "baseHead": "3ec92fa53d5c8e23690824c79ec51eb7436d8c20",
+  "scope": "08.01 observed visual defect correction. CI356 functional pass: multi-stat allocation, talent, 4911 reset, EXP and cap. Format stats, clarify five roles, anchor progression raster/receipt to actual controls, no coefficient or master changes.",
+  "nextAction": "Use scoped 08.01 evidence only; inspect before/after comparison and VFX. Owner requests deeper hero art/UX review; do not claim commercial acceptance. Check remaining reset coverage from prior evidence before lock. No Combat reopening.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820/artifacts/17373275975"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50644938988",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50644938988/artifacts/17374255641"
   ],
   "blockers": [
-    "08.01 scoped progression receipt not yet produced; 4951/4920/8742 coverage still to establish from existing evidence. Asset lock covers existing mapped/labelled baseline, not unique art or unidentified legacy item provenance."
+    "Visual quality not accepted by owner. New presentation correction not yet runtime verified. Broader 5-attribute balance needs separate owner decision; no formula changes. 4951/4920/8742 coverage remains open."
   ],
   "watched": [
     {
-      "path": "DackyMobile/src/factory-r2.js",
-      "blob": "7c126c4d8208cfc4b6f398acc62fa9bde56058c3"
+      "path": "DackyMobile/src/main.js",
+      "blob": "619eea77489b5aa07e2871acb4a0628fa55142ff"
     },
     {
       "path": "DackyMobile/src/ui.js",
-      "blob": "82c19e9d08bb921dde98cf8532e27a158356a723"
+      "blob": "a8a44e7dc1d669e2c1f3f2d185f3784d862a219f"
+    },
+    {
+      "path": "DackyMobile/native-ui.css",
+      "blob": "828999570b012a2a78786e3ce3145bba19b43ab9"
     }
   ]
 }

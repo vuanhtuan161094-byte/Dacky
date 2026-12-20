@@ -6884,3 +6884,16 @@ body.native-ui .march-monitor summary{position:sticky;top:0;background:#1a262d;z
 .factory-boss-art{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:auto}
 .factory-boss-row{display:flex;align-items:center;gap:8px}
 .factory-boss-row>div{flex:1;min-width:0}
+
+/* 08.01: focused progression polish. Original raster assets are unchanged. */
+#hero-potential-preview .hero-potential-preview-controls>label{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;align-items:center;line-height:1.15;font-weight:650}
+#hero-potential-preview .g08-attribute-purpose{grid-column:2;display:block;font-size:10px;color:#b7cbc8;font-weight:400;margin-top:3px}
+#hero-potential-preview .hero-potential-preview-table [data-preview-stat]>b{font-variant-numeric:tabular-nums;overflow-wrap:normal}
+#hero-potential-preview .hero-potential-preview-table [data-delta="up"]{background:linear-gradient(90deg,#315c4a99,#315c4a33)}
+#hero-potential-preview .hero-potential-preview-table [data-delta="same"]{opacity:.83}
+body.native-ui .hero01-studio .g08-growth-feedback{display:flex;justify-content:flex-end;min-width:0;grid-column:1/-1}
+body.native-ui .hero01-studio .g08-growth-feedback:empty{display:none}
+body.native-ui .hero01-studio .g08-growth-feedback .h01-ux-event{position:static;max-width:100%;margin:0 0 4px;padding:3px 9px;font-size:12px;box-shadow:none;pointer-events:none}
+body.native-ui .hero01-studio .p02-potential-stat.g08-attribute-received{border-color:#d9bd76!important;box-shadow:inset 0 0 16px #ddbc5c38,0 0 9px #edc66a40;transition:border-color .18s,box-shadow .18s}
+body.effects-off .hero01-studio .g08-attribute-received,body.reduce-motion .hero01-studio .g08-attribute-received{transition:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){body.native-ui .hero01-studio .g08-attribute-received{transition:none;box-shadow:none}}
