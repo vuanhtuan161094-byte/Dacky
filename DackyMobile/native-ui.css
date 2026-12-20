@@ -6878,3 +6878,9 @@ body.native-ui .march-monitor summary{position:sticky;top:0;background:#1a262d;z
  body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""]{min-height:190px}
  body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art{height:176px!important;min-width:140px}
 }
+
+/* Factory asset closure: original pixel source; only display geometry changes. */
+.factory-boss-binding{display:inline-grid;place-items:center;flex:none;width:52px;height:52px;overflow:hidden;border:1px solid #b69b64;border-radius:5px;background:#243c39}
+.factory-boss-art{display:block;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:auto}
+.factory-boss-row{display:flex;align-items:center;gap:8px}
+.factory-boss-row>div{flex:1;min-width:0}

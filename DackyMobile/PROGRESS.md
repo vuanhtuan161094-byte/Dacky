@@ -6,20 +6,32 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "631702109a49415e10408c27bce73e0e30f84e89",
-  "scope": "Owner formation presentation correction: coherent rank/lane translation, synchronized poses, native DPR, retain original 1063 Cấm Vệ Quân 1792x896 atlas and all source art. No gameplay change.",
-  "nextAction": "Inspect CI353 retained crop/matte evidence and latest exact-SHA formation video. Do not repeat passed asset checks. Verify 1063 mounted art in combat, mixed roles, ranged and recoil. Then close remaining mapping and deliver ONE HTML.",
+  "baseHead": "6f5b4a22222a7acf8897b63b01447759d5ff88e4",
+  "scope": "Owner B — asset closure. Preserve original image dimensions and bytes, including Cấm Vệ Quân 1063. Explicit 25 advanced Boss ID presentation bindings (5 shared references, no identity change); semantic HUD integration, no combat movement or gameplay changes.",
+  "nextAction": "Verify only the exact asset closure commit's generated CI and standalone HTML. Confirm Boss/HUD visual bindings. No repeat asset audit or combat redesign.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50635091599",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50637956995"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50638930761",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50638930761/artifacts/17371642657"
   ],
   "blockers": [
-    "Formation visual and native-DPR performance require actual runtime verification. Five boss identity rows and nine HUD semantic consumers remain open."
+    "CI354 is verified before new UI bindings; exact new build pending. Miss icon is reserved until genuine miss receipt exists. Legacy unknown item art must remain labelled unknown; do not invent source identities."
   ],
   "watched": [
     {
-      "path": "DackyMobile/src/battle-canvas.js",
-      "blob": "1af5b2827ce32a774ea44e9343e6c5f35959a9ca"
+      "path": "DackyMobile/src/factory-r2.js",
+      "blob": "7c126c4d8208cfc4b6f398acc62fa9bde56058c3"
+    },
+    {
+      "path": "DackyMobile/src/ui.js",
+      "blob": "82c19e9d08bb921dde98cf8532e27a158356a723"
+    },
+    {
+      "path": "DackyMobile/native-ui.css",
+      "blob": "79e261d95557380d90cf0db89cad1fba7642c5cd"
+    },
+    {
+      "path": "DackyMobile/tests/factory-r2.test.js",
+      "blob": "cb023edbecccfffe1eba5a037a8445a2ccef8b1a"
     }
   ]
 }

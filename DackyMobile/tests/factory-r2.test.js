@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {portraitCell,itemCell,unitCell,cellInset,troopFrame,hudCell} from '../src/factory-r2.js';
+import {portraitCell,itemCell,unitCell,cellInset,troopFrame,hudCell,bossArtBinding} from '../src/factory-r2.js';
 const root=new URL('../factory-r2/',import.meta.url);
 const read=file=>readFileSync(new URL(file,root),'utf8');
 const seen=new Set();
@@ -41,4 +41,10 @@ test('supplement runtime frames and HUD follow the exact manifest',()=>{
   assert.equal(c.cols,s.cols);assert.equal(c.rows,s.rows);
  }
  assert.equal(troopFrame('unknown','run'),null);assert.equal(hudCell('unknown'),null);
+});
+
+test('all advanced boss art bindings keep source identity and explicit shared references',()=>{
+ const rows=JSON.parse(read('boss.json'));
+ for(const r of rows){const b=bossArtBinding('advanced:'+r.id);assert.equal(b.name,r.name);assert.equal(b.slug,r.avatarSlug);assert.equal(b.shared,r.match!=='exact-name');assert.ok(portraitCell(b.slug));}
+ assert.equal(rows.length,25);assert.equal(bossArtBinding('advanced:26'),null);assert.equal(bossArtBinding('node-4'),null);
 });
