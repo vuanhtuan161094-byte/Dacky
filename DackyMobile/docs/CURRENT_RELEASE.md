@@ -2,6 +2,10 @@
 
 Updated 2026-12-20 ICT. ONE GAME · Web Desktop · Save v4. Development reopened; final owner acceptance pending.
 
+## Combat R2 candidate
+
+Revision `a7974111127c8f1fcae2ccdf17329fc8b2ae3fab` retains the 25 D02 IDs, six masters and the shared portrait registry. The existing 24 native side/action strips for shield, archer and cavalry now complement spear. R2 deliberately skips the white opening hit cels. Atlas checks include existing manifest hashes, PNG bounds and the embedded payload. Local scoped tests 25/25. HTML 92,846,120 bytes, SHA-256 `a298f4fe784cb484a91aabcfd10f3794820db35baee7ff8a55c07a37775a3d59`. The [inherited run](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50588946806) passed the frozen guard and isolated file boot on 3382932. R2 needs its own CI evidence. Keep Combat OPEN, 08.01 paused and 45/138 unchanged pending evidence for remaining variants and visual approval.
+
 ## Combat presentation candidate · 2026-12-20
 
 Tested game revision `2a9f9209368506805e5212e85e55fb896df10e6e` on the review branch. Baseline `b038af75751b4910acb0f9665acf5567a2acb7ad` had a failed Chromium job in [CI344](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50577897729) at the grouped G00 step. Candidate CI has not run. Changes are local. No commercial acceptance or main merge.
