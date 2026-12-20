@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {portraitCell,itemCell,unitCell,cellInset} from '../src/factory-r2.js';
+const root=new URL('../assets/factory-r2/',import.meta.url);
+const read=file=>readFileSync(new URL(file,root),'utf8');
+const seen=new Set();
+function check(c,file,i){
+ assert.equal(c.path,'./assets/factory-r2/'+file+'.webp');
+ assert.ok(existsSync(new URL('../'+c.path,import.meta.url)));
+ assert.equal(c.row*c.cols+c.col,i);
+ assert.ok(!cellInset(c).includes('NaN'));
+ const key=c.path+'#'+i;
+ assert.ok(!seen.has(key),key);
+ seen.add(key);
+}
+test('factory sheets match manifest rows and preserve unknown fallback',()=>{
+ for(const line of read('Dacky-TT-R4B-atlas-mapping.csv').trim().split(/\r?\n/).slice(1)){
+  const [sheet,,r,c,,slug]=line.split(',');
+  check(portraitCell(slug),sheet,(r-1)*5+Number(c)-1);
+ }
+ for(const r of JSON.parse(read('troop-proposed.json'))){
+  check(unitCell(r.id),r.sheet,r.idle-1);
+  check(unitCell(r.id,true),r.sheet,r.contact-1);
+ }
+ for(const r of JSON.parse(read('artifact-proposed.json'))){
+  check(itemCell(r.id),r.item,r.cell-1);
+  check(itemCell(r.id,true),r.spirit,r.cell-1);
+ }
+ for(const r of JSON.parse(read('festival.json')))check(itemCell(r.id),'festival',r.cell-1);
+ assert.equal(seen.size,811);
+ for(const fn of [unitCell,portraitCell,itemCell])assert.equal(fn('unknown'),null);
+});

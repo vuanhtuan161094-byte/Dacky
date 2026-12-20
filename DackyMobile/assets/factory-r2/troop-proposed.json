@@ -1,0 +1,177 @@
+[
+  {
+    "id": "1000",
+    "name": "Trường Kích Binh",
+    "sheet": "troop0",
+    "idle": 1,
+    "contact": 2
+  },
+  {
+    "id": "1001",
+    "name": "Đao Thuẫn Binh",
+    "sheet": "troop0",
+    "idle": 3,
+    "contact": 4
+  },
+  {
+    "id": "1002",
+    "name": "Cung Tiễn Binh",
+    "sheet": "troop0",
+    "idle": 5,
+    "contact": 6
+  },
+  {
+    "id": "1003",
+    "name": "Kỵ Binh",
+    "sheet": "troop0",
+    "idle": 7,
+    "contact": 8
+  },
+  {
+    "id": "1010",
+    "name": "Yêu Tộc Trường Kích Binh",
+    "sheet": "troop1",
+    "idle": 1,
+    "contact": 2
+  },
+  {
+    "id": "1011",
+    "name": "Yêu Tộc Đao Thuẫn Binh",
+    "sheet": "troop1",
+    "idle": 3,
+    "contact": 4
+  },
+  {
+    "id": "1012",
+    "name": "Yêu Tộc Cung Tiễn Binh",
+    "sheet": "troop1",
+    "idle": 5,
+    "contact": 6
+  },
+  {
+    "id": "1013",
+    "name": "Yêu Tộc Kỵ Binh",
+    "sheet": "troop1",
+    "idle": 7,
+    "contact": 8
+  },
+  {
+    "id": "1020",
+    "name": "Man Tộc Trường Kích Binh",
+    "sheet": "troop2",
+    "idle": 1,
+    "contact": 2
+  },
+  {
+    "id": "1021",
+    "name": "Man Tộc Đao Thuẫn Binh",
+    "sheet": "troop2",
+    "idle": 3,
+    "contact": 4
+  },
+  {
+    "id": "1022",
+    "name": "Man Tộc Cung Tiễn Binh",
+    "sheet": "troop2",
+    "idle": 5,
+    "contact": 6
+  },
+  {
+    "id": "1023",
+    "name": "Man Tộc Kỵ Binh",
+    "sheet": "troop2",
+    "idle": 7,
+    "contact": 8
+  },
+  {
+    "id": "1030",
+    "name": "Tiên Tộc Trường Kích Binh",
+    "sheet": "troop3",
+    "idle": 1,
+    "contact": 2
+  },
+  {
+    "id": "1031",
+    "name": "Tiên Tộc Đao Thuẫn Binh",
+    "sheet": "troop3",
+    "idle": 3,
+    "contact": 4
+  },
+  {
+    "id": "1032",
+    "name": "Tiên Tộc Cung Tiễn Binh",
+    "sheet": "troop3",
+    "idle": 5,
+    "contact": 6
+  },
+  {
+    "id": "1033",
+    "name": "Tiên Tộc Kỵ Binh",
+    "sheet": "troop3",
+    "idle": 7,
+    "contact": 8
+  },
+  {
+    "id": "1040",
+    "name": "Thiên Đình Thương",
+    "sheet": "troop4",
+    "idle": 1,
+    "contact": 2
+  },
+  {
+    "id": "1041",
+    "name": "Thiên Đình Đao",
+    "sheet": "troop4",
+    "idle": 3,
+    "contact": 4
+  },
+  {
+    "id": "1042",
+    "name": "Thiên Đình Cung",
+    "sheet": "troop4",
+    "idle": 5,
+    "contact": 6
+  },
+  {
+    "id": "1043",
+    "name": "Thiên Đình Kỵ",
+    "sheet": "troop4",
+    "idle": 7,
+    "contact": 8
+  },
+  {
+    "id": "1050",
+    "name": "Âm Dương Thương",
+    "sheet": "troop5",
+    "idle": 1,
+    "contact": 2
+  },
+  {
+    "id": "1051",
+    "name": "Âm Dương Đao",
+    "sheet": "troop5",
+    "idle": 3,
+    "contact": 4
+  },
+  {
+    "id": "1052",
+    "name": "Âm Dương Cung",
+    "sheet": "troop5",
+    "idle": 5,
+    "contact": 6
+  },
+  {
+    "id": "1053",
+    "name": "Âm Dương Kỵ",
+    "sheet": "troop5",
+    "idle": 7,
+    "contact": 8
+  },
+  {
+    "id": "1063",
+    "name": "Cấm Vệ Quân",
+    "sheet": "troop6",
+    "idle": 1,
+    "contact": 2
+  }
+]

@@ -1,0 +1,1512 @@
+[
+  {
+    "id": "5001",
+    "name": "Kim Càn Khôn",
+    "form": "ring",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 1
+  },
+  {
+    "id": "5002",
+    "name": "Gương Lạc Phách",
+    "form": "mirror",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 2
+  },
+  {
+    "id": "5003",
+    "name": "Phù Ấn Thái Cực",
+    "form": "seal",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 3
+  },
+  {
+    "id": "5004",
+    "name": "Hồ Lô Vàng",
+    "form": "gourd",
+    "mode": "restore",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 4
+  },
+  {
+    "id": "5005",
+    "name": "Ấn Liệt Ôn",
+    "form": "seal",
+    "mode": "pressure",
+    "palette": "crimson",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 5
+  },
+  {
+    "id": "5006",
+    "name": "Thần Sa",
+    "form": "sand",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 6
+  },
+  {
+    "id": "5007",
+    "name": "Bầu Vạn Nha",
+    "form": "gourd",
+    "mode": "empower",
+    "palette": "fire",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 7
+  },
+  {
+    "id": "5008",
+    "name": "Ấn Hình Thiên",
+    "form": "seal",
+    "mode": "pressure",
+    "palette": "earth",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 8
+  },
+  {
+    "id": "5009",
+    "name": "Gương Âm Dương",
+    "form": "mirror",
+    "mode": "pressure",
+    "palette": "yin",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 9
+  },
+  {
+    "id": "5010",
+    "name": "Ấn Chiếu Thiên",
+    "form": "seal",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 10
+  },
+  {
+    "id": "5011",
+    "name": "Kiếm Hãm Tiên",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "violet",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 11
+  },
+  {
+    "id": "5012",
+    "name": "Chùy Bạc Bát Lăng",
+    "form": "mace",
+    "mode": "empower",
+    "palette": "ice",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 12
+  },
+  {
+    "id": "5013",
+    "name": "Cung Vàng Kích Bạc",
+    "form": "bow",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 13
+  },
+  {
+    "id": "5014",
+    "name": "Kiếm Phi Yên",
+    "form": "blade",
+    "mode": "restore",
+    "palette": "wind",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 14
+  },
+  {
+    "id": "5015",
+    "name": "Kiếm Cự Khuyết",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "earth",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 15
+  },
+  {
+    "id": "5016",
+    "name": "Kiếm Thái A",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item0",
+    "spirit": "spirit0",
+    "cell": 16
+  },
+  {
+    "id": "5017",
+    "name": "Kiếm Âm Dương",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "yin",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 1
+  },
+  {
+    "id": "5018",
+    "name": "Kích Phương Thiên",
+    "form": "spear",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 2
+  },
+  {
+    "id": "5019",
+    "name": "Hỏa Tiêm Thương",
+    "form": "spear",
+    "mode": "pressure",
+    "palette": "fire",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 3
+  },
+  {
+    "id": "5020",
+    "name": "Kiếm Thanh Vân",
+    "form": "blade",
+    "mode": "guard",
+    "palette": "wind",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 4
+  },
+  {
+    "id": "5021",
+    "name": "Hỗn Thiên Lăng",
+    "form": "ribbon",
+    "mode": "pressure",
+    "palette": "crimson",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 5
+  },
+  {
+    "id": "5022",
+    "name": "Phướn Lục Hồn",
+    "form": "banner",
+    "mode": "empower",
+    "palette": "violet",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 6
+  },
+  {
+    "id": "5023",
+    "name": "Tam Bảo Ngọc Như Ý",
+    "form": "ruyi",
+    "mode": "guard",
+    "palette": "jade",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 7
+  },
+  {
+    "id": "5024",
+    "name": "Thủy Hỏa Phong",
+    "form": "orb",
+    "mode": "restore",
+    "palette": "yin",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 8
+  },
+  {
+    "id": "5025",
+    "name": "Bình Tứ Hải",
+    "form": "vessel",
+    "mode": "pressure",
+    "palette": "water",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 9
+  },
+  {
+    "id": "5026",
+    "name": "Tháp Tứ Tượng",
+    "form": "tower",
+    "mode": "pressure",
+    "palette": "earth",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 10
+  },
+  {
+    "id": "5027",
+    "name": "Trụ Lửa Thần Thông Thiên",
+    "form": "pillar",
+    "mode": "empower",
+    "palette": "fire",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 11
+  },
+  {
+    "id": "5028",
+    "name": "Hắc Sa Lạc Hồn",
+    "form": "sand",
+    "mode": "pressure",
+    "palette": "violet",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 12
+  },
+  {
+    "id": "5029",
+    "name": "Gậy Vàng",
+    "form": "staff",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 13
+  },
+  {
+    "id": "5030",
+    "name": "Lọng Anh Lạc",
+    "form": "canopy",
+    "mode": "guard",
+    "palette": "jade",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 14
+  },
+  {
+    "id": "5031",
+    "name": "Thần Chử Giá Trì",
+    "form": "mace",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 15
+  },
+  {
+    "id": "5032",
+    "name": "Kim Liên Thập Nhị Phẩm",
+    "form": "lotus",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item1",
+    "spirit": "spirit1",
+    "cell": 16
+  },
+  {
+    "id": "5033",
+    "name": "Phù Ấn Hộ Tang",
+    "form": "charm",
+    "mode": "restore",
+    "palette": "jade",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 1
+  },
+  {
+    "id": "5034",
+    "name": "Dây Khổn Long",
+    "form": "ribbon",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 2
+  },
+  {
+    "id": "5035",
+    "name": "Trúc Lục Căn Thanh Tịnh",
+    "form": "bamboo",
+    "mode": "guard",
+    "palette": "jade",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 3
+  },
+  {
+    "id": "5036",
+    "name": "Chuông Lạc Hồn",
+    "form": "bell",
+    "mode": "pressure",
+    "palette": "violet",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 4
+  },
+  {
+    "id": "5037",
+    "name": "Bánh Xe Ngũ Long",
+    "form": "wheel",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 5
+  },
+  {
+    "id": "5038",
+    "name": "Ôn Dịch Định Hình",
+    "form": "sand",
+    "mode": "pressure",
+    "palette": "poison",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 6
+  },
+  {
+    "id": "5039",
+    "name": "Dây Phục Yêu",
+    "form": "ribbon",
+    "mode": "restore",
+    "palette": "jade",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 7
+  },
+  {
+    "id": "5040",
+    "name": "Đôi Cánh Phong Lôi",
+    "form": "wings",
+    "mode": "guard",
+    "palette": "lightning",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 8
+  },
+  {
+    "id": "5041",
+    "name": "Gậy Vàng Lôi Thần",
+    "form": "staff",
+    "mode": "empower",
+    "palette": "lightning",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 9
+  },
+  {
+    "id": "5042",
+    "name": "Cung Hỏa Thần Chúc Dung",
+    "form": "bow",
+    "mode": "empower",
+    "palette": "fire",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 10
+  },
+  {
+    "id": "5043",
+    "name": "Kiếm Diệt Sát Thiên Địa",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "crimson",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 11
+  },
+  {
+    "id": "5044",
+    "name": "Chử Diệt Thần",
+    "form": "mace",
+    "mode": "empower",
+    "palette": "crimson",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 12
+  },
+  {
+    "id": "5045",
+    "name": "Phạm Hoang Trần",
+    "form": "brush",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 13
+  },
+  {
+    "id": "5046",
+    "name": "Kiếm Thần Tôn",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 14
+  },
+  {
+    "id": "5047",
+    "name": "Bánh Xe Phong Hỏa",
+    "form": "wheel",
+    "mode": "empower",
+    "palette": "fire",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 15
+  },
+  {
+    "id": "5048",
+    "name": "Khiếu Thiên Khuyển",
+    "form": "beast",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item2",
+    "spirit": "spirit2",
+    "cell": 16
+  },
+  {
+    "id": "5049",
+    "name": "Thương Phi Lôi",
+    "form": "spear",
+    "mode": "empower",
+    "palette": "lightning",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 1
+  },
+  {
+    "id": "5050",
+    "name": "Bảo Tháp Phục Yêu",
+    "form": "tower",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 2
+  },
+  {
+    "id": "5051",
+    "name": "Bánh Xe Phong Hỏa",
+    "form": "wheel",
+    "mode": "seal",
+    "palette": "fire",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 3
+  },
+  {
+    "id": "5052",
+    "name": "Phan Bàn Cổ",
+    "form": "banner",
+    "mode": "seal",
+    "palette": "yin",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 4
+  },
+  {
+    "id": "5053",
+    "name": "Quạt Ngũ Hỏa Thất Cầm",
+    "form": "fan",
+    "mode": "restore",
+    "palette": "fire",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 5
+  },
+  {
+    "id": "5054",
+    "name": "Phan Lục Hồn",
+    "form": "banner",
+    "mode": "restore",
+    "palette": "crimson",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 6
+  },
+  {
+    "id": "5055",
+    "name": "Kiếm Thiên Hình",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "violet",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 7
+  },
+  {
+    "id": "5056",
+    "name": "Phướn Phát Táo",
+    "form": "banner",
+    "mode": "pressure",
+    "palette": "fire",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 8
+  },
+  {
+    "id": "5057",
+    "name": "Bát Vu Tử Kim",
+    "form": "bowl",
+    "mode": "guard",
+    "palette": "violet",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 9
+  },
+  {
+    "id": "5058",
+    "name": "Đao Tam Tiêm Lưỡng Nhận",
+    "form": "spear",
+    "mode": "empower",
+    "palette": "ice",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 10
+  },
+  {
+    "id": "5059",
+    "name": "Quân Vạn Nhận",
+    "form": "banner",
+    "mode": "pressure",
+    "palette": "crimson",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 11
+  },
+  {
+    "id": "5060",
+    "name": "Áo Tiên Tử Thụ",
+    "form": "robe",
+    "mode": "guard",
+    "palette": "violet",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 12
+  },
+  {
+    "id": "5061",
+    "name": "Thần Oanh Kim Nhãn",
+    "form": "eye",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 13
+  },
+  {
+    "id": "5062",
+    "name": "Kim Đấu Hỗn Nguyên",
+    "form": "bowl",
+    "mode": "seal",
+    "palette": "gold",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 14
+  },
+  {
+    "id": "5063",
+    "name": "Bảo Kiếm Thanh Quang",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "wind",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 15
+  },
+  {
+    "id": "5064",
+    "name": "Tỳ Bà Bích Ngọc",
+    "form": "lute",
+    "mode": "pressure",
+    "palette": "jade",
+    "item": "item3",
+    "spirit": "spirit3",
+    "cell": 16
+  },
+  {
+    "id": "5065",
+    "name": "Ô Trân Châu Hỗn Nguyên",
+    "form": "canopy",
+    "mode": "restore",
+    "palette": "gold",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 1
+  },
+  {
+    "id": "5066",
+    "name": "Hoa Hồ Điêu Tử Kim",
+    "form": "beast",
+    "mode": "pressure",
+    "palette": "violet",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 2
+  },
+  {
+    "id": "5067",
+    "name": "Phan Bạch Cốt U Hồn",
+    "form": "banner",
+    "mode": "guard",
+    "palette": "ice",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 3
+  },
+  {
+    "id": "5068",
+    "name": "Đao Thần Hóa Huyết",
+    "form": "blade",
+    "mode": "restore",
+    "palette": "crimson",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 4
+  },
+  {
+    "id": "5069",
+    "name": "Vạn Lý Khởi Vân Yên",
+    "form": "cloud",
+    "mode": "pressure",
+    "palette": "fire",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 5
+  },
+  {
+    "id": "5070",
+    "name": "Hạnh Hoàng Kỳ",
+    "form": "banner",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 6
+  },
+  {
+    "id": "5071",
+    "name": "Vòng Bạch Ngọc",
+    "form": "ring",
+    "mode": "empower",
+    "palette": "ice",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 7
+  },
+  {
+    "id": "5072",
+    "name": "Cọc Độn Long",
+    "form": "staff",
+    "mode": "pressure",
+    "palette": "earth",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 8
+  },
+  {
+    "id": "5073",
+    "name": "Phướn Phát Táo",
+    "form": "banner",
+    "mode": "pressure",
+    "palette": "fire",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 9
+  },
+  {
+    "id": "5074",
+    "name": "Hỗn Nguyên Bảo Châu",
+    "form": "orb",
+    "mode": "seal",
+    "palette": "gold",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 10
+  },
+  {
+    "id": "5075",
+    "name": "Khai Thiên Châu",
+    "form": "orb",
+    "mode": "guard",
+    "palette": "ice",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 11
+  },
+  {
+    "id": "5076",
+    "name": "Chùy Đâm Tim",
+    "form": "mace",
+    "mode": "empower",
+    "palette": "crimson",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 12
+  },
+  {
+    "id": "5099",
+    "name": "Càn Khôn Quyện",
+    "form": "scroll",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 13
+  },
+  {
+    "id": "5100",
+    "name": "Bánh Xe Thanh Loan Hỏa Phượng",
+    "form": "wheel",
+    "mode": "pressure",
+    "palette": "fire",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 14
+  },
+  {
+    "id": "5101",
+    "name": "Thương Bá Vương Hoàng Long",
+    "form": "spear",
+    "mode": "restore",
+    "palette": "gold",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 15
+  },
+  {
+    "id": "5102",
+    "name": "Nhẫn Cường Giả",
+    "form": "ring",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item4",
+    "spirit": "spirit4",
+    "cell": 16
+  },
+  {
+    "id": "5103",
+    "name": "Thần Phù Ngũ Sắc",
+    "form": "charm",
+    "mode": "pressure",
+    "palette": "spectrum",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 1
+  },
+  {
+    "id": "5104",
+    "name": "Roi Hàng Yêu Phi Phượng",
+    "form": "ribbon",
+    "mode": "guard",
+    "palette": "fire",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 2
+  },
+  {
+    "id": "5105",
+    "name": "Nhẫn Dũng Giả",
+    "form": "ring",
+    "mode": "pressure",
+    "palette": "crimson",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 3
+  },
+  {
+    "id": "5106",
+    "name": "Lưu Vân Phân Thủy Thích",
+    "form": "spear",
+    "mode": "pressure",
+    "palette": "water",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 4
+  },
+  {
+    "id": "5107",
+    "name": "Thần Chử Huyền Vũ",
+    "form": "mace",
+    "mode": "pressure",
+    "palette": "water",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 5
+  },
+  {
+    "id": "5108",
+    "name": "Gậy Tử Kim Bát Quái",
+    "form": "staff",
+    "mode": "empower",
+    "palette": "violet",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 6
+  },
+  {
+    "id": "5109",
+    "name": "Nhẫn Thách Đấu",
+    "form": "ring",
+    "mode": "pressure",
+    "palette": "crimson",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 7
+  },
+  {
+    "id": "5110",
+    "name": "Kéo Kim Giao",
+    "form": "scissors",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 8
+  },
+  {
+    "id": "5111",
+    "name": "Nhất Tiếu Khuynh Thành",
+    "form": "cloud",
+    "mode": "restore",
+    "palette": "rose",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 9
+  },
+  {
+    "id": "5112",
+    "name": "Hao Thiên Khuyển",
+    "form": "beast",
+    "mode": "pressure",
+    "palette": "violet",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 10
+  },
+  {
+    "id": "5113",
+    "name": "Bàn Tay Ngọc Thon",
+    "form": "hand",
+    "mode": "guard",
+    "palette": "jade",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 11
+  },
+  {
+    "id": "5114",
+    "name": "Tình Yêu Chân Thành",
+    "form": "heart",
+    "mode": "restore",
+    "palette": "rose",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 12
+  },
+  {
+    "id": "5115",
+    "name": "Ấn Phiên Thiên",
+    "form": "seal",
+    "mode": "pressure",
+    "palette": "earth",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 13
+  },
+  {
+    "id": "5116",
+    "name": "Kiếm Trảm Tiên",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "ice",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 14
+  },
+  {
+    "id": "5117",
+    "name": "Áo Tiên Tử Thụ",
+    "form": "robe",
+    "mode": "seal",
+    "palette": "violet",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 15
+  },
+  {
+    "id": "5118",
+    "name": "Lồng Ly Hỏa Cửu Long",
+    "form": "canopy",
+    "mode": "pressure",
+    "palette": "fire",
+    "item": "item5",
+    "spirit": "spirit5",
+    "cell": 16
+  },
+  {
+    "id": "5119",
+    "name": "Kim Liên Thất Bảo",
+    "form": "lotus",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 1
+  },
+  {
+    "id": "5120",
+    "name": "Cọc Khốn Long",
+    "form": "staff",
+    "mode": "seal",
+    "palette": "earth",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 2
+  },
+  {
+    "id": "5121",
+    "name": "Bình Lưu Ly Thanh Tịnh",
+    "form": "vessel",
+    "mode": "restore",
+    "palette": "jade",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 3
+  },
+  {
+    "id": "5122",
+    "name": "Phướn Thú Ngũ Hành",
+    "form": "banner",
+    "mode": "guard",
+    "palette": "spectrum",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 4
+  },
+  {
+    "id": "5123",
+    "name": "Túi Càn Khôn",
+    "form": "bag",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 5
+  },
+  {
+    "id": "5124",
+    "name": "Chày Hàng Ma",
+    "form": "mace",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 6
+  },
+  {
+    "id": "5125",
+    "name": "Quạt Ngũ Hỏa Thất Cầm",
+    "form": "fan",
+    "mode": "empower",
+    "palette": "fire",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 7
+  },
+  {
+    "id": "5126",
+    "name": "Chứng Thư Kim Tiên",
+    "form": "scroll",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 8
+  },
+  {
+    "id": "5127",
+    "name": "Ngọc Nữ Tố Tâm",
+    "form": "heart",
+    "mode": "restore",
+    "palette": "jade",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 9
+  },
+  {
+    "id": "6553",
+    "name": "Đả Thần Tiên",
+    "form": "staff",
+    "mode": "restore",
+    "palette": "gold",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 10
+  },
+  {
+    "id": "6554",
+    "name": "Roi Lôi Công",
+    "form": "ribbon",
+    "mode": "pressure",
+    "palette": "lightning",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 11
+  },
+  {
+    "id": "8722",
+    "name": "Roi Tử Kim",
+    "form": "ribbon",
+    "mode": "guard",
+    "palette": "violet",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 12
+  },
+  {
+    "id": "8735",
+    "name": "Kiếm Nhị Long",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 13
+  },
+  {
+    "id": "8743",
+    "name": "Chiến Kích Khai Thiên",
+    "form": "spear",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 14
+  },
+  {
+    "id": "8744",
+    "name": "Pháp Trần Di Thiên",
+    "form": "brush",
+    "mode": "empower",
+    "palette": "ice",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 15
+  },
+  {
+    "id": "8745",
+    "name": "Kiếm Linh Ngũ Hành",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "spectrum",
+    "item": "item6",
+    "spirit": "spirit6",
+    "cell": 16
+  },
+  {
+    "id": "8769",
+    "name": "Gậy Vàng Thần Viên",
+    "form": "staff",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 1
+  },
+  {
+    "id": "8821",
+    "name": "Roi Tử Kim",
+    "form": "ribbon",
+    "mode": "guard",
+    "palette": "violet",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 2
+  },
+  {
+    "id": "8822",
+    "name": "Định Hải Thần Châu",
+    "form": "orb",
+    "mode": "guard",
+    "palette": "water",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 3
+  },
+  {
+    "id": "8823",
+    "name": "Đao Thái Hoàng",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 4
+  },
+  {
+    "id": "8824",
+    "name": "Ngũ Quang Thạch",
+    "form": "sand",
+    "mode": "seal",
+    "palette": "spectrum",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 5
+  },
+  {
+    "id": "8825",
+    "name": "Dây Khổn Tiên",
+    "form": "ribbon",
+    "mode": "seal",
+    "palette": "gold",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 6
+  },
+  {
+    "id": "8826",
+    "name": "Bầu Hồ Lô Đỏ",
+    "form": "gourd",
+    "mode": "seal",
+    "palette": "crimson",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 7
+  },
+  {
+    "id": "8827",
+    "name": "Roi Vàng Thư Hùng",
+    "form": "ribbon",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 8
+  },
+  {
+    "id": "8828",
+    "name": "Thương Hỏa Nhẫn",
+    "form": "spear",
+    "mode": "empower",
+    "palette": "fire",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 9
+  },
+  {
+    "id": "8829",
+    "name": "Đao Trấn Hồn",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "violet",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 10
+  },
+  {
+    "id": "8830",
+    "name": "Kiếm Thiên Cang",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 11
+  },
+  {
+    "id": "8831",
+    "name": "Túi Tụ Phong Huyền Âm",
+    "form": "bag",
+    "mode": "pressure",
+    "palette": "violet",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 12
+  },
+  {
+    "id": "8832",
+    "name": "Trạc Mục Châu",
+    "form": "orb",
+    "mode": "seal",
+    "palette": "violet",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 13
+  },
+  {
+    "id": "8833",
+    "name": "Chày Hàng Long",
+    "form": "mace",
+    "mode": "empower",
+    "palette": "gold",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 14
+  },
+  {
+    "id": "8834",
+    "name": "Kiếm Ngô Câu",
+    "form": "blade",
+    "mode": "empower",
+    "palette": "ice",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 15
+  },
+  {
+    "id": "8835",
+    "name": "Gậy Vàng Lôi Thần",
+    "form": "staff",
+    "mode": "restore",
+    "palette": "lightning",
+    "item": "item7",
+    "spirit": "spirit7",
+    "cell": 16
+  },
+  {
+    "id": "8836",
+    "name": "Bánh Xe Phong Hỏa",
+    "form": "wheel",
+    "mode": "pressure",
+    "palette": "fire",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 1
+  },
+  {
+    "id": "8837",
+    "name": "Khiếu Thiên Khuyển",
+    "form": "beast",
+    "mode": "seal",
+    "palette": "gold",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 2
+  },
+  {
+    "id": "8838",
+    "name": "Thương Phi Lôi",
+    "form": "spear",
+    "mode": "guard",
+    "palette": "lightning",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 3
+  },
+  {
+    "id": "8839",
+    "name": "Bảo Tháp Phục Yêu",
+    "form": "tower",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 4
+  },
+  {
+    "id": "8840",
+    "name": "Đao Tam Tiêm Lưỡng Nhận",
+    "form": "spear",
+    "mode": "pressure",
+    "palette": "gold",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 5
+  },
+  {
+    "id": "8841",
+    "name": "Kim Đấu Hỗn Nguyên",
+    "form": "bowl",
+    "mode": "seal",
+    "palette": "gold",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 6
+  },
+  {
+    "id": "8877",
+    "name": "Điện Thoại Thần Tiên",
+    "form": "tablet",
+    "mode": "guard",
+    "palette": "lightning",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 7
+  },
+  {
+    "id": "8901",
+    "name": "Thần Quang Ngũ Sắc",
+    "form": "beam",
+    "mode": "seal",
+    "palette": "spectrum",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 8
+  },
+  {
+    "id": "8906",
+    "name": "Cối Xay Số Mệnh",
+    "form": "wheel",
+    "mode": "seal",
+    "palette": "violet",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 9
+  },
+  {
+    "id": "8907",
+    "name": "Sức Mạnh Sơn Thần",
+    "form": "mountain",
+    "mode": "guard",
+    "palette": "earth",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 10
+  },
+  {
+    "id": "8908",
+    "name": "Cội Nguồn Trường Sinh",
+    "form": "tree",
+    "mode": "restore",
+    "palette": "jade",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 11
+  },
+  {
+    "id": "8909",
+    "name": "Thiên Mệnh Ngũ Hành",
+    "form": "seal",
+    "mode": "seal",
+    "palette": "spectrum",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 12
+  },
+  {
+    "id": "8958",
+    "name": "Linh Chùy Chiến Thần",
+    "form": "mace",
+    "mode": "guard",
+    "palette": "gold",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 13
+  },
+  {
+    "id": "8959",
+    "name": "Thiên Kiếm Diệt Thần",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "crimson",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 14
+  },
+  {
+    "id": "8960",
+    "name": "Pháp Trần Khô Mộc",
+    "form": "brush",
+    "mode": "restore",
+    "palette": "jade",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 15
+  },
+  {
+    "id": "9035",
+    "name": "Đại Thiên Bảo Nguyệt",
+    "form": "moon",
+    "mode": "seal",
+    "palette": "ice",
+    "item": "item8",
+    "spirit": "spirit8",
+    "cell": 16
+  },
+  {
+    "id": "9037",
+    "name": "Cửu Xỉ Đinh Ba",
+    "form": "spear",
+    "mode": "seal",
+    "palette": "gold",
+    "item": "item9",
+    "spirit": "spirit9",
+    "cell": 1
+  },
+  {
+    "id": "9039",
+    "name": "Gậy Cưu",
+    "form": "staff",
+    "mode": "seal",
+    "palette": "jade",
+    "item": "item9",
+    "spirit": "spirit9",
+    "cell": 2
+  },
+  {
+    "id": "95901",
+    "name": "Trống Đồng Mê Linh",
+    "form": "drum",
+    "mode": "restore",
+    "palette": "earth",
+    "item": "item9",
+    "spirit": "spirit9",
+    "cell": 3
+  },
+  {
+    "id": "95902",
+    "name": "Trảm Kình Song Kiếm",
+    "form": "blade",
+    "mode": "pressure",
+    "palette": "water",
+    "item": "item9",
+    "spirit": "spirit9",
+    "cell": 4
+  },
+  {
+    "id": "95903",
+    "name": "Binh Thư Yếu Lược",
+    "form": "book",
+    "mode": "seal",
+    "palette": "gold",
+    "item": "item9",
+    "spirit": "spirit9",
+    "cell": 5
+  },
+  {
+    "id": "95904",
+    "name": "Tre Đằng Ngà",
+    "form": "bamboo",
+    "mode": "pressure",
+    "palette": "jade",
+    "item": "item9",
+    "spirit": "spirit9",
+    "cell": 6
+  },
+  {
+    "id": "95905",
+    "name": "Bút Lưu Hương",
+    "form": "brush",
+    "mode": "restore",
+    "palette": "rose",
+    "item": "item9",
+    "spirit": "spirit9",
+    "cell": 7
+  }
+]

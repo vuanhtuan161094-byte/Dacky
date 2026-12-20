@@ -1,3 +1,4 @@
+import {itemCell,paintCell} from './factory-r2.js';
 // R10: presentation only. No mutation of combat snapshots, saves or battle rules.
 import {battleFeedback,battleMotion,battleTimelineFrame,formatBattleNumber} from './battle-presentation.js';
 import {energyBattleFx,paintEnergyFx} from './battle-energy.js';
@@ -289,10 +290,25 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
   if(stable&&frame===s.hit)ctx.rotate(-.15*Math.sin(Math.PI*after));
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
+  const cell=frame===s.attack?s.contact:frame===s.idle?s.portrait:null;
+  const sprite=cell&&images.get(cell.path);
+  if(sprite){
+   const size=u.scale*(s.idle.visibleHeight||s.idle.height)*1.12;
+   paintCell(ctx,sprite,cell,-size*.5,-size*.94,size,size);
+  }else ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);
+  ctx.restore();ctx.restore();
  }
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
  const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor}:frame):null;
+ if(fx?.event?.type==='artifactCast'){
+  const spirit=itemCell(fx.event.artifactId,true),art=spirit&&images.get(spirit.path);
+  if(art){
+   const pulse=Math.sin(Math.PI*clamp(progress,0,1)),size=H*(.22+.1*pulse);
+   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.86*pulse;
+   paintCell(ctx,art,spirit,W*(fx.event.side===1?.73:.27)-size/2,H*.28-size/2,size,size);
+   ctx.restore();
+  }
+ }
  const energy=fx&&!strike?paintEnergyFx(ctx,fx,W,H):null;
  const premium=energy||(fx?paintPremiumFx(ctx,fx,images,W,H):null);
  if(canvas.dataset.energyFx!==(energy||''))canvas.dataset.energyFx=energy||'';
@@ -312,7 +328,12 @@ export function battleCanvasMarkup(model,assetUrl){
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';return;}
   const frames=model.states.flatMap(x=>x.formations.flat()).flatMap(s=>model.effects?[s.idle,s.run,s.attack,s.hit]:[s.idle]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
   const secondary=model.effects?[...new Set((model.timeline||[]).map(premiumBattleFx).filter(Boolean).map(c=>sakugaPath(c.name)))]:[];
-  Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...secondary.map(async path=>[path,await loadArt(assetUrl(path))])]).then(entries=>{
+  const optional=new Set(model.states.flatMap(x=>x.formations.flat()).map(s=>s.portrait?.path).filter(Boolean));
+  if(model.effects)for(const step of model.timeline||[]){
+   const spirit=step.event?.type==='artifactCast'&&itemCell(step.event.artifactId,true);
+   if(spirit)optional.add(spirit.path);
+  }
+  Promise.all([...Array.from(optional,async path=>[path,await loadArt(assetUrl(path)).catch(()=>null)]),...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...secondary.map(async path=>[path,await loadArt(assetUrl(path))])]).then(entries=>{
    if(!canvas.isConnected)return;
    const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=null;
    const clock=model.playback,stage=canvas.closest('.battle-theater'),scrub=stage.querySelector('.combat-scrub');

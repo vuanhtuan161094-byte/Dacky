@@ -1,3 +1,4 @@
+import {portraitCell,itemCell,unitCell,cellInset} from './factory-r2.js';
 import {heroV2Row,heroV2Talent,heroV2Idle} from './hero-v2-runtime.js';
 import {effectiveRoot,potentialRate,itemHoldReason} from './hero-mechanics-v2.js';
 import {archivedProductItem,retiredProductEvent} from './product-scope.js';
@@ -129,12 +130,20 @@ const p7BuildingPreview=(b,level)=>{const stage=Math.max(1,Number(level)||0),nex
 // Never reuse the already-clipped avatar for these hero UI surfaces.
 const G07_FACE_INSETS=Object.freeze({"ba-trieu":[0,11.931,66.035,29.718],"ba-trung":[0,22.27,66.035,20.128],"bich-tieu-tien-tu":[0,8.485,66.048,28.687],"chuc-dung":[0,16.557,66.048,32.459],"class-chan-nhan":[0,24.212,66.048,24.212],"class-dao-si":[0,18.525,66.048,30.492],"class-giap-si":[0,26.634,66.048,22.549],"cong-cong":[0,22.115,66.048,18.077],"dang-thien-ngoc":[0,18.841,65.944,16.667],"dat-ky":[0,24.298,66.048,24.298],"hau-tho":[0,21.468,66.048,21.468],"hoang-phi-ho":[0,33.874,65.944,11.968],"hoang-thien-hoa":[0,25.056,65.944,15.213],"hung-dao-vuong":[0,18.843,66.035,30.97],"khong-tuyen":[0,6.667,66.048,28.542],"loi-chan-tu":[0,14.773,66.048,34.74],"long-cat-cong-chua":[0,20.232,66.048,28.192],"ly-tinh":[0,20.705,66.048,10.793],"na-tra":[0,18.831,66.048,30.682],"ngao-binh":[0,0,66.035,35.181],"ngao-quang":[0,15.641,66.035,15.385],"ngoc-dinh-chan-nhan":[0,0,66.035,23.796],"quynh-tieu-tien-tu":[0,10.924,66.048,36.807],"thai-at-chan-nhan":[0,26.557,66.048,16.484],"thai-thuong-lao-quan":[0,19.395,66.048,25.267],"than-cong-bao":[0,18.018,66.048,25.946],"thanh-giong":[0,7.674,65.992,29.767],"trieu-cong-minh":[0,19.196,66.048,11.384],"tu-hang-dao-nhan":[0,19.253,66.035,3.448],"van-tieu-tien-tu":[0,26.786,66.048,22.727],"vi-ho":[0,7.553,65.944,11.782],"vo-dang-thanh-mau":[0,13.665,65.944,3.416],"khuong-tu-nha":[0,18.594,66.042,30.469],"duong-tien":[0,18.525,66.011,30.492]});
 const G07_FACE_SURFACES=new Set(['hero-recruit-art','hero-roster-icon','commercial-compare-avatar','gvs-reward-art']);
+function factoryImage(cell,original,cls,alt,attrs,fit){
+ if(!cell||!globalThis.CSS?.supports?.('object-view-box','inset(1%)'))return '';
+ return '<img class="'+esc(cls)+'" src="'+esc(mapAssetUrl(cell.path))+'" data-factory-source="'+esc(original)+'" data-factory-sheet="'+esc(cell.path)+'" style="object-view-box:'+cellInset(cell)+';object-fit:'+fit+';object-position:center" alt="'+esc(alt)+'" '+attrs+' decoding="async">';
+}
 const premiumHeroImage=(hero,variant='full',cls='',alt='')=>{
  const fullPath=variant==='avatar'&&G07_FACE_SURFACES.has(cls)?premiumHeroPortrait(hero,'full'):null;
  const faceKey=fullPath?.split('/').at(-1)?.replace(/\.webp$/,'');
  const face=Object.hasOwn(G07_FACE_INSETS,faceKey||'')?G07_FACE_INSETS[faceKey]:null;
  const sourceVariant=face?'full':variant;
  const b=heroStaticBinding(hero,sourceVariant),path=face?fullPath:premiumHeroPortrait(hero,variant),dedicated=premiumHeroPresentation(hero);
+ if(!dedicated&&b?.kind!=='direct'&&path){
+  const img=factoryImage(portraitCell(hero?.mobileSourceId),path,cls,alt,'data-hero-source-id="'+esc(hero?.mobileSourceId)+'" data-hero-art-kind="atlas-r4b" data-hero-art-variant="'+esc(variant)+'" data-premium-fallback="heroes"','cover');
+  if(img)return img;
+ }
  const faceAttrs=face?' data-hero-face-crop="'+esc(faceKey)+'" style="object-view-box:inset('+face.map(x=>x+'%').join(' ')+');object-fit:contain;object-position:center"':'';
  if(!path)return premiumIcon('heroes',cls+' premium-category-icon');
  const attrs=b?' data-hero-source-id="'+esc(b.sourceId)+'" data-hero-art-key="'+esc(b.key)+'" data-hero-art-kind="'+esc(b.kind)+'" data-hero-art-variant="'+esc(b.variant)+'" data-hero-art-path="'+esc(b.path)+'" title="'+esc(b.kind==='substitute'?'Ảnh thay thế đã duyệt':b.kind==='classFallback'?'Ảnh dùng chung theo nghề':'Chân dung riêng đã duyệt')+'"':'';
@@ -142,7 +151,7 @@ const premiumHeroImage=(hero,variant='full',cls='',alt='')=>{
  return '<img class="'+esc(cls)+(b?' hero-static-final-image':'')+(dedicated?' hero-dedicated-image':'')+fitClass+'" src="'+esc(assetUrl(path))+'" alt="'+esc(alt)+'" data-premium-fallback="heroes"'+attrs+faceAttrs+' loading="eager" decoding="sync">';
 };
 const premiumSourceImage=(src,key,cls='')=>src?`<img class="${esc(cls)}" src="${esc(assetUrl(src))}" data-premium-fallback="${esc(key)}" alt="" loading="lazy" decoding="async">`:premiumIcon(key,cls+' premium-category-icon');
-if(typeof document!=='undefined')document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG')return;if(restoreItemRasterFallback(img))return;if(!img.dataset.premiumFallback)return;const key=img.dataset.premiumFallback;delete img.dataset.premiumFallback;img.dataset.premiumIcon=key;img.classList.add('premium-category-icon');img.title='Biểu tượng loại · ảnh nguồn chưa có';const scene=img.closest('#scene'),raster=nativePreview&&scene&&isSharedRasterView(scene.dataset.nativeView,document.body.classList.contains('battle-mode'))?sharedRasterPath(key):null;img.src=assetUrl(raster||premiumIconPath(key));},true);
+if(typeof document!=='undefined')document.addEventListener('error',e=>{const img=e.target;if(img?.tagName!=='IMG')return;if(img.dataset.factorySource){const src=img.dataset.factorySource;delete img.dataset.factorySource;delete img.dataset.factorySheet;img.removeAttribute('style');img.src=assetUrl(src);return;}if(restoreItemRasterFallback(img))return;if(!img.dataset.premiumFallback)return;const key=img.dataset.premiumFallback;delete img.dataset.premiumFallback;img.dataset.premiumIcon=key;img.classList.add('premium-category-icon');img.title='Biểu tượng loại · ảnh nguồn chưa có';const scene=img.closest('#scene'),raster=nativePreview&&scene&&isSharedRasterView(scene.dataset.nativeView,document.body.classList.contains('battle-mode'))?sharedRasterPath(key):null;img.src=assetUrl(raster||premiumIconPath(key));},true);
 const sourceListText = value => Array.isArray(value) ? value.map(entry => typeof entry === 'string' ? entry : entry?.t || entry?.v || '').filter(Boolean).join(' · ') : '';
 const sourceStatsText = value => Array.isArray(value) ? value.map(entry=>`${entry[0]} ${entry[1]}`).join(' · ') : '';
 // Reused, visually reviewed Mobile images for non-source records only. These
@@ -241,6 +250,10 @@ export function gs01LootRow(row){
 const recipeChip=x=>x.item?'<span class="gear-recipe-chip" tabindex="0"'+itemFxAttrs(x.item,null,{count:x.qty})+'>'+itemArt(x.item)+'<span>'+esc(x.item.name)+' ×'+fmt(x.qty)+'</span></span>':esc(x.id);
 const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
  const art=itemArtBinding(item),id=String(item?.mobileSourceId??item?.id??''),trm04=itemRasterCandidate(item,art);
+ if(art?.path&&itemCell(id)){
+  const img=factoryImage(itemCell(id),art.path,cls,'','data-item-art-id="'+esc(id)+'" data-item-art-kind="'+esc(art.kind)+'" data-item-art-key="'+esc(art.key)+'" title="'+esc(item.name+' · ID '+id)+'" data-premium-fallback="'+esc(itemIconKey(item))+'"'+itemFxAttrs(item,null,{artLabel:art.label+' · ID '+id},'item'),'contain');
+  if(img)return img;
+ }
  if(!art?.path){const key=art?.kind==='LEGACY_UNKNOWN'?'unknown':item?itemIconKey(item):emptyKey;return '<img class="'+esc(cls)+' premium-category-icon" data-premium-icon="'+esc(key)+'" src="'+esc(assetUrl(premiumIconPath(key)))+'" alt="" data-item-art-kind="'+esc(art?.kind||'UNKNOWN')+'" data-item-art-id="'+esc(id)+'" title="'+esc(art?.label||'Chưa có ảnh xác minh')+'"'+itemFxAttrs(item,null,{artLabel:art?.label||'Chưa có ảnh xác minh'},'item')+' loading="lazy" decoding="async">';}
  return '<img class="'+esc(cls)+(art.kind==='MOBILE_SOURCE'?'':' premium-original-item')+'" src="'+esc(assetUrl(art.path))+'" alt="" data-item-art-kind="'+esc(art.kind)+'" data-item-art-id="'+esc(id)+'" data-item-art-key="'+esc(art.key)+'"'+(trm04?' data-trm04-candidate="'+esc(trm04)+'"':'')+' data-premium-fallback="'+esc(itemIconKey(item))+'" title="'+esc(art.label+' · ID '+id)+'"'+(art.filter?' style="filter:'+esc(art.filter)+'"':'')+itemFxAttrs(item,null,{artLabel:art.label+' · ID '+id},'item')+' loading="lazy" decoding="async">';
 };
@@ -2538,7 +2551,7 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
    const master=battleTroopMaster(troop);
    const role=master.includes('/siege.')?'siege':(master.includes('/archer.')||master.includes('/mystic.'))?'ranged':master.includes('/cavalry.')?'cavalry':master.includes('/shield.')?'shield':'melee';
    const frame=state=>hdTroopFrame(master,state,side);
-   return {id:troop.id,name:troop.name,count,n:allocation[k],role,idle:frame('stand'),run:frame('run'),attack:frame('attack'),hit:frame('injured1')};
+   return {id:troop.id,name:troop.name,count,n:allocation[k],role,portrait:unitCell(troop.mobileSourceId),contact:unitCell(troop.mobileSourceId,true),idle:frame('stand'),run:frame('run'),attack:frame('attack'),hit:frame('injured1')};
   });
  });
  const timeline=battleTimeline(events).map(step=>({...step,element:heroFor(sides[step.event.side]?.heroId)?.element||'',...(step.event.type==='artifactCast'?artifactVfxProfile(step.event.artifactId):{})}));

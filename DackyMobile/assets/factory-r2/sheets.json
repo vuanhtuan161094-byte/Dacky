@@ -1,0 +1,188 @@
+[
+  {
+    "key": "troop0",
+    "grid": "4x2",
+    "source": "generated_images/exec-380c2d28-70a5-43d9-adf0-2018094abe3e.png",
+    "newRender": false
+  },
+  {
+    "key": "troop1",
+    "grid": "4x2",
+    "source": "generated_images/exec-8e741f06-d007-4226-a0e6-fe10bb618f17.png",
+    "newRender": false
+  },
+  {
+    "key": "troop2",
+    "grid": "4x2",
+    "source": "generated_images/exec-7b1d4788-2983-46c4-bc83-e900b6bf42a0.png",
+    "newRender": false
+  },
+  {
+    "key": "troop3",
+    "grid": "4x2",
+    "source": "generated_images/exec-4c031626-bdc8-4ef2-93ce-26e3ad3b205f.png",
+    "newRender": false
+  },
+  {
+    "key": "troop4",
+    "grid": "4x2",
+    "source": "generated_images/exec-75664e6a-bde4-47f7-8ad8-5faa9f62c59a.png",
+    "newRender": false
+  },
+  {
+    "key": "troop5",
+    "grid": "4x2",
+    "source": "generated_images/exec-1adece75-ca6b-4a62-8050-4b56e2b7328a.png",
+    "newRender": false
+  },
+  {
+    "key": "troop6",
+    "grid": "2x1",
+    "source": "generated_images/exec-178081b4-6fda-4fd6-a299-2bc9a0e3991b.png",
+    "newRender": false
+  },
+  {
+    "key": "item0",
+    "grid": "4x4",
+    "source": "generated_images/exec-7336389b-06cd-4e07-b60b-0611a9602939.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit0",
+    "grid": "4x4",
+    "source": "generated_images/exec-4719f0dd-1a55-4edd-b76b-f670c2b513ee.png",
+    "newRender": false
+  },
+  {
+    "key": "item1",
+    "grid": "4x4",
+    "source": "generated_images/exec-81e30e0a-f1a7-4537-ac7d-b8ffd3278af5.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit1",
+    "grid": "4x4",
+    "source": "generated_images/exec-d5a0af26-6742-4a1b-a855-1cdf1f9915fd.png",
+    "newRender": false
+  },
+  {
+    "key": "item2",
+    "grid": "4x4",
+    "source": "generated_images/exec-2dee50ad-1f75-4a51-b4a7-a51d099bb2ab.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit2",
+    "grid": "4x4",
+    "source": "generated_images/exec-210c3517-8190-4982-b6ad-35ff018132c2.png",
+    "newRender": false
+  },
+  {
+    "key": "item3",
+    "grid": "4x4",
+    "source": "generated_images/exec-b3f8ecb7-6790-41c7-8db6-b9fcd2241b2f.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit3",
+    "grid": "4x4",
+    "source": "generated_images/exec-e8b17297-8e98-4bb1-9651-a16b6c5a1d21.png",
+    "newRender": false
+  },
+  {
+    "key": "item4",
+    "grid": "4x4",
+    "source": "generated_images/exec-7ea582c0-3cd1-40e9-b00b-7e9f634a3b4e.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit4",
+    "grid": "4x4",
+    "source": "generated_images/exec-94c064c5-57a5-4ded-b21e-eec112ca069f.png",
+    "newRender": false
+  },
+  {
+    "key": "item5",
+    "grid": "4x4",
+    "source": "generated_images/exec-b0ea718e-e596-48e5-a1f7-6a342379932e.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit5",
+    "grid": "4x4",
+    "source": "generated_images/exec-9a37db9e-8414-48bc-bd1b-61a2663605bc.png",
+    "newRender": false
+  },
+  {
+    "key": "item6",
+    "grid": "4x4",
+    "source": "generated_images/exec-e7f9d80b-1ce5-49fa-9c88-a760fad386cc.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit6",
+    "grid": "4x4",
+    "source": "generated_images/exec-b53aba3c-7bff-4809-aafa-0ac100a608ad.png",
+    "newRender": false
+  },
+  {
+    "key": "item7",
+    "grid": "4x4",
+    "source": "generated_images/exec-60a9121d-b712-4a30-a29d-dddfcbb639db.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit7",
+    "grid": "4x4",
+    "source": "generated_images/exec-9e69e259-8b55-4adb-a361-52d49dcedd0c.png",
+    "newRender": false
+  },
+  {
+    "key": "item8",
+    "grid": "4x4",
+    "source": "generated_images/exec-b35985c2-7179-4a05-b2ee-9b941a9d3638.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit8",
+    "grid": "4x4",
+    "source": "generated_images/exec-b406f5c6-0984-4415-8748-a99291f86c23.png",
+    "newRender": false
+  },
+  {
+    "key": "item9",
+    "grid": "4x4",
+    "source": "generated_images/exec-3bdc0520-49cc-48d3-84e7-751008a51f71.png",
+    "newRender": false
+  },
+  {
+    "key": "spirit9",
+    "grid": "4x4",
+    "source": "generated_images/exec-d9ff807d-e9f8-460e-bcce-0b1c9142dfda.png",
+    "newRender": false
+  },
+  {
+    "key": "fx2",
+    "grid": "4x4",
+    "source": "generated_images/exec-b4a63fb7-6ef3-4551-ab1a-902f881d4be8.png",
+    "newRender": false
+  },
+  {
+    "key": "fx3",
+    "grid": "4x4",
+    "source": "generated_images/exec-f376e85c-37cd-4ce5-bcb5-c713056f7026.png",
+    "newRender": false
+  },
+  {
+    "key": "fx18",
+    "grid": "4x4",
+    "source": "generated_images/exec-33d25c4b-3194-4334-8e26-885df683d6ba.png",
+    "newRender": false
+  },
+  {
+    "key": "festival",
+    "grid": "4x2",
+    "source": "generated_images/exec-306297a3-deaf-4e6e-a110-df044f9613dd.png",
+    "newRender": true
+  }
+]

@@ -102,6 +102,12 @@ for (const [name,url] of inlineImages) bundle = bundle.replaceAll(`./assets/${na
 for (const [name,url] of inlineImages) html = html.replaceAll(`./assets/${name}`,url);
 const sourceAssetManifests = await Promise.all(['mobile-source-manifest.json','visual-art-manifest.json','city-refinement/manifest.json','hero-refinement/manifest.json'].map(async file=>JSON.parse(await readFile(path.join(file==='city-refinement/manifest.json'?dist:root,'assets',file),'utf8'))));
 const sourceAssetUrls = new Map();
+// Only the two combat sheets and impact library reserved for later review stay outside offline.
+const factorySheets=["TT-R4B-01.webp","TT-R4B-02.webp","TT-R4B-03.webp","TT-R4B-04.webp","TT-R4B-05.webp","TT-R4B-06.webp","TT-R4B-07.webp","TT-R4B-08.webp","TT-R4B-09.webp","TT-R4B-10.webp","TT-R4B-11.webp","TT-R4B-12.webp","TT-R4B-13.webp","TT-R4B-14.webp","TT-R4B-15.webp","TT-R4B-16.webp","TT-R4B-17.webp","TT-R4B-18.webp","TT-R4B-19.webp","festival.webp","item0.webp","item1.webp","item2.webp","item3.webp","item4.webp","item5.webp","item6.webp","item7.webp","item8.webp","item9.webp","spirit0.webp","spirit1.webp","spirit2.webp","spirit3.webp","spirit4.webp","spirit5.webp","spirit6.webp","spirit7.webp","spirit8.webp","spirit9.webp","troop0.webp","troop1.webp","troop2.webp","troop3.webp","troop4.webp","troop5.webp","troop6.webp"];
+for(const sheet of factorySheets){
+ const name='factory-r2/'+sheet;
+ sourceAssetUrls.set('./assets/'+name,await dataUrl(name));
+}
 // GVS01: reuse approved Kenney CC0 sprites without modifying locked art.
 for(const file of ['spark_07.png','smoke_03.png','light_03.png','trace_06.png','circle_03.png']){const name='reuse/kenney-particles/'+file;sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 const visualCredits=await readFile(path.join(root,'docs','GVS01_THIRD_PARTY_LICENSES.txt'),'utf8');
