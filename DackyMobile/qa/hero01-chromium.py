@@ -537,6 +537,17 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    need(h(p)['xp']==0 and h(p)['highestLevel']>=h(p)['level'],'XP settlement')
    receipt['checks']['xp']={'before':before['level'],'after':h(p)['level'],'spent':before['xp'],'remaining':h(p)['xp']}
    snap08(p,'08.01-level-up')
+   # Same prepared account; visual navigation only, not full transaction replays.
+   for sub in ['cultivation','refinement','path']:
+    click(p,'[data-p02-growth-tab="'+sub+'"]')
+    p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible')
+    snap08(p,'08.01-commercial-'+sub)
+   for tab in ['skills','matrix','specialty','gear','artifacts','formation']:
+    click(p,'[data-live-hero-tab="'+tab+'"]')
+    p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible')
+    need(p.locator('.g08-command-metrics').count()==1,'Missing command context '+tab)
+    snap08(p,'08.01-commercial-'+tab)
+   receipt['checks']['commercialWorkspaceNavigation']=['cultivation','refinement','path','skills','matrix','specialty','gear','artifacts','formation']
    ctx.close()
    ctx,p=prep(f['cap'])
    need('Đã đạt cấp tối đa' in p.locator('.hero-affinity').inner_text() and p.locator('.g08-xp-reinvest').count()==0,'Level cap UI mismatch')

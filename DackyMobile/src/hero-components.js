@@ -23,8 +23,8 @@ export function heroStudioTabs(views,active,growthTab='cultivation'){
    '<div class="hero01-nav-links">'+keys.map(id=>'<button type="button" class="live-hero-tab '+(selected===id?'active':'')+'" '+(['potential','path'].includes(id)?'data-hero-v2-tab="growth" data-hero-v2-sub="'+id+'"':'data-live-hero-tab="'+id+'"')+' title="'+(navHelp[id]||labels.get(id))+'" aria-pressed="'+(selected===id)+'">'+labels.get(id)+'</button>').join('')+'</div></div>';
  }).join('');
 }
-export function heroStudioIdentity({avatar,status,level,power}){
- return '<div class="hero01-identity-avatar">'+avatar+'</div><div class="hero01-identity-facts"><span>'+level+'</span><span class="hero01-status">'+status+'</span><strong>'+power+'</strong></div>';
+export function heroStudioIdentity({avatar,status,level,power,metrics=''}){
+ return '<div class="hero01-identity-avatar">'+avatar+'</div><div class="hero01-identity-facts"><span>'+level+'</span><span class="hero01-status">'+status+'</span><strong>'+power+'</strong>'+metrics+'</div>';
 }
 
 // HERO01 ART: original vector stage ornament, no external image or gameplay data.

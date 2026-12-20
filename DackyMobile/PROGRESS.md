@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "4f0f1a00359a03ff71cd2c54ab0427dc96f85ddb",
-  "scope": "Owner A — Army-first simplified growth. Existing five attributes and all locked coefficients preserved. Bounded recommendation over exact legal quotes, editable/cancellable; compact command-oriented display and actual receipt-driven raster/attribute VFX.",
-  "nextAction": "Inspect exact scoped 08.01 screenshot, recommendation conservation and existing growth receipt. Fix observed UI issues only; no combat or formula changes. Do not lock balance or claim optimizer global optimum.",
+  "baseHead": "0ecf1aec9f6ca5faa50eaed7f5ad2090b94126ea",
+  "scope": "Owner A: commercial growth presentation across 08.01–08.06; CI358 recommendation and core 08.01 transactions passed. Fix observed broken attribute labels and misplaced VFX; shared military header, exact formation sprite, preserve atlas crops and two authored raster layers.",
+  "nextAction": "Inspect new scoped 08.01 evidence incl navigation gallery for 08.02–06; reuse prior verified transaction receipts, identify genuine functional gaps and close rows in order, not based on screenshots alone.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50646520077"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50650235680",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50650235680/artifacts/17376340799"
   ],
   "blockers": [
-    "Recommendation score weights are UI heuristic; full 482-hero balance and endgame tuning not approved or simulated. New runtime images pending. Other group08 screens not redesigned yet."
+    "New runtime images pending. Scope navigation fixture does not prove all group 08 transactions; 4951/4920/8742 acceptance not yet established. No balance changes."
   ]
 }
 ```

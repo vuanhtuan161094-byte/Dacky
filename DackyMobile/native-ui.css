@@ -6924,3 +6924,40 @@ body.native-ui .hero01-studio .p02-potential-stat.g08-attribute-received::after{
 body.effects-off .g08-attribute-received::after,body.reduce-motion .g08-attribute-received::after{display:none}
 @media(prefers-reduced-motion:reduce){.g08-attribute-received::after{display:none!important}}
 @media(max-width:680px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr}}
+
+/* G08 commercial command workspaces — preserve original art. */
+#hero-potential-preview.hero-potential-preview{width:min(940px,96vw)!important;max-width:min(940px,96vw)!important;max-height:min(92vh,660px)!important;background:linear-gradient(135deg,#293d35,#172e32 45%,#12262f)!important}
+#hero-potential-preview .g08-potential-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.10fr)!important}
+#hero-potential-preview .hero-potential-preview-controls{grid-template-columns:minmax(0,1fr) 132px!important;gap:7px 8px}
+#hero-potential-preview .hero-potential-preview-controls>label{grid-template-columns:25px minmax(0,1fr)!important;min-width:0}
+#hero-potential-preview .g08-attribute-copy{display:block;min-width:0}
+#hero-potential-preview .g08-attribute-copy>b{display:block;white-space:nowrap;font-size:13px;color:#f1dfb5}
+#hero-potential-preview .g08-attribute-copy>small{display:block;margin:2px 0 0!important;line-height:1.2;font-size:11px}
+#hero-potential-preview .g08-sanctuary-art{width:105px;height:100px;background:radial-gradient(ellipse at 50% 75%,#bcad6940,transparent 68%)}
+#hero-potential-preview .g08-sanctuary-head{background:linear-gradient(110deg,#a9914630,#153734);border-color:#b69c605c}
+#hero-potential-preview .hero-potential-preview-table [data-preview-stat]:nth-child(-n+5){background:linear-gradient(90deg,#34483d,#1a3337);padding:8px 6px;border-bottom:1px solid #b9a36c35}
+#hero-potential-preview .hero-potential-preview-table [data-preview-stat][data-delta="up"]{background:linear-gradient(90deg,#3c6650,#21443c);color:#e2f2d9}
+#hero-potential-preview .g08-recommend-tools .g08-suggest{background:linear-gradient(#d3b778,#99723c)!important;color:#211b11!important;border-color:#e6c785!important}
+body.native-ui.p4-paper-mode .hero01-studio .hero-dossier[data-hero01-mode="task"]:not([data-g08-workspace="titles"]) .hero-title-row{grid-template-columns:76px minmax(0,1fr) auto!important;min-height:67px!important;background:linear-gradient(105deg,#263f37,#17363e 52%,#142b34)!important;border-bottom:1px solid #baa26670!important}
+body.native-ui.p4-paper-mode .hero01-studio .hero-dossier[data-hero01-mode="task"]:not([data-g08-workspace="titles"]) .hero01-identity-avatar{width:72px!important;min-width:72px!important;height:61px!important;background:radial-gradient(ellipse at 50% 75%,#a48e5255,#203c3a 65%);border-color:#baa26670}
+body.native-ui .hero01-studio .g08-command-portrait{object-fit:contain!important;object-position:center!important;image-rendering:auto}
+body.native-ui .hero01-studio .g08-command-metrics{display:flex;flex-basis:100%;justify-content:flex-end;align-items:center;gap:5px 12px;min-width:0}
+body.native-ui .hero01-studio .g08-command-metrics>span{display:grid;grid-template-columns:18px auto;gap:1px 4px;align-items:center}
+body.native-ui .hero01-studio .g08-command-metrics img{width:18px;height:18px;grid-row:1/3;object-fit:contain}
+body.native-ui .hero01-studio .g08-command-metrics small{color:#c2cbb9;font-size:10px;line-height:1}
+body.native-ui .hero01-studio .g08-command-metrics b{color:#f4d89b;font-size:12px;line-height:1.1;white-space:nowrap}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="growth"]>.hero-affinity{grid-template-columns:minmax(0,1fr) auto!important;gap:3px 9px!important}
+body.native-ui.p4-paper-mode .hero01-studio .hero-affinity>.g08-growth-feedback{grid-column:2!important;grid-row:3;justify-content:flex-end;min-height:0}
+body.native-ui.p4-paper-mode .hero01-studio .hero-affinity>.g08-xp-reinvest{grid-column:1;grid-row:3;justify-self:end;margin:0!important;min-height:25px!important}
+body.native-ui .hero01-studio :is(.h01-room-workspace,[data-r2-refine],.h01-growth-path,.h01-skill-workspace,.h01-matrix-workspace,.h01-specialty,.h01-formation-workspace,.p02-gear-summary,.v4-artifact-dock){background:linear-gradient(135deg,#253f3b,#152d35 62%)!important;border-color:#bba36b55!important}
+body.native-ui .hero01-studio :is(.h01-room-workspace,.h01-growth-path,.h01-skill-workspace,.h01-matrix-workspace,.h01-specialty,.h01-formation-workspace) :is(h4,.h01-panel-heading b){color:#efd7a2}
+body.native-ui .hero01-studio :is(.h01-ux-session,.h01-ux-refine-card,.native-growth-card,.h01-skill-card,.live-matrix-card,.v4-troop-row){background:linear-gradient(140deg,#2a4540,#172f37)!important;border-color:#a8905a55!important}
+body.native-ui .hero01-studio .native-growth-card[data-h01-growth-state="ready"]{border-color:#dfbf70!important;box-shadow:inset 0 0 20px #b19b4421}
+body.native-ui .hero01-studio .native-growth-card[data-h01-growth-state="complete"]{border-color:#8fba9b88!important}
+body.native-ui .hero01-studio .v4-troop-row[data-hero-troop-fit="2"]{border-color:#e4c071!important}
+body.native-ui .hero01-studio .v4-troop-art img[data-troop-art-source="factory-r2"]{object-fit:contain!important;image-rendering:auto}
+body.native-ui .hero01-studio .h01-ga-gallery .h01-ga-choice[aria-pressed="true"]{border-color:#e3c181!important;background:linear-gradient(130deg,#435548,#243b3d)!important}
+body.native-ui .h01-premium-fx.h01-raster-fx[data-g08-layer-count="2"]{overflow:visible!important;contain:layout style!important}
+.g08-raster-accent{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;mix-blend-mode:screen;transform-origin:center;will-change:transform,opacity}
+@media(max-width:850px){body.native-ui .hero01-studio .g08-command-metrics{gap:4px}body.native-ui .hero01-studio .g08-command-metrics img{display:none}body.native-ui .hero01-studio .g08-command-metrics>span{grid-template-columns:1fr}}
+@media(max-width:680px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr!important}#hero-potential-preview .hero-potential-preview-controls{grid-template-columns:minmax(0,1fr) 125px!important}}

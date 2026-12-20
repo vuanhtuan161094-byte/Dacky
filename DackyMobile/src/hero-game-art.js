@@ -2,7 +2,7 @@
 const choices=new Map();
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e}
 const txt=e=>e?.textContent?.trim()||'';
-function artCopy(img){if(!img)return null;const a=node('img','h01-ga-choice-art');a.src=img.currentSrc||img.src;a.alt='';a.decoding='async';return a}
+function artCopy(img){if(!img)return null;const a=node('img','h01-ga-choice-art');a.src=img.currentSrc||img.src;a.alt='';a.decoding='async';if(img.style.objectViewBox)a.style.objectViewBox=img.style.objectViewBox;a.style.objectFit='contain';a.style.objectPosition=img.style.objectPosition||'center';return a}
 function emblem(icon,key,cls='h01-ga-emblem'){const e=node('span',cls);e.append(icon(key));return e}
 const states={active:'Đang dùng',owned:'Đã mở',complete:'Hoàn thành',ready:'Có thể mở',locked:'Chưa mở',empty:'Trống'};
 const skillMarks={
