@@ -75,7 +75,7 @@ export function initNativePreview() {
       for(const key of ['itemRank','itemRankBand','itemStars','itemGems','itemFamily','itemOrigin'])if(target.dataset[key]!=null)tooltip.dataset[key]=target.dataset[key];
       const [rawName,meta,...rawRows]=itemText.split('\n'),heroTip=tooltip.dataset.tipScope==='hero',name=heroTip&&Number(target.dataset.itemRank||0)?rawName.replace(/ \+\d+$/,''):rawName,rows=heroTip?rawRows.filter(row=>!row.startsWith('Cường hóa +')):rawRows,header=node('div','gear-tip-header'),identity=node('div','gear-tip-identity');
       const art=target.matches('img')?target:target.querySelector('img[data-item-art-id]');
-      if(art){const frame=node('span','gear-tip-icon-frame'),image=node('img','gear-tip-icon');image.src=art.currentSrc||art.src;image.alt='';frame.append(node('span','gear-tip-sigil'),image,node('span','gear-tip-sparks'));header.append(frame);}
+      if(art){const frame=node('span','gear-tip-icon-frame'),image=node('img','gear-tip-icon');image.src=art.currentSrc||art.src;image.alt='';const crop=art.style.objectViewBox||getComputedStyle(art).objectViewBox;if(crop&&crop!=='none')image.style.objectViewBox=crop;image.style.objectFit='contain';image.style.objectPosition='center';frame.append(node('span','gear-tip-sigil'),image,node('span','gear-tip-sparks'));header.append(frame);}
       if(!heroTip)identity.append(node('div','gear-tip-family',target.dataset.itemFamilyLabel||'Bảo vật'));
       identity.append(node('strong','gear-tip-name',name),node('div','gear-tip-meta',meta||''));
       const rank=Number(target.dataset.itemRank||0),stars=Number(target.dataset.itemStars||0),colors=(target.dataset.itemGemColors||'').split(' ').filter(Boolean);

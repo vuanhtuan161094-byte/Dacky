@@ -6,15 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "0ecf1aec9f6ca5faa50eaed7f5ad2090b94126ea",
-  "scope": "Owner A: commercial growth presentation across 08.01–08.06; CI358 recommendation and core 08.01 transactions passed. Fix observed broken attribute labels and misplaced VFX; shared military header, exact formation sprite, preserve atlas crops and two authored raster layers.",
-  "nextAction": "Inspect new scoped 08.01 evidence incl navigation gallery for 08.02–06; reuse prior verified transaction receipts, identify genuine functional gaps and close rows in order, not based on screenshots alone.",
+  "baseHead": "dce09de2590ee2dc446a240539b33e7935a36380",
+  "scope": "Owner A: CI359 actual nine-workspace visual review; fix observed portrait overflow, 800px commercial CSS override, atlas tooltip crop, duplicate level receipt and detached raster cues. Hero-scoped HUD, artifact/formation/gear display polish. No gameplay or master changes.",
+  "nextAction": "Inspect scoped CI360 exact visual evidence, prioritize portrait bounds, modal geometry and no stale overlay. Reuse CI355 transaction receipts, verify remaining 08.01–06 acceptance gaps before closing; then 09.01 bag UI. No repeated full review.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50650235680",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50650235680/artifacts/17376340799"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50651930316",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50651930316/artifacts/17376966379",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820/artifacts/17372658823"
   ],
   "blockers": [
-    "New runtime images pending. Scope navigation fixture does not prove all group 08 transactions; 4951/4920/8742 acceptance not yet established. No balance changes."
+    "CI359 navigation gallery uses early-game fixture, not complete transaction proof or endgame visual proof. Existing 4951/4920/8742, complete evolution, matrix, equip/copy and troop return transaction receipts still to reconcile. New correction not yet runtime verified. Group09 not activated."
   ]
 }
 ```

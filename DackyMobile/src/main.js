@@ -614,7 +614,7 @@ function openConstructionDialog(mode,key,startAt){
 }
 function openPotentialPreview(heroId,stat,count,recommend=false){
   const h=game?.heroes.find(x=>x.id===heroId);if(!h||!BASE_ATTRIBUTES.includes(stat)||!potentialAvailable(h))return;
-  document.querySelector('#hero-potential-preview')?.remove();
+  const previousFocus=document.activeElement;document.querySelector('#hero-potential-preview')?.remove();
   const d=document.createElement('dialog');d.id='hero-potential-preview';d.className='hero-gear-action-dialog hero-potential-preview';d.setAttribute('aria-label','Xem trước tiềm năng');
   const labels={physical:'Dũng Vũ',arcane:'Đạo Pháp',strategy:'Mưu Lược',vitality:'Thể Lực',spirit:'Tinh Lực'},available=potentialAvailable(h);
   const node=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n;};
@@ -659,7 +659,7 @@ function openPotentialPreview(heroId,stat,count,recommend=false){
   const layout=node('div');layout.className='g08-potential-layout';
   const editor=node('section');editor.className='g08-potential-editor';editor.append(heroHead,toolbar,explanation,balance,controls);
   const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Hiệu quả điều binh'),node('span','Trước → Sau'),node('span','Tăng'));results.append(heading,table);layout.append(editor,results);
-  d.append(title,note,layout,actions);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);if(recommend)applySuggestion();else refresh();d.showModal();
+  d.append(title,note,layout,actions);d.addEventListener('close',()=>{d.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});},{once:true});document.body.append(d);if(recommend)applySuggestion();else refresh();d.showModal();
 }
 async function perform(action, data={}, originControl=null) {
   if (!game || busy) return false;
@@ -704,7 +704,7 @@ async function perform(action, data={}, originControl=null) {
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
     if(beforeGear)h01GearCue(action,data,beforeGear,h01GearSnapshot(action,data));
     if(beforeHeroUX&&!beforeGear)h01ActionFeedback(action,data,beforeHeroUX,h01ActionSnapshot(action,data));
-    if(studioHeroBefore)studioVisibleHeroFeedback(studioHeroBefore,game);
+    if(studioHeroBefore&&action!=='reinvestHeroXp')studioVisibleHeroFeedback(studioHeroBefore,game);
     if(completionBefore)completedHudLinks(completionBefore);
     // VAS02: do not duplicate generic action banners. Persisted values and specific receipts remain.
     if(action==='allocatePotential'&&activeView!=='heroes'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}

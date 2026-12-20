@@ -1362,3 +1362,40 @@ body.native-ui #scene[data-native-view="heroes"] .commercial-hero .hero-roster-c
 #hero-potential-preview [data-confirm-potential]:not(:disabled){color:#281d10!important;background:linear-gradient(180deg,#f5d99a,#c2944e)!important;font-weight:700;box-shadow:0 0 10px #d6b56b44}
 #scene .g08-xp-reinvest{justify-self:end;font-size:12px!important;min-height:28px!important}
 @media(max-width:620px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr}#hero-potential-preview .hero-gear-dialog-actions>.button{padding:4px 6px!important;font-size:12px!important}}
+
+
+/* G08 actual CI359 commercial correction: keep art inside layout, preserve the
+   original decoded image, remove competing chrome, and make controls legible. */
+body.native-ui .hero01-studio .hero01-identity-avatar:has(>.g08-command-portrait){overflow:hidden!important;min-height:0!important;contain:layout paint;position:relative}
+body.native-ui .hero01-studio .hero01-identity-avatar>.g08-command-portrait{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;position:absolute!important;inset:0!important;object-fit:contain!important;object-position:center!important;transform:none!important}
+body.native-ui .hero01-studio .hero01-nav-group{box-shadow:none!important;border-color:transparent!important}
+body.native-ui .hero01-studio .hero01-nav-group[data-active="true"]{border-color:#ae9b6466!important}
+body.native-ui .hero01-studio .hero01-nav-group .live-hero-tab:not(.active){background:transparent!important;box-shadow:none!important}
+body.native-ui .hero01-studio .hero01-nav-group .live-hero-tab.active{background:linear-gradient(125deg,#46564b,#253d3b)!important;color:#ffedc1!important}
+body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock article[data-h01-artifact-state="empty"]{background:radial-gradient(ellipse at 50% 45%,#294b4b,#17323b 70%)!important;border-color:#78918b55!important}
+body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock article[data-h01-artifact-state="empty"]::before{opacity:.45}
+body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .artifact-slot-empty{width:86px!important;height:86px!important;display:grid!important;place-items:center;padding:5px!important;border:0!important;background:transparent!important}
+body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .artifact-slot-empty :is(img,.empty-gear-reference){width:68px!important;height:68px!important;max-width:100%!important;object-fit:contain!important}
+body.native-ui .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock article>img[data-item-art-id]{width:90px!important;height:90px!important;max-width:100%!important;object-fit:contain!important}
+body.native-ui .hero01-studio [data-live-hero-panel="formation"] .v4-troop-art{width:68px!important;height:68px!important;display:grid;place-items:center}
+body.native-ui .hero01-studio [data-live-hero-panel="formation"] .v4-troop-art img{max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;object-fit:contain!important}
+body.native-ui .hero01-studio [data-live-hero-panel="formation"] .v4-troop-row{grid-template-columns:68px minmax(0,1fr) minmax(100px,auto) auto!important}
+body.native-ui .hero01-studio .hero01-empty-workshop{min-height:130px;display:grid;place-content:center;text-align:center;border-style:solid;background:radial-gradient(ellipse at 50% 25%,#304740,#172f36 65%)}
+body.native-ui .hero01-studio .g08-growth-feedback{pointer-events:none}
+body.native-ui .hero01-studio .hero-affinity>.g08-growth-feedback .h01-ux-event{margin:0!important;padding:3px 8px!important;line-height:1.2;max-width:100%}
+body.native-ui .hero01-studio .g08-command-metrics>span{padding:2px 6px;border-left:1px solid #b29d6250}
+body.native-ui .hero01-studio .g08-command-metrics>span:first-child{border-left:0}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) .app-frame>.topbar{background:linear-gradient(180deg,#273530,#162927)!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #resource-strip .resource-pill{background:linear-gradient(180deg,#2c3c35,#172c2b)!important;border:1px solid #a18d5c66!important;box-shadow:none!important;border-radius:5px!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #primary-nav.game-dock{background:linear-gradient(180deg,#172926,#24362d)!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #primary-nav.game-dock .nav-item:not([aria-current="page"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #primary-nav.game-dock .nav-item[aria-current="page"]{background:linear-gradient(180deg,#50604c,#283d36)!important;border-color:#bba169!important}
+#hero-potential-preview[open]{width:min(940px,calc(100vw - 24px))!important;max-width:min(940px,calc(100vw - 24px))!important;max-height:calc(100dvh - 32px)!important;background:linear-gradient(135deg,#293e35,#192f34 48%,#112930)!important}
+#hero-potential-preview .g08-potential-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.10fr)!important}
+#hero-potential-preview .hero-potential-preview-controls{grid-template-columns:minmax(0,1fr) 132px!important;gap:6px 8px!important}
+#hero-potential-preview .g08-result-heading,#hero-potential-preview .hero-potential-preview-table>div{grid-template-columns:minmax(92px,.9fr) minmax(110px,1.2fr) minmax(54px,.65fr)!important;padding:5px 5px!important}
+#hero-potential-preview .hero-gear-dialog-actions>.button:not([data-confirm-potential]){background:#233a38!important;color:#e4d9bd!important;border-color:#a28e605e!important;box-shadow:none!important;text-shadow:none!important}
+#hero-potential-preview .g08-potential-adjust .button{background:#263e3b!important;color:#ecd6a2!important;box-shadow:none!important;text-shadow:none!important;border-color:#a8915b85!important}
+#hero-potential-preview .g08-potential-adjust .button:focus-visible{outline:2px solid #e3c57b;outline-offset:1px}
+@media(max-width:680px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr!important}}
+body.native-ui .gear-tip-icon{object-position:center;image-rendering:auto}
