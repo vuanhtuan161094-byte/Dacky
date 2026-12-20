@@ -22,3 +22,7 @@ Historical prototype decisions, old environment/toolchain choices, Save v1, old 
 
 ## Owner clarification — 2026-12-20 · HERO ART DIRECTION & autonomous visual correction
 All 482 thần tiên use adult female/feminine, glamorous sexy fantasy redesigns, including source mythological identities historically male. This is intentional; never flag gender conversion or ask the owner to reconfirm. Existing HERO STATIC FINAL shared class artwork and approved substitutes remain accurately labelled. Original Mobile hero-hd portraits are reference only unless individually proven compatible with the owner-approved direction; no automatic replacement of the locked art. Inspect actual runtime imagery (not only decoded asset flags or CI) and autonomously repair observed minor visual/functional defects, preserve engine and source ID, do not demand repeated owner selection. Separate unique asset coverage from identity and functional acceptance; no generation of unrequested batches. 
+
+## Combat presentation scope — 2026-12-20
+
+Owner reopened combat, map, HUD, sound and visual production in the existing Web Desktop game. Use the existing Studio, receipt order and atlas-first batches for demonstrated gaps. Preserve shared divine portraits, R6 city, Save v4, rewards, player property and all gameplay locks. Keep 08.01 paused during this priority. No main merge. Presentation changes and local test results do not grant commercial acceptance.

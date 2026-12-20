@@ -141,6 +141,9 @@ Source entry: `openMilitaryCommand, militaryAction, militaryPreview`.
 - [ ] 12.07 — Xác nhận đúng người và quân đã chọn, hủy không trừ gì, click kép không tạo lệnh trùng; kiểm tra lại commit 33ce2be1.
 
 ## 13 — Hành quân / Quân lệnh
+
+Candidate 2a9f920 · Two-army monitor and locate exercised at 1280×720. Multi-army recall, shortage and reload checks passed in Node. Full notice, supply and return journeys pending.
+
 Source entry: `g03-ledger.js, g03-armies.js, updateClock`.
 
 - [ ] 13.01 — Đồng hồ ngay trên quân đang đi và mục tiêu: còn bao lâu, hướng đi, tiến độ; tất cả đạo quân, không chỉ đạo được chọn.
@@ -151,6 +154,9 @@ Source entry: `g03-ledger.js, g03-armies.js, updateClock`.
 - [ ] 13.06 — Nhiều đạo quân đồng thời, offline/reload, quân lệnh độc lập, không nhảy sai trận.
 
 ## 14 — Chiến trường — hình ảnh và điều khiển
+
+Candidate 2a9f920 · Live and replay share receipt projection and contact. D02 atlas bindings verified. See CURRENT_RELEASE for the actual variants and timing limitations.
+
 Source entry: `fidelityBattlefield, battle-canvas.js, manualBattlePanel`.
 
 - [ ] 14.01 — Bố cục 3×3 mỗi phe, tỷ lệ lính/tướng/địa hình, phân biệt phe và loại quân.
@@ -216,6 +222,9 @@ Source entry: `eventScreen, D07/D08`.
 - [ ] 20.03 — Kiểm tra từng action event legacy còn mở; khóa action online không có consumer hợp lệ.
 
 ## 21 — Chiến báo / replay
+
+Candidate 2a9f920 · Click, pause, speed, scrub, navigation, outcome and repeated read-only playback verified on report 1. Older incomplete receipts and other report families still require review.
+
 Source entry: `reportsScreen, showBattleReplay`.
 
 - [ ] 21.01 — Danh sách báo cáo, lọc kết quả, mục tiêu, thời gian, chỉ huy, quân, loot.

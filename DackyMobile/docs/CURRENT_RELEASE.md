@@ -1,6 +1,15 @@
 # Dacky — CURRENT RELEASE / single entry
 
-Updated 2026-12-19 ICT. ONE GAME · Web Desktop · Save v4. Development reopened; final owner acceptance pending.
+Updated 2026-12-20 ICT. ONE GAME · Web Desktop · Save v4. Development reopened; final owner acceptance pending.
+
+## Combat presentation candidate · 2026-12-20
+
+Tested game revision `2a9f9209368506805e5212e85e55fb896df10e6e` on the review branch. Baseline `b038af75751b4910acb0f9665acf5567a2acb7ad` had a failed Chromium job in [CI344](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50577897729) at the grouped G00 step. Candidate CI has not run. Changes are local. No commercial acceptance or main merge.
+
+- **CB01–05** · Recorded Engine encounter `march:1797742255958:1`, report 1, three rounds. Baseline opened with the first round's final 17/5. The new shared clock displayed 18/7 at 50 ms, 17/7 at 853 ms, 17/5 at 2100 ms and 18/7 after seeking back to 340 ms. Verified pause and speed continuity, delayed result, close, Escape and repeated viewing with identical saved heroes' XP/equipment/squads, army, items, reports and G03 ledger. Manual command path produced one report. Ambiguous legacy opening distributions fall back to a labelled summary. Engine, settlement, Save and approved art unchanged. Only the presentation canvas blob pin changed in the freeze checks.
+- **CB06–08 / GS** · The existing six role masters and six directional spear strips have separate runtime pins. Five master hashes differ from the historical manifest. Runtime bytes match the baseline Git blobs. 25 D02 bindings checked. Only spear has directional strips. Other roles retain shared HD artwork. Seven Sakuga sheets and existing hero assets were reused. No portrait production. Live, replay, map and wall videos are in the local evidence package. Earlier candidate captures cover archer, cavalry, mixer and reduced motion. Sound output quality, all switches, Boss, PvE and full visual coverage remain open.
+- **CB09–11** · Two independent G03 orders in the map monitor, changing clocks, second-army locate and real manual commands on prepared isolated saves. Local Node 24 passed 24 tests plus G03 multi-army and final runners. G00 started without a save, earned two casts (5061/120 MP and 5040/150 MP), victory, Na Tra and chapter II, opened the report, changed motion settings and reloaded. First D07 receipt showed five signed deltas and three icon flights. No endgame claim.
+- **Packaging** · Local Chromium, standalone HTML served over loopback, no companion requests in the G00 run. Direct file URL blocked by managed Chromium. HTML 92,846,432 bytes, SHA-256 `03baeb3fbb8f565844c629aa2e1b0dae42d375280eb70dba291805b072797710`. Recorded browser frame intervals p50/p95 in ms, 1280×720 replay 16.7/16.8 (baseline 16.7/33.3), 1920×1080 siege 16.7/66.6. Different playheads and host load limit comparisons. These samples do not certify 60 FPS. VAS candidates include small text and partial control bounds. Hero-specific checks do not apply to combat. Local evidence in `/workspace/evidence/final`, outside Git.
 
 ## Current owner pause and technical evidence
 
