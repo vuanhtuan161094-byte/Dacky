@@ -60,7 +60,18 @@ try:
    try:result['clips'].append(capture(p,name))
    except Exception as e:result['errors'].append(name+': '+str(e))
    if i<len(gallery['names'])-1:
-    try:p.locator('[data-replay-next]:visible').first.click(timeout=10000)
+    try:
+     # Auto playback may already have advanced. Use the real enabled controls to select the exact next round.
+     current=int(p.locator('[data-replay-round]').get_attribute('data-replay-round'))
+     target=i+2
+     while current!=target:
+      control=p.locator('[data-replay-next]' if current<target else '[data-replay-back]')
+      if not control.is_enabled():raise RuntimeError('Round navigation disabled before target '+str(target))
+      control.evaluate('(el)=>el.click()')
+      updated=int(p.locator('[data-replay-round]').get_attribute('data-replay-round'))
+      if updated==current:raise RuntimeError('Round did not change')
+      current=updated
+     slow_capture(p)
     except Exception as e:result['errors'].append('Next round: '+str(e));break
   c.close()
   real=json.loads(Path('qa/perf-evidence/overkill-battle.json').read_text())

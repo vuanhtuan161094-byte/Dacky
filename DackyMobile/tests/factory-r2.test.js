@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {portraitCell,itemCell,unitCell,cellInset} from '../src/factory-r2.js';
+import {portraitCell,itemCell,unitCell,cellInset,troopFrame,hudCell} from '../src/factory-r2.js';
 const root=new URL('../factory-r2/',import.meta.url);
 const read=file=>readFileSync(new URL(file,root),'utf8');
 const seen=new Set();
@@ -30,4 +30,15 @@ test('factory sheets match manifest rows and preserve unknown fallback',()=>{
  for(const r of JSON.parse(read('festival.json')))check(itemCell(r.id),'festival',r.cell-1);
  assert.equal(seen.size,811);
  for(const fn of [unitCell,portraitCell,itemCell])assert.equal(fn('unknown'),null);
+});
+
+test('supplement runtime frames and HUD follow the exact manifest',()=>{
+ const manifest=JSON.parse(read('supplement-01/atlas.json'));
+ for(const s of manifest.sheets)for(const row of s.frames){
+  const frame=row.id?troopFrame(row.id,'run'):null,c=frame?.grid||hudCell(row.key);
+  assert.ok(c);assert.equal(c.path,'./factory-r2/supplement-01/'+s.file);
+  assert.equal(c.row,row.y/s.cell);assert.equal(c.col+(row.pose==='run-b'?1:0),row.x/s.cell);
+  assert.equal(c.cols,s.cols);assert.equal(c.rows,s.rows);
+ }
+ assert.equal(troopFrame('unknown','run'),null);assert.equal(hudCell('unknown'),null);
 });

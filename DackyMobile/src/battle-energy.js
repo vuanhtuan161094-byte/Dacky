@@ -196,7 +196,7 @@ export function paintEnergyFx(ctx,step,W,H){
   gl.uniform3fv(u.uPigment,pal[0]);gl.uniform3fv(u.uEdge,pal[1]);gl.uniform3fv(u.uWhite,pal[2]);
  }
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
- const size=Math.min(W*.28,H*.70)*cue.scale,x=W*(cue.side===0?.31:.69),y=H*(cue.cast?.49:.61);
+ const size=Math.min(W*.28,H*.70)*cue.scale,x=step.anchor?.x??W*(cue.side===0?.31:.69),y=step.anchor?step.anchor.y-46:H*(cue.cast?.49:.61);
  const dw=size,dh=size;
  ctx.save();ctx.translate(x,y);if(cue.flip)ctx.scale(-1,1);
  ctx.globalCompositeOperation='source-over';ctx.drawImage(canvas,0,0,CELL,CELL,-dw/2,-dh/2,dw,dh);

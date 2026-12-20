@@ -137,6 +137,39 @@ function paintPremiumFx(ctx,step,images,W,H){
  ctx.drawImage(im,(i%cols)*cw,Math.floor(i/cols)*ch,cw,ch,-dw*px,-dh*py,dw,dh);
  ctx.restore();return cue.name;
 }
+
+// Atlas layers follow real receipts, never create additional damage or statuses.
+// fx2: gold/red/green arcs. fx3: ring/mirror/talisman/gourd form families.
+// fx18: ground contact, shield, recovery, seal. Shared form art is not unique ID art.
+const factoryFxPaths=['fx2','fx3','fx18'].map(n=>'./factory-r2/'+n+'.webp');
+function paintFactoryLayer(ctx,step,images,W,H,role){
+ const e=step?.event;if(!e)return;
+ const p=clamp(step.elapsed/step.duration,0,.999999),fade=Math.min(1,p*8,(1-p)*5);
+ if(!fade)return;
+ const hit=['hpDamage','pursuit','wallHit'].includes(e.type)&&Number(e.amount)>0;
+ const cast=e.type==='artifactCast',cue=cast?energyBattleFx(step):null;
+ const form=cue?.profile?.form,mode=cue?.profile?.mode;
+ const side=hit?(e.targetSide??1):e.side;
+ if(side!==0&&side!==1)return;
+ function draw(sheet,cell,size,alpha){
+  const im=images.get(factoryFxPaths[sheet]);if(!im)return;
+  const cw=im.naturalWidth/4,ch=im.naturalHeight/4;
+  const x=step.anchor?.x??W*(side===0?.31:.69),y=step.anchor?step.anchor.y-40:H*(cast?.49:.61);
+  ctx.save();ctx.globalAlpha=fade*alpha;ctx.globalCompositeOperation='screen';ctx.translate(x,y);
+  if(hit&&e.side===1)ctx.scale(-1,1);
+  ctx.drawImage(im,cell%4*cw,Math.floor(cell/4)*ch,cw,ch,-size/2,-size/2,size,size);ctx.restore();
+ }
+ const size=Math.min(W*.21,H*.49);
+ if(hit){
+  if(e.type==='wallHit')draw(2,5,size,.65);
+  else draw(0,(e.critical===true?4:role==='ranged'?8:0)+Math.floor(p*4),size,.45);
+ }else if(cast){
+  const row={ring:0,mirror:1,talisman:2,gourd:3}[form];
+  if(row!==undefined)draw(1,row*4+Math.floor(p*4),size,.38);
+  else if(mode==='guard'||mode==='restore'||mode==='seal')draw(2,mode==='guard'?12:mode==='restore'?13:14,size,.35);
+ }
+}
+
 function paintSakugaCredit(ctx,W,H,scale){
  ctx.save();ctx.font=Math.max(14,10/scale)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
  const text='VFX: KanaWorks_AI (@KanaWorks_AI)',tw=ctx.measureText(text).width+16/scale,y=H-6/scale;
@@ -289,12 +322,13 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
   if(stable&&frame===s.hit)ctx.rotate(-.15*Math.sin(Math.PI*after));
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
+  if(frame.grid){const g=frame.grid,cw=image.naturalWidth/g.cols,ch=image.naturalHeight/g.rows;ctx.drawImage(image,(g.col+index)*cw,g.row*ch,cw,ch,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);}else ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
  }
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
  const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor}:frame):null;
- const energy=fx&&!strike?paintEnergyFx(ctx,fx,W,H):null;
+ const energy=fx?paintEnergyFx(ctx,fx,W,H):null;
  const premium=energy||(fx?paintPremiumFx(ctx,fx,images,W,H):null);
+ if(fx)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);
  if(canvas.dataset.energyFx!==(energy||''))canvas.dataset.energyFx=energy||'';
  if(canvas.dataset.premiumFx!==(premium||''))canvas.dataset.premiumFx=premium||'';
  const premiumFrame=energy?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.999999)*32)):premium?String(premiumFrameIndex(fx,premium)):'';
@@ -311,7 +345,7 @@ export function battleCanvasMarkup(model,assetUrl){
   const canvas=document.getElementById(id);if(!canvas)return;
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';return;}
   const frames=model.states.flatMap(x=>x.formations.flat()).flatMap(s=>model.effects?[s.idle,s.run,s.attack,s.hit]:[s.idle]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
-  const secondary=model.effects?[...new Set((model.timeline||[]).map(premiumBattleFx).filter(Boolean).map(c=>sakugaPath(c.name)))]:[];
+  const secondary=model.effects?[...new Set([...(model.timeline||[]).map(premiumBattleFx).filter(Boolean).map(c=>sakugaPath(c.name)),...factoryFxPaths])]:[];
   Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...secondary.map(async path=>[path,await loadArt(assetUrl(path))])]).then(entries=>{
    if(!canvas.isConnected)return;
    const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=null;

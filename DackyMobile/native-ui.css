@@ -6871,3 +6871,10 @@ body.native-ui .battle-theater .r10-roster-details summary{font-size:12px;line-h
 body.native-ui .battle-result-ribbon>.combat-event-ledger summary{line-height:26px}
 body.native-ui .march-monitor{max-height:calc(100% - 24px)}
 body.native-ui .march-monitor summary{position:sticky;top:0;background:#1a262d;z-index:1}
+
+/* Factory R2 HUD: semantic markers; preserve existing actions. */
+.factory-combat-hud{display:inline-block!important;width:20px!important;height:20px!important;object-fit:contain;vertical-align:middle;margin-right:4px}
+@media(min-width:1024px) and (min-height:600px){
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""]{min-height:190px}
+ body.native-ui .city-tcr01 #native-city-page-governor .governor-active[data-governor-active=""] .governor-active-art{height:176px!important;min-width:140px}
+}

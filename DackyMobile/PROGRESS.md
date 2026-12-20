@@ -6,59 +6,51 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "f01cccc746f21f0e61403af4dca03cc57467afd5",
-  "scope": "Combat R2 a797411 · four active roles and 25 D02 bindings. Prior 45/138 unchanged",
-  "nextAction": "Review multi-squad, duel, retreat, Boss and full arrival-to-return coverage. Inspect partial control bounds and siege frame pacing. Verify file protocol and branch CI, retain 08.01 as paused player pointer.",
+  "baseHead": "bab2e50d2093aeafc139ebbd4f4369de56de1833",
+  "scope": "Factory R2 runtime integration candidate: eight atlas paths, combat grid frames, contact energy, governor layout, HUD and replay capture navigation",
+  "nextAction": "Read exact push CI and inspect live/replay 1280x720. Verify all catalog and boss consumer mappings, do not lock Combat or resume 08.01 until evidence.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50588946806"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50622629024"
   ],
   "blockers": [
-    "Inherited file boot passed. Verify R2 CI, atlas motion, retreat, duel, Boss and frame pacing before acceptance."
+    "New CI and visual evidence pending. Full catalog and boss runtime parity not independently accepted."
   ],
   "watched": [
     {
-      "path": "DackyMobile/src/battle-presentation.js",
-      "blob": "739142bd15d38639a4893facf29eac9ecba306d4"
+      "path": "DackyMobile/src/factory-r2.js",
+      "blob": "e1bbaea1477201b647b2f4ed022c0e6244e36818"
     },
     {
       "path": "DackyMobile/src/battle-canvas.js",
-      "blob": "bb1d38ae1e2f276a1816c5c4666efa8b0c88e19c"
+      "blob": "73a374fcff39b61fea659dd0fd92d1b666e624bb"
     },
     {
-      "path": "DackyMobile/src/ui.js",
-      "blob": "01744f344afa849ffc31b6ec7c98c3f2956a6fd1"
-    },
-    {
-      "path": "DackyMobile/src/main.js",
-      "blob": "0b685520074a48ac8857b13f2d05afc0cdb6d5e7"
-    },
-    {
-      "path": "DackyMobile/src/operations-ui.js",
-      "blob": "447cdb99dc15a057bed0aacea1fbcbdf39122358"
-    },
-    {
-      "path": "DackyMobile/src/visual-studio.js",
-      "blob": "7a08752ee67e318f0b98ce5bef9fe4c97b2fc7c8"
-    },
-    {
-      "path": "DackyMobile/scripts/combat-atlas.json",
-      "blob": "f0d52ad8b8eee59f38ab3f36eb2fef7b610c97d4"
-    },
-    {
-      "path": "DackyMobile/native-ui.css",
-      "blob": "67900ebafb9ea0ebb88d5ae7c3b5f656dedb4753"
+      "path": "DackyMobile/src/battle-energy.js",
+      "blob": "bc67e0988234c5187c77ec049bdd27b07ef6d9e2"
     },
     {
       "path": "DackyMobile/scripts/build.mjs",
-      "blob": "c4c3d5e5f29cdeb3f125dd5f186c530b4fe25914"
+      "blob": "c753ff1d05d779e812cff683c7f0f98a12860aba"
     },
     {
-      "path": "DackyMobile/docs/PLAYER_ACCEPTANCE_CHECKLIST.md",
-      "blob": "133d11e0aebf04818f19011f572263663947ccc9"
+      "path": "DackyMobile/src/ui.js",
+      "blob": "8bc3779088463cf229000c31c3bfe9d35e430242"
     },
     {
-      "path": "DackyMobile/src/troop-art-r121.js",
-      "blob": "2f862a52518cc550f4625c7632bb41600c30d0dc"
+      "path": "DackyMobile/native-ui.css",
+      "blob": "8960daafa0f0b02a45c2d98cc2ed663e402cd2ec"
+    },
+    {
+      "path": "DackyMobile/qa/premium-vfx-chromium.py",
+      "blob": "7016c4d09c34df7a450e684cb397e9371e2143e3"
+    },
+    {
+      "path": "DackyMobile/tests/factory-r2.test.js",
+      "blob": "f94e09f6266615013325dc212a586794758f1cae"
+    },
+    {
+      "path": ".github/workflows/dacky-premium-runtime-sync.yml",
+      "blob": "c0b4460ba30dc4225e7e44ba9943da9eb1f9f733"
     }
   ]
 }
