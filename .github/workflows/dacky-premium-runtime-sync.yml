@@ -221,7 +221,8 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/spark_green.txt)" = "b9772760f1a471432a1db65d1f62c4d2736890d9"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.png)" = "4ee383ee06cd7edd9bbc8bf3a11cb4d662ddf78b"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.txt)" = "532f781685536b554af21801ca244eeedc312b8c"
-          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "1d814897f0861bf131f9d0f4c1337dd6dc6aa86f"
+          # CB01-05: owner reopened presentation only. Keep the exact presentation pin and all gameplay guards.
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "0ba777da0ad6227b70c6f9ba817cc19a20e18465"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-energy.js)" = "2881e27371b3877bdcf8a76fbdd5cc67672a581d"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-profiles.js)" = "96fce701f36c5f51749bfe35d1c52196c110ca1d"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-material.js)" = "4cfa325901039a2cbd718160804cc736fec3d3eb"
@@ -326,7 +327,7 @@ jobs:
           python -m py_compile scripts/prepare-sakuga-vfx.py qa/premium-vfx-chromium.py qa/artifact-151-pixel-smoke.py
           node --check src/battle-command-ui.js
           node --check src/battle-presentation.js
-          node --test tests/battle-presentation-f02.test.js tests/licensed-battle-vfx.test.js tests/combat-overkill.test.js tests/duel-reaction-r8.test.js
+          node --test tests/combat-playback.test.js tests/battle-presentation-f02.test.js tests/licensed-battle-vfx.test.js tests/combat-overkill.test.js tests/duel-reaction-r8.test.js
           node --check qa/combat-experience-fixture.mjs
           node --check src/premium-art.js
           node qa/p7-art-contract.mjs

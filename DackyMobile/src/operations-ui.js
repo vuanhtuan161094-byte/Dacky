@@ -55,12 +55,17 @@ export function renderBattleNotice(s){
  let host=document.querySelector('#battle-notice');
  if(!host){host=document.createElement('aside');host.id='battle-notice';host.setAttribute('aria-label','Thông báo chiến đấu');host.setAttribute('aria-live','polite');document.body.append(host);}
  const ready=g03Orders(s).filter(awaitingBattle),reports=armyReports(s).filter(r=>!seenNotices(s).has(noticeReceipt(r))),q=ready[0],r=reports[0];
- const key=JSON.stringify([ready.map(x=>[x.armyId,x.version]),reports.map(x=>x.id)]);
+ const key=JSON.stringify([ready.map(x=>[x.armyId,x.version]),reports.map(noticeReceipt)]);
+ const nav=document.querySelector('#primary-nav [data-view="reports"]');
+ if(nav){
+  if(reports.length)nav.dataset.unread=String(reports.length);else delete nav.dataset.unread;
+  nav.setAttribute('aria-label','Chiến báo'+(reports.length?' · '+reports.length+' chưa đọc':''));
+ }
  host.hidden=!q&&!r;if(host.dataset.noticeKey===key)return;host.dataset.noticeKey=key;
  if(host.hidden){host.replaceChildren();return;}
  const extra=ready.length>1?' · '+ready.length+' đạo quân':'';
  const readyBody=q?'<div class="battle-notice-head"><span class="battle-notice-title">Quân đã đến'+extra+'</span></div><div class="battle-notice-line">'+esc(name(s,q.nodeId))+' · Chờ chỉ huy</div><div class="battle-notice-actions">'+btn('opsBattle','Vào trận','data-army-id="'+esc(q.armyId)+'" data-army-version="'+q.version+'"',true)+(ready.length>1?btn('opsOpen','Quân lệnh'):'')+'</div>':'';
- const reportBody=r?'<div class="battle-notice-head"><span class="battle-notice-title">Chiến báo mới · '+reports.length+'</span><button type="button" data-action="battleNoticeDismiss" aria-label="Đánh dấu đã đọc tất cả chiến báo" title="Đã đọc tất cả">×</button></div><div class="battle-notice-line">'+esc(r.target||'Chiến dịch')+' · '+(r.victory?'Thắng':'Thua / rút lui')+'</div><div class="battle-notice-actions">'+btn('battleNoticeReport','Xem chiến báo','data-report="'+esc(r.id)+'"',true)+(r.rounds?.some(x=>x.sides?.length===2)?btn('battleReplay','Xem trận','data-report="'+esc(r.id)+'"'):'')+'</div>':'';
+ const reportBody=r?'<div class="battle-notice-head"><span class="battle-notice-title">Chiến báo mới · '+reports.length+'</span><button type="button" data-action="battleNoticeDismiss" data-report="'+esc(r.id)+'" aria-label="Đánh dấu đã đọc chiến báo này" title="Đã đọc chiến báo này" >×</button></div><div class="battle-notice-line">'+esc(r.target||'Chiến dịch')+' · '+(r.victory?'Thắng':'Thua / rút lui')+'</div><div class="battle-notice-actions">'+btn('battleNoticeReport','Xem chiến báo','data-report="'+esc(r.id)+'"',true)+(r.rounds?.some(x=>x.sides?.length===2)?btn('battleReplay','Xem trận','data-report="'+esc(r.id)+'"'):'')+'</div>':'';
  host.innerHTML=readyBody+reportBody;
 }
 export function renderOperations(s,open,tab='all',now=Date.now()){

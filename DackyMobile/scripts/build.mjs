@@ -214,6 +214,38 @@ for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
   const inline=await dataUrlFile(path.join(asset.path.startsWith('assets/city-refinement/')?dist:root,asset.path));
   sourceAssetUrls.set(`./${asset.path}`,inline);
 }
+// CB06: verify the existing shared art before packing. No second copy in HTML.
+const combatAtlas=JSON.parse(await readFile(path.join(root,'scripts/combat-atlas.json'),'utf8'));
+const {spearAtlases}=await import('../src/spear-atlases-r122.js');
+const {hdTroopFrame}=await import('../src/troop-art-r121.js');
+const {BATTLE_TROOP_MASTER_ART}=await import('../src/visual-art-catalog.js');
+const validated=new Set();
+for(const row of combatAtlas.sheets){
+ const frame=hdTroopFrame(BATTLE_TROOP_MASTER_ART.spear,row.action,row.side);
+ const data=spearAtlases[row.id],bytes=Buffer.from(data,'base64');
+ if(row.id!==`spear-${row.action}-${row.side}`||validated.has(row.id)||validated.has(row.sha256)||
+    bytes.length!==row.bytes||createHash('sha256').update(bytes).digest('hex')!==row.sha256||
+    bytes.toString('ascii',12,16)!=='VP8X'||!(bytes[20]&16)||
+    bytes.readUIntLE(24,3)+1!==row.frames*frame.width||bytes.readUIntLE(27,3)+1!==frame.height||
+    frame.width!==combatAtlas.cell[0]||frame.height!==combatAtlas.cell[1]||
+    frame.anchorX!==combatAtlas.anchor[0]||frame.anchorY!==combatAtlas.anchor[1]||
+    row.durationMs!==frame.durationMs||frame.atlasFrames!==row.frames||
+    frame.indices.some(i=>i<0||i>=row.frames)||String(frame.indices)!==String(row.sequence)||
+    frame.path!=='data:image/webp;base64,'+data||!bundle.includes(data))throw Error('Combat atlas mismatch '+row.id);
+ validated.add(row.id);validated.add(row.sha256);
+}
+if(validated.size!==12||Object.keys(spearAtlases).length!==6)throw Error('Combat atlas count');
+const masters=sourceAssetManifests.flatMap(m=>m.assets).filter(a=>a.kind==='generated-combat-character-master');
+if(masters.length!==6)throw Error('Combat master count');
+for(const row of masters){
+ // The historical manifest predates five of the approved branch's runtime variants.
+ const key=BATTLE_TROOP_MASTER_ART[row.identity],uri=sourceAssetUrls.get(key);
+ const pin=combatAtlas.runtime[row.identity],bytes=Buffer.from(uri?.split(',')[1]||'','base64');
+ if(key!=='./'+row.path||pin.path!==key||row.sha256!==pin.historicalSha256||
+    bytes.length!==pin.bytes||createHash('sha256').update(bytes).digest('hex')!==pin.sha256)
+  throw Error('Combat master mismatch '+row.identity);
+}
+console.log('CB06: six shared masters and six directional strips verified.');
 // Fonts must be literal URLs in @font-face, not CSS custom-property references.
 for(const font of ['BeVietnamPro-Regular.ttf','BeVietnamPro-Bold.ttf']){
  const relative='./assets/fonts/'+font;

@@ -6834,3 +6834,40 @@ body:is(.effects-off,.reduce-motion) .c05-court .gvs-city-burst{display:none!imp
  .c05-court .c05-court-shortcuts{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));background:none;padding:0}
  .c05-court .c05-court-shortcuts>div{grid-template-columns:24px minmax(0,1fr)}
 }
+
+/* Receipt playback and marching field notes */
+.native-ui .combat-paused *, .native-ui .combat-paused *::before,.native-ui .combat-paused *::after{animation-play-state:paused!important}
+.native-ui .combat-scrub{accent-color:#e9c77b;width:clamp(170px,24vw,460px);cursor:pointer;margin-inline:14px}
+.native-ui .combat-event-ledger li.current{border-inline-start:3px solid #f2d691;color:#fff3d6;background:#574429}
+.native-ui .battle-result-ribbon.combat-pending>small{display:none!important}
+.native-ui .battle-result-ribbon.combat-pending>b{display:block!important;white-space:nowrap;font-size:0!important}
+.native-ui .battle-result-ribbon.combat-pending>b::before{content:"Đang giao chiến";font-size:12px;letter-spacing:.05em;color:#f1d492}
+.native-ui .gvs-replay-outcome[hidden]{display:none!important}
+body.native-ui .p5-premium-field .r5-field-commander{height:31%;width:13%}
+.native-ui :is(.replay-controls,.battle-header-tools,.march-monitor,#battle-notice) :focus-visible{outline:2px solid #ffda8d;outline-offset:2px}
+.native-ui :is(.replay-controls,.march-monitor,#battle-notice) button:enabled:active{filter:brightness(.84)}
+.native-ui .march-monitor{position:absolute;z-index:15;right:12px;top:12px;max-height:70%;overflow:auto;border:1px solid #ad925d;border-radius:6px;background:#151e24f5;color:#fff0c9;box-shadow:0 3px 12px #0c100e66;font-size:13px;text-align:left;cursor:default;overscroll-behavior:contain}
+.native-ui .march-monitor summary{padding:8px 12px;color:#f8db9a;cursor:pointer;font-weight:bold}
+.native-ui .march-monitor article{width:248px;padding:8px 12px;border-top:1px solid #87724e}
+.native-ui .march-monitor article div{display:flex;gap:6px;align-items:center;margin-block:3px}
+.native-ui .march-monitor :is(time,button){margin-left:auto;font-variant-numeric:tabular-nums}
+.native-ui .march-monitor small{font-size:12px;color:#c9dce2}
+.native-ui .march-monitor progress{width:100%;height:7px;accent-color:#95d5b8}
+.native-ui #primary-nav [data-unread]::after{content:attr(data-unread);position:absolute;right:2px;top:2px;background:#882d25;border:1px solid #f1ca81;border-radius:12px;color:#fff6df;padding:1px 5px;font:700 12px/16px sans-serif}
+.native-ui .p5-premium-field[data-windup="true"] [data-receipt-text],.native-ui .p5-premium-field:not([data-windup="true"]) [data-windup]:not(.p5-premium-field){display:none!important}
+
+.native-ui .battle-result-ribbon.combat-pending .combat-event-ledger li.current~li{display:none}
+body.native-ui #modal-root:has(.replay-theater){position:fixed;inset:0;z-index:10020;isolation:isolate}
+body.native-ui:has(.replay-theater) .world-map-toolbar{visibility:hidden}
+.native-ui .march-monitor button{white-space:nowrap;flex-shrink:0;min-height:32px}
+.native-ui .combat-mixer{display:flex;gap:16px;flex-wrap:wrap;padding:6px 2px}
+.native-ui .combat-mix{display:flex;align-items:center;gap:8px;color:#e8d7b6;font-size:13px;flex:1 1 170px}
+.native-ui .combat-mix input{flex:1;width:74px;accent-color:#d6ba78}
+.native-ui .combat-mix output{min-width:4ch;font-variant-numeric:tabular-nums}
+body.native-ui .battle-theater :is(.battle-header small,.fidelity-total-force,.p5-vital-numbers b,.p5-vital-numbers strong,.combat-event-stage small,.fidelity-battle-note b,.battle-result-ribbon>small){font-size:12px}
+body.native-ui .battle-theater .p5-vital-unknown{font-size:11px;line-height:1.25}
+body.native-ui .battle-theater :is(.battle-speed-button,.combat-scrub){min-height:32px}
+body.native-ui .battle-theater .r10-roster-details summary{font-size:12px;line-height:26px}
+body.native-ui .battle-result-ribbon>.combat-event-ledger summary{line-height:26px}
+body.native-ui .march-monitor{max-height:calc(100% - 24px)}
+body.native-ui .march-monitor summary{position:sticky;top:0;background:#1a262d;z-index:1}

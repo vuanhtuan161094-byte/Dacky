@@ -1,0 +1,286 @@
+{
+  "baseline": "b038af75751b4910acb0f9665acf5567a2acb7ad",
+  "masters": "assets/visual-art-manifest.json",
+  "consumer": "src/troop-art-r121.js",
+  "source": "src/spear-atlases-r122.js",
+  "role": "spear",
+  "format": "WebP RGBA",
+  "cell": [
+    320,
+    256
+  ],
+  "anchor": [
+    160,
+    230
+  ],
+  "directions": [
+    "right",
+    "left"
+  ],
+  "impact": "battleTimeline.impact",
+  "fallback": "injured1 uses stand; other roles use shared HD masters",
+  "sheets": [
+    {
+      "id": "spear-stand-0",
+      "action": "stand",
+      "side": 0,
+      "frames": 4,
+      "sequence": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": 1050,
+      "bytes": 49026,
+      "sha256": "8860d96d0b8f525f69768df9151e658fde4cf7abca3d538a3c32fea12f859ddc"
+    },
+    {
+      "id": "spear-stand-1",
+      "action": "stand",
+      "side": 1,
+      "frames": 4,
+      "sequence": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": 1050,
+      "bytes": 46512,
+      "sha256": "f87a39f66769b44194d1cf8e06d02d97d22aa4c8b84d2ed2d932c067a6a76472"
+    },
+    {
+      "id": "spear-run-0",
+      "action": "run",
+      "side": 0,
+      "frames": 8,
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "durationMs": 650,
+      "bytes": 92236,
+      "sha256": "331ea6b6a9ae5db18f88f2223c8e1b764ca56e7d0c2b0a260719f8988ddf88bd"
+    },
+    {
+      "id": "spear-run-1",
+      "action": "run",
+      "side": 1,
+      "frames": 8,
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "durationMs": 650,
+      "bytes": 87824,
+      "sha256": "8142840150521f14ba084a7a727f968e78b5da54b1b3d31d25c76e28d73fb84b"
+    },
+    {
+      "id": "spear-attack-0",
+      "action": "attack",
+      "side": 0,
+      "frames": 5,
+      "sequence": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "durationMs": 850,
+      "bytes": 52432,
+      "sha256": "7788307fa462d90960f541f879e167723248cc0cb5254c1d0921f3790771529d"
+    },
+    {
+      "id": "spear-attack-1",
+      "action": "attack",
+      "side": 1,
+      "frames": 5,
+      "sequence": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "durationMs": 850,
+      "bytes": 50014,
+      "sha256": "6e750490fd7ca989ccbd0c564ea34a827792d0ae0e2355acaf7e0ff4786856af"
+    }
+  ],
+  "bindings": {
+    "1000": [
+      "troop-03",
+      "spear"
+    ],
+    "1001": [
+      "troop-02",
+      "shield"
+    ],
+    "1002": [
+      "troop-06",
+      "archer"
+    ],
+    "1003": [
+      "troop-10",
+      "cavalry"
+    ],
+    "1010": [
+      "troop-07",
+      "spear"
+    ],
+    "1011": [
+      "troop-04",
+      "shield"
+    ],
+    "1012": [
+      "troop-09",
+      "archer"
+    ],
+    "1013": [
+      "troop-12",
+      "cavalry"
+    ],
+    "1020": [
+      "troop-21",
+      "spear"
+    ],
+    "1021": [
+      "troop-20",
+      "shield"
+    ],
+    "1022": [
+      "troop-22",
+      "archer"
+    ],
+    "1023": [
+      "troop-23",
+      "cavalry"
+    ],
+    "1030": [
+      "troop-17",
+      "spear"
+    ],
+    "1031": [
+      "troop-16",
+      "shield"
+    ],
+    "1032": [
+      "troop-18",
+      "archer"
+    ],
+    "1033": [
+      "troop-19",
+      "cavalry"
+    ],
+    "1040": [
+      "troop-25",
+      "spear"
+    ],
+    "1041": [
+      "troop-24",
+      "shield"
+    ],
+    "1042": [
+      "troop-26",
+      "archer"
+    ],
+    "1043": [
+      "troop-27",
+      "cavalry"
+    ],
+    "1050": [
+      "troop-08",
+      "spear"
+    ],
+    "1051": [
+      "troop-05",
+      "shield"
+    ],
+    "1052": [
+      "troop-11",
+      "archer"
+    ],
+    "1053": [
+      "troop-13",
+      "cavalry"
+    ],
+    "1063": [
+      "troop-14",
+      "cavalry"
+    ]
+  },
+  "runtime": {
+    "spear": {
+      "path": "./assets/visual/assets/combat-units/spear.webp",
+      "gitBlob": "c3867d8a9f135ece699440bff265bd60ca3d7399",
+      "width": 768,
+      "height": 829,
+      "bytes": 161678,
+      "sha256": "f0cafd21ca9480c48453d85b6f9db9bb4adeaa93701a8192feac7c343260a075",
+      "historicalSha256": "fa9c8026de1f4dd290a2ee73ad3b1d782207a94959bcae54b1c9f09f89671fd5",
+      "historicalMatch": false
+    },
+    "shield": {
+      "path": "./assets/visual/assets/combat-units/shield.webp",
+      "gitBlob": "daedd8533407ae44d241746422c559ce61d0ca37",
+      "width": 742,
+      "height": 840,
+      "bytes": 162064,
+      "sha256": "ebe9e979e4704c2b6792a5a75742d9cc75a3b7df3a9bc9d03ca29cc46f365f34",
+      "historicalSha256": "84613499b76c5714d63613a7bcccb5f36e9f598490cfc6e326c2e3e2e1127698",
+      "historicalMatch": false
+    },
+    "archer": {
+      "path": "./assets/visual/assets/combat-units/archer.webp",
+      "gitBlob": "a453ee07aa91c1bf47771e7c2d697c09b9ed0e4e",
+      "width": 767,
+      "height": 840,
+      "bytes": 194904,
+      "sha256": "14f27e846c3227baadb53bfb966ce2ccaf0e29c102b77234d2e457669d0de48e",
+      "historicalSha256": "d4d178b86b6b999c42b9d61fa9dfb34b31d97eaa05d934e1231cdd7db94f2914",
+      "historicalMatch": false
+    },
+    "cavalry": {
+      "path": "./assets/visual/assets/combat-units/cavalry.webp",
+      "gitBlob": "d3c8cd9b62ed152e8bbc66dab034bfdbc65889d4",
+      "width": 765,
+      "height": 840,
+      "bytes": 195364,
+      "sha256": "d5033ae9bc3ec5a7b35c43b75b99a7aa5ea25ae6ff4f48ea604af51d54be85f1",
+      "historicalSha256": "93b52777c0ffa819edf3bfbb955330e174537247e30c382d5e3f9e14ecd50572",
+      "historicalMatch": false
+    },
+    "mystic": {
+      "path": "./assets/visual/assets/combat-units/mystic.webp",
+      "gitBlob": "90189a7b63b0185f5acda579ad05e6630f4be75d",
+      "width": 750,
+      "height": 840,
+      "bytes": 220506,
+      "sha256": "a5d29fb1ffedd2186e2d4378103df570d12ab9c7ad78acad78810b3dd7baf4b0",
+      "historicalSha256": "74d781182b0ed35f36c4becd5b8dc082dd8d2e39c0f70e113550f73da6fe2a25",
+      "historicalMatch": false
+    },
+    "siege": {
+      "path": "./assets/visual/assets/combat-units/siege.webp",
+      "gitBlob": "ed346ddca697040f58cd88903ea98f8cb1bb9a44",
+      "width": 959,
+      "height": 640,
+      "bytes": 264974,
+      "sha256": "4923c5600fcde364fdf1b043c4ea26a56e6215ef0eb9bfd7cad7540ee270784f",
+      "historicalSha256": "4923c5600fcde364fdf1b043c4ea26a56e6215ef0eb9bfd7cad7540ee270784f",
+      "historicalMatch": true
+    }
+  }
+}

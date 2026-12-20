@@ -117,6 +117,9 @@ export function hudStudioReceipt(before,after){
   const key=pill.dataset.resourceKey,delta=Math.round((Number(after[key])||0)-(Number(before[key])||0));
   delete pill.dataset.studioDelta;if(!delta)continue;
   pill.dataset.studioDelta=String(delta);
+  const format=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:6});
+  pill.dataset.lastTransaction='Lần gần nhất: '+format(before[key])+' → '+format(after[key]);
+  pill.dataset.nativeTip=(pill.dataset.nativeTip||'').split(' · Lần gần nhất:')[0]+' · '+pill.dataset.lastTransaction;
   const previous=pill.querySelector('.gvs-hud-delta');if(previous){anime.remove(previous);previous.remove();}
   const value=pill.querySelector('.resource-value');if(!value||!allowed())continue;
   anime.remove(value);value.style.removeProperty('opacity'); // keep the actual balance fully legible
@@ -344,13 +347,16 @@ export function studioResourceFlight(origin,before,after,delivered){
  const gains=[...document.querySelectorAll('#resource-strip .resource-pill')].filter(p=>Number(delivered?.[p.dataset.resourceKey])>0&&Number(after[p.dataset.resourceKey])>Number(before[p.dataset.resourceKey])).slice(0,3);
  for(const [i,p] of gains.entries()){
   const glyph=p.querySelector('.resource-glyph img'),b=p.getBoundingClientRect();
-  if(!glyph?.src.startsWith('data:image/')||!b.width||!b.height||b.top<0||b.bottom>innerHeight)continue;
+  if(!glyph?.complete||!glyph.naturalWidth||!b.width||!b.height||b.top<0||b.left<0||b.right>innerWidth||b.bottom>innerHeight)continue;
   if(studioFlights.size>=3)break;
   const el=document.createElement('span');el.className='gvs-resource-flight';el.dataset.resourceKey=p.dataset.resourceKey;el.setAttribute('aria-hidden','true');
   const art=glyph.cloneNode(false);art.alt='';art.removeAttribute('id');el.append(art);
   Object.assign(el.style,{left:(x-12)+'px',top:(y-12)+'px'});document.body.append(el);
   const r={el,motion:null};studioFlights.add(r);
-  r.motion=anime({targets:el,translateX:[0,b.left+b.width/2-x],translateY:[0,b.top+b.height/2-y],scale:[.9,1.1,.45],opacity:[{value:.95,duration:100},{value:.85,duration:320},{value:0,duration:180}],duration:600,delay:i*70,easing:'easeInOutCubic',complete:()=>{el.remove();studioFlights.delete(r);}});
+  const dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
+  const arc=Math.min(78,Math.hypot(dx,dy)*.15);
+  const bend=x+dx/2>innerWidth/2?-arc:arc;
+  r.motion=anime({targets:el,translateX:[{value:dx*.37+bend,duration:230,easing:'easeOutSine'},{value:dx,duration:370,easing:'easeInQuad'}],translateY:[0,dy],scale:[{value:1.3,duration:185},{value:.56,duration:415}],opacity:[{value:.95,duration:100},{value:.85,duration:320},{value:0,duration:180}],duration:600,delay:i*70,easing:'easeInOutCubic',complete:()=>{el.remove();studioFlights.delete(r);}});
  }
 }
 

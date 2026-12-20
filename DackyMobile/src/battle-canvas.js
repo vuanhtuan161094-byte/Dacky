@@ -43,7 +43,7 @@ function layout(model,w,h){
    const y=top+row*fieldHeight/2;
    const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
    const z=row/2,key=k+side*911;
-   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.94+z*.10),front:col===used-1,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
+   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.94+z*.10),depth:used-1-col,front:col===used-1,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
   }
  }
  return {scale,W,H,units:units.sort((a,b)=>a.y-b.y||a.x-b.x),labels};
@@ -129,7 +129,7 @@ function paintPremiumFx(ctx,step,images,W,H){
  if(!im||im.naturalWidth!==a.cell[0]*a.grid[0]||im.naturalHeight!==a.cell[1]*a.grid[1])return null;
  const i=premiumFrameIndex(step,cue.name),[cw,ch]=a.cell,[cols]=a.grid,p=clamp(step.elapsed/step.duration,0,1);
  const size=Math.min(W*.27,H*.65)*cue.scale,fit=size/Math.max(cw,ch),dw=cw*fit,dh=ch*fit;
- const x=W*(cue.wall?.805:cue.side===0?.36:.64),y=H*(cue.wall?.42:a.anchor==='ground'?.73:cue.cast?.49:.61);
+ const x=step.anchor?.x??W*(cue.wall?.805:cue.side===0?.36:.64),y=step.anchor?step.anchor.y-46:H*(cue.wall?.42:a.anchor==='ground'?.73:cue.cast?.49:.61);
  const px=a.pivot[0],py=a.anchor==='ground'?1-a.bottomInset:a.pivot[1];
  ctx.save();ctx.translate(x,y);if(cue.flip&&cue.name.endsWith('_slash_01'))ctx.scale(-1,1);
  ctx.globalAlpha=cue.name==='light_shield_01'?.78*Math.min(1,p*10,(1-p)*8):Math.min(1,(1-p)*15);
@@ -145,30 +145,52 @@ function paintSakugaCredit(ctx,W,H,scale){
 }
 
 function paint(canvas,ctx,fullModel,images,scene,elapsed){
- const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
- const frame=fullModel.effects?battleTimelineFrame(fullModel.timeline||[],elapsed):null;
+ const frame=battleTimelineFrame(fullModel.timeline,elapsed);
+ const progress=frame?frame.elapsed/frame.duration:0;
+ const contact=frame&&progress>=frame.impact;
+ const current=fullModel.states.findLast(x=>x.at<=elapsed);
+ const field=canvas.closest('.p5-premium-field'),step=String(frame?.index??-1);
+ if(scene.current!==current){
+  fullModel.updateRoster(field,(scene.current??fullModel.states[0]).sides,current.sides);
+  scene.current=current;scene.rosterChanged=true;
+ }
+ const strike=['hpDamage','pursuit','wallHit'].includes(frame?.event.type);
+ // Keep the pre-impact positions through recoil, even on a lethal last hit.
+ const formation=strike&&fullModel.effects?fullModel.states.findLast(x=>x.at<=frame.start):current;
+ if(formation!==scene.formation){scene.value=null;scene.formation=formation;}
  // Native HP receipts are followed by casualty receipts; don't animate a second imaginary strike.
  const casualtyOnly=frame?.event.type==='strikeLoss'&&fullModel.events.some(e=>e.type==='hpDamage'||e.type==='pursuit');
- const events=frame&&!casualtyOnly?[frame.event]:[],feedback=battleFeedback(events),model={...fullModel,...feedback,motion:battleMotion(events),events,active:!!frame&&!casualtyOnly};
- const field=canvas.closest('.p5-premium-field'),step=String(frame?.index??-1);
- if(field&&field.dataset.timelineStep!==step){
+ const events=frame&&!casualtyOnly?[frame.event]:[],feedback=battleFeedback(events),model={...fullModel,sides:formation.formations,...feedback,motion:battleMotion(events),events,active:!!frame&&fullModel.effects&&!casualtyOnly};
+ const stage=field.closest('.battle-theater'),phase=step+':'+Boolean(contact)+':'+(elapsed>=model.duration);
+ if(field.dataset.phase!==phase){
+  field.dataset.phase=phase;
+  field.dataset.windup=String(strike&&!contact);
+  if(elapsed>=model.duration&&stage.querySelector('.gvs-replay-outcome')&&!model.playback.seeking)
+   field.dispatchEvent(new CustomEvent('battle-impact',{bubbles:true,detail:{kind:stage.querySelector('.gvs-replay-outcome').dataset.victory==='true'?'victory':'defeat'}}));
+  const outcome=stage.querySelector('.gvs-replay-outcome');
+  if(outcome)outcome.hidden=elapsed<model.duration;
+  const ledger=stage.querySelector('.combat-event-ledger');
+  if(ledger)ledger.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('current',i===frame?.index));
+  stage.querySelector('.battle-result-ribbon')?.classList.toggle('combat-pending',!!frame);
   field.dataset.timelineStep=step;field.dataset.timelineSeq=frame?String(frame.event.seq??frame.index+1):'';
   field.dataset.visualFamily=frame?.family||'';field.dataset.visualArtifact=frame?.event.type==='artifactCast'?String(frame.event.artifactId):'';
   field.dataset.visualSignature=frame?.signature==null?'':String(frame.signature);
   const hud=field.querySelector('.siege-integrated-hud'),architecture=field.querySelector('.siege-architecture');
   if(hud&&architecture){
    const e=frame?.event,hit=e?.type==='wallHit',breach=e?.type==='wallBreached',max=Number(hud.dataset.siegeMax);
-   const hp=hit&&Number.isFinite(Number(e.hp))?Number(e.hp):breach?0:!frame?Number(hud.dataset.siegeFinal):Number(hud.dataset.siegeHp);
+   const receipt=fullModel.timeline.findLast(s=>s.start+s.duration*s.impact<=elapsed&&['wallHit','wallBreached'].includes(s.event.type))?.event;
+   hud.dataset.opening??=hud.dataset.siegeHp;
+   const hp=Number(!frame?hud.dataset.siegeFinal:receipt?.type==='wallBreached'?0:receipt?.hp??hud.dataset.opening);
    if(Number.isFinite(hp)&&max>0){
     hud.dataset.siegeHp=String(hp);const status=hp<=0?'breached':'standing';hud.dataset.wallState=status;architecture.dataset.wallState=status;
     hud.querySelector('[data-wall-label]').textContent=(status==='breached'?'Đã phá thành':'HP thành')+' · '+formatBattleNumber(hp)+' / '+formatBattleNumber(max);
     hud.querySelector('.siege-hp-track>i').style.width=Math.max(0,Math.min(100,hp/max*100))+'%';
    }
-   architecture.classList.toggle('wall-impact-active',Boolean(hit&&Number(e.amount)>0||breach));
+   architecture.classList.toggle('wall-impact-active',Boolean(model.effects&&contact&&(hit&&Number(e.amount)>0||breach)));
   }
-  field.querySelectorAll('[data-timeline-index]').forEach(el=>el.dataset.timelineActive=String(el.dataset.timelineIndex===step?1:0));
+  field.querySelectorAll('[data-timeline-index]').forEach(el=>el.dataset.timelineActive=String(el.dataset.timelineIndex===step&&(el.classList.contains('combat-event-stage')||contact&&!(casualtyOnly&&el.classList.contains('p5-fx')))?1:0));
   field.querySelectorAll('.r5-field-commander').forEach(el=>{
-   const i=Number(el.dataset.fieldSide),e=frame?.event;
+   const i=Number(el.dataset.fieldSide),e=model.effects?frame?.event:null;
    el.classList.toggle('is-casting',!!e&&e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type));
    el.classList.toggle('is-hit',!!e&&((e.side===i&&e.type==='commanderFatigue')||e.type==='commanderDuel'));
    el.classList.toggle('is-entering',!!e&&e.side===i&&e.type==='commanderSwitch');
@@ -183,19 +205,57 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
  const t=frame?frame.elapsed/frame.duration*1850:elapsed,active=model.effects&&model.active;
  const motion=model.motion||{};
+ const defenders=units.filter(u=>u.side===frame?.event.targetSide);
+ const wall=frame?.event.type==='wallHit';
+ const destination=u=>wall?{x:W*.805,y:H*.49}:defenders.reduce((best,v)=>{
+  const score=a=>Math.abs(u.y-a.y)*2+Math.abs(u.x-a.x);
+  return !best||score(v)<score(best)?v:best;
+ },null);
+ const impact=frame?.impact||.52,after=clamp((progress-impact)/(1-impact),0,1);
+ const advance=clamp((progress-.06)/.40,0,1);
+ const approach=advance*advance*(3-2*advance)*(1-clamp((after-.22)/.78,0,1));
+ const aim=units.find(u=>u.side===frame?.event.side&&u.front&&u.company===1)||units.find(u=>u.side===frame?.event.side);
+ const anchor=aim&&destination(aim);
+ if(anchor&&wall)anchor.y+=46;
+ if(contact&&!casualtyOnly&&field.dataset.cue!==step){
+  field.dataset.cue=step;
+  if(!model.playback.seeking&&!model.playback.paused)field.dispatchEvent(new CustomEvent('battle-impact',{bubbles:true,detail:{kind:frame.event.type,line:aim?.line}}));
+ }else if(!contact)field.dataset.cue='';
+
  const colors=model.colors||['#80d6ff','#f58c7b'];
  const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
- for(const u of units)paintSeal(ctx,u.x,u.y+3,Math.min(26,W*.022),colors[u.side],t,model.effects,Boolean(model.effects&&active&&casts[u.side]&&t<1900));
+
 
  // Feet and shadows share the same projected coordinates. Paint back to front.
  for(const u of units){
   const {s,side,key}=u,dir=side===0?1:-1,attacks=Boolean(motion.attacks?.[side]||model.losses[1-side]>0||(model.hpDamage?.[1-side]??0)>0),hit=model.losses[side]>0||(model.hpDamage?.[side]??0)>0;
-  const front=u.front&&u.line===0;
-  let frame=s.idle,move=0,flash=false;
-  if(active&&(attacks||hit)){
-   if(attacks&&t<420&&u.line===0){frame=s.run;move=dir*(front?48:18)*clamp(t/420,0,1);}
-   else if(attacks&&t<1270&&(front||u.line===1)){frame=s.attack;move=front?dir*(48*(1-clamp((t-420)/850,0,1))+60*Math.sin(clamp((t-420)/850,0,1)*Math.PI)):0;}
-   if(hit&&t>=780&&t<1100&&front&&key%3===0){frame=s.hit;flash=t<980;move=-dir*9*Math.sin(clamp((t-780)/320,0,1)*Math.PI);}
+  const target=attacks?destination(u):null;
+  let frame=s.idle,move=0,dy=0,flash=false,opacity=1;
+  if(active&&target&&strike){
+   if(!u.line){
+    const reach=u.scale*(s.idle.visibleHeight||1)*(s.role==='cavalry'?.78:.53);
+    const dx=Math.max(0,Math.abs(target.x-u.x)-reach);
+    const run=s.role==='cavalry'?Math.sqrt(approach):approach;
+    move=dir*(Math.max(0,dx-W*.069*u.depth)*run-Math.sin(Math.min(1,progress/.16)*Math.PI)*8);
+    dy=(target.y-u.y)*run*(wall?.3:u.front?1:.35);
+    frame=progress<.37||after>.42?s.run:s.attack;
+   }else{
+    frame=s.attack;
+    move=-dir*8*Math.sin(progress*Math.PI);
+    const flight=clamp((progress-.15)/(impact-.15),0,1);
+    if(flight>0&&flight<1&&(u.front||!units.some(v=>v.side===side&&v.company===u.company&&v.line&&v.key>u.key))){
+     const x=u.x+(target.x-u.x)*flight,y=u.y+(target.y-u.y)*flight-46-68*Math.sin(Math.PI*flight);
+     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(target.y-u.y-68*Math.PI*Math.cos(Math.PI*flight),target.x-u.x));
+     ctx.strokeStyle='#ffdd91';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-42,0);ctx.lineTo(0,0);ctx.stroke();
+     ctx.fillStyle='#fff3cb';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-6,-5);ctx.lineTo(-6,5);ctx.fill();ctx.restore();
+    }
+   }
+  }
+  if(active&&hit&&strike&&contact){
+   frame=s.hit;flash=after<.23;
+   move=-dir*(u.front?34:16)*Math.sin(Math.sqrt(after)*Math.PI);
+   const alive=current.formations[side].find(v=>v.id===s.id)?.n??0;
+   if(units.filter(v=>v.s===s&&v.key<u.key).length>=alive){opacity=1-after;dy=after*24;}
   }
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*48*clamp(t/1100,0,1);flash=false;}
   const image=images.get(frame.path);if(!image)continue;
@@ -206,23 +266,26 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   const fw=frame.wholeImage?image.naturalWidth:frame.width,fh=frame.wholeImage?image.naturalHeight:frame.height;
   const drawScale=frame.wholeImage?u.scale/fh:u.scale,sw=fw*drawScale,sh=fh*drawScale;
   const stable=frame.wholeImage,phase=active&&frame===s.run?Math.sin(t/65+key)*1.4:0;
-  const x=u.x+move,y=u.y+phase;
+  const x=u.x+move,y=u.y+phase+dy;
+  ctx.save();ctx.globalAlpha=opacity;
+  if(model.effects&&casts[side])paintSeal(ctx,x,y+3,Math.min(26,W*.022),colors[side],t,true,true);
   ctx.fillStyle='rgba(26,34,20,.25)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(26,sw*.18),4.1,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
   if(frame.art==='master-hd'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
-  ctx.save();ctx.translate(x,y);if(side===1&&frame.art!=='r123')ctx.scale(-1,1);if(flash)ctx.globalAlpha=.78;
+  ctx.save();ctx.translate(x,y);if(side===1&&frame.art!=='r123')ctx.scale(-1,1);if(flash)ctx.globalAlpha*=.72;
   if(active&&motion.guard?.[side]&&t<1000&&!attacks)ctx.rotate(-dir*.025*Math.sin(t/1000*Math.PI));
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
-  if(stable&&side===0)ctx.filter='saturate(1.06)';
+  if(stable&&frame===s.hit)ctx.rotate(-.15*Math.sin(Math.PI*after));
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();
+  ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
  }
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
- const energy=frame&&!casualtyOnly?paintEnergyFx(ctx,frame,W,H):null;
- const premium=energy||(frame&&!casualtyOnly?paintPremiumFx(ctx,frame,images,W,H):null);
+ const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor}:frame):null;
+ const energy=fx&&!strike?paintEnergyFx(ctx,fx,W,H):null;
+ const premium=energy||(fx?paintPremiumFx(ctx,fx,images,W,H):null);
  if(canvas.dataset.energyFx!==(energy||''))canvas.dataset.energyFx=energy||'';
  if(canvas.dataset.premiumFx!==(premium||''))canvas.dataset.premiumFx=premium||'';
- const premiumFrame=energy?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.999999)*32)):premium?String(premiumFrameIndex(frame,premium)):'';
+ const premiumFrame=energy?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.999999)*32)):premium?String(premiumFrameIndex(fx,premium)):'';
  if(canvas.dataset.premiumFrame!==premiumFrame)canvas.dataset.premiumFrame=premiumFrame;
  if(canvas.dataset.licensedFx!=='')canvas.dataset.licensedFx='';
  if(field&&field.dataset.artistVfx!==(premium?'1':'0'))field.dataset.artistVfx=premium?'1':'0';
@@ -235,11 +298,13 @@ export function battleCanvasMarkup(model,assetUrl){
  queueMicrotask(()=>{
   const canvas=document.getElementById(id);if(!canvas)return;
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';return;}
-  const frames=model.sides.flat().flatMap(s=>[s.idle,s.run,s.attack,s.hit]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
+  const frames=model.states.flatMap(x=>x.formations.flat()).flatMap(s=>model.effects?[s.idle,s.run,s.attack,s.hit]:[s.idle]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
   const secondary=model.effects?[...new Set((model.timeline||[]).map(premiumBattleFx).filter(Boolean).map(c=>sakugaPath(c.name)))]:[];
   Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...secondary.map(async path=>[path,await loadArt(assetUrl(path))])]).then(entries=>{
    if(!canvas.isConnected)return;
-   const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=null,playhead=0;
+   const images=new Map(entries),scene={value:null};let previous=-1000,lastW=0,lastH=0,lastTick=null;
+   const clock=model.playback,stage=canvas.closest('.battle-theater'),scrub=stage.querySelector('.combat-scrub');
+   clock.position??=0;
    const field=canvas.closest('.p5-premium-field'),arena=canvas.closest('.fidelity-arena');
    function fitCommanders(){
     if(!canvas.isConnected||!field||!arena)return;
@@ -255,24 +320,45 @@ export function battleCanvasMarkup(model,assetUrl){
    if(observer){observer.observe(arena);field.querySelectorAll('.fidelity-roster').forEach(h=>observer.observe(h));}
    fitCommanders();
    document.fonts?.ready.then(fitCommanders);
+   const resetTick=()=>{lastTick=null;};
+   document.addEventListener('visibilitychange',resetTick);
    function tick(now){
-    if(!canvas.isConnected){observer?.disconnect();return;}
+    if(!canvas.isConnected){observer?.disconnect();document.removeEventListener('visibilitychange',resetTick);return;}
     const w=canvas.clientWidth,h=canvas.clientHeight,resized=w!==lastW||h!==lastH;
-    const speed=Number(getComputedStyle(canvas.closest('.battle-theater')||canvas).getPropertyValue('--battle-speed'))||1;
-    // Begin presentation at the first visible paint, not at asset decode/layout time.
-    // A slow initial frame must not consume the opening recorded effect.
-    const delta=lastTick===null?0:Math.max(0,now-lastTick);lastTick=now;
-    if(w&&h&&canvas.dataset.ready==='1')playhead+=delta*speed;
+    const delta=lastTick===null?0:Math.min(100,Math.max(0,now-lastTick));
+    lastTick=now;
+    if(!w||!h||document.hidden){lastTick=null;requestAnimationFrame(tick);return;}
     if(resized){scene.value=null;lastW=w;lastH=h;fitCommanders();}
-    if(!w||!h){requestAnimationFrame(tick);return;}
-    if(resized||canvas.dataset.ready!=='1'||(model.effects&&now-previous>=(model.active?32:100))){
-     previous=now;const drawn=paint(canvas,ctx,model,images,scene,model.effects?playhead:0);
-     if(w&&h){canvas.dataset.drawn=String(drawn);canvas.dataset.ready='1';}
+    const speed=Number(stage.style.getPropertyValue('--battle-speed'))||1;
+    clock.seeking=clock.seek!=null;
+    if(clock.seeking){clock.position=clock.seek;clock.seek=null;}
+    else if(!clock.paused&&canvas.dataset.ready==='1')clock.position=Math.min(model.duration,clock.position+delta*speed);
+    if(resized||clock.seeking||canvas.dataset.ready!=='1'||(!clock.paused&&!clock.done&&now-previous>=15)){
+     previous=now;
+     const drawn=paint(canvas,ctx,model,images,scene,clock.position);
+     if(scrub){
+      scrub.value=String(clock.position);
+      scrub.setAttribute('aria-valuetext',(clock.position/1000).toFixed(1)+' / '+(model.duration/1000).toFixed(1)+' giây');
+     }
+     if(scene.rosterChanged){fitCommanders();scene.rosterChanged=false;}
+     if(canvas.dataset.drawn!==String(drawn))canvas.dataset.drawn=String(drawn);
+     if(canvas.dataset.ready!=='1')canvas.dataset.ready='1';
+     if(clock.position>=model.duration&&!clock.paused){
+      clock.done=true;
+      clock.finish?.();
+     }
     }
     requestAnimationFrame(tick);
    }
    requestAnimationFrame(tick);
-  }).catch(error=>{canvas.dataset.error=String(error);console.error(error);});
+  }).catch(error=>{
+   canvas.dataset.error=String(error);
+   if(canvas.isConnected){
+    const note=canvas.closest('.p5-premium-field')?.querySelector('.fidelity-battle-note b');
+    if(note)note.textContent='Không tải được hình trận · xem nhật ký';
+   }
+   console.error(error);
+  });
  });
  return '<canvas id="'+id+'" class="r10-battle-canvas" data-ready="0" data-formation="3x3" data-r123="'+model.sides.flat().filter(s=>s.idle.art==='r123'||s.idle.art==='master-hd').reduce((n,s)=>n+s.n,0)+'" data-companies="'+model.sides.map(side=>visualCompanies(side).map(c=>c.length).join(',')).join('|')+'" data-ally="'+model.sides[0].reduce((n,s)=>n+s.n,0)+'" data-enemy="'+model.sides[1].reduce((n,s)=>n+s.n,0)+'" aria-label="Trình diễn chiến đấu, số hình đại diện cho quân số"></canvas>';
 }

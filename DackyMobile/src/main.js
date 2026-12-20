@@ -42,7 +42,7 @@ import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame, archiveAndStartCampaign, campaignArchives } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity, resetPlayerNavigation, focusPlayerReport } from './native-runtime.js';
-import { constructionItemIcon, constructionResourceIcon, CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { audioMix, marchPercent, constructionItemIcon, constructionResourceIcon, CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -88,7 +88,7 @@ function setHud(action,key){
 const validViews = new Set(NAV.map(x=>x[0]));
 const fmtFileDate = () => new Date().toISOString().slice(0,10);
 const soundAsset = path => globalThis.__DACKY_EMBEDDED_ASSETS__?.[path] || path;
-let uiSound, battleMusic, marchSound, combatAudio, combatAudioObserver;
+let uiSound, battleMusic, marchSound, combatAudio;
 let combatAudioBattle='',combatAudioSeen=new Set();
 function unlockCombatAudio(){
  if(!game?.settings?.sound)return;
@@ -96,32 +96,33 @@ function unlockCombatAudio(){
 }
 function playMarchSound(){
  if(!game?.settings?.sound||document.hidden)return;
- try{marchSound ||= new Audio(soundAsset('./assets/visual/assets/am-thanh/tieng/hanh-quan.mp3'));marchSound.volume=.24;marchSound.currentTime=0;marchSound.play().catch(()=>{});}catch{}
+ try{marchSound ||= new Audio(soundAsset('./assets/visual/assets/am-thanh/tieng/hanh-quan.mp3'));marchSound.volume=.24*audioMix.effects/100;marchSound.currentTime=0;marchSound.play().catch(()=>{});}catch{}
 }
-// Original short procedural cues; actual live timeline events are the sole trigger.
-function syncCombatCues(){
- combatAudioObserver?.disconnect();combatAudioObserver=null;
- const field=document.querySelector('.manual-battle-panel .p5-premium-field');
- if(!field||!game?.settings?.sound||document.hidden||!combatAudio)return;
- const battle=String(game.queues?.march?.battleId||'');
- if(battle!==combatAudioBattle){combatAudioBattle=battle;combatAudioSeen.clear();}
- const emit=()=>{
-  if(!field.isConnected||!game?.settings?.sound||document.hidden||combatAudio?.state!=='running')return;
-  const step=Number(field.dataset.timelineStep);
-  if(!Number.isInteger(step)||step<0)return;
-  const event=field.querySelector('.combat-event-stage[data-timeline-index="'+step+'"]');
-  const kind=event?.dataset.eventType,round=field.closest('.battle-theater')?.querySelector('.battle-header-tools span')?.textContent||'';
-  if(!kind)return;
-  const key=round+':'+(event.dataset.eventSeq||step);
+// One bounded bus, triggered at presentation contact for both theaters.
+const activeVoices=new Set();
+document.addEventListener('battle-impact',({target:field,detail:{kind,line}})=>{
+  if(!audioMix.effects||!game?.settings?.sound||document.hidden||combatAudio?.state!=='running'||activeVoices.size>=4)return;
+  const stage=field.closest('.battle-theater');
+  const battle=stage.dataset.replayToken||String(game.queues?.march?.battleId||'');
+  if(battle!==combatAudioBattle){combatAudioBattle=battle;combatAudioSeen.clear();}
+  const key=field.dataset.timelineSeq;
   if(combatAudioSeen.has(key))return;
-  combatAudioSeen.add(key);if(combatAudioSeen.size>256)combatAudioSeen.delete(combatAudioSeen.values().next().value);
-  const cue=['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(kind)?[620,1120,.17,'sine']:['wallHit','wallBreached','hpDamage','strikeLoss','pursuit'].includes(kind)?[155,52,.12,'triangle']:['gemBlock','battleGuard','artifactEvolutionGuard','absorbedRecovery'].includes(kind)?[440,720,.14,'sine']:null;
+  combatAudioSeen.add(key);
+  const cue=kind==='victory'?[392,784,.32,'sine']:kind==='defeat'?[294,147,.30,'triangle']:['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(kind)?[620,1120,.17,'sine']:
+   ['wallHit','wallBreached'].includes(kind)?[110,32,.24,'triangle']:
+   ['hpDamage','pursuit'].includes(kind)?line?[680,92,.105,'triangle']:[155,52,.12,'triangle']:
+   ['gemBlock','battleGuard','artifactEvolutionGuard','absorbedRecovery'].includes(kind)?[440,720,.14,'sine']:null;
   if(!cue)return;
-  try{const [from,to,duration,type]=cue,t=combatAudio.currentTime,o=combatAudio.createOscillator(),g=combatAudio.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.065,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(combatAudio.destination);o.onended=()=>{o.disconnect();g.disconnect();};o.start(t);o.stop(t+duration+.01);field.dataset.p06AudioCue=kind;}catch{}
- };
- combatAudioObserver=new MutationObserver(emit);
- combatAudioObserver.observe(field,{attributes:true,attributeFilter:['data-timeline-step']});emit();
+  try{const [from,to,duration,type]=cue,t=combatAudio.currentTime,o=combatAudio.createOscillator(),g=combatAudio.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.065*audioMix.effects/100,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(combatAudio.destination);activeVoices.add(o);o.onended=()=>{activeVoices.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+duration+.01);field.dataset.p06AudioCue=kind;}catch{}
+});
+function silenceCombat(){
+ for(const o of activeVoices)o.stop();
+ activeVoices.clear();
 }
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-replay-close],[data-replay-play],[data-replay-next],[data-replay-back]'))silenceCombat();
+},true);
+
 
 function setSaveStatus(text, saved=false) {
   const node = document.querySelector('#save-status');
@@ -130,12 +131,25 @@ function setSaveStatus(text, saved=false) {
   node.parentElement?.classList.toggle('is-saving', !saved);
 }
 
+document.addEventListener('input',({target})=>{
+ const key=target.dataset?.audioMix;
+ if(!Object.hasOwn(audioMix,key))return;
+ audioMix[key]=target.valueAsNumber;
+ target.nextElementSibling.textContent=target.value+'%';
+ try{localStorage.setItem('dacky-volume-'+key,target.value);}catch{}
+ if(key==='effects'){
+  if(!audioMix.effects)silenceCombat();
+  if(marchSound)marchSound.volume=.24*audioMix.effects/100;
+  if(uiSound)uiSound.volume=.45*audioMix.effects/100;
+ }
+ syncBattleMusic();
+});
 function playChime() {
   if (!game?.settings?.sound) return;
   try {
     uiSound ||= new Audio(soundAsset('./assets/visual/assets/am-thanh/tieng/bam.mp3'));
     uiSound.currentTime = 0;
-    uiSound.volume = .45;
+    uiSound.volume = .45*audioMix.effects/100;
     uiSound.play().catch(()=>{});
   } catch { /* Audio is optional and never blocks play. */ }
 }
@@ -148,7 +162,7 @@ function syncBattleMusic() {
     if (battle) {
       battleMusic ||= new Audio(soundAsset('./assets/visual/assets/am-thanh/nhac/tran.mp3'));
       battleMusic.loop = true;
-      battleMusic.volume = .18;
+      battleMusic.volume = .18*audioMix.music/100;
       if (battleMusic.paused) battleMusic.play().catch(()=>{});
     } else if (battleMusic && !battleMusic.paused) {
       battleMusic.pause();
@@ -453,7 +467,7 @@ function restoreFocusedDraft(draft){
 function renderCurrent(preserveDraft=false) {
   const draft=preserveDraft?captureFocusedDraft():null;
   clearHeroUiFx();
-  if (game) { applyHud();renderScreen(game, activeView, uiState);renderOperations(game,uiState.opsOpen,uiState.opsTab);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic();syncCombatCues(); }
+  if (game) { applyHud();renderScreen(game, activeView, uiState);renderOperations(game,uiState.opsOpen,uiState.opsTab);applyHud();if(activeView==='world')applyWorldCamera(document.querySelector('[data-world-map]'));syncBattleMusic(); }
   else {renderStartup();applyHud();}
   updateFarmStop();restoreFocusedDraft(draft);if(game)refreshSourceSpellQuote(game);
 }
@@ -644,7 +658,7 @@ async function perform(action, data={}, originControl=null) {
   busy = true;
   try {
     const priorBattle=awaitingBattle(game.queues?.march)?game.queues.march.battleId:null;
-    const combatId=action==='battleAuto'?game.queues?.march?.battleId:null;
+    const combatId=action==='battleAuto'?game.queues?.march?.battleId:action==='battleCommand'?priorBattle:null;
     const previousHero=['trainHero','recruit','recruitEarned','redeemHeroHunt','allocatePotential','upgradeTalent'].includes(action)?game.heroes.find(h=>h.id===data.heroId):null;
     const beforePotential=Number(previousHero?.potential?.[data.stat]||0);
     const hadHero=Boolean(previousHero),oldShards=Number(previousHero?.shards||0);
@@ -670,10 +684,11 @@ async function perform(action, data={}, originControl=null) {
     if(['battleAuto','battleCommand','confirmOccupation','cancelOccupation'].includes(action)&&game.queues.march&&!data.armyId){data={...data,armyId:game.queues.march.armyId,armyVersion:game.queues.march.version};}
     const completionBefore=action==='finishConstruction'?completionSnapshot(game):null;
     game = doAction(game, { type:action, ...data, commandId:globalThis.crypto?.randomUUID?.()||('cmd-'+Date.now()+'-'+Math.random().toString(36).slice(2)) }, Date.now());
+    const hudAfter=hudBefore?{...game.resources}:null;
     const gs01New=gs01Delivered(gs01Before,game),gs01Profile=game.profile?.createdAt;
     dirty = true;
     if(action==='duel'&&data.mode==='tower'){const r=game.reports[0];recordFarmSession(uiState.fg.session,r);uiState.fg.status=r?.target+' · '+(r?.victory?'Thắng':'Thua');}
-    if(action==='battleCommand')unlockCombatAudio();
+    if(action==='battleCommand'||action==='battleAuto')unlockCombatAudio();
     if(priorBattle&&['battleAuto','battleCommand'].includes(action)&&game.queues?.march?.battleId!==priorBattle){uiState.battleDraft=null;uiState.battleSuppressed=true;}
     if(['equip','sellItem','useItem'].includes(action)&&activeView!=='inventory')uiState.bagDetailOpen=false;
     renderCurrent();
@@ -687,10 +702,10 @@ async function perform(action, data={}, originControl=null) {
     if(action==='allocatePotential'&&activeView!=='heroes'){const gained=Number(game.heroes.find(h=>h.id===data.heroId)?.potential?.[data.stat]||0)-beforePotential;if(gained>0)p02HeroCue(data.heroId,'Tiềm năng +'+gained);}
 
     // Present the requested replay before yielding to asynchronous persistence.
-    if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report?.rounds?.some(x=>x.sides?.length===2)){acknowledgeBattleNotices(game,report.id);showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,true);}}
+    if(combatId){const report=game.reports.find(r=>r.combatBattleId===combatId);if(report?.rounds?.some(x=>x.sides?.length===2)){acknowledgeBattleNotices(game,report.id);showBattleReplay(report,game.settings.effects&&!game.settings.reducedMotion,action==='battleCommand');}}
     await persist();
     if(game?.profile?.createdAt===gs01Profile)gs01Publish(gs01New,gs01LootRow);
-    if(hudBefore)hudStudioReceipt(hudBefore,game.resources);
+    if(hudBefore&&game?.profile?.createdAt===gs01Profile)hudStudioReceipt(hudBefore,hudAfter);
     if(game?.profile?.createdAt===gs01Profile&&!document.hidden&&!data._freeGrowthAuto){
       const item=itemBefore&&ITEMS.find(x=>x.id===data.itemId);
       const count=item?game.items.filter(x=>x===item.id).length:0;
@@ -718,7 +733,7 @@ async function perform(action, data={}, originControl=null) {
         const left=Object.values(game.d08Runtime?.questClaims||{}).reduce((sum,r)=>{for(const [k,n] of Object.entries(r.pendingResources||{}))sum[k]=(sum[k]||0)+Number(n||0);return sum;},{});
         for(const [k,n] of Object.entries(pendingBefore))if(n>(left[k]||0))delivered[k]=n-(left[k]||0);
       }
-      studioResourceFlight(rewardOrigin,hudBefore,game.resources,delivered);
+      studioResourceFlight(rewardOrigin,hudBefore,hudAfter,delivered);
     }
     if(isD07Claim&&action!=='claimD07Pending'&&game?.profile?.createdAt===gs01Profile){
       const records=game.d08Runtime?.[action==='claimD07Cycle'?'cycleClaims':'questClaims']||{};
@@ -1064,8 +1079,12 @@ document.body.addEventListener('click', async event => {
       const q=g03Orders(game).find(q=>q.armyId===button.dataset.armyId);if(!q)return showToast('Quân lệnh đã hoàn tất','warning');
       if(action==='opsBattle'&&!awaitingBattle(q))return showToast('Đạo quân chưa đến hoặc đã kết thúc','warning');
       uiState.opsOpen=false;uiState.battleDraft=null;if(button.closest('.farm-floor-card'))uiState.g03Open=true;
-      if(action==='opsBattle'&&Number(button.dataset.armyVersion)!==q.version)return showToast('Quân lệnh đã thay đổi; mở lại Quân lệnh.','warning');
+      if(button.dataset.armyVersion!=null&&Number(button.dataset.armyVersion)!==q.version)return showToast('Quân lệnh đã thay đổi; mở lại Quân lệnh.','warning');
       if(action==='opsLocateArmy'||awaitingGarrison(q)){setView('world');const n=territorySite(q.nodeId,game);if(n){uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};else{uiState.nodeId=n.id;uiState.mapTile=null;uiState.chapter=n.chapter;}uiState.mapInspector=true;}}
+      if(action==='opsLocateArmy'){
+       const cell=g03Cell(q,game.lastTickAt);
+       if(cell){uiState.mapCenterX=cell.col*120+(cell.row&1?60:0)+60;uiState.mapCenterY=cell.row*36+36;uiState.mapZoom=1.05;uiState.mapInspector=false;}
+      }
       uiState.battleSuppressed=action==='opsLocateArmy'||!awaitingBattle(q);
       await perform('selectArmy',{armyId:q.armyId});if(awaitingGarrison(q))document.querySelector('[data-action="confirmOccupation"]')?.scrollIntoView({block:'nearest'});return;
     }
@@ -1229,7 +1248,7 @@ document.body.addEventListener('click', async event => {
     case 'research': return perform('research',{techId:button.dataset.tech});
     case 'scout': return perform('scout',{nodeId:button.dataset.node||uiState.nodeId});
     case 'dailyReward': case 'fieldEvent': case 'refreshRecruitment': return perform(action, {});
-    case 'battleNoticeDismiss':acknowledgeBattleNotices(game);return;
+    case 'battleNoticeDismiss':acknowledgeBattleNotices(game,button.dataset.report);return;
     case 'battleNoticeReport':{
       const index=game.reports.findIndex(row=>String(row.id)===button.dataset.report),report=game.reports[index];
       if(!report)return;
@@ -1238,6 +1257,7 @@ document.body.addEventListener('click', async event => {
       if(target&&!target.hidden){acknowledgeBattleNotices(game,report.id);target.scrollIntoView({block:'nearest'});}return;
     }
     case 'battleReplay': {
+      unlockCombatAudio();
       const report = game.reports.find(row => String(row.id) === button.dataset.report);
       if (report){acknowledgeBattleNotices(game,report.id);showBattleReplay(report, game.settings.effects && !game.settings.reducedMotion);}
       return;
@@ -1461,7 +1481,7 @@ function flushWorldCamera(viewport){if(worldCameraFrame)cancelAnimationFrame(wor
 document.body.addEventListener('pointerdown',event=>{
  const mini=event.target.closest('[data-map-minimap]');
  if(mini){const r=mini.getBoundingClientRect();uiState.mapCenterX=(event.clientX-r.left)/r.width*MAP02_WORLD.width;uiState.mapCenterY=(event.clientY-r.top)/r.height*MAP02_WORLD.height;applyWorldCamera(mini.closest('[data-world-map]'));return;}
- const viewport=event.target.closest('[data-world-map]'),pin=event.target.closest('.map02-anchored,.map02-campus-cell');if(!viewport||event.button!==0||event.target.closest('select,input,.map02-minimap,.map02-terrain-dock,.map02-threat')||event.target.closest('button')&&!pin)return;
+ if(event.target.closest('.march-monitor'))return;const viewport=event.target.closest('[data-world-map]'),pin=event.target.closest('.map02-anchored,.map02-campus-cell');if(!viewport||event.button!==0||event.target.closest('select,input,.map02-minimap,.map02-terrain-dock,.map02-threat')||event.target.closest('button')&&!pin)return;
  worldDragSuppress=false;worldDrag={pointerId:event.pointerId,viewport,x:event.clientX,y:event.clientY,cx:uiState.mapCenterX,cy:uiState.mapCenterY,moved:false,pin:!!pin};
 });
 document.body.addEventListener('pointermove',event=>{
@@ -1477,7 +1497,7 @@ const endWorldDrag=event=>{
 };
 document.body.addEventListener('pointerup',endWorldDrag);document.body.addEventListener('pointercancel',endWorldDrag);
 document.body.addEventListener('wheel',event=>{
- const v=event.target.closest('[data-world-map]');if(!v)return;event.preventDefault();const z=uiState.mapZoom||.85,r=v.getBoundingClientRect(),dx=event.clientX-r.left-r.width/2,dy=event.clientY-r.top-r.height/2;
+ const v=event.target.closest('[data-world-map]');if(!v||event.target.closest('.march-monitor'))return;event.preventDefault();const z=uiState.mapZoom||.85,r=v.getBoundingClientRect(),dx=event.clientX-r.left-r.width/2,dy=event.clientY-r.top-r.height/2;
  const next=Math.max(Math.min(r.width/MAP02_WORLD.width,r.height/MAP02_WORLD.height),Math.min(1.8,z*(event.deltaY<0?1.12:1/1.12)));uiState.mapCenterX+=dx/z-dx/next;uiState.mapCenterY+=dy/z-dy/next;uiState.mapZoom=next;queueWorldCamera(v);
 },{passive:false});
 window.addEventListener('resize',()=>applyWorldCamera(document.querySelector('[data-world-map]')));
@@ -1589,7 +1609,7 @@ window.addEventListener('pagehide',checkpointOnExit);
 // G04: blueprint orders live outside s.queues, but completion must refresh and persist just like construction.
 const queueStamp=s=>JSON.stringify([s.queues,Object.values(s.d08Runtime?.heroProgressionR2?.rooms||{}).map(q=>[q.heroId,q.finishAt]),Object.values(s.d08Runtime?.convoys||{}).map(q=>[q.id,q.status,q.arriveAt,q.returnAt]),Object.values(s.d08Runtime?.landMoves||{}).map(q=>[q.id,q.status,q.finishAt]),s.cities.map(c=>[c.id,c.trainingJobs]),s.d08Runtime?.blueprintCraft?.job||null,Object.entries(s.d08Runtime?.cityBlueprintCraft||{}).filter(([,c])=>c.job).map(([id,c])=>[id,c.job]),g03Ledger(s)?.selected,g03Orders(s).map(q=>[q.armyId,q.version,q.phase,q.arrivedAt,q.occupation?.status,q.battleCommands?.length,q.returnCityId])]);
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState!=='visible'){gs01Clear();checkpointOnExit();syncBattleMusic();syncCombatCues();return;}
+  if(document.visibilityState!=='visible'){silenceCombat();gs01Clear();checkpointOnExit();syncBattleMusic();return;}
   exitCheckpoint=null;
   if(!game)return;
   const oldQueues=queueStamp(game);
@@ -1624,8 +1644,20 @@ setInterval(()=>{
   const treatmentChanged=JSON.stringify(game.d08Runtime?.treatment)!==oldTreatment;
   if(treatmentChanged){dirty=true;if(activeView==='army')refresh=true;}
   updateClock(game,Date.now());updateOperationsBadge(game,uiState.opsOpen);refreshHeroMilitaryVital();
-  const newlyReady=g03Orders(game).filter(q=>(awaitingBattle(q)||awaitingGarrison(q))&&!readyBefore.has(q.armyId));if(newlyReady.length)showToast(newlyReady.length+' đạo quân chờ lệnh · mở Quân lệnh (F3).');
-  for(const q of g03Orders(game)){const cell=g03Cell(q,now),marker=document.querySelector('[data-g03-route="'+q.armyId+'"] [data-g03-marker]');if(cell&&marker)marker.setAttribute('transform','translate('+(cell.col*120+(cell.row&1?60:0)+60)+' '+(cell.row*36+36)+')');for(const [key,val] of [['food',Math.floor(q.foodCarried||0).toLocaleString('vi-VN')],['shortage',Number(q.shortageHours||0).toFixed(1).replace('.',',')],['eta',g03FormatDuration(Math.max(0,q.finishAt-now))]]){const el=document.querySelector('[data-g03-'+key+'="'+q.armyId+'"]');if(el)el.textContent=val;}}
+  const newlyReady=g03Orders(game).filter(q=>(awaitingBattle(q)||awaitingGarrison(q))&&!readyBefore.has(q.armyId));if(newlyReady.length)playChime();
+  if(newlyReady.length)showToast(newlyReady.length+' đạo quân chờ lệnh · mở Quân lệnh (F3).');
+  for(const q of g03Orders(game)){
+   const id=CSS.escape(q.armyId),cell=g03Cell(q,now);
+   const marker=document.querySelector('[data-g03-route="'+id+'"] [data-g03-marker]');
+   if(cell&&marker)marker.setAttribute('transform','translate('+(cell.col*120+(cell.row&1?60:0)+60)+' '+(cell.row*36+36)+')');
+   const values={food:Math.floor(q.foodCarried||0).toLocaleString('vi-VN'),
+    shortage:Number(q.shortageHours||0).toFixed(1).replace('.',','),
+    eta:g03FormatDuration(Math.max(0,q.finishAt-now))};
+   for(const [key,val] of Object.entries(values)){
+    for(const el of document.querySelectorAll('[data-g03-'+key+'="'+id+'"]'))if(el.textContent!==val)el.textContent=val;
+   }
+   for(const bar of document.querySelectorAll('[data-g03-progress="'+id+'"]'))bar.value=marchPercent(q,now);
+  }
   if(queueChanged||refresh){dirty=true;renderCurrent(true);}
   else if(activeView==='pve'&&document.visibilityState==='visible')refreshFarmDashboard(game,now);
   if(newCultivationReceipt)h01ActionFeedback('finishCultivation',{heroId:visibleCultivationId},cultivationBefore,cultivationAfter);
