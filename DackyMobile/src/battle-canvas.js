@@ -142,6 +142,23 @@ function paintPremiumFx(ctx,step,images,W,H){
 // fx2: gold/red/green arcs. fx3: ring/mirror/talisman/gourd form families.
 // fx18: ground contact, shield, recovery, seal. Shared form art is not unique ID art.
 const factoryFxPaths=['fx2','fx3','fx18'].map(n=>'./factory-r2/'+n+'.webp');
+// RGB impact masters contain black matte. Convert intensity to straight alpha once,
+// retaining their original bytes and additive light contribution over a transparent arena.
+const factoryMatteCache=new WeakMap();
+function factoryEmissionImage(image){
+ if(factoryMatteCache.has(image))return factoryMatteCache.get(image);
+ const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
+ const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);
+ const pixels=g.getImageData(0,0,c.width,c.height),d=pixels.data;
+ for(let i=0;i<d.length;i+=4){
+  const peak=Math.max(d[i],d[i+1],d[i+2]);
+  if(peak===0){d[i+3]=0;continue;}
+  const gain=255/peak;
+  d[i]=Math.round(d[i]*gain);d[i+1]=Math.round(d[i+1]*gain);d[i+2]=Math.round(d[i+2]*gain);
+  d[i+3]=Math.round(d[i+3]*peak/255);
+ }
+ g.putImageData(pixels,0,0);factoryMatteCache.set(image,c);return c;
+}
 function paintFactoryLayer(ctx,step,images,W,H,role){
  const e=step?.event;if(!e)return;
  const p=clamp(step.elapsed/step.duration,0,.999999),fade=Math.min(1,p*8,(1-p)*5);
@@ -157,7 +174,7 @@ function paintFactoryLayer(ctx,step,images,W,H,role){
   const x=step.anchor?.x??W*(side===0?.31:.69),y=step.anchor?step.anchor.y-40:H*(cast?.49:.61);
   ctx.save();ctx.globalAlpha=fade*alpha;ctx.globalCompositeOperation='screen';ctx.translate(x,y);
   if(hit&&e.side===1)ctx.scale(-1,1);
-  ctx.drawImage(im,cell%4*cw,Math.floor(cell/4)*ch,cw,ch,-size/2,-size/2,size,size);ctx.restore();
+  ctx.drawImage(sheet===2?factoryEmissionImage(im):im,cell%4*cw,Math.floor(cell/4)*ch,cw,ch,-size/2,-size/2,size,size);ctx.restore();
  }
  const size=Math.min(W*.21,H*.49);
  if(hit){
