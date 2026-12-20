@@ -2,126 +2,201 @@
   {
     "id": 1,
     "name": "Điền Tiểu Tiên",
-    "avatar": "hero-23"
+    "avatar": "hero-23",
+    "avatarSlug": "dien-tieu-tien",
+    "avatarName": "Điền Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 2,
     "name": "Thái Tiểu Tiên",
-    "avatar": "hero-26"
+    "avatar": "hero-26",
+    "avatarSlug": "thai-tieu-tien",
+    "avatarName": "Thái Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 3,
     "name": "Biện Đại Tiên",
-    "avatar": "hero-22"
+    "avatar": "hero-22",
+    "avatarSlug": "bien-dai-tien",
+    "avatarName": "Biện Đại Tiên",
+    "match": "exact-name"
   },
   {
     "id": 4,
     "name": "Tiễn Đại Tiên",
-    "avatar": "hero-27"
+    "avatar": "hero-27",
+    "avatarSlug": "tien-dai-tien",
+    "avatarName": "Tiền Đại Tiên",
+    "match": "shared-portrait-unconfirmed"
   },
   {
     "id": 5,
     "name": "Lý Thượng Tiên",
-    "avatar": "hero-24"
+    "avatar": "hero-24",
+    "avatarSlug": "ly-thuong-tien",
+    "avatarName": "Lý Thượng Tiên",
+    "match": "exact-name"
   },
   {
     "id": 6,
     "name": "Thái Tiểu Tiên",
-    "avatar": "hero-26"
+    "avatar": "hero-26",
+    "avatarSlug": "thai-tieu-tien",
+    "avatarName": "Thái Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 7,
     "name": "Điền Tiểu Tiên",
-    "avatar": "hero-23"
+    "avatar": "hero-23",
+    "avatarSlug": "dien-tieu-tien",
+    "avatarName": "Điền Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 8,
     "name": "Biện Đại Tiên",
-    "avatar": "hero-22"
+    "avatar": "hero-22",
+    "avatarSlug": "bien-dai-tien",
+    "avatarName": "Biện Đại Tiên",
+    "match": "exact-name"
   },
   {
     "id": 9,
     "name": "Tiễn Đại Tiên",
-    "avatar": "hero-27"
+    "avatar": "hero-27",
+    "avatarSlug": "tien-dai-tien",
+    "avatarName": "Tiền Đại Tiên",
+    "match": "shared-portrait-unconfirmed"
   },
   {
     "id": 10,
     "name": "Lý Thượng Tiên",
-    "avatar": "hero-24"
+    "avatar": "hero-24",
+    "avatarSlug": "ly-thuong-tien",
+    "avatarName": "Lý Thượng Tiên",
+    "match": "exact-name"
   },
   {
     "id": 11,
     "name": "Điền Tiểu Tiên",
-    "avatar": "hero-23"
+    "avatar": "hero-23",
+    "avatarSlug": "dien-tieu-tien",
+    "avatarName": "Điền Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 12,
     "name": "Thái Tiểu Tiên",
-    "avatar": "hero-26"
+    "avatar": "hero-26",
+    "avatarSlug": "thai-tieu-tien",
+    "avatarName": "Thái Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 13,
     "name": "Biện Đại Tiên",
-    "avatar": "hero-22"
+    "avatar": "hero-22",
+    "avatarSlug": "bien-dai-tien",
+    "avatarName": "Biện Đại Tiên",
+    "match": "exact-name"
   },
   {
     "id": 14,
     "name": "Tiễn Đại Tiên",
-    "avatar": "hero-27"
+    "avatar": "hero-27",
+    "avatarSlug": "tien-dai-tien",
+    "avatarName": "Tiền Đại Tiên",
+    "match": "shared-portrait-unconfirmed"
   },
   {
     "id": 15,
     "name": "Lý Thượng Tiên",
-    "avatar": "hero-24"
+    "avatar": "hero-24",
+    "avatarSlug": "ly-thuong-tien",
+    "avatarName": "Lý Thượng Tiên",
+    "match": "exact-name"
   },
   {
     "id": 16,
     "name": "Điền Tiểu Tiên",
-    "avatar": "hero-23"
+    "avatar": "hero-23",
+    "avatarSlug": "dien-tieu-tien",
+    "avatarName": "Điền Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 17,
     "name": "Thái Tiểu Tiên",
-    "avatar": "hero-26"
+    "avatar": "hero-26",
+    "avatarSlug": "thai-tieu-tien",
+    "avatarName": "Thái Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 18,
     "name": "Biện Đại Tiên",
-    "avatar": "hero-22"
+    "avatar": "hero-22",
+    "avatarSlug": "bien-dai-tien",
+    "avatarName": "Biện Đại Tiên",
+    "match": "exact-name"
   },
   {
     "id": 19,
     "name": "Tiễn Đại Tiên",
-    "avatar": "hero-27"
+    "avatar": "hero-27",
+    "avatarSlug": "tien-dai-tien",
+    "avatarName": "Tiền Đại Tiên",
+    "match": "shared-portrait-unconfirmed"
   },
   {
     "id": 20,
     "name": "Lý Thượng Tiên",
-    "avatar": "hero-24"
+    "avatar": "hero-24",
+    "avatarSlug": "ly-thuong-tien",
+    "avatarName": "Lý Thượng Tiên",
+    "match": "exact-name"
   },
   {
     "id": 21,
     "name": "Điền Tiểu Tiên",
-    "avatar": "hero-23"
+    "avatar": "hero-23",
+    "avatarSlug": "dien-tieu-tien",
+    "avatarName": "Điền Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 22,
     "name": "Thái Tiểu Tiên",
-    "avatar": "hero-26"
+    "avatar": "hero-26",
+    "avatarSlug": "thai-tieu-tien",
+    "avatarName": "Thái Tiểu Tiên",
+    "match": "exact-name"
   },
   {
     "id": 23,
     "name": "Biện Đại Tiên",
-    "avatar": "hero-22"
+    "avatar": "hero-22",
+    "avatarSlug": "bien-dai-tien",
+    "avatarName": "Biện Đại Tiên",
+    "match": "exact-name"
   },
   {
     "id": 24,
     "name": "Tiễn Đại Tiên",
-    "avatar": "hero-27"
+    "avatar": "hero-27",
+    "avatarSlug": "tien-dai-tien",
+    "avatarName": "Tiền Đại Tiên",
+    "match": "shared-portrait-unconfirmed"
   },
   {
     "id": 25,
     "name": "Lý Thượng Tiên",
-    "avatar": "hero-24"
+    "avatar": "hero-24",
+    "avatarSlug": "ly-thuong-tien",
+    "avatarName": "Lý Thượng Tiên",
+    "match": "exact-name"
   }
 ]
