@@ -100,17 +100,17 @@ function playMarchSound(){
 }
 // One bounded bus, triggered at presentation contact for both theaters.
 const activeVoices=new Set();
-document.addEventListener('battle-impact',({target:field,detail:{kind,line}})=>{
+document.addEventListener('battle-impact',({target:field,detail:{kind,line,role}})=>{
   if(!audioMix.effects||!game?.settings?.sound||document.hidden||combatAudio?.state!=='running'||activeVoices.size>=4)return;
   const stage=field.closest('.battle-theater');
   const battle=stage.dataset.replayToken||String(game.queues?.march?.battleId||'');
   if(battle!==combatAudioBattle){combatAudioBattle=battle;combatAudioSeen.clear();}
-  const key=field.dataset.timelineSeq;
+  const key=field.dataset.timelineSeq||kind;
   if(combatAudioSeen.has(key))return;
   combatAudioSeen.add(key);
   const cue=kind==='victory'?[392,784,.32,'sine']:kind==='defeat'?[294,147,.30,'triangle']:['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(kind)?[620,1120,.17,'sine']:
    ['wallHit','wallBreached'].includes(kind)?[110,32,.24,'triangle']:
-   ['hpDamage','pursuit'].includes(kind)?line?[680,92,.105,'triangle']:[155,52,.12,'triangle']:
+   ['hpDamage','pursuit'].includes(kind)?line?[780,165,.085,'triangle']:role==='cavalry'?[122,38,.18,'triangle']:role==='shield'?[446,105,.105,'triangle']:[208,61,.12,'triangle']:
    ['gemBlock','battleGuard','artifactEvolutionGuard','absorbedRecovery'].includes(kind)?[440,720,.14,'sine']:null;
   if(!cue)return;
   try{const [from,to,duration,type]=cue,t=combatAudio.currentTime,o=combatAudio.createOscillator(),g=combatAudio.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.065*audioMix.effects/100,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(g).connect(combatAudio.destination);activeVoices.add(o);o.onended=()=>{activeVoices.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+duration+.01);field.dataset.p06AudioCue=kind;}catch{}
@@ -120,7 +120,7 @@ function silenceCombat(){
  activeVoices.clear();
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('[data-replay-close],[data-replay-play],[data-replay-next],[data-replay-back]'))silenceCombat();
+ if(e.target.closest('[data-action=opsLeaveBattle],[data-replay-close],[data-replay-play],[data-replay-next],[data-replay-back]'))silenceCombat();
 },true);
 
 

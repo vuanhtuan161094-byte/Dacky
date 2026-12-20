@@ -217,7 +217,7 @@ for (const asset of sourceAssetManifests.flatMap(manifest=>manifest.assets)) {
 // CB06: verify the existing shared art before packing. No second copy in HTML.
 const combatAtlas=JSON.parse(await readFile(path.join(root,'scripts/combat-atlas.json'),'utf8'));
 const {spearAtlases}=await import('../src/spear-atlases-r122.js');
-const {hdTroopFrame}=await import('../src/troop-art-r121.js');
+const {hdTroopFrame,formationArt}=await import('../src/troop-art-r121.js');
 const {BATTLE_TROOP_MASTER_ART}=await import('../src/visual-art-catalog.js');
 const validated=new Set();
 for(const row of combatAtlas.sheets){
@@ -245,6 +245,23 @@ for(const row of masters){
     bytes.length!==pin.bytes||createHash('sha256').update(bytes).digest('hex')!==pin.sha256)
   throw Error('Combat master mismatch '+row.identity);
 }
+const strips=combatAtlas.actionStrips;
+const actionPaths=new Set();
+for(const [role,families] of Object.entries(strips.families)){
+ for(const [side,family] of families.entries())for(const action of strips.actions){
+  const frame=hdTroopFrame(BATTLE_TROOP_MASTER_ART[role],action,side);
+  const meta=sourceAssetManifests.flatMap(m=>m.assets).find(a=>'./'+a.path===frame.path);
+  const png=Buffer.from(sourceAssetUrls.get(frame.path)?.split(',')[1]||'','base64');
+  if(!meta||actionPaths.has(frame.path)||formationArt[role][side]!==family||meta.family!==family||
+     png.length!==meta.bytes||createHash('sha256').update(png).digest('hex')!==meta.sha256||
+     png.readUInt32BE(16)!==frame.width*(frame.indices?strips.hitColumns:frame.frames)||
+     (frame.indices&&frame.indices.some(i=>i<0||i>=strips.hitColumns))||png.readUInt32BE(20)!==frame.height)
+   throw Error('Invalid formation strip '+frame.path);
+  actionPaths.add(frame.path);
+ }
+}
+if(actionPaths.size!==24)throw Error('Incomplete formation strip batch');
+console.log('CB06 R2 verified 24 native formation strips.');
 console.log('CB06: six shared masters and six directional strips verified.');
 // Fonts must be literal URLs in @font-face, not CSS custom-property references.
 for(const font of ['BeVietnamPro-Regular.ttf','BeVietnamPro-Bold.ttf']){

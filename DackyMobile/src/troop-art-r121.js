@@ -1,9 +1,18 @@
 import {spearAtlases} from './spear-atlases-r122.js';
-// R12.3: preserve the best inspected infantry cels; retire damaged horse cels.
-// Cavalry and other roles use the intact repository HD master, with Canvas
-// advance/recoil/attack motion. Do not pretend that a still is a gallop atlas.
+import {BATTLE_TROOP_FRAMES} from './visual-art-catalog.js';
+// Existing native action strips. Keep the HD masters for portraits and map pins.
+export const formationArt={shield:['army02','army03'],cavalry:['army12','army13'],archer:['army22','army23']};
 const cache=new Map();
 export function hdTroopFrame(master,state,side){
+ const role=master.split('/').at(-1).split('.')[0],family=formationArt[role]?.[side];
+ if(family){
+  const strip=BATTLE_TROOP_FRAMES[family][state];
+  const pivot=state==='attack'?{shield:.34,cavalry:.37,archer:.47}[role]:.5;
+  // Skip the three white silhouettes and the two bleached transition cels.
+  const reaction=state==='injured1'?{indices:[5,6,7,8,9,10,11],frames:7}:{};
+  return {...strip,...reaction,art:'native-strip',family,state,role,visibleHeight:BATTLE_TROOP_FRAMES[family].stand.height,
+   anchorX:Math.round(strip.width*pivot),anchorY:strip.height-2};
+ }
  const spear=master.includes('/spear.'), action=state==='injured1'?'stand':state;
  if(!spear)return {path:master,width:1,height:1,visibleHeight:1,frames:1,durationMs:850,wholeImage:true,art:'master-hd',state};
  const key='spear-'+action+'-'+side;

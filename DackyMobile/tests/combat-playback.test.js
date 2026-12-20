@@ -57,3 +57,20 @@ test('all 25 D02 IDs retain their approved shared master binding',async()=>{
   assert.equal(BATTLE_TROOP_MASTER_ART[role],battleTroopMaster(t));
  }
 });
+
+test('each non-spear D02 role resolves both teams and a non-flashing hit sequence',async()=>{
+ const {hdTroopFrame,formationArt}=await import('../src/troop-art-r121.js');
+ const {BATTLE_TROOP_MASTER_ART}=await import('../src/visual-art-catalog.js');
+ assert.deepEqual(Object.keys(formationArt).sort(),['archer','cavalry','shield']);
+ for(const [role,families] of Object.entries(formationArt)){
+  for(const [side,family] of families.entries()){
+   for(const action of ['stand','run','attack','injured1']){
+    const frame=hdTroopFrame(BATTLE_TROOP_MASTER_ART[role],action,side);
+    assert.equal(frame.family,family);
+    assert.ok(frame.path.endsWith(family+'-'+action+'.png'));
+    assert.ok(frame.frames>1&&frame.anchorX>0&&frame.anchorX<frame.width&&frame.anchorY<=frame.height);
+    if(action==='injured1')assert.ok(frame.indices.every(i=>i>=5&&i<12));
+   }
+  }
+ }
+});

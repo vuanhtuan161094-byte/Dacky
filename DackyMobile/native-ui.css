@@ -6841,7 +6841,7 @@ body:is(.effects-off,.reduce-motion) .c05-court .gvs-city-burst{display:none!imp
 .native-ui .combat-event-ledger li.current{border-inline-start:3px solid #f2d691;color:#fff3d6;background:#574429}
 .native-ui .battle-result-ribbon.combat-pending>small{display:none!important}
 .native-ui .battle-result-ribbon.combat-pending>b{display:block!important;white-space:nowrap;font-size:0!important}
-.native-ui .battle-result-ribbon.combat-pending>b::before{content:"Đang giao chiến";font-size:12px;letter-spacing:.05em;color:#f1d492}
+.native-ui .battle-result-ribbon.combat-pending>b::before{content:attr(data-current-order);font-size:12px;letter-spacing:.05em;color:#f1d492}
 .native-ui .gvs-replay-outcome[hidden]{display:none!important}
 body.native-ui .p5-premium-field .r5-field-commander{height:31%;width:13%}
 .native-ui :is(.replay-controls,.battle-header-tools,.march-monitor,#battle-notice) :focus-visible{outline:2px solid #ffda8d;outline-offset:2px}

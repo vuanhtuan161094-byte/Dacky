@@ -18,7 +18,7 @@
     "left"
   ],
   "impact": "battleTimeline.impact",
-  "fallback": "injured1 uses stand; other roles use shared HD masters",
+  "fallback": "Spear uses stand for hit, siege and mystic retain shared HD artwork.",
   "sheets": [
     {
       "id": "spear-stand-0",
@@ -282,5 +282,33 @@
       "historicalSha256": "4923c5600fcde364fdf1b043c4ea26a56e6215ef0eb9bfd7cad7540ee270784f",
       "historicalMatch": true
     }
+  },
+  "actionStrips": {
+    "registry": "assets/visual-art-manifest.json",
+    "families": {
+      "shield": [
+        "army02",
+        "army03"
+      ],
+      "cavalry": [
+        "army12",
+        "army13"
+      ],
+      "archer": [
+        "army22",
+        "army23"
+      ]
+    },
+    "actions": [
+      "stand",
+      "run",
+      "attack",
+      "injured1"
+    ],
+    "orientation": "right, mirror enemy",
+    "hitColumns": 12,
+    "order": "left to right",
+    "pivot": "hdTroopFrame",
+    "contact": "battleTimeline.impact"
   }
 }
