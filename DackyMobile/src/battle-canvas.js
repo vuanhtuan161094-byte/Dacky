@@ -31,22 +31,36 @@ export function visualCompanies(stacks){
 }
 // P6: nine representative positions with real counts preserved in the roster.
 // Do not invent extra formations for small armies. No combat/grid rule changes.
+// Rank slots are allocated front-to-back across lanes, not one actor seeking a target.
+// Keep the existing 3x3 representative budget; actual army counts are unchanged.
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- const top=H*.43,bottom=H*.85,fieldHeight=bottom-top;
+ const top=H*.43,bottom=H*.85;
  for(let side=0;side<2;side++){
-  const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
-  const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[b.role]??1)-(priority[a.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
+  const dir=side===0?1:-1,priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
+  const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
+  const lanes=Math.ceil(figures.length/3);
   for(let k=0;k<figures.length;k++){
-   const s=figures[k],row=Math.floor(k/3),col=k%3,used=Math.min(3,figures.length-row*3),d=col-(used-1)/2;
-   const x=W*(side===0?.36:.64)+(side===0?1:-1)*d*W*(.062+row*.004)+(side===0?1:-1)*(row-1)*W*.009;
-   const y=top+row*fieldHeight/2;
+   const s=figures[k],row=k%lanes,depth=Math.floor(k/lanes);
+   const x=W*(side===0?.425:.575)-dir*depth*W*.067;
+   const y=lanes===1?(top+bottom)/2:top+row*(bottom-top)/(lanes-1);
    const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
-   const z=row/2,key=k+side*911;
-   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.94+z*.10),depth:used-1-col,front:col===used-1,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
+   const z=lanes===1?.5:row/(lanes-1),key=k+side*911;
+   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.94+z*.10),depth,front:depth===0,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
   }
  }
  return {scale,W,H,units:units.sort((a,b)=>a.y-b.y||a.x-b.x),labels};
+}
+// A single translation for the entire advancing block. Ranged ranks stay behind.
+// Use actual opposing front bounds, including a wall when the receipt targets one.
+export function formationAdvance(units,side,targetSide,W,wall,amount){
+ if(side!==0&&side!==1)return 0;
+ const dir=side===0?1:-1,attackers=units.filter(u=>u.side===side&&!u.line),defenders=units.filter(u=>u.side===targetSide);
+ if(!attackers.length||(!wall&&!defenders.length))return 0;
+ const front=dir*Math.max(...attackers.map(u=>dir*u.x));
+ const target=wall?W*.805:dir*Math.min(...defenders.map(u=>dir*u.x));
+ const reach=W*.062;
+ return dir*clamp(dir*(target-front)-reach,0,W*.28)*clamp(amount,0,1);
 }
 // P7: decorative five-color seals. Color does not claim elemental damage or a buff.
 const FIVE=['#ffe8a3','#75e8a9','#80dfff','#ff9069','#d3b2ff'];
@@ -250,22 +264,26 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  }
 
  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return 0;
- const ratio=Math.min(2,window.devicePixelRatio||1,Math.sqrt(1550000/(rect.width*rect.height))),width=Math.round(rect.width*ratio),height=Math.round(rect.height*ratio);
+ // Native backing pixels at the actual device ratio; no artificial render-resolution cap or master resampling.
+ const ratio=window.devicePixelRatio||1,width=Math.max(1,Math.round(rect.width*ratio)),height=Math.max(1,Math.round(rect.height*ratio));
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;scene.value=null;}
  if(!scene.value)scene.value=layout(model,rect.width,rect.height);
  const {scale,W,H,units,labels}=scene.value;
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
  const t=frame?frame.elapsed/frame.duration*1850:elapsed,active=model.effects&&model.active;
  const motion=model.motion||{};
- const defenders=units.filter(u=>u.side===frame?.event.targetSide);
+ const attackerSide=frame?.event.side,targetSide=frame?.event.targetSide??(attackerSide===0?1:0);
+ const defenders=units.filter(u=>u.side===targetSide);
  const wall=frame?.event.type==='wallHit';
  const destination=u=>wall?{x:W*.805,y:H*.49}:defenders.reduce((best,v)=>{
-  const score=a=>Math.abs(u.y-a.y)*2+Math.abs(u.x-a.x);
+  const score=a=>Math.abs(u.y-a.y)*2+(a.front?0:W*.25);
   return !best||score(v)<score(best)?v:best;
  },null);
  const impact=frame?.impact||.52,after=clamp((progress-impact)/(1-impact),0,1);
  const advance=clamp((progress-.06)/.40,0,1);
- const approach=advance*advance*(3-2*advance)*(1-clamp((after-.22)/.78,0,1));
+ const recover=clamp((after-.22)/.78,0,1);
+ const approach=advance*advance*(3-2*advance)*(1-recover*recover*(3-2*recover));
+ const blockMove=formationAdvance(units,attackerSide,targetSide,W,wall,approach);
  const aim=units.find(u=>u.side===frame?.event.side&&u.front&&u.company===1)||units.find(u=>u.side===frame?.event.side);
  const anchor=aim&&destination(aim);
  if(anchor&&wall)anchor.y+=46;
@@ -283,15 +301,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   const {s,side,key}=u,dir=side===0?1:-1,attacks=Boolean(motion.attacks?.[side]||model.losses[1-side]>0||(model.hpDamage?.[1-side]??0)>0),hit=model.losses[side]>0||(model.hpDamage?.[side]??0)>0;
   const target=attacks?destination(u):null;
   let frame=s.idle,move=0,dy=0,flash=false,opacity=1;
-  if(active&&target&&strike){
+  if(active&&target&&strike&&side===attackerSide){
    if(!u.line){
-    const reach=u.scale*(s.idle.visibleHeight||1)*(s.role==='cavalry'?1.08:s.role==='shield'?.76:.61);
-    const dx=Math.max(0,Math.abs(target.x-u.x)-reach);
-    const run=s.role==='cavalry'?approach**1.35:approach;
-    // The front rank closes with its opponent. Rear ranks preserve spacing.
-    move=dir*(Math.max(0,dx-W*.069*u.depth)*run-Math.sin(Math.min(1,progress/.16)*Math.PI)*8);
-    dy=(target.y-u.y)*run*(wall?.3:u.front?1:.35);
-    frame=progress<(s.role==='shield'?.29:.35)||after>.46?s.run:s.attack;
+    // Formation translation: preserve every rank and lane offset.
+    move=blockMove;
+    frame=progress<.35||after>.46?s.run:s.attack;
    }else{
     frame=s.attack;
     move=-dir*8*Math.sin(progress*Math.PI);
@@ -305,16 +319,16 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    }
   }
   if(active&&hit&&strike&&contact){
-   frame=u.front||after>.12*u.depth?s.hit:s.idle;
-   flash=u.front&&after<.14;
-   move=-dir*(u.front?34:16)*Math.sin(Math.sqrt(after)*Math.PI);
+   frame=s.hit;
+   flash=after<.14;
+   move=-dir*18*Math.sin(Math.sqrt(after)*Math.PI);
    const alive=current.formations[side].find(v=>v.id===s.id)?.n??0;
    if(units.filter(v=>v.s===s&&v.key<u.key).length>=alive){opacity=1-after;dy=after*24;}
   }
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*W*.12*progress;opacity=1-progress;flash=false;}
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
-  let index=model.effects?Math.floor(((t+(key%13)*43)%period)*n/period):0;
+  let index=model.effects?Math.floor((t%period)*n/period):0;
   if(frame===s.hit&&s.hit!==s.idle)index=Math.min(n-1,Math.floor(after*n));
   else if(frame===s.attack){
    // Match release/thrust to the same clock as loss and impact.
@@ -327,7 +341,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(frame.indices)index=frame.indices[index%frame.indices.length];
   const fw=frame.wholeImage?image.naturalWidth:frame.width,fh=frame.wholeImage?image.naturalHeight:frame.height;
   const drawScale=frame.wholeImage?u.scale/fh:u.scale,sw=fw*drawScale,sh=fh*drawScale;
-  const stable=frame.wholeImage,phase=active&&frame===s.run?Math.sin(t/65+key)*1.4:0;
+  const stable=frame.wholeImage,phase=0;
   const x=u.x+move,y=u.y+phase+dy;
   ctx.save();ctx.globalAlpha=opacity;
   if(model.effects&&casts[side])paintSeal(ctx,x,y+3,Math.min(26,W*.022),colors[side],t,true,true);

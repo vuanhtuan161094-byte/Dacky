@@ -6,25 +6,20 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "68f2b800597196cc3fbb064f9efd97971134acd2",
-  "scope": "CI351 runtime visual acceptance; 55 decoded offline atlases, 151 artifact pixel checks and 20 native VFX captures. Correct observed RGB black matte in fx18 on transparent arena.; repair observed commander portrait adjacent-cell bleed using exact cell pixel crop",
-  "nextAction": "Inspect latest exact-SHA CI for 5040 matte and Trần Ngô commander portrait; no new broad QA, no gameplay changes. Remaining 25-ID animation coverage, 5 boss identity rows and unused HUD semantics stay open.",
+  "baseHead": "631702109a49415e10408c27bce73e0e30f84e89",
+  "scope": "Owner formation presentation correction: coherent rank/lane translation, synchronized poses, native DPR, retain original 1063 Cấm Vệ Quân 1792x896 atlas and all source art. No gameplay change.",
+  "nextAction": "Inspect CI353 retained crop/matte evidence and latest exact-SHA formation video. Do not repeat passed asset checks. Verify 1063 mounted art in combat, mixed roles, ranged and recoil. Then close remaining mapping and deliver ONE HTML.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50635091599",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50635091599/artifacts/17370710867",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50635091599/artifacts/17370122696"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50637956995"
   ],
   "blockers": [
-    "New visual correction unverified in browser. CI351 gallery is isolated; not full 25-ID combat playthrough. Five boss rows use unconfirmed shared Tiễn/Tiền Đại Tiên identity; nine HUD symbols lack confirmed consumers."
+    "Formation visual and native-DPR performance require actual runtime verification. Five boss identity rows and nine HUD semantic consumers remain open."
   ],
   "watched": [
     {
       "path": "DackyMobile/src/battle-canvas.js",
-      "blob": "d5edf3f6aca18c3f581e310e4efef5eeaaf47abf"
-    },
-    {
-      "path": "DackyMobile/src/ui.js",
-      "blob": "0a16278f00272949481c8acd15ca8e4a0c1f898f"
+      "blob": "1af5b2827ce32a774ea44e9343e6c5f35959a9ca"
     }
   ]
 }

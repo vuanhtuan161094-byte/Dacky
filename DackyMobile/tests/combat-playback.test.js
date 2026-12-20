@@ -74,3 +74,15 @@ test('each non-spear D02 role resolves both teams and a non-flashing hit sequenc
   }
  }
 });
+
+
+test('formation advance keeps relative rank/lane offsets, never chases a single unit',async()=>{
+ const {formationAdvance}=await import('../src/battle-canvas.js');
+ const units=[{side:0,line:0,x:400,y:200},{side:0,line:0,x:320,y:300},{side:0,line:1,x:240,y:400},{side:1,line:0,x:800,y:300},{side:1,line:0,x:880,y:200}];
+ const dx=formationAdvance(units,0,1,1280,false,1);
+ assert.ok(dx>0);assert.equal(formationAdvance(units,0,1,1280,false,0),0);
+ assert.equal(formationAdvance(units,1,0,1280,false,1),-dx);
+ assert.equal(formationAdvance(units,0,1,1280,false,.5),dx*.5);
+ assert.equal((units[0].x+dx)-(units[1].x+dx),units[0].x-units[1].x);
+ assert.equal(formationAdvance(units.filter(u=>u.side===0),0,1,1280,false,1),0);
+});
