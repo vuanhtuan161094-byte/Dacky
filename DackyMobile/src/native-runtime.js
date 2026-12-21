@@ -96,9 +96,9 @@ export function initNativePreview() {
         const r=node('div','gear-tip-row',row);r.dataset.group=group;content.append(r);
       }
       tooltip.replaceChildren(header,content);
-      if(heroTip)tooltip.append(node('small','h01-pin-hint','Giữ: chuột phải / I'));
       if(rows.length>12)tooltip.classList.add('gear-tip-dense');
     }else tooltip.textContent = target.dataset.nativeTip;
+    if(tooltip.dataset.tipScope==='hero')tooltip.append(node('small','h01-pin-hint','Giữ: chuột phải / I'));
     const dialog=target.closest('dialog[open]');if(dialog)dialog.append(tooltip);
     tooltip.hidden = false;
     if(itemText&&tooltip.scrollHeight>innerHeight-20)tooltip.classList.add('gear-tip-dense');
@@ -124,7 +124,7 @@ export function initNativePreview() {
   document.body.addEventListener('focusout',leave);
   // Existing city drawer only; no generic mutation observer or repeated tick.
   document.addEventListener('toggle',event=>{if(event.target.matches?.('.city-management-drawer[open]'))studioPanelOpen(event.target);},true);
-  const pinHeroTip=event=>{const target=event.target.closest?.('.hero01-studio [data-gear-tip]');if(!target)return false;if(heroPinned){close();return true;}if(owner!==target)open({target,type:'focusin'});if(owner===target&&tooltip.dataset.tipScope==='hero'){heroPinned=true;tooltip.dataset.pinned='true';const hint=tooltip.querySelector('.h01-pin-hint');if(hint)hint.textContent='Esc · Đóng';return true;}return false;};
+  const pinHeroTip=event=>{const target=event.target.closest?.('.hero01-studio [data-gear-tip],.hero01-studio [data-item-tip],.hero01-studio [data-native-tip]');if(!target)return false;if(heroPinned){close();return true;}if(owner!==target)open({target,type:'focusin'});if(owner===target&&tooltip.dataset.tipScope==='hero'){heroPinned=true;tooltip.dataset.pinned='true';const hint=tooltip.querySelector('.h01-pin-hint');if(hint)hint.textContent='Esc · Đóng';return true;}return false;};
   document.body.addEventListener('contextmenu',event=>{if(pinHeroTip(event))event.preventDefault()});
   document.body.addEventListener('click',event=>{if(!heroPinned||!tooltip.contains(event.target))close()});
   document.addEventListener('scroll',event=>{if(!heroPinned||!tooltip.contains(event.target))close()},true);
@@ -132,7 +132,7 @@ export function initNativePreview() {
 }
 
 function transferTooltip(element) {
-  if(element?.closest('.hero01-studio')&&element.dataset.gearTip)element.setAttribute('aria-keyshortcuts','I');
+  if(element?.closest('.hero01-studio')&&(element.dataset.gearTip||element.dataset.itemTip||element.dataset.nativeTip))element.setAttribute('aria-keyshortcuts','I');
   if (!element?.title) return;
   if(!element.dataset.gearTip&&!element.dataset.itemTip)element.dataset.nativeTip = element.title;
   if (element.matches('button') && !element.textContent.trim() && !element.hasAttribute('aria-label')) {

@@ -1,17 +1,23 @@
-// HERO01 Sanctuary navigation — eleven direct destinations, existing action keys preserved.
-const directTabs=[['stats','Tổng quan','overview'],['titles','Danh hiệu','overview'],['gear','Trang bị','overview'],['potential','Tiềm năng','attributes'],['growth','Tu luyện','growth'],['path','Tiến hóa','evolution'],['skills','Chiến kỹ','combat'],['artifacts','Pháp bảo','combat'],['matrix','Ma trận','combat'],['formation','Phối binh','formation'],['specialty','Chuyên tinh','formation']];
+// HERO01 Sanctuary navigation — five vertical workspaces, all original destinations preserved.
+const directTabs=[['stats','Tổng quan','profile'],['titles','Danh hiệu','profile'],['gear','Trang bị','equipment'],['artifacts','Pháp bảo','equipment'],['growth','Tiên cảnh','growth'],['refinement','Luyện Tiên','growth'],['path','Tiến hóa','growth'],['potential','Tiềm năng','growth'],['skills','Chiến kỹ','combat'],['matrix','Ma trận','combat'],['formation','Phối binh','army'],['specialty','Chuyên tinh','army']];
 const rasterAsset=p=>globalThis.__DACKY_EMBEDDED_ASSETS__?.[p]||p;
-const navIcon={overview:'overview',attributes:'overview',growth:'growth',evolution:'growth',combat:'combat',formation:'formation'};
+const navIcon={profile:'overview',growth:'growth',equipment:'bag',combat:'sword',army:'army'};
 const imageMarkup=(key,cls='h01-raster-icon')=>'<img class="'+cls+'" data-h01-raster-icon="'+key+'" alt="" aria-hidden="true" draggable="false" src="'+rasterAsset('./assets/hero-raster-r1/icons/'+key+'.webp')+'">';
 const navArt=k=>imageMarkup(navIcon[k]||'overview');
-const navHelp={stats:'Chỉ số tổng hợp và tiến trình',titles:'Danh hiệu và điều kiện nhận',gear:'Trang bị, cường hóa và đồ bộ',potential:'Phân bổ năm thuộc tính quân sự',growth:'EXP và Tiên cảnh',path:'Phi thăng, Phong thần, Chuyển sinh',skills:'Chiến kỹ chủ động và bị động',artifacts:'Trang bị và tiến hóa pháp bảo',matrix:'Ma trận cộng hưởng',formation:'Phối binh và thống suất',specialty:'Chuyên tinh chỉ huy'};
+const navHelp={stats:'Hồ sơ tổng quan: chân dung, thuộc tính và sức mạnh hiện tại.',titles:'Danh hiệu: mốc tiến trình, điều kiện và phần thưởng.',gear:'Trang bị: chín vị trí, so sánh chỉ số và rèn vật phẩm.',artifacts:'Pháp bảo: bốn vị trí, công dụng, lượt thi triển và nhánh tiến hóa.',growth:'Tiên cảnh: EXP, giới hạn tu luyện và lịch sử tích lũy.',refinement:'Luyện Tiên: nguyên liệu, xác suất, bảo lưu căn cốt và kết quả.',path:'Tiến hóa: điều kiện phi thăng, phong thần, chuyển sinh và thần thông.',potential:'Tiềm năng: phân bổ thử, so sánh thuộc tính trước khi xác nhận.',skills:'Chiến Kỹ: điều kiện kích hoạt, hiệu lực hiện tại và cấp kế tiếp.',matrix:'Ma trận: hiệu ứng, trạng thái sở hữu và điều kiện kích hoạt.',formation:'Phối binh: quân số, thống suất và tác động lên đạo quân.',specialty:'Chuyên tinh: cấp bậc và cộng hưởng binh chủng.'};
+const growthSubViews=new Set(['refinement','path','potential']);
+const workspaceGroups=[['profile','Hồ sơ',['stats','titles']],['growth','Tu luyện',['growth','refinement','path','potential']],['equipment','Trang bị',['gear','artifacts']],['combat','Chiến kỹ',['skills','matrix']],['army','Quân đội',['formation','specialty']]];
+const directTabIds=new Set(directTabs.map(([id])=>id));
 export function heroStudioTabs(views,active,growthTab='cultivation'){
- const labels=new Map([...views,['potential','Tiềm năng'],['path','Tiến hóa']]);
- const selected=active==='growth'&&['potential','path'].includes(growthTab)?growthTab:active;
- return directTabs.filter(([id])=>labels.has(id)).map(([id,label,group])=>{
-  const on=selected===id,attrs=['potential','path'].includes(id)?'data-hero-v2-tab="growth" data-hero-v2-sub="'+id+'"':'data-live-hero-tab="'+id+'"';
-  return '<button type="button" class="live-hero-tab hero01-direct-tab '+(on?'active':'')+'" '+attrs+' title="'+navHelp[id]+'" aria-label="'+label+'" aria-pressed="'+on+'">'+navArt(group)+'<span>'+label+'</span></button>';
- }).join('');
+ const labels=new Map([...views,['growth','Tiên cảnh'],['refinement','Luyện Tiên'],['path','Tiến hóa'],['potential','Tiềm năng']]);
+ const selected=active==='growth'&&growthTab!=='cultivation'?growthTab:active;
+ return '<div class="hero01-nav-groups">'+workspaceGroups.map(([key,title,ids])=>{
+  const keys=ids.filter(id=>directTabIds.has(id)&&labels.has(id)),on=keys.includes(selected);
+  return '<section class="hero01-nav-group" data-hero01-group="'+key+'" data-active="'+on+'" role="group" aria-label="'+title+'"><span class="hero01-group-title">'+navArt(key)+'<b>'+title+'</b></span><div class="hero01-nav-links">'+keys.map(id=>{
+   const label=labels.get(id),activeNow=selected===id,attrs=growthSubViews.has(id)?'data-hero-v2-tab="growth" data-hero-v2-sub="'+id+'"':'data-live-hero-tab="'+id+'"';
+   return '<button type="button" class="live-hero-tab hero01-direct-tab '+(activeNow?'active':'')+'" '+attrs+' aria-label="'+label+'" aria-pressed="'+activeNow+'" '+(activeNow?'aria-current="page" ':'')+'data-native-tip="'+(navHelp[id]||label)+'">'+label+'</button>';
+  }).join('')+'</div></section>';
+ }).join('')+'</div>';
 }
 export function heroStudioIdentity({avatar,status,level,power,metrics=''}){
  return (avatar?'<div class="hero01-identity-avatar">'+avatar+'</div>':'')+'<div class="hero01-identity-facts"><span>'+level+'</span><span class="hero01-status">'+status+'</span><strong>'+power+'</strong>'+metrics+'</div>';

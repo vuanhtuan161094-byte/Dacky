@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "cf94df77ece794efc50acd48be195e0d38e7e371",
-  "scope": "Owner explicitly requested full rebuild of the entire Thần tiên screen after CI365 review. HERO SANCTUARY candidate: 11 direct existing tabs, persistent full-size original hero portrait across task views, roster rail, command metrics and unified content/footer. Existing action keys, Save v4, asset mappings, combat and all gameplay formulas untouched. Artifact view uses its existing central altar and hides duplicate portrait rail.",
-  "nextAction": "Run existing focused hero Chromium CI with scope [player 08.01] at 1280x720. Inspect only changed Thần tiên screens: overview, growth, artifact sanctuary, gear and formation; verify tab routing, full portrait bounds and no clipping/overlap. Fix observed layout defects only; no Combat or group09. Show only changed hero screens.",
+  "baseHead": "cc029e1f10479fab5660073a0e18d038c331aae0",
+  "scope": "Owner-reopened HERO STUDIO total UI/UX reconstruction on the live branch. Group all 11 existing destinations plus four cultivation states into five vertical workspaces. Add unified native tooltip pinning, read-only skill dossier and artifact evolution dossier. Preserve gameplay, Save v4, art masters, identity mapping and existing CI.",
+  "nextAction": "Run the existing canonical Dacky game CI. Review all 1280x720 workspace captures, vertical navigation geometry, skill and artifact dossiers, tooltip pinning and the potential recommendation hit-test diagnostic. Fix only observed defects; no new workflow, gameplay change or main merge.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50731661909",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50731661909/artifacts/17408434697"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50736400734",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50731661909"
   ],
   "blockers": [
-    "New layout not yet runtime verified; no commercial beauty lock. No new assets generated; uses existing elemental raster stages and original portraits."
+    "CI368 fails before screenshots at the potential recommendation click; the next run must capture the obstructing hit-test element and pre-click screen before acceptance."
   ]
 }
 ```

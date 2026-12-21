@@ -30,15 +30,18 @@ const help={
  recruitment:[['eye','Chân dung','Xem tên, nghề, thuộc tính và nguồn ảnh; ảnh chung không phải chân dung riêng.'],['gold','Chiêu mộ','Giá và lý do chưa đủ điều kiện lấy từ trạng thái tài khoản.'],['scroll','Đổi thẻ','Xem số thẻ cần và điều kiện đổi.']]
 };
 function iconButton(key,label,fn){const b=el('button','h01-ux-icon-button');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.append(heroUxIcon(key));b.addEventListener('click',fn);return b}
-function popup(heading,owner,fill){
- const existing=document.querySelector('.h01-ux-dialog');if(existing?.open)existing.close();
- const d=el('dialog','h01-ux-dialog');d.setAttribute('aria-label',heading);
- const head=el('header','h01-ux-dialog-head');head.append(el('h3','',heading),iconButton('close','Đóng',()=>d.close()));
+let dialogSequence=0;
+function popup(heading,owner,fill,kind='info'){
+ const existing=document.querySelector('.h01-ux-dialog[open]');if(existing)existing.close();
+ const d=el('dialog','h01-ux-dialog');d.dataset.kind=kind;d.setAttribute('aria-modal','true');
+ const title=el('h3','',heading);title.id='h01-ux-dialog-title-'+(++dialogSequence);d.setAttribute('aria-labelledby',title.id);
+ const head=el('header','h01-ux-dialog-head'),close=iconButton('close','Đóng',()=>d.close());head.append(title,close);
  const content=el('section','h01-ux-dialog-body');fill(content,d);
- d.append(head,content);document.body.append(d);d.addEventListener('close',()=>{d.remove();if(owner?.isConnected)owner.focus({preventScroll:true})},{once:true});d.showModal();
- return d;
+ d.append(head,content);document.body.append(d);
+ d.addEventListener('close',()=>{d.remove();if(owner?.isConnected)owner.focus({preventScroll:true})},{once:true});
+ d.showModal();close.focus({preventScroll:true});return d;
 }
-function infoLine(key,label,value){const row=el('div','h01-ux-info-line');row.append(heroUxIcon(key),el('span','',label),el('b','',value));return row}
+function infoLinefunction infoLine(key,label,value){const row=el('div','h01-ux-info-line');row.append(heroUxIcon(key),el('span','',label),el('b','',value));return row}
 function itemModel(target){
  const raw=String(target.dataset.gearTip||'').split('\n');const rank=Number(target.dataset.itemRank||0),stars=Number(target.dataset.itemStars||0),gems=Number(target.dataset.itemGems||0);
  const name=raw[0]?(rank?raw[0].replace(/ \+\d+$/,''):raw[0]):target.getAttribute('aria-label')||target.title||'Ô trống';
@@ -46,11 +49,12 @@ function itemModel(target){
 }
 function openItem(target,owner){
  if(!target?.isConnected)return;
- const x=itemModel(target);
- popup('Chi tiết trang bị',owner,(content,d)=>{
+ const x=itemModel(target),artifact=target.closest('.v4-artifact-dock article');
+ popup(artifact?'Hồ sơ pháp bảo':'Chi tiết trang bị',owner,(content,d)=>{
   const summary=el('div','h01-ux-item-heading');if(x.art){const img=x.art.cloneNode();img.removeAttribute('data-item-tip');img.removeAttribute('title');img.className='h01-ux-item-art';summary.append(img)}
   const id=el('div');id.append(el('h3','',x.name),el('p','',x.meta));summary.append(id);content.append(summary);
-  if(x.equipped){const row=el('div','h01-ux-item-values');row.append(infoLine('level','Cường hóa','+'+x.rank),infoLine('star','Sao',x.stars),infoLine('gem','Ngọc',x.gems));content.append(row);
+  if(x.equipped&&!artifact){const row=el('div','h01-ux-item-values');row.append(infoLine('level','Cường hóa','+'+x.rank),infoLine('star','Sao',x.stars),infoLine('gem','Ngọc',x.gems));content.append(row)}
+  if(x.equipped){
    const source=el('details','h01-ux-source');source.append(el('summary','','Hồ sơ gốc'));
    let group='facts';for(const value of x.rows){if(!value)continue;
     if(value==='Hồ sơ nguồn:'){group='source';continue}
@@ -60,10 +64,44 @@ function openItem(target,owner){
    }
    if(source.children.length>1)content.append(source);
   }
+  if(artifact){
+   const evolution=artifact.querySelector('.gear-artifact-evolution');
+   if(evolution){const copy=evolution.cloneNode(true);copy.open=true;copy.classList.add('h01-ux-artifact-evolution');copy.querySelectorAll('button,[data-action]').forEach(n=>n.remove());content.append(el('h4','','Lộ trình tiến hóa'),copy)}
+   const quality=artifact.querySelector('.h01-artifact-quality')?.textContent?.trim();
+   if(quality)content.append(el('p','h01-ux-artifact-note','Phẩm chất · '+quality));
+   content.append(el('small','h01-ux-artifact-note','Hồ sơ chỉ đọc. Xem nhánh tiến hóa không trang bị, tháo hoặc tiêu hao pháp bảo.'));
+  }
   if(target.matches('button[data-hero-gear-slot]')){const b=el('button','h01-ux-dialog-action','Đổi / so sánh');b.type='button';b.prepend(heroUxIcon('compare'));b.onclick=()=>{d.close();if(target.isConnected)target.click()};content.append(b)}
- });
+ },artifact?'artifact':'gear');
 }
-function decorateButton(b,key){if(b.querySelector(':scope > .h01-ux-icon'))return;b.prepend(heroUxIcon(key));b.classList.add('h01-ux-labeled')}
+function openSkill(target,owner){
+ const card=target.closest('.h01-skill-card');if(!card)return;
+ const name=card.dataset.h01Skill||'Chiến Kỹ',detail=card.querySelector('.h01-skill-detail')?.dataset.nativeTip||'Chưa có mô tả chi tiết.';
+ const clone=card.cloneNode(true);clone.querySelectorAll('.h01-skill-actions,.h01-skill-detail,[data-h01-open-skill]').forEach(n=>n.remove());clone.querySelectorAll('button').forEach(n=>n.remove());
+ popup('Hồ sơ Chiến Kỹ',owner,(content,d)=>{
+  const heading=el('div','h01-ux-skill-heading'),art=card.querySelector('.h01-skill-icon')?.cloneNode(true),copy=el('div','h01-ux-skill-copy-head');
+  copy.append(el('b','',name),el('small','','Cấp '+(card.dataset.h01Level||0)+'/50 · '+(card.querySelector('.h01-state-chip')?.textContent?.trim()||'Trạng thái hiện tại')));
+  if(art)heading.append(art);heading.append(copy);content.append(heading);
+  content.append(el('h4','','Điều kiện kích hoạt và cách hoạt động'),el('p','h01-ux-skill-description',detail));
+  content.append(el('h4','','Biểu diễn cơ chế và hiệu lực hiện tại'),clone);
+  content.append(el('small','h01-ux-skill-note','Hồ sơ chỉ đọc. Không tiêu hao điểm, không thi triển kỹ năng và không thay đổi Save.'));
+  const action=card.querySelector('.h01-skill-actions button:not(:disabled)');
+  if(action){const jump=el('button','h01-ux-dialog-action','Đến thao tác kỹ năng');jump.type='button';jump.prepend(heroUxIcon('level'));jump.onclick=()=>{d.close();action.focus({preventScroll:true})};content.append(jump)}
+ },'skill');
+}
+function initSkillInspector(root){
+ if(root.dataset.h01SkillInspector==='1')return;root.dataset.h01SkillInspector='1';
+ root.querySelectorAll('[data-h01-open-skill]').forEach(b=>{if(!b.querySelector(':scope > .h01-ux-icon'))b.prepend(heroUxIcon('info'));b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label','Mở hồ sơ '+(b.closest('.h01-skill-card')?.dataset.h01Skill||'Chiến Kỹ'))});
+ root.addEventListener('click',event=>{const b=event.target.closest?.('[data-h01-open-skill]');if(!b||!root.contains(b))return;event.preventDefault();openSkill(b,b)});
+}
+function decorateHeroTooltips(root){
+ for(const target of root.querySelectorAll('[title]')){
+  const title=target.getAttribute('title');if(title&&!target.dataset.gearTip&&!target.dataset.itemTip&&!target.dataset.nativeTip)target.dataset.nativeTip=title;
+  target.removeAttribute('title');
+ }
+ root.querySelectorAll('[data-gear-tip],[data-item-tip],[data-native-tip]').forEach(target=>target.setAttribute('aria-keyshortcuts','I'));
+}
+function decorateButtonfunction decorateButton(b,key){if(b.querySelector(':scope > .h01-ux-icon'))return;b.prepend(heroUxIcon(key));b.classList.add('h01-ux-labeled')}
 const actionIcons={enhanceGear:'level',starUpGear:'star',socketGearGem:'gem',removeGearGem:'gem',repairGear:'shield',startCultivation:'clock',cancelCultivation:'close',refineHero:'potion',ascendHero:'level',deifyHero:'star',rebirthHero:'path',trainDivine:'fire',learnCombatSkill:'scroll',upgradeCombatSkill:'level',advanceCombatSkill:'star',evolveArtifact:'path',unequipArtifact:'bag',useMatrix:'matrix',switchMatrix:'compare',setSourceTroops:'check',setReplenish:'army',claimHeroTitle:'medal',recruit:'check',recruitEarned:'scroll',selectHeroHunt:'eye',upgradeTalent:'star'};
 function initGear(root,view){
  const targets=[...root.querySelectorAll('.hero-equipment-slot,.p02-gear-grid>.p02-gear-cell,.v4-artifact-dock article[data-gear-tip]')];if(!targets.length)return;
@@ -83,12 +121,12 @@ function initGear(root,view){
  }
 }
 export function syncHeroExperience(scene){
- const root=scene.querySelector('.hero01-studio');if(!root||root.dataset.heroUx==='3')return;root.dataset.heroUx='3';
+ const root=scene.querySelector('.hero01-studio');if(!root||root.dataset.heroUx==='4')return;root.dataset.heroUx='4';
  const view=root.dataset.hero01View||'recruitment';
  replaceHeroPremiumRaster(root);
  const heading=root.querySelector('.hero-premium-header>div>b');
- if(heading){const b=iconButton('help','Hướng dẫn '+(root.querySelector('[data-live-hero-tab][aria-pressed="true"]')?.textContent||'Chiêu mộ'),()=>popup('Hướng dẫn',b,content=>{for(const [key,title,copy] of help[view]||[]){const row=el('article','h01-ux-help-row');const text=el('div');text.append(el('b','',title),el('p','',copy));row.append(heroUxIcon(key),text);content.append(row)}}));b.classList.add('h01-ux-help-trigger');heading.append(b)}
- root.querySelectorAll('[data-live-hero-tab],[data-p02-growth-tab]').forEach(b=>decorateButton(b,viewIcons[b.dataset.liveHeroTab||b.dataset.p02GrowthTab]||'info'));
+ if(heading){const b=iconButton('help','Hướng dẫn '+(root.querySelector('[data-live-hero-tab][aria-pressed="true"],[data-hero-v2-tab][aria-pressed="true"]')?.textContent||'Chiêu mộ'),()=>popup('Hướng dẫn',b,content=>{for(const [key,title,copy] of help[view]||[]){const row=el('article','h01-ux-help-row');const text=el('div');text.append(el('b','',title),el('p','',copy));row.append(heroUxIcon(key),text);content.append(row)}}));b.classList.add('h01-ux-help-trigger');heading.append(b)}
+ root.querySelectorAll('[data-live-hero-tab],[data-p02-growth-tab],[data-hero-v2-tab]').forEach(b=>decorateButton(b,viewIcons[b.dataset.liveHeroTab||b.dataset.p02GrowthTab||b.dataset.heroV2Sub]||'info'));
  root.querySelectorAll('button[data-action]').forEach(b=>{if(actionIcons[b.dataset.action])decorateButton(b,actionIcons[b.dataset.action]);if(b.disabled){const parent=b.closest('.target-card,.native-growth-card,.h01-skill-card,.native-forge-actions>article');const reason=b.title||b.dataset.nativeTip;if(parent&&reason&&!parent.dataset.nativeTip){parent.dataset.nativeTip=reason;parent.tabIndex=0}}});
  root.querySelectorAll('.h01-state-chip').forEach(c=>{const glyph=c.querySelector(':scope > span');if(glyph){const key=['ready','complete'].includes(c.dataset.state)?'check':c.dataset.state==='locked'?'lock':c.dataset.state==='unknown'?'alert':c.dataset.state==='empty'?'bag':c.dataset.state==='active'?'star':'gem';glyph.replaceChildren(heroUxIcon(key))}});
  root.querySelectorAll('.native-growth-card').forEach(c=>{
@@ -101,4 +139,6 @@ export function syncHeroExperience(scene){
  });
  initGear(root,view);
  syncHeroGameArt(root,heroUxIcon);
+ initSkillInspector(root);
+ decorateHeroTooltips(root);
 }

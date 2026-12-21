@@ -13,7 +13,7 @@ def need(ok,msg):
  if not ok:raise AssertionError(msg)
 def click(p,selector):
  b=p.locator(selector).first;b.wait_for(state='visible',timeout=15000);b.scroll_into_view_if_needed(timeout=10000)
- hit=b.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!!h&&(h===el||el.contains(h))&&!el.disabled,w:r.width,h:r.height};}""")
+ hit=b.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!!h&&(h===el||el.contains(h))&&!el.disabled,w:r.width,h:r.height,hitTag:h?.tagName,hitClass:String(h?.className||'').slice(0,140),hitText:(h?.textContent||'').trim().slice(0,80),targetClass:String(el.className||'').slice(0,140),x:r.x,y:r.y};}""")
  need(hit['ok'],'Blocked real click '+selector+': '+str(hit));b.click(timeout=10000)
 def raster_stage(loc):
  return loc.evaluate("""async el=>{const im=el.parentElement.querySelector('img'),a=el.getBoundingClientRect(),b=im.getBoundingClientRect(),style=getComputedStyle(el),url=style.backgroundImage.slice(4,-1).replace(/^["']|["']$/g,''),asset=new Image();asset.src=url;await asset.decode();return {element:el.dataset.h01Art,width:a.width,height:a.height,portraitWidth:b.width,portraitHeight:b.height,decoded:im.complete&&im.naturalWidth>0,artDecoded:asset.naturalWidth>0&&asset.naturalHeight>0,pointer:style.pointerEvents,render:el.dataset.render,svg:el.querySelectorAll('svg').length,motion:style.animationName,decorative:el.getAttribute('aria-hidden')==='true',canvas:el.querySelectorAll('canvas').length};}""")
@@ -501,7 +501,14 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    def h(p):return next(x for x in saved(p)['heroes'] if x['id']==f['id'])
    def snap08(p,name):p.screenshot(path=str(OUT/(name+'.png')),animations='allow',timeout=20000)
    ctx,p=prep(f['s'])
+   nav=p.locator('.hero01-nav')
+   navGeometry=nav.evaluate("el=>{const b=el.getBoundingClientRect(),groups=[...el.querySelectorAll('.hero01-nav-group')],links=[...el.querySelectorAll('.live-hero-tab')],growth=[...el.querySelectorAll('[data-hero-v2-sub]')],rects=links.map(x=>x.getBoundingClientRect());return {groupCount:groups.length,groupIds:groups.map(x=>x.dataset.hero01Group),direct:el.querySelectorAll('[data-live-hero-tab]').length,growthSub:growth.length,links:links.length,width:b.width,height:b.height,noHorizontalOverflow:el.scrollWidth<=el.clientWidth+2,columnAligned:rects.length>0&&Math.max(...rects.map(x=>x.left))-Math.min(...rects.map(x=>x.left))<=4,allInside:rects.every(x=>x.left>=b.left-1&&x.right<=b.right+1),contentWidth:document.querySelector('.hero-detailed-stage').getBoundingClientRect().width};}")
+   need(navGeometry['groupCount']==5 and navGeometry['direct']==9 and navGeometry['growthSub']==3 and navGeometry['links']==12 and navGeometry['noHorizontalOverflow'] and navGeometry['columnAligned'] and navGeometry['allInside'] and navGeometry['contentWidth']>=800,'Vertical Hero navigation geometry '+str(navGeometry))
+   receipt['checks']['verticalNavigation']=navGeometry
+   snap08(p,'08.01-navigation-vertical')
    old=h(p)
+   snap08(p,'08.01-potential-before-recommend')
+   p.mouse.move(2,2);p.wait_for_timeout(150)
    click(p,'.p02-potential-grid [data-recommend="true"]')
    recommend=p.locator('#hero-potential-preview[open]');recommend.wait_for(state='visible')
    need(recommend.locator('[data-preview-remaining]').get_attribute('data-remaining')=='0','Recommendation did not allocate entire budget')
@@ -548,14 +555,28 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    receipt['checks']['xp']={'before':before['level'],'after':h(p)['level'],'spent':before['xp'],'remaining':h(p)['xp']}
    snap08(p,'08.01-level-up')
    # Same prepared account; visual navigation only, not full transaction replays.
-   for sub in ['cultivation','refinement','path']:
-    click(p,'[data-p02-growth-tab="'+sub+'"]')
+   for sub in ['cultivation','refinement','path','potential']:
+    if sub=='cultivation':click(p,'[data-live-hero-tab="growth"]')
+    else:click(p,'[data-hero-v2-sub="'+sub+'"]')
     p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible')
     snap08(p,'08.01-commercial-'+sub)
    for tab in ['skills','matrix','specialty','gear','artifacts','formation']:
     click(p,'[data-live-hero-tab="'+tab+'"]')
     p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible')
     need(p.locator('.g08-command-metrics').count()==1,'Missing command context '+tab)
+    if tab=='skills':
+     beforeSkills=json.dumps(h(p).get('combatSkills',{}),sort_keys=True)
+     detail=p.locator('.h01-skill-card:not([hidden]) [data-h01-open-skill]').first
+     click(p,'.h01-skill-card:not([hidden]) [data-h01-open-skill]')
+     dialog=p.locator('.h01-ux-dialog[data-kind="skill"][open]');dialog.wait_for(state='visible')
+     need(dialog.locator('.h01-ga-skill-diagram').count()==1 and dialog.locator('.h01-skill-effects').count()>0 and dialog.locator('.h01-ux-skill-description').inner_text().strip(),'Skill dossier missing actual mechanic, conditions or current/next values')
+     snap08(p,'08.01-skill-inspector')
+     dialog.get_by_role('button',name='Đóng').click()
+     need(json.dumps(h(p).get('combatSkills',{}),sort_keys=True)==beforeSkills,'Read-only skill inspector mutated combat skills')
+     detail.focus();p.keyboard.press('i');tip=p.locator('#native-tooltip[data-pinned="true"]');tip.wait_for(state='visible')
+     need('Esc' in tip.inner_text(),'Pinned skill tooltip missing close guidance')
+     p.keyboard.press('Escape');need(not tip.is_visible(),'Pinned skill tooltip did not close')
+     receipt['checks']['skillInspector']={'diagram':True,'currentNextValues':True,'noMutation':True,'pinnableTooltip':True}
     if tab=='artifacts':
      # Targeted CI362 visual regression: all four initial sockets must fit above the footer.
      geo=p.locator('.g08-artifact-layout').evaluate("""el=>{const footer=document.querySelector('.p02-hero-footer').getBoundingClientRect(),panel=el.closest('[data-live-hero-panel]'),bottom=Math.min(footer.top,panel.getBoundingClientRect().bottom);return {slots:[...el.querySelectorAll('.artifact-slot-empty')].map(b=>{const r=b.closest('article').getBoundingClientRect();return {inside:r.bottom<=bottom+1,hit:!!b.getClientRects().length}}),footer:[...document.querySelectorAll('.p02-hero-footer>.button:not(:disabled)')].map(b=>getComputedStyle(b).backgroundImage)}}""")
@@ -563,7 +584,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
      need(all('url(' not in x for x in geo['footer']),'Legacy raster button chrome remains')
      receipt['checks']['artifactSanctuaryGeometry']=geo
     snap08(p,'08.01-commercial-'+tab)
-   receipt['checks']['commercialWorkspaceNavigation']=['cultivation','refinement','path','skills','matrix','specialty','gear','artifacts','formation']
+   receipt['checks']['commercialWorkspaceNavigation']=['cultivation','refinement','path','potential','skills','matrix','specialty','gear','artifacts','formation']
    ctx.close()
    ctx,p=prep(f['cap'])
    need('Đã đạt cấp tối đa' in p.locator('.hero-affinity').inner_text() and p.locator('.g08-xp-reinvest').count()==0,'Level cap UI mismatch')
@@ -580,6 +601,15 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    filledGeometry=cards.evaluate_all("""els=>els.map(e=>{const r=e.getBoundingClientRect(),panel=e.closest('[data-live-hero-panel]').getBoundingClientRect(),footer=document.querySelector('.p02-hero-footer').getBoundingClientRect();return {name:e.querySelector('b')?.textContent,inside:r.top>=panel.top-1&&r.bottom<=Math.min(panel.bottom,footer.top)+1}})""")
    receipt['checks']['populatedGeometry']=filledGeometry
    snap08(p,'08.01-pilot-artifacts-equipped')
+   inspector=p.locator('.h01-ux-open-inspector').first
+   need(inspector.count()==1,'Artifact inspector trigger missing')
+   click(p,'.h01-ux-open-inspector')
+   inspectorDialog=p.locator('.h01-ux-dialog[data-kind="artifact"][open]');inspectorDialog.wait_for(state='visible')
+   need(inspectorDialog.locator('.native-artifact-branch').count()>0,'Artifact inspector omitted actual evolution branches')
+   snap08(p,'08.01-pilot-artifact-inspector')
+   inspectorDialog.get_by_role('button',name='Đóng').click()
+   need(h(p)['equipment']==actual,'Read-only artifact inspector changed equipment')
+   receipt['checks']['artifactInspector']={'evolutionBranches':True,'noMutation':True}
    card=cards.first;art=card.locator('img[data-item-art-id]').first;art.hover(timeout=15000)
    tip=p.locator('#native-tooltip');tip.wait_for(state='visible')
    crop=tip.evaluate("""el=>{const b=el.getBoundingClientRect(),im=el.querySelector('.gear-tip-icon'),src=document.querySelector('.g08-artifact-layout>article[data-h01-artifact-state=equipped] img[data-item-art-id]');return {inside:b.left>=0&&b.top>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1,decoded:!!im&&im.complete&&im.naturalWidth>0,cropMatches:!!im&&!!src&&getComputedStyle(im).objectViewBox===getComputedStyle(src).objectViewBox};}""")
@@ -635,9 +665,9 @@ try:
    p.locator('.hero01-studio .hero-dossier').wait_for(timeout=30000)
    r['trm03Shell']=p.locator('#primary-nav img[data-shared-raster-icon],#resource-strip img[data-shared-raster-icon]').evaluate_all("""async els=>Promise.all(els.map(async e=>{try{await e.decode()}catch{}return {key:e.dataset.sharedRasterIcon,decoded:e.naturalWidth>0&&e.naturalHeight>0,raster:e.src.startsWith('data:image/webp')||e.src.endsWith('.webp')}}))""")
    need(len(r['trm03Shell'])==19 and all(x['decoded'] and x['raster'] for x in r['trm03Shell']),'TRM03 shell did not decode 13 navigation + 6 resource icons')
-   r['groups']=p.locator('.hero01-nav-group').evaluate_all("els=>els.map(e=>({id:e.dataset.hero01Group,tabs:[...e.querySelectorAll('[data-live-hero-tab]')].map(b=>b.dataset.liveHeroTab)}))")
-   need([x['id'] for x in r['groups']]==['overview','attributes','growth','evolution','combat','formation'] and sum(len(x['tabs']) for x in r['groups'])==9,'V2 navigation lost a group or original view')
-   for sub in ['potential','path']:
+   r['groups']=p.locator('.hero01-nav-group').evaluate_all("els=>els.map(e=>({id:e.dataset.hero01Group,tabs:[...e.querySelectorAll('[data-live-hero-tab]')].map(b=>b.dataset.liveHeroTab),growth:[...e.querySelectorAll('[data-hero-v2-sub]')].map(b=>b.dataset.heroV2Sub)}))")
+   need([x['id'] for x in r['groups']]==['profile','growth','equipment','combat','army'] and sum(len(x['tabs']) for x in r['groups'])==9 and sum(len(x['growth']) for x in r['groups'])==3,'Vertical navigation lost a workspace or original view')
+   for sub in ['potential','path','refinement']:
     click(p,'[data-hero-v2-sub="'+sub+'"]');p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
     need(p.locator('.hero01-nav [aria-pressed="true"]').count()==1,'V2 workspace active state incorrect')
     snap(p,'v2-workspace-'+sub)
@@ -802,7 +832,9 @@ try:
      help.scroll_into_view_if_needed();help.click()
     if tab=='growth':
      for sub in ['refinement','path','potential','cultivation']:
-      click(p,'[data-p02-growth-tab="'+sub+'"]');p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
+      if sub=='cultivation':click(p,'[data-live-hero-tab="growth"]')
+      else:click(p,'[data-hero-v2-sub="'+sub+'"]')
+      p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
       r['growth'].append(sub)
       if sub=='path':
        r['ux04CompletedGrowth']=p.locator('.h01-growth-path .native-growth-card').evaluate_all("""els=>els.map(e=>({stage:e.dataset.stage,state:e.dataset.h01GrowthState,complete:e.querySelector('.h01-state-chip')?.dataset.state==='complete',disabled:e.querySelector('button').disabled,wrongLabel:e.textContent.includes('Chưa đủ điều kiện')}))""")

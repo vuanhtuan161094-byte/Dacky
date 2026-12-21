@@ -164,3 +164,10 @@ Exact f666005f509f590efdba3d7e59d5bb17329eb659, [CI327 PASS](https://github.com/
 ## HERO SANCTUARY — full-screen rebuild candidate (2026-12-21)
 
 Owner requested rebuilding the entire Thần tiên screen after CI365 visual review. Candidate replaces the six-group nav with 11 direct existing destinations, restores a persistent full-resolution original character portrait for every task workspace, preserves the roster rail and commander metrics, and unifies the right-side workspace and footer. The four-artifact view retains its existing central portrait altar to avoid duplicate character art. Existing event/action data attributes, save schema, gameplay consumers, asset mappings, combat and all formulas remain unchanged. Uses existing elemental stage raster and original portrait sources; no new image assets. Acceptance pending focused 1280x720 Chromium evidence. CI365 PASS at exact base 1a55f26c; this is a visual candidate, not a beauty lock.
+
+
+## Owner-directed reopen — HERO STUDIO UI/UX rebuild · 2026-12-21
+- Rebased on the live branch HEAD `cc029e1f10479fab5660073a0e18d038c331aae0`; preserve the intervening HERO01 navigation cleanup.
+- The owner explicitly requests a full Thần tiên UI/UX reconstruction. Use five vertical workspaces (Hồ sơ, Tu luyện, Trang bị, Chiến kỹ, Quân đội) rather than a horizontal strip of 11 destinations. Preserve all 11 existing destinations and four cultivation states, all gameplay formulas, Save v4, source identity mappings and approved art.
+- Add contextual, keyboard-pinnable native tooltips, a read-only skill dossier with actual skill data/diagram/current effects, and a read-only artifact dossier with the actual evolution branches. Reuse the existing dialog and tooltip engines. No generic fake skill VFX, no new workflow, no gameplay/economy changes and no merge main.
+- CI368 baseline run `50736400734` currently fails before screenshot capture at the potential recommendation click. The updated runner captures a pre-click frame and reports the actual hit-test element so the blocker can be resolved rather than hidden.

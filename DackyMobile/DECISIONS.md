@@ -26,3 +26,7 @@ All 482 thần tiên use adult female/feminine, glamorous sexy fantasy redesigns
 ## Combat presentation scope — 2026-12-20
 
 Owner reopened combat, map, HUD, sound and visual production in the existing Web Desktop game. Use the existing Studio, receipt order and atlas-first batches for demonstrated gaps. Preserve shared divine portraits, R6 city, Save v4, rewards, player property and all gameplay locks. Keep 08.01 paused during this priority. No main merge. Presentation changes and local test results do not grant commercial acceptance.
+
+
+## Owner directive — 2026-12-21 · HERO STUDIO UX supersession
+The owner explicitly reopened the Thần tiên interface for a total UI/UX rebuild. This supersedes the earlier horizontal six-group HERO01 navigation arrangement and the 2026-12-20 pause for this UI scope only. Preserve the nine original view keys, the four cultivation states, all existing mechanics, Save v4, source identity mappings, approved character art and current asset masters. Reorganize the interface into five vertical workspaces: Hồ sơ, Tu luyện, Trang bị, Chiến kỹ and Quân đội. Use the existing native tooltip engine, gear/item inspectors and native dialog shell; extend them consistently rather than creating competing systems. Add read-only skill and artifact dossiers using actual current data and existing diagrams/branches. No generic fake skill VFX, no gameplay/economy changes, no new workflow, no Codex Cloud and no merge to main.

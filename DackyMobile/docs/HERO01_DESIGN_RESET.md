@@ -54,3 +54,7 @@ CI185 exact 7839f404d9238e045903aebc015043f2e5b863f0 run 49195294237 SUCCESS; co
 
 ## VAS01 — owner rejects visual lock after CI186
 CI186 exact a1e1f394 PASS, 56 PNGs reviewed. Do not lock HERO01. See VISUAL_AUDIT_STUDIO.md and visual-audit-hero01-issues.json. Actual screenshot findings, independent manual review pending; VAS01 scanner integrated in real HERO01 screenshots; compact item rank/art/stars, material identity, stats hierarchy and inconsistent surfaces remediated. All prior gameplay, CITY, Save and art asset LOCKs unchanged. New CI pending.
+
+
+## Owner supersession — 2026-12-21
+The earlier B-approved six-group horizontal navigation is now superseded by the owner's explicit request to rebuild the complete Thần tiên experience. Keep the same underlying nine view keys and four cultivation states, but present them through five vertical workspaces (Hồ sơ, Tu luyện, Trang bị, Chiến kỹ, Quân đội). Do not preserve the old horizontal tab geometry merely for historical compatibility. All underlying functions, engine actions, save data, approved character art and source mappings remain unchanged. Tooltips, inspectors, popups and feedback must be contextual, keyboard-accessible and based on actual runtime data; a component existing in source is not acceptance evidence.

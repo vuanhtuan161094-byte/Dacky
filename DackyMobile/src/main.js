@@ -1048,9 +1048,9 @@ document.body.addEventListener('click', async event => {
   if(eventTabChoice){uiState.eventTab=eventTabChoice.dataset.eventTab;renderCurrent();return;}
   const growthChoice=event.target.closest('[data-p02-growth-tab]');
   if(growthChoice){uiState.p02GrowthTab=growthChoice.dataset.p02GrowthTab;renderCurrent();document.querySelector('[data-p02-growth-tab="'+CSS.escape(uiState.p02GrowthTab)+'"]')?.focus({preventScroll:true});return;}
-  const v2Tab=event.target.closest('[data-hero-v2-tab]');if(v2Tab){uiState.heroTab=v2Tab.dataset.heroV2Tab;uiState.p02GrowthTab=v2Tab.dataset.heroV2Sub;renderCurrent();return;}
+  const v2Tab=event.target.closest('[data-hero-v2-tab]');if(v2Tab){const tab=v2Tab.dataset.heroV2Tab,sub=v2Tab.dataset.heroV2Sub;uiState.heroTab=tab;uiState.p02GrowthTab=sub;renderCurrent();document.querySelector('[data-hero-v2-tab="'+CSS.escape(tab)+'"][data-hero-v2-sub="'+CSS.escape(sub)+'"]')?.focus({preventScroll:true});return;}
   const heroTabChoice=event.target.closest('[data-live-hero-tab]');
-  if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;if(uiState.heroTab==='growth'&&['potential','path'].includes(uiState.p02GrowthTab))uiState.p02GrowthTab='cultivation';renderCurrent();document.querySelector('[data-live-hero-tab="'+CSS.escape(uiState.heroTab)+'"]')?.focus({preventScroll:true});return;}
+  if(heroTabChoice){uiState.heroTab=heroTabChoice.dataset.liveHeroTab;if(uiState.heroTab==='growth')uiState.p02GrowthTab='cultivation';renderCurrent();document.querySelector('[data-live-hero-tab="'+CSS.escape(uiState.heroTab)+'"]')?.focus({preventScroll:true});return;}
   const heroChoice=event.target.closest('[data-select-hero]');
   if(heroChoice){const changed=uiState.selectedHeroId!==heroChoice.dataset.selectHero;uiState.selectedHeroId=heroChoice.dataset.selectHero;for(const key of ['heroGearPage','heroTroopPage','heroMatrixPage','heroSkillPage','heroTitlePage'])uiState[key]=0;renderCurrent();const selected=document.querySelector('[data-select-hero="'+CSS.escape(uiState.selectedHeroId)+'"]');selected?.focus({preventScroll:true});if(changed)studioAccent(selected);return;}
   const recruitPane=event.target.closest('[data-open-hero-support]');
