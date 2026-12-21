@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "6457de0f25d89339e5a7b7691d8def97e53b5fcb",
-  "scope": "CI364 PASS but populated capture code was incorrectly placed in 07.02/03 branch. Move existing block into 08.01 after cap fixture. Preserve all product source and art. Record filled card geometry, actual tooltip crop, popup and evolution.",
-  "nextAction": "Inspect only new four populated pilot PNGs and populatedGeometry from exact CI. Correct visible defects only, no group09 or Combat.",
+  "baseHead": "1a55f26c69bac1abbf0fcd4b538abde97f252851",
+  "scope": "Owner explicitly requested full rebuild of the entire Thần tiên screen after CI365 review. HERO SANCTUARY candidate: 11 direct existing tabs, persistent full-size original hero portrait across task views, roster rail, command metrics and unified content/footer. Existing action keys, Save v4, asset mappings, combat and all gameplay formulas untouched. Artifact view uses its existing central altar and hides duplicate portrait rail.",
+  "nextAction": "Run existing focused hero Chromium workflow at 1280x720. Inspect only changed Thần tiên screens: overview, growth, artifact sanctuary, gear and formation; verify tab routing and full portrait bounds, no clipping/overlap, 11 direct actions. Fix observed layout defects only; do not open Combat or group09. Show only changed hero screens.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50708665437",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50708665437/artifacts/17398679462"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50731661909",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50731661909/artifacts/17408434697"
   ],
   "blockers": [
-    "CI364 ZIP SHA256 60973a3ca0c8e0b78190a395513393fabed4bce313d268dcce1c7802816fd8f8 verified but no populated screenshots. New capture not yet executed. No beauty lock."
+    "New layout not yet runtime verified; no commercial beauty lock. No new assets generated; uses existing elemental raster stages and original portraits."
   ]
 }
 ```
