@@ -441,6 +441,7 @@ export function renderShell(state, activeView) {
   updateMarchHud(state);
   const realm=document.querySelector('#realm-title'),fame=document.querySelector('#fame-value'),fameText=fmt(state.fame);
   if(realm.textContent!==state.profile.name)realm.textContent=state.profile.name;
+  const seal=document.querySelector('.realm-seal');if(nativePreview&&seal&&!seal.dataset.commercialSeal){seal.dataset.commercialSeal='true';seal.setAttribute('aria-hidden','true');seal.innerHTML=premiumIcon('city');}
   if(fame.textContent!==fameText)fame.textContent=fameText;
   const strip=document.querySelector('#resource-strip');
   if(strip.children.length!==Object.keys(RESOURCE_INFO).length)strip.innerHTML=Object.entries(RESOURCE_INFO).map(([key,resource])=>`<div class="resource-pill" tabindex="0" data-native-tip="" data-resource-key="${esc(key)}"><span class="resource-glyph premium-resource-glyph">${premiumIcon(key)}</span><span class="resource-value">${hudResourceValue(state.resources[key])}</span><span class="resource-name">${esc(resource.name)}</span></div>`).join('');

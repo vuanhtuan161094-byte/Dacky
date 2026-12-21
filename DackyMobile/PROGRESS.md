@@ -6,16 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "dce09de2590ee2dc446a240539b33e7935a36380",
-  "scope": "Owner A: CI359 actual nine-workspace visual review; fix observed portrait overflow, 800px commercial CSS override, atlas tooltip crop, duplicate level receipt and detached raster cues. Hero-scoped HUD, artifact/formation/gear display polish. No gameplay or master changes.",
-  "nextAction": "Inspect scoped CI360 exact visual evidence, prioritize portrait bounds, modal geometry and no stale overlay. Reuse CI355 transaction receipts, verify remaining 08.01–06 acceptance gaps before closing; then 09.01 bag UI. No repeated full review.",
+  "baseHead": "f76a20508eddde213d4dae1cc01a05519c3fd069",
+  "scope": "Owner A commercial shared HUD/modal/tooltip; CI360 screenshot acceptance of portrait bounds, 940px potential dialog, no duplicate level toast. Existing 08.01 receipts retained; only missing 4951/8742 engine boundaries added to existing tests. Reuse CI355 R2 and other canonical transaction proofs.",
+  "nextAction": "Read scoped exact new CI; inspect shared UI regression only. Reconcile outstanding transaction evidence for 08.02–06; activate 09.01 bag after closure, known current page size 36 vs specified 24. No new workflow or Combat work.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50651930316",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50651930316/artifacts/17376966379",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820/artifacts/17372658823"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50652777478",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50652777478/artifacts/17376374744",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820"
   ],
   "blockers": [
-    "CI359 navigation gallery uses early-game fixture, not complete transaction proof or endgame visual proof. Existing 4951/4920/8742, complete evolution, matrix, equip/copy and troop return transaction receipts still to reconcile. New correction not yet runtime verified. Group09 not activated."
+    "Shared non-battle HUD and popup candidate not yet browser-verified on other workspaces; 4951/8742 new tests pending. Group 08 commercial/endgame acceptance not complete; 09.01 not activated."
   ]
 }
 ```

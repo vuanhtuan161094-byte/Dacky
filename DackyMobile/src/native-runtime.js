@@ -61,7 +61,8 @@ export function initNativePreview() {
     tooltip.classList.remove('gear-tip-dense','gear-tip-long');
     if(tooltip.parentNode!==document.body)document.body.append(tooltip);
   };
-  clearDetachedTooltip=()=>{if(owner&&!owner.isConnected)close()};
+  clearDetachedTooltip=()=>{if(owner&&(!owner.isConnected||!owner.getClientRects().length||owner.closest('[hidden],dialog:not([open])')))close()};
+  document.addEventListener('close',event=>{if(owner&&event.target.contains?.(owner))close()},true);
   const open = event => {
     const target = event.target.closest('[data-gear-tip]')||event.target.closest('[data-item-tip]')||event.target.closest('[data-native-tip]');
     if (heroPinned || !target || target === owner) return;
@@ -924,7 +925,7 @@ export function openNativeDialog({ title, message, confirm, cancel, onConfirm })
   dialog.addEventListener('click',e=>{if(outsideDown&&outside(e))dialog.close();outsideDown=false;});
   dialog.addEventListener('close',async()=>{
     dialog.remove();
-    if (previous?.isConnected) previous.focus();
+    if (previous?.isConnected) previous.focus({preventScroll:true});
     if (dialog.returnValue==='accept') await onConfirm?.();
   },{once:true});
   actions.append(reject,accept);

@@ -1385,11 +1385,11 @@ body.native-ui .hero01-studio .g08-growth-feedback{pointer-events:none}
 body.native-ui .hero01-studio .hero-affinity>.g08-growth-feedback .h01-ux-event{margin:0!important;padding:3px 8px!important;line-height:1.2;max-width:100%}
 body.native-ui .hero01-studio .g08-command-metrics>span{padding:2px 6px;border-left:1px solid #b29d6250}
 body.native-ui .hero01-studio .g08-command-metrics>span:first-child{border-left:0}
-body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) .app-frame>.topbar{background:linear-gradient(180deg,#273530,#162927)!important}
-body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #resource-strip .resource-pill{background:linear-gradient(180deg,#2c3c35,#172c2b)!important;border:1px solid #a18d5c66!important;box-shadow:none!important;border-radius:5px!important}
-body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #primary-nav.game-dock{background:linear-gradient(180deg,#172926,#24362d)!important}
-body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #primary-nav.game-dock .nav-item:not([aria-current="page"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
-body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-native-view="heroes"]) #primary-nav.game-dock .nav-item[aria-current="page"]{background:linear-gradient(180deg,#50604c,#283d36)!important;border-color:#bba169!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .app-frame>.topbar{background:linear-gradient(180deg,#273530,#162927)!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #resource-strip .resource-pill{background:linear-gradient(180deg,#2c3c35,#172c2b)!important;border:1px solid #a18d5c66!important;box-shadow:none!important;border-radius:5px!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock{background:linear-gradient(180deg,#172926,#24362d)!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-item:not([aria-current="page"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock .nav-item[aria-current="page"]{background:linear-gradient(180deg,#50604c,#283d36)!important;border-color:#bba169!important}
 #hero-potential-preview[open]{width:min(940px,calc(100vw - 24px))!important;max-width:min(940px,calc(100vw - 24px))!important;max-height:calc(100dvh - 32px)!important;background:linear-gradient(135deg,#293e35,#192f34 48%,#112930)!important}
 #hero-potential-preview .g08-potential-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.10fr)!important}
 #hero-potential-preview .hero-potential-preview-controls{grid-template-columns:minmax(0,1fr) 132px!important;gap:6px 8px!important}
@@ -1399,3 +1399,34 @@ body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode):has(#scene[data-na
 #hero-potential-preview .g08-potential-adjust .button:focus-visible{outline:2px solid #e3c57b;outline-offset:1px}
 @media(max-width:680px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr!important}}
 body.native-ui .gear-tip-icon{object-position:center;image-rendering:auto}
+
+
+/* Commercial UI system: one shell and surface vocabulary, independent of
+   workspace layout. Existing raster masters and battle presentation stay locked. */
+body.native-ui:not(.battle-mode){
+ --commercial-surface:#172d30;
+ --commercial-surface-high:#2b4138;
+ --commercial-line:#a992616b;
+ --commercial-copy:#f2e6cf;
+ --commercial-muted:#bbccc2;
+ --commercial-action:#d1b478;
+}
+body.native-ui:not(.battle-mode) :is(.native-modal,.hero-gear-action-dialog,.gear-action-dialog)[open]{
+ color:var(--commercial-copy);border:1px solid var(--commercial-line)!important;
+ background:linear-gradient(140deg,var(--commercial-surface-high),var(--commercial-surface) 58%,#14262c)!important;
+ box-shadow:0 16px 48px #080f13cc!important;
+}
+body.native-ui:not(.battle-mode) :is(.native-modal,.hero-gear-action-dialog,.gear-action-dialog)::backdrop{background:#080f17c7}
+body.native-ui:not(.battle-mode) .native-modal[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 36px);overflow:hidden;padding:18px;box-sizing:border-box}
+body.native-ui:not(.battle-mode) .native-modal>h2{font-size:19px!important;margin:0!important;color:#f4dfae}
+body.native-ui:not(.battle-mode) .native-modal>p{margin:0;min-height:0;overflow:auto;line-height:1.55;color:var(--commercial-copy);overflow-wrap:anywhere}
+body.native-ui:not(.battle-mode) .native-modal>.modal-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0;padding-top:10px;border-top:1px solid var(--commercial-line)}
+body.native-ui:not(.battle-mode) :is(.native-modal .modal-actions,.hero-gear-dialog-actions)>.button.ghost,
+body.native-ui:not(.battle-mode) .native-modal [data-dialog-cancel]{background:#233b37!important;color:var(--commercial-copy)!important;border-color:var(--commercial-line)!important;box-shadow:none!important;text-shadow:none!important}
+body.native-ui:not(.battle-mode) .native-modal [data-dialog-confirm]:not(:disabled){background:linear-gradient(#e9d19d,#b18a4f)!important;color:#231d13!important;text-shadow:none!important;border-color:#e3c58a!important}
+body.native-ui:not(.battle-mode) #native-tooltip:not([hidden]):not(.gear-tooltip){background:#162b2df5!important;color:var(--commercial-copy)!important;border:1px solid var(--commercial-line)!important;max-width:min(320px,calc(100vw - 24px));overflow-wrap:anywhere;line-height:1.4}
+body.native-ui:not(.battle-mode) #native-tooltip.gear-tooltip{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+body.native-ui:not(.battle-mode) #toast-stack .toast:not(.warning):not(.gvs-reward-toast){background:linear-gradient(120deg,#2b4339,#14282b)!important;border-color:var(--commercial-line)!important;color:var(--commercial-copy)!important}
+body.native-ui:not(.battle-mode) .realm-seal[data-commercial-seal]{display:grid;place-items:center;background:#263a33!important;overflow:hidden}
+body.native-ui:not(.battle-mode) .realm-seal[data-commercial-seal] img{width:24px;height:24px;object-fit:contain;image-rendering:auto}
+body.native-ui:not(.battle-mode) :is(.native-modal,.gear-action-dialog,.hero-gear-action-dialog) :is(button,input,select):focus-visible{outline:2px solid #e3c58a;outline-offset:2px}
