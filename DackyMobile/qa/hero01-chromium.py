@@ -903,7 +903,7 @@ try:
        need(len(r['ux04CompletedGrowth'])==4 and all(x['state']=='complete' and x['complete'] and x['disabled'] and not x['wrongLabel'] for x in r['ux04CompletedGrowth']),'Completed max growth shown as locked: '+str(r['ux04CompletedGrowth']))
       if sub=='refinement':
        n=first_view(p,'.r2-refine-grid [data-action="refineHero"]','[data-p02-growth-panel="refinement"]');r['r2Refinement']=n
-       need(n['total']==5 and p.locator('.h01-ga-refine-chance').count()==5,'Missing five real alchemy actions and probabilities: '+str(n))
+       need(n['total']==5 and p.locator('[data-r2-material] option').count()==5 and p.locator('.h01-ga-refine-chance:visible').count()==1,'Missing five selectable alchemy actions and single visible quote: '+str(n))
       if sub=='cultivation':
        n=first_view(p,'.r2-session-grid [data-action="startCultivation"]','[data-p02-growth-panel="cultivation"]');r['r2Sessions']=n
        need(n['total']==1 and n['visible']==1 and p.locator('[data-r2-duration] option').count()==3,'One start action and three duration choices must be accessible: '+str(n))
@@ -911,7 +911,9 @@ try:
        need(r['r2AffinityColor']=='rgb(194, 214, 205)','Unreadable affinity copy: '+r['r2AffinityColor'])
       snap(p,'growth-'+sub);p.wait_for_timeout(200)
       if sub in ['path','refinement']:
-       controls=p.locator('.native-growth-card button' if sub=='path' else '.r2-refine-grid [data-action="refineHero"]')
+       if sub=='path':
+        for summary in p.locator('.h01-stage-disclosure>summary').all():summary.click()
+       controls=p.locator('.native-growth-card button' if sub=='path' else '.r2-refine-grid [data-action="refineHero"]:visible')
        rows=[]
        for i in range(controls.count()):
         c=controls.nth(i);c.scroll_into_view_if_needed(timeout=10000)

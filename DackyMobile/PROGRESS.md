@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c788c2e617735047e2e0cd5f837f4a2e19a8e215",
-  "scope": "08.01 ACCEPTED/LOCK 46/138; 08.02 Tiên cảnh active. Progressive Disclosure: one duration selector and one start CTA; real quote and boost, original cultivation scene enlarged, Buzhou/exchange closed. Reuse existing R2 fixture/runner and existing canonical CI with narrow 08.02 routing. No gameplay or asset changes.",
-  "nextAction": "Inspect exact new 08.02 runtime evidence: selection/boost quote, active countdown/VFX, elapsed and cancel receipt; reuse existing R2 offline/18h/book proofs. Only close 08.02 after actual evidence; then 08.03. Manual Harness game-ui-ux/web-game-playtest; no full HTML delivery or unrelated QA.",
+  "baseHead": "b1e604c3869d7ff40a981b81601bca8c2f8e80ea",
+  "scope": "08.02 ACCEPTED/LOCK 47/138; 08.03 active. Selected real refinement material, one visible action, optional supplements, four evolution disclosures and closed milestone track. Existing original artwork and exact consumers retained.",
+  "nextAction": "Inspect scoped 08.03 runtime evidence: closed/open refinement supplement, actual refinement receipt and VFX, four evolution stages and actual condition/action reachability. Reconcile prior V2 transaction proofs for remaining progression. Do not replay 08.02, no new workflow or gameplay changes. Manual Harness game-ui-ux/web-game-playtest.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50836553505/artifacts/17454285981",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50833840965/artifacts/17452596660"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50847180979/artifacts/17458217137",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50836553505/artifacts/17454285981"
   ],
   "blockers": [
-    "CI379 PASS exact c788c2e; SHA256 d9239465911e2dd3a9822a6d511a6ed3481d147501e260ac7b84c906cdbc415a verified and two final artifact presentation issues resolved in actual capture. 08.01 LOCK. 08.02 candidate needs exact runtime confirmation; no claimed PASS."
+    "CI380 exact PASS and digest verified. 08.02 locked. 08.03 candidate requires exact runtime and prior evidence reconciliation; no claimed PASS."
   ]
 }
 ```

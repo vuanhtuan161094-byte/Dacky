@@ -1759,8 +1759,9 @@ document.addEventListener('change',e=>{
 
 // Live alchemy quote: supplements update exact chance and gain before confirmation.
 document.addEventListener('change',event=>{
- if(!game||activeView!=='heroes'||!event.target.matches?.('[data-r2-increment],[data-r2-success]'))return;
+ if(!game||activeView!=='heroes'||!event.target.matches?.('[data-r2-increment],[data-r2-success],[data-r2-material]'))return;
  const panel=event.target.closest('[data-r2-refine]');if(!panel)return;
+ if(event.target.matches('[data-r2-material]')){uiState.r2RefineTier=event.target.value;for(const card of panel.querySelectorAll('[data-r2-refine-tier]'))card.hidden=card.dataset.r2RefineTier!==event.target.value;}
  const incrementId=panel.querySelector('[data-r2-increment]')?.value||'',successId=panel.querySelector('[data-r2-success]')?.value||'';
  const fmt=n=>Number(n).toLocaleString('vi-VN');
  for(const button of panel.querySelectorAll('[data-action="refineHero"]')){

@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining, city-management, gs01, '06.01', '06.02', '07.01', '07.02', '07.04', '07.05', '08.01', '08.02']
+        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining, city-management, gs01, '06.01', '06.02', '07.01', '07.02', '07.04', '07.05', '08.01', '08.02', '08.03']
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -139,6 +139,9 @@ jobs:
           fi
           if [ "$REQUESTED" = '08.02' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 08.02]'* ]]; }; then
             mode=08.02
+          fi
+          if [ "$REQUESTED" = '08.03' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 08.03]'* ]]; }; then
+            mode=08.03
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -367,7 +370,7 @@ jobs:
           path: DackyMobile/qa/construction-evidence/
           if-no-files-found: warn
       - name: PLAYER 00.01 single-file cold boot without network
-        if: steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02'
+        if: steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02' && steps.scope.outputs.mode != '08.03'
         id: player0001
         continue-on-error: true
         run: |
@@ -445,7 +448,7 @@ jobs:
           fi
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve 00.01 actual offline screenshot and receipt
-        if: always() && steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02'
+        if: always() && steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02' && steps.scope.outputs.mode != '08.03'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-player-00-01-${{ github.sha }}
@@ -532,16 +535,16 @@ jobs:
           path: |
             DackyMobile/qa/hero01-evidence/08.01-*.png
             DackyMobile/qa/hero01-evidence/08.01-receipt.json
-      - name: PLAYER 08.02 existing R2 cultivation runtime only
-        if: steps.scope.outputs.mode == '08.02'
+      - name: PLAYER 08.02–08.03 existing scoped R2 runtime
+        if: steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03'
         run: |
           node qa/hero-progression-r2-fixture.mjs
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=08.02 "$(command -v python)" qa/hero-progression-r2-chromium.py
-      - name: Preserve 08.02 cultivation evidence
-        if: always() && steps.scope.outputs.mode == '08.02'
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/hero-progression-r2-chromium.py
+      - name: Preserve scoped R2 evidence
+        if: always() && (steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03')
         uses: actions/upload-artifact@v4
         with:
-          name: dacky-player-08-02-${{ github.sha }}
+          name: dacky-player-${{ steps.scope.outputs.mode }}-${{ github.sha }}
           path: |
             DackyMobile/qa/hero-progression-r2-evidence/*.png
             DackyMobile/qa/hero-progression-r2-evidence/chromium.json
@@ -594,7 +597,7 @@ jobs:
           done
       - name: Preserve single offline HTML
         id: offline_upload
-        if: success() && (steps.scope.outputs.mode == 'full' || steps.scope.outputs.mode == '06.01' || steps.scope.outputs.mode == '06.02' || steps.scope.outputs.mode == '07.01' || steps.scope.outputs.mode == '07.02' || steps.scope.outputs.mode == '07.04' || steps.scope.outputs.mode == '07.05' || steps.scope.outputs.mode == '08.01' || steps.scope.outputs.mode == '08.02' || (steps.scope.outputs.mode == 'gs01' && steps.player0001.outcome == 'success'))
+        if: success() && (steps.scope.outputs.mode == 'full' || steps.scope.outputs.mode == '06.01' || steps.scope.outputs.mode == '06.02' || steps.scope.outputs.mode == '07.01' || steps.scope.outputs.mode == '07.02' || steps.scope.outputs.mode == '07.04' || steps.scope.outputs.mode == '07.05' || steps.scope.outputs.mode == '08.01' || steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || (steps.scope.outputs.mode == 'gs01' && steps.player0001.outcome == 'success'))
         uses: actions/upload-artifact@v4
         with:
           name: dacky-offline-html-${{ github.sha }}
