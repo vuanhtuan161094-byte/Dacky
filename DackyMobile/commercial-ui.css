@@ -2069,21 +2069,21 @@ body.native-ui.p4-paper-mode .hero-command-atelier .hero-studio-rail>.hero-roste
  box-shadow:0 6px 18px #0008!important;
 }
 body.native-ui.p4-paper-mode .hero-command-atelier .hero-studio-rail>.hero01-nav{
- grid-row:2!important;min-height:0!important;height:100%!important;border-top:0!important;padding:0!important;overflow:auto!important;
+ grid-row:2!important;display:block!important;box-sizing:border-box!important;min-height:0!important;height:100%!important;border-top:0!important;padding:0!important;overflow:auto!important;
 }
-body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-groups{gap:7px!important}
-body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-group{gap:5px!important;padding:0!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-groups{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-group{display:flex!important;flex-direction:column!important;align-items:stretch!important;flex:0 0 auto!important;gap:3px!important;padding:0!important;margin:0!important;border:0!important;height:auto!important;min-height:0!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-entry{
- display:grid!important;grid-template-columns:25px minmax(0,1fr) 15px!important;align-items:center;min-height:44px!important;
- padding:7px 9px!important;gap:8px!important;width:100%;text-align:left;background:#18363b!important;color:#d6e0d0!important;
+ display:grid!important;grid-template-columns:25px minmax(0,1fr) 15px!important;align-items:center;box-sizing:border-box!important;height:36px!important;min-height:36px!important;max-height:36px!important;
+ padding:4px 8px!important;gap:7px!important;width:100%;margin:0!important;text-align:left;background:#18363b!important;color:#d6e0d0!important;
  border:1px solid #849b8555!important;border-radius:5px!important;cursor:pointer;letter-spacing:0!important;
 }
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-entry>b{font-size:13px!important;font-weight:700!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-entry>img{width:23px!important;height:23px!important;object-fit:contain}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-entry[aria-expanded="true"]{background:linear-gradient(120deg,#465c49,#23433f)!important;border-color:#b9ac7599!important;color:#f2dfae!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-entry>span{font-size:17px;text-align:center}
-body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-links:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;padding:0 0 0 16px!important}
-body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav .live-hero-tab{min-height:28px!important;font-size:12px!important;text-align:left;justify-content:flex-start!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-links:not([hidden]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;padding:0 0 0 12px!important;margin:0!important;height:auto!important;min-height:0!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav .live-hero-tab{box-sizing:border-box!important;flex:0 0 27px!important;height:27px!important;min-height:27px!important;max-height:27px!important;margin:0!important;padding:3px 5px!important;font-size:12px!important;text-align:left;justify-content:flex-start!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero-workspace-heading{min-height:27px!important;padding:2px 0!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="task"] .hero-title-row{min-height:64px!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="task"] .hero01-identity-facts:not(:has(.g08-command-metrics)){

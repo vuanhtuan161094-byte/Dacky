@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "bbdfb4f9adf51c6d3f4988c1a3e70313594608e2",
-  "scope": "HERO STUDIO progressive disclosure, owner explicitly rejects always-visible panels. Keep five groups and twelve destinations; default closed roster, one expanded group, hidden personal stats and potential allocation details, selected skill opens true detail, artifact evolution/actions on demand. No gameplay, Save, art or unrelated scope changes.",
-  "nextAction": "Existing targeted [player 08.01] CI only. Inspect closed and opened roster, group navigation, compact potential, skill detail, four artifact slots, artifact action and evolution disclosure at 1280x720. Manual Harness game-ui-ux and web-game-playtest. Keep 45/138 and sequential acceptance paused.",
+  "baseHead": "e1998f42874e826364bca0c27a4ca1bf19262e2d",
+  "scope": "TOTAL PROGRESSIVE DISCLOSURE ACCEPTANCE. Fix CI376 geometry, keep closed roster/one expanded group, put recommendation inside existing potential dialog and start manual draft at zero. Existing original artwork and actual engine actions unchanged.",
+  "nextAction": "Existing targeted [player 08.01] only. Inspect captured closed/open roster, all five navigation groups, potential single action and zero-point draft, skill/artifact inspectors. Preserve existing functional proofs, no unrelated QA, main merge or scope progression. Manual Harness game-ui-ux and web-game-playtest.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50780626620/artifacts/17428393008",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50769801821/artifacts/17424452930"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50788465030",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50788465030/artifacts/17432710806"
   ],
   "blockers": [
-    "CI375 artifact ZIP SHA256 78c8a24ad137af7244f9dbe26ce7eb4057119e4b68074bdb6ac348e8c3229688 verified; 13 PNGs. Potential transactions PASS and nav height 268, but all submenu links and roster visible, army group clipped; skill modal has duplicate close and unstyled threshold labels. CI375 stopped at ambiguous close locator before artifact coverage. Candidate removes duplication and changes disclosure, must inspect actual new runtime."
+    "CI376 exact e1998f4 failed allInside: false. Roster hidden, five groups, one expanded, four visible links, all 12 destinations present, no JS/network/local errors; 188x431 navigation and 1028px content. Candidate explicitly sizes each row and removes redundant external recommendation. Capture before navigation assertion to preserve real evidence if blocked again. New runtime not yet inspected; 45/138 unchanged."
   ]
 }
 ```

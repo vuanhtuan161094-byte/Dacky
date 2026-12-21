@@ -623,7 +623,7 @@ function openPotentialPreview(heroId,stat,count,recommend=false){
   const purpose={physical:'Cường công đạo quân',arcane:'Công quân · HP lính theo ngưỡng',strategy:'Thống suất · thủ quân',vitality:'HP chỉ huy · thủ quân',spirit:'MP pháp bảo'};
   const display=(key,v,delta=false)=>{const n=Number(v),ratio=key==='commandAttack'||key==='commandDefense';if(!Number.isFinite(n))return '—';return (delta&&n>0?'+':'')+new Intl.NumberFormat('vi-VN',{maximumFractionDigits:ratio?3:2}).format(ratio?n*100:n)+(ratio?(delta?' đpt':'%'):'');};
   const controls=node('div');controls.className='hero-potential-preview-controls';
-  const draft=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,k===stat?Math.min(available,Math.max(1,count)):0])),inputs={};
+  const draft=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,k===stat?Math.min(available,Math.max(0,count)):0])),inputs={};
   const balance=node('p');balance.dataset.previewRemaining='';const budgetMeter=node('progress');budgetMeter.className='g08-draft-meter';budgetMeter.max=available;budgetMeter.setAttribute('aria-label','Điểm đã chọn trong bản thử');const table=node('div');table.className='hero-potential-preview-table';const summary=node('p');summary.className='g08-result-summary';summary.setAttribute('aria-live','polite');
   const toolbar=node('div');toolbar.className='g08-recommend-tools';const mode=node('select');mode.className='input';mode.setAttribute('aria-label','Hướng đề cử');for(const [key,name] of Object.entries(potentialDirections)){const opt=node('option',name);opt.value=key;mode.append(opt);}const suggest=node('button','Đề cử toàn bộ');suggest.type='button';suggest.className='button small g08-suggest';suggest.dataset.recommendPotential='';const explanation=node('small','Đề cử dựa trên chỉ số Engine; không tự tiêu điểm.');explanation.className='g08-recommend-explanation';toolbar.append(mode,suggest);
   const cancel=node('button','Hủy thử');cancel.type='button';cancel.className='button small';cancel.addEventListener('click',()=>d.close());
@@ -1295,7 +1295,7 @@ document.body.addEventListener('click', async event => {
     case 'fgPractice':{const fg=readGrowthUi();try{fg.practiceResult=previewPracticeDuel(game,[fg.pkA,fg.pkB],Date.now());fg.practiceOpen=true;renderCurrent();}catch(err){showToast(err.message,'warning');}return;}
     case 'duel':{if(button.dataset.mode==='tower'&&game.settings.combatV13){readGrowthUi();const ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh còn HP.','warning');return perform('duel',{mode:'tower',commanderIds:ids});}return perform('duel',{mode:button.dataset.mode,mountainId:button.dataset.mountain});}
     case 'claimSourceQuest':return perform(action,{questId:button.dataset.quest});
-    case 'allocatePotential':return openPotentialPreview(button.dataset.hero,button.dataset.stat,Number(button.dataset.count)||1,button.dataset.recommend==='true');
+    case 'allocatePotential':return openPotentialPreview(button.dataset.hero,button.dataset.stat,button.dataset.count==null?1:Number(button.dataset.count)||0,button.dataset.recommend==='true');
     case 'rebirthHero':case 'ascendHero':case 'deifyHero':case 'trainDivine':{
       const heroId=button.dataset.hero,kind={rebirthHero:'rebirth',ascendHero:'ascend',deifyHero:'deify',trainDivine:'divine'}[action],q=quoteHeroEvolution(game,heroId,kind);
       if(!q.available)return showToast(q.reason,'warning');
