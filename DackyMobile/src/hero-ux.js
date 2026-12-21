@@ -41,7 +41,7 @@ function popup(heading,owner,fill,kind='info'){
  d.addEventListener('close',()=>{d.remove();if(owner?.isConnected)owner.focus({preventScroll:true})},{once:true});
  d.showModal();close.focus({preventScroll:true});return d;
 }
-function infoLinefunction infoLine(key,label,value){const row=el('div','h01-ux-info-line');row.append(heroUxIcon(key),el('span','',label),el('b','',value));return row}
+function infoLine(key,label,value){const row=el('div','h01-ux-info-line');row.append(heroUxIcon(key),el('span','',label),el('b','',value));return row}
 function itemModel(target){
  const raw=String(target.dataset.gearTip||'').split('\n');const rank=Number(target.dataset.itemRank||0),stars=Number(target.dataset.itemStars||0),gems=Number(target.dataset.itemGems||0);
  const name=raw[0]?(rank?raw[0].replace(/ \+\d+$/,''):raw[0]):target.getAttribute('aria-label')||target.title||'Ô trống';
@@ -56,7 +56,7 @@ function openItem(target,owner){
   if(x.equipped&&!artifact){const row=el('div','h01-ux-item-values');row.append(infoLine('level','Cường hóa','+'+x.rank),infoLine('star','Sao',x.stars),infoLine('gem','Ngọc',x.gems));content.append(row)}
   if(x.equipped){
    const source=el('details','h01-ux-source');source.append(el('summary','','Hồ sơ gốc'));
-   let group='facts';for(const value of x.rows){if(!value)continue;
+   let group='facts';for(const value of (x.rows||[])){if(!value)continue;
     if(value==='Hồ sơ nguồn:'){group='source';continue}
     if(value==='Chỉ số gốc:'||value==='Công dụng:'){group='facts';content.append(el('h4','',value.replace(/:$/,'')));continue}
     if(group==='source'||/^D08 |^Nhấp |^Ảnh |^ID nguồn/.test(value)){source.append(el('p','',value));continue}
@@ -101,7 +101,7 @@ function decorateHeroTooltips(root){
  }
  root.querySelectorAll('[data-gear-tip],[data-item-tip],[data-native-tip]').forEach(target=>target.setAttribute('aria-keyshortcuts','I'));
 }
-function decorateButtonfunction decorateButton(b,key){if(b.querySelector(':scope > .h01-ux-icon'))return;b.prepend(heroUxIcon(key));b.classList.add('h01-ux-labeled')}
+function decorateButton(b,key){if(b.querySelector(':scope > .h01-ux-icon'))return;b.prepend(heroUxIcon(key));b.classList.add('h01-ux-labeled')}
 const actionIcons={enhanceGear:'level',starUpGear:'star',socketGearGem:'gem',removeGearGem:'gem',repairGear:'shield',startCultivation:'clock',cancelCultivation:'close',refineHero:'potion',ascendHero:'level',deifyHero:'star',rebirthHero:'path',trainDivine:'fire',learnCombatSkill:'scroll',upgradeCombatSkill:'level',advanceCombatSkill:'star',evolveArtifact:'path',unequipArtifact:'bag',useMatrix:'matrix',switchMatrix:'compare',setSourceTroops:'check',setReplenish:'army',claimHeroTitle:'medal',recruit:'check',recruitEarned:'scroll',selectHeroHunt:'eye',upgradeTalent:'star'};
 function initGear(root,view){
  const targets=[...root.querySelectorAll('.hero-equipment-slot,.p02-gear-grid>.p02-gear-cell,.v4-artifact-dock article[data-gear-tip]')];if(!targets.length)return;
