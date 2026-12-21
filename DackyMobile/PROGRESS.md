@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "d63fcd8e71ca09c0acc72c3bfd9c0c8ea1a30b95",
-  "scope": "Owner requests focused UI UX art, no full HTML handoff per fix; CI361 PASS. Command Sanctuary pilot: artifact central character stage with real four slots, army-first result cards, authored element stage in potential popup, consistent action footer. Preserve master bytes, existing quote/action keys, Save and Combat.",
-  "nextAction": "Inspect only changed 08.01 recommendation/comparison and 08.05 artifact/hero footer runtime screens from next scoped CI, compare CI361, fix actual layout/visual problems before applying style to other group08 workspaces. Report only changed scenes, no full HTML handoff.",
+  "baseHead": "919715e0ca13bb8d505b35fb7ac6cff06a50b397",
+  "scope": "Beauty-first pilot only. CI362 checked real images: empty artifact bottom row clipped, two footer buttons still using old raster chrome, popup static available label and dense comparison. Compact horizontal four-socket layout, original central portrait, uniform footer, exact quote military summary.",
+  "nextAction": "Inspect only changed popup, artifact stage, footer screenshots at exact new CI. Empty geometry regression in existing scoped runner. Filled/evolution and tooltip runtime still require evidence; no unrelated workspace or full HTML handoff.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50704509189",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50704509189/artifacts/17397731699"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50705631644",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50705631644/artifacts/17398342319"
   ],
   "blockers": [
-    "New commercial layout not yet runtime verified; artifact filled/long-name and open evolution states need targeted evidence. Group 08 remaining functional reconciliation still open; no 09 activation or balance change."
+    "New candidate not visually verified. CI362 fixture empty artifacts only; populated/long-name/evolution still open. Group08 acceptance not changed. No gameplay, assets, Combat or merge."
   ]
 }
 ```

@@ -243,10 +243,10 @@ body.native-ui .commercial-hero .v4-troop-row[data-hero-troop-fit="1"]{box-shado
 body.native-ui .commercial-hero .v4-troop-row .v4-troop-art{background:radial-gradient(ellipse,#46706555,#132f3b)!important;border-color:#af955c77!important}
 /* Art-driven primary actions, but do not alter disabled state, pointer geometry or actual callbacks. */
 body.native-ui .commercial-hero .p02-hero-footer>.button:not(:disabled):not(.ghost){
- background:var(--hero-r2-buttons) 0 50%/200% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#241d11!important
+ background:linear-gradient(#ddc18a,#b18b51)!important;border:1px solid #e0c080!important;box-shadow:none!important;color:#241d11!important;text-shadow:none!important
 }
 body.native-ui .commercial-hero .p02-hero-footer>.button.ghost:not(:disabled){
- background:var(--hero-r2-buttons) 100% 50%/200% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#fff1c7!important;text-shadow:0 1px 3px #000!important
+ background:linear-gradient(#28443f,#1c3435)!important;border:1px solid #ac976b99!important;box-shadow:none!important;color:#eee0bd!important;text-shadow:none!important
 }
 /* Recruitment: real source full portrait cropped visually inside an independent artwork frame. */
 body.native-ui .commercial-recruit .hero-recruit-content{
@@ -1463,11 +1463,11 @@ body.native-ui:not(.battle-mode) :is(.native-modal,.gear-action-dialog,.hero-gea
 #hero-potential-preview .hero-gear-dialog-actions{padding-top:10px!important}
 
 /* Four real artifact sockets surround the existing full-resolution commander. */
-body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock>.g08-artifact-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(185px,1.28fr) minmax(0,1fr)!important;grid-template-rows:repeat(2,minmax(136px,auto));gap:8px!important;align-items:stretch!important}
-body.native-ui .hero01-studio .g08-artifact-altar{grid-column:2;grid-row:1/3;min-height:286px;min-width:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #b49c625f;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#36554a,#10272f 80%)}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock>.g08-artifact-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(185px,1.28fr) minmax(0,1fr)!important;grid-template-rows:repeat(2,minmax(110px,auto));gap:7px!important;align-items:stretch!important}
+body.native-ui .hero01-studio .g08-artifact-altar{grid-column:2;grid-row:1/3;min-height:0;min-width:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #b49c625f;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#36554a,#10272f 80%)}
 body.native-ui .hero01-studio .g08-artifact-altar>.h01-art-stage{position:absolute;inset:0;z-index:0;opacity:.84;background-position:center;background-size:cover;background-repeat:no-repeat}
 body.native-ui .hero01-studio .g08-artifact-altar::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,#0b202a 0%,#0e222bcc 15%,transparent 43%)}
-body.native-ui .hero01-studio .g08-altar-portrait{position:absolute;inset:6px 6px 58px;z-index:1;display:grid;place-items:center;min-height:0}
+body.native-ui .hero01-studio .g08-altar-portrait{position:absolute;inset:3px 5px 42px;z-index:1;display:grid;place-items:center;min-height:0}
 body.native-ui .hero01-studio .g08-altar-portrait>.g08-altar-master{width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center!important;image-rendering:auto;filter:drop-shadow(0 5px 9px #050e17)}
 body.native-ui .hero01-studio .g08-altar-caption{position:relative;z-index:2;padding:8px;text-align:center;background:linear-gradient(0deg,#10272ff0,#142d34cc,transparent);display:grid;gap:3px}
 body.native-ui .hero01-studio .g08-altar-caption>b{font-size:17px;color:#f3dba5}
@@ -1494,3 +1494,32 @@ body.native-ui .commercial-hero .p02-hero-footer{background:linear-gradient(90de
 body.native-ui .commercial-hero .p02-hero-footer>.button:not(:disabled){background:#233e3b!important;color:#eee0bd!important;border:1px solid #b39a626e!important;border-radius:5px!important;text-shadow:none!important;box-shadow:none!important;min-height:33px!important}
 body.native-ui .commercial-hero .p02-hero-footer>[data-action="assignHero"]:not(:disabled):not(.ghost){background:linear-gradient(#e2c58a,#ad8447)!important;color:#241c11!important;border-color:#e4c489!important}
 body.native-ui .commercial-hero .p02-hero-footer>.button:focus-visible{outline:2px solid #e1c67f;outline-offset:2px}
+
+
+/* CI362 observed closure: horizontal sockets keep all four empty-state controls
+   within 720p; populated cards and expanded evolution remain scrollable. */
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="empty"]{
+ display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;grid-template-rows:20px auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;min-height:110px!important;padding:7px 9px!important;gap:3px 10px!important;text-align:left!important;background:radial-gradient(ellipse at 12% 62%,#38574c,#182e35 75%)!important
+}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="empty"]>.h01-artifact-slot{grid-column:1/-1;grid-row:1;align-self:start;width:100%;margin:0!important}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="empty"]>.artifact-slot-empty{grid-column:1;grid-row:2/4;width:66px!important;height:66px!important;justify-self:center;align-self:center;background:radial-gradient(ellipse,#51736344,transparent 75%)!important;border:1px solid #b9a47766!important;border-radius:7px!important}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="empty"]>b{grid-column:2;grid-row:2;align-self:end;font-size:14px!important;color:#f0d9a0;line-height:1.2}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="empty"]>.p02-artifact-effect{grid-column:2;grid-row:3;align-self:start;white-space:normal;line-height:1.25;color:#a9c4b7}
+body.native-ui .hero01-studio .g08-altar-caption{padding:4px 7px;gap:1px;min-height:42px}
+body.native-ui .hero01-studio .g08-altar-caption>b{font-size:14px;line-height:1.25}
+body.native-ui .hero01-studio .g08-altar-caption>span{font-size:11px}
+body.native-ui .hero01-studio .g08-altar-caption>small{font-size:10px;line-height:1.1}
+body.native-ui .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]{align-content:start!important}
+body.native-ui .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>b{max-width:100%;overflow-wrap:anywhere;line-height:1.2}
+body.native-ui .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"] .gear-artifact-evolution{max-width:100%;overflow-wrap:anywhere}
+body.native-ui .commercial-hero .p02-hero-footer>.button:not(:disabled):not(.ghost),
+body.native-ui .commercial-hero .p02-hero-footer>.button.ghost:not(:disabled){background:linear-gradient(180deg,#2e4942,#1b3434)!important;border:1px solid #ab966b88!important;color:#eee1bf!important;text-shadow:none!important;box-shadow:none!important;border-radius:5px!important}
+body.native-ui .commercial-hero .p02-hero-footer>[data-action="assignHero"]:not(:disabled):not(.ghost){background:linear-gradient(#e4ca92,#b78c4c)!important;color:#231d13!important;border-color:#e3c68c!important}
+#hero-potential-preview .g08-command-result{min-height:84px;box-shadow:inset 0 1px #e6d5a017}
+#hero-potential-preview .g08-command-result[data-delta="up"]{box-shadow:inset 0 0 0 1px #b8d3a525,0 2px 8px #10262044}
+#hero-potential-preview .g08-result-summary{margin:3px 0 8px;padding:7px 9px;border-left:2px solid #b9a36b;background:#304c403d;color:#e1e5cd;font-size:12px;line-height:1.35}
+#hero-potential-preview .g08-result-summary:empty{display:none}
+#hero-potential-preview .hero-potential-preview-table>.g08-secondary-result{font-size:11px!important;padding:3px 5px!important;line-height:1.15}
+#hero-potential-preview .g08-sanctuary-head{border:0;background:linear-gradient(100deg,#142e33,#29483d)}
+#hero-potential-preview .g08-recommend-explanation{min-height:0;line-height:1.3;margin:3px 0 6px}
+#hero-potential-preview .hero-gear-dialog-actions>.button{min-height:38px!important}

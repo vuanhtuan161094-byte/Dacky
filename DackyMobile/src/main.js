@@ -619,12 +619,12 @@ function openPotentialPreview(heroId,stat,count,recommend=false){
   const labels={physical:'Dũng Vũ',arcane:'Đạo Pháp',strategy:'Mưu Lược',vitality:'Thể Lực',spirit:'Tinh Lực'},available=potentialAvailable(h);
   const node=(tag,txt)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n;};
   const title=node('h2','Tu dưỡng thống soái'),note=node('p','Đề cử hoặc tự phân bổ · xem tác động quân sự trước khi xác nhận.');
-  const identity=HEROES.find(x=>x.id===heroId),context=recommendationContext(game,h),heroHead=node('div');heroHead.className='g08-sanctuary-head';const art=node('div');art.className='g08-sanctuary-art';art.innerHTML=heroPotentialPortrait(identity);const identityText=node('div');identityText.append(node('h3',identity?.name||heroId),node('small',(context.family?'Đang thống lĩnh: '+context.family:context.preferred.length?'Chuyên tinh: '+context.preferred.join(' / '):context.occupation)+' · Cấp '+h.level),node('b','Còn '+available.toLocaleString('vi-VN')+' điểm'));heroHead.append(art,identityText);
+  const identity=HEROES.find(x=>x.id===heroId),context=recommendationContext(game,h),heroHead=node('div');heroHead.className='g08-sanctuary-head';const art=node('div');art.className='g08-sanctuary-art';art.innerHTML=heroPotentialPortrait(identity);const identityText=node('div');identityText.append(node('h3',identity?.name||heroId),node('small',(context.family?'Đang thống lĩnh: '+context.family:context.preferred.length?'Chuyên tinh: '+context.preferred.join(' / '):context.occupation)+' · Cấp '+h.level),node('b','Quỹ '+available.toLocaleString('vi-VN')+' điểm'));heroHead.append(art,identityText);
   const purpose={physical:'Cường công đạo quân',arcane:'Công quân · HP lính theo ngưỡng',strategy:'Thống suất · thủ quân',vitality:'HP chỉ huy · thủ quân',spirit:'MP pháp bảo'};
   const display=(key,v,delta=false)=>{const n=Number(v),ratio=key==='commandAttack'||key==='commandDefense';if(!Number.isFinite(n))return '—';return (delta&&n>0?'+':'')+new Intl.NumberFormat('vi-VN',{maximumFractionDigits:ratio?3:2}).format(ratio?n*100:n)+(ratio?(delta?' đpt':'%'):'');};
   const controls=node('div');controls.className='hero-potential-preview-controls';
   const draft=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,k===stat?Math.min(available,Math.max(1,count)):0])),inputs={};
-  const balance=node('p');balance.dataset.previewRemaining='';const budgetMeter=node('progress');budgetMeter.className='g08-draft-meter';budgetMeter.max=available;budgetMeter.setAttribute('aria-label','Điểm đã chọn trong bản thử');const table=node('div');table.className='hero-potential-preview-table';
+  const balance=node('p');balance.dataset.previewRemaining='';const budgetMeter=node('progress');budgetMeter.className='g08-draft-meter';budgetMeter.max=available;budgetMeter.setAttribute('aria-label','Điểm đã chọn trong bản thử');const table=node('div');table.className='hero-potential-preview-table';const summary=node('p');summary.className='g08-result-summary';summary.setAttribute('aria-live','polite');
   const toolbar=node('div');toolbar.className='g08-recommend-tools';const mode=node('select');mode.className='input';mode.setAttribute('aria-label','Hướng đề cử');for(const [key,name] of Object.entries(potentialDirections)){const opt=node('option',name);opt.value=key;mode.append(opt);}const suggest=node('button','Đề cử toàn bộ');suggest.type='button';suggest.className='button small g08-suggest';suggest.dataset.recommendPotential='';const explanation=node('small','Đề cử dựa trên chỉ số Engine; không tự tiêu điểm.');explanation.className='g08-recommend-explanation';toolbar.append(mode,suggest);
   const cancel=node('button','Hủy thử');cancel.type='button';cancel.className='button small';cancel.addEventListener('click',()=>d.close());
   const clear=node('button','Xóa bản thử');clear.type='button';clear.className='button small';clear.addEventListener('click',()=>{for(const k of BASE_ATTRIBUTES){draft[k]=0;inputs[k].value='0';}refresh();});
@@ -644,11 +644,11 @@ function openPotentialPreview(heroId,stat,count,recommend=false){
     adjust.append(minus,input,plus);controls.append(label,adjust);
   }
   function refresh(){
-    table.replaceChildren();lastQuote=null;confirm.disabled=true;
+    table.replaceChildren();summary.textContent='';lastQuote=null;confirm.disabled=true;
     const total=Object.values(draft).reduce((a,b)=>a+b,0);balance.textContent='Đã chọn '+total+' · Còn '+(available-total)+' / '+available;balance.dataset.remaining=String(available-total);balance.dataset.allocated=String(total);budgetMeter.value=total;
     if(!total)return;
     try{
-      lastQuote=quotePotentialDraft(game,heroId,draft);confirm.disabled=false;
+      lastQuote=quotePotentialDraft(game,heroId,draft);confirm.disabled=false;const military=[['commandAttack','Công quân'],['commandDefense','Thủ quân'],['leadership','Thống suất']].filter(([k])=>Math.abs(lastQuote.after[k]-lastQuote.before[k])>1e-10).map(([k,label])=>label+' '+display(k,lastQuote.after[k]-lastQuote.before[k],true));summary.textContent=military.length?military.join(' · '):'Bản thử này chưa thay đổi ba chỉ số điều binh chính.';
       for(const [key,label] of [['commandAttack','Công quân'],['commandDefense','Thủ quân'],['leadership','Thống suất'],['maxHp','HP chỉ huy'],['maxMana','MP tối đa'],['currentHP','HP hiện tại'],['currentMP','MP hiện tại'],['attack','Công cá nhân'],['magic','Pháp công'],['defense','Thủ cá nhân'],['resistance','Kháng phép'],['speed','Tốc cá nhân']]){
         const a=lastQuote.before[key],b=lastQuote.after[key],row=node('div');row.dataset.previewStat=key;row.dataset.delta=b>a?'up':b<a?'down':'same';const primary=['commandAttack','commandDefense','leadership'].includes(key);row.className=primary?'g08-command-result':'g08-secondary-result';const lab=node('span',label);if(primary){lab.prepend(heroUxIcon(({commandAttack:'sword',commandDefense:'shield',leadership:'formation'})[key]));row.append(lab,node('b',display(key,b)),node('small','Trước: '+display(key,a)),node('strong',Math.abs(b-a)<1e-10?'Không đổi':display(key,b-a,true)));}else row.append(lab,node('b',display(key,a)+' → '+display(key,b)),node('strong',Math.abs(b-a)<1e-10?'—':display(key,b-a,true)));table.append(row);
       }
@@ -658,7 +658,7 @@ function openPotentialPreview(heroId,stat,count,recommend=false){
   const actions=node('div');actions.className='hero-gear-dialog-actions';actions.append(clear,cancel,confirm);
   const layout=node('div');layout.className='g08-potential-layout';
   const editor=node('section');editor.className='g08-potential-editor';editor.append(heroHead,toolbar,explanation,balance,budgetMeter,controls);
-  const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Hiệu quả điều binh'),node('span','Bản thử · chưa tiêu điểm'));results.append(heading,table);layout.append(editor,results);
+  const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Hiệu quả điều binh'),node('span','Bản thử · chưa tiêu điểm'));results.append(heading,summary,table);layout.append(editor,results);
   d.append(title,note,layout,actions);d.addEventListener('close',()=>{d.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});},{once:true});document.body.append(d);if(recommend)applySuggestion();else refresh();d.showModal();
 }
 async function perform(action, data={}, originControl=null) {

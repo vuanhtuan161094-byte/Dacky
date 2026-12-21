@@ -546,6 +546,12 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
     click(p,'[data-live-hero-tab="'+tab+'"]')
     p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible')
     need(p.locator('.g08-command-metrics').count()==1,'Missing command context '+tab)
+    if tab=='artifacts':
+     # Targeted CI362 visual regression: all four initial sockets must fit above the footer.
+     geo=p.locator('.g08-artifact-layout').evaluate("""el=>{const footer=document.querySelector('.p02-hero-footer').getBoundingClientRect(),panel=el.closest('[data-live-hero-panel]'),bottom=Math.min(footer.top,panel.getBoundingClientRect().bottom);return {slots:[...el.querySelectorAll('.artifact-slot-empty')].map(b=>{const r=b.closest('article').getBoundingClientRect();return {inside:r.bottom<=bottom+1,hit:!!b.getClientRects().length}}),footer:[...document.querySelectorAll('.p02-hero-footer>.button:not(:disabled)')].map(b=>getComputedStyle(b).backgroundImage)}}""")
+     need(len(geo['slots'])==4 and all(x['inside'] and x['hit'] for x in geo['slots']),'Empty artifact socket layout clipped: '+str(geo))
+     need(all('url(' not in x for x in geo['footer']),'Legacy raster button chrome remains')
+     receipt['checks']['artifactSanctuaryGeometry']=geo
     snap08(p,'08.01-commercial-'+tab)
    receipt['checks']['commercialWorkspaceNavigation']=['cultivation','refinement','path','skills','matrix','specialty','gear','artifacts','formation']
    ctx.close()
