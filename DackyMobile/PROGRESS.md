@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "4e225ff24992ab6be660ace89ba6be9e12a7240f",
-  "scope": "Owner-reopened TOTAL HERO UI/UX ART DIRECTION, sequential player acceptance paused at 08.01. Five vertical workspaces and 12 real destinations retained. One rail; command metrics take precedence in overview; contextual gear, cultivation, combat and army presentation. Preserve original art, gameplay, Save v4 and existing CI.",
-  "nextAction": "Run existing [player 08.01] scoped gate; inspect every changed 1280x720 runtime image at exact HEAD versus CI373. Fix observed defects; no sequential progression or cosmetic-only acceptance. Manual Harness: game-ui-ux, game-visuals, web-game-playtest. JX3 official character properties https://jx3.xoyo.com/show-3776-27-1.html?cid=3720&fid=3605&in=0 ; Justice ability assessment https://www.taptap.cn/moment/509775763654837616 ; Black Desert official skill context https://www.sa.playblackdesert.com/es-mx/Wiki?wikiNo=440 ; Lost Ark official gear/profile https://www.playlostark.com/en-gb/game/releases/welcome-to-paradise . No external art imported.",
+  "baseHead": "2fb3de25107619db2b4a96dfacd1740a61252fb0",
+  "scope": "PREMIUM POPUP & INSPECTOR; sequential 08.01 remains paused. Existing Hero Studio, artifact action/inspection, skill read-only dossier, potential quote preview, native tooltip. Preserve exact consumers, original asset bytes, Save v4 and five workspaces.",
+  "nextAction": "Run existing [player 08.01] gate. Inspect changed 1280x720 popup, tooltip and workspace evidence. Manual existing Harness game-ui-ux, game-visuals, web-game-playtest. Keep 45/138 until full evidence and owner art acceptance.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50769801821",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50778404293/artifacts/17428385761",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50769801821/artifacts/17424452930"
   ],
   "blockers": [
-    "CI373 artifact digest f3dad2c816e1f63846536c0054a71cfa70247ea5b50361372b5e5335cc6f99ab verified, 27 captures. Technical PASS but visual issues: two sidebars, command metrics absent in overview, forge empty workspace, inconsistent hierarchy. Candidate not commercial acceptance; inspect new runtime."
+    "CI374 FAIL at empty artifact lower slots; exact ZIP b73417a6fb7e31a5216990b5738f906d6880c1be4781d57ae35aa1b4498b72fc verified. 17 PNGs; nav height 103px, implicit third row causes blank space. CI373 inspector uses category gem instead of actual artifact. Candidate fixes explicit row placement, reuses exact artifact image/crop, separates skill conditions/values and artifact effect/path, clarifies potential before/after and tooltip. Requires new runtime verification."
   ]
 }
 ```

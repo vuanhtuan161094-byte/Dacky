@@ -504,6 +504,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    nav=p.locator('.hero01-nav')
    navGeometry=nav.evaluate("el=>{const b=el.getBoundingClientRect(),groups=[...el.querySelectorAll('.hero01-nav-group')],links=[...el.querySelectorAll('.live-hero-tab')],growth=[...el.querySelectorAll('[data-hero-v2-sub]')],rects=links.map(x=>x.getBoundingClientRect()),rail=el.closest('.hero-studio-rail'),roster=rail?.querySelector('.hero-roster-panel'),rosterBox=roster?.getBoundingClientRect();return {singleRail:!!rail&&!!roster&&rosterBox.bottom<=b.top+1,groupCount:groups.length,groupIds:groups.map(x=>x.dataset.hero01Group),direct:el.querySelectorAll('[data-live-hero-tab]').length,growthSub:growth.length,links:links.length,width:b.width,height:b.height,noHorizontalOverflow:el.scrollWidth<=el.clientWidth+2,columnAligned:rects.length>0&&groups.every(g=>{const rs=[...g.querySelectorAll('.live-hero-tab')].map(x=>x.getBoundingClientRect()),q=g.getBoundingClientRect();return rs.every(r=>r.width>0&&r.height>0&&r.left>=q.left-1&&r.right<=q.right+1)}),allInside:rects.every(x=>x.left>=b.left-1&&x.right<=b.right+1),contentWidth:document.querySelector('.hero-detailed-stage').getBoundingClientRect().width};}")
    need(navGeometry['singleRail'] and navGeometry['groupCount']==5 and navGeometry['direct']==9 and navGeometry['growthSub']==3 and navGeometry['links']==12 and navGeometry['noHorizontalOverflow'] and navGeometry['columnAligned'] and navGeometry['allInside'] and navGeometry['contentWidth']>=800,'Vertical Hero navigation geometry '+str(navGeometry))
+   need(navGeometry['height']>=240,'Workspace navigation clipped by implicit grid row '+str(navGeometry))
    receipt['checks']['verticalNavigation']=navGeometry
    # Structural guard for CI371: the full art stage must not exist in task mode.
    def task_layout(p):
@@ -579,6 +580,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
      click(p,'.h01-skill-card:not([hidden]) [data-h01-open-skill]')
      dialog=p.locator('.h01-ux-dialog[data-kind="skill"][open]');dialog.wait_for(state='visible')
      need(dialog.locator('.h01-ga-skill-diagram').count()==1 and dialog.locator('.h01-skill-effects').count()>0 and dialog.locator('.h01-ux-skill-description').inner_text().strip(),'Skill dossier missing actual mechanic, conditions or current/next values')
+     need(dialog.locator('.h01-skill-inspector-columns').count()==1,'Skill inspector did not use separated mechanic and effects')
      snap08(p,'08.01-skill-inspector')
      dialog.get_by_role('button',name='Đóng').click()
      need(json.dumps(h(p).get('combatSkills',{}),sort_keys=True)==beforeSkills,'Read-only skill inspector mutated combat skills')
@@ -629,10 +631,14 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    click(p,'.h01-ux-open-inspector')
    inspectorDialog=p.locator('.h01-ux-dialog[data-kind="artifact"][open]');inspectorDialog.wait_for(state='visible')
    need(inspectorDialog.locator('.native-artifact-branch').count()>0,'Artifact inspector omitted actual evolution branches')
+   identity=inspectorDialog.locator('.h01-ux-item-art')
+   need(identity.count()==1,'Artifact inspector missing actual item art')
+   artMatch=identity.evaluate("""im=>{const src=[...document.querySelectorAll('.g08-artifact-layout>article[data-h01-artifact-state=equipped] img[data-item-art-id]')].find(a=>a.dataset.itemArtId===im.dataset.itemArtId);return !!src&&im.src===src.src&&getComputedStyle(im).objectViewBox===getComputedStyle(src).objectViewBox}""")
+   need(artMatch,'Artifact inspector art identity or crop differs from equipped source')
    snap08(p,'08.01-pilot-artifact-inspector')
    inspectorDialog.get_by_role('button',name='Đóng').click()
    need(h(p)['equipment']==actual,'Read-only artifact inspector changed equipment')
-   receipt['checks']['artifactInspector']={'evolutionBranches':True,'noMutation':True}
+   receipt['checks']['artifactInspector']={'evolutionBranches':True,'noMutation':True,'originalArtAndCrop':artMatch}
    card=cards.first;art=card.locator('img[data-item-art-id]').first;art.hover(timeout=15000)
    tip=p.locator('#native-tooltip');tip.wait_for(state='visible')
    crop=tip.evaluate("""el=>{const b=el.getBoundingClientRect(),im=el.querySelector('.gear-tip-icon'),src=document.querySelector('.g08-artifact-layout>article[data-h01-artifact-state=equipped] img[data-item-art-id]');return {inside:b.left>=0&&b.top>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1,decoded:!!im&&im.complete&&im.naturalWidth>0,cropMatches:!!im&&!!src&&getComputedStyle(im).objectViewBox===getComputedStyle(src).objectViewBox};}""")
@@ -641,6 +647,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    card.locator('[data-hero-gear-slot]').click();dialog=p.locator('#hero-gear-action-dialog[open]');dialog.wait_for(state='visible')
    need(dialog.locator('.g08-artifact-action-art').count()==1,'Missing equipped item illustration in action popup')
    dialog.locator('.g08-artifact-action-art').evaluate('im=>im.decode()')
+   need(dialog.locator('.h01-artifact-action-body .native-artifact-branch').count()>0,'Action popup missing true evolution branch')
    snap08(p,'08.01-pilot-artifact-popup');dialog.get_by_role('button',name='Đóng',exact=True).click()
    card.locator('.gear-artifact-evolution>summary').click();card.locator('.gear-artifact-evolution[open]').wait_for(state='visible')
    need(card.locator('.native-artifact-branch').count()>0,'Missing actual evolution branch')

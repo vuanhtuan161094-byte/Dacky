@@ -37,7 +37,7 @@ function popup(heading,owner,fill,kind='info'){
  const title=el('h3','',heading);title.id='h01-ux-dialog-title-'+(++dialogSequence);d.setAttribute('aria-labelledby',title.id);
  const head=el('header','h01-ux-dialog-head'),close=iconButton('close','Đóng',()=>d.close());head.append(title,close);
  const content=el('section','h01-ux-dialog-body');fill(content,d);
- d.append(head,content);document.body.append(d);
+ d.append(head,content);if(kind==='artifact'||kind==='skill'||kind==='gear'){const foot=el('footer','h01-inspector-footer');foot.append(el('small','','Hồ sơ chỉ đọc'),iconButton('close','Đóng hồ sơ',()=>d.close()));d.append(foot)}document.body.append(d);
  d.addEventListener('close',()=>{d.remove();if(owner?.isConnected)owner.focus({preventScroll:true})},{once:true});
  d.showModal();close.focus({preventScroll:true});return d;
 }
@@ -45,31 +45,33 @@ function infoLine(key,label,value){const row=el('div','h01-ux-info-line');row.ap
 function itemModel(target){
  const raw=String(target.dataset.gearTip||'').split('\n');const rank=Number(target.dataset.itemRank||0),stars=Number(target.dataset.itemStars||0),gems=Number(target.dataset.itemGems||0);
  const name=raw[0]?(rank?raw[0].replace(/ \+\d+$/,''):raw[0]):target.getAttribute('aria-label')||target.title||'Ô trống';
- return {name,meta:raw[1]||'',rows:raw.slice(2).filter(x=>!x.startsWith('Cường hóa +')),rank,stars,gems,equipped:Boolean(target.dataset.gearTip),art:target.querySelector('img')};
+ return {name,meta:raw[1]||'',rows:raw.slice(2).filter(x=>!x.startsWith('Cường hóa +')),rank,stars,gems,equipped:Boolean(target.dataset.gearTip),art:target.querySelector('img[data-item-art-id]')||target.querySelector('img:not(.h01-ux-icon):not(.h01-raster-icon)')||target.querySelector('img')};
 }
 function openItem(target,owner){
  if(!target?.isConnected)return;
  const x=itemModel(target),artifact=target.closest('.v4-artifact-dock article');
  popup(artifact?'Hồ sơ pháp bảo':'Chi tiết trang bị',owner,(content,d)=>{
-  const summary=el('div','h01-ux-item-heading');if(x.art){const img=x.art.cloneNode();img.removeAttribute('data-item-tip');img.removeAttribute('title');img.className='h01-ux-item-art';summary.append(img)}
-  const id=el('div');id.append(el('h3','',x.name),el('p','',x.meta));summary.append(id);content.append(summary);
-  if(x.equipped&&!artifact){const row=el('div','h01-ux-item-values');row.append(infoLine('level','Cường hóa','+'+x.rank),infoLine('star','Sao',x.stars),infoLine('gem','Ngọc',x.gems));content.append(row)}
+  const summary=el('div','h01-ux-item-heading');if(x.art){const img=el('img','h01-ux-item-art');img.src=x.art.currentSrc||x.art.src;img.alt=x.name;const crop=x.art.style.objectViewBox||getComputedStyle(x.art).objectViewBox;if(crop&&crop!=='none')img.style.objectViewBox=crop;if(x.art.dataset.itemArtId)img.dataset.itemArtId=x.art.dataset.itemArtId;summary.append(img)}
+  const id=el('div');id.append(el('small','h01-inspector-kicker',artifact?'PHÁP BẢO':'TRANG BỊ'),el('h3','',x.name),el('p','',x.meta));summary.append(id);content.append(summary);
+  const facts=el('section','h01-inspector-facts'),layout=el('div','h01-inspector-columns');layout.append(facts);content.append(layout);
+  if(x.equipped&&!artifact){const row=el('div','h01-ux-item-values');row.append(infoLine('level','Cường hóa','+'+x.rank),infoLine('star','Sao',x.stars),infoLine('gem','Ngọc',x.gems));facts.append(row)}
   if(x.equipped){
    const source=el('details','h01-ux-source');source.append(el('summary','','Hồ sơ gốc'));
    let group='facts';for(const value of (x.rows||[])){if(!value)continue;
     if(value==='Hồ sơ nguồn:'){group='source';continue}
-    if(value==='Chỉ số gốc:'||value==='Công dụng:'){group='facts';content.append(el('h4','',value.replace(/:$/,'')));continue}
+    if(value==='Chỉ số gốc:'||value==='Công dụng:'){group='facts';facts.append(el('h4','',value.replace(/:$/,'')));continue}
     if(group==='source'||/^D08 |^Nhấp |^Ảnh |^ID nguồn/.test(value)){source.append(el('p','',value));continue}
-    content.append(el('p','h01-ux-item-detail',value));
+    facts.append(el('p','h01-ux-item-detail',value));
    }
-   if(source.children.length>1)content.append(source);
+   if(source.children.length>1)facts.append(source);
   }
   if(artifact){
-   const evolution=artifact.querySelector('.gear-artifact-evolution');
-   if(evolution){const copy=evolution.cloneNode(true);copy.open=true;copy.classList.add('h01-ux-artifact-evolution');copy.querySelectorAll('button,[data-action]').forEach(n=>n.remove());content.append(el('h4','','Lộ trình tiến hóa'),copy)}
+   const evolution=artifact.querySelector('.gear-artifact-evolution'),path=el('section','h01-inspector-path');path.append(el('h4','','Lộ trình tiến hóa'));
+   if(evolution){const copy=el('div','h01-ux-artifact-evolution');for(const branch of evolution.querySelectorAll('.native-artifact-branch')){const row=branch.cloneNode(true);row.querySelectorAll('button,[data-action]').forEach(n=>n.remove());copy.append(row)}path.append(copy)}else path.append(el('p','','Chưa có lộ trình hiển thị.'));
+   layout.append(path);
    const quality=artifact.querySelector('.h01-artifact-quality')?.textContent?.trim();
-   if(quality)content.append(el('p','h01-ux-artifact-note','Phẩm chất · '+quality));
-   content.append(el('small','h01-ux-artifact-note','Hồ sơ chỉ đọc. Xem nhánh tiến hóa không trang bị, tháo hoặc tiêu hao pháp bảo.'));
+   if(quality)id.append(el('small','h01-inspector-quality',quality));
+   content.append(el('small','h01-ux-artifact-note','Chỉ xem thông tin · không thay đổi trang bị hoặc tiêu hao vật phẩm.'));
   }
   if(target.matches('button[data-hero-gear-slot]')){const b=el('button','h01-ux-dialog-action','Đổi / so sánh');b.type='button';b.prepend(heroUxIcon('compare'));b.onclick=()=>{d.close();if(target.isConnected)target.click()};content.append(b)}
  },artifact?'artifact':'gear');
@@ -77,14 +79,15 @@ function openItem(target,owner){
 function openSkill(target,owner){
  const card=target.closest('.h01-skill-card');if(!card)return;
  const name=card.dataset.h01Skill||'Chiến Kỹ',detail=card.querySelector('.h01-skill-detail')?.dataset.nativeTip||'Chưa có mô tả chi tiết.';
- const clone=card.cloneNode(true);clone.querySelectorAll('.h01-skill-actions,.h01-skill-detail,[data-h01-open-skill]').forEach(n=>n.remove());clone.querySelectorAll('button').forEach(n=>n.remove());
+ const clone=card.cloneNode(true);clone.querySelectorAll('.h01-skill-actions,.h01-skill-detail,[data-h01-open-skill],:scope > header,:scope > progress').forEach(n=>n.remove());clone.querySelectorAll('button').forEach(n=>n.remove());
  popup('Hồ sơ Chiến Kỹ',owner,(content,d)=>{
   const heading=el('div','h01-ux-skill-heading'),art=card.querySelector('.h01-skill-icon')?.cloneNode(true),copy=el('div','h01-ux-skill-copy-head');
   copy.append(el('b','',name),el('small','','Cấp '+(card.dataset.h01Level||0)+'/50 · '+(card.querySelector('.h01-state-chip')?.textContent?.trim()||'Trạng thái hiện tại')));
   if(art)heading.append(art);heading.append(copy);content.append(heading);
-  content.append(el('h4','','Điều kiện kích hoạt và cách hoạt động'),el('p','h01-ux-skill-description',detail));
-  content.append(el('h4','','Biểu diễn cơ chế và hiệu lực hiện tại'),clone);
-  content.append(el('small','h01-ux-skill-note','Hồ sơ chỉ đọc. Không tiêu hao điểm, không thi triển kỹ năng và không thay đổi Save.'));
+  const columns=el('div','h01-inspector-columns h01-skill-inspector-columns'),mechanic=el('section','h01-inspector-facts'),effects=el('section','h01-inspector-path');mechanic.append(el('h4','','Điều kiện kích hoạt'),el('p','h01-ux-skill-description',detail));
+  const diagram=clone.querySelector('.h01-ga-skill-diagram');if(diagram)mechanic.append(el('h4','','Cơ chế'),diagram);
+  effects.append(el('h4','','Hiệu lực hiện tại / cấp kế tiếp'),clone);columns.append(mechanic,effects);content.append(columns);
+  content.append(el('small','h01-ux-skill-note','Chỉ xem thông tin · không học hoặc thi triển kỹ năng.'));
   const action=card.querySelector('.h01-skill-actions button:not(:disabled)');
   if(action){const jump=el('button','h01-ux-dialog-action','Đến thao tác kỹ năng');jump.type='button';jump.prepend(heroUxIcon('level'));jump.onclick=()=>{d.close();action.focus({preventScroll:true})};content.append(jump)}
  },'skill');

@@ -70,12 +70,12 @@ export function initNativePreview() {
     close();
     owner = target;
     const itemText=target.dataset.gearTip||target.dataset.itemTip;
-    if(target.closest('.hero01-studio'))tooltip.dataset.tipScope='hero';
+    if(target.closest('.hero01-studio,.h01-ux-dialog,#hero-potential-preview,.g08-artifact-action-dialog'))tooltip.dataset.tipScope='hero';
     if(itemText){
       tooltip.classList.add('gear-tooltip');tooltip.dataset.itemTier=target.dataset.itemTier||'1';
       for(const key of ['itemRank','itemRankBand','itemStars','itemGems','itemFamily','itemOrigin'])if(target.dataset[key]!=null)tooltip.dataset[key]=target.dataset[key];
       const [rawName,meta,...rawRows]=itemText.split('\n'),heroTip=tooltip.dataset.tipScope==='hero',name=heroTip&&Number(target.dataset.itemRank||0)?rawName.replace(/ \+\d+$/,''):rawName,rows=heroTip?rawRows.filter(row=>!row.startsWith('Cường hóa +')):rawRows,header=node('div','gear-tip-header'),identity=node('div','gear-tip-identity');
-      const art=target.matches('img')?target:target.querySelector('img[data-item-art-id]');
+      const art=target.matches('img[data-item-art-id]')?target:target.querySelector('img[data-item-art-id]')||(target.matches('img')?target:null);
       if(art){const frame=node('span','gear-tip-icon-frame'),image=node('img','gear-tip-icon');image.src=art.currentSrc||art.src;image.alt='';const crop=art.style.objectViewBox||getComputedStyle(art).objectViewBox;if(crop&&crop!=='none')image.style.objectViewBox=crop;image.style.objectFit='contain';image.style.objectPosition='center';frame.append(node('span','gear-tip-sigil'),image,node('span','gear-tip-sparks'));header.append(frame);}
       if(!heroTip)identity.append(node('div','gear-tip-family',target.dataset.itemFamilyLabel||'Bảo vật'));
       identity.append(node('strong','gear-tip-name',name),node('div','gear-tip-meta',meta||''));
@@ -98,7 +98,7 @@ export function initNativePreview() {
       tooltip.replaceChildren(header,content);
       if(rows.length>12)tooltip.classList.add('gear-tip-dense');
     }else tooltip.textContent = target.dataset.nativeTip;
-    if(tooltip.dataset.tipScope==='hero')tooltip.append(node('small','h01-pin-hint','Giữ: chuột phải / I'));
+    if(tooltip.dataset.tipScope==='hero'){tooltip.append(node('small','h01-pin-hint','Giữ: chuột phải / I'));tooltip.setAttribute('aria-live','polite')}else tooltip.removeAttribute('aria-live');
     const dialog=target.closest('dialog[open]');if(dialog)dialog.append(tooltip);
     tooltip.hidden = false;
     if(itemText&&tooltip.scrollHeight>innerHeight-20)tooltip.classList.add('gear-tip-dense');
@@ -124,7 +124,7 @@ export function initNativePreview() {
   document.body.addEventListener('focusout',leave);
   // Existing city drawer only; no generic mutation observer or repeated tick.
   document.addEventListener('toggle',event=>{if(event.target.matches?.('.city-management-drawer[open]'))studioPanelOpen(event.target);},true);
-  const pinHeroTip=event=>{const target=event.target.closest?.('.hero01-studio [data-gear-tip],.hero01-studio [data-item-tip],.hero01-studio [data-native-tip]');if(!target)return false;if(heroPinned){close();return true;}if(owner!==target)open({target,type:'focusin'});if(owner===target&&tooltip.dataset.tipScope==='hero'){heroPinned=true;tooltip.dataset.pinned='true';const hint=tooltip.querySelector('.h01-pin-hint');if(hint)hint.textContent='Esc · Đóng';return true;}return false;};
+  const pinHeroTip=event=>{if(event.target.matches?.('input,textarea,select,[contenteditable=true]'))return false;const target=event.target.closest?.('[data-gear-tip],[data-item-tip],[data-native-tip]');if(!target?.closest('.hero01-studio,.h01-ux-dialog,#hero-potential-preview,.g08-artifact-action-dialog'))return false;if(!target)return false;if(heroPinned){close();return true;}if(owner!==target)open({target,type:'focusin'});if(owner===target&&tooltip.dataset.tipScope==='hero'){heroPinned=true;tooltip.dataset.pinned='true';const hint=tooltip.querySelector('.h01-pin-hint');if(hint)hint.textContent='Esc · Đóng';return true;}return false;};
   document.body.addEventListener('contextmenu',event=>{if(pinHeroTip(event))event.preventDefault()});
   document.body.addEventListener('click',event=>{if(!heroPinned||!tooltip.contains(event.target))close()});
   document.addEventListener('scroll',event=>{if(!heroPinned||!tooltip.contains(event.target))close()},true);
