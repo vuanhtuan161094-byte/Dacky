@@ -13,7 +13,7 @@ export function heroStudioTabs(views,active,growthTab='cultivation'){
  const selected=active==='growth'&&growthTab!=='cultivation'?growthTab:active;
  return '<div class="hero01-nav-groups">'+workspaceGroups.map(([key,title,ids])=>{
   const keys=ids.filter(id=>directTabIds.has(id)&&labels.has(id)),on=keys.includes(selected);
-  return '<section class="hero01-nav-group" data-hero01-group="'+key+'" data-active="'+on+'" role="group" aria-label="'+title+'"><span class="hero01-group-title">'+navArt(key)+'<b>'+title+'</b><i aria-hidden="true"></i></span><div class="hero01-nav-links">'+keys.map(id=>{
+  return '<section class="hero01-nav-group" data-hero01-group="'+key+'" data-active="'+on+'" role="group" aria-label="'+title+'"><button type="button" class="hero01-group-title hero01-group-entry" data-hero-workspace-entry="'+keys[0]+'" aria-expanded="'+on+'" aria-controls="hero-group-'+key+'">'+navArt(key)+'<b>'+title+'</b><span aria-hidden="true">'+(on?'−':'+')+'</span></button><div id="hero-group-'+key+'" class="hero01-nav-links"'+(on?'':' hidden')+'>'+keys.map(id=>{
    const label=labels.get(id),activeNow=selected===id,attrs=growthSubViews.has(id)?'data-hero-v2-tab="growth" data-hero-v2-sub="'+id+'"':'data-live-hero-tab="'+id+'"';
    return '<button type="button" class="live-hero-tab hero01-direct-tab '+(activeNow?'active':'')+'" '+attrs+' aria-label="'+label+'" aria-pressed="'+activeNow+'" '+(activeNow?'aria-current="page" ':'')+'data-native-tip="'+(navHelp[id]||label)+'">'+label+'</button>';
   }).join('')+'</div></section>';

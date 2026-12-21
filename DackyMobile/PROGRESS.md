@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "2fb3de25107619db2b4a96dfacd1740a61252fb0",
-  "scope": "PREMIUM POPUP & INSPECTOR; sequential 08.01 remains paused. Existing Hero Studio, artifact action/inspection, skill read-only dossier, potential quote preview, native tooltip. Preserve exact consumers, original asset bytes, Save v4 and five workspaces.",
-  "nextAction": "Run existing [player 08.01] gate. Inspect changed 1280x720 popup, tooltip and workspace evidence. Manual existing Harness game-ui-ux, game-visuals, web-game-playtest. Keep 45/138 until full evidence and owner art acceptance.",
+  "baseHead": "bbdfb4f9adf51c6d3f4988c1a3e70313594608e2",
+  "scope": "HERO STUDIO progressive disclosure, owner explicitly rejects always-visible panels. Keep five groups and twelve destinations; default closed roster, one expanded group, hidden personal stats and potential allocation details, selected skill opens true detail, artifact evolution/actions on demand. No gameplay, Save, art or unrelated scope changes.",
+  "nextAction": "Existing targeted [player 08.01] CI only. Inspect closed and opened roster, group navigation, compact potential, skill detail, four artifact slots, artifact action and evolution disclosure at 1280x720. Manual Harness game-ui-ux and web-game-playtest. Keep 45/138 and sequential acceptance paused.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50778404293/artifacts/17428385761",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50780626620/artifacts/17428393008",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50769801821/artifacts/17424452930"
   ],
   "blockers": [
-    "CI374 FAIL at empty artifact lower slots; exact ZIP b73417a6fb7e31a5216990b5738f906d6880c1be4781d57ae35aa1b4498b72fc verified. 17 PNGs; nav height 103px, implicit third row causes blank space. CI373 inspector uses category gem instead of actual artifact. Candidate fixes explicit row placement, reuses exact artifact image/crop, separates skill conditions/values and artifact effect/path, clarifies potential before/after and tooltip. Requires new runtime verification."
+    "CI375 artifact ZIP SHA256 78c8a24ad137af7244f9dbe26ce7eb4057119e4b68074bdb6ac348e8c3229688 verified; 13 PNGs. Potential transactions PASS and nav height 268, but all submenu links and roster visible, army group clipped; skill modal has duplicate close and unstyled threshold labels. CI375 stopped at ambiguous close locator before artifact coverage. Candidate removes duplication and changes disclosure, must inspect actual new runtime."
   ]
 }
 ```

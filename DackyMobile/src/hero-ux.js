@@ -37,7 +37,7 @@ function popup(heading,owner,fill,kind='info'){
  const title=el('h3','',heading);title.id='h01-ux-dialog-title-'+(++dialogSequence);d.setAttribute('aria-labelledby',title.id);
  const head=el('header','h01-ux-dialog-head'),close=iconButton('close','Đóng',()=>d.close());head.append(title,close);
  const content=el('section','h01-ux-dialog-body');fill(content,d);
- d.append(head,content);if(kind==='artifact'||kind==='skill'||kind==='gear'){const foot=el('footer','h01-inspector-footer');foot.append(el('small','','Hồ sơ chỉ đọc'),iconButton('close','Đóng hồ sơ',()=>d.close()));d.append(foot)}document.body.append(d);
+ d.append(head,content);document.body.append(d);
  d.addEventListener('close',()=>{d.remove();if(owner?.isConnected)owner.focus({preventScroll:true})},{once:true});
  d.showModal();close.focus({preventScroll:true});return d;
 }

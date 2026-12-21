@@ -12,7 +12,13 @@ r={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'views':{},'g
 def need(ok,msg):
  if not ok:raise AssertionError(msg)
 def click(p,selector):
- b=p.locator(selector).first;b.wait_for(state='visible',timeout=15000);b.scroll_into_view_if_needed(timeout=10000)
+ b=p.locator(selector).first
+ # Use actual disclosure controls, never force clicks on hidden children.
+ if b.count() and not b.is_visible():
+  group=b.evaluate("el=>el.closest('.hero01-nav-links[hidden]')?.closest('.hero01-nav-group')?.querySelector('[data-hero-workspace-entry]')?.dataset.heroWorkspaceEntry||''")
+  if group:p.locator('[data-hero-workspace-entry="'+group+'"]').click();b=p.locator(selector).first
+  elif b.evaluate("el=>!!el.closest('.hero-roster-panel[hidden]')"):p.locator('[data-hero-roster-toggle]').click();b=p.locator(selector).first
+ b.wait_for(state='visible',timeout=15000);b.scroll_into_view_if_needed(timeout=10000)
  hit=b.evaluate("""el=>{const r=el.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {ok:!!h&&(h===el||el.contains(h))&&!el.disabled,w:r.width,h:r.height,hitTag:h?.tagName,hitClass:String(h?.className||'').slice(0,140),hitText:(h?.textContent||'').trim().slice(0,80),targetClass:String(el.className||'').slice(0,140),x:r.x,y:r.y};}""")
  need(hit['ok'],'Blocked real click '+selector+': '+str(hit));b.click(timeout=10000)
 def raster_stage(loc):
@@ -60,6 +66,7 @@ console.log(JSON.stringify(rows));
    p.locator('form[data-form="new-game"] button').first.click()
    p.locator('.art01-guide').wait_for(timeout=60000)
    click(p,'#primary-nav [data-view="heroes"]')
+   if p.locator('[data-hero-roster-toggle]').count():click(p,'[data-hero-roster-toggle]')
    p.locator('.hero-roster-choice').first.wait_for(state='visible',timeout=30000)
    owned=p.locator('.hero-roster-choice').first.get_attribute('data-select-hero')
    click(p,'.hero-roster-choice')
@@ -502,9 +509,12 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    def snap08(p,name):p.screenshot(path=str(OUT/(name+'.png')),animations='allow',timeout=20000)
    ctx,p=prep(f['s'])
    nav=p.locator('.hero01-nav')
-   navGeometry=nav.evaluate("el=>{const b=el.getBoundingClientRect(),groups=[...el.querySelectorAll('.hero01-nav-group')],links=[...el.querySelectorAll('.live-hero-tab')],growth=[...el.querySelectorAll('[data-hero-v2-sub]')],rects=links.map(x=>x.getBoundingClientRect()),rail=el.closest('.hero-studio-rail'),roster=rail?.querySelector('.hero-roster-panel'),rosterBox=roster?.getBoundingClientRect();return {singleRail:!!rail&&!!roster&&rosterBox.bottom<=b.top+1,groupCount:groups.length,groupIds:groups.map(x=>x.dataset.hero01Group),direct:el.querySelectorAll('[data-live-hero-tab]').length,growthSub:growth.length,links:links.length,width:b.width,height:b.height,noHorizontalOverflow:el.scrollWidth<=el.clientWidth+2,columnAligned:rects.length>0&&groups.every(g=>{const rs=[...g.querySelectorAll('.live-hero-tab')].map(x=>x.getBoundingClientRect()),q=g.getBoundingClientRect();return rs.every(r=>r.width>0&&r.height>0&&r.left>=q.left-1&&r.right<=q.right+1)}),allInside:rects.every(x=>x.left>=b.left-1&&x.right<=b.right+1),contentWidth:document.querySelector('.hero-detailed-stage').getBoundingClientRect().width};}")
+   navGeometry=nav.evaluate("el=>{const b=el.getBoundingClientRect(),groups=[...el.querySelectorAll('.hero01-nav-group')],links=[...el.querySelectorAll('.live-hero-tab')],growth=[...el.querySelectorAll('[data-hero-v2-sub]')],visible=links.filter(x=>x.getClientRects().length),rects=visible.map(x=>x.getBoundingClientRect()),rail=el.closest('.hero-studio-rail'),roster=rail?.querySelector('.hero-roster-panel'),entries=[...el.querySelectorAll('[data-hero-workspace-entry]')];return {singleRail:!!rail&&!!roster,rosterHidden:roster.hidden&&roster.getClientRects().length===0,groupCount:groups.length,groupIds:groups.map(x=>x.dataset.hero01Group),groupEntries:entries.length,expandedGroups:entries.filter(x=>x.getAttribute('aria-expanded')==='true').length,direct:el.querySelectorAll('[data-live-hero-tab]').length,growthSub:growth.length,links:links.length,visibleLinks:visible.length,width:b.width,height:b.height,noHorizontalOverflow:el.scrollWidth<=el.clientWidth+2,columnAligned:rects.length>0&&rects.every(r=>r.width>0&&r.height>0),allInside:[...rects,...entries.map(x=>x.getBoundingClientRect())].every(x=>x.left>=b.left-1&&x.right<=b.right+1&&x.top>=b.top-1&&x.bottom<=b.bottom+1),contentWidth:document.querySelector('.hero-detailed-stage').getBoundingClientRect().width};}")
    need(navGeometry['singleRail'] and navGeometry['groupCount']==5 and navGeometry['direct']==9 and navGeometry['growthSub']==3 and navGeometry['links']==12 and navGeometry['noHorizontalOverflow'] and navGeometry['columnAligned'] and navGeometry['allInside'] and navGeometry['contentWidth']>=800,'Vertical Hero navigation geometry '+str(navGeometry))
-   need(navGeometry['height']>=240,'Workspace navigation clipped by implicit grid row '+str(navGeometry))
+   need(navGeometry['rosterHidden'] and navGeometry['groupEntries']==5 and navGeometry['expandedGroups']==1 and navGeometry['visibleLinks']==4,'Progressive disclosure is not active '+str(navGeometry))
+   click(p,'[data-hero-roster-toggle]');need(p.locator('.hero-roster-panel').is_visible(),'Roster drawer did not open')
+   snap08(p,'08.01-roster-disclosed')
+   click(p,'[data-hero-roster-toggle]');need(not p.locator('.hero-roster-panel').is_visible(),'Roster drawer did not close')
    receipt['checks']['verticalNavigation']=navGeometry
    # Structural guard for CI371: the full art stage must not exist in task mode.
    def task_layout(p):
@@ -581,6 +591,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
      dialog=p.locator('.h01-ux-dialog[data-kind="skill"][open]');dialog.wait_for(state='visible')
      need(dialog.locator('.h01-ga-skill-diagram').count()==1 and dialog.locator('.h01-skill-effects').count()>0 and dialog.locator('.h01-ux-skill-description').inner_text().strip(),'Skill dossier missing actual mechanic, conditions or current/next values')
      need(dialog.locator('.h01-skill-inspector-columns').count()==1,'Skill inspector did not use separated mechanic and effects')
+     need(not p.locator('.hero-command-atelier .h01-skill-card:not([hidden])>.h01-skill-effects').is_visible(),'Skill details exposed on main workspace')
      snap08(p,'08.01-skill-inspector')
      dialog.get_by_role('button',name='Đóng').click()
      need(json.dumps(h(p).get('combatSkills',{}),sort_keys=True)==beforeSkills,'Read-only skill inspector mutated combat skills')
@@ -624,6 +635,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    need(all(x['inside'] for x in filledGeometry),'Populated artifact slots clipped '+str(filledGeometry))
    buttons=cards.evaluate_all("""els=>els.map(e=>{const a=e.querySelector('[data-hero-gear-slot]'),b=e.querySelector('[data-action=unequipArtifact]'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {separate:r.right<=s.left+1||s.right<=r.left+1||r.bottom<=s.top+1||s.bottom<=r.top+1};})""")
    need(all(x['separate'] for x in buttons),'Artifact actions overlap '+str(buttons))
+   need(cards.locator('[data-action="unequipArtifact"]:visible').count()==0 and cards.locator('.gear-artifact-evolution:visible').count()==0,'Duplicate artifact actions exposed on main workspace')
    receipt['checks']['artifactActionsSeparate']=buttons
    snap08(p,'08.01-pilot-artifacts-equipped')
    inspector=p.locator('.h01-ux-open-inspector').first
@@ -648,10 +660,13 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    need(dialog.locator('.g08-artifact-action-art').count()==1,'Missing equipped item illustration in action popup')
    dialog.locator('.g08-artifact-action-art').evaluate('im=>im.decode()')
    need(dialog.locator('.h01-artifact-action-body .native-artifact-branch').count()>0,'Action popup missing true evolution branch')
-   snap08(p,'08.01-pilot-artifact-popup');dialog.get_by_role('button',name='Đóng',exact=True).click()
-   card.locator('.gear-artifact-evolution>summary').click();card.locator('.gear-artifact-evolution[open]').wait_for(state='visible')
-   need(card.locator('.native-artifact-branch').count()>0,'Missing actual evolution branch')
+   snap08(p,'08.01-pilot-artifact-popup')
+   path=dialog.locator('.h01-artifact-path-disclosure')
+   need(path.count()==1 and path.get_attribute('open') is None,'Evolution must start collapsed')
+   path.locator('summary').click()
+   need(path.locator('.native-artifact-branch:visible').count()>0,'Missing actual visible evolution branch')
    snap08(p,'08.01-pilot-artifact-evolution')
+   dialog.get_by_role('button',name='Đóng',exact=True).click()
    need(h(p)['equipment']==actual,'Read-only artifact inspection changed equipment')
    receipt['checks']['populatedArtifactPilot']={'equipped':f['equipped'],'tooltip':crop,'popup':True,'evolution':True,'noMutation':True}
    ctx.close();browser.close()
