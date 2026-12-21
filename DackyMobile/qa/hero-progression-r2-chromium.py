@@ -92,6 +92,10 @@ try:
    card=btn.locator('..')
    page.mouse.move(2,2)
    page.screenshot(path=str(OUT/'08.03-refinement-closed.png'))
+   if scope=='08.03':
+    geo=refine.evaluate("""el=>{const a=el.querySelector('.commercial-refinement-scene').getBoundingClientRect(),b=el.querySelector('.h01-refine-composer').getBoundingClientRect(),s=el.querySelector('[data-r2-material]').getBoundingClientRect(),f=el.closest('.hero-dossier').querySelector('.p02-hero-footer').getBoundingClientRect();return {separate:a.right<=b.left+1,selectInside:s.left>=b.left-1&&s.right<=b.right+1,selectAboveFooter:s.bottom<=f.top+1}}""")
+    need(all(geo.values()),'Refinement artwork overlaps controls '+str(geo))
+    res['refinementGeometry']=geo
    supplements.locator('summary').click()
    probability=card.locator('.h01-ga-refine-chance')
    before=float(probability.get_attribute('value') or probability.evaluate('el=>el.value'))
@@ -101,6 +105,10 @@ try:
    need(actual==min(95,before+5),'Alchemy supplement quote did not update exact probability')
    need(card.locator('[data-h01-metric="chance"] b').inner_text()==str(int(actual))+'%','Probability label disagrees with bar')
    page.screenshot(path=str(OUT/'ga04-alchemy-quote.png'))
+   if scope=='08.03':
+    geo=supplements.evaluate("""el=>{const a=el.closest('[data-r2-refine]').querySelector('.commercial-refinement-scene').getBoundingClientRect(),f=el.closest('.hero-dossier').querySelector('.p02-hero-footer').getBoundingClientRect(),pane=el.closest('.p02-growth-panel').getBoundingClientRect();return [...el.querySelectorAll('select')].every(e=>{const b=e.getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return b.left>=a.right-1&&b.bottom<=Math.min(f.top,pane.bottom)+1&&!!h&&(h===e||e.contains(h))})}""")
+    need(geo,'Supplement controls overlap art or clip below pane')
+    res['supplementsGeometry']=geo
    boost.select_option('')
    need(float(probability.evaluate('el=>el.value'))==before,'Removing supplement left stale quote')
    res['ga04Alchemy']={'before':before,'boosted':actual,'restored':True}
@@ -132,6 +140,9 @@ try:
     click(stage.locator('summary'))
     need(stage.locator('button').is_visible() and stage.locator('.h01-stage-hint').is_visible(),'Original evolution action and conditions unreachable')
     page.screenshot(path=str(OUT/'08.03-evolution-open.png'))
+    geo=stage.locator('button').evaluate("""el=>{const b=el.getBoundingClientRect(),p=el.closest('.p02-growth-panel').getBoundingClientRect(),f=el.closest('.hero-dossier').querySelector('.p02-hero-footer').getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {inside:b.top>=p.top-1&&b.bottom<=Math.min(p.bottom,f.top)+1,uncovered:!!h&&(h===el||el.contains(h))}}""")
+    need(all(geo.values()),'Evolution action clipped '+str(geo))
+    res['evolutionGeometry']=geo
     click(stage.locator('summary'))
     res['checks'].append('four-evolution-stages-disclosed')
    else:

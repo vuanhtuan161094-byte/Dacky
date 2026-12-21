@@ -4135,7 +4135,7 @@ body.native-ui.p4-paper-mode .hero01-studio .hero01-nav-links>.live-hero-tab.act
  body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:6px
  }
- body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>:not(label){grid-column:1/-1;min-width:0}
+ body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>:not(label):not(.h01-refine-composer):not(.commercial-refinement-scene){grid-column:1/-1;min-width:0}
  body.native-ui.p4-paper-mode .hero01-studio .p02-growth-panel [data-r2-refine]>label{
   min-width:0;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:6px
  }

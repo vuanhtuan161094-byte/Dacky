@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "b1e604c3869d7ff40a981b81601bca8c2f8e80ea",
-  "scope": "08.02 ACCEPTED/LOCK 47/138; 08.03 active. Selected real refinement material, one visible action, optional supplements, four evolution disclosures and closed milestone track. Existing original artwork and exact consumers retained.",
-  "nextAction": "Inspect scoped 08.03 runtime evidence: closed/open refinement supplement, actual refinement receipt and VFX, four evolution stages and actual condition/action reachability. Reconcile prior V2 transaction proofs for remaining progression. Do not replay 08.02, no new workflow or gameplay changes. Manual Harness game-ui-ux/web-game-playtest.",
+  "baseHead": "bfacbf3f9a3ecba5284b5e31fafbff772fc6d89b",
+  "scope": "08.03 targeted visual correction after CI381 functional PASS. Remove superseded five-column refinement CSS and conflicting native full-span child rule. Explicitly separate artwork/composer, compact expanded evolution cards. No gameplay, Save, original asset, or locked scope changes.",
+  "nextAction": "Use existing 08.03 gate only. Inspect corrected refinement closed/open and evolution expanded images at 1280x720; reconcile R2/V2 receipts and remaining rebirth/divine evidence before locking 08.03. No new workflow, no full HTML handoff, no 08.04 until actual visual acceptance.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50847180979/artifacts/17458217137",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50836553505/artifacts/17454285981"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50849079596/artifacts/17458972751"
   ],
   "blockers": [
-    "CI380 exact PASS and digest verified. 08.02 locked. 08.03 candidate requires exact runtime and prior evidence reconciliation; no claimed PASS."
+    "CI381 exact functional PASS; ZIP SHA256 18d93d9b4e48a73ebd968ea45c92565ac981d1d180cf4c0b078df3451d03ea73 verified, six 1280x720 PNGs. Probability 65→70→65, real +1 root and raster refinement PASS, four evolution stages accessible. Actual images show refinement artwork overlaps composer and supplemental controls clip; expanded Phi thang button clipped. Candidate corrects owning rules and adds focused geometry assertions. 47/138 unchanged; new runtime and remaining transaction evidence pending."
   ]
 }
 ```
