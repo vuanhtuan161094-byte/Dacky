@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "92958540c67d2f0a85f0bb2877549eebb9689980",
-  "scope": "CI363 confirmed empty socket geometry and footer; exact three pilot screenshots inspected. Populated cards horizontal compact layout and original item artwork in artifact management dialog. Only missing populated four-slot fixture, tooltip crop, popup and evolution disclosure evidence added to existing scoped runner. No whole-game handoff.",
-  "nextAction": "Read exact candidate CI, inspect only equipped sanctuary, tooltip, action popup and expanded evolution along with changed potential/footer evidence. Fix observable issues, do not sign off art before reviewing. No new workflow, assets, combat or group09.",
+  "baseHead": "6457de0f25d89339e5a7b7691d8def97e53b5fcb",
+  "scope": "CI364 PASS but populated capture code was incorrectly placed in 07.02/03 branch. Move existing block into 08.01 after cap fixture. Preserve all product source and art. Record filled card geometry, actual tooltip crop, popup and evolution.",
+  "nextAction": "Inspect only new four populated pilot PNGs and populatedGeometry from exact CI. Correct visible defects only, no group09 or Combat.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50707198000",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50707198000/artifacts/17398598508"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50708665437",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50708665437/artifacts/17398679462"
   ],
   "blockers": [
-    "CI363 fixture only empty sockets; new populated fixture and popup not yet executed. Group08 remains open."
+    "CI364 ZIP SHA256 60973a3ca0c8e0b78190a395513393fabed4bce313d268dcce1c7802816fd8f8 verified but no populated screenshots. New capture not yet executed. No beauty lock."
   ]
 }
 ```

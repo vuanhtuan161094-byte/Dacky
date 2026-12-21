@@ -324,27 +324,6 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
    receipt['checks']['huntRedeem']={'hero':f['target'],'cost':f['huntCost'],'preparedChallengeCount':f['huntCount'],'completed':True}
    need(after['version']==4,'Save schema')
    ctx.close()
-   # Only the missing populated sanctuary, real tooltip crop and action popup evidence.
-   ctx,p=prep(f['filled']);click(p,'[data-live-hero-tab="artifacts"]')
-   panel=p.locator('[data-live-hero-panel="artifacts"]:not([hidden])');panel.wait_for(state='visible')
-   cards=panel.locator('.g08-artifact-layout>article[data-h01-artifact-state="equipped"]')
-   need(cards.count()==4,'Four prepared artifact sockets not rendered')
-   actual=h(p)['equipment'];need(all(actual.get(x['slot'])==x['id'] for x in f['equipped']),'Equipped fixture identity changed')
-   snap08(p,'08.01-pilot-artifacts-equipped')
-   card=cards.first;art=card.locator('img[data-item-art-id]').first;art.hover(timeout=15000)
-   tip=p.locator('#native-tooltip');tip.wait_for(state='visible')
-   crop=tip.evaluate("""el=>{const b=el.getBoundingClientRect(),im=el.querySelector('.gear-tip-icon'),src=document.querySelector('.g08-artifact-layout>article[data-h01-artifact-state=equipped] img[data-item-art-id]');return {inside:b.left>=0&&b.top>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1,decoded:!!im&&im.complete&&im.naturalWidth>0,cropMatches:!!im&&!!src&&getComputedStyle(im).objectViewBox===getComputedStyle(src).objectViewBox};}""")
-   need(crop['inside'] and crop['decoded'] and crop['cropMatches'],'Artifact tooltip crop or bounds '+str(crop))
-   snap08(p,'08.01-pilot-artifact-tooltip');p.mouse.move(1,1)
-   card.locator('[data-hero-gear-slot]').click();dialog=p.locator('#hero-gear-action-dialog[open]');dialog.wait_for(state='visible')
-   need(dialog.locator('.g08-artifact-action-art').count()==1,'Missing equipped item illustration in action popup')
-   dialog.locator('.g08-artifact-action-art').evaluate('im=>im.decode()')
-   snap08(p,'08.01-pilot-artifact-popup');dialog.get_by_role('button',name='Đóng',exact=True).click()
-   card.locator('.gear-artifact-evolution>summary').click();card.locator('.gear-artifact-evolution[open]').wait_for(state='visible')
-   need(card.locator('.native-artifact-branch').count()>0,'Missing actual evolution branch')
-   snap08(p,'08.01-pilot-artifact-evolution')
-   need(h(p)['equipment']==actual,'Read-only artifact inspection changed equipment')
-   receipt['checks']['populatedArtifactPilot']={'equipped':f['equipped'],'tooltip':crop,'popup':True,'evolution':True,'noMutation':True}
    ctx.close();browser.close()
    need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline runtime errors '+str(receipt['errors']))
   receipt['status']='PASS'
@@ -591,6 +570,30 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    receipt['checks']['levelCap']=h(p)['level']
    snap08(p,'08.01-level-cap')
    need(saved(p)['version']==4,'Save schema')
+   ctx.close()
+   # Only the missing populated sanctuary, real tooltip crop and action popup evidence.
+   ctx,p=prep(f['filled']);click(p,'[data-live-hero-tab="artifacts"]')
+   panel=p.locator('[data-live-hero-panel="artifacts"]:not([hidden])');panel.wait_for(state='visible')
+   cards=panel.locator('.g08-artifact-layout>article[data-h01-artifact-state="equipped"]')
+   need(cards.count()==4,'Four prepared artifact sockets not rendered')
+   actual=h(p)['equipment'];need(all(actual.get(x['slot'])==x['id'] for x in f['equipped']),'Equipped fixture identity changed')
+   filledGeometry=cards.evaluate_all("""els=>els.map(e=>{const r=e.getBoundingClientRect(),panel=e.closest('[data-live-hero-panel]').getBoundingClientRect(),footer=document.querySelector('.p02-hero-footer').getBoundingClientRect();return {name:e.querySelector('b')?.textContent,inside:r.top>=panel.top-1&&r.bottom<=Math.min(panel.bottom,footer.top)+1}})""")
+   receipt['checks']['populatedGeometry']=filledGeometry
+   snap08(p,'08.01-pilot-artifacts-equipped')
+   card=cards.first;art=card.locator('img[data-item-art-id]').first;art.hover(timeout=15000)
+   tip=p.locator('#native-tooltip');tip.wait_for(state='visible')
+   crop=tip.evaluate("""el=>{const b=el.getBoundingClientRect(),im=el.querySelector('.gear-tip-icon'),src=document.querySelector('.g08-artifact-layout>article[data-h01-artifact-state=equipped] img[data-item-art-id]');return {inside:b.left>=0&&b.top>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1,decoded:!!im&&im.complete&&im.naturalWidth>0,cropMatches:!!im&&!!src&&getComputedStyle(im).objectViewBox===getComputedStyle(src).objectViewBox};}""")
+   need(crop['inside'] and crop['decoded'] and crop['cropMatches'],'Artifact tooltip crop or bounds '+str(crop))
+   snap08(p,'08.01-pilot-artifact-tooltip');p.mouse.move(1,1)
+   card.locator('[data-hero-gear-slot]').click();dialog=p.locator('#hero-gear-action-dialog[open]');dialog.wait_for(state='visible')
+   need(dialog.locator('.g08-artifact-action-art').count()==1,'Missing equipped item illustration in action popup')
+   dialog.locator('.g08-artifact-action-art').evaluate('im=>im.decode()')
+   snap08(p,'08.01-pilot-artifact-popup');dialog.get_by_role('button',name='Đóng',exact=True).click()
+   card.locator('.gear-artifact-evolution>summary').click();card.locator('.gear-artifact-evolution[open]').wait_for(state='visible')
+   need(card.locator('.native-artifact-branch').count()>0,'Missing actual evolution branch')
+   snap08(p,'08.01-pilot-artifact-evolution')
+   need(h(p)['equipment']==actual,'Read-only artifact inspection changed equipment')
+   receipt['checks']['populatedArtifactPilot']={'equipped':f['equipped'],'tooltip':crop,'popup':True,'evolution':True,'noMutation':True}
    ctx.close();browser.close()
    need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline runtime errors '+str(receipt['errors']))
   receipt['status']='PASS'
