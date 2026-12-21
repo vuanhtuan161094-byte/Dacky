@@ -6,16 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "f76a20508eddde213d4dae1cc01a05519c3fd069",
-  "scope": "Owner A commercial shared HUD/modal/tooltip; CI360 screenshot acceptance of portrait bounds, 940px potential dialog, no duplicate level toast. Existing 08.01 receipts retained; only missing 4951/8742 engine boundaries added to existing tests. Reuse CI355 R2 and other canonical transaction proofs.",
-  "nextAction": "Read scoped exact new CI; inspect shared UI regression only. Reconcile outstanding transaction evidence for 08.02–06; activate 09.01 bag after closure, known current page size 36 vs specified 24. No new workflow or Combat work.",
+  "baseHead": "d63fcd8e71ca09c0acc72c3bfd9c0c8ea1a30b95",
+  "scope": "Owner requests focused UI UX art, no full HTML handoff per fix; CI361 PASS. Command Sanctuary pilot: artifact central character stage with real four slots, army-first result cards, authored element stage in potential popup, consistent action footer. Preserve master bytes, existing quote/action keys, Save and Combat.",
+  "nextAction": "Inspect only changed 08.01 recommendation/comparison and 08.05 artifact/hero footer runtime screens from next scoped CI, compare CI361, fix actual layout/visual problems before applying style to other group08 workspaces. Report only changed scenes, no full HTML handoff.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50652777478",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50652777478/artifacts/17376374744",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50641524820"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50704509189",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50704509189/artifacts/17397731699"
   ],
   "blockers": [
-    "Shared non-battle HUD and popup candidate not yet browser-verified on other workspaces; 4951/8742 new tests pending. Group 08 commercial/endgame acceptance not complete; 09.01 not activated."
+    "New commercial layout not yet runtime verified; artifact filled/long-name and open evolution states need targeted evidence. Group 08 remaining functional reconciliation still open; no 09 activation or balance change."
   ]
 }
 ```

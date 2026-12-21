@@ -1430,3 +1430,67 @@ body.native-ui:not(.battle-mode) #toast-stack .toast:not(.warning):not(.gvs-rewa
 body.native-ui:not(.battle-mode) .realm-seal[data-commercial-seal]{display:grid;place-items:center;background:#263a33!important;overflow:hidden}
 body.native-ui:not(.battle-mode) .realm-seal[data-commercial-seal] img{width:24px;height:24px;object-fit:contain;image-rendering:auto}
 body.native-ui:not(.battle-mode) :is(.native-modal,.gear-action-dialog,.hero-gear-action-dialog) :is(button,input,select):focus-visible{outline:2px solid #e3c58a;outline-offset:2px}
+
+
+/* G08 COMMAND SANCTUARY: actual authored hero art is the focal point,
+   not a background texture behind a spreadsheet. Only display geometry changes. */
+#hero-potential-preview .g08-sanctuary-art{position:relative;isolation:isolate;overflow:hidden;border-radius:5px;width:126px;height:112px;border:1px solid #bda46980;background:#101f26}
+#hero-potential-preview .g08-sanctuary-art>.h01-art-stage{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;opacity:.8}
+#hero-potential-preview .g08-sanctuary-art>.g08-sanctuary-portrait{position:absolute;inset:0;z-index:1;width:100%!important;height:100%!important;max-height:100%;object-fit:contain!important;filter:drop-shadow(0 4px 5px #06131780)}
+#hero-potential-preview .g08-sanctuary-head{background:linear-gradient(100deg,#142f32,#243f37);gap:10px;padding:6px;border-color:#bd9f5b55}
+#hero-potential-preview .g08-sanctuary-head>div:last-child{min-width:0}
+#hero-potential-preview .g08-sanctuary-head h3{font-size:18px!important;line-height:1.18}
+#hero-potential-preview [data-preview-remaining]{margin:2px 0 3px!important;background:transparent;padding:2px 0!important}
+#hero-potential-preview .g08-draft-meter{display:block;width:100%;height:6px;accent-color:#d6b875;margin:0 0 10px;border:0}
+#hero-potential-preview .g08-draft-meter::-webkit-progress-bar{background:#0e2229;border-radius:4px}
+#hero-potential-preview .g08-draft-meter::-webkit-progress-value{background:linear-gradient(90deg,#678d72,#e3c076);border-radius:4px}
+#hero-potential-preview .g08-result-heading{display:flex!important;justify-content:space-between;align-items:center;border-bottom:0!important;padding:3px 1px 8px!important}
+#hero-potential-preview .g08-result-heading>b{font-size:15px;color:#eed8a5}
+#hero-potential-preview .g08-result-heading>span{font-size:10px;color:#a6bcb5}
+#hero-potential-preview .hero-potential-preview-table{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 7px;margin:0!important}
+#hero-potential-preview .hero-potential-preview-table>div.g08-command-result[data-preview-stat]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:start;min-width:0;gap:3px!important;padding:8px 7px!important;border:1px solid #a8936255!important;border-radius:5px;background:radial-gradient(ellipse at top,#334f43,#142e34 78%)!important;opacity:1}
+#hero-potential-preview .hero-potential-preview-table>div.g08-command-result[data-delta="up"]{border-color:#b9d29a88!important;background:radial-gradient(ellipse at top,#40634b,#1c3934 78%)!important}
+#hero-potential-preview .g08-command-result>span{display:flex;gap:4px;align-items:center;white-space:normal;color:#ded8bf;font-size:11px}
+#hero-potential-preview .g08-command-result>span img{width:18px;height:18px;object-fit:contain;flex:none}
+#hero-potential-preview .hero-potential-preview-table>.g08-command-result>b{color:#f5dba2;font-size:clamp(14px,1.4vw,19px);line-height:1.1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#hero-potential-preview .g08-command-result>small{font-size:10px;color:#b2c0b4;overflow-wrap:anywhere}
+#hero-potential-preview .g08-command-result>strong{font-size:11px;text-align:left!important;color:#bdd9b1;overflow-wrap:anywhere}
+#hero-potential-preview .g08-command-result[data-delta="same"]>strong{color:#9bb1a6;font-weight:400}
+#hero-potential-preview .hero-potential-preview-table>div.g08-secondary-result[data-preview-stat]{grid-column:1/-1;background:transparent!important;border-left:0!important;border-bottom:1px solid #91a49a26!important;padding:4px 4px!important;font-size:11px!important}
+#hero-potential-preview .hero-potential-preview-table>div.g08-secondary-result[data-delta="up"]{background:#38604444!important}
+#hero-potential-preview .hero-potential-preview-table>div.g08-secondary-result[data-delta="same"]{opacity:.78}
+#hero-potential-preview .g08-potential-editor,#hero-potential-preview .g08-potential-results{background:#0e252a75!important;border-color:#b49b5f30!important}
+#hero-potential-preview .hero-gear-dialog-actions{padding-top:10px!important}
+
+/* Four real artifact sockets surround the existing full-resolution commander. */
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock>.g08-artifact-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(185px,1.28fr) minmax(0,1fr)!important;grid-template-rows:repeat(2,minmax(136px,auto));gap:8px!important;align-items:stretch!important}
+body.native-ui .hero01-studio .g08-artifact-altar{grid-column:2;grid-row:1/3;min-height:286px;min-width:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #b49c625f;border-radius:7px;background:radial-gradient(ellipse at 50% 35%,#36554a,#10272f 80%)}
+body.native-ui .hero01-studio .g08-artifact-altar>.h01-art-stage{position:absolute;inset:0;z-index:0;opacity:.84;background-position:center;background-size:cover;background-repeat:no-repeat}
+body.native-ui .hero01-studio .g08-artifact-altar::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,#0b202a 0%,#0e222bcc 15%,transparent 43%)}
+body.native-ui .hero01-studio .g08-altar-portrait{position:absolute;inset:6px 6px 58px;z-index:1;display:grid;place-items:center;min-height:0}
+body.native-ui .hero01-studio .g08-altar-portrait>.g08-altar-master{width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center!important;image-rendering:auto;filter:drop-shadow(0 5px 9px #050e17)}
+body.native-ui .hero01-studio .g08-altar-caption{position:relative;z-index:2;padding:8px;text-align:center;background:linear-gradient(0deg,#10272ff0,#142d34cc,transparent);display:grid;gap:3px}
+body.native-ui .hero01-studio .g08-altar-caption>b{font-size:17px;color:#f3dba5}
+body.native-ui .hero01-studio .g08-altar-caption>span{font-size:12px;color:#d5d6b7}
+body.native-ui .hero01-studio .g08-altar-caption>small{font-size:10px;color:#adc4b9}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .g08-artifact-layout>article:nth-of-type(1){grid-column:1;grid-row:1}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .g08-artifact-layout>article:nth-of-type(2){grid-column:3;grid-row:1}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .g08-artifact-layout>article:nth-of-type(3){grid-column:1;grid-row:2}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .g08-artifact-layout>article:nth-of-type(4){grid-column:3;grid-row:2}
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .g08-artifact-layout>article{min-width:0;padding:6px!important;gap:3px!important;align-content:start;grid-template-rows:auto auto auto auto;border-color:#a18e5b55!important;box-shadow:none!important}
+body.native-ui .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="empty"]::before{display:none!important}
+body.native-ui .hero01-studio .g08-artifact-layout .artifact-slot-empty{width:62px!important;height:62px!important;padding:0!important}
+body.native-ui .hero01-studio .g08-artifact-layout .artifact-slot-empty :is(img,.empty-gear-reference){width:60px!important;height:60px!important;max-height:100%!important;object-fit:contain!important}
+body.native-ui .hero01-studio .g08-artifact-layout>article>img[data-item-art-id]{width:74px!important;height:74px!important;max-height:74px!important;object-fit:contain!important}
+body.native-ui .hero01-studio .g08-artifact-layout>article>b{font-size:13px!important}
+body.native-ui .hero01-studio .g08-artifact-layout>article .gear-artifact-evolution{grid-column:1/-1}
+body.native-ui .hero01-studio .g08-artifact-layout .artifact-slot-empty:hover{filter:brightness(1.15);outline:1px solid #c4ad72;outline-offset:2px;border-radius:5px}
+body.native-ui .hero01-studio .g08-artifact-layout .artifact-slot-empty:focus-visible{outline:2px solid #f0ce83;outline-offset:3px}
+@media(max-width:1120px){body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .v4-artifact-dock>.g08-artifact-layout{grid-template-columns:minmax(0,1fr) minmax(130px,1fr) minmax(0,1fr)!important}}
+@media(max-width:680px){#hero-potential-preview .hero-potential-preview-table{grid-template-columns:repeat(3,minmax(0,1fr))}#hero-potential-preview .g08-sanctuary-art{width:100px;height:94px}}
+/* One visual language for the hero command footer. Keep hit areas and all
+   existing actions; remove the ornate raster button chrome, not the source art. */
+body.native-ui .commercial-hero .p02-hero-footer{background:linear-gradient(90deg,#152c32,#203c37)!important;border:1px solid #ac95645c!important;box-shadow:none!important}
+body.native-ui .commercial-hero .p02-hero-footer>.button:not(:disabled){background:#233e3b!important;color:#eee0bd!important;border:1px solid #b39a626e!important;border-radius:5px!important;text-shadow:none!important;box-shadow:none!important;min-height:33px!important}
+body.native-ui .commercial-hero .p02-hero-footer>[data-action="assignHero"]:not(:disabled):not(.ghost){background:linear-gradient(#e2c58a,#ad8447)!important;color:#241c11!important;border-color:#e4c489!important}
+body.native-ui .commercial-hero .p02-hero-footer>.button:focus-visible{outline:2px solid #e1c67f;outline-offset:2px}

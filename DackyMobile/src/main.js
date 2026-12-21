@@ -624,7 +624,7 @@ function openPotentialPreview(heroId,stat,count,recommend=false){
   const display=(key,v,delta=false)=>{const n=Number(v),ratio=key==='commandAttack'||key==='commandDefense';if(!Number.isFinite(n))return '—';return (delta&&n>0?'+':'')+new Intl.NumberFormat('vi-VN',{maximumFractionDigits:ratio?3:2}).format(ratio?n*100:n)+(ratio?(delta?' đpt':'%'):'');};
   const controls=node('div');controls.className='hero-potential-preview-controls';
   const draft=Object.fromEntries(BASE_ATTRIBUTES.map(k=>[k,k===stat?Math.min(available,Math.max(1,count)):0])),inputs={};
-  const balance=node('p');balance.dataset.previewRemaining='';const table=node('div');table.className='hero-potential-preview-table';
+  const balance=node('p');balance.dataset.previewRemaining='';const budgetMeter=node('progress');budgetMeter.className='g08-draft-meter';budgetMeter.max=available;budgetMeter.setAttribute('aria-label','Điểm đã chọn trong bản thử');const table=node('div');table.className='hero-potential-preview-table';
   const toolbar=node('div');toolbar.className='g08-recommend-tools';const mode=node('select');mode.className='input';mode.setAttribute('aria-label','Hướng đề cử');for(const [key,name] of Object.entries(potentialDirections)){const opt=node('option',name);opt.value=key;mode.append(opt);}const suggest=node('button','Đề cử toàn bộ');suggest.type='button';suggest.className='button small g08-suggest';suggest.dataset.recommendPotential='';const explanation=node('small','Đề cử dựa trên chỉ số Engine; không tự tiêu điểm.');explanation.className='g08-recommend-explanation';toolbar.append(mode,suggest);
   const cancel=node('button','Hủy thử');cancel.type='button';cancel.className='button small';cancel.addEventListener('click',()=>d.close());
   const clear=node('button','Xóa bản thử');clear.type='button';clear.className='button small';clear.addEventListener('click',()=>{for(const k of BASE_ATTRIBUTES){draft[k]=0;inputs[k].value='0';}refresh();});
@@ -645,20 +645,20 @@ function openPotentialPreview(heroId,stat,count,recommend=false){
   }
   function refresh(){
     table.replaceChildren();lastQuote=null;confirm.disabled=true;
-    const total=Object.values(draft).reduce((a,b)=>a+b,0);balance.textContent='Đã chọn '+total+' · Còn '+(available-total)+' / '+available;balance.dataset.remaining=String(available-total);balance.dataset.allocated=String(total);
+    const total=Object.values(draft).reduce((a,b)=>a+b,0);balance.textContent='Đã chọn '+total+' · Còn '+(available-total)+' / '+available;balance.dataset.remaining=String(available-total);balance.dataset.allocated=String(total);budgetMeter.value=total;
     if(!total)return;
     try{
       lastQuote=quotePotentialDraft(game,heroId,draft);confirm.disabled=false;
       for(const [key,label] of [['commandAttack','Công quân'],['commandDefense','Thủ quân'],['leadership','Thống suất'],['maxHp','HP chỉ huy'],['maxMana','MP tối đa'],['currentHP','HP hiện tại'],['currentMP','MP hiện tại'],['attack','Công cá nhân'],['magic','Pháp công'],['defense','Thủ cá nhân'],['resistance','Kháng phép'],['speed','Tốc cá nhân']]){
-        const a=lastQuote.before[key],b=lastQuote.after[key],row=node('div');row.dataset.previewStat=key;row.dataset.delta=b>a?'up':b<a?'down':'same';row.append(node('span',label),node('b',display(key,a)+' → '+display(key,b)),node('strong',Math.abs(b-a)<1e-10?'—':display(key,b-a,true)));table.append(row);
+        const a=lastQuote.before[key],b=lastQuote.after[key],row=node('div');row.dataset.previewStat=key;row.dataset.delta=b>a?'up':b<a?'down':'same';const primary=['commandAttack','commandDefense','leadership'].includes(key);row.className=primary?'g08-command-result':'g08-secondary-result';const lab=node('span',label);if(primary){lab.prepend(heroUxIcon(({commandAttack:'sword',commandDefense:'shield',leadership:'formation'})[key]));row.append(lab,node('b',display(key,b)),node('small','Trước: '+display(key,a)),node('strong',Math.abs(b-a)<1e-10?'Không đổi':display(key,b-a,true)));}else row.append(lab,node('b',display(key,a)+' → '+display(key,b)),node('strong',Math.abs(b-a)<1e-10?'—':display(key,b-a,true)));table.append(row);
       }
     }catch(error){balance.textContent=error.message;}
   }
   confirm.addEventListener('click',async()=>{if(!lastQuote)return;confirm.disabled=true;if(await perform('allocatePotential',{heroId,stat,draft:{...draft},quoteRevision:lastQuote.revision}))d.close();else refresh();});
   const actions=node('div');actions.className='hero-gear-dialog-actions';actions.append(clear,cancel,confirm);
   const layout=node('div');layout.className='g08-potential-layout';
-  const editor=node('section');editor.className='g08-potential-editor';editor.append(heroHead,toolbar,explanation,balance,controls);
-  const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Hiệu quả điều binh'),node('span','Trước → Sau'),node('span','Tăng'));results.append(heading,table);layout.append(editor,results);
+  const editor=node('section');editor.className='g08-potential-editor';editor.append(heroHead,toolbar,explanation,balance,budgetMeter,controls);
+  const results=node('section');results.className='g08-potential-results';const heading=node('div');heading.className='g08-result-heading';heading.append(node('b','Hiệu quả điều binh'),node('span','Bản thử · chưa tiêu điểm'));results.append(heading,table);layout.append(editor,results);
   d.append(title,note,layout,actions);d.addEventListener('close',()=>{d.remove();if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});},{once:true});document.body.append(d);if(recommend)applySuggestion();else refresh();d.showModal();
 }
 async function perform(action, data={}, originControl=null) {
