@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "e1998f42874e826364bca0c27a4ca1bf19262e2d",
-  "scope": "TOTAL PROGRESSIVE DISCLOSURE ACCEPTANCE. Fix CI376 geometry, keep closed roster/one expanded group, put recommendation inside existing potential dialog and start manual draft at zero. Existing original artwork and actual engine actions unchanged.",
-  "nextAction": "Existing targeted [player 08.01] only. Inspect captured closed/open roster, all five navigation groups, potential single action and zero-point draft, skill/artifact inspectors. Preserve existing functional proofs, no unrelated QA, main merge or scope progression. Manual Harness game-ui-ux and web-game-playtest.",
+  "baseHead": "0c4552090f10e18f37a3710101ddd691266cada2",
+  "scope": "TOTAL PROGRESSIVE DISCLOSURE ACCEPTANCE. CI377 real screenshots reviewed at 1280x720. Hide navigation when roster is open; move non-contextual footer actions into closed disclosure, retain real actions and direct assign on profile/formation; keep real commander metrics only overview/army. Existing transaction checks unchanged.",
+  "nextAction": "Use existing [player 08.01] gate only; inspect new changed screenshots, close/open roster and footer, skills and artifact inspector. Do not force old all-screen command metrics back into UI. Keep 45/138 until visual and functional evidence is complete. Manual Harness game-ui-ux/web-game-playtest.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50788465030",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50788465030/artifacts/17432710806"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50829385799/artifacts/17451031105"
   ],
   "blockers": [
-    "CI376 exact e1998f4 failed allInside: false. Roster hidden, five groups, one expanded, four visible links, all 12 destinations present, no JS/network/local errors; 188x431 navigation and 1028px content. Candidate explicitly sizes each row and removes redundant external recommendation. Capture before navigation assertion to preserve real evidence if blocked again. New runtime not yet inspected; 45/138 unchanged."
+    "CI377 artifact SHA256 bbdc0d389218977e01bdd0cc060c85ef9e2b850efde83c68cc64574e4cc0fd04 verified; 14 captures at 1280x720. Closed/open roster and all navigation geometry PASS, 1 potential CTA, real allocation/talent/reset/XP/VFX PASS. Stopped on obsolete all-workspace command-metrics assertion at skills. Observed open roster leaves navigation slivers, footer shows redundant actions. Candidate corrects these and asserts closed default/real action reachability. New skill/artifact captures still required."
   ]
 }
 ```

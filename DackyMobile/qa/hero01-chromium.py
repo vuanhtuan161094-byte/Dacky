@@ -514,6 +514,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    need(navGeometry['singleRail'] and navGeometry['groupCount']==5 and navGeometry['direct']==9 and navGeometry['growthSub']==3 and navGeometry['links']==12 and navGeometry['noHorizontalOverflow'] and navGeometry['columnAligned'] and navGeometry['allInside'] and navGeometry['contentWidth']>=800,'Vertical Hero navigation geometry '+str(navGeometry))
    need(navGeometry['rosterHidden'] and navGeometry['groupEntries']==5 and navGeometry['expandedGroups']==1 and navGeometry['visibleLinks']==4,'Progressive disclosure is not active '+str(navGeometry))
    click(p,'[data-hero-roster-toggle]');need(p.locator('.hero-roster-panel').is_visible(),'Roster drawer did not open')
+   need(not p.locator('.hero01-nav').is_visible(),'Roster and navigation visible together')
    snap08(p,'08.01-roster-disclosed')
    click(p,'[data-hero-roster-toggle]');need(not p.locator('.hero-roster-panel').is_visible(),'Roster drawer did not close')
    receipt['checks']['verticalNavigation']=navGeometry
@@ -527,6 +528,12 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    snap08(p,'08.01-navigation-vertical')
    old=h(p)
    snap08(p,'08.01-potential-before-recommend')
+   menu=p.locator('.hero-action-disclosure')
+   need(menu.get_attribute('open') is None and menu.locator('button:visible').count()==0,'Secondary actions exposed by default')
+   menu.locator('summary').click()
+   need(menu.locator('[data-action="assignHero"]').is_visible() and menu.locator('[data-action="openCultivation"]').is_visible(),'Original actions unreachable in contextual menu')
+   snap08(p,'08.01-context-actions')
+   menu.locator('summary').click()
    p.mouse.move(2,2);p.wait_for_timeout(150)
    need(p.locator('.p02-potential-grid [data-action="allocatePotential"]:visible').count()==1,'Potential exposes duplicate allocation actions')
    click(p,'.p02-potential-grid [data-action="allocatePotential"]')
@@ -586,7 +593,13 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    for tab in ['skills','matrix','specialty','gear','artifacts','formation']:
     click(p,'[data-live-hero-tab="'+tab+'"]')
     p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible')
-    need(p.locator('.g08-command-metrics').count()==1,'Missing command context '+tab)
+    # Owner disclosure rule: commander summary is persistent only in army contexts.
+    metrics=p.locator('.hero-dossier .g08-command-metrics')
+    if tab in ['specialty','formation']:
+     need(metrics.count()==1 and metrics.is_visible() and metrics.locator(':scope > span').count()==3,'Missing real army command context '+tab)
+    else:
+     need(metrics.count()==0,'Unrelated command metrics exposed '+tab)
+    need(p.locator('.hero-action-disclosure').count()==1 and p.locator('.hero-action-disclosure').get_attribute('open') is None,'Secondary hero actions must start closed '+tab)
     receipt['checks']['taskLayout'][tab]=task_layout(p)
     if tab=='skills':
      beforeSkills=json.dumps(h(p).get('combatSkills',{}),sort_keys=True)
@@ -723,7 +736,7 @@ try:
    for tab in ['stats','growth','gear','artifacts','specialty','skills','matrix','formation','titles']:
     click(p,'[data-live-hero-tab="'+tab+'"]')
     p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible',timeout=10000)
-    v=p.evaluate("""tab=>{const card=document.querySelector('.hero-dossier'),pane=card.querySelector('[data-live-hero-panel="'+tab+'"]'),info=card.querySelector('.hero-card-info'),footer=card.querySelector('.p02-hero-footer'),a=pane.getBoundingClientRect(),b=info.getBoundingClientRect(),f=footer.getBoundingClientRect(),visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'},hit=e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!h&&(e===h||e.contains(h))};return {mode:card.dataset.hero01Mode,width:a.width,height:a.height,footerSeparate:b.bottom<=f.top+1,footerHits:[...footer.querySelectorAll('button:not(:disabled)')].every(hit),active:document.querySelectorAll('.hero01-nav [aria-pressed="true"]').length,portrait:!!card.querySelector('.p4-hero-portrait'),overviewSlots:[...card.querySelectorAll('.hero-equipment-dock [data-gear-slot]')].filter(visible).length,gearSlots:[...pane.querySelectorAll('.p02-gear-cell')].filter(visible).length,artifactSlots:pane.querySelectorAll('.v4-artifact-dock>div>article').length,overflow:pane.scrollWidth>pane.clientWidth+3};}""",tab)
+    v=p.evaluate("""tab=>{const card=document.querySelector('.hero-dossier'),pane=card.querySelector('[data-live-hero-panel="'+tab+'"]'),info=card.querySelector('.hero-card-info'),footer=card.querySelector('.p02-hero-footer'),a=pane.getBoundingClientRect(),b=info.getBoundingClientRect(),f=footer.getBoundingClientRect(),visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'},hit=e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!h&&(e===h||e.contains(h))};return {mode:card.dataset.hero01Mode,width:a.width,height:a.height,footerSeparate:b.bottom<=f.top+1,footerHits:[...footer.querySelectorAll('button:not(:disabled)')].filter(visible).every(hit),active:document.querySelectorAll('.hero01-nav [aria-pressed="true"]').length,portrait:!!card.querySelector('.p4-hero-portrait'),overviewSlots:[...card.querySelectorAll('.hero-equipment-dock [data-gear-slot]')].filter(visible).length,gearSlots:[...pane.querySelectorAll('.p02-gear-cell')].filter(visible).length,artifactSlots:pane.querySelectorAll('.v4-artifact-dock>div>article').length,overflow:pane.scrollWidth>pane.clientWidth+3};}""",tab)
     r['views'][tab]=v
     # Actual per-screen decorative generator removal, independent of art quality.
     assets=p.locator('.hero01-studio').evaluate("""el=>({svg:el.querySelectorAll('svg').length,icons:[...el.querySelectorAll('img.h01-raster-icon')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length})""")

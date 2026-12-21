@@ -2120,3 +2120,35 @@ body.native-ui .h01-artifact-path-disclosure{display:block!important;padding:8px
 body.native-ui .h01-artifact-path-disclosure>summary{cursor:pointer;font-weight:700;color:#efdaab;padding:5px 0}
 body.native-ui .h01-artifact-path-disclosure:not([open])>.native-artifact-branch{display:none!important}
 body.native-ui .h01-artifact-path-disclosure[open]>.native-artifact-branch{margin:7px 0!important}
+
+/* CI377: one visible sidebar surface and contextual actions, no duplicate
+   command header on non-army workspaces. Disclosure uses actual controls. */
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-studio-rail:has(>.hero-roster-panel:not([hidden]))>.hero01-nav{
+ visibility:hidden!important;pointer-events:none!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-studio-rail>.hero-roster-panel:not([hidden]){left:7px!important;right:7px!important;top:70px!important;bottom:7px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-panel .catalog-pages{grid-template-columns:44px minmax(0,1fr) 44px!important;display:grid!important;align-items:center!important;gap:3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-panel .catalog-pages .button{min-width:0!important;padding:3px 2px!important;font-size:10px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-panel .catalog-pages>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:10px!important;text-align:center!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .p02-hero-footer>.hero-context-actions{
+ display:flex!important;align-items:center;gap:8px;flex:0 0 auto;min-width:0;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-context-actions>.button,
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure>summary{
+ box-sizing:border-box;min-height:34px!important;display:flex!important;align-items:center;justify-content:center;gap:8px;
+ padding:5px 12px!important;border:1px solid #b39a626e!important;border-radius:5px;background:#233e3b!important;color:#eee0bd!important;font:700 11px/1.15 var(--native-copy)!important;cursor:pointer;white-space:nowrap;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-context-actions>[data-action="assignHero"]:not(:disabled):not(.ghost){background:linear-gradient(145deg,#d9bf85,#a8844c)!important;color:#19302d!important;border-color:#f1d79f!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure{position:relative;min-width:120px}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure>summary{list-style:none}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure>summary::-webkit-details-marker{display:none}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure>summary::after{content:'▴';color:#dbc18d}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure[open]>summary::after{content:'▾'}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure:not([open])>.hero-action-menu{display:none!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure[open]>.hero-action-menu{
+ position:absolute;right:0;bottom:calc(100% + 6px);z-index:40;display:grid!important;gap:6px;min-width:185px;padding:8px;
+ border:1px solid #b4a279aa;border-radius:6px;background:#102c34;box-shadow:0 5px 20px #0009;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-menu>.button{
+ width:100%;min-height:34px!important;padding:5px 9px!important;font-size:12px!important;white-space:normal!important;background:#243f40!important;color:#efe2bf!important;text-shadow:none!important;box-shadow:none!important;
+}
