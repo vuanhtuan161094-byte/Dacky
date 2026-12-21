@@ -2152,3 +2152,19 @@ body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-disclosure[open]
 body.native-ui.p4-paper-mode .hero-command-atelier .hero-action-menu>.button{
  width:100%;min-height:34px!important;padding:5px 9px!important;font-size:12px!important;white-space:normal!important;background:#243f40!important;color:#efe2bf!important;text-shadow:none!important;box-shadow:none!important;
 }
+
+/* CI378 observed: native item evolution action must not inherit large
+   legacy raster button chrome. Keep real cost, disabled state and effect. */
+body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native-artifact-branch>.button{
+ justify-self:start!important;width:auto!important;min-width:152px!important;max-width:100%!important;
+ height:auto!important;min-height:32px!important;padding:6px 12px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ background:#29433f!important;border:1px solid #b8a77577!important;border-radius:4px!important;
+ box-shadow:none!important;text-shadow:none!important;font:700 12px/1.2 var(--native-copy,system-ui)!important;color:#e8d8b2!important;
+}
+body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native-artifact-branch>.button>img,
+body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native-artifact-branch>.button>svg{
+ width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;object-fit:contain!important;flex:none!important;
+}
+body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native-artifact-branch>.button:disabled{opacity:.55!important;cursor:not-allowed}
+body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native-artifact-branch>.button:not(:disabled){background:linear-gradient(#e2c58a,#ad8447)!important;color:#241c11!important}

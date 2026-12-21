@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "0c4552090f10e18f37a3710101ddd691266cada2",
-  "scope": "TOTAL PROGRESSIVE DISCLOSURE ACCEPTANCE. CI377 real screenshots reviewed at 1280x720. Hide navigation when roster is open; move non-contextual footer actions into closed disclosure, retain real actions and direct assign on profile/formation; keep real commander metrics only overview/army. Existing transaction checks unchanged.",
-  "nextAction": "Use existing [player 08.01] gate only; inspect new changed screenshots, close/open roster and footer, skills and artifact inspector. Do not force old all-screen command metrics back into UI. Keep 45/138 until visual and functional evidence is complete. Manual Harness game-ui-ux/web-game-playtest.",
+  "baseHead": "609583890e0d1f7ba87e95fc6fdfa5a53c4747ae",
+  "scope": "FINAL DISCLOSURE CLOSURE. CI378 exact-SHA functional PASS and 30 screenshots at 1280x720 inspected. Preserve approved disclosure structure; final narrow cleanup of exposed technical copy identifier and oversized evolution button. No gameplay or asset change.",
+  "nextAction": "Verify only actual changed artifact inspector/evolution render on next existing scoped CI. No unrelated QA, no new workflow, no full HTML handoff. Owner visual approval pending before official 08.01 closure. Manual Harness game-ui-ux/web-game-playtest.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50829385799/artifacts/17451031105"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50833840965/artifacts/17452596660",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50833840965"
   ],
   "blockers": [
-    "CI377 artifact SHA256 bbdc0d389218977e01bdd0cc060c85ef9e2b850efde83c68cc64574e4cc0fd04 verified; 14 captures at 1280x720. Closed/open roster and all navigation geometry PASS, 1 potential CTA, real allocation/talent/reset/XP/VFX PASS. Stopped on obsolete all-workspace command-metrics assertion at skills. Observed open roster leaves navigation slivers, footer shows redundant actions. Candidate corrects these and asserts closed default/real action reachability. New skill/artifact captures still required."
+    "CI378 PASS at 6095838; artifact digest 406233efb65d0bb3c36f2ccc3ca643a1d6ab924cbbcc25867f82ed9b7ae2a869 verified. 30 PNGs exactly 1280x720 reviewed. Roster/nav/menu disclosure, 12 destinations, potential transactions, skill inspector, 4 empty/4 populated artifact sockets, original crop and read-only inspection PASS. Observed technical artifact-copy label and oversized evolution action; corrected presentation only. New exact-SHA visual evidence pending. Official 45/138 unchanged."
   ]
 }
 ```
