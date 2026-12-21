@@ -6,9 +6,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "cc029e1f10479fab5660073a0e18d038c331aae0",
+  "baseHead": "4542916b221acd761e8f0fe9952256d51d919b77",
   "scope": "Owner-reopened HERO STUDIO total UI/UX reconstruction on the live branch. Group all 11 existing destinations plus four cultivation states into five vertical workspaces. Add unified native tooltip pinning, read-only skill dossier and artifact evolution dossier. Preserve gameplay, Save v4, art masters, identity mapping and existing CI.",
-  "nextAction": "Run the existing canonical Dacky game CI. Review all 1280x720 workspace captures, vertical navigation geometry, skill and artifact dossiers, tooltip pinning and the potential recommendation hit-test diagnostic. Fix only observed defects; no new workflow, gameplay change or main merge.",
+  "nextAction": "Run the existing canonical Dacky game CI in targeted [player 08.01] scope. Review all 1280x720 workspace captures, vertical navigation geometry, skill and artifact dossiers, tooltip pinning and the potential recommendation hit-test diagnostic. Fix only observed defects; no new workflow, gameplay change or main merge.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50736400734",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50731661909"

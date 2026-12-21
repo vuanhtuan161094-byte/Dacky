@@ -1659,7 +1659,8 @@ body.native-ui .hero-sanctuary-screen .hero-dossier :is(.button,.input,select){b
 @media(max-width:1180px){
  body.native-ui.p4-paper-mode .hero-sanctuary-screen>.hero01-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
  body.native-ui.p4-paper-mode .hero-sanctuary-screen{grid-template-rows:36px auto minmax(0,1fr)!important}
- body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-window{grid-template-columns:155px minmax(0,1fr)!important}
+ body.native-ui.p4-paper-mode .hero-sanctuary-screen{grid-template-rows:36px minmax(0,1fr)!important;}
+body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-window{grid-template-columns:155px minmax(0,1fr)!important}
  body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-portrait-stage>.hero-card.hero-dossier{grid-template-columns:180px minmax(0,1fr)!important}
  body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero-title-row{grid-template-columns:minmax(0,1fr)!important}
  body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-facts{grid-column:1!important;grid-row:2!important}
@@ -1681,8 +1682,8 @@ body.native-ui .hero-sanctuary-screen .hero-dossier :is(.button,.input,select){b
 /* HERO STUDIO UX RESET · 2026-12-21
    Persistent roster, five vertical workspaces, one contextual content stage. */
 body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-window{
- grid-template-columns:clamp(150px,13vw,170px) 132px minmax(0,1fr)!important;
- min-height:500px!important;height:100%!important;overflow:hidden!important;align-items:stretch!important;
+ grid-template-columns:150px 120px minmax(0,1fr)!important;
+ min-height:0!important;height:100%!important;overflow:hidden!important;align-items:stretch!important;
 }
 body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-panel{grid-column:1;min-width:0!important;min-height:0!important}
 body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero01-nav{
@@ -1750,7 +1751,7 @@ body.native-ui .h01-ux-dialog[data-kind="artifact"] .h01-ux-artifact-evolution{d
 body.native-ui .h01-ux-dialog[data-kind="artifact"] .h01-ux-artifact-evolution>summary{color:#f0d69b;font-weight:700}
 body.native-ui .h01-ux-dialog[data-kind="artifact"] .native-artifact-branch{margin:6px 0;padding:7px 8px;border-left:2px solid #bba16e;background:#1e3a42}
 @media(max-width:1179px){
- body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-window{grid-template-columns:145px 58px minmax(0,1fr)!important}
+ body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-window{grid-template-columns:135px 54px minmax(0,1fr)!important}
  body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero01-nav .hero01-group-title b{display:none}
  body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero01-nav .live-hero-tab{justify-content:center;padding:4px!important;font-size:0!important}
  body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero01-nav .live-hero-tab .h01-ux-icon{width:18px;height:18px}
