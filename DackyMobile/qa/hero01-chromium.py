@@ -618,6 +618,10 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    actual=h(p)['equipment'];need(all(actual.get(x['slot'])==x['id'] for x in f['equipped']),'Equipped fixture identity changed')
    filledGeometry=cards.evaluate_all("""els=>els.map(e=>{const r=e.getBoundingClientRect(),panel=e.closest('[data-live-hero-panel]').getBoundingClientRect(),footer=document.querySelector('.p02-hero-footer').getBoundingClientRect();return {name:e.querySelector('b')?.textContent,inside:r.top>=panel.top-1&&r.bottom<=Math.min(panel.bottom,footer.top)+1}})""")
    receipt['checks']['populatedGeometry']=filledGeometry
+   need(all(x['inside'] for x in filledGeometry),'Populated artifact slots clipped '+str(filledGeometry))
+   buttons=cards.evaluate_all("""els=>els.map(e=>{const a=e.querySelector('[data-hero-gear-slot]'),b=e.querySelector('[data-action=unequipArtifact]'),r=a.getBoundingClientRect(),s=b.getBoundingClientRect();return {separate:r.right<=s.left+1||s.right<=r.left+1||r.bottom<=s.top+1||s.bottom<=r.top+1};})""")
+   need(all(x['separate'] for x in buttons),'Artifact actions overlap '+str(buttons))
+   receipt['checks']['artifactActionsSeparate']=buttons
    snap08(p,'08.01-pilot-artifacts-equipped')
    inspector=p.locator('.h01-ux-open-inspector').first
    need(inspector.count()==1,'Artifact inspector trigger missing')

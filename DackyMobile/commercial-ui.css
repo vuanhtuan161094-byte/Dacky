@@ -1649,8 +1649,7 @@ body.native-ui .hero-sanctuary-screen .hero-dossier:has([data-live-hero-panel="a
 body.native-ui .hero-sanctuary-screen .hero-dossier:has([data-live-hero-panel="artifacts"]:not([hidden])) .g08-artifact-layout>article>.artifact-slot-empty{grid-column:1;grid-row:2/4;width:68px!important;height:68px!important;max-width:100%;object-fit:contain!important}
 body.native-ui .hero-sanctuary-screen .hero-dossier:has([data-live-hero-panel="artifacts"]:not([hidden])) .g08-artifact-layout>article>b{grid-column:2;grid-row:2;color:#f2dca7!important;font:700 13px/1.2 var(--dacky-display-font,Georgia,serif)!important;white-space:normal!important}
 body.native-ui .hero-sanctuary-screen .hero-dossier:has([data-live-hero-panel="artifacts"]:not([hidden])) .g08-artifact-layout>article>.h01-artifact-quality{grid-column:2;grid-row:3;color:#b8d1c0!important;font:10px/1.2 var(--native-copy)!important}
-body.native-ui .hero-sanctuary-screen .hero-dossier:has([data-live-hero-panel="artifacts"]:not([hidden])) .g08-artifact-layout>article>.button,
-body.native-ui .hero-sanctuary-screen .hero-dossier:has([data-live-hero-panel="artifacts"]:not([hidden])) .g08-artifact-layout>article>[data-action]{grid-column:2;grid-row:4;min-width:0!important;min-height:27px!important;font-size:10px!important}
+/* Artifact action positions belong to the explicit equipped-card layout below. */
 body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait .hero-equipment-slot:focus-visible,
 body.native-ui .hero-sanctuary-screen .hero01-nav>.hero01-direct-tab:focus-visible,
 body.native-ui .hero-sanctuary-screen .hero-roster-choice:focus-visible{outline:2px solid #f1d394!important;outline-offset:2px}
@@ -1813,4 +1812,81 @@ body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[
   grid-template-columns:52px minmax(110px,.7fr) minmax(0,1.4fr) auto!important;gap:5px!important;
  }
  body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-avatar{width:48px!important;height:48px!important}
+}
+
+/* CI372 visual correction: protected portrait stage, compact artifact slots
+   and distinct control tracks. Existing original artwork and actions remain. */
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-roster-window{
+ grid-template-columns:160px 124px minmax(0,1fr)!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-roster-panel>header>b{
+ font-size:12px!important;line-height:1.25!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero01-nav-group{
+ border:0!important;border-bottom:1px solid #779b9233!important;border-radius:0!important;background:transparent!important;padding:5px 3px!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait{
+ display:grid!important;grid-template-columns:64px minmax(0,1fr) 64px!important;grid-template-rows:minmax(0,1fr)!important;
+ background:radial-gradient(ellipse at 50% 42%,#365e68,#112a35 78%)!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait>.portrait{
+ position:absolute!important;inset:0 68px 0!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait>.portrait>img{
+ object-fit:contain!important;object-position:center bottom!important;transform:none!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait>.hero-equipment-dock{
+ inset:6px!important;display:grid!important;grid-template-columns:56px minmax(0,1fr) 56px!important;
+ grid-template-rows:repeat(5,minmax(0,1fr))!important;gap:5px!important;align-items:center!important;pointer-events:none!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot{
+ grid-column:1!important;grid-row:auto!important;position:relative!important;inset:auto!important;width:100%!important;max-width:56px!important;min-width:0!important;height:100%!important;max-height:68px!important;min-height:0!important;overflow:hidden!important;pointer-events:auto!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(1){grid-column:1!important;grid-row:1!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(2){grid-column:1!important;grid-row:2!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(3){grid-column:1!important;grid-row:3!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(4){grid-column:1!important;grid-row:4!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(5){grid-column:1!important;grid-row:5!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(6){grid-column:3!important;grid-row:1!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(7){grid-column:3!important;grid-row:2!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(8){grid-column:3!important;grid-row:3!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"] .hero-equipment-dock>.hero-equipment-slot:nth-child(9){grid-column:3!important;grid-row:4!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .v4-artifact-dock{
+ display:flex!important;flex-direction:column!important;min-height:0!important;padding:5px 7px!important;gap:5px!important;border:0!important;background:transparent!important;box-shadow:none!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .v4-artifact-dock>.g08-artifact-layout{
+ grid-template-columns:minmax(0,1fr) minmax(160px,.78fr) minmax(0,1fr)!important;
+ grid-template-rows:repeat(2,minmax(0,auto))!important;gap:6px!important;align-items:stretch!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]{
+ display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;
+ grid-template-rows:17px minmax(22px,auto) 13px 25px auto!important;gap:2px 6px!important;padding:5px 6px!important;
+ min-height:0!important;align-content:start!important;align-items:center!important;justify-items:stretch!important;
+ border:1px solid #a5b69a45!important;border-radius:7px!important;background:linear-gradient(135deg,#21464a,#112e37)!important;box-shadow:none!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]::before,
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]::after{display:none!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>img[data-item-art-id]{
+ grid-column:1!important;grid-row:2/4!important;width:52px!important;height:52px!important;max-height:52px!important;justify-self:center!important;align-self:center!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>b{
+ grid-column:2!important;grid-row:2!important;font-size:12px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>.h01-artifact-quality{
+ grid-column:2!important;grid-row:3!important;white-space:normal!important;font-size:10px!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>[data-hero-gear-slot]{
+ grid-column:2!important;grid-row:4!important;min-width:0!important;width:100%!important;min-height:25px!important;margin:0!important;position:relative!important;z-index:1!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>[data-action="unequipArtifact"]{
+ grid-column:1!important;grid-row:4!important;min-width:0!important;width:100%!important;min-height:25px!important;margin:0!important;position:relative!important;z-index:1!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>.gear-artifact-evolution{
+ grid-column:1/-1!important;grid-row:5!important;margin:0!important;min-width:0!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>.gear-artifact-evolution>summary{
+ min-height:14px!important;font-size:10px!important;padding:0 2px!important;line-height:1.2!important;
+}
+@media(max-width:1179px){
+ body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-roster-window{grid-template-columns:135px 54px minmax(0,1fr)!important}
 }
