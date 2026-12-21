@@ -1030,11 +1030,13 @@ document.body.addEventListener('click', async event => {
       const d=document.createElement('dialog');d.id='hero-gear-action-dialog';d.className='hero-gear-action-dialog';d.setAttribute('aria-label',item.name);
       const heading=document.createElement('h2');heading.textContent=item.name;
       const state=document.createElement('p');state.textContent='Đang trang bị · '+(HEROES.find(x=>x.id===heroId)?.name||'Thần tiên');
+      const origin=heroGearSlotChoice;let artifactIdentity=null;
+      if(artifactSlot){d.classList.add('g08-artifact-action-dialog');artifactIdentity=document.createElement('div');artifactIdentity.className='g08-artifact-action-identity';const imageSource=origin.closest('article')?.querySelector('img[data-item-art-id]');if(imageSource){const im=document.createElement('img');im.className='g08-artifact-action-art';im.alt=item.name;im.src=imageSource.currentSrc||imageSource.src;const crop=imageSource.style.objectViewBox||getComputedStyle(imageSource).objectViewBox;if(crop&&crop!=='none')im.style.objectViewBox=crop;artifactIdentity.append(im);}const copy=document.createElement('div');const quality=document.createElement('small');quality.textContent=item.mobileQuality&&item.mobileQuality!=='UNKNOWN'?item.mobileQuality:'Bậc nội bộ '+(item.tier||1);copy.append(heading,quality,state);artifactIdentity.append(copy);}
       const actions=document.createElement('div');actions.className='hero-gear-dialog-actions';
       const btn=(label,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='button small';b.textContent=label;b.disabled=disabled;b.addEventListener('click',fn);return b;};
-      d.addEventListener('close',()=>d.remove(),{once:true});
+      d.addEventListener('close',()=>{d.remove();if(origin.isConnected)origin.focus({preventScroll:true});},{once:true});
       actions.append(btn('Đổi trang bị',()=>{d.close();openBag();}),btn('Tháo về túi',async()=>{if(await perform(artifactSlot?'unequipArtifact':'unequipGear',{heroId,slot:actualSlot}))d.close();},Boolean(game.queues.march)),btn('Đóng',()=>d.close()));
-      d.append(heading,state,actions);document.body.append(d);d.showModal();return;
+      if(artifactIdentity)d.append(artifactIdentity,actions);else d.append(heading,state,actions);document.body.append(d);d.showModal();return;
     }
     openBag();return;
   }

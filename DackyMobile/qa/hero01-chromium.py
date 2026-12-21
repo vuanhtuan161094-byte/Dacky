@@ -323,6 +323,28 @@ console.log(JSON.stringify({now,s,paid:identity(paid),first,repeat,earned:identi
    snap07(p,'07.03-hunt-settled')
    receipt['checks']['huntRedeem']={'hero':f['target'],'cost':f['huntCost'],'preparedChallengeCount':f['huntCount'],'completed':True}
    need(after['version']==4,'Save schema')
+   ctx.close()
+   # Only the missing populated sanctuary, real tooltip crop and action popup evidence.
+   ctx,p=prep(f['filled']);click(p,'[data-live-hero-tab="artifacts"]')
+   panel=p.locator('[data-live-hero-panel="artifacts"]:not([hidden])');panel.wait_for(state='visible')
+   cards=panel.locator('.g08-artifact-layout>article[data-h01-artifact-state="equipped"]')
+   need(cards.count()==4,'Four prepared artifact sockets not rendered')
+   actual=h(p)['equipment'];need(all(actual.get(x['slot'])==x['id'] for x in f['equipped']),'Equipped fixture identity changed')
+   snap08(p,'08.01-pilot-artifacts-equipped')
+   card=cards.first;art=card.locator('img[data-item-art-id]').first;art.hover(timeout=15000)
+   tip=p.locator('#native-tooltip');tip.wait_for(state='visible')
+   crop=tip.evaluate("""el=>{const b=el.getBoundingClientRect(),im=el.querySelector('.gear-tip-icon'),src=document.querySelector('.g08-artifact-layout>article[data-h01-artifact-state=equipped] img[data-item-art-id]');return {inside:b.left>=0&&b.top>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1,decoded:!!im&&im.complete&&im.naturalWidth>0,cropMatches:!!im&&!!src&&getComputedStyle(im).objectViewBox===getComputedStyle(src).objectViewBox};}""")
+   need(crop['inside'] and crop['decoded'] and crop['cropMatches'],'Artifact tooltip crop or bounds '+str(crop))
+   snap08(p,'08.01-pilot-artifact-tooltip');p.mouse.move(1,1)
+   card.locator('[data-hero-gear-slot]').click();dialog=p.locator('#hero-gear-action-dialog[open]');dialog.wait_for(state='visible')
+   need(dialog.locator('.g08-artifact-action-art').count()==1,'Missing equipped item illustration in action popup')
+   dialog.locator('.g08-artifact-action-art').evaluate('im=>im.decode()')
+   snap08(p,'08.01-pilot-artifact-popup');dialog.get_by_role('button',name='Đóng',exact=True).click()
+   card.locator('.gear-artifact-evolution>summary').click();card.locator('.gear-artifact-evolution[open]').wait_for(state='visible')
+   need(card.locator('.native-artifact-branch').count()>0,'Missing actual evolution branch')
+   snap08(p,'08.01-pilot-artifact-evolution')
+   need(h(p)['equipment']==actual,'Read-only artifact inspection changed equipment')
+   receipt['checks']['populatedArtifactPilot']={'equipped':f['equipped'],'tooltip':crop,'popup':True,'evolution':True,'noMutation':True}
    ctx.close();browser.close()
    need(not receipt['errors'] and not receipt['networkAttempts'] and not receipt['localDependencies'],'Offline runtime errors '+str(receipt['errors']))
   receipt['status']='PASS'
@@ -456,6 +478,9 @@ if os.environ.get('DACKY_PLAYER_SCOPE')=='08.01':
   source="""
 import * as E from './src/engine.js';
 import {ITEMS} from './src/catalog.js';
+import {ARTIFACT_TREES} from './src/combat/artifact-evolution-data.js';
+import {ARTIFACT_SLOTS} from './src/source-v4.js';
+import {equipmentSlot} from './src/gameplay-p15.js';
 import {experienceForLevel} from './src/simulated-world.js';
 import {potentialAvailable,HERO_RULES} from './src/hero-rules-d01.js';
 const now=Date.now();let s=E.createNewGame('QA Tiềm năng',now),id=s.heroes[0].id;
@@ -466,7 +491,13 @@ if(!reset)throw Error('Missing reset source 4911');
 s.items.push(reset.id);s=E.migrateSave(s,now);
 h=s.heroes[0];const draft={physical:2,arcane:1,vitality:1},q=E.quotePotentialDraft(s,id,draft);
 const cap=structuredClone(s);cap.heroes[0].level=HERO_RULES.levelCap;cap.heroes[0].highestLevel=HERO_RULES.levelCap;cap.heroes[0].xp=0;
-console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvailable(h),level:h.level,xp:h.xp,cap:E.migrateSave(cap,now)}));
+// Prepared visual fixture only: use legal equip actions, never fabricate item effects or copy IDs.
+let filled=E.migrateSave(structuredClone(cap),now);const equipped=[];const trees=new Set(ARTIFACT_TREES.filter(x=>!x.held).map(x=>String(x.id)));
+for(const item of ITEMS.filter(i=>i.type==='pháp bảo'&&equipmentSlot(i)==='artifact'&&trees.has(String(i.mobileSourceId))).sort((a,b)=>b.name.length-a.name.length)){
+ if(equipped.length===4)break;try{let candidate=structuredClone(filled);candidate.items.push(item.id);candidate=E.migrateSave(candidate,now);const slot=ARTIFACT_SLOTS[equipped.length];candidate=E.doAction(candidate,{type:'equip',heroId:id,itemId:item.id,slot},now);if(candidate.heroes.find(x=>x.id===id).equipment[slot]!==item.id)continue;filled=candidate;equipped.push({slot,id:item.id,name:item.name});}catch(error){/* incompatible candidate: retain prior valid fixture */}
+}
+if(equipped.length!==4)throw Error('Could not prepare four valid artifact sockets');
+console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvailable(h),level:h.level,xp:h.xp,cap:E.migrateSave(cap,now),filled,equipped}));
 """
   f=json.loads(subprocess.check_output(['node','--input-type=module','-e',source],text=True).strip().splitlines()[-1])
   with sync_playwright() as pw:

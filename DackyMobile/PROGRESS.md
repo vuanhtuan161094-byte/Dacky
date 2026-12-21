@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "919715e0ca13bb8d505b35fb7ac6cff06a50b397",
-  "scope": "Beauty-first pilot only. CI362 checked real images: empty artifact bottom row clipped, two footer buttons still using old raster chrome, popup static available label and dense comparison. Compact horizontal four-socket layout, original central portrait, uniform footer, exact quote military summary.",
-  "nextAction": "Inspect only changed popup, artifact stage, footer screenshots at exact new CI. Empty geometry regression in existing scoped runner. Filled/evolution and tooltip runtime still require evidence; no unrelated workspace or full HTML handoff.",
+  "baseHead": "92958540c67d2f0a85f0bb2877549eebb9689980",
+  "scope": "CI363 confirmed empty socket geometry and footer; exact three pilot screenshots inspected. Populated cards horizontal compact layout and original item artwork in artifact management dialog. Only missing populated four-slot fixture, tooltip crop, popup and evolution disclosure evidence added to existing scoped runner. No whole-game handoff.",
+  "nextAction": "Read exact candidate CI, inspect only equipped sanctuary, tooltip, action popup and expanded evolution along with changed potential/footer evidence. Fix observable issues, do not sign off art before reviewing. No new workflow, assets, combat or group09.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50705631644",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50705631644/artifacts/17398342319"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50707198000",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50707198000/artifacts/17398598508"
   ],
   "blockers": [
-    "New candidate not visually verified. CI362 fixture empty artifacts only; populated/long-name/evolution still open. Group08 acceptance not changed. No gameplay, assets, Combat or merge."
+    "CI363 fixture only empty sockets; new populated fixture and popup not yet executed. Group08 remains open."
   ]
 }
 ```

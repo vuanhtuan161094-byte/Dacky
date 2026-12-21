@@ -1523,3 +1523,33 @@ body.native-ui .commercial-hero .p02-hero-footer>[data-action="assignHero"]:not(
 #hero-potential-preview .g08-sanctuary-head{border:0;background:linear-gradient(100deg,#142e33,#29483d)}
 #hero-potential-preview .g08-recommend-explanation{min-height:0;line-height:1.3;margin:3px 0 6px}
 #hero-potential-preview .hero-gear-dialog-actions>.button{min-height:38px!important}
+
+
+/* G08 populated sanctuary: same visual rhythm as empty sockets, no change to
+   artifact IDs, original decoded pixels or existing action consumers. */
+body.native-ui.p4-paper-mode .hero01-studio [data-live-hero-panel="artifacts"] .g08-artifact-layout>article[data-h01-artifact-state="equipped"]{
+ display:grid!important;grid-template-columns:64px minmax(0,1fr)!important;grid-template-rows:16px auto auto 25px auto!important;gap:2px 7px!important;padding:6px 8px!important;align-content:start!important;justify-items:stretch!important;text-align:left!important;background:radial-gradient(ellipse at 14% 42%,#3c5144,#193039 76%)!important;min-height:0!important
+}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>.h01-artifact-slot{grid-column:1/-1;grid-row:1;width:100%;margin:0!important}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>img[data-item-art-id]{grid-column:1;grid-row:2/4;width:57px!important;height:57px!important;max-width:100%!important;max-height:57px!important;justify-self:center;align-self:center;object-fit:contain!important;image-rendering:auto}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>b{grid-column:2;grid-row:2;align-self:end;font-size:12px!important;line-height:1.25;overflow-wrap:anywhere;color:#f0d9a0}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>.h01-artifact-quality{grid-column:2;grid-row:3;align-self:start;color:#b8d0be;font-size:10px}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>[data-hero-gear-slot]{grid-column:2;grid-row:4}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>[data-action="unequipArtifact"]{grid-column:1;grid-row:4}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>.button{min-width:0!important;min-height:25px!important;padding:2px 4px!important;font-size:11px!important;background:#263f3c!important;border-color:#ae986668!important;box-shadow:none!important;color:#eddfbf!important}
+body.native-ui.p4-paper-mode .hero01-studio .g08-artifact-layout>article[data-h01-artifact-state="equipped"]>.gear-artifact-evolution{grid-column:1/-1;grid-row:5;min-width:0;margin:0!important;padding:0!important}
+body.native-ui .hero01-studio .g08-artifact-layout .gear-artifact-evolution>summary{min-height:17px;line-height:1.2;padding:2px 4px!important;font-size:11px;color:#d9c38d}
+body.native-ui .hero01-studio .g08-artifact-layout .gear-artifact-evolution[open]{background:#122b31;border:1px solid #9e895c55;border-radius:4px}
+body.native-ui .hero01-studio .g08-artifact-layout .native-artifact-branch{padding:6px;min-width:0;overflow-wrap:anywhere}
+body.native-ui .g08-artifact-action-dialog[open]{width:min(520px,calc(100vw - 32px))!important;max-width:min(520px,calc(100vw - 32px))!important}
+body.native-ui .g08-artifact-action-identity{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:15px;padding:10px;background:radial-gradient(ellipse at 12% 50%,#435445,#172f36 72%);border:1px solid #b59e6455;border-radius:7px}
+body.native-ui .g08-artifact-action-identity>.g08-artifact-action-art{width:96px;height:96px;object-fit:contain;object-position:center;image-rendering:auto}
+body.native-ui .g08-artifact-action-identity h2{font-size:19px!important;line-height:1.25;overflow-wrap:anywhere}
+body.native-ui .g08-artifact-action-identity small{color:#e4c98e}
+body.native-ui .g08-artifact-action-identity p{font-size:12px;color:#bcd0c3;line-height:1.4;margin:5px 0 0}
+body.native-ui .g08-artifact-action-dialog .hero-gear-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+body.native-ui .g08-artifact-action-dialog .hero-gear-dialog-actions>.button{min-height:34px!important}
+#hero-potential-preview .g08-command-result[data-delta="up"]>strong{color:#c7edb1}
+#hero-potential-preview .g08-secondary-result[data-delta="same"]>strong{color:#9aada6}
+#hero-potential-preview .g08-attribute-copy>b{font-size:14px}
+#hero-potential-preview .g08-potential-adjust input:focus-visible{outline:2px solid #d7bc7c;outline-offset:1px}
