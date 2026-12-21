@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c36451f534ab46bc4f1a7f07b8324aab3ff20f60",
-  "scope": "Owner-reopened HERO STUDIO total UI/UX reconstruction on the live branch. Group all 11 existing destinations plus four cultivation states into five vertical workspaces. Add unified native tooltip pinning, read-only skill dossier and artifact evolution dossier. Preserve gameplay, Save v4, art masters, identity mapping and existing CI.",
-  "nextAction": "Run the existing canonical Dacky game CI in targeted [player 08.01] scope. Review all 1280x720 workspace captures, vertical navigation geometry, skill and artifact dossiers, tooltip pinning and the potential recommendation hit-test diagnostic. Fix only observed defects; no new workflow, gameplay change or main merge.",
+  "baseHead": "4e225ff24992ab6be660ace89ba6be9e12a7240f",
+  "scope": "Owner-reopened TOTAL HERO UI/UX ART DIRECTION, sequential player acceptance paused at 08.01. Five vertical workspaces and 12 real destinations retained. One rail; command metrics take precedence in overview; contextual gear, cultivation, combat and army presentation. Preserve original art, gameplay, Save v4 and existing CI.",
+  "nextAction": "Run existing [player 08.01] scoped gate; inspect every changed 1280x720 runtime image at exact HEAD versus CI373. Fix observed defects; no sequential progression or cosmetic-only acceptance. Manual Harness: game-ui-ux, game-visuals, web-game-playtest. JX3 official character properties https://jx3.xoyo.com/show-3776-27-1.html?cid=3720&fid=3605&in=0 ; Justice ability assessment https://www.taptap.cn/moment/509775763654837616 ; Black Desert official skill context https://www.sa.playblackdesert.com/es-mx/Wiki?wikiNo=440 ; Lost Ark official gear/profile https://www.playlostark.com/en-gb/game/releases/welcome-to-paradise . No external art imported.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50767717046",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50731661909"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50769801821",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50769801821/artifacts/17424452930"
   ],
   "blockers": [
-    "CI372 verified artifact: potential transactions and inspector passed; populated artifact lower slots clipped, change/remove buttons overlap, overview equipment obscures portrait. Candidate establishes two protected side equipment rails and explicit compact artifact action tracks; existing scoped gate checks all populated slots and separate actions. No visual acceptance until actual new captures inspected."
+    "CI373 artifact digest f3dad2c816e1f63846536c0054a71cfa70247ea5b50361372b5e5335cc6f99ab verified, 27 captures. Technical PASS but visual issues: two sidebars, command metrics absent in overview, forge empty workspace, inconsistent hierarchy. Candidate not commercial acceptance; inspect new runtime."
   ]
 }
 ```

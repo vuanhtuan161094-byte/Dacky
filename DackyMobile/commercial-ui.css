@@ -1890,3 +1890,76 @@ body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen [data-live-her
 @media(max-width:1179px){
  body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-roster-window{grid-template-columns:135px 54px minmax(0,1fr)!important}
 }
+
+/* HERO COMMAND ATELIER · single sidebar, distinct task canvas.
+   No new art or gameplay; original native controls and data are retained. */
+body.native-ui.p4-paper-mode .hero-command-atelier.hero-sanctuary-screen .hero-roster-window{grid-template-columns:216px minmax(0,1fr)!important;gap:10px!important;align-items:stretch!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-studio-rail{grid-column:1;display:grid;grid-template-rows:minmax(150px,.43fr) minmax(0,.57fr);gap:6px;min-width:0;min-height:0;background:#10292f;border:1px solid #768e7655;border-radius:8px;padding:5px;overflow:hidden}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-studio-rail>.hero-roster-panel{grid-column:1;grid-row:1;min-height:0!important;border:0!important;border-radius:3px!important;box-shadow:none!important;background:transparent!important;padding:2px 3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-studio-rail>.hero01-nav{grid-column:1;grid-row:2;min-height:0!important;min-width:0!important;height:100%!important;margin:0!important;padding:3px 2px!important;border:0!important;border-top:1px solid #9ab09b44!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-groups{gap:2px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-group{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:2px!important;padding:2px 2px 3px!important;border:0!important;border-radius:3px!important;background:transparent!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-title{min-height:17px!important;padding:0 3px!important;gap:5px!important;font-size:10px!important;letter-spacing:.045em!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-title>b{display:inline!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-group-title>i{flex:1;height:1px;background:linear-gradient(90deg,#a9a17c55,transparent)}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-links{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav .live-hero-tab{min-height:25px!important;font-size:11px!important;padding:3px 4px!important;gap:4px!important;justify-content:flex-start!important;line-height:1.12!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav .live-hero-tab .h01-ux-icon{width:14px!important;height:14px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav-group[data-active="true"] .hero01-group-title{color:#f4d99f!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-panel>header{padding:3px 3px 5px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .native-roster-search{padding:2px!important;grid-template-columns:minmax(0,1fr) 34px 34px!important;gap:3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .native-roster-search .input,body.native-ui.p4-paper-mode .hero-command-atelier .native-roster-search .button,body.native-ui.p4-paper-mode .hero-command-atelier .native-roster-search select{min-height:25px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-list{grid-auto-rows:minmax(49px,auto)!important;gap:3px!important;padding:2px 0!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-choice{grid-template-columns:38px minmax(0,1fr)!important;min-height:49px!important;padding:3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-choice img{width:37px!important;height:40px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-choice b{white-space:normal!important;font-size:12px!important;line-height:1.15!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-panel .catalog-pages{margin:2px 0 0!important;gap:3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-roster-panel .catalog-pages .button{min-height:24px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-detailed-stage{grid-column:2!important;min-width:0!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier>.hero-card-info{padding:8px 12px!important;gap:5px!important;background:linear-gradient(135deg,#183a40,#122d34 70%)!important;border:0!important;border-radius:6px!important;box-shadow:none!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-portrait-stage>.hero-card.hero-dossier[data-hero01-mode="overview"]{grid-template-columns:minmax(0,46%) minmax(0,1fr)!important;gap:10px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="overview"] .hero-name{font-size:27px!important;line-height:1.1!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-workspace-heading{display:flex!important;align-items:center!important;gap:12px!important;min-height:26px!important;padding:3px 2px!important;border-bottom:1px solid #a7b79c33!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-workspace-heading>b{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;color:#f0d8a4;white-space:nowrap}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-workspace-heading>b img{width:17px;height:17px;object-fit:contain}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-workspace-heading>span{flex:1;min-width:0;color:#a8c2b7;font-size:11px;line-height:1.25}
+body.native-ui.p4-paper-mode .hero-command-atelier .native-stat-dossier{padding:3px 4px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview{padding:6px 0 8px;display:grid;gap:5px;border-bottom:1px solid #92a89545;margin-bottom:5px}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>header{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>header>b{font-size:13px;color:#e8d5a8}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>header>small{font-size:10px;color:#9db7ac}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>.g08-command-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;justify-content:stretch!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>.g08-command-metrics>span{min-height:45px;padding:5px 7px!important;grid-template-columns:25px minmax(0,1fr)!important;border:1px solid #b7ae7650!important;border-radius:4px!important;background:linear-gradient(110deg,#2c4e43,#193a3c)!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>.g08-command-metrics img{width:22px!important;height:22px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>.g08-command-metrics small{font-size:11px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-command-overview>.g08-command-metrics b{font-size:18px!important;line-height:1.1!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-overview-growth{margin:5px 0;padding:4px 0;border-top:1px solid #97ab8e44}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-overview-growth>summary{cursor:pointer;color:#e5d0a0;font-size:12px;padding:4px 2px}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-overview-growth>summary img{width:17px;height:17px;object-fit:contain;vertical-align:middle}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="task"] .hero-title-row{grid-template-columns:72px minmax(160px,.85fr) minmax(0,1.55fr) auto!important;min-height:69px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="task"] .hero01-identity-facts>span,body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="task"] .hero01-identity-facts>strong{border:0!important;border-radius:3px!important;background:#193c3d!important;padding:4px 7px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="task"] .g08-command-metrics>span{border:0!important;background:#274844!important;border-radius:3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier[data-hero01-mode="task"] .g08-command-metrics b{font-size:15px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier [data-live-hero-panel]:not([hidden]){padding:3px 1px 6px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-dossier :is(.native-specialty-panel,.native-growth-path,.native-set-ledger,.h01-skill-workspace,.h01-matrix-workspace,.h01-title-workspace,.h01-specialty,.hero01-gear-workspace,.h01-formation-workspace,.p02-gear-summary){border:0!important;box-shadow:none!important;background:transparent!important;padding:6px 3px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .p02-potential-grid>.p02-potential-stat{min-height:98px!important;padding:8px 7px!important;align-content:space-between!important;gap:5px!important;border:1px solid #9ba98b55!important;border-radius:6px!important;background:linear-gradient(150deg,#2e514b,#1a363a)!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .p02-potential-grid>.p02-potential-stat .button{min-height:29px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .p02-potential-grid>.g08-quick-recommend .button{min-width:82px!important;min-height:28px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-gear-workspace{grid-template-columns:minmax(0,45%) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-cell{min-height:76px!important;position:relative!important;padding:4px!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(34px,1fr) auto!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-atelier-slot-label{display:grid!important;gap:1px;min-width:0!important;width:100%!important;text-align:center}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-atelier-slot-label>small{font-size:10px;color:#dfd3ac}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-atelier-slot-label>b{font-size:10px!important;white-space:normal!important;overflow-wrap:anywhere}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-forge-guide{position:relative!important;min-height:260px!important;isolation:isolate;overflow:hidden;display:flex!important;align-items:flex-end!important;justify-content:center!important;background:radial-gradient(ellipse at 50% 35%,#3d5e59,#153138 75%)!important;border:1px solid #a0ae8f55!important;border-radius:7px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-forge-guide>.h01-art-stage{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.6;z-index:0;pointer-events:none}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-forge-guide>.hero-forge-guide-art{position:absolute;inset:4px 0 54px;width:100%!important;height:calc(100% - 58px)!important;max-width:100%!important;object-fit:contain!important;object-position:center bottom!important;z-index:1;pointer-events:none}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-forge-guide-copy{z-index:2;position:relative;width:100%;padding:9px 10px;display:grid;gap:3px;text-align:center;background:linear-gradient(transparent,#102a33 22%);color:#dce1cc}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-forge-guide-copy>b{font-size:16px;color:#f1d8a0}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-forge-guide-copy>span{font-size:11px}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero-forge-guide-copy>small{font-size:10px;color:#9db8ac}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-workspace .h01-skill-card{padding:9px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v5-command-summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px 10px!important;padding:10px 12px!important;background:linear-gradient(110deg,#2b4d43,#17383d)!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v5-command-summary progress{grid-column:1/-1!important;height:9px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v4-troop-row{min-height:72px!important;padding:7px 9px!important;gap:10px!important}
+@media(max-width:1050px){body.native-ui.p4-paper-mode .hero-command-atelier.hero-sanctuary-screen .hero-roster-window{grid-template-columns:188px minmax(0,1fr)!important;gap:6px!important}body.native-ui.p4-paper-mode .hero-command-atelier .hero01-nav .live-hero-tab{font-size:10px!important}}

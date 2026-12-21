@@ -502,8 +502,8 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    def snap08(p,name):p.screenshot(path=str(OUT/(name+'.png')),animations='allow',timeout=20000)
    ctx,p=prep(f['s'])
    nav=p.locator('.hero01-nav')
-   navGeometry=nav.evaluate("el=>{const b=el.getBoundingClientRect(),groups=[...el.querySelectorAll('.hero01-nav-group')],links=[...el.querySelectorAll('.live-hero-tab')],growth=[...el.querySelectorAll('[data-hero-v2-sub]')],rects=links.map(x=>x.getBoundingClientRect());return {groupCount:groups.length,groupIds:groups.map(x=>x.dataset.hero01Group),direct:el.querySelectorAll('[data-live-hero-tab]').length,growthSub:growth.length,links:links.length,width:b.width,height:b.height,noHorizontalOverflow:el.scrollWidth<=el.clientWidth+2,columnAligned:rects.length>0&&Math.max(...rects.map(x=>x.left))-Math.min(...rects.map(x=>x.left))<=4,allInside:rects.every(x=>x.left>=b.left-1&&x.right<=b.right+1),contentWidth:document.querySelector('.hero-detailed-stage').getBoundingClientRect().width};}")
-   need(navGeometry['groupCount']==5 and navGeometry['direct']==9 and navGeometry['growthSub']==3 and navGeometry['links']==12 and navGeometry['noHorizontalOverflow'] and navGeometry['columnAligned'] and navGeometry['allInside'] and navGeometry['contentWidth']>=800,'Vertical Hero navigation geometry '+str(navGeometry))
+   navGeometry=nav.evaluate("el=>{const b=el.getBoundingClientRect(),groups=[...el.querySelectorAll('.hero01-nav-group')],links=[...el.querySelectorAll('.live-hero-tab')],growth=[...el.querySelectorAll('[data-hero-v2-sub]')],rects=links.map(x=>x.getBoundingClientRect()),rail=el.closest('.hero-studio-rail'),roster=rail?.querySelector('.hero-roster-panel'),rosterBox=roster?.getBoundingClientRect();return {singleRail:!!rail&&!!roster&&rosterBox.bottom<=b.top+1,groupCount:groups.length,groupIds:groups.map(x=>x.dataset.hero01Group),direct:el.querySelectorAll('[data-live-hero-tab]').length,growthSub:growth.length,links:links.length,width:b.width,height:b.height,noHorizontalOverflow:el.scrollWidth<=el.clientWidth+2,columnAligned:rects.length>0&&groups.every(g=>{const rs=[...g.querySelectorAll('.live-hero-tab')].map(x=>x.getBoundingClientRect()),q=g.getBoundingClientRect();return rs.every(r=>r.width>0&&r.height>0&&r.left>=q.left-1&&r.right<=q.right+1)}),allInside:rects.every(x=>x.left>=b.left-1&&x.right<=b.right+1),contentWidth:document.querySelector('.hero-detailed-stage').getBoundingClientRect().width};}")
+   need(navGeometry['singleRail'] and navGeometry['groupCount']==5 and navGeometry['direct']==9 and navGeometry['growthSub']==3 and navGeometry['links']==12 and navGeometry['noHorizontalOverflow'] and navGeometry['columnAligned'] and navGeometry['allInside'] and navGeometry['contentWidth']>=800,'Vertical Hero navigation geometry '+str(navGeometry))
    receipt['checks']['verticalNavigation']=navGeometry
    # Structural guard for CI371: the full art stage must not exist in task mode.
    def task_layout(p):
@@ -601,6 +601,7 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    overview=p.locator('.hero-dossier[data-hero01-mode="overview"]')
    overview.wait_for(state='visible')
    need(overview.locator(':scope > .p4-hero-portrait').is_visible(),'Overview missing full portrait')
+   need(overview.locator('.hero-command-overview .g08-command-metrics>span').count()==3,'Overview missing authoritative command metrics')
    snap08(p,'08.01-commercial-stats')
    receipt['checks']['commercialWorkspaceNavigation']=['cultivation','refinement','path','potential','skills','matrix','specialty','gear','artifacts','formation','titles','stats']
    ctx.close()
