@@ -2168,3 +2168,31 @@ body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native
 }
 body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native-artifact-branch>.button:disabled{opacity:.55!important;cursor:not-allowed}
 body.native-ui .g08-artifact-action-dialog .h01-artifact-path-disclosure .native-artifact-branch>.button:not(:disabled){background:linear-gradient(#e2c58a,#ad8447)!important;color:#241c11!important}
+
+/* 08.02 — one selected duration and one canonical action; preserve ritual art. */
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-room-workspace{
+ grid-template-columns:minmax(220px,38%) minmax(0,1fr)!important;gap:8px 14px!important;padding:9px 12px!important;align-items:stretch!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-room-workspace>.commercial-cultivation-scene{
+ display:block!important;grid-column:1!important;grid-row:2/5!important;min-height:198px!important;background-position:50% 60%!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-room-workspace>.r2-session-grid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-cultivation-choice{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;grid-template-rows:auto auto!important;gap:12px!important;
+ padding:14px!important;align-items:center!important;min-height:124px!important;background:#18383e!important;border:1px solid #8eaa9066!important;border-radius:6px!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-cultivation-duration,
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-cultivation-reward{display:grid!important;gap:5px;min-width:0;font-size:12px;color:#c9d9cc}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-cultivation-duration>select{min-height:35px!important;width:100%;font-size:15px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-cultivation-reward>b{font-size:16px;line-height:1.25;color:#f1d6a1;overflow-wrap:anywhere}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-cultivation-choice>.button{
+ grid-column:1/-1!important;min-height:36px!important;justify-self:end!important;min-width:165px!important;width:auto!important;
+ background:linear-gradient(#e4ca92,#b78c4c)!important;color:#241e15!important;text-shadow:none!important;box-shadow:none!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-cultivation-choice>.button:disabled{opacity:.55!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-room-workspace>.h01-room-options{display:flex!important;align-items:center;justify-content:flex-start;padding:4px 0}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-room-workspace>.h01-active-room{min-height:198px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-room-workspace>details:not([open])>.live-stage-grid{display:none!important}
+@media(max-width:1050px){body.native-ui.p4-paper-mode .hero-command-atelier .h01-room-workspace{grid-template-columns:minmax(150px,32%) minmax(0,1fr)!important}}

@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "609583890e0d1f7ba87e95fc6fdfa5a53c4747ae",
-  "scope": "FINAL DISCLOSURE CLOSURE. CI378 exact-SHA functional PASS and 30 screenshots at 1280x720 inspected. Preserve approved disclosure structure; final narrow cleanup of exposed technical copy identifier and oversized evolution button. No gameplay or asset change.",
-  "nextAction": "Verify only actual changed artifact inspector/evolution render on next existing scoped CI. No unrelated QA, no new workflow, no full HTML handoff. Owner visual approval pending before official 08.01 closure. Manual Harness game-ui-ux/web-game-playtest.",
+  "baseHead": "c788c2e617735047e2e0cd5f837f4a2e19a8e215",
+  "scope": "08.01 ACCEPTED/LOCK 46/138; 08.02 Tiên cảnh active. Progressive Disclosure: one duration selector and one start CTA; real quote and boost, original cultivation scene enlarged, Buzhou/exchange closed. Reuse existing R2 fixture/runner and existing canonical CI with narrow 08.02 routing. No gameplay or asset changes.",
+  "nextAction": "Inspect exact new 08.02 runtime evidence: selection/boost quote, active countdown/VFX, elapsed and cancel receipt; reuse existing R2 offline/18h/book proofs. Only close 08.02 after actual evidence; then 08.03. Manual Harness game-ui-ux/web-game-playtest; no full HTML delivery or unrelated QA.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50833840965/artifacts/17452596660",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50833840965"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50836553505/artifacts/17454285981",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50833840965/artifacts/17452596660"
   ],
   "blockers": [
-    "CI378 PASS at 6095838; artifact digest 406233efb65d0bb3c36f2ccc3ca643a1d6ab924cbbcc25867f82ed9b7ae2a869 verified. 30 PNGs exactly 1280x720 reviewed. Roster/nav/menu disclosure, 12 destinations, potential transactions, skill inspector, 4 empty/4 populated artifact sockets, original crop and read-only inspection PASS. Observed technical artifact-copy label and oversized evolution action; corrected presentation only. New exact-SHA visual evidence pending. Official 45/138 unchanged."
+    "CI379 PASS exact c788c2e; SHA256 d9239465911e2dd3a9822a6d511a6ed3481d147501e260ac7b84c906cdbc415a verified and two final artifact presentation issues resolved in actual capture. 08.01 LOCK. 08.02 candidate needs exact runtime confirmation; no claimed PASS."
   ]
 }
 ```

@@ -906,7 +906,7 @@ try:
        need(n['total']==5 and p.locator('.h01-ga-refine-chance').count()==5,'Missing five real alchemy actions and probabilities: '+str(n))
       if sub=='cultivation':
        n=first_view(p,'.r2-session-grid [data-action="startCultivation"]','[data-p02-growth-panel="cultivation"]');r['r2Sessions']=n
-       need(n['total']==3 and n['visible']==3,'All three durations must be visible without scrolling: '+str(n))
+       need(n['total']==1 and n['visible']==1 and p.locator('[data-r2-duration] option').count()==3,'One start action and three duration choices must be accessible: '+str(n))
        r['r2AffinityColor']=p.locator('.hero-affinity>small').first.evaluate('el=>getComputedStyle(el).color')
        need(r['r2AffinityColor']=='rgb(194, 214, 205)','Unreadable affinity copy: '+r['r2AffinityColor'])
       snap(p,'growth-'+sub);p.wait_for_timeout(200)

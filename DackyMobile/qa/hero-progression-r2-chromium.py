@@ -5,7 +5,8 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[]}
+scoped=os.environ.get('DACKY_PLAYER_SCOPE')=='08.02'
+res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':'08.02' if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
 try:
@@ -15,7 +16,7 @@ try:
   page.on('pageerror',lambda e:res['errors'].append(str(e)))
   page.clock.install(time=datetime.fromtimestamp(at/1000,tz=timezone.utc))
   page.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(data,ensure_ascii=False))+");")
-  page.goto('http://127.0.0.1:4173/#heroes',wait_until='domcontentloaded',timeout=90000)
+  page.goto((Path('dist/offline.html').resolve().as_uri() if scoped else 'http://127.0.0.1:4173/')+'#heroes',wait_until='domcontentloaded',timeout=90000)
   def save():return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
   def click(loc):
    loc.wait_for(state='visible',timeout=30000)
@@ -25,10 +26,15 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  click(page.locator('[data-action="openCultivation"]').first)
+  click(page.locator('[data-hero-workspace-entry="growth"]').first)
   panel=page.locator('[data-r2-room="'+hero+'"]')
   panel.wait_for(state='visible',timeout=30000)
   need('Miễn phí' in panel.inner_text(),'Room must show free sessions')
+  duration=panel.locator('[data-r2-duration]')
+  need(duration.locator('option').count()==3 and panel.locator('[data-action="startCultivation"][data-floor="0"]:visible').count()==1,'Expected three duration choices and one start action')
+  duration.select_option('6')
+  need(panel.locator('[data-action="startCultivation"][data-floor="0"]').get_attribute('data-hours')=='6','Duration did not update canonical action')
+  duration.select_option('2')
   start=panel.locator('[data-action="startCultivation"][data-hours="2"][data-floor="0"]')
   start.scroll_into_view_if_needed()
   res['ux172Layout']=start.evaluate("""el=>{const r=el.getBoundingClientRect(),info=el.closest('.hero-card-info').getBoundingClientRect(),footer=el.closest('.hero-dossier').querySelector('.p02-hero-footer').getBoundingClientRect(),pane=el.closest('.p02-growth-panel').getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {infoAboveFooter:info.bottom<=footer.top+1,scrollPaneAboveFooter:pane.bottom<=footer.top+1,paneHeight:pane.height,buttonAboveFooter:r.bottom<=footer.top+1,center:!!h&&(h===el||el.contains(h))};}""")
@@ -55,76 +61,96 @@ try:
   # A foreground completion may have finished and cleaned up during the clock jump.
   # Completion XP is always proven by the real saved receipt above; no synthetic replay.
 
-  click(page.locator('[data-p02-growth-tab="refinement"]'))
-  refine=page.locator('[data-r2-refine="'+hero+'"]')
-  refine.wait_for(state='visible')
-  btn=refine.locator('[data-action="refineHero"]:enabled').first
-  card=btn.locator('..')
-  probability=card.locator('.h01-ga-refine-chance')
-  before=float(probability.get_attribute('value') or probability.evaluate('el=>el.value'))
-  boost=refine.locator('[data-r2-success]')
-  boost.select_option('4719')
-  actual=float(probability.evaluate('el=>el.value'))
-  need(actual==min(95,before+5),'Alchemy supplement quote did not update exact probability')
-  need(card.locator('[data-h01-metric="chance"] b').inner_text()==str(int(actual))+'%','Probability label disagrees with bar')
-  page.screenshot(path=str(OUT/'ga04-alchemy-quote.png'))
-  boost.select_option('')
-  need(float(probability.evaluate('el=>el.value'))==before,'Removing supplement left stale quote')
-  res['ga04Alchemy']={'before':before,'boosted':actual,'restored':True}
-  btn=refine.locator('[data-action="refineHero"]:enabled').first
-  btn.scroll_into_view_if_needed()
-  page.screenshot(path=str(OUT/'03-luyen-tien.png'))
-  page.once('dialog',lambda dialog:dialog.accept())
-  click(btn)
-  page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.last[id]?.kind==='refinement'",arg=hero,timeout=30000)
-  res['checks'].append('refinement-receipt')
-  receipt=save()['d08Runtime']['heroProgressionR2']['last'][hero]
-  fx=page.locator('.h01-premium-fx[data-h01-fx-action="refineHero"]')
-  need(fx.count()==1 and fx.get_attribute('data-h01-fx-kind')==('alchemy' if receipt['success'] else 'dissipate') and fx.get_attribute('data-h01-fx-result')==('success' if receipt['success'] else 'unchanged'),'Refinement FX disagrees with real outcome')
-  res['pf05Refinement']={'success':receipt['success'],'gain':receipt['gained'],'kind':fx.get_attribute('data-h01-fx-kind')}
-  page.wait_for_function("()=>document.querySelector('.h01-raster-fx[data-h01-fx-action=refineHero]')?.dataset.decoded==='true'",timeout=2500)
-  page.wait_for_timeout(500);need(int(fx.get_attribute('data-h01-fx-frame'))>0 and fx.locator('svg').count()==0,'Refinement atlas did not play')
-  res['rasterRefinement']={'frame':int(fx.get_attribute('data-h01-fx-frame')),'grid':fx.get_attribute('data-h01-fx-grid'),'decoded':True}
-  page.screenshot(path=str(OUT/'pf05-refinement-result.png'))
-  view('city')
-  click(page.locator('[data-governor-quick]'))
-  gov=page.locator('#native-city-page-governor [data-governor-city="capital"]')
-  gov.wait_for(state='visible',timeout=30000)
-  res['tcr02GovernorSurface']=page.evaluate("""()=>{const m=document.querySelector('.city174-stage>.art07-map'),d=document.querySelector('.city175-management[open]>.city-drawer-content'),p=document.querySelector('#native-city-page-governor .governor-active-art'),r=p.getBoundingClientRect();return {mapOpacity:getComputedStyle(m).opacity,mapVisibility:getComputedStyle(m).visibility,drawerOpacity:getComputedStyle(d).opacity,portraitWidth:r.width,portraitHeight:r.height};}""")
-  v=res['tcr02GovernorSurface']
-  need(v['mapOpacity']=='0' and v['mapVisibility']=='hidden' and v['drawerOpacity']=='1' and v['portraitWidth']>=140 and v['portraitHeight']>=170,'Governor office must be opaque with clear portrait: '+str(v))
-  page.screenshot(path=str(OUT/'04a-thanh-chu-chon.png'))
-  click(gov.locator('[data-governor-appoint][data-hero="'+hero+'"]'))
-  page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital===id",arg=hero,timeout=30000)
-  gov.wait_for(state='visible')
-  gov.scroll_into_view_if_needed()
-  page.screenshot(path=str(OUT/'04-thanh-chu.png'))
-  click(gov.locator('[data-governor-dismiss]'))
-  page.wait_for_function("!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital",timeout=30000)
-  res['checks'].append('governor-assign-dismiss')
-  view('world')
-  # Current single commander-first composer, not the removed preselection form.
-  click(page.locator('[data-action="mapLandKind"][data-kind="flat"]'))
-  page.locator('[data-map-land-level]').select_option('1')
-  page.locator('[data-map-land-status]').select_option('raid')
-  click(page.locator('[data-action="mapFindLand"]'))
-  click(page.locator('.map-side [data-action="territoryRaid"]:enabled'))
-  dialog=page.locator('#wc-command-dialog')
-  dialog.wait_for(timeout=30000)
-  need(dialog.locator('[data-wc-field="sourceOwned"]').input_value()=='reserve','Expected reserve roster')
-  candidate=dialog.locator('[data-wc-hero="'+hero+'"]')
-  need(candidate.is_enabled(),'Dismissed governor should be eligible: '+str(candidate.get_attribute('title')))
-  if candidate.get_attribute('aria-pressed')!='true':click(candidate)
-  need(candidate.get_attribute('aria-pressed')=='true','Explicit commander selection failed')
-  click(dialog.locator('[data-wc-max]'))
-  dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=30000)
-  need(int(dialog.locator('[data-wc-field="count"]').input_value())>0,'No valid reserve quote')
-  need(dialog.locator('[data-wc-output]').get_attribute('data-error')=='false','Quote invalid')
-  page.screenshot(path=str(OUT/'05-dieu-quan.png'))
-  before=save()['d08Runtime']['g03']['active']
-  page.keyboard.press('Escape');dialog.wait_for(state='detached',timeout=10000)
-  need(save()['d08Runtime']['g03']['active']==before,'Cancel must not issue an order')
-  res['checks'].append('quick-dispatch-quote')
+  if scoped:
+   panel=page.locator('[data-r2-room="'+hero+'"]')
+   panel.locator('[data-r2-duration]').select_option('6')
+   panel.locator('[data-r2-boost]').check()
+   start=panel.locator('[data-action="startCultivation"][data-floor="0"]')
+   need(start.get_attribute('data-hours')=='6' and start.is_enabled(),'Boosted six-hour quote unavailable')
+   page.screenshot(path=str(OUT/'08.02-boost-preview.png'))
+   click(start)
+   page.wait_for_function("id=>!!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.rooms[id]",arg=hero,timeout=30000)
+   room=save()['d08Runtime']['heroProgressionR2']['rooms'][hero]
+   need(room['finishAt']-room['startAt']==6*3600000,'Selected duration not applied')
+   page.clock.fast_forward(3600000)
+   click(panel.locator('[data-action="cancelCultivation"]'))
+   page.wait_for_function("id=>{const p=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2;return !p.rooms[id]&&p.last[id]?.kind==='cultivation'&&!p.last[id].finished}",arg=hero,timeout=30000)
+   receipt=save()['d08Runtime']['heroProgressionR2']['last'][hero]
+   need(receipt['xp']>=room['rate'] and receipt['xp']<room['rate']*2,'Cancel credit must match elapsed time')
+   res['cancelReceipt']=receipt
+   page.screenshot(path=str(OUT/'08.02-cancel-receipt.png'))
+   res['checks'].append('boosted-duration-cancel')
+  else:
+   click(page.locator('[data-hero-v2-sub="refinement"]'))
+   refine=page.locator('[data-r2-refine="'+hero+'"]')
+   refine.wait_for(state='visible')
+   btn=refine.locator('[data-action="refineHero"]:enabled').first
+   card=btn.locator('..')
+   probability=card.locator('.h01-ga-refine-chance')
+   before=float(probability.get_attribute('value') or probability.evaluate('el=>el.value'))
+   boost=refine.locator('[data-r2-success]')
+   boost.select_option('4719')
+   actual=float(probability.evaluate('el=>el.value'))
+   need(actual==min(95,before+5),'Alchemy supplement quote did not update exact probability')
+   need(card.locator('[data-h01-metric="chance"] b').inner_text()==str(int(actual))+'%','Probability label disagrees with bar')
+   page.screenshot(path=str(OUT/'ga04-alchemy-quote.png'))
+   boost.select_option('')
+   need(float(probability.evaluate('el=>el.value'))==before,'Removing supplement left stale quote')
+   res['ga04Alchemy']={'before':before,'boosted':actual,'restored':True}
+   btn=refine.locator('[data-action="refineHero"]:enabled').first
+   btn.scroll_into_view_if_needed()
+   page.screenshot(path=str(OUT/'03-luyen-tien.png'))
+   page.once('dialog',lambda dialog:dialog.accept())
+   click(btn)
+   page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.heroProgressionR2.last[id]?.kind==='refinement'",arg=hero,timeout=30000)
+   res['checks'].append('refinement-receipt')
+   receipt=save()['d08Runtime']['heroProgressionR2']['last'][hero]
+   fx=page.locator('.h01-premium-fx[data-h01-fx-action="refineHero"]')
+   need(fx.count()==1 and fx.get_attribute('data-h01-fx-kind')==('alchemy' if receipt['success'] else 'dissipate') and fx.get_attribute('data-h01-fx-result')==('success' if receipt['success'] else 'unchanged'),'Refinement FX disagrees with real outcome')
+   res['pf05Refinement']={'success':receipt['success'],'gain':receipt['gained'],'kind':fx.get_attribute('data-h01-fx-kind')}
+   page.wait_for_function("()=>document.querySelector('.h01-raster-fx[data-h01-fx-action=refineHero]')?.dataset.decoded==='true'",timeout=2500)
+   page.wait_for_timeout(500);need(int(fx.get_attribute('data-h01-fx-frame'))>0 and fx.locator('svg').count()==0,'Refinement atlas did not play')
+   res['rasterRefinement']={'frame':int(fx.get_attribute('data-h01-fx-frame')),'grid':fx.get_attribute('data-h01-fx-grid'),'decoded':True}
+   page.screenshot(path=str(OUT/'pf05-refinement-result.png'))
+   view('city')
+   click(page.locator('[data-governor-quick]'))
+   gov=page.locator('#native-city-page-governor [data-governor-city="capital"]')
+   gov.wait_for(state='visible',timeout=30000)
+   res['tcr02GovernorSurface']=page.evaluate("""()=>{const m=document.querySelector('.city174-stage>.art07-map'),d=document.querySelector('.city175-management[open]>.city-drawer-content'),p=document.querySelector('#native-city-page-governor .governor-active-art'),r=p.getBoundingClientRect();return {mapOpacity:getComputedStyle(m).opacity,mapVisibility:getComputedStyle(m).visibility,drawerOpacity:getComputedStyle(d).opacity,portraitWidth:r.width,portraitHeight:r.height};}""")
+   v=res['tcr02GovernorSurface']
+   need(v['mapOpacity']=='0' and v['mapVisibility']=='hidden' and v['drawerOpacity']=='1' and v['portraitWidth']>=140 and v['portraitHeight']>=170,'Governor office must be opaque with clear portrait: '+str(v))
+   page.screenshot(path=str(OUT/'04a-thanh-chu-chon.png'))
+   click(gov.locator('[data-governor-appoint][data-hero="'+hero+'"]'))
+   page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital===id",arg=hero,timeout=30000)
+   gov.wait_for(state='visible')
+   gov.scroll_into_view_if_needed()
+   page.screenshot(path=str(OUT/'04-thanh-chu.png'))
+   click(gov.locator('[data-governor-dismiss]'))
+   page.wait_for_function("!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.governors.capital",timeout=30000)
+   res['checks'].append('governor-assign-dismiss')
+   view('world')
+   # Current single commander-first composer, not the removed preselection form.
+   click(page.locator('[data-action="mapLandKind"][data-kind="flat"]'))
+   page.locator('[data-map-land-level]').select_option('1')
+   page.locator('[data-map-land-status]').select_option('raid')
+   click(page.locator('[data-action="mapFindLand"]'))
+   click(page.locator('.map-side [data-action="territoryRaid"]:enabled'))
+   dialog=page.locator('#wc-command-dialog')
+   dialog.wait_for(timeout=30000)
+   need(dialog.locator('[data-wc-field="sourceOwned"]').input_value()=='reserve','Expected reserve roster')
+   candidate=dialog.locator('[data-wc-hero="'+hero+'"]')
+   need(candidate.is_enabled(),'Dismissed governor should be eligible: '+str(candidate.get_attribute('title')))
+   if candidate.get_attribute('aria-pressed')!='true':click(candidate)
+   need(candidate.get_attribute('aria-pressed')=='true','Explicit commander selection failed')
+   click(dialog.locator('[data-wc-max]'))
+   dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=30000)
+   need(int(dialog.locator('[data-wc-field="count"]').input_value())>0,'No valid reserve quote')
+   need(dialog.locator('[data-wc-output]').get_attribute('data-error')=='false','Quote invalid')
+   page.screenshot(path=str(OUT/'05-dieu-quan.png'))
+   before=save()['d08Runtime']['g03']['active']
+   page.keyboard.press('Escape');dialog.wait_for(state='detached',timeout=10000)
+   need(save()['d08Runtime']['g03']['active']==before,'Cancel must not issue an order')
+   res['checks'].append('quick-dispatch-quote')
   need(save()['version']==4,'Save version changed')
   need(not res['errors'],'Page errors '+str(res['errors']))
   browser.close();res['status']='PASS'
