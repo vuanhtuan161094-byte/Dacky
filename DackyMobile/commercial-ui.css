@@ -1591,7 +1591,7 @@ body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-choice[aria-pre
 body.native-ui .hero-sanctuary-screen .hero-detailed-stage{display:grid!important;grid-template-rows:minmax(0,1fr)!important;min-width:0;min-height:0;background:transparent!important;overflow:hidden}
 body.native-ui .hero-sanctuary-screen .hero-portrait-stage{display:grid!important;align-items:stretch!important;height:100%!important;min-height:0!important;padding:0!important;background:transparent!important;overflow:hidden}
 body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-portrait-stage>.hero-card.hero-dossier{display:grid!important;grid-template-columns:clamp(205px,18.5vw,236px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 46px!important;gap:8px!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important}
-body.native-ui .hero-sanctuary-screen .hero-dossier>.p4-hero-portrait{position:relative!important;display:block!important;grid-column:1!important;grid-row:1/-1!important;min-width:0!important;min-height:0!important;overflow:hidden!important;border:1px solid color-mix(in srgb,var(--h01-light) 44%,#c5a96b)!important;border-radius:11px!important;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--h01-deep) 54%,#20434a),transparent 65%),linear-gradient(165deg,#183a40,#0b232d 78%)!important;box-shadow:inset 0 1px #fff2d01a,inset 0 -26px 46px #020d16a0,0 6px 18px #0005!important;isolation:isolate}
+body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait{position:relative!important;display:block!important;grid-column:1!important;grid-row:1/-1!important;min-width:0!important;min-height:0!important;overflow:hidden!important;border:1px solid color-mix(in srgb,var(--h01-light) 44%,#c5a96b)!important;border-radius:11px!important;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--h01-deep) 54%,#20434a),transparent 65%),linear-gradient(165deg,#183a40,#0b232d 78%)!important;box-shadow:inset 0 1px #fff2d01a,inset 0 -26px 46px #020d16a0,0 6px 18px #0005!important;isolation:isolate}
 body.native-ui .hero-sanctuary-screen .p4-hero-portrait>.portrait{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important;z-index:1}
 body.native-ui .hero-sanctuary-screen .p4-hero-portrait>.portrait>.h01-art-stage{position:absolute!important;inset:0!important;display:block!important;z-index:0!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;opacity:.72;filter:saturate(.82) contrast(1.05)}
 body.native-ui .hero-sanctuary-screen .p4-hero-portrait>.portrait>img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center bottom!important;image-rendering:auto!important;filter:drop-shadow(0 9px 16px #020a10a8)!important;z-index:1}
@@ -1605,11 +1605,11 @@ body.native-ui .hero-sanctuary-screen .p4-hero-portrait .hero-equipment-slot>b{c
 body.native-ui .hero-sanctuary-screen .p4-hero-portrait .hero-equipment-slot :is(img,.empty-gear-reference,.empty-gear-glyph){width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 body.native-ui .hero-sanctuary-screen .hero-dossier>.hero-card-info{grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:100%!important;gap:6px!important;padding:9px 11px!important;overflow:hidden!important;border:1px solid #b29b674d!important;border-radius:11px!important;background:radial-gradient(ellipse at 92% 0%,#3b796022,transparent 36%),linear-gradient(145deg,#153943f5,#0e2a34f5 72%)!important;box-shadow:inset 0 1px #fff2d012,0 5px 16px #0004!important;color:var(--hs-ink)!important}
 body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero-title-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,1.28fr) auto!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;gap:10px!important;flex:none!important;min-width:0!important;min-height:78px!important;padding:5px 4px 8px!important;border:0!important;border-bottom:1px solid #c3a66b4a!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-avatar{display:none!important}
-body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-name-block{grid-column:1!important;grid-row:1!important;min-width:0}
+body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-avatar{display:grid!important;place-items:center;overflow:hidden;position:relative}
+body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-name-block{grid-column:2!important;grid-row:1!important;min-width:0}
 body.native-ui .hero-sanctuary-screen .hero-dossier .hero-name{color:#f5e2b8!important;font:700 clamp(22px,1.9vw,28px)/1.12 var(--dacky-display-font,Georgia,serif)!important;text-shadow:0 2px 9px #0007!important}
 body.native-ui .hero-sanctuary-screen .hero-dossier .hero-subtitle{color:#a9c7bc!important;font:12px/1.35 var(--native-copy)!important}
-body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-facts{grid-column:2!important;grid-row:1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto auto!important;align-items:stretch!important;justify-content:stretch!important;gap:4px!important;min-width:0!important;font:11px/1.2 var(--native-copy)!important}
+body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-facts{grid-column:3!important;grid-row:1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto auto!important;align-items:stretch!important;justify-content:stretch!important;gap:4px!important;min-width:0!important;font:11px/1.2 var(--native-copy)!important}
 body.native-ui .hero-sanctuary-screen .hero01-identity-facts>span,
 body.native-ui .hero-sanctuary-screen .hero01-identity-facts>strong{display:grid;align-content:center;min-width:0;padding:5px 7px;border:1px solid #9fb69a36;border-radius:6px;background:#0b2630a8;color:#d7e0cb!important;font:650 10px/1.2 var(--native-copy)!important;white-space:normal!important}
 body.native-ui .hero-sanctuary-screen .hero01-identity-facts>strong{color:#f0d291!important;font-size:12px!important}
@@ -1658,8 +1658,7 @@ body.native-ui .hero-sanctuary-screen :is(.native-tooltip,.gear-tooltip){border:
 body.native-ui .hero-sanctuary-screen .hero-dossier :is(.button,.input,select){border-radius:6px!important}
 @media(max-width:1180px){
  body.native-ui.p4-paper-mode .hero-sanctuary-screen>.hero01-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
- body.native-ui.p4-paper-mode .hero-sanctuary-screen{grid-template-rows:36px auto minmax(0,1fr)!important}
- body.native-ui.p4-paper-mode .hero-sanctuary-screen{grid-template-rows:36px minmax(0,1fr)!important;}
+ body.native-ui.p4-paper-mode .hero-sanctuary-screen{grid-template-rows:36px minmax(0,1fr)!important}
 body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-roster-window{grid-template-columns:155px minmax(0,1fr)!important}
  body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero-portrait-stage>.hero-card.hero-dossier{grid-template-columns:180px minmax(0,1fr)!important}
  body.native-ui .hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero-title-row{grid-template-columns:minmax(0,1fr)!important}
@@ -1763,4 +1762,55 @@ body.native-ui .h01-ux-dialog[data-kind="artifact"] .native-artifact-branch{marg
 }
 @media(prefers-reduced-motion:reduce){
  body.native-ui.p4-paper-mode .hero-sanctuary-screen .hero01-nav .live-hero-tab{transition:none!important}
+}
+
+/* HERO STUDIO · task/overview layout contract (CI371 real hit-test).
+   The overview owns the full art stage. Task screens own their entire content
+   track and display the same original source portrait in the compact header. */
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen{
+ grid-template-rows:38px minmax(0,1fr)!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-portrait-stage>.hero-dossier[data-hero01-mode="task"]{
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr) auto!important;
+ align-items:stretch!important;isolation:isolate;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"]>.p4-hero-portrait{display:none!important}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"]>.hero-card-info{
+ grid-column:1!important;grid-row:1!important;min-height:0!important;min-width:0!important;overflow:hidden!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"]>.p02-hero-footer{
+ grid-column:1!important;grid-row:2!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero-title-row{
+ grid-template-columns:68px minmax(156px,.7fr) minmax(0,1.6fr) auto!important;
+ grid-template-rows:auto!important;gap:8px!important;min-height:68px!important;padding:4px 5px!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-avatar{
+ grid-column:1!important;grid-row:1!important;width:64px!important;min-width:0!important;height:60px!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-name-block{
+ grid-column:2!important;grid-row:1!important;min-width:0!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-facts{
+ grid-column:3!important;grid-row:1!important;min-width:0!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero-rarity{
+ grid-column:4!important;grid-row:1!important;max-width:110px;overflow-wrap:anywhere;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero-name{
+ font-size:clamp(17px,1.6vw,23px)!important;line-height:1.14!important;overflow-wrap:normal;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-avatar>img{
+ display:block!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;pointer-events:none;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait{
+ isolation:isolate;overflow:hidden!important;min-width:0!important;min-height:0!important;
+}
+body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait>.portrait{pointer-events:none}
+@media(max-width:1050px){
+ body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero-title-row{
+  grid-template-columns:52px minmax(110px,.7fr) minmax(0,1.4fr) auto!important;gap:5px!important;
+ }
+ body.native-ui.p4-paper-mode .hero01-studio.hero-sanctuary-screen .hero-dossier[data-hero01-mode="task"] .hero01-identity-avatar{width:48px!important;height:48px!important}
 }

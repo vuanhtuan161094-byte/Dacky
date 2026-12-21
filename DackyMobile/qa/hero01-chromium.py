@@ -505,6 +505,13 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
    navGeometry=nav.evaluate("el=>{const b=el.getBoundingClientRect(),groups=[...el.querySelectorAll('.hero01-nav-group')],links=[...el.querySelectorAll('.live-hero-tab')],growth=[...el.querySelectorAll('[data-hero-v2-sub]')],rects=links.map(x=>x.getBoundingClientRect());return {groupCount:groups.length,groupIds:groups.map(x=>x.dataset.hero01Group),direct:el.querySelectorAll('[data-live-hero-tab]').length,growthSub:growth.length,links:links.length,width:b.width,height:b.height,noHorizontalOverflow:el.scrollWidth<=el.clientWidth+2,columnAligned:rects.length>0&&Math.max(...rects.map(x=>x.left))-Math.min(...rects.map(x=>x.left))<=4,allInside:rects.every(x=>x.left>=b.left-1&&x.right<=b.right+1),contentWidth:document.querySelector('.hero-detailed-stage').getBoundingClientRect().width};}")
    need(navGeometry['groupCount']==5 and navGeometry['direct']==9 and navGeometry['growthSub']==3 and navGeometry['links']==12 and navGeometry['noHorizontalOverflow'] and navGeometry['columnAligned'] and navGeometry['allInside'] and navGeometry['contentWidth']>=800,'Vertical Hero navigation geometry '+str(navGeometry))
    receipt['checks']['verticalNavigation']=navGeometry
+   # Structural guard for CI371: the full art stage must not exist in task mode.
+   def task_layout(p):
+    d=p.locator('.hero-dossier[data-hero01-mode="task"]')
+    geo=d.evaluate("""el=>{const q=s=>el.querySelector(s),r=s=>q(s)?.getBoundingClientRect(),i=r('.hero-card-info'),f=r('.p02-hero-footer'),a=r('.hero01-identity-avatar'),n=r('.hero01-name-block');return {fullArt:el.querySelectorAll(':scope > .p4-hero-portrait').length,avatar:!!a&&a.width>0&&a.height>0,nameWidth:n?.width||0,footerSeparated:!!i&&!!f&&i.bottom<=f.top+1};}""")
+    need(geo['fullArt']==0 and geo['avatar'] and geo['nameWidth']>=110 and geo['footerSeparated'],'Task layout overlaps or lacks identity '+str(geo))
+    return geo
+   receipt['checks']['taskLayout']={'potential':task_layout(p)}
    snap08(p,'08.01-navigation-vertical')
    old=h(p)
    snap08(p,'08.01-potential-before-recommend')
@@ -559,11 +566,13 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
     if sub=='cultivation':click(p,'[data-live-hero-tab="growth"]')
     else:click(p,'[data-hero-v2-sub="'+sub+'"]')
     p.locator('[data-p02-growth-panel="'+sub+'"]:not([hidden])').wait_for(state='visible')
+    receipt['checks']['taskLayout'][sub]=task_layout(p)
     snap08(p,'08.01-commercial-'+sub)
    for tab in ['skills','matrix','specialty','gear','artifacts','formation']:
     click(p,'[data-live-hero-tab="'+tab+'"]')
     p.locator('[data-live-hero-panel="'+tab+'"]:not([hidden])').wait_for(state='visible')
     need(p.locator('.g08-command-metrics').count()==1,'Missing command context '+tab)
+    receipt['checks']['taskLayout'][tab]=task_layout(p)
     if tab=='skills':
      beforeSkills=json.dumps(h(p).get('combatSkills',{}),sort_keys=True)
      detail=p.locator('.h01-skill-card:not([hidden]) [data-h01-open-skill]').first
@@ -584,7 +593,16 @@ console.log(JSON.stringify({s,id,reset:reset.id,draft,q,remaining:potentialAvail
      need(all('url(' not in x for x in geo['footer']),'Legacy raster button chrome remains')
      receipt['checks']['artifactSanctuaryGeometry']=geo
     snap08(p,'08.01-commercial-'+tab)
-   receipt['checks']['commercialWorkspaceNavigation']=['cultivation','refinement','path','potential','skills','matrix','specialty','gear','artifacts','formation']
+   click(p,'[data-live-hero-tab="titles"]')
+   p.locator('[data-live-hero-panel="titles"]:not([hidden])').wait_for(state='visible')
+   receipt['checks']['taskLayout']['titles']=task_layout(p)
+   snap08(p,'08.01-commercial-titles')
+   click(p,'[data-live-hero-tab="stats"]')
+   overview=p.locator('.hero-dossier[data-hero01-mode="overview"]')
+   overview.wait_for(state='visible')
+   need(overview.locator(':scope > .p4-hero-portrait').is_visible(),'Overview missing full portrait')
+   snap08(p,'08.01-commercial-stats')
+   receipt['checks']['commercialWorkspaceNavigation']=['cultivation','refinement','path','potential','skills','matrix','specialty','gear','artifacts','formation','titles','stats']
    ctx.close()
    ctx,p=prep(f['cap'])
    need('Đã đạt cấp tối đa' in p.locator('.hero-affinity').inner_text() and p.locator('.g08-xp-reinvest').count()==0,'Level cap UI mismatch')
