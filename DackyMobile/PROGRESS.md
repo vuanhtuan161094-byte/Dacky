@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "06de58730b764ce497270cf26752f5cd813f0b01",
-  "scope": "09.02 targeted fixture recovery. CI389 stopped before Chromium at missing optional G01 loot ledger. Registry independently reconciled from exact actual catalog constructor and source adapter: 2036/2036 mapped, 4333 unique runtime IDs, 2297 non-Mobile, 19 raw HOLD, no source duplicates/outside/missing. Fix fixture with canonical grantBoundG01Gear, no production code change; persist registry/capacity audits independently.",
-  "nextAction": "Review exact new 09.02 runtime images and group/copy/capacity receipts, reuse verified registry mapping. Lock only when actual eight group details, protection and full bag boundaries pass; then 09.03. No locked scope replay, no gameplay or main merge. Manual Harness route.",
+  "baseHead": "19fa42a65d1ac484cc2c5af2c0aec8b0c187cbff",
+  "scope": "09.02 ACCEPTED/LOCK 53/138 on CI390. 09.03 active: actual consumable rule previews, missing target/key reasons, collapsed chest rewards, committed item feedback. Existing useItem and source data unchanged.",
+  "nextAction": "Inspect scoped 09.03 exact runtime images and transaction receipts; verify restoration, XP, ticket, resource, deterministic chest and blocked key/no-target. Reuse prior source tests for remaining item consumers, do not replay 09.02 or registry. No engine change, no main merge. Manual Harness route.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50993167256",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50978080368/artifacts/17513164392"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50995860332/artifacts/17520806737"
   ],
   "blockers": [
-    "CI389 FAIL in fixture before browser; no runtime image artifact. Existing G01 ledger was absent; fix prepared fixture with actual grant and legal G01 source gear (first eligible exact source 7232). Registry ID check independently completed, no discrepancies. Active HOLD count/capacity and eight runtime groups pending. 52/138 unchanged. No production gameplay, UI, assets, Save or locks modified."
+    "CI390 exact PASS, verified digest, thirteen PNGs reviewed, eight groups and full-bag/copy ledger receipts PASS. 09.02 locked. 09.03 candidate not runtime verified. Prepared source consumables, not earned progression; no odds or gameplay change. Earlier comparison art alignment remains separately unverified."
   ]
 }
 ```

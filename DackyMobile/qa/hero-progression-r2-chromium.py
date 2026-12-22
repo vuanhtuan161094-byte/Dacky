@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,64 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='09.02':
+  if scope=='09.03':
+   meta=json.loads((OUT/'09.03-fixture.json').read_text())
+   res['fixture']='Prepared eligible source consumables and deterministic chest; no earned progression claim'
+   def h():return next(x for x in save()['heroes'] if x['id']==hero)
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   view('inventory')
+   root=page.locator('.inventory05-studio[data-inv05-tab="bag"]');root.wait_for(state='visible')
+   res['useReceipts']=[]
+   for x in meta['cases']:
+    item=x['id'];kind=x['kind']
+    tile=root.locator('[data-bag-item="'+item+'"]');click(tile)
+    dialog=page.locator('.r3-bag-detail[open]');dialog.wait_for(state='visible')
+    before=save();count=before['items'].count(item)
+    need(count==1,'Expected single source consumable')
+    btn=dialog.locator('[data-action="useItem"]')
+    target=dialog.locator('[data-item-target="'+item+'"]')
+    if target.count() and kind in ('restore','xp'):target.select_option(hero)
+    need(dialog.locator('.inv09-use-preview').is_visible(),'Real effect preview missing '+kind)
+    shot('09.03-'+kind+'-before')
+    if kind in ('speed','lockedChest'):
+     need(not btn.is_enabled() and dialog.locator('[data-inv09-use-blocked]').is_visible(),'Missing disabled condition '+kind)
+     need(save()['items']==before['items'],'Disabled preview mutated items')
+     res['useReceipts'].append({'kind':kind,'item':item,'blocked':True})
+     click(dialog.locator('[data-bag-close]'));continue
+    if kind=='chest':
+     rewards=dialog.locator('.inv09-chest-rewards')
+     need(rewards.get_attribute('open') is None,'Reward list must start collapsed')
+     click(rewards.locator(':scope > summary'));shot('09.03-chest-rewards')
+    click(btn)
+    page.wait_for_function("id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).items.includes(id)",arg=item,timeout=15000)
+    after=save();receipt={'kind':kind,'item':item,'consumed':count-after['items'].count(item)}
+    need(receipt['consumed']==1,'Wrong consumption')
+    if kind=='restore':
+     need(h()['combatVitality']==meta['maxVitality'],'Incorrect restored vitality')
+     receipt['vitality']=[next(z for z in before['heroes'] if z['id']==hero)['combatVitality'],h()['combatVitality']]
+    if kind=='xp':
+     need(h()['level']==x['expected']['level'] and h()['xp']==x['expected']['xp'],'XP awarded to wrong target or amount')
+     receipt['level']=h()['level'];receipt['xp']=h()['xp']
+    if kind=='ticket':
+     need(after['gameplay']['fieldTripBonus']==before['gameplay']['fieldTripBonus']+1,'Ticket increment wrong')
+     receipt['tickets']=after['gameplay']['fieldTripBonus']
+    if kind=='resource':
+     gain=after['resources']['gold']-before['resources']['gold']
+     need(abs(gain-x['expected']['goldGain'])<=2,'Resource delta wrong '+str(gain))
+     receipt['goldGain']=gain
+    if kind=='chest':
+     from collections import Counter
+     gains=dict(Counter(after['items'])-Counter(before['items']))
+     need(gains==x['gains'],'Chest reward mismatch '+str(gains))
+     receipt['rewards']=gains
+    need(after['version']==4,'Save version changed')
+    shot('09.03-'+kind+'-after')
+    res['useReceipts'].append(receipt)
+    if dialog.is_visible():click(dialog.locator('[data-bag-close]'))
+    need(root.locator('[data-bag-item="'+item+'"]').count()==0,'Consumed item still in bag')
+   res['checks'].extend(['restore-consume','xp-target','ticket-consume','resource-consume','chest-reward','missing-key-blocked','no-speed-target'])
+  elif scope=='09.02':
    meta=json.loads((OUT/'09.02-fixture.json').read_text())
    res['registryAudit']=meta['audit'];res['capacityBoundary']=meta['limits']
    res['fixture']='Prepared full 500-slot bag, eight actual item groups, protected copy ledger, not earned progression'

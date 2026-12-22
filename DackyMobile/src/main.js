@@ -683,6 +683,7 @@ async function perform(action, data={}, originControl=null) {
     const gs01Before=gs01Snapshot(game);
     const studioHeroBefore=data._freeGrowthAuto?null:studioVisibleHero(game);
     // Additional presentation consumers: snapshot existing transactions, never infer a grant from a click.
+    const itemUseBefore=action==='useItem'&&activeView==='inventory'?{items:[...game.items],hero:game.heroes.find(h=>h.id===data.heroId)}:null;
     const studioItemAction=['equip','buyItem','buyArtifact','sellItem'].includes(action);
     const itemBefore=studioItemAction?{count:game.items.filter(x=>x===data.itemId).length,equipped:game.stats.itemsEquipped||0,gold:Number(game.resources.gold||0),purchases:game.stats.itemPurchases||0}:null;
     const craftBefore=['buyItem','craftSatelliteBlueprint'].includes(action)?studioBlueprintSnapshot(game):null;
@@ -700,6 +701,15 @@ async function perform(action, data={}, originControl=null) {
     if(priorBattle&&['battleAuto','battleCommand'].includes(action)&&game.queues?.march?.battleId!==priorBattle){uiState.battleDraft=null;uiState.battleSuppressed=true;}
     if(['equip','sellItem','useItem'].includes(action)&&activeView!=='inventory')uiState.bagDetailOpen=false;
     renderCurrent();
+    if(itemUseBefore){
+      const used=ITEMS.find(i=>i.id===data.itemId),before=new Map(),after=new Map();
+      for(const id of itemUseBefore.items)before.set(id,(before.get(id)||0)+1);
+      for(const id of game.items)after.set(id,(after.get(id)||0)+1);
+      const spent=(before.get(data.itemId)||0)-(after.get(data.itemId)||0);
+      const gains=[...after].filter(([id,n])=>n>(before.get(id)||0)).map(([id,n])=>(ITEMS.find(i=>i.id===id)?.name||'Vật phẩm')+' ×'+(n-(before.get(id)||0)));
+      const target=game.heroes.find(h=>h.id===data.heroId),targetName=target&&HEROES.find(h=>h.id===target.id)?.name;
+      if(spent>0||gains.length)showToast((used?.name||'Vật phẩm')+(spent>0?' · đã dùng '+spent:' · hoàn tất')+(targetName?' · '+targetName:'')+(gains.length?' · Nhận '+gains.slice(0,3).join(', ')+(gains.length>3?' và '+(gains.length-3)+' loại khác':''):' · còn '+(after.get(data.itemId)||0)));
+    }
     if(['march','redeployArmy','dispatchConvoy'].includes(action))playMarchSound();else if(!data._freeGrowthAuto)playChime();
     if(['upgrade','upgradePlot'].includes(action)){p01PlotCue(data.plotId,data.buildingId,'Đã khởi công','gold');showToast('Đã khởi công · '+(BUILDINGS.find(b=>b.id===data.buildingId)?.name||'Công trình'));}
     if(beforeGear)h01GearCue(action,data,beforeGear,h01GearSnapshot(action,data));

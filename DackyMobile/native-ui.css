@@ -6991,3 +6991,13 @@ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-s
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure:not([open])>:not(summary){display:none!important}
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure[open]>.inv09-sale-reason{display:block;margin:5px 0;color:#c8d4cd;line-height:1.35;font-size:12px}
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure>.button{width:100%;min-height:30px!important}
+
+/* 09.03: compact real effect preview and optional source reward list. */
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-use-preview{display:grid;gap:3px;padding:8px 10px;border:1px solid #92b9a85c;border-radius:5px;background:#18363e;color:#e9dfbd}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-use-preview>b{font-size:14px;line-height:1.3}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-use-preview>small{font-size:12px;line-height:1.35;color:#c8d9d2}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-use-preview>[data-inv09-use-blocked]{color:#ffd2a0}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-chest-rewards{margin:4px 0;padding:5px 8px;border:1px solid #718d8555;border-radius:4px;background:#182d39}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-chest-rewards>summary{cursor:pointer;color:#e4ce9d;font-size:12px}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-chest-rewards:not([open])>div{display:none!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-chest-rewards[open]>div{display:grid;gap:3px;max-height:130px;overflow:auto;margin-top:5px}
