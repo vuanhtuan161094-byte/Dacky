@@ -405,7 +405,37 @@ function r3TroopRank(troop,roster,key){
   const rank=1+peers.filter(row=>Number(row[key])>Number(troop[key])).length;
   return {rank,total:peers.length,grade:rank===1?'SSS':rank<=3?'SS':rank<=5?'S':null};
 }
+// Crop at original pixel density, then let CSS fit the isolated cell.
+ // Cache only the seven source images; no new persistent art, no downsampling.
+const inv10AtlasImages=new Map();
+function hydrateInv10TroopArt(scene){
+ for(const canvas of scene.querySelectorAll('canvas[data-inv10-atlas]')){
+  if(canvas.dataset.inv10Ready)continue;
+  canvas.dataset.inv10Ready='loading';
+  const url=canvas.dataset.inv10Atlas;
+  let pending=inv10AtlasImages.get(url);
+  if(!pending){
+   const img=new Image();img.src=url;
+   pending=img.decode().then(()=>img);
+   inv10AtlasImages.set(url,pending);
+   pending.catch(()=>inv10AtlasImages.delete(url));
+  }
+  pending.then(img=>{
+   if(!canvas.isConnected)return;
+   const [col,row,cols,rows]=canvas.dataset.inv10Cell.split(',').map(Number);
+   if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||row<0||col>=cols||row>=rows)throw Error('Invalid troop crop');
+   const x0=Math.round(img.naturalWidth*col/cols),x1=Math.round(img.naturalWidth*(col+1)/cols),
+         y0=Math.round(img.naturalHeight*row/rows),y1=Math.round(img.naturalHeight*(row+1)/rows);
+   canvas.width=x1-x0;canvas.height=y1-y0;
+   const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(img,x0,y0,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+   canvas.dataset.inv10Rect=[x0,y0,canvas.width,canvas.height].join(',');
+   canvas.dataset.inv10Ready='true';
+  }).catch(()=>{canvas.dataset.inv10Ready='error';canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' · Không tải được ảnh');});
+ }
+}
 function decorateR3Troops(scene,troops){
+  hydrateInv10TroopArt(scene);
   const id=scene.querySelector('.b14-detail-art[data-army-troop]')?.dataset.armyTroop;
   const troop=troops.find(row=>row.id===id),stats=scene.querySelector('.b9-stats');if(!troop||!stats||stats.dataset.nativeRanked)return;
   const keys=new Map([['C\u00f4ng','attack'],['Th\u1ee7','defense'],['T\u1ea7m','range'],['T\u1ed1c','speed'],['Sinh l\u1ef1c','mobileLife']]);

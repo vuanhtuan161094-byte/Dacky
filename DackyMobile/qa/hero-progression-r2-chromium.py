@@ -34,8 +34,15 @@ try:
     page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
    def check_art(loc,row):
     need(loc.count()==1,'Missing per-ID art '+row['source'])
-    art=loc.evaluate("""async e=>{await e.decode();const r=e.getBoundingClientRect();return {source:e.dataset.inv10Source,cell:e.dataset.inv10Cell,sheet:e.dataset.factorySheet,inset:e.style.objectViewBox,loaded:e.naturalWidth>0&&e.naturalHeight>0,visible:r.width>0&&r.height>0}}""")
-    need(art['source']==row['source'] and art['cell']==row['cell'] and art['sheet']==row['sheet'] and art['loaded'] and art['visible'] and art['inset'].startswith('inset('),'Art mismatch '+str(art))
+    loc.wait_for(state='visible')
+    from playwright.sync_api import expect
+    expect(loc).to_have_attribute('data-inv10-ready','true',timeout=15000)
+    art=loc.evaluate("""async e=>{const img=new Image();img.src=e.dataset.inv10Atlas;await img.decode();
+      const [col,row,cols,rows]=e.dataset.inv10Cell.split(',').map(Number),x=Math.round(img.naturalWidth*col/cols),y=Math.round(img.naturalHeight*row/rows),w=Math.round(img.naturalWidth*(col+1)/cols)-x,h=Math.round(img.naturalHeight*(row+1)/rows)-y;
+      const ref=document.createElement('canvas');ref.width=w;ref.height=h;ref.getContext('2d').drawImage(img,x,y,w,h,0,0,w,h);
+      const expected=ref.getContext('2d').getImageData(0,0,w,h).data,actual=e.getContext('2d').getImageData(0,0,e.width,e.height).data,r=e.getBoundingClientRect();
+      return {source:e.dataset.inv10Source,cell:e.dataset.inv10Cell,sheet:e.dataset.factorySheet,rect:[x,y,w,h].join(','),loaded:e.dataset.inv10Ready==='true',visible:r.width>0&&r.height>0,pixelExact:e.width===w&&e.height===h&&actual.length===expected.length&&actual.every((v,i)=>v===expected[i]),objectFit:getComputedStyle(e).objectFit};}""")
+    need(art['source']==row['source'] and art['cell']==row['cell'] and art['sheet']==row['sheet'] and art['loaded'] and art['visible'] and art['pixelExact'] and art['objectFit']=='contain','Isolated pixel crop mismatch '+str(art))
     return art
    view('army')
    initial=save()
@@ -46,25 +53,30 @@ try:
     ids=cards.evaluate_all("els=>els.map(e=>e.dataset.armyUnit)")
     rows=[x for x in meta['rows'] if x['family']==family]
     need(len(ids)==n and set(ids)==set(x['id'] for x in rows),'Family coverage '+family)
+    from playwright.sync_api import expect
+    for art in cards.locator('canvas.inv10-troop-card').all():expect(art).to_have_attribute('data-inv10-ready','true',timeout=15000)
+    expect(page.locator('.inv10-troop-detail')).to_have_attribute('data-inv10-ready','true',timeout=15000)
     shot('10.01-'+family+'-catalog')
+    buttons=page.locator('.b16-family-filter [data-army-family]').evaluate_all("els=>els.map(e=>Math.round(e.getBoundingClientRect().top))")
+    need(len(buttons)==5 and len(set(buttons))==1,'Four-family filter wraps')
     for row in rows:
      card=page.locator('[data-army-unit="'+row['id']+'"]')
      card_art=check_art(card.locator('.inv10-troop-card'),row)
      click(card)
      detail=page.locator('.b14-detail-art[data-army-troop="'+row['id']+'"] .inv10-troop-detail')
      art=check_art(detail,row)
-     need(card_art['inset']==art['inset'],'Card and inspector crops differ')
+     need(card_art['rect']==art['rect'],'Card and inspector crops differ')
      need(page.locator('.b9-unit-head h2').inner_text()==row['name'],'Selected name mismatch')
-     res['troopAudit']['units'].append({'source':row['source'],'family':family,'sheet':art['sheet'],'cell':art['cell'],'loaded':True})
+     res['troopAudit']['units'].append({'source':row['source'],'family':family,'sheet':art['sheet'],'cell':art['cell'],'loaded':True,'pixelExact':art['pixelExact'],'nativeRect':art['rect']})
      shot('10.01-unit-'+row['source'])
    need(len(res['troopAudit']['units'])==25,'Missing troop evidence')
    click(page.locator('[data-army-tab="train"]'))
    click(page.locator('[data-army-family="cavalry"]'))
    card=page.locator('[data-army-unit="'+next(x['id'] for x in meta['rows'] if x['source']=='1063')+'"]')
-   click(card);shot('10.01-1063-train')
+   click(card);check_art(page.locator('.inv10-troop-detail'),next(x for x in meta['rows'] if x['source']=='1063'));shot('10.01-1063-train')
    final=save()
    need(initial['items']==final['items'] and initial['army']==final['army'],'Viewing changed player property')
-   res['checks'].extend(['25-exact-cells','four-source-families','card-inspector-parity','1063-existing-art','read-only-catalog'])
+   res['checks'].extend(['25-exact-cells','native-pixel-crop-no-neighbor','four-source-families-single-row','card-inspector-parity','1063-existing-art','read-only-catalog'])
   elif scope=='09.07':
    x=json.loads((OUT/'09.07-fixture.json').read_text())
    res['fixture']='Prepared legal trade stock and existing pending receipt; no earned progression or fresh battle claim'

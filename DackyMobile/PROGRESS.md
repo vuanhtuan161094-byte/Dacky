@@ -6,14 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "48bc67cea5ae5ec96795035465bdfb06dd0caf89",
-  "scope": "09.07 and group 09 ACCEPTED/LOCK 58/138 on CI399. 10.01 active: exact existing 25 per-ID idle atlas cells and four D08 families in native army list/inspector; preserve original art and Cấm Vệ Quân. No engine or assets changed.",
-  "nextAction": "Inspect scoped 10.01 actual four family catalogs and 25 selected unit screenshots, verify exact mapping and Cấm Vệ Quân art, fix only observed blockers. Lock 10.01 if achieved, then 10.02 stats/counters/requirements/action art. No broad QA or main merge.",
+  "baseHead": "feb9031b00bb16409bf553bda071d93a4621c041",
+  "scope": "10.01 targeted visual correction. CI400 exact mapping PASS but actual screenshot adjacent atlas rows leak in contain inspector, filter wraps. Isolate native-resolution source cell canvas in native army list/inspector only; retain 7 originals and 1063; one-row filter, larger selected art. No gameplay/asset changes.",
+  "nextAction": "Inspect exact next CI 10.01 pixel-isolated crops and four family sheets, compare Cấm Vệ Quân and actual images; reuse CI400 registry/identity evidence, lock 59/138 only if corrected runtime visually passes, then 10.02. No merge main.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51029954977/artifacts/17533968893"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51032108267/artifacts/17537020634"
   ],
   "blockers": [
-    "CI399 exact PASS and nine PNGs/digest verified; full-bag and repeat claim were Engine checks only, prepared receipt not fresh battle. Group 09 locked functionally. 10.01 exact crop candidate unverified in runtime; not claiming individual animated battle sprites. No asset generation, no gameplay change. Manual Harness route."
+    "CI400 technical PASS with 25/25 and 30 PNGs/digest verified, but multiple adjacent unit silhouettes visible in inspector. Targeted canvas crop and layout candidate not runtime verified. 58/138 unchanged; no 10.02 work until actual corrected crop passes. Manual Harness route."
   ]
 }
 ```

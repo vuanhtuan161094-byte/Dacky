@@ -1350,8 +1350,8 @@ function armyScreen(state, now, uiState={}) {
   const image=t=>premiumSourceImage(t.mobileImage,'unit','troop-icon');
   const exactTroopArt=(t,cls)=>{
     const id=String(t.mobileSourceId||''),cell=unitCell(id);
-    const attrs='data-inv10-source="'+esc(id)+'" data-inv10-cell="'+(cell?[cell.col,cell.row,cell.cols,cell.rows].join(','):'')+'"';
-    return factoryImage(cell,t.mobileImage,cls,t.name,attrs,'contain')||'<span class="inv10-art-unavailable" title="Không hiển thị được ảnh riêng của binh chủng">'+image(t)+'<small>Ảnh biểu tượng nguồn</small></span>';
+    if(!cell)return '<span class="inv10-art-unavailable" title="Không hiển thị được ảnh riêng của binh chủng">'+image(t)+'<small>Ảnh biểu tượng nguồn</small></span>';
+    return '<canvas class="'+esc(cls)+'" role="img" aria-label="'+esc(t.name)+'" data-inv10-source="'+esc(id)+'" data-inv10-cell="'+[cell.col,cell.row,cell.cols,cell.rows].join(',')+'" data-factory-sheet="'+esc(cell.path)+'" data-inv10-atlas="'+esc(mapAssetUrl(cell.path))+'"></canvas>';
   };
   const familyOf=t=>/tượng binh|chiến tượng|voi chiến/i.test(t.name||'')?'elephant':({'bộ binh':'infantry','xạ thủ':'archer','kỵ binh':'cavalry','công thành':'siege'})[t.role]||'other';
   const families=nativePreview?[['shield','Đao thuẫn','Đao thuẫn'],['spear','Trường kích','Trường kích'],['archer','Cung tiễn','Cung tiễn'],['cavalry','Kỵ binh','Kỵ binh']]:[['infantry','Bộ binh','bộ binh'],['cavalry','Kỵ binh','kỵ binh'],['archer','Cung binh','xạ thủ']];

@@ -7014,3 +7014,21 @@ body.native-ui #scene[data-native-view="army"] .inv10-source-badge{position:abso
 body.native-ui #scene[data-native-view="army"] .inv10-source-badge>img{width:100%!important;height:100%!important;object-fit:contain!important;position:static!important}
 body.native-ui #scene[data-native-view="army"] .inv10-unit-art>.inv10-troop-card{object-fit:contain!important;object-position:center!important}
 body.native-ui #scene[data-native-view="army"] .inv10-art-unavailable{display:grid;place-items:center;font-size:10px;color:#d9c9a6;text-align:center}
+
+/* CI400 actual screenshot regression: contain on an atlas image exposed adjacent rows.
+   Fit a native-pixel isolated canvas instead; preserve the seven original source sheets. */
+body.native-ui #scene.compact06[data-native-view="army"] .b9-list.b15-family-list .b16-family-filter{
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important
+}
+body.native-ui #scene.compact06[data-native-view="army"] .b16-family-filter button{
+ min-width:0!important;min-height:30px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;font-size:10px!important;padding:2px!important;white-space:nowrap!important
+}
+body.native-ui #scene[data-native-view="army"] .inv10-unit-art>canvas.inv10-troop-card{
+ display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important
+}
+body.native-ui #scene.compact06[data-native-view="army"] .b9-detail .b9-inspect:has(.inv10-exact-inspector){
+ grid-template-columns:minmax(0,44%) minmax(0,1fr)!important
+}
+body.native-ui #scene[data-native-view="army"] .b14-detail-art.inv10-exact-inspector>canvas.inv10-troop-detail{
+ display:block!important;object-fit:contain!important;object-position:center!important
+}
