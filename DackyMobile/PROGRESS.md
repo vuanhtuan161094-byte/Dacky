@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "87aac6175ed967a838d9a176efa3b1cbe2a23efa",
-  "scope": "08.03 targeted closure. CI382 corrected art/composer overlap but opened supplement selects clipped. Compress composer rows and place supplement labels/selects inline; remove redundant decorative seal, preserve source art. Existing four evolution actions checked in normal scrollable pane. One missing V2 rebirth/divine transaction proof in existing test file (already executed by canonical gate).",
-  "nextAction": "Inspect exact new 08.03 receipt and corrected 1280x720 images; verify both supplement selects inside and four stage conditions/actions reachable; reuse CI381 refinement and V2 ascension/deification PASS. If new gate passes and visuals are clean lock 08.03 then 08.04. No gameplay changes, no new workflow or QA scope, no 08.02 replay.",
+  "baseHead": "102d73fe2d35382804d1210ce1ea703013b1ef18",
+  "scope": "08.03 ACCEPTED/LOCK 48/138 on CI383. 08.04 active: contextual skill actions, canonical selection, owned/available matrix ordering, collapsed rules and specialty milestones. Existing gallery and R2 runner; no engine or asset changes.",
+  "nextAction": "Inspect exact 08.04 runtime captures and real transaction receipts. Verify four specialty family consumer evidence and any remaining advance condition gaps before locking. No new workflow, locked-scope replay, gameplay or main merge.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50851504807/artifacts/17460500449",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50849079596/artifacts/17458972751"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50945388804/artifacts/17498664818"
   ],
   "blockers": [
-    "CI382 FAIL exact 87aac61, artifact SHA256 33a2fd541ecea91cccca91c15cae08f078580038011ba87bd2fe1ab0e0a6289f verified, two 1280x720 images reviewed. Artwork separated and selector fits; supplement controls clipped at lower edge; oversized seal overlaps result text. Evolution runtime not reached. Historical live-source-p1.test.js tests rebirth quote eligibility, current V2 tests cover actual ascend/deify but not rebirth/divine transactions; add bounded test using prepared late-game fixture and canonical actions in already-run test file. 47/138 unchanged pending new exact evidence."
+    "CI383 PASS, nine PNGs and digest verified; supplements, four evolution stage geometry and V2 transactions PASS. 08.03 locked. 08.04 candidate not runtime-verified. Prepared fixture with points/materials, not earned progression."
   ]
 }
 ```

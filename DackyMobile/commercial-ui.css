@@ -2222,3 +2222,16 @@ body.native-ui.p4-paper-mode .hero-command-atelier .h01-growth-path .native-grow
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-growth-path .h01-stage-disclosure[open]{gap:4px!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-growth-path .h01-stage-disclosure>summary{padding:3px 0!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-growth-path .h01-stage-disclosure>small{font-size:11px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+
+/* 08.04: preserve existing gallery and real art; disclose secondary actions. */
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-actions{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:7px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-actions>.button:only-child{grid-column:1/-1}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-extra{position:relative;min-width:128px}
+body.native-ui.p4-paper-mode .hero-command-atelier :is(.h01-skill-extra,.h01-matrix-rules,.h01-specialty-disclosure)>summary{cursor:pointer;padding:6px 9px;color:#ead6a9;font-size:12px;border:1px solid #9baf9255;border-radius:4px;background:#203c3e}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-extra:not([open])>.button,
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-specialty-disclosure:not([open])>.native-specialty-track,
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-matrix-rules:not([open])>.h01-matrix-note{display:none!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-extra[open]{display:grid;gap:5px;min-width:148px}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-extra>.button{width:100%;min-height:30px!important;padding:4px 7px!important;font-size:11px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-matrix-rules[open]>.h01-matrix-note{display:block;padding:6px;white-space:normal!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-specialty-disclosure{margin-top:5px}
