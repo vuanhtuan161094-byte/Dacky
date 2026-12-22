@@ -59,13 +59,13 @@ function mountGallery(root,view,icon){
 function enhanceFormation(root){
  for(const row of root.querySelectorAll('.v4-troop-row')){
   const input=row.querySelector('[data-source-troop]'),save=row.querySelector('[data-action="setSourceTroops"]');if(!input||!save)continue;
-  const initial=Number(input.value)||0,controls=node('div','h01-ga-troop-controls'),quick=node('div','h01-ga-troop-quick');
+  const initial=Number(input.value)||0,blocked=save.disabled,controls=node('div','h01-ga-troop-controls'),quick=node('div','h01-ga-troop-quick'),pop=Number(row.dataset.h01TroopPop)||1,returned=row.dataset.h01TroopReturn||'';
   function setCount(n){input.value=String(Math.max(0,Math.min(Number(input.max)||0,n)));input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}
   const min=node('button','h01-ga-count-button','0');min.type='button';min.title='Trả hết quân (chưa lưu)';min.setAttribute('aria-label',min.title);min.onclick=()=>setCount(0);
-  const max=node('button','h01-ga-count-button','Max');max.type='button';max.title='Phối tối đa (chưa lưu)';max.setAttribute('aria-label',max.title);max.onclick=()=>setCount(Number(input.max)||0);min.disabled=max.disabled=save.disabled;
+  const max=node('button','h01-ga-count-button','Max');max.type='button';max.title='Phối tối đa (chưa lưu)';max.setAttribute('aria-label',max.title);max.onclick=()=>setCount(Number(input.max)||0);min.disabled=max.disabled=blocked;input.disabled=blocked;
   const draft=node('small','h01-ga-troop-draft');draft.setAttribute('aria-live','polite');draft.hidden=true;
   input.before(controls);quick.append(min,input,max);controls.append(quick,save,draft);
-  input.addEventListener('input',()=>{const value=Number(input.value);const valid=Number.isInteger(value)&&value>=0&&value<=Number(input.max);draft.hidden=value===initial&&valid;draft.textContent=valid?initial.toLocaleString('vi-VN')+' → '+value.toLocaleString('vi-VN')+' · chưa lưu':'Vượt giới hạn';draft.dataset.valid=String(valid)});
+  const update=()=>{const value=Number(input.value);const valid=input.value.trim()!==''&&Number.isSafeInteger(value)&&value>=0&&value<=Number(input.max);save.disabled=blocked||!valid;draft.hidden=false;draft.textContent=valid?(value===initial?'Đang phối '+value.toLocaleString('vi-VN')+' quân':initial.toLocaleString('vi-VN')+' → '+value.toLocaleString('vi-VN')+' quân · chưa lưu')+' · '+(value*pop).toLocaleString('vi-VN')+' thống suất'+(returned&&value>0?' · Trả '+returned+' về dự bị':''):'Quân số không hợp lệ · tối đa '+Number(input.max).toLocaleString('vi-VN');draft.dataset.valid=String(valid)};input.addEventListener('input',update);update();
  }
 }
 // R2 is already embedded by the canonical build. Reuse a real atlas frame as art, never as a fake transaction.

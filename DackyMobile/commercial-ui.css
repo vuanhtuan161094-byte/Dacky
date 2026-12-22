@@ -2287,3 +2287,21 @@ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slo
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .gear-dialog-item:has(>.native-comparison[open]){grid-template-columns:minmax(0,1fr)!important}
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .native-comparison[open]{grid-column:1;grid-row:2}
 }
+
+/* 08.06 selected homogeneous squad and contextual controls. */
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace>.h01-paged-heading{display:flex!important;justify-content:space-between;align-items:center;gap:10px}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-choice{display:flex;gap:8px;align-items:center;color:#dfd4ad;font-size:12px;min-width:0}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-choice>select{width:min(290px,32vw);min-height:32px!important;font-size:13px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v5-command-summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:5px 12px!important;padding:9px 12px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-current{grid-column:2;grid-row:1;display:grid;gap:2px;min-width:0;justify-items:end}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-current>b{font-size:15px!important;overflow-wrap:anywhere;text-align:right}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v4-troop-row{grid-template-columns:96px minmax(0,1fr) minmax(260px,36%)!important;min-height:105px!important;gap:10px!important;padding:9px!important;align-items:center!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v4-troop-art{width:88px!important;height:88px!important;padding:2px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v4-troop-art img{width:100%!important;height:100%!important;object-fit:contain!important;max-width:none!important;max-height:none!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .v4-troop-copy>b{font-size:16px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .h01-ga-troop-quick{grid-template-columns:34px minmax(65px,1fr) 42px!important;gap:4px}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .h01-ga-troop-controls{grid-template-columns:minmax(0,1fr) 82px!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .h01-ga-troop-draft{line-height:1.35!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-options{margin-top:6px;padding:5px 8px;background:#17383d;border:1px solid #91b39d55;border-radius:5px}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-options>summary{cursor:pointer;color:#ebd5a2;font-size:13px;padding:3px}
+body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-options:not([open])>:not(summary){display:none!important}

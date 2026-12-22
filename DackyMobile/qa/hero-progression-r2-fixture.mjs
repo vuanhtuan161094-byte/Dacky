@@ -13,7 +13,11 @@ if(process.env.DACKY_PLAYER_SCOPE==='08.04'){
  const matrices=matrixCatalog(ITEMS).filter(i=>i.type==='vật phẩm').slice(0,2);if(matrices.length!==2)throw Error('Missing matrix materials');
  for(const i of matrices)s.items.push(i.id);
 }
-let gearFixture=null;
+let gearFixture=null,formationFixture=null;
+if(process.env.DACKY_PLAYER_SCOPE==='08.06'){
+ const other=TROOPS.find(x=>String(x.mobileSourceId)==='1001');if(!unit||!other)throw Error('Missing source units');
+ s.army[unit.id]=20000;s.army[other.id]=20000;formationFixture=[unit.id,other.id];
+}
 if(process.env.DACKY_PLAYER_SCOPE==='08.05'){
  h.level=100;h.highestLevel=100;
  const base=migrateSave(structuredClone(s),t),chosen=[];
@@ -31,4 +35,5 @@ if(process.env.DACKY_PLAYER_SCOPE==='08.05'){
 }
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
 if(gearFixture)writeFileSync('qa/hero-progression-r2-evidence/08.05-fixture.json',JSON.stringify(gearFixture));
+if(formationFixture)writeFileSync('qa/hero-progression-r2-evidence/08.06-fixture.json',JSON.stringify(formationFixture));
 writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(out));

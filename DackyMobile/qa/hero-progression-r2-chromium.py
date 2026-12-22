@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,54 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='08.05':
+  if scope=='08.06':
+   ids=json.loads((OUT/'08.06-fixture.json').read_text())
+   def h():return next(x for x in save()['heroes'] if x['id']==hero)
+   def conserved():return {i:save()['army'].get(i,0)+sum(x.get('sourceSquad',{}).get(i,0) for x in save()['heroes']) for i in ids}
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   click(page.locator('[data-hero-workspace-entry="formation"]').first)
+   panel=page.locator('.h01-formation-workspace');panel.wait_for(state='visible')
+   choose=panel.locator('[data-hero-formation-choice]');choose.select_option(ids[0])
+   row=panel.locator('.v4-troop-row');need(row.count()==1,'Only selected troop should be visible')
+   opt=panel.locator('.h01-formation-options')
+   need(opt.get_attribute('open') is None,'Secondary formation options should be collapsed')
+   start=conserved();before=h().get('sourceSquad',{}).copy()
+   field=row.locator('[data-source-troop]');savebtn=row.locator('[data-action="setSourceTroops"]')
+   limit=int(field.get_attribute('max'));need(0<limit<save()['army'][ids[0]],'Prepared reserve must exceed leadership limit')
+   shot('08.06-formation-before')
+   field.fill(str(limit+1));need(not savebtn.is_enabled(),'Overflow should disable save')
+   need(conserved()==start and h().get('sourceSquad',{})==before,'Invalid draft mutated troops')
+   shot('08.06-formation-overflow')
+   click(row.get_by_role('button',name='Phối tối đa (chưa lưu)'))
+   need(int(field.input_value())==limit and h().get('sourceSquad',{})==before,'Max draft changed saved army')
+   shot('08.06-formation-draft')
+   click(savebtn)
+   page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.sourceSquad?.[a[1]]===a[2]",arg=[hero,ids[0],limit])
+   need(conserved()==start,'Assign lost troops')
+   shot('08.06-formation-assigned')
+   choose.select_option(ids[1])
+   row=panel.locator('.v4-troop-row');field=row.locator('[data-source-troop]');savebtn=row.locator('[data-action="setSourceTroops"]')
+   limit2=int(field.get_attribute('max'));n=min(100,limit2);need(n>0,'Replacement capacity missing')
+   field.fill(str(n))
+   need('Trả ' in row.locator('.h01-ga-troop-draft').inner_text(),'Replacement return warning missing')
+   need(h()['sourceSquad'].get(ids[0])==limit,'Switch draft mutated saved squad')
+   shot('08.06-formation-switch-draft')
+   click(savebtn)
+   page.wait_for_function("a=>{const h=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0]);return h.sourceSquad?.[a[1]]===a[2]&&!h.sourceSquad?.[a[3]]}",arg=[hero,ids[1],n,ids[0]])
+   need(conserved()==start,'Switch lost troops')
+   shot('08.06-formation-switched')
+   click(row.get_by_role('button',name='Trả hết quân (chưa lưu)'))
+   need(h()['sourceSquad'].get(ids[1])==n,'Return draft changed saved army')
+   click(row.locator('[data-action="setSourceTroops"]'))
+   page.wait_for_function("id=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.sourceSquad||{}).every(n=>!n)",arg=hero)
+   need(conserved()==start,'Return lost troops')
+   shot('08.06-formation-returned')
+   click(opt.locator('summary'));need(opt.locator('[data-action="setReplenish"]').is_visible(),'Replenish option unavailable')
+   shot('08.06-formation-options')
+   res['formationReceipt']={'units':ids,'totalBefore':start,'totalAfter':conserved(),'firstLimit':limit,'replacementLimit':limit2,'replacementCount':n,'finalSquad':h().get('sourceSquad',{})}
+   res['checks'].extend(['single-selected-troop','capacity-validation','max-assign','switch-return-old','return-all','options-disclosure'])
+  elif scope=='08.05':
    chosen=json.loads((OUT/'08.05-fixture.json').read_text())
    def h():return next(x for x in save()['heroes'] if x['id']==hero)
    def shot(name):

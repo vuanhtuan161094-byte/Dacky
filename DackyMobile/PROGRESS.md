@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "6f6d60a581c9fc64f2d34983d9fbbc01755facf9",
-  "scope": "08.05 targeted visual closure. CI385 exact functional PASS, two ordinary gear copies and two artifact copies preserved through actual equip/swap/unequip. Fix inherited 1:1 aspect ratio clipping third loadout row; expand existing slot-filtered comparison horizontally only on disclosure. No engine/asset changes.",
-  "nextAction": "Inspect exact corrected 1280x720 loadout and both comparison images; reuse CI385 receipts and previous four filled artifact slots evidence. Only close 08.05 when all nine slots and opened comparison fit; then 08.06. Existing scoped runner only, no locked scope replay.",
+  "baseHead": "3a10bd38bf2e856d14c65af75a2cefb88528afe7",
+  "scope": "08.05 ACCEPTED/LOCK 50/138 on CI386; 08.06 active. One selected troop type, current squad and population preview, explicit return-on-switch warning, invalid draft guard, secondary options collapsed. Narrow comparison art consistency correction using original itemArt pipeline. Existing canonical engine and scoped R2 runner retained.",
+  "nextAction": "Review 08.06 exact runtime captures and actual conservation/limit receipts. Inspect normal selected/draft/switch/return and options. Reuse existing source guard and 08.05 evidence. Comparison art alignment is presentation-only and not yet runtime confirmed; no broad QA or locked scope replay. If 08.06 passes, close group 08 and continue group 09 per checklist.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50971315609/artifacts/17509384556",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50969810456/artifacts/17510107172"
   ],
   "blockers": [
-    "CI385 PASS at 6f6d60a; verified ZIP SHA256 ceedfe993393ed22c283ac5e085c06c5db3abe5a74f64708031afad944c34c61; ten 1280x720 screenshots inspected. Ordinary gear mobile-good-7232 copies 5/4 and artifact item-1553 copies 4/3 returned; no errors. Images show inherited square sizing hides last three slots below fold and both comparison cards extend below popup. Targeted layout correction and actual viewport assertions, new visual evidence required. 49/138 unchanged; no 08.06 yet. Manual Harness route."
+    "CI386 exact PASS, verified digest, nine viewport cells and both comparison geometries true; 08.05 locked. Minor image variant mismatch corrected in candidate with same source/crop; no new runtime proof. 08.06 candidate requires actual evidence. Prepared two source troop pools, not earned progression. Manual Harness route."
   ]
 }
 ```

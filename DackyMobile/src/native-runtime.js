@@ -888,7 +888,7 @@ export function addEquipmentComparison(container, readSelection) {
     const cards = comparison.map(({label,item})=>{
       const row = node('article','native-comparison-card');if(item?.visualTier)row.dataset.itemTier=item.visualTier;
       row.append(node('small','',label));
-      if(item?.art){const img=node('img','native-comparison-art');img.src=item.art;img.alt='';img.decoding='async';row.append(img);}
+      if(item?.art){const img=node('img','native-comparison-art');img.src=item.art;img.alt='';img.decoding='async';if(item.crop&&item.crop!=='none')img.style.objectViewBox=item.crop;row.append(img);}
       row.append(node('b','',item?.name || 'Ô trống'));
       if(item?.tier!=null)row.append(node('small','native-comparison-tier','Bậc '+item.tier));
       if (item?.stats) row.append(node('p','',item.stats));
