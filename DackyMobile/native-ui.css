@@ -5094,8 +5094,8 @@ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .ux170-b
  overflow:hidden!important;background:#101d2c;border:1px solid #66796c;border-radius:7px;box-sizing:border-box;padding:5px
 }
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{
- display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(92px,1fr));
- grid-auto-rows:minmax(92px,1fr);align-content:start!important;align-items:stretch;gap:6px!important;
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(86px,1fr));
+ grid-auto-rows:minmax(86px,1fr);align-content:start!important;align-items:stretch;gap:6px!important;
  box-sizing:border-box;flex:1 1 0;min-height:0;min-width:0;width:100%;padding:1px;overflow:auto!important;
  scrollbar-width:thin;scrollbar-color:#526d64 #152332;overscroll-behavior:contain
 }
@@ -5258,7 +5258,7 @@ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .p03-equ
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .p03-equipped-slot>button{grid-column:3;grid-row:2;justify-self:end;white-space:nowrap}
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio :is(button,input,select):focus-visible{outline:2px solid #f2d49a!important;outline-offset:-2px}
 @media(min-width:1600px){
- body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(112px,1fr))}
+ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(112px,1fr))}
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-tile .inv05-art-well>img.item-source-art{width:82px!important;height:82px!important}
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-catalog .gear-shop-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important}
 }
@@ -5268,7 +5268,7 @@ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio :is(butt
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .p03-capacity{grid-column:2;grid-row:1}
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv05-search{grid-column:1/-1;grid-row:2}
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .ux170-bag-list{grid-template-columns:120px minmax(0,1fr)}
- body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:none;grid-auto-rows:100px}
+ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:none;grid-auto-rows:100px}
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-catalog .gear-shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .p03-equipped-grid{grid-template-columns:1fr}
 }
@@ -6961,3 +6961,19 @@ body.native-ui .h01-premium-fx.h01-raster-fx[data-g08-layer-count="2"]{overflow:
 .g08-raster-accent{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;mix-blend-mode:screen;transform-origin:center;will-change:transform,opacity}
 @media(max-width:850px){body.native-ui .hero01-studio .g08-command-metrics{gap:4px}body.native-ui .hero01-studio .g08-command-metrics img{display:none}body.native-ui .hero01-studio .g08-command-metrics>span{grid-template-columns:1fr}}
 @media(max-width:680px){#hero-potential-preview .g08-potential-layout{grid-template-columns:1fr!important}#hero-potential-preview .hero-potential-preview-controls{grid-template-columns:minmax(0,1fr) 125px!important}}
+
+/* 09.01: approved six-by-four inventory at desktop; same original item art.
+   Separate quantity and name from the illustration. No extra inventory state. */
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv05-tab="bag"] .r3-bag-tile[data-gear-tip]{
+ grid-template-rows:minmax(0,1fr) 26px!important;
+ position:relative;align-items:stretch!important;min-width:0!important;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv05-tab="bag"] .r3-bag-tile>.inv05-art-well{padding:2px 16px;box-sizing:border-box}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv05-tab="bag"] .r3-bag-tile .inv05-art-well>img.item-source-art{
+ width:74px!important;height:74px!important;max-height:100%!important;max-width:100%!important;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv05-tab="bag"] .r3-bag-tile>.inv05-item-count{top:5px;right:5px;font-size:12px!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv05-tab="bag"] .r3-bag-tile>.inv05-item-name{font-size:12px!important;line-height:13px!important}
+@media(min-width:1600px){
+ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv05-tab="bag"] .r3-bag-tile .inv05-art-well>img.item-source-art{width:88px!important;height:88px!important}
+}

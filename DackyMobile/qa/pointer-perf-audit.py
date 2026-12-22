@@ -536,7 +536,7 @@ try:
    if tip.is_visible():issue(name,'Tooltip did not disappear')
   if nav(ep,'inventory'):
    snap(ep,'p03-full-bag-500')
-   if '500/500' not in ep.locator('.p03-capacity').inner_text() or ep.locator('.r3-bag-tile').count()!=36:issue('P03/full','Expected full bag and 36 real item cards')
+   if '500/500' not in ep.locator('.p03-capacity').inner_text() or ep.locator('.r3-bag-tile').count()!=24:issue('P03/full','Expected full bag and 24 real item cards')
    receipt['pageGrades']=ep.locator('.r3-bag-tile').evaluate_all("els=>[...new Set(els.map(e=>e.dataset.itemTier))].sort()")
    tile=visible(ep,'[data-bag-item='+json.dumps(high['itemId'])+']')
    item_motion(tile,'p03-full-bag-vfx',True)

@@ -3,6 +3,7 @@ import {createNewGame,migrateSave,doAction} from '../src/engine.js';
 import {equipmentSlot} from '../src/gameplay-p15.js';
 import {ITEMS,TROOPS} from '../src/catalog.js';
 import {matrixCatalog} from '../src/live-source-p1.js';
+import {bagGroup} from '../src/source-v4.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
 s.levels.manor=5;s.levels.government=1;s.levels.citadel=8;
 const h=s.heroes[0];h.assigned=false;h.sourceSquad={};h.level=20;h.xp=0;
@@ -33,7 +34,19 @@ if(process.env.DACKY_PLAYER_SCOPE==='08.05'){
  }
  gearFixture=chosen;
 }
+if(process.env.DACKY_PLAYER_SCOPE==='09.01'){
+ const source=ITEMS.filter(i=>i.mobileSourceId&&i.name&&i.mobileImage);
+ const rows=[...new Map(source.map(i=>[i.id,i])).values()];
+ const chest=rows.find(i=>bagGroup(i)==='chest');
+ if(!chest||rows.length<60)throw Error('Missing source inventory fixture');
+ const selected=[chest,...rows.filter(i=>i.id!==chest.id)].slice(0,60);
+ s.items=[...selected.map(i=>i.id),chest.id,chest.id];
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+if(process.env.DACKY_PLAYER_SCOPE==='09.01'){
+ const meta=[...new Set(out.items)].map(id=>{const item=ITEMS.find(i=>i.id===id);if(!item)throw Error('Missing item '+id);return {id,name:item.name,group:bagGroup(item),count:out.items.filter(x=>x===id).length};});
+ writeFileSync('qa/hero-progression-r2-evidence/09.01-fixture.json',JSON.stringify(meta));
+}
 if(gearFixture)writeFileSync('qa/hero-progression-r2-evidence/08.05-fixture.json',JSON.stringify(gearFixture));
 if(formationFixture)writeFileSync('qa/hero-progression-r2-evidence/08.06-fixture.json',JSON.stringify(formationFixture));
 writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(out));

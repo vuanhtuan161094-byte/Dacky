@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,67 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='08.06':
+  if scope=='09.01':
+   meta=json.loads((OUT/'09.01-fixture.json').read_text());byid={x['id']:x for x in meta}
+   res['fixture']='Prepared catalog inventory: '+str(len(meta))+' unique actual items, chest stack, not earned progression'
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   # Only the outstanding non-transaction disclosure from CI387; do not replay its army journey.
+   click(page.locator('[data-hero-workspace-entry="formation"]').first)
+   opt=page.locator('.h01-formation-options')
+   need(opt.get_attribute('open') is None,'Formation options should start collapsed')
+   click(opt.locator(':scope > summary'))
+   need(opt.locator('[data-action="setReplenish"]').is_visible(),'Replenish option unavailable')
+   shot('08.06-formation-options')
+   click(opt.locator(':scope > summary'));res['checks'].append('08.06-options-disclosure')
+   view('inventory')
+   root=page.locator('.inventory05-studio[data-inv05-tab="bag"]');root.wait_for(state='visible')
+   tiles=root.locator('.r3-bag-tile')
+   initial=save()['items'][:]
+   def ids_now():return tiles.evaluate_all("els=>els.map(e=>e.dataset.bagItem)")
+   def full_page(name):
+    need(tiles.count()==24,'Expected exactly 24 real item cards')
+    geom=root.locator('.r3-bag-grid').evaluate("""async grid=>{const g=grid.getBoundingClientRect(),p=grid.closest('.ux170-bag-content').getBoundingClientRect(),tiles=[...grid.querySelectorAll('.r3-bag-tile')],inside=(r,b)=>r.left>=b.left-1&&r.top>=b.top-1&&r.right<=b.right+1&&r.bottom<=b.bottom+1;
+      await Promise.all(tiles.map(e=>e.querySelector('.inv05-art-well>img')?.decode()));
+      return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,rows:new Set(tiles.map(e=>Math.round(e.getBoundingClientRect().top))).size,tiles:tiles.map(e=>{const r=e.getBoundingClientRect(),im=e.querySelector('.inv05-art-well>img'),a=im.getBoundingClientRect(),n=e.querySelector('.inv05-item-name').getBoundingClientRect(),q=e.querySelector('.inv05-item-count'),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:e.dataset.bagItem,count:q.textContent.trim(),tier:e.dataset.tier,inside:inside(r,g)&&inside(r,p)&&r.bottom<=innerHeight+1&&r.top>=0,art:im.naturalWidth>0&&inside(a,r)&&a.bottom<=n.top+1,hit:!!hit&&(hit===e||e.contains(hit)),label:!!e.querySelector('.inv05-item-name').textContent.trim()}})}}
+    """)
+    shot(name);res.setdefault('inventoryGeometry',{})[name]=geom
+    need(geom['columns']==6 and geom['rows']==4,'Expected six columns and four rows')
+    need(all(x['inside'] and x['art'] and x['hit'] and x['label'] and x['tier'] and x['count']=='×'+str(byid[x['id']]['count']) for x in geom['tiles']),'Item art, count, rarity or geometry mismatch')
+   full_page('09.01-bag-page-01');first=ids_now()
+   click(root.locator('[data-action="catalogPage"][data-page-key="bagPage"][data-page="1"]'))
+   full_page('09.01-bag-page-02');second=ids_now()
+   need(not set(first)&set(second),'Repeated IDs on next page')
+   click(root.locator('[data-action="catalogPage"][data-page-key="bagPage"][data-page="2"]'))
+   third=ids_now();need(set(first+second+third)==set(byid) and len(first+second+third)==len(byid),'Pagination dropped or repeated items')
+   shot('09.01-bag-page-03')
+   click(root.locator('[data-bag-filter="chest"]'))
+   need(root.locator('[data-bag-filter="chest"]').get_attribute('aria-pressed')=='true','Chest filter inactive')
+   got=ids_now();want={x['id'] for x in meta if x['group']=='chest'}
+   need(bool(got) and set(got)==want,'Chest filter incorrect')
+   shot('09.01-bag-chest-filter')
+   click(root.locator('[data-bag-filter="all"]'))
+   target=next(x for x in meta if x['group']=='chest' and x['count']>=3)
+   form=root.locator('form[data-form="native-bag-search"]')
+   form.locator('input[name="query"]').fill(target['name'])
+   click(form.locator('button[type="submit"]').first)
+   need(target['id'] in ids_now(),'Name search failed')
+   shot('09.01-bag-name-search')
+   click(root.locator('[data-bag-item="'+target['id']+'"]'))
+   dialog=page.locator('.r3-bag-detail[open]')
+   need(dialog.locator('h3').inner_text()==target['name'],'Wrong selected item')
+   shot('09.01-bag-detail')
+   click(dialog.locator('[data-bag-close]'))
+   form.locator('input[name="query"]').fill('zz-no-item-0901')
+   click(form.locator('button[type="submit"]').first)
+   need(tiles.count()==0 and root.locator('.r3-bag-grid .empty-state').is_visible(),'Missing empty state')
+   shot('09.01-bag-empty')
+   click(form.locator('button[name="clear"]'))
+   need(ids_now()==first,'Clear search did not restore first page')
+   need(save()['items']==initial,'Browsing mutated inventory')
+   res['inventoryReceipt']={'unique':len(meta),'totalCopies':len(initial),'pageSizes':[len(first),len(second),len(third)],'chestStack':target['count'],'unchanged':True}
+   res['checks'].extend(['6x4-grid','pagination','filter','name-search','item-popup','empty-clear','inventory-unchanged'])
+  elif scope=='08.06':
    ids=json.loads((OUT/'08.06-fixture.json').read_text())
    def h():return next(x for x in save()['heroes'] if x['id']==hero)
    def conserved():return {i:save()['army'].get(i,0)+sum(x.get('sourceSquad',{}).get(i,0) for x in save()['heroes']) for i in ids}
@@ -69,10 +129,11 @@ try:
    page.wait_for_function("id=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===id)?.sourceSquad||{}).every(n=>!n)",arg=hero)
    need(conserved()==start,'Return lost troops')
    shot('08.06-formation-returned')
-   click(opt.locator('summary'));need(opt.locator('[data-action="setReplenish"]').is_visible(),'Replenish option unavailable')
-   shot('08.06-formation-options')
    res['formationReceipt']={'units':ids,'totalBefore':start,'totalAfter':conserved(),'firstLimit':limit,'replacementLimit':limit2,'replacementCount':n,'finalSquad':h().get('sourceSquad',{})}
-   res['checks'].extend(['single-selected-troop','capacity-validation','max-assign','switch-return-old','return-all','options-disclosure'])
+   res['checks'].extend(['single-selected-troop','capacity-validation','max-assign','switch-return-old','return-all'])
+   click(opt.locator(':scope > summary'));need(opt.locator('[data-action="setReplenish"]').is_visible(),'Replenish option unavailable')
+   shot('08.06-formation-options')
+   res['checks'].append('options-disclosure')
   elif scope=='08.05':
    chosen=json.loads((OUT/'08.05-fixture.json').read_text())
    def h():return next(x for x in save()['heroes'] if x['id']==hero)

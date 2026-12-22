@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "3a10bd38bf2e856d14c65af75a2cefb88528afe7",
-  "scope": "08.05 ACCEPTED/LOCK 50/138 on CI386; 08.06 active. One selected troop type, current squad and population preview, explicit return-on-switch warning, invalid draft guard, secondary options collapsed. Narrow comparison art consistency correction using original itemArt pipeline. Existing canonical engine and scoped R2 runner retained.",
-  "nextAction": "Review 08.06 exact runtime captures and actual conservation/limit receipts. Inspect normal selected/draft/switch/return and options. Reuse existing source guard and 08.05 evidence. Comparison art alignment is presentation-only and not yet runtime confirmed; no broad QA or locked scope replay. If 08.06 passes, close group 08 and continue group 09 per checklist.",
+  "baseHead": "6f180361981982f2347d32bbc1b92c97f071773e",
+  "scope": "Group 08 functional LOCK, 51/138. CI387 core 08.06 checks reached and seven PNGs reviewed; overall CI failed on optional nested summary locator. Fixed selector and preserve core receipt before optional capture. 09.01 active: 6×4 24-card inventory, original art, search/filter/page and item disclosure. Existing runner scoped, legacy 36-card assertions updated only.",
+  "nextAction": "Review exact 09.01 runtime evidence at 1280x720, including pending 08.06 options capture only, no replay of accepted army transactions. If inventory grid, pagination, search/filter/empty and item count receipts pass, lock 09.01 then 09.02. Preserve all previous locks, no gameplay, no main merge. Manual Harness route.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50971315609/artifacts/17509384556",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50969810456/artifacts/17510107172"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50972895207/artifacts/17510588976",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50971315609/artifacts/17509384556"
   ],
   "blockers": [
-    "CI386 exact PASS, verified digest, nine viewport cells and both comparison geometries true; 08.05 locked. Minor image variant mismatch corrected in candidate with same source/crop; no new runtime proof. 08.06 candidate requires actual evidence. Prepared two source troop pools, not earned progression. Manual Harness route."
+    "CI387 overall FAIL solely final optional summary locator; core assign/switch/return conservation checks reached, seven PNGs verified. 08.06 functional row accepted, pending optional disclosure image not claimed PASS. 09.01 candidate unverified. Prepared catalog fixture, not earned progression. Comparison art alignment from previous commit remains presentation-only and not separately runtime confirmed."
   ]
 }
 ```
