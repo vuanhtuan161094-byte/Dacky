@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07','10.01')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,46 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='09.07':
+  if scope=='10.01':
+   meta=json.loads((OUT/'10.01-fixture.json').read_text())
+   res['fixture']='Existing D08 exact source troop registry and per-ID idle atlas; no training transactions'
+   res['troopAudit']={'families':meta['counts'],'sheets':meta['artSheets'],'units':[]}
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def check_art(loc,row):
+    need(loc.count()==1,'Missing per-ID art '+row['source'])
+    art=loc.evaluate("""async e=>{await e.decode();const r=e.getBoundingClientRect();return {source:e.dataset.inv10Source,cell:e.dataset.inv10Cell,sheet:e.dataset.factorySheet,inset:e.style.objectViewBox,loaded:e.naturalWidth>0&&e.naturalHeight>0,visible:r.width>0&&r.height>0}}""")
+    need(art['source']==row['source'] and art['cell']==row['cell'] and art['sheet']==row['sheet'] and art['loaded'] and art['visible'] and art['inset'].startswith('inset('),'Art mismatch '+str(art))
+    return art
+   view('army')
+   initial=save()
+   click(page.locator('[data-army-tab="catalog"]'))
+   for family,n in meta['counts'].items():
+    click(page.locator('[data-army-family="'+family+'"]'))
+    cards=page.locator('.b9-grid [data-army-unit]')
+    ids=cards.evaluate_all("els=>els.map(e=>e.dataset.armyUnit)")
+    rows=[x for x in meta['rows'] if x['family']==family]
+    need(len(ids)==n and set(ids)==set(x['id'] for x in rows),'Family coverage '+family)
+    shot('10.01-'+family+'-catalog')
+    for row in rows:
+     card=page.locator('[data-army-unit="'+row['id']+'"]')
+     card_art=check_art(card.locator('.inv10-troop-card'),row)
+     click(card)
+     detail=page.locator('.b14-detail-art[data-army-troop="'+row['id']+'"] .inv10-troop-detail')
+     art=check_art(detail,row)
+     need(card_art['inset']==art['inset'],'Card and inspector crops differ')
+     need(page.locator('.b9-unit-head h2').inner_text()==row['name'],'Selected name mismatch')
+     res['troopAudit']['units'].append({'source':row['source'],'family':family,'sheet':art['sheet'],'cell':art['cell'],'loaded':True})
+     shot('10.01-unit-'+row['source'])
+   need(len(res['troopAudit']['units'])==25,'Missing troop evidence')
+   click(page.locator('[data-army-tab="train"]'))
+   click(page.locator('[data-army-family="cavalry"]'))
+   card=page.locator('[data-army-unit="'+next(x['id'] for x in meta['rows'] if x['source']=='1063')+'"]')
+   click(card);shot('10.01-1063-train')
+   final=save()
+   need(initial['items']==final['items'] and initial['army']==final['army'],'Viewing changed player property')
+   res['checks'].extend(['25-exact-cells','four-source-families','card-inspector-parity','1063-existing-art','read-only-catalog'])
+  elif scope=='09.07':
    x=json.loads((OUT/'09.07-fixture.json').read_text())
    res['fixture']='Prepared legal trade stock and existing pending receipt; no earned progression or fresh battle claim'
    res['boundaries']={k:x[k] for k in ['fullClaimRejected','repeatClaimRejected','boundClaim','archivedPurchaseRejected']}

@@ -7001,3 +7001,16 @@ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-c
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-chest-rewards>summary{cursor:pointer;color:#e4ce9d;font-size:12px}
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-chest-rewards:not([open])>div{display:none!important}
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-chest-rewards[open]>div{display:grid;gap:3px;max-height:130px;overflow:auto;margin-top:5px}
+
+/* 10.01: use the exact existing per-ID factory cell rather than six shared illustrations.
+   All originals remain intact; only crop and display dimensions change. */
+body.native-ui #scene[data-native-view="army"] .b16-barracks .b16-family-filter{
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important
+}
+body.native-ui #scene[data-native-view="army"] .b16-barracks .b16-family-filter button{min-width:0;font-size:11px!important;padding:4px 2px!important}
+body.native-ui #scene[data-native-view="army"] .b14-detail-art.inv10-exact-inspector{position:relative;display:grid!important;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 68%,#435655,#152b38 72%)}
+body.native-ui #scene[data-native-view="army"] .b14-detail-art.inv10-exact-inspector>.inv10-troop-detail{position:absolute!important;inset:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;transform:none!important}
+body.native-ui #scene[data-native-view="army"] .inv10-source-badge{position:absolute;bottom:4px;right:4px;z-index:2;width:26px;height:26px;padding:2px;border-radius:4px;background:#172e39;border:1px solid #c6ad7855}
+body.native-ui #scene[data-native-view="army"] .inv10-source-badge>img{width:100%!important;height:100%!important;object-fit:contain!important;position:static!important}
+body.native-ui #scene[data-native-view="army"] .inv10-unit-art>.inv10-troop-card{object-fit:contain!important;object-position:center!important}
+body.native-ui #scene[data-native-view="army"] .inv10-art-unavailable{display:grid;place-items:center;font-size:10px;color:#d9c9a6;text-align:center}
