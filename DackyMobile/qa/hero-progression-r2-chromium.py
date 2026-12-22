@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,48 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='09.01':
+  if scope=='09.02':
+   meta=json.loads((OUT/'09.02-fixture.json').read_text())
+   res['registryAudit']=meta['audit'];res['capacityBoundary']=meta['limits']
+   res['fixture']='Prepared full 500-slot bag, eight actual item groups, protected copy ledger, not earned progression'
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   view('inventory')
+   root=page.locator('.inventory05-studio[data-inv05-tab="bag"]');root.wait_for(state='visible')
+   cap=root.locator('.p03-capacity');need(cap.get_attribute('data-inv09-full')=='true' and '500/500' in cap.inner_text(),'Full bag indicator incorrect')
+   initial=save()['items'][:];before=save()['d08Runtime']
+   shot('09.02-full-bag')
+   res['groupDetails']=[]
+   for x in meta['groups']:
+    click(root.locator('[data-bag-filter="'+x['group']+'"]'))
+    tile=root.locator('[data-bag-item="'+x['id']+'"]');click(tile)
+    dialog=page.locator('.r3-bag-detail[open]')
+    need(dialog.locator('h3').inner_text()==x['name'],'Wrong detail '+x['group'])
+    need('×'+str(x['count']) in dialog.locator('.r3-bag-count').inner_text(),'Wrong stack or copy count')
+    need(('ô xếp chồng' if x['type']=='vật phẩm' else 'ô riêng') in dialog.locator('.r3-bag-count').inner_text(),'Wrong capacity unit')
+    im=dialog.locator('article img[data-item-art-id]').first
+    need(im.evaluate("async e=>{await e.decode();return e.naturalWidth>0}"),'Missing item image')
+    sales=dialog.locator('.inv09-sale-disclosure')
+    if sales.count():need(sales.get_attribute('open') is None,'Secondary sale action exposed')
+    if x['group'] in ('gear','artifact'):
+     select=dialog.locator('[data-gear-copy]')
+     need(select.locator('option').count()==3,'Missing copy choices')
+     need('3 bản được bảo vệ' in dialog.locator('[data-inv09-protected]').inner_text(),'Protected count wrong')
+     wanted=select.locator('option').last.get_attribute('value')
+     select.select_option(wanted)
+     need(select.input_value()==wanted and 'Khóa bán' in dialog.locator('[data-inv09-current-copy]').inner_text(),'Copy protection not displayed')
+     shot('09.02-'+x['group']+'-closed')
+     click(sales.locator(':scope > summary'))
+     need(not sales.locator('[data-action="sellItem"]').is_enabled(),'Protected copy must not offer sale')
+     shot('09.02-'+x['group']+'-protected')
+    else:shot('09.02-'+x['group']+'-detail')
+    res['groupDetails'].append({'group':x['group'],'item':x['id'],'count':x['count']})
+    click(dialog.locator('[data-bag-close]'))
+   need(save()['items']==initial,'Viewing item details changed inventory')
+   for name in ['gearCopies','artifactCopies','g01Loot']:
+    need(save()['d08Runtime'][name]==before[name],'Viewing changed '+name)
+   res['checks'].extend(['eight-item-groups','copy-protection','full-bag-capacity','registry-reconciliation','read-only-details'])
+  elif scope=='09.01':
    meta=json.loads((OUT/'09.01-fixture.json').read_text());byid={x['id']:x for x in meta}
    res['fixture']='Prepared catalog inventory: '+str(len(meta))+' unique actual items, chest stack, not earned progression'
    def shot(name):

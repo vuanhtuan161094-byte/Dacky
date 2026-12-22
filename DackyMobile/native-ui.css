@@ -6977,3 +6977,17 @@ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv
 @media(min-width:1600px){
  body.native-ui #scene[data-native-view="inventory"] .inventory05-studio[data-inv05-tab="bag"] .r3-bag-tile .inv05-art-well>img.item-source-art{width:88px!important;height:88px!important}
 }
+
+/* 09.02: actual stack/copy capacity and contextual sale protection. */
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .p03-capacity[data-inv09-full="true"]{border-color:#cb9364!important;background:#462d27!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .p03-capacity[data-inv09-full="true"] b{color:#ffd4a5!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-copy-summary{
+ display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:7px 9px;background:#172e39;border:1px solid #78948255;border-radius:5px;font-size:12px;color:#d9e7df;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-copy-summary>[data-inv09-protected]{color:#e7c58c}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-copy-summary>[data-inv09-current-copy]{flex:1 0 100%;white-space:normal;overflow-wrap:anywhere;color:#c4d8d2}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure{margin:4px 0;padding:5px 8px;border:1px solid #718d8555;border-radius:4px;background:#182d39}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure>summary{cursor:pointer;font-size:12px;color:#e4ce9d}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure:not([open])>:not(summary){display:none!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure[open]>.inv09-sale-reason{display:block;margin:5px 0;color:#c8d4cd;line-height:1.35;font-size:12px}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-sale-disclosure>.button{width:100%;min-height:30px!important}

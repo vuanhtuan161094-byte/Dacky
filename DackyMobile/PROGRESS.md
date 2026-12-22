@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "6f180361981982f2347d32bbc1b92c97f071773e",
-  "scope": "Group 08 functional LOCK, 51/138. CI387 core 08.06 checks reached and seven PNGs reviewed; overall CI failed on optional nested summary locator. Fixed selector and preserve core receipt before optional capture. 09.01 active: 6×4 24-card inventory, original art, search/filter/page and item disclosure. Existing runner scoped, legacy 36-card assertions updated only.",
-  "nextAction": "Review exact 09.01 runtime evidence at 1280x720, including pending 08.06 options capture only, no replay of accepted army transactions. If inventory grid, pagination, search/filter/empty and item count receipts pass, lock 09.01 then 09.02. Preserve all previous locks, no gameplay, no main merge. Manual Harness route.",
+  "baseHead": "f151225d22286c6acb580807ee286a5e7e33f570",
+  "scope": "09.01 ACCEPTED/LOCK 52/138 on CI388; 08.06 optional disclosure confirmed. 09.02 active: item group, stack/copy slots, full indicator, per-copy protection and contextual sale, registry reconciliation. Existing ledger and rules unchanged.",
+  "nextAction": "Inspect 09.02 exact runtime eight group details, protected gear/artifact, 500-slot boundary and registry receipt; report missing/duplicate source IDs and preserve HOLD. No actual sale/use actions until relevant row, no replay of 09.01, no gameplay or main merge. Manual Harness route.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50972895207/artifacts/17510588976",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50971315609/artifacts/17509384556"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50978080368/artifacts/17513164392"
   ],
   "blockers": [
-    "CI387 overall FAIL solely final optional summary locator; core assign/switch/return conservation checks reached, seven PNGs verified. 08.06 functional row accepted, pending optional disclosure image not claimed PASS. 09.01 candidate unverified. Prepared catalog fixture, not earned progression. Comparison art alignment from previous commit remains presentation-only and not separately runtime confirmed."
+    "CI388 exact PASS, digest verified, eight captures and inventory receipt. 09.02 candidate not runtime verified; source registry has 2036 raw rows, exact active mapping pending. Prepared full bag with protected copies, not earned progression. Earlier comparison art alignment remains unverified."
   ]
 }
 ```
