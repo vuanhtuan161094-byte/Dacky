@@ -36,12 +36,14 @@ try:
    root=page.locator('.inventory05-studio[data-inv05-tab="bag"]');root.wait_for(state='visible')
    cap=root.locator('.p03-capacity');need(cap.get_attribute('data-inv09-full')=='true' and '500/500' in cap.inner_text(),'Full bag indicator incorrect')
    initial=save()['items'][:];before=save()['d08Runtime']
+   need(before.get('g01Loot',{}).get('boundBag',{}).get(meta['gear'])==1,'Actual save lost G01 binding')
    shot('09.02-full-bag')
    res['groupDetails']=[]
    for x in meta['groups']:
     click(root.locator('[data-bag-filter="'+x['group']+'"]'))
     tile=root.locator('[data-bag-item="'+x['id']+'"]');click(tile)
-    dialog=page.locator('.r3-bag-detail[open]')
+    dialog=page.locator('.r3-bag-detail[open]');dialog.wait_for(state='visible')
+    shot('09.02-'+x['group']+'-detail')
     need(dialog.locator('h3').inner_text()==x['name'],'Wrong detail '+x['group'])
     need('×'+str(x['count']) in dialog.locator('.r3-bag-count').inner_text(),'Wrong stack or copy count')
     need(('ô xếp chồng' if x['type']=='vật phẩm' else 'ô riêng') in dialog.locator('.r3-bag-count').inner_text(),'Wrong capacity unit')
@@ -60,7 +62,6 @@ try:
      click(sales.locator(':scope > summary'))
      need(not sales.locator('[data-action="sellItem"]').is_enabled(),'Protected copy must not offer sale')
      shot('09.02-'+x['group']+'-protected')
-    else:shot('09.02-'+x['group']+'-detail')
     res['groupDetails'].append({'group':x['group'],'item':x['id'],'count':x['count']})
     click(dialog.locator('[data-bag-close]'))
    need(save()['items']==initial,'Viewing item details changed inventory')

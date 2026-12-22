@@ -7,6 +7,8 @@ import {bagGroup,BAG_GROUPS} from '../src/source-v4.js';
 import {D08_ITEM_ROWS} from '../src/d08-content-data.js';
 import {D08_ACTIVE_ITEM_ROWS,d08Item} from '../src/d08-content-runtime.js';
 import {inventorySlots,bagFits} from '../src/inventory-d04.js';
+import {grantBoundG01Gear,g01BoundBagCount} from '../src/g01-pve-reward.js';
+import {G01_POLICY} from '../src/g01-pve-reward-data.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
 s.levels.manor=5;s.levels.government=1;s.levels.citadel=8;
 const h=s.heroes[0];h.assigned=false;h.sourceSquad={};h.level=20;h.xp=0;
@@ -47,37 +49,45 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.01'){
 }
 let inventoryFixture=null;
 if(process.env.DACKY_PLAYER_SCOPE==='09.02'){
+ mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+ const ids=new Set(ITEMS.map(i=>i.id)),source=new Map();
+ for(const item of ITEMS){if(!item.mobileSourceId)continue;const id=String(item.mobileSourceId);if(!source.has(id))source.set(id,[]);source.get(id).push(item.id);}
+ const registry=new Set(D08_ACTIVE_ITEM_ROWS.map(i=>String(i.id)));
+ const missing=[...registry].filter(id=>!source.has(id)),duplicateSource=[...source].filter(([id,rows])=>rows.length>1).map(([id,rows])=>({id,rows}));
+ const audit={rawRows:D08_ITEM_ROWS.length,activeRows:D08_ACTIVE_ITEM_ROWS.length,uniqueRegistry:registry.size,rawHold:D08_ITEM_ROWS.filter(i=>i.hold).length,activeHold:D08_ACTIVE_ITEM_ROWS.filter(i=>i.hold).length,catalogRows:ITEMS.length,uniqueCatalog:ids.size,mapped:registry.size-missing.length,missing,duplicateSource,sourceOutsideRegistry:[...source.keys()].filter(id=>!registry.has(id)).length};
+ audit.head=process.env.GITHUB_SHA||null;
+ writeFileSync('qa/hero-progression-r2-evidence/registry-audit.json',JSON.stringify(audit,null,2));
+ if(audit.rawRows!==2036||audit.uniqueRegistry!==audit.rawRows||audit.activeRows!==audit.rawRows||audit.uniqueCatalog!==audit.catalogRows||audit.missing.length||audit.duplicateSource.length||audit.sourceOutsideRegistry)throw Error('Registry reconciliation mismatch; see registry-audit.json');
  const actual=ITEMS.filter(i=>i.mobileSourceId&&i.name&&i.mobileImage);
  const groups=BAG_GROUPS.filter(([id])=>id!=='all').map(([group])=>{
-  const item=actual.find(i=>bagGroup(i)===group&&(group==='gear'?['vũ khí','giáp'].includes(i.type):group==='artifact'?i.type==='pháp bảo':i.type==='vật phẩm')&&!d08Item(i.mobileSourceId)?.hold);
+  const item=actual.find(i=>bagGroup(i)===group&&(group==='gear'?['vũ khí','giáp'].includes(i.type)&&G01_POLICY.gearIds.includes(String(i.mobileSourceId)):group==='artifact'?i.type==='pháp bảo':i.type==='vật phẩm')&&!d08Item(i.mobileSourceId)?.hold);
   if(!item)throw Error('Missing actual group '+group);
   return {group,id:item.id,name:item.name,type:item.type,count:['gear','artifact','chest'].includes(group)?3:1};
  });
  const gear=groups.find(x=>x.group==='gear'),artifact=groups.find(x=>x.group==='artifact'),chest=groups.find(x=>x.group==='chest');
  const filler=actual.find(i=>['vũ khí','giáp'].includes(i.type)&&i.id!==gear.id);
  if(!filler)throw Error('Missing gear filler');
- s.items=groups.flatMap(x=>Array(x.count).fill(x.id));
+ s.items=groups.flatMap(x=>Array(x.count-(x.group==='gear'?1:0)).fill(x.id));
+ // Use the real G01 grant helper to initialize the optional ledger and protect exactly one ordinary copy.
+ grantBoundG01Gear(s,gear.id);
  s.items.push(...Array(500-inventorySlots(s)).fill(filler.id));
- inventoryFixture={groups,gear:gear.id,artifact:artifact.id,chest:chest.id,filler:filler.id};
+ inventoryFixture={groups,gear:gear.id,artifact:artifact.id,chest:chest.id,filler:filler.id,audit};
 }
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
 if(inventoryFixture){
  const gear=out.d08Runtime.gearCopies,artifact=out.d08Runtime.artifactCopies;
  const gearIds=gear.bag[inventoryFixture.gear],artifactIds=artifact.bag[inventoryFixture.artifact];
  if(gearIds.length!==3||artifactIds.length!==3)throw Error('Missing exact duplicate copies');
- // Prepared protected copies mimic already-invested player property; no transactions performed by fixture.
- out.d08Runtime.g01Loot.boundBag[inventoryFixture.gear]=1;gear.records[gearIds[0]].bound=true;
- gear.records[gearIds[1]].progress.rank=1;gear.records[gearIds[2]].progress.stars=1;
+ // Prepared invested copies mimic player property; G01 binding was granted via the existing helper before migration.
+ const unbound=gearIds.filter(id=>!gear.records[id].bound);
+ if(g01BoundBagCount(out,inventoryFixture.gear)!==1||unbound.length!==2)throw Error('Prepared G01 binding not preserved');
+ gear.records[unbound[0]].progress.rank=1;gear.records[unbound[1]].progress.stars=1;
  for(const [i,id] of artifactIds.entries())artifact.records[id].casts=i+1;
- const ids=new Set(ITEMS.map(i=>i.id)),source=new Map();
- for(const item of ITEMS){if(!item.mobileSourceId)continue;const id=String(item.mobileSourceId);if(!source.has(id))source.set(id,[]);source.get(id).push(item.id);}
- const registry=new Set(D08_ACTIVE_ITEM_ROWS.map(i=>String(i.id)));
- const missing=[...registry].filter(id=>!source.has(id)),duplicateSource=[...source].filter(([id,rows])=>rows.length>1).map(([id,rows])=>({id,rows}));
  const newItem=ITEMS.find(i=>i.type==='vật phẩm'&&!out.items.includes(i.id)&&String(i.mobileSourceId)==='4912')||ITEMS.find(i=>i.type==='vật phẩm'&&!out.items.includes(i.id));
- const audit={rawRows:D08_ITEM_ROWS.length,activeRows:D08_ACTIVE_ITEM_ROWS.length,uniqueRegistry:registry.size,rawHold:D08_ITEM_ROWS.filter(i=>i.hold).length,activeHold:D08_ACTIVE_ITEM_ROWS.filter(i=>i.hold).length,catalogRows:ITEMS.length,uniqueCatalog:ids.size,mapped:registry.size-missing.length,missing,duplicateSource,sourceOutsideRegistry:[...source.keys()].filter(id=>!registry.has(id)).length};
  const limits={used:inventorySlots(out),canAddNew:bagFits(out,[newItem.id]),canAddStack:bagFits(out,[inventoryFixture.chest]),canAddCopy:bagFits(out,[inventoryFixture.gear]),canReplaceCopy:bagFits(out,[inventoryFixture.gear],[inventoryFixture.filler])};
+ writeFileSync('qa/hero-progression-r2-evidence/capacity-audit.json',JSON.stringify(limits,null,2));
  if(limits.used!==500||limits.canAddNew||!limits.canAddStack||limits.canAddCopy||!limits.canReplaceCopy)throw Error('Full bag boundary mismatch '+JSON.stringify(limits));
- inventoryFixture.audit=audit;inventoryFixture.limits=limits;
+ inventoryFixture.limits=limits;
  writeFileSync('qa/hero-progression-r2-evidence/09.02-fixture.json',JSON.stringify(inventoryFixture));
 }
 if(process.env.DACKY_PLAYER_SCOPE==='09.01'){

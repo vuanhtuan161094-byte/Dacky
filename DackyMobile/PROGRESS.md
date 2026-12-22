@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "f151225d22286c6acb580807ee286a5e7e33f570",
-  "scope": "09.01 ACCEPTED/LOCK 52/138 on CI388; 08.06 optional disclosure confirmed. 09.02 active: item group, stack/copy slots, full indicator, per-copy protection and contextual sale, registry reconciliation. Existing ledger and rules unchanged.",
-  "nextAction": "Inspect 09.02 exact runtime eight group details, protected gear/artifact, 500-slot boundary and registry receipt; report missing/duplicate source IDs and preserve HOLD. No actual sale/use actions until relevant row, no replay of 09.01, no gameplay or main merge. Manual Harness route.",
+  "baseHead": "06de58730b764ce497270cf26752f5cd813f0b01",
+  "scope": "09.02 targeted fixture recovery. CI389 stopped before Chromium at missing optional G01 loot ledger. Registry independently reconciled from exact actual catalog constructor and source adapter: 2036/2036 mapped, 4333 unique runtime IDs, 2297 non-Mobile, 19 raw HOLD, no source duplicates/outside/missing. Fix fixture with canonical grantBoundG01Gear, no production code change; persist registry/capacity audits independently.",
+  "nextAction": "Review exact new 09.02 runtime images and group/copy/capacity receipts, reuse verified registry mapping. Lock only when actual eight group details, protection and full bag boundaries pass; then 09.03. No locked scope replay, no gameplay or main merge. Manual Harness route.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50993167256",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50978080368/artifacts/17513164392"
   ],
   "blockers": [
-    "CI388 exact PASS, digest verified, eight captures and inventory receipt. 09.02 candidate not runtime verified; source registry has 2036 raw rows, exact active mapping pending. Prepared full bag with protected copies, not earned progression. Earlier comparison art alignment remains unverified."
+    "CI389 FAIL in fixture before browser; no runtime image artifact. Existing G01 ledger was absent; fix prepared fixture with actual grant and legal G01 source gear (first eligible exact source 7232). Registry ID check independently completed, no discrepancies. Active HOLD count/capacity and eight runtime groups pending. 52/138 unchanged. No production gameplay, UI, assets, Save or locks modified."
   ]
 }
 ```
