@@ -6,14 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "19fa42a65d1ac484cc2c5af2c0aec8b0c187cbff",
-  "scope": "09.02 ACCEPTED/LOCK 53/138 on CI390. 09.03 active: actual consumable rule previews, missing target/key reasons, collapsed chest rewards, committed item feedback. Existing useItem and source data unchanged.",
-  "nextAction": "Inspect scoped 09.03 exact runtime images and transaction receipts; verify restoration, XP, ticket, resource, deterministic chest and blocked key/no-target. Reuse prior source tests for remaining item consumers, do not replay 09.02 or registry. No engine change, no main merge. Manual Harness route.",
+  "baseHead": "c25946edcc4413ddc6ee5e20d145a82e02149046",
+  "scope": "09.03 targeted source opening correction. CI391 PASS with 13 PNGs and actual restore, XP, ticket, gold, missing target and missing key receipts. Visual inspection revealed source ×N held in weightText instead of quantityText; 6051 gave nine singles rather than source 52. Normalize only explicit supported item multipliers within existing 1–500 range (875 reward entries in 244 chests); keep original weights, provenance, Engine, odds and HOLD unchanged. UI avoids duplicate multiplier display.",
+  "nextAction": "Inspect targeted 09.03 runtime only: 6051 must grant nine types totaling 52, 6175 missing key remains blocked, 6185 consumes chest plus key 4679 and grants 5+1 from source. Reuse CI391 non-chest receipts; no registry replay or broad QA. If images and exact debits/credits PASS, lock 09.03 then 09.04. No game-rule design change or main merge.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50995860332/artifacts/17520806737"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50998265551/artifacts/17521187629"
   ],
   "blockers": [
-    "CI390 exact PASS, verified digest, thirteen PNGs reviewed, eight groups and full-bag/copy ledger receipts PASS. 09.02 locked. 09.03 candidate not runtime verified. Prepared source consumables, not earned progression; no odds or gameplay change. Earlier comparison art alignment remains separately unverified."
+    "CI391 exact PASS and SHA256 8469ba98affad25a3ad4aada2a949b5ec7c7d588014cb6f08c9088766fcb745a verified; 13 1280x720 PNGs inspected. Restore 1→268, XP+1000, ticket+1, gold+6849.72735, missing speed target and key blocked. Chest UI disclosed source quantities but actual 9×1; prior fixture used engine-derived expected output, masking mismatch. Source-conformance correction changes erroneous quantities, not odds/balance rules. 15 ambiguous or unsupported multiplier rows not normalized; existing unsupported troop adapters/HOLD preserved. New exact runtime required; 53/138 unchanged. Manual Harness route."
   ]
 }
 ```

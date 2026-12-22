@@ -28,7 +28,7 @@ try:
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
   if scope=='09.03':
    meta=json.loads((OUT/'09.03-fixture.json').read_text())
-   res['fixture']='Prepared eligible source consumables and deterministic chest; no earned progression claim'
+   res['fixture']='Prepared exact source chests and key; reuse CI391 non-chest evidence; no earned progression claim'
    def h():return next(x for x in save()['heroes'] if x['id']==hero)
    def shot(name):
     page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
@@ -51,10 +51,10 @@ try:
      need(save()['items']==before['items'],'Disabled preview mutated items')
      res['useReceipts'].append({'kind':kind,'item':item,'blocked':True})
      click(dialog.locator('[data-bag-close]'));continue
-    if kind=='chest':
+    if kind in ('chest','keyedChest'):
      rewards=dialog.locator('.inv09-chest-rewards')
      need(rewards.get_attribute('open') is None,'Reward list must start collapsed')
-     click(rewards.locator(':scope > summary'));shot('09.03-chest-rewards')
+     click(rewards.locator(':scope > summary'));shot('09.03-'+kind+'-rewards')
     click(btn)
     page.wait_for_function("id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).items.includes(id)",arg=item,timeout=15000)
     after=save();receipt={'kind':kind,'item':item,'consumed':count-after['items'].count(item)}
@@ -72,17 +72,21 @@ try:
      gain=after['resources']['gold']-before['resources']['gold']
      need(abs(gain-x['expected']['goldGain'])<=2,'Resource delta wrong '+str(gain))
      receipt['goldGain']=gain
-    if kind=='chest':
+    if kind in ('chest','keyedChest'):
      from collections import Counter
      gains=dict(Counter(after['items'])-Counter(before['items']))
-     need(gains==x['gains'],'Chest reward mismatch '+str(gains))
-     receipt['rewards']=gains
+     removed=dict(Counter(before['items'])-Counter(after['items']))
+     expected={item:1}
+     if x.get('keyId'):expected[x['keyId']]=1
+     need(gains==x['gains'],'Source chest reward mismatch '+str(gains))
+     need(removed==expected,'Unexpected chest/key debit '+str(removed))
+     receipt['rewards']=gains;receipt['removed']=removed
     need(after['version']==4,'Save version changed')
     shot('09.03-'+kind+'-after')
     res['useReceipts'].append(receipt)
     if dialog.is_visible():click(dialog.locator('[data-bag-close]'))
     need(root.locator('[data-bag-item="'+item+'"]').count()==0,'Consumed item still in bag')
-   res['checks'].extend(['restore-consume','xp-target','ticket-consume','resource-consume','chest-reward','missing-key-blocked','no-speed-target'])
+   res['checks'].extend(['source-chest-exact-quantity','missing-key-blocked','keyed-chest-exact-debit'])
   elif scope=='09.02':
    meta=json.loads((OUT/'09.02-fixture.json').read_text())
    res['registryAudit']=meta['audit'];res['capacityBoundary']=meta['limits']

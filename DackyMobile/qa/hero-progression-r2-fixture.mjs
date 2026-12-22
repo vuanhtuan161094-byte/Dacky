@@ -75,37 +75,35 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.02'){
 }
 let useFixture=null;
 if(process.env.DACKY_PLAYER_SCOPE==='09.03'){
+ // CI391 already proved restore, XP, ticket, resource and no-speed-target.
+ // Retest only changed chest quantity projection and the missing positive key transaction.
  const bySource=id=>ITEMS.find(i=>String(i.mobileSourceId)===id&&!d08Item(id)?.hold);
- const cases=[['restore','4224'],['xp','4301'],['ticket','4404'],['resource','8721'],['speed','4004']].map(([kind,id])=>{const item=bySource(id);if(!item)throw Error('Missing consumable '+id);return {kind,id:item.id,name:item.name};});
- s.items=cases.map(x=>x.id);s.world.storyStage=Math.max(3,s.world.storyStage||0);s.gameplay.fieldTripBonus=0;
- h.combatVitality=1;h.combatUpdatedAt=t;
- const prepared=migrateSave(structuredClone(s),t),counts=items=>Object.fromEntries([...new Set(items)].map(id=>[id,items.filter(x=>x===id).length]));
- let chest=null;
- for(const item of ITEMS.filter(i=>i.useEffect?.kind==='mobileChest'&&i.mobileOpening?.mode==='all'&&!i.mobileOpening.requiredKey&&i.mobileOpening.rewards?.length&&!d08Item(i.mobileSourceId)?.hold)){
-  try{const trial=migrateSave({...structuredClone(prepared),items:[...prepared.items,item.id]},t),done=doAction(trial,{type:'useItem',itemId:item.id},t);
-   const before=counts(trial.items),after=counts(done.items),gains=Object.fromEntries(Object.entries(after).filter(([id,n])=>n>(before[id]||0)).map(([id,n])=>[id,n-(before[id]||0)]));
-   if(!done.items.includes(item.id)&&Object.keys(gains).length){chest={kind:'chest',id:item.id,name:item.name,gains};break}
-  }catch(e){}
- }
- if(!chest)throw Error('No deterministic usable source chest');
- const locked=ITEMS.find(i=>i.useEffect?.kind==='mobileChest'&&i.mobileOpening?.requiredKey&&i.mobileOpening.rewards?.length&&!d08Item(i.mobileSourceId)?.hold&&!s.items.includes(ITEMS.find(k=>k.name===i.mobileOpening.requiredKey)?.id));
- if(!locked)throw Error('Missing keyed source chest');
- cases.push(chest,{kind:'lockedChest',id:locked.id,name:locked.name,key:locked.mobileOpening.requiredKey});
- s.items.push(chest.id,locked.id);
- useFixture={cases};
+ const sourceGains=rows=>Object.fromEntries(rows.map(([id,count])=>{const item=bySource(id);if(!item)throw Error('Missing source reward '+id);return [item.id,count]}));
+ const chest=bySource('6051'),locked=bySource('6175'),keyed=bySource('6185'),key=bySource('4679');
+ if(!chest||!locked||!keyed||!key)throw Error('Missing exact chest fixtures');
+ // Independent oracle from original source rows, not inferred from the Engine result.
+ const cases=[
+  {kind:'chest',id:chest.id,name:chest.name,gains:sourceGains([['4709',3],['4708',8],['4707',6],['4706',4],['4704',6],['4705',8],['4703',4],['4702',8],['4701',5]])},
+  {kind:'lockedChest',id:locked.id,name:locked.name,key:locked.mobileOpening.requiredKey},
+  {kind:'keyedChest',id:keyed.id,name:keyed.name,keyId:key.id,gains:sourceGains([['4001',5],['4002',1]])}
+ ];
+ s.items=[chest.id,locked.id,keyed.id,key.id];
+ useFixture={cases,prior:'CI391 exact c25946e, prior non-chest transactions PASS'};
 }
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
 if(useFixture){
- const cases=useFixture.cases,hero=out.heroes[0],restore=heroCombatDetails(hero,out).commander;
- useFixture.maxVitality=restore.maxVitality;
- if(!(hero.combatVitality<restore.maxVitality))throw Error('Prepared hero must need restoration');
- let trial=structuredClone(out);
- for(const row of cases.filter(x=>['restore','xp','ticket','resource','chest'].includes(x.kind))){
-  const next=doAction(trial,{type:'useItem',itemId:row.id,heroId:hero.id},t);
-  if(next.items.filter(i=>i===row.id).length!==trial.items.filter(i=>i===row.id).length-1)throw Error('Source transaction did not consume one '+row.id);
-  if(row.kind==='xp'){const after=next.heroes[0];row.expected={level:after.level,xp:after.xp};}
-  if(row.kind==='resource')row.expected={goldGain:next.resources.gold-trial.resources.gold};
-  trial=next;
+ const counts=items=>Object.fromEntries([...new Set(items)].map(id=>[id,items.filter(x=>x===id).length]));
+ for(const row of useFixture.cases){
+  if(row.kind==='lockedChest'){
+   let rejected=false;try{doAction(structuredClone(out),{type:'useItem',itemId:row.id},t)}catch(e){rejected=true}
+   if(!rejected)throw Error('Missing key must reject');
+   continue;
+  }
+  const trial=structuredClone(out),done=doAction(trial,{type:'useItem',itemId:row.id},t),before=counts(trial.items),after=counts(done.items);
+  const gains=Object.fromEntries(Object.entries(after).filter(([id,n])=>n>(before[id]||0)).map(([id,n])=>[id,n-(before[id]||0)]));
+  if(Object.keys(gains).length!==Object.keys(row.gains).length||Object.entries(row.gains).some(([id,n])=>gains[id]!==n))throw Error('Source quantity mismatch '+row.id+' '+JSON.stringify(gains));
+  const expectedRemoved={[row.id]:1,...(row.keyId?{[row.keyId]:1}:{})},removed=Object.fromEntries(Object.entries(before).filter(([id,n])=>n>(after[id]||0)).map(([id,n])=>[id,n-(after[id]||0)]));
+  if(Object.keys(removed).length!==Object.keys(expectedRemoved).length||Object.entries(expectedRemoved).some(([id,n])=>removed[id]!==n))throw Error('Unexpected chest debit '+row.id+' '+JSON.stringify(removed));
  }
  writeFileSync('qa/hero-progression-r2-evidence/09.03-fixture.json',JSON.stringify(useFixture));
 }

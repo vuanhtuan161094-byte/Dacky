@@ -262,9 +262,20 @@ const simulatedQuestGoods=[...legacyQuestGoods.values()].map(row=>({
 const localHoanHiSlots=[['Mũ','giáp','helmet'],['Vũ Khí','vũ khí','weapon'],['Giáp','giáp','armor'],['Tay','giáp','gloves'],['Đai','giáp','belt'],['Giày','giáp','boots']];
 const localHoanHi=localHoanHiSlots.map(([label,type,slot])=>({id:'offline-hoan-hi-'+slot,name:'Hoan Hỉ '+label,type,glyph:'福',tier:2,bonus:5,mobileEquipmentSlot:label,mobileRequiredLevel:5,mobileSourceId:null,mobileGroup:'Trang bị',mobileStats:[],mobileDescription:'Bộ Hoan Hỉ · phiên bản offline',evidence:'SIMULATED_LOCAL_POLICY',localSet:'Hoan Hỉ'}));
 const localMatrix=Array.from({length:37},(_,i)=>({id:'offline-matrix-'+(i+1),name:'Ảo Hóa '+(i<12?'Sử Thi':i<24?'Truyền Thuyết':'Thần Thánh')+' '+(i+1),type:'vật phẩm',glyph:'陣',tier:i<12?3:i<24?4:5,bonus:0,effect:'Kích hoạt Ma Trận',mobileDescription:'Mở Ma Trận '+(i<12?'Sử Thi':i<24?'Truyền Thuyết':'Thần Thánh'),mobileGroup:'Vật phẩm',mobileQuality:i<12?'Tím':i<24?'Cam':'Đỏ',mobileSourceId:null,evidence:'SIMULATED_LOCAL_POLICY',localMatrix:true}));
+// The approved opening adapter historically stored source p="×N" in weightText.
+ // Project only unambiguous supported item quantities into the existing quantity field.
+ // Original weights, source provenance, HOLD and the Engine's 500-copy cap remain unchanged.
+function normalizeMobileOpeningQuantity(opening){
+ if(!opening?.rewards)return opening;
+ return {...opening,rewards:opening.rewards.map(reward=>{
+  if(reward.quantityText||!/^(vat-pham|phap-bao)\//.test(reward.link||''))return reward;
+  const q=String(reward.weightText||'').trim().match(/(?:^| · )[×x]\s*(\d+)$/iu),n=Number(q?.[1]);
+  return Number.isInteger(n)&&n>=1&&n<=500?{...reward,quantityText:'×'+n}:reward;
+ })};
+}
 export const ITEMS = Object.freeze([
   ...adaptedItemRows.map(item => {
-    if(item.mobileSourceId)return {...item,bonus:0,bonusEvidence:'SIMULATED'};
+    if(item.mobileSourceId)return {...item,bonus:0,bonusEvidence:'SIMULATED',mobileOpening:normalizeMobileOpeningQuantity(item.mobileOpening)};
     const e=item.useEffect,resourceNames={food:'lương thực',gold:'vàng',jade:'linh ngọc',timber:'gỗ',stone:'đá',iron:'đồng'};
     if(item.type==='vật phẩm'&&e)return {...item,effect:e.kind==='resource'?'+'+e.amount+' '+resourceNames[e.resource]:e.kind==='heroXp'?'+'+e.amount+' EXP mỗi thần tiên đang sở hữu':e.kind==='morale'?'+'+e.amount+' dân tâm':item.effect};
     if(item.type==='pháp bảo'){const stat=item.effect.includes('phòng thủ')?'defense':'attack';return {...item,localPassiveStat:stat,effect:'Nội tại: +'+item.bonus+' '+(stat==='defense'?'phòng thủ':'công kích')+' cơ sở · không thi triển'};}
