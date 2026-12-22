@@ -2305,3 +2305,27 @@ body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-workspace .h01
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-options{margin-top:6px;padding:5px 8px;background:#17383d;border:1px solid #91b39d55;border-radius:5px}
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-options>summary{cursor:pointer;color:#ebd5a2;font-size:13px;padding:3px}
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-formation-options:not([open])>:not(summary){display:none!important}
+
+/* 09.04 — selected item workshop, one operation disclosed at a time. */
+body.native-ui.p4-paper-mode .hero01-studio .native-forge-actions{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-forge-operation,
+body.native-ui.p4-paper-mode .hero01-studio .inv09-repair-disclosure{
+ min-width:0;border:1px solid #839c8055;border-radius:5px;background:#203b40;color:#e3d6b4;padding:5px 7px;
+}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-forge-operation>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;padding:4px 2px;font-size:13px;
+}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-forge-operation:not([open])>.inv09-forge-body{display:none!important}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-forge-body{display:grid;gap:4px;min-width:0;padding:4px 0}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-forge-body>.button{min-height:30px!important}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-forge-body .h01-cost-row b[data-enough="false"]{color:#ffbc91}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-repair-disclosure>summary{cursor:pointer;font-size:12px}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-repair-disclosure:not([open])>:not(summary){display:none!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipes{margin:0 0 8px;padding:7px 10px;border:1px solid #849e8055;background:#203a40;border-radius:5px}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipes>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#ead7a6}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipes:not([open])>.inv09-gem-recipe-list{display:none!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipe-list{display:grid;gap:5px;max-height:250px;overflow:auto;padding-top:6px}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipe-list>article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipe-list>article>.gear-recipe-items{grid-column:1}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipe-list>article>small{grid-column:1}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipe-list>article>.button{grid-column:2;grid-row:1/3}

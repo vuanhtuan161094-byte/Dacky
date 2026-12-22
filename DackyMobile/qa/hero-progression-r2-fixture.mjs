@@ -1,5 +1,5 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {createNewGame,migrateSave,doAction,heroCombatDetails} from '../src/engine.js';
+import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteGearGemSocket,quoteGearGemRemoval,gemRecipeQuotes} from '../src/engine.js';
 import {equipmentSlot,itemUseRule} from '../src/gameplay-p15.js';
 import {ITEMS,TROOPS} from '../src/catalog.js';
 import {matrixCatalog} from '../src/live-source-p1.js';
@@ -90,7 +90,32 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.03'){
  s.items=[chest.id,locked.id,keyed.id,key.id];
  useFixture={cases,prior:'CI391 exact c25946e, prior non-chest transactions PASS'};
 }
+let forgeFixture=null;
+if(process.env.DACKY_PLAYER_SCOPE==='09.04'){
+ const item=id=>{const v=ITEMS.find(i=>String(i.mobileSourceId)===id);if(!v)throw Error('Missing source item '+id);return v;};
+ const gear=item('7232'),material=item('4713'),star=item('95601'),gem=item('7650'),guard=item('4714'),gemInput=item('7614'),gemOutput=item('7618');
+ h.level=150;h.highestLevel=150;h.equipment.helmet=gear.id;h.gearEnhancements={[gear.id]:{rank:4,stars:0,gems:[],pity:{}}};h.combatDurability={[gear.id]:80};
+ s.levels.foundry=5;Object.assign(s.resources,{gold:100000,iron:10000,stone:10000,jade:100});
+ s.items=[material.id,star.id,gem.id,guard.id,gemInput.id,gemInput.id,gemInput.id];
+ const forge=ITEMS.find(i=>i.type!=='vật phẩm'&&!i.mobileSourceId&&!Object.values(h.equipment).includes(i.id)&&!s.items.includes(i.id));
+ if(!forge)throw Error('Missing existing local forge recipe');
+ forgeFixture={gear:gear.id,material:material.id,star:star.id,gem:gem.id,guard:guard.id,gemInput:gemInput.id,gemOutput:gemOutput.id,recipe:'gem-upgrade-7614-7618',forge:forge.id,forgeName:forge.name};
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+if(forgeFixture){
+ const x=forgeFixture,hero=out.heroes[0],q=quoteGearEnhancement(out,hero.id,x.gear),beforeStar=quoteGearStar(out,hero.id,x.gear);
+ if(!q?.available||q.nextRank!==5||q.failureChance!==0||beforeStar?.available)throw Error('Forge fixture gate mismatch '+JSON.stringify({q,beforeStar}));
+ const after=doAction(structuredClone(out),{type:'enhanceGear',heroId:hero.id,itemId:x.gear},t);
+ const star=quoteGearStar(after,hero.id,x.gear),socket=quoteGearGemSocket(after,hero.id,x.gear,x.gem,true);
+ const recipe=gemRecipeQuotes(out).find(q=>q.id===x.recipe);
+ if(!star?.available||!socket?.available||!recipe?.available)throw Error('Forge fixture unavailable '+JSON.stringify({star,socket,recipe}));
+ x.enhanceCost=q.cost;x.starCost=star.cost;x.enhanceMaterial=q.material;x.starMaterial=star.material;x.gemGold=socket.cost?.gold||0;
+ const capped=structuredClone(out);capped.heroes[0].gearEnhancements[x.gear].rank=20;
+ const shortage=structuredClone(out);shortage.items=shortage.items.filter(id=>id!==x.material);
+ x.boundaries={maxed:quoteGearEnhancement(capped,hero.id,x.gear)?.maxed===true,missingMaterial:quoteGearEnhancement(shortage,hero.id,x.gear)?.available===false,starBeforeRank5:!beforeStar?.available};
+ if(!Object.values(x.boundaries).every(Boolean))throw Error('Forge source boundary mismatch');
+ writeFileSync('qa/hero-progression-r2-evidence/09.04-fixture.json',JSON.stringify(x));
+}
 if(useFixture){
  const counts=items=>Object.fromEntries([...new Set(items)].map(id=>[id,items.filter(x=>x===id).length]));
  for(const row of useFixture.cases){

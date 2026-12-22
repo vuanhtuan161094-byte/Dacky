@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,71 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='09.03':
+  if scope=='09.04':
+   x=json.loads((OUT/'09.04-fixture.json').read_text())
+   res['fixture']='Prepared source 7232 at +4, three gem inputs, existing forge recipe'
+   res['boundaries']=x['boundaries']
+   def h():return next(z for z in save()['heroes'] if z['id']==hero)
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def consume(before,item,n):
+    need(before['items'].count(item)-save()['items'].count(item)==n,'Wrong material debit '+item)
+   def debit(before,gold):
+    need(abs(before['resources']['gold']-save()['resources']['gold']-gold)<=2,'Gold debit mismatch')
+   def op(kind):
+    d=page.locator('.inv09-forge-operation[data-forge-operation="'+kind+'"]')
+    if d.get_attribute('open') is None:click(d.locator(':scope > summary'))
+    return d
+   click(page.locator('[data-hero-workspace-entry="gear"]').first)
+   work=page.locator('.native-forge-workshop');work.wait_for(state='visible')
+   need(work.locator('.inv09-forge-operation[open]').count()==0,'Operations should start collapsed')
+   shot('09.04-workshop')
+   star=op('star');need(not star.locator('[data-action="starUpGear"]').is_enabled(),'Star below +5 must be blocked')
+   shot('09.04-star-blocked')
+   enhance=op('enhance')
+   need(work.locator('.inv09-forge-operation[open]').count()==1,'Multiple operations open')
+   shot('09.04-enhance')
+   before=save();click(enhance.locator('[data-action="enhanceGear"]'))
+   page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.gearEnhancements?.[a[1]]?.rank===5",arg=[hero,x['gear']])
+   consume(before,x['enhanceMaterial']['id'],x['enhanceMaterial']['count']);debit(before,x['enhanceCost']['gold'])
+   star=op('star');shot('09.04-star');before=save();click(star.locator('[data-action="starUpGear"]'))
+   page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.gearEnhancements?.[a[1]]?.stars===1",arg=[hero,x['gear']])
+   consume(before,x['starMaterial']['id'],x['starMaterial']['count']);debit(before,x['starCost']['gold'])
+   sock=op('socket')
+   sock.locator('[data-gem-select]').select_option(x['gem'])
+   protection=sock.locator('[data-gear-socket-protection]')
+   need(protection.count()==1,'Socket protection selector missing')
+   protection.select_option(x['guard'])
+   shot('09.04-socket')
+   before=save();click(sock.locator('[data-action="socketGearGem"]'))
+   page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.gearEnhancements?.[a[1]]?.gems?.includes(a[2])",arg=[hero,x['gear'],x['gem']])
+   consume(before,x['gem'],1)
+   sock=op('socket');shot('09.04-socketed')
+   before=save();click(sock.locator('[data-action="removeGearGem"][data-gem="'+x['gem']+'"]'))
+   page.wait_for_function("a=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.gearEnhancements?.[a[1]]?.gems?.includes(a[2])",arg=[hero,x['gear'],x['gem']])
+   consume(before,x['gem'],-1)
+   repair=page.locator('.inv09-repair-disclosure');click(repair.locator(':scope > summary'))
+   shot('09.04-repair');before=save();click(repair.locator('[data-action="repairGear"]'))
+   page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.combatDurability?.[a[1]]===100",arg=[hero,x['gear']])
+   debit(before,100)
+   res['gearReceipt']={'rank':h()['gearEnhancements'][x['gear']]['rank'],'stars':h()['gearEnhancements'][x['gear']]['stars'],'gems':h()['gearEnhancements'][x['gear']]['gems'],'durability':h()['combatDurability'][x['gear']]}
+   view('inventory');click(page.locator('[data-bag-tab="forge"]'))
+   root=page.locator('.inventory05-studio[data-inv05-tab="forge"]')
+   recipes=root.locator('.inv09-gem-recipes')
+   need(recipes.get_attribute('open') is None,'Gem recipe list should start closed')
+   shot('09.04-forge')
+   click(recipes.locator(':scope > summary'));recipe=recipes.locator('[data-forge-recipe="'+x['recipe']+'"]')
+   shot('09.04-gem-recipe');before=save();click(recipe.locator('[data-action="combineGemD04"]'))
+   page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).items.includes(id)",arg=x['gemOutput'])
+   consume(before,x['gemInput'],3);consume(before,x['gemOutput'],-1);debit(before,100)
+   form=root.locator('form[data-form="native-bag-search"]')
+   form.locator('input[name="query"]').fill(x['forgeName']);click(form.locator('button[type="submit"]').first)
+   btn=root.locator('[data-action="forge"][data-item="'+x['forge']+'"]')
+   shot('09.04-forge-recipe');before=save();click(btn)
+   page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).items.includes(id)",arg=x['forge'])
+   consume(before,x['forge'],-1);shot('09.04-forged')
+   res['checks'].extend(['disclosed-operations','enhance','star','socket','remove','repair','gem-combine','forge','quote-boundaries'])
+  elif scope=='09.03':
    meta=json.loads((OUT/'09.03-fixture.json').read_text())
    res['fixture']='Prepared exact source chests and key; reuse CI391 non-chest evidence; no earned progression claim'
    def h():return next(x for x in save()['heroes'] if x['id']==hero)

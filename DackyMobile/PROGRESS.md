@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "8e997f2e177f0ad4aa764e6c29c6f2192e1e0507",
-  "scope": "09.03 targeted chest source-conformance recovery. CI392 exact FAIL at frozen catalog diff before Chromium; prior approved source-quantity projection only. Both baseline catalog blobs 0dd9803e equal; actual candidate fe425768 differs solely normalizeMobileOpeningQuantity and its call. Preserve both combined frozen guards for all other paths and replace only the catalog comparison with exact old/new blob assertions. Independent projection audit: 875 entries / 244 chests (742 all, 133 random); no weight or other reward fields changed. No additional production changes.",
-  "nextAction": "Check exact next CI 09.03: 6051 nine reward types/52 items, 6175 missing key blocked, 6185 one key 4679 plus one chest debited and 5+1 rewards. Reuse CI391 non-chest receipts. Inspect actual PNGs and lock 09.03 only if source receipts pass, then 09.04. No gameplay rebalance, no other guard changes, no main merge.",
+  "baseHead": "4d00624d7df47069a8bc2f5a5f608248aac446b7",
+  "scope": "09.03 ACCEPTED/LOCK 54/138 on CI393. 09.04 active: contextual selected-gear operations, actual repair costs, original forge and gem recipes, capacity guard. Existing source/Engine/Save unchanged.",
+  "nextAction": "Inspect exact 09.04 runtime screenshots and real transactions/quote boundaries; reconcile historical refinement consumer evidence, report any missing separate action rather than invent gameplay. No 09.03 or registry replay. No main merge.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50999843098",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51004946261/artifacts/17525135546",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50998265551/artifacts/17521187629"
   ],
   "blockers": [
-    "CI392 failed before runtime: catalog freeze detected prior source quantity correction; no artifacts. Exact two baseline blobs and candidate blob verified; no other production changes in this commit. 875 source quantity projections checked from actual approved facts, original weights unchanged. 15 unsupported/ambiguous entries remain outside correction; no new troop adapters or HOLD changes. Exact runtime and key receipt pending, 53/138 unchanged. Manual Harness route."
+    "CI393 exact PASS and seven actual PNGs/receipts verified, 09.03 locked. 09.04 candidate not runtime verified. Prepared source gear +4 and materials; not earned progression. No separate Tinh luyện action found in current Engine; historical D04 scope requires reconciliation. Unsupported/ambiguous chest rows and HOLD preserved. Manual Harness route."
   ]
 }
 ```
