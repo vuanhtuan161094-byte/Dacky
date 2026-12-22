@@ -2382,3 +2382,24 @@ body.native-ui .inv09-set-milestone{display:grid;grid-template-columns:62px minm
 body.native-ui .inv09-set-milestone[data-set-active="true"]{border-color:#c5ac67;color:#f2dda7;background:#354c3d}
 body.native-ui .inv09-set-milestone>small{text-align:right;font-size:11px}
 body.native-ui .inv09-set-total{display:grid;gap:3px;padding:8px;border-left:3px solid #bca16b;background:#233f44;font-size:13px;line-height:1.35}
+
+/* 09.06 — compact artifact reference, actual MP quote, existing art and optional evolution. */
+body.native-ui.p4-paper-mode .v4-artifact-dock{position:relative}
+body.native-ui.p4-paper-mode .inv09-artifact-book-entry{display:flex;justify-content:flex-end;margin:2px 0 4px}
+body.native-ui.p4-paper-mode .inv09-artifact-book-entry>.button{min-height:27px!important;font-size:12px}
+body.native-ui dialog.inv09-artifact-book-dialog{width:min(700px,calc(100vw - 32px))!important}
+body.native-ui .inv09-artifact-book-panel{display:grid;gap:8px}
+body.native-ui .inv09-artifact-book-identity{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;padding:10px;background:#233f44;border:1px solid #849f8266;border-radius:5px}
+body.native-ui .inv09-artifact-book-identity>img{width:112px!important;height:112px!important;object-fit:contain!important}
+body.native-ui .inv09-artifact-book-identity h3{margin:5px 0 8px;font-size:20px}
+body.native-ui .inv09-artifact-book-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.native-ui .inv09-artifact-book-facts>span{display:grid;gap:2px;padding:5px;background:#193039;border-radius:4px}
+body.native-ui .inv09-artifact-book-facts b{font-size:18px;color:#f0d6a0}
+body.native-ui .inv09-artifact-book-effect,.inv09-artifact-condition{display:grid;gap:5px;padding:9px;background:#203b42;border:1px solid #778f8055;border-radius:5px;font-size:13px;line-height:1.4}
+body.native-ui .inv09-artifact-condition{display:flex;justify-content:space-between;align-items:center}
+body.native-ui .inv09-artifact-more{padding:8px;border:1px solid #778f8055;border-radius:5px;background:#1b333c}
+body.native-ui .inv09-artifact-more>summary{cursor:pointer;color:#ebd3a3;font-size:13px}
+body.native-ui .inv09-artifact-more[open]>div{display:grid;gap:5px;margin-top:6px;max-height:180px;overflow:auto}
+body.native-ui .inv09-artifact-path{display:grid;gap:4px;padding:6px;background:#203b42;font-size:12px}
+body.native-ui .inv09-artifact-path>div{display:flex;flex-wrap:wrap;gap:5px}
+body.native-ui .inv09-artifact-path>div>span{padding:4px 6px;border:1px solid #81958266;border-radius:3px}

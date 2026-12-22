@@ -2,7 +2,11 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {SET_MILESTONES,sourceEquipmentSets,sourceSetEffects,offlineSiegeAttack,offlineCityDefense,offlineShieldPetrify} from '../src/e02-equipment-plan.js';
 import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteGearGemSocket,quoteGearGemRemoval,gemRecipeQuotes} from '../src/engine.js';
 import {equipmentSlot,itemUseRule} from '../src/gameplay-p15.js';
-import {ITEMS,TROOPS} from '../src/catalog.js';
+import {ITEMS,TROOPS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
+import {buildSourceIndex} from '../src/combat/source-rules.js';
+import {artifactManaCost,canEquip,resolveArtifactRound} from '../src/combat/army-artifacts.js';
+import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
+import {ARTIFACT_TREES} from '../src/combat/artifact-evolution-data.js';
 import {matrixCatalog} from '../src/live-source-p1.js';
 import {bagGroup,BAG_GROUPS} from '../src/source-v4.js';
 import {D08_ITEM_ROWS} from '../src/d08-content-data.js';
@@ -128,7 +132,24 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.05'){
  h.equipment={[demo.members[0].slot]:demo.members[0].id};s.items=demo.members.slice(1).map(x=>x.id);
  setFixture={sets,offline,demo,thresholds:129,source:'D04_02_EQUIPMENT_SET_SOURCE_AUDIT',scope:'membership and source milestones, 18 offline typed helper checks; not 18 full battles'};
 }
+let artifactFixture=null;
+if(process.env.DACKY_PLAYER_SCOPE==='09.06'){
+ const index=buildSourceIndex(MOBILE_SOURCE_DATABASE),rows=Object.values(index.artifacts);
+ const meta=rows.map(a=>{const i=ITEMS.find(x=>x.type==='pháp bảo'&&String(x.mobileSourceId)===a.id);if(!i||a.status!=='MAPPED')throw Error('Unmapped artifact '+a.id);return {source:a.id,id:i.id,name:a.name,mp:artifactManaCost(a,PRODUCT_POLICY),level:a.requiredLevel,occupation:a.occupation,held:!!ARTIFACT_TREES.find(t=>String(t.id)===a.id)?.held};});
+ if(meta.length!==151||new Set(meta.map(a=>a.id)).size!==151)throw Error('Artifact coverage mismatch');
+ const a=index.artifacts['8906'],caster=Object.values(index.heroes).find(hero=>canEquip(a,hero,{level:150}).ok),enemy=Object.values(index.heroes).find(hero=>hero.id!==caster.id);
+ const side=(hero,id,mp)=>({heroId:hero.id,level:150,mana:mp,maxMana:1000,vitality:1000,maxVitality:1000,troops:100,initialTroops:100,artifactId:id,equippedArtifactIds:id?[id]:[]});
+ const cast=resolveArtifactRound({index,sides:[side(caster,'8906',250),side(enemy,null,1000)],policy:PRODUCT_POLICY});
+ const reject=resolveArtifactRound({index,sides:[side(caster,'8906',249),side(enemy,null,1000)],policy:PRODUCT_POLICY});
+ const event=cast.events.find(e=>e.type==='artifactCast'&&e.artifactId==='8906'),seal=cast.events.find(e=>e.type==='sealPassive');
+ if(event?.manaCost!==250||!seal||cast.sides[0].mana!==0||!reject.events.some(e=>e.type==='artifactRejected'&&e.reason==='MANA'))throw Error('8906 actual cast mismatch');
+ h.level=150;h.highestLevel=150;
+ const ordinary=meta.find(x=>x.source==='5001'),ordinaryItem=ITEMS.find(x=>x.id===ordinary.id);
+ s.items=[ordinary.id];if(d08Item(ordinary.source)?.hold)throw Error('Ordinary artifact held');
+ artifactFixture={meta,ordinary,cast:{event,seal,remainingMP:cast.sides[0].mana,insufficientMPRejected:true},sourceMP:a.manaCost,baseMP:artifactManaCost(a,PRODUCT_POLICY)};
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+if(artifactFixture)writeFileSync('qa/hero-progression-r2-evidence/09.06-fixture.json',JSON.stringify(artifactFixture));
 if(setFixture)writeFileSync('qa/hero-progression-r2-evidence/09.05-fixture.json',JSON.stringify(setFixture));
 if(forgeFixture){
  const x=forgeFixture,hero=out.heroes[0],q=quoteGearEnhancement(out,hero.id,x.gear),beforeStar=quoteGearStar(out,hero.id,x.gear);

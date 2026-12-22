@@ -1,6 +1,6 @@
 import {heroV2Row} from './hero-v2-runtime.js';
 import {recommendPotential,recommendationContext,potentialDirections} from './hero-potential-recommend.js';
-import {heroPotentialPortrait,renderEquipmentSetBook} from './ui.js';
+import {heroPotentialPortrait,renderEquipmentSetBook,renderArtifactBook} from './ui.js';
 import {effectiveRoot,potentialRate} from './hero-mechanics-v2.js';
 import {farmBudget,farmConfig,farmResetQuote} from './auto-farm-policy.js';
 import {cityReserve,cityStock,ownedCity} from './d06-city-services.js';
@@ -1009,6 +1009,16 @@ document.body.addEventListener('click', async event => {
   if(worldDragSuppress&&event.target.closest('[data-world-map]')){event.preventDefault();return;}
   if(cityDragSuppress&&event.target.closest('.art01-camera')){event.preventDefault();return;}
   if(event.target.closest('.art01-camera')&&!event.target.closest('button')&&(uiState.cityBuildingId||uiState.cityPlotId)){uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;}
+  const artifactBookButton=event.target.closest('[data-inv09-open-artifacts]');
+  if(game&&artifactBookButton){
+    const heroId=artifactBookButton.dataset.inv09OpenArtifacts;
+    document.querySelector('#inv09-artifact-book')?.remove();
+    const d=document.createElement('dialog');d.id='inv09-artifact-book';d.className='hero-gear-action-dialog inv09-set-book-dialog inv09-artifact-book-dialog';d.setAttribute('aria-label','Thư tịch pháp bảo');
+    const draw=selected=>{d.innerHTML=renderArtifactBook(game,heroId,selected);};
+    draw();d.addEventListener('change',e=>{if(e.target.matches('[data-inv09-artifact-choice]')){draw(e.target.value);d.querySelector('[data-inv09-artifact-choice]')?.focus({preventScroll:true});}});
+    d.addEventListener('click',e=>{if(e.target.closest('[data-inv09-close-artifacts]'))d.close();});
+    d.addEventListener('close',()=>{d.remove();artifactBookButton.focus({preventScroll:true});},{once:true});document.body.append(d);d.showModal();return;
+  }
   const setBookButton=event.target.closest('[data-inv09-open-sets]');
   if(game&&setBookButton){
     const heroId=setBookButton.dataset.inv09OpenSets;

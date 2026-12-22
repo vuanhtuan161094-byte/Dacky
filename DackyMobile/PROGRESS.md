@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "af570578e1dedad55ca020e3e846346c8744e7b8",
-  "scope": "09.04 ACCEPTED/LOCK 55/138 on CI395 and CI394; 09.05 active: on-demand 43-set book, six real members and legal status, 2/4/6 local effect labels and actual capped total. Existing engine, source, artwork, Save and rules unchanged.",
-  "nextAction": "Inspect exact scoped 09.05 actual images, 43 sets/258 members/129 threshold source reconciliation, Phục Hy real equip 2/4/6, 18 offline helpers plus existing E02/E03 combat receipts. Identify any missing combat-specific proof rather than mark universal PASS. Reuse CI395/394, no replay, no main merge.",
+  "baseHead": "39e5d0b11533b2c777dcada1226cbfa1a344e8c5",
+  "scope": "09.05 ACCEPTED/LOCK 56/138 on CI396; 09.06 active: on-demand 151 artifact reference, canonical MP, source equip requirements, existing per-copy evolution, 8906 offline MP and HOLD.",
+  "nextAction": "Inspect exact scoped 09.06 runtime images, 151 mapping receipt and 8906 actual round event/MP rejection. Reuse prior equip/copy/evolution and combat tests; identify any gaps, do not claim universal art or new full battles. No main merge.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51011016721/artifacts/17526512821",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51007487392/artifacts/17524912454"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51013099222/artifacts/17526578542"
   ],
   "blockers": [
-    "CI395 PASS, digest and seven actual screenshots checked, five primary action targets inside/hit true; 09.04 locked. Minor default list compaction not runtime confirmed. 09.05 candidate not runtime verified. 18 offline milestones are three consumer families, not 18 distinct new combat systems; helper tests and existing combat evidence not 18 new battles. Prepared fixture; no new gameplay. Manual Harness route."
+    "CI396 exact PASS, seven 1280x720 PNGs and digest verified, 43/258/129/18 helper checks plus actual 2/4/6. 09.06 candidate unverified; 8906 offline MP 250 with held evolution, no game-rule changes. Prepared fixture not earned progression. No separate 151 new battle run. Manual Harness route."
   ]
 }
 ```

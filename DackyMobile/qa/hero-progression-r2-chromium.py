@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,34 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='09.05':
+  if scope=='09.06':
+   meta=json.loads((OUT/'09.06-fixture.json').read_text());res['artifactAudit']={'mapped':len(meta['meta']),'sourceMP8906':meta['sourceMP'],'baseMP8906':meta['baseMP'],'cast8906':meta['cast']}
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def book():
+    click(page.locator('[data-hero-workspace-entry="artifacts"]').first)
+    click(page.locator('[data-inv09-open-artifacts]'))
+    d=page.locator('#inv09-artifact-book[open]');d.wait_for(state='visible');return d
+   d=book();initial=save()
+   need(d.locator('select option').count()==151,'Artifact book coverage mismatch')
+   choices=d.locator('select option').evaluate_all("els=>els.map(e=>e.value)")
+   need(set(choices)==set(x['source'] for x in meta['meta']),'Wrong source IDs')
+   for source in ['5001','8821','8906']:
+    row=next(x for x in meta['meta'] if x['source']==source)
+    d.locator('[data-inv09-artifact-choice]').select_option(source)
+    panel=d.locator('.inv09-artifact-book-panel')
+    need(panel.get_attribute('data-artifact-base-mp')==str(row['mp'] if row['mp'] is not None else ''),'MP label mismatch')
+    need(panel.get_attribute('data-artifact-mapped')=='true','Unmapped visible artifact')
+    need(panel.locator('.inv09-artifact-book-identity img').evaluate("async e=>{await e.decode();return e.naturalWidth>0}"),'Artifact icon missing')
+    need(d.locator('[data-inv09-artifact-evolution]').get_attribute('open') is None,'Evolution not closed')
+    shot('09.06-'+source+'-detail')
+   evo=d.locator('[data-inv09-artifact-evolution]');click(evo.locator(':scope > summary'))
+   need('Bảo lưu' in evo.inner_text(),'8906 evolution HOLD missing')
+   shot('09.06-8906-evolution')
+   click(d.locator('[data-inv09-close-artifacts]'))
+   final=save();need(initial['items']==final['items'] and initial['heroes'][0]['equipment']==final['heroes'][0]['equipment'],'Read-only book mutated property')
+   res['checks'].extend(['151-mapped-source-ids','canonical-mp','8906-real-round-cast-and-insufficient-mp','8906-evolution-held','artifact-read-only-disclosure'])
+  elif scope=='09.05':
    meta=json.loads((OUT/'09.05-fixture.json').read_text());demo=meta['demo'];res['setAudit']={'sets':len(meta['sets']),'members':sum(len(s['members']) for s in meta['sets']),'thresholds':meta['thresholds'],'offlineHelpers':meta['offline']}
    def shot(name):
     page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
