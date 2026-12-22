@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c25946edcc4413ddc6ee5e20d145a82e02149046",
-  "scope": "09.03 targeted source opening correction. CI391 PASS with 13 PNGs and actual restore, XP, ticket, gold, missing target and missing key receipts. Visual inspection revealed source ×N held in weightText instead of quantityText; 6051 gave nine singles rather than source 52. Normalize only explicit supported item multipliers within existing 1–500 range (875 reward entries in 244 chests); keep original weights, provenance, Engine, odds and HOLD unchanged. UI avoids duplicate multiplier display.",
-  "nextAction": "Inspect targeted 09.03 runtime only: 6051 must grant nine types totaling 52, 6175 missing key remains blocked, 6185 consumes chest plus key 4679 and grants 5+1 from source. Reuse CI391 non-chest receipts; no registry replay or broad QA. If images and exact debits/credits PASS, lock 09.03 then 09.04. No game-rule design change or main merge.",
+  "baseHead": "8e997f2e177f0ad4aa764e6c29c6f2192e1e0507",
+  "scope": "09.03 targeted chest source-conformance recovery. CI392 exact FAIL at frozen catalog diff before Chromium; prior approved source-quantity projection only. Both baseline catalog blobs 0dd9803e equal; actual candidate fe425768 differs solely normalizeMobileOpeningQuantity and its call. Preserve both combined frozen guards for all other paths and replace only the catalog comparison with exact old/new blob assertions. Independent projection audit: 875 entries / 244 chests (742 all, 133 random); no weight or other reward fields changed. No additional production changes.",
+  "nextAction": "Check exact next CI 09.03: 6051 nine reward types/52 items, 6175 missing key blocked, 6185 one key 4679 plus one chest debited and 5+1 rewards. Reuse CI391 non-chest receipts. Inspect actual PNGs and lock 09.03 only if source receipts pass, then 09.04. No gameplay rebalance, no other guard changes, no main merge.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50999843098",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50998265551/artifacts/17521187629"
   ],
   "blockers": [
-    "CI391 exact PASS and SHA256 8469ba98affad25a3ad4aada2a949b5ec7c7d588014cb6f08c9088766fcb745a verified; 13 1280x720 PNGs inspected. Restore 1→268, XP+1000, ticket+1, gold+6849.72735, missing speed target and key blocked. Chest UI disclosed source quantities but actual 9×1; prior fixture used engine-derived expected output, masking mismatch. Source-conformance correction changes erroneous quantities, not odds/balance rules. 15 ambiguous or unsupported multiplier rows not normalized; existing unsupported troop adapters/HOLD preserved. New exact runtime required; 53/138 unchanged. Manual Harness route."
+    "CI392 failed before runtime: catalog freeze detected prior source quantity correction; no artifacts. Exact two baseline blobs and candidate blob verified; no other production changes in this commit. 875 source quantity projections checked from actual approved facts, original weights unchanged. 15 unsupported/ambiguous entries remain outside correction; no new troop adapters or HOLD changes. Exact runtime and key receipt pending, 53/138 unchanged. Manual Harness route."
   ]
 }
 ```
