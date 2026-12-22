@@ -2235,3 +2235,21 @@ body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-extra[open]{displa
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-skill-extra>.button{width:100%;min-height:30px!important;padding:4px 7px!important;font-size:11px!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-matrix-rules[open]>.h01-matrix-note{display:block;padding:6px;white-space:normal!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .h01-specialty-disclosure{margin-top:5px}
+
+/* 08.05 actual loadout: separate original art and readable slot identity.
+   Supersede old absolute square thumbnails only inside hero gear workspace. */
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-grid>.p02-gear-cell{
+ box-sizing:border-box!important;width:100%!important;max-width:none!important;height:auto!important;min-height:66px!important;max-height:none!important;
+ grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;justify-items:stretch!important;gap:6px!important;padding:6px!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-grid>.p02-gear-cell>.h01-loadout-art{
+ position:relative!important;inset:auto!important;width:42px!important;height:42px!important;grid-row:1!important;grid-column:1!important;overflow:hidden!important;align-self:center!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-grid>.p02-gear-cell>.hero-atelier-slot-label{
+ position:static!important;grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;display:grid!important;gap:3px!important;text-align:left!important;align-self:center!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .hero-atelier-slot-label>small{font-size:11px!important;color:#ddc99b!important;white-space:normal!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .hero-atelier-slot-label>b{font-size:11px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-cell>.h01-slot-status{display:none!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-cell[data-hero-gear-state="empty"] .hero-atelier-slot-label>b{color:#aabfc0!important}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-cell[data-hero-gear-state="equipped"]{background:linear-gradient(130deg,#2b4941,#17343a)!important}

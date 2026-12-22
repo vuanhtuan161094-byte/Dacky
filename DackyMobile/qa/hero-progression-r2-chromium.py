@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,70 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='08.04':
+  if scope=='08.05':
+   chosen=json.loads((OUT/'08.05-fixture.json').read_text())
+   def h():return next(x for x in save()['heroes'] if x['id']==hero)
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   res['fixture']='Prepared level-100 hero with two real compatible gear and artifact copies'
+   res['equipmentReceipts']=[]
+   for case in chosen:
+    slot,item=case['slot'],case['id'];artifact=slot=='artifact';ledger='artifactCopies' if artifact else 'gearCopies'
+    if page.evaluate("location.hash")!='#heroes':view('heroes')
+    click(page.locator('[data-hero-workspace-entry="gear"]').first)
+    if artifact:click(page.locator('[data-live-hero-tab="artifacts"]'))
+    cell=page.locator('[data-artifact-slot="artifact"][data-hero-gear-slot]' if artifact else '[data-hero-gear-slot="'+slot+'"]')
+    need(cell.count()==1,'Missing unique equipment slot')
+    if not artifact:
+     need(page.locator('.p02-gear-grid>.p02-gear-cell').count()==9,'Nine gear slots required')
+     geom=page.locator('.p02-gear-grid>.p02-gear-cell').evaluate_all("""els=>els.map(e=>{const a=e.querySelector('.h01-loadout-art').getBoundingClientRect(),b=e.querySelector('.hero-atelier-slot-label').getBoundingClientRect(),r=e.getBoundingClientRect();return {inside:a.left>=r.left-1&&b.right<=r.right+1,separate:a.right<=b.left+1}})""")
+     need(all(x['inside'] and x['separate'] for x in geom),'Gear icon/label overlap '+str(geom))
+    shot('08.05-'+slot+'-before')
+    if h()['equipment'].get(slot):
+     click(cell);dialog=page.locator('#hero-gear-action-dialog[open]');dialog.wait_for(state='visible')
+     click(dialog.get_by_role('button',name='Đổi / so sánh'))
+    else:click(cell)
+    page.wait_for_function("location.hash==='#inventory'")
+    click(page.locator('[data-bag-item="'+item+'"]'))
+    bag=page.locator('.r3-bag-detail[open]')
+    select=bag.locator('[data-gear-copy="'+item+'"]');select.wait_for(state='visible')
+    ids=save()['d08Runtime'][ledger]['bag'][item]
+    need(len(ids)>=2,'Missing duplicate copies')
+    wanted=ids[-1];select.select_option(wanted)
+    need(select.input_value()==wanted,'Copy selection was not retained')
+    comparison=bag.locator('.native-comparison')
+    need(comparison.get_attribute('open') is None,'Comparison should start closed')
+    click(comparison.locator('summary'))
+    need(comparison.locator('.native-comparison-card').count()==2,'Missing two comparison cards')
+    shot('08.05-'+slot+'-compare')
+    click(bag.locator('[data-action="equip"]'))
+    page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime[a[0]].equipped[a[1]]?.[a[2]]===a[3]",arg=[ledger,hero,slot,wanted])
+    if bag.is_visible():click(bag.locator('[data-bag-close]'))
+    view('heroes')
+    cell.wait_for(state='visible');shot('08.05-'+slot+'-equipped')
+    click(cell);dialog=page.locator('#hero-gear-action-dialog[open]');dialog.wait_for(state='visible')
+    need(dialog.locator('.g08-artifact-action-art').count()==1,'Original item art missing from equipped action')
+    shot('08.05-'+slot+'-actions')
+    click(dialog.get_by_role('button',name='Đổi / so sánh'))
+    page.wait_for_function("location.hash==='#inventory'")
+    click(page.locator('[data-bag-item="'+item+'"]'))
+    bag=page.locator('.r3-bag-detail[open]')
+    remaining=save()['d08Runtime'][ledger]['bag'][item]
+    chosenOther=next(x for x in remaining if x!=wanted)
+    sel=bag.locator('[data-gear-copy="'+item+'"]')
+    if sel.count():sel.select_option(chosenOther)
+    click(bag.locator('[data-action="equip"]'))
+    page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime[a[0]].equipped[a[1]]?.[a[2]]===a[3]",arg=[ledger,hero,slot,chosenOther])
+    need(wanted in save()['d08Runtime'][ledger]['bag'][item],'Swap lost first copy')
+    if bag.is_visible():click(bag.locator('[data-bag-close]'))
+    view('heroes');click(cell);dialog=page.locator('#hero-gear-action-dialog[open]')
+    click(dialog.get_by_role('button',name='Tháo về túi'))
+    page.wait_for_function("a=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.equipment?.[a[1]]",arg=[hero,slot])
+    need(all(x in save()['d08Runtime'][ledger]['bag'][item] for x in [wanted,chosenOther]),'Unequip lost copy')
+    shot('08.05-'+slot+'-unequipped')
+    res['equipmentReceipts'].append({'slot':slot,'item':item,'first':wanted,'second':chosenOther,'bothReturned':True})
+   res['checks'].extend(['nine-slots','gear-exact-copy-swap-unequip','artifact-exact-copy-swap-unequip','original-art-comparison'])
+  elif scope=='08.04':
    def h():return next(x for x in save()['heroes'] if x['id']==hero)
    click(page.locator('[data-hero-workspace-entry="skills"]').first)
    card=page.locator('.h01-skill-card[data-h01-skill="Truy kích"]')

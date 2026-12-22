@@ -6,14 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "102d73fe2d35382804d1210ce1ea703013b1ef18",
-  "scope": "08.03 ACCEPTED/LOCK 48/138 on CI383. 08.04 active: contextual skill actions, canonical selection, owned/available matrix ordering, collapsed rules and specialty milestones. Existing gallery and R2 runner; no engine or asset changes.",
-  "nextAction": "Inspect exact 08.04 runtime captures and real transaction receipts. Verify four specialty family consumer evidence and any remaining advance condition gaps before locking. No new workflow, locked-scope replay, gameplay or main merge.",
+  "baseHead": "11669ea0f5cecda46023a2c356c246f2b96e1ffd",
+  "scope": "08.04 ACCEPTED/LOCK 49/138 on CI384. 08.05 active: clean gear slots, original equipped art, exact artifact copy selection and original comparison. Existing engine, ledger, asset and workflow retained.",
+  "nextAction": "Inspect exact 08.05 runtime images and copy receipts. Confirm nine slots, compare, equip/swap/unequip correct gear and artifact copies, existing conditions and ledger. Reuse previous artifact inspector and source proofs. No locked-scope replay or gameplay changes.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50945388804/artifacts/17498664818"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50968233017/artifacts/17509573032"
   ],
   "blockers": [
-    "CI383 PASS, nine PNGs and digest verified; supplements, four evolution stage geometry and V2 transactions PASS. 08.03 locked. 08.04 candidate not runtime-verified. Prepared fixture with points/materials, not earned progression."
+    "CI384 PASS and digest verified; 8 actual PNGs and skill/matrix receipts. Exact source functions checked against all 4 troop families; specialty runtime on one prepared hero. 08.04 locked. 08.05 candidate not runtime verified; prepared duplicate materials for late-game reachability."
   ]
 }
 ```
