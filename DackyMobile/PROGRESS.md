@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "39e5d0b11533b2c777dcada1226cbfa1a344e8c5",
-  "scope": "09.05 ACCEPTED/LOCK 56/138 on CI396; 09.06 active: on-demand 151 artifact reference, canonical MP, source equip requirements, existing per-copy evolution, 8906 offline MP and HOLD.",
-  "nextAction": "Inspect exact scoped 09.06 runtime images, 151 mapping receipt and 8906 actual round event/MP rejection. Reuse prior equip/copy/evolution and combat tests; identify any gaps, do not claim universal art or new full battles. No main merge.",
+  "baseHead": "55ab829f29b8ba068c9aec3db2df06f4654fa775",
+  "scope": "09.06 targeted navigation recovery: CI397 combat and 151 source mapping PASS; scoped Chromium timed out because artifact is a subtab of gear, not a group. Fix exact existing navigation in runner only and capture source/effect/owner/evolution views.",
+  "nextAction": "Inspect targeted CI exact runtime screenshots and canonical MP/effect/requirements/owner/evolution, reuse CI397 actual mapping and 8906 combat receipts plus prior equip/copy evidence. If visual/function evidence passes lock 09.06 57/138 then 09.07. No broad QA, no production gameplay or main merge.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51015087606/artifacts/17528127083",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51013099222/artifacts/17526578542"
   ],
   "blockers": [
-    "CI396 exact PASS, seven 1280x720 PNGs and digest verified, 43/258/129/18 helper checks plus actual 2/4/6. 09.06 candidate unverified; 8906 offline MP 250 with held evolution, no game-rule changes. Prepared fixture not earned progression. No separate 151 new battle run. Manual Harness route."
+    "CI397 overall FAIL at obsolete artifact group locator before screenshots; mapping 151 and 8906 real combat 250 MP/25% damage penalty tests PASS, 249 MP rejected. No new runtime PNG. Correct exact navigation only; new evidence pending, 56/138 unchanged. Manual Harness route."
   ]
 }
 ```

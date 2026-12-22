@@ -31,22 +31,40 @@ try:
    def shot(name):
     page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
    def book():
-    click(page.locator('[data-hero-workspace-entry="artifacts"]').first)
-    click(page.locator('[data-inv09-open-artifacts]'))
+    # Progressive disclosure: the equipment group owns the artifact subtab.
+    click(page.locator('[data-hero-workspace-entry="gear"]').first)
+    click(page.locator('[data-live-hero-tab="artifacts"]:visible').first)
+    panel=page.locator('[data-live-hero-panel="artifacts"]:not([hidden])')
+    panel.wait_for(state='visible')
+    shot('09.06-workspace')
+    click(panel.locator('[data-inv09-open-artifacts]'))
     d=page.locator('#inv09-artifact-book[open]');d.wait_for(state='visible');return d
    d=book();initial=save()
    need(d.locator('select option').count()==151,'Artifact book coverage mismatch')
    choices=d.locator('select option').evaluate_all("els=>els.map(e=>e.value)")
    need(set(choices)==set(x['source'] for x in meta['meta']),'Wrong source IDs')
+   res['checks'].append('151-source-options')
    for source in ['5001','8821','8906']:
     row=next(x for x in meta['meta'] if x['source']==source)
     d.locator('[data-inv09-artifact-choice]').select_option(source)
     panel=d.locator('.inv09-artifact-book-panel')
+    panel.wait_for(state='visible')
+    shot('09.06-'+source+'-detail')
     need(panel.get_attribute('data-artifact-base-mp')==str(row['mp'] if row['mp'] is not None else ''),'MP label mismatch')
     need(panel.get_attribute('data-artifact-mapped')=='true','Unmapped visible artifact')
     need(panel.locator('.inv09-artifact-book-identity img').evaluate("async e=>{await e.decode();return e.naturalWidth>0}"),'Artifact icon missing')
     need(d.locator('[data-inv09-artifact-evolution]').get_attribute('open') is None,'Evolution not closed')
-    shot('09.06-'+source+'-detail')
+    need(row['occupation'] in panel.locator('.inv09-artifact-condition').inner_text(),'Occupation label mismatch '+source)
+    need(str(row['level']) in panel.locator('.inv09-artifact-book-facts').inner_text(),'Level label mismatch '+source)
+    if source=='8906':
+     need('25%' in panel.locator('.inv09-artifact-book-effect').inner_text() and '250' in panel.locator('.inv09-artifact-book-effect').inner_text(),'8906 offline effect text mismatch')
+    if source=='8821':
+     exclusive=panel.locator('.inv09-artifact-more').first
+     need(exclusive.get_attribute('open') is None,'Exclusive owner should start collapsed')
+     click(exclusive.locator(':scope > summary'))
+     shot('09.06-8821-exclusive')
+     need('Triệu Công Minh' in exclusive.inner_text(),'Source exclusive owner missing')
+     click(exclusive.locator(':scope > summary'))
    evo=d.locator('[data-inv09-artifact-evolution]');click(evo.locator(':scope > summary'))
    need('Bảo lưu' in evo.inner_text(),'8906 evolution HOLD missing')
    shot('09.06-8906-evolution')
