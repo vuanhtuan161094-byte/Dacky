@@ -1,4 +1,5 @@
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {SET_MILESTONES,sourceEquipmentSets,sourceSetEffects,offlineSiegeAttack,offlineCityDefense,offlineShieldPetrify} from '../src/e02-equipment-plan.js';
 import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteGearGemSocket,quoteGearGemRemoval,gemRecipeQuotes} from '../src/engine.js';
 import {equipmentSlot,itemUseRule} from '../src/gameplay-p15.js';
 import {ITEMS,TROOPS} from '../src/catalog.js';
@@ -101,7 +102,34 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.04'){
  if(!forge)throw Error('Missing existing local forge recipe');
  forgeFixture={gear:gear.id,material:material.id,star:star.id,gem:gem.id,guard:guard.id,gemInput:gemInput.id,gemOutput:gemOutput.id,recipe:'gem-upgrade-7614-7618',forge:forge.id,forgeName:forge.name};
 }
+let setFixture=null;
+if(process.env.DACKY_PLAYER_SCOPE==='09.05'){
+ const audit=JSON.parse(readFileSync('docs/D04_02_EQUIPMENT_SET_SOURCE_AUDIT.json','utf8')),sets=[],offline=[];
+ for(const src of audit.sets){
+  const def=SET_MILESTONES.find(x=>x.name===src.name);
+  if(!def||def.milestones.length!==3||src.members.length!==6)throw Error('Set coverage '+src.name);
+  const members=src.members.map(x=>{const item=ITEMS.find(i=>String(i.mobileSourceId)===x.id&&i.mobileEquipmentSlot===x.slot);if(!item)throw Error('Missing set member '+x.id);return {id:item.id,slot:equipmentSlot(item),name:item.name};});
+  if(new Set(members.map(x=>x.slot)).size!==6)throw Error('Duplicate slots '+src.name);
+  for(const [ix,n] of [2,4,6].entries()){
+   const m=def.milestones[ix],actual=sourceEquipmentSets({level:1000,equipment:Object.fromEntries(members.slice(0,n).map(x=>[x.slot,x.id]))});
+   if(m.pieces!==n||m.source!==src.sourceMilestones[ix]||actual.length!==1||actual[0].sourceName!==src.name||actual[0].count!==n)throw Error('Source threshold mismatch '+src.name+' '+n);
+   if(m.evidence==='OFFLINE_BALANCE_V1'){
+    const e=sourceSetEffects([{sourceName:src.name,count:n}]),key=m.keys[0];
+    const expected=Math.min(key==='siegeAttack'?.30:.35,def.milestones.filter(x=>x.pieces<=n&&x.keys.includes(key)).reduce((sum,x)=>sum+x.value,0));
+    if(Math.abs(e[key]-expected)>1e-9)throw Error('Offline projection '+src.name);
+    if(key==='siegeAttack'&&offlineSiegeAttack(e)!==1+expected||key==='cityDefense'&&(offlineCityDefense(e,true,true)!==1+expected||offlineCityDefense(e,false,true)!==1)||key==='shieldPetrify'&&(offlineShieldPetrify(e,'Đao thuẫn',()=>0)!==.7||offlineShieldPetrify(e,'Đao thuẫn',()=>expected)!==1||offlineShieldPetrify(e,'Cung tiễn',()=>0)!==1))throw Error('Offline consumer mismatch '+src.name);
+    offline.push({name:src.name,pieces:n,key,effective:expected});
+   }
+  }
+  sets.push({name:src.name,members});
+ }
+ if(sets.length!==43||offline.length!==18)throw Error('Set counts mismatch');
+ h.level=150;h.highestLevel=150;const demo=sets.find(x=>x.name==='Bộ Phục Hy');
+ h.equipment={[demo.members[0].slot]:demo.members[0].id};s.items=demo.members.slice(1).map(x=>x.id);
+ setFixture={sets,offline,demo,thresholds:129,source:'D04_02_EQUIPMENT_SET_SOURCE_AUDIT',scope:'membership and source milestones, 18 offline typed helper checks; not 18 full battles'};
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+if(setFixture)writeFileSync('qa/hero-progression-r2-evidence/09.05-fixture.json',JSON.stringify(setFixture));
 if(forgeFixture){
  const x=forgeFixture,hero=out.heroes[0],q=quoteGearEnhancement(out,hero.id,x.gear),beforeStar=quoteGearStar(out,hero.id,x.gear);
  if(!q?.available||q.nextRank!==5||q.failureChance!==0||beforeStar?.available)throw Error('Forge fixture gate mismatch '+JSON.stringify({q,beforeStar}));

@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "b3e10d992c6ee46a8d7e69e42c3b6af18ed86e5a",
-  "scope": "09.04 targeted visual closure; CI394 exact functional PASS. Existing workshop clipping observed on enhance/star/socket/repair; focus one open operation, compact identity, same repair quote/action in right workshop, hide forge catalog during gem recipe disclosure. No new refinement mechanic in D04-03/R3.",
-  "nextAction": "Inspect targeted 09.04 exact images and geometry for four visible action targets, gem recipe and restored catalog. Reuse CI394 all transaction receipts and D04 design evidence, no transaction replay. If achieved lock 09.04 55/138 and start 09.05 sets. No main merge.",
+  "baseHead": "af570578e1dedad55ca020e3e846346c8744e7b8",
+  "scope": "09.04 ACCEPTED/LOCK 55/138 on CI395 and CI394; 09.05 active: on-demand 43-set book, six real members and legal status, 2/4/6 local effect labels and actual capped total. Existing engine, source, artwork, Save and rules unchanged.",
+  "nextAction": "Inspect exact scoped 09.05 actual images, 43 sets/258 members/129 threshold source reconciliation, Phục Hy real equip 2/4/6, 18 offline helpers plus existing E02/E03 combat receipts. Identify any missing combat-specific proof rather than mark universal PASS. Reuse CI395/394, no replay, no main merge.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51011016721/artifacts/17526512821",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51007487392/artifacts/17524912454"
   ],
   "blockers": [
-    "CI394 PASS eleven PNGs and verified digest, but actual action clipping and partial catalog observed. Targeted candidate not runtime verified; 54/138 unchanged. Separate Tinh luyện not specified by reviewed D04 design; no new gameplay. Transfer/salvage not claimed. Prepared fixture, no earned progression. Manual Harness route."
+    "CI395 PASS, digest and seven actual screenshots checked, five primary action targets inside/hit true; 09.04 locked. Minor default list compaction not runtime confirmed. 09.05 candidate not runtime verified. 18 offline milestones are three consumer families, not 18 distinct new combat systems; helper tests and existing combat evidence not 18 new battles. Prepared fixture; no new gameplay. Manual Harness route."
   ]
 }
 ```

@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,52 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='09.04':
+  if scope=='09.05':
+   meta=json.loads((OUT/'09.05-fixture.json').read_text());demo=meta['demo'];res['setAudit']={'sets':len(meta['sets']),'members':sum(len(s['members']) for s in meta['sets']),'thresholds':meta['thresholds'],'offlineHelpers':meta['offline']}
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def h():return next(x for x in save()['heroes'] if x['id']==hero)
+   def open_book():
+    click(page.locator('[data-hero-workspace-entry="gear"]').first)
+    click(page.locator('[data-inv09-open-sets]'))
+    d=page.locator('#inv09-set-book[open]');d.wait_for(state='visible')
+    return d
+   def choose(d,name):d.locator('[data-inv09-set-choice]').select_option(name)
+   d=open_book();need(d.locator('select option').count()==43,'Missing source set options')
+   initial=save()['items'][:]
+   for row in meta['sets']:
+    choose(d,row['name'])
+    panel=d.locator('.inv09-set-book-panel')
+    ids=panel.locator('[data-set-member]').evaluate_all("els=>els.map(e=>e.dataset.setMember)")
+    need(set(ids)==set(x['id'] for x in row['members']) and len(ids)==6,'Book members mismatch '+row['name'])
+    need(panel.locator('[data-set-pieces]').evaluate_all("els=>els.map(e=>e.dataset.setPieces)")==['2','4','6'],'Missing milestone')
+   choose(d,'Bộ Câu Mang');shot('09.05-offline-petrify')
+   choose(d,'Bộ Ngũ Sắc');shot('09.05-offline-city')
+   choose(d,'Bộ Tử Kim');shot('09.05-offline-siege')
+   choose(d,demo['name'])
+   need(d.locator('.inv09-set-book-panel').get_attribute('data-set-count')=='1','Initial legal piece count')
+   shot('09.05-set-1');click(d.locator('[data-inv09-close-sets]'))
+   need(save()['items']==initial,'Book browsing mutated inventory')
+   res['setReceipts']=[]
+   for i,member in enumerate(demo['members'][1:],2):
+    view('inventory')
+    tile=page.locator('[data-bag-item="'+member['id']+'"]');click(tile)
+    bag=page.locator('.r3-bag-detail[open]');bag.locator('[data-equip-select]').select_option(hero)
+    click(bag.locator('[data-action="equip"]'))
+    page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).heroes.find(h=>h.id===a[0])?.equipment?.[a[1]]===a[2]",arg=[hero,member['slot'],member['id']])
+    if bag.is_visible():click(bag.locator('[data-bag-close]'))
+    if i in (2,4,6):
+     view('heroes');d=open_book();choose(d,demo['name']);panel=d.locator('.inv09-set-book-panel')
+     need(panel.get_attribute('data-set-count')==str(i),'Actual equipped count mismatch')
+     need(panel.locator('[data-set-active="true"]').count()==i//2,'Active threshold mismatch')
+     need(panel.locator('[data-set-member-state="active"]').count()==i,'Legal item indicator mismatch')
+     text=panel.locator('[data-set-effective]').inner_text()
+     if i>=4:need('100%' in text and '150%' not in text,'Wall cap tooltip mismatch')
+     shot('09.05-set-'+str(i));res['setReceipts'].append({'pieces':i,'effect':text,'activeThresholds':i//2})
+     click(d.locator('[data-inv09-close-sets]'))
+   need(not any(x['id'] in save()['items'] for x in demo['members']),'Equipped member duplicated in bag')
+   res['checks'].extend(['43-source-set-options','258-source-members','129-milestones','18-offline-helper-boundaries','equip-2-4-6','effective-capped-label','read-only-book'])
+  elif scope=='09.04':
    x=json.loads((OUT/'09.04-fixture.json').read_text())
    res['fixture']='Prepared source 7232 at +4; targeted disclosure geometry only; CI394 transactions retained'
    res['boundaries']=x['boundaries']

@@ -2352,3 +2352,33 @@ body.native-ui.p4-paper-mode .hero01-studio .native-forge-socket[open]>.inv09-fo
 body.native-ui.p4-paper-mode .hero01-studio .gear-upgrade-list:has(.inv09-forge-operation[open])>.catalog-pager{display:none!important}
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .panel-body:has(>.inv09-gem-recipes[open])>.inv09-forge-catalog{display:none!important}
 body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-gem-recipes[open] .inv09-gem-recipe-list{max-height:min(350px,48vh)!important}
+
+/* 09.05: compact loadout summary, on-demand six-piece source set book. */
+body.native-ui.p4-paper-mode .hero01-studio .inv09-set-ledger{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-set-ledger>div{min-width:0;overflow:hidden}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-set-ledger small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c5d6cd}
+body.native-ui.p4-paper-mode .hero01-studio .inv09-set-ledger>.button{flex:none;min-height:28px!important}
+body.native-ui.p4-paper-mode .hero01-studio .native-forge-workshop:not(:has(.inv09-forge-operation[open])) .native-forge-item{padding:4px!important;gap:5px!important}
+body.native-ui.p4-paper-mode .hero01-studio .native-forge-workshop:not(:has(.inv09-forge-operation[open])) .native-forge-item>img{width:62px!important;height:62px!important;max-height:62px!important}
+body.native-ui.p4-paper-mode .hero01-studio .native-forge-workshop:not(:has(.inv09-forge-operation[open])) .inv09-forge-item-extra>small{display:none}
+body.native-ui dialog.inv09-set-book-dialog{box-sizing:border-box;width:min(780px,calc(100vw - 32px))!important;max-width:780px!important;max-height:calc(100dvh - 36px)!important;overflow:auto;padding:16px!important;background:#17333b;color:#e5d8b7;border:1px solid #b4a06b;border-radius:8px}
+body.native-ui .inv09-set-book-heading,.inv09-set-book-summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.native-ui .inv09-set-book-heading h2{margin:0;font-size:20px}
+body.native-ui .inv09-set-picker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:10px 0;font-size:13px}
+body.native-ui .inv09-set-picker select{width:100%;min-height:34px}
+body.native-ui .inv09-set-book-panel{display:grid;gap:8px}
+body.native-ui .inv09-set-book-summary{flex-wrap:wrap;padding:8px;background:#233f44;border:1px solid #8f9f7c66;border-radius:5px}
+body.native-ui .inv09-set-book-summary progress{flex:1 0 100%;height:6px;accent-color:#cbb16b}
+body.native-ui .inv09-set-members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.native-ui .inv09-set-member{display:grid;grid-template-columns:46px minmax(0,1fr);gap:7px;align-items:center;min-height:66px;padding:5px;background:#1c3a42;border:1px solid #778b8655;border-radius:5px}
+body.native-ui .inv09-set-member>img{width:44px!important;height:44px!important;object-fit:contain}
+body.native-ui .inv09-set-member>div{display:grid;gap:2px;min-width:0}
+body.native-ui .inv09-set-member b{font-size:12px;overflow-wrap:anywhere;line-height:1.2}
+body.native-ui .inv09-set-member small{font-size:11px;color:#c4d2c5}
+body.native-ui .inv09-set-member[data-set-member-state="active"]{border-color:#c5ac67;background:#354c3d}
+body.native-ui .inv09-set-member[data-set-member-state="missing"]{opacity:.72}
+body.native-ui .inv09-set-milestones{display:grid;gap:5px}
+body.native-ui .inv09-set-milestone{display:grid;grid-template-columns:62px minmax(0,1fr) 88px;gap:9px;align-items:center;padding:8px;border:1px solid #7c8e8655;border-radius:5px;color:#bbc9c6;font-size:13px;background:#1a343c}
+body.native-ui .inv09-set-milestone[data-set-active="true"]{border-color:#c5ac67;color:#f2dda7;background:#354c3d}
+body.native-ui .inv09-set-milestone>small{text-align:right;font-size:11px}
+body.native-ui .inv09-set-total{display:grid;gap:3px;padding:8px;border-left:3px solid #bca16b;background:#233f44;font-size:13px;line-height:1.35}
