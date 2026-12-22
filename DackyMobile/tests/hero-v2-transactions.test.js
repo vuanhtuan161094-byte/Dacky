@@ -36,3 +36,21 @@ test('8742 requires deification, retains accumulated progression and consumes ex
  assert.equal(after.level,1);assert.equal(after.xp,remaining+experienceForLevel(1));assert.deepEqual(after.potential,allocated);
  assert.equal(after.skillLevel,skill);assert.equal(after.divineLevel,divine);assert.equal(after.deified,true);assert.equal(s.items.includes(item('8742')),false);
 });
+
+
+test('prepared V2 rebirth and divine transactions match canonical quote and gold ledger',()=>{
+ let s=fixture(59),h=s.heroes[0];
+ Object.assign(h,{ascended:true,ascensionCount:1,deified:true,divineLevel:1});
+ s=E.migrateSave(s,at);h=s.heroes[0];
+ const q=E.quoteHeroEvolution(s,h.id,'rebirth'),gold=s.resources.gold,rootBonus=h.rootBonus||0,rebirths=h.rebirths||0;
+ assert.ok(q.available,q.reason);
+ s=action(s,'rebirthHero',{quoteRevision:q.revision});h=s.heroes[0];
+ assert.equal(s.resources.gold,gold-q.gold);assert.equal(h.level,1);assert.equal(h.rebirths,rebirths+1);assert.equal(h.rootBonus,rootBonus+2);assert.equal(potentialAvailable(h),q.after.potential);
+ const rb=h.v2EvolutionReceipts.at(-1);assert.equal(rb.kind,'rebirth');assert.equal(rb.gold,q.gold);assert.deepEqual(rb.after,q.after);
+ const d=E.quoteHeroEvolution(s,h.id,'divine'),dg=s.resources.gold,dl=h.divineLevel;
+ assert.ok(d.available,d.reason);
+ s=action(s,'trainDivine',{quoteRevision:d.revision});h=s.heroes[0];
+ assert.equal(h.divineLevel,dl+1);assert.equal(s.resources.gold,dg-d.gold);
+ const dr=h.v2EvolutionReceipts.at(-1);assert.equal(dr.kind,'divine');assert.equal(dr.gold,d.gold);assert.deepEqual(dr.after,d.after);
+ const re=E.migrateSave(JSON.parse(JSON.stringify(s)),at);assert.equal(re.version,4);assert.equal(re.heroes[0].rebirths,h.rebirths);assert.equal(re.heroes[0].divineLevel,h.divineLevel);assert.deepEqual(re.heroes[0].v2EvolutionReceipts,h.v2EvolutionReceipts);
+});

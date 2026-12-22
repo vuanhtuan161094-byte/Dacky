@@ -136,14 +136,21 @@ try:
     need(stages.count()==4 and path.locator('.h01-stage-disclosure[open]').count()==0,'Four stages must be present and closed')
     page.mouse.move(2,2)
     page.screenshot(path=str(OUT/'08.03-evolution-closed.png'))
-    stage=stages.first
-    click(stage.locator('summary'))
-    need(stage.locator('button').is_visible() and stage.locator('.h01-stage-hint').is_visible(),'Original evolution action and conditions unreachable')
-    page.screenshot(path=str(OUT/'08.03-evolution-open.png'))
-    geo=stage.locator('button').evaluate("""el=>{const b=el.getBoundingClientRect(),p=el.closest('.p02-growth-panel').getBoundingClientRect(),f=el.closest('.hero-dossier').querySelector('.p02-hero-footer').getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {inside:b.top>=p.top-1&&b.bottom<=Math.min(p.bottom,f.top)+1,uncovered:!!h&&(h===el||el.contains(h))}}""")
-    need(all(geo.values()),'Evolution action clipped '+str(geo))
-    res['evolutionGeometry']=geo
-    click(stage.locator('summary'))
+    res['evolutionGeometry']={}
+    for i,kind in enumerate(['ascendHero','deifyHero','rebirthHero','trainDivine']):
+     stage=stages.nth(i)
+     click(stage.locator('summary'))
+     action=stage.locator('[data-action="'+kind+'"]')
+     need(action.is_visible() and stage.locator('.h01-stage-hint').is_visible(),'Original evolution action and conditions unreachable '+kind)
+     # The existing workspace is intentionally scrollable; test normal player scroll,
+     # not a hidden/forced click. Both action and conditions must fit after scroll.
+     action.scroll_into_view_if_needed()
+     page.mouse.move(2,2)
+     page.screenshot(path=str(OUT/('08.03-evolution-open.png' if i==0 else '08.03-evolution-'+kind+'.png')))
+     geo=action.evaluate("""el=>{const b=el.getBoundingClientRect(),p=el.closest('.p02-growth-panel').getBoundingClientRect(),f=el.closest('.hero-dossier').querySelector('.p02-hero-footer').getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2),c=el.closest('details').querySelector('.h01-stage-hint').getBoundingClientRect();return {inside:b.top>=p.top-1&&b.bottom<=Math.min(p.bottom,f.top)+1,uncovered:!!h&&(h===el||el.contains(h)),conditionsInside:c.top>=p.top-1&&c.bottom<=p.bottom+1}}""")
+     need(all(geo.values()),'Evolution action clipped '+kind+' '+str(geo))
+     res['evolutionGeometry'][kind]=geo
+     click(stage.locator('summary'))
     res['checks'].append('four-evolution-stages-disclosed')
    else:
     view('city')
