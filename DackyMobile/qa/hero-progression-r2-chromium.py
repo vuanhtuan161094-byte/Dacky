@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,69 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='09.06':
+  if scope=='09.07':
+   x=json.loads((OUT/'09.07-fixture.json').read_text())
+   res['fixture']='Prepared legal trade stock and existing pending receipt; no earned progression or fresh battle claim'
+   res['boundaries']={k:x[k] for k in ['fullClaimRejected','repeatClaimRejected','boundClaim','archivedPurchaseRejected']}
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def search(kind,value):
+    form=page.locator('form[data-form="'+kind+'"]:visible')
+    form.locator('input[name="query"]').fill(value)
+    click(form.locator('button[type="submit"]').first)
+   def count(item):return save()['items'].count(item)
+   def wait_count(item,n):page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).items.filter(i=>i===a[0]).length===a[1]",arg=[item,n])
+   def debit(before,cost):
+    for k,v in cost.items():need(abs(before['resources'][k]-save()['resources'][k]-v)<=2,'Debit mismatch '+k)
+   view('inventory')
+   root=page.locator('.inventory05-studio')
+   pending=root.locator('.inv09-pending-disclosure')
+   need(pending.get_attribute('open') is None,'Pending reward should start collapsed')
+   shot('09.07-pending-closed')
+   click(pending.locator(':scope > summary'))
+   shot('09.07-pending-open')
+   n=count(x['loot']['id']);click(pending.locator('[data-action="claimG01Reward"]'))
+   wait_count(x['loot']['id'],n+1)
+   need(save()['d08Runtime']['g01Loot']['receipts'][x['loot']['battleId']]['status']=='DELIVERED','Claim status mismatch')
+   need(save()['d08Runtime']['g01Loot']['boundBag'][x['loot']['id']]==1,'Claim lost binding')
+   shot('09.07-pending-claimed')
+   click(root.locator('[data-bag-tab="merchant"]'))
+   search('native-bag-search',x['archived']['name'])
+   need(root.locator('[data-action="buyItem"][data-item="'+x['archived']['id']+'"]').count()==0,'Archived item offered')
+   shot('09.07-archived-not-offered')
+   search('native-bag-search',x['buy']['name'])
+   btn=root.locator('[data-action="buyItem"][data-item="'+x['buy']['id']+'"]')
+   shot('09.07-merchant-buy')
+   n=count(x['buy']['id']);before=save();click(btn);wait_count(x['buy']['id'],n+1);debit(before,x['buy']['cost'])
+   click(root.locator('[data-bag-tab="bag"]'))
+   search('native-bag-search',x['buy']['name'])
+   click(root.locator('[data-bag-item="'+x['buy']['id']+'"]'))
+   d=page.locator('.r3-bag-detail[open]')
+   sale=d.locator('.inv09-sale-disclosure')
+   need(sale.get_attribute('open') is None,'Sale must start closed')
+   click(sale.locator(':scope > summary'));shot('09.07-sale')
+   before=save();n=count(x['buy']['id']);click(sale.locator('[data-action="sellItem"]'));wait_count(x['buy']['id'],n-1)
+   need(abs(save()['resources']['gold']-before['resources']['gold']-x['buy']['sale'])<=2,'Sale credit mismatch')
+   if d.is_visible():click(d.locator('[data-bag-close]'))
+   search('native-bag-search',x['archived']['name'])
+   need(root.locator('[data-bag-item="'+x['archived']['id']+'"]').count()==1 and count(x['archived']['id'])==1,'Archived property removed')
+   shot('09.07-archived-owned')
+   view('market')
+   def market_tab(label):click(page.get_by_role('tab',name=label).first)
+   market_tab('Đổi vật phẩm')
+   search('native-market-search',x['exchange']['name'])
+   btn=page.locator('[data-action="buyEarnedItem"][data-source-id="'+x['exchange']['source']+'"]:visible')
+   shot('09.07-exchange')
+   n=count(x['exchange']['id']);before=save();click(btn);wait_count(x['exchange']['id'],n+x['exchange']['qty'])
+   need(before['gameplay']['questVouchers']-save()['gameplay']['questVouchers']==x['exchange']['cost'],'Voucher debit mismatch')
+   market_tab('Thương hội pháp bảo')
+   search('native-market-search',x['artifact']['name'])
+   btn=page.locator('[data-action="buyArtifact"][data-item="'+x['artifact']['id']+'"]:visible')
+   shot('09.07-artifact-buy')
+   before=save();n=count(x['artifact']['id']);click(btn);wait_count(x['artifact']['id'],n+1);debit(before,x['artifact']['cost'])
+   res['tradeReceipt']={'buy':x['buy'],'exchange':x['exchange'],'artifact':x['artifact'],'loot':x['loot'],'archivedPreserved':count(x['archived']['id'])==1}
+   res['checks'].extend(['pending-disclosure','claim-once-bound','buy-exact-debit','sell-exact-credit','voucher-exchange','artifact-purchase','archived-excluded-and-retained'])
+  elif scope=='09.06':
    meta=json.loads((OUT/'09.06-fixture.json').read_text());res['artifactAudit']={'mapped':len(meta['meta']),'sourceMP8906':meta['sourceMP'],'baseMP8906':meta['baseMP'],'cast8906':meta['cast']}
    def shot(name):
     page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))

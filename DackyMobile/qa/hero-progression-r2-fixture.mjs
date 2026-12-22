@@ -12,6 +12,8 @@ import {bagGroup,BAG_GROUPS} from '../src/source-v4.js';
 import {D08_ITEM_ROWS} from '../src/d08-content-data.js';
 import {D08_ACTIVE_ITEM_ROWS,d08Item} from '../src/d08-content-runtime.js';
 import {inventorySlots,bagFits} from '../src/inventory-d04.js';
+import {archivedProductItem} from '../src/product-scope.js';
+import {quoteItemPurchase,quoteItemSale,quoteEarnedItem,quoteArtifactPurchase} from '../src/engine.js';
 import {grantBoundG01Gear,g01BoundBagCount} from '../src/g01-pve-reward.js';
 import {G01_POLICY} from '../src/g01-pve-reward-data.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
@@ -148,7 +150,36 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.06'){
  s.items=[ordinary.id];if(d08Item(ordinary.source)?.hold)throw Error('Ordinary artifact held');
  artifactFixture={meta,ordinary,cast:{event,seal,remainingMP:cast.sides[0].mana,insufficientMPRejected:true},sourceMP:a.manaCost,baseMP:artifactManaCost(a,PRODUCT_POLICY)};
 }
+let tradeFixture=null;
+if(process.env.DACKY_PLAYER_SCOPE==='09.07'){
+ const find=id=>{const i=ITEMS.find(x=>String(x.mobileSourceId)===id);if(!i)throw Error('Missing source '+id);return i};
+ const buy=find('4912'),exchange=find('7501'),archived=find('4915'),loot=find('7232'),artifact=find('5001');
+ h.level=150;h.highestLevel=150;s.levels.market=1;s.gameplay.questVouchers=500;
+ s.resources.gold=4000;s.resources.food=4000;
+ s.items=[archived.id,buy.id,buy.id,buy.id,buy.id];
+ const battleId='qa-09.07-existing-receipt';s.combatReceipts=[...(s.combatReceipts||[]),battleId];
+ s.d08Runtime??={};s.d08Runtime.g01Loot={version:G01_POLICY.version,daily:{day:-1,mountain:0,boss:0,nodes:{}},first:{},boundBag:{},boundEquipped:{},receipts:{[battleId]:{version:G01_POLICY.version,battleId,nodeId:'elfland:1',kind:'mountain',at:t,day:Math.floor(t/86400000),status:'PENDING',items:[{itemId:loot.id,sourceId:'7232',name:loot.name,qty:1,bound:true}]}}};
+ tradeFixture={buy:{id:buy.id,name:buy.name},exchange:{id:exchange.id,name:exchange.name,source:'7501'},archived:{id:archived.id,name:archived.name},loot:{id:loot.id,name:loot.name,battleId},artifact:{id:artifact.id,name:artifact.name}};
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+if(tradeFixture){
+ const x=tradeFixture,b=quoteItemPurchase(out,x.buy.id,1),e=quoteEarnedItem(out,x.exchange.source,t),a=quoteArtifactPurchase(out,x.artifact.id);
+ if(!b?.available||!e?.available||!a?.available)throw Error('Prepared trade quote unavailable '+JSON.stringify({b,e,a}));
+ x.buy.cost=b.cost;x.exchange.cost=e.row.offer.vouchers;x.exchange.qty=e.row.offer.qty;x.artifact.cost=a.cost;
+ let trial=doAction(structuredClone(out),{type:'buyItem',itemId:x.buy.id,count:1},t);
+ const sale=quoteItemSale(trial,x.buy.id);if(!sale)throw Error('Prepared sale unavailable');
+ x.buy.sale=sale.gold;trial=doAction(trial,{type:'sellItem',itemId:x.buy.id},t);
+ const full=structuredClone(out),filler=ITEMS.find(i=>i.type!=='vật phẩm'&&i.id!==x.loot.id&&!i.mobileSourceId);
+ while(inventorySlots(full)<500)full.items.push(filler.id);
+ const rejects=(state,action)=>{try{doAction(structuredClone(state),action,t);return false}catch{return true}};
+ x.fullClaimRejected=rejects(full,{type:'claimG01Reward',battleId:x.loot.battleId});
+ const claimed=doAction(structuredClone(out),{type:'claimG01Reward',battleId:x.loot.battleId},t);
+ x.repeatClaimRejected=rejects(claimed,{type:'claimG01Reward',battleId:x.loot.battleId});
+ x.boundClaim=g01BoundBagCount(claimed,x.loot.id)===1;
+ x.archivedPurchaseRejected=quoteItemPurchase(out,x.archived.id,1)===null;
+ if(!x.fullClaimRejected||!x.repeatClaimRejected||!x.boundClaim||!x.archivedPurchaseRejected)throw Error('Trade boundary mismatch '+JSON.stringify(x));
+ writeFileSync('qa/hero-progression-r2-evidence/09.07-fixture.json',JSON.stringify(x));
+}
 if(artifactFixture)writeFileSync('qa/hero-progression-r2-evidence/09.06-fixture.json',JSON.stringify(artifactFixture));
 if(setFixture)writeFileSync('qa/hero-progression-r2-evidence/09.05-fixture.json',JSON.stringify(setFixture));
 if(forgeFixture){

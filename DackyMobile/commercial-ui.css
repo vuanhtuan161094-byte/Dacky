@@ -2403,3 +2403,12 @@ body.native-ui .inv09-artifact-more[open]>div{display:grid;gap:5px;margin-top:6p
 body.native-ui .inv09-artifact-path{display:grid;gap:4px;padding:6px;background:#203b42;font-size:12px}
 body.native-ui .inv09-artifact-path>div{display:flex;flex-wrap:wrap;gap:5px}
 body.native-ui .inv09-artifact-path>div>span{padding:4px 6px;border:1px solid #81958266;border-radius:3px}
+
+/* 09.07: pending loot stays concealed until requested; no lost reward or extra state. */
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-pending-disclosure{max-height:none;overflow:visible;border:1px solid #8b9d7355;border-radius:5px;padding:5px 10px;background:#223c40;color:#ead6a7}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-pending-disclosure>summary{cursor:pointer;font-size:13px;font-weight:700}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-pending-disclosure:not([open])>.inv09-pending-body{display:none!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .inv09-pending-body{max-height:180px;overflow:auto;margin-top:5px}
+body.native-ui .inv09-pending-row{gap:8px;align-items:center}
+body.native-ui .inv09-pending-row>.gvs-claim-tip{display:grid;gap:3px;justify-items:end;flex:none}
+body.native-ui .inv09-pending-status{font-size:11px;color:#c4d8c9}
