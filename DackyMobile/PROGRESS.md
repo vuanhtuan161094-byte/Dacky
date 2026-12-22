@@ -6,14 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "11669ea0f5cecda46023a2c356c246f2b96e1ffd",
-  "scope": "08.04 ACCEPTED/LOCK 49/138 on CI384. 08.05 active: clean gear slots, original equipped art, exact artifact copy selection and original comparison. Existing engine, ledger, asset and workflow retained.",
-  "nextAction": "Inspect exact 08.05 runtime images and copy receipts. Confirm nine slots, compare, equip/swap/unequip correct gear and artifact copies, existing conditions and ledger. Reuse previous artifact inspector and source proofs. No locked-scope replay or gameplay changes.",
+  "baseHead": "6f6d60a581c9fc64f2d34983d9fbbc01755facf9",
+  "scope": "08.05 targeted visual closure. CI385 exact functional PASS, two ordinary gear copies and two artifact copies preserved through actual equip/swap/unequip. Fix inherited 1:1 aspect ratio clipping third loadout row; expand existing slot-filtered comparison horizontally only on disclosure. No engine/asset changes.",
+  "nextAction": "Inspect exact corrected 1280x720 loadout and both comparison images; reuse CI385 receipts and previous four filled artifact slots evidence. Only close 08.05 when all nine slots and opened comparison fit; then 08.06. Existing scoped runner only, no locked scope replay.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50968233017/artifacts/17509573032"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50969810456/artifacts/17510107172"
   ],
   "blockers": [
-    "CI384 PASS and digest verified; 8 actual PNGs and skill/matrix receipts. Exact source functions checked against all 4 troop families; specialty runtime on one prepared hero. 08.04 locked. 08.05 candidate not runtime verified; prepared duplicate materials for late-game reachability."
+    "CI385 PASS at 6f6d60a; verified ZIP SHA256 ceedfe993393ed22c283ac5e085c06c5db3abe5a74f64708031afad944c34c61; ten 1280x720 screenshots inspected. Ordinary gear mobile-good-7232 copies 5/4 and artifact item-1553 copies 4/3 returned; no errors. Images show inherited square sizing hides last three slots below fold and both comparison cards extend below popup. Targeted layout correction and actual viewport assertions, new visual evidence required. 49/138 unchanged; no 08.06 yet. Manual Harness route."
   ]
 }
 ```

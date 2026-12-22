@@ -42,8 +42,10 @@ try:
     need(cell.count()==1,'Missing unique equipment slot')
     if not artifact:
      need(page.locator('.p02-gear-grid>.p02-gear-cell').count()==9,'Nine gear slots required')
-     geom=page.locator('.p02-gear-grid>.p02-gear-cell').evaluate_all("""els=>els.map(e=>{const a=e.querySelector('.h01-loadout-art').getBoundingClientRect(),b=e.querySelector('.hero-atelier-slot-label').getBoundingClientRect(),r=e.getBoundingClientRect();return {inside:a.left>=r.left-1&&b.right<=r.right+1,separate:a.right<=b.left+1}})""")
-     need(all(x['inside'] and x['separate'] for x in geom),'Gear icon/label overlap '+str(geom))
+     geom=page.locator('.p02-gear-grid>.p02-gear-cell').evaluate_all("""els=>els.map(e=>{const a=e.querySelector('.h01-loadout-art').getBoundingClientRect(),b=e.querySelector('.hero-atelier-slot-label').getBoundingClientRect(),r=e.getBoundingClientRect();const p=e.closest('[data-live-hero-panel]').getBoundingClientRect(),f=e.closest('.hero-dossier').querySelector('.p02-hero-footer').getBoundingClientRect();return {inside:a.left>=r.left-1&&b.right<=r.right+1,separate:a.right<=b.left+1,viewport:r.top>=p.top-1&&r.bottom<=Math.min(p.bottom,f.top)+1}})""")
+     shot('08.05-helmet-before')
+     need(all(x['inside'] and x['separate'] and x['viewport'] for x in geom),'Nine gear slots must fit without clipping '+str(geom))
+     res['loadoutGeometry']=geom
     shot('08.05-'+slot+'-before')
     if h()['equipment'].get(slot):
      click(cell);dialog=page.locator('#hero-gear-action-dialog[open]');dialog.wait_for(state='visible')
@@ -62,6 +64,9 @@ try:
     click(comparison.locator('summary'))
     need(comparison.locator('.native-comparison-card').count()==2,'Missing two comparison cards')
     shot('08.05-'+slot+'-compare')
+    geom=comparison.evaluate("""el=>{const d=el.closest('dialog').getBoundingClientRect(),cards=[...el.querySelectorAll('.native-comparison-card')],a=cards[0].getBoundingClientRect(),b=cards[1].getBoundingClientRect(),c=el.parentElement.querySelector('[data-action="equip"]').getBoundingClientRect();const inside=r=>r.left>=d.left-1&&r.right<=d.right+1&&r.top>=d.top-1&&r.bottom<=d.bottom+1;return {bothInside:inside(a)&&inside(b),sideBySide:a.right<=b.left+1,actionInside:inside(c)}}""")
+    need(all(geom.values()),'Opened comparison clipped '+slot+' '+str(geom))
+    res.setdefault('comparisonGeometry',{})[slot]=geom
     click(bag.locator('[data-action="equip"]'))
     page.wait_for_function("a=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime[a[0]].equipped[a[1]]?.[a[2]]===a[3]",arg=[ledger,hero,slot,wanted])
     if bag.is_visible():click(bag.locator('[data-bag-close]'))

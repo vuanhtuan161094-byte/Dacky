@@ -2529,6 +2529,15 @@ export function renderScreen(state, activeView, uiState = {}) {
       return {current:display(current,hero.gearEnhancements?.[current?.id],equippedArtifact),candidate:display(item,candidate?.progress,item.type==='pháp bảo'?candidate:null),heroName:HEROES.find(row=>row.id===heroId)?.name||heroId,
         slotLabel:ARTIFACT_SLOTS.includes(slot)?'Pháp bảo '+(ARTIFACT_SLOTS.indexOf(slot)+1):GEAR_SLOT_LABELS[slot]||slot};
     });
+    if(item&&uiState.bagSlot&&uiState.equipHeroId){
+      const comparison=detail.querySelector(':scope > .native-comparison'),dialog=detail.closest('.gear-action-dialog');
+      if(comparison&&dialog){
+        dialog.classList.add('h01-slot-compare-dialog');
+        const controls=document.createElement('div');controls.className='h01-slot-compare-controls';
+        for(const child of [...detail.children])if(child!==comparison)controls.append(child);
+        detail.prepend(controls);
+      }
+    }
   }
   const gearDialog=document.querySelector('.gear-action-dialog');
   if(gearDialog){

@@ -2239,8 +2239,8 @@ body.native-ui.p4-paper-mode .hero-command-atelier .h01-specialty-disclosure{mar
 /* 08.05 actual loadout: separate original art and readable slot identity.
    Supersede old absolute square thumbnails only inside hero gear workspace. */
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-grid>.p02-gear-cell{
- box-sizing:border-box!important;width:100%!important;max-width:none!important;height:auto!important;min-height:66px!important;max-height:none!important;
- grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;justify-items:stretch!important;gap:6px!important;padding:6px!important;
+ box-sizing:border-box!important;width:100%!important;max-width:none!important;aspect-ratio:auto!important;height:66px!important;min-height:66px!important;max-height:66px!important;
+ grid-template-columns:42px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;align-content:center!important;align-items:center!important;justify-items:stretch!important;gap:6px!important;padding:6px!important;
 }
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-grid>.p02-gear-cell>.h01-loadout-art{
  position:relative!important;inset:auto!important;width:42px!important;height:42px!important;grid-row:1!important;grid-column:1!important;overflow:hidden!important;align-self:center!important;
@@ -2253,3 +2253,37 @@ body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .hero-atelier
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-cell>.h01-slot-status{display:none!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-cell[data-hero-gear-state="empty"] .hero-atelier-slot-label>b{color:#aabfc0!important}
 body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-cell[data-hero-gear-state="equipped"]{background:linear-gradient(130deg,#2b4941,#17343a)!important}
+
+/* CI385: preserve all nine loadout targets inside the actual viewport.
+   Comparison expands sideways only when requested from a slot-filtered bag. */
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-loadout .p02-gear-grid{
+ grid-template-rows:repeat(3,66px)!important;grid-auto-rows:66px!important;align-content:start!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;
+}
+body.native-ui.p4-paper-mode .hero-command-atelier .hero01-gear-workspace{align-items:start!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .gear-action-dialog.h01-slot-compare-dialog:has(.native-comparison[open]){
+ width:min(1020px,calc(100vw - 36px))!important;max-width:1020px!important;max-height:calc(100dvh - 36px)!important;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .h01-slot-compare-controls{display:contents}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .gear-dialog-item:has(>.native-comparison[open]){
+ display:grid!important;grid-template-columns:minmax(300px,42%) minmax(0,1fr)!important;align-items:start!important;gap:12px!important;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .gear-dialog-item:has(>.native-comparison[open])>.h01-slot-compare-controls{
+ display:grid!important;grid-column:1;grid-row:1;gap:5px;min-width:0;align-content:start;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .native-comparison[open]{
+ grid-column:2;grid-row:1;min-width:0;align-self:start;margin:0!important;padding:9px!important;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .native-comparison[open] .native-comparison-content{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .native-comparison-slot{grid-column:1/-1;margin:4px 0!important}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .native-comparison-card{
+ min-width:0!important;align-content:start!important;overflow-wrap:anywhere!important;
+}
+body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .native-comparison-art{
+ width:82px!important;height:82px!important;object-fit:contain!important;margin:4px auto!important;
+}
+@media(max-width:800px){
+ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .gear-dialog-item:has(>.native-comparison[open]){grid-template-columns:minmax(0,1fr)!important}
+ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .h01-slot-compare-dialog .native-comparison[open]{grid-column:1;grid-row:2}
+}
