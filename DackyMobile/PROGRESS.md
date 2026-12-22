@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "4d00624d7df47069a8bc2f5a5f608248aac446b7",
-  "scope": "09.03 ACCEPTED/LOCK 54/138 on CI393. 09.04 active: contextual selected-gear operations, actual repair costs, original forge and gem recipes, capacity guard. Existing source/Engine/Save unchanged.",
-  "nextAction": "Inspect exact 09.04 runtime screenshots and real transactions/quote boundaries; reconcile historical refinement consumer evidence, report any missing separate action rather than invent gameplay. No 09.03 or registry replay. No main merge.",
+  "baseHead": "b3e10d992c6ee46a8d7e69e42c3b6af18ed86e5a",
+  "scope": "09.04 targeted visual closure; CI394 exact functional PASS. Existing workshop clipping observed on enhance/star/socket/repair; focus one open operation, compact identity, same repair quote/action in right workshop, hide forge catalog during gem recipe disclosure. No new refinement mechanic in D04-03/R3.",
+  "nextAction": "Inspect targeted 09.04 exact images and geometry for four visible action targets, gem recipe and restored catalog. Reuse CI394 all transaction receipts and D04 design evidence, no transaction replay. If achieved lock 09.04 55/138 and start 09.05 sets. No main merge.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51004946261/artifacts/17525135546",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50998265551/artifacts/17521187629"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51007487392/artifacts/17524912454"
   ],
   "blockers": [
-    "CI393 exact PASS and seven actual PNGs/receipts verified, 09.03 locked. 09.04 candidate not runtime verified. Prepared source gear +4 and materials; not earned progression. No separate Tinh luyện action found in current Engine; historical D04 scope requires reconciliation. Unsupported/ambiguous chest rows and HOLD preserved. Manual Harness route."
+    "CI394 PASS eleven PNGs and verified digest, but actual action clipping and partial catalog observed. Targeted candidate not runtime verified; 54/138 unchanged. Separate Tinh luyện not specified by reviewed D04 design; no new gameplay. Transfer/salvage not claimed. Prepared fixture, no earned progression. Manual Harness route."
   ]
 }
 ```
