@@ -7361,3 +7361,15 @@ body.native-ui .p5-premium-field .r5-field-commander[data-field-layout="portrait
 body.native-ui .p5-premium-field .r5-field-commander[data-field-layout="portrait"] .r5-commander-seal>img.r5-commander-art{border:1px solid var(--commander-accent);border-radius:9px;background:#101c2ae6;object-fit:contain!important;object-position:center!important}
 body.native-ui .p5-premium-field .r5-field-commander[data-field-layout="portrait"] .r5-commander-seal>i{display:none}
 body.native-ui .p5-premium-field .r5-field-commander[data-field-layout="portrait"] .r5-commander-seal::before{display:none}
+
+/* CI433: progressive disclosure of non-actionable slots; the four slot identities
+   remain in the DOM and the frozen command adapter still sees all four. */
+body.native-ui .combat-artifact-deck .combat-artifact-grid{grid-template-columns:repeat(var(--combat-equipped,4),minmax(0,1fr))}
+body.native-ui .combat-artifact-deck .combat-artifact-grid[data-equipped-count="1"]{max-width:340px}
+body.native-ui .combat-artifact-deck .combat-artifact-grid[data-equipped-count="2"]{max-width:550px}
+body.native-ui .combat-no-artifacts{color:#c8c8ba;padding:10px 4px;font-size:12px}
+body.native-ui .combat-empty-slots{position:relative;min-width:0;margin:3px 0;color:#bdbba9;font-size:11px}
+body.native-ui .combat-empty-slots>summary{cursor:pointer;width:max-content;max-width:100%;padding:2px 5px;color:#c8c6b5}
+body.native-ui .combat-empty-slots[open]>summary{color:#f4dbab}
+body.native-ui .combat-empty-grid{position:absolute;z-index:20;bottom:calc(100% + 4px);left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px;background:#17283df5;border:1px solid #897755;border-radius:5px;box-shadow:0 5px 18px #081421b0}
+body.native-ui .combat-empty-grid .combat-artifact-card{min-height:62px}

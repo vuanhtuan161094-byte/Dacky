@@ -24,6 +24,9 @@ def runtime_first():
     def raw(page):
         return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     def enter(page,case):
+        # CI433: loading the prepared arrived order can already open the battle.
+        # Wait for either real destination, never require the hidden map trigger.
+        page.wait_for_function("()=>['.combat-order-deck','#ops-trigger'].some(sel=>{const e=document.querySelector(sel);return e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'})",timeout=90000)
         if not page.locator('.combat-order-deck').is_visible():
             page.locator('#ops-trigger').click()
             page.locator('[data-action="opsBattle"][data-army-id="'+case['armyId']+'"]').first.click()
@@ -45,7 +48,6 @@ def runtime_first():
                 save=json.loads(Path('qa/playtest/combat-runtime-'+kind+'.json').read_text())
                 page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",save)
                 page.reload(wait_until='domcontentloaded',timeout=90000)
-                page.locator('#ops-trigger').wait_for(state='visible',timeout=90000)
                 enter(page,case)
                 capture(page,'14-'+kind+'-01-formation')
                 page.evaluate("""()=>{window.qaCombat=[];const sample=()=>{const f=document.querySelector('.manual-battle-panel .p5-premium-field, .replay-theater .p5-premium-field');if(f){const key=[f.dataset.timelineSeq,f.dataset.contactPhase,f.dataset.visualArtifact].join(':');if(window.qaCombat.at(-1)?.key!==key)window.qaCombat.push({key,seq:f.dataset.timelineSeq,phase:f.dataset.contactPhase,time:performance.now(),counts:[...f.querySelectorAll('[data-active-troops]')].map(x=>x.dataset.activeTroops),drawn:f.querySelector('canvas')?.dataset.drawn});}if(window.qaCombat.length<3000)requestAnimationFrame(sample);};requestAnimationFrame(sample);}""")

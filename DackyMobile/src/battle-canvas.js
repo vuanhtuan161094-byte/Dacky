@@ -35,7 +35,9 @@ export function visualCompanies(stacks){
 // Keep the existing 3x3 representative budget; actual army counts are unchanged.
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- const laneCenter=H*.64,laneSpacing=H*.18;
+ // CI433: feet of the distant rank floated over the valley / cloud horizon.
+ // Ground-focused depth: preserve the three ranks, put all feet below the horizon.
+ const laneCenter=H*.70,laneSpacing=H*.15;
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
   const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
@@ -47,7 +49,7 @@ function layout(model,w,h){
    const y=laneCenter+(row-(lanes-1)/2)*laneSpacing;
    const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
    const z=lanes===1?.5:row/(lanes-1),key=k+side*911;
-   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.94+z*.10),depth,front:depth===0,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
+   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.83+z*.23),depth,front:depth===0,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
   }
  }
  return {scale,W,H,units:units.sort((a,b)=>a.y-b.y||a.x-b.x),labels};
@@ -365,7 +367,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   const x=u.x+move,y=u.y+phase+dy;
   ctx.save();ctx.globalAlpha=opacity;
   if(model.effects&&casts[side])paintSeal(ctx,x,y+3,Math.min(26,W*.022),colors[side],t,true,true);
-  ctx.fillStyle='rgba(26,34,20,.25)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(26,sw*.18),4.1,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(18,26,18,.35)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(27,sw*.20),4.5,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
   if(frame.art==='master-hd'||frame.art==='native-strip'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
   ctx.save();ctx.translate(x,y);if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]))ctx.scale(-1,1);if(flash)ctx.globalAlpha*=.72;
