@@ -1,8 +1,9 @@
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {SET_MILESTONES,sourceEquipmentSets,sourceSetEffects,offlineSiegeAttack,offlineCityDefense,offlineShieldPetrify} from '../src/e02-equipment-plan.js';
 import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteGearGemSocket,quoteGearGemRemoval,gemRecipeQuotes} from '../src/engine.js';
 import {equipmentSlot,itemUseRule} from '../src/gameplay-p15.js';
-import {ITEMS,TROOPS,MOBILE_SOURCE_DATABASE,WORLD_NODES} from '../src/catalog.js';
+import {ITEMS,TROOPS,HEROES,MOBILE_SOURCE_DATABASE,WORLD_NODES} from '../src/catalog.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
 import {artifactManaCost,canEquip,resolveArtifactRound} from '../src/combat/army-artifacts.js';
 import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
@@ -192,7 +193,21 @@ if(process.env.DACKY_PLAYER_SCOPE==='11.01'){
  s.army[unit.id]=30000;
  for(const k of ['food','gold','timber','stone','iron'])s.resources[k]=100000;
 }
+const dispatch12=process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[dispatch12]');
+let dispatchFixture=null;
+if(dispatch12){
+ // Prepared, isolated canonical IDs, not earned account progression.
+ const defs=HEROES.filter(d=>d.id!==h.id&&d.mobileSourceId).slice(0,3);
+ if(defs.length!==3)throw Error('Missing canonical commanders for dispatch fixture');
+ for(const [i,def] of defs.entries())s.heroes.push({id:def.id,level:100,highestLevel:100,xp:0,assigned:false,equipment:{weapon:null,armor:null,artifact:null},skillLevel:1,affinity:0,sourceSquad:i===1?{[unit.id]:3}:{}});
+ const named=WORLD_NODES.find(n=>n.mobileCityId&&n.chapter===1&&n.mobileWallLevel>0);
+ if(!named)throw Error('Missing alternate city fixture node');
+ s.world.captures.push(named.id);s.world.territory[named.id]={owned:true,scouted:true,garrison:{},ownerVersion:1};
+ s.cities.push({id:named.id,nodeId:named.id,name:named.name,level:8,population:2000,resources:{food:1000,timber:0,stone:0,iron:0,gold:1000,jade:0},army:{[unit.id]:37},morale:82,taxRate:20,clinicLevel:1,buildings:{granary:8}});
+ dispatchFixture={capital:[h.id,defs[0].id],paired:defs[1].id,alternate:defs[2].id,city:named.id,unit:unit.id};
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+if(dispatchFixture){out.d08Runtime.g03.heroStation[dispatchFixture.alternate]=dispatchFixture.city;writeFileSync('qa/hero-progression-r2-evidence/12-dispatch-fixture.json',JSON.stringify(dispatchFixture));}
 if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
  const sites=trainingSites(out),q=quoteTrainingOrder(out,unit.id,5,sites[0]?.id,t);
  if(sites.length<2||!q?.ready)throw Error('Prepared military quote unavailable '+JSON.stringify({sites,q}));
