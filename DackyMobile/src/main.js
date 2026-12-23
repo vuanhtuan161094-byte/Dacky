@@ -679,7 +679,7 @@ async function perform(action, data={}, originControl=null) {
     const rewardView=activeView;
     const pendingBefore=action==='claimD07Pending'?Object.values(game.d08Runtime?.questClaims||{}).reduce((sum,r)=>{for(const [k,n] of Object.entries(r.pendingResources||{}))sum[k]=(sum[k]||0)+Number(n||0);return sum;},{}):null;
     const diplomacyBefore=activeView==='world'&&document.querySelector('.c05-court')&&['guild','guildDonate','diplomacy'].includes(action)?{level:game.world.guildLevel||0,donation:game.gameplay.guildDonation||0,treaty:game.world.treaties.includes(data.nodeId)}:null;
-    const hudBefore=!data._freeGrowthAuto&&['city','world','quests','market'].includes(activeView)&&['guild','guildDonate','diplomacy','upgrade','upgradePlot','finishConstruction','claimQuest','claimD07Task','claimD07Cycle','claimD07Pending','strategicCast','dispatchConvoy','upgradeSatelliteBuilding','upgradeCity','train','marketTrade'].includes(action)?{...game.resources}:null;
+    const hudBefore=!data._freeGrowthAuto&&['city','world','quests','market','army'].includes(activeView)&&['guild','guildDonate','diplomacy','upgrade','upgradePlot','finishConstruction','claimQuest','claimD07Task','claimD07Cycle','claimD07Pending','strategicCast','dispatchConvoy','upgradeSatelliteBuilding','upgradeCity','train','heal','cancelTreatment','marketTrade'].includes(action)?{...game.resources}:null;
     const gs01Before=gs01Snapshot(game);
     const studioHeroBefore=data._freeGrowthAuto?null:studioVisibleHero(game);
     // Additional presentation consumers: snapshot existing transactions, never infer a grant from a click.
@@ -769,7 +769,8 @@ async function perform(action, data={}, originControl=null) {
       }
     }
     if(diplomacyBefore){const increased=action==='guild'&&game.world.guildLevel>diplomacyBefore.level,donated=action==='guildDonate'&&game.gameplay.guildDonation>diplomacyBefore.donation,signed=action==='diplomacy'&&!diplomacyBefore.treaty&&game.world.treaties.includes(data.nodeId);if(increased||donated||signed){const target=document.querySelector(signed?'.c05-court-treaty-action':increased?'.c05-court-rating':'.c05-court-donation');if(target){target.dataset.studioReceipt=action;cityStudioCue(target,'jade');}}else if(action==='diplomacy')showToast('Sứ giả chưa đạt thỏa thuận.','warning');}
-    if(action==='train')showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');
+    if(action==='train'){showToast('Lệnh huấn luyện đã được chuyển vào hàng đợi.');if(activeView==='army'){const target=document.querySelector('.r3-training-commit');if(target)cityStudioCue(target,'jade');}}
+    if(['heal','cancelTreatment'].includes(action)&&activeView==='army'){const target=document.querySelector('.mil10-service-head');if(target)cityStudioCue(target,'jade');}
     if(action==='startCultivation'&&activeView!=='heroes')showToast('Đã vào Tiên cảnh.');
     if(action==='selectHeroHunt'){setView('quests');document.querySelector('[role="tab"][aria-label="Săn thần tiên"]')?.click();showToast('Đã chọn mục tiêu chiêu hiền');}
     if(['recruit','recruitEarned','redeemHeroHunt'].includes(action)){

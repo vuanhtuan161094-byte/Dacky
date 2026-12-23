@@ -18,6 +18,8 @@ import {archivedProductItem} from '../src/product-scope.js';
 import {quoteItemPurchase,quoteItemSale,quoteEarnedItem,quoteArtifactPurchase,quoteTrainingOrder} from '../src/engine.js';
 import {grantBoundG01Gear,g01BoundBagCount} from '../src/g01-pve-reward.js';
 import {G01_POLICY} from '../src/g01-pve-reward-data.js';
+import {tickTreatment} from '../src/d06-treatment.js';
+import {trainingSites} from '../src/engine.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
 s.levels.manor=5;s.levels.government=1;s.levels.citadel=8;
 const h=s.heroes[0];h.assigned=false;h.sourceSquad={};h.level=20;h.xp=0;
@@ -176,7 +178,18 @@ if(['10.01','10.02'].includes(process.env.DACKY_PLAYER_SCOPE)){
  if(rows.length!==25||new Set(rows.map(x=>x.id)).size!==25||keys.size!==25||counts.shield!==6||counts.spear!==6||counts.archer!==6||counts.cavalry!==7)throw Error('Troop identity mismatch '+JSON.stringify(counts));
  troopFixture={rows,counts,artSheets:[...new Set(rows.map(x=>x.sheet))],scope:'Exact existing idle atlas identity in army catalog; no attack or combat acceptance'};
 }
+if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
+ s.levels.barracks=Math.max(1,s.levels.barracks||0);s.levels.clinic=1;s.cityPlots={...s.cityPlots,i2:{buildingId:'barracks',level:1}};
+ s.wounded={...s.wounded,[unit.id]:20};
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
+ const sites=trainingSites(out),q=quoteTrainingOrder(out,unit.id,5,sites[0]?.id,t);
+ if(sites.length<2||!q?.ready)throw Error('Prepared military quote unavailable '+JSON.stringify({sites,q}));
+ const treatment=tickTreatment(out,TROOPS,t);
+ if(!treatment.admitted)throw Error('Prepared treatment unavailable');
+ writeFileSync('qa/hero-progression-r2-evidence/10.03-fixture.json',JSON.stringify({unit:unit.id,sites:sites.map(x=>x.id),cost:q.cost,count:5,initialArmy:out.army[unit.id]||0,admitted:treatment.admitted}));
+}
 if(troopFixture){if(process.env.DACKY_PLAYER_SCOPE==='10.02')for(const row of troopFixture.rows){const q=quoteTrainingOrder(out,row.id,row.batch,null);row.locked=Boolean(q?.locked);}writeFileSync('qa/hero-progression-r2-evidence/10.01-fixture.json',JSON.stringify(troopFixture));}
 if(tradeFixture){
  const x=tradeFixture,b=quoteItemPurchase(out,x.buy.id,1),e=quoteEarnedItem(out,x.exchange.source,t),a=quoteArtifactPurchase(out,x.artifact.id);

@@ -7052,3 +7052,52 @@ body.native-ui #scene[data-native-view="army"] .inv10-action-grid{display:grid;g
 body.native-ui #scene[data-native-view="army"] .inv10-action-grid figure{margin:0;background:radial-gradient(ellipse,#435655,#152b38 80%);text-align:center;padding:4px;border-radius:5px}
 body.native-ui #scene[data-native-view="army"] canvas.inv10-pose{display:block;width:100%;height:160px;object-fit:contain}
 body.native-ui #scene[data-native-view="army"] .inv10-action-grid figcaption{font-size:11px;color:#f1dcb2}
+
+
+/* 10.02–10.06: one independent scroll region, never compress a dossier to fit open details. */
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.inv10-dossier-more){
+ display:flex!important;flex-direction:column;align-items:stretch;overflow:auto!important;overscroll-behavior:contain;gap:8px
+}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.inv10-dossier-more)>.b9-inspect{
+ flex:none!important;height:auto!important;min-height:304px!important;overflow:visible!important;align-items:stretch
+}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.inv10-dossier-more) .b14-unit-data{min-height:304px!important;justify-content:center;overflow:visible!important}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.inv10-dossier-more) .b9-stats{overflow:visible!important;flex:none!important}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.inv10-dossier-more)>.inv10-dossier-more{flex:none!important;overflow:visible!important}
+body.native-ui #scene[data-native-view="army"] .inv10-action-grid{margin-bottom:6px}
+body.native-ui #scene[data-native-view="army"] .b9-camp .b9-tabs{gap:4px!important}
+body.native-ui #scene[data-native-view="army"] .b9-camp .b9-tabs button{min-height:34px!important;height:auto!important;padding:5px 9px!important;font-size:16px!important}
+body.native-ui #scene[data-native-view="army"] .b9-body.mil10-service-mode{display:flex!important;min-height:0;min-width:0;overflow:hidden!important;padding:8px!important}
+body.native-ui #scene[data-native-view="army"] .mil10-service{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;gap:10px;padding:12px;color:#f0d9a9;background:linear-gradient(145deg,#213a43,#152b35 75%);border:1px solid #ad936b99;border-radius:6px;overflow:hidden}
+body.native-ui #scene[data-native-view="army"] .mil10-service-head{display:flex;align-items:center;gap:18px;flex:none;padding:8px 14px;background:linear-gradient(100deg,#33433a,#19303a);border-bottom:1px solid #a9966b88}
+body.native-ui #scene[data-native-view="army"] .mil10-service-head>img{width:120px!important;height:105px!important;object-fit:contain!important}
+body.native-ui #scene[data-native-view="army"] .mil10-service-head h2{font-size:25px;margin:2px 0;color:#f7dfae}
+body.native-ui #scene[data-native-view="army"] .mil10-service-head p{margin:3px 0;font-size:13px;color:#d1ded4}
+body.native-ui #scene[data-native-view="army"] .mil10-service-scroll{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+body.native-ui #scene[data-native-view="army"] .mil10-service-kpis,.mil10-reserve-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;flex:none}
+body.native-ui #scene[data-native-view="army"] :is(.mil10-service-kpis,.mil10-reserve-summary)>span{display:grid;gap:4px;padding:9px;background:#284650;border:1px solid #b6a47644;border-radius:5px;font-size:12px}
+body.native-ui #scene[data-native-view="army"] :is(.mil10-service-kpis,.mil10-reserve-summary) b{font-size:21px;color:#ffe0a2}
+body.native-ui #scene[data-native-view="army"] .mil10-stations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+body.native-ui #scene[data-native-view="army"] .mil10-station{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;padding:8px;min-height:120px;border:1px solid #a9966b66;background:#203842;border-radius:6px}
+body.native-ui #scene[data-native-view="army"] .mil10-station[data-mil10-active="true"]{background:linear-gradient(110deg,#304b40,#203842);border-color:#c8ad70}
+body.native-ui #scene[data-native-view="army"] .mil10-station-art{display:grid;place-items:center;min-width:0;height:96px;background:radial-gradient(ellipse,#526351,#18313a 80%);border-radius:5px}
+body.native-ui #scene[data-native-view="army"] .mil10-station-art :is(img,canvas){width:100%!important;height:96px!important;object-fit:contain!important}
+body.native-ui #scene[data-native-view="army"] .mil10-station-body{display:grid;gap:5px;min-width:0}
+body.native-ui #scene[data-native-view="army"] .mil10-station-body>.queue-card{padding:3px;background:transparent;border:0;min-height:0}
+body.native-ui #scene[data-native-view="army"] .mil10-station-body .queue-title{display:grid;gap:4px;white-space:normal}
+body.native-ui #scene[data-native-view="army"] .mil10-station-body .queue-meta{font-size:12px}
+body.native-ui #scene[data-native-view="army"] .mil10-station-body details,.mil10-treatment-row details,.mil10-waiting,.mil10-reserve-cities{background:#1a313b;border:1px solid #b8a47755;border-radius:4px;padding:6px 8px;font-size:12px}
+body.native-ui #scene[data-native-view="army"] .mil10-service summary,.mil10-reserve-cities summary{cursor:pointer;color:#f3dbab;font-weight:600}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-list{display:grid;gap:7px}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(110px,1fr) minmax(120px,auto);align-items:start;gap:10px;padding:9px;background:#28434a;border:1px solid #b8a47755;border-radius:5px}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-row>div:first-child{display:grid;gap:4px}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-row small{color:#c1d5cd}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-time{display:grid;gap:5px}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-row details[open]{grid-column:1/-1;display:grid;gap:6px}
+body.native-ui #scene[data-native-view="army"] .mil10-wait-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #b8a47730}
+body.native-ui #scene[data-native-view="army"] .mil10-service-footer{flex:none;display:flex;justify-content:flex-end}
+body.native-ui #scene[data-native-view="army"] .mil10-service-footer .button{min-width:200px;min-height:38px}
+body.native-ui #scene[data-native-view="army"] .mil10-empty{padding:20px;text-align:center;color:#c6d5ca}
+body.native-ui #scene[data-native-view="army"] .b9-detail.mil10-reserve{display:flex!important;flex-direction:column;align-items:stretch;overflow:auto!important;gap:8px}
+body.native-ui #scene[data-native-view="army"] .mil10-reserve-summary,.mil10-reserve-cities{flex:none}
+@media(max-width:850px){body.native-ui #scene[data-native-view="army"] .mil10-stations{grid-template-columns:1fr}body.native-ui #scene[data-native-view="army"] .mil10-treatment-row{grid-template-columns:1fr 1fr}}

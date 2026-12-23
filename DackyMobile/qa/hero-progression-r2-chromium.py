@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07','10.01','10.02')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07','10.01','10.02','10.03')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -121,6 +121,63 @@ try:
     res['troopDossiers'].append({'source':source,'stats':row['stats'],'locked':row['locked'],'attackCell':row['attack']})
    final=save();need(initial['items']==final['items'] and initial['army']==final['army'],'Browsing mutated property')
    res['checks'].extend(['five-representative-dossiers','base-stats','actual-unlock-quote','closed-secondary-facts','native-idle-attack-pixels','read-only'])
+  elif scope=='10.03':
+   x=json.loads((OUT/'10.03-fixture.json').read_text())
+   res['fixture']='Prepared capital two barracks and existing paid treatment; actual UI orders and clock, not earned progression'
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def jobs():
+    q=save()['queues'];return ([q['training']] if q.get('training') else [])+list(q.get('extraTraining',{}).values())
+   view('army')
+   click(page.locator('[data-army-tab="clinic"]'))
+   page.locator('[data-mil10-service="clinic"]').wait_for(state='visible');shot('10.06-clinic-closed')
+   batch=page.locator('[data-mil10-batch]').first
+   batch.wait_for(state='visible');bid=batch.get_attribute('data-mil10-batch')
+   click(batch.locator('details > summary'));shot('10.06-treatment-open')
+   click(batch.locator('[data-action="cancelTreatment"]'))
+   page.wait_for_function("id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.treatment.batches.some(b=>b.id===id&&b.status==='ADMITTED')",arg=bid,timeout=20000)
+   res['checks'].append('actual-treatment-cancel')
+   click(page.locator('.b9-tabs [data-army-tab="catalog"]'))
+   click(page.locator('[data-army-family="spear"]'))
+   click(page.locator('[data-army-unit="'+x['unit']+'"]'))
+   more=page.locator('.inv10-dossier-more');click(more.locator('.inv10-counter > summary'))
+   panel=page.locator('.b9-inspect')
+   need(panel.evaluate("el=>{const d=el.querySelector('.b14-unit-data'),r=el.getBoundingClientRect(),h=d.querySelector('h2').getBoundingClientRect(),b=d.querySelector('.b9-stats').getBoundingClientRect();return h.top>=r.top-1&&b.bottom<=r.bottom+1}"),'Dossier header/stats clipped')
+   shot('10.02-counter-repair')
+   click(more.locator('.inv10-action > summary'))
+   more.locator('.inv10-action figcaption').last.scroll_into_view_if_needed();shot('10.02-poses-repair')
+   res['checks'].append('dossier-disclosure-layout')
+   click(page.locator('.b9-tabs [data-army-tab="train"]'))
+   click(page.locator('[data-army-family="spear"]'));click(page.locator('[data-army-unit="'+x['unit']+'"]'))
+   page.locator('#train-count').fill('5')
+   page.locator('#train-barracks').select_option(x['sites'][0])
+   shot('10.03-training-quote')
+   before=save()['army'].get(x['unit'],0);trained0=save()['stats']['troopsTrained']
+   click(page.locator('[data-action="train"]'))
+   page.wait_for_function("()=>!!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.training",timeout=20000)
+   need(len(jobs())==1 and jobs()[0]['count']==5 and jobs()[0]['cost']==x['cost'],'First actual training quote mismatch')
+   page.locator('#train-barracks').select_option(x['sites'][1])
+   page.locator('#train-count').fill('5')
+   click(page.locator('[data-action="train"]'))
+   page.wait_for_function("()=>Object.keys(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.extraTraining||{}).length>0",timeout=20000)
+   need(len(jobs())==2 and all(j['count']==5 and j['troopId']==x['unit'] for j in jobs()),'Two independent training orders not persisted')
+   click(page.locator('.b9-tabs [data-army-tab="queue"]'));shot('10.04-active-queues')
+   need(page.locator('[data-mil10-active="true"]').count()==2,'Queue UI count mismatch')
+   end=max(j['finishAt'] for j in jobs())
+   current=page.evaluate("Date.now()")
+   page.clock.fast_forward(max(1000,end-current+5000))
+   page.wait_for_function("n=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).stats.troopsTrained>=n",arg=trained0+10,timeout=30000)
+   need(len(jobs())==0 and save()['stats']['troopsTrained']==trained0+10,'Training did not settle exactly once')
+   shot('10.04-complete')
+   page.reload(wait_until='domcontentloaded',timeout=90000)
+   page.locator('#primary-nav [data-view="army"]').wait_for(state='visible')
+   need(save()['stats']['troopsTrained']==trained0+10,'Reload duplicated trained units')
+   view('army');click(page.locator('.b9-tabs [data-army-tab="roster"]'))
+   click(page.locator('.mil10-reserve-cities > summary'));shot('10.05-reserve-by-city')
+   need(page.locator('.mil10-reserve-summary').is_visible(),'Reserve summary missing')
+   click(page.locator('.b9-tabs [data-army-tab="clinic"]'));shot('10.06-clinic-after')
+   res['military']={'orders':2,'trainedDelta':save()['stats']['troopsTrained']-trained0,'armyBefore':before,'armyAfter':save()['army'].get(x['unit'],0),'treatment':save()['d08Runtime']['treatment'],'trainingCancel':'Not implemented in existing engine; no invented action'}
+   res['checks'].extend(['exact-quote','two-independent-training-sites','auto-completion','reload-no-duplicate','reserve-location-disclosure','clinic-current-ledger'])
   elif scope=='09.07':
    x=json.loads((OUT/'09.07-fixture.json').read_text())
    res['fixture']='Prepared legal trade stock and existing pending receipt; no earned progression or fresh battle claim'

@@ -6,16 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "74403586b14b5f9842985c31d9814e3ac8d2c9bf",
-  "scope": "Owner defers original 1063 artwork recovery/improvement; current art is a temporary substitute, not approved V3. Restore 10.01 functional acceptance (59/138), retain 24 other troop identities and CI401 exact crops. CI402 technical PASS, five sampled dossiers. 10.02 visual review found header and bottom pose clipping when disclosures open. Preserve actual stats, conditions and static poses; no gameplay change.",
-  "nextAction": "Repair only observed 10.02 disclosure layout clipping, reuse CI402 functional receipts and existing native shell. Continue 10.03 training quote and 10.04 queue in existing focused workflow after 10.02 visual correction. Keep 1063 original art improvement deferred until owner reopens. No QA repeat, asset resizing, gameplay or main merge.",
+  "baseHead": "2f23859f1ee72e45fae29bde6607e929b9ca250c",
+  "scope": "10.02 repair and 10.03–10.06 grouped military UX candidate. Separate training queue and clinic, native dossier scroll without card compression, per-city reserve disclosure, existing receipt FX. Preserve engine, all art, Save v4; 1063 art deferred.",
+  "nextAction": "Inspect exact [player 10.03] CI grouped runtime, actual two-site orders and clock/reload, treatment cancellation, per-city reserve and disclosure geometry. Only close rows supported by evidence; no repeat 25 troop audit. Existing engine has no training cancel action; no new refund rules authorized.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51033710029/artifacts/17535519795",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51215590464/artifacts/17614441480"
   ],
   "blockers": [
-    "1063 exact V3 master unavailable, deferred by owner; current substitute retained. Uploaded Dacky-BinhChung-ThanTien.zip contains A03 seven source PNGs/WebPs, six CI220 combat sheets and R4B portraits, no named V3 Atlas 13/13B. Do not substitute or regenerate in current scope.",
-    "CI402 PASS does not prove full visual acceptance: when counters/poses open the selected card compresses and clips content; fix in next scoped batch. Static pose images are not full combat animation verification."
+    "Grouped candidate not runtime verified. Training cancel missing in existing engine; 10.04 full closure cannot be claimed without owner gameplay authorization or explicit deferral. Satellite reserve assignment and field casualty coverage need retained exact evidence; not claimed by this prepared capital fixture. Manual Harness game-ui-ux/game-feel/web-game-playtest."
   ]
 }
 ```
