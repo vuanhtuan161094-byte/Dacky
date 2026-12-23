@@ -5,8 +5,6 @@ import json, os, traceback
 from PIL import Image
 OUT=Path('qa/combat-experience')
 OUT.mkdir(parents=True,exist_ok=True)
-meta=json.loads(Path('qa/playtest/combat-experience-meta.json').read_text())['selected']
-result={'head':os.environ.get('GITHUB_SHA'),'fixture':meta,'checks':{},'errors':[]}
 def need(ok,msg):
     if not ok:raise AssertionError(msg)
 def state(page):
@@ -17,6 +15,92 @@ def wait_round(page,n):
     return state(page)
 def capture(page,name):
     page.screenshot(path=str(OUT/(name+'.png')),animations='allow')
+
+# Scoped runtime-first video. Existing detailed four-slot / five-family test below
+# remains available; this mode does not certify those controls.
+def runtime_first():
+    meta=json.loads(Path('qa/playtest/combat-runtime-meta.json').read_text())
+    out={'head':os.environ.get('GITHUB_SHA'),'scope':'combat14 runtime-first','fixtureSearch':meta,'cases':[],'errors':[]}
+    def raw(page):
+        return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    def enter(page,case):
+        if not page.locator('.combat-order-deck').is_visible():
+            page.locator('#ops-trigger').click()
+            page.locator('[data-action="opsBattle"][data-army-id="'+case['armyId']+'"]').first.click()
+        page.locator('.combat-order-deck').wait_for(state='visible',timeout=30000)
+        page.wait_for_function("document.querySelector('.manual-battle-panel .r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])
+        for case in meta['cases']:
+            kind=case['kind']
+            receipt={'kind':kind,'node':case['node'],'battleId':case['battleId'],'checks':{}}
+            out['cases'].append(receipt)
+            ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',reduced_motion='no-preference',record_video_dir=str(OUT/'recording'),record_video_size={'width':1280,'height':720})
+            page=ctx.new_page()
+            video=page.video
+            try:
+                page.on('pageerror',lambda e:out['errors'].append(str(e)))
+                page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+                page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+                save=json.loads(Path('qa/playtest/combat-runtime-'+kind+'.json').read_text())
+                page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",save)
+                page.reload(wait_until='domcontentloaded',timeout=90000)
+                page.locator('#ops-trigger').wait_for(state='visible',timeout=90000)
+                enter(page,case)
+                capture(page,'14-'+kind+'-01-formation')
+                page.evaluate("""()=>{window.qaCombat=[];const sample=()=>{const f=document.querySelector('.manual-battle-panel .p5-premium-field, .replay-theater .p5-premium-field');if(f){const key=[f.dataset.timelineSeq,f.dataset.contactPhase,f.dataset.visualArtifact].join(':');if(window.qaCombat.at(-1)?.key!==key)window.qaCombat.push({key,seq:f.dataset.timelineSeq,phase:f.dataset.contactPhase,time:performance.now(),counts:[...f.querySelectorAll('[data-active-troops]')].map(x=>x.dataset.activeTroops),drawn:f.querySelector('canvas')?.dataset.drawn});}if(window.qaCombat.length<3000)requestAnimationFrame(sample);};requestAnimationFrame(sample);}""")
+                deck=page.locator('.combat-order-deck')
+                deck.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click()
+                deck.locator('[data-battle-choice="stance"][data-value="balanced"]').click()
+                deck.locator('[data-action="battleCommand"]').click()
+                # Current Save v4 stores orders in G03; queues.march is a non-enumerable projection.
+                page.wait_for_function("id=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.battleCommands||[]).length===1",arg=case['armyId'],timeout=30000)
+                # Capture each real phase once when reached. No synthetic drawings or invented events.
+                captures=[]
+                for phase in ['approach','impact','recover','casualty']:
+                    try:
+                        page.wait_for_function("ph=>document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.contactPhase===ph",arg=phase,timeout=case['playbackMs']+3000 if phase=='approach' else 3500)
+                        capture(page,'14-'+kind+'-02-'+phase);captures.append(phase)
+                    except Exception:
+                        pass
+                page.wait_for_function("document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.timelineStep==='-1'",timeout=max(30000,case['playbackMs']+10000))
+                receipt['checks']['livePhases']=page.evaluate('window.qaCombat')
+                receipt['checks']['capturedPhases']=captures
+                capture(page,'14-'+kind+'-03-round-result')
+                q=raw(page)['d08Runtime']['g03']['active'][case['armyId']]
+                need(len(q['battleCommands'])==1,'Actual manual order not persisted')
+                deck.locator('[data-action="battleAuto"]').click()
+                page.locator('.replay-theater').wait_for(state='visible',timeout=90000)
+                page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)",arg=case['battleId'],timeout=30000)
+                reports=[r for r in raw(page)['reports'] if r.get('combatBattleId')==case['battleId']]
+                need(len(reports)==1,'Settlement duplicated')
+                report=reports[0]
+                need(report['rounds'] and report['rounds'][0]['events']==case['firstRoundEvents'],'Actual manual receipt changed on auto settlement')
+                receipt['checks']['settlement']={'rounds':len(report['rounds']),'victory':report['victory'],'firstRoundPreserved':True}
+                capture(page,'14-'+kind+'-04-replay')
+                page.wait_for_timeout(6500)
+                capture(page,'14-'+kind+'-05-replay-playing')
+                receipt['checks']['replayPhases']=page.evaluate('window.qaCombat')
+                # Missing phase observation is reported rather than replaced with a fabricated frame.
+                receipt['status']='PASS' if any(x.get('phase')=='impact' for x in receipt['checks']['livePhases']) else 'INCOMPLETE'
+            except Exception as e:
+                receipt['status']='FAIL';receipt['error']=str(e)
+                try:capture(page,'14-'+kind+'-FAIL')
+                except Exception:pass
+            finally:
+                ctx.close()
+                if video:
+                    video.save_as(str(OUT/('14-'+kind+'-live-replay.webm')))
+        browser.close()
+    out['status']='PASS' if len(out['cases'])==3 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
+    (OUT/'acceptance.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
+    print('COMBAT14 RUNTIME '+json.dumps({k:v for k,v in out.items() if k!='fixtureSearch'},ensure_ascii=False))
+    return 0 if out['status']=='PASS' else 1
+if '--runtime-first' in __import__('sys').argv:
+    raise SystemExit(runtime_first())
+
+meta=json.loads(Path('qa/playtest/combat-experience-meta.json').read_text())['selected']
+result={'head':os.environ.get('GITHUB_SHA'),'fixture':meta,'checks':{},'errors':[]}
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])

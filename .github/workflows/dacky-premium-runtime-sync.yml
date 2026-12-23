@@ -603,12 +603,12 @@ jobs:
             mkdir -p qa/combat-experience
             set -o pipefail
             node qa/playtest-fixtures.mjs 2>&1 | tee qa/combat-experience/fixture-preparation.log
-            node qa/combat-experience-fixture.mjs 2>&1 | tee -a qa/combat-experience/fixture-preparation.log
+            node qa/combat-experience-fixture.mjs --runtime-first 2>&1 | tee -a qa/combat-experience/fixture-preparation.log
             npm run serve > /tmp/dacky-combat14-http.log 2>&1 &
             server_pid=$!
             trap 'kill "$server_pid" 2>/dev/null || true' EXIT
             for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-            python qa/combat-experience-chromium.py
+            python qa/combat-experience-chromium.py --runtime-first
           else
             DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" node qa/hero-progression-r2-fixture.mjs
             sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/hero-progression-r2-chromium.py

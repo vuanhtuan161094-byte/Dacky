@@ -2,17 +2,88 @@
 // Select a comparable native encounter; never manufacture opponent troops or receipts.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
-import {createNewGame,migrateSave,doAction,advance,marchTroopCapacity,inspectManualBattle,heroCombatDetails} from '../src/engine.js';
+import {createNewGame,migrateSave,doAction,advance,marchTroopCapacity,quoteDispatchTroops,inspectManualBattle,heroCombatDetails} from '../src/engine.js';
 import {HEROES,ITEMS,TROOPS,WORLD_NODES,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
 import {d08Troop} from '../src/d08-runtime.js';
 import {d08Item} from '../src/d08-content-runtime.js';
 import {ARTIFACT_SLOTS} from '../src/source-v4.js';
+import {g02Site} from '../src/g02-factions.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
 import {canEquip,artifactManaCost} from '../src/combat/army-artifacts.js';
 import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
 import {quoteBattleArtifacts,artifactVfxProfile} from '../src/battle-command-ui.js';
 import {battleTimeline,battlePlaybackMs} from '../src/battle-presentation.js';
 const original=JSON.parse(await readFile('qa/playtest/visual-product.json','utf8'));
+
+ // Runtime-first is a presentation scope, not a replacement for the strict legacy control assertions.
+ // Use actual G03 dispatch and current source encounters; never inject enemy troops or combat events.
+if(process.argv.includes('--runtime-first')){
+ const at=Date.now(),base=structuredClone(original);
+ base.profile.name='QA Combat Runtime';
+ base.lastTickAt=at;base.settings.effects=true;base.settings.reducedMotion=false;base.settings.autosave=true;
+ base.world.g02.nextAt=at+7*86400000;
+ const party=base.heroes.filter(h=>HEROES.find(d=>d.id===h.id)?.mobileSourceId).slice(0,2).map(h=>h.id);
+ assert.equal(party.length,2);
+ for(const h of base.heroes){
+  h.assigned=party.includes(h.id);
+  if(h.assigned){
+   // Prepared QA-only homogeneous reserve party, not earned progression.
+   for(const [id,n] of Object.entries(h.sourceSquad||{}))base.army[id]=(base.army[id]||0)+n;
+   h.sourceSquad={};h.squadWeight=50;
+   h.combatVitality=heroCombatDetails(h,base).commander.maxVitality;
+   h.combatMana=heroCombatDetails(h,base).commander.maxMana;h.combatUpdatedAt=at;
+  }
+ }
+ const ready=migrateSave(base,at),byId=new Map(TROOPS.map(t=>[t.id,t]));
+ const qty=row=>(row?.squadStacks?.[0]||row?.stacks||[]).reduce((n,t)=>n+Number(t.count||0),0);
+ const attempts=[],cases=[];
+ const groups=[
+  ['field',n=>n.kind==='Dã địa'],
+  ['siege',n=>n.kind==='Danh thành'&&n.mobileCityId&&Number(n.mobileWallLevel??n.wallLevel)>0],
+  ['immortal',n=>/Tiên sơn|Tiên Sơn/.test(n.kind)]
+ ];
+ for(const [kind,match] of groups){
+  let chosen=null;
+  const nodes=WORLD_NODES.filter(n=>match(n)&&!n.isBoss&&!ready.world.captures.includes(n.id)&&n.enemy?.formation?.length).sort((a,b)=>a.chapter-b.chapter);
+  outer:for(const node of nodes){
+   const actual=g02Site(ready,node),enemyRows=actual.enemy.formation.filter(t=>byId.has(t.unitId)&&t.count>0);
+   for(const row of enemyRows.slice(0,3)){
+    for(const factor of [2,4,1]){
+     try{
+      let s=structuredClone(ready);
+      // One troop type only; exact current quote uses population-weighted capacity.
+      const unit=row.unitId;s.army[unit]=Math.max(s.army[unit]||0,300000);
+      s=migrateSave(s,at);
+      const cap=quoteDispatchTroops(s,'capital',party,unit);
+      const count=Math.min(cap,Math.max(18,Math.ceil(row.count*factor)));
+      if(count<18)continue;
+      s=doAction(s,{type:'march',nodeId:node.id,originCityId:'capital',commanderIds:party,troops:{[unit]:count},combatMode:'squad'},at);
+      const order=s.queues.march;if(!order)continue;
+      s=advance(s,Math.ceil(order.finishAt)).state;
+      const q=s.queues.march,initial=inspectManualBattle(s)?.initialSides;
+      if(!q?.arrivedAt||!initial||qty(initial[0])<9||qty(initial[1])<9)continue;
+      const trial=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:null,artifactId2:null,armyId:q.armyId,armyVersion:q.version},s.lastTickAt);
+      const snap=inspectManualBattle(trial),settled=trial.reports.find(r=>r.combatBattleId===q.battleId);
+      const rounds=snap?.result?.rounds||settled?.rounds||[];
+      const events=rounds[0]?.events||[];
+      if(!events.some(e=>['hpDamage','pursuit','wallHit'].includes(e.type)&&Number(e.amount)>0))continue;
+      // Prefer an actual multi-round encounter: after one manual round there must still be a live order.
+      if(!snap||snap.finished||settled)continue;
+      chosen={kind,node:node.id,name:node.name,armyId:q.armyId,battleId:q.battleId,party,unit,count,cap,initialCounts:initial.map(qty),firstRoundEvents:events,playbackMs:battlePlaybackMs(events),fixture:'Prepared reserve party; actual G03 march and actual Engine round'};
+      await writeFile('qa/playtest/combat-runtime-'+kind+'.json',JSON.stringify(s));
+      break outer;
+     }catch(e){if(attempts.length<120)attempts.push({kind,node:node.id,unit:row.unitId,error:String(e.message||e)});}
+    }
+   }
+  }
+  if(chosen)cases.push(chosen);else attempts.push({kind,error:'No legal multi-round candidate with 9+ representatives per side; scope remains open'});
+ }
+ await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts},null,2));
+ console.log('COMBAT14 RUNTIME FIXTURE '+JSON.stringify({cases:cases.map(c=>({...c,firstRoundEvents:c.firstRoundEvents.length})),attempts}));
+ assert.ok(cases.some(c=>c.kind==='field'),'No actual field combat fixture; inspect attempts');
+ process.exit(0);
+}
+
 const now=original.lastTickAt+1000,idx=buildSourceIndex(MOBILE_SOURCE_DATABASE);
 let prep=migrateSave(original,now);
 const ids=prep.heroes.filter(h=>HEROES.find(d=>d.id===h.id)?.mobileSourceId).slice(0,2).map(h=>h.id);
