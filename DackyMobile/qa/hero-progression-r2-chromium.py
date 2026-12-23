@@ -277,6 +277,7 @@ try:
     d=open_command()
     need(d.locator('[data-wc-hero]').count()==len(save()['heroes']),'Roster omitted a commander')
     need(card(d,fx['paired']).is_disabled() and card(d,fx['alternate']).is_disabled(),'Wrong origin/source selectable')
+    need(d.locator('[data-wc-hero]').evaluate_all("""els=>els.every(e=>{const r=e.getBoundingClientRect(),hl=e.querySelector('.wc-vital-hl')?.getBoundingClientRect();return hl&&hl.bottom<=r.bottom+1&&hl.top>=r.top-1})"""),'Hero card clips HL')
     shot('12.01-empty-explicit')
     d.locator('[data-wc-field="sourceOwned"]').select_option('owned')
     need(d.locator('[data-wc-hero][aria-pressed="true"]').count()==0,'Source change auto-selected')
@@ -308,6 +309,7 @@ try:
     need(len(created)==1,'Duplicate dispatch created')
     order=created[0]
     need(order['commanderIds']==fx['capital'] and sum(order['troops'].values())==4 and order['originCityId']=='capital' and order['nodeId']==chosen['id'],'Confirmed order differs from selected commanders, origin, troop count or target')
+    need(chosen['name'] in panel().inner_text(),'Double click leaked through to another map target')
     shot('12.07-dispatch-confirmed')
     capital_order=order
     capital_maximum=maximum;capital_displayed=displayed

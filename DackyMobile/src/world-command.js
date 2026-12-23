@@ -179,7 +179,7 @@ export function openMilitaryCommand({getState,perform,toast,request}){
    clearTimeout(quoteTimer);
    inFlight=true;b.disabled=true;try{const a=militaryAction(getState(),d),q=militaryPreview(getState(),a);
     if(JSON.stringify(a)!==JSON.stringify(reviewed.action)||quoteKey(q)!==quoteKey(reviewed.quote)){inFlight=false;showQuote(a,q);toast('Thông số đã đổi. Kiểm tra lại trước khi xuất chinh.','warning');return;}
-    const {type,...data}=a;const ok=await perform(type,data);inFlight=false;if(ok)close();else scheduleReview();
+    const {type,...data}=a;const ok=await perform(type,data);if(ok&&type==='march'){const out=dialog.querySelector('[data-wc-output]');if(out){out.textContent='Đạo quân đã xuất chinh.';out.dataset.error='false';}b.textContent='Đã xuất chinh';/* Keep the modal in the top layer during the double-click window: no map click-through. */setTimeout(()=>{inFlight=false;close();},350);return;}inFlight=false;if(ok)close();else scheduleReview();
    }catch(err){inFlight=false;feedback(err.message,true);}
   }
  });
