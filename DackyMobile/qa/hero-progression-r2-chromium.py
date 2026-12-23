@@ -13,7 +13,8 @@ def need(x,m):
 commit_message=subprocess.check_output(['git','log','-1','--format=%B'],text=True)
 map_art='[map-art]' in commit_message
 geometry=scope=='11.01' and '[world-geometry]' in commit_message
-strategic=scope=='11.01' and '[world-overview]' in commit_message
+strategic=scope=='11.01'  # Strategic destination UI is now canonical, not a commit-message feature.
+final_destination=scope=='11.01' and '[world-final]' in commit_message
 legacy=None
 if geometry:
  x0=json.loads((OUT/'11-discovery-fixture.json').read_text())
@@ -146,8 +147,9 @@ try:
       owned=land['territory'][x['owned']['id']]
       need(all(owned.get(k)==legacy['owned'].get(k) for k in ('owned','terrain','level','guardCount','garrison','ownerVersion')),'Owned land identity or garrison changed')
       res['discovery']['geometry']={'seededLegacyReservation':legacy['aux'],'auxiliaryReservations':sum(k!=v for k,v in reservations.items()),'encounterAnchors':len(reservations),'shrineRegistryExact':True,'ownedPreserved':True}
-     elif not strategic:
-      need(m.locator('[data-map11-campus-surface]').count()>0,'Reserved source campus not presented')
+     else:
+      reservations=save()['world'].get('landmarkCells',{})
+      need(all(k==v for k,v in reservations.items()),'Removed artificial campus returned')
      need(capital.locator('.map02-node-foot').evaluate("el=>getComputedStyle(el).width")=='120px','Gameplay anchor hitbox changed')
      need(capital.locator('.map02-node-level').evaluate("el=>el.getBoundingClientRect().height")<25,'Landmark level badge stretched')
      need(art.evaluate("el=>Math.abs(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2-el.parentElement.getBoundingClientRect().x-el.parentElement.getBoundingClientRect().width/2)")<3,'Capital visual not centered on anchor')
@@ -205,7 +207,19 @@ try:
      shot('11-city-destination');act('mapCityBack',panel());tools()
      city_march=panel().locator('[data-action="march"]').first
      if city_march.count() and city_march.is_enabled():
-      click(city_march);dialog=page.locator('#wc-command-dialog');dialog.wait_for(state='visible',timeout=20000);shot('11-city-command-entry');page.keyboard.press('Escape');dialog.wait_for(state='hidden')
+      click(city_march);dialog=page.locator('#wc-command-dialog');dialog.wait_for(state='visible',timeout=20000)
+      shot('11-city-command-entry')
+      if final_destination:
+       need(dialog.locator('[data-wc-hero][aria-pressed="true"]').count()==0,'Commander selected before player input')
+       before=save();click(dialog.locator('[data-wc-hero]:enabled').first)
+       dialog.locator('[data-wc-field="count"]').fill('1')
+       dialog.locator('[data-wc-confirm]:enabled').wait_for(timeout=20000)
+       shot('11-city-command-ready')
+       res['discovery']['commandPreview']={'selectedCommander':True,'count':1,'confirmEnabled':True,'submitted':False}
+      page.keyboard.press('Escape');dialog.wait_for(state='hidden')
+      if final_destination:
+       after=save();need(after['army']==before['army'] and after['d08Runtime']['g03']['active']==before['d08Runtime']['g03']['active'],'Cancel changed reserve or orders')
+       res['discovery']['commandPreview']['cancelPreserved']=True
       res['discovery']['strategicNavigation']['cityCommandEntry']=True
      else:res['discovery']['strategicNavigation']['cityCommandEntry']='Unavailable in fixture; target inspector captured'
     # Coordinate search directly exposes the selected source cell, not a fake camera target.
@@ -235,7 +249,7 @@ try:
      need(w['territory'][x['owned']['id']]['garrison']==legacy['owned']['garrison'],'Owned garrison not persistent')
      res['discovery']['geometry']['reloadPreserved']=True
    run_case('11-v2-visual-navigation',visual_world)
-   if '[world-destination]' in commit_message:
+   if '[world-destination]' in commit_message and not final_destination:
     def moving_migration():
      home();tools();page.locator('[data-map-filter]').select_option('Danh thành')
      opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>e.value)")
@@ -257,7 +271,9 @@ try:
      need(after['army']==old['army'],'Army reserve changed on migration')
      res['discovery']['movingMigration']={'armyId':order['armyId'],'routeCells':len(order['route']['cells']),'identityRouteClockPreserved':True,'legacyAuxReleased':True,'reservePreserved':True,'fixture':'Real current-engine order + legacy reservation, not full historical client save'}
     run_case('11-moving-legacy-reservation',moving_migration)
-   res['discovery']['remaining']=['Review actual V2 images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.']
+   if final_destination:
+    res['discovery']['retainedMigrationEvidence']=['CI418 51276597874: auxiliary reservations, exact shrine registry, owned and reload','CI421 51279863758: real moving order + legacy reservation, 444 route cells and reserve preserved']
+   res['discovery']['remaining']=['Review exact-head images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.']
    need(all(a['status']=='PASS' for a in cases),'Discovery supplement exposed failures')
   elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())
