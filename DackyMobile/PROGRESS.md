@@ -6,15 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "99d5871c38459003c100c32250e7f0fb39e144ae",
-  "scope": "11.01 ORIGINAL WORLD MAP FIDELITY [map-art]; canonical tile art anchor; compact level badge; resource levels at local zoom; original client renderer/source archive reviewed; local D06 footprint/roads retained and explicitly distinguished from source",
-  "nextAction": "Inspect actual local and overview images; confirm no stretched badge or art displacement. Keep CI412/413 convoy evidence; no combat/report/Save changes. HOLD exact original footprint and roads.",
+  "baseHead": "290905e207d1606758a17bbc9c6fc7ce4db9bd85",
+  "scope": "Group11 scoped functional/geometry lock; group12 12.01–12.07 army dispatch candidate; CI423 evidence retained",
+  "nextAction": "Inspect scoped dispatch12 Chromium receipt and actual screenshots. Verify explicit source, two commanders, alternate city preview, duplicate confirm; only fix real blockers. Do not repeat CI417–423 map, supply or migration gates.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51251456428",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46402796268/artifacts/15370721844"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51283720409",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51279863758",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51270845451"
   ],
   "blockers": [
-    "Original server footprint and road geometry unverified. D06 local multi-cell footprint and fixed terrain were owner-locked; changing them is gameplay migration, not visual patch. Runtime visual acceptance pending."
+    "11.06 exact hostile/incoming-state art not independently captured; scoped map freeze, not full commercial art acceptance. 71/138 functional rows. Group12 candidate not accepted: actual alternate-origin dispatch, multi-party browser and subjective visual verification pending. No engine, combat, report, Save, original raster or main changes."
   ]
 }
 ```
