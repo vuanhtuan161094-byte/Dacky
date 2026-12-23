@@ -7214,3 +7214,14 @@ body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery-cell>span{position:absolute;right:18px;top:5px;width:20px;height:20px;font-size:16px;line-height:20px;border:1px solid #e2bd84}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery-info{display:grid;gap:5px;padding:8px;background:#54432e66;border:1px solid #b69b6b77;border-radius:4px;color:#f0d8a6;font-size:12px}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery-info progress{width:100%;height:7px;accent-color:#c8a46d}
+
+/* MAP11 art restoration: source-raster fidelity, capital prominence; unchanged diamond pointer footprint. */
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-city-site>img{width:138px!important;height:96px!important;bottom:7px!important;filter:drop-shadow(0 3px 2px #2f392966)}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-city-site[data-city-tier="fortress"]>img{width:166px!important;height:116px!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-city-site:is([data-city-tier="capital"],[data-city-tier="imperial"])>img{width:200px!important;height:140px!important;bottom:4px!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-shrine-site>img{width:142px!important;height:106px!important;bottom:8px!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-city-site .map-node-name{bottom:-19px!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-city-site .map02-city-standard{display:block!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery-cell{background:transparent!important;clip-path:none!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery-cell .map11-state-art{opacity:var(--recovery-opacity,.85);filter:none}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-state-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}

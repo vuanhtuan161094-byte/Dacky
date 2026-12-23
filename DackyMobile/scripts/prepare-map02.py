@@ -81,6 +81,63 @@ if path.exists():
             frame=im.crop((i*w,0,(i+1)*w,im.height));name="march-army00-"+str(i)+".webp";frame.save(out/name,"WEBP",lossless=True)
             tiles.append(dict(role="march-army00",season="all",index=i,path="./assets/map02/"+name,width=w,height=im.height))
             manifest.append(dict(source=str(path.relative_to(ROOT)),source_sha256=hashlib.sha256(raw).hexdigest(),path="assets/map02/"+name,crop=[i*w,0,w,im.height],rights="OWNER_ATTESTED"))
+# Source-raster state assets. Keep the source terrain and original city/shrine master intact.
+# Runtime variants are deterministic and local; no network fetch beyond the existing source atlas.
+from PIL import ImageDraw
+import random
+def state_tile(role, im, sources):
+    name="state-"+role+".webp"
+    im.save(out/name,"WEBP",lossless=True)
+    tiles.append(dict(role="state-"+role,season="all",index=0,path="./assets/map02/"+name,width=im.width,height=im.height))
+    manifest.append(dict(path="assets/map02/"+name,source="source-raster composition: "+", ".join(str(p.relative_to(ROOT)) for p in sources),source_sha256=hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest(),rights="OWNER_ATTESTED",processing="MAP11 state raster composition; alpha preserved"))
+S=(360,216)
+def alpha_crop(path):
+    im=Image.open(path).convert("RGBA")
+    box=im.getchannel("A").point(lambda a:255 if a>20 else 0).getbbox()
+    return im.crop(box) if box else im
+def fit(im,size):
+    im=im.copy()
+    im.thumbnail(size,Image.Resampling.LANCZOS)
+    return im
+# An understated cloth pennant is a state sign, not terrain artwork.
+def flag():
+    im=Image.new("RGBA",S);d=ImageDraw.Draw(im)
+    d.line((219,158,219,59),fill=(74,52,34,255),width=7)
+    d.line((217,158,217,59),fill=(174,139,87,255),width=2)
+    d.polygon([(222,61),(268,70),(258,83),(267,98),(222,89)],fill=(41,91,77,255),outline=(213,187,120,255),width=2)
+    d.line((225,65,260,72),fill=(114,158,131,210),width=2)
+    return im
+owned=flag()
+state_tile("owned",owned,[])
+# Use the existing authored troop raster rather than a newly drawn cartoon tent.
+troop=out/"march-army00-0.webp"
+garrison=Image.new("RGBA",S)
+if troop.exists():
+    unit=fit(alpha_crop(troop),(112,118))
+    shadow=Image.new("RGBA",S);ImageDraw.Draw(shadow).ellipse((116,150,218,175),fill=(31,40,26,100))
+    garrison.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6)))
+    garrison.alpha_composite(unit,(165-unit.width//2,163-unit.height))
+garrison.alpha_composite(owned)
+state_tile("garrison",garrison,[troop] if troop.exists() else [])
+state_tile("occupying",garrison,[troop] if troop.exists() else [])
+# Recovery uses the source land's actual raster texture, muted with irregular feathered edges.
+# It signifies reduced stock, not destruction of an entire resource or of a city.
+flat=out/"object-flat.webp"
+src=fit(alpha_crop(flat),(240,130))
+rgb=ImageEnhance.Color(src.convert("RGB")).enhance(.47)
+rgb=ImageEnhance.Brightness(rgb).enhance(.62)
+rgb=Image.blend(rgb,Image.new("RGB",rgb.size,(91,68,47)),.16)
+muted=rgb.convert("RGBA");muted.putalpha(src.getchannel("A").point(lambda v:int(v*.78)))
+recovery=Image.new("RGBA",S)
+recovery.alpha_composite(muted,((S[0]-src.width)//2,(S[1]-src.height)//2+9))
+# Small atmospheric ash plume, rendered at master resolution, with no hard rectangular backing.
+smoke=Image.new("RGBA",S);sd=ImageDraw.Draw(smoke);rng=random.Random(513)
+for i in range(26):
+    h=rng.uniform(0,1);x=160+24*h+rng.uniform(-10,10);y=118-47*h;rad=5+9*h
+    sd.ellipse((x-rad,y-rad*.65,x+rad,y+rad*.65),fill=(168,157,135,int(25*(1-h)+9)))
+recovery.alpha_composite(smoke.filter(ImageFilter.GaussianBlur(5)))
+state_tile("recovery",recovery,[flat])
+
 for season in range(4):
     assert sum(t["role"]=="ground" and t["season"]==str(season) for t in tiles)>=4
 (out/"manifest.json").write_text(json.dumps(dict(assets=manifest,metadata=meta_url,metadata_sha256=meta_sha),indent=2))
