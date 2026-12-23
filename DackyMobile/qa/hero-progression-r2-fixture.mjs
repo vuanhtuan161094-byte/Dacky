@@ -15,7 +15,7 @@ import {inventorySlots,bagFits} from '../src/inventory-d04.js';
 import {unitCell,cellInset} from '../src/factory-r2.js';
 import {D08_TROOPS} from '../src/d08-runtime-data.js';
 import {archivedProductItem} from '../src/product-scope.js';
-import {quoteItemPurchase,quoteItemSale,quoteEarnedItem,quoteArtifactPurchase} from '../src/engine.js';
+import {quoteItemPurchase,quoteItemSale,quoteEarnedItem,quoteArtifactPurchase,quoteTrainingOrder} from '../src/engine.js';
 import {grantBoundG01Gear,g01BoundBagCount} from '../src/g01-pve-reward.js';
 import {G01_POLICY} from '../src/g01-pve-reward-data.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
@@ -164,19 +164,20 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.07'){
  tradeFixture={buy:{id:buy.id,name:buy.name},exchange:{id:exchange.id,name:exchange.name,source:'7501'},archived:{id:archived.id,name:archived.name},loot:{id:loot.id,name:loot.name,battleId},artifact:{id:artifact.id,name:artifact.name}};
 }
 let troopFixture=null;
-if(process.env.DACKY_PLAYER_SCOPE==='10.01'){
+if(['10.01','10.02'].includes(process.env.DACKY_PLAYER_SCOPE)){
  const families={'Đao thuẫn':'shield','Trường kích':'spear','Cung tiễn':'archer','Kỵ binh':'cavalry'};
  const rows=D08_TROOPS.map(d=>{
   const t=TROOPS.find(t=>String(t.mobileSourceId)===d.id),cell=unitCell(d.id);
   if(!t||t.name!==d.name||!cell||!families[d.family])throw Error('Missing exact source unit '+d.id);
-  return {id:t.id,source:d.id,name:t.name,family:families[d.family],cell:[cell.col,cell.row,cell.cols,cell.rows].join(','),sheet:cell.path,inset:cellInset(cell)};
+  const attack=unitCell(d.id,true);if(!attack||attack.path!==cell.path||attack.col!==cell.col+1||attack.row!==cell.row)throw Error('Missing exact attack pose '+d.id);
+  return {id:t.id,source:d.id,name:t.name,family:families[d.family],cell:[cell.col,cell.row,cell.cols,cell.rows].join(','),sheet:cell.path,inset:cellInset(cell),attack:[attack.col,attack.row,attack.cols,attack.rows].join(','),stats:d.stats,population:d.population,counters:t.mobileCounterRows||[],batch:d.requirements?.rare?.batch||1};
  });
  const keys=new Set(rows.map(x=>x.sheet+'|'+x.cell)),counts=Object.fromEntries(Object.values(families).map(k=>[k,rows.filter(x=>x.family===k).length]));
  if(rows.length!==25||new Set(rows.map(x=>x.id)).size!==25||keys.size!==25||counts.shield!==6||counts.spear!==6||counts.archer!==6||counts.cavalry!==7)throw Error('Troop identity mismatch '+JSON.stringify(counts));
  troopFixture={rows,counts,artSheets:[...new Set(rows.map(x=>x.sheet))],scope:'Exact existing idle atlas identity in army catalog; no attack or combat acceptance'};
 }
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
-if(troopFixture)writeFileSync('qa/hero-progression-r2-evidence/10.01-fixture.json',JSON.stringify(troopFixture));
+if(troopFixture){if(process.env.DACKY_PLAYER_SCOPE==='10.02')for(const row of troopFixture.rows){const q=quoteTrainingOrder(out,row.id,row.batch,null);row.locked=Boolean(q?.locked);}writeFileSync('qa/hero-progression-r2-evidence/10.01-fixture.json',JSON.stringify(troopFixture));}
 if(tradeFixture){
  const x=tradeFixture,b=quoteItemPurchase(out,x.buy.id,1),e=quoteEarnedItem(out,x.exchange.source,t),a=quoteArtifactPurchase(out,x.artifact.id);
  if(!b?.available||!e?.available||!a?.available)throw Error('Prepared trade quote unavailable '+JSON.stringify({b,e,a}));

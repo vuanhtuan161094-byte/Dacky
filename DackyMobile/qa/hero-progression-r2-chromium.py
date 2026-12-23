@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07','10.01')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07','10.01','10.02')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -77,6 +77,50 @@ try:
    final=save()
    need(initial['items']==final['items'] and initial['army']==final['army'],'Viewing changed player property')
    res['checks'].extend(['25-exact-cells','native-pixel-crop-no-neighbor','four-source-families-single-row','card-inspector-parity','1063-existing-art','read-only-catalog'])
+  elif scope=='10.02':
+   from playwright.sync_api import expect
+   meta=json.loads((OUT/'10.01-fixture.json').read_text())
+   res['fixture']='Existing exact D08 registry, prepared read-only army catalogue; no training or battle transactions'
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def exact_pose(loc,row,cell):
+    expect(loc).to_have_attribute('data-inv10-ready','true',timeout=15000)
+    need(loc.get_attribute('data-inv10-cell')==cell and loc.get_attribute('data-factory-sheet')==row['sheet'],'Wrong pose mapping '+row['source'])
+    exact=loc.evaluate("""async e=>{const im=new Image();im.src=e.dataset.inv10Atlas;await im.decode();const [c,r,cs,rs]=e.dataset.inv10Cell.split(',').map(Number),x=Math.round(im.naturalWidth*c/cs),y=Math.round(im.naturalHeight*r/rs),w=Math.round(im.naturalWidth*(c+1)/cs)-x,h=Math.round(im.naturalHeight*(r+1)/rs)-y;const a=document.createElement('canvas');a.width=w;a.height=h;a.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);const expected=a.getContext('2d').getImageData(0,0,w,h).data;return e.width===w&&e.height===h&&e.getContext('2d').getImageData(0,0,w,h).data.every((v,i)=>v===expected[i]);}""")
+    need(exact,'Wrong native pixels '+row['source'])
+   # Read-only samples from all four families and the unique 1063 source.
+   view('army');initial=save();click(page.locator('[data-army-tab="catalog"]'))
+   res['troopDossiers']=[]
+   for source in ['1000','1001','1002','1003','1063']:
+    row=next(x for x in meta['rows'] if x['source']==source)
+    click(page.locator('[data-army-family="'+row['family']+'"]'))
+    click(page.locator('[data-army-unit="'+row['id']+'"]'))
+    detail=page.locator('.b9-detail')
+    need(detail.locator('.inv10-source-badge').count()==0,'Duplicate portrait badge')
+    need(page.locator('.b9-list .b9-pages').count()==0,'Single-page paginator remains')
+    need(detail.locator('.b9-unit-head h2').inner_text()==row['name'],'Wrong identity')
+    for key,value in list(row['stats'].items())+[('Dân số',row['population'])]:
+     if key not in ['Máu','Công','Thủ','Tốc','Tải','Lương','Dân số']:continue
+     loc=detail.locator('[data-inv10-stat="'+key+'"] b')
+     need(float(loc.inner_text().replace('.','').replace(',','.'))==float(value),'Stat mismatch '+source+' '+key)
+    more=detail.locator('.inv10-dossier-more')
+    need(more.locator('details[open]').count()==0,'Secondary facts expanded by default')
+    need(more.locator('.inv10-unlock').get_attribute('data-locked')==str(row['locked']).lower(),'Unlock mismatch '+source)
+    expect(detail.locator('.inv10-troop-detail')).to_have_attribute('data-inv10-ready','true',timeout=15000)
+    shot('10.02-'+source+'-closed')
+    for kind in ['counter','unlock','action']:
+     d=more.locator('.inv10-'+kind);click(d.locator(':scope > summary'))
+     if kind=='counter':
+      for counter in row['counters']:
+       need(counter['target'] in d.inner_text() and str(counter['rate']) in d.inner_text(),'Missing counter row')
+     if kind=='action':
+      poses=d.locator('canvas.inv10-pose');need(poses.count()==2,'Missing pose')
+      exact_pose(poses.nth(0),row,row['cell']);exact_pose(poses.nth(1),row,row['attack'])
+     if source=='1063' or kind=='action':shot('10.02-'+source+'-'+kind)
+     click(d.locator(':scope > summary'))
+    res['troopDossiers'].append({'source':source,'stats':row['stats'],'locked':row['locked'],'attackCell':row['attack']})
+   final=save();need(initial['items']==final['items'] and initial['army']==final['army'],'Browsing mutated property')
+   res['checks'].extend(['five-representative-dossiers','base-stats','actual-unlock-quote','closed-secondary-facts','native-idle-attack-pixels','read-only'])
   elif scope=='09.07':
    x=json.loads((OUT/'09.07-fixture.json').read_text())
    res['fixture']='Prepared legal trade stock and existing pending receipt; no earned progression or fresh battle claim'

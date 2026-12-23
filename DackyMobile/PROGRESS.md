@@ -6,14 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "feb9031b00bb16409bf553bda071d93a4621c041",
-  "scope": "10.01 targeted visual correction. CI400 exact mapping PASS but actual screenshot adjacent atlas rows leak in contain inspector, filter wraps. Isolate native-resolution source cell canvas in native army list/inspector only; retain 7 originals and 1063; one-row filter, larger selected art. No gameplay/asset changes.",
-  "nextAction": "Inspect exact next CI 10.01 pixel-isolated crops and four family sheets, compare Cấm Vệ Quân and actual images; reuse CI400 registry/identity evidence, lock 59/138 only if corrected runtime visually passes, then 10.02. No merge main.",
+  "baseHead": "ab6d86de74b9e8842632aeb16ca07a7c24d005d5",
+  "scope": "10.01 ACCEPTED/LOCK 59/138 on CI401. 10.02 candidate: contextual troop dossier, exact original idle/attack poses, actual stats/counters/unlock quote. No gameplay, assets or Save changes.",
+  "nextAction": "Inspect exact next CI 10.02 five sampled dossiers and open/closed states; verify existing DIVINE LEGION V3 action-art relationship before locking 10.02. Keep 10.01 locked; no repeat 25-ID QA. No merge main.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51032108267/artifacts/17537020634"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51033710029/artifacts/17535519795"
   ],
   "blockers": [
-    "CI400 technical PASS with 25/25 and 30 PNGs/digest verified, but multiple adjacent unit silhouettes visible in inspector. Targeted canvas crop and layout candidate not runtime verified. 58/138 unchanged; no 10.02 work until actual corrected crop passes. Manual Harness route."
+    "10.02 candidate not runtime verified; existing poses are static illustrations, not proof of 25 animated combat models. Manual Harness game-ui-ux/web-game-playtest."
   ]
 }
 ```

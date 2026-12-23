@@ -7032,3 +7032,23 @@ body.native-ui #scene.compact06[data-native-view="army"] .b9-detail .b9-inspect:
 body.native-ui #scene[data-native-view="army"] .b14-detail-art.inv10-exact-inspector>canvas.inv10-troop-detail{
  display:block!important;object-fit:contain!important;object-position:center!important
 }
+
+/* 10.02: read-only troop dossier, exact original canvas stays intact. */
+body.native-ui #scene.compact06[data-native-view="army"] .b9-detail:not(:has(.r3-training-commit)) .b9-inspect:has(.inv10-exact-inspector){grid-template-columns:minmax(0,52%) minmax(0,1fr)!important;min-height:240px}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.inv10-dossier-more){grid-template-rows:minmax(240px,1fr) auto!important;overflow:auto;gap:8px}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.native-special-troop-gate){grid-template-rows:auto auto auto!important}
+body.native-ui #scene[data-native-view="army"] .b9-detail:not(:has(.r3-training-commit)) .b14-unit-data{justify-content:center;padding:12px;gap:8px}
+body.native-ui #scene[data-native-view="army"] .b9-detail:not(:has(.r3-training-commit)) .b9-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body.native-ui #scene[data-native-view="army"] .b9-detail:not(:has(.r3-training-commit)) .b9-stats>span{display:flex;align-items:center;justify-content:space-between;padding:7px 6px;background:#243a49;border:1px solid #9ab0bd30;border-radius:4px;font-size:11px}
+body.native-ui #scene[data-native-view="army"] .b9-detail:not(:has(.r3-training-commit)) .b9-stats b{font-size:16px}
+body.native-ui #scene[data-native-view="army"] .inv10-dossier-more{display:flex;flex-direction:column;gap:5px;padding:0;margin:0}
+body.native-ui #scene[data-native-view="army"] .inv10-reserve-line{display:flex;justify-content:space-between;margin:0;padding:5px 8px;color:#e9d8b8;background:#263846;border-radius:4px}
+body.native-ui #scene[data-native-view="army"] .inv10-dossier-more>details{border:1px solid #ad936b66;background:#1c2b36;border-radius:4px;padding:0 8px}
+body.native-ui #scene[data-native-view="army"] .inv10-dossier-more summary{cursor:pointer;color:#f1dcb2;padding:7px 0;font-size:12px;font-weight:700;list-style:revert;min-height:28px}
+body.native-ui #scene[data-native-view="army"] .inv10-dossier-more summary>span{float:right;font-size:11px;font-weight:400}
+body.native-ui #scene[data-native-view="army"] .inv10-dossier-more p,body.native-ui #scene[data-native-view="army"] .inv10-dossier-more small{margin:5px 0;line-height:1.45}
+body.native-ui #scene[data-native-view="army"] .inv10-counter-rows>div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #bac7ca22;font-size:12px}
+body.native-ui #scene[data-native-view="army"] .inv10-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.native-ui #scene[data-native-view="army"] .inv10-action-grid figure{margin:0;background:radial-gradient(ellipse,#435655,#152b38 80%);text-align:center;padding:4px;border-radius:5px}
+body.native-ui #scene[data-native-view="army"] canvas.inv10-pose{display:block;width:100%;height:160px;object-fit:contain}
+body.native-ui #scene[data-native-view="army"] .inv10-action-grid figcaption{font-size:11px;color:#f1dcb2}
