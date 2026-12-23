@@ -288,6 +288,9 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   scene.current=current;scene.rosterChanged=true;
  }
  const strike=['hpDamage','pursuit','wallHit'].includes(frame?.event.type);
+ const switching=frame?.event.type==='commanderSwitch'&&fullModel.effects;
+ const switchSide=switching?frame.event.side:null;
+ const switchMotion=switching?(contact?1-smooth01((progress-frame.impact)/(1-frame.impact)):smooth01(progress/frame.impact)):0;
  // Native HP receipts are followed by casualty receipts; don't animate a second imaginary strike.
  const casualtyOnly=frame?.event.type==='strikeLoss'&&fullModel.events.some(e=>e.type==='hpDamage'||e.type==='pursuit');
  // Retain the opening geometry until the receipt's transition is finished, so
@@ -373,6 +376,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  }else if(!contact)field.dataset.cue='';
 
  const colors=model.colors||['#80d6ff','#f58c7b'];
+ const projectiles=[];
  const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
 
 
@@ -398,7 +402,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
     frame=after>.67?s.idle:s.attack;
     move=-dir*4*Math.sin(progress*Math.PI);
     const flight=clamp((progress-release)/Math.max(.08,impact-release),0,1);
-    if(flight>0&&flight<1)paintProjectile(ctx,u,target,flight,wall);
+    if(flight>0&&flight<1)projectiles.push({u,target,flight,wall});
    }
   }
   if(active&&hit&&strike&&contact){
@@ -414,6 +418,9 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    if(u.ordinal>=alive){frame=s.hit;fall=smooth01(after);opacity=1-smooth01(after);dy=fall*8;}
   }
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*W*.12*progress;opacity=1-progress;flash=false;}
+  // One squad exits; only after the recorded switch does its replacement enter.
+  // The other side stays still. Positions are deterministic under replay scrubbing.
+  if(switching&&side===switchSide){frame=s.run;move=-dir*W*.10*switchMotion;opacity=1-switchMotion;dy=H*.015*switchMotion;returning=!contact;}
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
   let index=model.effects?Math.floor(((t+(frame===s.run?u.company*47+u.depth*31:0))%period)*n/period):0;
@@ -445,10 +452,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(model.effects&&casts[side])paintSeal(ctx,x,y+3,Math.min(26,W*.022),colors[side],t,true,true);
   ctx.fillStyle='rgba(18,26,18,.35)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(27,sw*.20),4.5,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
-  if(frame.art==='master-hd'||frame.art==='native-strip'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
+  // Grounded faction crescents distinguish identical masters without tinting artwork.
+  ctx.strokeStyle=side===0?'rgba(124,206,250,.86)':'rgba(245,139,98,.86)';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,y+2,Math.min(20,Math.max(10,u.height*.19)),4,0,.15*Math.PI,.85*Math.PI);ctx.stroke();
   ctx.save();ctx.translate(x,y);
   if(fall){ctx.rotate(-dir*fall*(s.role==='cavalry'?.48:.85));ctx.scale(1,1-fall*.22);}
-  if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]))ctx.scale(-1,1);
+  if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]||switching&&side===switchSide&&!contact))ctx.scale(-1,1);
   if(flash)ctx.globalAlpha*=.88;
   if(active&&motion.guard?.[side]&&t<1000&&!attacks)ctx.rotate(-dir*.025*Math.sin(t/1000*Math.PI));
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
@@ -456,9 +464,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(frame.grid){const g=frame.grid,cw=image.naturalWidth/g.cols,ch=image.naturalHeight/g.rows;ctx.drawImage(image,(g.col+index)*cw,g.row*ch,cw,ch,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);}else ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
  }
+ // Draw projectiles after the actor layer so arrow flight remains readable.
+ for(const projectile of projectiles)paintProjectile(ctx,projectile.u,projectile.target,projectile.flight,projectile.wall);
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
- const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor,contactScale:wall?.55:.48}:frame):null;
- const contactPhase=strike?(contact?(after>.48?'recover':'impact'):(progress<.06?'windup':'approach')):casualtyOnly?(contact?'casualty':'pending-casualty'):'idle';
+ const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor,contactScale:wall?.30:.48}:frame):null;
+ const contactPhase=switching?(contact?'squad-enter':'squad-exit'):strike?(contact?(after>.48?'recover':'impact'):(progress<.06?'windup':'approach')):casualtyOnly?(contact?'casualty':'pending-casualty'):'idle';
  if(field.dataset.contactPhase!==contactPhase)field.dataset.contactPhase=contactPhase;
  // Keep the approved magic library for actual casts. Physical hits are
  // compact and role-specific; ranged fire no longer produces a sword slash.

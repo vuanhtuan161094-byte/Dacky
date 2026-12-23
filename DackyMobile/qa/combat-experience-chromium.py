@@ -85,6 +85,29 @@ def runtime_first():
                 page.wait_for_timeout(6500)
                 capture(page,'14-'+kind+'-05-replay-playing')
                 receipt['checks']['replayPhases']=page.evaluate('window.qaCombat')
+                if kind=='field':
+                    switches=[(i+1,e) for i,rd in enumerate(report['rounds']) for e in rd['events'] if e['type']=='commanderSwitch' and e.get('side')==1 and e.get('fromSquadId') and e.get('toSquadId')]
+                    receipt['checks']['recordedNpcSwitches']=len(switches)
+                    if switches:
+                        rn,event=switches[0];replay=page.locator('.replay-theater')
+                        # Pause then advance by real round controls. No replay settlement.
+                        play=replay.locator('[data-replay-play]')
+                        if play.inner_text()=='Tạm dừng':play.click()
+                        for _ in range(len(report['rounds'])+1):
+                            current=int(replay.locator('[data-replay-round]').get_attribute('data-replay-round'))
+                            if current==rn:break
+                            replay.locator('[data-replay-next]' if current<rn else '[data-replay-back]').click()
+                        need(int(replay.locator('[data-replay-round]').get_attribute('data-replay-round'))==rn,'Cannot select recorded switch round')
+                        # Rewind to the beginning using the existing scrub control.
+                        replay.locator('.combat-scrub').evaluate("el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));}")
+                        page.wait_for_timeout(200)
+                        replay.locator('[data-replay-play]').click()
+                        for ph,identity in [('squad-exit',event['fromSquadId']),('squad-enter',event['toSquadId'])]:
+                            page.wait_for_function("([phase,id])=>{const f=document.querySelector('.replay-theater .p5-premium-field');return f?.dataset.contactPhase===phase&&f.querySelector('[data-field-side=\"1\"]')?.dataset.fieldInstance===id}",arg=[ph,identity],timeout=20000)
+                            capture(page,'14-field-'+ph)
+                        receipt['checks']['npcSwitchPresentation']={'round':rn,'from':event['fromSquadId'],'to':event['toSquadId'],'phases':['squad-exit','squad-enter']}
+                    else:
+                        receipt['checks']['npcSwitchPresentation']='NOT_OBSERVED'
                 # Missing phase observation is reported rather than replaced with a fabricated frame.
                 receipt['status']='PASS' if any(x.get('phase')=='impact' for x in receipt['checks']['livePhases']) else 'INCOMPLETE'
             except Exception as e:
