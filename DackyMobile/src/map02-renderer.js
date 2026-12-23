@@ -75,15 +75,23 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null,bounds={lef
   if(site?.fixedTerrain&&kind==='water')detail.push('<path d="M '+(p.x-9)+' '+p.y+' h 18" stroke="#42565a" stroke-width="2.3" stroke-linecap="round" opacity=".62"/>');
   if(!site||site.capital||site.landmarkReserved||site.specialMountain||occupied.has(col+','+r))continue;
   const t=art.get(kind);
-  if(t&&!['flat','veld','water'].includes(kind)){
-   const k=kind==='forest'?.63:kind==='lake'?.60:kind==='hill'?.67:.70;
-   objects.push('<g transform="translate('+p.x+' '+p.y+') scale('+k+')">'+use(t,-TW/2,-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"')+'</g>');
+  if(t&&!['veld','water'].includes(kind)){
+   const k=kind==='flat'?.85:kind==='forest'?.94:kind==='lake'?.87:kind==='hill'?.88:.94;
+   const opacity=kind==='flat'?.56:1,flip=b<.5?-1:1;
+   objects.push('<g transform="translate('+p.x+' '+p.y+') scale('+(k*flip)+' '+k+')" opacity="'+opacity+'">'+use(t,-TW/2,-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"')+'</g>');
   }
   const n=site.level??0;
   labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="13" font-weight="700">'+n+'</text>');
  }
  const palette={flat:'#b0ab76',veld:'#a8b69a',forest:'#40634c',hill:'#b08b5e',mount:'#a6a396',lake:'#6c9796',water:'#657b7b',bog:'#7b8f73',wonderland:'#a498bb',city:'#baa57b'};
- const semantic=[...tints].map(([kind,ds])=>'<path data-map11-kind="'+kind+'" d="'+ds.join('')+'" fill="'+(palette[kind]||palette.flat)+'" opacity="'+(kind==='water'?'.48':kind==='veld'?'.18':'.20')+'"/>').join('');
+ const semantic=[...tints].map(([kind,ds])=>'<path data-map11-kind="'+kind+'" d="'+ds.join('')+'" fill="'+(palette[kind]||palette.flat)+'" opacity="'+(kind==='water'?'.48':kind==='veld'?'.08':'.13')+'"/>').join('');
  const bx=bounds.left*TW,by=bounds.top*STEP,bw=(bounds.right-bounds.left+2)*TW,bh=(bounds.bottom-bounds.top+2)*STEP,atEdge=bounds.left===0||bounds.top===0||bounds.right===511||bounds.bottom===511;
- return '<svg class="map02-ground" data-chunk="'+[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',')+'" style="left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;right:auto;bottom:auto" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+(atEdge?edge:'')+'<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="#788a69"/><g opacity=".24">'+base.join('')+'</g><g class="map11-semantic-ground">'+semantic+'</g><path class="map11-quiet-grid" d="'+diamonds.join('')+'" fill="none" stroke="#354a3b" stroke-width=".75" opacity=".24"/><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
+ return '<svg class="map02-ground" data-chunk="'+[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',')+'" style="left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;right:auto;bottom:auto" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+(atEdge?edge:'')+'<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="#788a69"/><g opacity=".64">'+base.join('')+'</g><g class="map11-semantic-ground">'+semantic+'</g><path class="map11-quiet-grid" d="'+diamonds.join('')+'" fill="none" stroke="#354a3b" stroke-width=".5" opacity=".10"/><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
+}
+
+// R5 state artwork; actual state is resolved in UI, never in terrain generation.
+export function map02StateArt(kind){
+ const start='<svg class="map11-state-art" viewBox="0 0 120 72" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">';
+ if(kind==='garrison'||kind==='owned')return start+'<ellipse cx="60" cy="48" rx="26" ry="10" fill="#18291e" opacity=".32"/><path d="M36 45 L52 35 L71 45 L55 54 Z" fill="#9c8254" stroke="#4e4934"/>'+(kind==='garrison'?'<path d="M37 45 L52 24 L69 45 L54 50 Z" fill="#d9c49a" stroke="#514c36"/><path d="M52 24 L54 50 L69 45 Z" fill="#a48f65"/><path d="M50 37 L44 46 L54 49 Z" fill="#524736"/><path d="M72 48 L83 31 L93 47 L82 51 Z" fill="#b6aa7d" stroke="#534b37"/>':'')+'<path d="M65 48 V15" stroke="#473a27" stroke-width="3"/><path d="M66 16 L88 20 L81 27 L88 32 L66 28 Z" fill="#396b50" stroke="#d2c38b" stroke-width="1.3"/><path d="M72 22 l4 -3 4 4 -4 3 Z" fill="#f2d798"/></svg>';
+ return start+'<path d="M13 37 Q26 21 54 24 T101 35 L91 50 Q72 61 37 52 Z" fill="#493d32" opacity=".62"/><path d="M25 36 L40 31 L48 40 L65 32 L75 42 L94 37 M35 45 L45 40 M69 47 L75 42" fill="none" stroke="#bf9567" stroke-width="1.6" opacity=".75"/><g stroke="#43362b" stroke-width="2" stroke-linecap="round"><path d="M26 40 l7 -8 m-9 3 l10 4 M76 46 l9 -12 m-11 7 l12 4 M49 50 l10 -7"/></g><g fill="#c9aa82" opacity=".52"><ellipse cx="42" cy="26" rx="13" ry="7"/><ellipse cx="45" cy="16" rx="9" ry="6"/><ellipse cx="51" cy="9" rx="7" ry="4"/></g><path d="M90 50 V23" stroke="#514330" stroke-width="2.5"/><path d="M90 23 l13 4 -5 5 4 4 -12 -3 Z" fill="#ad754e" stroke="#e0bd87"/></svg>';
 }
