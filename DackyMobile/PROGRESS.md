@@ -6,15 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "68e7b4413c78e4b1889735e5fe781761de7d9bc7",
-  "scope": "CI409 actual winning raid and return, capture victory reaches SELECT_GARRISON; battle notice blocks occupation confirmation and search. Unsupported bog removed. World-only notice relocated to lower-left map, preserving actions and locked other views. Retain CI407/408/409 evidence. Positive loot fixture with real storage headroom, actual capture, recovery, garrison/recall/abandon supplement.",
-  "nextAction": "Inspect exact scoped CI, actual positive loot, occupation→return→reload, recovery filter and expiry, garrison/recall/abandon. Verify notification no longer obstructs actual controls. Do not lock incomplete rows or claim supply convoy, multi-commander, alternate origin or replay acceptance without evidence. Then create strategic map design grounded in functional inventory.",
+  "baseHead": "4749c81d9921a9b5a7b892746c438a9df01e11cb",
+  "scope": "CI410 PASS verified 25 actual 1280x720 captures, sha256 5b787b22b85772fffcb926143951b9ae371af18c2f53476194671079450e1771. Positive raid loot 75 food, capture owned with ten garrison, return/reload, recovery expiry and stock, real +5/-5 garrison and abandon returns ten. Functional inventory locked as design input, NOT final map visual acceptance. Current candidate only closes actual supply convoy and duplicate target action when inspector open.",
+  "nextAction": "Inspect supplement receipt, no repeated raid/capture tests. Then proceed directly to TOTAL STRATEGIC WORLD MAP RECONSTRUCTION, retaining all 512x512 geometry, 73 city/624 shrine IDs, terrain semantics and rules. One search surface, one contextual target inspector, one compact order surface. Hide decorative river but preserve route/cell data and communicate actual constraints. Combat presentation and report UI deferred to separate later batch; group12 multi-commander/alternate origin still open.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51240211256/artifacts/17624177961",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51235449918/artifacts/17622511024",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51237177041/artifacts/17621724392"
   ],
   "blockers": [
-    "CI409 2/4 cases PASS; capture and recovery fail due visible battle-notice hitbox, not a confirmed engine defect. Raid report loot=0; credit() clamps to warehouse capacity, prepared 100000 food likely saturated; supplement uses headroom and requires positive loot. New UI and test supplement not yet executed. No gameplay, asset, Save, main changes."
+    "Map visuals rejected by owner: dense identical objects, river, city art overlaps cells, duplicate controls and narrow scrolling inspector. New supply and deduplication supplement unverified. Existing checklist rows retain pending visual/hitbox/marker criteria, 64/138 unchanged. No combat or report redesign, no gameplay, asset, Save or main changes."
   ]
 }
 ```
