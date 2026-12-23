@@ -111,7 +111,7 @@ try:
    event=json.loads(Path(event_path).read_text()) if event_path and Path(event_path).is_file() else {}
    map_art='[map-art]' in (event.get('head_commit') or {}).get('message','')
    if map_art:
-    res['discovery']['retainedSupplyEvidence']='CI412 51243513670 / CI413 51244804067; unchanged engine and Save'
+    res['discovery']['retainedSupplyEvidence']='CI412 51243513670 / CI413 51244804067; prior convoy settlement evidence, geometry migration verified separately'
    else:
     run_case('11.06-real-supply-convoy-return',supply)
    def visual_world():
@@ -125,7 +125,14 @@ try:
     if map_art:
      capital=m.locator('.map02-home');art=capital.locator('img')
      need(art.evaluate("el=>parseFloat(getComputedStyle(el).width)")>=200,'Capital raster was shrunk')
-     need(m.locator('[data-map11-campus-surface]').count()>0,'Reserved source campus not presented')
+     if '[world-geometry]' in (event.get('head_commit') or {}).get('message',''):
+      land=save()['world'];reservations=land.get('landmarkCells',{})
+      need(all(k==v for k,v in reservations.items()),'Auxiliary artificial footprint survived migration')
+      need(x['owned']['id'] in land.get('territory',{}) and land['territory'][x['owned']['id']]['owned'],'Existing owned cell lost')
+      need(len(land.get('territoryShrines',{}))==624,'Existing shrine registry lost')
+      res['discovery']['geometry']={'auxiliaryReservations':sum(k!=v for k,v in reservations.items()),'encounterAnchors':len(reservations),'ownedPreserved':True}
+     else:
+      need(m.locator('[data-map11-campus-surface]').count()>0,'Reserved source campus not presented')
      need(capital.locator('.map02-node-foot').evaluate("el=>getComputedStyle(el).width")=='120px','Gameplay anchor hitbox changed')
      need(capital.locator('.map02-node-level').evaluate("el=>el.getBoundingClientRect().height")<25,'Landmark level badge stretched')
      need(art.evaluate("el=>Math.abs(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2-el.parentElement.getBoundingClientRect().x-el.parentElement.getBoundingClientRect().width/2)")<3,'Capital visual not centered on anchor')

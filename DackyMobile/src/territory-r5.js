@@ -1,7 +1,7 @@
 import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
 import {g03Target,g03Orders} from './g03-ledger.js';
 import {g02Site,g02Owner,g02RaidStock} from './g02-factions.js';
-import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06CityById,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
+import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
 import {warningDuration} from './d05-governance.js';
 import {d08Troop} from './d08-runtime.js';
@@ -35,14 +35,19 @@ function initShrines(s){
  const old=s.world.territoryShrines||{},landmarks=s.world.landmarkCells||{},records=s.world.territory||{},active=new Set(g03Orders(s).map(q=>q.nodeId));
  const archive=s.d08Runtime??={};archive.legacyMap={shrines:old,landmarks};archive.mapAnchorConflicts=[];
  const placed={},reserved={},used=new Set([keyOf(homeCell.col,homeCell.row),...named.map(n=>keyOf(n.mapCol,n.mapRow))]);
- const footprint=(owner,design)=>{for(let y=design.y;y<design.y+design.h;y++)for(let x=design.x;x<design.x+design.w;x++){const id=keyOf(x,y);if(id===owner||used.has(id)||records[id]||active.has(id))continue;reserved[id]=owner;used.add(id);}};
- footprint('capital',D06_CAPITAL);
- for(const n of named){const anchor=n.mobileCityId&&d06CityById.get(String(n.mobileCityId));if(anchor)footprint(n.id,anchor.design);}
- for(const a of D06_MOUNTAINS){const id=keyOf(a.design.x,a.design.y);if(used.has(id)||records[id]||active.has(id)){archive.mapAnchorConflicts.push({kind:'mountain',sourceId:a.id,cell:id});continue;}placed[id]=a.id;used.add(id);footprint(id,a.design);}
- for(const a of [...D06_STRONGPOINTS,...D06_FIELDS]){const id=keyOf(a.design.x,a.design.y);if(used.has(id)||records[id]||active.has(id)){archive.mapAnchorConflicts.push({kind:'encounter',sourceId:a.id,cell:id});continue;}reserved[id]=id;used.add(id);footprint(id,a.design);}
+ // MAP11 owner revision: design w/h are historical presentation metadata, not playable land reservations.
+ for(const a of D06_MOUNTAINS){const id=keyOf(a.design.x,a.design.y);if(used.has(id)||records[id]||active.has(id)){archive.mapAnchorConflicts.push({kind:'mountain',sourceId:a.id,cell:id});continue;}placed[id]=a.id;used.add(id);}
+ for(const a of [...D06_STRONGPOINTS,...D06_FIELDS]){const id=keyOf(a.design.x,a.design.y);if(used.has(id)||records[id]||active.has(id)){archive.mapAnchorConflicts.push({kind:'encounter',sourceId:a.id,cell:id});continue;}reserved[id]=id;used.add(id);}
  s.world.territoryShrines=placed;s.world.landmarkCells=reserved;s.world.d06MapVersion=1;
 }
-function initLandmarkCells(s){if(s.world.d06MapVersion!==1)initShrines(s);}
+function initLandmarkCells(s){
+ if(s.world.d06MapVersion!==1)initShrines(s);
+ // Idempotent Save v4 migration: release only auxiliary reservations. Preserve all existing
+ // shrine/city anchors, encounter self-anchors, territory records and army/convoy ledgers.
+ const cells=s.world.landmarkCells||{};
+ for(const [id,owner] of Object.entries(cells))if(id!==owner)delete cells[id];
+ s.world.landmarkCells=cells;
+}
 export function territoryAt(col,row,state=null){
  if(!Number.isInteger(col)||!Number.isInteger(row)||col<0||col>=cols||row<0||row>=rows)return null;
  if(col===homeCell.col&&row===homeCell.row)return {...TERRITORY_HOME,mapCol:col,mapRow:row,mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y,name:'Thành chính',kind:'Thành chính',mapTerrain:'city',level:1,chapter:1,capital:true};
