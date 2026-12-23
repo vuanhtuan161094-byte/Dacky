@@ -12,7 +12,8 @@ def need(x,m):
 # Actions may supply an abbreviated event without head_commit. Resolve from checked-out SHA.
 commit_message=subprocess.check_output(['git','log','-1','--format=%B'],text=True)
 dispatch12=scope=='11.01' and '[dispatch12]' in commit_message
-map_art='[map-art]' in commit_message or dispatch12
+march13=scope=='11.01' and '[march13]' in commit_message
+map_art='[map-art]' in commit_message or dispatch12 or march13
 geometry=scope=='11.01' and '[world-geometry]' in commit_message
 strategic=scope=='11.01'  # Strategic destination UI is now canonical, not a commit-message feature.
 final_destination=scope=='11.01' and '[world-final]' in commit_message
@@ -344,7 +345,54 @@ try:
     need(capital_order['armyId'] in after_alt['d08Runtime']['g03']['active'],'First army lost on second dispatch')
     shot('12.07-alternate-dispatched')
     res['dispatch12']={'selectedExplicit':True,'sourceSeparated':True,'alternateOriginPreview':True,'capitalReserveShown':displayed,'capitalLimit':maximum,'commanderIds':order['commanderIds'],'originCityId':order['originCityId'],'troops':order['troops'],'newOrders':len(created),'target':order['nodeId'],'cancelEvidence':'CI423; no repeat cancellation transaction','alternateOriginActualDispatch':True,'alternateReceipt':{'armyId':alt['armyId'],'originCityId':alt['originCityId'],'commanderIds':alt['commanderIds'],'troops':alt['troops'],'target':alt['nodeId'],'reserveBefore':alt_stock,'reserveAfter':alt_stock-1,'capitalReservePreserved':True}}
-   if dispatch12:
+   def march_group13():
+    fx=json.loads((OUT/'13-march-fixture.json').read_text())
+    res['fixture']='Two actual engine-issued orders prepared before browser boot; no repeat dispatch acceptance.'
+    a,b=fx['orders']
+    def active():return save()['d08Runtime']['g03']['active']
+    def hud(id):return page.locator('[data-march13-hud-army="'+id+'"]')
+    def locate(id):click(hud(id).locator('[data-action="opsLocateArmy"]'))
+    view('world')
+    need(page.locator('[data-march13-hud-army]').count()==2,'All active armies not shown')
+    need(page.locator('[data-g03-route]').count()==2,'Actual routes omitted')
+    locate(a['armyId'])
+    marker=page.locator('[data-g03-route="'+a['armyId']+'"] [data-g03-marker]')
+    need(marker.locator('image').count()>0,'Army raster absent')
+    shot('13.01-marching-army')
+    t0=marker.get_attribute('transform')
+    page.clock.fast_forward(3000)
+    page.wait_for_function("(p)=>document.querySelector('[data-g03-route='+JSON.stringify(p.id)+'] [data-g03-marker]')?.getAttribute('transform')!==p.transform",arg={'id':a['armyId'],'transform':t0},timeout=15000)
+    locate(b['armyId'])
+    page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.selected===id",arg=b['armyId'],timeout=10000)
+    click(page.locator('[data-g03-route="'+b['armyId']+'"] [data-march13-hit]'))
+    shot('13.02-second-army')
+    click(hud(b['armyId']).locator('[data-action="opsLocateTarget"]'))
+    need(any(n['name'] in panel().inner_text() for n in x['cities'] if n['id']==b['nodeId']),'Target did not return to exact city')
+    shot('13.02-target-eta')
+    click(page.locator('#ops-trigger'));need(page.locator('[data-ops-army]').count()==2,'Quân lệnh omitted active army')
+    shot('13.06-independent-orders');act('opsClose')
+    before=active()
+    page.reload(wait_until='domcontentloaded',timeout=90000);page.locator('#primary-nav [data-view="world"]').wait_for(state='visible')
+    after=active()
+    need(set(after)==set(before) and all(all(after[id].get(k)==q.get(k) for k in ('nodeId','originCityId','commanderIds','troops','route','startAt')) for id,q in before.items()),'Reload altered independent order identities')
+    view('world')
+    early=min(after.values(),key=lambda q:q['finishAt']);late=max(after.values(),key=lambda q:q['finishAt'])
+    page.clock.fast_forward(max(1000,early['finishAt']-page.evaluate('Date.now()')+2000))
+    page.wait_for_function("id=>{const q=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id];return q?.arrivedAt&&!q.phase}",arg=early['armyId'],timeout=20000)
+    need(page.locator('[data-march13-arrived="'+early['armyId']+'"] [data-action="opsBattle"]').is_visible(),'Missing correct arrival action')
+    shot('13.03-arrival-notice')
+    click(page.locator('#ops-trigger'))
+    click(page.locator('[data-ops-army="'+late['armyId']+'"] [data-action="opsRecall"]'))
+    page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.phase==='RETURNING'",arg=late['armyId'],timeout=20000)
+    q=active()[late['armyId']]
+    need(q['returnCityId']==late['originCityId'] and q['route']['cells'],'Recall destination or route missing')
+    if page.locator('#ops-center').is_visible():act('opsClose')
+    locate(late['armyId']);shot('13.04-returning')
+    need(active()[early['armyId']]['arrivedAt'],'Other order lost on recall')
+    res['march13']={'twoOrders':True,'movingRaster':True,'weightedPositionChanged':True,'markerAndTargetNavigation':True,'reloadPreserved':True,'arrivalArmy':early['armyId'],'recallArmy':late['armyId'],'returnCity':q['returnCityId'],'retainedDispatch':'CI425/426','retainedSupply':'CI417; no repeat transaction','remaining':['Actual return settlement, redeploy, auto arrival, shortage/reroute/stranded/intercept need targeted evidence if not covered by retained receipts.']}
+   if march13:
+    run_case('13.01-13.06-march-candidate',march_group13)
+   elif dispatch12:
     run_case('12.01-12.07-dispatch-candidate',dispatch_group12)
    else:
     run_case('11-v2-visual-navigation',visual_world)
@@ -372,7 +420,7 @@ try:
     run_case('11-moving-legacy-reservation',moving_migration)
    if final_destination:
     res['discovery']['retainedMigrationEvidence']=['CI418 51276597874: auxiliary reservations, exact shrine registry, owned and reload','CI421 51279863758: real moving order + legacy reservation, 444 route cells and reserve preserved']
-   res['discovery']['remaining']=(['Group12 exact-head visual review; alternate-origin actual dispatch included; combat and report redesign deferred.'] if dispatch12 else ['Review exact-head images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.'])
+   res['discovery']['remaining']=(['Group13 candidate: inspect actual march screenshots and retained logistics evidence; no combat/report redesign.'] if march13 else ['Group12 exact-head visual review; alternate-origin actual dispatch included; combat and report redesign deferred.'] if dispatch12 else ['Review exact-head images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.'])
    need(all(a['status']=='PASS' for a in cases),'Discovery supplement exposed failures')
   elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())

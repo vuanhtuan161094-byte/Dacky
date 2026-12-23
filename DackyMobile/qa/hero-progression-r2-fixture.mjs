@@ -193,7 +193,8 @@ if(process.env.DACKY_PLAYER_SCOPE==='11.01'){
  s.army[unit.id]=30000;
  for(const k of ['food','gold','timber','stone','iron'])s.resources[k]=100000;
 }
-const dispatch12=process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[dispatch12]');
+const scopeCommit=execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'});const march13=process.env.DACKY_PLAYER_SCOPE==='11.01'&&scopeCommit.includes('[march13]');
+const dispatch12=process.env.DACKY_PLAYER_SCOPE==='11.01'&&(scopeCommit.includes('[dispatch12]')||march13);
 let dispatchFixture=null;
 if(dispatch12){
  // Prepared, isolated canonical IDs, not earned account progression.
@@ -306,4 +307,13 @@ if(process.env.DACKY_PLAYER_SCOPE==='11.01'){
  const compact=n=>({id:n.id,col:n.mapCol,row:n.mapRow,name:n.name,level:n.level,kind:n.mapTerrain,source:n.legacySourceId??n.mobileCityId??null});
  writeFileSync('qa/hero-progression-r2-evidence/11-discovery-fixture.json',JSON.stringify({raid:compact(raid),capture:compact(capture),cooling:compact(cooling),owned:compact(owned),raidIntel:{guard:raid.enemy.formation.reduce((n,x)=>n+x.count,0),stock:territoryView(out,raid,t).stock},cities:nodes.filter(n=>n.mobileCityId).map(compact),shrines:shrines.map(compact),unit:unit.id,hero:h.id}));
 }
-writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(out));
+let outputState=out;
+if(march13){
+ const f=dispatchFixture;
+ outputState=doAction(outputState,{type:'march',nodeId:'node-009',originCityId:'capital',commanderIds:f.capital,troops:{[f.unit]:4},combatMode:'squad'},t);
+ outputState=doAction(outputState,{type:'march',nodeId:'node-002',originCityId:f.city,commanderIds:[f.alternate],troops:{[f.unit]:1},combatMode:'squad'},t);
+ const orders=Object.values(outputState.d08Runtime.g03.active);
+ if(orders.length!==2||orders.some(q=>q.phase!=='MOVING'||!q.route?.cells?.length))throw Error('Prepared marching orders invalid');
+ writeFileSync('qa/hero-progression-r2-evidence/13-march-fixture.json',JSON.stringify({orders:orders.map(q=>({armyId:q.armyId,nodeId:q.nodeId,originCityId:q.originCityId,commanderIds:q.commanderIds,route:q.route,finishAt:q.finishAt})),unit:f.unit}));
+}
+writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(outputState));

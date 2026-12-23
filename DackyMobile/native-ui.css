@@ -7326,3 +7326,25 @@ body.native-ui #scene[data-native-view="pve"] .farm-floor-card>.button:disabled{
  .wc-command-dialog[data-mode="march"] .wc12-target-art{height:48px!important;width:76px!important}
  .wc-command-dialog[data-mode="march"] .wc-hero-grid{max-height:258px}
 }
+
+/* Group13 presentation only: no map geometry, engine or combat changes. */
+body.native-ui .world-map .march13-hud{left:50%;right:auto;top:8px;transform:translateX(-50%);display:flex;gap:5px;width:max-content;max-width:calc(100% - 290px);padding:4px;background:#162c32ed;border:1px solid #95805a;overflow-x:auto;overflow-y:hidden;max-height:none;z-index:16}
+body.native-ui .march13-hud article{flex:0 0 170px;position:relative;display:grid;grid-template-columns:1fr 24px;gap:3px;width:170px;padding:3px;border:1px solid #466268;border-radius:4px;background:#203941}
+body.native-ui .march13-hud article[data-selected="true"]{border-color:#f1ce83}
+body.native-ui .march13-hud .march13-locate{display:flex;gap:5px;text-align:left;align-items:center;min-width:0;padding:0;border:0;background:transparent;color:#f6e6c3;cursor:pointer}
+body.native-ui .march13-locate img{width:34px;height:43px;object-fit:cover;object-position:top;border-radius:3px}
+body.native-ui .march13-locate span{display:grid;min-width:0;line-height:1.1;gap:2px}
+body.native-ui .march13-locate :is(b,small,strong){font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui .march13-locate strong{color:#ffdb8f;font-size:11px}
+body.native-ui .march13-locate time{margin:0}
+body.native-ui .march13-target{color:#e6d0a1;background:#263e41;border:1px solid #6c8069;border-radius:3px;cursor:pointer;width:24px;min-width:0;margin:0}
+body.native-ui .march13-hud progress{grid-column:1/-1;height:4px;display:block}
+.map02-r4 .map02-route.map13-route{z-index:3001;pointer-events:none;overflow:visible}
+.map13-route :is(.map13-army-marker,.map13-destination){cursor:pointer;pointer-events:all;outline:none}
+.map13-route :is(.map13-army-marker,.map13-destination):focus-visible>rect:first-of-type{stroke:#fff5c8;stroke-width:3}
+.map13-army-marker{transition:transform .65s linear}
+.map02-active[data-detail="overview"] .map13-route :is(.map13-army-marker,.map13-destination){visibility:hidden}
+.march13-arrivals{max-height:200px;overflow:auto}
+.march13-arrival+.march13-arrival{border-top:1px solid #6d795c;padding-top:5px;margin-top:5px}
+@media(max-width:720px){body.native-ui .world-map .march13-hud{top:auto;bottom:36px;max-width:calc(100% - 16px)}}
+@media(prefers-reduced-motion:reduce){.map13-army-marker{transition:none}}

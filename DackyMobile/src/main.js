@@ -44,7 +44,7 @@ import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02PickCell,MAP02_TILES,map02
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame, archiveAndStartCampaign, campaignArchives } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity, resetPlayerNavigation, focusPlayerReport } from './native-runtime.js';
-import { audioMix, marchPercent, constructionItemIcon, constructionResourceIcon, CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
+import { audioMix, marchPercent, marchPosition, constructionItemIcon, constructionResourceIcon, CITY_OUTER_IDS, NAV, cityManagementContent, refreshCityCommands, renderScreen, renderShell, renderStartup, refreshTradeQuote, refreshFoundationForecast, refreshFoundationGemImpact, refreshP03Labor, refreshP03Convoy, refreshEquipQuote, armyTrainingQuote, showBattleReplay, showDialog, showToast, updateClock } from './ui.js';
 
 let game = null;
 let activeView = 'city';
@@ -1127,17 +1127,17 @@ document.body.addEventListener('click', async event => {
     case 'opsTab':uiState.opsTab=button.dataset.opsTab;renderOperations(game,true,uiState.opsTab);return;
     case 'opsLeaveBattle':uiState.battleSuppressed=true;uiState.battleDraft=null;uiState.opsOpen=true;uiState.opsTab='army';renderCurrent();return;
     case 'opsRecall':return perform('recallArmy',{armyId:button.dataset.armyId,armyVersion:Number(button.dataset.armyVersion)});
-    case 'opsBattle':case 'opsOccupation':case 'opsLocateArmy':case 'g03Select':{
+    case 'opsBattle':case 'opsOccupation':case 'opsLocateArmy':case 'opsLocateTarget':case 'g03Select':{
       const q=g03Orders(game).find(q=>q.armyId===button.dataset.armyId);if(!q)return showToast('Quân lệnh đã hoàn tất','warning');
       if(action==='opsBattle'&&!awaitingBattle(q))return showToast('Đạo quân chưa đến hoặc đã kết thúc','warning');
       uiState.opsOpen=false;uiState.battleDraft=null;if(button.closest('.farm-floor-card'))uiState.g03Open=true;
       if(button.dataset.armyVersion!=null&&Number(button.dataset.armyVersion)!==q.version)return showToast('Quân lệnh đã thay đổi; mở lại Quân lệnh.','warning');
-      if(action==='opsLocateArmy'||awaitingGarrison(q)){setView('world');const n=territorySite(q.nodeId,game);if(n){uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};else{uiState.nodeId=n.id;uiState.mapTile=null;uiState.chapter=n.chapter;}uiState.mapInspector=true;}}
+      if(action==='opsLocateArmy'||action==='opsLocateTarget'||awaitingGarrison(q)){setView('world');const dest=q.phase==='RETURNING'?q.returnCityId:q.nodeId,last=q.route?.cells?.at(-1),n=territorySite(dest,game)||(last&&territoryAt(last[0],last[1],game));if(n){uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;uiState.mapToolsOpen=false;if(n.territoryGenerated||n.capital||n.specialMountain)uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};else{uiState.nodeId=n.id;uiState.mapTile=null;uiState.chapter=n.chapter;}uiState.mapInspector=true;}}
       if(action==='opsLocateArmy'){
-       const cell=g03Cell(q,game.lastTickAt);
-       if(cell){uiState.mapCenterX=cell.col*120+(cell.row&1?60:0)+60;uiState.mapCenterY=cell.row*36+36;uiState.mapZoom=1.05;uiState.mapInspector=false;}
+       const p=marchPosition(q,game.lastTickAt);
+       if(p){uiState.mapCenterX=p.x;uiState.mapCenterY=p.y;uiState.mapZoom=1.05;uiState.mapInspector=false;}
       }
-      uiState.battleSuppressed=action==='opsLocateArmy'||!awaitingBattle(q);
+      uiState.battleSuppressed=action==='opsLocateArmy'||action==='opsLocateTarget'||!awaitingBattle(q);
       await perform('selectArmy',{armyId:q.armyId});if(awaitingGarrison(q))document.querySelector('[data-action="confirmOccupation"]')?.scrollIntoView({block:'nearest'});return;
     }
     case 'opsBuild':{
@@ -1490,6 +1490,7 @@ document.body.addEventListener('change',event=>{
  if(game&&activeView==='heroes'&&uiState.heroSupportOpen&&['hero-recruit-quality','native-recruit-status','hero-recruit-profession','hero-recruit-root','hero-recruit-path'].includes(event.target?.id))applyHeroRecruitFilters();
 });
 document.body.addEventListener('keydown',event=>{
+ const armyPin=event.target.closest?.('.map13-army-marker,.map13-destination');if(armyPin&&(event.key==='Enter'||event.key===' ')){event.preventDefault();armyPin.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
  if(!game||document.querySelector('dialog[open]'))return;
  const replay=document.querySelector('#modal-root .replay-theater');if(replay){if(event.key==='Escape'){event.preventDefault();replay.querySelector('[data-replay-close]')?.click();}return;}
  if(event.key==='Enter'&&event.target?.id==='hero-recruit-query'){event.preventDefault();applyHeroRecruitFilters();return;}
@@ -1582,7 +1583,7 @@ function flushWorldCamera(viewport){if(worldCameraFrame)cancelAnimationFrame(wor
 document.body.addEventListener('pointerdown',event=>{
  const mini=event.target.closest('[data-map-minimap]');
  if(mini){const r=mini.getBoundingClientRect();if(event.button!==0||!r.width||!r.height)return;uiState.mapCenterX=(event.clientX-r.left)/r.width*MAP02_WORLD.width;uiState.mapCenterY=(event.clientY-r.top)/r.height*MAP02_WORLD.height;if((uiState.mapZoom||.85)<.4)uiState.mapZoom=.85;applyWorldCamera(mini.closest('[data-world-map]'));return;}
- if(event.target.closest('.march-monitor'))return;const viewport=event.target.closest('[data-world-map]'),pin=event.target.closest('.map02-anchored,.map02-campus-cell,.map11-strategic-pin');if(!viewport||event.button!==0||event.target.closest('select,input,.map02-minimap,.map02-terrain-dock,.map02-threat')||event.target.closest('button')&&!pin)return;
+ if(event.target.closest('.march-monitor,.map13-army-marker,.map13-destination'))return;const viewport=event.target.closest('[data-world-map]'),pin=event.target.closest('.map02-anchored,.map02-campus-cell,.map11-strategic-pin');if(!viewport||event.button!==0||event.target.closest('select,input,.map02-minimap,.map02-terrain-dock,.map02-threat')||event.target.closest('button')&&!pin)return;
  worldDragSuppress=false;worldDrag={pointerId:event.pointerId,viewport,x:event.clientX,y:event.clientY,cx:uiState.mapCenterX,cy:uiState.mapCenterY,moved:false,pin:!!pin};
 });
 document.body.addEventListener('pointermove',event=>{
@@ -1749,9 +1750,10 @@ setInterval(()=>{
   const newlyReady=g03Orders(game).filter(q=>(awaitingBattle(q)||awaitingGarrison(q))&&!readyBefore.has(q.armyId));if(newlyReady.length)playChime();
   if(newlyReady.length)showToast(newlyReady.length+' đạo quân chờ lệnh · mở Quân lệnh (F3).');
   for(const q of g03Orders(game)){
-   const id=CSS.escape(q.armyId),cell=g03Cell(q,now);
+   const id=CSS.escape(q.armyId),p=marchPosition(q,now);
    const marker=document.querySelector('[data-g03-route="'+id+'"] [data-g03-marker]');
-   if(cell&&marker)marker.setAttribute('transform','translate('+(cell.col*120+(cell.row&1?60:0)+60)+' '+(cell.row*36+36)+')');
+   if(p&&marker){marker.setAttribute('transform','translate('+p.x+' '+p.y+')');marker.querySelector('[data-march13-heading]')?.setAttribute('transform','rotate('+p.angle+')');}
+   for(const bar of document.querySelectorAll('[data-march13-progress="'+id+'"]'))bar.setAttribute('width',String(marchPercent(q,now)*1.6));
    const values={food:Math.floor(q.foodCarried||0).toLocaleString('vi-VN'),
     shortage:Number(q.shortageHours||0).toFixed(1).replace('.',','),
     eta:g03FormatDuration(Math.max(0,q.finishAt-now))};
