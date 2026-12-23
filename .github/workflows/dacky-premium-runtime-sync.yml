@@ -395,6 +395,12 @@ jobs:
           if ! command -v ffmpeg >/dev/null 2>&1; then
             python -m pip install imageio-ffmpeg
           fi
+      - name: Prepare scoped march video encoder
+        if: steps.scope.outputs.mode == '11.01'
+        run: |
+          if git log -1 --format=%B | grep -Fq '[march13]'; then
+            python -m pip install imageio-ffmpeg
+          fi
       - name: Inventory tracked repository (measurement only, no new QA gate)
         continue-on-error: true
         run: python scripts/repository-inventory.py

@@ -361,7 +361,13 @@ try:
     shot('13.01-marching-army')
     # Record actual browser frames over real elapsed time, without fast-forwarding
     # or drawing synthetic movement. Preserve timing using the concat demuxer.
-    if shutil.which('ffmpeg'):
+    encoder=shutil.which('ffmpeg')
+    if not encoder:
+     try:
+      import imageio_ffmpeg
+      encoder=imageio_ffmpeg.get_ffmpeg_exe()
+     except (ImportError,RuntimeError):pass
+    if encoder:
      with tempfile.TemporaryDirectory(prefix='march13-') as tmp:
       frames=[];start=time.monotonic()
       while time.monotonic()-start<5 and len(frames)<40:
@@ -375,7 +381,7 @@ try:
         lines.extend(["file '"+f.name+"'",'duration '+str(max(.04,(frames[i+1][1]-stamp) if i+1<len(frames) else .15))])
        lines.append("file '"+frames[-1][0].name+"'")
        manifest.write_text('\n'.join(lines)+'\n')
-       result=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-vf','fps=20','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',str((OUT/'13-march-runtime.mp4').resolve())],capture_output=True,text=True)
+       result=subprocess.run([encoder,'-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-vf','fps=20','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',str((OUT/'13-march-runtime.mp4').resolve())],capture_output=True,text=True)
        res['marchVideo']={'frames':len(frames),'sampledRealTimeSeconds':round(frames[-1][1],2),'encoded':result.returncode==0,'error':result.stderr[-500:]}
     else:res['marchVideo']={'encoded':False,'reason':'ffmpeg not installed'}
     t0=marker.get_attribute('transform')
@@ -399,7 +405,10 @@ try:
     early=min(after.values(),key=lambda q:q['finishAt']);late=max(after.values(),key=lambda q:q['finishAt'])
     page.clock.fast_forward(max(1000,early['finishAt']-page.evaluate('Date.now()')+2000))
     page.wait_for_function("id=>{const q=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id];return q?.arrivedAt&&!q.phase}",arg=early['armyId'],timeout=20000)
-    need(page.locator('[data-march13-arrived="'+early['armyId']+'"] [data-action="opsBattle"]').is_visible(),'Missing correct arrival action')
+    arrival=page.locator('[data-march13-arrived="'+early['armyId']+'"] [data-action="opsBattle"]')
+    arrival.wait_for(state='visible',timeout=10000)
+    need(not page.locator('body').evaluate("el=>el.classList.contains('battle-mode')"),'Manual arrival auto-opened after reload')
+    need(arrival.get_attribute('data-army-id')==early['armyId'],'Wrong arrival army')
     shot('13.03-arrival-notice')
     click(page.locator('#ops-trigger'))
     click(page.locator('[data-ops-army="'+late['armyId']+'"] [data-action="opsRecall"]'))
@@ -409,6 +418,11 @@ try:
     if page.locator('#ops-center').is_visible():act('opsClose')
     locate(late['armyId']);shot('13.04-returning')
     need(active()[early['armyId']]['arrivedAt'],'Other order lost on recall')
+    # Enter only the selected waiting battle, after checking independent recall.
+    arrival=page.locator('[data-march13-arrived="'+early['armyId']+'"] [data-action="opsBattle"]')
+    click(arrival)
+    page.wait_for_function("id=>document.body.classList.contains('battle-mode')&&JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.selected===id",arg=early['armyId'],timeout=20000)
+    shot('13.03-explicit-entry')
     res['march13']={'twoOrders':True,'movingRaster':True,'weightedPositionChanged':True,'markerAndTargetNavigation':True,'reloadPreserved':True,'arrivalArmy':early['armyId'],'recallArmy':late['armyId'],'returnCity':q['returnCityId'],'retainedDispatch':'CI425/426','retainedSupply':'CI417; no repeat transaction','remaining':['Actual return settlement, redeploy, auto arrival, shortage/reroute/stranded/intercept need targeted evidence if not covered by retained receipts.']}
    if march13:
     run_case('13.01-13.06-march-candidate',march_group13)

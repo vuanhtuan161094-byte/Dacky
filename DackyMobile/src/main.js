@@ -973,6 +973,8 @@ async function initialize() {
     game = result.state;restoreFarmUi();
     activeView = location.hash.slice(1);
     if (!validViews.has(activeView)) activeView = 'city';
+    // Restore world navigation, not automatic battle entry, for manual orders.
+    if (activeView==='world' && g03Orders(game).some(q=>q.combatMode==='manual')) uiState.battleSuppressed=true;
     document.body.classList.remove('startup-mode');
     if (result.elapsedSeconds > 1) {
       dirty = true;
