@@ -27,65 +27,158 @@ try:
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
   if scope=='11.01':
-   res['fixture']='Existing isolated R2 account; camera/read-only map interaction, not source coordinate recovery'
+   x=json.loads((OUT/'11-discovery-fixture.json').read_text())
+   res['fixture']='Prepared isolated world account, 2 pre-existing territory states; actual clicks, no DOM/save mutation during play'
+   res['discovery']={'registry':{'cities':len(x['cities']),'shrines':len(x['shrines']),'uniqueCityIds':len(set(a['source'] for a in x['cities'])),'uniqueShrineIds':len(set(a['source'] for a in x['shrines']))},'cases':[]}
+   cases=res['discovery']['cases']
    def shot(name):
     page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
-   def camera():
-    return [float(v) for v in page.locator('[data-world-map]').get_attribute('data-map-camera').split(',')]
-   def verify_chunk():
-    ground=page.locator('.map02-ground')
-    ground.wait_for(state='attached',timeout=30000)
-    l,t,r,b=map(int,ground.get_attribute('data-chunk').split(','))
-    need(0<=l<=r<512 and 0<=t<=b<512,'World chunk outside 512x512')
-    cells=page.locator('[data-ground-cell]').evaluate_all("els=>els.map(e=>e.dataset.groundCell)")
-    need(len(cells)>0 and len(cells)==len(set(cells)) and len(cells)<512*512,'Wrong chunk cells')
-    return [l,t,r,b,len(cells)]
-   view('world')
-   m=page.locator('[data-world-map]')
-   m.wait_for(state='visible')
-   page.wait_for_function("()=>!!document.querySelector('[data-world-map]')?.dataset.mapCamera",timeout=30000)
-   root=page.locator('.map02-r4')
-   need(root.get_attribute('data-map-tools')=='closed','Tools not closed by default')
-   need(not page.locator('.ux169-world-tools').is_visible() and not page.locator('[data-map-search]').is_visible(),'Search controls visible by default')
-   if page.locator('[data-action="mapClose"]').is_visible():click(page.locator('[data-action="mapClose"]'))
-   click(page.locator('.world-zoom-controls [data-action="territoryHome"]'))
-   if page.locator('[data-action="mapClose"]').is_visible():click(page.locator('[data-action="mapClose"]'))
-   chunks=[verify_chunk()]
-   shot('11.01-local-closed')
-   start=camera()
-   point=m.evaluate("""el=>{const r=el.getBoundingClientRect();for(const dy of [.45,.55,.65])for(const dx of [.55,.65,.75]){const x=r.left+r.width*dx,y=r.top+r.height*dy,h=document.elementFromPoint(x,y);if(h?.closest('[data-world-map]')&&!h.closest('button,.map02-minimap,.march-monitor,.map02-threat'))return [x,y]}return null}""")
-   need(point is not None,'No visible terrain to drag')
-   page.mouse.move(*point);page.mouse.down();page.mouse.move(point[0]-100,point[1]+45,steps=7);page.mouse.up()
-   page.wait_for_timeout(250)
-   moved=camera();need(abs(moved[0]-start[0])+abs(moved[1]-start[1])>20,'Camera did not pan')
-   selected=page.locator('[data-map-selected-coord]').inner_text()
-   page.mouse.move(*point);page.mouse.wheel(0,-180);page.wait_for_timeout(250)
-   zoomed=camera();need(zoomed[2]>moved[2],'Wheel zoom failed')
-   need(page.locator('[data-map-selected-coord]').inner_text()==selected,'Panning/zoom changed target')
-   chunks.append(verify_chunk());shot('11.01-pan-zoom')
-   click(page.locator('[data-action="mapOverview"]'))
-   need(page.locator('.world-map-content').get_attribute('data-detail')=='overview','Overview not active')
-   shot('11.01-overview')
-   mini=page.locator('[data-map-minimap]');box=mini.bounding_box()
-   page.mouse.click(box['x']+box['width']*.62,box['y']+box['height']*.57)
-   page.wait_for_timeout(250)
-   landed=camera();need(landed[2]>=.4 and page.locator('.world-map-content').get_attribute('data-detail')=='local','Overview minimap did not return to local terrain')
-   chunks.append(verify_chunk());shot('11.01-minimap-focus')
-   click(page.locator('[data-action="mapToolsToggle"]'))
-   need(page.locator('[data-map-search]').is_visible() and page.locator('.ux169-world-tools').is_visible(),'Search disclosure not accessible')
-   shot('11.01-tools-open')
-   click(page.locator('[data-action="mapToolsToggle"]'))
-   need(not page.locator('[data-map-search]').is_visible(),'Search did not close')
-   click(page.locator('.world-zoom-controls [data-action="territoryHome"]'))
-   home=page.locator('.map02-home')
-   home.wait_for(state='visible',timeout=30000)
-   anchor=home.evaluate("""el=>{const c=el.closest('.world-map-content').getBoundingClientRect(),f=el.querySelector('.map02-node-foot').getBoundingClientRect(),z=c.width/61500;return {dx:Math.abs((f.left+f.width/2-c.left)/z-Number(el.dataset.mapX)),dy:Math.abs((f.top+f.height/2-c.top)/z-Number(el.dataset.mapY))}}""")
-   need(anchor['dx']<2 and anchor['dy']<2,'Capital anchor mismatch '+str(anchor))
-   shot('11.01-capital-inspector')
-   click(page.locator('[data-action="mapClose"]'))
-   need(root.get_attribute('data-inspector')=='closed','Inspector not closed')
-   res['map11']={'world':[512,512],'chunks':chunks,'camera':{'start':start,'pan':moved,'zoom':zoomed,'minimap':landed},'anchor':anchor}
-   res['checks'].extend(['closed-search','chunk-bounds','drag-pan','wheel-zoom','selection-independent','overview','minimap-local-focus','capital-anchor','inspector-close'])
+   def act(name,root=page):
+    click(root.locator('[data-action="'+name+'"]').first)
+   def panel():return page.locator('.map-side')
+   def tools():
+    if not page.locator('[data-map-search]').is_visible():act('mapToolsToggle')
+   def home():
+    view('world')
+    if page.locator('[data-action="worldFocusExit"]').is_visible():act('worldFocusExit')
+    if page.locator('.map02-management').is_visible():act('mapManageClose')
+    act('territoryHome',page.locator('.world-zoom-controls'))
+   def select(kind,level='',status='all'):
+    home();tools()
+    click(page.locator('[data-action="mapLandKind"][data-kind="'+kind+'"]'))
+    page.locator('[data-map-land-level]').select_option(level)
+    page.locator('[data-map-land-status]').select_option(status)
+    act('mapFindLand')
+    page.wait_for_timeout(250)
+   def point_target(row):
+    # Use actual map canvas coordinate transform, never set UI or Save directly.
+    home()
+    if page.locator('[data-action="mapClose"]').is_visible():act('mapClose')
+    m=page.locator('[data-world-map]');mini=m.locator('[data-map-minimap]')
+    b=mini.bounding_box()
+    wx=row['col']*120+(60 if row['row']%2 else 0)+60;wy=row['row']*36+36
+    page.mouse.click(b['x']+b['width']*wx/61500,b['y']+b['height']*wy/18468)
+    page.wait_for_timeout(250)
+    pt=m.evaluate("""(el,p)=>{const r=el.getBoundingClientRect(),[cx,cy,z]=el.dataset.mapCamera.split(',').map(Number);return [r.left+r.width/2+(p[0]-cx)*z,r.top+r.height/2+(p[1]-cy)*z]}""",[wx,wy])
+    page.mouse.click(*pt);page.wait_for_timeout(200)
+    need(panel().locator('[data-territory-id="'+row['id']+'"]').count()==1,'Pointer did not select '+row['id'])
+   def run_case(name,fn):
+    try:
+     fn();cases.append({'case':name,'status':'PASS'});res['checks'].append(name)
+    except Exception as e:
+     cases.append({'case':name,'status':'FAIL','reason':str(e)[:900]})
+     try:shot(name+'-FAIL')
+     except Exception:pass
+     try:
+      if page.locator('#wc-command-dialog').is_visible():page.keyboard.press('Escape')
+      if page.locator('.map02-management').is_visible():act('mapManageClose')
+     except Exception:pass
+   def city():
+    home();tools()
+    page.locator('[data-map-filter]').select_option('Danh thành')
+    opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>({id:e.value,name:e.textContent}))")
+    res['discovery']['citySearch']=opts
+    row=next(a for a in x['cities'] if a['id'] in {o['id'] for o in opts})
+    page.locator('[data-map-search]').select_option(row['id'])
+    need(panel().locator('.target-name').inner_text()==row['name'],'Wrong city selection')
+    shot('11.02-city')
+    act('mapClose')
+    marker=page.locator('.map-node[data-node="'+row['id']+'"]');click(marker)
+    need(panel().locator('.target-name').inner_text()==row['name'],'City marker mismatch')
+   run_case('11.02-city-search-click',city)
+   def shrine():
+    select('wonderland')
+    row=page.locator('.map02-shrine.selected');need(row.count()==1,'No selected shrine')
+    source=row.get_attribute('data-source-id')
+    need(any(str(a['source'])==source for a in x['shrines']),'Wrong shrine source')
+    shot('11.02-shrine')
+    act('mapShrineOpen',panel())
+    need(page.locator('#elfland-source-select').input_value()==source,'Wrong destination shrine')
+    shot('11.02-shrine-destination')
+   run_case('11.02-shrine-route',shrine)
+   for kind,label in [('veld','Đất trống'),('flat','Đất hoang'),('forest','Rừng rậm'),('lake','Hồ nước'),('mount','Mỏ đá'),('hill','Mỏ đồng'),('bog','Đầm lầy')]:
+    def terrain(kind=kind,label=label):
+     select(kind)
+     need(label in panel().locator('.map02-empty-info h2').inner_text(),'Wrong terrain '+label)
+     shot('11.03-'+kind)
+    run_case('11.03-'+kind,terrain)
+   def inspect_raid():
+    point_target(x['raid'])
+    need('Chưa trinh sát' in panel().inner_text(),'Intel shown before scouting')
+    shot('11.04-unscouted')
+    act('territoryScout',panel())
+    page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.territory[id]?.scouted===true",arg=x['raid']['id'])
+    need('Chưa trinh sát' not in panel().inner_text(),'Intel not updated')
+    shot('11.04-scouted')
+   run_case('11.04-real-scout',inspect_raid)
+   def cooldown():
+    point_target(x['cooling'])
+    need(panel().locator('[data-action="territoryRaid"]').is_disabled(),'Cooldown raid incorrectly enabled')
+    shot('11.05-cooling')
+    res['discovery']['coolingUI']=panel().inner_text()
+    need('hồi phục' in panel().inner_text().lower(),'Missing recovery explanation')
+   run_case('11.05-cooldown-disabled',cooldown)
+   def owned():
+    point_target(x['owned'])
+    need('LÃNH THỔ CỦA TA' in panel().inner_text(),'Owned state missing')
+    shot('11.06-owned')
+    for a in ['supplyLand','territoryGarrison','territoryRecall','territoryAbandon']:
+     act(a,panel());d=page.locator('#wc-command-dialog');d.wait_for(state='visible')
+     shot('11.06-'+a);page.keyboard.press('Escape');d.wait_for(state='detached')
+    act('mapManageLand');need(page.locator('.map02-land-ledger').is_visible(),'Territory ledger missing')
+    shot('11.06-ledger');act('mapManageClose')
+   run_case('11.06-owned-management',owned)
+   def filtering():
+    select('flat','1','raid')
+    need('Cấp 1' in panel().inner_text() and panel().locator('[data-action="territoryRaid"]').is_enabled(),'Raid filter returned invalid target')
+    shot('11.07-raid-filter')
+    opts=page.locator('[data-map-land-status] option').evaluate_all("els=>els.map(e=>({id:e.value,label:e.textContent}))")
+    res['discovery']['landStatusOptions']=opts
+    select('flat','1','owned')
+    need('LÃNH THỔ CỦA TA' in panel().inner_text(),'Owned filter returned invalid target')
+    shot('11.07-owned-filter')
+   run_case('11.07-filters',filtering)
+   def orders():return save()['d08Runtime']['g03']['active']
+   def compose(action,row,submit=False):
+    point_target(row);act(action,panel())
+    d=page.locator('#wc-command-dialog');d.wait_for(state='visible')
+    need(d.locator('[data-wc-hero][aria-pressed="true"]').count()==0 and d.locator('[data-wc-confirm]').is_disabled(),'Commander silently preselected')
+    shot('12-'+action+'-empty')
+    if d.locator('[data-wc-field="sourceOwned"]').input_value()!='reserve':d.locator('[data-wc-field="sourceOwned"]').select_option('reserve')
+    click(d.locator('[data-wc-hero="'+x['hero']+'"]'))
+    click(d.locator('[data-wc-max]'))
+    d.locator('[data-wc-confirm]:enabled').wait_for(timeout=15000)
+    need(d.locator('[data-wc-output]').get_attribute('data-error')=='false','Quote unavailable')
+    shot('12-'+action+'-quote')
+    if not submit:
+     before=orders();page.keyboard.press('Escape');d.wait_for(state='detached')
+     need(orders()==before,'Cancel issued order');return
+    d.locator('[data-wc-confirm]').click()
+    page.wait_for_function("id=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).some(q=>q.nodeId===id)",arg=row['id'],timeout=15000)
+    order=next(o for o in orders().values() if o['nodeId']==row['id'])
+    need(order['commanderIds']==[x['hero']],'Wrong commander')
+    shot('12-'+action+'-march')
+    res['discovery'][action+'Order']={k:order.get(k) for k in ['armyId','nodeId','commanderIds','troops','startAt','finishAt','territoryOrder']}
+    return order
+   run_case('11.08-capture-compose-cancel',lambda:compose('territoryCapture',x['capture']))
+   def raid_return():
+    o=compose('territoryRaid',x['raid'],True)
+    panel_g=page.locator('[data-g03-panel]')
+    if not panel_g.evaluate('el=>el.open'):click(panel_g.locator(':scope > summary'))
+    shot('12-active-order')
+    recall=panel_g.locator('[data-action="g03Recall"][data-army-id="'+o['armyId']+'"]')
+    if not recall.is_visible():
+     act('opsOpen');recall=page.locator('[data-action="opsRecall"][data-army-id="'+o['armyId']+'"]')
+    click(recall)
+    page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.phase==='RETURNING'",arg=o['armyId'],timeout=12000)
+    shot('12-returning')
+    back=orders()[o['armyId']];page.clock.fast_forward(max(1000,int(back['finishAt']-page.evaluate('Date.now()'))+2000))
+    page.wait_for_function("id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]",arg=o['armyId'],timeout=20000)
+    shot('12-returned')
+   run_case('12-real-raid-dispatch-recall',raid_return)
+   # Existing engine tests retain actual occupation settlement; do not claim new browser victory from a modal preview.
+   res['discovery']['remaining']=['Full successful capture/occupation and raid combat settlement in browser if not already evidenced; multi-commander, alternate origin, double-click and cooldown expiry; compare runtime registry with source counts; inspect all captured screens before redesign.']
+   need(all(a['status']=='PASS' for a in cases),'Discovery exposed failures; inspect per-case receipts and screenshots')
   elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())
    res['fixture']='Existing D08 exact source troop registry and per-ID idle atlas; no training transactions'

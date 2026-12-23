@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "809cad720ce42b542f6dbfbf029f83a287391d74",
-  "scope": "CI405–406 combined evidence accepts 10.04 and 10.05; group10 functional LOCK 64/138, owner defers 1063 art and training cancellation. 11.01 map-first UI candidate: closed tools, independent camera/selection coords, overview→minimap local zoom, preserved original terrain/markers.",
-  "nextAction": "Inspect exact next [player 11.01] scoped CI receipt and six map captures; fix only actual map navigation or layout defects. Verify original anchors, local chunk and overview; proceed 11.02 only after actual acceptance.",
+  "baseHead": "399eb4ea59e296adbfa0bccaf05701bc801f26d1",
+  "scope": "Owner rejects CI407 art and chaotic controls; functional discovery first. Reuse CI407 camera receipt; existing scoped runner now traverses city/shrine/terrain, scout, prepared cooldown and owned states, filter, contextual orders, capture preview/cancel and actual raid dispatch/recall. No renderer or gameplay changes.",
+  "nextAction": "Inspect exact discovery CI receipt and all actual screenshots. Separate failed cases, missing controls, registry gaps, actual transaction and preview. Complete any missing battle/occupation/return and group12 flows before strategic map redesign; do not accept rows from candidate alone.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51226832282/artifacts/17618119774",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51229577088/artifacts/17619257254"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51232138125/artifacts/17619388906"
   ],
   "blockers": [
-    "Local browser policy blocks file and loopback baseline; new world layout not visually verified. Existing coordinates are local design coordinates, not original server positions. Manual Harness game-ui-ux/web-game-playtest, no new workflow."
+    "Current build discovery candidate unexecuted; full capture battle settlement, cooldown expiry, multi-commander and alternate city may need follow-up. Existing code shows status filter lacks recovery and no raidReadyAt timer in map UI. No new workflow, no engine/Save/asset edit. Manual existing web-game-playtest/game-ui-ux routing."
   ]
 }
 ```

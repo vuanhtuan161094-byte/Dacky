@@ -19,7 +19,9 @@ import {quoteItemPurchase,quoteItemSale,quoteEarnedItem,quoteArtifactPurchase,qu
 import {grantBoundG01Gear,g01BoundBagCount} from '../src/g01-pve-reward.js';
 import {G01_POLICY} from '../src/g01-pve-reward-data.js';
 import {tickTreatment} from '../src/d06-treatment.js';
-import {trainingSites} from '../src/engine.js';
+import {trainingSites,unlockedChapter} from '../src/engine.js';
+import {TERRITORY_HOME,territoryFind,territoryShrines,territoryView,validateTerritoryOrder} from '../src/territory-r5.js';
+import {map02Layout} from '../src/map02-renderer.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
 s.levels.manor=5;s.levels.government=1;s.levels.citadel=8;
 const h=s.heroes[0];h.assigned=false;h.sourceSquad={};h.level=20;h.xp=0;
@@ -184,6 +186,12 @@ if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
  const named=WORLD_NODES.find(n=>n.mobileCityId&&n.chapter===1&&n.mobileWallLevel>0);if(!named)throw Error('Missing owned-city fixture node');
  s.world.captures.push(named.id);s.world.territory[named.id]={owned:true,scouted:true,garrison:{},ownerVersion:1};s.cities.push({id:named.id,nodeId:named.id,name:named.name,level:8,population:2000,resources:{food:1000,timber:0,stone:0,iron:0,gold:1000,jade:0},army:{[unit.id]:37},morale:82,taxRate:20,clinicLevel:1,buildings:{granary:8}});
 }
+if(process.env.DACKY_PLAYER_SCOPE==='11.01'){
+ // Isolated discovery account, not earned progression; never touches player saves.
+ s.levels.citadel=8;h.level=100;h.highestLevel=100;
+ s.army[unit.id]=30000;
+ for(const k of ['food','gold','timber','stone','iron'])s.resources[k]=100000;
+}
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
 if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
  const sites=trainingSites(out),q=quoteTrainingOrder(out,unit.id,5,sites[0]?.id,t);
@@ -265,4 +273,19 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.01'){
 }
 if(gearFixture)writeFileSync('qa/hero-progression-r2-evidence/08.05-fixture.json',JSON.stringify(gearFixture));
 if(formationFixture)writeFileSync('qa/hero-progression-r2-evidence/08.06-fixture.json',JSON.stringify(formationFixture));
+if(process.env.DACKY_PLAYER_SCOPE==='11.01'){
+ const find=(kind,accept)=>territoryFind(kind,1,TERRITORY_HOME.x,TERRITORY_HOME.y,null,out,accept);
+ const legal=(n,mode)=>{try{validateTerritoryOrder(out,n.id,mode,t,unlockedChapter(out));return true}catch{return false}};
+ const raid=find('flat',n=>legal(n,'raid'));
+ const capture=find('flat',n=>n.id!==raid?.id&&legal(n,'capture'));
+ const cooling=find('flat',n=>n.id!==raid?.id&&n.id!==capture?.id&&legal(n,'raid'));
+ const owned=find('flat',n=>![raid?.id,capture?.id,cooling?.id].includes(n.id)&&legal(n,'capture'));
+ if(!raid||!capture||!cooling||!owned)throw Error('Missing legal discovery targets');
+ const record=n=>({terrain:n.mapTerrain,level:n.level,guardCount:n.enemy.formation[0].count,scouted:true,garrison:{}});
+ out.world.territory[cooling.id]={...record(cooling),owned:false,raidAt:t,stock:0};
+ out.world.territory[owned.id]={...record(owned),owned:true,ownerVersion:1,garrison:{[unit.id]:10},supplyFood:1000};
+ const nodes=map02Layout(WORLD_NODES),shrines=territoryShrines(out);
+ const compact=n=>({id:n.id,col:n.mapCol,row:n.mapRow,name:n.name,level:n.level,kind:n.mapTerrain,source:n.legacySourceId??n.mobileCityId??null});
+ writeFileSync('qa/hero-progression-r2-evidence/11-discovery-fixture.json',JSON.stringify({raid:compact(raid),capture:compact(capture),cooling:compact(cooling),owned:compact(owned),raidIntel:{guard:raid.enemy.formation.reduce((n,x)=>n+x.count,0),stock:territoryView(out,raid,t).stock},cities:nodes.filter(n=>n.mobileCityId).map(compact),shrines:shrines.map(compact),unit:unit.id,hero:h.id}));
+}
 writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(out));
