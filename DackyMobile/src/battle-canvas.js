@@ -83,9 +83,14 @@ export function formationAdvance(units,side,targetSide,W,wall,amount){
  const dir=side===0?1:-1,attackers=units.filter(u=>u.side===side&&!u.line),defenders=units.filter(u=>u.side===targetSide);
  if(!attackers.length||(!wall&&!defenders.length))return 0;
  const front=dir*Math.max(...attackers.map(u=>dir*u.x));
- const target=wall?W*.805:dir*Math.min(...defenders.map(u=>dir*u.x));
+ const target=wall?W*.755:dir*Math.min(...defenders.map(u=>dir*u.x));
  const cavalry=attackers.some(u=>u.front&&u.s.role==='cavalry');
- const reach=W*(wall?.032:cavalry?.035:.026);
+ // Feet are the position anchor; mounted bodies need more separation than infantry.
+ // Use the visible actor scale, not the width of the sprite sheet or its transparent padding.
+ const contactUnits=attackers.filter(u=>u.front);
+ const ah=Math.max(0,...(contactUnits.length?contactUnits:attackers).map(u=>u.height||0));
+ const dh=Math.max(0,...defenders.filter(u=>u.front).map(u=>u.height||0));
+ const reach=wall?Math.max(W*.035,ah*.38):Math.max(W*.028,(ah+dh)*(cavalry?.39:.29));
  return dir*clamp(dir*(target-front)-reach,0,W*(wall?.42:.28))*clamp(amount,0,1);
 }
 const smooth01=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
@@ -341,8 +346,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const attackerSide=frame?.event.side,targetSide=frame?.event.targetSide??(attackerSide===0?1:0);
  const defenders=units.filter(u=>u.side===targetSide);
  const wall=frame?.event.type==='wallHit';
- // Align the wall hit with the visible siege-gate-impact layer (80.5%,38%).
- const destination=u=>wall?{x:W*.805,y:H*.38,height:0}:defenders.reduce((best,v)=>{
+ // Align the wall hit with the visible siege-gate-impact layer (75.5%,40%).
+ const destination=u=>wall?{x:W*.755,y:H*.40,height:0}:defenders.reduce((best,v)=>{
   const score=a=>Math.abs(u.y-a.y)*2+(a.front?0:W*.25);
   return !best||score(v)<score(best)?v:best;
  },null);
@@ -383,8 +388,9 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
     // Only the contact rank performs a melee thrust. Support ranks keep spacing.
     const closing=progress<impact*.80;
     returning=contact&&after>.34&&after<.98;
-    frame=(closing||returning)?s.run:u.front?s.attack:s.idle;
-    if(u.front&&!closing&&!returning)move+=dir*7*Math.sin(Math.PI*smooth01((progress-impact*.80)/Math.max(.10,impact*.20+.11)));
+    // Recover in a shorter controlled backstep, facing the opponent; no instant 180-degree flip.
+    frame=closing?s.run:returning?s.idle:u.front?s.attack:s.idle;
+    if(u.front&&!closing&&!returning)move+=dir*3*Math.sin(Math.PI*smooth01((progress-impact*.80)/Math.max(.10,impact*.20+.11)));
    }else{
     // Small deterministic rank release offsets; every projectile arrives by
     // the same authoritative impact. No extra receipt or follow-up damage.
@@ -427,13 +433,22 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   const stable=frame.wholeImage,phase=0;
   const x=u.x+move,y=u.y+phase+dy;
   ctx.save();ctx.globalAlpha=opacity;
+  // Short ground-level dust follows the actual moving rank, not an invented damage event.
+  if(active&&strike&&side===attackerSide&&!u.line&&frame===s.run&&Math.abs(move)>3){
+   const phase=(t/260+u.company*.23+u.depth*.17)%1;
+   ctx.save();ctx.globalAlpha=opacity*(1-phase)*.32;
+   const dx=x-dir*(8+phase*23),dyDust=y-2-phase*3,r=(s.role==='cavalry'?12:8)+phase*12;
+   const dust=ctx.createRadialGradient(dx,dyDust,0,dx,dyDust,r);
+   dust.addColorStop(0,'#bfa889b0');dust.addColorStop(1,'#bfa88900');
+   ctx.fillStyle=dust;ctx.beginPath();ctx.ellipse(dx,dyDust,r,r*.46,0,0,TAU);ctx.fill();ctx.restore();
+  }
   if(model.effects&&casts[side])paintSeal(ctx,x,y+3,Math.min(26,W*.022),colors[side],t,true,true);
   ctx.fillStyle='rgba(18,26,18,.35)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(27,sw*.20),4.5,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
   if(frame.art==='master-hd'||frame.art==='native-strip'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
   ctx.save();ctx.translate(x,y);
   if(fall){ctx.rotate(-dir*fall*(s.role==='cavalry'?.48:.85));ctx.scale(1,1-fall*.22);}
-  if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&(motion.retreat?.[side]||returning)))ctx.scale(-1,1);
+  if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]))ctx.scale(-1,1);
   if(flash)ctx.globalAlpha*=.88;
   if(active&&motion.guard?.[side]&&t<1000&&!attacks)ctx.rotate(-dir*.025*Math.sin(t/1000*Math.PI));
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
@@ -448,8 +463,10 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  // Keep the approved magic library for actual casts. Physical hits are
  // compact and role-specific; ranged fire no longer produces a sword slash.
  const rangedContact=!!(strike&&aim?.line&&!wall);
- const energy=fx&&!rangedContact?(strike?paintEnergyFx(ctx,fx,W*.52,H*.52):paintEnergyFx(ctx,fx,W,H)):null;
- const premium=energy||(fx&&!rangedContact?paintPremiumFx(ctx,fx,images,W,H):null);
+ // Physical attacks use a single localized material response. Only true casts
+ // use the energy shader. Preserve a compact stone atlas for a real wall hit.
+ const energy=fx&&!strike?paintEnergyFx(ctx,fx,W,H):null;
+ const premium=energy||(fx&&(!strike||wall||(!rangedContact&&aim?.s.role==='melee'))?paintPremiumFx(ctx,fx,images,W,H):null);
  if(fx&&strike&&anchor&&Number(frame.event.amount)>0)
   paintContactMaterial(ctx,anchor.x,anchor.y-46,after,aim?.s.role,wall,Number(frame.event.seq)||0);
  if(fx&&!strike)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);
@@ -461,6 +478,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  if(canvas.dataset.premiumFrame!==premiumFrame)canvas.dataset.premiumFrame=premiumFrame;
  if(canvas.dataset.licensedFx!=='')canvas.dataset.licensedFx='';
  if(field&&field.dataset.artistVfx!==(premium?'1':'0'))field.dataset.artistVfx=premium?'1':'0';
+ const physicalFx=Boolean(fx&&strike&&anchor&&Number(frame.event.amount)>0);
+ if(field.dataset.physicalContact!==(physicalFx?'1':'0'))field.dataset.physicalContact=physicalFx?'1':'0';
  paintSakugaCredit(ctx,W,H,scale);
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;

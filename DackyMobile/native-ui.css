@@ -1048,7 +1048,7 @@ body.native-ui .siege-hud-icon img{width:30px;height:30px}
 body.native-ui .siege-hp-track{height:6px;overflow:hidden;border-radius:3px;background:#090f18;border:1px solid #8e7755}
 body.native-ui .siege-hp-track>i{display:block;height:100%;background:linear-gradient(#ffdda0,#d58045);transition:width .2s}
 body.native-ui .siege-integrated-hud[data-wall-state="breached"]{border-color:#ff9972}
-body.native-ui .siege-gate-impact,body.native-ui .siege-breach-dust{position:absolute;left:80.5%;top:38%;width:15%;height:16%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+body.native-ui .siege-gate-impact,body.native-ui .siege-breach-dust{position:absolute;left:75.5%;top:40%;width:15%;height:16%;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
 body.native-ui .siege-gate-impact{background:radial-gradient(ellipse,#fff5c9d9,#ef924960 28%,transparent 65%);mix-blend-mode:screen}
 body.native-ui .siege-breach-dust{background:radial-gradient(ellipse at 34% 60%,#c9b5a37a,transparent 50%),radial-gradient(ellipse at 62% 50%,#d1b29390,transparent 60%);filter:blur(7px)}
 body.native-ui .siege-architecture.wall-impact-active .siege-gate-impact{animation:siege-gate-flare .7s ease-out both}
@@ -7383,3 +7383,8 @@ body.native-ui .p5-premium-field .combat-event-stage img{width:29px;height:29px;
 body.native-ui .p5-premium-field .combat-event-stage small{font-size:10px;line-height:1.1}
 body.native-ui .p5-premium-field .combat-event-stage b{font-size:12px;line-height:1.18}
 body.native-ui .p5-premium-field .fidelity-roster .fidelity-total-force{font-size:11px}
+
+/* Combat Motion R2: physical impacts have a real canvas anchor. Never overlay the old generic DOM slash. */
+body.native-ui .p5-premium-field[data-physical-contact="1"] .p5-fx:is([data-effect-event="hpDamage"],[data-effect-event="pursuit"],[data-effect-event="wallHit"]){visibility:hidden!important}
+body.native-ui .p5-premium-field .fidelity-active-type{display:block;font-size:11px;line-height:1.2;color:#c9d4c9;overflow-wrap:anywhere}
+body.native-ui .p5-premium-field .fidelity-active-type:not([data-unit-types="1"]){color:#e3b884}
