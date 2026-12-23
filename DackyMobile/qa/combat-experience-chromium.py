@@ -77,6 +77,8 @@ def runtime_first():
                 reports=[r for r in raw(page)['reports'] if r.get('combatBattleId')==case['battleId']]
                 need(len(reports)==1,'Settlement duplicated')
                 report=reports[0]
+                need(all(len([t for t in sq.get('stacks',[]) if t['count']>0])<=1 for rd in report['rounds'] for side in rd['sides'] for sq in side.get('squads',[])),'Mixed squad in actual settled receipt')
+                receipt['checks']['homogeneousReceipt']=True
                 need(report['rounds'] and report['rounds'][0]['events']==case['firstRoundEvents'],'Actual manual receipt changed on auto settlement')
                 receipt['checks']['settlement']={'rounds':len(report['rounds']),'victory':report['victory'],'firstRoundPreserved':True}
                 capture(page,'14-'+kind+'-04-replay')

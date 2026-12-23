@@ -10,7 +10,9 @@ import {ARTIFACT_SLOTS} from '../src/source-v4.js';
 import {g02Site} from '../src/g02-factions.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
 import {canEquip,artifactManaCost} from '../src/combat/army-artifacts.js';
-import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
+import {PRODUCT_POLICY,planNpcSquads,npcSourceFormation} from '../src/combat/product-v13.js';
+import {getMountainBattles,getEndgameBattles,d06BuzhouWave} from '../src/pve-campaign.js';
+import {LEGACY_ELFLAND_LOCATIONS} from '../src/legacy-elfland-catalog.js';
 import {quoteBattleArtifacts,artifactVfxProfile} from '../src/battle-command-ui.js';
 import {battleTimeline,battlePlaybackMs} from '../src/battle-presentation.js';
 const original=JSON.parse(await readFile('qa/playtest/visual-product.json','utf8'));
@@ -37,6 +39,34 @@ if(process.argv.includes('--runtime-first')){
  const ready=migrateSave(base,at),byId=new Map(TROOPS.map(t=>[t.id,t]));
  const qty=row=>(row?.squadStacks?.[0]||row?.stacks||[]).reduce((n,t)=>n+Number(t.count||0),0);
  const attempts=[],cases=[];
+ // One targeted catalog audit, reused by the same runtime fixture. It reports
+ // unresolved identities and hard six-slot source conflicts, not visual PASS.
+ const names=new Set(Object.values(buildSourceIndex(MOBILE_SOURCE_DATABASE).heroes).map(h=>h.name));
+ const audit={checked:0,byKind:{},unresolvedSlots:0,blocked:[]};
+ const checkPlan=(node,formation)=>{
+  if(!formation?.length)return;
+  audit.checked++;audit.byKind[node.kind]=(audit.byKind[node.kind]||0)+1;
+  try{
+   const plan=planNpcSquads(formation,names,node.enemy?.commander??formation[0]?.commander);
+   const sum=(rows,key)=>Object.fromEntries([...rows.reduce((m,x)=>m.set(x[key],(m.get(x[key])||0)+x.count),new Map())].sort(([a],[b])=>a.localeCompare(b)));
+   assert.deepEqual(sum(plan,'unitId'),sum(formation,'unitId'));
+   assert.equal(new Set(plan.filter(x=>x.name).map(x=>x.name)).size,plan.filter(x=>x.name).length);
+   audit.unresolvedSlots+=plan.filter(x=>!x.name).length;
+  }catch(e){audit.blocked.push({id:node.id,kind:node.kind,error:String(e.message||e)});}
+ };
+ const nodesForAudit=[...WORLD_NODES,...getEndgameBattles(),...LEGACY_ELFLAND_LOCATIONS.flatMap(x=>getMountainBattles(x.ElflandID))];
+ for(const node of nodesForAudit){
+  checkPlan(node,node.enemy?.formation);
+  if(node.buzhouFloor)for(let i=1,w;(w=d06BuzhouWave(node.buzhouFloor,i));i++)checkPlan({...node,id:node.id+':wave:'+i},w.formation);
+ }
+ const checkFrozen=(initial)=>{
+  for(const side of initial){
+   assert.ok(side.squadStacks?.length);
+   assert.ok(side.squadStacks.every(g=>g.length<=1),'Mixed frozen squad');
+   const totals={};for(const g of side.squadStacks)for(const t of g)totals[t.id]=(totals[t.id]||0)+t.count;
+   assert.deepEqual(totals,Object.fromEntries(side.stacks.map(t=>[t.id,t.count])));
+  }
+ };
  const groups=[
   ['field',n=>n.kind==='Dã địa'],
   ['siege',n=>n.kind==='Danh thành'&&n.mobileCityId&&Number(n.mobileWallLevel??n.wallLevel)>0],
@@ -62,6 +92,7 @@ if(process.argv.includes('--runtime-first')){
       s=advance(s,Math.ceil(order.finishAt)).state;
       const q=s.queues.march,initial=inspectManualBattle(s)?.initialSides;
       if(!q?.arrivedAt||!initial||qty(initial[0])<9||qty(initial[1])<9)continue;
+      checkFrozen(initial);
       const trial=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:null,artifactId2:null,armyId:q.armyId,armyVersion:q.version},s.lastTickAt);
       const snap=inspectManualBattle(trial),settled=trial.reports.find(r=>r.combatBattleId===q.battleId);
       const rounds=snap?.result?.rounds||settled?.rounds||[];
@@ -69,7 +100,7 @@ if(process.argv.includes('--runtime-first')){
       if(!events.some(e=>['hpDamage','pursuit','wallHit'].includes(e.type)&&Number(e.amount)>0))continue;
       // Prefer an actual multi-round encounter: after one manual round there must still be a live order.
       if(!snap||snap.finished||settled)continue;
-      chosen={kind,node:node.id,name:node.name,armyId:q.armyId,battleId:q.battleId,party,unit,count,cap,initialCounts:initial.map(qty),firstRoundEvents:events,playbackMs:battlePlaybackMs(events),fixture:'Prepared reserve party; actual G03 march and actual Engine round'};
+      chosen={kind,node:node.id,name:node.name,armyId:q.armyId,battleId:q.battleId,party,unit,count,cap,initialCounts:initial.map(qty),enemySquads:initial[1].squadStacks,enemyRoster:[initial[1],...initial[1].reserves].map(c=>({instanceId:c.instanceId,name:c.name,npcAssignment:c.npcAssignment})),firstRoundEvents:events,playbackMs:battlePlaybackMs(events),fixture:'Prepared reserve party; actual G03 march and actual Engine round'};
       await writeFile('qa/playtest/combat-runtime-'+kind+'.json',JSON.stringify(s));
       break outer;
      }catch(e){if(attempts.length<120)attempts.push({kind,node:node.id,unit:row.unitId,error:String(e.message||e)});}
@@ -78,8 +109,8 @@ if(process.argv.includes('--runtime-first')){
   }
   if(chosen)cases.push(chosen);else attempts.push({kind,error:'No legal multi-round candidate with 9+ representatives per side; scope remains open'});
  }
- await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts},null,2));
- console.log('COMBAT14 RUNTIME FIXTURE '+JSON.stringify({cases:cases.map(c=>({...c,firstRoundEvents:c.firstRoundEvents.length})),attempts}));
+ await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts,audit},null,2));
+ console.log('COMBAT14 RUNTIME FIXTURE '+JSON.stringify({cases:cases.map(c=>({...c,firstRoundEvents:c.firstRoundEvents.length})),attempts,audit}));
  assert.ok(cases.some(c=>c.kind==='field'),'No actual field combat fixture; inspect attempts');
  process.exit(0);
 }

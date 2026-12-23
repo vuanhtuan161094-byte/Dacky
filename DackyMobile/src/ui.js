@@ -2712,9 +2712,11 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
  const active=events.some(e=>['strikeLoss','hpDamage','pursuit','wallHit','wallBreached','artifactCast','combatSkill','divineSkill','commanderDuel','commanderSwitch','troopDelta','retreat','gemBlock','commanderExhausted','commanderFatigue'].includes(e.type)),switched=events.filter(e=>e.type==='commanderSwitch'),cast=events.find(e=>['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type));
  // The battlefield commander is the same real active identity as the HUD.
  // Reserve commanders remain reserves; no extra soldiers or gameplay actors are created.
+ const unresolvedNpc=row=>String(row?.instanceId??'').startsWith('npc:unresolved:');
+ const battlefieldHero=row=>unresolvedNpc(row)?null:heroFor(row?.heroId);
  const commander=(row,i)=>{
   if(!row)return '';
-  const h=heroFor(row.heroId),name=h?.name||row.heroName||row.name||(i?enemyLabel:'Chỉ huy quân ta');
+  const h=battlefieldHero(row),name=unresolvedNpc(row)?'Chỉ huy chưa xác định':h?.name||row.heroName||row.name||(i?enemyLabel:'Chỉ huy quân ta');
   const isCasting=false,isHit=false;
   const isSwitched=false;
   const exhausted=row.vitality===0,retreat=effects&&row.retreating;
@@ -2723,7 +2725,7 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
  };
  const panel=(row,i)=>{
   const loss=row===sides[i]?losses[i]:row?.recordedLoss||0;
-  const hero=heroFor(row?.heroId),stacks=counts(row),name=hero?.name||row?.heroName||row?.name||(i?enemyLabel:'Chỉ huy quân ta');
+  const hero=battlefieldHero(row),stacks=counts(row),name=unresolvedNpc(row)?'Chỉ huy chưa xác định':hero?.name||row?.heroName||row?.name||(i?enemyLabel:'Chỉ huy quân ta');
   const activeCount=stacks===null?row?.troops??null:stacks.reduce((n,t)=>n+number(t.count),0);
   const total=row?.totalTroops??row?.troops??activeCount;
   const activeLabel=activeCount===null?'—':fmt(number(activeCount));
@@ -2734,7 +2736,7 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
   const forceSummary='<strong class="fidelity-active-count" data-active-troops="'+esc(activeCount??'')+'">'+factoryHud('troop-count','unit','factory-combat-hud')+activeLabel+'<small> ĐANG ĐÁNH</small></strong>'+(row?.squads?'<small class="fidelity-total-force" data-total-troops="'+number(total)+'">Tổng '+fmt(number(total))+' · '+fmt(Math.max(0,number(total)-number(activeCount)))+' dự bị</small>':'');
   const portrait=premiumHeroPortrait(hero,'avatar')?premiumHeroImage(hero,'avatar','',name):`<span class="fidelity-monogram" title="Chưa có chân dung nguồn">${premiumIcon("heroes")}</span>`;
   const list=stacks===null?'<li class="fidelity-roster-empty">Chưa có số liệu từng binh chủng</li>':stacks.length?stacks.map(t=>{const troop=troopFor(t.id||t.unitId),art=troop?battleTroopMaster(troop):null,sourceIcon=troopArt(troop);return `<li>${art?`<span class="fidelity-roster-art">${factoryImage(unitCell(troop.mobileSourceId),art,"troop-master",troop.name,"","contain")||`<img class="troop-master" src="${esc(assetUrl(art))}" alt="" loading="lazy" decoding="async">`}${sourceIcon?`<img class="troop-source-icon" src="${esc(assetUrl(sourceIcon))}" alt="" loading="lazy" decoding="async">`:''}</span>`:'<span class="fidelity-roster-glyph" aria-hidden="true">'+premiumIcon('unit')+'</span>'}<span>${esc(troop?.name||t.id||t.unitId||'Quân chưa rõ loại')}</span><b>${fmt(number(t.count))}</b></li>`;}).join(''):'<li class="fidelity-roster-empty">Đã hết quân</li>';
-  const squadList=row?.squads?.map(q=>{const h=heroFor(q.instanceId)||heroFor(q.heroId);return `<div class="fidelity-squad-card" data-squad-status="${esc(q.status)}"><b>${esc(h?.name||q.name||q.heroId)}</b><small>${q.status==='active'?'Xuất trận':q.status==='defeated'?'Mất khả năng chiến đấu':'Dự bị'} · ${fmt(number(q.troops))} quân</small><small>${(q.stacks||[]).filter(t=>t.count>0).map(t=>esc(troopFor(t.id)?.name||t.id)+' '+fmt(t.count)).join(' · ')}</small></div>`;}).join('');
+  const squadList=row?.squads?.map(q=>{const h=unresolvedNpc(q)?null:heroFor(q.instanceId)||heroFor(q.heroId);return `<div class="fidelity-squad-card" data-squad-status="${esc(q.status)}"><b>${esc(unresolvedNpc(q)?'Chỉ huy chưa xác định':h?.name||q.name||q.heroId)}</b><small>${q.status==='active'?'Xuất trận':q.status==='defeated'?'Mất khả năng chiến đấu':'Dự bị'} · ${fmt(number(q.troops))} quân</small><small>${(q.stacks||[]).filter(t=>t.count>0).map(t=>esc(troopFor(t.id)?.name||t.id)+' '+fmt(t.count)).join(' · ')}</small></div>`;}).join('');
   const spare=squadList??(i===0?reserves.filter(h=>h.id!==row?.heroId).map(h=>`<span class="fidelity-reserve">${esc(h.name||h.id)} · dự bị</span>`).join(''):'');
   return `<aside class="fidelity-roster ${i?'enemy':'ally'}" data-cast="0" data-hit="0" data-switch="0" data-guard="${effects&&row?.guarding?1:0}" data-exhausted="${row?.vitality===0?1:0}" data-retreat="${row?.retreating?1:0}" data-occupation="${roleColor(hero)}"><div class="fidelity-side-title"><span>${i?'QUÂN ĐỊCH':'QUÂN TA'}</span><i>${row?.squads?`${row.squads.length} TIỂU ĐỘI`:'LỰC LƯỢNG'}</i></div><div class="fidelity-hero"><div class="fidelity-hero-portrait">${portrait}</div><div class="fidelity-hero-summary"><b>${esc(name)}</b><small>${row?.activeMatrix?'Ma Trận đang vận hành':hero?.quality?`Thần tiên · ${esc(hero.quality)}`:'Chỉ huy chiến trường'}</small>${forceSummary}${composition}${nativePreview?'':row?.mana!=null?`<small class="fidelity-mana">Pháp lực ${formatBattleNumber(row.mana)}</small>`:''}</div></div><div class="native-battle-vitals">${vital('HP',row?.vitality,row?.maxVitality??row?.finalStats?.maxHp,'hp')}${vital('MP',row?.mana,row?.maxMana??row?.finalStats?.maxMana,'mp')}</div>${row?.retreating||row?.vitality===0||row?.guarding||row?.activeMatrix?'<div class="battle-state-label">'+(row?.retreating?'RÚT LUI':row?.vitality===0?'KIỆT SỨC':row?.guarding?'PHÒNG THỦ':'MA TRẬN')+'</div>':''}<details class="r10-roster-details"><summary>Chi tiết quân đội</summary><div class="fidelity-list-title">${row?.squads?'BINH CHỦNG ĐANG GIAO CHIẾN':'BIÊN CHẾ QUÂN'}</div><ul>${list}</ul>${loss?`<div class="fidelity-loss"><span>TỔN THẤT TRONG HIỆP</span><b>−${fmt(loss)}</b></div>`:''}${spare?`<div class="fidelity-squad-list">${spare}</div>`:''}</details></aside>`;
  };
@@ -2749,7 +2751,7 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
    return {id:troop.id,name:troop.name,count,n:allocation[k],role,idle:frame('stand'),run:frame('run'),attack:frame('attack'),hit:frame('injured1')};
   });
  });
- const timeline=battleTimeline(events).map(step=>({...step,element:heroFor(sides[step.event.side]?.heroId)?.element||'',...(step.event.type==='artifactCast'?artifactVfxProfile(step.event.artifactId):{})}));
+ const timeline=battleTimeline(events).map(step=>({...step,element:battlefieldHero(sides[step.event.side])?.element||'',...(step.event.type==='artifactCast'?artifactVfxProfile(step.event.artifactId):{})}));
  const states=battleProjection(opening,sides,events,timeline);
  for(const state of states)state.formations=formations(state.sides);
  const canvasSides=states[0].formations;
@@ -2775,7 +2777,7 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
    }
   }
  }
- const canvas=battleCanvasMarkup({states,updateRoster,playback,duration:battlePlaybackMs(events),sides:canvasSides,losses,hpDamage,motion,wall,active,effects,events,timeline,colors:sides.map((row,i)=>({fire:'#ff956f',water:'#76d9ff',wood:'#81e8a2',metal:'#ffe0a0',earth:'#e9c181',wind:'#c8a3ff'}[heroFor(row?.heroId)?.element]||(i?'#f38b81':'#8dd8ff')))},assetUrl);
+ const canvas=battleCanvasMarkup({states,updateRoster,playback,duration:battlePlaybackMs(events),sides:canvasSides,losses,hpDamage,motion,wall,active,effects,events,timeline,colors:sides.map((row,i)=>({fire:'#ff956f',water:'#76d9ff',wood:'#81e8a2',metal:'#ffe0a0',earth:'#e9c181',wind:'#c8a3ff'}[battlefieldHero(row)?.element]||(i?'#f38b81':'#8dd8ff')))},assetUrl);
  const eventText=e=>{
   if(e.type==='artifactRejected'){const item=ITEMS.find(i=>String(i.mobileSourceId)===String(e.artifactId));return (e.side===0?'Quân ta':'Quân địch')+' · '+(item?.name||'#'+e.artifactId)+' · '+rejectionText(e.reason);}
   if(['switchRejected','retreatRejected','duelRejected'].includes(e.type))return (e.side===0?'Quân ta':'Quân địch')+' · '+rejectionText(e.reason);

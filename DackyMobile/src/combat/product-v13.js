@@ -42,6 +42,51 @@ const integer=(n,k,min=0)=>{if(!Number.isSafeInteger(n)||n<min)throw Error('Inva
 const seeded=seed=>{let x=Number(seed)>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}};
 const troopClassFor=id=>{const source=Number(TROOPS.find(row=>row.id===id)?.mobileSourceId);if([1000,1010,1020,1030,1040,1050].includes(source))return 'spear';if([1001,1011,1021,1031,1041,1051].includes(source))return 'shield';if([1002,1012,1022,1032,1042,1052].includes(source))return 'archer';if([1003,1013,1023,1033,1043,1053,1063].includes(source))return 'cavalry';return null;};
 const formationAttackPower=(troops,formation,klass=null)=>formation.reduce((sum,row)=>{const id=row.id??row.unitId;if(klass&&troopClassFor(id)!==klass)return sum;return sum+(troops[id]?.attack??0)*row.count;},0);
+// Owner correction: each newly frozen NPC squad is homogeneous. A source
+// name is bound only when it resolves exactly; unresolved detachments are
+// technical NPC slots, not new named immortals or verified source identities.
+// In a dynamic garrison, retain source assignments up to source quantities;
+// reinforcements above those quantities are explicitly unassigned.
+export function npcSourceFormation(source,override){
+ if(!override)return source;
+ const result=[];
+ for(const [unitId,count] of Object.entries(override)){
+  if(!(count>0))continue;
+  const rows=source.filter(r=>r.unitId===unitId&&r.count>0);
+  const original=rows.reduce((sum,r)=>sum+r.count,0),kept=Math.min(original,count);
+  if(original&&kept){
+   const shares=rows.map((r,i)=>{const exact=r.count*kept/original;return {r,i,count:Math.floor(exact),fraction:exact-Math.floor(exact)}});
+   let left=kept-shares.reduce((sum,r)=>sum+r.count,0);
+   for(const part of [...shares].sort((a,b)=>b.fraction-a.fraction||a.i-b.i)){if(left<=0)break;part.count++;left--;}
+   for(const part of shares)if(part.count)result.push({...part.r,count:part.count});
+  }
+  if(count>kept)result.push({unitId,count:count-kept});
+ }
+ return result;
+}
+export function planNpcSquads(formation,knownNames,preferredName){
+ const used=new Map(),slots=new Map();
+ for(const row of formation){
+  const count=integer(row.count,'NPC troops',1),unit=row.unitId;
+  const name=row.commander&&knownNames.has(row.commander)?row.commander:null;
+  // Keep the first source unit for a named identity. Conflicting source rows
+  // stay in an unresolved same-type slot rather than cloning the named hero.
+  const resolved=name&&(!used.has(name)||used.get(name)===unit)?name:null;
+  if(resolved)used.set(resolved,unit);
+  const key=resolved?'named:'+resolved:'unresolved:'+unit;
+  const slot=slots.get(key)||{name:resolved,unitId:unit,count:0,sourceNames:[]};
+  slot.count+=count;
+  if(row.commander&&!slot.sourceNames.includes(row.commander))slot.sourceNames.push(row.commander);
+  slots.set(key,slot);
+ }
+ const out=[...slots.values()];
+ // When only an encounter leader is known, bind that existing identity once.
+ // Its unit assignment is a local deterministic policy, not a source claim.
+ if(!out.some(x=>x.name)&&knownNames.has(preferredName)&&out.length)Object.assign(out[0],{name:preferredName,assignment:'LOCAL_PRIMARY'});
+ if(out.length>6)throw Error('NPC_HOMOGENEOUS_ROSTER_EXCEEDS_SIX:'+out.length);
+ return out;
+}
+
 export function createProductCombat({storageCapacity, runtime=null}={}){
  if(typeof storageCapacity!=='function')throw Error('Production storageCapacity callback required');
  const rt=runtime??createCombatRuntime({database:MOBILE_SOURCE_DATABASE,troopRows:[...TROOPS, ...PVE_TROOPS],allowSimulatedLife:true});
@@ -137,28 +182,42 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   if(q.battleInput)return {node,input:readManualBattle(q)};
   const stacks=Object.entries(q.troops??{}).map(([id,count])=>{if(!rt.troops[id])throw Error('UNKNOWN_TROOP');return {id,count:integer(count,'troop count',1)}});
   if(!stacks.length)throw Error('EMPTY_MARCH');
-  const e=new Map();const override=state.gameplay?.strategic?.npc?.[node.id]?.troops;const formation=q.pveAssault?.formation?.length?q.pveAssault.formation:override?Object.entries(override).filter(([,count])=>count>0).map(([unitId,count])=>({unitId,count})):node.enemy?.formation??[];for(const r of formation){if(!rt.troops[r.unitId])throw Error('UNKNOWN_NPC_TROOP');const count=integer(r.count,'NPC troops',1);e.set(r.unitId,(e.get(r.unitId)??0)+count)}
+  const e=new Map();const override=state.gameplay?.strategic?.npc?.[node.id]?.troops;
+  const sourceFormation=WORLD_NODES.find(x=>x.id===node.id)?.enemy?.formation??node.enemy?.formation??[];
+  const formation=q.pveAssault?.formation?.length?q.pveAssault.formation:override?npcSourceFormation(sourceFormation,override):node.enemy?.formation??[];for(const r of formation){if(!rt.troops[r.unitId])throw Error('UNKNOWN_NPC_TROOP');const count=integer(r.count,'NPC troops',1);e.set(r.unitId,(e.get(r.unitId)??0)+count)}
   if(!e.size)throw Error('EMPTY_NPC');
   const party=q.commanderIds?q.commanderIds.map(id=>{const h=state.heroes.find(x=>x.id===id);if(!h)throw Error('COMMANDER_MISSING');return h}):assigned(state);
   const [a,...reserves]=party.map(h=>commander(h,state));
   if(a.vitality===0&&!reserves.some(x=>x.vitality>0))throw Error('EXHAUSTED');
-  const n=Number(node.id.split(/[-:]/).at(-1))||1,enemy=enemyCommander(n,node.commanderLevel,node.enemy.commander??node.enemy.formation?.[0]?.commander,node.bossLoadout),battleBuff=key=>pendingBattleBuff(state,key);
+  const n=Number(node.id.split(/[-:]/).at(-1))||1,primaryName=node.enemy.commander??node.enemy.formation?.[0]?.commander,battleBuff=key=>pendingBattleBuff(state,key);
+  let enemy=enemyCommander(n,node.commanderLevel,primaryName,node.bossLoadout);
   const eventMatrix=q.sourceEvent?.kind==='war'?warMatrixProfile(state.gameplay?.v4?.war):null;
   a.commandAttack=Math.max(0,a.commandAttack*(1+battleBuff('artifactPower')));
-  enemy.commandAttack=Math.max(0,enemy.commandAttack*(1-battleBuff('enemyArtifactPowerReduction')));
-  if(battleBuff('enemyArtifactBlock'))enemy.equippedArtifactIds=[];
+
   const rate=(id,fallback)=>mobileEffectRate(TECHNOLOGIES.find(x=>x.id===id)?.mobileLevelCosts?.find(x=>Number(x.level)===1)?.effect,fallback);
   const research=(id,fallback)=>clamp((state.technologies?.[id]??0)*rate(id,fallback),0,1);
   const ownMagic=cityEffects(state,state.lastTickAt??0),enemyMagic=npcEffects(state,node.id,state.lastTickAt??0),enemyStacks=[...e].map(([id,count])=>({id,count})),ownPower=formationAttackPower(rt.troops,stacks),enemyPower=formationAttackPower(rt.troops,enemyStacks),armyGems=party.flatMap(hero=>Object.values(hero.equipment??{}).filter(id=>id&&(hero.combatDurability?.[id]??100)>0).flatMap(id=>hero.gearEnhancements?.[id]?.gems??[]).map(id=>sourceGearGemRule(byItem.get(id)))).filter(gem=>gem?.kind==='armyCombatGem');
   let ownSquads,enemySquads,enemyReserves=[];
   if(q.squadMode===true){
    ownSquads=q.squadAllocation?validateSquadAllocation(stacks,q.squadAllocation,party.length):q.squadCap?distributeWeightedSquads(stacks,[a,...reserves],party.map(h=>h.squadWeight||50),q.squadCap):distributeSquads(stacks,[a,...reserves]);
-   const named=new Map();if(!override||q.pveAssault?.formation?.length)for(const r of formation){const name=r.commander;if(!name)continue;const g=named.get(name)||new Map();g.set(r.unitId,(g.get(r.unitId)||0)+r.count);named.set(name,g);}
-   if(named.size>0&&named.size<=6&&formation.every(r=>r.commander)){
-    const entries=[...named];enemySquads=entries.map(([,g])=>[...g].map(([id,count])=>({id,count})));
-    enemyReserves=entries.slice(1).map(([name],i)=>({...enemyCommander(n*10+i+1,node.commanderLevel,name),instanceId:'npc:'+n+':'+(i+1)}));
-   }else enemySquads=[enemyStacks];
+   const knownNames=new Set(heroes.map(h=>h.name)),plan=planNpcSquads(formation,knownNames,primaryName);
+   const roster=plan.map((slot,i)=>{
+    // Unresolved NPCs reuse the encounter's existing baseline stat profile,
+    // without copying boss gear or artifacts. Their instance is never shown
+    // as that underlying template hero's identity or portrait.
+    const profile=enemyCommander(i===0?n:n*10+i,node.commanderLevel,slot.name??primaryName,i===0?node.bossLoadout:null);
+    if(!slot.name){
+     profile.instanceId='npc:unresolved:'+n+':'+i;
+     profile.name='Chỉ huy chưa xác định';
+     if(i>0){profile.equippedArtifactIds=[];profile.ownedArtifactIds=[];}
+    }else profile.instanceId=i===0?'npc:'+n:'npc:'+n+':'+i;
+    return {...profile,npcSourceNames:slot.sourceNames,npcAssignment:slot.assignment??(slot.name?'SOURCE_NAME_MATCH':'UNRESOLVED_LOCAL_SLOT')};
+   });
+   enemy=roster[0];enemyReserves=roster.slice(1);
+   enemySquads=validateSquadAllocation(enemyStacks,plan.map(x=>[{id:x.unitId,count:x.count}]),roster.length);
   }
+  enemy.commandAttack=Math.max(0,enemy.commandAttack*(1-battleBuff('enemyArtifactPowerReduction')));
+  if(battleBuff('enemyArtifactBlock'))enemy.equippedArtifactIds=[];
   // Army core has no per-stack colored-socket events. Keep troop-class effects
   // in this product adapter; first-round effects use a simulated six-round mean.
 
