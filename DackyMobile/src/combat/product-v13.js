@@ -68,13 +68,17 @@ export function planNpcSquads(formation,knownNames,preferredName){
  const used=new Map(),slots=new Map();
  for(const row of formation){
   const count=integer(row.count,'NPC troops',1),unit=row.unitId;
-  const name=row.commander&&knownNames.has(row.commander)?row.commander:null;
-  // Keep the first source unit for a named identity. Conflicting source rows
-  // stay in an unresolved same-type slot rather than cloning the named hero.
-  const resolved=name&&(!used.has(name)||used.get(name)===unit)?name:null;
-  if(resolved)used.set(resolved,unit);
-  const key=resolved?'named:'+resolved:'unresolved:'+unit;
-  const slot=slots.get(key)||{name:resolved,unitId:unit,count:0,sourceNames:[]};
+  const raw=typeof row.commander==='string'?row.commander.trim():'';
+  const name=raw&&knownNames.has(raw)?raw:null;
+  // A real source label that has no exact profile match is still an identity
+  // to preserve; never treat a generated wave key as a human name.
+  const label=!name&&raw&&(row.sourceRowIndex!=null||row.sourceTroopText)&&!/^d06-buzhou:|^npc:|^legacy-npc-/.test(raw)?raw:null;
+  const identity=name||label;
+  const assigned=identity&&(!used.has(identity)||used.get(identity)===unit)?identity:null;
+  if(assigned)used.set(assigned,unit);
+  const resolved=assigned&&name?name:null,sourceLabel=assigned&&!name?label:null;
+  const key=resolved?'named:'+resolved:sourceLabel?'source-unmapped:'+sourceLabel:'unresolved:'+unit;
+  const slot=slots.get(key)||{name:resolved,sourceLabel,unitId:unit,count:0,sourceNames:[]};
   slot.count+=count;
   if(row.commander&&!slot.sourceNames.includes(row.commander))slot.sourceNames.push(row.commander);
   slots.set(key,slot);
@@ -82,7 +86,7 @@ export function planNpcSquads(formation,knownNames,preferredName){
  const out=[...slots.values()];
  // When only an encounter leader is known, bind that existing identity once.
  // Its unit assignment is a local deterministic policy, not a source claim.
- if(!out.some(x=>x.name)&&knownNames.has(preferredName)&&out.length)Object.assign(out[0],{name:preferredName,assignment:'LOCAL_PRIMARY'});
+ if(!out.some(x=>x.name||x.sourceLabel)&&knownNames.has(preferredName)&&out.length)Object.assign(out[0],{name:preferredName,assignment:'LOCAL_PRIMARY'});
  if(out.length>6)throw Error('NPC_HOMOGENEOUS_ROSTER_EXCEEDS_SIX:'+out.length);
  return out;
 }
@@ -205,13 +209,13 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
     // Unresolved NPCs reuse the encounter's existing baseline stat profile,
     // without copying boss gear or artifacts. Their instance is never shown
     // as that underlying template hero's identity or portrait.
-    const profile=enemyCommander(i===0?n:n*10+i,node.commanderLevel,slot.name??primaryName,i===0?node.bossLoadout:null);
+    const profile=enemyCommander(!slot.name||i===0?n:n*10+i,node.commanderLevel,slot.name??primaryName,i===0?node.bossLoadout:null);
     if(!slot.name){
-     profile.instanceId='npc:unresolved:'+n+':'+i;
-     profile.name='Chỉ huy chưa xác định';
+     profile.instanceId='npc:unresolved:'+n+':'+i+(slot.sourceLabel?':'+encodeURIComponent(slot.sourceLabel):'');
+     profile.name=slot.sourceLabel?slot.sourceLabel+' · chưa ánh xạ':'Chỉ huy chưa xác định';
      if(i>0){profile.equippedArtifactIds=[];profile.ownedArtifactIds=[];}
     }else profile.instanceId=i===0?'npc:'+n:'npc:'+n+':'+i;
-    return {...profile,npcSourceNames:slot.sourceNames,npcAssignment:slot.assignment??(slot.name?'SOURCE_NAME_MATCH':'UNRESOLVED_LOCAL_SLOT')};
+    return {...profile,npcSourceNames:slot.sourceNames,npcAssignment:slot.assignment??(slot.name?'SOURCE_NAME_MATCH':slot.sourceLabel?'SOURCE_NAME_UNMAPPED':'UNRESOLVED_LOCAL_SLOT')};
    });
    enemy=roster[0];enemyReserves=roster.slice(1);
    enemySquads=validateSquadAllocation(enemyStacks,plan.map(x=>[{id:x.unitId,count:x.count}]),roster.length);

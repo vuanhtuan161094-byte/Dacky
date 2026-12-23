@@ -240,7 +240,7 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/src/combat/p02-policy.js)" = "d8c6ddc0854bfdd65bc70913dffa10417787c41c"
           # Owner-approved pre-HP-cap damage receipt, no duel calculation change.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/legacy-duel.js)" = "9e874609870f0eb759e73b6ce1d1dd416697d561"
-          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "0169cb76c27213137ea51c20a41233203769e316"
+          test "$(git rev-parse HEAD:DackyMobile/src/combat/product-v13.js)" = "c25a93a30f1d2e7292e4979413d486a7b57d9eec"
           # Owner-approved SOURCE-FIRST 2026-12-18, exact source blobs only; preserve other frozen paths.
           test "$(git rev-parse HEAD:DackyMobile/src/combat/strategic-v6.js)" = "bcbf7a9d0f2daa1c2c53fb74a50b007ab0d335c9"
           test "$(git rev-parse HEAD:DackyMobile/src/g02-factions.js)" = "336cccb8e7094466c3f7f7acaaae045472d62311"

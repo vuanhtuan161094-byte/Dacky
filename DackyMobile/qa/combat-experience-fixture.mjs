@@ -50,7 +50,7 @@ if(process.argv.includes('--runtime-first')){
    const plan=planNpcSquads(formation,names,node.enemy?.commander??formation[0]?.commander);
    const sum=(rows,key)=>Object.fromEntries([...rows.reduce((m,x)=>m.set(x[key],(m.get(x[key])||0)+x.count),new Map())].sort(([a],[b])=>a.localeCompare(b)));
    assert.deepEqual(sum(plan,'unitId'),sum(formation,'unitId'));
-   assert.equal(new Set(plan.filter(x=>x.name).map(x=>x.name)).size,plan.filter(x=>x.name).length);
+   const labels=plan.map(x=>x.name||x.sourceLabel).filter(Boolean);assert.equal(new Set(labels).size,labels.length);
    audit.unresolvedSlots+=plan.filter(x=>!x.name).length;
   }catch(e){audit.blocked.push({id:node.id,kind:node.kind,error:String(e.message||e)});}
  };

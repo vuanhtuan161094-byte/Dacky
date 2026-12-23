@@ -118,7 +118,7 @@ export function battleEventDetail(e){
  if(e.type==='artifactRejected')return side+' · Không thể thi triển #'+e.artifactId+' · '+(e.reason||'');
  if(e.type==='artifactCanceled')return side+' · Pháp bảo #'+e.artifactId+' bị vô hiệu (MP đã tiêu nếu có sự kiện thi triển)';
  if(e.type==='switchRejected'||e.type==='retreatRejected'||e.type==='duelRejected')return side+' · Lệnh bị từ chối · '+(e.reason||'');
- if(e.type==='commanderSwitch'){const label=(id,hero)=>String(id??'').startsWith('npc:unresolved:')?'Chỉ huy chưa xác định':hero||id||'—';return side+' · Đổi chỉ huy · '+label(e.fromSquadId,e.from)+' → '+label(e.toSquadId??e.instanceId,e.to);}
+ if(e.type==='commanderSwitch'){const label=(id,hero)=>{if(!String(id??'').startsWith('npc:unresolved:'))return hero||id||'—';const raw=String(id).split(':')[4];try{return raw?decodeURIComponent(raw)+' · chưa ánh xạ':'Chỉ huy chưa xác định';}catch{return 'Chỉ huy chưa xác định';}};return side+' · Đổi chỉ huy · '+label(e.fromSquadId,e.from)+' → '+label(e.toSquadId??e.instanceId,e.to);}
  if(e.type==='hpDamage'||e.type==='pursuit')return side+' → '+target+' · '+damageText(e)+' HP quân'+(e.critical===true?' · CHÍ MẠNG':'')+' · '+nf(e.casualties)+' thương vong';
  if(e.type==='wallHit')return side+' · '+damageText(e)+' HP thành · '+nf(e.hp)+' / '+nf(e.maxHp);
  if(e.type==='strikeLoss')return side+' · −'+nf(e.actual)+' quân';
