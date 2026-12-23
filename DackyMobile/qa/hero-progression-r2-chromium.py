@@ -309,7 +309,39 @@ try:
     order=created[0]
     need(order['commanderIds']==fx['capital'] and sum(order['troops'].values())==4 and order['originCityId']=='capital' and order['nodeId']==chosen['id'],'Confirmed order differs from selected commanders, origin, troop count or target')
     shot('12.07-dispatch-confirmed')
-    res['dispatch12']={'selectedExplicit':True,'sourceSeparated':True,'alternateOriginPreview':True,'capitalReserveShown':displayed,'capitalLimit':maximum,'commanderIds':order['commanderIds'],'originCityId':order['originCityId'],'troops':order['troops'],'newOrders':len(created),'target':order['nodeId'],'cancelEvidence':'CI423; no repeat cancellation transaction','alternateOriginActualDispatch':False}
+    capital_order=order
+    capital_maximum=maximum;capital_displayed=displayed
+    # Exercise the other origin on a different legal target; retain prior capital receipt.
+    tools();page.locator('[data-map-filter]').select_option('Danh thành')
+    opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>e.value)")
+    second=None
+    for candidate in x['cities']:
+     if candidate['id'] in (fx['city'],chosen['id']) or candidate['id'] not in opts:continue
+     page.locator('[data-map-search]').select_option(candidate['id'])
+     btn=panel().locator('[data-action="march"]').first
+     if btn.count() and btn.is_enabled():second=candidate;break
+    need(second is not None,'No second legal city target')
+    d=open_command()
+    d.locator('[data-wc-field="originCityId"]').select_option(fx['city'])
+    pick(d,fx['alternate']);quote(d,1)
+    before_alt=save();alt_ids=set(before_alt['d08Runtime']['g03']['active'])
+    alt_city=next(c for c in before_alt['cities'] if c['id']==fx['city'])
+    alt_stock=alt_city['army'].get(fx['unit'],0)
+    cap_stock=before_alt['army'].get(fx['unit'],0)
+    need(alt_stock>=1,'Alternate city fixture reserve missing')
+    shot('12.06-alternate-ready')
+    click(d.locator('[data-wc-confirm]'))
+    page.wait_for_function("ids=>Object.keys(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).some(id=>!ids.includes(id))",arg=list(alt_ids),timeout=20000)
+    d.wait_for(state='hidden',timeout=20000)
+    after_alt=save();alt_created=[q for k,q in after_alt['d08Runtime']['g03']['active'].items() if k not in alt_ids]
+    need(len(alt_created)==1,'Alternate dispatch missing or duplicated')
+    alt=alt_created[0]
+    need(alt['originCityId']==fx['city'] and alt['commanderIds']==[fx['alternate']] and alt['nodeId']==second['id'] and alt['troops'].get(fx['unit'])==1,'Alternate dispatch identity differs from quote')
+    need(next(c for c in after_alt['cities'] if c['id']==fx['city'])['army'].get(fx['unit'],0)==alt_stock-1,'Wrong alternate-city reserve debit')
+    need(after_alt['army'].get(fx['unit'],0)==cap_stock,'Capital reserve incorrectly debited')
+    need(capital_order['armyId'] in after_alt['d08Runtime']['g03']['active'],'First army lost on second dispatch')
+    shot('12.07-alternate-dispatched')
+    res['dispatch12']={'selectedExplicit':True,'sourceSeparated':True,'alternateOriginPreview':True,'capitalReserveShown':displayed,'capitalLimit':maximum,'commanderIds':order['commanderIds'],'originCityId':order['originCityId'],'troops':order['troops'],'newOrders':len(created),'target':order['nodeId'],'cancelEvidence':'CI423; no repeat cancellation transaction','alternateOriginActualDispatch':True,'alternateReceipt':{'armyId':alt['armyId'],'originCityId':alt['originCityId'],'commanderIds':alt['commanderIds'],'troops':alt['troops'],'target':alt['nodeId'],'reserveBefore':alt_stock,'reserveAfter':alt_stock-1,'capitalReservePreserved':True}}
    if dispatch12:
     run_case('12.01-12.07-dispatch-candidate',dispatch_group12)
    else:
@@ -338,7 +370,7 @@ try:
     run_case('11-moving-legacy-reservation',moving_migration)
    if final_destination:
     res['discovery']['retainedMigrationEvidence']=['CI418 51276597874: auxiliary reservations, exact shrine registry, owned and reload','CI421 51279863758: real moving order + legacy reservation, 444 route cells and reserve preserved']
-   res['discovery']['remaining']=(['Group12 exact-head visual review; actual alternate-origin dispatch not executed; combat and report redesign deferred.'] if dispatch12 else ['Review exact-head images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.'])
+   res['discovery']['remaining']=(['Group12 exact-head visual review; alternate-origin actual dispatch included; combat and report redesign deferred.'] if dispatch12 else ['Review exact-head images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.'])
    need(all(a['status']=='PASS' for a in cases),'Discovery supplement exposed failures')
   elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())
