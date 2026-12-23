@@ -7348,3 +7348,10 @@ body.native-ui .march13-hud progress{grid-column:1/-1;height:4px;display:block}
 .march13-arrival+.march13-arrival{border-top:1px solid #6d795c;padding-top:5px;margin-top:5px}
 @media(max-width:720px){body.native-ui .world-map .march13-hud{top:auto;bottom:36px;max-width:calc(100% - 16px)}}
 @media(prefers-reduced-motion:reduce){.map13-army-marker{transition:none}}
+
+/* MARCH13: operations overlay must outrank the map's 4000-series local layers. */
+body.native-ui #ops-center:not([hidden]){z-index:5000;isolation:isolate}
+body.native-ui .march13-hud article{grid-template-columns:minmax(0,1fr) 31px;flex-basis:184px;width:184px}
+body.native-ui .march13-hud button.march13-target{display:flex;align-items:center;justify-content:center;width:31px;font-size:10px;line-height:1.1;color:#ffdf9b;text-indent:0;white-space:nowrap;padding:2px;opacity:1}
+.map13-army-marker{transition:transform .95s linear}
+@media(prefers-reduced-motion:reduce){.map13-army-marker{transition:none}}

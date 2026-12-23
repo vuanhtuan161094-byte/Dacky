@@ -1,5 +1,5 @@
 """Actual Chromium UI and Save v4 receipt checks for owner-approved R2; fixture is disposable."""
-import json,os,traceback,subprocess
+import json,os,traceback,subprocess,time,tempfile,shutil
 from pathlib import Path
 from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
@@ -359,6 +359,25 @@ try:
     marker=page.locator('[data-g03-route="'+a['armyId']+'"] [data-g03-marker]')
     need(marker.locator('image').count()>0,'Army raster absent')
     shot('13.01-marching-army')
+    # Record actual browser frames over real elapsed time, without fast-forwarding
+    # or drawing synthetic movement. Preserve timing using the concat demuxer.
+    if shutil.which('ffmpeg'):
+     with tempfile.TemporaryDirectory(prefix='march13-') as tmp:
+      frames=[];start=time.monotonic()
+      while time.monotonic()-start<5 and len(frames)<40:
+       stamp=time.monotonic()-start;f=Path(tmp)/('%04d.png'%len(frames))
+       page.screenshot(path=str(f),animations='allow')
+       frames.append((f,stamp));page.wait_for_timeout(120)
+      if len(frames)>=2:
+       manifest=Path(tmp)/'frames.txt'
+       lines=[]
+       for i,(f,stamp) in enumerate(frames):
+        lines.extend(["file '"+f.name+"'",'duration '+str(max(.04,(frames[i+1][1]-stamp) if i+1<len(frames) else .15))])
+       lines.append("file '"+frames[-1][0].name+"'")
+       manifest.write_text('\n'.join(lines)+'\n')
+       result=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-vf','fps=20','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',str((OUT/'13-march-runtime.mp4').resolve())],capture_output=True,text=True)
+       res['marchVideo']={'frames':len(frames),'sampledRealTimeSeconds':round(frames[-1][1],2),'encoded':result.returncode==0,'error':result.stderr[-500:]}
+    else:res['marchVideo']={'encoded':False,'reason':'ffmpeg not installed'}
     t0=marker.get_attribute('transform')
     page.clock.fast_forward(3000)
     page.wait_for_function("(p)=>document.querySelector('[data-g03-route='+JSON.stringify(p.id)+'] [data-g03-marker]')?.getAttribute('transform')!==p.transform",arg={'id':a['armyId'],'transform':t0},timeout=15000)
@@ -371,6 +390,7 @@ try:
     shot('13.02-target-eta')
     click(page.locator('#ops-trigger'));need(page.locator('[data-ops-army]').count()==2,'Quân lệnh omitted active army')
     shot('13.06-independent-orders');act('opsClose')
+    need(not page.locator('#ops-center').is_visible(),'Operations overlay did not close')
     before=active()
     page.reload(wait_until='domcontentloaded',timeout=90000);page.locator('#primary-nav [data-view="world"]').wait_for(state='visible')
     after=active()

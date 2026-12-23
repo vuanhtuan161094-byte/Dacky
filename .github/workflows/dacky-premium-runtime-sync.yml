@@ -599,6 +599,7 @@ jobs:
           name: dacky-player-${{ steps.scope.outputs.mode }}-${{ github.sha }}
           path: |
             DackyMobile/qa/hero-progression-r2-evidence/*.png
+            DackyMobile/qa/hero-progression-r2-evidence/13-march-runtime.mp4
             DackyMobile/qa/hero-progression-r2-evidence/chromium.json
             DackyMobile/qa/hero-progression-r2-evidence/registry-audit.json
             DackyMobile/qa/hero-progression-r2-evidence/capacity-audit.json
