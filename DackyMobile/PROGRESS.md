@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "ab6d86de74b9e8842632aeb16ca07a7c24d005d5",
-  "scope": "10.01 ACCEPTED/LOCK 59/138 on CI401. 10.02 candidate: contextual troop dossier, exact original idle/attack poses, actual stats/counters/unlock quote. No gameplay, assets or Save changes.",
-  "nextAction": "Inspect exact next CI 10.02 five sampled dossiers and open/closed states; verify existing DIVINE LEGION V3 action-art relationship before locking 10.02. Keep 10.01 locked; no repeat 25-ID QA. No merge main.",
+  "baseHead": "dca7541ea116e96c50acf85967996f79ad24cb53",
+  "scope": "Owner rejected the current purple/gold 1063 Cấm Vệ Quân as the wrong artwork. Reopen only 1063 art identity in 10.01; retain CI401 25/25 native pixel/crop and 24 other troop results. 10.02 candidate retained, acceptance paused. 58/138 complete rows.",
+  "nextAction": "Recover exact owner-approved DIVINE LEGION V3 Atlas 13/13B source ZIP, original images or integrated HTML, inspect original 1063 combat and 1063-standing fan/hair art before mapping. Preserve native pixels and 24 other troop identities; only targeted runtime evidence after recovery. No regeneration, no gameplay, no merge main.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51033710029/artifacts/17535519795"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51033710029/artifacts/17535519795",
+    "Historical Dacky_DIVINE_LEGION_V3_Report.json (Library; base f9566006, 15 atlases/54 WebP/25 combat IDs/4 cosmetics, 68822109 HTML bytes; GitHub NOT COMMITTED)."
   ],
   "blockers": [
-    "10.02 candidate not runtime verified; existing poses are static illustrations, not proof of 25 animated combat models. Manual Harness game-ui-ux/web-game-playtest."
+    "Exact V3 binary not recovered: current branch/base Git trees, filename searches of Library and Drive and available local files do not establish original asset. Current 1063 mapping must not be represented as owner-approved. No runtime or asset edits in this checkpoint."
   ]
 }
 ```
