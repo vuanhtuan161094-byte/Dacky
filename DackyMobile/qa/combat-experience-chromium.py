@@ -20,7 +20,7 @@ def capture(page,name):
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])
-        ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',reduced_motion='no-preference')
+        ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',reduced_motion='no-preference',record_video_dir=str(OUT/'recording'),record_video_size={'width':1280,'height':720})
         page=ctx.new_page()
         page.on('pageerror',lambda e:result['errors'].append(str(e)))
         page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
@@ -110,13 +110,17 @@ try:
         need(report['rounds'][:3] and all(report['rounds'][i]['events']==before[i]['events'] for i in range(3)),'Auto changed recorded command prefix')
         result['checks']['autoSettlement']={'reports':len(reports),'rounds':len(report['rounds']),'victory':report['victory']}
         capture(page,'05-auto-recorded-replay')
+        page.wait_for_timeout(3500) # real playback, not synthetic frames
+        capture(page,'05b-replay-playing')
         page.locator('[data-replay-close]').click()
         need(page.locator('.replay-theater').count()==0,'Replay close failed')
         page.reload(wait_until='domcontentloaded',timeout=90000)
         page.wait_for_function("document.querySelector('#realm-title')?.textContent.trim()==='QA Combat Điều Khiển'",timeout=90000)
         need(len([r for r in state(page)['reports'] if r['combatBattleId']==meta['battleId']])==1,'Reload duplicated settlement')
         need(not result['errors'],'Runtime errors '+str(result['errors']))
+        video=page.video
         ctx.close()
+        if video:video.save_as(str(OUT/'14-live-replay.webm'))
         # Separate real four-slot fixtures; the live player's save is never modified.
         result['checks']['fourSlotControls']=[]
         for mana in [700,300]:

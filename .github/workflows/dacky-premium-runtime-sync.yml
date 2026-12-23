@@ -273,7 +273,7 @@ jobs:
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.png)" = "4ee383ee06cd7edd9bbc8bf3a11cb4d662ddf78b"
           test "$(git rev-parse HEAD:DackyMobile/assets/reuse/vfx/dark_mist.txt)" = "532f781685536b554af21801ca244eeedc312b8c"
           # CB01-05: owner reopened presentation only. Keep the exact presentation pin and all gameplay guards.
-          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "1af5b2827ce32a774ea44e9343e6c5f35959a9ca"
+          test "$(git rev-parse HEAD:DackyMobile/src/battle-canvas.js)" = "0c0a8af47825085c6c5703069646c84e0669d46e"
           test "$(git rev-parse HEAD:DackyMobile/src/battle-energy.js)" = "bc67e0988234c5187c77ec049bdd27b07ef6d9e2"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-profiles.js)" = "96fce701f36c5f51749bfe35d1c52196c110ca1d"
           test "$(git rev-parse HEAD:DackyMobile/src/artifact-energy-material.js)" = "4cfa325901039a2cbd718160804cc736fec3d3eb"
@@ -400,6 +400,8 @@ jobs:
         run: |
           if git log -1 --format=%B | grep -Fq '[march13]'; then
             python -m pip install imageio-ffmpeg
+          elif git log -1 --format=%B | grep -Fq '[combat14]'; then
+            python -m playwright install ffmpeg
           fi
       - name: Inventory tracked repository (measurement only, no new QA gate)
         continue-on-error: true
@@ -596,8 +598,17 @@ jobs:
           if [ "${{ steps.scope.outputs.mode }}" = "10.03" ]; then
             node --test --test-name-pattern='two barracks train simultaneously|Barracks quote equals actual|troop relocation transfers survivors' tests/city-land.test.js tests/engine.test.js tests/local-city-r10.test.js
           fi
-          DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" node qa/hero-progression-r2-fixture.mjs
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/hero-progression-r2-chromium.py
+          if [ "${{ steps.scope.outputs.mode }}" = "11.01" ] && git log -1 --format=%B | grep -Fq '[combat14]'; then
+            node qa/combat-experience-fixture.mjs
+            npm run serve > /tmp/dacky-combat14-http.log 2>&1 &
+            server_pid=$!
+            trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+            for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+            python qa/combat-experience-chromium.py
+          else
+            DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" node qa/hero-progression-r2-fixture.mjs
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/hero-progression-r2-chromium.py
+          fi
       - name: Preserve scoped R2 evidence
         if: always() && (steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03' || steps.scope.outputs.mode == '11.01')
         uses: actions/upload-artifact@v4
@@ -606,6 +617,10 @@ jobs:
           path: |
             DackyMobile/qa/hero-progression-r2-evidence/*.png
             DackyMobile/qa/hero-progression-r2-evidence/13-march-runtime.mp4
+            DackyMobile/qa/combat-experience/*.png
+            DackyMobile/qa/combat-experience/*.gif
+            DackyMobile/qa/combat-experience/*.webm
+            DackyMobile/qa/combat-experience/acceptance.json
             DackyMobile/qa/hero-progression-r2-evidence/chromium.json
             DackyMobile/qa/hero-progression-r2-evidence/registry-audit.json
             DackyMobile/qa/hero-progression-r2-evidence/capacity-audit.json

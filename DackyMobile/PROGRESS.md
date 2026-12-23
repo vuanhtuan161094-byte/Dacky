@@ -6,16 +6,17 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c456a906b46cac19f5f45081ab84fe2774461d96",
-  "scope": "Group12 functional/layout LOCK; group13 13.01–13.06 march experience candidate",
-  "nextAction": "Inspect scoped march13 runtime; retain CI425–426 dispatch, CI417 supply and CI421 migration receipts. Verify independent orders, arrival links and recall; targeted outstanding logistics only. No terrain/combat/report redesign.",
+  "baseHead": "7639161b3d4b629b0176fb6a39d3082c90857af1",
+  "scope": "Group13 scoped functional closure (13.05 deferred); group14 combat presentation candidate",
+  "nextAction": "Inspect exact-head combat-experience live/replay video and real event receipts, confirm contact rank movement, controls, VFX and 25 sprite mappings; use existing fixture and gates. Keep 11–12 locks; narrow 13.05 only.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51290376277",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51286994297",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51270845451"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51270845451",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51298101092"
   ],
   "blockers": [
-    "78/138 functional rows. Group13 candidate pending exact-head runtime and remaining actual settlement/auto/redeploy/reroute/intercept evidence. 11.06 incoming-state art deferred. No subjective commercial art sign-off."
+    "83/138 functional rows; 11.06 and 13.05 remain open. 14.01–14.09 candidate; exact-head combat runtime, per-archetype coverage and commercial art approval pending. No Engine/Save/assets/main changes."
   ]
 }
 ```

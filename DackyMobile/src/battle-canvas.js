@@ -60,7 +60,7 @@ export function formationAdvance(units,side,targetSide,W,wall,amount){
  const front=dir*Math.max(...attackers.map(u=>dir*u.x));
  const target=wall?W*.805:dir*Math.min(...defenders.map(u=>dir*u.x));
  const reach=W*.062;
- return dir*clamp(dir*(target-front)-reach,0,W*.28)*clamp(amount,0,1);
+ return dir*clamp(dir*(target-front)-reach,0,W*(wall?.42:.28))*clamp(amount,0,1);
 }
 // P7: decorative five-color seals. Color does not claim elemental damage or a buff.
 const FIVE=['#ffe8a3','#75e8a9','#80dfff','#ff9069','#d3b2ff'];
@@ -284,8 +284,15 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const recover=clamp((after-.22)/.78,0,1);
  const approach=advance*advance*(3-2*advance)*(1-recover*recover*(3-2*recover));
  const blockMove=formationAdvance(units,attackerSide,targetSide,W,wall,approach);
- const aim=units.find(u=>u.side===frame?.event.side&&u.front&&u.company===1)||units.find(u=>u.side===frame?.event.side);
+ // The front rank makes contact; rear ranks follow as one formation, not extra attacks.
+ const meleeFront=units.filter(u=>u.side===attackerSide&&!u.line&&u.front);
+ const attackFront=meleeFront.length?meleeFront:units.filter(u=>u.side===attackerSide&&u.front);
+ const aim=[...attackFront].sort((a,b)=>Math.abs(a.y-H*.65)-Math.abs(b.y-H*.65))[0]||units.find(u=>u.side===attackerSide);
  const anchor=aim&&destination(aim);
+ const frontMean=meleeFront.length?meleeFront.reduce((n,u)=>n+u.y,0)/meleeFront.length:0;
+ const targetFront=defenders.filter(u=>u.front);
+ const targetMean=targetFront.length?targetFront.reduce((n,u)=>n+u.y,0)/targetFront.length:frontMean;
+ const blockY=meleeFront.length&&!wall?clamp(targetMean-frontMean,-H*.12,H*.12)*approach:0;
  if(anchor&&wall)anchor.y+=46;
  if(contact&&!casualtyOnly&&field.dataset.cue!==step){
   field.dataset.cue=step;
@@ -304,8 +311,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(active&&target&&strike&&side===attackerSide){
    if(!u.line){
     // Formation translation: preserve every rank and lane offset.
-    move=blockMove;
-    frame=progress<.35||after>.46?s.run:s.attack;
+    move=blockMove;dy=blockY;
+    // Only the contact rank performs a melee thrust. Support ranks keep spacing.
+    const closing=progress<impact*.68||after>.48;
+    frame=closing?s.run:u.front?s.attack:s.idle;
+    if(u.front&&!closing)move+=dir*8*Math.sin(Math.PI*clamp((progress-impact*.68)/(.62-impact*.68),0,1));
    }else{
     frame=s.attack;
     move=-dir*8*Math.sin(progress*Math.PI);
@@ -357,6 +367,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  }
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
  const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor}:frame):null;
+ field.dataset.contactPhase=strike?(contact?'impact':'approach'):'idle';
  const energy=fx?paintEnergyFx(ctx,fx,W,H):null;
  const premium=energy||(fx?paintPremiumFx(ctx,fx,images,W,H):null);
  if(fx)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);
