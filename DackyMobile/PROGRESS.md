@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "72ef1e8f9bcccaf8a6f665993373036a5baba5a7",
-  "scope": "CI405 accepted 10.02/10.03/10.06 core functionality (62/138); 10.04 and 10.05 await narrow offline and satellite evidence. Owner defers train cancellation and original 1063 art. Presentation-only corrections from nine inspected screenshots.",
-  "nextAction": "Inspect exact next [player 10.03] scoped supplement. Reuse CI405 receipts (do not repeat two-order flow); existing tests for offline two barracks, maximum and relocation; new screenshots station link/max, nonzero satellite and treatment costs. If adequate close 10.04/10.05 and advance 11.01. No gameplay, art, Save or main change.",
+  "baseHead": "809cad720ce42b542f6dbfbf029f83a287391d74",
+  "scope": "CI405–406 combined evidence accepts 10.04 and 10.05; group10 functional LOCK 64/138, owner defers 1063 art and training cancellation. 11.01 map-first UI candidate: closed tools, independent camera/selection coords, overview→minimap local zoom, preserved original terrain/markers.",
+  "nextAction": "Inspect exact next [player 11.01] scoped CI receipt and six map captures; fix only actual map navigation or layout defects. Verify original anchors, local chunk and overview; proceed 11.02 only after actual acceptance.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51226832282/artifacts/17618119774",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51215590464/artifacts/17614441480"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51229577088/artifacts/17619257254"
   ],
   "blockers": [
-    "New supplemental runtime not yet verified. CI405 tested foreground completion and reload after settlement, not offline reload before settlement. Satellite count zero in prior fixture; nonzero prepared fixture now. VFX screenshots show HUD receipt, not full animation. Manual Harness reused."
+    "Local browser policy blocks file and loopback baseline; new world layout not visually verified. Existing coordinates are local design coordinates, not original server positions. Manual Harness game-ui-ux/web-game-playtest, no new workflow."
   ]
 }
 ```

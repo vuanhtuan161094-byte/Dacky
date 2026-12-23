@@ -5,7 +5,7 @@ from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
 OUT=Path('qa/hero-progression-r2-evidence')
 data=json.loads((OUT/'fixture.json').read_text());hero=data['heroes'][0]['id'];at=data['lastTickAt']
-scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07','10.01','10.02','10.03')
+scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','08.04','08.05','08.06','09.01','09.02','09.03','09.04','09.05','09.06','09.07','10.01','10.02','10.03','11.01')
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
@@ -26,7 +26,67 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='10.01':
+  if scope=='11.01':
+   res['fixture']='Existing isolated R2 account; camera/read-only map interaction, not source coordinate recovery'
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/(name+'.png')))
+   def camera():
+    return [float(v) for v in page.locator('[data-world-map]').get_attribute('data-map-camera').split(',')]
+   def verify_chunk():
+    ground=page.locator('.map02-ground')
+    ground.wait_for(state='attached',timeout=30000)
+    l,t,r,b=map(int,ground.get_attribute('data-chunk').split(','))
+    need(0<=l<=r<512 and 0<=t<=b<512,'World chunk outside 512x512')
+    cells=page.locator('[data-ground-cell]').evaluate_all("els=>els.map(e=>e.dataset.groundCell)")
+    need(len(cells)>0 and len(cells)==len(set(cells)) and len(cells)<512*512,'Wrong chunk cells')
+    return [l,t,r,b,len(cells)]
+   view('world')
+   m=page.locator('[data-world-map]')
+   m.wait_for(state='visible')
+   page.wait_for_function("()=>!!document.querySelector('[data-world-map]')?.dataset.mapCamera",timeout=30000)
+   root=page.locator('.map02-r4')
+   need(root.get_attribute('data-map-tools')=='closed','Tools not closed by default')
+   need(not page.locator('.ux169-world-tools').is_visible() and not page.locator('[data-map-search]').is_visible(),'Search controls visible by default')
+   if page.locator('[data-action="mapClose"]').is_visible():click(page.locator('[data-action="mapClose"]'))
+   click(page.locator('.world-zoom-controls [data-action="territoryHome"]'))
+   if page.locator('[data-action="mapClose"]').is_visible():click(page.locator('[data-action="mapClose"]'))
+   chunks=[verify_chunk()]
+   shot('11.01-local-closed')
+   start=camera()
+   point=m.evaluate("""el=>{const r=el.getBoundingClientRect();for(const dy of [.45,.55,.65])for(const dx of [.55,.65,.75]){const x=r.left+r.width*dx,y=r.top+r.height*dy,h=document.elementFromPoint(x,y);if(h?.closest('[data-world-map]')&&!h.closest('button,.map02-minimap,.march-monitor,.map02-threat'))return [x,y]}return null}""")
+   need(point is not None,'No visible terrain to drag')
+   page.mouse.move(*point);page.mouse.down();page.mouse.move(point[0]-100,point[1]+45,steps=7);page.mouse.up()
+   page.wait_for_timeout(250)
+   moved=camera();need(abs(moved[0]-start[0])+abs(moved[1]-start[1])>20,'Camera did not pan')
+   selected=page.locator('[data-map-selected-coord]').inner_text()
+   page.mouse.move(*point);page.mouse.wheel(0,-180);page.wait_for_timeout(250)
+   zoomed=camera();need(zoomed[2]>moved[2],'Wheel zoom failed')
+   need(page.locator('[data-map-selected-coord]').inner_text()==selected,'Panning/zoom changed target')
+   chunks.append(verify_chunk());shot('11.01-pan-zoom')
+   click(page.locator('[data-action="mapOverview"]'))
+   need(page.locator('.world-map-content').get_attribute('data-detail')=='overview','Overview not active')
+   shot('11.01-overview')
+   mini=page.locator('[data-map-minimap]');box=mini.bounding_box()
+   page.mouse.click(box['x']+box['width']*.62,box['y']+box['height']*.57)
+   page.wait_for_timeout(250)
+   landed=camera();need(landed[2]>=.4 and page.locator('.world-map-content').get_attribute('data-detail')=='local','Overview minimap did not return to local terrain')
+   chunks.append(verify_chunk());shot('11.01-minimap-focus')
+   click(page.locator('[data-action="mapToolsToggle"]'))
+   need(page.locator('[data-map-search]').is_visible() and page.locator('.ux169-world-tools').is_visible(),'Search disclosure not accessible')
+   shot('11.01-tools-open')
+   click(page.locator('[data-action="mapToolsToggle"]'))
+   need(not page.locator('[data-map-search]').is_visible(),'Search did not close')
+   click(page.locator('.world-zoom-controls [data-action="territoryHome"]'))
+   home=page.locator('.map02-home')
+   home.wait_for(state='visible',timeout=30000)
+   anchor=home.evaluate("""el=>{const c=el.closest('.world-map-content').getBoundingClientRect(),f=el.querySelector('.map02-node-foot').getBoundingClientRect(),z=c.width/61500;return {dx:Math.abs((f.left+f.width/2-c.left)/z-Number(el.dataset.mapX)),dy:Math.abs((f.top+f.height/2-c.top)/z-Number(el.dataset.mapY))}}""")
+   need(anchor['dx']<2 and anchor['dy']<2,'Capital anchor mismatch '+str(anchor))
+   shot('11.01-capital-inspector')
+   click(page.locator('[data-action="mapClose"]'))
+   need(root.get_attribute('data-inspector')=='closed','Inspector not closed')
+   res['map11']={'world':[512,512],'chunks':chunks,'camera':{'start':start,'pan':moved,'zoom':zoomed,'minimap':landed},'anchor':anchor}
+   res['checks'].extend(['closed-search','chunk-bounds','drag-pan','wheel-zoom','selection-independent','overview','minimap-local-focus','capital-anchor','inspector-close'])
+  elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())
    res['fixture']='Existing D08 exact source troop registry and per-ID idle atlas; no training transactions'
    res['troopAudit']={'families':meta['counts'],'sheets':meta['artSheets'],'units':[]}

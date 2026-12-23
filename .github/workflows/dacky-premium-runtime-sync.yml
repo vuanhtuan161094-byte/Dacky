@@ -7,7 +7,7 @@ on:
       mode:
         description: 'Full regression or current player acceptance item'
         type: choice
-        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining, city-management, gs01, '06.01', '06.02', '07.01', '07.02', '07.04', '07.05', '08.01', '08.02', '08.03', '08.04', '08.05', '08.06', '09.01', '09.02', '09.03', '09.04', '09.05', '09.06', '09.07', '10.01', '10.02', '10.03']
+        options: [full, '00.03', construction, city-resume, save-import, save-reset, hud-resources, hud-completion, city-camera, city-inner-lock, city-inner-two, city-inner-two-resume, city-outer-canonical, city-outer-remaining, city-management, gs01, '06.01', '06.02', '07.01', '07.02', '07.04', '07.05', '08.01', '08.02', '08.03', '08.04', '08.05', '08.06', '09.01', '09.02', '09.03', '09.04', '09.05', '09.06', '09.07', '10.01', '10.02', '10.03', '11.01']
         default: full
 concurrency:
   group: dacky-canonical-${{ github.ref }}
@@ -181,6 +181,9 @@ jobs:
           fi
           if [ "$REQUESTED" = '10.03' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 10.03]'* ]]; }; then
             mode=10.03
+          fi
+          if [ "$REQUESTED" = '11.01' ] || { [ "$GITHUB_EVENT_NAME" = push ] && [[ "$COMMIT_MESSAGE" == *'[player 11.01]'* ]]; }; then
+            mode=11.01
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "CI scope: $mode (full is default; frozen source checks always run)"
@@ -415,7 +418,7 @@ jobs:
           path: DackyMobile/qa/construction-evidence/
           if-no-files-found: warn
       - name: PLAYER 00.01 single-file cold boot without network
-        if: steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02' && steps.scope.outputs.mode != '08.03' && steps.scope.outputs.mode != '08.04' && steps.scope.outputs.mode != '08.05' && steps.scope.outputs.mode != '08.06' && steps.scope.outputs.mode != '09.01' && steps.scope.outputs.mode != '09.02' && steps.scope.outputs.mode != '09.03' && steps.scope.outputs.mode != '09.04' && steps.scope.outputs.mode != '09.05' && steps.scope.outputs.mode != '09.06' && steps.scope.outputs.mode != '09.07' && steps.scope.outputs.mode != '10.01' && steps.scope.outputs.mode != '10.02' && steps.scope.outputs.mode != '10.03'
+        if: steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02' && steps.scope.outputs.mode != '08.03' && steps.scope.outputs.mode != '08.04' && steps.scope.outputs.mode != '08.05' && steps.scope.outputs.mode != '08.06' && steps.scope.outputs.mode != '09.01' && steps.scope.outputs.mode != '09.02' && steps.scope.outputs.mode != '09.03' && steps.scope.outputs.mode != '09.04' && steps.scope.outputs.mode != '09.05' && steps.scope.outputs.mode != '09.06' && steps.scope.outputs.mode != '09.07' && steps.scope.outputs.mode != '10.01' && steps.scope.outputs.mode != '10.02' && steps.scope.outputs.mode != '10.03' && steps.scope.outputs.mode != '11.01'
         id: player0001
         continue-on-error: true
         run: |
@@ -493,7 +496,7 @@ jobs:
           fi
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve 00.01 actual offline screenshot and receipt
-        if: always() && steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02' && steps.scope.outputs.mode != '08.03' && steps.scope.outputs.mode != '08.04' && steps.scope.outputs.mode != '08.05' && steps.scope.outputs.mode != '08.06' && steps.scope.outputs.mode != '09.01' && steps.scope.outputs.mode != '09.02' && steps.scope.outputs.mode != '09.03' && steps.scope.outputs.mode != '09.04' && steps.scope.outputs.mode != '09.05' && steps.scope.outputs.mode != '09.06' && steps.scope.outputs.mode != '09.07' && steps.scope.outputs.mode != '10.01' && steps.scope.outputs.mode != '10.02' && steps.scope.outputs.mode != '10.03'
+        if: always() && steps.scope.outputs.mode != 'construction' && steps.scope.outputs.mode != '06.01' && steps.scope.outputs.mode != '06.02' && steps.scope.outputs.mode != '07.01' && steps.scope.outputs.mode != '07.02' && steps.scope.outputs.mode != '07.04' && steps.scope.outputs.mode != '07.05' && steps.scope.outputs.mode != '08.01' && steps.scope.outputs.mode != '08.02' && steps.scope.outputs.mode != '08.03' && steps.scope.outputs.mode != '08.04' && steps.scope.outputs.mode != '08.05' && steps.scope.outputs.mode != '08.06' && steps.scope.outputs.mode != '09.01' && steps.scope.outputs.mode != '09.02' && steps.scope.outputs.mode != '09.03' && steps.scope.outputs.mode != '09.04' && steps.scope.outputs.mode != '09.05' && steps.scope.outputs.mode != '09.06' && steps.scope.outputs.mode != '09.07' && steps.scope.outputs.mode != '10.01' && steps.scope.outputs.mode != '10.02' && steps.scope.outputs.mode != '10.03' && steps.scope.outputs.mode != '11.01'
         uses: actions/upload-artifact@v4
         with:
           name: dacky-player-00-01-${{ github.sha }}
@@ -580,8 +583,8 @@ jobs:
           path: |
             DackyMobile/qa/hero01-evidence/08.01-*.png
             DackyMobile/qa/hero01-evidence/08.01-receipt.json
-      - name: PLAYER 08.02–10.06 existing scoped runtime
-        if: steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03'
+      - name: PLAYER 08.02–11.01 existing scoped runtime
+        if: steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03' || steps.scope.outputs.mode == '11.01'
         run: |
           if [ "${{ steps.scope.outputs.mode }}" = "10.03" ]; then
             node --test --test-name-pattern='two barracks train simultaneously|Barracks quote equals actual|troop relocation transfers survivors' tests/city-land.test.js tests/engine.test.js tests/local-city-r10.test.js
@@ -589,7 +592,7 @@ jobs:
           DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" node qa/hero-progression-r2-fixture.mjs
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/hero-progression-r2-chromium.py
       - name: Preserve scoped R2 evidence
-        if: always() && (steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03')
+        if: always() && (steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03' || steps.scope.outputs.mode == '11.01')
         uses: actions/upload-artifact@v4
         with:
           name: dacky-player-${{ steps.scope.outputs.mode }}-${{ github.sha }}
@@ -647,7 +650,7 @@ jobs:
           done
       - name: Preserve single offline HTML
         id: offline_upload
-        if: success() && (steps.scope.outputs.mode == 'full' || steps.scope.outputs.mode == '06.01' || steps.scope.outputs.mode == '06.02' || steps.scope.outputs.mode == '07.01' || steps.scope.outputs.mode == '07.02' || steps.scope.outputs.mode == '07.04' || steps.scope.outputs.mode == '07.05' || steps.scope.outputs.mode == '08.01' || steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03' || (steps.scope.outputs.mode == 'gs01' && steps.player0001.outcome == 'success'))
+        if: success() && (steps.scope.outputs.mode == 'full' || steps.scope.outputs.mode == '06.01' || steps.scope.outputs.mode == '06.02' || steps.scope.outputs.mode == '07.01' || steps.scope.outputs.mode == '07.02' || steps.scope.outputs.mode == '07.04' || steps.scope.outputs.mode == '07.05' || steps.scope.outputs.mode == '08.01' || steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03' || steps.scope.outputs.mode == '11.01' || (steps.scope.outputs.mode == 'gs01' && steps.player0001.outcome == 'success'))
         uses: actions/upload-artifact@v4
         with:
           name: dacky-offline-html-${{ github.sha }}
