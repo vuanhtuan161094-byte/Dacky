@@ -1,5 +1,5 @@
 """Actual Chromium UI and Save v4 receipt checks for owner-approved R2; fixture is disposable."""
-import json,os,traceback
+import json,os,traceback,subprocess
 from pathlib import Path
 from datetime import datetime,timezone
 from playwright.sync_api import sync_playwright
@@ -9,6 +9,18 @@ scope=os.environ.get('DACKY_PLAYER_SCOPE','');scoped=scope in ('08.02','08.03','
 res={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[],'checks':[],'scope':scope if scoped else 'R2 full','fixture':'Existing R2 prepared level-20 hero and materials'}
 def need(x,m):
  if not x:raise AssertionError(m)
+# Actions may supply an abbreviated event without head_commit. Resolve from checked-out SHA.
+commit_message=subprocess.check_output(['git','log','-1','--format=%B'],text=True)
+map_art='[map-art]' in commit_message
+geometry=scope=='11.01' and '[world-geometry]' in commit_message
+legacy=None
+if geometry:
+ x0=json.loads((OUT/'11-discovery-fixture.json').read_text())
+ w=data['world'];need(w.get('d06MapVersion')==1,'Expected prior map version fixture')
+ excluded=set(w.get('landmarkCells',{}))|set(w.get('territory',{}))|set(w.get('territoryShrines',{}))|{'land-65-64'}|{f"land-{n['col']}-{n['row']}" for n in x0['cities']+x0['shrines']+[x0['raid'],x0['capture'],x0['cooling'],x0['owned']]}
+ aux=next(k for y in range(64,69) for x in range(65,70) if (k:=f'land-{x}-{y}') not in excluded)
+ legacy={'aux':aux,'shrines':dict(w['territoryShrines']),'anchors':dict(w.get('landmarkCells',{})),'owned':dict(w['territory'][x0['owned']['id']])}
+ w.setdefault('landmarkCells',{})[aux]='capital'
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -107,9 +119,7 @@ try:
     need(len(logs)==1 and logs[0]['delivered']==100 and s['army'].get(uid,0)==reserve,'Supply duplicated on reload')
     res['discovery']['supplySettlement']={'id':o['id'],'delivered':100,'escortReturned':10,'stockBefore':stock,'stockAfter':s['world']['territory'][row['id']]['supplyFood'],'status':logs[0]['status']}
    # CI412/413 already proved the identical convoy transaction. A visual-only map-art push must not repeat it.
-   event_path=os.environ.get('GITHUB_EVENT_PATH','')
-   event=json.loads(Path(event_path).read_text()) if event_path and Path(event_path).is_file() else {}
-   map_art='[map-art]' in (event.get('head_commit') or {}).get('message','')
+   # Scope switches use the checkout commit, not optional event payload fields.
    if map_art:
     res['discovery']['retainedSupplyEvidence']='CI412 51243513670 / CI413 51244804067; prior convoy settlement evidence, geometry migration verified separately'
    else:
@@ -125,12 +135,16 @@ try:
     if map_art:
      capital=m.locator('.map02-home');art=capital.locator('img')
      need(art.evaluate("el=>parseFloat(getComputedStyle(el).width)")>=200,'Capital raster was shrunk')
-     if '[world-geometry]' in (event.get('head_commit') or {}).get('message',''):
+     if geometry:
       land=save()['world'];reservations=land.get('landmarkCells',{})
       need(all(k==v for k,v in reservations.items()),'Auxiliary artificial footprint survived migration')
       need(x['owned']['id'] in land.get('territory',{}) and land['territory'][x['owned']['id']]['owned'],'Existing owned cell lost')
-      need(len(land.get('territoryShrines',{}))==624,'Existing shrine registry lost')
-      res['discovery']['geometry']={'auxiliaryReservations':sum(k!=v for k,v in reservations.items()),'encounterAnchors':len(reservations),'ownedPreserved':True}
+      need(legacy is not None and legacy['aux'] not in reservations,'Seeded old reservation not released')
+      need(land.get('territoryShrines',{})==legacy['shrines'],'Existing shrine IDs/coordinates changed')
+      need(all(reservations.get(k)==v for k,v in legacy['anchors'].items() if k==v),'Encounter anchor lost')
+      owned=land['territory'][x['owned']['id']]
+      need(all(owned.get(k)==legacy['owned'].get(k) for k in ('owned','terrain','level','guardCount','garrison','ownerVersion')),'Owned land identity or garrison changed')
+      res['discovery']['geometry']={'seededLegacyReservation':legacy['aux'],'auxiliaryReservations':sum(k!=v for k,v in reservations.items()),'encounterAnchors':len(reservations),'shrineRegistryExact':True,'ownedPreserved':True}
      else:
       need(m.locator('[data-map11-campus-surface]').count()>0,'Reserved source campus not presented')
      need(capital.locator('.map02-node-foot').evaluate("el=>getComputedStyle(el).width")=='120px','Gameplay anchor hitbox changed')
@@ -179,6 +193,17 @@ try:
     need(not gp.is_visible(),'Army drawer did not close')
     point_target(x['owned']);shot('11-v2-owned')
     need(panel().locator('[data-action="territoryGarrison"]').count()==1,'Owned action lost')
+    if geometry:
+     point_target(x['cooling'])
+     need(panel().locator('.map11-recovery-info').is_visible(),'Recovery status not visible')
+     mark=m.locator('[data-recovery-cell="'+x['cooling']['id']+'"] img')
+     need(mark.count()==1 and mark.evaluate('el=>el.complete && el.naturalWidth>0'),'Recovery raster missing')
+     shot('11-v2-recovery')
+     page.reload(wait_until='domcontentloaded',timeout=90000)
+     page.locator('#primary-nav [data-view="world"]').wait_for(state='visible')
+     w=save()['world'];need(legacy['aux'] not in w.get('landmarkCells',{}) and w['territoryShrines']==legacy['shrines'],'Migration not persistent after reload')
+     need(w['territory'][x['owned']['id']]['garrison']==legacy['owned']['garrison'],'Owned garrison not persistent')
+     res['discovery']['geometry']['reloadPreserved']=True
    run_case('11-v2-visual-navigation',visual_world)
    res['discovery']['remaining']=['Review actual V2 images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.']
    need(all(a['status']=='PASS' for a in cases),'Discovery supplement exposed failures')

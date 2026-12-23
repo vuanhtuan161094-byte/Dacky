@@ -95,7 +95,10 @@ def alpha_crop(path):
     im=Image.open(path).convert("RGBA")
     box=im.getchannel("A").point(lambda a:255 if a>20 else 0).getbbox()
     return im.crop(box) if box else im
-def fit(im,size):
+def fit(im,size,upscale=False):
+    if upscale:
+        scale=min(size[0]/im.width,size[1]/im.height)
+        return im.resize((max(1,round(im.width*scale)),max(1,round(im.height*scale))),Image.Resampling.LANCZOS)
     im=im.copy()
     im.thumbnail(size,Image.Resampling.LANCZOS)
     return im
@@ -113,7 +116,7 @@ state_tile("owned",owned,[])
 troop=out/"march-army00-0.webp"
 garrison=Image.new("RGBA",S)
 if troop.exists():
-    unit=fit(alpha_crop(troop),(112,118))
+    unit=fit(alpha_crop(troop),(120,126),upscale=True)
     shadow=Image.new("RGBA",S);ImageDraw.Draw(shadow).ellipse((116,150,218,175),fill=(31,40,26,100))
     garrison.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6)))
     garrison.alpha_composite(unit,(165-unit.width//2,163-unit.height))
@@ -125,7 +128,7 @@ state_tile("occupying",garrison,[troop] if troop.exists() else [])
 ruins=out/"s0-forest-11.webp"
 recovery=Image.new("RGBA",S)
 if ruins.exists():
-    debris=fit(alpha_crop(ruins),(168,92))
+    debris=fit(alpha_crop(ruins),(220,112),upscale=True)
     recovery.alpha_composite(debris,((S[0]-debris.width)//2,S[1]-debris.height-28))
 # A restrained translucent plume indicates temporary recovery, without hiding the original terrain.
 smoke=Image.new("RGBA",S);sd=ImageDraw.Draw(smoke);rng=random.Random(513)
