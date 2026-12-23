@@ -7296,3 +7296,17 @@ body.native-ui #scene[data-native-view="pve"] .map11-floor-art small{font-size:1
 body.native-ui #scene[data-native-view="pve"] .farm-floor-card[data-farm-ready="true"]{border-color:#d1b978}
 body.native-ui #scene[data-native-view="pve"] .farm-floor-card>.button:disabled{opacity:.7}
 @media(max-width:700px){body.native-ui #scene[data-native-view="pve"] .farm-mountain-heading .map11-shrine-portrait{width:108px;height:78px}body.native-ui #scene[data-native-view="pve"] .inventory-grid.farm-floor-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}}
+
+/* WC12: dispatch-only context and readable military preview. Existing master art stays intact. */
+.wc-command-dialog[data-mode="march"] .wc12-target-art{width:92px!important;height:64px!important;object-fit:contain;filter:drop-shadow(0 3px 3px #07171d88)}
+.wc-command-dialog[data-mode="march"] .wc12-reserve{display:flex;align-items:center;gap:12px;padding:7px 10px;border:1px solid #64796b;border-radius:6px;background:linear-gradient(105deg,#29443c,#172b32);min-height:56px}
+.wc-command-dialog[data-mode="march"] .wc12-reserve>div{display:grid;gap:4px;min-width:0}
+.wc-command-dialog[data-mode="march"] .wc12-reserve small{font-size:11px;color:#c1d1c5;line-height:1.35}
+.wc-command-dialog[data-mode="march"] .wc12-reserve .wc12-troop-art{width:50px;height:56px;object-fit:contain;object-position:center bottom}
+.wc-command-dialog[data-mode="march"] .wc-hero-troops .wc12-troop-art{width:35px;height:40px;object-fit:contain;object-position:center bottom}
+.wc-command-dialog[data-mode="march"] .wc-hero[disabled]{opacity:.8;cursor:not-allowed}
+.wc-command-dialog[data-mode="march"] .wc-hero[disabled] .wc-hero-role{color:#e3be94;white-space:normal;line-height:1.25}
+.wc-command-dialog[data-mode="march"] [data-wc-limit],.wc-command-dialog[data-mode="march"] [data-wc-reserve]{font-variant-numeric:tabular-nums;color:#f6dba3}
+.wc-command-dialog[data-mode="march"] .wc-output:not([data-error="true"]){color:#e1e9da}
+.wc-command-dialog[data-mode="march"] .wc-summary{align-self:start}
+@media(max-width:700px){.wc-command-dialog[data-mode="march"] .wc12-target-art{width:68px!important;height:48px!important}}
