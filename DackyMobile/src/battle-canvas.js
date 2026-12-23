@@ -100,7 +100,7 @@ const smooth01=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
 function paintProjectile(ctx,u,target,q,wall){
  const dir=u.side===0?1:-1,fromX=u.x+dir*u.height*.25,fromY=u.y-u.height*.58;
  const toY=wall?target.y:target.y-(target.height||u.height)*.54;
- const arc=Math.min(65,Math.abs(target.x-fromX)*.16),x=fromX+(target.x-fromX)*q;
+ const arc=Math.min(52,Math.abs(target.x-fromX)*.12),x=fromX+(target.x-fromX)*q;
  const y=fromY+(toY-fromY)*q-arc*4*q*(1-q);
  const angle=Math.atan2(toY-fromY-4*arc*(1-2*q),target.x-fromX);
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
@@ -108,21 +108,23 @@ function paintProjectile(ctx,u,target,q,wall){
   ctx.globalAlpha=.28;ctx.fillStyle='#bca78a';ctx.beginPath();ctx.ellipse(-12,0,14,4,0,0,TAU);ctx.fill();
   ctx.globalAlpha=1;const g=ctx.createRadialGradient(-2,-3,0,0,0,8);g.addColorStop(0,'#c7bca6');g.addColorStop(.65,'#8e806b');g.addColorStop(1,'#3a332b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,7,0,TAU);ctx.fill();
  }else{
-  const trail=ctx.createLinearGradient(-46,0,-7,0);trail.addColorStop(0,'#efd9a000');trail.addColorStop(1,'#e9cf936a');ctx.strokeStyle=trail;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-46,0);ctx.lineTo(-7,0);ctx.stroke();
-  ctx.strokeStyle='#573c28';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-26,0);ctx.lineTo(2,0);ctx.stroke();
-  ctx.strokeStyle='#dac6a0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-26,-.6);ctx.lineTo(2,-.6);ctx.stroke();
+  // R4: readable physical arrow silhouette over dark and bright scenery.
+  const trail=ctx.createLinearGradient(-65,0,-9,0);trail.addColorStop(0,'#f7e7bf00');trail.addColorStop(.65,'#eee2bb55');trail.addColorStop(1,'#fff0ceac');ctx.strokeStyle=trail;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-65,0);ctx.lineTo(-9,0);ctx.stroke();
+  ctx.strokeStyle='#35291f';ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(-28,0);ctx.lineTo(4,0);ctx.stroke();
+  ctx.strokeStyle='#f5dfad';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-28,-.6);ctx.lineTo(4,-.6);ctx.stroke();
   ctx.fillStyle='#c8b48f';ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-31,-4);ctx.lineTo(-20,-1);ctx.lineTo(-20,1);ctx.lineTo(-31,4);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#d9e1de';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-2,-3);ctx.lineTo(0,0);ctx.lineTo(-2,3);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e9f0ed';ctx.strokeStyle='#665e50';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-2,-3.7);ctx.lineTo(0,0);ctx.lineTo(-2,3.7);ctx.closePath();ctx.fill();ctx.stroke();
  }
  ctx.restore();
 }
 // Local material response: short steel/stone sparks and foot dust. The peak
 // is anchored to the receipt target, not to a full-width generic slash.
 function paintContactMaterial(ctx,x,y,p,role,wall,seed){
- const fade=1-smooth01(p),dir=seed%2?-1:1,spread=wall?52:role==='cavalry'?38:24;
+ const fade=1-smooth01(p),dir=seed%2?-1:1,spread=wall?40:role==='cavalry'?39:role==='ranged'?18:26;
  ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='screen';
- const glow=ctx.createRadialGradient(0,0,0,0,0,spread*.8);glow.addColorStop(0,'#fff0b7');glow.addColorStop(.27,'#e9a34c88');glow.addColorStop(1,'#d8993f00');
- ctx.globalAlpha=fade*.72;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,spread*.8,0,TAU);ctx.fill();
+ const glow=ctx.createRadialGradient(0,0,0,0,0,spread*.8);glow.addColorStop(0,role==='ranged'?'#eef1df':'#fff0b7');glow.addColorStop(.27,wall?'#b59b7b70':role==='ranged'?'#d2d5bb77':'#e9a34c88');glow.addColorStop(1,'#d8993f00');
+ ctx.globalAlpha=fade*(role==='ranged'?.58:.78);ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,spread*.8,0,TAU);ctx.fill();
+ if(wall||role==='cavalry'){const r=spread*(.55+p*.95);const dust=ctx.createRadialGradient(0,9,0,0,9,r);dust.addColorStop(0,'#c1ac8555');dust.addColorStop(1,'#c1ac8500');ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*.65;ctx.fillStyle=dust;ctx.beginPath();ctx.ellipse(0,9,r,r*.48,0,0,TAU);ctx.fill();ctx.globalCompositeOperation='screen';}
  for(let k=0;k<(wall?15:role==='ranged'?5:9);k++){
   const a=noise(seed+k*31)*Math.PI*1.5+(dir<0?Math.PI:0),r=(8+spread*(.5+noise(k+seed+8)))*p;
   const dx=Math.cos(a),dy=Math.sin(a),xx=dx*r,yy=dy*r+18*p*p;
@@ -135,13 +137,13 @@ function paintContactMaterial(ctx,x,y,p,role,wall,seed){
 const FIVE=['#ffe8a3','#75e8a9','#80dfff','#ff9069','#d3b2ff'];
 const TAU=Math.PI*2;
 function circle(ctx,r){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();}
-function paintSeal(ctx,x,y,r,color,t,enabled,enhanced){
+function paintSeal(ctx,x,y,r,color,t,enabled,enhanced,strength=1){
  ctx.save();ctx.translate(x,y);ctx.scale(1,.34);
  const g=ctx.createRadialGradient(0,0,0,0,0,r*1.1);
  g.addColorStop(0,'#ffffff00');g.addColorStop(.66,color+'12');g.addColorStop(.91,color+'45');g.addColorStop(1,'#ffffff00');
- ctx.fillStyle=g;ctx.globalAlpha=enhanced?.95:.60;ctx.beginPath();ctx.arc(0,0,r*1.1,0,TAU);ctx.fill();
+ ctx.fillStyle=g;ctx.globalAlpha=(enhanced?.95:.60)*strength;ctx.beginPath();ctx.arc(0,0,r*1.1,0,TAU);ctx.fill();
  ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=enhanced?19:8;ctx.lineWidth=enhanced?2.6:1.6;circle(ctx,r);
- ctx.strokeStyle='#fff2ce';ctx.globalAlpha=enhanced?.85:.45;ctx.lineWidth=.95;circle(ctx,r*.88);circle(ctx,r*.62);
+ ctx.strokeStyle='#fff2ce';ctx.globalAlpha=(enhanced?.85:.45)*strength;ctx.lineWidth=.95;circle(ctx,r*.88);circle(ctx,r*.62);
  ctx.rotate(enabled?t*.00045:0);
  for(let j=0;j<5;j++){
   const a=j*TAU/5;ctx.strokeStyle=FIVE[j];ctx.shadowColor=FIVE[j];ctx.lineWidth=enhanced?3.3:1.45;
@@ -377,7 +379,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
 
  const colors=model.colors||['#80d6ff','#f58c7b'];
  const projectiles=[];
- const casts=[0,1].map(i=>(model.events||[]).some(e=>e.side===i&&['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type)));
+ const castCue=frame?.event.type==='artifactCast'?energyBattleFx(frame):null;
+ // Ground marks support the existing own-army artifact visual modes only.
+ // Pressure/seal casts remain local to the caster; no implied enemy debuff or extra receipt.
+ const groundCast=castCue&&['restore','guard','empower'].includes(castCue.profile?.mode);
+ const casts=[0,1].map(i=>Boolean(groundCast&&castCue.side===i));
 
 
  // Feet and shadows share the same projected coordinates. Paint back to front.
@@ -408,7 +414,10 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(active&&hit&&strike&&contact){
    frame=after>.72?s.idle:s.hit;
    flash=after<.09;
-   move=-dir*(s.role==='cavalry'?18:12)*Math.sin(Math.PI*smooth01(Math.min(1,after*1.4)));
+   // Fast impulse at contact, followed by damped recovery; no late second kick.
+   const recoil=smooth01(after/.16)*(1-smooth01((after-.16)/.75));
+   move=-dir*(s.role==='cavalry'?17:s.role==='shield'?7:11)*recoil;
+   dy=s.role==='cavalry'?-2*recoil:0;
    const alive=current.formations[side].find(v=>v.id===s.id)?.n??0;
    if(u.ordinal>=alive){frame=s.hit;fall=smooth01((after-.07)/.77);opacity=1-smooth01((after-.32)/.68);dy=fall*8;}
   }
@@ -420,7 +429,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*W*.12*progress;opacity=1-progress;flash=false;}
   // One squad exits; only after the recorded switch does its replacement enter.
   // The other side stays still. Positions are deterministic under replay scrubbing.
-  if(switching&&side===switchSide){frame=s.run;move=-dir*W*.10*switchMotion;opacity=1-switchMotion;dy=H*.015*switchMotion;returning=!contact;}
+  if(switching&&side===switchSide){frame=s.run;move=-dir*W*.10*switchMotion;opacity=smooth01((1-switchMotion)*2.2);dy=H*.015*switchMotion;returning=!contact;}
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
   let index=model.effects?Math.floor(((t+(frame===s.run?u.company*47+u.depth*31:0))%period)*n/period):0;
@@ -449,7 +458,13 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    dust.addColorStop(0,'#bfa889b0');dust.addColorStop(1,'#bfa88900');
    ctx.fillStyle=dust;ctx.beginPath();ctx.ellipse(dx,dyDust,r,r*.46,0,0,TAU);ctx.fill();ctx.restore();
   }
-  if(model.effects&&casts[side])paintSeal(ctx,x,y+3,Math.min(26,W*.022),colors[side],t,true,true);
+  if(model.effects&&casts[side]){
+   const alpha=smooth01(progress/.22)*(1-smooth01((progress-.65)/.35));
+   ctx.save();ctx.globalAlpha=alpha*.67;
+   // One readable rank of sigils rather than nine competing bright circles.
+   if(u.front)paintSeal(ctx,x,y+3,Math.min(22,W*.019),castCue.profile.mode==='restore'?'#9be8bf':colors[side],t,true,false,alpha*.67);
+   ctx.restore();
+  }
   ctx.fillStyle='rgba(18,26,18,.35)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(27,sw*.20),4.5,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
   // Grounded faction crescents distinguish identical masters without tinting artwork.
@@ -467,7 +482,9 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  // Draw projectiles after the actor layer so arrow flight remains readable.
  for(const projectile of projectiles)paintProjectile(ctx,projectile.u,projectile.target,projectile.flight,projectile.wall);
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
- const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor,contactScale:wall?.30:.48}:frame):null;
+ const castUnits=groundCast?units.filter(u=>u.side===castCue.side):[];
+ const castAnchor=castUnits.length?{x:castUnits.reduce((n,u)=>n+u.x,0)/castUnits.length,y:castUnits.reduce((n,u)=>n+u.y-u.height*.52+46,0)/castUnits.length}:null;
+ const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor,contactScale:wall?.25:.48}:castAnchor?{...frame,anchor:castAnchor}:frame):null;
  const contactPhase=switching?(contact?'squad-enter':'squad-exit'):strike?(contact?(after>.48?'recover':'impact'):(progress<.06?'windup':'approach')):casualtyOnly?(contact?'casualty':'pending-casualty'):'idle';
  if(field.dataset.contactPhase!==contactPhase)field.dataset.contactPhase=contactPhase;
  // Keep the approved magic library for actual casts. Physical hits are
