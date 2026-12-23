@@ -7269,3 +7269,7 @@ body.native-ui #scene[data-native-view="pve"] .inventory-grid.farm-floor-grid .f
 .map11-floor-art{height:50px;display:flex;align-items:center;gap:5px;border-radius:4px;background:#13262e80;overflow:hidden}.map11-floor-art img{width:48px;height:48px;object-fit:contain;flex:none}.map11-floor-art small{font-size:10px;line-height:1.2;color:#d5c8a3}
 body.native-ui #scene[data-native-view="pve"] .farm-floor-card[data-farm-ready="false"]{opacity:.85}
 @media(max-width:850px){body.native-ui #scene[data-native-view="world"] .map11-strategic:has(.map11-city-destination){grid-template-columns:minmax(0,1fr)!important}.map11-city-hero>img{height:112px}.map11-shrine-portrait{width:75px;height:58px}}
+
+/* Map drag is a navigation gesture, never a browser text-selection gesture. */
+body.native-ui #scene[data-native-view="world"] [data-world-map]{user-select:none;-webkit-user-select:none;touch-action:none}
+body.native-ui #scene[data-native-view="world"] [data-world-map] img{-webkit-user-drag:none}
