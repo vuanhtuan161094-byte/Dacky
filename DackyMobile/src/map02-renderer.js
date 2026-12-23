@@ -58,22 +58,32 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null,bounds={lef
  const use=(t,x,y,attrs='')=>t?'<use href="#'+key(t)+'" x="'+x+'" y="'+y+'" '+attrs+'/>':'';
  const sea=ground.find(t=>t.index===6)||grass[0],land=grass[0];
  const edgeDefs='<pattern id="map02-sea-pattern" patternUnits="userSpaceOnUse" width="120" height="72"><use href="#'+key(sea)+'" x="0" y="0"/><use href="#'+key(sea)+'" x="-60" y="36"/><use href="#'+key(sea)+'" x="60" y="36"/></pattern><pattern id="map02-edge-pattern" patternUnits="userSpaceOnUse" width="120" height="72"><use href="#'+key(land)+'" x="0" y="0"/><use href="#'+key(land)+'" x="-60" y="36"/><use href="#'+key(land)+'" x="60" y="36"/></pattern><linearGradient id="map02-fade-x" x1="0" x2="1"><stop offset="0" stop-color="black"/><stop offset=".08" stop-color="white"/><stop offset=".92" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><linearGradient id="map02-fade-y" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="black"/><stop offset=".12" stop-color="white"/><stop offset=".88" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="map02-edge-x" maskUnits="userSpaceOnUse" x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'"><rect x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'" fill="url(#map02-fade-x)"/></mask><mask id="map02-edge-y" maskUnits="userSpaceOnUse" x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'"><rect x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'" fill="url(#map02-fade-y)"/></mask>';
- const edge='<g class="map02-edge-zone"><rect x="-6000" y="-5000" width="'+(W+12000)+'" height="'+(H+10000)+'" fill="#35594d"/><rect x="-6000" y="-5000" width="'+(W+12000)+'" height="'+(H+10000)+'" fill="url(#map02-sea-pattern)" opacity=".16"/><g mask="url(#map02-edge-y)"><rect x="-520" y="-360" width="'+(W+1040)+'" height="'+(H+720)+'" fill="url(#map02-edge-pattern)" mask="url(#map02-edge-x)"/></g><g class="map02-coast-detail">'+Array.from({length:54},(_,i)=>{const t=pool.find(x=>x.role==='forest'&&x.index===i%12)||grass[0],side=i%4,p=i/54,px=side<2?(side===0?-145:W+60):p*W,py=side<2?p*H:(side===2?-125:H+30);return use(t,px,py,'opacity=".68"');}).join('')+'</g></g>';
- const base=[],detail=[],objects=[],labels=[],occupied=new Set(nodes.map(n=>n.mapCol+','+n.mapRow)),art=new Map(pool.filter(t=>t.role.startsWith('object-')).map(t=>[t.role.slice(7),t]));
+ const edge='<g class="map02-edge-zone"><rect x="-6000" y="-5000" width="'+(W+12000)+'" height="'+(H+10000)+'" fill="#43534b"/></g>';
+ const base=[],detail=[],objects=[],labels=[],tints=new Map(),diamonds=[],occupied=new Set(nodes.map(n=>n.mapCol+','+n.mapRow)),art=new Map(pool.filter(t=>t.role.startsWith('object-')).map(t=>[t.role.slice(7),t]));
  const levelColor=n=>n===0?'#f0eee3':n<=3?'#a9d887':n<=7?'#ffdb76':'#ffab64';
  for(let r=bounds.top;r<=bounds.bottom;r++)for(let col=bounds.left;col<=bounds.right;col++){
   const p=map02CellCenter(col,r),a=hash(col,r,11),b=hash(col,r,23),site=getSite?.(col,r),kind=site?.mapTerrain||map02CellKind(col,r,nodes);
   const patch=(Math.sin(col*.29+r*.08)+Math.cos(r*.19-col*.12)+2)/4;
   const tint=Math.min(grass.length-1,Math.floor((patch*.78+a*.22)*grass.length));
-  const g=kind==='water'?(ground.find(t=>t.index===6)||grass[0]):grass[tint];
+  const g=grass[tint];
+  const diamond='M '+p.x+' '+(p.y-TH/2)+' l '+TW/2+' '+TH/2+' -'+TW/2+' '+TH/2+' -'+TW/2+' -'+TH/2+' Z ';
+  diamonds.push(diamond);
+  if(!tints.has(kind))tints.set(kind,[]);
+  tints.get(kind).push(diamond);
   base.push(use(g,p.x-TW/2-1,p.y-TH/2-1,'data-ground-cell="'+col+','+r+'"'));
-  if(kind!=='water'&&surface.length&&b<.12){const t=surface[Math.floor(hash(Math.floor(col/3),Math.floor(r/5),51)*surface.length)];const [w,h]=size(t);detail.push(use(t,p.x-w/2,p.y-h/2,'opacity=".35"'));}
+  // Fixed crossing rules remain in d06Terrain; no decorative river or scatter layer.
+  if(site?.fixedTerrain&&kind==='water')detail.push('<path d="M '+(p.x-9)+' '+p.y+' h 18" stroke="#42565a" stroke-width="2.3" stroke-linecap="round" opacity=".62"/>');
   if(!site||site.capital||site.landmarkReserved||site.specialMountain||occupied.has(col+','+r))continue;
-  const t=art.get(kind==='water'?'lake':kind);
-  if(t&&kind!=='veld')objects.push(use(t,p.x-TW/2,p.y-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"'));
+  const t=art.get(kind);
+  if(t&&!['flat','veld','water'].includes(kind)){
+   const k=kind==='forest'?.63:kind==='lake'?.60:kind==='hill'?.67:.70;
+   objects.push('<g transform="translate('+p.x+' '+p.y+') scale('+k+')">'+use(t,-TW/2,-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"')+'</g>');
+  }
   const n=site.level??0;
   labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="13" font-weight="700">'+n+'</text>');
  }
+ const palette={flat:'#b0ab76',veld:'#a8b69a',forest:'#40634c',hill:'#b08b5e',mount:'#a6a396',lake:'#6c9796',water:'#657b7b',bog:'#7b8f73',wonderland:'#a498bb',city:'#baa57b'};
+ const semantic=[...tints].map(([kind,ds])=>'<path data-map11-kind="'+kind+'" d="'+ds.join('')+'" fill="'+(palette[kind]||palette.flat)+'" opacity="'+(kind==='water'?'.48':kind==='veld'?'.18':'.20')+'"/>').join('');
  const bx=bounds.left*TW,by=bounds.top*STEP,bw=(bounds.right-bounds.left+2)*TW,bh=(bounds.bottom-bounds.top+2)*STEP,atEdge=bounds.left===0||bounds.top===0||bounds.right===511||bounds.bottom===511;
- return '<svg class="map02-ground" data-chunk="'+[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',')+'" style="left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;right:auto;bottom:auto" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+(atEdge?edge:'')+'<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="'+['#6c8a3a','#6f8c3c','#8a8a44','#c9cdc8'][Number(season)]+'"/><g>'+base.join('')+'</g><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
+ return '<svg class="map02-ground" data-chunk="'+[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',')+'" style="left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;right:auto;bottom:auto" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+(atEdge?edge:'')+'<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="#788a69"/><g opacity=".24">'+base.join('')+'</g><g class="map11-semantic-ground">'+semantic+'</g><path class="map11-quiet-grid" d="'+diamonds.join('')+'" fill="none" stroke="#354a3b" stroke-width=".75" opacity=".24"/><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
 }

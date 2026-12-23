@@ -40,7 +40,7 @@ import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {D07_TASKS} from './d07-runtime.js';
 import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder} from './territory-r5.js';
-import {MAP02_WORLD,map02Layout,map02PickCell} from './map02-renderer.js';
+import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02PickCell} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame, archiveAndStartCampaign, campaignArchives } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity, resetPlayerNavigation, focusPlayerReport } from './native-runtime.js';
@@ -1173,6 +1173,7 @@ document.body.addEventListener('click', async event => {
     case 'fgOpen':setView('pve');document.querySelector('.native-deck-tab[aria-label="Phong Thần Tháp"]')?.click();return;
     case 'fgOverview':document.querySelector('.native-deck-tab[aria-label="Chọn thử thách"]')?.click();return;
     case 'mapGrid':uiState.mapGrid=uiState.mapGrid!==true;renderCurrent();return;
+    case 'mapGoCoordinate':{const cx=document.querySelector('#map11-col')?.value,cy=document.querySelector('#map11-row')?.value,x=Number(cx),y=Number(cy);if(!cx||!cy||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>511||y<0||y>511){showToast('Tọa độ phải từ 0 đến 511.','warning');return;}let n=territoryAt(x,y,game);if(n?.landmarkReserved)n=territorySite(n.landmarkId,game)||n;if(!n)return;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;uiState.mapInspector=true;uiState.mapToolsOpen=false;uiState.worldFocusTools=false;if(n.capital||n.territoryGenerated||n.specialMountain||n.landmarkReserved){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}renderCurrent();return;}
     case 'mapLandKind':uiState.mapLandKind=button.dataset.kind;uiState.mapLandLevel='';renderCurrent();return;
     case 'mapFindLand':{const level=uiState.mapLandLevel==null||uiState.mapLandLevel===''?null:Number(uiState.mapLandLevel);const kind=uiState.mapLandKind==='bog'&&!Object.values(game.world.territory||{}).some(r=>r.terrain==='bog')?'flat':uiState.mapLandKind||'flat';const n=territoryFind(kind,level,uiState.mapCenterX,uiState.mapCenterY,uiState.mapTile?territoryAt(uiState.mapTile.col,uiState.mapTile.row,game)?.id:null,game,site=>{const status=uiState.mapLandStatus||'all';if(status==='all')return true;if(status==='owned')return territoryView(game,site,game.lastTickAt).owned;if(status==='recovering'){const v=territoryView(game,site,game.lastTickAt),record=game.world.territory?.[site.id];return !!record?.raidAt&&!v.owned&&!g03Target(game,site.id)&&(v.raidReadyAt>game.lastTickAt||v.stock<=0);}if(g03Target(game,site.id)||game.world.territoryThreat?.nodeId===site.id||Object.values(game.d08Runtime?.landMoves||{}).some(q=>q.nodeId===site.id&&q.status!=='STRANDED'))return false;try{validateTerritoryOrder(game,site.id,status,game.lastTickAt,unlockedChapter(game));return true}catch{return false}});if(!n){showToast('Không tìm thấy ô phù hợp.','warning');return;}uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=1.05;if(n.territoryGenerated){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();return;}
     case 'mapManageLand':uiState.mapManagement='land';uiState.mapLandPage=0;renderCurrent();return;
@@ -1520,7 +1521,7 @@ function applyWorldCamera(viewport){
  const content=viewport.querySelector('.world-map-content');
  if(content){
   content.style.transform='translate('+(-uiState.mapCenterX*z)+'px,'+(-uiState.mapCenterY*z)+'px) scale('+z+')';
-  content.dataset.detail=z<.4?'overview':'local';
+  content.dataset.detail=z<.4?'overview':'local';viewport.dataset.mapTier=z<.4?'overview':z<.75?'strategic':'local';
   if(game){const bounds=map02RenderBounds(uiState.mapCenterX,uiState.mapCenterY,vw,vh,Math.max(.4,z)),key=map02TerrainKey(game,bounds);
    if(z>=.4&&content.dataset.chunk!==key){const html=renderMap02Chunk(game,uiState.mapCenterX,uiState.mapCenterY,vw,vh,z,bounds),old=content.querySelector('.map02-ground');if(old)old.outerHTML=html;else content.insertAdjacentHTML('afterbegin',html);content.dataset.chunk=key;}
    syncMap02Markers(content,uiState,bounds,z<.4);
@@ -1543,20 +1544,20 @@ document.body.addEventListener('pointerdown',event=>{
  worldDragSuppress=false;worldDrag={pointerId:event.pointerId,viewport,x:event.clientX,y:event.clientY,cx:uiState.mapCenterX,cy:uiState.mapCenterY,moved:false,pin:!!pin};
 });
 document.body.addEventListener('pointermove',event=>{
- const hover=document.querySelector('.map02-hover-cell'),hoverLabel=document.querySelector('[data-map-hover]');if(hoverLabel&&!worldDrag){const v=event.target.closest('[data-world-map]'),z=uiState.mapZoom||.85;if(v&&z>=.4&&!event.target.closest('button,.map02-minimap,.march-monitor,.map11-camera-hint')){const r=v.getBoundingClientRect(),c=map02PickCell(uiState.mapCenterX+(event.clientX-r.left-r.width/2)/z,uiState.mapCenterY+(event.clientY-r.top-r.height/2)/z);hoverLabel.textContent=c?'Ô '+c.col+', '+c.row+' · Bấm để xem':'Kéo để di chuyển';}else hoverLabel.textContent='Kéo để di chuyển · cuộn để thu phóng';}
+ const hover=document.querySelector('.map02-hover-cell'),hoverLabel=document.querySelector('[data-map-hover]');if(hoverLabel&&!worldDrag){const v=event.target.closest('[data-world-map]'),z=uiState.mapZoom||.85;if(v&&z>=.4&&!event.target.closest('button,.map02-minimap,.march-monitor,.map11-camera-hint')){const r=v.getBoundingClientRect(),c=map02PickCell(uiState.mapCenterX+(event.clientX-r.left-r.width/2)/z,uiState.mapCenterY+(event.clientY-r.top-r.height/2)/z);const site=c&&territoryAt(c.col,c.row,game);hoverLabel.textContent=c?(site?.capital?'Kinh đô':site?.landmarkReserved?'Khuôn viên':MAP02_KIND_NAMES[site?.mapTerrain]||'Ô đất')+' · '+c.col+', '+c.row:'Kéo để di chuyển';}else hoverLabel.textContent='Kéo để di chuyển · cuộn để thu phóng';}
  if(hover){const v=event.target.closest('[data-world-map]'),z=uiState.mapZoom||.85;if(!worldDrag&&v&&!event.target.closest('button,.map02-minimap')&&z>=.4){const r=v.getBoundingClientRect(),cell=map02PickCell(uiState.mapCenterX+(event.clientX-r.left-r.width/2)/z,uiState.mapCenterY+(event.clientY-r.top-r.height/2)/z);hover.hidden=!cell;if(cell){hover.style.left=cell.x+'px';hover.style.top=cell.y+'px';}}else hover.hidden=true;}
  if(!worldDrag||event.pointerId!==worldDrag.pointerId)return;const d=worldDrag,dx=event.clientX-d.x,dy=event.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<5)return;
  if(!d.moved){d.moved=true;try{d.viewport.setPointerCapture(event.pointerId);}catch{}d.viewport.classList.add('is-panning');}event.preventDefault();uiState.mapCenterX=d.cx-dx/uiState.mapZoom;uiState.mapCenterY=d.cy-dy/uiState.mapZoom;queueWorldCamera(d.viewport);
 });
 const endWorldDrag=event=>{
  if(!worldDrag||event.pointerId!==worldDrag.pointerId)return;const d=worldDrag;worldDrag=null;d.viewport.classList.remove('is-panning');if(d.moved){flushWorldCamera(d.viewport);worldDragSuppress=true;setTimeout(()=>worldDragSuppress=false,150);return;}if(event.type==='pointercancel'||d.pin)return;
- const rect=d.viewport.getBoundingClientRect(),z=uiState.mapZoom||.85,cell=map02PickCell(uiState.mapCenterX+(event.clientX-rect.left-rect.width/2)/z,uiState.mapCenterY+(event.clientY-rect.top-rect.height/2)/z);if(!cell)return;
+ const rect=d.viewport.getBoundingClientRect(),z=uiState.mapZoom||.85,wx=uiState.mapCenterX+(event.clientX-rect.left-rect.width/2)/z,wy=uiState.mapCenterY+(event.clientY-rect.top-rect.height/2)/z;if(z<.4){uiState.mapCenterX=wx;uiState.mapCenterY=wy;uiState.mapZoom=.85;applyWorldCamera(d.viewport);return;}const cell=map02PickCell(wx,wy);if(!cell)return;
  const reserved=territoryAt(cell.col,cell.row,game);if(reserved?.landmarkReserved){const a=territorySite(reserved.landmarkId,game);if(a){if(a.capital||a.specialMountain){uiState.mapTile={col:a.mapCol,row:a.mapRow,x:a.mapX,y:a.mapY};}else{uiState.nodeId=a.id;uiState.chapter=a.chapter;uiState.mapTile=null;}uiState.mapInspector=true;renderCurrent();}return;}const n=map02Nodes.find(n=>n.mapCol===cell.col&&n.mapRow===cell.row);if(n){uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}else uiState.mapTile=cell;uiState.mapInspector=true;renderCurrent();
 };
 document.body.addEventListener('pointerup',endWorldDrag);document.body.addEventListener('pointercancel',endWorldDrag);
 document.body.addEventListener('wheel',event=>{
  const v=event.target.closest('[data-world-map]');if(!v||event.target.closest('.march-monitor,.map02-minimap,.map02-threat,.map11-camera-hint'))return;event.preventDefault();const z=uiState.mapZoom||.85,r=v.getBoundingClientRect(),dx=event.clientX-r.left-r.width/2,dy=event.clientY-r.top-r.height/2;
- const next=Math.max(Math.min(r.width/MAP02_WORLD.width,r.height/MAP02_WORLD.height),Math.min(1.8,z*(event.deltaY<0?1.12:1/1.12)));uiState.mapCenterX+=dx/z-dx/next;uiState.mapCenterY+=dy/z-dy/next;uiState.mapZoom=next;queueWorldCamera(v);
+ const fit=Math.min(r.width/MAP02_WORLD.width,r.height/MAP02_WORLD.height),raw=z*(event.deltaY<0?1.12:1/1.12);if(z<.4){if(event.deltaY<0){uiState.mapCenterX+=dx/z;uiState.mapCenterY+=dy/z;uiState.mapZoom=.55;queueWorldCamera(v);}return;}if(raw<.4){uiState.mapZoom=fit;uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;}else{const next=Math.min(1.8,raw);uiState.mapCenterX+=dx/z-dx/next;uiState.mapCenterY+=dy/z-dy/next;uiState.mapZoom=next;}queueWorldCamera(v);
 },{passive:false});
 window.addEventListener('resize',()=>applyWorldCamera(document.querySelector('[data-world-map]')));
 
@@ -1635,7 +1636,7 @@ document.body.addEventListener('change', async event => {
   } else if (target.id==='occupation-unit') {const count=document.querySelector('#occupation-count'),max=Number(target.selectedOptions[0]?.dataset.max)||0;if(count){count.max=String(max);count.value=String(Math.min(max,Math.max(1,Number(count.value)||1)));}
   } else if (target.matches('[data-map-land-level]')) {uiState.mapLandLevel=target.value;
   } else if (target.matches('[data-map-filter]')) {uiState.mapFilter=target.value;renderCurrent();
-  } else if (target.matches('[data-map-search]')||target.matches('[data-change="chapter"]')) {const n=target.matches('[data-map-search]')?map02Nodes.find(n=>n.id===target.value):map02Nodes.find(n=>n.chapter===Number(target.value));if(!n)return;uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;uiState.mapTile=null;uiState.mapInspector=true;renderCurrent();
+  } else if (target.matches('[data-map-search]')||target.matches('[data-change="chapter"]')) {const n=target.matches('[data-map-search]')?(map02Nodes.find(n=>n.id===target.value)||territorySite(target.value,game)):map02Nodes.find(n=>n.chapter===Number(target.value));if(!n)return;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;uiState.mapZoom=.85;uiState.mapInspector=true;if(n.specialMountain){uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};}else{uiState.nodeId=n.id;uiState.chapter=n.chapter;uiState.mapTile=null;}renderCurrent();
   } else if (target.matches('[data-change="elflandSource"]')) {
     uiState.elflandSourceID=Number(target.value)||0;
     uiState.farmMountainFilter='all';uiState.mountainReadyOnly=false;uiState.elflandFromWorld=false;
