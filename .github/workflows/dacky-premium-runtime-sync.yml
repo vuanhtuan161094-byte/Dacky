@@ -583,6 +583,9 @@ jobs:
       - name: PLAYER 08.02–10.06 existing scoped runtime
         if: steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03'
         run: |
+          if [ "${{ steps.scope.outputs.mode }}" = "10.03" ]; then
+            node --test --test-name-pattern='two barracks train simultaneously|Barracks quote equals actual|troop relocation transfers survivors' tests/city-land.test.js tests/engine.test.js tests/local-city-r10.test.js
+          fi
           DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" node qa/hero-progression-r2-fixture.mjs
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/hero-progression-r2-chromium.py
       - name: Preserve scoped R2 evidence

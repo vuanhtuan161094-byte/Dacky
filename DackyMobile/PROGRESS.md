@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "2f23859f1ee72e45fae29bde6607e929b9ca250c",
-  "scope": "10.02 repair and 10.03–10.06 grouped military UX candidate. Separate training queue and clinic, native dossier scroll without card compression, per-city reserve disclosure, existing receipt FX. Preserve engine, all art, Save v4; 1063 art deferred.",
-  "nextAction": "Inspect exact [player 10.03] CI grouped runtime, actual two-site orders and clock/reload, treatment cancellation, per-city reserve and disclosure geometry. Only close rows supported by evidence; no repeat 25 troop audit. Existing engine has no training cancel action; no new refund rules authorized.",
+  "baseHead": "72ef1e8f9bcccaf8a6f665993373036a5baba5a7",
+  "scope": "CI405 accepted 10.02/10.03/10.06 core functionality (62/138); 10.04 and 10.05 await narrow offline and satellite evidence. Owner defers train cancellation and original 1063 art. Presentation-only corrections from nine inspected screenshots.",
+  "nextAction": "Inspect exact next [player 10.03] scoped supplement. Reuse CI405 receipts (do not repeat two-order flow); existing tests for offline two barracks, maximum and relocation; new screenshots station link/max, nonzero satellite and treatment costs. If adequate close 10.04/10.05 and advance 11.01. No gameplay, art, Save or main change.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51226832282/artifacts/17618119774",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51215590464/artifacts/17614441480"
   ],
   "blockers": [
-    "Grouped candidate not runtime verified. Training cancel missing in existing engine; 10.04 full closure cannot be claimed without owner gameplay authorization or explicit deferral. Satellite reserve assignment and field casualty coverage need retained exact evidence; not claimed by this prepared capital fixture. Manual Harness game-ui-ux/game-feel/web-game-playtest."
+    "New supplemental runtime not yet verified. CI405 tested foreground completion and reload after settlement, not offline reload before settlement. Satellite count zero in prior fixture; nonzero prepared fixture now. VFX screenshots show HUD receipt, not full animation. Manual Harness reused."
   ]
 }
 ```

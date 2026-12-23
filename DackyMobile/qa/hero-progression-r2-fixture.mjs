@@ -2,7 +2,7 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {SET_MILESTONES,sourceEquipmentSets,sourceSetEffects,offlineSiegeAttack,offlineCityDefense,offlineShieldPetrify} from '../src/e02-equipment-plan.js';
 import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteGearGemSocket,quoteGearGemRemoval,gemRecipeQuotes} from '../src/engine.js';
 import {equipmentSlot,itemUseRule} from '../src/gameplay-p15.js';
-import {ITEMS,TROOPS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
+import {ITEMS,TROOPS,MOBILE_SOURCE_DATABASE,WORLD_NODES} from '../src/catalog.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
 import {artifactManaCost,canEquip,resolveArtifactRound} from '../src/combat/army-artifacts.js';
 import {PRODUCT_POLICY} from '../src/combat/product-v13.js';
@@ -181,6 +181,8 @@ if(['10.01','10.02'].includes(process.env.DACKY_PLAYER_SCOPE)){
 if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
  s.levels.barracks=Math.max(1,s.levels.barracks||0);s.levels.clinic=1;s.cityPlots={...s.cityPlots,i2:{buildingId:'barracks',level:1}};
  s.wounded={...s.wounded,[unit.id]:20};
+ const named=WORLD_NODES.find(n=>n.mobileCityId&&n.chapter===1&&n.mobileWallLevel>0);if(!named)throw Error('Missing owned-city fixture node');
+ s.world.captures.push(named.id);s.world.territory[named.id]={owned:true,scouted:true,garrison:{},ownerVersion:1};s.cities.push({id:named.id,nodeId:named.id,name:named.name,level:8,population:2000,resources:{food:1000,timber:0,stone:0,iron:0,gold:1000,jade:0},army:{[unit.id]:37},morale:82,taxRate:20,clinicLevel:1,buildings:{granary:8}});
 }
 const out=migrateSave(s,t);mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
 if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
@@ -188,7 +190,7 @@ if(process.env.DACKY_PLAYER_SCOPE==='10.03'){
  if(sites.length<2||!q?.ready)throw Error('Prepared military quote unavailable '+JSON.stringify({sites,q}));
  const treatment=tickTreatment(out,TROOPS,t);
  if(!treatment.admitted)throw Error('Prepared treatment unavailable');
- writeFileSync('qa/hero-progression-r2-evidence/10.03-fixture.json',JSON.stringify({unit:unit.id,sites:sites.map(x=>x.id),cost:q.cost,count:5,initialArmy:out.army[unit.id]||0,admitted:treatment.admitted}));
+ writeFileSync('qa/hero-progression-r2-evidence/10.03-fixture.json',JSON.stringify({unit:unit.id,sites:sites.map(x=>x.id),cost:q.cost,count:5,initialArmy:out.army[unit.id]||0,admitted:treatment.admitted,satellite:out.cities.find(c=>!c.isCapital)?.name,satelliteCount:37}));
 }
 if(troopFixture){if(process.env.DACKY_PLAYER_SCOPE==='10.02')for(const row of troopFixture.rows){const q=quoteTrainingOrder(out,row.id,row.batch,null);row.locked=Boolean(q?.locked);}writeFileSync('qa/hero-progression-r2-evidence/10.01-fixture.json',JSON.stringify(troopFixture));}
 if(tradeFixture){

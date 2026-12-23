@@ -7101,3 +7101,14 @@ body.native-ui #scene[data-native-view="army"] .mil10-empty{padding:20px;text-al
 body.native-ui #scene[data-native-view="army"] .b9-detail.mil10-reserve{display:flex!important;flex-direction:column;align-items:stretch;overflow:auto!important;gap:8px}
 body.native-ui #scene[data-native-view="army"] .mil10-reserve-summary,.mil10-reserve-cities{flex:none}
 @media(max-width:850px){body.native-ui #scene[data-native-view="army"] .mil10-stations{grid-template-columns:1fr}body.native-ui #scene[data-native-view="army"] .mil10-treatment-row{grid-template-columns:1fr 1fr}}
+
+/* CI405 actual UI polish: readable settlement costs and no inactive CTA. */
+body.native-ui #scene[data-native-view="army"] .mil10-service-footer:empty{display:none!important}
+body.native-ui #scene[data-native-view="army"] .mil10-service .b9-cost{display:flex!important;flex-wrap:wrap;gap:6px!important;align-items:center;justify-content:flex-start}
+body.native-ui #scene[data-native-view="army"] .mil10-service .b9-cost>span{display:inline-flex!important;align-items:center;gap:6px;padding:5px 8px!important;min-width:76px;flex:0 0 auto;border:1px solid #b6a47655;border-radius:4px;background:#203842;font-size:14px!important}
+body.native-ui #scene[data-native-view="army"] .mil10-service .b9-cost>span img{width:22px!important;height:22px!important;object-fit:contain}
+body.native-ui #scene[data-native-view="army"] .mil10-service .b9-cost>span b{font-size:14px!important}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-row details[open]>small{display:block;font-size:12px!important;line-height:1.45}
+body.native-ui #scene[data-native-view="army"] .mil10-treatment-row details[open]>button{justify-self:end;min-height:32px!important}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.r3-training-commit) .b9-stats{font-size:12px!important;line-height:1.3}
+body.native-ui #scene[data-native-view="army"] .b9-detail:has(.r3-training-commit) .b9-stats b{font-size:13px!important}
