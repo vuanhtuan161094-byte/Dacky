@@ -83,8 +83,8 @@ function orderedEvents(events){
 export function battleTimeline(events=[]){
  let at=0;
  return orderedEvents(events).filter(e=>e&&timelineTypes.has(e.type)&&!(e.type==='strikeLoss'&&!Number(e.actual))&&!(e.type==='commanderFatigue'&&!Number(e.damage??e.amount))).map((event,index)=>{
-  const duration=event.type==='strikeLoss'?260:event.type==='artifactCast'||event.type==='commanderDuel'?1250:['hpDamage','wallHit','pursuit'].includes(event.type)?950:['initiative','modifier','troopEffect'].includes(event.type)?340:650;
-  const step={event,index,start:at,duration,impact:['hpDamage','pursuit','wallHit'].includes(event.type)?.52:.35};at+=duration;return step;
+  const duration=event.type==='strikeLoss'?260:event.type==='artifactCast'||event.type==='commanderDuel'?1250:['hpDamage','wallHit','pursuit'].includes(event.type)?1260:['initiative','modifier','troopEffect'].includes(event.type)?340:650;
+  const step={event,index,start:at,duration,impact:['hpDamage','pursuit','wallHit'].includes(event.type)?.56:.35};at+=duration;return step;
  });
 }
 export function battlePlaybackMs(events=[]){const t=battleTimeline(events),end=t.at(-1);return end?end.start+end.duration+500:900;}

@@ -7373,3 +7373,13 @@ body.native-ui .combat-empty-slots>summary{cursor:pointer;width:max-content;max-
 body.native-ui .combat-empty-slots[open]>summary{color:#f4dbab}
 body.native-ui .combat-empty-grid{position:absolute;z-index:20;bottom:calc(100% + 4px);left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px;background:#17283df5;border:1px solid #897755;border-radius:5px;box-shadow:0 5px 18px #081421b0}
 body.native-ui .combat-empty-grid .combat-artifact-card{min-height:62px}
+
+/* Combat motion R1 — quiet hierarchy, leave the actual battlefield readable. */
+body.native-ui .p5-premium-field .fidelity-side-title{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+body.native-ui .p5-premium-field .fidelity-side-title span{font-size:11px;letter-spacing:.045em}
+body.native-ui .p5-premium-field .fidelity-side-title i{font-style:normal;font-size:10px;opacity:.84;white-space:nowrap}
+body.native-ui .p5-premium-field .combat-event-stage{padding:5px 9px;box-shadow:0 3px 14px #07142080,inset 2px 0 var(--event-tint)}
+body.native-ui .p5-premium-field .combat-event-stage img{width:29px;height:29px;flex-basis:29px}
+body.native-ui .p5-premium-field .combat-event-stage small{font-size:10px;line-height:1.1}
+body.native-ui .p5-premium-field .combat-event-stage b{font-size:12px;line-height:1.18}
+body.native-ui .p5-premium-field .fidelity-roster .fidelity-total-force{font-size:11px}

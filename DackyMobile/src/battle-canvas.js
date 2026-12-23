@@ -33,37 +33,98 @@ export function visualCompanies(stacks){
 // Do not invent extra formations for small armies. No combat/grid rule changes.
 // Rank slots are allocated front-to-back across lanes, not one actor seeking a target.
 // Keep the existing 3x3 representative budget; actual army counts are unchanged.
-function layout(model,w,h){
+// Stable representative slots are derived from the immutable projection. They
+// are deterministic even when replay is scrubbed backwards; casualties leave holes,
+// and a replacement commander gets a new formation. Never create extra figures.
+function formationSlots(states){
+ const plans=new Map(),previous=[new Map(),new Map()],identity=[null,null];
+ const priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
+ for(const state of states){
+  const sides=state.formations.map((stacks,side)=>{
+   const row=state.sides[side],owner=String(row?.instanceId??row?.heroId??'');
+   if(owner!==identity[side]){previous[side]=new Map();identity[side]=owner;}
+   const list=[...stacks].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1))
+     .flatMap(s=>Array.from({length:s.n},(_,ordinal)=>({s,ordinal,id:s.id+':'+ordinal}))).slice(0,9);
+   const used=new Set(),next=new Map();
+   for(const u of list){const k=previous[side].get(u.id);if(k!==undefined&&!used.has(k)){next.set(u.id,k);used.add(k);}}
+   const order=list.length===1?[1,0,2,4,3,5,7,6,8]:list.length===2?[0,2,1,3,5,4,6,8,7]:[0,1,2,3,4,5,6,7,8];
+   for(const u of list)if(!next.has(u.id)){const k=order.find(x=>!used.has(x));next.set(u.id,k);used.add(k);}
+   previous[side]=next;return list.map(u=>({...u,slot:next.get(u.id)}));
+  });
+  plans.set(state,sides);
+ }
+ return plans;
+}
+function layout(model,w,h,slots){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- // CI433: feet of the distant rank floated over the valley / cloud horizon.
- // Ground-focused depth: preserve the three ranks, put all feet below the horizon.
  const laneCenter=H*.70,laneSpacing=H*.15;
  for(let side=0;side<2;side++){
-  const dir=side===0?1:-1,priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
-  const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
-  // Fill the front rank first. Small real armies remain centered instead of forming a single-file column.
-  const lanes=Math.min(3,Math.max(1,figures.length));
-  for(let k=0;k<figures.length;k++){
-   const s=figures[k],row=k%lanes,depth=Math.floor(k/lanes);
-   const x=W*(side===0?.425:.575)-dir*depth*W*.067;
-   const y=laneCenter+(row-(lanes-1)/2)*laneSpacing;
+  const dir=side===0?1:-1,figures=slots[side];
+  for(const {s,ordinal,slot} of figures){
+   const row=slot%3,depth=Math.floor(slot/3),z=row/2,key=slot+side*911;
+   const stagger=depth%2?dir*W*.004:0;
+   const x=W*(side===0?.425:.575)-dir*depth*W*.067+stagger;
+   const y=laneCenter+(row-1)*laneSpacing+(depth%2?H*.008:0);
    const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
-   const z=lanes===1?.5:row/(lanes-1),key=k+side*911;
-   units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.83+z*.23),depth,front:depth===0,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
+   const line=s.role==='ranged'||s.role==='siege'?1:0;
+   // If a front-rank casualty leaves a gap, the next actual survivor becomes
+   // the contact rank for that lane without teleporting into the old slot.
+   const front=!figures.some(v=>v.slot%3===row&&Math.floor(v.slot/3)<depth&&
+       (line||!['ranged','siege'].includes(v.s.role)));
+   units.push({side,s,ordinal,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.83+z*.23),height:height*(.83+z*.23),depth,front,line,key,company:row});
   }
  }
  return {scale,W,H,units:units.sort((a,b)=>a.y-b.y||a.x-b.x),labels};
 }
-// A single translation for the entire advancing block. Ranged ranks stay behind.
-// Use actual opposing front bounds, including a wall when the receipt targets one.
+// A single translation for the advancing block, using the actual front rank.
+// Physical weapon contact is closer than the old 6.2% battlefield gap.
 export function formationAdvance(units,side,targetSide,W,wall,amount){
  if(side!==0&&side!==1)return 0;
  const dir=side===0?1:-1,attackers=units.filter(u=>u.side===side&&!u.line),defenders=units.filter(u=>u.side===targetSide);
  if(!attackers.length||(!wall&&!defenders.length))return 0;
  const front=dir*Math.max(...attackers.map(u=>dir*u.x));
  const target=wall?W*.805:dir*Math.min(...defenders.map(u=>dir*u.x));
- const reach=W*.062;
+ const cavalry=attackers.some(u=>u.front&&u.s.role==='cavalry');
+ const reach=W*(wall?.032:cavalry?.035:.026);
  return dir*clamp(dir*(target-front)-reach,0,W*(wall?.42:.28))*clamp(amount,0,1);
+}
+const smooth01=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
+// Physical projectiles use a real shaft, metal head, fletching and a short
+// motion trail. Each is a visual representative of the current aggregate hit,
+// not a separate attack, damage roll or unit.
+function paintProjectile(ctx,u,target,q,wall){
+ const dir=u.side===0?1:-1,fromX=u.x+dir*u.height*.25,fromY=u.y-u.height*.58;
+ const toY=wall?target.y:target.y-(target.height||u.height)*.54;
+ const arc=Math.min(65,Math.abs(target.x-fromX)*.16),x=fromX+(target.x-fromX)*q;
+ const y=fromY+(toY-fromY)*q-arc*4*q*(1-q);
+ const angle=Math.atan2(toY-fromY-4*arc*(1-2*q),target.x-fromX);
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ if(u.s.role==='siege'){
+  ctx.globalAlpha=.28;ctx.fillStyle='#bca78a';ctx.beginPath();ctx.ellipse(-12,0,14,4,0,0,TAU);ctx.fill();
+  ctx.globalAlpha=1;const g=ctx.createRadialGradient(-2,-3,0,0,0,8);g.addColorStop(0,'#c7bca6');g.addColorStop(.65,'#8e806b');g.addColorStop(1,'#3a332b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,7,0,TAU);ctx.fill();
+ }else{
+  const trail=ctx.createLinearGradient(-46,0,-7,0);trail.addColorStop(0,'#efd9a000');trail.addColorStop(1,'#e9cf936a');ctx.strokeStyle=trail;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-46,0);ctx.lineTo(-7,0);ctx.stroke();
+  ctx.strokeStyle='#573c28';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-26,0);ctx.lineTo(2,0);ctx.stroke();
+  ctx.strokeStyle='#dac6a0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-26,-.6);ctx.lineTo(2,-.6);ctx.stroke();
+  ctx.fillStyle='#c8b48f';ctx.beginPath();ctx.moveTo(-25,0);ctx.lineTo(-31,-4);ctx.lineTo(-20,-1);ctx.lineTo(-20,1);ctx.lineTo(-31,4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d9e1de';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-2,-3);ctx.lineTo(0,0);ctx.lineTo(-2,3);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
+}
+// Local material response: short steel/stone sparks and foot dust. The peak
+// is anchored to the receipt target, not to a full-width generic slash.
+function paintContactMaterial(ctx,x,y,p,role,wall,seed){
+ const fade=1-smooth01(p),dir=seed%2?-1:1,spread=wall?52:role==='cavalry'?38:24;
+ ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='screen';
+ const glow=ctx.createRadialGradient(0,0,0,0,0,spread*.8);glow.addColorStop(0,'#fff0b7');glow.addColorStop(.27,'#e9a34c88');glow.addColorStop(1,'#d8993f00');
+ ctx.globalAlpha=fade*.72;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,spread*.8,0,TAU);ctx.fill();
+ for(let k=0;k<(wall?15:role==='ranged'?5:9);k++){
+  const a=noise(seed+k*31)*Math.PI*1.5+(dir<0?Math.PI:0),r=(8+spread*(.5+noise(k+seed+8)))*p;
+  const dx=Math.cos(a),dy=Math.sin(a),xx=dx*r,yy=dy*r+18*p*p;
+  ctx.globalAlpha=fade*(.48+.48*(noise(k+8)+.5));ctx.strokeStyle=k%3?'#e2ad65':'#fff3c9';ctx.lineWidth=k%3?1.2:2;
+  ctx.beginPath();ctx.moveTo(xx-dx*(3+8*fade),yy-dy*(3+8*fade));ctx.lineTo(xx,yy);ctx.stroke();
+ }
+ ctx.restore();
 }
 // P7: decorative five-color seals. Color does not claim elemental damage or a buff.
 const FIVE=['#ffe8a3','#75e8a9','#80dfff','#ff9069','#d3b2ff'];
@@ -145,7 +206,7 @@ function paintPremiumFx(ctx,step,images,W,H){
  const a=SAKUGA_ATLASES[cue.name],im=images.get(sakugaPath(cue.name));
  if(!im||im.naturalWidth!==a.cell[0]*a.grid[0]||im.naturalHeight!==a.cell[1]*a.grid[1])return null;
  const i=premiumFrameIndex(step,cue.name),[cw,ch]=a.cell,[cols]=a.grid,p=clamp(step.elapsed/step.duration,0,1);
- const size=Math.min(W*.27,H*.65)*cue.scale,fit=size/Math.max(cw,ch),dw=cw*fit,dh=ch*fit;
+ const size=Math.min(W*.27,H*.65)*cue.scale*(step.contactScale??1),fit=size/Math.max(cw,ch),dw=cw*fit,dh=ch*fit;
  const x=step.anchor?.x??W*(cue.wall?.805:cue.side===0?.36:.64),y=step.anchor?step.anchor.y-46:H*(cue.wall?.42:a.anchor==='ground'?.73:cue.cast?.49:.61);
  const px=a.pivot[0],py=a.anchor==='ground'?1-a.bottomInset:a.pivot[1];
  ctx.save();ctx.translate(x,y);if(cue.flip&&cue.name.endsWith('_slash_01'))ctx.scale(-1,1);
@@ -271,7 +332,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  // Native backing pixels at the actual device ratio; no artificial render-resolution cap or master resampling.
  const ratio=window.devicePixelRatio||1,width=Math.max(1,Math.round(rect.width*ratio)),height=Math.max(1,Math.round(rect.height*ratio));
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;scene.value=null;}
- if(!scene.value)scene.value=layout(model,rect.width,rect.height);
+ scene.slots??=formationSlots(fullModel.states);
+ if(!scene.value)scene.value=layout(model,rect.width,rect.height,scene.slots.get(formation));
  const {scale,W,H,units,labels}=scene.value;
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
  const t=frame?frame.elapsed:elapsed,active=model.effects&&model.active;
@@ -279,26 +341,27 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const attackerSide=frame?.event.side,targetSide=frame?.event.targetSide??(attackerSide===0?1:0);
  const defenders=units.filter(u=>u.side===targetSide);
  const wall=frame?.event.type==='wallHit';
- const destination=u=>wall?{x:W*.805,y:H*.49}:defenders.reduce((best,v)=>{
+ // Align the wall hit with the visible siege-gate-impact layer (80.5%,38%).
+ const destination=u=>wall?{x:W*.805,y:H*.38,height:0}:defenders.reduce((best,v)=>{
   const score=a=>Math.abs(u.y-a.y)*2+(a.front?0:W*.25);
   return !best||score(v)<score(best)?v:best;
  },null);
- const impact=frame?.impact||.52,after=clamp((progress-impact)/(1-impact),0,1);
- const advance=clamp((progress-.06)/Math.max(.10,impact-.10),0,1);
- const recover=clamp((after-.22)/.78,0,1);
- const approach=advance*advance*(3-2*advance)*(1-recover*recover*(3-2*recover));
+ const impact=frame?.impact||.56,after=clamp((progress-impact)/(1-impact),0,1);
+ const advance=smooth01((progress-.025)/Math.max(.10,impact-.055));
+ const recover=smooth01((after-.18)/.82);
+ const approach=advance*(1-recover);
  const blockMove=formationAdvance(units,attackerSide,targetSide,W,wall,approach);
  // The front rank makes contact; rear ranks follow as one formation, not extra attacks.
  const meleeFront=units.filter(u=>u.side===attackerSide&&!u.line&&u.front);
  const attackFront=meleeFront.length?meleeFront:units.filter(u=>u.side===attackerSide&&u.front);
  const aim=[...attackFront].sort((a,b)=>Math.abs(a.y-H*.65)-Math.abs(b.y-H*.65))[0]||units.find(u=>u.side===attackerSide);
  const destinationPoint=aim&&destination(aim);
- const anchor=destinationPoint?{x:destinationPoint.x,y:destinationPoint.y}:null;
+ const anchor=destinationPoint?{x:destinationPoint.x,y:wall?destinationPoint.y+46:destinationPoint.y-(destinationPoint.height||80)*.54+46}:null;
  const frontMean=meleeFront.length?meleeFront.reduce((n,u)=>n+u.y,0)/meleeFront.length:0;
  const targetFront=defenders.filter(u=>u.front);
  const targetMean=targetFront.length?targetFront.reduce((n,u)=>n+u.y,0)/targetFront.length:frontMean;
  const blockY=meleeFront.length&&!wall?clamp(targetMean-frontMean,-H*.12,H*.12)*approach:0;
- if(anchor&&wall)anchor.y+=46;
+
  if(contact&&!casualtyOnly&&field.dataset.cue!==step){
   field.dataset.cue=step;
   if(!model.playback.seeking&&!model.playback.paused)field.dispatchEvent(new CustomEvent('battle-impact',{bubbles:true,detail:{kind:frame.event.type,line:aim?.line,role:aim?.s.role}}));
@@ -312,53 +375,51 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  for(const u of units){
   const {s,side,key}=u,dir=side===0?1:-1,attacks=Boolean(motion.attacks?.[side]||model.losses[1-side]>0||(model.hpDamage?.[1-side]??0)>0),hit=model.losses[side]>0||(model.hpDamage?.[side]??0)>0;
   const target=attacks?destination(u):null;
-  let frame=s.idle,move=0,dy=0,flash=false,opacity=1;
+  let frame=s.idle,move=0,dy=0,flash=false,opacity=1,fall=0,returning=false;
   if(active&&target&&strike&&side===attackerSide){
    if(!u.line){
     // Formation translation: preserve every rank and lane offset.
     move=blockMove;dy=blockY;
     // Only the contact rank performs a melee thrust. Support ranks keep spacing.
-    const closing=progress<impact*.68||after>.48;
-    frame=closing?s.run:u.front?s.attack:s.idle;
-    if(u.front&&!closing)move+=dir*8*Math.sin(Math.PI*clamp((progress-impact*.68)/(.62-impact*.68),0,1));
+    const closing=progress<impact*.80;
+    returning=contact&&after>.34&&after<.98;
+    frame=(closing||returning)?s.run:u.front?s.attack:s.idle;
+    if(u.front&&!closing&&!returning)move+=dir*7*Math.sin(Math.PI*smooth01((progress-impact*.80)/Math.max(.10,impact*.20+.11)));
    }else{
-    frame=s.attack;
-    move=-dir*8*Math.sin(progress*Math.PI);
-    const flight=clamp((progress-.26)/(impact-.26),0,1);
-    if(flight>0&&flight<1&&(u.front||!units.some(v=>v.side===side&&v.company===u.company&&v.line&&v.key>u.key))){
-     const x=u.x+(target.x-u.x)*flight,y=u.y+(target.y-u.y)*flight-46-68*Math.sin(Math.PI*flight);
-     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(target.y-u.y-68*Math.PI*Math.cos(Math.PI*flight),target.x-u.x));
-     ctx.strokeStyle='#ffdd91';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-42,0);ctx.lineTo(0,0);ctx.stroke();
-     ctx.fillStyle='#fff3cb';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-6,-5);ctx.lineTo(-6,5);ctx.fill();ctx.restore();
-    }
+    // Small deterministic rank release offsets; every projectile arrives by
+    // the same authoritative impact. No extra receipt or follow-up damage.
+    const release=.22+u.company*.032+u.depth*.018;
+    frame=after>.67?s.idle:s.attack;
+    move=-dir*4*Math.sin(progress*Math.PI);
+    const flight=clamp((progress-release)/Math.max(.08,impact-release),0,1);
+    if(flight>0&&flight<1)paintProjectile(ctx,u,target,flight,wall);
    }
   }
   if(active&&hit&&strike&&contact){
-   frame=s.hit;
-   flash=after<.14;
-   move=-dir*18*Math.sin(Math.sqrt(after)*Math.PI);
+   frame=after>.72?s.idle:s.hit;
+   flash=after<.09;
+   move=-dir*(s.role==='cavalry'?18:12)*Math.sin(Math.PI*smooth01(Math.min(1,after*1.4)));
    const alive=current.formations[side].find(v=>v.id===s.id)?.n??0;
-   if(units.filter(v=>v.s===s&&v.key<u.key).length>=alive){opacity=1-after;dy=after*24;}
+   if(u.ordinal>=alive){frame=s.hit;fall=smooth01((after-.07)/.77);opacity=1-smooth01((after-.32)/.68);dy=fall*8;}
   }
   if(fullModel.effects&&casualtyOnly&&contact&&side===fullModel.timeline[Number(step)]?.event.side){
    const alive=current.formations[side].find(v=>v.id===s.id)?.n??0;
-   const ordinal=units.filter(v=>v.side===side&&v.s.id===s.id&&v.key<u.key).length;
-   // Only fade representatives actually removed by the projected receipt;
-   // the authoritative troop count changes in the existing roster projection.
-   if(ordinal>=alive){frame=s.hit;opacity=1-after;dy=after*12;}
+   // Only fade representatives actually removed by the projected receipt.
+   if(u.ordinal>=alive){frame=s.hit;fall=smooth01(after);opacity=1-smooth01(after);dy=fall*8;}
   }
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*W*.12*progress;opacity=1-progress;flash=false;}
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
-  let index=model.effects?Math.floor((t%period)*n/period):0;
+  let index=model.effects?Math.floor(((t+(frame===s.run?u.company*47+u.depth*31:0))%period)*n/period):0;
   if(frame===s.hit&&s.hit!==s.idle)index=Math.min(n-1,Math.floor(after*n));
   else if(frame===s.attack){
    // Match release/thrust to the same clock as loss and impact.
-   const start=u.line?0:s.role==='shield'?.29:.35;
-   const peak=u.line?.26:impact,pose=u.line?6:s.role==='shield'?5:s.role==='cavalry'?4:2;
-   const windup=clamp((progress-start)/(peak-start),0,1);
-   const recovery=clamp((progress-peak)/(u.line?.55:.22),0,1);
-   index=Math.min(n-1,Math.floor(pose*windup+(n-pose)*recovery));
+   const start=u.line?0:impact*.80;
+   const peak=u.line?.22+u.company*.032+u.depth*.018:impact;
+   const pose=Math.min(n-1,u.line?6:s.role==='shield'?5:s.role==='cavalry'?4:2);
+   const windup=clamp((progress-start)/Math.max(.02,peak-start),0,1);
+   const recovery=clamp((progress-peak)/Math.max(.10,1-peak),0,1);
+   index=Math.min(n-1,Math.floor(pose*windup+(n-1-pose)*recovery));
   }
   if(frame.indices)index=frame.indices[index%frame.indices.length];
   const fw=frame.wholeImage?image.naturalWidth:frame.width,fh=frame.wholeImage?image.naturalHeight:frame.height;
@@ -370,7 +431,10 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   ctx.fillStyle='rgba(18,26,18,.35)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(27,sw*.20),4.5,0,0,Math.PI*2);ctx.fill();
   // Small faction marks do not recolor the original soldier artwork.
   if(frame.art==='master-hd'||frame.art==='native-strip'){ctx.strokeStyle=side===0?'rgba(118,188,237,.75)':'rgba(235,111,79,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+1,Math.min(15,sw*.23),3,0,.12*Math.PI,.88*Math.PI);ctx.stroke();}
-  ctx.save();ctx.translate(x,y);if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]))ctx.scale(-1,1);if(flash)ctx.globalAlpha*=.72;
+  ctx.save();ctx.translate(x,y);
+  if(fall){ctx.rotate(-dir*fall*(s.role==='cavalry'?.48:.85));ctx.scale(1,1-fall*.22);}
+  if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&(motion.retreat?.[side]||returning)))ctx.scale(-1,1);
+  if(flash)ctx.globalAlpha*=.88;
   if(active&&motion.guard?.[side]&&t<1000&&!attacks)ctx.rotate(-dir*.025*Math.sin(t/1000*Math.PI));
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
   if(stable&&frame===s.hit)ctx.rotate(-.15*Math.sin(Math.PI*after));
@@ -378,12 +442,19 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(frame.grid){const g=frame.grid,cw=image.naturalWidth/g.cols,ch=image.naturalHeight/g.rows;ctx.drawImage(image,(g.col+index)*cw,g.row*ch,cw,ch,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);}else ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
  }
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
- const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor}:frame):null;
+ const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor,contactScale:wall?.55:.48}:frame):null;
  const contactPhase=strike?(contact?(after>.48?'recover':'impact'):(progress<.06?'windup':'approach')):casualtyOnly?(contact?'casualty':'pending-casualty'):'idle';
  if(field.dataset.contactPhase!==contactPhase)field.dataset.contactPhase=contactPhase;
- const energy=fx?paintEnergyFx(ctx,fx,W,H):null;
- const premium=energy||(fx?paintPremiumFx(ctx,fx,images,W,H):null);
- if(fx)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);
+ // Keep the approved magic library for actual casts. Physical hits are
+ // compact and role-specific; ranged fire no longer produces a sword slash.
+ const rangedContact=!!(strike&&aim?.line&&!wall);
+ const energy=fx&&!rangedContact?(strike?paintEnergyFx(ctx,fx,W*.52,H*.52):paintEnergyFx(ctx,fx,W,H)):null;
+ const premium=energy||(fx&&!rangedContact?paintPremiumFx(ctx,fx,images,W,H):null);
+ if(fx&&strike&&anchor&&Number(frame.event.amount)>0)
+  paintContactMaterial(ctx,anchor.x,anchor.y-46,after,aim?.s.role,wall,Number(frame.event.seq)||0);
+ if(fx&&!strike)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);
+ if(canvas.dataset.contactFx!==(fx&&strike?(wall?'wall-stone':rangedContact?'projectile-impact':aim?.s.role==='cavalry'?'charge-impact':'weapon-impact'):''))
+  canvas.dataset.contactFx=fx&&strike?(wall?'wall-stone':rangedContact?'projectile-impact':aim?.s.role==='cavalry'?'charge-impact':'weapon-impact'):'';
  if(canvas.dataset.energyFx!==(energy||''))canvas.dataset.energyFx=energy||'';
  if(canvas.dataset.premiumFx!==(premium||''))canvas.dataset.premiumFx=premium||'';
  const premiumFrame=energy?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.999999)*32)):premium?String(premiumFrameIndex(fx,premium)):'';
