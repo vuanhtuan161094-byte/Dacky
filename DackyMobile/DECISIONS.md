@@ -37,3 +37,6 @@ The owner rejects always-visible information density. Hero Studio defaults to on
 
 ## Owner correction — 2026-12-23 · Cấm Vệ Quân original art identity
 The owner explicitly rejects the currently mapped purple/gold cavalry illustration for source ID 1063. Restore the exact previously approved adult female glamorous DIVINE LEGION V3 Atlas 13/13B original, including combat poses and 1063-standing fan/hair cosmetics. Do not infer owner art approval from an exact ID or atlas pixel match. Recover the existing source bytes and inspect the real images before any mapping change; do not generate substitutes, resize/recompress masters, replace the other 24 troops or modify gameplay. Keep 10.02 candidate but pause acceptance until the original is recovered. Preserve all unrelated LOCKs.
+
+## Owner supersession — 2026-12-23 · 1063 art improvement deferred
+Owner explicitly defers missing original Cấm Vệ Quân V3 recovery and requests continuing the sequential player checklist. Keep the current 1063 illustration as a temporary substitute, not approved original V3 art. Do not block functional progress, regenerate or replace assets during the current scope. Restore 10.01 functional acceptance only; preserve the prior owner rejection and future improvement requirement. Resume 10.02 and training/queue scope. No gameplay or main changes.

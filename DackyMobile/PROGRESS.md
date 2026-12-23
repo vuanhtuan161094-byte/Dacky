@@ -6,15 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "dca7541ea116e96c50acf85967996f79ad24cb53",
-  "scope": "Owner rejected the current purple/gold 1063 Cấm Vệ Quân as the wrong artwork. Reopen only 1063 art identity in 10.01; retain CI401 25/25 native pixel/crop and 24 other troop results. 10.02 candidate retained, acceptance paused. 58/138 complete rows.",
-  "nextAction": "Recover exact owner-approved DIVINE LEGION V3 Atlas 13/13B source ZIP, original images or integrated HTML, inspect original 1063 combat and 1063-standing fan/hair art before mapping. Preserve native pixels and 24 other troop identities; only targeted runtime evidence after recovery. No regeneration, no gameplay, no merge main.",
+  "baseHead": "74403586b14b5f9842985c31d9814e3ac8d2c9bf",
+  "scope": "Owner defers original 1063 artwork recovery/improvement; current art is a temporary substitute, not approved V3. Restore 10.01 functional acceptance (59/138), retain 24 other troop identities and CI401 exact crops. CI402 technical PASS, five sampled dossiers. 10.02 visual review found header and bottom pose clipping when disclosures open. Preserve actual stats, conditions and static poses; no gameplay change.",
+  "nextAction": "Repair only observed 10.02 disclosure layout clipping, reuse CI402 functional receipts and existing native shell. Continue 10.03 training quote and 10.04 queue in existing focused workflow after 10.02 visual correction. Keep 1063 original art improvement deferred until owner reopens. No QA repeat, asset resizing, gameplay or main merge.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51033710029/artifacts/17535519795",
-    "Historical Dacky_DIVINE_LEGION_V3_Report.json (Library; base f9566006, 15 atlases/54 WebP/25 combat IDs/4 cosmetics, 68822109 HTML bytes; GitHub NOT COMMITTED)."
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51215590464/artifacts/17614441480"
   ],
   "blockers": [
-    "Exact V3 binary not recovered: current branch/base Git trees, filename searches of Library and Drive and available local files do not establish original asset. Current 1063 mapping must not be represented as owner-approved. No runtime or asset edits in this checkpoint."
+    "1063 exact V3 master unavailable, deferred by owner; current substitute retained. Uploaded Dacky-BinhChung-ThanTien.zip contains A03 seven source PNGs/WebPs, six CI220 combat sheets and R4B portraits, no named V3 Atlas 13/13B. Do not substitute or regenerate in current scope.",
+    "CI402 PASS does not prove full visual acceptance: when counters/poses open the selected card compresses and clips content; fix in next scoped batch. Static pose images are not full combat animation verification."
   ]
 }
 ```
