@@ -1628,17 +1628,36 @@ function worldScreen(state, uiState) {
         : '<div class="tiny muted recon-hint">Trinh sát để nhận thông tin theo loại địa điểm; trữ lượng dã địa được ước tính.</div>';
   const markerEntries=[];const addMarker=(key,n,html,selected=false)=>{markerEntries.push({key,x:n.mapX,y:n.mapY,html,selected,rev:html});};
   const reserved=Object.entries(state.world.landmarkCells||{}).map(([id,owner])=>({site:territorySite(id,state),owner})).filter(x=>x.site?.landmarkReserved);
-  const footprintCounts=new Map();for(const x of reserved)footprintCounts.set(x.owner,(footprintCounts.get(x.owner)||1)+1);
-  const footprint=n=>footprintCounts.get(n.id)||1;
+  const footprintCells=new Map();
+  for(const {site,owner} of reserved){if(!footprintCells.has(owner))footprintCells.set(owner,[]);footprintCells.get(owner).push(site);}
+  const footprint=n=>(footprintCells.get(n.id)?.length||0)+1;
+  // Presentation geometry uses only reserved source cells. Gameplay anchor, routes, ID and all cell hitboxes remain unchanged.
+  const landmarkArt=n=>{
+    const anchor=n.id==='capital'?{mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y}:n;
+    const city=n.id==='capital'||n.mapTerrain==='city',shrine=!!n.specialMountain||n.mapTerrain==='wonderland';
+    if(!city&&!shrine)return null;
+    const base=city?(n.id==='capital'||n.isBoss?200:n.level>=10?166:138):142;
+    const pts=[anchor,...(footprintCells.get(n.id)||[])];
+    if(pts.length<2)return {w:base,h:Math.round(base*(city?.69:.75)),x:0,b:0};
+    const xs=pts.map(p=>p.mapX),ys=pts.map(p=>p.mapY);
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const span=maxX-minX+MAP02_WORLD.tw;
+    // The native raster occupies the real campus instead of a tiny icon at its north-west anchor.
+    // Sparse/conflicted campuses keep the prior anchor rather than covering unrelated land.
+    const cols=Math.max(1,Math.round((maxX-minX)/MAP02_WORLD.tw)+1),rows=Math.max(1,Math.round((maxY-minY)/MAP02_WORLD.step)+1);
+    if(pts.length<.65*cols*rows)return {w:base,h:Math.round(base*(city?.69:.75)),x:0,b:0};
+    const w=Math.round(Math.max(base,Math.min(city?420:194,span*(city?.76:.72))));
+    return {w,h:Math.round(w*(city?.69:.75)),x:Math.round((minX+maxX)/2-anchor.mapX),b:Math.max(0,Math.round(maxY-anchor.mapY-8))};
+  };
   // Reserve label positions in world coordinates; capital and major cities win conflicts.
   const labelSlots=new Map(), labelBoxes=[];
   const labelCandidates=[{id:'capital',mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y,name:state.profile.name+' · Kinh đô',rank:10000},...nodes.filter(n=>n.mapTerrain==='city').map(n=>({...n,rank:n.isBoss?9000:100+n.level})),...shrines.filter(n=>n.level>=6).map(n=>({...n,rank:20+n.level}))].sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id));
   for(const n of labelCandidates){const width=Math.min(176,Math.max(76,String(n.name||n.id).length*7.4+16));
-   for(const [dx,dy] of [[0,0],[0,22],[-55,18],[55,18],[0,43]]){const x=n.mapX+dx,y=n.mapY+49+dy,box={x:x-width/2,y,w:width,h:20};
+   for(const [dx,dy] of [[0,0],[0,22],[-55,18],[55,18],[0,43]]){const art=landmarkArt(n),x=n.mapX+(art?.x||0)+dx,y=n.mapY+(art?.b||0)+49+dy,box={x:x-width/2,y,w:width,h:20};
     if(labelBoxes.some(b=>box.x<b.x+b.w+8&&box.x+box.w+8>b.x&&box.y<b.y+b.h+4&&box.y+box.h+4>b.y))continue;
     labelBoxes.push(box);labelSlots.set(n.id,{dx,dy});break;}}
   const labelStyle=n=>{const p=labelSlots.get(n.id);return p?'--label-x:'+p.dx+'px;--label-y:'+p.dy+'px;--label-visible:1;':'--label-visible:0;';};
-  const footprintStyle=n=>'--landmark-scale:1;'; // Actual reserved cells remain in the source registry; art fits one anchor.
+  const footprintStyle=n=>{const a=landmarkArt(n);return '--landmark-scale:1;'+(a?'--landmark-art-w:'+a.w+'px;--landmark-art-h:'+a.h+'px;--landmark-art-x:'+a.x+'px;--landmark-art-bottom:'+a.b+'px;--landmark-standard-x:'+Math.round(a.x-a.w*.30)+'px;--landmark-level-x:'+Math.round(a.x+a.w*.34)+'px;':'');};
   reserved.forEach(({site:n,owner})=>addMarker('campus:'+n.id,n,'<button class="map02-campus-cell" data-action="mapLandmarkFocus" data-node="'+esc(owner)+'" data-footprint-cell="'+esc(n.id)+'" style="left:'+n.mapX+'px;top:'+n.mapY+'px;--map-depth:'+Math.round(n.mapY)+'" title="Khuôn viên công trình"></button>'));
   nodes.forEach(n=>{
     const art=map02NodeArt(MAP02_TILES,n),locked=n.chapter>unlocked,city=n.mapTerrain==='city',owned=state.world.captures.includes(n.id);

@@ -120,23 +120,20 @@ if troop.exists():
 garrison.alpha_composite(owned)
 state_tile("garrison",garrison,[troop] if troop.exists() else [])
 state_tile("occupying",garrison,[troop] if troop.exists() else [])
-# Recovery uses the source land's actual raster texture, muted with irregular feathered edges.
-# It signifies reduced stock, not destruction of an entire resource or of a city.
-flat=out/"object-flat.webp"
-src=fit(alpha_crop(flat),(240,130))
-rgb=ImageEnhance.Color(src.convert("RGB")).enhance(.47)
-rgb=ImageEnhance.Brightness(rgb).enhance(.62)
-rgb=Image.blend(rgb,Image.new("RGB",rgb.size,(91,68,47)),.16)
-muted=rgb.convert("RGBA");muted.putalpha(src.getchannel("A").point(lambda v:int(v*.78)))
+# Use authored source battle wreckage, not a generic dark terrain replacement.
+# The source forest atlas contains broken stakes / debris at index 11.
+ruins=out/"s0-forest-11.webp"
 recovery=Image.new("RGBA",S)
-recovery.alpha_composite(muted,((S[0]-src.width)//2,(S[1]-src.height)//2+9))
-# Small atmospheric ash plume, rendered at master resolution, with no hard rectangular backing.
+if ruins.exists():
+    debris=fit(alpha_crop(ruins),(168,92))
+    recovery.alpha_composite(debris,((S[0]-debris.width)//2,S[1]-debris.height-28))
+# A restrained translucent plume indicates temporary recovery, without hiding the original terrain.
 smoke=Image.new("RGBA",S);sd=ImageDraw.Draw(smoke);rng=random.Random(513)
-for i in range(26):
-    h=rng.uniform(0,1);x=160+24*h+rng.uniform(-10,10);y=118-47*h;rad=5+9*h
-    sd.ellipse((x-rad,y-rad*.65,x+rad,y+rad*.65),fill=(168,157,135,int(25*(1-h)+9)))
+for i in range(18):
+    h=rng.uniform(0,1);x=178+19*h+rng.uniform(-7,7);y=128-35*h;rad=4+7*h
+    sd.ellipse((x-rad,y-rad*.65,x+rad,y+rad*.65),fill=(160,153,134,int(18*(1-h)+6)))
 recovery.alpha_composite(smoke.filter(ImageFilter.GaussianBlur(5)))
-state_tile("recovery",recovery,[flat])
+state_tile("recovery",recovery,[ruins] if ruins.exists() else [])
 
 for season in range(4):
     assert sum(t["role"]=="ground" and t["season"]==str(season) for t in tiles)>=4

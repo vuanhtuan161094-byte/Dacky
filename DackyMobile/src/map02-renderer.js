@@ -73,7 +73,14 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null,bounds={lef
   base.push(use(g,p.x-TW/2-1,p.y-TH/2-1,'data-ground-cell="'+col+','+r+'"'));
   // Fixed crossing rules remain in d06Terrain; no decorative river or scatter layer.
   if(site?.fixedTerrain&&kind==='water')detail.push('<path d="M '+(p.x-9)+' '+p.y+' h 18" stroke="#42565a" stroke-width="2.3" stroke-linecap="round" opacity=".62"/>');
-  if(!site||site.capital||site.landmarkReserved||site.specialMountain||occupied.has(col+','+r))continue;
+  if(site?.landmarkReserved){
+   // Low-contrast authored atlas surface makes the reserved compound read as ground of the landmark.
+   // No harvestable object, fake resource, new terrain type or new interactive cell.
+   const courtyard=surface.find(t=>t.index===4)||surface[0];
+   if(courtyard){const [cw,ch]=size(courtyard);detail.push('<g data-map11-campus-surface="'+site.id+'" transform="translate('+p.x+' '+p.y+') scale(.50)" opacity=".46">'+use(courtyard,-cw/2,-ch/2)+'</g>');}
+   continue;
+  }
+  if(!site||site.capital||site.specialMountain||occupied.has(col+','+r))continue;
   const t=art.get(kind);
   if(t&&!['veld','water'].includes(kind)){
    const k=1; // Restore CI410 original source raster proportions.
@@ -86,7 +93,7 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null,bounds={lef
  const palette={flat:'#b0ab76',veld:'#a8b69a',forest:'#40634c',hill:'#b08b5e',mount:'#a6a396',lake:'#6c9796',water:'#657b7b',bog:'#7b8f73',wonderland:'#a498bb',city:'#baa57b'};
  const semantic=[...tints].map(([kind,ds])=>'<path data-map11-kind="'+kind+'" d="'+ds.join('')+'" fill="'+(palette[kind]||palette.flat)+'" opacity="'+(kind==='water'?'.48':kind==='veld'?'.08':'.13')+'"/>').join('');
  const bx=bounds.left*TW,by=bounds.top*STEP,bw=(bounds.right-bounds.left+2)*TW,bh=(bounds.bottom-bounds.top+2)*STEP,atEdge=bounds.left===0||bounds.top===0||bounds.right===511||bounds.bottom===511;
- return '<svg class="map02-ground" data-chunk="'+[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',')+'" style="left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;right:auto;bottom:auto" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+(atEdge?edge:'')+'<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="#788a69"/><g>'+base.join('')+'</g><path class="map11-quiet-grid" d="'+diamonds.join('')+'" fill="none" stroke="#354a3b" stroke-width=".5" opacity=".10"/><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
+ return '<svg class="map02-ground" data-chunk="'+[bounds.left,bounds.top,bounds.right,bounds.bottom].join(',')+'" style="left:'+bx+'px;top:'+by+'px;width:'+bw+'px;height:'+bh+'px;right:auto;bottom:auto" viewBox="'+bx+' '+by+' '+bw+' '+bh+'" aria-hidden="true"><defs>'+defs+edgeDefs+'</defs>'+(atEdge?edge:'')+'<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="#788a69"/><g>'+base.join('')+'</g><g class="map11-semantic-ground" opacity=".15">'+semantic+'</g><path class="map11-quiet-grid" d="'+diamonds.join('')+'" fill="none" stroke="#354a3b" stroke-width=".5" opacity=".10"/><g>'+detail.join('')+'</g><g class="map02-resource-objects">'+objects.join('')+'</g><g class="map02-resource-levels">'+labels.join('')+'</g></svg>';
 }
 
 // Source-raster state layers; no replacement of the terrain identity.

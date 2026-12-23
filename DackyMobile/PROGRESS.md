@@ -6,17 +6,17 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "1740290ca0d82ce20aeb79ab47be183fdd101318",
-  "scope": "STRATEGIC WORLD MAP V2 candidate; CI411 SHA256 verified, 100 food delivered to land (1000→1100), deduplicated commands PASS, return assertion polled active record removed by engine. Correct test to persisted convoyLog, exactly 10 escorts, reload once. Rebuild visual terrain layer, semantic quiet grid, compact raster resource and landmark art, no decorative river, aggregated shrine overview, unified location/coordinate/land search, one contextual army drawer, diamond hit area, camera transition, recovery marker. No source data or gameplay edits.",
-  "nextAction": "Inspect exact next 11.01 scoped CI receipt and actual V2 runtime captures. Acceptance based on beauty, cell readability, pointer/zoom, city/shrine lookup and owned actions; no repeat of CI407–410 transactions. Supply return receipt must prove ledger and reserve. Group12 multi-commander/alternate origin, combat/reports visual deferred.",
+  "baseHead": "2725dd8696ba3adf46a240f2804ffa55ecdd94cd",
+  "scope": "MAP11 source-footprint visual candidate; actual D06 reserved capital/city/shrine cells previously rendered as empty grass. Native source raster visually aligned to real reserved footprint; original hitboxes, IDs and gameplay unchanged. Source battle-wreckage raster recovery, no synthetic resource cells. Restore semantic metadata without overpowering source texture.",
+  "nextAction": "Inspect only 11.01 scoped map art captures at exact new SHA; compare CI410 original visual and CI414 regression. Do not repeat supply transaction, do not certify visual LOCK without actual runtime inspection. New forest/lake/mine/shrine master replacements rejected for now: source composites did not clearly improve existing art.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51241772660/artifacts/17624886090",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51240211256/artifacts/17624177961",
-    "https://play.google.com/store/apps/details?id=com.lilithgame.roc.gp",
-    "https://www.bluestacks.com/apps/strategy/civilization-reign-of-power-on-pc.html"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51247920419",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51244804067",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51243513670",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51240211256"
   ],
   "blockers": [
-    "V2 candidate not yet runtime verified. CI411 supply return/reload not certified until convoyLog receipt and army delta. 64/138 unchanged; no visual approval, no new assets, no engine/Save/combat/report/main changes. Manual routing game-ui-ux and web-game-playtest."
+    "CI414 broad scope FAIL: legacy hidden-control selectors and G00; not equivalent to scoped map acceptance. No gameplay changes authorized. Actual art comparison pending scoped Chromium. Local Chromium navigation blocked by environment. No new independent Blender master certified. Combat/report and main untouched."
   ]
 }
 ```

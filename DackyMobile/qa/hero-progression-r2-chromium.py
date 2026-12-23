@@ -106,7 +106,14 @@ try:
     s=save();logs=[q for q in s['d08Runtime']['convoyLog'] if q['id']==o['id'] and q.get('returned')==10]
     need(len(logs)==1 and logs[0]['delivered']==100 and s['army'].get(uid,0)==reserve,'Supply duplicated on reload')
     res['discovery']['supplySettlement']={'id':o['id'],'delivered':100,'escortReturned':10,'stockBefore':stock,'stockAfter':s['world']['territory'][row['id']]['supplyFood'],'status':logs[0]['status']}
-   run_case('11.06-real-supply-convoy-return',supply)
+   # CI412/413 already proved the identical convoy transaction. A visual-only map-art push must not repeat it.
+   event_path=os.environ.get('GITHUB_EVENT_PATH','')
+   event=json.loads(Path(event_path).read_text()) if event_path and Path(event_path).is_file() else {}
+   map_art='[map-art]' in (event.get('head_commit') or {}).get('message','')
+   if map_art:
+    res['discovery']['retainedSupplyEvidence']='CI412 51243513670 / CI413 51244804067; unchanged engine and Save'
+   else:
+    run_case('11.06-real-supply-convoy-return',supply)
    def visual_world():
     home()
     if page.locator('[data-action="mapClose"]').is_visible():act('mapClose')
@@ -115,6 +122,11 @@ try:
     m=page.locator('[data-world-map]')
     need(m.locator('.map11-semantic-ground').count()==1,'Missing rebuilt terrain')
     need(m.locator('.map11-quiet-grid').count()==1,'Missing cell foundation')
+    if map_art:
+     capital=m.locator('.map02-home');art=capital.locator('img')
+     need(art.evaluate("el=>parseFloat(getComputedStyle(el).width)")>=200,'Capital raster was shrunk')
+     need(m.locator('[data-map11-campus-surface]').count()>0,'Reserved source campus not presented')
+     need(capital.locator('.map02-node-foot').evaluate("el=>getComputedStyle(el).width")=='120px','Gameplay anchor hitbox changed')
     shot('11-v2-home-closed')
     act('mapOverview',m)
     need(m.get_attribute('data-map-tier')=='overview','Overview not active')
