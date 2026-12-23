@@ -11,7 +11,8 @@ def need(x,m):
  if not x:raise AssertionError(m)
 # Actions may supply an abbreviated event without head_commit. Resolve from checked-out SHA.
 commit_message=subprocess.check_output(['git','log','-1','--format=%B'],text=True)
-map_art='[map-art]' in commit_message
+dispatch12=scope=='11.01' and '[dispatch12]' in commit_message
+map_art='[map-art]' in commit_message or dispatch12
 geometry=scope=='11.01' and '[world-geometry]' in commit_message
 strategic=scope=='11.01'  # Strategic destination UI is now canonical, not a commit-message feature.
 final_destination=scope=='11.01' and '[world-final]' in commit_message
@@ -248,7 +249,71 @@ try:
      w=save()['world'];need(legacy['aux'] not in w.get('landmarkCells',{}) and w['territoryShrines']==legacy['shrines'],'Migration not persistent after reload')
      need(w['territory'][x['owned']['id']]['garrison']==legacy['owned']['garrison'],'Owned garrison not persistent')
      res['discovery']['geometry']['reloadPreserved']=True
-   run_case('11-v2-visual-navigation',visual_world)
+   def dispatch_group12():
+    fx=json.loads((OUT/'12-dispatch-fixture.json').read_text())
+    res['fixture']='Prepared canonical four-hero, two-owned-city fixture; actual UI selection and one real dispatch, not earned progression.'
+    home();tools();page.locator('[data-map-filter]').select_option('Danh thành')
+    opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>e.value)")
+    chosen=None
+    for candidate in x['cities']:
+     if candidate['id']==fx['city'] or candidate['id'] not in opts:continue
+     page.locator('[data-map-search]').select_option(candidate['id'])
+     btn=panel().locator('[data-action="march"]').first
+     if btn.count() and btn.is_enabled():chosen=candidate;break
+    need(chosen is not None,'No legal city target in fixture')
+    def open_command():
+     act('march',panel());d=page.locator('#wc-command-dialog');d.wait_for(state='visible')
+     need(d.locator('[data-wc-hero][aria-pressed="true"]').count()==0,'Commander auto-selected')
+     need(d.locator('[data-wc-confirm]').is_disabled(),'Confirm enabled without commanders')
+     return d
+    def card(d,id):return d.locator('[data-wc-hero="'+id+'"]')
+    def pick(d,id):
+     need(card(d,id).is_enabled(),'Ineligible expected commander '+id+' '+str(card(d,id).get_attribute('title')))
+     click(card(d,id))
+    def quote(d,n):
+     d.locator('[data-wc-field="count"]').fill(str(n))
+     d.locator('[data-wc-confirm]:enabled').wait_for(timeout=20000)
+     need(d.locator('.wc-metrics').is_visible(),'Missing real quote')
+    d=open_command()
+    need(d.locator('[data-wc-hero]').count()==len(save()['heroes']),'Roster omitted a commander')
+    need(card(d,fx['paired']).is_disabled() and card(d,fx['alternate']).is_disabled(),'Wrong origin/source selectable')
+    shot('12.01-empty-explicit')
+    d.locator('[data-wc-field="sourceOwned"]').select_option('owned')
+    need(d.locator('[data-wc-hero][aria-pressed="true"]').count()==0,'Source change auto-selected')
+    pick(d,fx['paired']);d.locator('[data-wc-confirm]:enabled').wait_for(timeout=20000)
+    shot('12.04-paired-quote')
+    d.locator('[data-wc-field="sourceOwned"]').select_option('reserve')
+    need(d.locator('[data-wc-hero][aria-pressed="true"]').count()==0,'Mixed source retained selected hero')
+    origin=d.locator('[data-wc-field="originCityId"]')
+    origin.select_option(fx['city']);need(card(d,fx['capital'][0]).is_disabled(),'Capital hero selectable from alternate city')
+    pick(d,fx['alternate']);quote(d,1)
+    maximum=int(d.locator('[data-wc-field="count"]').get_attribute('max'))
+    displayed=int(d.locator('[data-wc-reserve]').inner_text().replace('.',''))
+    need(1<=maximum<=displayed,'Alternate reserve and command cap disagree')
+    shot('12.03-alternate-origin')
+    origin.select_option('capital')
+    need(d.locator('[data-wc-hero][aria-pressed="true"]').count()==0,'Origin changed with stale selected commanders')
+    for id in fx['capital']:pick(d,id)
+    quote(d,4);need(d.locator('.wc-squad-receipt>div').count()==2,'Quote missing two commanders')
+    maximum=int(d.locator('[data-wc-field="count"]').get_attribute('max'))
+    displayed=int(d.locator('[data-wc-reserve]').inner_text().replace('.',''))
+    need(4<=maximum<=displayed,'Capital reserve and command cap disagree')
+    shot('12.05-multi-commander-quote')
+    before=save();old_ids=set(before['d08Runtime']['g03']['active'])
+    b=d.locator('[data-wc-confirm]').bounding_box()
+    page.mouse.dblclick(b['x']+b['width']/2,b['y']+b['height']/2,delay=30)
+    page.wait_for_function("ids=>Object.keys(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).some(id=>!ids.includes(id))",arg=list(old_ids),timeout=20000)
+    d.wait_for(state='hidden',timeout=20000)
+    after=save();created=[q for k,q in after['d08Runtime']['g03']['active'].items() if k not in old_ids]
+    need(len(created)==1,'Duplicate dispatch created')
+    order=created[0]
+    need(order['commanderIds']==fx['capital'] and sum(order['troops'].values())==4 and order['originCityId']=='capital' and order['nodeId']==chosen['id'],'Confirmed order differs from selected commanders, origin, troop count or target')
+    shot('12.07-dispatch-confirmed')
+    res['dispatch12']={'selectedExplicit':True,'sourceSeparated':True,'alternateOriginPreview':True,'capitalReserveShown':displayed,'capitalLimit':maximum,'commanderIds':order['commanderIds'],'originCityId':order['originCityId'],'troops':order['troops'],'newOrders':len(created),'target':order['nodeId'],'cancelEvidence':'CI423; no repeat cancellation transaction','alternateOriginActualDispatch':False}
+   if dispatch12:
+    run_case('12.01-12.07-dispatch-candidate',dispatch_group12)
+   else:
+    run_case('11-v2-visual-navigation',visual_world)
    if '[world-destination]' in commit_message and not final_destination:
     def moving_migration():
      home();tools();page.locator('[data-map-filter]').select_option('Danh thành')
@@ -273,7 +338,7 @@ try:
     run_case('11-moving-legacy-reservation',moving_migration)
    if final_destination:
     res['discovery']['retainedMigrationEvidence']=['CI418 51276597874: auxiliary reservations, exact shrine registry, owned and reload','CI421 51279863758: real moving order + legacy reservation, 444 route cells and reserve preserved']
-   res['discovery']['remaining']=['Review exact-head images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.']
+   res['discovery']['remaining']=(['Group12 exact-head visual review; actual alternate-origin dispatch not executed; combat and report redesign deferred.'] if dispatch12 else ['Review exact-head images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.'])
    need(all(a['status']=='PASS' for a in cases),'Discovery supplement exposed failures')
   elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())
