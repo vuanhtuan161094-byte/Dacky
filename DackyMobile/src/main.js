@@ -39,8 +39,8 @@ import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATION
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {D07_TASKS} from './d07-runtime.js';
 import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
-import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder} from './territory-r5.js';
-import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02PickCell} from './map02-renderer.js';
+import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder,territoryShrines} from './territory-r5.js';
+import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02PickCell,MAP02_TILES,map02NodeArt,map02CityArt} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame, archiveAndStartCampaign, campaignArchives } from './store.js';
 import { initNativePreview, nativePreview, organizeNativeCity, resetPlayerNavigation, focusPlayerReport } from './native-runtime.js';
@@ -1193,8 +1193,8 @@ document.body.addEventListener('click', async event => {
     case 'mapClose':uiState.mapInspector=false;renderCurrent();return;
     case 'mapOpen':uiState.mapInspector=true;renderCurrent();return;
     case 'mapReturnTarget':uiState.mapTile=null;renderCurrent();return;
-    case 'mapZoomIn': {const z=Number(uiState.mapZoom)||.85;uiState.mapZoom=z<.4?.55:Math.min(1.8,z*1.2);applyWorldCamera(document.querySelector('[data-world-map]'));return;}
-    case 'mapZoomOut': {const v=document.querySelector('[data-world-map]'),z=Number(uiState.mapZoom)||.85;if(v)uiState.mapZoom=z<=.48?Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height):z/1.2;applyWorldCamera(v);return;}
+    case 'mapZoomIn': {const z=Number(uiState.mapZoom)||.85;uiState.mapZoom=Math.min(1.8,z*(z<.4?1.65:1.2));applyWorldCamera(document.querySelector('[data-world-map]'));return;}
+    case 'mapZoomOut': {const v=document.querySelector('[data-world-map]'),z=Number(uiState.mapZoom)||.85;if(v)uiState.mapZoom=Math.max(Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height),z/(z<.4?1.65:1.2));applyWorldCamera(v);return;}
     case 'mapOverview':{const v=document.querySelector('[data-world-map]');if(v){uiState.mapZoom=Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height);uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;applyWorldCamera(v);}return;}
     case 'mapReset':{const n=(uiState.mapTile&&territoryAt(uiState.mapTile.col,uiState.mapTile.row,game))||map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
     case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;const page=cityInnerPage(id);if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
@@ -1512,6 +1512,45 @@ document.body.addEventListener('keydown',event=>{
  if(drawer?.open){drawer.open=false;uiState.cityManagementOpen=false;return;}
  if(uiState.cityBuildingId||uiState.cityPlotId||uiState.cityDirectoryOpen){uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;renderCitySelection();}
 });
+// Screen-space strategic pins; no changes to terrain, anchor IDs or game rules.
+function syncStrategicPins(viewport,cx,cy,z,vw,vh){
+ let layer=viewport.querySelector('.map11-strategic-pins');
+ if(z>=.4||!game){if(layer)layer.hidden=true;return;}
+ if(!layer){
+  layer=document.createElement('div');layer.className='map11-strategic-pins';layer.setAttribute('aria-label','Địa điểm chiến lược');
+  layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden';
+  const css=document.createElement('style');
+  css.textContent='.map11-strategic-pins[hidden],.map11-strategic-pin[hidden]{display:none!important}.map11-strategic-pins .map11-strategic-pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:40px;height:34px;padding:0;border:1px solid #b6a06a80;border-radius:6px;background:#263b30b8;box-shadow:0 2px 5px #17251b80;pointer-events:auto;cursor:pointer}.map11-strategic-pin img{width:36px;height:29px;object-fit:contain;pointer-events:none}.map11-strategic-pins .map11-strategic-pin[data-kind=capital]{width:50px;height:43px;border-color:#f0d48d;background:#3d5944}.map11-strategic-pin[data-kind=capital] img{width:48px;height:40px}.map11-strategic-pins .map11-strategic-pin[data-kind=shrine]{border-color:#b3a0cb;background:#39374cb8}.map11-strategic-pins .map11-strategic-pin[data-owned=true]{border-color:#c6e09b}.map11-strategic-pin span{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;padding:2px 5px;border-radius:3px;background:#172d31;color:#fff0cc;font-size:11px;line-height:15px;pointer-events:none}.map11-strategic-pin:hover,.map11-strategic-pin:focus-visible{z-index:9;border-color:#fff0b5;outline:1px solid #fff0b5}.map11-strategic-pin:hover span,.map11-strategic-pin:focus-visible span,.map11-strategic-pin[data-kind=capital] span,.map11-strategic-pin[data-selected=true] span{display:block}';
+  layer.append(css);viewport.append(layer);
+ }
+ layer.hidden=false;
+ const own=new Set([...(game.world.captures||[]),...Object.entries(game.world.territory||{}).filter(([,v])=>v.owned).map(([id])=>id)]);
+ const picked=uiState.mapTile&&territoryAt(uiState.mapTile.col,uiState.mapTile.row,game),selected=picked?.id||uiState.nodeId;
+ const signature=JSON.stringify([game.profile.name,game.profile.createdAt,selected,[...own].sort(),Object.entries(game.world.territoryShrines||{})]);
+ if(layer.dataset.signature!==signature){
+  layer.dataset.signature=signature;
+  const cities=map02Nodes.filter(n=>n.kind==='Danh thành'||n.isBoss),important=new Map();
+  for(const n of territoryShrines(game)){const key=Math.floor(n.mapCol/128)+','+Math.floor(n.mapRow/128),old=important.get(key);if(!old||n.level>old.level||(n.level===old.level&&n.id<old.id))important.set(key,n);}
+  if(picked?.specialMountain)important.set('selected',picked);
+  const capital={...TERRITORY_HOME,mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y,name:game.profile.name+' · Kinh đô'};
+  const variants=['linh','dai','dao','dong'].map(k=>MAP02_TILES.find(t=>t.role==='object-elfland-'+k)).filter(Boolean);
+  const rows=[{n:capital,kind:'capital',art:map02CityArt(MAP02_TILES)},...cities.map(n=>({n,kind:'city',art:map02NodeArt(MAP02_TILES,n)})),...[...new Map([...important.values()].map(n=>[n.id,n])).values()].map(n=>({n,kind:'shrine',art:variants.length?variants[n.legacySourceId%variants.length].path:MAP02_TILES.find(t=>t.role==='object-wonderland')?.path}))];
+  const rank=({n,kind})=>kind==='capital'?10000:n.id===selected?9000:own.has(n.id)?8000:kind==='city'?2000+(n.level||0):1000+(n.level||0);
+  rows.sort((a,b)=>rank(b)-rank(a)||a.n.id.localeCompare(b.n.id));layer.querySelectorAll('button').forEach(b=>b.remove());
+  for(const {n,kind,art} of rows){
+   const b=document.createElement('button');b.type='button';b.className='map11-strategic-pin';b.dataset.action=kind==='capital'?'territoryHome':'mapLandmarkFocus';b.dataset.node=n.id;b.dataset.kind=kind;b.dataset.wx=n.mapX;b.dataset.wy=n.mapY;b.dataset.owned=String(kind==='capital'||own.has(n.id));b.dataset.selected=String(n.id===selected);b.title=n.name+(n.level?' · cấp '+n.level:'');b.setAttribute('aria-label',b.title);
+   if(art){const img=document.createElement('img');img.src=soundAsset(art);img.alt='';img.draggable=false;b.append(img);}const name=document.createElement('span');name.textContent=n.name;b.append(name);layer.append(b);
+  }
+ }
+ viewport.querySelector('.map02-strategy-layer')?.querySelectorAll('.map11-shrine-cluster,circle[stroke="#3e3a2d"],g[opacity=".46"]').forEach(el=>el.style.visibility='hidden');
+ const mr=viewport.querySelector('.map02-minimap')?.getBoundingClientRect(),vr=viewport.getBoundingClientRect(),boxes=[];
+ for(const b of layer.querySelectorAll('button')){
+  const x=vw/2+(Number(b.dataset.wx)-cx)*z,y=vh/2+(Number(b.dataset.wy)-cy)*z,w=b.dataset.kind==='capital'?52:42,h=b.dataset.kind==='capital'?47:36,box={x:x-w/2,y:y-h/2,w,h};
+  const hits=boxes.some(a=>box.x<a.x+a.w+3&&box.x+box.w+3>a.x&&box.y<a.y+a.h+3&&box.y+box.h+3>a.y);
+  const coversMini=mr&&box.x<mr.right-vr.left&&box.x+box.w>mr.left-vr.left&&box.y<mr.bottom-vr.top&&box.y+box.h>mr.top-vr.top;
+  b.hidden=x<w/2||x>vw-w/2||y<h/2||y>vh-h/2||hits||!!coversMini;if(!b.hidden){b.style.left=x+'px';b.style.top=y+'px';boxes.push(box);}
+ }
+}
 function applyWorldCamera(viewport){
  if(!viewport)return;
  const W=MAP02_WORLD.width,H=MAP02_WORLD.height,vw=viewport.clientWidth,vh=viewport.clientHeight;if(!vw||!vh)return;
@@ -1527,6 +1566,7 @@ function applyWorldCamera(viewport){
    syncMap02Markers(content,uiState,bounds,z<.4);
   }
  }
+ syncStrategicPins(viewport,uiState.mapCenterX,uiState.mapCenterY,z,vw,vh);
  const f=viewport.querySelector('.map02-mini-frame');if(f){f.setAttribute('x',String(Math.max(0,(uiState.mapCenterX-hx)/W*100)));f.setAttribute('y',String(Math.max(0,(uiState.mapCenterY-hy)/H*100)));f.setAttribute('width',String(Math.min(100,2*hx/W*100)));f.setAttribute('height',String(Math.min(100,2*hy/H*100)));}
  const center=map02PickCell(uiState.mapCenterX,uiState.mapCenterY),cell=uiState.mapTile||map02Nodes.find(n=>n.id===uiState.nodeId)||center,label=document.querySelector('[data-map-coord]'),chosen=document.querySelector('[data-map-selected-coord]'),zoomLabel=viewport.querySelector('[data-map-zoom]');
  if(center&&label)label.textContent='Tâm: '+center.col+', '+center.row;
@@ -1540,7 +1580,7 @@ function flushWorldCamera(viewport){if(worldCameraFrame)cancelAnimationFrame(wor
 document.body.addEventListener('pointerdown',event=>{
  const mini=event.target.closest('[data-map-minimap]');
  if(mini){const r=mini.getBoundingClientRect();if(event.button!==0||!r.width||!r.height)return;uiState.mapCenterX=(event.clientX-r.left)/r.width*MAP02_WORLD.width;uiState.mapCenterY=(event.clientY-r.top)/r.height*MAP02_WORLD.height;if((uiState.mapZoom||.85)<.4)uiState.mapZoom=.85;applyWorldCamera(mini.closest('[data-world-map]'));return;}
- if(event.target.closest('.march-monitor'))return;const viewport=event.target.closest('[data-world-map]'),pin=event.target.closest('.map02-anchored,.map02-campus-cell');if(!viewport||event.button!==0||event.target.closest('select,input,.map02-minimap,.map02-terrain-dock,.map02-threat')||event.target.closest('button')&&!pin)return;
+ if(event.target.closest('.march-monitor'))return;const viewport=event.target.closest('[data-world-map]'),pin=event.target.closest('.map02-anchored,.map02-campus-cell,.map11-strategic-pin');if(!viewport||event.button!==0||event.target.closest('select,input,.map02-minimap,.map02-terrain-dock,.map02-threat')||event.target.closest('button')&&!pin)return;
  worldDragSuppress=false;worldDrag={pointerId:event.pointerId,viewport,x:event.clientX,y:event.clientY,cx:uiState.mapCenterX,cy:uiState.mapCenterY,moved:false,pin:!!pin};
 });
 document.body.addEventListener('pointermove',event=>{
@@ -1557,7 +1597,7 @@ const endWorldDrag=event=>{
 document.body.addEventListener('pointerup',endWorldDrag);document.body.addEventListener('pointercancel',endWorldDrag);
 document.body.addEventListener('wheel',event=>{
  const v=event.target.closest('[data-world-map]');if(!v||event.target.closest('.march-monitor,.map02-minimap,.map02-threat,.map11-camera-hint'))return;event.preventDefault();const z=uiState.mapZoom||.85,r=v.getBoundingClientRect(),dx=event.clientX-r.left-r.width/2,dy=event.clientY-r.top-r.height/2;
- const fit=Math.min(r.width/MAP02_WORLD.width,r.height/MAP02_WORLD.height),raw=z*(event.deltaY<0?1.12:1/1.12);if(z<.4){if(event.deltaY<0){uiState.mapCenterX+=dx/z;uiState.mapCenterY+=dy/z;uiState.mapZoom=.55;queueWorldCamera(v);}return;}if(raw<.4){uiState.mapZoom=fit;uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;}else{const next=Math.min(1.8,raw);uiState.mapCenterX+=dx/z-dx/next;uiState.mapCenterY+=dy/z-dy/next;uiState.mapZoom=next;}queueWorldCamera(v);
+ const fit=Math.min(r.width/MAP02_WORLD.width,r.height/MAP02_WORLD.height),factor=z<.4?1.45:1.12,next=Math.max(fit,Math.min(1.8,z*(event.deltaY<0?factor:1/factor)));uiState.mapCenterX+=dx/z-dx/next;uiState.mapCenterY+=dy/z-dy/next;uiState.mapZoom=next;queueWorldCamera(v);
 },{passive:false});
 window.addEventListener('resize',()=>applyWorldCamera(document.querySelector('[data-world-map]')));
 
