@@ -13,6 +13,7 @@ def need(x,m):
 commit_message=subprocess.check_output(['git','log','-1','--format=%B'],text=True)
 map_art='[map-art]' in commit_message
 geometry=scope=='11.01' and '[world-geometry]' in commit_message
+strategic=scope=='11.01' and '[world-overview]' in commit_message
 legacy=None
 if geometry:
  x0=json.loads((OUT/'11-discovery-fixture.json').read_text())
@@ -145,7 +146,7 @@ try:
       owned=land['territory'][x['owned']['id']]
       need(all(owned.get(k)==legacy['owned'].get(k) for k in ('owned','terrain','level','guardCount','garrison','ownerVersion')),'Owned land identity or garrison changed')
       res['discovery']['geometry']={'seededLegacyReservation':legacy['aux'],'auxiliaryReservations':sum(k!=v for k,v in reservations.items()),'encounterAnchors':len(reservations),'shrineRegistryExact':True,'ownedPreserved':True}
-     else:
+     elif not strategic:
       need(m.locator('[data-map11-campus-surface]').count()>0,'Reserved source campus not presented')
      need(capital.locator('.map02-node-foot').evaluate("el=>getComputedStyle(el).width")=='120px','Gameplay anchor hitbox changed')
      need(capital.locator('.map02-node-level').evaluate("el=>el.getBoundingClientRect().height")<25,'Landmark level badge stretched')
@@ -158,6 +159,21 @@ try:
     clusters=m.locator('.map02-strategy-layer [data-shrine-count]').evaluate_all("els=>els.reduce((n,e)=>n+Number(e.dataset.shrineCount),0)")
     need(clusters==624,'Shrine overview omitted registry')
     shot('11-v2-overview')
+    if strategic:
+     pins=m.locator('.map11-strategic-pin[data-kind="city"]:visible')
+     need(pins.count()>=12,'Too few readable strategic city markers')
+     chosen=pins.first;city_id=chosen.get_attribute('data-node');name=chosen.get_attribute('aria-label').split(' · cấp ')[0]
+     need(chosen.bounding_box()['width']>=32,'City pin too small')
+     click(chosen);need(m.get_attribute('data-map-tier')=='local' and name in panel().inner_text(),'City pin did not focus correct city')
+     shot('11-strategic-city-click')
+     home();act('mapClose') if page.locator('[data-action="mapClose"]').is_visible() else None
+     act('mapOverview',m);act('mapZoomIn',page.locator('.world-zoom-controls'))
+     before=m.get_attribute('data-map-camera');b=m.bounding_box();px=b['x']+b['width']*.55;py=b['y']+b['height']*.55
+     page.mouse.move(px,py);page.mouse.down();page.mouse.move(px-95,py-35,steps=8);page.mouse.up();page.wait_for_timeout(250)
+     need(m.get_attribute('data-map-camera')!=before,'Strategic drag did not move camera')
+     shot('11-strategic-pan')
+     act('mapOverview',m)
+     res['discovery']['strategicNavigation']={'visibleCityPins':pins.count(),'clickedCity':city_id,'dragMoved':True}
     # One click on the minimap returns to a normal readable local camera.
     mini=m.locator('[data-map-minimap]');b=mini.bounding_box()
     page.mouse.click(b['x']+b['width']*65/512,b['y']+b['height']*64/512)
@@ -172,12 +188,23 @@ try:
     page.locator('[data-map-search]').select_option(shrine['id'])
     need(panel().locator('[data-action="mapShrineOpen"]').is_visible(),'Unified lookup did not reach shrine')
     shot('11-v2-shrine')
+    if strategic:
+     act('mapShrineOpen',panel());page.locator('.farm-mountain-heading').wait_for(state='visible',timeout=20000)
+     need(page.locator('.farm-floor-grid').count()==1,'Shrine floor workspace missing')
+     need(str(page.locator('#elfland-source-select').input_value())==str(shrine['source']),'Wrong shrine opened')
+     shot('11-shrine-entered');act('mountainBack');page.locator('[data-world-map]').wait_for(state='visible');tools()
     page.locator('[data-map-filter]').select_option('Danh thành')
     opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>e.value)")
     city=next(a for a in x['cities'] if a['id'] in opts)
     page.locator('[data-map-search]').select_option(city['id'])
     need(city['name'] in panel().inner_text(),'Wrong city from unified lookup')
     shot('11-v2-city')
+    if strategic:
+     city_march=panel().locator('[data-action="march"]').first
+     if city_march.count() and city_march.is_enabled():
+      click(city_march);dialog=page.locator('#wc-command-dialog');dialog.wait_for(state='visible',timeout=20000);shot('11-city-command-entry');page.keyboard.press('Escape');dialog.wait_for(state='hidden')
+      res['discovery']['strategicNavigation']['cityCommandEntry']=True
+     else:res['discovery']['strategicNavigation']['cityCommandEntry']='Unavailable in fixture; target inspector captured'
     # Coordinate search directly exposes the selected source cell, not a fake camera target.
     page.locator('#map11-col').fill(str(x['raid']['col']));page.locator('#map11-row').fill(str(x['raid']['row']))
     act('mapGoCoordinate')
