@@ -73,71 +73,12 @@ try:
       if page.locator('#wc-command-dialog').is_visible():page.keyboard.press('Escape')
       if page.locator('.map02-management').is_visible():act('mapManageClose')
      except Exception:pass
-   def city():
+   res['fixture']='CI408 supplement; retain 14 passed cases and registry. Real raid, capture, occupation, settlement and cooldown; prepared isolated account.'
+   def unsupported():
     home();tools()
-    page.locator('[data-map-filter]').select_option('Danh thành')
-    opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>({id:e.value,name:e.textContent}))")
-    res['discovery']['citySearch']=opts
-    row=next(a for a in x['cities'] if a['id'] in {o['id'] for o in opts})
-    page.locator('[data-map-search]').select_option(row['id'])
-    need(panel().locator('.target-name').inner_text()==row['name'],'Wrong city selection')
-    shot('11.02-city')
-    act('mapClose')
-    marker=page.locator('.map-node[data-node="'+row['id']+'"]');click(marker)
-    need(panel().locator('.target-name').inner_text()==row['name'],'City marker mismatch')
-   run_case('11.02-city-search-click',city)
-   def shrine():
-    select('wonderland')
-    row=page.locator('.map02-shrine.selected');need(row.count()==1,'No selected shrine')
-    source=row.get_attribute('data-source-id')
-    need(any(str(a['source'])==source for a in x['shrines']),'Wrong shrine source')
-    shot('11.02-shrine')
-    act('mapShrineOpen',panel())
-    need(page.locator('#elfland-source-select').input_value()==source,'Wrong destination shrine')
-    shot('11.02-shrine-destination')
-   run_case('11.02-shrine-route',shrine)
-   for kind,label in [('veld','Đất trống'),('flat','Đất hoang'),('forest','Rừng rậm'),('lake','Hồ nước'),('mount','Mỏ đá'),('hill','Mỏ đồng'),('bog','Đầm lầy')]:
-    def terrain(kind=kind,label=label):
-     select(kind)
-     need(label in panel().locator('.map02-empty-info h2').inner_text(),'Wrong terrain '+label)
-     shot('11.03-'+kind)
-    run_case('11.03-'+kind,terrain)
-   def inspect_raid():
-    point_target(x['raid'])
-    need('Chưa trinh sát' in panel().inner_text(),'Intel shown before scouting')
-    shot('11.04-unscouted')
-    act('territoryScout',panel())
-    page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.territory[id]?.scouted===true",arg=x['raid']['id'])
-    need('Chưa trinh sát' not in panel().inner_text(),'Intel not updated')
-    shot('11.04-scouted')
-   run_case('11.04-real-scout',inspect_raid)
-   def cooldown():
-    point_target(x['cooling'])
-    need(panel().locator('[data-action="territoryRaid"]').is_disabled(),'Cooldown raid incorrectly enabled')
-    shot('11.05-cooling')
-    res['discovery']['coolingUI']=panel().inner_text()
-    need('hồi phục' in panel().inner_text().lower(),'Missing recovery explanation')
-   run_case('11.05-cooldown-disabled',cooldown)
-   def owned():
-    point_target(x['owned'])
-    need('LÃNH THỔ CỦA TA' in panel().inner_text(),'Owned state missing')
-    shot('11.06-owned')
-    for a in ['supplyLand','territoryGarrison','territoryRecall','territoryAbandon']:
-     act(a,panel());d=page.locator('#wc-command-dialog');d.wait_for(state='visible')
-     shot('11.06-'+a);page.keyboard.press('Escape');d.wait_for(state='detached')
-    act('mapManageLand');need(page.locator('.map02-land-ledger').is_visible(),'Territory ledger missing')
-    shot('11.06-ledger');act('mapManageClose')
-   run_case('11.06-owned-management',owned)
-   def filtering():
-    select('flat','1','raid')
-    need('Cấp 1' in panel().inner_text() and panel().locator('[data-action="territoryRaid"]').is_enabled(),'Raid filter returned invalid target')
-    shot('11.07-raid-filter')
-    opts=page.locator('[data-map-land-status] option').evaluate_all("els=>els.map(e=>({id:e.value,label:e.textContent}))")
-    res['discovery']['landStatusOptions']=opts
-    select('flat','1','owned')
-    need('LÃNH THỔ CỦA TA' in panel().inner_text(),'Owned filter returned invalid target')
-    shot('11.07-owned-filter')
-   run_case('11.07-filters',filtering)
+    need(page.locator('[data-action="mapLandKind"][data-kind="bog"]').count()==0,'Unavailable terrain still offered')
+    shot('11.03-no-unsupported-filter')
+   run_case('11.03-unsupported-bog-removed',unsupported)
    def orders():return save()['d08Runtime']['g03']['active']
    def compose(action,row,submit=False):
     point_target(row);act(action,panel())
@@ -153,31 +94,79 @@ try:
     if not submit:
      before=orders();page.keyboard.press('Escape');d.wait_for(state='detached')
      need(orders()==before,'Cancel issued order');return
-    d.locator('[data-wc-confirm]').click()
+    d.locator('[data-wc-confirm]').dblclick(timeout=15000)
     page.wait_for_function("id=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).some(q=>q.nodeId===id)",arg=row['id'],timeout=15000)
     order=next(o for o in orders().values() if o['nodeId']==row['id'])
-    need(order['commanderIds']==[x['hero']],'Wrong commander')
+    need(order['commanderIds']==[x['hero']] and len(orders())==1,'Wrong commander or duplicate order')
     shot('12-'+action+'-march')
     res['discovery'][action+'Order']={k:order.get(k) for k in ['armyId','nodeId','commanderIds','troops','startAt','finishAt','territoryOrder']}
     return order
-   run_case('11.08-capture-compose-cancel',lambda:compose('territoryCapture',x['capture']))
-   def raid_return():
+   def forward(order):
+    page.clock.fast_forward(max(1000,int(order['finishAt']-page.evaluate('Date.now()'))+1000))
+   def wait_return(order):
+    page.wait_for_function("id=>{const q=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id];return !q||q.phase==='RETURNING'}",arg=order['armyId'],timeout=30000)
+    back=orders().get(order['armyId'])
+    if back:
+     shot('12-'+str(order['territoryOrder'])+'-returning');forward(back)
+    page.wait_for_function("id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]",arg=order['armyId'],timeout=30000)
+   def raid_battle():
+    before=save()['nextReportId']
     o=compose('territoryRaid',x['raid'],True)
-    panel_g=page.locator('[data-g03-panel]')
-    if not panel_g.evaluate('el=>el.open'):click(panel_g.locator(':scope > summary'))
-    shot('12-active-order')
-    recall=panel_g.locator('[data-action="g03Recall"][data-army-id="'+o['armyId']+'"]')
-    if not recall.is_visible():
-     act('opsOpen');recall=page.locator('[data-action="opsRecall"][data-army-id="'+o['armyId']+'"]')
-    click(recall)
-    page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.phase==='RETURNING'",arg=o['armyId'],timeout=12000)
-    shot('12-returning')
-    back=orders()[o['armyId']];page.clock.fast_forward(max(1000,int(back['finishAt']-page.evaluate('Date.now()'))+2000))
-    page.wait_for_function("id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]",arg=o['armyId'],timeout=20000)
-    shot('12-returned')
-   run_case('12-real-raid-dispatch-recall',raid_return)
-   # Existing engine tests retain actual occupation settlement; do not claim new browser victory from a modal preview.
-   res['discovery']['remaining']=['Full successful capture/occupation and raid combat settlement in browser if not already evidenced; multi-commander, alternate origin, double-click and cooldown expiry; compare runtime registry with source counts; inspect all captured screens before redesign.']
+    forward(o);wait_return(o)
+    s=save();new=[r for r in s['reports'] if r['id']>=before]
+    need(any(r.get('victory') is True and r.get('territoryOrder')=='raid' for r in new),'No actual winning raid report')
+    rr=s['world']['territory'][x['raid']['id']]
+    need(rr.get('raidAt',0)>0 and not rr.get('owned'),'Raid settlement missing')
+    res['discovery']['raidSettlement']={'reports':[{k:r.get(k) for k in ['id','victory','territoryOrder','loot','returnStatus']} for r in new],'record':rr}
+    view('reports');shot('11.08-raid-report');point_target(x['raid'])
+    need(panel().locator('[data-action="territoryRaid"]').is_disabled(),'Raid cooldown not enforced')
+    need(panel().locator('[data-map-raid-ready]').count()==1,'Cooldown timer missing')
+    shot('11.05-post-raid-cooldown')
+   run_case('11.08-real-raid-battle-return',raid_battle)
+   def capture_battle():
+    before=save()['nextReportId']
+    o=compose('territoryCapture',x['capture'],True)
+    forward(o)
+    page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.phase==='OCCUPYING'",arg=o['armyId'],timeout=30000)
+    if page.locator('[data-action="opsOccupation"]').is_visible():act('opsOccupation')
+    if not page.locator('[data-action="confirmOccupation"]').is_visible():point_target(x['capture'])
+    page.locator('[data-action="confirmOccupation"]').wait_for(state='visible',timeout=20000)
+    shot('11.08-occupation-choose')
+    page.locator('#occupation-count').fill('10')
+    act('confirmOccupation')
+    page.wait_for_function("id=>{const q=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id];return q?.occupation?.status!=='SELECT_GARRISON'}",arg=o['armyId'])
+    occ=orders().get(o['armyId'])
+    if occ and occ.get('phase')=='OCCUPYING':shot('11.08-occupation-running');forward(occ)
+    wait_return(o)
+    s=save();rec=s['world']['territory'][x['capture']['id']]
+    need(rec.get('owned') and rec.get('garrison',{}).get(x['unit'])==10,'Capture did not persist ten garrison troops')
+    need(any(r.get('victory') is True for r in s['reports'] if r['id']>=before),'Missing capture victory report')
+    point_target(x['capture']);shot('11.08-captured')
+    page.reload(wait_until='domcontentloaded',timeout=90000)
+    need(save()['world']['territory'][x['capture']['id']]['owned'],'Capture lost on reload')
+    res['discovery']['captureSettlement']=rec
+   run_case('11.08-real-capture-occupation-return',capture_battle)
+   def recovery():
+    select('flat','1','recovering')
+    found=panel().locator('[data-territory-id]').get_attribute('data-territory-id')
+    need(found in [x['cooling']['id'],x['raid']['id']],'Recovery filter selected unrelated land')
+    shot('11.07-recovering-filter')
+    point_target(x['cooling'])
+    record=save()['world']['territory'][x['cooling']['id']]
+    until=record['raidAt']+600000
+    if page.evaluate('Date.now()')<until:
+     page.clock.fast_forward(max(1000,until-page.evaluate('Date.now()')+2000))
+    point_target(x['cooling'])
+    need(panel().locator('[data-map-raid-ready]').count()==0,'Expired cooldown still shown')
+    # Zero-stock remains blocked until the real regeneration curve yields a positive unit.
+    if panel().locator('[data-action="territoryRaid"]').is_disabled():
+     shot('11.05-expired-stock-empty')
+     page.clock.fast_forward(3600000)
+     point_target(x['cooling'])
+    need(panel().locator('[data-action="territoryRaid"]').is_enabled(),'Raid did not reopen after actual regeneration')
+    shot('11.05-stock-recovered')
+   run_case('11.05-07-recovery-expiry-stock',recovery)
+   res['discovery']['remaining']=['Group12 multi-commander, alternate origin, owned-land actual logistics and battle playback visual sequence require their own evidence if not retained. No redesign.']
    need(all(a['status']=='PASS' for a in cases),'Discovery exposed failures; inspect per-case receipts and screenshots')
   elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())

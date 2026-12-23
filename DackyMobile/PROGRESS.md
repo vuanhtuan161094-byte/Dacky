@@ -6,14 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "399eb4ea59e296adbfa0bccaf05701bc801f26d1",
-  "scope": "Owner rejects CI407 art and chaotic controls; functional discovery first. Reuse CI407 camera receipt; existing scoped runner now traverses city/shrine/terrain, scout, prepared cooldown and owned states, filter, contextual orders, capture preview/cancel and actual raid dispatch/recall. No renderer or gameplay changes.",
-  "nextAction": "Inspect exact discovery CI receipt and all actual screenshots. Separate failed cases, missing controls, registry gaps, actual transaction and preview. Complete any missing battle/occupation/return and group12 flows before strategic map redesign; do not accept rows from candidate alone.",
+  "baseHead": "11095dfc229ab77cc4d31211859a4120415022f5",
+  "scope": "CI408 14/15 actual paths, 73 named IDs/624 shrine IDs, bog FAIL because canonical generator has no bog. Preserve all original engine, data, assets. Hide unsupported bog when no retained legacy record; add recovery filter, cooldown vs stock distinction, de-duplicate common disable reason. Scoped supplement actual raid/capture/occupation/return and expiry, no repeated 14 cases.",
+  "nextAction": "Inspect next scoped CI and screenshots, retain CI408 receipts. Verify successful battle settlements and cooldown/stock; if complete, consolidate functional inventory before owner-authorized strategic visual rebuild. Keep group12 remaining scope distinct.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51232138125/artifacts/17619388906"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51235449918/artifacts/17622511024"
   ],
   "blockers": [
-    "Current build discovery candidate unexecuted; full capture battle settlement, cooldown expiry, multi-commander and alternate city may need follow-up. Existing code shows status filter lacks recovery and no raidReadyAt timer in map UI. No new workflow, no engine/Save/asset edit. Manual existing web-game-playtest/game-ui-ux routing."
+    "New runtime not verified; group12 multi-hero/origin and full owned logistics not proven by previews. CI408 screenshots show duplicate army panels, clipped controls, overlapping buildings, redundant filters. No redesign in closure. 64/138 unchanged."
   ]
 }
 ```
