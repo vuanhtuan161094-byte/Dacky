@@ -7251,3 +7251,21 @@ body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .
 body.native-ui #scene[data-native-view="world"] .map11-strategic [data-map-tier="local"] .map02-active .map02-resource-levels{opacity:.96!important;visibility:visible!important;pointer-events:none}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-campus-cell{background:none}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-campus-cell:hover{background:#d6c48b44}
+
+/* MAP11 destination workspace: source raster, real intelligence and existing actions. */
+body.native-ui #scene[data-native-view="world"] .map11-strategic:has(.map11-city-destination){grid-template-columns:minmax(0,1fr) minmax(390px,43%)!important}
+body.native-ui #scene[data-native-view="world"] .map11-city-destination .map11-city-hero{position:relative;display:grid;grid-template-columns:minmax(135px,52%) 1fr;align-items:center;gap:10px;padding:12px;background:radial-gradient(ellipse at 35% 65%,#526446,#20383d 76%);border:1px solid #99845c;border-radius:6px;margin:0 0 8px}
+.map11-city-hero>img{width:100%;height:158px;object-fit:contain;filter:drop-shadow(0 8px 5px #101d17a0)}
+.map11-city-hero>div{display:grid;gap:6px;min-width:0}.map11-city-hero h2{font-size:23px;color:#f4dca1;margin:0;overflow-wrap:anywhere}.map11-city-hero small{color:#c8d4c6}.map11-city-hero b{color:#e2cda0}
+body.native-ui #scene[data-native-view="world"] .map11-city-destination .r3-target-title{display:none}
+.map11-city-entry{width:100%;margin-bottom:6px}
+body.native-ui #scene[data-native-view="world"] [data-map-tier="overview"] .map02-minimap{width:112px!important}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-heading{background:radial-gradient(ellipse at 5% 70%,#46654e,#203b43 65%)!important;min-height:88px;padding:10px!important;border-color:#9c946a}
+body.native-ui #scene[data-native-view="pve"] .farm-mountain-heading>div>b{font-size:21px;color:#f7dfa3}
+.map11-shrine-portrait{width:108px;height:76px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 4px #172721a0)}
+.map11-shrine-progress{display:block;width:min(100%,280px);height:7px;accent-color:#d1ba80;margin-top:5px}
+body.native-ui #scene[data-native-view="pve"] .inventory-grid.farm-floor-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px}
+body.native-ui #scene[data-native-view="pve"] .inventory-grid.farm-floor-grid .farm-floor-card{background:linear-gradient(160deg,#31483f,#1c3038 75%);gap:5px;border-color:#8e9475}
+.map11-floor-art{height:50px;display:flex;align-items:center;gap:5px;border-radius:4px;background:#13262e80;overflow:hidden}.map11-floor-art img{width:48px;height:48px;object-fit:contain;flex:none}.map11-floor-art small{font-size:10px;line-height:1.2;color:#d5c8a3}
+body.native-ui #scene[data-native-view="pve"] .farm-floor-card[data-farm-ready="false"]{opacity:.85}
+@media(max-width:850px){body.native-ui #scene[data-native-view="world"] .map11-strategic:has(.map11-city-destination){grid-template-columns:minmax(0,1fr)!important}.map11-city-hero>img{height:112px}.map11-shrine-portrait{width:75px;height:58px}}

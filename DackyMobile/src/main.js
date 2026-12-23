@@ -1164,6 +1164,8 @@ document.body.addEventListener('click', async event => {
     case 'territoryScout':return perform(action,{nodeId:button.dataset.node});
     case 'territoryAbandon':case 'territoryGarrison':case 'territoryRecall':return launchCommand({mode:action,nodeId:button.dataset.node});
     case 'territoryRaid':case 'territoryCapture':return launchCommand({mode:'march',nodeId:button.dataset.node,territoryOrder:action==='territoryRaid'?'raid':'capture',combatMode:'squad-auto'});
+    case 'mapCityOpen':uiState.mapCityDestination=button.dataset.node;uiState.mapToolsOpen=false;uiState.mapInspector=true;renderCurrent();return;
+    case 'mapCityBack':uiState.mapCityDestination=null;renderCurrent();return;
     case 'mapShrineSelect':{const n=territorySite(button.dataset.node,game);if(!n?.specialMountain)return;uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};uiState.mapInspector=true;renderCurrent();return;}
     case 'mapShrineOpen':uiState.elflandSourceID=Number(button.dataset.sourceId);uiState.elflandFromWorld=true;uiState.mountainReadyOnly=false;uiState.farmMountainFilter='all';uiState.mapManagement=null;setView('pve');document.querySelector('.native-deck-tab[aria-label="Chinh phạt"]')?.click();return;
     case 'mountainOpen':uiState.elflandFromWorld=false;setView('pve');document.querySelector('.native-deck-tab[aria-label="Chinh phạt"]')?.click();return;
@@ -1190,7 +1192,7 @@ document.body.addEventListener('click', async event => {
     case 'worldFocusArmy':uiState.g03Open=!uiState.g03Open;renderCurrent();return;
     case 'worldFocusNav':uiState.worldFocusNav=!uiState.worldFocusNav;applyHud();applyWorldCamera(document.querySelector('[data-world-map]'));return;
     case 'worldFocusHome':setView('city');return;
-    case 'mapClose':uiState.mapInspector=false;renderCurrent();return;
+    case 'mapClose':uiState.mapCityDestination=null;uiState.mapInspector=false;renderCurrent();return;
     case 'mapOpen':uiState.mapInspector=true;renderCurrent();return;
     case 'mapReturnTarget':uiState.mapTile=null;renderCurrent();return;
     case 'mapZoomIn': {const z=Number(uiState.mapZoom)||.85;uiState.mapZoom=Math.min(1.8,z*(z<.4?1.65:1.2));applyWorldCamera(document.querySelector('[data-world-map]'));return;}
@@ -1520,7 +1522,7 @@ function syncStrategicPins(viewport,cx,cy,z,vw,vh){
   layer=document.createElement('div');layer.className='map11-strategic-pins';layer.setAttribute('aria-label','Địa điểm chiến lược');
   layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden';
   const css=document.createElement('style');
-  css.textContent='.map11-strategic-pins[hidden],.map11-strategic-pin[hidden]{display:none!important}.map11-strategic-pins .map11-strategic-pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:40px;height:34px;padding:0;border:1px solid #b6a06a80;border-radius:6px;background:#263b30b8;box-shadow:0 2px 5px #17251b80;pointer-events:auto;cursor:pointer}.map11-strategic-pin img{width:36px;height:29px;object-fit:contain;pointer-events:none}.map11-strategic-pins .map11-strategic-pin[data-kind=capital]{width:50px;height:43px;border-color:#f0d48d;background:#3d5944}.map11-strategic-pin[data-kind=capital] img{width:48px;height:40px}.map11-strategic-pins .map11-strategic-pin[data-kind=shrine]{border-color:#b3a0cb;background:#39374cb8}.map11-strategic-pins .map11-strategic-pin[data-owned=true]{border-color:#c6e09b}.map11-strategic-pin span{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;padding:2px 5px;border-radius:3px;background:#172d31;color:#fff0cc;font-size:11px;line-height:15px;pointer-events:none}.map11-strategic-pin:hover,.map11-strategic-pin:focus-visible{z-index:9;border-color:#fff0b5;outline:1px solid #fff0b5}.map11-strategic-pin:hover span,.map11-strategic-pin:focus-visible span,.map11-strategic-pin[data-kind=capital] span,.map11-strategic-pin[data-selected=true] span{display:block}';
+  css.textContent='.map11-strategic-pins[hidden],.map11-strategic-pin[hidden]{display:none!important}.map11-strategic-pins .map11-strategic-pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:40px;height:34px;padding:0;border:1px solid #b6a06a80;border-radius:5px;background:#243b2b50;box-shadow:none;pointer-events:auto;cursor:pointer}.map11-strategic-pin img{width:36px;height:29px;object-fit:contain;pointer-events:none}.map11-strategic-pins .map11-strategic-pin[data-kind=capital]{width:50px;height:43px;border-color:#f0d48d;background:#3d5944}.map11-strategic-pin[data-kind=capital] img{width:48px;height:40px}.map11-strategic-pins .map11-strategic-pin[data-kind=shrine]{border-color:#b3a0cb;background:#39374cb8}.map11-strategic-pins .map11-strategic-pin[data-owned=true]{border-color:#c6e09b}.map11-strategic-pin span{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;padding:2px 5px;border-radius:3px;background:#172d31;color:#fff0cc;font-size:11px;line-height:15px;pointer-events:none}.map11-strategic-pin:hover,.map11-strategic-pin:focus-visible{z-index:9;border-color:#fff0b5;outline:1px solid #fff0b5}.map11-strategic-pin:hover span,.map11-strategic-pin:focus-visible span,.map11-strategic-pin[data-kind=capital] span,.map11-strategic-pin[data-selected=true] span,.map11-strategic-pin[data-major=true] span{display:block}';
   layer.append(css);viewport.append(layer);
  }
  layer.hidden=false;
@@ -1538,7 +1540,7 @@ function syncStrategicPins(viewport,cx,cy,z,vw,vh){
   const rank=({n,kind})=>kind==='capital'?10000:n.id===selected?9000:own.has(n.id)?8000:kind==='city'?2000+(n.level||0):1000+(n.level||0);
   rows.sort((a,b)=>rank(b)-rank(a)||a.n.id.localeCompare(b.n.id));layer.querySelectorAll('button').forEach(b=>b.remove());
   for(const {n,kind,art} of rows){
-   const b=document.createElement('button');b.type='button';b.className='map11-strategic-pin';b.dataset.action=kind==='capital'?'territoryHome':'mapLandmarkFocus';b.dataset.node=n.id;b.dataset.kind=kind;b.dataset.wx=n.mapX;b.dataset.wy=n.mapY;b.dataset.owned=String(kind==='capital'||own.has(n.id));b.dataset.selected=String(n.id===selected);b.title=n.name+(n.level?' · cấp '+n.level:'');b.setAttribute('aria-label',b.title);
+   const b=document.createElement('button');b.type='button';b.className='map11-strategic-pin';b.dataset.action=kind==='capital'?'territoryHome':'mapLandmarkFocus';b.dataset.node=n.id;b.dataset.kind=kind;b.dataset.wx=n.mapX;b.dataset.wy=n.mapY;b.dataset.owned=String(kind==='capital'||own.has(n.id));b.dataset.selected=String(n.id===selected);b.dataset.major=String(kind==='capital'||n.isBoss||own.has(n.id)||kind==='city'&&n.level>=28);b.title=n.name+(n.level?' · cấp '+n.level:'');b.setAttribute('aria-label',b.title);
    if(art){const img=document.createElement('img');img.src=soundAsset(art);img.alt='';img.draggable=false;b.append(img);}const name=document.createElement('span');name.textContent=n.name;b.append(name);layer.append(b);
   }
  }

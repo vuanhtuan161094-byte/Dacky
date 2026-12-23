@@ -192,6 +192,7 @@ try:
      act('mapShrineOpen',panel());page.locator('.farm-mountain-heading').wait_for(state='visible',timeout=20000)
      need(page.locator('.farm-floor-grid').count()==1,'Shrine floor workspace missing')
      need(str(page.locator('#elfland-source-select').input_value())==str(shrine['source']),'Wrong shrine opened')
+     need(page.locator('.map11-shrine-portrait').evaluate('el=>el.complete && el.naturalWidth>0'),'Missing source shrine raster')
      shot('11-shrine-entered');act('mountainBack');page.locator('[data-world-map]').wait_for(state='visible');tools()
     page.locator('[data-map-filter]').select_option('Danh thành')
     opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>e.value)")
@@ -200,6 +201,8 @@ try:
     need(city['name'] in panel().inner_text(),'Wrong city from unified lookup')
     shot('11-v2-city')
     if strategic:
+     act('mapCityOpen',panel());need(panel().locator('.map11-city-hero img').evaluate('el=>el.complete && el.naturalWidth>0'),'Missing city destination art')
+     shot('11-city-destination');act('mapCityBack',panel());tools()
      city_march=panel().locator('[data-action="march"]').first
      if city_march.count() and city_march.is_enabled():
       click(city_march);dialog=page.locator('#wc-command-dialog');dialog.wait_for(state='visible',timeout=20000);shot('11-city-command-entry');page.keyboard.press('Escape');dialog.wait_for(state='hidden')
@@ -232,6 +235,28 @@ try:
      need(w['territory'][x['owned']['id']]['garrison']==legacy['owned']['garrison'],'Owned garrison not persistent')
      res['discovery']['geometry']['reloadPreserved']=True
    run_case('11-v2-visual-navigation',visual_world)
+   if '[world-destination]' in commit_message:
+    def moving_migration():
+     home();tools();page.locator('[data-map-filter]').select_option('Danh thành')
+     opts=page.locator('[data-map-search] option').evaluate_all("els=>els.map(e=>e.value)")
+     chosen=next(a for a in x['cities'] if a['id'] in opts)
+     page.locator('[data-map-search]').select_option(chosen['id']);act('march',panel())
+     d=page.locator('#wc-command-dialog');d.wait_for(state='visible');click(d.locator('[data-wc-hero]:enabled').first)
+     d.locator('[data-wc-field="count"]').fill('1');d.locator('[data-wc-confirm]:enabled').wait_for(timeout=20000);click(d.locator('[data-wc-confirm]'))
+     page.wait_for_function("()=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active).some(q=>q.phase==='MOVING')",timeout=20000)
+     old=save();order=next(q for q in old['d08Runtime']['g03']['active'].values() if q['phase']=='MOVING');need(order.get('route',{}).get('cells'),'Missing actual moving route')
+     w=old['world'];exclude=set(w.get('landmarkCells',{}))|set(w.get('territory',{}))|set(w.get('territoryShrines',{}))|{'land-65-64'}|{f"land-{n['col']}-{n['row']}" for n in x['cities']+x['shrines']}
+     aux=next(k for y in range(64,69) for x1 in range(65,70) if (k:=f'land-{x1}-{y}') not in exclude)
+     w.setdefault('landmarkCells',{})[aux]='capital'
+     # Isolated legacy reservation fixture on a real moving order; no player data touched.
+     page.evaluate("s=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",old)
+     page.reload(wait_until='domcontentloaded',timeout=90000);page.locator('#primary-nav [data-view="world"]').wait_for(state='visible');after=save();new=after['d08Runtime']['g03']['active'].get(order['armyId'])
+     need(new is not None and new['phase']=='MOVING','Active order lost on migration')
+     need(all(new.get(k)==order.get(k) for k in ('armyId','nodeId','route','startAt','finishAt','troops','commanderIds','originCityId','returnCityId')),'Moving order identity, route or clock changed')
+     need(aux not in after['world'].get('landmarkCells',{}),'Legacy reservation not released while moving')
+     need(after['army']==old['army'],'Army reserve changed on migration')
+     res['discovery']['movingMigration']={'armyId':order['armyId'],'routeCells':len(order['route']['cells']),'identityRouteClockPreserved':True,'legacyAuxReleased':True,'reservePreserved':True,'fixture':'Real current-engine order + legacy reservation, not full historical client save'}
+    run_case('11-moving-legacy-reservation',moving_migration)
    res['discovery']['remaining']=['Review actual V2 images before visual LOCK; group12 multi-commander and alternate origin and separate combat/report visual batches remain open.']
    need(all(a['status']=='PASS' for a in cases),'Discovery supplement exposed failures')
   elif scope=='10.01':
