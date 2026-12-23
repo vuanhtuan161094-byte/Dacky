@@ -35,15 +35,16 @@ export function visualCompanies(stacks){
 // Keep the existing 3x3 representative budget; actual army counts are unchanged.
 function layout(model,w,h){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- const top=H*.43,bottom=H*.85;
+ const laneCenter=H*.64,laneSpacing=H*.18;
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,priority={shield:0,melee:1,cavalry:2,ranged:3,siege:4};
   const figures=[...model.sides[side]].filter(s=>s.n>0).sort((a,b)=>(priority[a.role]??1)-(priority[b.role]??1)).flatMap(s=>Array.from({length:s.n},()=>s)).slice(0,9);
-  const lanes=Math.ceil(figures.length/3);
+  // Fill the front rank first. Small real armies remain centered instead of forming a single-file column.
+  const lanes=Math.min(3,Math.max(1,figures.length));
   for(let k=0;k<figures.length;k++){
    const s=figures[k],row=k%lanes,depth=Math.floor(k/lanes);
    const x=W*(side===0?.425:.575)-dir*depth*W*.067;
-   const y=lanes===1?(top+bottom)/2:top+row*(bottom-top)/(lanes-1);
+   const y=laneCenter+(row-(lanes-1)/2)*laneSpacing;
    const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
    const z=lanes===1?.5:row/(lanes-1),key=k+side*911;
    units.push({side,s,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.94+z*.10),depth,front:depth===0,line:s.role==='ranged'||s.role==='siege'?1:0,key,company:row});
@@ -219,11 +220,12 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   scene.current=current;scene.rosterChanged=true;
  }
  const strike=['hpDamage','pursuit','wallHit'].includes(frame?.event.type);
- // Keep the pre-impact positions through recoil, even on a lethal last hit.
- const formation=strike&&fullModel.effects?fullModel.states.findLast(x=>x.at<=frame.start):current;
- if(formation!==scene.formation){scene.value=null;scene.formation=formation;}
  // Native HP receipts are followed by casualty receipts; don't animate a second imaginary strike.
  const casualtyOnly=frame?.event.type==='strikeLoss'&&fullModel.events.some(e=>e.type==='hpDamage'||e.type==='pursuit');
+ // Retain the opening geometry until the receipt's transition is finished, so
+ // representative figures removed by the casualty receipt can fade without a new hit.
+ const formation=(strike||casualtyOnly)&&fullModel.effects?fullModel.states.findLast(x=>x.at<=frame.start):current;
+ if(formation!==scene.formation){scene.value=null;scene.formation=formation;}
  const events=frame&&!casualtyOnly?[frame.event]:[],feedback=battleFeedback(events),model={...fullModel,sides:formation.formations,...feedback,motion:battleMotion(events),events,active:!!frame&&fullModel.effects&&!casualtyOnly};
  const stage=field.closest('.battle-theater'),phase=step+':'+Boolean(contact)+':'+(elapsed>=model.duration);
  if(field.dataset.phase!==phase){
@@ -334,6 +336,13 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    move=-dir*18*Math.sin(Math.sqrt(after)*Math.PI);
    const alive=current.formations[side].find(v=>v.id===s.id)?.n??0;
    if(units.filter(v=>v.s===s&&v.key<u.key).length>=alive){opacity=1-after;dy=after*24;}
+  }
+  if(fullModel.effects&&casualtyOnly&&contact&&side===fullModel.timeline[Number(step)]?.event.side){
+   const alive=current.formations[side].find(v=>v.id===s.id)?.n??0;
+   const ordinal=units.filter(v=>v.side===side&&v.s.id===s.id&&v.key<u.key).length;
+   // Only fade representatives actually removed by the projected receipt;
+   // the authoritative troop count changes in the existing roster projection.
+   if(ordinal>=alive){frame=s.hit;opacity=1-after;dy=after*12;}
   }
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*W*.12*progress;opacity=1-progress;flash=false;}
   const image=images.get(frame.path);if(!image)continue;

@@ -22,105 +22,113 @@ try:
         browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])
         ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block',reduced_motion='no-preference',record_video_dir=str(OUT/'recording'),record_video_size={'width':1280,'height':720})
         page=ctx.new_page()
-        page.on('pageerror',lambda e:result['errors'].append(str(e)))
-        page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
-        page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
-        fixture=json.loads(Path('qa/playtest/combat-experience.json').read_text())
-        page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture)
-        page.reload(wait_until='domcontentloaded',timeout=90000)
-        deck=page.locator('.combat-order-deck')
-        deck.wait_for(timeout=90000)
-        page.wait_for_function("document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
-        cards=deck.locator('[data-battle-choice="artifact-card"]')
-        need(cards.count()==4,'Must show all four real slots')
-        need(page.locator('#battle-artifact2').count()==0,'Legacy slot-2 dropdown still present')
-        need(deck.locator('[data-battle-choice="switch"]').count()>=2,'Missing real reserve commander')
-        a,b=meta['artifacts']
-        def card(id):return deck.locator('[data-battle-choice="artifact-card"][data-value="'+id+'"]')
-        for q in [a,b]:
-            need(card(q['id']).get_attribute('data-cost')==str(q['cost']),'Quoted MP mismatch '+q['id'])
-        deck.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click()
-        need(json.loads(deck.get_attribute('data-selection'))==[],'None retains casts')
-        card(a['id']).click();card(b['id']).click()
-        need(json.loads(deck.get_attribute('data-selection'))==[a['id'],b['id']],'Order is wrong')
-        need(deck.get_attribute('data-projected-mp')==str(meta['mp']-a['cost']-b['cost']),'Projected MP incorrect')
-        need(card(a['id']).locator('[data-cast-order]').inner_text()=='LẦN 1' and card(b['id']).locator('[data-cast-order]').inner_text()=='LẦN 2','Ordered icons missing')
-        card(a['id']).click()
-        need(json.loads(deck.get_attribute('data-selection'))==[b['id']],'Deselect should compact')
-        card(a['id']).click()
-        need(json.loads(deck.get_attribute('data-selection'))==[b['id'],a['id']],'Reorder should work')
-        card(a['id']).click();card(b['id']).click();card(a['id']).click();card(b['id']).click()
-        deck.locator('[data-battle-choice="stance"][data-value="balanced"]').click()
-        capture(page,'01-two-artifacts-selected')
-        # Observe real sequence changes, even if a short phase passes between screenshots.
-        page.evaluate("""()=>{window.qaObserved=[];const fn=()=>{const e=document.querySelector('.manual-battle-panel .combat-event-stage[data-timeline-active="1"]');if(e){const k=e.dataset.eventSeq;if(window.qaObserved.at(-1)?.seq!==k)window.qaObserved.push({seq:k,type:e.dataset.eventType,text:e.innerText,family:e.closest('.p5-premium-field')?.dataset.visualFamily,artifact:e.closest('.p5-premium-field')?.dataset.visualArtifact,signature:e.closest('.p5-premium-field')?.dataset.visualSignature});}};new MutationObserver(fn).observe(document.querySelector('#scene'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-timeline-active']});}""")
-        deck.locator('[data-action="battleCommand"]').click()
-        s=wait_round(page,1)
-        need(s['version']==4,'Save v4 changed')
-        c=s['commands'][0]
-        need(c['artifactId']==a['id'] and c['artifactId2']==b['id'] and c['stance']=='balanced','Actual UI command incorrect')
-        casts=[e for e in s['rounds'][0]['events'] if e['type']=='artifactCast' and e['side']==0]
-        need([(e['artifactId'],e['manaCost'],e['castSlot']) for e in casts]==[(a['id'],a['cost'],1),(b['id'],b['cost'],2)],'Actual Engine casts mismatch')
-        result['checks']['twoCasts']=casts
-        page.wait_for_function("document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.timelineStep==='-1'",timeout=max(30000,meta['playbackMs']+10000))
-        observed=page.evaluate('window.qaObserved')
-        seqs=[x['seq'] for x in observed]
-        expected=[str(e['seq']) for e in casts]
-        need(all(x in seqs for x in expected) and seqs.index(expected[0])<seqs.index(expected[1]),'Visual cast order missing or reversed '+str(observed))
-        result['checks']['actualTimeline']=observed
-        actual_casts=[x for x in observed if x['seq'] in expected]
-        need(len(actual_casts)==2 and all(x.get('family') in ['seal','recovery','guard','strike','boost'] and x.get('artifact') and x.get('signature') for x in actual_casts),'Missing source-specific visual choreography '+str(actual_casts))
-        need([x['artifact'] for x in actual_casts]==[a['id'],b['id']],'VFX identity differs from Engine receipts')
-        need(len({x['signature'] for x in actual_casts})==2,'Source motifs must differ')
-        result['checks']['sourceVfxChoreography']=actual_casts
-        capture(page,'02-resolved-first-round')
-        deck.locator('[data-battle-choice="switch"][data-value="'+meta['commanders'][1]+'"]').click()
-        need(deck.locator('[data-battle-choice="artifact-card"]:enabled').count()==0,'Cast while switching allowed')
-        need(deck.locator('[data-battle-choice="challenge"]').is_disabled(),'Duel while switching allowed')
-        capture(page,'03-switch-order')
-        deck.locator('[data-action="battleCommand"]').click()
-        s=wait_round(page,2)
-        r=s['rounds'][1]
-        need(s['commands'][1]['switchTo']==meta['commanders'][1] and s['commands'][1]['artifactId'] is None and s['commands'][1]['artifactId2'] is None,'Incorrect switch command')
-        need(any(e['type']=='commanderSwitch' and e['side']==0 and e['instanceId']==meta['commanders'][1] for e in r['events']),'Real switch event missing')
-        need(not any(e['type']=='artifactCast' and e['side']==0 for e in r['events']),'Switch produced an extra cast')
-        result['checks']['switch']=s['commands'][1]
-        deck.locator('[data-battle-choice="challenge"]').click()
-        need(deck.locator('[data-battle-choice="artifact-card"]:enabled').count()==0,'Artifact enabled during duel')
-        capture(page,'04-duel-order')
-        deck.locator('[data-action="battleCommand"]').click()
-        s=wait_round(page,3)
-        need(s['commands'][2]['challenge'] is True and s['commands'][2]['artifactId'] is None,'Duel command wrong')
-        duels=[e for e in s['rounds'][2]['events'] if e['type']=='commanderDuel' and e['side']==0]
-        need(len(duels)==1,'No real commander duel')
-        result['checks']['duel']=duels
-        before=s['rounds']
-        page.reload(wait_until='domcontentloaded',timeout=90000)
-        deck.wait_for(timeout=90000)
-        s=wait_round(page,3)
-        need(s['rounds']==before,'Save reload changed round history')
-        result['checks']['reload']='PASS'
-        deck.locator('[data-action="battleAuto"]').click()
-        page.locator('.replay-theater').wait_for(timeout=90000)
-        page.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)",arg=meta['battleId'],timeout=30000)
-        s=state(page)
-        reports=[r for r in s['reports'] if r['combatBattleId']==meta['battleId']]
-        need(len(reports)==1,'Automatic settlement duplicated report')
-        report=reports[0]
-        need(report['rounds'][:3] and all(report['rounds'][i]['events']==before[i]['events'] for i in range(3)),'Auto changed recorded command prefix')
-        result['checks']['autoSettlement']={'reports':len(reports),'rounds':len(report['rounds']),'victory':report['victory']}
-        capture(page,'05-auto-recorded-replay')
-        page.wait_for_timeout(3500) # real playback, not synthetic frames
-        capture(page,'05b-replay-playing')
-        page.locator('[data-replay-close]').click()
-        need(page.locator('.replay-theater').count()==0,'Replay close failed')
-        page.reload(wait_until='domcontentloaded',timeout=90000)
-        page.wait_for_function("document.querySelector('#realm-title')?.textContent.trim()==='QA Combat Điều Khiển'",timeout=90000)
-        need(len([r for r in state(page)['reports'] if r['combatBattleId']==meta['battleId']])==1,'Reload duplicated settlement')
-        need(not result['errors'],'Runtime errors '+str(result['errors']))
         video=page.video
-        ctx.close()
-        if video:video.save_as(str(OUT/'14-live-replay.webm'))
+        try:
+            page.on('pageerror',lambda e:result['errors'].append(str(e)))
+            page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+            page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+            fixture=json.loads(Path('qa/playtest/combat-experience.json').read_text())
+            page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",fixture)
+            page.reload(wait_until='domcontentloaded',timeout=90000)
+            deck=page.locator('.combat-order-deck')
+            deck.wait_for(timeout=90000)
+            page.wait_for_function("document.querySelector('.r10-battle-canvas')?.dataset.ready==='1'",timeout=30000)
+            cards=deck.locator('[data-battle-choice="artifact-card"]')
+            need(cards.count()==4,'Must show all four real slots')
+            need(page.locator('#battle-artifact2').count()==0,'Legacy slot-2 dropdown still present')
+            need(deck.locator('[data-battle-choice="switch"]').count()>=2,'Missing real reserve commander')
+            a,b=meta['artifacts']
+            def card(id):return deck.locator('[data-battle-choice="artifact-card"][data-value="'+id+'"]')
+            for q in [a,b]:
+                need(card(q['id']).get_attribute('data-cost')==str(q['cost']),'Quoted MP mismatch '+q['id'])
+            deck.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click()
+            need(json.loads(deck.get_attribute('data-selection'))==[],'None retains casts')
+            card(a['id']).click();card(b['id']).click()
+            need(json.loads(deck.get_attribute('data-selection'))==[a['id'],b['id']],'Order is wrong')
+            need(deck.get_attribute('data-projected-mp')==str(meta['mp']-a['cost']-b['cost']),'Projected MP incorrect')
+            need(card(a['id']).locator('[data-cast-order]').inner_text()=='LẦN 1' and card(b['id']).locator('[data-cast-order]').inner_text()=='LẦN 2','Ordered icons missing')
+            card(a['id']).click()
+            need(json.loads(deck.get_attribute('data-selection'))==[b['id']],'Deselect should compact')
+            card(a['id']).click()
+            need(json.loads(deck.get_attribute('data-selection'))==[b['id'],a['id']],'Reorder should work')
+            card(a['id']).click();card(b['id']).click();card(a['id']).click();card(b['id']).click()
+            deck.locator('[data-battle-choice="stance"][data-value="balanced"]').click()
+            capture(page,'01-two-artifacts-selected')
+            # Observe real sequence changes, even if a short phase passes between screenshots.
+            page.evaluate("""()=>{window.qaObserved=[];const fn=()=>{const e=document.querySelector('.manual-battle-panel .combat-event-stage[data-timeline-active="1"]');if(e){const k=e.dataset.eventSeq;if(window.qaObserved.at(-1)?.seq!==k)window.qaObserved.push({seq:k,type:e.dataset.eventType,text:e.innerText,family:e.closest('.p5-premium-field')?.dataset.visualFamily,artifact:e.closest('.p5-premium-field')?.dataset.visualArtifact,signature:e.closest('.p5-premium-field')?.dataset.visualSignature});}};new MutationObserver(fn).observe(document.querySelector('#scene'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-timeline-active']});}""")
+            deck.locator('[data-action="battleCommand"]').click()
+            s=wait_round(page,1)
+            need(s['version']==4,'Save v4 changed')
+            c=s['commands'][0]
+            need(c['artifactId']==a['id'] and c['artifactId2']==b['id'] and c['stance']=='balanced','Actual UI command incorrect')
+            casts=[e for e in s['rounds'][0]['events'] if e['type']=='artifactCast' and e['side']==0]
+            need([(e['artifactId'],e['manaCost'],e['castSlot']) for e in casts]==[(a['id'],a['cost'],1),(b['id'],b['cost'],2)],'Actual Engine casts mismatch')
+            result['checks']['twoCasts']=casts
+            page.wait_for_function("document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.timelineStep==='-1'",timeout=max(30000,meta['playbackMs']+10000))
+            observed=page.evaluate('window.qaObserved')
+            seqs=[x['seq'] for x in observed]
+            expected=[str(e['seq']) for e in casts]
+            need(all(x in seqs for x in expected) and seqs.index(expected[0])<seqs.index(expected[1]),'Visual cast order missing or reversed '+str(observed))
+            result['checks']['actualTimeline']=observed
+            actual_casts=[x for x in observed if x['seq'] in expected]
+            need(len(actual_casts)==2 and all(x.get('family') in ['seal','recovery','guard','strike','boost'] and x.get('artifact') and x.get('signature') for x in actual_casts),'Missing source-specific visual choreography '+str(actual_casts))
+            need([x['artifact'] for x in actual_casts]==[a['id'],b['id']],'VFX identity differs from Engine receipts')
+            need(len({x['signature'] for x in actual_casts})==2,'Source motifs must differ')
+            result['checks']['sourceVfxChoreography']=actual_casts
+            capture(page,'02-resolved-first-round')
+            deck.locator('[data-battle-choice="switch"][data-value="'+meta['commanders'][1]+'"]').click()
+            need(deck.locator('[data-battle-choice="artifact-card"]:enabled').count()==0,'Cast while switching allowed')
+            need(deck.locator('[data-battle-choice="challenge"]').is_disabled(),'Duel while switching allowed')
+            capture(page,'03-switch-order')
+            deck.locator('[data-action="battleCommand"]').click()
+            s=wait_round(page,2)
+            r=s['rounds'][1]
+            need(s['commands'][1]['switchTo']==meta['commanders'][1] and s['commands'][1]['artifactId'] is None and s['commands'][1]['artifactId2'] is None,'Incorrect switch command')
+            need(any(e['type']=='commanderSwitch' and e['side']==0 and e['instanceId']==meta['commanders'][1] for e in r['events']),'Real switch event missing')
+            need(not any(e['type']=='artifactCast' and e['side']==0 for e in r['events']),'Switch produced an extra cast')
+            result['checks']['switch']=s['commands'][1]
+            deck.locator('[data-battle-choice="challenge"]').click()
+            need(deck.locator('[data-battle-choice="artifact-card"]:enabled').count()==0,'Artifact enabled during duel')
+            capture(page,'04-duel-order')
+            deck.locator('[data-action="battleCommand"]').click()
+            s=wait_round(page,3)
+            need(s['commands'][2]['challenge'] is True and s['commands'][2]['artifactId'] is None,'Duel command wrong')
+            duels=[e for e in s['rounds'][2]['events'] if e['type']=='commanderDuel' and e['side']==0]
+            need(len(duels)==1,'No real commander duel')
+            result['checks']['duel']=duels
+            before=s['rounds']
+            page.reload(wait_until='domcontentloaded',timeout=90000)
+            deck.wait_for(timeout=90000)
+            s=wait_round(page,3)
+            need(s['rounds']==before,'Save reload changed round history')
+            result['checks']['reload']='PASS'
+            deck.locator('[data-action="battleAuto"]').click()
+            page.locator('.replay-theater').wait_for(timeout=90000)
+            page.wait_for_function("(id)=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)",arg=meta['battleId'],timeout=30000)
+            s=state(page)
+            reports=[r for r in s['reports'] if r['combatBattleId']==meta['battleId']]
+            need(len(reports)==1,'Automatic settlement duplicated report')
+            report=reports[0]
+            need(report['rounds'][:3] and all(report['rounds'][i]['events']==before[i]['events'] for i in range(3)),'Auto changed recorded command prefix')
+            result['checks']['autoSettlement']={'reports':len(reports),'rounds':len(report['rounds']),'victory':report['victory']}
+            capture(page,'05-auto-recorded-replay')
+            page.wait_for_timeout(3500) # real playback, not synthetic frames
+            capture(page,'05b-replay-playing')
+            page.locator('[data-replay-close]').click()
+            need(page.locator('.replay-theater').count()==0,'Replay close failed')
+            page.reload(wait_until='domcontentloaded',timeout=90000)
+            page.wait_for_function("document.querySelector('#realm-title')?.textContent.trim()==='QA Combat Điều Khiển'",timeout=90000)
+            need(len([r for r in state(page)['reports'] if r['combatBattleId']==meta['battleId']])==1,'Reload duplicated settlement')
+            need(not result['errors'],'Runtime errors '+str(result['errors']))
+        except Exception:
+            try:capture(page,'14-live-replay-FAIL')
+            except Exception:pass
+            raise
+        finally:
+            ctx.close()
+            if video:
+                video.save_as(str(OUT/'14-live-replay.webm'))
+                result['video']={'file':'14-live-replay.webm','capture':'native Playwright browser recording','viewport':[1280,720]}
         # Separate real four-slot fixtures; the live player's save is never modified.
         result['checks']['fourSlotControls']=[]
         for mana in [700,300]:

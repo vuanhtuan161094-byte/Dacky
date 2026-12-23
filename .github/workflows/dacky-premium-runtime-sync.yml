@@ -599,7 +599,10 @@ jobs:
             node --test --test-name-pattern='two barracks train simultaneously|Barracks quote equals actual|troop relocation transfers survivors' tests/city-land.test.js tests/engine.test.js tests/local-city-r10.test.js
           fi
           if [ "${{ steps.scope.outputs.mode }}" = "11.01" ] && git log -1 --format=%B | grep -Fq '[combat14]'; then
-            node qa/combat-experience-fixture.mjs
+            mkdir -p qa/combat-experience
+            set -o pipefail
+            node qa/playtest-fixtures.mjs 2>&1 | tee qa/combat-experience/fixture-preparation.log
+            node qa/combat-experience-fixture.mjs 2>&1 | tee -a qa/combat-experience/fixture-preparation.log
             npm run serve > /tmp/dacky-combat14-http.log 2>&1 &
             server_pid=$!
             trap 'kill "$server_pid" 2>/dev/null || true' EXIT
@@ -621,6 +624,7 @@ jobs:
             DackyMobile/qa/combat-experience/*.gif
             DackyMobile/qa/combat-experience/*.webm
             DackyMobile/qa/combat-experience/acceptance.json
+            DackyMobile/qa/combat-experience/fixture-preparation.log
             DackyMobile/qa/hero-progression-r2-evidence/chromium.json
             DackyMobile/qa/hero-progression-r2-evidence/registry-audit.json
             DackyMobile/qa/hero-progression-r2-evidence/capacity-audit.json
