@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "11095dfc229ab77cc4d31211859a4120415022f5",
-  "scope": "CI408 14/15 actual paths, 73 named IDs/624 shrine IDs, bog FAIL because canonical generator has no bog. Preserve all original engine, data, assets. Hide unsupported bog when no retained legacy record; add recovery filter, cooldown vs stock distinction, de-duplicate common disable reason. Scoped supplement actual raid/capture/occupation/return and expiry, no repeated 14 cases.",
-  "nextAction": "Inspect next scoped CI and screenshots, retain CI408 receipts. Verify successful battle settlements and cooldown/stock; if complete, consolidate functional inventory before owner-authorized strategic visual rebuild. Keep group12 remaining scope distinct.",
+  "baseHead": "68e7b4413c78e4b1889735e5fe781761de7d9bc7",
+  "scope": "CI409 actual winning raid and return, capture victory reaches SELECT_GARRISON; battle notice blocks occupation confirmation and search. Unsupported bog removed. World-only notice relocated to lower-left map, preserving actions and locked other views. Retain CI407/408/409 evidence. Positive loot fixture with real storage headroom, actual capture, recovery, garrison/recall/abandon supplement.",
+  "nextAction": "Inspect exact scoped CI, actual positive loot, occupation→return→reload, recovery filter and expiry, garrison/recall/abandon. Verify notification no longer obstructs actual controls. Do not lock incomplete rows or claim supply convoy, multi-commander, alternate origin or replay acceptance without evidence. Then create strategic map design grounded in functional inventory.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51235449918/artifacts/17622511024"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51235449918/artifacts/17622511024",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51237177041/artifacts/17621724392"
   ],
   "blockers": [
-    "New runtime not verified; group12 multi-hero/origin and full owned logistics not proven by previews. CI408 screenshots show duplicate army panels, clipped controls, overlapping buildings, redundant filters. No redesign in closure. 64/138 unchanged."
+    "CI409 2/4 cases PASS; capture and recovery fail due visible battle-notice hitbox, not a confirmed engine defect. Raid report loot=0; credit() clamps to warehouse capacity, prepared 100000 food likely saturated; supplement uses headroom and requires positive loot. New UI and test supplement not yet executed. No gameplay, asset, Save, main changes."
   ]
 }
 ```

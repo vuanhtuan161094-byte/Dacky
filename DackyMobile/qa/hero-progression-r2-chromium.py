@@ -73,12 +73,12 @@ try:
       if page.locator('#wc-command-dialog').is_visible():page.keyboard.press('Escape')
       if page.locator('.map02-management').is_visible():act('mapManageClose')
      except Exception:pass
-   res['fixture']='CI408 supplement; retain 14 passed cases and registry. Real raid, capture, occupation, settlement and cooldown; prepared isolated account.'
+   res['fixture']='CI409 supplement: retain registry, 14 discovery cases and unsupported terrain receipt. Raid repeated only for positive loot with warehouse headroom; capture, recovery and actual owned-land movements.'
    def unsupported():
     home();tools()
     need(page.locator('[data-action="mapLandKind"][data-kind="bog"]').count()==0,'Unavailable terrain still offered')
     shot('11.03-no-unsupported-filter')
-   run_case('11.03-unsupported-bog-removed',unsupported)
+   # CI409 already established unsupported terrain removal; retain that receipt.
    def orders():return save()['d08Runtime']['g03']['active']
    def compose(action,row,submit=False):
     point_target(row);act(action,panel())
@@ -117,6 +117,9 @@ try:
     need(any(r.get('victory') is True and r.get('territoryOrder')=='raid' for r in new),'No actual winning raid report')
     rr=s['world']['territory'][x['raid']['id']]
     need(rr.get('raidAt',0)>0 and not rr.get('owned'),'Raid settlement missing')
+    reward=sum(sum(r.get('loot',{}).values()) for r in new if r.get('territoryOrder')=='raid')
+    need(reward>0,'Winning raid with storage headroom still granted no loot')
+    need(any(r.get('returnStatus')=='ARRIVED' for r in new),'Raid cargo return not settled')
     res['discovery']['raidSettlement']={'reports':[{k:r.get(k) for k in ['id','victory','territoryOrder','loot','returnStatus']} for r in new],'record':rr}
     view('reports');shot('11.08-raid-report');point_target(x['raid'])
     need(panel().locator('[data-action="territoryRaid"]').is_disabled(),'Raid cooldown not enforced')
@@ -133,6 +136,7 @@ try:
     page.locator('[data-action="confirmOccupation"]').wait_for(state='visible',timeout=20000)
     shot('11.08-occupation-choose')
     page.locator('#occupation-count').fill('10')
+    need(page.locator('#battle-notice').is_visible(),'Expected visible battle notice during occupation')
     act('confirmOccupation')
     page.wait_for_function("id=>{const q=JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id];return q?.occupation?.status!=='SELECT_GARRISON'}",arg=o['armyId'])
     occ=orders().get(o['armyId'])
@@ -166,7 +170,38 @@ try:
     need(panel().locator('[data-action="territoryRaid"]').is_enabled(),'Raid did not reopen after actual regeneration')
     shot('11.05-stock-recovered')
    run_case('11.05-07-recovery-expiry-stock',recovery)
-   res['discovery']['remaining']=['Group12 multi-commander, alternate origin, owned-land actual logistics and battle playback visual sequence require their own evidence if not retained. No redesign.']
+   def logistics():
+    # Exercise real reserve and garrison movements on existing prepared owned site.
+    row=x['owned'];uid=x['unit']
+    def rec():return save()['world']['territory'][row['id']]
+    def moves():return save()['d08Runtime'].get('landMoves',{})
+    def movement(action,mode,count=None):
+     point_target(row);act(action,panel())
+     d=page.locator('#wc-command-dialog');d.wait_for(state='visible')
+     if count is not None:
+      d.locator('[data-wc-field="troopId"]').select_option(uid)
+      d.locator('[data-wc-field="count"]').fill(str(count))
+     d.locator('[data-wc-confirm]:enabled').wait_for(timeout=15000)
+     shot('11.06-'+mode.lower()+'-quote')
+     d.locator('[data-wc-confirm]').click()
+     page.wait_for_function("(v)=>Object.values(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.landMoves||{}).some(q=>q.nodeId===v[0]&&q.mode===v[1])",arg=[row['id'],mode],timeout=15000)
+     m=next(v for v in moves().values() if v['nodeId']==row['id'] and v['mode']==mode)
+     shot('11.06-'+mode.lower()+'-moving')
+     forward(m)
+     page.wait_for_function("id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.landMoves[id]",arg=m['id'],timeout=20000)
+     point_target(row);shot('11.06-'+mode.lower()+'-settled')
+    base=rec()['garrison'][uid]
+    movement('territoryGarrison','GARRISON',5)
+    need(rec()['garrison'][uid]==base+5,'Garrison count failed')
+    reserve=save()['army'].get(uid,0)
+    movement('territoryRecall','RECALL',5)
+    need(rec()['garrison'][uid]==base and save()['army'].get(uid,0)==reserve+5,'Recall not credited exactly')
+    reserve=save()['army'].get(uid,0)
+    movement('territoryAbandon','ABANDON')
+    need(not rec()['owned'] and not any(rec()['garrison'].values()) and save()['army'].get(uid,0)==reserve+base,'Abandon not settled exactly')
+    res['discovery']['ownedMoves']={'garrisonAdded':5,'recallReturned':5,'abandonReturned':base,'ownedAfter':rec()['owned']}
+   run_case('11.06-real-garrison-recall-abandon',logistics)
+   res['discovery']['remaining']=['Actual supply convoy settlement, group12 multi-commander and alternate origin, battle playback visual sequence still require existing exact evidence or targeted review. No redesign.']
    need(all(a['status']=='PASS' for a in cases),'Discovery exposed failures; inspect per-case receipts and screenshots')
   elif scope=='10.01':
    meta=json.loads((OUT/'10.01-fixture.json').read_text())

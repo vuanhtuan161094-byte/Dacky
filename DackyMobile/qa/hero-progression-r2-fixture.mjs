@@ -19,7 +19,7 @@ import {quoteItemPurchase,quoteItemSale,quoteEarnedItem,quoteArtifactPurchase,qu
 import {grantBoundG01Gear,g01BoundBagCount} from '../src/g01-pve-reward.js';
 import {G01_POLICY} from '../src/g01-pve-reward-data.js';
 import {tickTreatment} from '../src/d06-treatment.js';
-import {trainingSites,unlockedChapter} from '../src/engine.js';
+import {trainingSites,unlockedChapter,storageCapacity} from '../src/engine.js';
 import {TERRITORY_HOME,territoryFind,territoryShrines,territoryView,validateTerritoryOrder} from '../src/territory-r5.js';
 import {map02Layout} from '../src/map02-renderer.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
@@ -274,6 +274,9 @@ if(process.env.DACKY_PLAYER_SCOPE==='09.01'){
 if(gearFixture)writeFileSync('qa/hero-progression-r2-evidence/08.05-fixture.json',JSON.stringify(gearFixture));
 if(formationFixture)writeFileSync('qa/hero-progression-r2-evidence/08.06-fixture.json',JSON.stringify(formationFixture));
 if(process.env.DACKY_PLAYER_SCOPE==='11.01'){
+ // Leave room for actual raid cargo; CI409's artificially full store granted 0.
+ out.resources.food=Math.min(1000,Math.floor(storageCapacity(out,'food')/3));
+ if(storageCapacity(out,'food')-out.resources.food<100)throw Error('Discovery fixture lacks loot headroom');
  const find=(kind,accept)=>territoryFind(kind,1,TERRITORY_HOME.x,TERRITORY_HOME.y,null,out,accept);
  const legal=(n,mode)=>{try{validateTerritoryOrder(out,n.id,mode,t,unlockedChapter(out));return true}catch{return false}};
  const raid=find('flat',n=>legal(n,'raid'));

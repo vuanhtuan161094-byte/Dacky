@@ -7132,3 +7132,11 @@ body.native-ui #scene[data-native-view="world"] .map02-r4 .map11-camera-hint{dis
 body.native-ui #scene[data-native-view="world"] .map02-r4 .map11-camera-hint b{white-space:nowrap;font-variant-numeric:tabular-nums}
 body.native-ui.mil-world-focus #scene[data-native-view="world"] .map11-camera-hint{display:none!important}
 @media(max-width:850px){body.native-ui #scene[data-native-view="world"] .map02-r4 .map02-minimap{width:104px!important}body.native-ui #scene[data-native-view="world"] .map02-r4 .map02-minimap svg{height:58px!important}body.native-ui #scene[data-native-view="world"] .map02-r4 .map11-search-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Map discovery CI409: combat receipt must not cover occupation or terrain filter controls.
+ * Keep the existing notification and actions; world-only corner placement. */
+body.native-ui:has(#scene[data-native-view="world"]) #battle-notice{
+ left:22px;right:auto;bottom:148px;max-width:min(270px,calc(100vw - 44px));
+}
+body.native-ui.mil-world-focus:has(#scene[data-native-view="world"]) #battle-notice{bottom:76px}
+@media(max-height:599px){body.native-ui:has(#scene[data-native-view="world"]) #battle-notice{bottom:108px}}
