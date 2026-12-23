@@ -7226,25 +7226,28 @@ body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-recovery-cell .map11-state-art{opacity:var(--recovery-opacity,.85);filter:none}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map11-state-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 
-/* MAP11 visual-only source footprint alignment. Source raster, not resized hitboxes. */
+/* MAP11 source-reference alignment: native raster at canonical tile, not D06 campus centroid. */
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-city-site[data-city-tier]>img,
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-shrine-site>img{
- width:var(--landmark-art-w,142px)!important;height:var(--landmark-art-h,106px)!important;
- left:calc(50% + var(--landmark-art-x,0px))!important;bottom:calc(5px - var(--landmark-art-bottom,0px))!important;
- transform:translateX(-50%)!important;object-fit:contain;pointer-events:none!important;
+ width:var(--landmark-art-w,132px)!important;height:var(--landmark-art-h,99px)!important;
+ left:50%!important;bottom:5px!important;transform:translateX(-50%)!important;object-fit:contain;pointer-events:none!important;
 }
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-city-site .map-node-name,
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-shrine-site .map-node-name{
- left:calc(50% + var(--landmark-art-x,0px) + var(--label-x,0px))!important;
- bottom:calc(-19px - var(--landmark-art-bottom,0px) - var(--label-y,0px))!important;pointer-events:none!important;
+ left:calc(50% + var(--label-x,0px))!important;bottom:calc(-15px - var(--label-y,0px))!important;pointer-events:none!important;
 }
-body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-city-site .map02-node-level,
-body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-shrine-site .map02-node-level{
- left:calc(50% + var(--landmark-level-x,30px))!important;right:auto!important;
- bottom:calc(9px - var(--landmark-art-bottom,0px))!important;
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored:is(.map02-city-site,.map02-shrine-site) .map02-node-level{
+ inset:auto!important;left:calc(50% + var(--landmark-level-x,30px))!important;bottom:9px!important;
+ display:block!important;box-sizing:border-box!important;width:max-content!important;height:19px!important;min-width:19px;max-height:19px!important;padding:0 3px!important;
+ line-height:17px!important;text-align:center!important;border-radius:4px!important;font-size:12px!important;
 }
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active[data-detail="overview"] .map02-anchored .map02-node-level{display:none!important}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored.map02-city-site .map02-city-standard{
- left:calc(50% + var(--landmark-standard-x,-50px))!important;bottom:calc(14px - var(--landmark-art-bottom,0px))!important;
+ left:calc(50% + var(--landmark-standard-x,-50px))!important;bottom:14px!important;
 }
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored .map02-node-foot{background:transparent!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored .map02-node-foot::after{background:transparent!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-anchored:is(.selected,:hover) .map02-node-foot{background:#e0c47b66!important}
+body.native-ui #scene[data-native-view="world"] .map11-strategic [data-map-tier="local"] .map02-active .map02-resource-levels{opacity:.96!important;visibility:visible!important;pointer-events:none}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-campus-cell{background:none}
 body.native-ui #scene[data-native-view="world"] .map11-strategic .map02-active .map02-campus-cell:hover{background:#d6c48b44}

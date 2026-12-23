@@ -6,17 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "2725dd8696ba3adf46a240f2804ffa55ecdd94cd",
-  "scope": "MAP11 source-footprint visual candidate; actual D06 reserved capital/city/shrine cells previously rendered as empty grass. Native source raster visually aligned to real reserved footprint; original hitboxes, IDs and gameplay unchanged. Source battle-wreckage raster recovery, no synthetic resource cells. Restore semantic metadata without overpowering source texture.",
-  "nextAction": "Inspect only 11.01 scoped map art captures at exact new SHA; compare CI410 original visual and CI414 regression. Do not repeat supply transaction, do not certify visual LOCK without actual runtime inspection. New forest/lake/mine/shrine master replacements rejected for now: source composites did not clearly improve existing art.",
+  "baseHead": "99d5871c38459003c100c32250e7f0fb39e144ae",
+  "scope": "11.01 ORIGINAL WORLD MAP FIDELITY [map-art]; canonical tile art anchor; compact level badge; resource levels at local zoom; original client renderer/source archive reviewed; local D06 footprint/roads retained and explicitly distinguished from source",
+  "nextAction": "Inspect actual local and overview images; confirm no stretched badge or art displacement. Keep CI412/413 convoy evidence; no combat/report/Save changes. HOLD exact original footprint and roads.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51247920419",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51244804067",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51243513670",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51240211256"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51251456428",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/46402796268/artifacts/15370721844"
   ],
   "blockers": [
-    "CI414 broad scope FAIL: legacy hidden-control selectors and G00; not equivalent to scoped map acceptance. No gameplay changes authorized. Actual art comparison pending scoped Chromium. Local Chromium navigation blocked by environment. No new independent Blender master certified. Combat/report and main untouched."
+    "Original server footprint and road geometry unverified. D06 local multi-cell footprint and fixed terrain were owner-locked; changing them is gameplay migration, not visual patch. Runtime visual acceptance pending."
   ]
 }
 ```

@@ -127,6 +127,9 @@ try:
      need(art.evaluate("el=>parseFloat(getComputedStyle(el).width)")>=200,'Capital raster was shrunk')
      need(m.locator('[data-map11-campus-surface]').count()>0,'Reserved source campus not presented')
      need(capital.locator('.map02-node-foot').evaluate("el=>getComputedStyle(el).width")=='120px','Gameplay anchor hitbox changed')
+     need(capital.locator('.map02-node-level').evaluate("el=>el.getBoundingClientRect().height")<25,'Landmark level badge stretched')
+     need(art.evaluate("el=>Math.abs(el.getBoundingClientRect().x+el.getBoundingClientRect().width/2-el.parentElement.getBoundingClientRect().x-el.parentElement.getBoundingClientRect().width/2)")<3,'Capital visual not centered on anchor')
+
     shot('11-v2-home-closed')
     act('mapOverview',m)
     need(m.get_attribute('data-map-tier')=='overview','Overview not active')

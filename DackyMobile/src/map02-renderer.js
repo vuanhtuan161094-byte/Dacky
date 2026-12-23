@@ -72,6 +72,10 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null,bounds={lef
   tints.get(kind).push(diamond);
   base.push(use(g,p.x-TW/2-1,p.y-TH/2-1,'data-ground-cell="'+col+','+r+'"'));
   // Fixed crossing rules remain in d06Terrain; no decorative river or scatter layer.
+  if(site?.fixedTerrain==='road'&&kind==='veld'){
+   const verge=surface.find(t=>t.index===0)||surface[0];
+   if(verge){const [vw,vh]=size(verge);detail.push('<g data-map11-fixed-road="'+site.id+'" transform="translate('+p.x+' '+p.y+') scale(.43)" opacity=".33">'+use(verge,-vw/2,-vh/2)+'</g>');}
+  }
   if(site?.fixedTerrain&&kind==='water')detail.push('<path d="M '+(p.x-9)+' '+p.y+' h 18" stroke="#42565a" stroke-width="2.3" stroke-linecap="round" opacity=".62"/>');
   if(site?.landmarkReserved){
    // Low-contrast authored atlas surface makes the reserved compound read as ground of the landmark.
@@ -88,7 +92,7 @@ export function map02Terrain(tiles,url,chapter,nodes=[],getSite=null,bounds={lef
    objects.push('<g transform="translate('+p.x+' '+p.y+') scale('+(k*flip)+' '+k+')" opacity="'+opacity+'">'+use(t,-TW/2,-TH/2,'data-terrain="'+kind+'" data-cell="'+site.id+'"')+'</g>');
   }
   const n=site.level??0;
-  labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="13" font-weight="700">'+n+'</text>');
+  labels.push('<text class="map02-cell-level" data-cell-level="'+site.id+'" data-terrain="'+kind+'" x="'+p.x+'" y="'+(p.y+9)+'" text-anchor="middle" fill="'+levelColor(n)+'" stroke="#332d20" stroke-width="2.8" paint-order="stroke fill" font-size="15" font-weight="700">'+n+'</text>');
  }
  const palette={flat:'#b0ab76',veld:'#a8b69a',forest:'#40634c',hill:'#b08b5e',mount:'#a6a396',lake:'#6c9796',water:'#657b7b',bog:'#7b8f73',wonderland:'#a498bb',city:'#baa57b'};
  const semantic=[...tints].map(([kind,ds])=>'<path data-map11-kind="'+kind+'" d="'+ds.join('')+'" fill="'+(palette[kind]||palette.flat)+'" opacity="'+(kind==='water'?'.48':kind==='veld'?'.08':'.13')+'"/>').join('');

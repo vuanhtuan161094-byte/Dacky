@@ -1631,23 +1631,13 @@ function worldScreen(state, uiState) {
   const footprintCells=new Map();
   for(const {site,owner} of reserved){if(!footprintCells.has(owner))footprintCells.set(owner,[]);footprintCells.get(owner).push(site);}
   const footprint=n=>(footprintCells.get(n.id)?.length||0)+1;
-  // Presentation geometry uses only reserved source cells. Gameplay anchor, routes, ID and all cell hitboxes remain unchanged.
+  // Source reference shows landmarks centered on their logical tile. Do not use the local D06 campus bounds as a sprite transform.
+  // Campus reservation, coordinate focus, route and Save stay independent of visual scale.
   const landmarkArt=n=>{
-    const anchor=n.id==='capital'?{mapX:TERRITORY_HOME.x,mapY:TERRITORY_HOME.y}:n;
     const city=n.id==='capital'||n.mapTerrain==='city',shrine=!!n.specialMountain||n.mapTerrain==='wonderland';
     if(!city&&!shrine)return null;
-    const base=city?(n.id==='capital'||n.isBoss?200:n.level>=10?166:138):142;
-    const pts=[anchor,...(footprintCells.get(n.id)||[])];
-    if(pts.length<2)return {w:base,h:Math.round(base*(city?.69:.75)),x:0,b:0};
-    const xs=pts.map(p=>p.mapX),ys=pts.map(p=>p.mapY);
-    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-    const span=maxX-minX+MAP02_WORLD.tw;
-    // The native raster occupies the real campus instead of a tiny icon at its north-west anchor.
-    // Sparse/conflicted campuses keep the prior anchor rather than covering unrelated land.
-    const cols=Math.max(1,Math.round((maxX-minX)/MAP02_WORLD.tw)+1),rows=Math.max(1,Math.round((maxY-minY)/MAP02_WORLD.step)+1);
-    if(pts.length<.65*cols*rows)return {w:base,h:Math.round(base*(city?.69:.75)),x:0,b:0};
-    const w=Math.round(Math.max(base,Math.min(city?420:194,span*(city?.76:.72))));
-    return {w,h:Math.round(w*(city?.69:.75)),x:Math.round((minX+maxX)/2-anchor.mapX),b:Math.max(0,Math.round(maxY-anchor.mapY-8))};
+    const w=city?(n.id==='capital'||n.isBoss?200:n.level>=10?166:150):132;
+    return {w,h:Math.round(w*(city?.69:.75)),x:0,b:0};
   };
   // Reserve label positions in world coordinates; capital and major cities win conflicts.
   const labelSlots=new Map(), labelBoxes=[];
@@ -1658,7 +1648,7 @@ function worldScreen(state, uiState) {
     labelBoxes.push(box);labelSlots.set(n.id,{dx,dy});break;}}
   const labelStyle=n=>{const p=labelSlots.get(n.id);return p?'--label-x:'+p.dx+'px;--label-y:'+p.dy+'px;--label-visible:1;':'--label-visible:0;';};
   const footprintStyle=n=>{const a=landmarkArt(n);return '--landmark-scale:1;'+(a?'--landmark-art-w:'+a.w+'px;--landmark-art-h:'+a.h+'px;--landmark-art-x:'+a.x+'px;--landmark-art-bottom:'+a.b+'px;--landmark-standard-x:'+Math.round(a.x-a.w*.30)+'px;--landmark-level-x:'+Math.round(a.x+a.w*.34)+'px;':'');};
-  reserved.forEach(({site:n,owner})=>addMarker('campus:'+n.id,n,'<button class="map02-campus-cell" data-action="mapLandmarkFocus" data-node="'+esc(owner)+'" data-footprint-cell="'+esc(n.id)+'" style="left:'+n.mapX+'px;top:'+n.mapY+'px;--map-depth:'+Math.round(n.mapY)+'" title="Khuôn viên công trình"></button>'));
+  reserved.forEach(({site:n,owner})=>addMarker('campus:'+n.id,n,'<button class="map02-campus-cell" data-action="mapLandmarkFocus" data-node="'+esc(owner)+'" data-footprint-cell="'+esc(n.id)+'" style="left:'+n.mapX+'px;top:'+n.mapY+'px;--map-depth:'+Math.round(n.mapY)+'" title="Khuôn viên công trình · thiết kế D06"></button>'));
   nodes.forEach(n=>{
     const art=map02NodeArt(MAP02_TILES,n),locked=n.chapter>unlocked,city=n.mapTerrain==='city',owned=state.world.captures.includes(n.id);
     addMarker('node:'+n.id,n,'<button class="map-node map02-anchored '+(n.isBoss?'boss map02-city-site':n.kind==='Danh thành'?'map02-city-site':n.kind==='Dã địa'?'field':'mountain map02-shrine-site')+' '+(state.world.captures.includes(n.id)?'captured':'')+' '+(selected.id===n.id&&!picked?'selected':'')+' '+(locked?'region-locked':'')+'" '+(city?'data-city-tier="'+(n.isBoss?'imperial':n.level>=10?'fortress':'town')+'" data-city-allegiance="'+(owned?'own':'npc')+'" ':'')+'style="'+footprintStyle(n)+labelStyle(n)+'left:'+n.mapX+'px;top:'+n.mapY+'px;--map-depth:'+Math.round(n.mapY)+'" data-action="selectNode" data-node="'+esc(n.id)+'" data-col="'+n.mapCol+'" data-row="'+n.mapRow+'" data-map-x="'+n.mapX+'" data-map-y="'+n.mapY+'" title="'+esc(n.name+' · '+n.kind+' · '+(n.mobileCoordinates?'Nguồn '+n.mobileCoordinates.join(', '):'Ô '+n.mapCol+', '+n.mapRow))+'">'+'<span class="map02-node-foot" aria-hidden="true"></span>'+(city?'<span class="map02-city-standard" aria-hidden="true"><i></i></span>':'')+(art?'<img src="'+esc(mapAssetUrl(art))+'" alt="" draggable="false" decoding="async">':'')+'<small class="map-node-name">'+esc(n.name)+'</small><i class="map02-node-level">'+n.level+'</i></button>',selected.id===n.id&&!picked);
