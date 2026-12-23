@@ -2718,8 +2718,8 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
   const isCasting=false,isHit=false;
   const isSwitched=false;
   const exhausted=row.vitality===0,retreat=effects&&row.retreating;
-  const path=premiumHeroPortrait(h),portrait=path?premiumHeroImage(h,'full','r5-commander-art',name):'<span class="r5-commander-monogram" title="Chưa có ảnh chỉ huy nguồn">'+premiumIcon('heroes')+'<small>Chưa có ảnh nguồn</small></span>';
-  return '<div class="r5-field-commander '+(i?'enemy':'ally')+(isCasting?' is-casting':'')+(isHit?' is-hit':'')+(isSwitched?' is-entering':'')+(exhausted?' is-exhausted':'')+(retreat?' is-retreating':'')+'" data-field-side="'+i+'" data-field-hero-id="'+esc(h?.mobileSourceId??h?.id??row.heroId??row.instanceId??'')+'" data-field-art="'+(path?'available':'unavailable')+'"><div class="r5-commander-seal">'+portrait+'<i aria-hidden="true"></i></div><b>'+esc(name)+'</b><small>'+(retreat?'RÚT LUI':exhausted?'KIỆT SỨC':isSwitched?'VỪA NHẬP TRẬN':isCasting?'THI TRIỂN':row.activeMatrix?'MA TRẬN':'CHỈ HUY')+'</small></div>';
+  const path=premiumHeroPortrait(h),fullBody=Boolean(heroStaticBinding(h,'full')||premiumHeroPresentation(h)),portrait=path?premiumHeroImage(h,fullBody?'full':'avatar','r5-commander-art',name):'<span class="r5-commander-monogram" title="Chưa có ảnh chỉ huy nguồn">'+premiumIcon('heroes')+'<small>Chưa có ảnh nguồn</small></span>';
+  return '<div class="r5-field-commander '+(i?'enemy':'ally')+(isCasting?' is-casting':'')+(isHit?' is-hit':'')+(isSwitched?' is-entering':'')+(exhausted?' is-exhausted':'')+(retreat?' is-retreating':'')+'" data-field-side="'+i+'" data-field-hero-id="'+esc(h?.mobileSourceId??h?.id??row.heroId??row.instanceId??'')+'" data-field-layout="'+(fullBody?'body':'portrait')+'" data-field-art="'+(path?'available':'unavailable')+'"><div class="r5-commander-seal">'+portrait+'<i aria-hidden="true"></i></div><b>'+esc(name)+'</b><small>'+(retreat?'RÚT LUI':exhausted?'KIỆT SỨC':isSwitched?'VỪA NHẬP TRẬN':isCasting?'THI TRIỂN':row.activeMatrix?'MA TRẬN':'CHỈ HUY')+'</small></div>';
  };
  const panel=(row,i)=>{
   const loss=row===sides[i]?losses[i]:row?.recordedLoss||0;

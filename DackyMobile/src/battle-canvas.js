@@ -272,7 +272,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  if(!scene.value)scene.value=layout(model,rect.width,rect.height);
  const {scale,W,H,units,labels}=scene.value;
  ctx.setTransform(ratio*scale,0,0,ratio*scale,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
- const t=frame?frame.elapsed/frame.duration*1850:elapsed,active=model.effects&&model.active;
+ const t=frame?frame.elapsed:elapsed,active=model.effects&&model.active;
  const motion=model.motion||{};
  const attackerSide=frame?.event.side,targetSide=frame?.event.targetSide??(attackerSide===0?1:0);
  const defenders=units.filter(u=>u.side===targetSide);
@@ -282,7 +282,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   return !best||score(v)<score(best)?v:best;
  },null);
  const impact=frame?.impact||.52,after=clamp((progress-impact)/(1-impact),0,1);
- const advance=clamp((progress-.06)/.40,0,1);
+ const advance=clamp((progress-.06)/Math.max(.10,impact-.10),0,1);
  const recover=clamp((after-.22)/.78,0,1);
  const approach=advance*advance*(3-2*advance)*(1-recover*recover*(3-2*recover));
  const blockMove=formationAdvance(units,attackerSide,targetSide,W,wall,approach);
@@ -290,7 +290,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const meleeFront=units.filter(u=>u.side===attackerSide&&!u.line&&u.front);
  const attackFront=meleeFront.length?meleeFront:units.filter(u=>u.side===attackerSide&&u.front);
  const aim=[...attackFront].sort((a,b)=>Math.abs(a.y-H*.65)-Math.abs(b.y-H*.65))[0]||units.find(u=>u.side===attackerSide);
- const anchor=aim&&destination(aim);
+ const destinationPoint=aim&&destination(aim);
+ const anchor=destinationPoint?{x:destinationPoint.x,y:destinationPoint.y}:null;
  const frontMean=meleeFront.length?meleeFront.reduce((n,u)=>n+u.y,0)/meleeFront.length:0;
  const targetFront=defenders.filter(u=>u.front);
  const targetMean=targetFront.length?targetFront.reduce((n,u)=>n+u.y,0)/targetFront.length:frontMean;
@@ -376,7 +377,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  }
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
  const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor}:frame):null;
- field.dataset.contactPhase=strike?(contact?'impact':'approach'):'idle';
+ const contactPhase=strike?(contact?(after>.48?'recover':'impact'):(progress<.06?'windup':'approach')):casualtyOnly?(contact?'casualty':'pending-casualty'):'idle';
+ if(field.dataset.contactPhase!==contactPhase)field.dataset.contactPhase=contactPhase;
  const energy=fx?paintEnergyFx(ctx,fx,W,H):null;
  const premium=energy||(fx?paintPremiumFx(ctx,fx,images,W,H):null);
  if(fx)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);

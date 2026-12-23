@@ -56,6 +56,7 @@ try:
             capture(page,'01-two-artifacts-selected')
             # Observe real sequence changes, even if a short phase passes between screenshots.
             page.evaluate("""()=>{window.qaObserved=[];const fn=()=>{const e=document.querySelector('.manual-battle-panel .combat-event-stage[data-timeline-active="1"]');if(e){const k=e.dataset.eventSeq;if(window.qaObserved.at(-1)?.seq!==k)window.qaObserved.push({seq:k,type:e.dataset.eventType,text:e.innerText,family:e.closest('.p5-premium-field')?.dataset.visualFamily,artifact:e.closest('.p5-premium-field')?.dataset.visualArtifact,signature:e.closest('.p5-premium-field')?.dataset.visualSignature});}};new MutationObserver(fn).observe(document.querySelector('#scene'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-timeline-active']});}""")
+            page.evaluate("""()=>{window.qaContact=[];const tick=()=>{const f=document.querySelector('.manual-battle-panel .p5-premium-field');if(f){const phase=f.dataset.contactPhase,seq=f.dataset.timelineSeq;if(phase&&phase!=='idle'){const k=seq+':'+phase;if(window.qaContact.at(-1)?.key!==k)window.qaContact.push({key:k,seq,phase,time:performance.now(),drawn:f.querySelector('.r10-battle-canvas')?.dataset.drawn,counts:[...f.querySelectorAll('[data-active-troops]')].map(n=>n.dataset.activeTroops)});}}if(window.qaContact.length<2000)requestAnimationFrame(tick);};requestAnimationFrame(tick);}""")
             deck.locator('[data-action="battleCommand"]').click()
             s=wait_round(page,1)
             need(s['version']==4,'Save v4 changed')
@@ -70,6 +71,7 @@ try:
             expected=[str(e['seq']) for e in casts]
             need(all(x in seqs for x in expected) and seqs.index(expected[0])<seqs.index(expected[1]),'Visual cast order missing or reversed '+str(observed))
             result['checks']['actualTimeline']=observed
+            result['checks']['contactPhases']=page.evaluate('window.qaContact')
             actual_casts=[x for x in observed if x['seq'] in expected]
             need(len(actual_casts)==2 and all(x.get('family') in ['seal','recovery','guard','strike','boost'] and x.get('artifact') and x.get('signature') for x in actual_casts),'Missing source-specific visual choreography '+str(actual_casts))
             need([x['artifact'] for x in actual_casts]==[a['id'],b['id']],'VFX identity differs from Engine receipts')
