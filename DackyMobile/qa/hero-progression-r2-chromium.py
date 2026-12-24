@@ -42,7 +42,46 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='11.01' and '[logistics16]' in commit_message:
+  if scope=='11.01' and '[challenge17]' in commit_message:
+   res['fixture']='Existing prepared save; group17 view and selection only. Engine receipts inherited.'
+   view('pve')
+   def tab(label):
+    click(page.locator('.native-deck-tab[aria-label="'+label+'"]'))
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/('17-'+name+'.png')))
+   tab('Chọn thử thách')
+   need(page.locator('.ch17-choice').count()==4,'Four challenge entries missing')
+   shot('overview')
+   click(page.locator('.ch17-choice[data-ch17-mode="mountain"] [data-action="mountainOpen"]'))
+   page.locator('.farm-mountain-heading').wait_for(state='visible')
+   need(page.locator('.farm-floor-card').count()>0,'No mountain floors')
+   shot('mountain')
+   auto=page.locator('[data-amd-panel]')
+   if auto.get_attribute('open') is None:click(auto.locator(':scope > summary'))
+   auto.scroll_into_view_if_needed();shot('mountain-auto')
+   tab('Phong Thần Tháp')
+   page.locator('[data-fg-tower]').wait_for(state='visible')
+   shot('tower')
+   tab('Tuyến chinh phục')
+   need(page.locator('.ch17-region[data-ch17-region]').count()==5,'Five boss regions missing')
+   need(page.locator('.ch17-region[data-ch17-region] .ch17-encounter').count()==25,'Boss roster missing')
+   need(page.locator('.ch17-wave-strip span').count()==19,'Wave ledger missing')
+   shot('buzhou')
+   region=page.locator('[data-ch17-region]').first
+   if region.get_attribute('open') is None:click(region.locator(':scope > summary'))
+   region.scroll_into_view_if_needed();shot('boss')
+   card=region.locator('.ch17-encounter').first
+   click(card.locator('.ch17-enemy-details > summary'))
+   card.scroll_into_view_if_needed();shot('boss-roster')
+   strong=page.locator('[data-ch17-strongpoints]')
+   if strong.get_attribute('open') is None:click(strong.locator(':scope > summary'))
+   need(strong.locator('.ch17-encounter').count()==27,'Strongpoint registry missing')
+   strong.scroll_into_view_if_needed();shot('strongpoints')
+   tab('Chiến công → trang bị')
+   shot('loot')
+   need(not save()['d08Runtime'].get('g03',{}).get('active',{}),'Browsing launched an army')
+   res['checks'].extend(['four-challenge-entries','mountain-navigation','auto-configuration','tower-workspace','25-bosses-five-regions','19-wave-rows','27-strongpoints','loot-workspace','browse-no-dispatch'])
+  elif scope=='11.01' and '[logistics16]' in commit_message:
    f=json.loads((OUT/'12-dispatch-fixture.json').read_text())
    city=f['city'];unit=f['unit']
    view('city')
@@ -116,7 +155,7 @@ try:
    tab=page.locator('#native-city-tab-satellites')
    if tab.get_attribute('aria-selected')!='true':click(tab)
    log=page.locator('.lg16-workspace details.lg16-section').last
-   if log.get_attribute('open') is None:click(log.locator('summary'))
+   if log.get_attribute('open') is None:click(log.locator(':scope > summary'))
    log.scroll_into_view_if_needed()
    page.screenshot(path=str(OUT/'16-troop-convoy-delivered.png'))
    need(save()['army'].get(unit,0)==arrived['army'].get(unit,0),'Reload duplicated transfer')

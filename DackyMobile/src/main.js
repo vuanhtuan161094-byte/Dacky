@@ -1253,6 +1253,7 @@ document.body.addEventListener('click', async event => {
     case 'mapCityBack':uiState.mapCityDestination=null;renderCurrent();return;
     case 'mapShrineSelect':{const n=territorySite(button.dataset.node,game);if(!n?.specialMountain)return;uiState.mapTile={col:n.mapCol,row:n.mapRow,x:n.mapX,y:n.mapY};uiState.mapInspector=true;renderCurrent();return;}
     case 'mapShrineOpen':uiState.elflandSourceID=Number(button.dataset.sourceId);uiState.elflandFromWorld=true;uiState.mountainReadyOnly=false;uiState.farmMountainFilter='all';uiState.mapManagement=null;setView('pve');document.querySelector('.native-deck-tab[aria-label="Chinh phạt"]')?.click();return;
+    case 'challengeOpen':{const tab=button.dataset.challengeTab;if(!['Tuyến chinh phục','Chiến công → trang bị'].includes(tab))return;document.querySelector('.native-deck-tab[aria-label="'+tab+'"]')?.click();return;}
     case 'mountainOpen':uiState.elflandFromWorld=false;setView('pve');document.querySelector('.native-deck-tab[aria-label="Chinh phạt"]')?.click();return;
     case 'mountainBack':uiState.elflandFromWorld=false;setView('world');return;
     case 'mountainFilter':uiState.mountainReadyOnly=button.dataset.ready==='true';uiState.farmMountainFilter=button.dataset.farmFilter||(uiState.mountainReadyOnly?'ready':'all');renderCurrent();return;
