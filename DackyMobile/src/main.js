@@ -66,7 +66,7 @@ function applyHud(){
   document.body.classList.toggle('mil-world-tools',focus&&uiState.worldFocusTools);
   document.body.classList.toggle('mil-world-nav',focus&&uiState.worldFocusNav);
   document.body.classList.toggle('hud-focus',hudFocus);
-  if (nativePreview && game) {
+  if (game) {
     document.body.classList.toggle('effects-off',!game.settings.effects);
     document.body.classList.toggle('reduce-motion',Boolean(game.settings.reducedMotion));
   }
@@ -1772,14 +1772,30 @@ document.body.addEventListener('change', async event => {
     uiState.farmMountainFilter='all';uiState.mountainReadyOnly=false;uiState.elflandFromWorld=false;
     renderCurrent();
   } else if (target.matches('[data-setting]')) {
-    await perform('setting',{key:target.dataset.setting,value:target.checked});
+    const settingKey=target.dataset.setting;
+    await perform('setting',{key:settingKey,value:target.checked});
+    if(settingKey==='autosave'&&!game.settings.autosave)await persist(true);
     document.body.classList.toggle('effects-off',!game.settings.effects);
     document.body.classList.toggle('reduce-motion',game.settings.reducedMotion);
   } else if (target.id==='import-file' && target.files?.[0]) {
     try {
       const imported=await importSaveFile(target.files[0]);
-      showDialog({title:'Thay thế bản lưu?',message:`Tệp hợp lệ cho ${imported.profile.name}; lưu hiện tại sẽ được thay thế trên thiết bị này.`,confirm:'Nhập và thay save',onConfirm:async()=>{
-        primeBattleNotices(imported);game=advance(imported,Date.now()).state; resetPlayerSession();restoreFarmUi();uiState.worldFocus=false; dirty=true; setView('city'); if(await persist(true))showToast('Đã nhập và kiểm tra bản lưu.');
+      const identity=game?.profile.createdAt;
+      showDialog({title:'Thay thế bản lưu?',message:`Tệp hợp lệ cho ${imported.profile.name}. ${game?'Cơ đồ đang chơi sẽ được sao lưu riêng trước khi thay thế.':'Tệp sẽ được mở trên thiết bị này.'}`,confirm:'Nhập và thay save',onConfirm:async()=>{
+        if(busy||campaignSwitching||game?.profile.createdAt!==identity)return;
+        if(!game){
+          const next=advance(imported,Date.now()).state;startGame(next.profile.name,next);dirty=true;
+          if(await persist(true))showToast('Đã nhập và kiểm tra bản lưu.');
+          return;
+        }
+        busy=true;campaignSwitching=true;
+        try{
+          const next=advance(imported,Date.now()).state;
+          const prepared=await archiveAndStartCampaign(game,next);
+          startGame(prepared.profile.name,prepared);
+          showToast('Đã nhập bản lưu. Cơ đồ trước đã được sao lưu riêng.');
+        }catch(error){showToast('Không thể nhập save: '+error.message,'warning');}
+        finally{campaignSwitching=false;busy=false;}
       }});
     } catch(error) { showToast(`Không thể nhập save: ${error.message}`,'warning'); }
     target.value='';

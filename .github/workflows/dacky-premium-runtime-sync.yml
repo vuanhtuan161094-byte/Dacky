@@ -642,6 +642,7 @@ jobs:
             DackyMobile/qa/hero-progression-r2-evidence/chromium.json
             DackyMobile/qa/hero-progression-r2-evidence/registry-audit.json
             DackyMobile/qa/hero-progression-r2-evidence/capacity-audit.json
+            DackyMobile/qa/hero-progression-r2-evidence/22-library-fixture.json
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'
         run: |

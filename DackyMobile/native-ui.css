@@ -7737,3 +7737,16 @@ body.native-ui #scene[data-native-view="library"] .lib22-entry .source-entry-hea
 .lib22-effective,.lib22-history{padding:10px;background:#1d3440;border:1px solid #566f77;border-radius:5px;margin:8px 0;color:#d5e3de;font-size:13px;line-height:1.5}
 .lib22-effective>b{display:block;color:#efd4a0;margin-bottom:6px}.lib22-history summary{cursor:pointer;color:#efd4a0}.lib22-history p{margin:8px 0;overflow-wrap:anywhere}.lib22-cost{margin:4px 0}.lib22-route{margin-top:3px}
 body.native-ui #scene[data-native-view="library"] .p10-source-choice small{white-space:normal;line-height:1.15;font-size:10px}
+
+/* Group 23 — settings only. No shared battle/city renderer changes. */
+body.native-ui #scene[data-native-view="settings"] .st23-hud{padding:10px;background:#1b303a;border:1px solid #62766c;border-radius:5px;margin:4px 0;display:grid;gap:6px}
+.st23-hud h3,.st23-save-tools h3{margin:0;font-size:14px;color:#e9c990}
+.st23-hud p,.st23-save-tools p{margin:0 0 6px;line-height:1.5}
+.st23-hud-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.st23-hud-choices button[aria-pressed="true"]{border-color:#b7ab72;background:#354c46;color:#f1dfaf}
+.st23-hud-choices button[aria-pressed="false"]{border-color:#556a70;background:#172a35;color:#a9bbb9}
+.st23-save-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.st23-save-tools>div{padding:12px;border:1px solid #647d78;background:#203741;border-radius:5px;display:grid;align-content:start;gap:5px}
+.st23-save-tools .button{width:max-content;max-width:100%;white-space:normal}
+.st23-danger-title{color:#e8b59b!important;font-weight:600}
+@media(max-width:800px){.st23-save-tools{grid-template-columns:1fr}}

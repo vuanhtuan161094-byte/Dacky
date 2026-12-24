@@ -6,16 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "fc2e212a6432c70de15f5afdba844ee65f9fa96e",
-  "scope": "Group22 library; group21 scoped closure",
-  "nextAction": "22.01–22.03: verify catalog search, current facts and history, identity and hold gaps.",
+  "baseHead": "db828b81d7a21d7474ac163bc0d01334ba477745",
+  "scope": "Group22 gate repair and Group23 settings / safe import",
+  "nextAction": "Inspect actual group22/23 runtime and catalog coverage; close only evidenced rows, then group24 / outstanding backlog.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51540833920",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51497282129",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51298101092"
   ],
-  "blockers": ["105/138 scoped rows. CI460 accepts 21.01/05; 21.04 historical/full identity remains open. Group22 pending runtime and complete D01–D08 reconciliation. Prior gaps retained. Engine/Save/master/main untouched."]
+  "blockers": ["105/138 scoped rows unchanged. CI461 stopped at P7 static art-call contract before runtime; restore actual libraryArt call and exact-ID priority. Group23 settings controls and archive-before-import use existing storage API, no store/Engine/Save schema changes. Runtime pending, prior gaps retained."]
 }
 ```
 <!-- HARNESS_CHECKPOINT_END -->
@@ -91,3 +91,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - CI459 PASS; fix event missing icons and technical copy. Group21 uses date filter, clearer result/time/commander/army report rail and existing read-only replay. One real field fixture for target filter and unread report route/acknowledgment only, not a repeat battle suite. 103/138 scoped functional rows; runtime pending.
 
 - CI460 PASS 6 PNG, 7 checks; accept 21.01/05 scoped (105/138). Library22 candidate uses actual catalog facts, explicit history, no provenance on ordinary cards. Identity coverage fixture only, no changes to Engine/Save/master/main.
+
+- CI461 artifact contained only four unchanged backgrounds plus manifest; no library screenshots. P7 gate failure was literal libraryArt declaration, restored actual call. Settings23 adds HUD controls, explicit save semantics, clearer backup/restore, and existing atomic archive transaction before replacing a loaded campaign. Retain CI277/278/280 recovery evidence; scope only new settings and import archive plus never-completed library runtime. No combat/art/master changes or main merge.
