@@ -64,6 +64,14 @@ def runtime_first():
                     page.locator('.manual-battle-panel .fidelity-roster.ally details summary').click()
                 page.evaluate("""()=>{window.qaCombat=[];const sample=()=>{const f=document.querySelector('.manual-battle-panel .p5-premium-field, .replay-theater .p5-premium-field');if(f){const key=[f.dataset.timelineSeq,f.dataset.contactPhase,f.dataset.visualArtifact].join(':');if(window.qaCombat.at(-1)?.key!==key)window.qaCombat.push({key,seq:f.dataset.timelineSeq,phase:f.dataset.contactPhase,time:performance.now(),counts:[...f.querySelectorAll('[data-active-troops]')].map(x=>x.dataset.activeTroops),drawn:f.querySelector('canvas')?.dataset.drawn});}if(window.qaCombat.length<3000)requestAnimationFrame(sample);};requestAnimationFrame(sample);}""")
                 deck=page.locator('.combat-order-deck')
+                if kind=='mixed':
+                    need(deck.locator('[data-battle-choice="switch"]').count()==6,'Six commanders not rendered')
+                    need(page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-inspect]').count()==6,'Six squad chips not rendered')
+                    receipt['checks']['sixCommanders']=True
+                    capture(page,'14-mixed-six-commanders')
+                    page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-inspect="5"]').click()
+                    capture(page,'14-mixed-sixth-inspector')
+                    page.locator('.manual-battle-panel .fidelity-roster.ally details summary').click()
                 deck.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click()
                 deck.locator('[data-battle-choice="stance"][data-value="balanced"]').click()
                 deck.locator('[data-action="battleCommand"]').click()
@@ -113,6 +121,15 @@ def runtime_first():
                     need(len(raw(page)['d08Runtime']['g03']['active'][case['armyId']]['battleCommands'])==3,'Auto sent duplicate or continued after manual toggle')
                     receipt['checks']['autoManualSwitch']=True
                     capture(page,'14-turn-manual-restored')
+                if kind=='mixed':
+                    deck.locator('[data-battle-choice="switch"][data-value="'+case['switchTarget']+'"]').click()
+                    capture(page,'14-mixed-switch-selected')
+                    deck.locator('[data-action="battleCommand"]').click()
+                    page.wait_for_function("id=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.battleCommands||[]).length===2",arg=case['armyId'],timeout=30000)
+                    page.wait_for_function("document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.timelineStep==='-1'",timeout=30000)
+                    need(deck.get_attribute('data-active-commander')==case['switchTarget'],'Manual switch did not update active commander')
+                    receipt['checks']['manualSwitch']=case['switchTarget']
+                    capture(page,'14-mixed-switch-complete')
                 deck.locator('[data-action="battleAuto"]').click()
                 page.locator('.replay-theater').wait_for(state='visible',timeout=90000)
                 page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)",arg=case['battleId'],timeout=30000)
@@ -161,7 +178,7 @@ def runtime_first():
                 if video:
                     video.save_as(str(OUT/('14-'+kind+'-live-replay.webm')))
         browser.close()
-    out['status']='PASS' if len(out['cases'])==3 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
+    out['status']='PASS' if len(out['cases'])==4 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
     (OUT/'acceptance.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print('COMBAT14 RUNTIME '+json.dumps({k:v for k,v in out.items() if k!='fixtureSearch'},ensure_ascii=False))
     return 0 if out['status']=='PASS' else 1

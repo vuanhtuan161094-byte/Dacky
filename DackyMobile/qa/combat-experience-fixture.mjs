@@ -109,6 +109,54 @@ if(process.argv.includes('--runtime-first')){
   }
   if(chosen)cases.push(chosen);else attempts.push({kind,error:'No legal multi-round candidate with 9+ representatives per side; scope remains open'});
  }
+ // Six distinct real source commanders and heterogeneous army, homogeneous per squad.
+ // Reuse existing field target candidates, prepare only disposable QA inventory.
+ let mixed=null;
+ const mbase=structuredClone(ready);
+ const existing=new Set(mbase.heroes.map(h=>h.id));
+ for(const d of HEROES.filter(d=>d.mobileSourceId&&!existing.has(d.id)).slice(0,Math.max(0,6-mbase.heroes.length))){
+  mbase.heroes.push({id:d.id,level:40,xp:0,assigned:true,equipment:{},skillLevel:1,affinity:10,squadWeight:50});
+ }
+ const mparty=mbase.heroes.filter(h=>HEROES.find(d=>d.id===h.id)?.mobileSourceId).slice(0,6).map(h=>h.id);
+ for(const h of mbase.heroes){
+  h.assigned=mparty.includes(h.id);
+  for(const [id,n] of Object.entries(h.sourceSquad||{}))mbase.army[id]=(mbase.army[id]||0)+n;
+  h.sourceSquad={};h.squadWeight=50;
+  if(h.assigned){const c=heroCombatDetails(h,mbase).commander;h.combatVitality=c.maxVitality;h.combatMana=c.maxMana;h.combatUpdatedAt=at;}
+ }
+ const available=TROOPS.filter(t=>t.mobileSourceId&&d08Troop(t.mobileSourceId));
+ const distinct=[...new Map(available.map(t=>[d08Troop(t.mobileSourceId).family,t])).values()];
+ const types=[...distinct,...available.filter(t=>!distinct.includes(t))].slice(0,6);
+ if(mparty.length===6&&types.length===6){
+  const options=WORLD_NODES.filter(n=>n.kind==='Dã địa'&&!mbase.world.captures.includes(n.id)&&n.enemy?.formation?.length).sort((a,b)=>a.chapter-b.chapter);
+  outerMixed:for(const node of options.slice(0,20)){
+   for(const n of [12,20,9]){
+    try{
+     let s=structuredClone(mbase);const troops=Object.fromEntries(types.map(t=>[t.id,n]));
+     for(const t of types)s.army[t.id]=Math.max(s.army[t.id]||0,300000);
+     s=migrateSave(s,at);
+     s=doAction(s,{type:'march',nodeId:node.id,originCityId:'capital',commanderIds:mparty,troops,combatMode:'squad'},at);
+     s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+     const q=s.queues.march,initial=inspectManualBattle(s)?.initialSides;
+     if(!initial||!q?.arrivedAt||initial[0].squadStacks.length!==6||initial[0].squadStacks.some(g=>g.length!==1)||qty(initial[1])<9)continue;
+     checkFrozen(initial);
+     const command={type:'battleCommand',round:1,stance:'balanced',artifactId:null,artifactId2:null,armyId:q.armyId,armyVersion:q.version};
+     const trial=doAction(s,command,s.lastTickAt),snap=inspectManualBattle(trial);
+     if(!snap||snap.finished)continue;
+     const events=snap.result.rounds[0].events;
+     if(!events.some(e=>e.type==='hpDamage'||e.type==='pursuit'))continue;
+     const active=snap.result.rounds[0].sides[0],target=active.squads?.find(x=>x.status==='reserve'&&x.troops>0&&x.vitality!==0);
+     if(!target)continue;
+     const next=trial.queues.march,sw=doAction(trial,{type:'battleCommand',round:2,stance:'auto',switchTo:target.instanceId,artifactId:null,artifactId2:null,armyId:next.armyId,armyVersion:next.version},trial.lastTickAt);
+     const switched=inspectManualBattle(sw),report=sw.reports.find(r=>r.combatBattleId===q.battleId);
+     if(!(switched?.result?.rounds||report?.rounds||[])[1]?.events.some(e=>e.type==='commanderSwitch'&&e.side===0&&e.toSquadId===target.instanceId))continue;
+     mixed={kind:'mixed',node:node.id,name:node.name,armyId:q.armyId,battleId:q.battleId,party:mparty,types:types.map(t=>t.id),ownSquads:initial[0].squadStacks,enemySquads:initial[1].squadStacks,firstRoundEvents:events,playbackMs:battlePlaybackMs(events),switchTarget:target.instanceId,fixture:'Six real commanders, six distinct troop IDs, actual Engine switch receipt'};
+     await writeFile('qa/playtest/combat-runtime-mixed.json',JSON.stringify(s));break outerMixed;
+    }catch(e){if(attempts.length<150)attempts.push({kind:'mixed',node:node.id,error:String(e.message||e)});}
+   }
+  }
+ }
+ if(mixed)cases.push(mixed);else attempts.push({kind:'mixed',error:'Six-commander legal mixed-party candidate not found; do not accept multi-commander UX'});
  await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts,audit},null,2));
  console.log('COMBAT14 RUNTIME FIXTURE '+JSON.stringify({cases:cases.map(c=>({...c,firstRoundEvents:c.firstRoundEvents.length})),attempts,audit}));
  assert.ok(cases.some(c=>c.kind==='field'),'No actual field combat fixture; inspect attempts');
