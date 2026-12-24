@@ -51,6 +51,11 @@ def runtime_first():
                 enter(page,case)
                 capture(page,'14-'+kind+'-01-formation')
                 if kind=='field':
+                    clock=page.locator('[data-turn-clock]')
+                    page.wait_for_function("document.querySelector('[data-turn-clock]')?.dataset.turnState==='ready'")
+                    need(28<=int(clock.get_attribute('data-seconds'))<=30,'First turn is not 30 seconds')
+                    receipt['checks']['firstTurnBudget']=30
+                    capture(page,'14-turn-first-clock')
                     chip=page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-inspect="1"]')
                     chip.click()
                     need(page.locator('.manual-battle-panel .fidelity-roster.ally details').evaluate('(e)=>e.open'),'Squad details did not open')
@@ -67,6 +72,9 @@ def runtime_first():
                 if kind=='field':
                     need(deck.evaluate('(e)=>e.inert'),'Future order deck exposed during actual playback')
                     receipt['checks']['orderLockDuringPlayback']=True
+                    page.wait_for_function("document.querySelector('[data-turn-clock]')?.dataset.turnState==='playing'")
+                    need(int(page.locator('[data-turn-clock]').get_attribute('data-seconds'))==20,'Next turn budget consumed during animation')
+                    capture(page,'14-turn-playback-paused')
                 # Capture each real phase once when reached. No synthetic drawings or invented events.
                 captures=[]
                 for phase in ['approach','impact','recover','casualty']:
@@ -84,6 +92,27 @@ def runtime_first():
                 capture(page,'14-'+kind+'-03-round-result')
                 q=raw(page)['d08Runtime']['g03']['active'][case['armyId']]
                 need(len(q['battleCommands'])==1,'Actual manual order not persisted')
+                if kind=='field':
+                    page.wait_for_function("document.querySelector('[data-turn-clock]')?.dataset.turnState==='ready'")
+                    need(18<=int(clock.get_attribute('data-seconds'))<=20,'Next turn is not 20 seconds after playback')
+                    receipt['checks']['nextTurnBudget']=20
+                    capture(page,'14-turn-second-clock')
+                    page.wait_for_function("Number(document.querySelector('[data-turn-clock]')?.dataset.seconds)<=5",timeout=25000)
+                    capture(page,'14-turn-expiring')
+                    page.wait_for_function("id=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.battleCommands||[]).length===2",arg=case['armyId'],timeout=15000)
+                    q=raw(page)['d08Runtime']['g03']['active'][case['armyId']]
+                    need(q['battleCommands'][1].get('stance')=='auto','Timeout did not issue one auto turn')
+                    receipt['checks']['timeoutSingleTurn']=True
+                    toggle=page.locator('[data-turn-mode]')
+                    toggle.click()
+                    need(toggle.get_attribute('aria-pressed')=='true','Auto mode not enabled')
+                    page.wait_for_function("id=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.battleCommands||[]).length===3",arg=case['armyId'],timeout=30000)
+                    toggle.click()
+                    need(toggle.get_attribute('aria-pressed')=='false','Manual mode not restored')
+                    page.wait_for_function("document.querySelector('[data-turn-clock]')?.dataset.turnState==='ready'",timeout=30000)
+                    need(len(raw(page)['d08Runtime']['g03']['active'][case['armyId']]['battleCommands'])==3,'Auto sent duplicate or continued after manual toggle')
+                    receipt['checks']['autoManualSwitch']=True
+                    capture(page,'14-turn-manual-restored')
                 deck.locator('[data-action="battleAuto"]').click()
                 page.locator('.replay-theater').wait_for(state='visible',timeout=90000)
                 page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)",arg=case['battleId'],timeout=30000)

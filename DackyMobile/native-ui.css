@@ -7470,3 +7470,13 @@ body.native-ui .manual-battle-panel[data-order-playing="1"] .combat-order-deck::
 body.native-ui .combat-order-deck .combat-switch-strip .battle-commander-choice{min-width:116px;max-width:156px}
 body.native-ui .combat-order-deck .combat-switch-strip .battle-commander-choice small{font-size:11px}
 @media(max-width:1050px){body.native-ui .combat-order-deck .combat-switch-strip .battle-commander-choice{min-width:80px;max-width:110px}}
+
+/* Turn clock, scoped to manual live combat. No change to battlefield geometry. */
+body.native-ui .manual-battle-panel .combat-turn-clock{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;row-gap:3px;min-width:144px;padding:4px 8px;border:1px solid #a78c54;background:#142832e8;border-radius:5px;color:#efd59a;--turn-left:100%}
+body.native-ui .manual-battle-panel .combat-turn-clock b{font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
+body.native-ui .manual-battle-panel .combat-turn-clock small{font-size:10px;line-height:1.15;max-width:100px}
+body.native-ui .manual-battle-panel .combat-turn-clock i{grid-column:1/-1;height:3px;border-radius:3px;background:linear-gradient(90deg,#dfbd73 var(--turn-left),#34444c var(--turn-left))}
+body.native-ui .manual-battle-panel .combat-turn-clock[data-turn-state="ready"]:is([data-seconds="5"],[data-seconds="4"],[data-seconds="3"],[data-seconds="2"],[data-seconds="1"]),body.native-ui .manual-battle-panel .combat-turn-clock[data-turn-state="expired"]{color:#ffac88;border-color:#dd8163}
+body.native-ui .manual-battle-panel .combat-turn-clock[data-turn-state="playing"] i{opacity:.35}
+body.native-ui .manual-battle-panel .combat-turn-mode[aria-pressed="true"]{color:#99edce;border-color:#5ba995;background:#21443f}
+@media(max-width:1050px){body.native-ui .manual-battle-panel .combat-turn-clock{min-width:96px;column-gap:4px;padding:3px 5px}body.native-ui .manual-battle-panel .combat-turn-clock b{font-size:17px}body.native-ui .manual-battle-panel .combat-turn-clock small{max-width:65px;font-size:9px}}

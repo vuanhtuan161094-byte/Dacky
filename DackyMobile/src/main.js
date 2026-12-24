@@ -466,6 +466,82 @@ function restoreFocusedDraft(draft){
  el.value=draft.value;el.focus({preventScroll:true});
  if(draft.start!==null&&typeof el.setSelectionRange==='function')try{el.setSelectionRange(draft.start,draft.end);}catch{}
 }
+
+ // Combat turn clock: local foreground presentation state, never a combat formula or save field.
+ // A timer belongs to one profile, battle, army and command index, not to a DOM render.
+ const turnRecords=new Map(),turnModes=new Map();
+ let turnVisible=null,turnTickAt=performance.now(),turnPersistAt=0;
+ const turnBudget=round=>round===1?30000:20000;
+ function turnContext(){
+  const stage=document.querySelector('.manual-battle-panel');
+  const q=game?.queues?.march;
+  if(!stage||!q||!awaitingBattle(q)||uiState.battleSuppressed||document.hidden||campaignSwitching||document.querySelector('.replay-theater'))return null;
+  const round=(q.battleCommands?.length??0)+1;
+  if(stage.dataset.turnRound!==String(round)||stage.dataset.turnBattle!==String(q.battleId))return null;
+  const canvas=stage.querySelector('.r10-battle-canvas'),field=stage.querySelector('.p5-premium-field');
+  const ready=stage.dataset.orderPlaying==='0'&&!stage.querySelector('.combat-order-deck')?.inert&&
+   (canvas?.dataset.error||canvas?.dataset.ready==='1'&&field?.dataset.timelineStep==='-1');
+  const battleKey=JSON.stringify([game.profile.createdAt,q.armyId,q.battleId]);
+  const key=JSON.stringify([battleKey,round]);
+  return {stage,q,round,battleKey,key,ready:Boolean(ready)};
+ }
+ function turnMode(c){
+  if(!turnModes.has(c.battleKey)){
+   let mode=false;try{mode=sessionStorage.getItem('dacky-turn-mode:'+c.battleKey)==='auto';}catch{}
+   turnModes.set(c.battleKey,mode);
+  }
+  return turnModes.get(c.battleKey);
+ }
+ function turnRecord(c){
+  if(!turnRecords.has(c.key)){
+   let remaining=turnBudget(c.round);
+   try{const stored=sessionStorage.getItem('dacky-turn-clock:'+c.key);if(stored!==null&&Number.isFinite(Number(stored)))remaining=Math.max(0,Math.min(remaining,Number(stored)));}catch{}
+   turnRecords.set(c.key,{remaining,autoWait:1000,pending:false,failed:false});
+  }
+  return turnRecords.get(c.key);
+ }
+ function saveTurn(key,record){try{sessionStorage.setItem('dacky-turn-clock:'+key,String(Math.ceil(record.remaining)));}catch{}}
+ function pauseTurnClock(){
+  if(turnVisible){const r=turnRecords.get(turnVisible);if(r)saveTurn(turnVisible,r);}
+  turnVisible=null;turnTickAt=performance.now();
+ }
+ function paintTurnClock(c,r,auto){
+  const clock=c.stage.querySelector('[data-turn-clock]'),toggle=c.stage.querySelector('[data-turn-mode]');
+  if(!clock||!toggle)return;
+  const seconds=Math.ceil(r.remaining/1000),state=!c.ready?'playing':r.failed?'error':r.pending?'sending':auto?'auto':seconds===0?'expired':'ready';
+  clock.dataset.turnState=state;clock.dataset.seconds=String(seconds);
+  clock.querySelector('[data-turn-seconds]').textContent=!c.ready?'—':auto?'AUTO':seconds+'s';
+  clock.querySelector('[data-turn-caption]').textContent=!c.ready?'Đang giao chiến':r.failed?'Không gửi được · ra lệnh lại':r.pending?'Đang ra lệnh':auto?'Tự ra lệnh từng hiệp':seconds===0?'Hết giờ · tùy cơ':'Thời gian ra lệnh';
+  clock.style.setProperty('--turn-left',Math.max(0,r.remaining/turnBudget(c.round))*100+'%');
+  toggle.textContent=auto?'Tự động: Bật':'Thủ công';
+  toggle.setAttribute('aria-pressed',String(auto));
+ }
+ function tickTurnClock(){
+  const now=performance.now(),c=turnContext();
+  if(!c){pauseTurnClock();return;}
+  const r=turnRecord(c),auto=turnMode(c),delta=turnVisible===c.key?Math.max(0,now-turnTickAt):0;
+  turnTickAt=now;
+  if(!c.ready){turnVisible=null;paintTurnClock(c,r,auto);return;}
+  turnVisible=c.key;
+  if(!busy&&!r.pending&&!r.failed){
+   if(auto)r.autoWait=Math.max(0,r.autoWait-delta);
+   else r.remaining=Math.max(0,r.remaining-delta);
+  }
+  if(now-turnPersistAt>=500){saveTurn(c.key,r);turnPersistAt=now;}
+  if(!busy&&!r.pending&&!r.failed&&(auto?r.autoWait===0:r.remaining===0)){
+   r.pending=true;saveTurn(c.key,r);paintTurnClock(c,r,auto);
+   // No draft retreat/switch/challenge is implicitly confirmed. Auto policy selects legal casts.
+   perform('battleCommand',{round:c.round,armyId:c.q.armyId,armyVersion:c.q.version,stance:'auto'}).then(ok=>{
+    r.pending=false;if(!ok)r.failed=true; // stop retry loops; player can still issue a legal command.
+   });
+   return;
+  }
+  paintTurnClock(c,r,auto);
+ }
+ setInterval(tickTurnClock,100);
+ document.addEventListener('visibilitychange',pauseTurnClock);
+ window.addEventListener('pagehide',pauseTurnClock);
+
 function renderCurrent(preserveDraft=false) {
   const draft=preserveDraft?captureFocusedDraft():null;
   clearHeroUiFx();
@@ -1100,6 +1176,13 @@ document.body.addEventListener('click', async event => {
   const recruitPane=event.target.closest('[data-open-hero-support]');
   if(recruitPane){uiState.heroSupportOpen=true;uiState.heroPage=0;renderCurrent();return;}
   if(event.target.closest('[data-hero-recruit-search]')){event.preventDefault();applyHeroRecruitFilters();return;}
+  const turnToggle=event.target.closest('[data-turn-mode]');
+  if(turnToggle){
+   const c=turnContext();if(!c)return;
+   const next=!turnMode(c),r=turnRecord(c);turnModes.set(c.battleKey,next);r.autoWait=1000;r.failed=false;
+   try{sessionStorage.setItem('dacky-turn-mode:'+c.battleKey,next?'auto':'manual');}catch{}
+   paintTurnClock(c,r,next);return;
+  }
   const battleChoice=event.target.closest('[data-battle-choice]');
   if(battleChoice){
     chooseBattleDeck(battleChoice.closest('.battle-theater'),uiState.battleDraft,battleChoice);
@@ -1322,11 +1405,12 @@ document.body.addEventListener('click', async event => {
     }
     case 'pveMarch':return launchCommand({mode:'march',nodeId:button.dataset.node,combatMode:uiState.combatMode});
     case 'battleCommand': {
-      try{return perform('battleCommand',{round:Number(button.dataset.round),...readBattleDeck(button.closest('.battle-theater'),uiState.battleDraft)});}
+      const c=turnContext();if(!c?.ready||c.round!==Number(button.dataset.round)||turnRecord(c).pending)return;
+      try{return perform('battleCommand',{round:c.round,armyId:c.q.armyId,armyVersion:c.q.version,...readBattleDeck(button.closest('.battle-theater'),uiState.battleDraft)});}
       catch(error){showToast(error.message,'warning');return;}
     }
-    case 'battleAuto': return perform('battleAuto',{});
-    case 'battleRetreat': return perform('battleCommand',{round:Number(button.dataset.round),retreat:true});
+    case 'battleAuto': {const c=turnContext();if(!c?.ready||turnRecord(c).pending)return;return perform('battleAuto',{armyId:c.q.armyId,armyVersion:c.q.version});}
+    case 'battleRetreat': {const c=turnContext();if(!c?.ready||c.round!==Number(button.dataset.round)||turnRecord(c).pending)return;return perform('battleCommand',{round:c.round,armyId:c.q.armyId,armyVersion:c.q.version,retreat:true});}
     case 'march':return launchCommand({mode:'march',nodeId:button.dataset.node||uiState.nodeId,combatMode:uiState.combatMode});
     case 'guild': return perform('guild',{});
     case 'diplomacy': return perform('diplomacy',{nodeId:button.dataset.node||uiState.nodeId});
