@@ -2344,13 +2344,21 @@ function sourceEventReport(report){
 }
 
 function reportRoundDamage(r,round,side){
- const own=side===0,actual=own?round.ownHpDamage:round.enemyHpDamage,count=own?round.ownDamage:round.enemyDamage;
- const types=r.type==='duel'?['damage']:['hpDamage','pursuit','wallHit'];
- const q=battleDamageSummary(round.events||[],side,types,'source');
- if(q.excess>1e-7)return 'DMG '+formatBattleNumber(q.display)+' (trừ '+formatBattleNumber(q.actual)+' HP)'+(actual!==undefined?' · '+formatBattleNumber(count)+' quân':'');
- return actual!==undefined?formatBattleNumber(actual)+' HP · '+formatBattleNumber(count)+' quân':formatBattleNumber(count);
+ const own=side===0,events=round.events||[],actual=own?round.ownHpDamage:round.enemyHpDamage,count=own?round.ownDamage:round.enemyDamage;
+ const parts=[];
+ const damage=(types,label)=>{
+  if(!events.some(e=>e.side===side&&types.includes(e.type)))return;
+  const q=battleDamageSummary(events,side,types,'source');
+  parts.push(formatBattleNumber(q.actual)+' '+label+(q.excess>1e-7?' (trước giới hạn '+formatBattleNumber(q.display)+')':''));
+ };
+ if(r.type==='duel'){damage(['damage'],'HP tướng');if(!parts.length&&Number.isFinite(count))parts.push(formatBattleNumber(count)+' HP tướng');}
+ else{
+  damage(['hpDamage','pursuit'],'HP quân');damage(['wallHit'],'HP thành');
+  if(!parts.length&&Number.isFinite(actual))parts.push(formatBattleNumber(actual)+' HP quân');
+  if(Number.isFinite(count))parts.push(formatBattleNumber(count)+' quân tổn thất do đòn đánh');
+ }
+ return parts.join(' · ')||'—';
 }
-
 /* Group 15: read-only report workspace, entirely from immutable settled receipts. */
 const reportValue=n=>typeof n==='number'&&Number.isFinite(n)?fmt(n):'—';
 const reportSum=rows=>rows&&typeof rows==='object'?Object.values(rows).reduce((a,b)=>a+(typeof b==='number'&&Number.isFinite(b)?b:0),0):null;
@@ -2379,7 +2387,12 @@ function reportEventRow(e,i,round){
  if(e.type==='cast')label=side+' · '+(e.name||item?.name||'Thi triển pháp thuật');
  if(e.type==='stance')label=side+' · '+({auto:'Tùy cơ',balanced:'Cân bằng',assault:'Tiến công',attack:'Tiến công',guard:'Phòng thủ',siege:'Công thành'}[e.stance]||'Chọn chiến thuật');
  if(e.type==='artifactCast'&&item&&!e.name)label=side+' · '+item.name+' · −'+reportValue(e.manaCost)+' MP';
- if(['artifactRejected','switchRejected','retreatRejected','duelRejected'].includes(e.type))label=side+' · '+rejectionText(e.reason);
+ if(e.type==='artifactCanceled')label=side+' · '+(item?.name||'Pháp bảo')+' bị vô hiệu';
+ if(e.type==='convert')label=side+' · '+reportValue(e.spend)+' '+reportUnitName(e.from)+' → '+reportValue(e.gain)+' '+reportUnitName(e.to);
+ if(e.type==='settlementIntent')label=side+' · Điều kiện quyết toán được ghi nhận';
+ if(['artifactRejected','switchRejected','retreatRejected','duelRejected'].includes(e.type)){
+  const reason=rejectionText(e.reason);label=side+' · '+(item?item.name+' · ':'')+(/^[A-Z][A-Z_0-9]+$/.test(reason)?'Không đủ điều kiện thực hiện lệnh':reason);
+ }
  if(e.type==='commanderSwitch'){
   const name=id=>{const q=c?.squads?.find(x=>x.instanceId===id||x.id===id);const h=q&&!String(id).startsWith('npc:unresolved:')?reportHero(q.heroId):null;const n=c?.squads?.indexOf(q);return h?.name||(n>=0?'Tiểu đội '+(n+1):'Tiểu đội');};
   label=side+' · Đổi chỉ huy · '+name(e.fromSquadId)+' → '+name(e.toSquadId??e.instanceId);
@@ -2414,12 +2427,27 @@ function reportsScreen(state){
   const losses=ids.length?'<details class="br15-losses"><summary>Tổn thất theo binh chủng</summary><div class="br15-loss-table"><div><b>Binh chủng</b><b>Xuất quân</b><b>Tử trận</b><b>Bị thương</b></div>'+ids.map(id=>{const t=reportUnit(id),art=t&&battleTroopMaster(t);return '<div><span>'+(art?'<img src="'+esc(mapAssetUrl(art))+'" alt="">':'')+esc(reportUnitName(id))+'</span><b>'+reportValue(r.troopsSent?.[id]??(r.troopsSent?0:null))+'</b><b>'+reportValue(r.dead?.[id]??(r.dead?0:null))+'</b><b>'+reportValue(r.wounded?.[id]??(r.wounded?0:null))+'</b></div>';}).join('')+'</div></details>':'';
   const local=r.localLoot,granted=Number(r.sourceLoot?.granted)>0;
   const localLabels={PENDING:'Bảo lưu',SKIPPED:'Chưa cấp',NONE:'Không rơi vật phẩm',GRANTED:'Đã nhận',CLAIMED:'Đã nhận'};
+  const lootReasons={DAILY_LIMIT:'Hết lượt hôm nay',NODE_DAILY_LIMIT:'Đã xét thưởng địa điểm này hôm nay',PENDING_LIMIT:'Kho thưởng bảo lưu đầy',NO_PARTICIPATING_COMMANDER:'Không có chỉ huy đủ điều kiện',ALREADY_CLEARED:'Đã nhận trước đó',SOURCE_NODE_DAILY_LIMIT:'Đã xét thưởng tầng này hôm nay',UNVERIFIED_OR_AMBIGUOUS_SELECTOR:'Chưa đủ dữ liệu để cấp thưởng',HOLD_LEGACY_SEMANTIC_JOIN:'Chưa đủ dữ liệu để cấp thưởng'};
+  const rewardNote=(local?.reason?'<small>'+esc(lootReasons[local.reason]||'Không đủ điều kiện nhận thưởng')+'</small>':'')+(r.sourceLoot?.skippedReason?'<small>'+esc(lootReasons[r.sourceLoot.skippedReason]||'Không đủ điều kiện nhận thưởng')+'</small>':'');
+  const enemyLoss=Object.entries(r.enemyCasualties||{}).filter(([,n])=>Number.isFinite(n));
+  const enemyInitial=(r.enemyFormation||[]).reduce((m,x)=>{const id=x.unitId??x.id;if(id&&Number.isFinite(x.count))m[id]=(m[id]||0)+x.count;return m;},{});
+  const enemyIds=[...new Set([...Object.keys(enemyInitial),...enemyLoss.map(([id])=>id)])];
+  const enemyDetail=enemyIds.length?'<details class="br15-losses"><summary>Quân địch · biên chế ban đầu và tổn thất</summary><div class="br15-loss-table"><div><b>Binh chủng</b><b>Ban đầu</b><b>Thương vong</b><b></b></div>'+enemyIds.map(id=>'<div><span>'+esc(reportUnitName(id))+'</span><b>'+reportValue(enemyInitial[id]??null)+'</b><b>'+reportValue(r.enemyCasualties?.[id]??(r.enemyCasualties?0:null))+'</b><b></b></div>').join('')+'</div></details>':'';
+  const matrix=r.eventEffects?.matrix,afterMatrix=r.eventEffects?.matrixAfterSettlement,recovery=r.eventEffects?.recovery;
+  const effects=[];
+  if(matrix)effects.push('Ma trận: '+(matrix.active?'Có hiệu lực trong trận':'Không có hiệu lực')+(Number.isFinite(matrix.controlledMatrixCount)?' · '+fmt(matrix.controlledMatrixCount)+' trận địa':''));
+  if(Number.isFinite(matrix?.controlledMatrixCount)&&Number.isFinite(afterMatrix?.controlledMatrixCount)&&afterMatrix.controlledMatrixCount>matrix.controlledMatrixCount)effects.push('Chiếm thêm '+fmt(afterMatrix.controlledMatrixCount-matrix.controlledMatrixCount)+' Ma trận');
+  if(Number.isFinite(recovery?.queuedTroops)&&recovery.queuedTroops>0)effects.push('Quân chờ hồi phục '+fmt(recovery.queuedTroops));
+  for(const row of r.battleItems||[]){const item=ITEMS.find(x=>String(x.mobileSourceId)===String(row.sourceId));effects.push((item?.name||'Phù trận')+' · Đã sử dụng');}
+  if(r.duelEnemy?.name)effects.push('Đối thủ đấu pháp: '+r.duelEnemy.name);
+  if(r.remainingHealth&&r.type==='duel')effects.push('Thể lực cuối trận: ta '+reportValue(r.remainingHealth.own)+'% · địch '+reportValue(r.remainingHealth.enemy)+'%');
+  const context=effects.length?'<details class="br15-losses"><summary>Hiệu ứng và điều kiện trận đấu</summary>'+effects.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'';
   const loot=(local?.items||[]).map(x=>rewardChip(ITEMS.find(i=>i.id===x.itemId),x.qty,x.bound)).join('');
-  const rewards='<section class="br15-rewards"><h3>Chiến lợi phẩm</h3>'+r3ResourceChips(r.loot)+(granted?'<div class="gear-loot-list">'+rewardChip(ITEMS.find(i=>i.id===r.sourceLoot.itemId),r.sourceLoot.granted)+'</div>':'')+(local?'<small>'+esc(localLabels[local.status]||'Vật phẩm ghi nhận')+'</small>':'')+(loot?'<div class="gear-loot-list">'+loot+'</div>':'')+(r.itemDrop&&!local&&!granted?'<div class="gear-loot-list">'+rewardChip(ITEMS.find(i=>i.id===r.itemDrop),1)+'</div>':'')+'<small>Kinh nghiệm / danh vọng: '+(Number.isFinite(r.heroXp)||Number.isFinite(r.fame)?'EXP '+reportValue(r.heroXp)+' · Danh vọng '+reportValue(r.fame):'Không lưu riêng trong chiến báo này')+'</small></section>';
+  const rewards='<section class="br15-rewards"><h3>Chiến lợi phẩm</h3>'+r3ResourceChips(r.loot)+(granted?'<div class="gear-loot-list">'+rewardChip(ITEMS.find(i=>i.id===r.sourceLoot.itemId),r.sourceLoot.granted)+'</div>':'')+(local?'<small>'+esc(localLabels[local.status]||'Vật phẩm ghi nhận')+'</small>':'')+(loot?'<div class="gear-loot-list">'+loot+'</div>':'')+rewardNote+(r.itemDrop&&!local&&!granted?'<div class="gear-loot-list">'+rewardChip(ITEMS.find(i=>i.id===r.itemDrop),1)+'</div>':'')+'<small>Kinh nghiệm / danh vọng: '+(Number.isFinite(r.heroXp)||Number.isFinite(r.fame)?'EXP '+reportValue(r.heroXp)+' · Danh vọng '+reportValue(r.fame):'Không lưu riêng trong chiến báo này')+'</small></section>';
   const replay=rounds.some(x=>x.sides?.length===2)?button('battleReplay','Xem lại trận',false,'button br15-replay','data-report="'+esc(r.id)+'"'):'';
   const wall=last?.wall?'<div class="br15-wall"><b>HP thành cuối trận</b> '+reportValue(last.wall.hp)+' / '+reportValue(last.wall.maxHp)+'</div>':'';
-  const detail=own||enemy?'<section class="br15-forces"><h3>Đội quân cuối trận</h3><div class="br15-two"><div><h4>Quân ta</h4>'+reportSquads(own,0)+'</div><div><h4>Quân địch</h4>'+reportSquads(enemy,1)+'</div></div></section>':'';
-  return '<article class="report-card br15-report" data-p10-report-id="'+esc(r.id)+'"><div class="report-head"><b>'+esc(r.target||'Chiến dịch')+'</b><span class="report-result '+cls+'">'+status+'</span></div><div class="report-body"><div class="br15-banner" data-result="'+cls+'"><div>'+premiumIcon(r.victory?'battle':'scroll','br15-seal')+'<div><small>'+esc(r.targetKind||'Quân vụ')+'</small><h2>'+status+'</h2><span>'+esc(at)+(army?' · '+esc(g03PhaseName(army)):r.returnStatus==='RETURNED'?' · Đã hồi quân':'')+'</span></div></div>'+replay+'</div><div class="br15-kpis">'+facts.map(([label,value])=>'<div><small>'+label+'</small><strong>'+reportValue(value)+'</strong></div>').join('')+'</div>'+wall+rewards+detail+losses+reportReceiptRounds(r)+'</div></article>';
+  const detail=own||enemy?'<section class="br15-forces"><h3>Đội quân cuối trận</h3><div class="br15-two"><div><h4>Quân ta</h4>'+reportSquads(own,0)+'</div><div><h4>Quân địch'+(r.enemyCommander?' · '+esc(r.enemyCommander):'')+'</h4>'+reportSquads(enemy,1)+'</div></div></section>':'';
+  return '<article class="report-card br15-report" data-p10-report-id="'+esc(r.id)+'"><div class="report-head"><b>'+esc(r.target||'Chiến dịch')+'</b><span class="report-result '+cls+'">'+status+'</span></div><div class="report-body"><div class="br15-banner" data-result="'+cls+'"><div>'+premiumIcon(r.victory?'battle':'scroll','br15-seal')+'<div><small>'+esc(r.targetKind||'Quân vụ')+'</small><h2>'+status+'</h2><span>'+esc(at)+(army?' · '+esc(g03PhaseName(army)):r.returnStatus==='RETURNED'?' · Đã hồi quân':'')+'</span></div></div>'+replay+'</div><div class="br15-kpis">'+facts.map(([label,value])=>'<div><small>'+label+'</small><strong>'+reportValue(value)+'</strong></div>').join('')+'</div>'+wall+rewards+detail+losses+enemyDetail+context+reportReceiptRounds(r)+'</div></article>';
  }).join('');
  return g01PendingPanel(state)+'<section class="panel p10-report-panel br15-workspace"><div class="panel-title ux171-report-header"><span>Chiến báo · '+list.length+' báo cáo</span>'+button('opsOpen','Quân lệnh',false,'button small')+'</div><div class="panel-body"><div class="p10-report-totals">'+nativeFact('Tổng chiến báo',list.length)+nativeFact('Thắng',list.filter(r=>r.victory===true).length)+nativeFact('Thua / rút lui',list.filter(r=>r.victory===false).length)+nativeFact('Có diễn biến',list.filter(r=>r.rounds?.length).length)+'</div><details class="r3-report-note"><summary>Thông tin chiến báo</summary><p>Chỉ hiển thị trận đã quyết toán. Quân lệnh đang thực hiện theo dõi riêng.</p></details><div class="report-list">'+(items||'<div class="empty-state"><strong>Chưa có chiến báo</strong><p>Xuất quân để nhận chiến báo.</p><div class="p10-report-empty-actions"><button class="button small" data-view="world">Mở thế giới</button><button class="button ghost small" data-view="pve">Mở thử thách</button></div></div>')+'</div></div></section>';
 }
