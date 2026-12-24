@@ -1198,7 +1198,7 @@ document.body.addEventListener('click', async event => {
   const action = button.dataset.action;
   if (action.startsWith('view-')) { const view=action.slice(5),intent=view==='heroes'&&button.dataset.intent==='recruit'?'recruit':null;if(intent){uiState.heroRecruitQuery=String(button.dataset.heroQuery||'').slice(0,80);uiState.heroRecruitDraft=uiState.heroRecruitQuery;uiState.heroRecruitQuality='all';uiState.heroRecruitProfession='all';uiState.heroRecruitRoot='all';uiState.heroRecruitPath='all';uiState.nativeRecruitStatus='all';}setView(view,true,intent); return; }
   switch(action) {
-    case 'planConvoy':case 'quoteConvoy':{refreshP03Convoy(game,button.closest('form[data-form="convoy"]'),action==='planConvoy');return;}
+    case 'planConvoy':case 'quoteConvoy':{event.preventDefault();refreshP03Convoy(game,button.closest('form[data-form="convoy"]'),action==='planConvoy');return;}
     case 'questNavigate': {try{return openQuestDestination(JSON.parse(button.dataset.questObjective||'null'));}catch(error){showToast(error.message||'Không mở được mục tiêu nhiệm vụ.','warning');return;}}
     case 'catalogPage': {
       const key=button.dataset.pageKey;

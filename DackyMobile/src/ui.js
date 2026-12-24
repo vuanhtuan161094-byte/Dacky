@@ -528,7 +528,7 @@ function satelliteManagementPanel(state) {
   }).join('')||'<p class="lg16-empty">Không có đoàn vận tải đang di chuyển.</p>')+'</section>';
   const fieldCargo=Object.entries(state.d08Runtime?.fieldCargo||{}).filter(([,v])=>v.amount>0&&state.world.territory?.[v.nodeId]?.owned);
   const cityOptions=rows=>rows.map(([id,n])=>'<option value="'+esc(id)+'">'+esc(n)+'</option>').join('');
-  const convoyForm=satellites.length||fieldCargo.length?'<form data-form="convoy" class="panel-body lg16-composer"><h3>Lập đoàn vận tải</h3><div class="lg16-fields"><label>Loại chuyến<select name="recoveryId" class="input"><option value="">Vận tải thông thường</option>'+fieldCargo.map(([id,v])=>'<option value="'+esc(id)+'">Thu hồi '+fmt(v.amount)+' '+esc(RESOURCE_INFO[v.resource]?.name||v.resource)+' · '+esc(g03SiteName(state,v.nodeId))+'</option>').join('')+'</select></label><label>Hàng vận chuyển<select name="kind" class="input"><option value="resource">Tài nguyên</option><option value="wounded">Thương binh</option><option value="troops">Quân dự bị</option></select></label><label>Thành xuất phát<select name="fromCity" class="input">'+cityOptions(cities)+'</select></label><label>Thành đích<select name="toCity" class="input">'+cityOptions([...cities.slice(1),cities[0]])+'</select></label><label data-lg16-resource>Tài nguyên<select name="resource" class="input">'+Object.entries(RESOURCE_INFO).map(([id,x])=>'<option value="'+esc(id)+'">'+esc(x.name)+'</option>').join('')+'</select></label><label data-lg16-wounded hidden>Loại thương binh<select name="woundUnit" class="input"><option value="">Chọn loại thương binh</option></select></label><label>Số lượng hàng / quân<input name="amount" type="number" min="1" value="100" class="input"></label><label>Quân vận chuyển<select name="troopId" class="input"><option value="">Chọn quân dự bị</option>'+TROOPS.filter(t=>t.mobileSourceId&&(state.army[t.id]>0||satellites.some(c=>c.army?.[t.id]>0))).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('')+'</select></label><label>Số quân hộ tống<input name="count" type="number" min="1" value="5" class="input"></label><label>Lương dự phòng<input name="extraRations" type="number" min="0" value="0" class="input"></label><label>Mục tiêu kho đích %<input name="targetPct" type="number" min="0" max="100" value="50" class="input"></label></div><div class="lg16-origin-stock" data-lg16-stock></div><div class="lg16-quote" data-p03-convoy-quote aria-live="polite">Chọn thành xuất phát và quân vận chuyển.</div><div class="lg16-actions">'+button('planConvoy','Đề xuất lô hàng',false,'button ghost small')+button('quoteConvoy','Xem báo giá',false,'button ghost small')+'<button type="submit" class="button" disabled>Xuất vận tải</button></div></form>':'';
+  const convoyForm=satellites.length||fieldCargo.length?'<form data-form="convoy" class="panel-body lg16-composer"><h3>Lập đoàn vận tải</h3><div class="lg16-fields"><label>Loại chuyến<select name="recoveryId" class="input"><option value="">Vận tải thông thường</option>'+fieldCargo.map(([id,v])=>'<option value="'+esc(id)+'">Thu hồi '+fmt(v.amount)+' '+esc(RESOURCE_INFO[v.resource]?.name||v.resource)+' · '+esc(g03SiteName(state,v.nodeId))+'</option>').join('')+'</select></label><label>Hàng vận chuyển<select name="kind" class="input"><option value="resource">Tài nguyên</option><option value="wounded">Thương binh</option><option value="troops">Quân dự bị</option></select></label><label>Thành xuất phát<select name="fromCity" class="input">'+cityOptions(cities)+'</select></label><label>Thành đích<select name="toCity" class="input">'+cityOptions([...cities.slice(1),cities[0]])+'</select></label><label data-lg16-resource>Tài nguyên<select name="resource" class="input">'+Object.entries(RESOURCE_INFO).map(([id,x])=>'<option value="'+esc(id)+'">'+esc(x.name)+'</option>').join('')+'</select></label><label data-lg16-wounded hidden>Loại thương binh<select name="woundUnit" class="input"><option value="">Chọn loại thương binh</option></select></label><label>Số lượng hàng / quân<input name="amount" type="number" min="1" value="100" class="input"></label><label>Quân vận chuyển<select name="troopId" class="input"><option value="">Chọn quân dự bị</option>'+TROOPS.filter(t=>t.mobileSourceId&&(state.army[t.id]>0||satellites.some(c=>c.army?.[t.id]>0))).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('')+'</select></label><label>Số quân hộ tống<input name="count" type="number" min="1" value="5" class="input"></label><label>Lương dự phòng<input name="extraRations" type="number" min="0" value="0" class="input"></label><label>Mục tiêu kho đích %<input name="targetPct" type="number" min="0" max="100" value="50" class="input"></label></div><div class="lg16-origin-stock" data-lg16-stock></div><div class="lg16-quote" data-p03-convoy-quote aria-live="polite">Chọn thành xuất phát và quân vận chuyển.</div><div class="lg16-actions">'+button('planConvoy','Đề xuất lô hàng',false,'button ghost small','type="button"')+button('quoteConvoy','Xem báo giá',false,'button ghost small','type="button"')+'<button type="submit" class="button" disabled>Xuất vận tải</button></div></form>':'';
   const rows=satellites.map(city=>{
     const quote=quoteCityUpgrade(state,city.id),clinic=localClinicQuote(state,city.id);
     const lockedLabel=quote.locked?`Cần Tử Vi Thành cấp ${quote.level}`:quote.maxed?'Đạt cấp tối đa':city05Cost(quote.cost)+'<span class="c05-build-time">'+formatDuration(quote.seconds*1000)+'</span>';
@@ -857,13 +857,36 @@ export function refreshP03Labor(state,panel){
  catch(e){result.textContent=e.message;for(const el of panel.querySelectorAll('[data-p03-labor-value]'))el.textContent='—';}
 }
 
+// Keep this draft presentation-only; never store it in Save or change the Engine.
+function captureLg16Draft(root=document){
+ const form=root?.querySelector('form.lg16-composer');if(!form)return null;
+ return Object.fromEntries([...form.elements].filter(e=>e.name&&['INPUT','SELECT'].includes(e.tagName)).map(e=>[e.name,e.value]));
+}
+function restoreLg16Draft(state,root=document,draft=null){
+ const form=root?.querySelector('form.lg16-composer');if(!form)return;
+ const f=form.elements;
+ if(draft){
+  for(const [name,value] of Object.entries(draft)){
+   const e=f.namedItem(name);if(!e||['troopId','woundUnit'].includes(name))continue;
+   if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===value))continue;
+   e.value=value;
+  }
+  refreshP03Convoy(state,form);
+  for(const name of ['troopId','woundUnit'])if(draft[name]&&[...f[name].options].some(o=>o.value===draft[name]))f[name].value=draft[name];
+ }
+ refreshP03Convoy(state,form);
+ if(draft&&((!f.recoveryId.value&&(f.fromCity.value!==draft.fromCity||f.toCity.value!==draft.toCity))||(draft.recoveryId&&f.recoveryId.value!==draft.recoveryId)||(draft.troopId&&f.troopId.value!==draft.troopId)||(draft.kind==='wounded'&&draft.woundUnit&&f.woundUnit.value!==draft.woundUnit))){
+  form.querySelector('[type="submit"]').disabled=true;
+  form.querySelector('[data-p03-convoy-quote]').textContent='Thành hoặc quân vận tải đã thay đổi. Kiểm tra lại lựa chọn trước khi xuất quân.';
+ }
+}
 export function refreshP03Convoy(state,form,plan=false){
  if(!form)return;
  const f=form.elements,rich=form.classList.contains('lg16-composer');
  if(rich){
   const recovery=!!f.recoveryId.value,kind=recovery?'resource':f.kind.value,origin=recovery?'capital':f.fromCity.value;
   const reserve=cityReserve(state,origin)||{},stock=cityStock(state,origin)||{},wounds=convoyWounds(state,origin);
-  const options=(select,rows,placeholder)=>{const prev=select.value;select.replaceChildren(new Option(placeholder,''),...rows.map(([id,n])=>new Option(n,id)));if(rows.some(([id])=>id===prev))select.value=prev;else if(rows.length)select.value=rows[0][0];};
+  const options=(select,rows,placeholder)=>{const prev=select.value,next=[['',placeholder],...rows];if(select.options.length!==next.length||next.some(([id,label],i)=>select.options[i].value!==id||select.options[i].text!==label))select.replaceChildren(...next.map(([id,label])=>new Option(label,id)));if(rows.some(([id])=>id===prev))select.value=prev;else if(rows.length)select.value=rows[0][0];};
   options(f.troopId,TROOPS.filter(t=>t.mobileSourceId&&reserve[t.id]>0).map(t=>[t.id,t.name+' · '+fmt(reserve[t.id])+' quân']),'Chọn quân dự bị');
   options(f.woundUnit,TROOPS.map(t=>[t.id,t.name,wounds.filter(b=>b.unitId===t.id).reduce((n,b)=>n+b.count,0)]).filter(x=>x[2]>0).map(([id,n,v])=>[id,n+' · '+fmt(v)]),'Chọn thương binh');
   form.querySelector('[data-lg16-resource]').hidden=kind!=='resource'||recovery;
@@ -1072,6 +1095,7 @@ function cityScreen(state, now, uiState={}, commandsOnly=false) {
 export function refreshCityCommands(state, uiState) {
   const rail = document.querySelector('.art07-commands');
   if (!rail || uiState.cityResetCamera) return false;
+  const logisticsDraft=captureLg16Draft(rail);
   rail.outerHTML = cityScreen(state, Date.now(), uiState, true);
   for (const marker of document.querySelectorAll('.art01-camera .city-building')) {
     const selected = marker.dataset.plot
@@ -1080,6 +1104,7 @@ export function refreshCityCommands(state, uiState) {
     marker.setAttribute('aria-pressed', String(selected));
   }
   if (nativePreview) organizeNativeCity(document.querySelector('.art07-commands'));
+  restoreLg16Draft(state,document.querySelector('.art07-commands'),logisticsDraft);
   syncCityVisualStudio();
   return true;
 }
@@ -2727,6 +2752,7 @@ export function renderScreen(state, activeView, uiState = {}) {
   document.body.classList.toggle('r3-focus-mode',['world','inventory'].includes(activeView)&&!liveBattle);
   document.body.classList.toggle('p4-paper-mode',['heroes','events','inventory','army','world','pve','tech','quests','market','reports','settings','library'].includes(activeView)&&!liveBattle);
   const scene=document.querySelector('#scene');
+  const logisticsDraft=activeView==='city'&&!liveBattle?captureLg16Draft(scene):null;
   if(scene.dataset.nativeView==='reports'){
    uiState.tpeReportOpen=[...scene.querySelectorAll('[data-p10-report-id]')].flatMap(card=>[...card.querySelectorAll(':scope > .report-body > details')].map((d,i)=>d.open?card.dataset.p10ReportId+':'+i:null).filter(Boolean));
    const list=scene.querySelector('.report-list');if(list)uiState.tpeReportScroll=list.scrollTop;
@@ -2751,6 +2777,7 @@ export function renderScreen(state, activeView, uiState = {}) {
     if(formRow)formRow.insertAdjacentHTML('afterend',`<div class="field-row"><label for="combat-mode">Điều khiển trận</label><select class="input" id="combat-mode"><option value="squad-auto" ${!['auto','manual','squad'].includes(uiState.combatMode)?'selected':''}>Tự động đánh khi đến</option><option value="squad" ${uiState.combatMode==='squad'?'selected':''}>Chờ điều khiển khi đến</option><option value="auto" ${uiState.combatMode==='auto'?'selected':''}>Đội chung (legacy)</option><option value="manual" ${uiState.combatMode==='manual'?'selected':''}>Từng hiệp (legacy)</option></select></div>`);
   }
   decorateNativeScreen(activeView,liveBattle,TROOPS);
+  if(activeView==='city'&&!liveBattle)restoreLg16Draft(state,scene,logisticsDraft);
   if(nativePreview){syncSharedShellRaster(activeView,liveBattle);syncItemRaster(scene,activeView,liveBattle);}
   // Keep the real army panel in the relevant work surface.
   if(nativePreview&&!liveBattle){
@@ -3030,9 +3057,9 @@ function renderSocietyPanel(state,uiState) {
   const alreadyTreatied=node&&state.world.treaties.includes(node.id);
   const diplomacyCost=node?120+node.chapter*40:0;
   const canTreaty=!!node&&node.kind==='Danh thành'&&!alreadyTreatied&&!state.world.captures.includes(node.id)&&state.levels.embassy>0&&state.resources.gold>=diplomacyCost;
-  const towns=(state.cities||[]).map(city=>'<div class="production-line"><span class="resource-glyph">'+(city.isCapital?'周':'城')+'</span><span>'+esc(city.name)+' · cấp '+city.level+'</span><b>'+(city.isCapital?'Kinh đô':'Thành phụ')+'</b></div>').join('');
+  const towns=(state.cities||[]).filter(city=>city.isCapital||state.world.captures.includes(city.nodeId)).map(city=>'<div class="production-line"><span class="resource-glyph">'+(city.isCapital?'周':'城')+'</span><span>'+esc(city.name)+' · cấp '+city.level+'</span><b>'+(city.isCapital?'Kinh đô':'Thành phụ')+'</b></div>').join('');
   const x=state.gameplay.r4||{},troopOptions=Object.entries(state.army).filter(([,n])=>n>0).map(([id,n])=>'<option value="'+esc(id)+'">'+esc(TROOPS.find(t=>t.id===id)?.name||id)+' · '+fmt(n)+'</option>').join('');
-  const outposts=state.cities.filter(c=>!c.isCapital).map(c=>{const rows=x.garrisons?.[c.id]||{},n=Object.values(rows).reduce((a,b)=>a+b,0);const attr='data-city="'+esc(c.id)+'"';return '<article class="r4-garrison"><b>'+esc(c.name)+' · cấp '+c.level+'</b><small>Đồn trú '+fmt(n)+' / '+fmt(c.level*10000)+' · '+Object.entries(rows).map(([id,k])=>esc(TROOPS.find(t=>t.id===id)?.name||id)+' '+fmt(k)).join(', ')+'</small><select class="input" data-garrison-unit="'+esc(c.id)+'">'+troopOptions+'</select><input class="input" type="number" min="1" value="1" data-garrison-count="'+esc(c.id)+'">'+button('setGarrison','Đồn trú',!troopOptions||!!state.queues.march,'button small',attr)+button('recallGarrison','Thu quân',!n||!!state.queues.march,'button ghost small',attr)+'</article>';}).join('');
+  const outposts=state.cities.filter(c=>!c.isCapital&&state.world.captures.includes(c.nodeId)).map(c=>{const rows=x.garrisons?.[c.id]||{},n=Object.values(rows).reduce((a,b)=>a+b,0);const attr='data-city="'+esc(c.id)+'"';return '<article class="r4-garrison"><b>'+esc(c.name)+' · cấp '+c.level+'</b><small>Đồn trú '+fmt(n)+' / '+fmt(c.level*10000)+' · '+Object.entries(rows).map(([id,k])=>esc(TROOPS.find(t=>t.id===id)?.name||id)+' '+fmt(k)).join(', ')+'</small><select class="input" data-garrison-unit="'+esc(c.id)+'">'+troopOptions+'</select><input class="input" type="number" min="1" value="1" data-garrison-count="'+esc(c.id)+'">'+button('setGarrison','Đồn trú',!troopOptions||!!state.queues.march,'button small',attr)+button('recallGarrison','Thu quân',!n||!!state.queues.march,'button ghost small',attr)+'</article>';}).join('');
   const r4=panel('Quân tình & đồn trú','<p>Điểm cống hiến '+fmt(x.contribution||0)+' · chiến thắng hôm nay '+Math.max(0,state.stats.victories-(x.guildBase||0))+'</p>'+button('claimGuildMission','Nhận thưởng hỗ trợ NPC',!guildLevel||x.guildClaim||state.stats.victories<=(x.guildBase||0),'button small')+'<h4>Đồn trú thành phụ</h4>'+ (outposts||'<p>Chiếm danh thành để bố trí quân đồn trú.</p>'));
   // Presentation only: retain original quote formulas, gates and action IDs.
   const levelText=fmt(guildLevel)+'/5';
