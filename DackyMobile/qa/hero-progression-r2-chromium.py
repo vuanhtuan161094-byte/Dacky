@@ -42,7 +42,49 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='11.01' and '[challenge17]' in commit_message:
+  if scope=='11.01' and '[technology18]' in commit_message:
+   res['fixture']='Prepared academy level 1; actual storage research and consumer, single queue and reload.'
+   f=json.loads((OUT/'18-research-fixture.json').read_text())
+   view('tech')
+   def choose(id):
+    click(page.locator('[data-research-choice="'+id+'"]'))
+    return page.locator('[data-p08-tech="'+id+'"]')
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/('18-'+name+'.png')))
+   need(page.locator('[data-research-choice]').count()==19,'Technology roster mismatch')
+   card=choose(f['id'])
+   need(card.locator('[data-tech18-metric]').get_attribute('data-tech18-metric')==str(f['before']),'Initial consumer display mismatch')
+   shot('overview-ready')
+   maxcard=choose(f['max'])
+   need(maxcard.locator('[data-action="research"]').is_disabled(),'Max technology not locked')
+   shot('max-level')
+   locked=page.locator('[data-research-choice][data-study-status="locked"]').first
+   if locked.count():
+    lc=choose(locked.get_attribute('data-research-choice'))
+    need(lc.locator('[data-action="research"]').is_disabled(),'Locked technology can start')
+    shot('prerequisite')
+   card=choose(f['id'])
+   click(card.locator('[data-action="research"]'))
+   page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.research?.techId===id",arg=f['id'],timeout=30000)
+   job=save()['queues']['research']
+   need(job['cost']==f['cost'],'Actual research cost differs from quote')
+   need(job['level']==1,'Wrong target level')
+   shot('running')
+   other=choose('tech-05')
+   need(other.locator('[data-action="research"]').is_disabled(),'Single research queue not enforced')
+   shot('queue-busy')
+   page.reload(wait_until='domcontentloaded',timeout=90000)
+   page.wait_for_function("id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).queues.research?.techId===id",arg=f['id'],timeout=30000)
+   choose(f['id']);shot('reload-running')
+   page.clock.fast_forward(max(1000,job['finishAt']-page.evaluate('Date.now()')+2000))
+   page.wait_for_function("id=>{const s=JSON.parse(localStorage.getItem('dacky-mobile-save-v1'));return s.technologies[id]===1&&!s.queues.research}",arg=f['id'],timeout=30000)
+   card=choose(f['id'])
+   need(card.locator('[data-tech18-metric]').get_attribute('data-tech18-metric')==str(f['after']),'Completed storage consumer mismatch')
+   shot('complete')
+   page.reload(wait_until='domcontentloaded',timeout=90000)
+   need(save()['technologies'][f['id']]==1 and not save()['queues']['research'],'Reload duplicated research')
+   res['checks'].extend(['19-technology-entries','max-level-lock','prerequisite-lock','actual-research-cost','single-queue','reload-running','actual-completion','storage-consumer-delta','reload-no-duplicate'])
+  elif scope=='11.01' and '[challenge17]' in commit_message:
    res['fixture']='Existing prepared save; group17 view and selection only. Engine receipts inherited.'
    view('pve')
    def tab(label):

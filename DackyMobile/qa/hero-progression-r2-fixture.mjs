@@ -1,7 +1,7 @@
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {SET_MILESTONES,sourceEquipmentSets,sourceSetEffects,offlineSiegeAttack,offlineCityDefense,offlineShieldPetrify} from '../src/e02-equipment-plan.js';
-import {createNewGame,migrateSave,doAction,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteGearGemSocket,quoteGearGemRemoval,gemRecipeQuotes} from '../src/engine.js';
+import {createNewGame,migrateSave,doAction,advance,quoteResearch,heroCombatDetails,quoteGearEnhancement,quoteGearStar,quoteGearGemSocket,quoteGearGemRemoval,gemRecipeQuotes} from '../src/engine.js';
 import {equipmentSlot,itemUseRule} from '../src/gameplay-p15.js';
 import {ITEMS,TROOPS,HEROES,MOBILE_SOURCE_DATABASE,WORLD_NODES} from '../src/catalog.js';
 import {buildSourceIndex} from '../src/combat/source-rules.js';
@@ -24,6 +24,25 @@ import {trainingSites,unlockedChapter,storageCapacity} from '../src/engine.js';
 import {TERRITORY_HOME,territoryFind,territoryShrines,territoryView,validateTerritoryOrder} from '../src/territory-r5.js';
 import {map02Layout} from '../src/map02-renderer.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
+if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[technology18]')){
+ // Isolated legal academy fixture, not a fresh-account progression claim.
+ s.levels.citadel=8;s.levels.academy=1;s.levels.government=1;
+ s.technologies['tech-04']=30;
+ let prepared=migrateSave(s,t);
+ for(const k of ['food','timber','stone','iron','gold'])prepared.resources[k]=Math.min(5000,storageCapacity(prepared,k));
+ const id='tech-06',q=quoteResearch(prepared,id),before=storageCapacity(prepared,'food');
+ if(!q.requirementSatisfied||q.maxed||q.level!==1||Object.entries(q.cost).some(([k,v])=>prepared.resources[k]<v))throw Error('Academy fixture not legal '+JSON.stringify(q));
+ const trial=doAction(prepared,{type:'research',techId:id},t);
+ if(trial.queues.research?.techId!==id)throw Error('Research receipt missing');
+ const completed=advance(trial,trial.queues.research.finishAt+1).state;
+ const after=storageCapacity(completed,'food');
+ if(completed.technologies[id]!==1||completed.queues.research||after<=before)throw Error('Storage consumer mismatch');
+ mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+ writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(prepared));
+ writeFileSync('qa/hero-progression-r2-evidence/18-research-fixture.json',JSON.stringify({id,cost:q.cost,before,after,max:'tech-04',duration:trial.queues.research.finishAt-t}));
+ console.log('TECH18 actual research consumer fixture '+JSON.stringify({id,before,after,cost:q.cost}));
+ process.exit(0);
+}
 s.levels.manor=5;s.levels.government=1;s.levels.citadel=8;
 const h=s.heroes[0];h.assigned=false;h.sourceSquad={};h.level=20;h.xp=0;
 const unit=TROOPS.find(x=>String(x.mobileSourceId)==='1000');s.army[unit.id]=100;

@@ -6,19 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "a028f09066efa3e4eaffc3ba7457343df7e5a3fa",
-  "scope": "Group17 challenges/endgame resume; Group16 scoped functional closure",
-  "nextAction": "17.01–17.06: existing Tiên Sơn, tower, Bất Chu, boss/campaign, auto-farm and G01 loot. Inherit current engine receipts; prioritize player UX, actual remaining transactions, no repeated catalog/combat audit.",
+  "baseHead": "ee9c7d1aceb35ce9f0dec7cea2069558fb0898b1",
+  "scope": "Group18 technology; group17 scoped functional closure",
+  "nextAction": "18.01–18.03: actual 19 technologies, verified active effect descriptions, quotes, max/locked/queue, offline completion and consumer delta. Retain 17.03/04/05 gaps.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51290376277",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51286994297",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51270845451",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51298101092",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51472752197",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51514794988",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862"
   ],
   "blockers": [
-    "91/138 scoped functional rows. 16.01/03/05 accepted from CI454 and inherited receipts; 16.02 named city transfer/abandon UI and 16.04 stranded/reroute + nonzero satellite treatment UI deferred as open, not passed. Carry 14/15 gaps. Group16 visual-only follow-up pending runtime. No Engine/Save/main change."
+    "94/138 scoped functional rows: accept 17.01/02/06 using CI456 navigation plus actual MIL-R7/G01 receipts. 17.03 full five-gate/19-wave settlement, 17.04 all encounter categories and 17.05 actual auto start/stop/limits remain open. Group18 presentation and actual transaction pending runtime; tech18/19 current combat effects not asserted. Prior gaps retained. Engine/Save/master/main untouched."
   ]
 }
 ```
@@ -85,3 +82,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - CI454 PASS exact a028f09066efa3e4eaffc3ba7457343df7e5a3fa: 7 screenshots, 10 browser assertions, 5 troops transferred Tây Kì→capital once, valid quote and invalid reserve, actual delivery + reload. Inherit CI410/417 and CI454 P03/D06/G02 tests. Scoped accept 16.01/03/05, 91/138. Keep 16.02/04 narrow gaps. Grouped receipt presentation and compact troop-only fields, no Engine/Save changes. Resume group17; no new QA suite or main merge.
 
 - CI455 exact 575cbc5c: browser stopped at ambiguous nested summary after logistics grouping; corrected selector, inherit CI454 receipt. Group17 candidate: four artwork-first entries, actionable Buzhou/5 Boss regions/27 strongpoints, troop details, reward budget, existing tower/mountain auto controls. Existing scoped Chromium captures only, no new QA suite. Inherit CI455 PFE212/MIL-R7/E01 tests, not UI acceptance. 91/138 unchanged. Engine/Save/master/main untouched.
+
+- CI456 exact ee9c7d1a PASS, nine PNG and nine navigation assertions. Actual MIL-R7 first clear/replay/10-turn cap/reset, G01 real mountain first/same-day repeat, full-bag pending/claim, loss and cap, saved binding; accept scoped 17.01/02/06. Keep 17.03/04/05 open. Remove ID/D04 copy from reward route, shorten repeated Boss name prefixes. Begin group18: canonical academy, consumer-specific descriptions, missing gates, actual storage preview; 18/19 current combat consumer not verified. Existing Chromium scope for legal tech06 research, queue/reload/completion and storage delta, no Engine/Save changes. 94/138 pending new runtime.
