@@ -56,22 +56,23 @@ function formationSlots(states){
  return plans;
 }
 function layout(model,w,h,slots){
- const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- const laneCenter=H*.70,laneSpacing=H*.16;
+ // Common logical scale; additional Replay height does not enlarge the actors.
+ const scale=Math.min(w/1280,h/420),W=w/scale,H=h/scale,units=[],labels=[];
+ const pitch=92,laneCenter=clamp(H*.70,pitch+108,H-pitch-24);
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,figures=slots[side];
   for(const {s,ordinal,slot} of figures){
-   const row=slot%3,depth=Math.floor(slot/3),z=row/2,key=slot+side*911;
-   const stagger=depth%2?dir*W*.010:0;
-   const x=W*(side===0?.425:.575)-dir*depth*W*.067+stagger;
-   const y=laneCenter+(row-1)*laneSpacing+(depth%2?H*.018:0);
-   const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
+   const row=slot%3,depth=Math.floor(slot/3),key=slot+side*911;
+   // Exact mirrored slots; no stagger, no per-lane resize.
+   const x=W*.5-dir*(96+depth*pitch);
+   const y=laneCenter+(row-1)*pitch;
+   const height=s.role==='siege'?86:90;
    const line=s.role==='ranged'||s.role==='siege'?1:0;
    // If a front-rank casualty leaves a gap, the next actual survivor becomes
    // the contact rank for that lane without teleporting into the old slot.
    const front=!figures.some(v=>v.slot%3===row&&Math.floor(v.slot/3)<depth&&
        (line||!['ranged','siege'].includes(v.s.role)));
-   units.push({side,s,ordinal,x,y,scale:height/(s.idle.visibleHeight||s.idle.height)*(.83+z*.23),height:height*(.83+z*.23),depth,front,line,key,company:row});
+   units.push({side,s,ordinal,x,y,scale:height/(s.idle.visibleHeight||s.idle.height),height,depth,front,line,key,company:row});
   }
  }
  return {scale,W,H,units:units.sort((a,b)=>a.y-b.y||a.x-b.x),labels};
@@ -328,6 +329,11 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   field.dataset.timelineStep=step;field.dataset.timelineSeq=frame?String(frame.event.seq??frame.index+1):'';
   field.dataset.visualFamily=frame?.family||'';field.dataset.visualArtifact=frame?.event.type==='artifactCast'?String(frame.event.artifactId):'';
   field.dataset.visualSignature=frame?.signature==null?'':String(frame.signature);
+  if(stage.classList.contains('manual-battle-panel')){
+   const deck=stage.querySelector('.combat-order-deck');
+   const event=field.querySelector('.combat-event-stage[data-timeline-index="'+step+'"] b');
+   if(deck)deck.dataset.liveStatus=frame?'ĐANG GIAO CHIẾN · '+(frame.index+1)+' / '+model.timeline.length+' diễn biến\n'+(event?.textContent?.trim()||'Đang trình diễn mệnh lệnh đã ghi')+'\nChờ kết thúc hiệp để ra lệnh':'';
+  }
   const hud=field.querySelector('.siege-integrated-hud'),architecture=field.querySelector('.siege-architecture');
   if(hud&&architecture){
    const e=frame?.event,hit=e?.type==='wallHit',breach=e?.type==='wallBreached',max=Number(hud.dataset.siegeMax);
@@ -350,6 +356,10 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   });
  }
 
+ if(stage.dataset.orderPlaying==='1'){
+  const deck=stage.querySelector('.combat-order-deck');
+  if(deck)deck.style.setProperty('--live-progress',Math.round(clamp(elapsed/Math.max(1,model.duration),0,1)*100)+'%');
+ }
  const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return 0;
  // Native backing pixels at the actual device ratio; no artificial render-resolution cap or master resampling.
  const ratio=window.devicePixelRatio||1,width=Math.max(1,Math.round(rect.width*ratio)),height=Math.max(1,Math.round(rect.height*ratio));
@@ -555,7 +565,7 @@ export function battleCanvasMarkup(model,assetUrl){
    const details=chip.closest('.fidelity-roster')?.querySelector('.r10-roster-details');if(!details)return;
    details.open=true;
    const target=details.querySelector('[data-squad-index="'+chip.dataset.squadInspect+'"]');
-   if(target){target.focus({preventScroll:true});details.scrollTop=Math.max(0,target.offsetTop-details.offsetTop-8);}
+   if(target){target.focus({preventScroll:true});details.scrollTop=Math.max(0,details.scrollTop+target.getBoundingClientRect().top-details.getBoundingClientRect().top-32);}
   });
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';setLiveOrderLock(canvas.closest('.battle-theater'),false);return;}
   const frames=model.states.flatMap(x=>x.formations.flat()).flatMap(s=>model.effects?[s.idle,s.run,s.attack,s.hit]:[s.idle]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
