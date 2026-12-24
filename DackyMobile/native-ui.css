@@ -7546,7 +7546,7 @@ body.native-ui.battle-mode:has(.battle-screen-shell) #scene .g03-command-panel{d
 body.native-ui:has(.replay-theater.battle-screen-shell) #scene .g03-command-panel{display:none!important}
 body.native-ui .battle-screen-shell .combat-turn-clock{background:#132b36!important;min-width:156px!important;border-color:#c7af72!important}
 body.native-ui .battle-screen-r1 .r10-roster-details{width:230px!important}
-body.native-ui .battle-screen-r1 .siege-gate-impact,body.native-ui .battle-screen-r1 .siege-breach-dust{left:81.5%!important;top:36%!important}
+body.native-ui .battle-screen-r1 .siege-gate-impact,body.native-ui .battle-screen-r1 .siege-breach-dust{left:81.5%!important;top:30%!important}
 body.native-ui .battle-screen-r1 .p5-combat-number[data-number-kind="wall"]{position:fixed;left:81.5%;top:34%;transform:translate(-50%,-50%);white-space:nowrap}
 
 body.native-ui .battle-screen-shell .combat-artifact-heading>b{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7568,3 +7568,6 @@ body.native-ui .battle-screen-shell[data-order-playing="1"] .combat-order-deck::
 body.native-ui .battle-screen-shell[data-order-playing="1"] .combat-order-deck::before{bottom:9px!important}
 body.native-ui .battle-screen-shell .replay-controls{height:98px!important;min-height:0!important;align-items:center!important}
 @media(max-width:1050px){body.native-ui .battle-screen-shell .battle-control-deck.combat-order-deck{grid-template-columns:minmax(200px,31%) minmax(0,1fr) minmax(110px,19%)!important}.battle-screen-r1 .combat-squad-chip{width:34px!important;min-width:34px!important;height:36px!important;min-height:36px!important}.battle-screen-shell .combat-artifact-heading>b{display:none!important}}
+
+/* Wall damage labels follow the R2 door instead of overlapping the defending ranks. */
+body.native-ui .battle-screen-r1[data-battle-scene="siege"] .p5-combat-numbers:has([data-number-kind="wall"]){left:81.5%!important;right:auto!important;top:24%!important;transform:translateX(-50%)!important}

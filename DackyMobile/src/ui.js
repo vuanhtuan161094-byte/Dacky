@@ -2688,7 +2688,7 @@ export function renderScreen(state, activeView, uiState = {}) {
 /* Presentation only: P50 stores pooled armies; never infer squad ownership. */
 function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=null,effects=true,enemyLabel='Quân địch',reserves=[],targetKind='',targetName='',wallLevel=null}){
  const hasWall=Number.isFinite(Number(wall?.maxHp))&&Number(wall.maxHp)>0;
- const scene=hasWall?'siege':/^Boss$/i.test(targetKind)?'boss':/Tiên Sơn|Bất Chu|Tiên sơn|Phong Thần|mountain|tower/i.test(targetKind+' '+targetName)?'immortal':'field';
+ const scene=hasWall?'siege':/^Boss$/i.test(targetKind)||WORLD_NODES.some(n=>n.isBoss&&n.name===targetName)?'boss':/Tiên Sơn|Bất Chu|Tiên sơn|Phong Thần|mountain|tower/i.test(targetKind+' '+targetName)?'immortal':'field';
  const sceneTitle=scene==='siege'?'CÔNG THÀNH':scene==='boss'?'BOSS':scene==='immortal'?'TIÊN CẢNH':'DÃ ĐỊA';
  const actualWall=hasWall?Math.max(0,Math.min(Number(wall.maxHp),Number(wall.hp)||0)):0;
  const wallHits=events.filter(e=>e.type==='wallHit');

@@ -373,8 +373,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const attackerSide=frame?.event.side,targetSide=frame?.event.targetSide??(attackerSide===0?1:0);
  const defenders=units.filter(u=>u.side===targetSide);
  const wall=frame?.event.type==='wallHit';
- // Align the wall hit with the visible siege-gate-impact layer (81.5%,36%).
- const destination=u=>wall?{x:W*.815,y:H*.36,height:0}:defenders.reduce((best,v)=>{
+ // R2 painted gate door center (81.5%,30%); same anchor for projectile and contact.
+ const destination=u=>wall?{x:W*.815,y:H*.30,height:0}:defenders.reduce((best,v)=>{
   const score=a=>Math.abs(u.y-a.y)*2+(a.front?0:W*.25);
   return !best||score(v)<score(best)?v:best;
  },null);
@@ -494,14 +494,20 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    if(u.front)paintSeal(ctx,x,y+3,Math.min(22,W*.019),castCue.profile.mode==='restore'?'#9be8bf':colors[side],t,true,false,alpha*.67);
    ctx.restore();
   }
-  const shadowRadius=Math.min(30,Math.max(13,u.height*(s.role==='cavalry'?.29:.21)));
-  ctx.save();ctx.translate(x,y+1);ctx.scale(1,.27);
+  // R2 environment integration: visible feet end above the padded frame anchor.
+  // Two contact lobes under mounts, one under infantry. No change to sprite pixels.
+  const groundY=y-7, mounted=s.role==='cavalry',shadowRadius=Math.min(36,Math.max(14,u.height*(mounted?.35:.24)));
+  const shadowInk=field.dataset.battleScene==='boss'?'19,22,35':field.dataset.battleScene==='siege'?'44,32,22':'30,37,23';
+  ctx.save();ctx.translate(x+3,groundY);ctx.scale(1,.30);
   const shadow=ctx.createRadialGradient(0,0,0,0,0,shadowRadius);
-  shadow.addColorStop(0,'#111b13a6');shadow.addColorStop(.52,'#111b1366');shadow.addColorStop(1,'#111b1300');
+  shadow.addColorStop(0,'rgba('+shadowInk+',.73)');shadow.addColorStop(.48,'rgba('+shadowInk+',.48)');shadow.addColorStop(1,'rgba('+shadowInk+',0)');
   ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,shadowRadius,0,TAU);ctx.fill();ctx.restore();
+  ctx.save();ctx.globalAlpha=opacity*.42;ctx.fillStyle='rgb('+shadowInk+')';
+  for(const off of mounted?[-13,13]:[0]){ctx.beginPath();ctx.ellipse(x+off,groundY, mounted?9:7,2.8,0,0,TAU);ctx.fill();}
+  ctx.restore();
   // Small faction marks do not recolor the original soldier artwork.
   // Grounded faction crescents distinguish identical masters without tinting artwork.
-  ctx.strokeStyle=side===0?'rgba(124,206,250,.92)':'rgba(245,139,98,.92)';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y+2,Math.min(24,Math.max(12,u.height*.24)),5,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
+  ctx.strokeStyle=side===0?'rgba(124,206,250,.92)':'rgba(245,139,98,.92)';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-3,Math.min(24,Math.max(12,u.height*.24)),4,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
   ctx.save();ctx.translate(x,y);
   if(fall){ctx.rotate(-dir*fall*(s.role==='cavalry'?.48:.85));ctx.scale(1,1-fall*.22);}
   if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]||switching&&side===switchSide&&!contact))ctx.scale(-1,1);
@@ -510,6 +516,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(stable&&active&&frame.state==='attack'&&t<1270)ctx.rotate(.045*Math.sin(clamp((t-420)/850,0,1)*Math.PI));
   if(stable&&frame===s.hit)ctx.rotate(-.15*Math.sin(Math.PI*after));
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  // Subtle runtime-only grade, preserve master texture and alpha.
+  ctx.filter=field.dataset.battleScene==='boss'?'brightness(.91) saturate(.92)':field.dataset.battleScene==='siege'?'sepia(.07) saturate(.95)':field.dataset.battleScene==='immortal'?'saturate(.96)':'sepia(.04) saturate(.97)';
   if(frame.grid){const g=frame.grid,cw=image.naturalWidth/g.cols,ch=image.naturalHeight/g.rows;ctx.drawImage(image,(g.col+index)*cw,g.row*ch,cw,ch,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);}else ctx.drawImage(image,index*fw,0,fw,fh,-(frame.anchorX??fw/2)*drawScale,-(frame.anchorY??fh)*drawScale,sw,sh);ctx.restore();ctx.restore();
  }
  // Draw projectiles after the actor layer so arrow flight remains readable.
@@ -520,7 +528,9 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  // Own-army restorative/defensive casts: a brief directional energy link
  // from the actual commander position to its own formation. No enemy hit.
  if(active&&groundCast&&castAnchor){
-  const dir=castCue.side===0?1:-1,ox=W*(castCue.side===0?.095:.905),oy=H*.78;
+  const dir=castCue.side===0?1:-1;
+  const origin=castUnits.reduce((best,u)=>!best||Math.abs(u.y-H*.61)<Math.abs(best.y-H*.61)||(Math.abs(u.y-H*.61)===Math.abs(best.y-H*.61)&&dir*u.x<dir*best.x)?u:best,null);
+  const ox=origin?.x??castAnchor.x,oy=origin?origin.y-origin.height*.62:castAnchor.y-46;
   const ex=castAnchor.x,ey=castAnchor.y-46,q=smooth01(progress/.35);
   const alpha=smooth01(progress/.12)*(1-smooth01((progress-.48)/.48));
   if(alpha>0&&q>0){

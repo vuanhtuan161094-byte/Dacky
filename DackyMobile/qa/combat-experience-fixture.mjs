@@ -67,17 +67,22 @@ if(process.argv.includes('--runtime-first')){
  const groups=[
   ['field',n=>n.kind==='Dã địa'],
   ['siege',n=>n.kind==='Danh thành'&&n.mobileCityId&&Number(n.mobileWallLevel??n.wallLevel)>0],
-  ['immortal',n=>/Tiên sơn|Tiên Sơn/.test(n.kind)]
+  ['immortal',n=>/Tiên sơn|Tiên Sơn/.test(n.kind)],
+  ['boss',n=>n.kind==='Boss']
  ];
  for(const [kind,match] of groups){
   let chosen=null;
-  const nodes=WORLD_NODES.filter(n=>match(n)&&!n.isBoss&&!ready.world.captures.includes(n.id)&&n.enemy?.formation?.length).sort((a,b)=>a.chapter-b.chapter);
+  const pool=kind==='boss'?getEndgameBattles().filter(n=>!n.previousId):WORLD_NODES;
+  const nodes=pool.filter(n=>match(n)&&!n.isBoss&&!ready.world.captures.includes(n.id)&&n.enemy?.formation?.length).sort((a,b)=>a.chapter-b.chapter);
   outer:for(const node of nodes){
-   const actual=g02Site(ready,node),enemyRows=actual.enemy.formation.filter(t=>byId.has(t.unitId)&&t.count>0);
+   const actual=kind==='boss'?node:g02Site(ready,node),enemyRows=actual.enemy.formation.filter(t=>byId.has(t.unitId)&&t.count>0);
    for(const row of enemyRows.slice(0,3)){
     for(const factor of [2,4,1]){
      try{
       let s=structuredClone(ready);
+      // Disposable historical admission only, not a synthetic battle result.
+      // Existing legacy story-stage progression opens the first real advanced Boss.
+      if(kind==='boss')s.world.storyStage=Math.max(Number(s.world.storyStage)||0,(node.chapter-1)*3);
       // One troop type only; exact current quote uses population-weighted capacity.
       const unit=row.unitId;s.army[unit]=Math.max(s.army[unit]||0,300000);
       s=migrateSave(s,at);

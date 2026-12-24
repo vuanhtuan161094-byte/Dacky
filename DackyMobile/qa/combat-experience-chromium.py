@@ -50,6 +50,9 @@ def runtime_first():
                 page.reload(wait_until='domcontentloaded',timeout=90000)
                 enter(page,case)
                 capture(page,'14-'+kind+'-01-formation')
+                if kind=='boss':
+                    need(page.locator('.manual-battle-panel .p5-premium-field').get_attribute('data-battle-scene')=='boss','Boss scene not selected')
+                    receipt['checks']['bossSceneLive']=True
                 if kind=='field':
                     clock=page.locator('[data-turn-clock]')
                     page.wait_for_function("document.querySelector('[data-turn-clock]')?.dataset.turnState==='ready'")
@@ -142,6 +145,9 @@ def runtime_first():
                 need(report['rounds'] and report['rounds'][0]['events']==case['firstRoundEvents'],'Actual manual receipt changed on auto settlement')
                 receipt['checks']['settlement']={'rounds':len(report['rounds']),'victory':report['victory'],'firstRoundPreserved':True}
                 capture(page,'14-'+kind+'-04-replay')
+                if kind=='boss':
+                    need(page.locator('.replay-theater .p5-premium-field').get_attribute('data-battle-scene')=='boss','Boss Replay scene mismatch')
+                    receipt['checks']['bossSceneReplay']=True
                 page.wait_for_timeout(6500)
                 capture(page,'14-'+kind+'-05-replay-playing')
                 receipt['checks']['replayPhases']=page.evaluate('window.qaCombat')
@@ -206,7 +212,7 @@ def runtime_first():
                 except Exception:pass
             finally:ctx.close()
         browser.close()
-    out['status']='PASS' if len(out.get('layoutCases',[]))==4 and all(c['status']=='PASS' for c in out['layoutCases']) and len(out['cases'])==4 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
+    out['status']='PASS' if len(out.get('layoutCases',[]))==4 and all(c['status']=='PASS' for c in out['layoutCases']) and len(out['cases'])==5 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
     (OUT/'acceptance.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print('COMBAT14 RUNTIME '+json.dumps({k:v for k,v in out.items() if k!='fixtureSearch'},ensure_ascii=False))
     return 0 if out['status']=='PASS' else 1
