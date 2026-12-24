@@ -88,12 +88,18 @@ def runtime_first():
                     capture(page,'14-turn-playback-paused')
                 # Capture each real phase once when reached. No synthetic drawings or invented events.
                 captures=[]
-                for phase in ['approach','impact','recover','casualty']:
-                    try:
-                        page.wait_for_function("ph=>document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.contactPhase===ph",arg=phase,timeout=case['playbackMs']+3000 if phase=='approach' else 3500)
+                # Observe phases only during playback. Never spend the next turn's
+                # command budget waiting for a phase that has already passed.
+                page.wait_for_function("document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.timelineStep!=='-1'",timeout=5000)
+                import time
+                deadline=time.monotonic()+max(30,case['playbackMs']/1000+10)
+                while time.monotonic()<deadline:
+                    state=page.locator('.manual-battle-panel .p5-premium-field').evaluate("(e)=>({step:e.dataset.timelineStep,phase:e.dataset.contactPhase})")
+                    if state['step']=='-1':break
+                    phase=state['phase']
+                    if phase in ['approach','impact','recover','casualty'] and phase not in captures:
                         capture(page,'14-'+kind+'-02-'+phase);captures.append(phase)
-                    except Exception:
-                        pass
+                    page.wait_for_timeout(60)
                 page.wait_for_function("document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.timelineStep==='-1'",timeout=max(30000,case['playbackMs']+10000))
                 if kind=='field':
                     need(not deck.evaluate('(e)=>e.inert'),'Order deck remained locked after playback')

@@ -273,12 +273,6 @@ function paintFactoryLayer(ctx,step,images,W,H,role){
  }
 }
 
-function paintSakugaCredit(ctx,W,H,scale){
- ctx.save();ctx.font=Math.max(14,10/scale)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
- const text='VFX: KanaWorks_AI (@KanaWorks_AI)',tw=ctx.measureText(text).width+16/scale,y=H-6/scale;
- ctx.fillStyle='rgba(16,21,28,.78)';ctx.fillRect((W-tw)/2,y-16/scale,tw,18/scale);
- ctx.fillStyle='#f7edda';ctx.fillText(text,W/2,y);ctx.restore();
-}
 
 // The order deck shows the next settled state, not the current presentation snapshot.
  // Keep it unavailable until the actual event timeline finishes. No gameplay mutation.
@@ -565,7 +559,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  if(field&&field.dataset.artistVfx!==(premium?'1':'0'))field.dataset.artistVfx=premium?'1':'0';
  const physicalFx=Boolean(fx&&strike&&anchor&&Number(frame.event.amount)>0);
  if(field.dataset.physicalContact!==(physicalFx?'1':'0'))field.dataset.physicalContact=physicalFx?'1':'0';
- paintSakugaCredit(ctx,W,H,scale);
+
  // Names and counts remain in the compact roster HUD; do not cover the soldiers.
  return units.length;
 }

@@ -6,9 +6,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "2df5bb3946be7a979b96edc2f19ce66dabe1bc21",
-  "scope": "Group14 scoped live/replay 14.09 acceptance; commercial presentation candidate",
-  "nextAction": "Inspect exact-head order deck lock/release, artifact readability and roster click. Reuse CI434–440 for live/replay and NPC squad audit. Remaining coverage: 25 sprites, Boss/shield and artifact/control gaps; no broad duplicate QA.",
+  "baseHead": "c0bc87d88991373f16c9db0526146d89341dd4c1",
+  "scope": "Group15 combat results and battle reports; scoped group14 closure",
+  "nextAction": "Group15 15.01–15.07: reuse settled receipts, verify actual rules and improve battle report interaction. Carry only explicit group14 gaps; no art redesign or catalog audit.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51290376277",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51286994297",
@@ -17,7 +17,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51472752197"
   ],
   "blockers": [
-    "84/138 functional rows; 11.06 and 13.05 remain open. 14.09 scoped functional accepted; 14.01–08 open, especially 25-unit/Boss/controls/VFX and commercial art. No Engine/Save/assets/main changes."
+    "87/138 scoped functional rows; 11.06/13.05 and 14.02/05/06/07/08 remain open. CI449 field timer observation and Boss fixture pending exact runtime; no broad repeated QA or commercial art claim. No Engine/Save/assets/main changes."
   ]
 }
 ```
@@ -72,3 +72,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - Battlefield R2 art candidate: CI447 failed stale battle-command-ui pin (only two tooltip attributes changed); exact pin repaired. Four newly generated painterly raster backgrounds selected from source A/B, actual WebP Git blob SHA verified against local bytes. New exact assets only, no old asset edits; R1 composition script retained but retired from build. Same 1280x548 camera and 3x3 formation; siege gate near existing 0.815/0.36 impact anchor. Art source PNGs and runtime WebPs backed up privately on Drive. No Engine/Save/master edits; runtime beauty acceptance pending. Inherit CI446 layout/biên chế receipts; do not reopen catalog audit.
 
 - CI448 PASS at fb31a9d6: R2 authored raster backgrounds verified in field/siege/immortal, 1280x548 layout, 1–6 commanders, manual switch, 30/20 clock, one-round timeout and Replay receipts. Preserve all four R2 asset hashes and existing lock; no background regeneration. Final integration adjusts contact shadows to padded feet, mild environment grade, artifact link to actual active squad rather than removed commander art, R2 gate impact and floating wall damage. Add actual first advanced Boss admission/capture via current Engine and check Live/Replay scene identity. Boss runtime and visual integration pending; no new audit/Engine/Save changes.
+
+- CI448 PASS; CI449 INCOMPLETE (3 battle settlements PASS, four layout cases PASS). Move visible KanaWorks attribution to Settings > Ghi công, retain original source license and assets; remove canvas/footer credit. Report screen starts Group15 with per-round native ledger disclosure. Correct fixture legacy Boss own troop selection and phase observation that consumed next-turn decision time. No new audit, Engine/Save or background changes.

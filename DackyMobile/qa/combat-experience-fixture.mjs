@@ -75,9 +75,12 @@ if(process.argv.includes('--runtime-first')){
   const pool=kind==='boss'?getEndgameBattles().filter(n=>!n.previousId):WORLD_NODES;
   const nodes=pool.filter(n=>match(n)&&!n.isBoss&&!ready.world.captures.includes(n.id)&&n.enemy?.formation?.length).sort((a,b)=>a.chapter-b.chapter);
   outer:for(const node of nodes){
-   const actual=kind==='boss'?node:g02Site(ready,node),enemyRows=actual.enemy.formation.filter(t=>byId.has(t.unitId)&&t.count>0);
+   const actual=kind==='boss'?node:g02Site(ready,node);
+   const enemyRows=kind==='boss'
+    ?TROOPS.filter(t=>t.mobileSourceId&&d08Troop(t.mobileSourceId)).sort((a,b)=>Number(b.attack||0)-Number(a.attack||0)).slice(0,3).map(t=>({unitId:t.id,count:Math.max(9,...actual.enemy.formation.map(v=>v.count))}))
+    :actual.enemy.formation.filter(t=>byId.has(t.unitId)&&t.count>0);
    for(const row of enemyRows.slice(0,3)){
-    for(const factor of [2,4,1]){
+    for(const factor of (kind==='boss'?[1,2,4,8,16,.5]:[2,4,1])){
      try{
       let s=structuredClone(ready);
       // Disposable historical admission only, not a synthetic battle result.
@@ -93,7 +96,7 @@ if(process.argv.includes('--runtime-first')){
       const order=s.queues.march;if(!order)continue;
       s=advance(s,Math.ceil(order.finishAt)).state;
       const q=s.queues.march,initial=inspectManualBattle(s)?.initialSides;
-      if(!q?.arrivedAt||!initial||qty(initial[0])<9||qty(initial[1])<9)continue;
+      if(!q?.arrivedAt||!initial||qty(initial[0])<(kind==='boss'?1:9)||qty(initial[1])<(kind==='boss'?1:9))continue;
       checkFrozen(initial);
       const trial=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:null,artifactId2:null,armyId:q.armyId,armyVersion:q.version},s.lastTickAt);
       const snap=inspectManualBattle(trial),settled=trial.reports.find(r=>r.combatBattleId===q.battleId);
