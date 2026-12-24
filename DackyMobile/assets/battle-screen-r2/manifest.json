@@ -1,0 +1,85 @@
+{
+  "revision": "Battlefield R2",
+  "status": "candidate_runtime_pending",
+  "width": 1280,
+  "height": 548,
+  "provenance": "New AI-generated painterly artwork, selected crops from two original four-panel images; Lanczos fit to 1280x548; not derived from R1. Source PNGs backed up separately. Original crop resolution is preserved in metadata, no claim of native 1280px generation.",
+  "gateAnchor": {
+    "x": 0.815,
+    "y": 0.36
+  },
+  "assets": [
+    {
+      "name": "field",
+      "git": "d28b588591300499995f66440ba48de3603eea32",
+      "sha256": "5f90cf5a4c11a3f3825932ebd1053814a0bcec760f9686ef900bf54db3212c4e",
+      "bytes": 189590,
+      "crop": [
+        0,
+        0,
+        941,
+        409
+      ],
+      "source": "A",
+      "path": "assets/battle-screen-r2/field.webp",
+      "nativeCrop": [
+        941,
+        409
+      ]
+    },
+    {
+      "name": "immortal",
+      "git": "cb7e556ec83ba1a6a0a16d2829e9060ced26ca27",
+      "sha256": "31c90afaa7e2ec08bb579f2c6de90267eee0e9ef57224cbd6923b6d15224a563",
+      "bytes": 185558,
+      "crop": [
+        959,
+        0,
+        1912,
+        406
+      ],
+      "source": "B",
+      "path": "assets/battle-screen-r2/immortal.webp",
+      "nativeCrop": [
+        953,
+        406
+      ]
+    },
+    {
+      "name": "siege",
+      "git": "52a42b15e1f2f97be0ee67032e2387adfe63c3ec",
+      "sha256": "136715e0d6fbf4c451ce1f38bd137057fec4ae82d302098c706427ed91e5d7e2",
+      "bytes": 173908,
+      "crop": [
+        0,
+        412,
+        953,
+        823
+      ],
+      "source": "B",
+      "path": "assets/battle-screen-r2/siege.webp",
+      "nativeCrop": [
+        953,
+        411
+      ]
+    },
+    {
+      "name": "boss",
+      "git": "60cbeb34213cf3b79d21df8921f3cd7a71a09ec7",
+      "sha256": "060b0548585d07eeed121664e506bf44e4a8ce3cf89df9a8f344d7c9009f8522",
+      "bytes": 159286,
+      "crop": [
+        951,
+        420,
+        1893,
+        831
+      ],
+      "source": "A",
+      "path": "assets/battle-screen-r2/boss.webp",
+      "nativeCrop": [
+        942,
+        411
+      ]
+    }
+  ]
+}

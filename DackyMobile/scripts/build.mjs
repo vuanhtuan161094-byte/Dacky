@@ -14,7 +14,7 @@ execFileSync('python3', [path.join(root,'scripts/install-art13.py'),path.join(ro
 // HTTP proxy to this child process instead of letting fetch connect directly.
 execFileSync(process.execPath,['--use-env-proxy',path.join(root,'scripts/import-r3-field.mjs')],{cwd:root,stdio:'inherit'});
 if(process.env.DACKY_SOURCE_V3_INTERNAL==='1')execFileSync('python3',[path.join(root,'scripts/import-v4-visual.py')],{cwd:root,stdio:'inherit'});
-execFileSync('python3',[path.join(root,'scripts/prepare-battle-screen-r1.py')],{cwd:root,stdio:'inherit'});
+// R2 backgrounds are committed binary artwork; do not recompose the retired R1 images.
 // R2: rejected CI129 atlases are not prepared or embedded.
 const dist = process.env.DACKY_BUILD_OUT
   ? path.resolve(root, process.env.DACKY_BUILD_OUT)
@@ -212,7 +212,7 @@ html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-vfx-licen
 // MAP02 verified source tiles are optional in the baseline build; embed them for offline review.
 try { const m=JSON.parse(await readFile(path.join(root,'assets/map02/manifest.json'),'utf8')); for(const asset of m.assets)sourceAssetUrls.set('./'+asset.path,await dataUrlFile(path.join(root,asset.path))); } catch(err) {if(err.code!=='ENOENT')throw err;}
 sourceAssetUrls.set('./assets/r3/hog-open-field.webp',await dataUrl('r3/hog-open-field.webp'));
-for(const scene of ['field','immortal','siege','boss']){const name='battle-screen-r1/'+scene+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
+for(const scene of ['field','immortal','siege','boss']){const name='battle-screen-r2/'+scene+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 for(const family of ['camp','commander','infantry','archer','cavalry','siege','elephant']){const name='dacky-b14-'+family+'.webp';sourceAssetUrls.set('./assets/'+name,await dataUrl(name));}
 if(process.env.DACKY_SOURCE_V3_INTERNAL==='1'){const m=JSON.parse(await readFile(path.join(root,'assets/v4-internal/manifest.json'),'utf8'));for(const a of m.assets)sourceAssetUrls.set('./'+a.path,await dataUrl(a.path.replace(/^assets\//,'')));}
 const art09=JSON.parse(await readFile(path.join(root,'assets/art09-buildings/manifest.json'),'utf8'));
