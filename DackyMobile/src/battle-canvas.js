@@ -58,15 +58,15 @@ function formationSlots(states){
 function layout(model,w,h,slots){
  // Common logical scale; additional Replay height does not enlarge the actors.
  const scale=Math.min(w/1280,h/420),W=w/scale,H=h/scale,units=[],labels=[];
- const pitch=92,laneCenter=clamp(H*.70,pitch+108,H-pitch-24);
+ const pitch=102,laneCenter=H-pitch-26;
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,figures=slots[side];
   for(const {s,ordinal,slot} of figures){
    const row=slot%3,depth=Math.floor(slot/3),key=slot+side*911;
    // Exact mirrored slots; no stagger, no per-lane resize.
-   const x=W*.5-dir*(96+depth*pitch);
+   const x=W*.5-dir*(104+depth*pitch);
    const y=laneCenter+(row-1)*pitch;
-   const height=s.role==='siege'?86:90;
+   const height=s.role==='siege'?86:s.role==='cavalry'?90:84;
    const line=s.role==='ranged'||s.role==='siege'?1:0;
    // If a front-rank casualty leaves a gap, the next actual survivor becomes
    // the contact rank for that lane without teleporting into the old slot.
@@ -455,7 +455,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    frame=s.run;
    // On receipt the replacement is visible at the rear boundary, then advances.
    // The departing squad and replacement never share a projected formation.
-   move=-dir*W*.10*switchMotion;
+   move=-dir*W*.055*switchMotion;
    opacity=contact?.86+.14*(1-switchMotion):1-smooth01(switchMotion);
    dy=H*.015*switchMotion;returning=!contact;
   }
@@ -494,10 +494,14 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
    if(u.front)paintSeal(ctx,x,y+3,Math.min(22,W*.019),castCue.profile.mode==='restore'?'#9be8bf':colors[side],t,true,false,alpha*.67);
    ctx.restore();
   }
-  ctx.fillStyle='rgba(18,26,18,.35)';ctx.beginPath();ctx.ellipse(x,y+1,Math.min(27,sw*.20),4.5,0,0,Math.PI*2);ctx.fill();
+  const shadowRadius=Math.min(30,Math.max(13,u.height*(s.role==='cavalry'?.29:.21)));
+  ctx.save();ctx.translate(x,y+1);ctx.scale(1,.27);
+  const shadow=ctx.createRadialGradient(0,0,0,0,0,shadowRadius);
+  shadow.addColorStop(0,'#111b13a6');shadow.addColorStop(.52,'#111b1366');shadow.addColorStop(1,'#111b1300');
+  ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,shadowRadius,0,TAU);ctx.fill();ctx.restore();
   // Small faction marks do not recolor the original soldier artwork.
   // Grounded faction crescents distinguish identical masters without tinting artwork.
-  ctx.strokeStyle=side===0?'rgba(124,206,250,.86)':'rgba(245,139,98,.86)';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,y+2,Math.min(20,Math.max(10,u.height*.19)),4,0,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  ctx.strokeStyle=side===0?'rgba(124,206,250,.92)':'rgba(245,139,98,.92)';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y+2,Math.min(24,Math.max(12,u.height*.24)),5,0,.12*Math.PI,.88*Math.PI);ctx.stroke();
   ctx.save();ctx.translate(x,y);
   if(fall){ctx.rotate(-dir*fall*(s.role==='cavalry'?.48:.85));ctx.scale(1,1-fall*.22);}
   if(Boolean(side===1&&frame.art!=='r123')!==Boolean(active&&motion.retreat?.[side]||switching&&side===switchSide&&!contact))ctx.scale(-1,1);
@@ -565,7 +569,7 @@ export function battleCanvasMarkup(model,assetUrl){
    const details=chip.closest('.fidelity-roster')?.querySelector('.r10-roster-details');if(!details)return;
    details.open=true;
    const target=details.querySelector('[data-squad-index="'+chip.dataset.squadInspect+'"]');
-   if(target){target.focus({preventScroll:true});details.scrollTop=Math.max(0,details.scrollTop+target.getBoundingClientRect().top-details.getBoundingClientRect().top-32);}
+   if(target){target.focus({preventScroll:true});const top=details.querySelector('summary')?.getBoundingClientRect().bottom??details.getBoundingClientRect().top;details.scrollTop=Math.max(0,details.scrollTop+target.getBoundingClientRect().top-top-5);}
   });
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';setLiveOrderLock(canvas.closest('.battle-theater'),false);return;}
   const frames=model.states.flatMap(x=>x.formations.flat()).flatMap(s=>model.effects?[s.idle,s.run,s.attack,s.hit]:[s.idle]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
