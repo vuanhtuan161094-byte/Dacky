@@ -238,7 +238,7 @@ Source entry: `sourceLibraryScreen, mobile-source-catalog.js`.
 
 - [ ] 22.01 — Danh mục nguồn chỉ là tra cứu, không chiếm chỗ chức năng chơi; tên/ID/tìm/lọc/trang.
 - [ ] 22.02 — Tách mô tả hiệu lực và dữ liệu lịch sử; không hiện provenance hoặc thông tin kỹ thuật trên màn chơi thường.
-- [ ] 22.03 — Đối chiếu D01–D08, 482/25/27/19 và toàn bộ ID vật phẩm; xử lý trùng và HOLD có chứng cứ.
+- [x] 22.03 — Đối chiếu D01–D08, 482/25/27/19 và toàn bộ ID vật phẩm; xử lý trùng và HOLD có chứng cứ.
 
 ## 23 — Cài đặt / lưu trữ
 Source entry: `settingsScreen, store.js`.
@@ -614,3 +614,45 @@ CI243 scoped: all starter asset assertions passed through line 22; line 23 faile
 - Group22 candidate: current read-only facts separate from history, identity and hold coverage exported without changing catalog. Runtime and full D01–D08 reconciliation pending. 105/138 scoped rows.
 
 - **CI461 FAIL / 22–23 candidate:** static P7 art-call assertion, no library runtime. Real libraryArt call restored; exact ID lookup preferred over broad substring. Existing CI277/278/280 retain Save v4, export/import and fallback/recovery evidence. Group23 new HUD/settings and archive-before-import runtime pending; no new Save schema or store/Engine changes. No row newly accepted, 105/138 remains.
+
+- **CI462 identity scoped acceptance / closure24 candidate:** exact 1bd76acec201471fd8df943d0aa79bdbb6955d1e, run 51559136909, artifact 17755474536. Canonical unique IDs 482/25/27/19/2036, 7 source categories all mapped, 8 held/archived IDs retained. Accept 22.03 identity scope only (106/138). Runtime FAIL: all 7 library screenshots blank below toolbar; records existed in DOM. Fix grid height/pager and expose existing 6 local buildings, not new IDs. Settings not reached; fix autosave-disabled forced periodic/visibility write, keep store/Engine unchanged. CI462 G00 engine PASS 21 actions; economy speed PASS, E04/E05 prepared results preserved, not earned campaign. Group24 viewport sweep and fresh offline G00 candidate, no release declaration.
+
+### Remaining rows at CI462 (33 before identity closure)
+
+| ID | Classification | Evidence / remaining gate |
+|---|---|---|
+| 11.06 | UI/UX | CI410/423/448 existing map receipts; incoming/hostile state image missing; do not reopen geometry. |
+| 13.05 | Gameplay verification | CI429/454 supply/convoy receipts; actual stranded reroute and shortage recovery missing. |
+| 14.02 | Evidence | 25 canonical sprite IDs retained; actual all-type visual contact/anchor coverage missing. |
+| 14.05 | Evidence | CI434–448 representative attack videos; full timing coverage missing. |
+| 14.06 | Evidence | CI448/452 real artifact receipts; all equipped cast/impact/MP coverage missing. |
+| 14.07 | Evidence | CI444/448 turn clock and switch; duel/retreat/four-equipped paths not all established. |
+| 14.08 | Evidence | CI452 Boss replay, CI448 field/immortal/siege; native Boss Live and all unit-family variants not yet established. |
+| 15.01 | Evidence | CI452 533 events; exact speed/critical/specialty coverage incomplete. |
+| 15.02 | Evidence | D02 source and consumer; require exact 625-pair receipt, not 625 browser battles. |
+| 15.03 | Gameplay verification | 19 effect consumers and caps, distinguish held/inactive effects; no new coefficient. |
+| 15.04 | Evidence | CI445/452 switch and vital receipts; remaining heal/cancel/matrix cases. |
+| 15.05 | Gameplay verification | CI452 siege report, CI410 occupation, G02 uncontested; actual successful siege to occupation receipt missing. |
+| 15.06 | Gameplay verification | CI452/460 casualties and loot; EXP/fame eligibility and defeated reward policy not fully linked. |
+| 16.02 | Gameplay verification | CI454/G02 ownership and loss; named city transfer/abandon UI path. |
+| 16.04 | Gameplay verification | CI454 per-city clinic/transfer evidence; nonzero treatment and stranded route UI. |
+| 17.03 | Gameplay verification | CI456 19-wave UI and E01 five gate focus; actual full gate settlement missing. |
+| 17.04 | Evidence | CI456 registry, CI452 Boss, E04/E05 prepared wins; representative unlock/loss for remaining encounter types. |
+| 17.05 | Gameplay verification | PFE/AMD policy and fixture tests exist; actual player start/stop and cap. |
+| 18.02 | Gameplay verification | CI457 8500→8840; tech18 legacy only, tech19 MP consumer not proven; owner decision if inactive. |
+| 19.04 | Legacy | CI458/459 no retired storefront on sampled views; full allowlist comparison required. |
+| 20.03 | Legacy | CI459 negative legacy claims; positive preserved entitlement and complete action boundary. |
+| 21.04 | Evidence | CI448/452/460 read-only replay; historical incomplete receipts must remain summary-only. |
+| 22.01 | UI/UX blocker | CI462 seven blank panels; definite grid and visible paging repair candidate. |
+| 22.02 | UI/UX blocker | CI462 stopped before historical views; explicit read-only/history visible checks pending. |
+| 22.03 | Evidence obtained | CI462 exact canonical 482/25/27/19/2036 unique, 7 source maps complete, 8 HOLD archived. Identity only. |
+| 23.01 | Gameplay verification | CI462 did not reach settings; autosave-off lifecycle forced write fixed, UI receipt pending. |
+| 23.02 | Gameplay verification | CI277–280 inherited store recovery; new archive-before-import transaction pending. |
+| 23.03 | Evidence | Offline-only and confirmation paths; verify visible settings actions and cancel/confirm. |
+| 24.01 | Evidence | CI462 G00 engine route 21 actions, 17.3732 game minutes, citadel 3, two casts. Reuse current G00 offline Chromium for final path. |
+| 24.02 | Evidence | CI462 economy-speed PASS and E04/E05 actual prepared combat; earned mid/end progression not established. Preserve multipliers. |
+| 24.03 | UI/UX | Two-resolution main-view sweep candidate; actual screenshots/overlap review required. |
+| 24.04 | Evidence | CI462 repository inventory 5039 files, 162 duplicate blob groups, one statically unreachable JS; historical 96/305 comparison not yet reconciled. No deletion. |
+| 24.05 | Release gate | Do not publish/declare final until all applicable rows resolved and file:// receipt + checksum verified. |
+
+Classifications are evidence status, not assertions that all unverified mechanics are broken. Do not reopen locked visual groups or invent replacement gameplay. The 22.03 row alone is closed by CI462; other gates remain pending.

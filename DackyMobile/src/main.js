@@ -1821,7 +1821,7 @@ document.addEventListener('visibilitychange',()=>{
   const oldQueues=queueStamp(game);
   const result=advance(game,Date.now()); game=result.state;
   renderCurrent(true);
-  if (queueStamp(game)!==oldQueues||result.elapsedSeconds>0) { dirty=true; persist(true).catch(()=>{}); }
+  if (queueStamp(game)!==oldQueues||result.elapsedSeconds>0) { dirty=true; persist().catch(()=>{}); }
   if (result.offlineCapped) showToast('Tiến trình offline đã tính tối đa 8 giờ.');
 });
 
@@ -1876,7 +1876,7 @@ setInterval(()=>{
     if(awaitingBattle(game.queues.march)&&!uiState.battleSuppressed)document.querySelector('.manual-battle-panel')?.scrollIntoView({behavior:'smooth',block:'center'});
   }
   if(!document.hidden)studioBlueprintComplete(blueprintBefore,game,now);
-  if(queueChanged||refresh||treatmentChanged)persist(true).catch(()=>{});
+  if(queueChanged||refresh||treatmentChanged)persist().catch(()=>{});
   if(gs01New.length)gs01Publish(gs01New,gs01LootRow);
   if (Date.now()-lastHud>9000) {
     renderShell(game,activeView);

@@ -717,9 +717,11 @@ function compactLibrary(scene){
   toolbar.append(note);
   toolbar.classList.add('compact06-library-toolbar');
   if(list.classList.contains('p10-record-workspace')){
-    list.append(pager);list.classList.add('compact06-library-records');
+    // Keep pagination outside the scrollable record grid, in normal flow.
+    list.before(pager);list.classList.add('compact06-library-records');
+    pager.classList.add('lib22-pager');
   }else{
-    body.append(pager);
+    list.before(pager);pager.classList.add('lib22-pager');
     list.classList.add('compact06-library-empty');
   }
   panel.classList.add('compact06-library');

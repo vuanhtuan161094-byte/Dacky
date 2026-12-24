@@ -7750,3 +7750,13 @@ body.native-ui #scene[data-native-view="settings"] .st23-hud{padding:10px;backgr
 .st23-save-tools .button{width:max-content;max-width:100%;white-space:normal}
 .st23-danger-title{color:#e8b59b!important;font-weight:600}
 @media(max-width:800px){.st23-save-tools{grid-template-columns:1fr}}
+
+/* Library22 release blocker: an unbounded flex basis collapsed both panes to zero.
+   Use a definite viewport-relative grid; pagination stays in normal flow. */
+body.native-ui #scene[data-native-view="library"] .lib22-panel{flex:0 0 auto!important;min-height:0!important;overflow:visible!important}
+body.native-ui #scene[data-native-view="library"] .lib22-panel>.panel-body{flex:0 0 auto!important;min-height:0!important;overflow:visible!important}
+body.native-ui #scene[data-native-view="library"] .lib22-panel .compact06-library-records{flex:0 0 auto!important;height:max(280px,calc(100dvh - 212px))!important;min-height:280px!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}
+body.native-ui #scene[data-native-view="library"] .lib22-panel .compact06-library-records>.p10-record-detail{grid-row:1!important;min-height:0!important;overflow:auto!important}
+body.native-ui #scene[data-native-view="library"] .lib22-panel .compact06-library-records>.p10-record-rail{min-height:0!important;overflow:auto!important}
+body.native-ui #scene[data-native-view="library"] .lib22-pager{flex:none!important;display:flex!important;align-items:center;justify-content:space-between;margin:0!important;padding:4px 7px!important;min-height:30px!important;gap:6px}
+body.native-ui #scene[data-native-view="library"] .compact06-library-empty{flex:none!important;min-height:100px!important}

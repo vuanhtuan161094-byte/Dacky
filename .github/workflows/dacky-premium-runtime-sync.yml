@@ -621,6 +621,9 @@ jobs:
           else
             DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" node qa/hero-progression-r2-fixture.mjs
             sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE="${{ steps.scope.outputs.mode }}" "$(command -v python)" qa/hero-progression-r2-chromium.py
+            if git log -1 --format=%B | grep -Fq '[closure24]'; then
+              sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=06.01 "$(command -v python)" qa/g00-chromium.py
+            fi
           fi
       - name: Preserve scoped R2 evidence
         if: always() && (steps.scope.outputs.mode == '08.02' || steps.scope.outputs.mode == '08.03' || steps.scope.outputs.mode == '08.04' || steps.scope.outputs.mode == '08.05' || steps.scope.outputs.mode == '08.06' || steps.scope.outputs.mode == '09.01' || steps.scope.outputs.mode == '09.02' || steps.scope.outputs.mode == '09.03' || steps.scope.outputs.mode == '09.04' || steps.scope.outputs.mode == '09.05' || steps.scope.outputs.mode == '09.06' || steps.scope.outputs.mode == '09.07' || steps.scope.outputs.mode == '10.01' || steps.scope.outputs.mode == '10.02' || steps.scope.outputs.mode == '10.03' || steps.scope.outputs.mode == '11.01')
@@ -643,6 +646,11 @@ jobs:
             DackyMobile/qa/hero-progression-r2-evidence/registry-audit.json
             DackyMobile/qa/hero-progression-r2-evidence/capacity-audit.json
             DackyMobile/qa/hero-progression-r2-evidence/22-library-fixture.json
+            DackyMobile/qa/hero-progression-r2-evidence/24-viewport.json
+            DackyMobile/qa/g00-evidence/engine-route.json
+            DackyMobile/qa/g00-evidence/chromium.json
+            DackyMobile/qa/g00-evidence/*.png
+            DackyMobile/qa/g01-evidence/e04-playtest.json
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'
         run: |

@@ -298,7 +298,7 @@ const itemArt=(item,cls='item-source-art',emptyKey='unknown')=>{
 };
 const libraryHeroById=new Map(HEROES.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
 const libraryItemById=new Map(ITEMS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
-const libraryBuildingById=new Map(BUILDINGS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
+const libraryBuildingById=new Map(BUILDINGS.map(x=>[String(x.mobileSourceId??x.id),x]));
 const libraryTroopById=new Map(TROOPS.filter(x=>x.mobileSourceId!=null).map(x=>[String(x.mobileSourceId),x]));
 function libraryArt(category,record){
  const id=String(record.sourceId??record.id);
@@ -2315,7 +2315,12 @@ function lib22Records(category){
  if(category==='legacy-city-garrison')return LEGACY_CITY_GARRISONS.flatMap(c=>c.guards.map(g=>({sourceId:String(g.sourceRowIndex),name:g.generalName,description:[c.mobileCityName||'Danh thành cũ',c.coordinateKey,g.leadSoldierName,fmt(g.leadSoldierCount)+' quân'].join(' · ')})));
  if(category==='legacy-elfland')return LEGACY_ELFLAND_LOCATIONS.map(r=>({sourceId:r.ElflandID,name:r.ElflandName,description:r.ElflandDescribe,facts:[['Cấp',r.ElflandLevel],['Số tầng',r.FloorNum],['Tọa độ',r.PosX+', '+r.PosY]]}));
  if(category==='legacy-buzhou')return LEGACY_BUZHOU_FLOORS.map((r,i)=>({sourceId:r.sourceId??r.FloorID??i+1,name:'Cửa '+(i+1),description:'Đội hình và điều kiện theo hồ sơ lịch sử.',facts:[['Cấp thấp nhất',r.generalMinLevel],['Cấp cao nhất',r.generalMaxLevel],['Sức chỉ huy',r.generalLeadPopulation]]}));
- return MOBILE_SOURCE_DATABASE.categories[category]||[];
+ const records=MOBILE_SOURCE_DATABASE.categories[category]||[];
+ if(category==='cong-trinh'){
+  const known=new Set(records.map(lib22Id));
+  return [...records,...BUILDINGS.filter(b=>!known.has(String(b.mobileSourceId??b.id))).map(b=>({sourceId:String(b.mobileSourceId??b.id),name:b.name}))];
+ }
+ return records;
 }
 function lib22Projection(category,record,state){
  const id=lib22Id(record),historical=category.startsWith('legacy-');
