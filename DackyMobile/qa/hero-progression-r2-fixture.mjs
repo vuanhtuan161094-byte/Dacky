@@ -24,6 +24,28 @@ import {trainingSites,unlockedChapter,storageCapacity} from '../src/engine.js';
 import {TERRITORY_HOME,territoryFind,territoryShrines,territoryView,validateTerritoryOrder} from '../src/territory-r5.js';
 import {map02Layout} from '../src/map02-renderer.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
+if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[event20]')){
+ s.levels.citadel=8;s.levels.manor=5;
+ for(const k of ['food','timber','stone','iron','gold'])s.resources[k]=100;
+ s.items.push(...ITEMS.filter(i=>i.type==='pháp bảo'&&i.mobileSourceId&&!archivedProductItem(i.mobileSourceId)).slice(0,3).map(i=>i.id));
+ let prepared=migrateSave(s,t);
+ prepared.stats.upgrades=10;
+ prepared.stats.victories=(prepared.gameplay.r4.weeklyBase?.victories||0)+5;
+ const {LIVE_EVENTS,eventQuote}=await import('../src/live-source-p1.js');
+ const {collectionCounts,refreshProduct}=await import('../src/live-product-p2.js');
+ refreshProduct(prepared,t,ITEMS);
+ const daily=LIVE_EVENTS.find(e=>e.id==='qua_moi_ngay'),q=eventQuote(prepared,daily,t);
+ if(!q.available||collectionCounts(prepared).artifacts<3)throw Error('Event fixture unavailable');
+ const actions=[{type:'claimLiveEvent',eventId:daily.id},{type:'claimTitle',titleId:'builder'},{type:'claimCollection',collection:'artifacts',milestone:3},{type:'claimWeekly',mission:'battle'}];
+ let trial=structuredClone(prepared);
+ for(const action of actions){trial=doAction(trial,action,t);let rejected=false;try{doAction(trial,action,t)}catch{rejected=true}if(!rejected)throw Error('Duplicate claim '+action.type);}
+ for(const action of [{type:'claimLiveEvent',eventId:'sale_11_11'},{type:'claimLiveEvent',eventId:'black_friday'},{type:'claimVipGift'},{type:'claimOnlineGift',minutes:5}]){let rejected=false;try{doAction(trial,action,t)}catch{rejected=true}if(!rejected)throw Error('Unretired action '+action.type);}
+ mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+ writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(prepared));
+ writeFileSync('qa/hero-progression-r2-evidence/20-event-fixture.json',JSON.stringify({receipt:q.receipt,actions,dailyRewards:q.rewards}));
+ console.log('EVENT20 real prepared claims, duplicate and retired guards: '+JSON.stringify(actions));
+ process.exit(0);
+}
 if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[market19]')){
  s.levels.citadel=8;s.levels.market=1;s.levels.manor=5;s.levels.government=1;
  s.heroes[0].level=150;s.heroes[0].highestLevel=150;s.gameplay.questVouchers=500;

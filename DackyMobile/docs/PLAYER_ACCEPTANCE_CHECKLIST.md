@@ -209,9 +209,9 @@ Source entry: `techScreen, d05-runtime.js`.
 ## 19 — Thị trường / đổi vật phẩm
 Source entry: `marketScreen, D04/D08`.
 
-- [ ] 19.01 — Giao dịch NPC, tỷ giá, phí, giá và giới hạn; đúng tài nguyên, không mua bán âm.
-- [ ] 19.02 — Mua/đổi item, pháp bảo, nguyên liệu thăng quan bằng thẻ/Xu; kiểm tra điều kiện và tồn kho.
-- [ ] 19.03 — Mua bán bản sao trang bị, khóa bán, túi đầy, quota theo ngày; giữ quyền đã có.
+- [x] 19.01 — Giao dịch NPC, tỷ giá, phí, giá và giới hạn; đúng tài nguyên, không mua bán âm.
+- [x] 19.02 — Mua/đổi item, pháp bảo, nguyên liệu thăng quan bằng thẻ/Xu; kiểm tra điều kiện và tồn kho.
+- [x] 19.03 — Mua bán bản sao trang bị, khóa bán, túi đầy, quota theo ngày; giữ quyền đã có.
 - [ ] 19.04 — Loại cửa hàng online/VIP/sự kiện hết hiệu lực và mô tả trùng; không tạo tiền tệ mới.
 
 ## 20 — Sự kiện / thành tích
@@ -606,3 +606,5 @@ CI243 scoped: all starter asset assertions passed through line 22; line 23 faile
 - **CI456 / group17 scoped closure:** exact `ee9c7d1aceb35ce9f0dec7cea2069558fb0898b1`, run 51514794988, artifact 17738243193, nine runtime images, 19-wave/25-Boss/27-strongpoint registry navigation and no dispatch on browse. CI log MIL-R7 actual tower first/repeat, cap and next-day reset, G01 real first/repeat mountain, actual bound loot/full-bag pending/single claim, loss/cap and tower overflow. Accept 17.01/02/06 scoped; do not claim every floor/location, all five Buzhou gates, all 27 strongpoints or actual auto start/stop. 17.03/04/05 stay open. 94/138. Group18 candidate uses actual D08 quotes and verified consumer-specific copy; tech18/19 current combat effects not verified; scoped real storage research transaction pending. No Engine/Save/main edits.
 
 - **CI457 group18 scoped acceptance:** exact c19943bbdabfdb23c80097c69aff419e62fd6524, run 51529401039, artifact 17744918743. Seven screenshots and nine assertions: 19 entries, max/requirements, legal storage research, single queue, reload, completion, storage 8500→8840 and no duplicate. Accept 18.01/03 within tested scope; 18.02 stays open. tech-18 is used by engine.js resolveImmortalDuel (legacy damage multiplier, floor 0.55), not verified in current squad combat; tech-19 catalog UNKNOWN and no verified MP consumer. No gameplay changes. 96/138. Group19 candidate: existing shop art, visible offer status/quantity/stock, voucher daily limit, effective resource rate, remove technical player copy; actual resource exchange and market-only captures pending. Inherit 09.07 item receipts; do not repeat them. No Engine/Save/main change.
+
+- **CI458 market scoped closure:** exact f35a2e20dc94b290472dbc52679d08fbb256c301, run 51534878032, artifact 17747087745, seven screenshots/six assertions. Actual 100 food→67 timber, 22% fee, quota 2000→1900, invalid quote and reload. Inherit CI399 actual item purchase/sale, 11-voucher exchange, artifact purchase and bound pending delivery, engine-only capacity guards; CI458 P01 shared Xu shop and deterministic rank material offers. Accept 19.01/02/03 in evidenced scope, 99/138. 19.04 stays open for complete retired/online catalogue boundary verification. Group20 candidate: reward previews, collection/title/weekly progress, clear offline copy, existing actions unchanged; prepared daily/title/weekly/collection claim runtime pending. Engine/Save/main untouched.

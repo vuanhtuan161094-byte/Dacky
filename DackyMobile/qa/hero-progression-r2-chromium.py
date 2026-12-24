@@ -42,7 +42,54 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='11.01' and '[market19]' in commit_message:
+  if scope=='11.01' and '[event20]' in commit_message:
+   res['fixture']='Prepared progression: actual daily reward, earned title, collection and weekly claims; no fresh journey.'
+   f=json.loads((OUT/'20-event-fixture.json').read_text())
+   view('events')
+   def tab(name):
+    click(page.locator('[data-event-tab="'+name+'"]'))
+   def choose(name):
+    click(page.locator('.p09-event-choice').filter(has_text=name).first)
+    return page.locator('.p09-event-detail > .p2-event-card:not([hidden])')
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/('20-'+name+'.png')))
+   shot('activities')
+   tab('offers')
+   need(not page.locator('.p09-event-choice').filter(has_text='Black Friday').count(),'Retired offer exposed')
+   need(not page.locator('.p09-event-choice').filter(has_text='Sale 11.11').count(),'Retired offer exposed')
+   card=choose('Quà Tặng Mỗi Ngày')
+   claim=card.locator('[data-action="claimLiveEvent"][data-event="qua_moi_ngay"]')
+   shot('daily-ready')
+   before=save()
+   click(claim)
+   page.wait_for_function("r=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.liveEvents.receipts.includes(r)",arg=f['receipt'])
+   after=save()
+   need(after['resources']['gold']>=before['resources']['gold']+300,'Daily reward not credited')
+   need(claim.is_disabled(),'Daily repeat enabled')
+   shot('daily-claimed')
+   tab('honors')
+   card=choose('Danh hiệu & thành tựu')
+   click(card.locator('[data-action="claimTitle"][data-title="builder"]'))
+   page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.r4.titleClaims.includes('builder')")
+   shot('title-claimed')
+   card=choose('Nhiệm vụ tuần & tháng')
+   click(card.locator('[data-action="claimWeekly"][data-mission="battle"]'))
+   page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.r4.weeklyClaims.includes('battle')")
+   shot('weekly-claimed')
+   tab('collection')
+   card=choose('Sưu tập vĩnh viễn')
+   click(card.locator('[data-action="claimCollection"][data-collection="artifacts"][data-milestone="3"]'))
+   page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).gameplay.liveProduct.collectionClaims.includes('artifacts:3')")
+   shot('collection-claimed')
+   tab('ranking');shot('personal-milestones')
+   tab('war');shot('npc-war')
+   before=save()
+   page.reload(wait_until='domcontentloaded',timeout=90000)
+   after=save()
+   for section,key in [('liveEvents','receipts'),('r4','titleClaims'),('r4','weeklyClaims'),('liveProduct','collectionClaims')]:
+    need(after['gameplay'][section][key]==before['gameplay'][section][key],'Reload changed '+key)
+   res['checks'].extend(['event-tabs','retired-offers-hidden','actual-daily-claim','actual-title-claim','actual-weekly-claim','actual-collection-claim','reload-receipts'])
+  elif scope=='11.01' and '[market19]' in commit_message:
    res['fixture']='Existing market quotes; prepared stock; actual trade, invalid amount and reload. Prior item transaction receipts inherited.'
    f=json.loads((OUT/'19-market-fixture.json').read_text())
    view('market')

@@ -6,9 +6,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c19943bbdabfdb23c80097c69aff419e62fd6524",
-  "scope": "Group19 market; group18 scoped functional closure",
-  "nextAction": "19.01–19.04: market quotes, visible offer quantities/status and wallet, existing earned/Xu/artifact shops, actual resource trade and reload. Inherit prior item receipts.",
+  "baseHead": "f35a2e20dc94b290472dbc52679d08fbb256c301",
+  "scope": "Group20 events and achievements; group19 scoped closure",
+  "nextAction": "20.01–20.03: current offline activities, actual rewards and progress, title and collection, weekly/daily claims, legacy boundaries. Inherit CI399/458; no broad QA.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51529401039",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51514794988",
@@ -16,7 +16,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862"
   ],
   "blockers": [
-    "96/138 scoped functional rows: accept 18.01/03 from CI457. 18.02 current combat consumer coverage open; tech18 legacy duel only verified, tech19 unverified. Prior group17 gaps retained. Group19 candidate pending runtime. Prior gaps retained. Engine/Save/master/main untouched."
+    "99/138 scoped functional rows: 19.01/02/03 accepted CI458 and CI399; 19.04 full retired catalogue audit open. Group20 source pending runtime. Prior gaps retained. Engine/Save/master/main untouched."
   ]
 }
 ```
@@ -87,3 +87,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - CI456 exact ee9c7d1a PASS, nine PNG and nine navigation assertions. Actual MIL-R7 first clear/replay/10-turn cap/reset, G01 real mountain first/same-day repeat, full-bag pending/claim, loss and cap, saved binding; accept scoped 17.01/02/06. Keep 17.03/04/05 open. Remove ID/D04 copy from reward route, shorten repeated Boss name prefixes. Begin group18: canonical academy, consumer-specific descriptions, missing gates, actual storage preview; 18/19 current combat consumer not verified. Existing Chromium scope for legal tech06 research, queue/reload/completion and storage delta, no Engine/Save changes. 94/138 pending new runtime.
 
 - CI457 exact c19943bb PASS seven PNG/nine checks: legal tech06 research, storage 8500→8840, single queue/reload/complete, max/prerequisite and 19 entries. Scoped accept 18.01/03, 96/138. tech18 legacy resolveImmortalDuel, no confirmed squad consumer; tech19 unverified. Group19 source: offer quantity, bag stock and availability, wallet/quota, effective resource rate and clean player text; targeted real resource trade and catalog captures, prior item receipts retained. No Engine/Save/master/main changes.
+
+- CI458 exact market PASS, 7 PNG/6 assertions; actual 100 food to 67 timber, quota and reload. Inherit CI399 item/locked-sale/bound-claim evidence and CI458 P01 Xu/rank quote tests. 99/138; 19.04 remains open. Group20 event-only UI and prepared claim fixture in existing Chromium harness. No new event economics, assets, Engine/Save or main changes.
