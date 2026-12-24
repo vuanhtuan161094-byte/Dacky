@@ -7716,3 +7716,11 @@ body.native-ui #scene[data-native-view="events"] .ev20-card .r4-honor-grid artic
 body.native-ui #scene[data-native-view="events"] .ev20-card .r4-line>span{flex:1;min-width:0}
 body.native-ui #scene[data-native-view="events"] .ev20-card .button:not(:disabled){min-height:31px}
 @media(max-width:950px){body.native-ui #scene[data-native-view="events"] .ev20-card .r4-honor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Group21: report navigation only; preserve battle presentation and receipt. */
+body.native-ui #scene[data-native-view="reports"] .native-r3-report-tools{flex-wrap:wrap;align-items:center}
+body.native-ui #scene[data-native-view="reports"] .native-r3-date{width:145px;min-width:110px;color-scheme:dark}
+body.native-ui #scene[data-native-view="reports"] .p10-record-choice[data-outcome="win"] .r21-rail-outcome{color:#abd8aa;font-weight:600}
+body.native-ui #scene[data-native-view="reports"] .p10-record-choice[data-outcome="loss"] .r21-rail-outcome{color:#eeb19a;font-weight:600}
+body.native-ui #scene[data-native-view="reports"] .p10-record-choice .r21-rail-commander{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui #scene[data-native-view="reports"] .p10-record-choice .r21-rail-time{font-variant-numeric:tabular-nums;color:#b4c7c9}

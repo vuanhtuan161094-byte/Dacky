@@ -611,6 +611,7 @@ jobs:
             node qa/playtest-fixtures.mjs 2>&1 | tee qa/combat-experience/fixture-preparation.log
             scope_arg=""
             if git log -1 --format=%B | grep -Fq '[report15]'; then scope_arg="--report-only"; fi
+            if git log -1 --format=%B | grep -Fq '[replay21]'; then scope_arg="--replay21"; fi
             node qa/combat-experience-fixture.mjs --runtime-first $scope_arg 2>&1 | tee -a qa/combat-experience/fixture-preparation.log
             npm run serve > /tmp/dacky-combat14-http.log 2>&1 &
             server_pid=$!
@@ -634,6 +635,7 @@ jobs:
             DackyMobile/qa/combat-experience/*.webm
             DackyMobile/qa/combat-experience/acceptance.json
             DackyMobile/qa/combat-experience/report15-acceptance.json
+            DackyMobile/qa/combat-experience/replay21-acceptance.json
             DackyMobile/qa/combat-experience/fixture-preparation.log
             DackyMobile/assets/battle-screen-r2/*.webp
             DackyMobile/assets/battle-screen-r2/manifest.json

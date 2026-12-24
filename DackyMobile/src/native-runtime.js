@@ -14,7 +14,7 @@ export const isolatedNativePreview = profile.isolated;
 const positions = new Map();
 const panelsByView = new Map();
 const mountainQueries = new Map();
-export function resetPlayerNavigation(){positions.clear();panelsByView.clear();mountainQueries.clear();researchChoice=undefined;Object.assign(r3ReportState,{query:'',outcome:'all',page:0,selected:null});Object.assign(r3QuestState,{query:'',claimable:false});sourceSelection='';}
+export function resetPlayerNavigation(){positions.clear();panelsByView.clear();mountainQueries.clear();researchChoice=undefined;Object.assign(r3ReportState,{query:'',outcome:'all',day:'',page:0,selected:null});Object.assign(r3QuestState,{query:'',claimable:false});sourceSelection='';}
 export function playerTabKey(label,marketPage=''){return marketPage?'market:'+marketPage:String(label||'').replace(/\s+·\s+[\d.,\s]+(?:Xu|thẻ|mục)?\s*$/u,'').trim();}
 let researchChoice;
 let tooltip;
@@ -322,7 +322,7 @@ function installDeck(scene, view) {
 
 // R3: local presentation state only; never change a report, quest, troop or save.
 const REPORT_PAGE_SIZE=8;
-const r3ReportState={query:'',outcome:'all',page:0,selected:null};
+const r3ReportState={query:'',outcome:'all',day:'',page:0,selected:null};
 export function focusPlayerReport(id,index=0){Object.assign(r3ReportState,{query:'',outcome:'all',page:Math.floor(Math.max(0,index)/REPORT_PAGE_SIZE),selected:String(id)});}
 const r3QuestState={query:'',claimable:false};
 const r3Normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\u0111/g,'d').trim();
@@ -343,12 +343,14 @@ function organizeR3Reports(scene){
   const list=scene.querySelector('.report-list');if(!list||list.previousElementSibling?.classList.contains('native-r3-report-tools'))return;
   const cards=[...list.querySelectorAll(':scope > .report-card')];if(!cards.length)return;
   const toolbar=r3Toolbar('Lọc chiến báo');toolbar.classList.add('native-r3-report-tools');
-  const search=r3Search('T\u00ecm chi\u1ebfn b\u00e1o',r3ReportState.query);
+  const search=r3Search('Tìm mục tiêu, chỉ huy, vật phẩm',r3ReportState.query);
+  const day=node('input','input native-r3-date');day.type='date';day.value=r3ReportState.day||'';day.setAttribute('aria-label','Ngày chiến đấu');day.title='Lọc ngày chiến đấu theo giờ thiết bị';
+  const clearDay=r3PageButton('Mọi ngày');clearDay.dataset.reportClearDay='1';
   const outcome=node('select','input native-r3-select');outcome.setAttribute('aria-label','K\u1ebft qu\u1ea3 chi\u1ebfn \u0111\u1ea5u');
   for(const [value,label] of [['all','M\u1ecdi k\u1ebft qu\u1ea3'],['win','\u0110\u1ea1i th\u1eafng'],['loss','Thua / rút lui'],['neutral','Quân vụ']]){const opt=node('option','',label);opt.value=value;outcome.append(opt);}
   outcome.value=r3ReportState.outcome;
   const prev=r3PageButton('Trang tr\u01b0\u1edbc'),next=r3PageButton('Trang sau'),status=r3Status();
-  toolbar.setAttribute('aria-label','L\u1ecdc chi\u1ebfn b\u00e1o');toolbar.append(search,outcome,prev,next,status);list.before(toolbar);
+  toolbar.setAttribute('aria-label','L\u1ecdc chi\u1ebfn b\u00e1o');toolbar.append(search,outcome,day,clearDay,prev,next,status);list.before(toolbar);
   const empty=node('div','empty-state native-r3-empty','Kh\u00f4ng c\u00f3 chi\u1ebfn b\u00e1o ph\u00f9 h\u1ee3p b\u1ed9 l\u1ecdc.');list.after(empty);
   const pageSize=REPORT_PAGE_SIZE;
   const rail=node('nav','p10-record-rail'),detail=node('div','p10-record-detail');
@@ -357,12 +359,18 @@ function organizeR3Reports(scene){
   for(const row of rows)detail.append(row.card);
   list.append(rail,detail);
   function render(){
-    const matched=rows.filter(row=>(r3ReportState.outcome==='all'||row.outcome===r3ReportState.outcome)&&row.text.includes(r3Normalize(r3ReportState.query)));
+    const matched=rows.filter(row=>(r3ReportState.outcome==='all'||row.outcome===r3ReportState.outcome)&&(!r3ReportState.day||row.card.dataset.reportDay===r3ReportState.day)&&r3Normalize(row.text+' '+(row.card.dataset.reportCommanders||'')+' '+(row.card.dataset.reportKind||'')).includes(r3Normalize(r3ReportState.query)));
     const pages=Math.max(1,Math.ceil(matched.length/pageSize));r3ReportState.page=Math.max(0,Math.min(r3ReportState.page,pages-1));
     const pageRows=matched.slice(r3ReportState.page*pageSize,(r3ReportState.page+1)*pageSize);
     if(!pageRows.some(row=>row.id===r3ReportState.selected))r3ReportState.selected=pageRows[0]?.id??null;
     rail.replaceChildren();
-    for(const row of pageRows){const btn=node('button','p10-record-choice');btn.type='button';btn.dataset.p10ReportChoice=row.id;btn.setAttribute('aria-pressed',String(row.id===r3ReportState.selected));btn.append(node('b','',row.title),node('small','',row.card.querySelector('.report-result')?.textContent||'Quân vụ'));btn.onclick=()=>{r3ReportState.selected=row.id;render();detail.scrollTop=0;};rail.append(btn);}
+    for(const row of pageRows){const btn=node('button','p10-record-choice');btn.type='button';btn.dataset.p10ReportChoice=row.id;btn.setAttribute('aria-pressed',String(row.id===r3ReportState.selected));const d=row.card.dataset;btn.dataset.outcome=row.outcome;
+      const result=node('small','r21-rail-outcome',(row.card.querySelector('.report-result')?.textContent||'Quân vụ')+' · '+(d.reportKind||''));
+      btn.append(node('b','',row.title),result);
+      if(d.reportTime)btn.append(node('small','r21-rail-time',d.reportTime));
+      if(d.reportCommanders)btn.append(node('small','r21-rail-commander',d.reportCommanders));
+      if(d.reportSent&&d.reportSent!=='—')btn.append(node('small','r21-rail-force',d.reportSent+' quân xuất trận'));
+      btn.title=[row.title,d.reportCommanders,d.reportTime].filter(Boolean).join(' · ');btn.onclick=()=>{r3ReportState.selected=row.id;render();detail.scrollTop=0;};rail.append(btn);}
     for(const row of rows)row.card.hidden=row.id!==r3ReportState.selected;
     list.hidden=!matched.length;
     empty.hidden=matched.length>0;prev.disabled=r3ReportState.page===0;next.disabled=r3ReportState.page+1>=pages;
@@ -370,6 +378,8 @@ function organizeR3Reports(scene){
   }
   search.addEventListener('input',()=>{r3ReportState.query=search.value;r3ReportState.page=0;render();});
   outcome.addEventListener('change',()=>{r3ReportState.outcome=outcome.value;r3ReportState.page=0;render();});
+  day.addEventListener('change',()=>{r3ReportState.day=day.value;r3ReportState.page=0;render();});
+  clearDay.onclick=()=>{day.value='';r3ReportState.day='';r3ReportState.page=0;render();};
   prev.addEventListener('click',()=>{r3ReportState.page--;render();});next.addEventListener('click',()=>{r3ReportState.page++;render();});render();
 }
 

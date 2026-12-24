@@ -70,7 +70,7 @@ if(process.argv.includes('--runtime-first')){
   ['immortal',n=>/Tiên sơn|Tiên Sơn/.test(n.kind)],
   ['boss',n=>n.kind==='Boss']
  ];
- for(const [kind,match] of groups){
+ for(const [kind,match] of (process.argv.includes('--replay21')?groups.slice(0,1):groups)){
   let chosen=null;
   const pool=kind==='boss'?getEndgameBattles().filter(n=>!n.previousId):WORLD_NODES;
   const nodes=pool.filter(n=>match(n)&&!n.isBoss&&!ready.world.captures.includes(n.id)&&n.enemy?.formation?.length).sort((a,b)=>a.chapter-b.chapter);
@@ -113,6 +113,18 @@ if(process.argv.includes('--runtime-first')){
    }
   }
   if(chosen)cases.push(chosen);else attempts.push({kind,error:'No legal multi-round candidate with 9+ representatives per side; scope remains open'});
+ }
+ if(process.argv.includes('--replay21')){
+  assert.equal(cases.length,1,'Missing real field fixture');
+  const c=cases[0];
+  let s=JSON.parse(await readFile('qa/playtest/combat-runtime-'+c.kind+'.json','utf8'));
+  s=migrateSave(s,s.lastTickAt);const q=s.queues.march;
+  s=doAction(s,{type:'battleAuto',armyId:q.armyId,armyVersion:q.version},s.lastTickAt);
+  const report=s.reports.find(r=>r.combatBattleId===c.battleId);
+  assert.ok(report?.rounds?.length>1&&report.type==='army');
+  await writeFile('qa/playtest/replay21.json',JSON.stringify(s));
+  await writeFile('qa/playtest/replay21-meta.json',JSON.stringify({id:report.id,target:report.target,victory:report.victory,rounds:report.rounds.length,createdAt:s.profile.createdAt,receipt:JSON.stringify([String(report.id),String(report.combatBattleId)])}));
+  process.exit(0);
  }
  // Six distinct real source commanders and heterogeneous army, homogeneous per squad.
  // Reuse existing field target candidates, prepare only disposable QA inventory.
