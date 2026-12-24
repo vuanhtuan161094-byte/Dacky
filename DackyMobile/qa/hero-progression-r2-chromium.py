@@ -42,7 +42,34 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='11.01' and '[technology18]' in commit_message:
+  if scope=='11.01' and '[market19]' in commit_message:
+   res['fixture']='Existing market quotes; prepared stock; actual trade, invalid amount and reload. Prior item transaction receipts inherited.'
+   f=json.loads((OUT/'19-market-fixture.json').read_text())
+   view('market')
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/('19-'+name+'.png')))
+   form=page.locator('form[data-form="trade"]')
+   need(form.locator('[data-trade-received]').get_attribute('data-amount')==str(f['received']),'Quote mismatch')
+   shot('resource-ready')
+   form.locator('#trade-amount').fill('100001')
+   need(form.locator('button[type="submit"]').is_disabled(),'Overlimit trade allowed')
+   shot('resource-invalid')
+   form.locator('#trade-amount').fill('100')
+   before=save()
+   click(form.locator('button[type="submit"]'))
+   page.wait_for_function("n=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).stats.tradeCount===n",arg=before['stats']['tradeCount']+1,timeout=30000)
+   after=save()
+   need(abs(before['resources']['food']-after['resources']['food']-100)<=2,'Trade debit mismatch')
+   need(abs(after['resources']['timber']-before['resources']['timber']-f['received'])<=2,'Trade credit mismatch')
+   need(after['d08Runtime']['trade']['used']==100,'Trade quota mismatch')
+   shot('resource-settled')
+   page.reload(wait_until='domcontentloaded',timeout=90000)
+   need(save()['stats']['tradeCount']==after['stats']['tradeCount'],'Reload duplicated trade')
+   for tab,name in [('Thương Thành','xu'),('Đổi vật phẩm','voucher'),('Thương hội pháp bảo','artifact'),('Hợp ngọc','gem')]:
+    click(page.get_by_role('tab',name=tab,exact=False).first)
+    shot(name)
+   res['checks'].extend(['quote-parity','invalid-amount-rejected','actual-trade-debit-credit','daily-quota','reload-no-duplicate','market-catalog-navigation'])
+  elif scope=='11.01' and '[technology18]' in commit_message:
    res['fixture']='Prepared academy level 1; actual storage research and consumer, single queue and reload.'
    f=json.loads((OUT/'18-research-fixture.json').read_text())
    view('tech')

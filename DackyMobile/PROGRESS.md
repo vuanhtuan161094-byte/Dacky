@@ -6,16 +6,17 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "ee9c7d1aceb35ce9f0dec7cea2069558fb0898b1",
-  "scope": "Group18 technology; group17 scoped functional closure",
-  "nextAction": "18.01–18.03: actual 19 technologies, verified active effect descriptions, quotes, max/locked/queue, offline completion and consumer delta. Retain 17.03/04/05 gaps.",
+  "baseHead": "c19943bbdabfdb23c80097c69aff419e62fd6524",
+  "scope": "Group19 market; group18 scoped functional closure",
+  "nextAction": "19.01–19.04: market quotes, visible offer quantities/status and wallet, existing earned/Xu/artifact shops, actual resource trade and reload. Inherit prior item receipts.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51529401039",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51514794988",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862"
   ],
   "blockers": [
-    "94/138 scoped functional rows: accept 17.01/02/06 using CI456 navigation plus actual MIL-R7/G01 receipts. 17.03 full five-gate/19-wave settlement, 17.04 all encounter categories and 17.05 actual auto start/stop/limits remain open. Group18 presentation and actual transaction pending runtime; tech18/19 current combat effects not asserted. Prior gaps retained. Engine/Save/master/main untouched."
+    "96/138 scoped functional rows: accept 18.01/03 from CI457. 18.02 current combat consumer coverage open; tech18 legacy duel only verified, tech19 unverified. Prior group17 gaps retained. Group19 candidate pending runtime. Prior gaps retained. Engine/Save/master/main untouched."
   ]
 }
 ```
@@ -84,3 +85,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - CI455 exact 575cbc5c: browser stopped at ambiguous nested summary after logistics grouping; corrected selector, inherit CI454 receipt. Group17 candidate: four artwork-first entries, actionable Buzhou/5 Boss regions/27 strongpoints, troop details, reward budget, existing tower/mountain auto controls. Existing scoped Chromium captures only, no new QA suite. Inherit CI455 PFE212/MIL-R7/E01 tests, not UI acceptance. 91/138 unchanged. Engine/Save/master/main untouched.
 
 - CI456 exact ee9c7d1a PASS, nine PNG and nine navigation assertions. Actual MIL-R7 first clear/replay/10-turn cap/reset, G01 real mountain first/same-day repeat, full-bag pending/claim, loss and cap, saved binding; accept scoped 17.01/02/06. Keep 17.03/04/05 open. Remove ID/D04 copy from reward route, shorten repeated Boss name prefixes. Begin group18: canonical academy, consumer-specific descriptions, missing gates, actual storage preview; 18/19 current combat consumer not verified. Existing Chromium scope for legal tech06 research, queue/reload/completion and storage delta, no Engine/Save changes. 94/138 pending new runtime.
+
+- CI457 exact c19943bb PASS seven PNG/nine checks: legal tech06 research, storage 8500→8840, single queue/reload/complete, max/prerequisite and 19 entries. Scoped accept 18.01/03, 96/138. tech18 legacy resolveImmortalDuel, no confirmed squad consumer; tech19 unverified. Group19 source: offer quantity, bag stock and availability, wallet/quota, effective resource rate and clean player text; targeted real resource trade and catalog captures, prior item receipts retained. No Engine/Save/master/main changes.

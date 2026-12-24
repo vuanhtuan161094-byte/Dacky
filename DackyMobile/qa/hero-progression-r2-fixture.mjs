@@ -24,6 +24,21 @@ import {trainingSites,unlockedChapter,storageCapacity} from '../src/engine.js';
 import {TERRITORY_HOME,territoryFind,territoryShrines,territoryView,validateTerritoryOrder} from '../src/territory-r5.js';
 import {map02Layout} from '../src/map02-renderer.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
+if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[market19]')){
+ s.levels.citadel=8;s.levels.market=1;s.levels.manor=5;s.levels.government=1;
+ s.heroes[0].level=150;s.heroes[0].highestLevel=150;s.gameplay.questVouchers=500;
+ const {quoteCityTrade}=await import('../src/engine.js');
+ const prepared=migrateSave(s,t);
+ for(const k of ['food','timber','stone','iron','gold'])prepared.resources[k]=Math.min(4000,Math.floor(storageCapacity(prepared,k)/2));
+ const q=quoteCityTrade(prepared,'capital','food','timber',100,t,true);
+ if(!q.ready)throw Error('Market fixture invalid '+JSON.stringify(q));
+ const result=doAction(structuredClone(prepared),{type:'trade',cityId:'capital',from:'food',to:'timber',amount:100},t);
+ if(result.resources.food!==prepared.resources.food-100||result.resources.timber!==prepared.resources.timber+q.received)throw Error('Trade quote and settlement differ');
+ mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+ writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(prepared));
+ writeFileSync('qa/hero-progression-r2-evidence/19-market-fixture.json',JSON.stringify({received:q.received,fee:q.fee,amount:100,max:q.max,remaining:q.remaining}));
+ process.exit(0);
+}
 if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[technology18]')){
  // Isolated legal academy fixture, not a fresh-account progression claim.
  s.levels.citadel=8;s.levels.academy=1;s.levels.government=1;

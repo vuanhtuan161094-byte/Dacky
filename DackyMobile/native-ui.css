@@ -7682,3 +7682,16 @@ body.native-ui .p08-study-screen .p08-study-queue[data-research-active="true"]{b
 body.native-ui .p08-study-screen .p08-study-queue [data-queue-time]{font-size:15px;font-weight:700;color:#efd28c;font-variant-numeric:tabular-nums}
 body.native-ui .ch17-encounter header img{width:52px;height:60px;object-fit:contain}
 body.native-ui .ch17-encounter header b{line-height:1.22}
+
+/* Group 19: existing shop art, quote-backed stock and status, no new currency or actions. */
+body.native-ui #scene[data-native-view="market"] .mk19-summary{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 12px;background:#203b43;border:1px solid #66837e;border-radius:5px;color:#e9dbb8}
+body.native-ui #scene[data-native-view="market"] .mk19-summary img{width:34px;height:34px;object-fit:contain}
+body.native-ui #scene[data-native-view="market"] .mk19-summary>div{display:grid;gap:2px}
+body.native-ui #scene[data-native-view="market"] .mk19-summary small{font-size:11px;color:#bacfcd}
+body.native-ui #scene[data-native-view="market"] .mk19-summary b{font-size:20px;font-variant-numeric:tabular-nums}
+body.native-ui #scene[data-native-view="market"] .mk19-summary>span{margin-left:auto;font-size:12px}
+body.native-ui #scene[data-native-view="market"] .mk19-offer .mk19-offer-stock{display:flex;justify-content:space-between;gap:3px;font-size:10px;color:#b7cbca}
+body.native-ui #scene[data-native-view="market"] .mk19-offer .mk19-offer-state{font-size:11px;line-height:1.25;min-height:27px;color:#dbba87;overflow-wrap:anywhere}
+body.native-ui #scene[data-native-view="market"] .mk19-offer[data-offer-ready="true"] .mk19-offer-state{color:#a9dfbd}
+body.native-ui #scene[data-native-view="market"] .mk19-offer>.button{margin-top:auto!important}
+body.native-ui #scene[data-native-view="market"] .p08-exchange-fee{flex-wrap:wrap;gap:4px 12px}
