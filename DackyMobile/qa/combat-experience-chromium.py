@@ -16,6 +16,59 @@ def wait_round(page,n):
 def capture(page,name):
     page.screenshot(path=str(OUT/(name+'.png')),animations='allow')
 
+
+def report15():
+    meta=json.loads(Path('qa/playtest/report15-meta.json').read_text())
+    out={'head':os.environ.get('GITHUB_SHA'),'scope':'report15 read-only receipt UI','cases':[]}
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--disable-dev-shm-usage'])
+        for case in meta['reports']:
+            ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
+            page=ctx.new_page()
+            rec={'kind':case['kind'],'status':'FAIL'}
+            out['cases'].append(rec)
+            try:
+                page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+                page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+                save=json.loads(Path('qa/playtest/report15-'+case['kind']+'.json').read_text())
+                page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",save)
+                page.reload(wait_until='domcontentloaded',timeout=90000)
+                page.wait_for_function("document.querySelector('[data-view=reports]')",timeout=90000)
+                page.locator('[data-view="reports"]').first.click()
+                choice=page.locator('[data-p10-report-choice="'+str(case['id'])+'"]')
+                if choice.count():choice.click()
+                card=page.locator('[data-p10-report-id="'+str(case['id'])+'"]')
+                card.wait_for(state='visible',timeout=30000)
+                need(card.locator('.br15-round').count()==case['rounds'],'Round count differs')
+                baseline=page.evaluate("id=>JSON.stringify(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.find(r=>String(r.id)===String(id)))",case['id'])
+                capture(page,'15-'+case['kind']+'-overview')
+                first=card.locator('.br15-round').first
+                first.locator('summary').first.click()
+                first.scroll_into_view_if_needed()
+                capture(page,'15-'+case['kind']+'-round')
+                need(first.locator('[data-report-event]').count()==case['events'][0],'Event count differs')
+                need(card.locator('[data-report-event]').count()==sum(case['events']),'Report omitted receipt events')
+                need(not any(x in card.inner_text() for x in ['KanaWorks','SIMULATED','D02_EXACT_MATRIX','MIXED']), 'Technical source label visible')
+                card.locator('[data-action="battleReplay"]').click()
+                page.locator('.replay-theater').wait_for(state='visible',timeout=30000)
+                capture(page,'15-'+case['kind']+'-replay')
+                page.locator('[data-replay-close]').click()
+                after=page.evaluate("id=>JSON.stringify(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.find(r=>String(r.id)===String(id)))",case['id'])
+                need(baseline==after,'Report mutated by browsing/replay')
+                rec.update(status='PASS',rounds=case['rounds'],events=sum(case['events']),immutable=True)
+            except Exception as e:
+                rec['error']=str(e)
+                try:capture(page,'15-'+case['kind']+'-FAIL')
+                except Exception:pass
+            finally:ctx.close()
+        browser.close()
+    out['status']='PASS' if len(out['cases'])>=3 and all(c['status']=='PASS' for c in out['cases']) else 'INCOMPLETE'
+    (OUT/'report15-acceptance.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
+    print('REPORT15 '+json.dumps(out,ensure_ascii=False))
+    return 0 if out['status']=='PASS' else 1
+if '--report-only' in __import__('sys').argv:
+    raise SystemExit(report15())
+
 # Scoped runtime-first video. Existing detailed four-slot / five-family test below
 # remains available; this mode does not certify those controls.
 def runtime_first():

@@ -7571,3 +7571,50 @@ body.native-ui .battle-screen-shell .replay-controls{height:98px!important;min-h
 
 /* Wall damage labels follow the R2 door instead of overlapping the defending ranks. */
 body.native-ui .battle-screen-r1[data-battle-scene="siege"] .p5-combat-numbers:has([data-number-kind="wall"]){left:81.5%!important;right:auto!important;top:24%!important;transform:translateX(-50%)!important}
+
+/* Group15 report workspace — independent of battle renderer. */
+body.native-ui .br15-report{--br15-muted:#b9c9c7;--br15-gold:#e4c88e;color:#e5ede9}
+body.native-ui .br15-report .report-body{display:grid;gap:10px;padding:10px!important}
+.br15-banner{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(105deg,#344943,#1e323c 75%);border:1px solid #718c81;border-radius:5px;gap:10px}
+.br15-banner[data-result="loss"]{background:linear-gradient(105deg,#503832,#26333d);border-color:#997568}
+.br15-banner>div{display:flex;align-items:center;gap:12px;min-width:0}
+.br15-banner h2{font-size:24px;margin:2px 0;color:#efdbb1;line-height:1.12}
+.br15-banner small,.br15-banner span,.br15-kpis small,.br15-rewards>small{font-size:11px;color:#bbc9c6}
+.br15-seal{width:48px!important;height:48px!important;object-fit:contain}
+.br15-replay{white-space:nowrap;min-height:38px}
+.br15-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.br15-kpis>div{display:grid;gap:4px;padding:9px 7px;background:#172c3a;border-radius:4px;border:1px solid #526c70}
+.br15-kpis strong{font-size:19px;color:#f2deb2;font-variant-numeric:tabular-nums}
+.br15-kpis>div:nth-child(3) strong{color:#e9a28e}.br15-kpis>div:nth-child(4) strong{color:#e8c389}
+.br15-report h3{font-size:14px;color:#e6c98e;margin:0 0 7px;display:flex;justify-content:space-between;align-items:center}
+.br15-report h3 small{font-size:11px;color:#c4d3ce;font-weight:normal}
+.br15-report h4{font-size:12px;color:#d8e3da;margin:0 0 5px}
+.br15-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.br15-rewards,.br15-forces,.br15-rounds{background:#172c39;border:1px solid #526d73;border-radius:5px;padding:9px}
+.br15-rewards>small{display:block;margin-top:5px}.br15-squads{display:grid;gap:4px}
+.br15-squad{display:grid;grid-template-columns:43px minmax(0,1fr);gap:7px;padding:5px;background:#203b47;border:1px solid #506e78;border-radius:4px;min-width:0}
+.br15-squad[data-status="defeated"]{opacity:.8}
+.br15-face{width:43px!important;height:43px!important;object-fit:contain;align-self:start}
+.br15-squad-copy{display:grid;gap:3px;min-width:0}.br15-squad-copy>b{font-size:13px;color:#f0dcb2}.br15-squad-copy small{font-size:11px;color:#bfceca}
+.br15-vitals{display:flex;gap:8px;font-size:11px;color:#b4d2d6}
+.br15-unit{display:flex;align-items:center;gap:4px;min-width:0;font-size:11px}
+.br15-unit img,.br15-loss-table img{width:34px;height:34px;object-fit:contain}.br15-unit span{display:flex;gap:5px;flex-wrap:wrap}
+.br15-losses,.br15-round-army{background:#203743;border:1px solid #536d73;border-radius:4px;padding:7px}
+.br15-losses summary,.br15-round-army summary{cursor:pointer;font-size:12px;color:#e6cea3}
+.br15-loss-table>div{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:5px;border-bottom:1px solid #50626b;font-size:12px}
+.br15-loss-table>div>span{display:flex;align-items:center;gap:5px}.br15-loss-table>div>b:not(:first-child){text-align:right}
+.br15-round{border:1px solid #4b6874;border-radius:4px;margin-top:4px;background:#203743}
+.br15-round>summary{display:grid;grid-template-columns:28px 1fr 1fr auto;align-items:center;gap:7px;cursor:pointer;padding:6px;font-size:11px;color:#c8d7d2;list-style:none}
+.br15-round>summary b{display:block;color:#f3dfb6;font-size:12px}.br15-round-number{display:grid;place-items:center;background:#304954;border-radius:4px;color:#e7c78c;font-weight:bold;min-height:28px}
+.br15-round>summary small{font-size:10px;white-space:nowrap}
+.br15-round-body{padding:6px;display:grid;gap:6px}.br15-counter{display:grid;gap:3px;background:#192e39;padding:6px;font-size:12px;border-radius:3px}
+.br15-counter small{display:block;font-size:11px;color:#c4d0c8}.br15-counter strong{color:#e0cb8f}
+.br15-wall{padding:7px 9px;border:1px solid #9f885f;background:#423b31;color:#e8d2a9;border-radius:4px;font-size:12px}
+.br15-event-list{list-style:none;padding:0;margin:0;display:grid;gap:3px}
+.br15-event{display:grid;grid-template-columns:20px 30px minmax(0,1fr);align-items:center;gap:6px;padding:4px 6px;border-left:2px solid #869b9d;background:#172d39;min-height:38px}
+.br15-event[data-side="0"]{border-left-color:#83c6d8}.br15-event[data-side="1"]{border-left-color:#df9a80}
+.br15-event[data-family="damage"] b{color:#e7b394}.br15-event[data-family="cast"] b{color:#d6d4a6}
+.br15-event-order{font-size:10px;color:#a6bdbd}.br15-event-icon{width:30px!important;height:30px!important;object-fit:contain}
+.br15-event>div{min-width:0;display:grid;gap:2px}.br15-event small{font-size:10px;color:#9fbbc1}.br15-event b{font-size:12px;line-height:1.3;overflow-wrap:anywhere;font-weight:500}
+.br15-empty{font-size:12px;color:#bac9c8}
+@media(max-width:850px){.br15-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.br15-round>summary{grid-template-columns:24px 1fr 1fr}.br15-round>summary small{display:none}.br15-two{grid-template-columns:1fr}}

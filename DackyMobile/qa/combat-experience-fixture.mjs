@@ -162,7 +162,7 @@ if(process.argv.includes('--runtime-first')){
   }
  }
  const layoutCases=[];
- if(mixed){
+ if(mixed&&!process.argv.includes('--report-only')){
   const node=WORLD_NODES.find(n=>n.id===mixed.node);
   for(const n of [1,3,4,5]){
    try{
@@ -183,6 +183,26 @@ if(process.argv.includes('--runtime-first')){
   }
  }
  if(mixed)cases.push(mixed);else attempts.push({kind:'mixed',error:'Six-commander legal mixed-party candidate not found; do not accept multi-commander UX'});
+ if(process.argv.includes('--report-only')){
+  const reports=[];
+  for(const c of cases){
+   try{
+    let s=JSON.parse(await readFile('qa/playtest/combat-runtime-'+c.kind+'.json','utf8'));
+    s=migrateSave(s,s.lastTickAt);
+    const q=s.queues.march;
+    s=doAction(s,{type:'battleAuto',armyId:q.armyId,armyVersion:q.version},s.lastTickAt);
+    const matches=s.reports.filter(r=>r.combatBattleId===c.battleId);
+    assert.equal(matches.length,1);
+    const report=matches[0];assert.ok(report.rounds?.length);
+    await writeFile('qa/playtest/report15-'+c.kind+'.json',JSON.stringify(s));
+    reports.push({kind:c.kind,id:report.id,rounds:report.rounds.length,victory:report.victory,events:report.rounds.map(r=>r.events.filter(Boolean).length)});
+   }catch(e){attempts.push({kind:c.kind,error:'Report settlement: '+String(e.message||e)});}
+  }
+  await writeFile('qa/playtest/report15-meta.json',JSON.stringify({reports,attempts},null,2));
+  console.log('REPORT15 actual settlement '+JSON.stringify(reports));
+  assert.ok(reports.some(r=>r.kind==='siege')&&reports.some(r=>r.kind==='mixed'));
+  process.exit(0);
+ }
  await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts,audit,layoutCases},null,2));
  console.log('COMBAT14 RUNTIME FIXTURE '+JSON.stringify({cases:cases.map(c=>({...c,firstRoundEvents:c.firstRoundEvents.length})),attempts,audit}));
  assert.ok(cases.some(c=>c.kind==='field'),'No actual field combat fixture; inspect attempts');
