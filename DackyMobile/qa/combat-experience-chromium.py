@@ -50,6 +50,13 @@ def runtime_first():
                 page.reload(wait_until='domcontentloaded',timeout=90000)
                 enter(page,case)
                 capture(page,'14-'+kind+'-01-formation')
+                if kind=='field':
+                    chip=page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-inspect="1"]')
+                    chip.click()
+                    need(page.locator('.manual-battle-panel .fidelity-roster.ally details').evaluate('(e)=>e.open'),'Squad details did not open')
+                    need(page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-index="1"]').evaluate('(e)=>e===document.activeElement'),'Wrong squad detail')
+                    capture(page,'14-field-squad-inspector')
+                    page.locator('.manual-battle-panel .fidelity-roster.ally details summary').click()
                 page.evaluate("""()=>{window.qaCombat=[];const sample=()=>{const f=document.querySelector('.manual-battle-panel .p5-premium-field, .replay-theater .p5-premium-field');if(f){const key=[f.dataset.timelineSeq,f.dataset.contactPhase,f.dataset.visualArtifact].join(':');if(window.qaCombat.at(-1)?.key!==key)window.qaCombat.push({key,seq:f.dataset.timelineSeq,phase:f.dataset.contactPhase,time:performance.now(),counts:[...f.querySelectorAll('[data-active-troops]')].map(x=>x.dataset.activeTroops),drawn:f.querySelector('canvas')?.dataset.drawn});}if(window.qaCombat.length<3000)requestAnimationFrame(sample);};requestAnimationFrame(sample);}""")
                 deck=page.locator('.combat-order-deck')
                 deck.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click()
@@ -57,6 +64,9 @@ def runtime_first():
                 deck.locator('[data-action="battleCommand"]').click()
                 # Current Save v4 stores orders in G03; queues.march is a non-enumerable projection.
                 page.wait_for_function("id=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.battleCommands||[]).length===1",arg=case['armyId'],timeout=30000)
+                if kind=='field':
+                    need(deck.evaluate('(e)=>e.inert'),'Future order deck exposed during actual playback')
+                    receipt['checks']['orderLockDuringPlayback']=True
                 # Capture each real phase once when reached. No synthetic drawings or invented events.
                 captures=[]
                 for phase in ['approach','impact','recover','casualty']:
@@ -66,6 +76,9 @@ def runtime_first():
                     except Exception:
                         pass
                 page.wait_for_function("document.querySelector('.manual-battle-panel .p5-premium-field')?.dataset.timelineStep==='-1'",timeout=max(30000,case['playbackMs']+10000))
+                if kind=='field':
+                    need(not deck.evaluate('(e)=>e.inert'),'Order deck remained locked after playback')
+                    receipt['checks']['orderUnlockAfterPlayback']=True
                 receipt['checks']['livePhases']=page.evaluate('window.qaCombat')
                 receipt['checks']['capturedPhases']=captures
                 capture(page,'14-'+kind+'-03-round-result')

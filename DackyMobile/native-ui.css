@@ -7421,3 +7421,19 @@ body.native-ui .combat-order-deck .battle-command-actions .battle-auto small{fon
 body.native-ui .combat-order-deck .battle-command-actions .battle-auto svg,body.native-ui .combat-order-deck .battle-command-actions .battle-auto img{width:19px;height:19px;object-fit:contain}
 body.native-ui .combat-order-deck :is(button,summary):focus-visible{outline:2px solid #a5dcf5!important;outline-offset:2px}
 @media(max-width:1050px){body.native-ui .battle-control-deck.combat-order-deck{grid-template-columns:minmax(170px,25%) minmax(0,1fr) minmax(100px,13%);gap:5px;padding:5px!important}body.native-ui .combat-order-deck .combat-artifact-card{grid-template-columns:32px minmax(0,1fr);gap:4px;padding:4px!important}body.native-ui .combat-order-deck .combat-switch-strip .battle-commander-choice{min-width:80px;max-width:100px}}
+
+/* Combat commercial acceptance: real timeline lock, readable artifact card, actionable roster. */
+body.native-ui .combat-order-deck .combat-artifact-card>.combat-artifact-icon{grid-column:1;grid-row:1;min-width:0;width:100%!important;justify-self:stretch}
+body.native-ui .combat-order-deck .combat-artifact-card>.combat-artifact-copy{grid-column:2;grid-row:1;display:grid!important;width:100%!important;max-width:none!important;min-width:0;justify-self:stretch;align-self:center;text-align:left!important;padding:0!important}
+body.native-ui .combat-order-deck .combat-artifact-copy>:is(b,strong,small){width:auto!important;max-width:none!important;min-width:0;justify-self:stretch;text-align:left!important}
+body.native-ui .combat-order-deck .combat-artifact-copy>b{font-size:13px;line-height:1.25}
+body.native-ui .combat-order-deck .combat-artifact-effect{font-size:12px!important;-webkit-line-clamp:2;line-height:1.25!important}
+body.native-ui .combat-order-deck .combat-artifact-card{grid-template-columns:56px minmax(0,1fr);min-height:78px}
+body.native-ui .combat-order-deck .combat-artifact-grid[data-equipped-count="1"]{max-width:440px}
+body.native-ui .manual-battle-panel .combat-order-deck{position:relative}
+body.native-ui .manual-battle-panel[data-order-playing="1"] .combat-order-deck>div{visibility:hidden}
+body.native-ui .manual-battle-panel[data-order-playing="1"] .combat-order-deck::after{content:"ĐANG GIAO CHIẾN · Chờ kết thúc hiệp để ra lệnh";position:absolute;inset:0;display:grid;place-items:center;color:#e8d7b2;font-size:15px;letter-spacing:.025em;background:linear-gradient(120deg,#172634,#101d29);pointer-events:none}
+body.native-ui .p5-premium-field button.combat-squad-chip{padding:0!important;cursor:pointer;min-height:34px}
+body.native-ui .p5-premium-field button.combat-squad-chip:hover,body.native-ui .p5-premium-field button.combat-squad-chip:focus-visible{outline:2px solid #efcf8e;outline-offset:1px}
+body.native-ui .p5-premium-field .fidelity-squad-card:focus{outline:1px solid #e9ce8a;outline-offset:-1px;background:#c9a86b19}
+@media(max-width:1050px){body.native-ui .combat-order-deck .combat-artifact-card{grid-template-columns:36px minmax(0,1fr)}body.native-ui .combat-order-deck .combat-artifact-copy>b,body.native-ui .combat-order-deck .combat-artifact-effect{font-size:11px!important}}

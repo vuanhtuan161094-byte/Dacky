@@ -279,6 +279,17 @@ function paintSakugaCredit(ctx,W,H,scale){
  ctx.fillStyle='#f7edda';ctx.fillText(text,W/2,y);ctx.restore();
 }
 
+// The order deck shows the next settled state, not the current presentation snapshot.
+ // Keep it unavailable until the actual event timeline finishes. No gameplay mutation.
+ function setLiveOrderLock(stage,locked){
+  if(!stage?.classList.contains('manual-battle-panel'))return;
+  const value=locked?'1':'0',deck=stage.querySelector('.combat-order-deck');
+  if(stage.dataset.orderPlaying===value&&deck?.inert===locked)return;
+  stage.dataset.orderPlaying=value;
+  if(deck){deck.inert=locked;deck.setAttribute('aria-busy',String(locked));}
+  const title=stage.querySelector('[data-live-round]');
+  if(title)title.textContent='CHIẾN TRƯỜNG · HIỆP '+(locked?title.dataset.playRound:title.dataset.nextRound);
+ }
 function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const frame=battleTimelineFrame(fullModel.timeline,elapsed);
  const progress=frame?frame.elapsed/frame.duration:0;
@@ -301,6 +312,7 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  if(formation!==scene.formation){scene.value=null;scene.formation=formation;}
  const events=frame&&!casualtyOnly?[frame.event]:[],feedback=battleFeedback(events),model={...fullModel,sides:formation.formations,...feedback,motion:battleMotion(events),events,active:!!frame&&fullModel.effects&&!casualtyOnly};
  const stage=field.closest('.battle-theater'),phase=step+':'+Boolean(contact)+':'+(elapsed>=model.duration);
+ setLiveOrderLock(stage,!!fullModel.timeline.length&&elapsed<(fullModel.timeline.at(-1).start+fullModel.timeline.at(-1).duration));
  if(field.dataset.phase!==phase){
   field.dataset.phase=phase;
   field.dataset.windup=String(strike&&!contact);
@@ -537,7 +549,15 @@ export function battleCanvasMarkup(model,assetUrl){
  const id='r10-canvas-'+(++serial);
  queueMicrotask(()=>{
   const canvas=document.getElementById(id);if(!canvas)return;
-  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';return;}
+  const fieldRoot=canvas.closest('.p5-premium-field');
+  fieldRoot?.addEventListener('click',event=>{
+   const chip=event.target.closest('[data-squad-inspect]');if(!chip||!fieldRoot.contains(chip))return;
+   const details=chip.closest('.fidelity-roster')?.querySelector('.r10-roster-details');if(!details)return;
+   details.open=true;
+   const target=details.querySelector('[data-squad-index="'+chip.dataset.squadInspect+'"]');
+   if(target){target.focus({preventScroll:true});details.scrollTop=Math.max(0,target.offsetTop-details.offsetTop-8);}
+  });
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';setLiveOrderLock(canvas.closest('.battle-theater'),false);return;}
   const frames=model.states.flatMap(x=>x.formations.flat()).flatMap(s=>model.effects?[s.idle,s.run,s.attack,s.hit]:[s.idle]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];
   const secondary=model.effects?[...new Set([...(model.timeline||[]).map(premiumBattleFx).filter(Boolean).map(c=>sakugaPath(c.name)),...factoryFxPaths])]:[];
   Promise.all([...unique.map(async f=>[f.path,await loadArt(assetUrl(f.path))]),...secondary.map(async path=>[path,await loadArt(assetUrl(path))])]).then(entries=>{
@@ -594,6 +614,7 @@ export function battleCanvasMarkup(model,assetUrl){
   }).catch(error=>{
    canvas.dataset.error=String(error);
    if(canvas.isConnected){
+    setLiveOrderLock(canvas.closest('.battle-theater'),false);
     const note=canvas.closest('.p5-premium-field')?.querySelector('.fidelity-battle-note b');
     if(note)note.textContent='Không tải được hình trận · xem nhật ký';
    }

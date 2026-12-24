@@ -6,17 +6,18 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "7639161b3d4b629b0176fb6a39d3082c90857af1",
-  "scope": "Group13 scoped functional closure (13.05 deferred); group14 combat presentation candidate",
-  "nextAction": "Inspect exact-head combat-experience live/replay video and real event receipts, confirm contact rank movement, controls, VFX and 25 sprite mappings; use existing fixture and gates. Keep 11–12 locks; narrow 13.05 only.",
+  "baseHead": "2df5bb3946be7a979b96edc2f19ce66dabe1bc21",
+  "scope": "Group14 scoped live/replay 14.09 acceptance; commercial presentation candidate",
+  "nextAction": "Inspect exact-head order deck lock/release, artifact readability and roster click. Reuse CI434–440 for live/replay and NPC squad audit. Remaining coverage: 25 sprites, Boss/shield and artifact/control gaps; no broad duplicate QA.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51290376277",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51286994297",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51270845451",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51298101092"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51298101092",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51472752197"
   ],
   "blockers": [
-    "83/138 functional rows; 11.06 and 13.05 remain open. 14.01–14.09 candidate; exact-head combat runtime, per-archetype coverage and commercial art approval pending. No Engine/Save/assets/main changes."
+    "84/138 functional rows; 11.06 and 13.05 remain open. 14.09 scoped functional accepted; 14.01–08 open, especially 25-unit/Boss/controls/VFX and commercial art. No Engine/Save/assets/main changes."
   ]
 }
 ```
@@ -53,3 +54,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - CI438 eaa01bc7 PASS: three homogeneous Live/Replay cases; field 16 rounds, two NPC switches; first switch round 8, exit and enter captured, reserve total 17 conserved. Keep CI437 catalog lock. R4 presentation only: clearer physical arrow silhouette, quicker recoil and controlled settling, earlier opacity recovery on recorded squad entry, role-local contact/dust, compact own-army cast sigils and formation-centred cast anchor, distinguish anonymous squad numbers in event text. No engine, save, sprite or VFX master modifications. Existing runtime harness retained; R4 visual acceptance pending.
 
 - Combat14 final experience candidate after CI439 exact 4b386dcf (26 PNG, 3 browser videos, three real settlements and recorded NPC switch): compact projected squad rail, full squad tooltip, shorter unresolved label, caster identity at event, clearer artifact/command hierarchy, grounded staggered formation and visible replacement entry, receipt-only own-army cast link. Existing selectors/command adapter preserved; no new QA suite, no Engine/Save/master or homogeneous audit change. Subjective visual approval and full 14.01–09 closure remain pending exact runtime.
+
+- CI440 exact video receipt: 17/4/7 rounds; 14.09 scoped functional accepted. Correct future-order deck visible during playback, squeezed artifact description, and non-actionable squad chips. Retain all existing master art and data, no broader QA.
