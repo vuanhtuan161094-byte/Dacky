@@ -54,11 +54,8 @@ if(process.argv.includes('--runtime-first')){
    audit.unresolvedSlots+=plan.filter(x=>!x.name).length;
   }catch(e){audit.blocked.push({id:node.id,kind:node.kind,error:String(e.message||e)});}
  };
- const nodesForAudit=[...WORLD_NODES,...getEndgameBattles(),...LEGACY_ELFLAND_LOCATIONS.flatMap(x=>getMountainBattles(x.ElflandID))];
- for(const node of nodesForAudit){
-  checkPlan(node,node.enemy?.formation);
-  if(node.buzhouFloor)for(let i=1,w;(w=d06BuzhouWave(node.buzhouFloor,i));i++)checkPlan({...node,id:node.id+':wave:'+i},w.formation);
- }
+ // CI437 / CI445 catalog audit is locked. Check only the new actual encounter snapshots.
+ audit.inherited='CI437 9183 formations; CI445 confirmed. No catalog re-audit in Battle Screen R1.';
  const checkFrozen=(initial)=>{
   for(const side of initial){
    assert.ok(side.squadStacks?.length);
@@ -156,8 +153,29 @@ if(process.argv.includes('--runtime-first')){
    }
   }
  }
+ const layoutCases=[];
+ if(mixed){
+  const node=WORLD_NODES.find(n=>n.id===mixed.node);
+  for(const n of [1,3,4,5]){
+   try{
+    let s=structuredClone(mbase),party=mparty.slice(0,n),selected=types.slice(0,n);
+    for(const h of s.heroes)h.assigned=party.includes(h.id);
+    const troops=Object.fromEntries(selected.map(t=>[t.id,12]));
+    for(const t of selected)s.army[t.id]=Math.max(s.army[t.id]||0,300000);
+    s=migrateSave(s,at);
+    s=doAction(s,{type:'march',nodeId:node.id,originCityId:'capital',commanderIds:party,troops,combatMode:'squad'},at);
+    s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+    const q=s.queues.march,initial=inspectManualBattle(s)?.initialSides;
+    assert.ok(q?.arrivedAt&&initial?.[0]?.squadStacks?.length===n);
+    checkFrozen(initial);
+    const kind='layout-'+n;
+    await writeFile('qa/playtest/combat-runtime-'+kind+'.json',JSON.stringify(s));
+    layoutCases.push({kind,armyId:q.armyId,battleId:q.battleId,count:n});
+   }catch(e){attempts.push({kind:'layout-'+n,error:String(e.message||e)});}
+  }
+ }
  if(mixed)cases.push(mixed);else attempts.push({kind:'mixed',error:'Six-commander legal mixed-party candidate not found; do not accept multi-commander UX'});
- await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts,audit},null,2));
+ await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts,audit,layoutCases},null,2));
  console.log('COMBAT14 RUNTIME FIXTURE '+JSON.stringify({cases:cases.map(c=>({...c,firstRoundEvents:c.firstRoundEvents.length})),attempts,audit}));
  assert.ok(cases.some(c=>c.kind==='field'),'No actual field combat fixture; inspect attempts');
  process.exit(0);

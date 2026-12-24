@@ -58,15 +58,15 @@ function formationSlots(states){
 function layout(model,w,h,slots){
  // Common logical scale; additional Replay height does not enlarge the actors.
  const scale=Math.min(w/1280,h/420),W=w/scale,H=h/scale,units=[],labels=[];
- const pitch=102,laneCenter=H-pitch-26;
+ const pitch=112,laneCenter=H*.61;
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,figures=slots[side];
   for(const {s,ordinal,slot} of figures){
    const row=slot%3,depth=Math.floor(slot/3),key=slot+side*911;
    // Exact mirrored slots; no stagger, no per-lane resize.
-   const x=W*.5-dir*(104+depth*pitch);
+   const x=W*.5-dir*(128+depth*pitch);
    const y=laneCenter+(row-1)*pitch;
-   const height=s.role==='siege'?86:s.role==='cavalry'?90:84;
+   const height=s.role==='siege'?94:s.role==='cavalry'?100:94;
    const line=s.role==='ranged'||s.role==='siege'?1:0;
    // If a front-rank casualty leaves a gap, the next actual survivor becomes
    // the contact rank for that lane without teleporting into the old slot.
@@ -565,11 +565,27 @@ export function battleCanvasMarkup(model,assetUrl){
   const canvas=document.getElementById(id);if(!canvas)return;
   const fieldRoot=canvas.closest('.p5-premium-field');
   fieldRoot?.addEventListener('click',event=>{
+   const pick=event.target.closest('[data-pick-squad]');if(pick){
+    const stage=fieldRoot.closest('.manual-battle-panel'),deck=stage?.querySelector('.combat-order-deck');
+    if(!deck||deck.inert)return;
+    const target=[...deck.querySelectorAll('[data-battle-choice="switch"]')].find(b=>b.dataset.value===pick.dataset.pickSquad);
+    if(!target||target.disabled)return;
+    target.click();
+    const msg=deck.querySelector('.battle-switch-feedback');if(msg)msg.textContent=target.querySelector('small')?.textContent+' · '+(target.dataset.value===deck.dataset.activeCommander?'Giữ chỉ huy':'Đã chọn đổi chỉ huy · mất lượt');
+    pick.closest('details').open=false;return;
+   }
    const chip=event.target.closest('[data-squad-inspect]');if(!chip||!fieldRoot.contains(chip))return;
    const details=chip.closest('.fidelity-roster')?.querySelector('.r10-roster-details');if(!details)return;
-   details.open=true;
+   fieldRoot.querySelectorAll('.r10-roster-details[open]').forEach(d=>{if(d!==details)d.open=false;});
+   if(details.open&&details.dataset.selected===chip.dataset.squadInspect){details.open=false;return;}
+   details.dataset.selected=chip.dataset.squadInspect;details.open=true;
    const target=details.querySelector('[data-squad-index="'+chip.dataset.squadInspect+'"]');
-   if(target){target.focus({preventScroll:true});const top=details.querySelector('summary')?.getBoundingClientRect().bottom??details.getBoundingClientRect().top;details.scrollTop=Math.max(0,details.scrollTop+target.getBoundingClientRect().top-top-5);}
+   if(target){
+    const deck=fieldRoot.closest('.manual-battle-panel')?.querySelector('.combat-order-deck');
+    const pick=target.querySelector('[data-pick-squad]'),proxy=deck&&[...deck.querySelectorAll('[data-battle-choice="switch"]')].find(b=>b.dataset.value===pick?.dataset.pickSquad);
+    if(pick){pick.hidden=!proxy;pick.disabled=!proxy||proxy.disabled||deck.inert;pick.title=proxy?.title||'';}
+    target.focus({preventScroll:true});details.scrollTop=0;
+   }
   });
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.dataset.error='no-context';setLiveOrderLock(canvas.closest('.battle-theater'),false);return;}
   const frames=model.states.flatMap(x=>x.formations.flat()).flatMap(s=>model.effects?[s.idle,s.run,s.attack,s.hit]:[s.idle]),unique=[...new Map(frames.map(f=>[f.path,f])).values()];

@@ -7481,39 +7481,77 @@ body.native-ui .manual-battle-panel .combat-turn-clock[data-turn-state="playing"
 body.native-ui .manual-battle-panel .combat-turn-mode[aria-pressed="true"]{color:#99edce;border-color:#5ba995;background:#21443f}
 @media(max-width:1050px){body.native-ui .manual-battle-panel .combat-turn-clock{min-width:96px;column-gap:4px;padding:3px 5px}body.native-ui .manual-battle-panel .combat-turn-clock b{font-size:17px}body.native-ui .manual-battle-panel .combat-turn-clock small{max-width:65px;font-size:9px}}
 
-/* Combat14 compact command rails: information on demand, battlefield first.
-   Existing projected roster and inspector are retained in both Live and Replay. */
-body.native-ui .p5-premium-field .fidelity-roster{width:min(285px,31%)!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:5px 7px!important;background:linear-gradient(100deg,#142731e8,#19262bdb)!important;border:1px solid #879e9d88!important;border-radius:5px!important;box-shadow:0 3px 9px #0003!important;z-index:12}
-body.native-ui .p5-premium-field .fidelity-roster.enemy{background:linear-gradient(100deg,#352925e8,#27252bdd)!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-side-title{font-size:10px;line-height:1.2;padding:2px 4px!important;margin:0 0 3px!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-hero{display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;gap:5px!important;margin:0 0 3px!important;min-height:0!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-hero-portrait{width:28px!important;height:30px!important;min-width:0!important;max-height:30px!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-hero-summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px;row-gap:1px;min-width:0!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-hero-summary>b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-hero-summary>small:not(.fidelity-total-force):not(.fidelity-active-type){display:none!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-active-count{font-size:14px!important;white-space:nowrap;grid-column:2;grid-row:1}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-active-count small{display:none!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-total-force{grid-column:1/-1;font-size:10px!important}
-body.native-ui .p5-premium-field .fidelity-roster .fidelity-active-type{grid-column:1/-1;font-size:10px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.native-ui .p5-premium-field .fidelity-roster>.native-battle-vitals{display:none!important}
-body.native-ui .p5-premium-field .fidelity-roster .combat-squad-rail{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px!important;margin:3px 0!important;width:100%!important;overflow:visible!important}
-body.native-ui .p5-premium-field .fidelity-roster .combat-squad-chip{width:100%!important;min-width:0!important;max-width:none!important;height:34px!important;min-height:34px!important}
-body.native-ui .p5-premium-field .fidelity-roster .r10-roster-details{margin:0!important;max-height:none!important;overflow:visible!important}
-body.native-ui .p5-premium-field .fidelity-roster .r10-roster-details>summary{position:relative!important;font-size:10px!important;padding:2px 4px!important;background:transparent!important}
-body.native-ui .p5-premium-field .fidelity-roster .r10-roster-details[open]{max-height:clamp(180px,48vh,340px)!important;overflow:auto!important;scroll-padding-top:26px;background:#142630f7!important;padding:4px 6px!important}
-body.native-ui .p5-premium-field .combat-inspector-heading{display:grid;gap:4px;font-size:12px;padding:4px 0;color:#f2dfb5}
-body.native-ui .p5-premium-field .r5-field-commander{visibility:hidden!important;pointer-events:none!important}
-body.native-ui .p5-premium-field .fidelity-battle-note{top:8px!important;max-width:36%;font-size:10px!important}
-body.native-ui .battlefield-landscape.fidelity-field.r10-canvas-field .fidelity-arena>.battle-scenery{transform:none!important;object-fit:cover!important;object-position:center 78%!important;filter:saturate(.92) brightness(.91) contrast(1.02)!important}
-body.native-ui .p5-premium-field[data-battle-scene="field"] .p6-valley-backdrop{display:none!important}
-body.native-ui .p5-premium-field[data-battle-scene="immortal"] .immortal-backdrop{height:39%!important;object-position:center 56%!important;opacity:1!important;filter:saturate(.86) brightness(.97)!important;mask-image:linear-gradient(#000 0%,#000 52%,transparent 100%)!important}
-body.native-ui .p5-premium-field[data-battle-scene="siege"] .siege-panorama{height:44%!important;object-fit:cover!important;object-position:center 52%!important;mask-image:linear-gradient(#000 0%,#000 72%,transparent 100%)!important}
-body.native-ui .p5-premium-field[data-battle-scene="siege"] .fidelity-arena>.battle-scenery{filter:sepia(.19) saturate(.78) brightness(.91)!important}
-body.native-ui .p5-premium-field .fidelity-arena::after{background:radial-gradient(ellipse at 50% 58%,transparent 60%,#17233135 100%)!important;mix-blend-mode:multiply!important}
-body.native-ui .battle-control-deck.combat-order-deck{grid-template-columns:minmax(355px,36%) minmax(0,1fr) minmax(126px,13%)!important;gap:8px!important;padding:6px 10px!important}
-body.native-ui .combat-order-deck .combat-switch-strip .battle-choice-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;overflow:visible!important}
-body.native-ui .combat-order-deck .combat-switch-strip .battle-commander-choice{width:100%!important;min-width:0!important;max-width:none!important;min-height:42px!important;grid-template-columns:28px minmax(0,1fr)!important;gap:2px 4px!important;padding:3px!important}
-body.native-ui .combat-order-deck .combat-switch-strip .battle-commander-choice img{width:28px!important;height:34px!important;grid-row:1/4}
-body.native-ui .combat-order-deck .combat-switch-strip .battle-commander-choice small{font-size:10px!important;line-height:1.12!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.native-ui .combat-order-deck .combat-choice-unit{color:#c8d4bd!important;font-size:9px!important}
-@media(max-width:1050px){body.native-ui .battle-control-deck.combat-order-deck{grid-template-columns:minmax(240px,39%) minmax(0,1fr) minmax(94px,12%)!important}body.native-ui .p5-premium-field .fidelity-roster{width:29%!important}body.native-ui .p5-premium-field .fidelity-roster .combat-squad-chip{height:28px!important;min-height:28px!important}}
+
+/* Battle Screen R1 — common camera and command surface. Replaces CI445 rails. */
+body.native-ui .battle-theater.battle-screen-shell{grid-template-rows:48px minmax(0,1fr) 26px 98px!important;gap:0!important}
+body.native-ui .battle-screen-shell .battle-header{position:relative;min-height:0!important;padding:4px 14px!important;background:#14232d!important}
+body.native-ui .battle-screen-shell .combat-turn-clock{position:absolute!important;left:50%;top:4px;transform:translateX(-50%);min-width:126px!important;z-index:5}
+body.native-ui .battle-screen-shell .battle-header-tools{margin-left:auto;gap:6px}
+body.native-ui .battle-screen-shell .battle-header-tools>span{display:none}
+body.native-ui .battle-screen-shell .battle-header-tools [data-replay-round]{display:inline-flex}
+body.native-ui .battle-screen-shell .battle-result-ribbon{min-height:0!important;height:26px!important;padding:3px 12px!important}
+body.native-ui .battle-screen-shell .battle-result-ribbon>small{display:none}
+body.native-ui .battle-screen-shell .battle-result-ribbon:has(.combat-event-ledger){grid-template-columns:10px minmax(0,1fr) auto!important}
+body.native-ui .battle-screen-r1 .fidelity-arena>.battle-scenery{object-fit:fill!important;object-position:center!important;transform:none!important;filter:none!important}
+body.native-ui .battle-screen-r1 .fidelity-arena::after{background:none!important}
+body.native-ui .battle-screen-r1 .r5-atmosphere,body.native-ui .battle-screen-r1 .p6-formation-field,body.native-ui .battle-screen-r1 .r5-field-commander{display:none!important}
+body.native-ui .battle-screen-r1 .fidelity-roster{top:8px!important;width:max-content!important;max-width:35%!important;min-width:0!important;height:auto!important;padding:4px 6px!important;gap:2px!important;border:0!important;border-radius:5px!important;background:#10232cba!important;box-shadow:none!important;overflow:visible!important;z-index:14}
+body.native-ui .battle-screen-r1 .fidelity-roster.enemy{background:#38251fba!important}
+body.native-ui .battle-screen-r1 .fidelity-roster .fidelity-side-title{padding:0!important;margin:0!important;font-size:11px;line-height:1.2}
+body.native-ui .battle-screen-r1 .fidelity-side-title i{margin-left:9px;font-size:10px}
+body.native-ui .battle-screen-r1 .fidelity-roster .fidelity-hero{display:block!important;margin:0!important;min-height:0!important}
+body.native-ui .battle-screen-r1 .fidelity-hero-portrait,body.native-ui .battle-screen-r1 .fidelity-roster>.native-battle-vitals{display:none!important}
+body.native-ui .battle-screen-r1 .fidelity-hero-summary{display:flex!important;align-items:center;gap:5px;flex-wrap:wrap;max-width:270px;font-size:11px}
+body.native-ui .battle-screen-r1 .fidelity-hero-summary>b{font-size:11px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.native-ui .battle-screen-r1 .fidelity-hero-summary>small{display:none!important}
+body.native-ui .battle-screen-r1 .fidelity-hero-summary>.fidelity-total-force{display:block!important;font-size:10px!important}
+body.native-ui .battle-screen-r1 .fidelity-active-count{font-size:12px!important;display:inline-flex!important;align-items:center;gap:2px}
+body.native-ui .battle-screen-r1 .fidelity-active-count small{display:none!important}
+body.native-ui .battle-screen-r1 .fidelity-active-count img{width:14px!important;height:14px!important}
+body.native-ui .battle-screen-r1 .combat-squad-rail{display:flex!important;gap:4px!important;width:auto!important;margin:3px 0 0!important}
+body.native-ui .battle-screen-r1 .combat-squad-chip{width:44px!important;height:44px!important;min-height:44px!important;min-width:44px!important;max-width:44px!important;border-radius:4px!important}
+body.native-ui .battle-screen-r1 .combat-squad-chip[data-status="active"]{outline:2px solid #9dd6d7;outline-offset:-2px}
+body.native-ui .battle-screen-r1 .enemy .combat-squad-chip[data-status="active"]{outline-color:#e3a184}
+body.native-ui .battle-screen-r1 .r10-roster-details{position:absolute!important;top:100%;left:0;z-index:25;width:260px!important;margin:4px 0 0!important;max-height:none!important;background:#14242e!important;border:1px solid #9a9b7b!important;border-radius:5px!important;box-shadow:0 8px 20px #0006!important}
+body.native-ui .battle-screen-r1 .enemy .r10-roster-details{left:auto;right:0}
+body.native-ui .battle-screen-r1 .r10-roster-details:not([open]){display:none!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[open]{overflow:auto!important;max-height:230px!important;padding:6px!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[open]>summary{position:sticky!important;top:0;z-index:2;background:#14242e!important;font-size:12px!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected] :is(.combat-inspector-heading,.fidelity-list-title,ul,.fidelity-loss){display:none!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected] .fidelity-squad-card{display:none!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected="0"] .fidelity-squad-card[data-squad-index="0"]{display:grid!important;gap:5px!important;font-size:13px!important;padding:8px!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected="1"] .fidelity-squad-card[data-squad-index="1"]{display:grid!important;gap:5px!important;font-size:13px!important;padding:8px!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected="2"] .fidelity-squad-card[data-squad-index="2"]{display:grid!important;gap:5px!important;font-size:13px!important;padding:8px!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected="3"] .fidelity-squad-card[data-squad-index="3"]{display:grid!important;gap:5px!important;font-size:13px!important;padding:8px!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected="4"] .fidelity-squad-card[data-squad-index="4"]{display:grid!important;gap:5px!important;font-size:13px!important;padding:8px!important}
+body.native-ui .battle-screen-r1 .r10-roster-details[data-selected="5"] .fidelity-squad-card[data-squad-index="5"]{display:grid!important;gap:5px!important;font-size:13px!important;padding:8px!important}
+body.native-ui .battle-screen-r1 .battle-pick-squad{margin-top:5px;padding:5px 8px;border:1px solid #bdac77;background:#304643;color:#f0e3c3;border-radius:3px;cursor:pointer}
+body.native-ui .battle-screen-r1 .battle-pick-squad[hidden],body.native-ui .replay-theater .battle-pick-squad{display:none!important}
+body.native-ui .battle-screen-r1 .fidelity-battle-note{display:none!important}
+body.native-ui .battle-screen-r1 .combat-event-stage{top:10px!important;max-width:31%!important}
+body.native-ui .battle-screen-r1 .siege-integrated-hud{top:56px!important}
+body.native-ui .battle-screen-r1 .siege-architecture{pointer-events:none}
+body.native-ui .battle-screen-shell .battle-control-deck.combat-order-deck{grid-template-columns:minmax(285px,32%) minmax(0,1fr) minmax(170px,19%)!important;min-height:0!important;height:98px!important;max-height:98px!important;gap:8px!important;padding:5px 10px!important;overflow:hidden!important;align-items:start!important}
+body.native-ui .battle-screen-shell .combat-switch-strip[hidden]{display:none!important}
+body.native-ui .battle-screen-shell .battle-switch-feedback{font-size:11px;color:#cbd5cd;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui .battle-screen-shell .battle-order{min-height:34px!important}
+body.native-ui .battle-screen-shell .combat-artifact-heading{display:flex!important;align-items:center;gap:5px!important;flex-wrap:nowrap!important}
+body.native-ui .battle-screen-shell .combat-artifact-heading>b{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui .battle-screen-shell .combat-artifact-heading label{font-size:10px!important;white-space:nowrap}
+body.native-ui .battle-screen-shell .combat-artifact-heading .combat-deck-limit{font-size:9px!important}
+body.native-ui .battle-screen-shell .combat-artifact-grid{display:grid!important;grid-template-columns:repeat(4,46px)!important;max-width:none!important;gap:5px!important;margin:2px 0!important}
+body.native-ui .battle-screen-shell .combat-artifact-card{display:block!important;position:relative!important;width:46px!important;height:46px!important;min-height:46px!important;max-height:46px!important;padding:2px!important;overflow:hidden!important;background:#223642!important;border-radius:4px!important}
+body.native-ui .battle-screen-shell .combat-artifact-card .combat-artifact-copy{position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%)!important;overflow:hidden!important}
+body.native-ui .battle-screen-shell .combat-artifact-card .combat-artifact-icon{display:block!important;width:40px!important;height:40px!important;position:relative!important}
+body.native-ui .battle-screen-shell .combat-artifact-card .combat-artifact-icon img{width:40px!important;height:40px!important;object-fit:contain!important}
+body.native-ui .battle-screen-shell .combat-artifact-card [data-cast-order]{position:absolute!important;bottom:0!important;right:0!important;font-size:9px!important}
+body.native-ui .battle-screen-shell .combat-artifact-card[data-value=""]{opacity:.4}
+body.native-ui .battle-screen-shell [data-cast-summary]{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui .battle-screen-shell .battle-command-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important}
+body.native-ui .battle-screen-shell .battle-command-actions button{min-height:24px!important;height:27px!important;padding:2px 4px!important;font-size:11px!important}
+body.native-ui .battle-screen-shell .battle-command-actions button small{display:none!important}
+body.native-ui .battle-screen-shell .battle-command-actions .battle-issue{grid-column:1/-1;height:36px!important}
+body.native-ui .battle-screen-shell[data-order-playing="1"] .combat-order-deck::after{font-size:12px!important;line-height:1.3!important;inset:5px 10px 16px!important}
+body.native-ui .battle-screen-shell[data-order-playing="1"] .combat-order-deck::before{bottom:9px!important}
+body.native-ui .battle-screen-shell .replay-controls{height:98px!important;min-height:0!important;align-items:center!important}
+@media(max-width:1050px){body.native-ui .battle-screen-shell .battle-control-deck.combat-order-deck{grid-template-columns:minmax(200px,31%) minmax(0,1fr) minmax(110px,19%)!important}.battle-screen-r1 .combat-squad-chip{width:34px!important;min-width:34px!important;height:36px!important;min-height:36px!important}.battle-screen-shell .combat-artifact-heading>b{display:none!important}}

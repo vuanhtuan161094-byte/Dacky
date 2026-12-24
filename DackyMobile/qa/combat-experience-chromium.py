@@ -122,7 +122,8 @@ def runtime_first():
                     receipt['checks']['autoManualSwitch']=True
                     capture(page,'14-turn-manual-restored')
                 if kind=='mixed':
-                    deck.locator('[data-battle-choice="switch"][data-value="'+case['switchTarget']+'"]').click()
+                    page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-id="'+case['switchTarget']+'"]').click()
+                    page.locator('.manual-battle-panel .fidelity-roster.ally [data-pick-squad="'+case['switchTarget']+'"]').click()
                     capture(page,'14-mixed-switch-selected')
                     deck.locator('[data-action="battleCommand"]').click()
                     page.wait_for_function("id=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.battleCommands||[]).length===2",arg=case['armyId'],timeout=30000)
@@ -177,8 +178,35 @@ def runtime_first():
                 ctx.close()
                 if video:
                     video.save_as(str(OUT/('14-'+kind+'-live-replay.webm')))
+        # Layout-only snapshots for intermediate roster sizes; no duplicate combat settlement.
+        out['layoutCases']=[]
+        for case in meta.get('layoutCases',[]):
+            ctx=browser.new_context(viewport={'width':1280,'height':720},service_workers='block')
+            page=ctx.new_page()
+            record={'count':case['count']}
+            out['layoutCases'].append(record)
+            try:
+                page.goto('http://127.0.0.1:4173/',wait_until='domcontentloaded',timeout=90000)
+                page.locator('form[data-form="new-game"]').wait_for(timeout=90000)
+                save=json.loads(Path('qa/playtest/combat-runtime-'+case['kind']+'.json').read_text())
+                page.evaluate("(s)=>localStorage.setItem('dacky-mobile-save-v1',JSON.stringify(s))",save)
+                page.reload(wait_until='domcontentloaded',timeout=90000)
+                enter(page,case)
+                rail=page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-inspect]')
+                need(rail.count()==case['count'],'Wrong roster length')
+                record['geometry']=page.locator('.manual-battle-panel .fidelity-arena').bounding_box()
+                need(record['geometry']['height']>=504,'Battlefield below 70% viewport')
+                capture(page,'14-'+case['kind'])
+                rail.last.click()
+                capture(page,'14-'+case['kind']+'-inspector')
+                record['status']='PASS'
+            except Exception as e:
+                record['status']='FAIL';record['error']=str(e)
+                try:capture(page,'14-'+case['kind']+'-FAIL')
+                except Exception:pass
+            finally:ctx.close()
         browser.close()
-    out['status']='PASS' if len(out['cases'])==4 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
+    out['status']='PASS' if len(out.get('layoutCases',[]))==4 and all(c['status']=='PASS' for c in out['layoutCases']) and len(out['cases'])==4 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
     (OUT/'acceptance.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print('COMBAT14 RUNTIME '+json.dumps({k:v for k,v in out.items() if k!='fixtureSearch'},ensure_ascii=False))
     return 0 if out['status']=='PASS' else 1
