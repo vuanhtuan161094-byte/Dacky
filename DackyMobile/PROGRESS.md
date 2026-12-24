@@ -6,17 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "b61abce65aa1ed54dbd1480e721a6ac9c7c8a94b",
-  "scope": "Release blocker elimination A–F; inherited CI463 partial evidence; exact D02 consumer and archive integrity candidates",
-  "nextAction": "Inspect new independent viewport/fresh journey and same-clock archive receipt; close only evidenced rows. Remaining gaps explicitly mapped in existing checklist; no new art phase.",
+  "baseHead": "fe1a89f7a4fff23b7255bb2bca6e25df6a5c9d45",
+  "scope": "A–F total release closure; CI464 accepted 3 rows, focused remaining B/E/earned return candidates",
+  "nextAction": "Inspect exact CI for new B/E tests and first-army-return receipt; close only evidenced rows and continue remaining gameplay gaps in existing checklist.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51562093376",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51497282129",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51543240282"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51568379793",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587"
   ],
   "blockers": [
-    "111/138 scoped. CI463 archive mismatch unresolved; compare exact same-clock live export vs full archive with no field exclusions. 625 source counter pairs exact static match, native consumer receipt pending. No final release; remaining 27 rows retain specific gaps."
+    "114/138 scoped, 24 open. Save full payload, counter consumer and two-resolution main screens accepted. Still missing earned full mid/endgame, siege capture, legacy/route UI and historical dependency reconciliation. ONE HTML final HOLD."
   ]
 }
 ```

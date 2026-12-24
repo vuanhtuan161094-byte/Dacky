@@ -2,6 +2,9 @@
 
 Updated 2026-12-20 ICT. ONE GAME · Web Desktop · Save v4. Development reopened; final owner acceptance pending.
 
+## CI464 technical release candidate — 2026-12-24
+Executable `fe1a89f7a4fff23b7255bb2bca6e25df6a5c9d45`, [CI464 PASS](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51568379793). Fresh Chromium file://, no network or companion files, 21 actual actions, citadel 3, chapter II and two genuine casts; full archive equality and import cancel/reload. 13 main views at 1280×720 / 1920×1080. CI log/browser receipt: HTML 128,596,258 B; SHA256 `7a195e53cfdcd148fcacd11dd6a8fa320ed2b355c51b16a09d3e674e01e7d7ea`. Not independently downloaded as final HTML; no commercial release or owner acceptance. Checklist 114/138 after scoped acceptance, 24 open. Preserve assets, Engine and Save v4. The active release gate is the existing player checklist.
+
 ## Combat R2 candidate
 
 Revision `a7974111127c8f1fcae2ccdf17329fc8b2ae3fab` retains the 25 D02 IDs, six masters and the shared portrait registry. The existing 24 native side/action strips for shield, archer and cavalry now complement spear. R2 deliberately skips the white opening hit cels. Atlas checks include existing manifest hashes, PNG bounds and the embedded payload. Local scoped tests 25/25. HTML 92,846,120 bytes, SHA-256 `a298f4fe784cb484a91aabcfd10f3794820db35baee7ff8a55c07a37775a3d59`. The [inherited run](https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/50588946806) passed the frozen guard and isolated file boot on 3382932. R2 needs its own CI evidence. Keep Combat OPEN, 08.01 paused and 45/138 unchanged pending evidence for remaining variants and visual approval.

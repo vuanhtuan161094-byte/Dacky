@@ -26,3 +26,37 @@ test('actual engine NPC convoy interception settles casualties and cargo once ac
  assert.equal(q.count+(report.wounded[id]||0)+(report.dead[id]||0),sent);assert.equal(q.cargo+report.stolen+report.fieldCargo,100);assert.equal(s.world.territoryThreat,null);
  s=migrateSave(JSON.parse(JSON.stringify(s)),at+1);const finish=s.d08Runtime.convoys.x.returnAt;s=advance(s,finish).state;assert.equal(s.army[id],base+q.count);assert.equal(s.reports.filter(r=>r.type==='convoyDefense').length,1);s=advance(s,finish+1).state;assert.equal(s.reports.filter(r=>r.type==='convoyDefense').length,1);
 });
+
+import {dispatchConvoy,redirectConvoy} from '../src/d06-logistics.js';
+import {tickCityTreatment} from '../src/d06-city-services.js';
+import {WORLD_NODES} from '../src/catalog.js';
+// Prepared ownership only; actual direct convoy debit, route and return consumers.
+test('release B: direct convoy recall preserves cargo and escort; rejects invalid ownership',()=>{
+ const at=1800000000000,s=createNewGame('release convoy',at);
+ const unit=TROOPS.find(t=>String(t.mobileSourceId)==='1000'),n=WORLD_NODES.find(x=>x.mobileCityId&&x.chapter===1&&x.mobileWallLevel>0);
+ assert.ok(unit&&n);s.world.captures.push(n.id);s.world.territory[n.id]={owned:true,ownerVersion:1};
+ s.cities.push({id:n.id,nodeId:n.id,name:n.name,level:8,resources:{food:1000,timber:0,stone:0,iron:0,gold:0,jade:0},army:{},clinicLevel:1});
+ s.resources.food=4000;s.resources.gold=1000;s.army[unit.id]=30;
+ const id=dispatchConvoy(s,{fromCity:'capital',toCity:n.id,kind:'resource',resource:'gold',amount:10,troopId:unit.id,count:5,extraRations:1000},at,TROOPS);
+ const q=s.d08Runtime.convoys[id],mid=at+Math.floor((q.arriveAt-at)/2);
+ assert.equal(s.army[unit.id],25);assert.equal(s.resources.gold,990);assert.equal(q.cargo,10);
+ const rejected=structuredClone(s);rejected.d08Runtime.convoys[id].homeOwnerVersion=1;
+ const before=JSON.stringify(rejected);assert.throws(()=>redirectConvoy(rejected,{convoyId:id,cityId:'capital'},mid,TROOPS));assert.equal(JSON.stringify(rejected),before);
+ assert.throws(()=>redirectConvoy(s,{convoyId:id,cityId:'missing'},mid,TROOPS));
+ redirectConvoy(s,{convoyId:id,cityId:'capital'},mid,TROOPS);
+ assert.equal(q.status,'RETURNING');assert.equal(q.cargo,10);assert.equal(q.count,5);
+ const due=q.returnAt;settleConvoys(s,due,()=>1000000,TROOPS);
+ assert.equal(s.army[unit.id],30);assert.equal(s.resources.gold,1000);assert.equal(s.cities.find(c=>c.id===n.id).resources.gold,0);
+ const result=JSON.stringify({army:s.army,gold:s.resources.gold});
+ settleConvoys(s,due+1000,()=>1000000,TROOPS);assert.equal(JSON.stringify({army:s.army,gold:s.resources.gold}),result);
+});
+test('release B: nonzero satellite treatment pays locally and returns locally once',()=>{
+ const at=1800000000000,unit=TROOPS.find(t=>String(t.mobileSourceId)==='1001'),s=createNewGame('release clinic',at);
+ assert.ok(unit);const id='release-test-city',resources={food:100000,timber:100000,stone:100000,iron:100000,gold:100000,jade:0};
+ const c={id,nodeId:id,level:8,clinicLevel:1,army:{[unit.id]:7},resources};
+ s.cities.push(c);s.world.captures.push(id);s.d08Runtime.satelliteWounds={[id]:[{unitId:unit.id,count:20,status:'WAITING',arrivedAt:at,deadline:null}]};
+ const cap=JSON.stringify({army:s.army,resources:s.resources,wounded:s.wounded});
+ tickCityTreatment(s,TROOPS,at);const b=s.d08Runtime.satelliteWounds[id][0];assert.equal(b.status,'ADMITTED');assert.equal(b.count,20);assert.equal(c.resources.food,99730);assert.equal(c.army[unit.id],7);
+ const due=b.finishAt;tickCityTreatment(s,TROOPS,due);assert.equal(c.army[unit.id],27);assert.equal(s.d08Runtime.satelliteWounds[id].length,0);
+ tickCityTreatment(s,TROOPS,due+1000);assert.equal(c.army[unit.id],27);assert.equal(JSON.stringify({army:s.army,resources:s.resources,wounded:s.wounded}),cap);
+});

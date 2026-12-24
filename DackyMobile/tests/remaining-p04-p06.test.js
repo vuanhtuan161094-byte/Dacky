@@ -37,3 +37,29 @@ test('A scope retains promotion materials, blocks archived offers and sunsets ac
  s=doAction(s,{type:'claimOnlineGift',minutes:5},now);s=doAction(s,{type:'claimVipGift'},now);
  assert.throws(()=>doAction(s,{type:'claimOnlineGift',minutes:5},now));assert.throws(()=>doAction(s,{type:'claimVipGift'},now));
 });
+
+import {ITEMS} from '../src/catalog.js';
+import {earnedItemQuotes,quoteItemPurchase,quoteArtifactPurchase,quoteXuPurchase,xuShopQuotes} from '../src/engine.js';
+import {d04XuSkus} from '../src/d04-runtime.js';
+import {LIVE_EVENTS,eventQuote} from '../src/live-source-p1.js';
+// Compare actual purchase/claim consumers, not old offer descriptions.
+test('release E: retired store and event boundaries, no new currency or reactivation',()=>{
+ const s=createNewGame('release legacy',now),held=['4915','4805','4806','4807','4406','6256','6625','95001'];
+ s.resources.jade=100;s.resources.gold=10000;
+ for(const id of held){
+  assert.equal(quoteEarnedItem(s,id,now),null,id);
+  for(const item of ITEMS.filter(i=>String(i.mobileSourceId)===id)){
+   assert.equal(quoteItemPurchase(s,item.id,1),null,id);assert.equal(quoteArtifactPurchase(s,item.id),null,id);
+  }
+ }
+ const allowedXu=new Set(['4712','4713','95601','95602','95603','8747']);
+ for(const sku of d04XuSkus){
+  if(!allowedXu.has(String(sku.definitionId)))assert.equal(quoteXuPurchase(s,sku.skuId,now)?.available,false,sku.skuId);
+ }
+ assert.ok(xuShopQuotes(s,now).every(q=>q&&allowedXu.has(String(q.sku.definitionId))));
+ assert.ok(earnedItemQuotes(s,now).every(q=>!archivedProductItem(q.item.mobileSourceId)&&!archivedProductItem(q.rare?.target?.mobileSourceId)));
+ assert.deepEqual(LIVE_EVENTS.filter(x=>retiredProductEvent(x.id)).map(x=>x.id).sort(),['black_friday','sale_11_11']);
+ for(const e of LIVE_EVENTS.filter(x=>retiredProductEvent(x.id))){
+  const before=JSON.stringify(s);assert.equal(eventQuote(s,e,now).available,false);assert.throws(()=>doAction(s,{type:'claimLiveEvent',eventId:e.id},now));assert.equal(JSON.stringify(s),before);
+ }
+});

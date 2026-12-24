@@ -97,6 +97,19 @@ try:
         need(s['levels']['citadel']==3 and s['tutorialStep']==6,'Chapter I not completed in actual UI')
         need(any(h['id']=='hero-02' for h in s['heroes']),'Na Tra not recruited')
         need(any(r.get('victory') for r in s['reports']),'No genuine battle victory')
+        # Close the remaining 24.01 evidence gap on this same earned account.
+        if scoped:
+            won=next(r for r in s['reports'] if r.get('victory') and r.get('combatBattleId'))
+            battle_id=won['combatBattleId']
+            q=s.get('queues',{}).get('march')
+            if q and q.get('battleId')==battle_id and q.get('phase')=='RETURNING':
+                advance_job(s);s=save()
+            g=s.get('d08Runtime',{}).get('g03',{})
+            need(not any(q.get('battleId')==battle_id for q in g.get('active',{}).values()),'First victorious army still active')
+            receipt=next((r for r in g.get('receipts',{}).values() if r.get('battleId')==battle_id),None)
+            need(receipt is not None,'Missing actual first army return receipt')
+            result['firstArmyReturn']={'battleId':battle_id,'receipt':receipt}
+            page.screenshot(path=str(OUT/'24-first-army-returned.png'))
         casts=[e for r in s['reports'] for rnd in r.get('rounds',[]) for e in rnd.get('events',[]) if e.get('type')=='artifactCast' and e.get('side')==0]
         need([(str(e.get('artifactId')),e.get('manaCost')) for e in casts[:2]]==[('5061',120),('5040',150)],'Two genuine starter casts not recorded')
         page.screenshot(path=str(OUT/'02-chapter-two.png'))

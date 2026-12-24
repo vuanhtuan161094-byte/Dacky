@@ -1,6 +1,6 @@
 # DACKY — PLAYER ACCEPTANCE CHECKLIST (RESET 2026-12-16)
 
-Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 111/138 scoped functional rows accepted through CI463; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
+Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 114/138 scoped functional rows accepted through CI464; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
 
 ## Execution rule
 One row at a time, in order. Inspect the existing source game evidence and latest explicit owner decision; reproduce the actual click on a real offline build; capture BEFORE; correct only the defect; capture AFTER (video for animation, countdown and battle); compare actual engine/save deltas. A fixture is allowed for isolated late-game reachability only and must be identified; not a substitute for a fresh account journey. No new design phase, no parallel UI, no Codex Cloud, no main merge. Keep one canonical DB, one automatic CI, Save v4 and Web only. Do not open a new screen until the previous screen's rows are accepted or the owner explicitly permits a dependency skip. Use the existing workflow, no new test infrastructure or repeated CI just for screenshots. No status inflation.
@@ -173,7 +173,7 @@ Source entry: `fidelityBattlefield, battle-canvas.js, manualBattlePanel`.
 Source entry: `combat/product-v13.js, army-battle.js, battle-session-v10.js`.
 
 - [ ] 15.01 — Thứ tự hành động theo tốc độ, đòn đánh thường, công/thủ, HP, sát thương, chí mạng, tương khắc, chuyên tinh.
-- [ ] 15.02 — 25×25 cặp tương khắc: đối chiếu bảng nguồn và kiểm tra consumer; test thật từng nhóm.
+- [x] 15.02 — 25×25 cặp tương khắc: đối chiếu bảng nguồn và kiểm tra consumer; test thật từng nhóm.
 - [x] 15.03 — 19 hiệu ứng mới: siegeAttack, cityDefense, shieldPetrify và 8906; xác nhận tác dụng, giới hạn, MP, UI. **Scoped ACCEPTED:** CI463 exact 18 OFFLINE_BALANCE_V1 milestones actual native HP/wall/petrify effects; 8906 exact 250 MP, suppression timing, low MP and inactive policy rejection, UI quote. Inherit CI448/452 real combat receipts; functional scope, not exhaustive effect art.
 - [ ] 15.04 — Đổi tướng, hết quân/HP/MP, hồi phục, hiệu ứng chặn/hủy, ma trận, pháp bảo, kỹ năng.
 - [ ] 15.05 — Công thành: HP tường, phá thành, thắng/thua, đồn trú, chiếm đóng/thu hồi.
@@ -244,7 +244,7 @@ Source entry: `sourceLibraryScreen, mobile-source-catalog.js`.
 Source entry: `settingsScreen, store.js`.
 
 - [x] 23.01 — Âm thanh/VFX/chuyển động, tùy chỉnh HUD, tên, lưu tự động; bật/tắt có tác dụng. **Scoped ACCEPTED:** CI463 real sound/mixer, effects/motion, HUD reset, autosave-off and manual rename/save checks.
-- [ ] 23.02 — Xuất/import save, reload, offline, lỗi lưu và phục hồi, bảo toàn Save v4 cũ.
+- [x] 23.02 — Xuất/import save, reload, offline, lỗi lưu và phục hồi, bảo toàn Save v4 cũ.
 - [ ] 23.03 — Không quảng cáo online, không nút không hoạt động; thao tác nguy hiểm có xác nhận.
 
 ## 24 — Cân bằng / nghiệm thu cuối
@@ -252,7 +252,7 @@ Source entry: `actual runtime, one automatic CI, dist/offline.html`.
 
 - [ ] 24.01 — Chơi tài khoản mới từ đầu qua xây, tuyển, trang bị, luyện quân, xuất chinh, thắng và hồi quân.
 - [ ] 24.02 — Đối chiếu nhịp đầu–giữa–cuối game bằng tiến trình thật; giữ ×5/×10/×20 trừ khi có bằng chứng mất cân bằng.
-- [ ] 24.03 — Kiểm tra từng màn chính ở 1280×720 và 1920×1080; ảnh không tràn/che nút; chữ tối thiểu.
+- [x] 24.03 — Kiểm tra từng màn chính ở 1280×720 và 1920×1080; ảnh không tràn/che nút; chữ tối thiểu.
 - [ ] 24.04 — Rà các 96 lượt khác blob/305 branch-only theo phụ thuộc; không xóa source/save/asset khi chưa rõ.
 - [ ] 24.05 — Chỉ khi toàn bộ mục đã nghiệm thu mới build đúng một HTML offline, checksum, kiểm tra file:// và bàn giao.
 
@@ -674,3 +674,36 @@ Classifications are evidence status, not assertions that all unverified mechanic
 | E | 19.04/20.03 | CI463 actual A-scope rejects archived offers and receives saved VIP/online benefits exactly once. Keep full retired storefront/action allowlist gap; no reactivation. |
 | E | 21.04 | Accepted supported projection and old summary-only fallback, CI463 + CI452/460. |
 | F | 24.01–05 | Fresh G00 and 26 viewport screenshots independent of archive gate; earned mid/end path, dependency-aware historical 96/305 inventory remain. No release until applicable gates resolved. |
+
+### CI464 release gate / A–F exact closure (27 rows at start)
+CI464 run 51568379793, executable fe1a89f7a4fff23b7255bb2bca6e25df6a5c9d45, artifact 17760339901. 31 current 23/24 PNGs inspected (5 settings + 26 main screens). Full same-clock archive equality, cancel and v4 reload PASS; accept 23.02 with CI277–280 retained recovery. 625 exact source/lookup/tactical pairs + 25 native round consumers PASS; accept 15.02 with design neutral entries unchanged. Accept 24.03 for 13 main routes at both resolutions; not exhaustive nested modal or art acceptance. 114/138. G00 actual file:// fresh account, 21 actions, chapter II, first victory and two casts; no network or companion files. Retain 24.01 until explicit first-army return receipt. Candidate HTML 128596258 bytes and SHA256 7a195e53cfdcd148fcacd11dd6a8fa320ed2b355c51b16a09d3e674e01e7d7ea from CI browser receipt, not final delivery.
+| Batch | Row | Evidence / remaining gate |
+|---|---|---|
+| A | 23.02 | ACCEPT CI464; no payload field exclusions. |
+| A | 23.03 | Import cancel/confirm and offline G00 PASS; new-campaign cancel/confirm and remaining settings actions still need exact scope. |
+| B | 11.06 | Earlier map runtime preserved; explicit incoming/hostile/cooling icon state remains. |
+| B | 13.05 | CI464 native intercept and chronological cargo PASS, CI454 transfer PASS; direct redirect UI now restricts to valid home and non-rendezvous convoy; new conservation test pending. Stranded recovery requires existing policy, not invented relocation. |
+| B | 16.02 | Native ownership conservation/occupation retained; named city abandon/transfer UI not evidenced. |
+| B | 16.04 | Local bed boundaries and wound transfer PASS; new nonzero satellite treatment exact local debit/recovery test pending. Stranded recovery remains open. |
+| C | 14.02 | 25 ID/atlas bindings and CI401 inspector crops retained; native action frame coverage not complete. |
+| C | 14.05 | CI448 actual field/siege/immortal/mixed and current native damage events; full role motion coverage not demonstrated. |
+| C | 14.06 | 151 energy profiles and 8906/2 starter casts verified; remaining visual skill families and exact impact receipts. |
+| C | 14.07 | CI444/445 timers/switch and G00 two casts, native retreat/duel evidence; four-equipped manual and retreat/duel UI coverage. |
+| C | 14.08 | CI452 Boss Replay, CI448 other live recordings; Boss Live and remaining family clips. |
+| C | 15.01 | Native signed shortage/overkill and actual turns; complete initiative/critical/specialty case set not yet linked. |
+| C | 15.02 | ACCEPT CI464 625 exact pairs and 25 round consumers. |
+| C | 15.04 | Native reserve/duel/recovery, 42 Guard nodes and CI445/452; remaining heal/cancel/matrix integrated receipts. |
+| C | 15.05 | Siege loss and G02 ownership evidence; actual winning siege to occupied garrison settlement. |
+| C | 15.06 | Real loot/casualties; EXP/fame and loss eligibility exact settlement link. |
+| D | 17.03 | 19 waves/5 gates and native gate entry retained; whole gate win/settlement missing. |
+| D | 17.04 | E04 actual prepared boss 16 win, boss20/25 losses, CI452 boss; other encounter categories unlock and result. |
+| D | 17.05 | AMD budget/reset/config and tower admission PASS; actual player start/stop and resource conservation in UI. |
+| D | 18.02 | Tech18 legacy duel consumer, tech19 no confirmed MP consumer. Do not change formulas or claim effects; full consumer and owner policy unresolved. |
+| E | 19.04 | CI458/459 and eight archived IDs retained. Expanded complete Xu SKU and archived quote boundary test pending, no new currency. |
+| E | 20.03 | Existing saved VIP/online benefits once; both retired event quotes/actions rejection test pending. |
+| F | 24.01 | Fresh G00 actual first win/chapter II PASS; explicit first army return receipt candidate. |
+| F | 24.02 | Early earned route plus E04 prepared boss outcomes only; continuous earned mid/endgame not established. |
+| F | 24.03 | ACCEPT CI464 main routes 13×2. |
+| F | 24.04 | CI464 5039 tracked paths, 162 duplicate blob groups, one statically unreachable JS. Historical 96 changed/305 branch-only dependency reconciliation not complete; no deletion. |
+| F | 24.05 | HOLD final release. Do not publish while gates open. |
+All 27 rows accounted for; 3 closed, 24 remain. New source changes limited to convoy route controls and existing tests/runner/docs; Engine, store, Save, coefficients, masters and locked art unchanged. No main merge.

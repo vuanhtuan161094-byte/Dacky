@@ -605,7 +605,11 @@ jobs:
           if [ "${{ steps.scope.outputs.mode }}" = "10.03" ]; then
             node --test --test-name-pattern='two barracks train simultaneously|Barracks quote equals actual|troop relocation transfers survivors' tests/city-land.test.js tests/engine.test.js tests/local-city-r10.test.js
           fi
-          if [ "${{ steps.scope.outputs.mode }}" = "11.01" ] && git log -1 --format=%B | grep -Fq '[combat14]'; then
+          if [ "${{ steps.scope.outputs.mode }}" = "11.01" ] && git log -1 --format=%B | grep -Fq '[release-closure]'; then
+            # Reuse existing mandatory Engine tests (new B/E assertions are in them).
+            # Only outstanding earned-return evidence; do not repeat library/viewport suite.
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=06.01 "$(command -v python)" qa/g00-chromium.py
+          elif [ "${{ steps.scope.outputs.mode }}" = "11.01" ] && git log -1 --format=%B | grep -Fq '[combat14]'; then
             mkdir -p qa/combat-experience
             set -o pipefail
             node qa/playtest-fixtures.mjs 2>&1 | tee qa/combat-experience/fixture-preparation.log

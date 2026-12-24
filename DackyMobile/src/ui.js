@@ -37,7 +37,7 @@ import {NATIONAL_POLICIES,CAPITAL_ROLES,governanceEffect,governanceQuote,cityRol
 import {earnedItemQuotes,quoteEarnedItem,questRewardShortage,towerPendingTotals,questPendingSummary} from './engine.js';
 import {g01BoundBagCount,g01RewardBudget,g01LootPreview,g01PendingRewards} from './g01-pve-reward.js';
 import {treatmentSummary} from './d06-treatment.js';
-import {convoyWounds} from './d06-logistics.js';
+import {convoyWounds,convoyCityValid} from './d06-logistics.js';
 import {d08Troop,d08Level,d08Effect} from './d08-runtime.js';
 import {namedCityCap,namedCityCount} from './d06-geography.js';
 import {officialPromotionQuote,officialRankName,rankMaterialOriginal,OFFICIAL_MAX_NEW_RANK,OFFICIAL_RANK_SOURCE_CHEST,isOfficialRankSourceMaterial} from './official-rank.js';
@@ -523,7 +523,11 @@ function satelliteManagementPanel(state) {
   const convoyRows='<section class="lg16-section"><h3>Đoàn vận tải <small>'+active.length+' đang hoạt động</small></h3>'+(active.map(q=>{
    const unit=TROOPS.find(t=>t.id===q.unitId),art=unit&&battleTroopMaster(unit),target=q.supplyLandId?g03SiteName(state,q.supplyLandId):q.supplyArmyId?'Đạo quân đang tiếp tế':cityName(q.to),eta=q.status==='MOVING'?q.arriveAt:q.status==='RETURNING'?q.returnAt:null;
    const amount=q.kind==='wounded'?fmt((q.wounds||[]).reduce((n,b)=>n+b.count,0))+' thương binh':q.kind==='troops'?fmt(q.count)+' quân dự bị':fmt(q.cargo||0)+' '+(RESOURCE_INFO[q.resource]?.name||'hàng');
-   const redirect=q.version===3&&!q.intercepted&&['MOVING','RETURNING'].includes(q.status)&&!q.supplyLandId&&!q.recoveryId?'<form class="lg16-redirect" data-form="redirectConvoy"><input type="hidden" name="convoyId" value="'+esc(q.id)+'"><select name="cityId" class="input" aria-label="Thành chuyển tuyến">'+cities.map(([id,n])=>'<option value="'+esc(id)+'">'+esc(n)+'</option>').join('')+'</select><button type="submit" class="button small">Đổi tuyến / hồi quân</button></form>':'';
+   // Direct, owned-city convoys only. Army/land deliveries bind their original rendezvous.
+   const direct=q.version===3&&!q.intercepted&&!q.supplyArmyId&&!q.supplyLandId&&!q.recoveryId;
+   const homeValid=convoyCityValid(state,q,q.home,'home');
+   const destinations=q.status==='RETURNING'?cities.filter(([id])=>id===q.home):cities;
+   const redirect=direct&&homeValid&&destinations.length&&['MOVING','RETURNING'].includes(q.status)?'<form class="lg16-redirect" data-form="redirectConvoy"><input type="hidden" name="convoyId" value="'+esc(q.id)+'"><select name="cityId" class="input" aria-label="Thành chuyển tuyến">'+destinations.map(([id,n])=>'<option value="'+esc(id)+'">'+esc(n)+'</option>').join('')+'</select><button type="submit" class="button small">Đổi tuyến / hồi quân</button></form>':q.status==='STRANDED'?'<small class="lg16-empty">Thành gốc không còn hợp lệ. Quân và hàng đang được bảo lưu; chưa thể đổi tuyến.</small>':'';
    return '<article class="lg16-convoy" data-lg16-phase="'+esc(q.status)+'">'+(art?'<img src="'+esc(mapAssetUrl(art))+'" alt="">':premiumIcon('army'))+'<div><b>'+esc(cityName(q.from))+' → '+esc(target)+'</b><small>'+esc(amount)+(q.kind==='troops'?'':' · '+fmt(q.count)+' hộ tống')+'</small><span>'+esc(phase(q))+'</span></div>'+(eta?'<strong data-queue-time="'+eta+'">'+formatDuration(Math.max(0,eta-state.lastTickAt))+'</strong>':'<strong>'+esc(phase(q))+'</strong>')+redirect+'</article>';
   }).join('')||'<p class="lg16-empty">Không có đoàn vận tải đang di chuyển.</p>')+'</section>';
   const fieldCargo=Object.entries(state.d08Runtime?.fieldCargo||{}).filter(([,v])=>v.amount>0&&state.world.territory?.[v.nodeId]?.owned);
