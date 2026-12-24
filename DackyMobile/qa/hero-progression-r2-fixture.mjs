@@ -24,6 +24,19 @@ import {trainingSites,unlockedChapter,storageCapacity} from '../src/engine.js';
 import {TERRITORY_HOME,territoryFind,territoryShrines,territoryView,validateTerritoryOrder} from '../src/territory-r5.js';
 import {map02Layout} from '../src/map02-renderer.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
+if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[library22]')){
+ const {BUILDINGS,TECHNOLOGIES}=await import('../src/catalog.js');
+ const {D08_COUNTS}=await import('../src/d08-runtime-data.js');
+ const {D08_HERO_ROWS,D08_ITEM_ROWS}=await import('../src/d08-content-data.js');
+ const summarize=(rows,key)=>{const ids=rows.map(r=>r[key]).filter(x=>x!=null).map(String),unique=new Set(ids);return {rows:rows.length,identified:ids.length,unique:unique.size,duplicateIds:[...unique].filter(id=>ids.filter(x=>x===id).length>1)}};
+ const bindings={'than-tien':[HEROES,'mobileSourceId'],'binh-chung':[TROOPS,'mobileSourceId'],'phap-bao':[ITEMS,'mobileSourceId'],'vat-pham':[ITEMS,'mobileSourceId'],'cong-trinh':[BUILDINGS,'mobileSourceId'],'khoa-ky':[TECHNOLOGIES,'mobileSourceId'],'danh-thanh':[WORLD_NODES,'mobileCityId']};
+ const coverage=Object.fromEntries(Object.entries(bindings).map(([cat,[runtime,key]])=>{const raw=MOBILE_SOURCE_DATABASE.categories[cat]||[],known=new Set(runtime.filter(x=>x[key]!=null).map(x=>String(x[key]))),ids=raw.map(x=>String(x.sourceId??x.id));return [cat,{count:raw.length,unique:new Set(ids).size,mapped:ids.filter(x=>known.has(x)).length,unmapped:ids.filter(x=>!known.has(x)),sampleId:ids[0]}];}));
+ const audit={coverage,canonical:{heroes:summarize(D08_HERO_ROWS,'id'),troops:summarize(D08_TROOPS,'id'),technology:summarize(TECHNOLOGIES,'id'),buildings:summarize(BUILDINGS,'id'),items:summarize(D08_ITEM_ROWS,'id'),strongpoints:D08_COUNTS.world.strongpoints},held:D08_ACTIVE_ITEM_ROWS.filter(r=>r.hold||archivedProductItem(r.id)).map(r=>({id:r.id,held:Boolean(r.hold),archived:archivedProductItem(r.id)})),scope:'Identity coverage only; existing D01-D08 evidence retained.'};
+ mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+ writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(migrateSave(s,t)));
+ writeFileSync('qa/hero-progression-r2-evidence/22-library-fixture.json',JSON.stringify(audit,null,2));
+ console.log('LIBRARY22 '+JSON.stringify(audit.canonical));process.exit(0);
+}
 if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[event20]')){
  s.levels.citadel=8;s.levels.manor=5;
  for(const k of ['food','timber','stone','iron','gold'])s.resources[k]=100;

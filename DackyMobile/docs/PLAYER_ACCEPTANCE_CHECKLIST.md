@@ -227,11 +227,11 @@ Candidate 2a9f920 · Click, pause, speed, scrub, navigation, outcome and repeate
 
 Source entry: `reportsScreen, showBattleReplay`.
 
-- [ ] 21.01 — Danh sách báo cáo, lọc kết quả, mục tiêu, thời gian, chỉ huy, quân, loot.
+- [x] 21.01 — Danh sách báo cáo, lọc kết quả, mục tiêu, thời gian, chỉ huy, quân, loot. **Scoped ACCEPTED:** CI460 51543240282 / fc2e212a; actual target/result/day filter, notice route and acknowledgement, immutable replay, 6 PNG. Historical and multiple-report coverage not implied.
 - [x] 21.02 — Mở trận đã đánh; replay từ đội hình trước đòn, phản ứng/casualty đúng từng sự kiện.
 - [x] 21.03 — Hiệp trước/sau, play/pause, tốc độ 1×/2×/4×, kết thúc và đóng; ảnh + video cả trận.
 - [ ] 21.04 — Replay giữ đúng ID, HP/MP, phép, thương vong; không dùng snapshot cuối hiệp làm quân biến mất từ đầu.
-- [ ] 21.05 — Thông báo trận đến/hoàn tất dẫn đúng báo cáo, không lặp thông báo.
+- [x] 21.05 — Thông báo trận đến/hoàn tất dẫn đúng báo cáo, không lặp thông báo. **Scoped ACCEPTED:** CI460 51543240282 / fc2e212a; actual target/result/day filter, notice route and acknowledgement, immutable replay, 6 PNG. Historical and multiple-report coverage not implied.
 
 ## 22 — Thư tịch / dữ liệu tham khảo
 Source entry: `sourceLibraryScreen, mobile-source-catalog.js`.
@@ -610,3 +610,5 @@ CI243 scoped: all starter asset assertions passed through line 22; line 23 faile
 - **CI458 market scoped closure:** exact f35a2e20dc94b290472dbc52679d08fbb256c301, run 51534878032, artifact 17747087745, seven screenshots/six assertions. Actual 100 food→67 timber, 22% fee, quota 2000→1900, invalid quote and reload. Inherit CI399 actual item purchase/sale, 11-voucher exchange, artifact purchase and bound pending delivery, engine-only capacity guards; CI458 P01 shared Xu shop and deterministic rank material offers. Accept 19.01/02/03 in evidenced scope, 99/138. 19.04 stays open for complete retired/online catalogue boundary verification. Group20 candidate: reward previews, collection/title/weekly progress, clear offline copy, existing actions unchanged; prepared daily/title/weekly/collection claim runtime pending. Engine/Save/main untouched.
 
 - **CI459 event scoped closure:** exact 919fea550e71f5fdbfb865c3edda0e0dc2f761f3, run 51540833920, 8 PNG/7 checks; real prepared daily/title/collection/weekly claims, duplicate rejection in fixture, reload and retired sale/online/VIP guards. Accept 20.01/02 in evidenced scope, monthly and positive legacy entitlement paths not separately proven; 20.03 full legacy action list remains open. Fix unknown icon keys and technical copy only. **21.02/03 scoped accepted:** CI448 51497282129 actual Live/Replay phase captures and videos, CI452 51503286587 five settled reports/60 rounds/533 event rows/read-only, prior 2a9f920 pause/speed/scrub/navigation/end/close. Older incomplete receipts and full HP/MP identity across every event remain open (21.04). 21.01/05 report date filter and unread target navigation candidate pending targeted CI, no combat redo. 103/138 scoped. No Engine/Save/master/main changes.
+
+- Group22 candidate: current read-only facts separate from history, identity and hold coverage exported without changing catalog. Runtime and full D01–D08 reconciliation pending. 105/138 scoped rows.

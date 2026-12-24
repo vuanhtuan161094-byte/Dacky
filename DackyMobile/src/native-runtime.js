@@ -667,7 +667,7 @@ function organizeNativeLibrary(scene){
   const key=panel.dataset.p10SourceCategory+':'+card.dataset.p10SourceId+':'+index;
   const btn=node('button','p10-record-choice p10-source-choice');btn.type='button';btn.dataset.p10SourceChoice=String(index);
   const art=card.querySelector('.source-art img,.source-art .premium-icon');if(art)btn.append(art.cloneNode());
-  const copy=node('span','p10-source-choice-copy');copy.append(node('b','',card.querySelector('h3')?.textContent||card.dataset.p10SourceId),node('small','','ID '+card.dataset.p10SourceId));btn.append(copy);
+  const copy=node('span','p10-source-choice-copy');copy.append(node('b','',card.querySelector('h3')?.textContent||card.dataset.p10SourceId),node('small','',card.dataset.lib22Status||'Mã '+card.dataset.p10SourceId));btn.append(copy);
   btn.onclick=()=>choose(key);rail.append(btn);detail.append(card);return {key,btn,card};
  });
  function choose(key){sourceSelection=key;for(const opt of options){const active=opt.key===key;opt.card.hidden=!active;opt.btn.setAttribute('aria-pressed',String(active));}detail.scrollTop=0;}

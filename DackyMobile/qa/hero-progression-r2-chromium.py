@@ -42,7 +42,44 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='11.01' and '[event20]' in commit_message:
+  if scope=='11.01' and '[library22]' in commit_message:
+   res['fixture']='Read-only catalog and history, identity audit only.'
+   f=json.loads((OUT/'22-library-fixture.json').read_text())
+   view('library')
+   before=save()
+   def shot(name):
+    page.mouse.move(2,2);page.screenshot(path=str(OUT/('22-'+name+'.png')))
+   def choose(cat):
+    page.locator('[data-source-category]').select_option(cat)
+    page.locator('.p10-source-panel[data-p10-source-category="'+cat+'"]').wait_for()
+   def search(q):
+    form=page.locator('form[data-form="source-search"]')
+    form.locator('input').fill(q);click(form.locator('button[type="submit"]'))
+   for cat,v in f['coverage'].items():
+    choose(cat)
+    need(page.locator('.lib22-entry').count()==min(24,v['count']),'Catalog page count '+cat)
+    need(not page.locator('.lib22-entry .source-provenance').count(),'Technical disclosure in player catalog')
+    shot(cat)
+   choose('than-tien')
+   click(page.locator('[data-page-key="sourcePage"][data-page="1"]').first)
+   need(page.locator('.p10-source-panel').get_attribute('data-p10-source-page')=='1','Pagination failed')
+   shot('page-two')
+   search(f['coverage']['than-tien']['sampleId'])
+   need(page.locator('.lib22-entry[data-p10-source-id="'+f['coverage']['than-tien']['sampleId']+'"]').count()>0,'ID lookup failed')
+   shot('id-search')
+   search('zz-no-library-record-zz')
+   need(page.locator('.lib22-entry').count()==0,'Empty search failed')
+   shot('empty')
+   search('')
+   for cat in ['legacy-quest','legacy-city-garrison','legacy-elfland','legacy-buzhou']:
+    choose(cat);need(page.locator('.lib22-entry').count()>0,'History empty '+cat)
+    need(page.locator('.lib22-entry .lib22-status').first.inner_text()=='Hồ sơ lịch sử','History status')
+    shot(cat)
+   after=save()
+   for k in ['heroes','items','technologies','levels','reports']:
+    need(before.get(k)==after.get(k),'Read-only browsing changed '+k)
+   res['checks'].extend(['seven-catalogs','pagination','id-search','empty-search','four-history-catalogs','no-source-provenance-in-cards','read-only-browsing'])
+  elif scope=='11.01' and '[event20]' in commit_message:
    res['fixture']='Prepared progression: actual daily reward, earned title, collection and weekly claims; no fresh journey.'
    f=json.loads((OUT/'20-event-fixture.json').read_text())
    view('events')
