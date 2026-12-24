@@ -86,6 +86,29 @@ try:
    for k in ['heroes','items','technologies','levels','reports']:
     need(before.get(k)==after.get(k),'Read-only browsing changed '+k)
    res['checks'].extend(['seven-catalogs','pagination','id-search','empty-search','four-history-catalogs','no-source-provenance-in-cards','read-only-browsing'])
+   if '[closure24]' in commit_message:
+    # Release viewport sweep uses the same disposable account; no new game transactions.
+    # Actual earned fresh journey is covered by the existing G00 runner.
+    views=['city','heroes','inventory','army','world','pve','tech','library','quests','events','market','reports','settings']
+    matrix=[]
+    for width,height in [(1280,720),(1920,1080)]:
+     page.set_viewport_size({'width':width,'height':height})
+     for v in views:
+      view(v)
+      scene=page.locator('#scene')
+      need(scene.is_visible(),'Missing scene '+v)
+      bounds=scene.bounding_box()
+      need(bounds and bounds['height']>150 and bounds['width']>300,'Collapsed scene '+v)
+      nav=page.locator('#primary-nav')
+      nb=nav.bounding_box()
+      need(nb and nb['y']+nb['height']<=height+2,'Navigation clipped '+v)
+      shotpath=OUT/('24-'+str(width)+'-'+v+'.png')
+      page.mouse.move(2,2);page.screenshot(path=str(shotpath))
+      matrix.append({'view':v,'width':width,'height':height,'scene':bounds})
+    (OUT/'24-viewport.json').write_text(json.dumps(matrix,indent=2))
+    page.set_viewport_size({'width':1280,'height':720})
+    view('library')
+    res['checks'].append('24-main-view-geometry-two-resolutions')
    if '[settings23]' in commit_message:
     view('settings')
     def stab(label):
@@ -126,8 +149,15 @@ try:
     setting('autosave',True)
     res['checks'].extend(['settings-mixer','settings-effects-motion','settings-hud-reset','settings-manual-save'])
     stab('Sao lưu và chuyển thiết bị');sshot('backup')
-    current=save()
-    # Only new atomic archive-on-import behavior; inherited CI278/280 validate ordinary export, invalid import and reset.
+    # Freeze the game clock before the live export and the archive. The previous
+    # comparison used a stale localStorage checkpoint while native HP/MP recovered.
+    # Preserve exact equality of the entire actual live Save v4; no field exclusions.
+    page.clock.pause_at(datetime.fromtimestamp((page.evaluate('Date.now()')+1000)/1000,tz=timezone.utc))
+    frozen=page.evaluate('Date.now()')
+    with page.expect_download(timeout=15000) as export_dl:click(page.locator('[data-action="export"]'))
+    exported=json.loads(Path(export_dl.value.path()).read_text(encoding='utf-8'))
+    current=exported['save']
+    need(current['version']==4 and current['profile']['name']=='Thu tich QA','Live pre-import export wrong identity')
     restored=json.loads(json.dumps(current))
     restored['profile']['name']='Kho phuc hoi QA'
     envelope={'format':'dacky-mobile-save','version':1,'save':restored}
@@ -136,8 +166,17 @@ try:
     modal.wait_for()
     need('sao lưu' in modal.inner_text().lower(),'Archive warning missing')
     sshot('import-confirmation')
+    click(modal.get_by_role('button',name='Đóng',exact=True))
+    need(save()['profile']['name']=='Thu tich QA','Cancel replaced current campaign')
+    page.locator('#import-file').set_input_files({'name':'restore.json','mimeType':'application/json','buffer':json.dumps(envelope).encode()})
+    modal.wait_for()
     click(modal.locator('[data-dialog-confirm]'))
-    page.wait_for_function("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).profile.name==='Kho phuc hoi QA'",timeout=30000)
+    # Native IndexedDB resolves while virtual game time is paused. Poll on host
+    # time rather than a frozen requestAnimationFrame.
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline and save()['profile']['name']!='Kho phuc hoi QA':time.sleep(.1)
+    need(save()['profile']['name']=='Kho phuc hoi QA','Import did not commit')
+    need(page.evaluate('Date.now()')==frozen,'Game clock changed during snapshot comparison')
     view('settings');stab('Sao lưu và chuyển thiết bị')
     click(page.locator('[data-action="campaignArchives"]'))
     archive=page.locator('.native-modal[open] [data-campaign-archive]').filter(has_text='Thu tich QA')
@@ -146,32 +185,14 @@ try:
     with page.expect_download(timeout=15000) as dl:click(archive)
     archived=json.loads(Path(dl.value.path()).read_text(encoding='utf-8'))
     need(archived['save']['version']==4 and archived['save']['profile']['name']=='Thu tich QA','Old Save not archived')
-    for k in ['heroes','items','technologies','levels','reports']:need(archived['save'][k]==current[k],'Old archive changed '+k)
-    page.locator('.native-modal[open]').get_by_role('button',name='Đóng',exact=True).click()
+    different=[k for k in sorted(set(archived['save'])|set(current)) if archived['save'].get(k)!=current.get(k)]
+    (OUT/'23-archive-integrity.json').write_text(json.dumps({'sameClock':page.evaluate('Date.now()')==frozen,'fullPayloadEqual':not different,'differentTopLevelKeys':different,'beforeProfile':current['profile']['name'],'archiveProfile':archived['save']['profile']['name'],'saveVersion':archived['save']['version']},ensure_ascii=False,indent=2))
+    need(archived['save']==current,'Archive differs from same-clock live export: '+str(different))
+    click(page.locator('.native-modal[open]').get_by_role('button',name='Đóng',exact=True))
+    page.clock.resume()
     page.reload(wait_until='domcontentloaded',timeout=90000)
     need(save()['profile']['name']=='Kho phuc hoi QA' and save()['version']==4,'Reload imported save')
-    res['checks'].extend(['import-archives-current-save','archive-download-preserves-property','import-reload-v4'])
-   if '[closure24]' in commit_message:
-    # Release viewport sweep uses the same disposable account; no new game transactions.
-    # Actual earned fresh journey is covered by the existing G00 runner.
-    views=['city','heroes','inventory','army','world','pve','tech','library','quests','events','market','reports','settings']
-    matrix=[]
-    for width,height in [(1280,720),(1920,1080)]:
-     page.set_viewport_size({'width':width,'height':height})
-     for v in views:
-      view(v)
-      scene=page.locator('#scene')
-      need(scene.is_visible(),'Missing scene '+v)
-      bounds=scene.bounding_box()
-      need(bounds and bounds['height']>150 and bounds['width']>300,'Collapsed scene '+v)
-      nav=page.locator('#primary-nav')
-      nb=nav.bounding_box()
-      need(nb and nb['y']+nb['height']<=height+2,'Navigation clipped '+v)
-      shotpath=OUT/('24-'+str(width)+'-'+v+'.png')
-      page.mouse.move(2,2);page.screenshot(path=str(shotpath))
-      matrix.append({'view':v,'width':width,'height':height,'scene':bounds})
-    (OUT/'24-viewport.json').write_text(json.dumps(matrix,indent=2))
-    res['checks'].append('24-main-view-geometry-two-resolutions')
+    res['checks'].extend(['import-cancel-preserves-current','import-archives-current-save','archive-full-payload-equal-same-clock','import-reload-v4'])
   elif scope=='11.01' and '[event20]' in commit_message:
    res['fixture']='Prepared progression: actual daily reward, earned title, collection and weekly claims; no fresh journey.'
    f=json.loads((OUT/'20-event-fixture.json').read_text())

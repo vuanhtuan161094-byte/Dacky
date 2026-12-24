@@ -6,16 +6,18 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "1bd76acec201471fd8df943d0aa79bdbb6955d1e",
-  "scope": "Group22-24 closure; existing checklist remaining rows classified",
-  "nextAction": "Verify corrected library and settings runtime, two-resolution main views and current fresh offline journey; use checklist remaining-row evidence map for focused closure.",
+  "baseHead": "b61abce65aa1ed54dbd1480e721a6ac9c7c8a94b",
+  "scope": "Release blocker elimination A–F; inherited CI463 partial evidence; exact D02 consumer and archive integrity candidates",
+  "nextAction": "Inspect new independent viewport/fresh journey and same-clock archive receipt; close only evidenced rows. Remaining gaps explicitly mapped in existing checklist; no new art phase.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51540833920",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51562093376",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51497282129",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51298101092"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51543240282"
   ],
-  "blockers": ["106/138: CI462 identity acceptance only (22.03). All seven library panes collapsed in runtime; fix explicit grid and pagination. Settings runtime not reached; correct forced periodic/visibility save when autosave disabled. Group24 fresh route and viewport evidence pending, no final delivery. 32 open rows classified in existing checklist. Engine/store/Save/assets/main unchanged."]
+  "blockers": [
+    "111/138 scoped. CI463 archive mismatch unresolved; compare exact same-clock live export vs full archive with no field exclusions. 625 source counter pairs exact static match, native consumer receipt pending. No final release; remaining 27 rows retain specific gaps."
+  ]
 }
 ```
 <!-- HARNESS_CHECKPOINT_END -->

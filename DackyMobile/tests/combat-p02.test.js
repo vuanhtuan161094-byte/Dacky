@@ -76,3 +76,34 @@ test('P02 per-copy Guard purchase and mastery: day AND receipt, canceled/duplica
  recordArtifactMastery(state,{events:[event,{...event,round:2}]},items);assert.equal(copy.casts,31);
  copy.casts=180;recordArtifactMastery(state,{events:[event]},items);assert.equal(copy.casts,180);
 });
+
+test('release 15.02 exact 625 directed D02 source pairs and native representative consumers',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {D02_COUNTERS}=await import('../src/combat/specialty-d02.js');
+ const {counterPair,tacticalProfile}=await import('../src/combat/tactics-v6.js');
+ const baseline=JSON.parse(await readFile(new URL('../docs/D02_TROOP_DESIGN_BASELINE.json',import.meta.url),'utf8'));
+ const rows=baseline.matrix,ids=D08_TROOPS.map(t=>String(t.id));
+ assert.equal(ids.length,25);assert.equal(new Set(ids).size,25);
+ assert.equal(rows.length,625);assert.equal(Object.keys(D02_COUNTERS).length,625);
+ const seen=new Set();
+ for(const row of rows){
+  const a=String(row.attacker),b=String(row.defender),key=a+':'+b,expected=Number(row.percent)/100;
+  assert.ok(ids.includes(a)&&ids.includes(b)&&!seen.has(key),key);seen.add(key);
+  assert.ok(Object.hasOwn(D02_COUNTERS,key),key);
+  assert.ok(Math.abs(D02_COUNTERS[key]-expected)<1e-10,key);
+  const direct=counterPair(troops[a],troops[b],{exactD02:true});
+  assert.equal(direct.evidence,'D02_EXACT_MATRIX',key);
+  assert.ok(Math.abs(direct.ratio-expected)<1e-10,key);
+  const tactical=tacticalProfile([s(a)],[s(b)],troops,{exactD02:true});
+  assert.equal(tactical.sourceCoverage,1,key);
+  assert.ok(Math.abs(tactical.counter-expected)<1e-10,key);
+ }
+ assert.equal(seen.size,625);
+ for(let i=0;i<ids.length;i++){
+  const a=ids[i],b=ids[(i+7)%ids.length],o=run([side(h,'a',[s(a)]),side(h2,'b',[s(b)])],{...enabled,maxRounds:1});
+  assert.ok(o.rounds[0]?.tactical,'Missing actual round '+a+':'+b);
+  assert.ok(Math.abs(o.rounds[0].tactical[0].counter-D02_COUNTERS[a+':'+b])<1e-10,a+':'+b);
+  assert.ok(Math.abs(o.rounds[0].tactical[1].counter-D02_COUNTERS[b+':'+a])<1e-10,b+':'+a);
+ }
+ console.log('RELEASE 15.02: 625 baseline/lookup/tactical pairs; 25 native round consumers; neutral entries retain owner design assumption');
+});

@@ -1,11 +1,11 @@
 # DACKY — PLAYER ACCEPTANCE CHECKLIST (RESET 2026-12-16)
 
-Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows reopened; 94/138 functional rows accepted (through group 12 and five group 13 rows except deferred 11.06 and 13.05; group 11 structural and scoped navigation lock, 11.06 hostile/incoming-state visual evidence deferred); ID 1063 original art improvement explicitly deferred by owner; group 05 functional and other visual workspaces LOCKED; diplomacy visual reopened by owner.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
+Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 111/138 scoped functional rows accepted through CI463; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
 
 ## Execution rule
 One row at a time, in order. Inspect the existing source game evidence and latest explicit owner decision; reproduce the actual click on a real offline build; capture BEFORE; correct only the defect; capture AFTER (video for animation, countdown and battle); compare actual engine/save deltas. A fixture is allowed for isolated late-game reachability only and must be identified; not a substitute for a fresh account journey. No new design phase, no parallel UI, no Codex Cloud, no main merge. Keep one canonical DB, one automatic CI, Save v4 and Web only. Do not open a new screen until the previous screen's rows are accepted or the owner explicitly permits a dependency skip. Use the existing workflow, no new test infrastructure or repeated CI just for screenshots. No status inflation.
 
-Visual rule: image/icon first, short label and real number/timer, details on click/hover, no prose blocks/provenance/technical jargon in ordinary play. Readable Vietnamese. Each row is PENDING until real evidence exists; record BLOCKED/FAIL/FIXED/ACCEPTED explicitly; FIXED is not ACCEPTED. Owner visual approval needed for subjective art. Evidence format per row: source reference | exact HEAD | actual interaction/result | before/after screenshot or video | blocker/decision. No new report per row; append the evidence here. Current pointer: **21.01/04/05 remaining; 20.01/02 and 21.02/03 scoped accepted; 20.03 legacy full action audit open; 19.01–19.03 accepted, 19.04 open; 18.01/03 scoped accepted CI457, 18.02 full consumer coverage open; 17.01/02/06 scoped accepted CI456 and inherited receipts, 17.03/04/05 carried; 16.01/03/05 scoped functional accepted CI454; 16.02 city transfer/abandon UI and 16.04 interrupted-route UI carried; 15.07 scoped accepted CI452; 15.01–06 rule coverage carried; group 14 scoped functional closure 14.01/03/04/09; remaining 14.02/05/06/07/08 carried as explicit gaps; group 13 scoped functional closure except 13.05; group 12 scoped functional/layout LOCK; 11.06 deferred, no map rebuild** (1063 original art deferred; prior locks and combat status retained).
+Visual rule: image/icon first, short label and real number/timer, details on click/hover, no prose blocks/provenance/technical jargon in ordinary play. Readable Vietnamese. Each row is PENDING until real evidence exists; record BLOCKED/FAIL/FIXED/ACCEPTED explicitly; FIXED is not ACCEPTED. Owner visual approval needed for subjective art. Evidence format per row: source reference | exact HEAD | actual interaction/result | before/after screenshot or video | blocker/decision. No new report per row; append the evidence here. Current pointer: **Release closure batches A–F; 27 open rows, see latest CI463 evidence below; no re-opening locked screens.** (1063 original art deferred; prior locks and combat status retained).
 
 Source entrypoints: DackyMobile/DECISIONS.md; docs/TOTAL_GAME_DESIGN_LOCK.md; docs/FINAL_MILITARY_DESIGN_PACKAGE.md; docs/CITY01_FINAL_LOCK.md; research/live-client; assets/mobile-source; src/mobile-source-catalog.js; src/approved-source-data.js; src/legacy-*-catalog.js; actual D01–D08 consumers. Historical decisions are evidence only where not superseded. The complete original playable source has NOT been independently verified in this turn; missing source evidence is a blocker, not permission to invent parity.
 
@@ -174,7 +174,7 @@ Source entry: `combat/product-v13.js, army-battle.js, battle-session-v10.js`.
 
 - [ ] 15.01 — Thứ tự hành động theo tốc độ, đòn đánh thường, công/thủ, HP, sát thương, chí mạng, tương khắc, chuyên tinh.
 - [ ] 15.02 — 25×25 cặp tương khắc: đối chiếu bảng nguồn và kiểm tra consumer; test thật từng nhóm.
-- [ ] 15.03 — 19 hiệu ứng mới: siegeAttack, cityDefense, shieldPetrify và 8906; xác nhận tác dụng, giới hạn, MP, UI.
+- [x] 15.03 — 19 hiệu ứng mới: siegeAttack, cityDefense, shieldPetrify và 8906; xác nhận tác dụng, giới hạn, MP, UI. **Scoped ACCEPTED:** CI463 exact 18 OFFLINE_BALANCE_V1 milestones actual native HP/wall/petrify effects; 8906 exact 250 MP, suppression timing, low MP and inactive policy rejection, UI quote. Inherit CI448/452 real combat receipts; functional scope, not exhaustive effect art.
 - [ ] 15.04 — Đổi tướng, hết quân/HP/MP, hồi phục, hiệu ứng chặn/hủy, ma trận, pháp bảo, kỹ năng.
 - [ ] 15.05 — Công thành: HP tường, phá thành, thắng/thua, đồn trú, chiếm đóng/thu hồi.
 - [ ] 15.06 — Kết quả: quân sống/chết/thương, vật phẩm, EXP, danh vọng, tài nguyên; không thưởng khi thua nếu luật không cho.
@@ -230,20 +230,20 @@ Source entry: `reportsScreen, showBattleReplay`.
 - [x] 21.01 — Danh sách báo cáo, lọc kết quả, mục tiêu, thời gian, chỉ huy, quân, loot. **Scoped ACCEPTED:** CI460 51543240282 / fc2e212a; actual target/result/day filter, notice route and acknowledgement, immutable replay, 6 PNG. Historical and multiple-report coverage not implied.
 - [x] 21.02 — Mở trận đã đánh; replay từ đội hình trước đòn, phản ứng/casualty đúng từng sự kiện.
 - [x] 21.03 — Hiệp trước/sau, play/pause, tốc độ 1×/2×/4×, kết thúc và đóng; ảnh + video cả trận.
-- [ ] 21.04 — Replay giữ đúng ID, HP/MP, phép, thương vong; không dùng snapshot cuối hiệp làm quân biến mất từ đầu.
+- [x] 21.04 — Replay giữ đúng ID, HP/MP, phép, thương vong; không dùng snapshot cuối hiệp làm quân biến mất từ đầu. **Scoped ACCEPTED:** CI463 combat-playback actual projection checks before contact and ordered seq, no duplicate loss; switch before MP debit, duel HP and recovery, incomplete historical multi-stack is summary-only. CI452/460 exact report immutability and real replay. Functional evidence for supported receipts; unavailable old data stays unavailable.
 - [x] 21.05 — Thông báo trận đến/hoàn tất dẫn đúng báo cáo, không lặp thông báo. **Scoped ACCEPTED:** CI460 51543240282 / fc2e212a; actual target/result/day filter, notice route and acknowledgement, immutable replay, 6 PNG. Historical and multiple-report coverage not implied.
 
 ## 22 — Thư tịch / dữ liệu tham khảo
 Source entry: `sourceLibraryScreen, mobile-source-catalog.js`.
 
-- [ ] 22.01 — Danh mục nguồn chỉ là tra cứu, không chiếm chỗ chức năng chơi; tên/ID/tìm/lọc/trang.
-- [ ] 22.02 — Tách mô tả hiệu lực và dữ liệu lịch sử; không hiện provenance hoặc thông tin kỹ thuật trên màn chơi thường.
+- [x] 22.01 — Danh mục nguồn chỉ là tra cứu, không chiếm chỗ chức năng chơi; tên/ID/tìm/lọc/trang. **Scoped ACCEPTED:** CI463 seven visible categories, 27 buildings, real selection, page 2, exact ID and empty search; 14 library PNG; unchanged browsing state.
+- [x] 22.02 — Tách mô tả hiệu lực và dữ liệu lịch sử; không hiện provenance hoặc thông tin kỹ thuật trên màn chơi thường. **Scoped ACCEPTED:** CI463 four history categories visible and separately labeled, no source provenance in current cards; current vs historical projection checked.
 - [x] 22.03 — Đối chiếu D01–D08, 482/25/27/19 và toàn bộ ID vật phẩm; xử lý trùng và HOLD có chứng cứ.
 
 ## 23 — Cài đặt / lưu trữ
 Source entry: `settingsScreen, store.js`.
 
-- [ ] 23.01 — Âm thanh/VFX/chuyển động, tùy chỉnh HUD, tên, lưu tự động; bật/tắt có tác dụng.
+- [x] 23.01 — Âm thanh/VFX/chuyển động, tùy chỉnh HUD, tên, lưu tự động; bật/tắt có tác dụng. **Scoped ACCEPTED:** CI463 real sound/mixer, effects/motion, HUD reset, autosave-off and manual rename/save checks.
 - [ ] 23.02 — Xuất/import save, reload, offline, lỗi lưu và phục hồi, bảo toàn Save v4 cũ.
 - [ ] 23.03 — Không quảng cáo online, không nút không hoạt động; thao tác nguy hiểm có xác nhận.
 
@@ -656,3 +656,21 @@ CI243 scoped: all starter asset assertions passed through line 22; line 23 faile
 | 24.05 | Release gate | Do not publish/declare final until all applicable rows resolved and file:// receipt + checksum verified. |
 
 Classifications are evidence status, not assertions that all unverified mechanics are broken. Do not reopen locked visual groups or invent replacement gameplay. The 22.03 row alone is closed by CI462; other gates remain pending.
+
+- **CI463 release closure:** exact b61abce65aa1ed54dbd1480e721a6ac9c7c8a94b, run 51562093376, artifact 17758915425. 19 actual PNG, 11 completed Chromium assertions. Accept 22.01/02 and 23.01; 23.02 remains FAIL on comparison of old archive hero data against earlier localStorage checkpoint, not yet proven data loss. Same-clock full payload comparison against actual live export candidate (no ignored keys), cancel path, independent viewport and G00 gates. CI463 native tests independently support 15.03 and 21.04 in evidenced scope. Current 111/138. Source D02 baseline compared to current D02_COUNTERS: all 625 directed keys match, no missing rows; add one exact lookup/tactical/25 native round consumer receipt to existing P02 suite. Do not claim consumer PASS until CI. No change to Engine/store/Save/master.
+
+### Release closure delta (remaining 32 at start of CI463 review)
+
+| Batch | Rows | Exact next evidence / decision |
+|---|---|---|
+| A | 22.01/02, 23.01 | Accepted CI463; no additional art redesign. |
+| A | 23.02/03 | Same-clock live export vs full archive payload, cancel, reload; no excluded properties. Check remaining settings actions. |
+| B | 11.06, 13.05, 16.02/04 | CI410/429/454 plus CI463 treatment expiry, convoy pickup, reverse-order arrival and NPC intercept tests PASS. Keep exact incoming/hostile map state, stranded reroute, city transfer/abandon and nonzero per-city treatment gaps; no new routing policy. |
+| C | 14.02/05/06/07/08 | CI463 all 25 shared-master bindings, non-spear roles and anchor/frame checks; actual impact receipts; all 151 energy profiles. Inherit CI444/448/452; remaining actual family coverage, duel/retreat/four-equipped and Boss Live. Do not rebuild renderer. |
+| C | 15.01/02/04/05/06 | Native overkill and damage tests PASS, P02 shortage/exact pair product PASS. 625 keys statically verified; native consumer loop pending. Remaining actual turn/critical, healing/matrix/cancel and winning siege→occupation, EXP/fame receipt/defeat eligibility. |
+| C | 15.03 | Accepted CI463 18 actual set effects and 8906 actual cast/MP and UI quote. |
+| D | 17.03/04/05 | CI463 E01 all 25 Boss/5 gate focuses; P05 19 waves and legacy separation; AMD config/budget tests, E04/E05 prepared victories. Still require earned gate, representative encounter loss/unlock, player auto start/stop. |
+| D | 18.02 | Preserve confirmed current consumers, tech18 legacy duel only / tech19 unproven; no fabricated effect. Owner decision needed for inactive technology gameplay before changing formulas. |
+| E | 19.04/20.03 | CI463 actual A-scope rejects archived offers and receives saved VIP/online benefits exactly once. Keep full retired storefront/action allowlist gap; no reactivation. |
+| E | 21.04 | Accepted supported projection and old summary-only fallback, CI463 + CI452/460. |
+| F | 24.01–05 | Fresh G00 and 26 viewport screenshots independent of archive gate; earned mid/end path, dependency-aware historical 96/305 inventory remain. No release until applicable gates resolved. |
