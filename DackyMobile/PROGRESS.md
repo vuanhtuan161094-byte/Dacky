@@ -6,18 +6,19 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "5729e4ebd7061dc4390bfad1acd8f549bb441aef",
-  "scope": "Group16 territory/logistics; Group15.07 scoped closure",
-  "nextAction": "Group16 16.01–16.05: actual existing land and logistics actions, source-city reserve and quote, clinic and convoy receipts, ownership and NPC gates. Carry open Group15 rules coverage; no battlefield reopen.",
+  "baseHead": "a028f09066efa3e4eaffc3ba7457343df7e5a3fa",
+  "scope": "Group17 challenges/endgame resume; Group16 scoped functional closure",
+  "nextAction": "17.01–17.06: existing Tiên Sơn, tower, Bất Chu, boss/campaign, auto-farm and G01 loot. Inherit current engine receipts; prioritize player UX, actual remaining transactions, no repeated catalog/combat audit.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51290376277",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51286994297",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51270845451",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51298101092",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51472752197"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51472752197",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862"
   ],
   "blockers": [
-    "88/138 scoped functional rows. CI452 report-only PASS includes Boss Replay. 15.01–06 rule coverage remains open (625 pairs, 19 effects, actual conquest/EXP/fame receipts); group14 gaps retained. Group16 UI candidate pending runtime. No Engine/Save/assets/main changes."
+    "91/138 scoped functional rows. 16.01/03/05 accepted from CI454 and inherited receipts; 16.02 named city transfer/abandon UI and 16.04 stranded/reroute + nonzero satellite treatment UI deferred as open, not passed. Carry 14/15 gaps. Group16 visual-only follow-up pending runtime. No Engine/Save/main change."
   ]
 }
 ```
@@ -80,3 +81,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - CI452 51503286587 / 5729e4eb: five actual settled reports PASS, 60 rounds / 533 receipt rows, immutable Replay, 15 captures. Accept 15.07 only; no claim that event count verifies all combat rules. Correct visible question-mark fallback, compact banner and scroll margin. Group16 candidate: owned-land connectivity/supply ledger, per-city reserve and treatment, labeled source-aware convoy draft and actual quote, transit/return ETA, receipts, existing redirect/occupation controls. No new gameplay or online claims. Reuse CI412/413 supply and CI450 map receipts; no duplicate catalog/combat audit. 88/138. Runtime for new UI pending.
 
 - CI453 51506954577 / 2843e0c1 FAIL before first capture (Origin reserve mismatch). Confirmed source defect: quote/plan buttons lacked explicit non-submit type, so a valid quote could submit the form. Correct button semantics + preventDefault, initialize and preserve UI-only convoy draft across redraw, revalidate origin/unit changes, exclude lost cities from society roster. Extend existing Group16 scoped scenario with quote read-only check from initial save and one actual 5-troop satellite→capital transfer, receipt and reload; capture before assertions. Exact original failure cause not yet proven by runtime. No Engine/Save changes, no new audit; 88/138 remains pending Group16 evidence.
+
+- CI454 PASS exact a028f09066efa3e4eaffc3ba7457343df7e5a3fa: 7 screenshots, 10 browser assertions, 5 troops transferred Tây Kì→capital once, valid quote and invalid reserve, actual delivery + reload. Inherit CI410/417 and CI454 P03/D06/G02 tests. Scoped accept 16.01/03/05, 91/138. Keep 16.02/04 narrow gaps. Grouped receipt presentation and compact troop-only fields, no Engine/Save changes. Resume group17; no new QA suite or main merge.
