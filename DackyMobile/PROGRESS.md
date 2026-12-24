@@ -6,9 +6,9 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c0bc87d88991373f16c9db0526146d89341dd4c1",
-  "scope": "Group15 combat results and battle reports; scoped group14 closure",
-  "nextAction": "Group15 15.01–15.07: reuse settled receipts, verify actual rules and improve battle report interaction. Carry only explicit group14 gaps; no art redesign or catalog audit.",
+  "baseHead": "5729e4ebd7061dc4390bfad1acd8f549bb441aef",
+  "scope": "Group16 territory/logistics; Group15.07 scoped closure",
+  "nextAction": "Group16 16.01–16.05: actual existing land and logistics actions, source-city reserve and quote, clinic and convoy receipts, ownership and NPC gates. Carry open Group15 rules coverage; no battlefield reopen.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51290376277",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51286994297",
@@ -17,7 +17,7 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51472752197"
   ],
   "blockers": [
-    "87/138 scoped functional rows; 11.06/13.05 and 14.02/05/06/07/08 remain open. CI449 field timer observation and Boss fixture pending exact runtime; no broad repeated QA or commercial art claim. No Engine/Save/assets/main changes."
+    "88/138 scoped functional rows. CI452 report-only PASS includes Boss Replay. 15.01–06 rule coverage remains open (625 pairs, 19 effects, actual conquest/EXP/fame receipts); group14 gaps retained. Group16 UI candidate pending runtime. No Engine/Save/assets/main changes."
   ]
 }
 ```
@@ -76,3 +76,5 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 - CI448 PASS; CI449 INCOMPLETE (3 battle settlements PASS, four layout cases PASS). Move visible KanaWorks attribution to Settings > Ghi công, retain original source license and assets; remove canvas/footer credit. Report screen starts Group15 with per-round native ledger disclosure. Correct fixture legacy Boss own troop selection and phase observation that consumed next-turn decision time. No new audit, Engine/Save or background changes.
 
 - Group15 report production: replace text-heavy receipt cards with result banner, actual ending force, casualty counts by unit, commander portraits, loot, exact per-round counter pairs, wall HP, MP and complete receipt event list. No inferred EXP/fame, no unverified effects claimed. Reuse existing combat fixtures for actual settled saves and report-only Chromium capture; no replay of combat regression suite or 9183 audit. No change to Engine/Save/locked battlefield, no main merge. Functional acceptance pending report runtime; 87/138 unchanged.
+
+- CI452 51503286587 / 5729e4eb: five actual settled reports PASS, 60 rounds / 533 receipt rows, immutable Replay, 15 captures. Accept 15.07 only; no claim that event count verifies all combat rules. Correct visible question-mark fallback, compact banner and scroll margin. Group16 candidate: owned-land connectivity/supply ledger, per-city reserve and treatment, labeled source-aware convoy draft and actual quote, transit/return ETA, receipts, existing redirect/occupation controls. No new gameplay or online claims. Reuse CI412/413 supply and CI450 map receipts; no duplicate catalog/combat audit. 88/138. Runtime for new UI pending.

@@ -1744,7 +1744,7 @@ document.body.addEventListener('change', async event => {
   if(game&&target.id?.startsWith('fg-')){readGrowthUi();if(target.id==='fg-hero'||target.id==='fg-mode'){renderCurrent();}return;}
   if(game&&target.matches('[data-p01-reserve]')){refreshFoundationForecast(game);return;}
   if(game&&target.matches('[data-p03-labor-mode],[data-p03-manual],[data-p03-priority]')){refreshP03Labor(game,target.closest('[data-p03-labor-city]'));return;}
-  if(game&&target.closest('form[data-form="convoy"]')){const el=target.closest('form[data-form="convoy"]').querySelector('[data-p03-convoy-quote]');if(el)el.textContent='Thông số đã đổi · xem lại báo giá trước khi xác nhận.';return;}
+  if(game&&target.closest('form[data-form="convoy"]')){const form=target.closest('form[data-form="convoy"]');if(form.classList.contains('lg16-composer'))refreshP03Convoy(game,form);else{const el=form.querySelector('[data-p03-convoy-quote]');if(el)el.textContent='Thông số đã đổi · xem lại báo giá trước khi xác nhận.';}return;}
   if(game&&target.matches('[data-gem-select]')){refreshFoundationGemImpact(game,target);return;}
   if(game&&['pve-unit','march-unit'].includes(target.id)){
     const id=target.id.replace('-unit','-count'),input=document.getElementById(id),max=Math.min(game.army[target.value]||0,marchTroopCapacity(game,target.value));
