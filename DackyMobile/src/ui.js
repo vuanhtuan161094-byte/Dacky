@@ -2803,7 +2803,7 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
  }).join('');
  const vfx=effects?timeline.map(step=>{
   const e=step.event,cue=battleEffectCue(e);if(!cue||cue.target==null)return '';
-  const castEvent=['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type),kind=step.fx||premiumCue(e,cue),side=cue.target,left=cue.wall?80.5:castEvent?(side===0?10.6:89.4):side===0?35:65,top=cue.wall?38:castEvent?70:cue.recovery?66:62;
+  const castEvent=['artifactCast','combatSkill','divineSkill','commanderDuel'].includes(e.type),kind=step.fx||premiumCue(e,cue),side=cue.target,left=cue.wall?81.5:castEvent?(side===0?10.6:89.4):side===0?35:65,top=cue.wall?36:castEvent?70:cue.recovery?66:62;
   return '<span aria-hidden="true" class="p5-fx r3-impact '+(side===1?'enemy-impact':'')+'" data-timeline-index="'+step.index+'" data-timeline-active="0" data-effect-kind="'+esc(kind)+'" data-effect-event="'+esc(e.type)+'" data-effect-format="original-svg" data-effect-recovery="'+(cue.recovery?1:0)+'" data-effect-family="'+esc(step.family||'')+'" style="--p5-x:'+left+'%;--p5-y:'+top+'%;--p5-delay:0ms;--p5-tint:'+esc(step.tint||({'normal':'#ffcf73','critical':'#ff7047','skill':'#5dcfff','magic':'#7ad9ff','recovery':'#6ff5af','guard':'#92caff','wall':'#ffbd7d'}[kind]||'#ffd39a'))+'"><i class="p5-fx-wave"></i><i class="p5-fx-ring"></i><img src="'+esc(assetUrl(premiumFxPath(kind)))+'" alt="" class="p5-fx-core"><i class="p5-fx-rays"></i></span>';
  }).join(''):'';
  const eventNumbers=(ev,step)=>premiumCombatNumbers(ev).map((r,i)=>{

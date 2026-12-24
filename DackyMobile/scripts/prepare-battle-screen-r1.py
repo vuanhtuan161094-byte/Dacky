@@ -27,11 +27,23 @@ def compose(back,land,split,feather,center=(.5,.5)):
     mask=Image.new('L',(1,H))
     mask.putdata([round(255*max(0,min(1,(y-split)/feather))**2) for y in range(H)])
     return Image.composite(layer,base,mask.resize((W,H)))
+# Preserve the actual gate and lower wall, rather than dissolving the building into grass.
+# Original panorama gate center is near x=1252/1536 and y=325/512.
+# The 1280x310 panorama maps the gate to (1043,197), same as renderer anchor.
+def siege_scene():
+    back=city.resize((W,310),Image.Resampling.LANCZOS)
+    back=grade(back,(210,169,116),.025,.95,1.02)
+    base=Image.new('RGB',(W,H));base.paste(back,(0,0))
+    fore=grade(fit(ground,(W,H-245),(.5,.65)),(149,116,77),.23,.73,1.04)
+    layer=Image.new('RGB',(W,H));layer.paste(fore,(0,245))
+    mask=Image.new('L',(1,H))
+    mask.putdata([round(255*max(0,min(1,(y-245)/65))**2) for y in range(H)])
+    return Image.composite(layer,base,mask.resize((W,H)))
 scenes={
  'field':grade(fit(field,(W,H),(.5,.42)),(201,177,127),.07,.80,1.04),
  'immortal':compose(grade(valley,(164,191,193),.12,.85),grade(ground,(128,160,143),.22,.78),158,90,(.5,.57)),
- 'siege':compose(grade(city,(210,169,116),.05,.9),grade(ground,(149,116,77),.37,.65),155,70,(.71,.52)),
- 'boss':compose(grade(sky,(89,91,125),.40,.65),grade(ground,(93,82,108),.39,.50),145,85,(.5,.5))
+ 'siege':siege_scene(),
+ 'boss':compose(grade(valley,(66,71,99),.32,.68,1.08),grade(ground,(101,99,116),.32,.60,1.08),166,80,(.5,.52))
 }
 manifest=[]
 for name,im in scenes.items():

@@ -88,6 +88,8 @@ export function syncBattleDeck(root,draft){
  const duel=deck.querySelector('[data-battle-choice="challenge"]');if(duel){duel.disabled=switching||deck.dataset.challenge!=='1'||deck.dataset.exhausted==='1';setSelected(duel,challenge);}
  const summary=deck.querySelector('[data-cast-summary]');
  summary.textContent=switching?'Đổi chỉ huy: mất hành động trong hiệp này.':challenge?'Đấu pháp: thay lượt thi triển pháp bảo.':deck.dataset.exhausted==='1'?'Tướng kiệt sức: không thi triển.':draft.mode==='auto'?'Tự chọn theo Engine · MP thực tế theo diễn biến.':draft.mode==='none'||!selected.length?'Không thi triển pháp bảo.':'Thứ tự '+selected.map(id=>by.get(id).dataset.name).join(' → ')+' · MP dự kiến −'+nfmt(sum)+' / '+nfmt(mp)+' · còn '+nfmt(Math.max(0,mp-sum));
+ summary.title=summary.textContent;
+ summary.setAttribute('data-native-tip',summary.textContent);
  deck.dataset.selection=JSON.stringify(selected);
  deck.dataset.projectedMp=selected.length?String(mp-sum):'';
  deck.querySelector('[data-action="battleCommand"]').disabled=!blocked&&draft.mode==='manual'&&sum>mp;

@@ -84,7 +84,7 @@ export function formationAdvance(units,side,targetSide,W,wall,amount){
  const dir=side===0?1:-1,attackers=units.filter(u=>u.side===side&&!u.line),defenders=units.filter(u=>u.side===targetSide);
  if(!attackers.length||(!wall&&!defenders.length))return 0;
  const front=dir*Math.max(...attackers.map(u=>dir*u.x));
- const target=wall?W*.755:dir*Math.min(...defenders.map(u=>dir*u.x));
+ const target=wall?W*.815:dir*Math.min(...defenders.map(u=>dir*u.x));
  const cavalry=attackers.some(u=>u.front&&u.s.role==='cavalry');
  // Feet are the position anchor; mounted bodies need more separation than infantry.
  // Use the visible actor scale, not the width of the sprite sheet or its transparent padding.
@@ -215,7 +215,7 @@ function paintPremiumFx(ctx,step,images,W,H){
  if(!im||im.naturalWidth!==a.cell[0]*a.grid[0]||im.naturalHeight!==a.cell[1]*a.grid[1])return null;
  const i=premiumFrameIndex(step,cue.name),[cw,ch]=a.cell,[cols]=a.grid,p=clamp(step.elapsed/step.duration,0,1);
  const size=Math.min(W*.27,H*.65)*cue.scale*(step.contactScale??1),fit=size/Math.max(cw,ch),dw=cw*fit,dh=ch*fit;
- const x=step.anchor?.x??W*(cue.wall?.805:cue.side===0?.36:.64),y=step.anchor?step.anchor.y-46:H*(cue.wall?.42:a.anchor==='ground'?.73:cue.cast?.49:.61);
+ const x=step.anchor?.x??W*(cue.wall?.815:cue.side===0?.36:.64),y=step.anchor?step.anchor.y-46:H*(cue.wall?.36:a.anchor==='ground'?.73:cue.cast?.49:.61);
  const px=a.pivot[0],py=a.anchor==='ground'?1-a.bottomInset:a.pivot[1];
  ctx.save();ctx.translate(x,y);if(cue.flip&&cue.name.endsWith('_slash_01'))ctx.scale(-1,1);
  ctx.globalAlpha=cue.name==='light_shield_01'?.78*Math.min(1,p*10,(1-p)*8):Math.min(1,(1-p)*15);
@@ -373,8 +373,8 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const attackerSide=frame?.event.side,targetSide=frame?.event.targetSide??(attackerSide===0?1:0);
  const defenders=units.filter(u=>u.side===targetSide);
  const wall=frame?.event.type==='wallHit';
- // Align the wall hit with the visible siege-gate-impact layer (75.5%,40%).
- const destination=u=>wall?{x:W*.755,y:H*.40,height:0}:defenders.reduce((best,v)=>{
+ // Align the wall hit with the visible siege-gate-impact layer (81.5%,36%).
+ const destination=u=>wall?{x:W*.815,y:H*.36,height:0}:defenders.reduce((best,v)=>{
   const score=a=>Math.abs(u.y-a.y)*2+(a.front?0:W*.25);
   return !best||score(v)<score(best)?v:best;
  },null);

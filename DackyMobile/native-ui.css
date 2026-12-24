@@ -7535,18 +7535,31 @@ body.native-ui .battle-screen-shell .battle-control-deck.combat-order-deck{grid-
 body.native-ui .battle-screen-shell .combat-switch-strip[hidden]{display:none!important}
 body.native-ui .battle-screen-shell .battle-switch-feedback{font-size:11px;color:#cbd5cd;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.native-ui .battle-screen-shell .battle-order{min-height:34px!important}
-body.native-ui .battle-screen-shell .combat-artifact-heading{display:flex!important;align-items:center;gap:5px!important;flex-wrap:nowrap!important}
+body.native-ui .battle-screen-shell .combat-artifact-deck{display:grid!important;grid-template-columns:minmax(205px,1fr) minmax(142px,auto);grid-template-rows:22px 46px 16px;gap:2px 6px!important;min-height:0!important;padding:0!important;align-items:center!important}
+body.native-ui .battle-screen-shell .combat-artifact-heading{grid-column:1/-1;display:flex!important;align-items:center;gap:5px!important;flex-wrap:nowrap!important;margin:0!important;min-height:0!important}
+body.native-ui .battle-screen-shell .combat-artifact-deck .combat-artifact-grid{grid-column:1/-1;align-self:start;margin:0!important}
+body.native-ui .battle-screen-shell .combat-artifact-deck [data-cast-summary]{grid-column:1/-1;min-height:0!important;height:16px!important;padding:0!important;margin:0!important;line-height:16px!important}
+body.native-ui .battle-screen-shell .combat-artifact-deck .combat-mode-buttons{margin-left:auto;flex-shrink:0}
+body.native-ui .battle-screen-shell .battle-control-group{min-height:0!important;margin:0!important}
+body.native-ui .battle-screen-shell .battle-artifacts{border-left:1px solid #83968b40}
+body.native-ui.battle-mode:has(.battle-screen-shell) #scene .g03-command-panel{display:none!important}
+body.native-ui:has(.replay-theater.battle-screen-shell) #scene .g03-command-panel{display:none!important}
+body.native-ui .battle-screen-shell .combat-turn-clock{background:#132b36!important;min-width:156px!important;border-color:#c7af72!important}
+body.native-ui .battle-screen-r1 .r10-roster-details{width:230px!important}
+body.native-ui .battle-screen-r1 .siege-gate-impact,body.native-ui .battle-screen-r1 .siege-breach-dust{left:81.5%!important;top:36%!important}
+body.native-ui .battle-screen-r1 .p5-combat-number[data-number-kind="wall"]{position:fixed;left:81.5%;top:34%;transform:translate(-50%,-50%);white-space:nowrap}
+
 body.native-ui .battle-screen-shell .combat-artifact-heading>b{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.native-ui .battle-screen-shell .combat-artifact-heading label{font-size:10px!important;white-space:nowrap}
 body.native-ui .battle-screen-shell .combat-artifact-heading .combat-deck-limit{font-size:9px!important}
-body.native-ui .battle-screen-shell .combat-artifact-grid{display:grid!important;grid-template-columns:repeat(4,46px)!important;max-width:none!important;gap:5px!important;margin:2px 0!important}
+body.native-ui .battle-screen-shell .combat-artifact-grid{display:grid!important;grid-template-columns:repeat(4,46px)!important;max-width:none!important;gap:5px!important;margin:0!important}
 body.native-ui .battle-screen-shell .combat-artifact-card{display:block!important;position:relative!important;width:46px!important;height:46px!important;min-height:46px!important;max-height:46px!important;padding:2px!important;overflow:hidden!important;background:#223642!important;border-radius:4px!important}
 body.native-ui .battle-screen-shell .combat-artifact-card .combat-artifact-copy{position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%)!important;overflow:hidden!important}
 body.native-ui .battle-screen-shell .combat-artifact-card .combat-artifact-icon{display:block!important;width:40px!important;height:40px!important;position:relative!important}
 body.native-ui .battle-screen-shell .combat-artifact-card .combat-artifact-icon img{width:40px!important;height:40px!important;object-fit:contain!important}
 body.native-ui .battle-screen-shell .combat-artifact-card [data-cast-order]{position:absolute!important;bottom:0!important;right:0!important;font-size:9px!important}
 body.native-ui .battle-screen-shell .combat-artifact-card[data-value=""]{opacity:.4}
-body.native-ui .battle-screen-shell [data-cast-summary]{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui .battle-screen-shell [data-cast-summary]{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.native-ui .battle-screen-shell .battle-command-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important}
 body.native-ui .battle-screen-shell .battle-command-actions button{min-height:24px!important;height:27px!important;padding:2px 4px!important;font-size:11px!important}
 body.native-ui .battle-screen-shell .battle-command-actions button small{display:none!important}
