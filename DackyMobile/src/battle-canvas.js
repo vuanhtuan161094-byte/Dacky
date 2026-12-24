@@ -57,14 +57,14 @@ function formationSlots(states){
 }
 function layout(model,w,h,slots){
  const scale=Math.min(w/1280,h/520),W=w/scale,H=h/scale,units=[],labels=[];
- const laneCenter=H*.70,laneSpacing=H*.15;
+ const laneCenter=H*.70,laneSpacing=H*.16;
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,figures=slots[side];
   for(const {s,ordinal,slot} of figures){
    const row=slot%3,depth=Math.floor(slot/3),z=row/2,key=slot+side*911;
-   const stagger=depth%2?dir*W*.004:0;
+   const stagger=depth%2?dir*W*.010:0;
    const x=W*(side===0?.425:.575)-dir*depth*W*.067+stagger;
-   const y=laneCenter+(row-1)*laneSpacing+(depth%2?H*.008:0);
+   const y=laneCenter+(row-1)*laneSpacing+(depth%2?H*.018:0);
    const height=Math.min(H*.205,s.role==='cavalry'?126:s.role==='siege'?116:112);
    const line=s.role==='ranged'||s.role==='siege'?1:0;
    // If a front-rank casualty leaves a gap, the next actual survivor becomes
@@ -429,7 +429,14 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
   if(active&&motion.retreat?.[side]){frame=s.run;move=-dir*W*.12*progress;opacity=1-progress;flash=false;}
   // One squad exits; only after the recorded switch does its replacement enter.
   // The other side stays still. Positions are deterministic under replay scrubbing.
-  if(switching&&side===switchSide){frame=s.run;move=-dir*W*.10*switchMotion;opacity=smooth01((1-switchMotion)*2.2);dy=H*.015*switchMotion;returning=!contact;}
+  if(switching&&side===switchSide){
+   frame=s.run;
+   // On receipt the replacement is visible at the rear boundary, then advances.
+   // The departing squad and replacement never share a projected formation.
+   move=-dir*W*.10*switchMotion;
+   opacity=contact?.86+.14*(1-switchMotion):1-smooth01(switchMotion);
+   dy=H*.015*switchMotion;returning=!contact;
+  }
   const image=images.get(frame.path);if(!image)continue;
   const n=Math.max(1,frame.frames||1),period=Math.max(100,frame.durationMs||800);
   let index=model.effects?Math.floor(((t+(frame===s.run?u.company*47+u.depth*31:0))%period)*n/period):0;
@@ -484,6 +491,21 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  // ENERGY R1: actual GLSL material first; retain approved atlas candidates for other receipts/fallback.
  const castUnits=groundCast?units.filter(u=>u.side===castCue.side):[];
  const castAnchor=castUnits.length?{x:castUnits.reduce((n,u)=>n+u.x,0)/castUnits.length,y:castUnits.reduce((n,u)=>n+u.y-u.height*.52+46,0)/castUnits.length}:null;
+ // Own-army restorative/defensive casts: a brief directional energy link
+ // from the actual commander position to its own formation. No enemy hit.
+ if(active&&groundCast&&castAnchor){
+  const dir=castCue.side===0?1:-1,ox=W*(castCue.side===0?.095:.905),oy=H*.78;
+  const ex=castAnchor.x,ey=castAnchor.y-46,q=smooth01(progress/.35);
+  const alpha=smooth01(progress/.12)*(1-smooth01((progress-.48)/.48));
+  if(alpha>0&&q>0){
+   ctx.save();ctx.globalAlpha=alpha*.65;ctx.lineCap='round';
+   const hue=castCue.profile.mode==='restore'?'#9be8bf':castCue.profile.mode==='guard'?'#9bcfff':'#ffdc9b';
+   const px=ox+(ex-ox)*q,py=oy+(ey-oy)*q-H*.095*Math.sin(Math.PI*q);
+   ctx.strokeStyle=hue;ctx.shadowColor=hue;ctx.shadowBlur=9;ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.moveTo(ox,oy);ctx.quadraticCurveTo((ox+px)/2,Math.min(oy,py)-H*.06,px,py);ctx.stroke();
+   ctx.shadowBlur=0;ctx.fillStyle=hue;ctx.beginPath();ctx.arc(px,py,3,0,TAU);ctx.fill();ctx.restore();
+  }
+ }
  const fx=active&&(!strike||contact)?(strike?{...frame,elapsed:after*frame.duration,anchor,contactScale:wall?.25:.48}:castAnchor?{...frame,anchor:castAnchor}:frame):null;
  const contactPhase=switching?(contact?'squad-enter':'squad-exit'):strike?(contact?(after>.48?'recover':'impact'):(progress<.06?'windup':'approach')):casualtyOnly?(contact?'casualty':'pending-casualty'):'idle';
  if(field.dataset.contactPhase!==contactPhase)field.dataset.contactPhase=contactPhase;
