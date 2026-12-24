@@ -194,7 +194,7 @@ if(process.env.DACKY_PLAYER_SCOPE==='11.01'){
  for(const k of ['food','gold','timber','stone','iron'])s.resources[k]=100000;
 }
 const scopeCommit=execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'});const march13=process.env.DACKY_PLAYER_SCOPE==='11.01'&&scopeCommit.includes('[march13]');
-const dispatch12=process.env.DACKY_PLAYER_SCOPE==='11.01'&&(scopeCommit.includes('[dispatch12]')||march13);
+const dispatch12=process.env.DACKY_PLAYER_SCOPE==='11.01'&&(scopeCommit.includes('[dispatch12]')||scopeCommit.includes('[logistics16]')||march13);
 let dispatchFixture=null;
 if(dispatch12){
  // Prepared, isolated canonical IDs, not earned account progression.

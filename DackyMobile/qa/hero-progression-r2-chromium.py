@@ -42,7 +42,43 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='11.01':
+  if scope=='11.01' and '[logistics16]' in commit_message:
+   f=json.loads((OUT/'12-dispatch-fixture.json').read_text())
+   city=f['city'];unit=f['unit']
+   view('city')
+   drawer=page.locator('.city-management-drawer')
+   if drawer.get_attribute('open') is None:click(drawer.locator('summary').first)
+   click(page.locator('#native-city-tab-satellites'))
+   form=page.locator('form.lg16-composer')
+   form.wait_for(state='visible',timeout=30000)
+   form.scroll_into_view_if_needed()
+   form.locator('[name="fromCity"]').select_option(city)
+   form.locator('[name="toCity"]').select_option('capital')
+   form.locator('[name="troopId"]').select_option(unit)
+   form.locator('[name="kind"]').select_option('troops')
+   form.locator('[name="count"]').fill('5')
+   click(form.locator('[data-action="quoteConvoy"]'))
+   need(form.locator('[name="count"]').get_attribute('max')=='37','Origin reserve mismatch')
+   need(form.locator('[name="amount"]').input_value()=='5','Troop amount must equal transport unit count')
+   need(form.locator('[type="submit"]').is_enabled(),'Legal city quote unavailable: '+form.locator('[data-p03-convoy-quote]').inner_text())
+   page.screenshot(path=str(OUT/'16-city-convoy-quote.png'))
+   before=save()['d08Runtime'].get('convoys',{})
+   form.locator('[name="count"]').fill('38')
+   click(form.locator('[data-action="quoteConvoy"]'))
+   need(form.locator('[type="submit"]').is_disabled(),'Invalid reserve accepted')
+   page.screenshot(path=str(OUT/'16-city-convoy-rejected.png'))
+   need(save()['d08Runtime'].get('convoys',{})==before,'Quote created order')
+   page.locator('.lg16-stations').scroll_into_view_if_needed()
+   page.screenshot(path=str(OUT/'16-city-reserve-treatment.png'))
+   view('world')
+   click(page.locator('[data-action="mapManageLand"]').first)
+   page.locator('.lg16-land-row').first.wait_for(state='visible')
+   page.screenshot(path=str(OUT/'16-owned-land-ledger.png'))
+   click(page.locator('.map02-management [data-action="mapManageSociety"]'))
+   page.screenshot(path=str(OUT/'16-npc-diplomacy.png'))
+   res['checks'].extend(['source-city-reserve-37','legal-troop-convoy-quote','over-reserve-rejection','quote-read-only','owned-ledger','existing-diplomacy-navigation'])
+   res['fixture']='Existing prepared city and owned land; group16 UI only. Prior actual delivery/return receipts retained.'
+  elif scope=='11.01':
    x=json.loads((OUT/'11-discovery-fixture.json').read_text())
    res['fixture']='Prepared isolated world account, 2 pre-existing territory states; actual clicks, no DOM/save mutation during play'
    res['discovery']={'registry':{'cities':len(x['cities']),'shrines':len(x['shrines']),'uniqueCityIds':len(set(a['source'] for a in x['cities'])),'uniqueShrineIds':len(set(a['source'] for a in x['shrines']))},'cases':[]}
