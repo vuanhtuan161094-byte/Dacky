@@ -152,8 +152,11 @@ if(process.argv.includes('--max-endgame')){
   const caps=order.map(id=>{const h=max.heroes.find(x=>x.id===id);return leadership(h,HEROES,max,service.heroStats(h,max)).value;});
   let troops=null;
   for(const factor of [1,.95,.9,.8,.7,.6,.5]){
-   const candidate=Object.fromEntries(types.map(u=>[u.id,Math.floor(600000*factor)]));
-   try{const allocation=allocateCommandSquads(candidate,caps,TROOPS);if(allocation.length===6&&allocation.every(g=>g.length===1)){troops=candidate;break;}}catch{}
+   const candidate=Object.fromEntries(types.map((u,i)=>{
+    const pop=d08Troop(u.mobileSourceId).population;
+    return [u.id,Math.max(2,Math.min(max.army[u.id],Math.floor((Math.floor(caps[i*2]/pop)+Math.floor(caps[i*2+1]/pop))*factor)))];
+   }));
+   try{const allocation=allocateCommandSquads(candidate,caps,TROOPS);if(allocation.length===6&&allocation.every(g=>g.length===1)){troops=candidate;break;}}catch(err){console.log('MIX QUOTE '+JSON.stringify({caps,candidate,error:String(err.message||err)}));}
   }
   assert.ok(troops,'No legal homogeneous mixed army');
   const cases=[];
