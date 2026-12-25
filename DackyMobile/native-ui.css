@@ -7931,3 +7931,114 @@ body.native-ui #scene[data-native-view="pve"] .ts26-control .ts26-section-head{p
 body.native-ui #scene[data-native-view="pve"] .ts26-control .ts26-section-head>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px}
 body.native-ui #scene[data-native-view="pve"] .ts26-control .ts26-section-head b{font-size:14px}
 @media(max-width:700px){body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-heading{flex-basis:100%}body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search{flex-wrap:wrap}body.native-ui #scene[data-native-view="pve"] .ts26-location #elfland-source-select{max-width:100%}}
+
+/* UX29: density follows content, not monitor width. Observed CI477 1280/1920.
+   Explicitly scoped to management widgets, not the city/map/battle/hero canvases.
+   No data removal, no generated art, no font scaling. */
+body.native-ui #scene:not([data-native-view="battle"]){
+ --ux29-card-max:166px;--ux29-content-max:1320px;--ux29-control:34px;
+}
+/* Native select text was vertically cut in all CI477 mountain views. */
+body.native-ui #scene[data-native-view="pve"] .ts26-location #elfland-source-select{
+ height:var(--ux29-control)!important;min-height:var(--ux29-control)!important;
+ box-sizing:border-box!important;line-height:normal!important;padding:3px 23px 3px 8px!important;
+ font-size:13px!important;appearance:auto;align-self:center;
+}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search input{height:var(--ux29-control)!important;line-height:normal!important;padding:4px 7px!important}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search .button{height:var(--ux29-control)!important}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts28-topline{gap:5px 9px!important;padding:4px 7px!important}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts28-topline .ts26-heading{flex:0 1 auto;margin-right:auto!important}
+body.native-ui #scene[data-native-view="pve"] .ts28-floor-toolbar{justify-content:flex-start!important;gap:5px 9px!important}
+body.native-ui #scene[data-native-view="pve"] .ts28-floor-toolbar .ts28-ready{margin-left:auto}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-session-metrics{display:flex!important;flex-wrap:wrap;gap:3px 7px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-session-metrics .farm-metric{display:flex;flex:0 1 auto;min-height:24px!important;padding:3px!important;background:transparent;border:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-session-metrics .farm-metric>span{display:flex;gap:3px;align-items:baseline;flex-wrap:wrap}
+/* Fixed readable tile proportions on wide screens: extra width adds columns,
+   not huge empty cells. Retain current pagination, artwork and item hitboxes. */
+@media(min-width:1600px){
+ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{
+  grid-template-columns:repeat(auto-fill,minmax(132px,var(--ux29-card-max)))!important;
+  grid-template-rows:none!important;grid-auto-rows:116px!important;
+  justify-content:start;align-content:start!important;
+ }
+ body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-tile .inv05-art-well>img.item-source-art{width:82px!important;height:82px!important}
+}
+/* Research: two closely coupled comparison values, not equal-width banners. */
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .p08-study-upgrade{
+ display:grid!important;grid-template-columns:minmax(114px,176px) 24px minmax(114px,176px)!important;
+ width:100%;max-width:392px;justify-content:start;align-self:flex-start;gap:5px!important;
+}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .p08-study-upgrade>div{
+ display:grid;grid-template-columns:auto 1fr;align-items:baseline;justify-items:start;gap:2px 8px;padding:6px 9px!important;
+}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .p08-study-upgrade>div>small{grid-column:1/-1}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .p08-study-upgrade>div>strong{font-size:26px}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .p08-study-upgrade>div>b{justify-self:end}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .native-meter{max-width:520px}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .p08-study-action{max-width:620px}
+@media(max-width:1050px){
+ body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-card .p08-study-upgrade{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)!important}
+}
+/* Library: attributes remain full readable text, but short facts are compact. */
+body.native-ui #scene[data-native-view="library"] .lib22-entry .lib22-facts{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,220px));justify-content:start;gap:5px!important;margin:7px 0!important;
+}
+body.native-ui #scene[data-native-view="library"] .lib22-entry .lib22-facts .native-fact{
+ min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 8px;min-height:32px;
+}
+body.native-ui #scene[data-native-view="library"] .lib22-entry .lib22-facts .native-fact b{overflow-wrap:anywhere;text-align:right}
+body.native-ui #scene[data-native-view="library"] .lib22-entry .lib22-effective{max-width:1050px;overflow-wrap:anywhere}
+/* Keep every objective and reward. Only compact ordinary task meters and
+   the reward strip into adjacent columns; multi-objective stories remain stacked. */
+body.native-ui #scene.compact06[data-native-view="quests"] .p09-guide-main>.native-meter{width:min(100%,520px)}
+body.native-ui #scene.compact06[data-native-view="quests"] .p09-guide-main>.p09-guide-condition{justify-self:start;max-width:100%;width:auto}
+body.native-ui #scene.compact06[data-native-view="quests"] .p09-guide-main>.p09-guide-actions{justify-content:flex-start}
+body.native-ui #scene.compact06[data-native-view="quests"] .p09-task-ticket .p09-task-main>.native-meter{width:min(100%,440px);margin:3px 0}
+@media(min-width:1100px){
+ body.native-ui #scene.compact06[data-native-view="quests"] .p09-task-ticket.p09-cycle-card .p09-task-main{
+  display:grid;grid-template-columns:minmax(200px,1fr) minmax(150px,.65fr);gap:3px 12px;align-items:center;
+ }
+ body.native-ui #scene.compact06[data-native-view="quests"] .p09-cycle-card .p09-task-heading,
+ body.native-ui #scene.compact06[data-native-view="quests"] .p09-cycle-card .quest-desc{grid-column:1/-1}
+ body.native-ui #scene.compact06[data-native-view="quests"] .p09-cycle-card .p09-task-main>.p09-reward-strip{margin:0;justify-self:start}
+}
+/* Events: compact tab strip and inline prize counters, no decorative empty
+   boxes. Lộc Đài uses the existing reward chest icon rather than a VFX ring. */
+body.native-ui #scene.compact06[data-native-view="events"] .p2-event-tabs.ux28-toolbar{justify-content:flex-start;flex-wrap:wrap}
+body.native-ui #scene.compact06[data-native-view="events"] .p2-event-tabs.ux28-toolbar>button{flex:0 0 auto!important;padding-inline:15px!important;min-height:34px!important}
+body.native-ui #scene.compact06[data-native-view="events"] .p09-event-detail>.p2-event-card:has(.r3-spin-overview){max-width:850px;padding:10px 12px!important}
+body.native-ui #scene.compact06[data-native-view="events"] .p09-event-detail .p2-event-card:has(.r3-spin-overview) .p2-event-illustration{width:55px;height:55px;opacity:.9}
+body.native-ui #scene[data-native-view="events"] .r3-spin-overview{
+ display:flex!important;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:6px!important;
+}
+body.native-ui #scene[data-native-view="events"] .r3-spin-overview .native-fact{
+ display:flex!important;align-items:baseline;gap:10px!important;padding:5px 8px!important;min-width:0;
+}
+body.native-ui #scene[data-native-view="events"] .r3-spin-overview .native-fact b{font-size:20px}
+body.native-ui #scene[data-native-view="events"] .r3-spin-action .button{min-width:155px}
+/* Market: transaction size follows useful controls, not available monitor width. */
+body.native-ui #scene[data-native-view="market"] .p08-exchange-form{max-width:var(--ux29-content-max);margin:0 auto}
+body.native-ui #scene[data-native-view="market"] .p08-exchange-header.ux28-toolbar{padding:4px 0!important}
+body.native-ui #scene[data-native-view="market"] .p08-exchange-side{padding:9px!important;gap:5px}
+body.native-ui #scene[data-native-view="market"] .p08-exchange-form .ux170-exchange-confirm{min-width:0}
+body.native-ui #scene[data-native-view="market"] .native-deck-tabs{justify-content:flex-start}
+/* Settings: readable grouped controls and compact inline HUD actions.
+   Keep labels, controls and danger/restore workflow as separate original panes. */
+body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions{max-width:1120px;align-content:start}
+body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions .combat-mixer{gap:8px 16px;padding:4px 8px}
+body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions .combat-mixer .combat-mix{flex:0 1 460px;min-width:0;gap:6px}
+body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions .combat-mix input{min-width:90px;max-width:230px}
+body.native-ui #scene[data-native-view="settings"] .st23-hud{padding:7px 9px!important;gap:5px!important}
+body.native-ui #scene[data-native-view="settings"] .ux29-hud-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px}
+body.native-ui #scene[data-native-view="settings"] .ux29-hud-head small{font-size:12px}
+body.native-ui #scene[data-native-view="settings"] .st23-hud-choices{display:flex!important;justify-content:flex-start;flex-wrap:wrap;gap:5px}
+body.native-ui #scene[data-native-view="settings"] .st23-hud-choices .button{flex:0 1 auto;min-height:32px;padding-inline:12px}
+body.native-ui #scene[data-native-view="settings"] .st23-hud-choices [data-hud-action="reset"]{margin-left:5px}
+body.native-ui #scene[data-native-view="settings"] .ux29-rename-field{max-width:570px;min-width:0}
+body.native-ui #scene[data-native-view="settings"] .ux171-save-action{justify-content:flex-start}
+@media(min-width:1200px){
+ body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px!important}
+ body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions>:is(.combat-mixer,.st23-hud,.divider){grid-column:1/-1}
+ body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions .p10-setting{align-items:center}
+ body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions .ux171-save-action{align-self:end;justify-self:start}
+}
