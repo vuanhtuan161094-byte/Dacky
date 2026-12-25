@@ -1,13 +1,34 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {createNewGame,doAction,unlockedChapter,migrateSave} from '../src/engine.js';
+import {createNewGame,doAction,unlockedChapter,migrateSave,advance} from '../src/engine.js';
 import {HEROES,ITEMS,IMMORTAL_MOUNTAINS} from '../src/catalog.js';
 import {g03Orders,g03Slots} from '../src/g03-ledger.js';
 import {farmBudget} from '../src/auto-farm-policy.js';
 import {getMountainBattles,pveLock} from '../src/pve-campaign.js';
 import {suggestFarmMountain} from '../src/farm-experience.js';
-import {TERRITORY_HOME,territoryFind,validateTerritoryOrder} from '../src/territory-r5.js';
+import {TERRITORY_HOME,territoryFind,validateTerritoryOrder,territorySite,territoryAt} from '../src/territory-r5.js';
 import {militaryPreview} from '../src/world-command.js';
+if(process.env.DACKY_WORLD_COMMAND_SCOPE==='territory-warning'){
+ // Same prepared-ownership admission as the existing territory-r5 NPC warning test.
+ // No fabricated threat: advance the real engine past the protection interval.
+ const {landReach}=await import('../src/d06-geography.js');
+ const {D06_LAND_ROWS}=await import('../src/d06-world.js');
+ const {TROOPS}=await import('../src/catalog.js');
+ const T=1700000000000,day=86400000;
+ let s=createNewGame('QA cảnh báo lãnh thổ',T);s.levels.citadel=8;
+ const unit=TROOPS.find(t=>String(t.mobileSourceId)==='1000').id;
+ const sites=[...landReach(s,TERRITORY_HOME,territorySite).keys()].map(id=>territoryAt(id%512,id>>9,s)).filter(n=>n?.territoryGenerated&&!n.specialMountain&&!n.landmarkReserved&&n.level>0&&n.mapTerrain!=='water'&&(D06_LAND_ROWS[n.level-1]?.minCitadel||1)<=s.levels.citadel);
+ const n=sites[0];assert.ok(n,'No eligible prepared land');
+ s.world.territory[n.id]={owned:true,scouted:true,ownerVersion:1,garrison:{[unit]:1000},terrain:n.mapTerrain,level:n.level,guardCount:n.enemy.formation[0].count,supplyFood:1000};
+ s=advance(s,T+6*day).state;assert.equal(s.world.territoryThreat,null);
+ s=advance(s,T+7*day+6*3600000).state;
+ assert.equal(s.world.territoryThreat?.nodeId,n.id,'No actual engine warning');
+ assert.ok(s.world.territoryThreat.finishAt>s.lastTickAt);
+ await mkdir('qa/world-command-evidence',{recursive:true});
+ await writeFile('qa/world-command-evidence/fixture.json',JSON.stringify({state:s,target:n.id,coords:[n.mapCol,n.mapRow],name:n.name,threat:s.world.territoryThreat,fixture:'Prepared owned land, actual NPC warning after protection'}));
+ console.log('TERRITORY WARNING FIXTURE '+JSON.stringify({node:n.id,coords:[n.mapCol,n.mapRow],threat:s.world.territoryThreat}));
+ process.exit(0);
+}
 let s=createNewGame('WC nghiệm thu',Date.now());
 const h=s.heroes[0],unit=Object.keys(s.army).find(id=>s.army[id]>0);
 s=doAction(s,{type:'setSourceTroops',heroId:h.id,troopId:unit,count:s.army[unit]},s.lastTickAt);

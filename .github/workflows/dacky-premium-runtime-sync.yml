@@ -54,7 +54,7 @@ jobs:
       - name: Verify exact checkout Harness without network or game rebuild
         run: sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" node .agents/harness/selftest.mjs
   chromium:
-    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) }}
+    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -879,7 +879,7 @@ jobs:
 
   # Reuse the existing AMD-R2 browser assertions only; independent of long route.
   mountain-auto:
-    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') }}
+    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -903,7 +903,7 @@ jobs:
           test -s dist/offline.html
           (cd dist && sha256sum offline.html > offline.sha256)
       - name: AMD-R2 existing mountain dispatch, stop, reset and reload
-        if: ${{ !contains(github.event.head_commit.message, '[density-final]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[density-final]') && !contains(github.event.head_commit.message, '[combat-world-remaining]') }}
         run: |
           python -m py_compile qa/world-command-chromium.py
           node qa/world-command-fixture.mjs
@@ -917,6 +917,24 @@ jobs:
           else
             DACKY_PLAYER_SCOPE=11.01 python qa/hero-progression-r2-chromium.py
           fi
+      - name: Existing World Command warning interaction only
+        if: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) }}
+        run: |
+          DACKY_WORLD_COMMAND_SCOPE=territory-warning node qa/world-command-fixture.mjs
+          DACKY_WORLD_COMMAND_SCOPE=territory-warning python qa/world-command-chromium.py
+      - name: Existing Combat Experience Boss Live and Replay only
+        if: ${{ !cancelled() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) }}
+        run: |
+          set -euo pipefail
+          python -m playwright install ffmpeg
+          mkdir -p qa/combat-experience
+          node qa/playtest-fixtures.mjs
+          node qa/combat-experience-fixture.mjs --runtime-first --boss-only 2>&1 | tee qa/combat-experience/fixture-preparation.log
+          npm run serve > /tmp/dacky-boss-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          python qa/combat-experience-chromium.py --runtime-first --boss-only
       - name: Preserve scoped AMD-R2 browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -924,6 +942,11 @@ jobs:
           name: dacky-mountain-auto-${{ github.sha }}
           path: |
             DackyMobile/qa/world-command-evidence/chromium.json
+            DackyMobile/qa/world-command-evidence/11-warning-*.png
+            DackyMobile/qa/combat-experience/acceptance.json
+            DackyMobile/qa/combat-experience/fixture-preparation.log
+            DackyMobile/qa/combat-experience/14-boss-*.png
+            DackyMobile/qa/combat-experience/14-boss-*.webm
             DackyMobile/qa/world-command-evidence/14*-amd-*.png
             DackyMobile/qa/world-command-evidence/15*-amd-*.png
             DackyMobile/qa/hero-progression-r2-evidence/24-*.png

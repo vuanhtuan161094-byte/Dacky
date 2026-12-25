@@ -6,6 +6,42 @@ from playwright.sync_api import sync_playwright
 OUT=Path('qa/world-command-evidence')
 fixture=json.loads((OUT/'fixture.json').read_text())
 r={'head':os.environ.get('GITHUB_SHA'),'status':'FAIL','errors':[]}
+if os.environ.get('DACKY_WORLD_COMMAND_SCOPE')=='territory-warning':
+ r['scope']='territory-warning'
+ try:
+  with sync_playwright() as pw:
+   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+   p=browser.new_page(viewport={'width':1280,'height':720},service_workers='block')
+   p.on('pageerror',lambda e:r['errors'].append(str(e)))
+   p.clock.install(time=datetime.fromtimestamp(fixture['state']['lastTickAt']/1000,tz=timezone.utc))
+   p.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture['state'],ensure_ascii=False))+");")
+   p.goto(Path('dist/offline.html').resolve().as_uri()+'#world',wait_until='domcontentloaded',timeout=90000)
+   p.locator('[data-world-map]').wait_for(timeout=90000)
+   p.locator('#primary-nav [data-view="world"]').click()
+   badge=p.locator('.map02-threat[data-node="'+fixture['target']+'"]')
+   badge.wait_for(state='visible',timeout=30000)
+   assert badge.locator('[data-queue-time]').get_attribute('data-queue-time')==str(fixture['threat']['finishAt'])
+   assert 'Quân địch' in p.locator('.map02-mini-legend').inner_text()
+   p.screenshot(path=str(OUT/'11-warning-overview.png'))
+   badge.click()
+   marker=p.locator('.release-map-inbound[data-node="'+fixture['target']+'"]')
+   marker.wait_for(state='visible',timeout=30000)
+   marker.click(timeout=15000)
+   selected=p.locator('[data-map-selected-coord]').inner_text()
+   assert (str(fixture['coords'][0])+', '+str(fixture['coords'][1])) in selected,selected
+   assert p.locator('.world-layout').get_attribute('data-inspector')=='open'
+   p.screenshot(path=str(OUT/'11-warning-selected.png'))
+   actual=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).world.territoryThreat")
+   assert actual['nodeId']==fixture['target'] and actual['finishAt']==fixture['threat']['finishAt']
+   assert not r['errors'],r
+   r.update(status='PASS',warning={'node':fixture['target'],'etaFinish':actual['finishAt'],'selected':selected,'legend':True,'markerClickable':True,'nativeWarning':True})
+   browser.close()
+ except Exception as e:
+  r['errors'].append(str(e));r['trace']=traceback.format_exc()
+ finally:
+  (OUT/'chromium.json').write_text(json.dumps(r,ensure_ascii=False,indent=2))
+  print('WORLD COMMAND '+json.dumps(r,ensure_ascii=False))
+ raise SystemExit(0 if r['status']=='PASS' else 1)
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])

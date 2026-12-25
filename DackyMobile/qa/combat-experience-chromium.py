@@ -144,7 +144,8 @@ if '--report-only' in __import__('sys').argv:
 # remains available; this mode does not certify those controls.
 def runtime_first():
     meta=json.loads(Path('qa/playtest/combat-runtime-meta.json').read_text())
-    out={'head':os.environ.get('GITHUB_SHA'),'scope':'combat14 runtime-first','fixtureSearch':meta,'cases':[],'errors':[]}
+    boss_only='--boss-only' in __import__('sys').argv
+    out={'head':os.environ.get('GITHUB_SHA'),'scope':'boss-only' if boss_only else 'combat14 runtime-first','fixtureSearch':meta,'cases':[],'errors':[]}
     def raw(page):
         return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     def enter(page,case):
@@ -342,7 +343,8 @@ def runtime_first():
                 except Exception:pass
             finally:ctx.close()
         browser.close()
-    out['status']='PASS' if len(out.get('layoutCases',[]))==4 and all(c['status']=='PASS' for c in out['layoutCases']) and len(out['cases'])==5 and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
+    complete=(len(out['cases'])==1 and out['cases'][0]['kind']=='boss' and out['cases'][0]['checks'].get('bossSceneLive') and out['cases'][0]['checks'].get('bossSceneReplay')) if boss_only else (len(out.get('layoutCases',[]))==4 and all(c['status']=='PASS' for c in out['layoutCases']) and len(out['cases'])==5)
+    out['status']='PASS' if complete and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
     (OUT/'acceptance.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print('COMBAT14 RUNTIME '+json.dumps({k:v for k,v in out.items() if k!='fixtureSearch'},ensure_ascii=False))
     return 0 if out['status']=='PASS' else 1

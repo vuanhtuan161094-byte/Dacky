@@ -70,7 +70,7 @@ if(process.argv.includes('--runtime-first')){
   ['immortal',n=>/Tiên sơn|Tiên Sơn/.test(n.kind)],
   ['boss',n=>n.kind==='Boss']
  ];
- for(const [kind,match] of (process.argv.includes('--replay21')?groups.slice(0,1):groups)){
+ for(const [kind,match] of (process.argv.includes('--boss-only')?groups.filter(([kind])=>kind==='boss'):process.argv.includes('--replay21')?groups.slice(0,1):groups)){
   let chosen=null;
   const pool=kind==='boss'?getEndgameBattles().filter(n=>!n.previousId):WORLD_NODES;
   const nodes=pool.filter(n=>match(n)&&!n.isBoss&&!ready.world.captures.includes(n.id)&&n.enemy?.formation?.length).sort((a,b)=>a.chapter-b.chapter);
@@ -124,6 +124,12 @@ if(process.argv.includes('--runtime-first')){
   assert.ok(report?.rounds?.length>1&&report.type==='army');
   await writeFile('qa/playtest/replay21.json',JSON.stringify(s));
   await writeFile('qa/playtest/replay21-meta.json',JSON.stringify({id:report.id,target:report.target,victory:report.victory,rounds:report.rounds.length,createdAt:s.profile.createdAt,receipt:JSON.stringify([String(report.id),String(report.combatBattleId)])}));
+  process.exit(0);
+ }
+ if(process.argv.includes('--boss-only')){
+  await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,attempts,audit,layoutCases:[]},null,2));
+  console.log('BOSS LIVE FIXTURE '+JSON.stringify({cases:cases.map(c=>({kind:c.kind,node:c.node,battleId:c.battleId,unit:c.unit,count:c.count})),attempts}));
+  assert.equal(cases.length,1,'Missing legal actual Boss encounter; inspect attempts');
   process.exit(0);
  }
  // Six distinct real source commanders and heterogeneous army, homogeneous per squad.
