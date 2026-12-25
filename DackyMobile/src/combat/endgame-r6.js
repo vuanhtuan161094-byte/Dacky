@@ -9,11 +9,11 @@ export const endlessKey=(kind,tier)=>'endless:'+kind+':'+tier;
 export function endlessTier(id){
  const m=/^endless:(boss|buzhou):([1-9]\d*)$/.exec(String(id));if(!m)return null;
  const tier=Number(m[2]);if(!Number.isSafeInteger(tier)||String(tier)!==m[2]||tier>Math.floor((Number.MAX_SAFE_INTEGER/1e9-1)*10))return null;
- return {kind:m[1],tier,template:m[1]==='boss'?'advanced:25':'buzhou:5:9',scale:1+tier/10};
+ return {kind:m[1],tier,template:m[1]==='boss'?'advanced:25':'buzhou:5:5',scale:1+tier/10};
 }
-export function endlessProgress(s,kind){const n=s.world?.endlessProgress?.[kind];return Number.isSafeInteger(n)&&n>=0&&endlessTier(endlessKey(kind,n+1))?n:0;}
+export function endlessProgress(s,kind){const n=s.world?.endlessProgress?.[kind];return Number.isSafeInteger(n)&&n>=0&&(n===0||endlessTier(endlessKey(kind,n)))?n:0;}
 export function endlessUnlocked(s,kind){return kind==='boss'?Array.from({length:25},(_,i)=>'advanced:'+(i+1)).every(k=>s.world?.pveWins?.[k]===true):s.world?.pveWins?.['buzhou:5']===true;}
-export function endlessNext(s,kind){return endlessUnlocked(s,kind)?endlessKey(kind,endlessProgress(s,kind)+1):null;}
+export function endlessNext(s,kind){const id=endlessKey(kind,endlessProgress(s,kind)+1);return endlessUnlocked(s,kind)&&endlessTier(id)?id:null;}
 export function r5Spec(id,waveIndex=0){
  const x=endlessTier(id),key=x?.template??(/^buzhou:[1-5]$/.test(id)?id+':'+(waveIndex+1):id);
  const row=measured.get(key);if(!row)return null;

@@ -1001,7 +1001,9 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          if [[ '${{ contains(github.event.head_commit.message, '[infinite-endgame]') }}' == 'true' ]]; then
+          if [[ '${{ contains(github.event.head_commit.message, '[infinite-settlement]') }}' == 'true' ]]; then
+            node qa/e05-product-closure.mjs --max-endgame --infinite-settlement
+          elif [[ '${{ contains(github.event.head_commit.message, '[infinite-endgame]') }}' == 'true' ]]; then
             node qa/e05-infinite-endgame.mjs
           elif [[ '${{ contains(github.event.head_commit.message, '[max-vs-npc]') }}' == 'true' ]]; then
             node qa/e05-product-closure.mjs --max-endgame --max-vs-npc
@@ -1034,6 +1036,7 @@ jobs:
         with:
           name: dacky-max-endgame-${{ github.sha }}
           path: |
+            DackyMobile/qa/g01-evidence/e05-infinite-settlement.json
             DackyMobile/qa/g01-evidence/e05-infinite-endgame.json
             DackyMobile/qa/g01-evidence/e05-max-endgame.json
             DackyMobile/qa/g01-evidence/e05-npc-parity.json

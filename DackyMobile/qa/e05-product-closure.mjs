@@ -147,11 +147,11 @@ if(process.argv.includes('--max-endgame')){
   for(const g of row.gear.filter(x=>x.id)){const up=h.gearEnhancements[g.id];assert.equal(up.rank,g.rank);assert.equal(up.stars,g.stars);assert.deepEqual(up.gems,g.gems);}
   row.commander=service.commander(h,max);row.level=h.level;row.potential=h.potential;
  }
- if(process.argv.includes('--max-vs-npc')){
+ if(process.argv.includes('--max-vs-npc')||process.argv.includes('--infinite-settlement')){
   for(const tech of TECHNOLOGIES)max.technologies[tech.id]=tech.maxLevel;
   max=E.migrateSave(max,fixtureAt);
  }
- if(process.argv.includes('--combat-studio')||process.argv.includes('--max-vs-npc')){
+ if(process.argv.includes('--combat-studio')||process.argv.includes('--max-vs-npc')||process.argv.includes('--infinite-settlement')){
   // Owner audition: same CI483 prepared gear, legal spell equipment and homogeneous squads.
   max.profile.name='Endgame · cấp 300';
   max.settings.effects=true;max.settings.reducedMotion=false;max.settings.autosave=true;
@@ -173,6 +173,44 @@ if(process.argv.includes('--max-endgame')){
     row.artifacts.push({slot,id:String(item.mobileSourceId),name:item.name});
    }
    assert.equal(row.artifacts.length,4,'Four compatible artifacts '+row.id);
+  }
+  if(process.argv.includes('--infinite-settlement')){
+   const {R5_REVISION}=await import('../src/combat/endgame-r6.js');
+   const rows=[];
+   for(const key of ['advanced:25','buzhou:5','endless:boss:1','endless:buzhou:1']){
+    let run=structuredClone(max);run.morale=100;
+    for(let gate=1;gate<=5;gate++)run.world.pveWins['buzhou:'+gate]=true;
+    run.world.buzhouFloor=5;
+    if(key==='buzhou:5'){delete run.world.pveWins[key];run.world.buzhouFloor=4;run.d08Runtime.buzhouWaves={...run.d08Runtime.buzhouWaves,[key]:4};}
+    if(key==='advanced:25')delete run.world.pveWins[key];
+    run.world.pveLastClearDay={};run.gameplay.v4.buzhou.entries=0;
+    for(const h of run.heroes){h.combatMana=null;h.combatVitality=null;}
+    const count=E.quoteDispatchTroops(run,'capital',order,t.id);
+    assert.ok(count>0);
+    run=action(run,'march',{nodeId:key,originCityId:'capital',commanderIds:order,troops:{[t.id]:count},combatMode:'squad-auto'});
+    const q=run.queues.march;assert.equal(q.endgameRevision,R5_REVISION);
+    const input=service.marchInput(run,q).input,enemy=input.sides[1];
+    assert.ok(enemy.stacks.every(t=>t.id.startsWith('legacy-npc-r5-')));
+    assert.ok([enemy,...enemy.reserves].every(c=>c.equippedArtifactIds.length===4));
+    if(key==='buzhou:5')assert.equal(q.pveAssault.waveIndex,4);
+    // Actual queued battle, no fabricated settlement or grants.
+    run=E.advance(run,Math.ceil(q.finishAt)).state;
+    const report=run.reports.find(x=>x.combatBattleId===q.battleId);
+    assert.ok(report,'Actual settlement '+key);
+    const row={key,win:report.victory,rounds:report.rounds.length,enemySquads:enemy.squadStacks.length,enemy:report.enemyPower,dead:Object.values(report.dead).reduce((a,b)=>a+b,0),wounded:Object.values(report.wounded).reduce((a,b)=>a+b,0),reward:report.localLoot??null,endless:report.endless??null};
+    if(key.startsWith('endless:')){
+     const kind=key.split(':')[1];assert.ok(report.victory,'Prepared max should win tier1 '+key);
+     assert.equal(run.world.endlessProgress[kind],1);assert.equal(report.endless.record,1);
+     assert.equal(report.localLoot?.endlessTotal,3,'Actual G01 tier bonus');
+     assert.equal(report.localLoot.endlessRemaining,0);assert.equal(report.localLoot.status,'DELIVERED');
+    }
+    if(run.queues.march?.phase==='RETURNING')run=E.advance(run,Math.ceil(run.queues.march.finishAt)).state;
+    run=E.migrateSave(JSON.parse(JSON.stringify(run)),run.lastTickAt);assert.equal(run.version,4);
+    if(key.startsWith('endless:'))assert.equal(run.world.endlessProgress[key.split(':')[1]],1);
+    rows.push(row);console.log('R6 ACTUAL '+JSON.stringify(row));
+   }
+   await mkdir('qa/g01-evidence',{recursive:true});await writeFile('qa/g01-evidence/e05-infinite-settlement.json',JSON.stringify({status:'PASS',rows,scope:'4 actual march settlements, prepared max, not earned progression'}));
+   process.exit(0);
   }
   if(process.argv.includes('--max-vs-npc')){
    const {readFile}=await import('node:fs/promises'),{createNpcParityService}=await import('../src/combat/npc-build-parity.js');

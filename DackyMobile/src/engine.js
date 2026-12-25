@@ -2678,7 +2678,7 @@ function doActionCore(state, action, now, prepared=false) {
       break;
     }
     case 'claimTowerReward': {claimTowerReward(s);break;}
-    case 'claimG01Reward': {const rec=claimLocalPveLoot(s,action.battleId,now);note(s,'Đã nhận chiến lợi phẩm bảo lưu · '+rec.items.map(x=>x.name+' × '+x.qty).join(', '));break;}
+    case 'claimG01Reward': {const rec=claimLocalPveLoot(s,action.battleId,now);note(s,rec.endlessTier?'Đã xử lý thưởng vô hạn · còn '+rec.endlessRemaining+' '+rec.endlessBonus.name:'Đã nhận chiến lợi phẩm bảo lưu · '+rec.items.map(x=>x.name+' × '+x.qty).join(', '));break;}
     case 'sellItem': {const quote=quoteItemSale(s,action.itemId);if(!quote)throw Error('Vật phẩm đang trang bị hoặc còn dành cho nhiệm vụ chưa nhận nên không thể bán.');const index=s.items.indexOf(action.itemId);if(index<0)throw Error('Không còn vật phẩm để bán.');if(s.resources.gold+quote.gold>storageCapacity(s,'gold'))throw Error('Kho Vàng chưa đủ chỗ');if(ITEMS.find(i=>i.id===action.itemId)?.type==='pháp bảo')sellArtifactCopy(s,action.itemId,ITEMS);else sellGearCopy(s,action.itemId);s.items.splice(index,1);credit(s,{gold:quote.gold});note(s,`Đã bán vật phẩm theo D04 · ${quote.gold} Vàng.`);break;}
     case 'exchangeItem': {
       const index=s.items.indexOf(action.itemId),item=ITEMS.find(row=>row.id===action.itemId),rule=itemUseRule(item);
