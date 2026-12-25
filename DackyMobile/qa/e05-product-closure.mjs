@@ -14,6 +14,11 @@ import {ITEMS,HEROES,TROOPS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
 import {createProductCombat,PRODUCT_POLICY} from '../src/combat/product-v13.js';
 import {equipmentSlot,mountEligibilityReason,sourceGearGemRule} from '../src/gameplay-p15.js';
 import {potentialAvailable} from '../src/hero-rules-d01.js';
+import {ARTIFACT_SLOTS,allocateCommandSquads,leadership} from '../src/source-v4.js';
+import {canEquip,artifactManaCost} from '../src/combat/army-artifacts.js';
+import {d08Troop} from '../src/d08-runtime.js';
+import {quoteBattleArtifacts} from '../src/battle-command-ui.js';
+import {battlePlaybackMs} from '../src/battle-presentation.js';
 import {pveAssaultProgress,pveLock} from '../src/pve-campaign.js';
 import {sourceEquipmentSets,sourceSetEffects,spearCargoMultiplier} from '../src/e02-equipment-plan.js';
 import {armyCarry} from '../src/g03-armies.js';
@@ -37,7 +42,7 @@ const heroIds=['hero-01','hero-02','hero-04','hero-05','hero-14','hero-16'];
 const order=['hero-02','hero-04','hero-01','hero-14','hero-05','hero-16'];
 let seq=0;
 const action=(s,type,data={})=>E.doAction(s,{type,...data,commandId:'e05-'+type+'-'+(++seq)},s.lastTickAt);
-const fixtureAt=start+95; // initialize the actual internal clock, not just lastTickAt
+const fixtureAt=process.argv.includes('--combat-studio')?Date.now():start+95; // initialize the actual internal clock, not just lastTickAt
 let s=E.createNewGame('E05 prepared endgame',fixtureAt);
 Object.assign(s.levels,{citadel:30,manor:20,granary:30,storehouse:30,foundry:30});
 Object.assign(s.technologies,{'tech-10':50,'tech-11':50,'tech-12':50,'tech-13':50});
@@ -111,6 +116,69 @@ if(process.argv.includes('--max-endgame')){
   assert.equal(h.level,300);
   for(const g of row.gear.filter(x=>x.id)){const up=h.gearEnhancements[g.id];assert.equal(up.rank,g.rank);assert.equal(up.stars,g.stars);assert.deepEqual(up.gems,g.gems);}
   row.commander=service.commander(h,max);row.level=h.level;row.potential=h.potential;
+ }
+ if(process.argv.includes('--combat-studio')){
+  // Owner audition: same CI483 prepared gear, legal spell equipment and homogeneous squads.
+  max.profile.name='Endgame · cấp 300';
+  max.settings.effects=true;max.settings.reducedMotion=false;max.settings.autosave=true;
+  max.world.g02.nextAt=fixtureAt+7*86400000;
+  for(const row of prep){
+   const h=max.heroes.find(x=>x.id===row.id),c=service.commander(h,max),profile=rt.index.heroes[c.heroId];
+   const options=ITEMS.filter(item=>{
+    const a=rt.index.artifacts[String(item.mobileSourceId)],cost=artifactManaCost(a,PRODUCT_POLICY,c);
+    return item.type==='pháp bảo'&&a?.status==='MAPPED'&&!d08Item(item.mobileSourceId)?.hold&&canEquip(a,profile,{level:h.level}).ok&&cost>0&&cost<=c.maxMana/2;
+   }).sort((a,b)=>{
+    const x=rt.index.artifacts[String(a.mobileSourceId)],y=rt.index.artifacts[String(b.mobileSourceId)];
+    const score=z=>(z.ops||[]).filter(o=>['modifier','damage','heal','seal','shield'].includes(o.kind)).length*1000+Number(z.requiredLevel||0);
+    return score(y)-score(x)||String(a.mobileSourceId).localeCompare(String(b.mobileSourceId),undefined,{numeric:true});
+   });
+   const seen=new Set();row.artifacts=[];
+   for(const item of options){if(seen.has(String(item.mobileSourceId)))continue;seen.add(String(item.mobileSourceId));
+    const slot=ARTIFACT_SLOTS[row.artifacts.length];if(!slot)break;
+    max.items.push(item.id);max=action(max,'equip',{heroId:row.id,itemId:item.id,slot});
+    row.artifacts.push({slot,id:String(item.mobileSourceId),name:item.name});
+   }
+   assert.equal(row.artifacts.length,4,'Four compatible artifacts '+row.id);
+  }
+  // Strongest available distinct families, including prior benchmark's spear.
+  const candidates=TROOPS.filter(u=>u.mobileSourceId&&d08Troop(u.mobileSourceId)).sort((a,b)=>(b.attack+b.defense)-(a.attack+a.defense));
+  const types=[t];for(const u of candidates){if(types.length===3)break;if(!types.some(v=>d08Troop(v.mobileSourceId).family===d08Troop(u.mobileSourceId).family))types.push(u);}
+  assert.equal(types.length,3);
+  max.army=Object.fromEntries(types.map(u=>[u.id,600000]));
+  max.resources.food=1000000;
+  for(const h of max.heroes){h.sourceSquad={};h.assigned=order.includes(h.id);h.combatVitality=null;h.combatMana=null;h.combatUpdatedAt=fixtureAt;}
+  max=E.migrateSave(max,fixtureAt);
+  for(const row of prep){const h=max.heroes.find(x=>x.id===row.id);row.commander=service.commander(h,max);assert.equal(row.commander.equippedArtifactIds.length,4);}
+  const caps=order.map(id=>{const h=max.heroes.find(x=>x.id===id);return leadership(h,HEROES,max,service.heroStats(h,max)).value;});
+  let troops=null;
+  for(const factor of [1,.95,.9,.8,.7,.6,.5]){
+   const candidate=Object.fromEntries(types.map(u=>[u.id,Math.floor(600000*factor)]));
+   try{const allocation=allocateCommandSquads(candidate,caps,TROOPS);if(allocation.length===6&&allocation.every(g=>g.length===1)){troops=candidate;break;}}catch{}
+  }
+  assert.ok(troops,'No legal homogeneous mixed army');
+  const cases=[];
+  await mkdir('qa/playtest',{recursive:true});
+  for(const [kind,id] of [['boss','advanced:25'],['buzhou','buzhou:5']]){
+   let run=structuredClone(max);
+   // Prepared admission only: prior doors are preconditions, no target victory/receipt.
+   delete run.world.pveWins[id];run.world.pveLastClearDay={};
+   if(kind==='buzhou'){for(let gate=1;gate<5;gate++)run.world.pveWins['buzhou:'+gate]=true;run.world.buzhouFloor=4;}
+   run=action(run,'march',{nodeId:id,originCityId:'capital',commanderIds:order,troops,combatMode:'squad'});
+   run=E.advance(run,Math.ceil(run.queues.march.finishAt)).state;
+   const q=run.queues.march,snapshot=E.inspectManualBattle(run),initial=snapshot.initialSides;
+   assert.ok(q?.arrivedAt);assert.equal(initial[0].squadStacks.length,6);assert.ok(initial[0].squadStacks.every(g=>g.length===1));
+   const active=initial[0],h=run.heroes.find(h=>h.id===active.instanceId);
+   const choices=quoteBattleArtifacts(h,active).filter(x=>x.eligible&&x.affordable);
+   const first=choices[0],second=choices.find(x=>x.id!==first?.id&&x.cost+first.cost<=active.mana);
+   assert.ok(first&&second,'Two affordable real artifacts');
+   const trial=action(run,'battleCommand',{round:1,stance:'balanced',artifactId:first.id,artifactId2:second.id,armyId:q.armyId,armyVersion:q.version});
+   const settled=trial.reports.find(x=>x.combatBattleId===q.battleId),events=(settled?.rounds||E.inspectManualBattle(trial).result.rounds)[0].events;
+   const meta={kind,node:id,name:getPveEncounter(id).name,armyId:q.armyId,battleId:q.battleId,party:order,troops,ownSquads:initial[0].squadStacks,enemySquads:initial[1].squadStacks,initialSides:initial,firstRoundEvents:events,firstFinished:!!settled,artifacts:[first.id,second.id],playbackMs:battlePlaybackMs(events),fixture:'Prepared maximum gear, legal artifacts, 3 families, actual native march'};
+   cases.push(meta);await writeFile('qa/playtest/combat-runtime-'+kind+'.json',JSON.stringify(run));
+   console.log('MAX STUDIO '+JSON.stringify({kind,id,troops,ownSquads:meta.ownSquads,enemySquads:meta.enemySquads,artifacts:meta.artifacts,firstFinished:meta.firstFinished}));
+  }
+  await writeFile('qa/playtest/combat-runtime-meta.json',JSON.stringify({cases,layoutCases:[],roster:prep,troopTypes:types.map(u=>({id:u.id,name:u.name,sourceId:u.mobileSourceId,family:d08Troop(u.mobileSourceId).family})),caps,fixture:'Prepared not earned; separate identical mixed army copies; only gate5 first wave'}));
+  process.exit(0);
  }
  const battles=[],errors=[];
  const sum=o=>Object.values(o||{}).reduce((n,x)=>n+x,0);

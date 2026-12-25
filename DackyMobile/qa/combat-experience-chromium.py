@@ -145,7 +145,8 @@ if '--report-only' in __import__('sys').argv:
 def runtime_first():
     meta=json.loads(Path('qa/playtest/combat-runtime-meta.json').read_text())
     boss_only='--boss-only' in __import__('sys').argv
-    out={'head':os.environ.get('GITHUB_SHA'),'scope':'boss-only' if boss_only else 'combat14 runtime-first','fixtureSearch':meta,'cases':[],'errors':[]}
+    max_studio='--max-studio' in __import__('sys').argv
+    out={'head':os.environ.get('GITHUB_SHA'),'scope':'max-studio' if max_studio else 'boss-only' if boss_only else 'combat14 runtime-first','fixtureSearch':meta,'cases':[],'errors':[]}
     def raw(page):
         return page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     def enter(page,case):
@@ -200,9 +201,24 @@ def runtime_first():
                     page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-inspect="5"]').click()
                     capture(page,'14-mixed-sixth-inspector')
                     page.locator('.manual-battle-panel .fidelity-roster.ally details summary').click()
-                deck.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click()
+                if max_studio:
+                    need(page.locator('.manual-battle-panel .fidelity-roster.ally [data-squad-inspect]').count()==6,'Six actual commanders')
+                    for aid in case['artifacts']:deck.locator('[data-battle-choice="artifact-card"][data-value="'+aid+'"]').click()
+                    capture(page,'14-'+kind+'-artifact-selection')
+                else:deck.locator('[data-battle-choice="artifact-mode"][data-value="none"]').click()
                 deck.locator('[data-battle-choice="stance"][data-value="balanced"]').click()
                 deck.locator('[data-action="battleCommand"]').click()
+                # A legitimate one-round win is not a fixture failure. The actual report drives replay.
+                if max_studio and case.get('firstFinished'):
+                    page.locator('.replay-theater').wait_for(state='visible',timeout=90000)
+                    report=next(r for r in raw(page)['reports'] if r.get('combatBattleId')==case['battleId'])
+                    need(report['rounds'][0]['events']==case['firstRoundEvents'],'First-round receipt mismatch')
+                    receipt['checks']['settlement']={'rounds':len(report['rounds']),'victory':report['victory'],'firstRoundPreserved':True}
+                    receipt['report']=report
+                    capture(page,'14-'+kind+'-04-replay')
+                    page.wait_for_timeout(max(7000,case['playbackMs']+1000))
+                    receipt['checks']['replayPhases']=page.evaluate('window.qaCombat')
+                    receipt['status']='PASS';continue
                 # Current Save v4 stores orders in G03; queues.march is a non-enumerable projection.
                 page.wait_for_function("id=>(JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]?.battleCommands||[]).length===1",arg=case['armyId'],timeout=30000)
                 if kind=='field':
@@ -279,7 +295,10 @@ def runtime_first():
                 if kind=='boss':
                     need(page.locator('.replay-theater .p5-premium-field').get_attribute('data-battle-scene')=='boss','Boss Replay scene mismatch')
                     receipt['checks']['bossSceneReplay']=True
-                page.wait_for_timeout(6500)
+                if max_studio:
+                    receipt['report']=report
+                    page.wait_for_timeout(min(120000,max(6500,len(report['rounds'])*case['playbackMs']+3000)))
+                else:page.wait_for_timeout(6500)
                 capture(page,'14-'+kind+'-05-replay-playing')
                 receipt['checks']['replayPhases']=page.evaluate('window.qaCombat')
                 if kind=='field':
@@ -344,6 +363,7 @@ def runtime_first():
             finally:ctx.close()
         browser.close()
     complete=(len(out['cases'])==1 and out['cases'][0]['kind']=='boss' and out['cases'][0]['checks'].get('bossSceneLive') and out['cases'][0]['checks'].get('bossSceneReplay')) if boss_only else (len(out.get('layoutCases',[]))==4 and all(c['status']=='PASS' for c in out['layoutCases']) and len(out['cases'])==5)
+    if max_studio:complete=len(out['cases'])==2 and {c['kind'] for c in out['cases']}=={'boss','buzhou'} and all(c.get('report') and c['checks'].get('settlement',{}).get('firstRoundPreserved') for c in out['cases'])
     out['status']='PASS' if complete and all(c['status']=='PASS' for c in out['cases']) and not out['errors'] else 'INCOMPLETE'
     (OUT/'acceptance.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
     print('COMBAT14 RUNTIME '+json.dumps({k:v for k,v in out.items() if k!='fixtureSearch'},ensure_ascii=False))
