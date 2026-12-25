@@ -7823,3 +7823,47 @@ body.native-ui #scene[data-native-view="pve"] .ts26-running .ts26-section-head{o
 body.native-ui #scene[data-native-view="pve"] .ts26-running [data-amd-panel]{order:2}
 body.native-ui #scene[data-native-view="pve"] .ts26-running .farm-mountain-last{order:3}
 @media(max-width:1000px){body.native-ui #scene[data-native-view="pve"] .ts26-columns{grid-template-columns:minmax(0,1fr)}body.native-ui #scene[data-native-view="pve"] .ts26-control{padding:0;border:0}body.native-ui #scene[data-native-view="pve"] .ts26-location .farm-location-select{grid-template-columns:minmax(0,1fr)}body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-budget{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tiên Sơn R2: compact task list; real orders precede configuration and statistics. */
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace{gap:6px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-heading{min-height:62px;padding:5px 10px!important}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-heading .map11-shrine-portrait{width:70px;height:56px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-heading>div>b{font-size:19px}
+body.native-ui #scene[data-native-view="pve"] .ts26-location{padding:4px 7px}
+body.native-ui #scene[data-native-view="pve"] .ts26-budget .farm-metric{min-height:30px;padding:3px 6px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .farm-mountain-filters .button{min-height:25px;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .inventory-grid.farm-floor-grid{grid-template-columns:minmax(0,1fr);gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .inventory-grid.farm-floor-grid .ts27-floor-row{display:grid;grid-template-columns:38px minmax(0,1.7fr) minmax(72px,.7fr) minmax(68px,.8fr) 96px;grid-template-rows:auto;align-items:center;gap:7px;padding:6px 8px;min-height:52px;border-radius:5px}
+body.native-ui #scene[data-native-view="pve"] .ts27-floor-row .farm-floor-number{display:grid;gap:0;text-align:center;justify-content:center;line-height:1.1}
+body.native-ui #scene[data-native-view="pve"] .ts27-floor-row .farm-floor-number b{font-size:17px;color:#efd89e}
+body.native-ui #scene[data-native-view="pve"] .ts27-floor-row .farm-floor-number small{font-size:9px;color:#b4c4c1}
+body.native-ui #scene[data-native-view="pve"] .ts27-enemy{display:flex;gap:6px;align-items:center;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts27-enemy>img{width:35px;height:35px;object-fit:contain;flex:none}
+body.native-ui #scene[data-native-view="pve"] .ts27-enemy>div{display:grid;gap:2px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts27-enemy strong{font-size:12px;line-height:1.2;color:#ead9ad;overflow-wrap:anywhere}
+body.native-ui #scene[data-native-view="pve"] .ts27-enemy small{font-size:10px;line-height:1.2;color:#b9cac6}
+body.native-ui #scene[data-native-view="pve"] .ts27-enemy-count{display:flex;gap:4px;align-items:center;min-width:0;white-space:nowrap;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .ts27-enemy-count .farm-icon{width:15px;height:15px}
+body.native-ui #scene[data-native-view="pve"] .ts27-floor-row .farm-floor-loot{font-size:10px;line-height:1.25;overflow-wrap:anywhere;min-height:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .inventory-grid.farm-floor-grid .ts27-floor-row[data-floor-state="locked"]{min-height:42px;background:#192d36!important;border-color:#536964!important}
+body.native-ui #scene[data-native-view="pve"] .ts27-floor-row[data-floor-state="locked"] .ts27-enemy>img{width:25px;height:25px;opacity:.7}
+body.native-ui #scene[data-native-view="pve"] .ts27-floor-row[data-floor-state="locked"] .ts27-enemy strong{color:#b9c9c2}
+body.native-ui #scene[data-native-view="pve"] .ts27-floor-row:is([data-floor-state="locked"],[data-floor-state="full"])>.button:disabled{background:#263b42!important;border-color:#536964;color:#afbfba;opacity:1}
+body.native-ui #scene[data-native-view="pve"] .ts26-control [data-amd-panel]>summary{font-size:13px;line-height:1.2}
+body.native-ui #scene[data-native-view="pve"] .ts26-control [data-amd-panel]>summary>small{display:block;font-size:10px;color:#b9c9c7;margin:3px 0 0 12px}
+body.native-ui #scene[data-native-view="pve"] .ts27-auto-hero{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 5px;border:1px solid #5f7770;border-radius:4px;background:#192e37}
+body.native-ui #scene[data-native-view="pve"] .ts27-auto-hero:has(input:checked){border-color:#c7ae75;background:#30463f}
+body.native-ui #scene[data-native-view="pve"] .ts27-auto-hero .ts27-hero-art{width:30px;height:36px;object-fit:cover;flex:none}
+body.native-ui #scene[data-native-view="pve"] .ts27-auto-hero>span{display:grid;gap:2px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts27-auto-hero b{font-size:12px;color:#e9d5a5}
+body.native-ui #scene[data-native-view="pve"] .ts27-auto-hero small{font-size:10px;color:#bccbc7}
+body.native-ui #scene[data-native-view="pve"] .ts27-primary-action{margin:2px 0 6px}
+body.native-ui #scene[data-native-view="pve"] .ts27-primary-action>.button{width:100%;min-height:32px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-dashboard-head{order:0;gap:3px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-orders{order:1;max-height:190px;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-session-metrics{order:2}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-session-metrics .farm-metric{min-height:31px;padding:3px 5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-roster-head{order:3}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-roster{order:4;max-height:112px}
+body.native-ui:has(#scene[data-native-view="pve"] .native-deck-page:not([hidden]) .ts26-workspace) #amd-global-stop{top:78px!important;bottom:auto!important;right:20px!important;min-height:27px}
+@media(max-width:700px){body.native-ui #scene[data-native-view="pve"] .ts26-workspace .inventory-grid.farm-floor-grid .ts27-floor-row{grid-template-columns:32px minmax(0,1fr) 78px;gap:5px}body.native-ui #scene[data-native-view="pve"] .ts27-floor-row .farm-floor-loot{grid-column:2}body.native-ui #scene[data-native-view="pve"] .ts27-floor-row>.button{grid-column:3}body.native-ui #scene[data-native-view="pve"] .ts27-enemy-count{grid-column:3;grid-row:1}}

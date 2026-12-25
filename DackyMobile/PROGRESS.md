@@ -99,3 +99,6 @@ CI 51270845451 at 7b6bf897: 13 real runtime captures inspected; artificial grass
 
 ## Tiên Sơn task-first UI revision
 Owner feedback: vertically dispersed information, unclear task priorities. Reorganize existing Tiên Sơn UI into compact destination/budgets, manual floor selection and separate auto configuration/monitoring. Preserve all data/action hooks, controls and artwork. Existing AMD-R2 browser scope only for this UI revision; no new harness or progression rerun. Runtime visual acceptance pending. No change to gameplay, Save4, master or prior functional locks; no main merge.
+
+## Tiên Sơn R2 — CI475 visual inspection
+Exact b89e95e7 CI51718502518 AMD-R2 PASS, seven real screenshots. Compact floor rows instead of equal large cards; generic troop icon only when no matching art; actual orders above statistics and configuration; start action above advanced settings; portraits in auto selection; technical labels translated. No gameplay, Save, assets or workflow changes; reuse existing mountain-only scope. Visual runtime after edits pending. Keep 17.05 scoped functional lock from CI474/475; no main merge.
