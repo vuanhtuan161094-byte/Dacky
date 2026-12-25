@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "2193099e36dd1f34f61fad96ccbe7cacbeac7886",
-  "scope": "CI473 commercial release decision: native growth receipt PASS; 15.06 accepted; route cancelled without output",
-  "nextAction": "Reuse existing evidence for remaining 13; resolve earned-route execution budget without expanding Harness; verify actual Mountain auto and remaining integrated/visual coverage. No final release.",
+  "baseHead": "7b3692d60388d2456f18697c5604d804b2cfa642",
+  "scope": "Independent execution budget for unchanged 720-day runner and selected existing AMD-R2 mountain browser assertions",
+  "nextAction": "Inspect exact earned-route JSON, current AMD-R2 receipt and remaining inherited evidence. Do not infer completion from job start.",
   "evidence": [
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51700790828",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51699567401"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49611013677"
   ],
   "blockers": [
-    "125/138 scoped; 13 open. CI473 cancelled after successful focused assertions; 720-day file empty. Final HTML HOLD."
+    "125/138 scoped, 13 open; earned route and current mountain runtime not yet verified; commercial ONE HTML HOLD."
   ]
 }
 ```
