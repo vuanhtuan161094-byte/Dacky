@@ -200,6 +200,8 @@ function run(policy){
  };
  const startBuild=()=>{
    if(allConstructionQueues(state).length)return;
+   const needsClinic=!state.levels.clinic&&(guideObjective()?.event==='mountainFloorWon'||state.d08Runtime?.treatment?.dead>0);
+   if(needsClinic){const q=quoteBuilding(state,'clinic');if(q&&!q.maxed&&!q.locked&&affordable(q.cost)){act('upgrade',{buildingId:'clinic'});return;}}
    const o=guideObjective(),q=o?.kind==='building'?quoteBuilding(state,o.id):null;
    // Required capital upgrades outrank extra production sites. Save earned resources for an affordable gate.
    if(q&&!q.maxed&&!q.locked){
@@ -382,7 +384,9 @@ function run(policy){
      return;
    }
    if(o?.event==='mountainFloorWon'){
-     const target=mountainQuestTarget(state,o.minTargetLevel||1,chapter,{maxDefenders:army.count*.8})?.node;
+     const route=mountainQuestTarget(state,o.minTargetLevel||1,chapter,{maxDefenders:army.count*.8});
+     if(!state.levels.clinic)return;
+     const target=route?.node;
      if(target){dispatch(target,army);return;}
      return;
    }
@@ -405,6 +409,8 @@ function run(policy){
  };
  const tower=()=>{
    if(g03Orders(state).length)return;
+   const previous=state.reports.find(r=>r.targetKind==='Phong Thần Tháp'||r.target?.startsWith('Phong Thần Tháp ·'));
+   if(previous?.victory===false&&previous.target==='Phong Thần Tháp · '+((state.world.towerFloor||0)+1)&&now-previous.at<3*24*hour)return;
    const q=freeTowerEntry(state,now),ids=sortedHeroes().filter(h=>towerHeroReady(state,h)).slice(0,deploymentCapacity(state)).map(h=>h.id);
    if(q.unlocked&&q.remaining>0&&ids.length)act('duel',{mode:'tower',commanderIds:ids});
  };

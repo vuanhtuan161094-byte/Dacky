@@ -218,12 +218,18 @@ export function pveLock(state, node, chapter) {
 // D07 destination is a real legal floor on a path that can satisfy the objective.
 // Never skip an uncleared prerequisite, nor mistake location level for floor number.
 export function mountainQuestTarget(state,minFloor,chapter,{maxDefenders=Infinity}={}){
- const required=Math.max(1,Math.floor(Number(minFloor)||1));const candidates=[];
- for(const location of LEGACY_ELFLAND_LOCATIONS){const rows=getMountainBattles(location.ElflandID);if(!rows.some(n=>Number(n.id.split(':').at(-1))>=required))continue;
- const target=rows.find(n=>Number(n.id.split(':').at(-1))>=required);const chain=[];let node=target;
- while(node){chain.unshift(node);node=node.previousId&&!state.world.pveWins?.[node.previousId]?rows.find(x=>x.id===node.previousId):null;}
- const next=chain.find(n=>!state.world.pveWins?.[n.id])||target;
- if(!pveLock(state,next,chapter)&&next.enemy.formation.reduce((v,t)=>v+t.count,0)<=maxDefenders)candidates.push({node:next,locationId:location.ElflandID,requiredFloor:required,prerequisite:next.id!==target.id});
+ const required=Math.max(1,Math.floor(Number(minFloor)||1)),candidates=[];
+ const heads=n=>n.enemy.formation.reduce((v,t)=>v+t.count,0);
+ const losses=new Set((state.reports||[]).filter(r=>r.targetKind==='Tiên Sơn'&&r.victory===false&&r.targetNodeId).map(r=>r.targetNodeId));
+ for(const location of LEGACY_ELFLAND_LOCATIONS){const rows=getMountainBattles(location.ElflandID);
+  const target=rows.find(n=>Number(n.id.split(':').at(-1))>=required&&n.chapter<=chapter);if(!target)continue;
+  const chain=[];let node=target;
+  while(node){chain.unshift(node);node=node.previousId&&!state.world.pveWins?.[node.previousId]?rows.find(x=>x.id===node.previousId):null;}
+  if(chain.some(n=>n.chapter>chapter))continue;
+  const next=chain.find(n=>!state.world.pveWins?.[n.id])||target;
+  if(pveLock(state,next,chapter)||heads(next)>maxDefenders)continue;
+  const peakHeads=Math.max(...chain.map(heads)),peakPower=Math.max(...chain.map(n=>n.power));
+  candidates.push({node:next,locationId:location.ElflandID,requiredFloor:required,prerequisite:next.id!==target.id,remainingFloors:chain.length,peakHeads,peakPower,priorLoss:losses.has(next.id)});
  }
- return candidates.sort((a,b)=>Number(a.prerequisite)-Number(b.prerequisite)||a.node.power-b.node.power||a.node.id.localeCompare(b.node.id))[0]||null;
+ return candidates.sort((a,b)=>Number(a.priorLoss)-Number(b.priorLoss)||Number(a.prerequisite)-Number(b.prerequisite)||a.peakHeads-b.peakHeads||a.peakPower-b.peakPower||a.remainingFloors-b.remainingFloors||a.node.power-b.node.power||a.node.id.localeCompare(b.node.id))[0]||null;
 }

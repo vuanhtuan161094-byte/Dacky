@@ -971,6 +971,16 @@ export function unlockedChapter(state) {
 }
 
 // P01 derived read model only: no new reward, clock, wallet or Save state.
+export function campaignBossLock(s){
+ if(s.world.campaignComplete)return 'Đã hoàn thành trận quyết chiến.';
+ if(s.settings.combatV13)return s.stats.victories<20||!d07ChapterOpen(s,7)?'Cần ít nhất 20 trận thắng và mở chương 8 D07 để mở quyết chiến Triều Ca.':'';
+ return s.stats.victories<20||s.stats.citiesCaptured<7?'Cần ít nhất 20 trận thắng và 7 danh thành để mở chiến dịch cuối tại Triều Ca.':'';
+}
+export function pveDispatchLock(s,node,chapter=unlockedChapter(s),now=s.lastTickAt){
+ if(!node)return 'Không tìm thấy mục tiêu.';
+ if(node.endlessKind){const budget=g01RewardBudget(s,now);if(node.endlessKind==='boss'&&(!budget.boss||budget.pending.ordinary>=100)||node.endlessKind==='buzhou'&&budget.pending.buzhou>=5)return 'Hết lượt thưởng hoặc kho thưởng bảo lưu đầy';}
+ return pveLock(s,node,chapter);
+}
 export function foundationProgression(s,advancedNodes=[]){
  const required=D07_TASKS.filter(t=>t.required),optional=D07_TASKS.filter(t=>!t.required);
  const count=rows=>rows.reduce((out,t)=>{const q=d07TaskQuote(s,t);out.done+=Number(q.done);out.claimed+=Number(q.claimed);return out;},{done:0,claimed:0,total:rows.length});
@@ -1555,6 +1565,7 @@ function finishProductMarch(state,now,commands=null){
   const priorClear=!!state.world.pveWins?.[node?.id];
   const mountainReplay=!!node&&isMountainEncounter(node)&&pveSameDayCleared(state,node,now)&&!farmResetSource(q,now);
   const result=combat().finishMarch(state,{now,commands});
+  if(result.state.reports?.[0]&&q?.nodeId)result.state.reports[0].targetNodeId=q.nodeId;
   g02PlayerBattle(result.state,q,result.battle,result.loot,now);
   const beforeStronghold=state.gameplay.v4?.stronghold?.secured?.includes(q.sourceEvent?.index);
   settleV4Event(result.state,q,result.battle,now);
@@ -2990,13 +3001,9 @@ function doActionCore(state, action, now, prepared=false) {
       const node = order?validateTerritoryOrder(s,action.nodeId,order,now,unlockedChapter(s)):(g02Site(s,WORLD_NODES.find(n => n.id === action.nodeId)) ?? (s.settings.combatV13 && getPveEncounter(action.nodeId)));
       if (!node) throw new Error('Không tìm thấy mục tiêu trên bản đồ.');
       if(s.settings.combatV13&&node.kind==='Danh thành'&&order!=='raid'&&!s.world.captures.includes(node.id)&&(!node.mobileCityId||namedCityCount(s)>=namedCityCap(s)||!Number.isInteger(Number(node.mobileWallLevel??node.wallLevel))||Number(node.mobileWallLevel??node.wallLevel)<1))throw Error('Danh thành HOLD hoặc hết hạn mức chiếm đóng D06');
-      const lock = node.pveEncounter ? pveLock(s, node, unlockedChapter(s)) : '';
-      if(node.endlessKind){const budget=g01RewardBudget(s,now);if(node.endlessKind==='boss'&&(!budget.boss||budget.pending.ordinary>=100)||node.endlessKind==='buzhou'&&budget.pending.buzhou>=5)throw Error('Hết lượt thưởng hoặc kho thưởng bảo lưu đầy');}
+      const lock = node.pveEncounter ? pveDispatchLock(s,node,unlockedChapter(s),now) : '';
       if (lock) throw new Error(lock);
-      if(node.isBoss&&!s.world.campaignComplete){
-        if(s.settings.combatV13){if(s.stats.victories<20||!d07ChapterOpen(s,7))throw Error('Cần ít nhất 20 trận thắng và mở chương 8 D07 để mở quyết chiến Triều Ca.');}
-        else if(s.stats.victories<20||s.stats.citiesCaptured<7)throw Error('Cần ít nhất 20 trận thắng và 7 danh thành để mở chiến dịch cuối tại Triều Ca.');
-      }
+      if(node.isBoss&&!s.world.campaignComplete){const campaignLock=campaignBossLock(s);if(campaignLock)throw Error(campaignLock);}
       if(node.chapter>unlockedChapter(s))throw new Error(`Cần chiến thắng tại dã địa hoặc Tiên Sơn ở chương ${unlockedChapter(s)} để mở chương ${node.chapter}.`);
       let sourceEvent=null;if(action.sourceEvent){const {kind,index}=action.sourceEvent;if(!eventAvailable(s,kind,index,WORLD_NODES)||eventTargets(WORLD_NODES,kind)[index]?.id!==node.id)throw Error('Mục tiêu sự kiện không hợp lệ');sourceEvent={kind,index,period:kind==='war'?s.gameplay.v4.war.day:s.gameplay.v4.stronghold.week};}
       const plan=action.sourceOwned===true?sourcePlan(s):null;
