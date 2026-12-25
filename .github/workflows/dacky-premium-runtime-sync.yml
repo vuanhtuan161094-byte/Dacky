@@ -609,6 +609,13 @@ jobs:
             # Reuse existing mandatory Engine tests (new B/E assertions are in them).
             # Only outstanding earned-return evidence; do not repeat library/viewport suite.
             sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=06.01 "$(command -v python)" qa/g00-chromium.py
+          elif [ "${{ steps.scope.outputs.mode }}" = "11.01" ] && git log -1 --format=%B | grep -Fq '[commercial-close]'; then
+            # Existing focused V13 assertions were not selected in CI469.
+            # Execute only outstanding assertions; no new harness or fixture.
+            node --test --test-name-pattern='source 41/42|march adapter uses' tests/combat-v13.test.js
+            mkdir -p qa/product-completion
+            DACKY_ENDGAME_ONLY=1 DACKY_ENDGAME_DAYS=1,7,30,90,180,270,360,450,540,630,720 node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json
+            test -s qa/product-completion/release-earned-route.json
           elif [ "${{ steps.scope.outputs.mode }}" = "11.01" ] && git log -1 --format=%B | grep -Fq '[product-final]'; then
             mkdir -p qa/product-completion
             DACKY_ENDGAME_ONLY=1 DACKY_ENDGAME_DAYS=1,7,30,90,180,270,360,450,540,630,720 node scripts/check-one-game-progression.mjs > qa/product-completion/release-earned-route.json

@@ -190,3 +190,7 @@ Exact e5377da47b9f3f9d1d5f0c4dc88682092ea0440e, CI51695573729 PASS. E05 5/5 gate
 
 ## Owner B consumer/settlement candidate
 Explicit owner-authorized delta from c1346599047e29f235e1754d509a0f5abaed380f: source 41/42 personal defense and MP costs, optional actual per-hero growth/fame receipts and repeat tower correction. All other asset, Save v4 and formula locks retained. No migration fabrication, no main merge, final HTML HOLD pending exact runtime and checklist.
+
+
+## CI469 commercial checkpoint
+Exact 7dad39f2e608dd8e395ff97da50637250d1bd45d run 51697462232 technical PASS; offline HTML artifact 17813997105 is candidate only. Existing E05 and siege evidence preserved. Focused consumer/growth test and earned route omitted by scope, no final release. Per-mode auto stop source fix is pending exact runtime. No change to Save v4, Engine or frozen assets in this delta. No merge main.

@@ -6,15 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "c1346599047e29f235e1754d509a0f5abaed380f",
-  "scope": "Owner B exact source 41/42 consumer and additive actual growth receipts",
-  "nextAction": "Inspect CI468 earned route and exact B source regression results; only close supported rows",
+  "baseHead": "7dad39f2e608dd8e395ff97da50637250d1bd45d",
+  "scope": "CI469 accepted technical build; exact consumer tests and earned route omitted; per-mode auto stop correction",
+  "nextAction": "Inspect exact existing V13 assertions and 720-day route; no duplicate viewport or battle art runs",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51696595440",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51695573729"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51697462232"
   ],
   "blockers": [
-    "123/138 scoped until exact new evidence; 18.02 and 15.06 candidate; 15 open. No final HTML."
+    "123/138 scoped; 15 remain. No false acceptance; Mountain actual opt-in and missing integrated combat evidence remain. Final release HOLD."
   ]
 }
 ```
