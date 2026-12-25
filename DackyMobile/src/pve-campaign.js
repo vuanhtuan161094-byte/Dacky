@@ -106,7 +106,7 @@ export function getPveEncounter(id) {
  const legacy=getLegacyPveEncounter(id);if(legacy)return withR5(legacy);
  const x=endlessTier(id);if(!x)return undefined;
  const base=getLegacyPveEncounter(x.kind==='boss'?'advanced:25':'buzhou:5'),formation=r5Formation(id);
- return {...base,id,name:(x.kind==='boss'?'Đại trận vô hạn':'Bất Chu vô hạn')+' · Bậc '+x.tier,kind:x.kind==='boss'?'Boss':'Bất Chu',buzhouFloor:undefined,previousId:null,level:150,chapter:8,enemy:{formation},power:formation.reduce((n,t)=>n+t.count*troopById.get(t.unitId).attack,0),r5Level:300,endlessKind:x.kind,endlessTier:x.tier,endlessScale:x.scale,endlessReward:endlessReward(x.tier),lootRuleCandidates:[],bossLoadout:undefined,formationEvidence:'R6_NATIVE_TIER'};
+ return {...base,id,name:(x.kind==='boss'?'Đại trận vô hạn':'Bất Chu vô hạn')+' · Bậc '+x.tier,kind:x.kind==='boss'?'Boss':'Bất Chu',buzhouFloor:undefined,previousId:null,level:150,chapter:8,enemy:{formation},power:formation.reduce((n,t)=>n+t.count*troopById.get(t.unitId).attack,0),r5Level:r5Spec(id).row.level,endlessKind:x.kind,endlessTier:x.tier,endlessScale:x.scale,endlessReward:endlessReward(x.tier),lootRuleCandidates:[],bossLoadout:undefined,formationEvidence:'R6_NATIVE_TIER'};
 }
 export function getEndlessBattles(state){return ['boss','buzhou'].map(k=>endlessNext(state,k)).filter(Boolean).map(getPveEncounter);}
 export function getMountainBattles(id) {

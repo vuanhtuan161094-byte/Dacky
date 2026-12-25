@@ -1,3 +1,4 @@
+import {r5Formation} from './combat/endgame-r6.js';
 // Final Total Game Design P04-P06, read-only actual receipt and action views.
 // No persistence, no treaty/AI/alias/strongpoint schedule/reward activation.
 import {getEndgameBattles,pveLock,pveAssaultProgress} from './pve-campaign.js';
@@ -29,7 +30,7 @@ export function endgameReceiptView(s,chapter){
  });
  const floorRows=nodes.filter(n=>Number.isInteger(n.buzhouFloor)).sort((a,b)=>a.buzhouFloor-b.buzhouFloor).map(n=>{
   const floor=n.buzhouFloor,receipt=floors.has(floor),cleared=!!s.world.pveWins?.[n.id]||Number(s.world.buzhouFloor)>=floor,a=pveAssaultProgress(s,n);
-  const waveRows=D06_BUZHOU_WAVES.filter(w=>w.floor===floor).map(w=>({wave:w.wave,origin:w.origin,heads:w.defenders.reduce((v,t)=>v+t.n,0)}));
+  const waveRows=D06_BUZHOU_WAVES.filter(w=>w.floor===floor).map(w=>({wave:w.wave,origin:w.origin,heads:(r5Formation(n.id,w.wave-1)??w.defenders.map(t=>({count:t.n}))).reduce((v,t)=>v+t.count,0)}));
   return {id:n.id,floor,receipt,cleared,waveIndex:a.waveIndex,waves:waveRows,lock:pveLock(s,n,chapter)};
  });
  return {bosses:bossRows,doors:floorRows,bossReceipts:bossRows.filter(n=>n.receipt).length,doorReceipts:floorRows.filter(n=>n.receipt).length,waveTotal:floorRows.reduce((n,f)=>n+f.waves.length,0),recordedWaves:floorRows.reduce((n,f)=>n+f.waveIndex,0)};
