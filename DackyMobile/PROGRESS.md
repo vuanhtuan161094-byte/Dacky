@@ -6,16 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "12e14eb35fe23bcf13c7f163684d9634a9974536",
-  "scope": "CI474 auto mountain accepted; 720-day route completed but existing policy does not achieve endgame; historical combat evidence reconciled",
-  "nextAction": "Review earned player action policy against current legal actions; preserve gameplay. Resolve remaining actual evidence gaps without repeated full CI or new harness.",
+  "baseHead": "716a31e873c82bee4ae34ef10c5d593d71dd70fe",
+  "scope": "CI482 native territorial warning accepted; CI480 complete earned route reviewed and policy/economy bottlenecks classified",
+  "nextAction": "Correct only the existing player policy (civilian/gold reservation, independent idle hero cultivation, D07 objective priority, legal mixed squads) before another earned run. Preserve product design and finish remaining coverage.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51705453671",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51497282129",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51727594092",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51729895806"
   ],
   "blockers": [
-    "126/138 scoped; 12 open. Day720 incomplete campaign and zero Buzhou; obsolete runner policy confounds balance. Remaining visual/functional coverage and branch dependency reconciliation. Final HTML HOLD."
+    "127/138 scoped, 11 open. CI480 campaign IV, zero cultivation, zero Buzhou; policy defects confound balance. Combat fixture over capacity. Final HTML HOLD."
   ]
 }
 ```
