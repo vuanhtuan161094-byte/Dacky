@@ -7867,3 +7867,67 @@ body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-roster-head{ord
 body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-roster{order:4;max-height:112px}
 body.native-ui:has(#scene[data-native-view="pve"] .native-deck-page:not([hidden]) .ts26-workspace) #amd-global-stop{top:78px!important;bottom:auto!important;right:20px!important;min-height:27px}
 @media(max-width:700px){body.native-ui #scene[data-native-view="pve"] .ts26-workspace .inventory-grid.farm-floor-grid .ts27-floor-row{grid-template-columns:32px minmax(0,1fr) 78px;gap:5px}body.native-ui #scene[data-native-view="pve"] .ts27-floor-row .farm-floor-loot{grid-column:2}body.native-ui #scene[data-native-view="pve"] .ts27-floor-row>.button{grid-column:3}body.native-ui #scene[data-native-view="pve"] .ts27-enemy-count{grid-column:3;grid-row:1}}
+
+/* UX28 — compact task chrome. Shared density policy for management workspaces.
+   Preserve actual actions, names, focus targets, art and all game values.
+   No change to map, city canvas, hero art, battle HUD or combat renderer. */
+body.native-ui #scene:not([data-native-view="battle"]){
+ --ux28-control:30px;--ux28-gap:6px;--ux28-inset:5px 8px;
+}
+body.native-ui #scene:not([data-native-view="battle"]) .ux28-toolbar{
+ min-width:0;min-height:0;flex-shrink:0;gap:var(--ux28-gap)!important;padding:var(--ux28-inset)!important;margin-block:0!important;
+}
+body.native-ui #scene:not([data-native-view="battle"]) .ux28-toolbar :is(.button,.input,select){min-height:var(--ux28-control);max-width:100%;box-sizing:border-box}
+body.native-ui #scene:not([data-native-view="battle"]) .ux28-toolbar :is(h2,h3){margin:0;font-size:15px;line-height:1.2}
+body.native-ui #scene:not([data-native-view="battle"]) .ux28-inline-stats{
+ display:flex!important;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:4px 9px!important;min-width:0;
+}
+body.native-ui #scene:not([data-native-view="battle"]) .ux28-inline-stats>*{flex:0 0 auto;width:auto;min-width:0}
+body.native-ui #scene.compact06 .native-deck-page>.panel>.panel-title:not(.compact06-redundant-heading){min-height:0!important;padding:4px 8px!important;line-height:1.25}
+body.native-ui #scene.compact06 .native-deck-page>.panel>.panel-title:not(.compact06-redundant-heading)>small{margin-inline-start:6px}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-header.ux28-toolbar{justify-content:flex-start;flex-wrap:wrap;gap:8px 18px!important}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-institute{gap:6px}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-institute img{width:32px!important;height:32px!important}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-institute h2{font-size:15px!important}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-queue{display:flex;flex-wrap:wrap;align-items:center;min-width:0;gap:5px 9px;padding:4px 7px;background:transparent;border:0;border-left:1px solid #657e78;border-radius:0}
+body.native-ui #scene.compact06[data-native-view="tech"] .p08-study-queue small{font-size:11px}
+body.native-ui #scene.compact06[data-native-view="reports"] .commercial08-report-toolbar>.p10-report-totals{display:flex!important;flex:0 1 auto!important;width:auto!important;flex-wrap:wrap;gap:4px 10px!important;margin:0!important}
+body.native-ui #scene.compact06[data-native-view="reports"] .commercial08-report-toolbar .native-fact{flex:0 0 auto;gap:5px;padding:3px 5px!important;min-height:27px!important;border:0!important;background:transparent!important}
+body.native-ui #scene[data-native-view="market"] .mk19-summary.ux28-toolbar{gap:6px!important;justify-content:flex-start;flex-wrap:wrap;background:transparent;border:0;border-bottom:1px solid #66837e66;border-radius:0}
+body.native-ui #scene[data-native-view="market"] .mk19-summary img{width:24px;height:24px}
+body.native-ui #scene[data-native-view="market"] .mk19-summary>div{display:flex;align-items:baseline;gap:6px}
+body.native-ui #scene[data-native-view="market"] .mk19-summary b{font-size:16px}
+body.native-ui #scene[data-native-view="market"] .mk19-summary>span{margin-left:8px}
+body.native-ui #scene[data-native-view="army"] .mil10-reserve-summary.ux28-inline-stats>span{display:flex;align-items:baseline;gap:7px;padding:4px 7px;background:transparent;border-color:#b6a47633;font-size:12px}
+body.native-ui #scene[data-native-view="army"] .mil10-reserve-summary.ux28-inline-stats b{font-size:15px}
+body.native-ui #scene.compact06[data-native-view="library"] .compact06-library-toolbar.ux28-toolbar{gap:5px!important}
+body.native-ui #scene.compact06[data-native-view="events"] .p2-event-tabs.ux28-toolbar{gap:4px!important}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace.ux28-workspace{gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:6px 12px!important;background:#1b3137;border:1px solid #5e786b;border-radius:5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts28-topline .ts26-heading{display:flex;align-items:center;flex:1 1 200px;min-width:170px;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;gap:6px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts28-topline .map11-shrine-portrait{width:38px;height:38px;object-fit:contain}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ux28-identity-copy{display:grid;gap:1px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts28-topline .ux28-identity-copy>b{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ux28-identity-copy small{font-size:11px;line-height:1.15;white-space:nowrap}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .map11-shrine-progress{width:100%;height:3px;max-width:150px;margin:1px 0 0}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts28-topline .ts26-budget{display:flex!important;flex:0 1 auto;flex-wrap:wrap;gap:5px 9px!important;margin:0!important;padding:0!important}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-budget .farm-metric{flex:0 0 auto;min-height:0;padding:2px 4px!important;border:0;border-right:1px solid #536d6766;border-radius:0;background:none!important;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-budget .farm-metric>span{display:flex;align-items:baseline;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-budget .farm-metric .farm-icon{width:18px;height:18px}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-budget .farm-metric small{font-size:11px;white-space:nowrap}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-budget .farm-metric b{font-size:14px;white-space:nowrap}
+body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-map-actions{flex:0 0 auto}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-location.ux28-toolbar{align-items:center;justify-content:flex-start;flex-wrap:wrap;border:0;border-bottom:1px solid #536d6766;background:transparent;padding:3px 0!important;gap:6px!important;border-radius:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .farm-location-select{display:flex!important;flex:0 1 auto;align-items:center;flex-wrap:wrap;gap:5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search{display:flex!important;align-items:center;flex-wrap:nowrap;width:auto;gap:3px}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search input{width:clamp(135px,18vw,225px);min-width:0;height:30px;max-width:100%}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-search-count{font-size:10px;max-width:112px;line-height:1.15;flex:0 1 auto}
+body.native-ui #scene[data-native-view="pve"] .ts26-location #elfland-source-select{width:clamp(180px,22vw,305px);min-width:0;height:30px}
+body.native-ui #scene[data-native-view="pve"] .ts28-floor-toolbar{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:2px 0!important;border:0;border-bottom:1px solid #84917844}
+body.native-ui #scene[data-native-view="pve"] .ts28-floor-toolbar .farm-mountain-filters{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:3px}
+body.native-ui #scene[data-native-view="pve"] .ts28-floor-toolbar .farm-mountain-filters .button{min-height:26px;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .ts28-ready{font-size:11px;color:#bfd2c9;white-space:nowrap}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .ts26-section-head{padding:3px 0;gap:3px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .ts26-section-head>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .ts26-section-head b{font-size:14px}
+@media(max-width:700px){body.native-ui #scene[data-native-view="pve"] .ts28-topline .ts26-heading{flex-basis:100%}body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search{flex-wrap:wrap}body.native-ui #scene[data-native-view="pve"] .ts26-location #elfland-source-select{max-width:100%}}

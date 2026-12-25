@@ -42,7 +42,30 @@ try:
   def view(v):
    click(page.locator('#primary-nav [data-view="'+v+'"]'))
    page.wait_for_function("v=>location.hash==='#'+v",arg=v,timeout=30000)
-  if scope=='11.01' and '[endgame-final]' in commit_message:
+  if scope=='11.01' and '[compact-ui]' in commit_message:
+   # Release viewport sweep uses the same disposable account; no new game transactions.
+   # Actual earned fresh journey is covered by the existing G00 runner.
+   views=['city','heroes','inventory','army','world','pve','tech','library','quests','events','market','reports','settings']
+   matrix=[]
+   for width,height in [(1280,720),(1920,1080)]:
+    page.set_viewport_size({'width':width,'height':height})
+    for v in views:
+     view(v)
+     scene=page.locator('#scene')
+     need(scene.is_visible(),'Missing scene '+v)
+     bounds=scene.bounding_box()
+     need(bounds and bounds['height']>150 and bounds['width']>300,'Collapsed scene '+v)
+     nav=page.locator('#primary-nav')
+     nb=nav.bounding_box()
+     need(nb and nb['y']+nb['height']<=height+2,'Navigation clipped '+v)
+     shotpath=OUT/('24-'+str(width)+'-'+v+'.png')
+     page.mouse.move(2,2);page.screenshot(path=str(shotpath))
+     matrix.append({'view':v,'width':width,'height':height,'scene':bounds})
+   (OUT/'24-viewport.json').write_text(json.dumps(matrix,indent=2))
+   page.set_viewport_size({'width':1280,'height':720})
+   view('library')
+   res['checks'].append('24-main-view-geometry-two-resolutions')
+  elif scope=='11.01' and '[endgame-final]' in commit_message:
    res['fixture']='Prepared tower admission at level40, actual opt-in auto and new campaign archive. Not earned progression.'
    view('pve')
    click(page.locator('.native-deck-tab[aria-label="Phong Thần Tháp"]'))

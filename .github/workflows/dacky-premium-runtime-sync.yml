@@ -907,6 +907,11 @@ jobs:
           python -m py_compile qa/world-command-chromium.py
           node qa/world-command-fixture.mjs
           DACKY_WORLD_COMMAND_SCOPE=mountain-auto python qa/world-command-chromium.py
+      - name: Existing read-only main-screen viewport sweep for shared UI changes
+        if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[compact-ui]') }}
+        run: |
+          node qa/hero-progression-r2-fixture.mjs
+          DACKY_PLAYER_SCOPE=11.01 python qa/hero-progression-r2-chromium.py
       - name: Preserve scoped AMD-R2 browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -916,5 +921,8 @@ jobs:
             DackyMobile/qa/world-command-evidence/chromium.json
             DackyMobile/qa/world-command-evidence/14*-amd-*.png
             DackyMobile/qa/world-command-evidence/15*-amd-*.png
+            DackyMobile/qa/hero-progression-r2-evidence/24-*.png
+            DackyMobile/qa/hero-progression-r2-evidence/24-viewport.json
+            DackyMobile/qa/hero-progression-r2-evidence/chromium.json
             DackyMobile/dist/offline.sha256
           if-no-files-found: warn
