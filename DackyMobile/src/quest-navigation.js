@@ -23,7 +23,7 @@ const routes=Object.freeze({
  towerFloorWon:['pve','tower','Phong Thần Tháp'],
  buzhouFloorWon:['pve','buzhou','Bất Chu Sơn'],
  advancedBossWon:['pve','advanced','Đại trận'],
- bossWon:['pve','advanced','Đại trận'],
+ bossWon:['pve','campaign','Quyết chiến Triều Ca'],
  highestOwnedHeroLevel:['heroes','growth','Tu luyện'],
  ownedTerritoryCount:['world','capture','Chiếm đất'],
  distinctMountainFloorsWon:['pve','mountain','Tiên Sơn'],

@@ -1746,6 +1746,46 @@ def first_hero_equipment(page, ctx, url, result):
             except Exception: pass
         raise
 
+def earned_release_candidate(page, result):
+    """Current file:// packaging gate, actual earned checkpoint; no grants."""
+    from datetime import datetime, timezone
+    cp_path=Path(os.environ["DACKY_RELEASE_CHECKPOINT"])
+    cp=json.loads(cp_path.read_text(encoding="utf-8"))
+    state=cp["state"]
+    need(cp["day"]==127 and state["version"]==4 and state["lastTickAt"]==cp["now"],"Wrong earned source checkpoint")
+    page.clock.set_fixed_time(datetime.fromtimestamp(cp["now"]/1000,timezone.utc))
+    page.locator('form[data-form="new-game"]').wait_for(state="visible",timeout=60000)
+    page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'",timeout=30000)
+    need(page.evaluate("location.protocol==='file:' && navigator.onLine===false"),"Not isolated file boot")
+    capture(page,path=str(OUT/"release-startup.png"))
+    legacy=json.dumps({"format":"dacky-mobile-save","version":1,"save":state},ensure_ascii=False,indent=2).encode()
+    need(len(legacy)>5*1024*1024,"Expected real large legacy export")
+    page.locator("#import-file").set_input_files({"name":"earned-day127.json","mimeType":"application/json","buffer":legacy})
+    modal=page.locator(".native-modal[open]")
+    modal.wait_for(timeout=30000)
+    modal.locator("[data-dialog-confirm]").click()
+    page.locator(".city174-stage").wait_for(timeout=60000)
+    need(page.locator("#realm-title").inner_text()==state["profile"]["name"],"Incorrect imported account")
+    capture(page,path=str(OUT/"release-earned-city.png"))
+    page.locator('#primary-nav [data-view="pve"]').click()
+    page.locator(".ch17-overview").wait_for(timeout=30000)
+    capture(page,path=str(OUT/"release-earned-pve.png"))
+    need(page.locator(".ending-progress [data-action='march']").count()>0,"Campaign entry missing")
+    need(page.locator(".ending-progress [data-action='march']").first.is_disabled(),"Campaign lock missing")
+    page.locator('#primary-nav [data-view="settings"]').click()
+    page.locator('.native-deck-tab[aria-label="Sao lưu và chuyển thiết bị"]').click()
+    with page.expect_download(timeout=30000) as download:
+        page.locator('[data-action="export"]').click()
+    raw=Path(download.value.path()).read_bytes()
+    payload=json.loads(raw)["save"]
+    need(len(raw)<len(legacy) and len(raw)<64*1024*1024,"Compact export not importable")
+    keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
+    mismatches=[k for k in keys if payload.get(k)!=state.get(k)]
+    need(not mismatches,"Earned property changed on fixed-clock import/export: "+str(mismatches))
+    need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
+    result["earnedRelease"]={"status":"PASS","sourceDay":cp["day"],"legacyBytes":len(legacy),"exportBytes":len(raw),"reports":len(payload["reports"]),"equalKeys":list(keys),"sourceSha256":digest(cp_path)}
+    capture(page,path=str(OUT/"release-earned-save.png"))
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -1791,7 +1831,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'release-candidate':
+                    result['scope']='release-candidate-earned-save'
+                    earned_release_candidate(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':
                     result['scope']='GS01'
                     gs01_reward_resume(page,result)
                     gs01_endgame_capture(page,result)
@@ -1956,7 +2000,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'release-candidate':
+    if result['status'] != 'PASS' or result.get('earnedRelease',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':
     if result['status'] != 'PASS' or result.get('gs01',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'city-management':

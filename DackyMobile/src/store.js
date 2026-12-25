@@ -5,6 +5,8 @@ const storeProfile = globalThis.__DACKY_COMBAT_PREVIEW__ ? 'combat-integration' 
 const DB_NAME = storeProfile==='mobile' ? 'dacky-mobile-local' : 'dacky-'+storeProfile+'-dev';
 const DB_VERSION = 1;
 const SAVE_KEY = 'campaign';
+// Keep earned combat reports, including large old indented JSON exports.
+const MAX_SAVE_FILE_BYTES = 64 * 1024 * 1024;
 export const FALLBACK_KEY = 'dacky-'+storeProfile+'-save-v1';
 // F01: ordering is storage metadata only, never part of the Save v4 payload.
 // Keep the existing raw JSON key and legacy backups readable.
@@ -111,7 +113,7 @@ export async function saveGame(state){
 
 export function exportSave(state) {
   const payload = migrateSave(state);
-  const body = JSON.stringify({ format: 'dacky-mobile-save', version: 1, exportedAt: new Date().toISOString(), save: payload }, null, 2);
+  const body = JSON.stringify({ format: 'dacky-mobile-save', version: 1, exportedAt: new Date().toISOString(), save: payload });
   return new Blob([body], { type: 'application/json' });
 }
 
@@ -120,7 +122,7 @@ export function exportSave(state) {
 const CAMPAIGN_ARCHIVE_PREFIX='campaign-archive:';
 export async function archiveAndStartCampaign(previous,next){
   const blob=exportSave(previous);
-  if(blob.size>5*1024*1024)throw Error('Bản sao lưu vượt giới hạn nhập 5 MB; chưa tạo cơ đồ mới.');
+  if(blob.size>MAX_SAVE_FILE_BYTES)throw Error('Bản sao lưu vượt giới hạn nhập 64 MiB; chưa tạo cơ đồ mới.');
   const raw=await blob.text(),payload=migrateSave(next);
   const id=CAMPAIGN_ARCHIVE_PREFIX+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2));
   const archivedAt=Date.now(),archive={id,raw,name:previous.profile.name,archivedAt};
@@ -142,7 +144,7 @@ export async function campaignArchives(){
 }
 
 export async function importSaveFile(file) {
-  if (!file || file.size > 5 * 1024 * 1024) throw new Error('Tệp lưu trống hoặc lớn hơn giới hạn 5 MB.');
+  if (!file || !file.size || file.size > MAX_SAVE_FILE_BYTES) throw new Error('Tệp lưu trống hoặc lớn hơn giới hạn 64 MiB.');
   const data = JSON.parse(await file.text());
   if (data.format !== 'dacky-mobile-save' || !data.save) throw new Error('Đây không phải tệp lưu Dacky Mobile hợp lệ.');
   await preserveHeroV1Rollback(data.save);return migrateSave(data.save);

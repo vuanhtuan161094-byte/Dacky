@@ -396,14 +396,16 @@ function openQuestDestination(o){
    selector='form[data-form="trade"]';
  }else if(view==='pve'){
    uiState.g03Open=false;uiState.g03DispatchOpen=false;
-   if(focus==='tower')selector='.p07-tower';
-   if(focus==='buzhou')selector='.p07-buzhou';
+   if(focus==='campaign')selector='.ending-progress [data-action="march"],.ending-banner';
+   if(focus==='tower')selector='.p07-tower,.fg-dedicated-panel';
+   if(focus==='buzhou')selector='.p07-buzhou,.ch17-door-grid';
    if(focus==='advanced'){
      const nodes=getEndgameBattles().filter(n=>n.id.startsWith('advanced:'));
      const n=nodes.find(n=>n.id==='advanced:'+o.bossId)||nodes.find(n=>!game.world.pveWins?.[n.id]&&!pveLock(game,n,unlockedChapter(game)))||nodes.find(n=>!game.world.pveWins?.[n.id])||nodes[0];
      selector=n?'[data-action="pveMarch"][data-node="'+CSS.escape(n.id)+'"]':'.p07-endgame';
    }
    if(focus==='mountain'){
+     uiState.farmMountainFilter='all';uiState.mountainReadyOnly=false;
      const min=Math.max(1,Number(o.minTargetLevel)||1),chapter=unlockedChapter(game);
      const possible=LEGACY_ELFLAND_LOCATIONS.filter(l=>Number(l.FloorNum)>=min).sort((a,b)=>a.ElflandLevel-b.ElflandLevel);
      const route=mountainQuestTarget(game,min,chapter);
