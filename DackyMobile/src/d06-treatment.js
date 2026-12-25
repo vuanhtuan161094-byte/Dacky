@@ -104,3 +104,15 @@ export function receiveWaitingWounds(s,troops,cargo,at){
   s.wounded[b.unitId]=(s.wounded[b.unitId]||0)+b.count;r.batches.push({id:newId(r),unitId:b.unitId,count:b.count,arrivedAt:b.arrivedAt??at,availableAt:at,deadline:b.deadline??null,status:'WAITING'});
  }
 }
+
+// Read-only next admission quote, using the same treatment consumer and resource costs.
+// Clone only treatment, reserve, wounds and resources; never mutate the live account.
+export function quoteTreatmentAdmission(s,troops,now,maxCount=Infinity){
+ const before=treatmentSummary(s),waiting=Object.values(s.wounded||{}).reduce((n,v)=>n+count(v),0)-before.admitted;
+ if(!waiting)return {count:0,reason:'Không có thương binh chờ điều trị.'};
+ if(!before.capacity)return {count:0,reason:'Cần xây Hồi Xuân Đường.'};
+ const copy={...s,army:{...s.army},wounded:{...s.wounded},resources:{...s.resources},d08Runtime:{...s.d08Runtime,treatment:structuredClone(s.d08Runtime?.treatment||{serial:0,batches:[],dead:0,recovered:0})}};
+ const result=stepTreatment(copy,troops,now,{maxCount});
+ const oldIds=new Set(before.batches.map(b=>b.id));const admitted=result.batches.filter(b=>!oldIds.has(b.id));
+ const n=sum(admitted.map(b=>b.count));return {count:n,reason:n?'': 'Chưa có giường trống, thương binh chưa về thành hoặc tài nguyên chưa đủ.'};
+}

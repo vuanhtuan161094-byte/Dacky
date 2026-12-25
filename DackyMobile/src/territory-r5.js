@@ -1,7 +1,7 @@
 import {PLAYER_PRODUCTION_MULTIPLIER} from './production-policy.js';
 import {g03Target,g03Orders} from './g03-ledger.js';
 import {g02Site,g02Owner,g02RaidStock} from './g02-factions.js';
-import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06Terrain,D06_LAND_ROWS} from './d06-world.js';
+import {D06_CAPITAL,D06_MOUNTAINS,D06_STRONGPOINTS,D06_FIELDS,d06Terrain,D06_LAND_ROWS,d06Route} from './d06-world.js';
 // MAP02-R5 offline territory rules. Numeric curves are local simulated values, not live-server rules.
 import {warningDuration} from './d05-governance.js';
 import {d08Troop} from './d08-runtime.js';
@@ -217,4 +217,20 @@ export function territoryThreatTick(s,now,resolveBattle,returnDefense){
   w.territoryNextThreatAt=now+TERRITORY_NPC_INTERVAL;
  }
  return result;
+}
+
+// Shared quest target: search expanding rings, enforce actual admission and route.
+// No fabricated sites or target level substitution. Low legal level first, then proximity.
+export function questLandTarget(s,{minLevel=1,mode='raid',now=s.lastTickAt,chapter=1,maxDefenders=Infinity,maxRadius=32}={}){
+ const {col,row}=TERRITORY_HOME;const busy=new Set(g03Orders(s).map(q=>q.nodeId));
+ for(let radius=1;radius<=maxRadius;radius++){
+  const cells=[];for(let dx=-radius;dx<=radius;dx++)for(const dy of [-radius,radius])cells.push([dx,dy]);
+  for(let dy=-radius+1;dy<radius;dy++)for(const dx of [-radius,radius])cells.push([dx,dy]);
+  const choices=[];
+  for(const [dx,dy] of cells){const n=territoryAt(col+dx,row+dy,s);if(!n?.territoryGenerated||n.kind!=='Dã địa'||n.level<minLevel||busy.has(n.id)||s.world.territoryThreat?.nodeId===n.id||Object.values(s.d08Runtime?.landMoves||{}).some(q=>q.nodeId===n.id&&q.status!=='STRANDED')||n.enemy.formation.reduce((v,t)=>v+t.count,0)>maxDefenders)continue;
+   try{validateTerritoryOrder(s,n.id,mode,now,chapter);choices.push(n);}catch{} }
+  choices.sort((a,b)=>a.level-b.level||Math.hypot(a.mapCol-col,a.mapRow-row)-Math.hypot(b.mapCol-col,b.mapRow-row)||a.id.localeCompare(b.id));
+  const target=choices.find(n=>d06Route(TERRITORY_HOME,n,s.world.territoryEpoch));if(target)return target;
+ }
+ return null;
 }

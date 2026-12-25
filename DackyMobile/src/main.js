@@ -39,7 +39,7 @@ import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATION
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {D07_TASKS} from './d07-runtime.js';
 import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
-import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder,territoryShrines} from './territory-r5.js';
+import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder,territoryShrines,questLandTarget} from './territory-r5.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02PickCell,MAP02_TILES,map02NodeArt,map02CityArt} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
 import { exportSave, checkpointGame, importSaveFile, loadGame, saveGame, archiveAndStartCampaign, campaignArchives } from './store.js';
@@ -340,6 +340,7 @@ function questLandCandidate(o,focus){
    const candidates=map02Nodes.filter(n=>n.kind==='Danh thành'&&!game.world.captures.includes(n.id)).map(n=>territorySite(n.id,game)).filter(Boolean).sort((a,b)=>Number(a.chapter>chapter)-Number(b.chapter>chapter)||a.level-b.level);
    return candidates.find(n=>{try{validateTerritoryOrder(game,n.id,'capture',game.lastTickAt,chapter);return true}catch{return false}})||candidates[0]||null;
  }
+ if(focus==='raid'||focus==='capture')return questLandTarget(game,{minLevel:level,mode:focus,chapter});
  // Bounded local scan, prefer correct level and a currently actionable land.
  // If all are locked, show a matching land with its real requirement instead.
  const c=TERRITORY_HOME.col,r=TERRITORY_HOME.row,targets=[];
@@ -418,7 +419,7 @@ function openQuestDestination(o){
    uiState.mapManagement=['society','donation'].includes(focus)?'society':null;
    if(['scout','raid','capture','garrison','named'].includes(focus)){
      worldTarget=questLandCandidate(o,focus);questSelectWorld(worldTarget);
-     if(!worldTarget){uiState.mapInspector=true;uiState.mapLandKind='flat';uiState.mapLandLevel=String(o.minTargetLevel||1);}
+     if(!worldTarget){uiState.mapInspector=true;uiState.mapLandKind='flat';uiState.mapLandLevel=String(o.minTargetLevel||1);uiState.mapLandStatus=focus==='capture'?'capture':focus==='raid'?'raid':'all';showToast('Chưa tìm được mục tiêu đủ điều kiện gần thành; kiểm tra cấp thành, phạm vi và quân lệnh.','warning');}
      const action={scout:'territoryScout',raid:'territoryRaid',capture:'territoryCapture',garrison:'territoryGarrison',named:'territoryCapture'}[focus];
      selector=worldTarget?'[data-action="'+action+'"][data-node="'+CSS.escape(worldTarget.id)+'"]':'.map02-terrain-dock';
    }else if(focus==='dispatch'){const target=questLandCandidate(o,'raid');questSelectWorld(target);uiState.g03Open=false;uiState.g03DispatchOpen=false;selector=target?'[data-action="territoryRaid"][data-node="'+CSS.escape(target.id)+'"]':'.map02-terrain-dock';}

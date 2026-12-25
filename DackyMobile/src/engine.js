@@ -16,7 +16,7 @@ import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return
 import {freezeManualBattle} from './combat/manual-snapshot.js';
 import {beginOccupation,orderOccupation,settleOccupation} from './d06-occupation.js';
 import {landReach,landReachable,namedCityCap,namedCityCount} from './d06-geography.js';
-import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary} from './d06-treatment.js';
+import {registerWounds,tickTreatment,cancelTreatment,treatmentSummary,quoteTreatmentAdmission} from './d06-treatment.js';
 import {dispatchConvoy,settleConvoys,interceptConvoy,redirectConvoy,convoyQuote,convoyCityValid} from './d06-logistics.js';
 import {landMove,settleLandMoves,tickLandSupply,stageDefenseReturn} from './d06-land-moves.js';
 import {localClinicQuote,tickCityTreatment,cancelCityTreatment,cityUpkeep,residentSupplyQuote} from './d06-city-services.js';
@@ -98,7 +98,7 @@ function g00Target(s,preferScouted){
 export function newPlayerGuide(s){
  const progress=D07_CHAPTERS[0].tasks.filter(t=>d07TaskQuote(s,t).done).length;
  const starterRows=D07_CHAPTERS[0].tasks.map(t=>({t,q:d07TaskQuote(s,t)}));
- const starterFull=i=>Object.keys(questRewardShortage(s,g00Task(i))).length>0;
+ const starterFull=i=>false; // Earned claim is legal even with a full warehouse; retain escrow.
  const starterPending=starterRows.filter(({t,q})=>q.done&&!q.claimed&&Object.keys(questRewardShortage(s,t)).length>0).length;
  const make=(title,description,action=null,data={},extra={})=>({title,description,action,data,progress,total:6,pendingStorageClaims:starterPending,...extra});
  const task=(i)=>d07TaskQuote(s,g00Task(i)),done=i=>task(i).done,claimed=i=>task(i).claimed;
@@ -111,7 +111,7 @@ export function newPlayerGuide(s){
  };
  const claim=i=>{
   const t=g00Task(i),full=Object.entries(t.reward.resources||{}).some(([k,v])=>(s.resources[k]||0)+v>storageCapacity(s,k));
-  return make('Nhận thưởng · '+t.title,i===5?'Trận đầu đã thắng. Nhận viện trợ để củng cố thành cấp 3.':'Mục tiêu đã đạt. Nhận tài nguyên để tiếp tục.', 'claimD07Task',{questId:t.id},{reward:t.reward.resources,blocked:full,reason:full?'Kho không đủ chỗ. Thưởng vẫn được giữ.':'',label:'Nhận thưởng'});
+  return make('Nhận thưởng · '+t.title,i===5?'Trận đầu đã thắng. Nhận viện trợ để củng cố thành cấp 3.':'Mục tiêu đã đạt. Nhận tài nguyên để tiếp tục.', 'claimD07Task',{questId:t.id},{reward:t.reward.resources,blocked:false,reason:full?'Kho chưa đủ chỗ; xác nhận để bảo lưu thưởng.':'',label:full?'Bảo lưu thưởng':'Nhận thưởng'});
  };
  if(d07LegacyHold(s))return make('Chính tuyến','Save cũ có thưởng chờ đối chiếu; không cấp trùng.', 'view-quests',{}, {label:'Mở nhiệm vụ',complete:true});
  if(!claimed(0)&&done(0)&&!starterFull(0))return claim(0);
@@ -181,15 +181,21 @@ export function newPlayerGuide(s){
  for(const entry of open){
   // An already earned optional reward can fund the next mandatory objective.
   // Never require completion of an optional task or alter reward amounts.
-  const claimable=({t,q})=>q.done&&!q.claimed&&!full(t);
+  const claimable=({t,q})=>q.done&&!q.claimed;
   const ready=entry.rows.find(row=>row.t.required&&claimable(row))||entry.rows.find(claimable);
-  if(ready)return make('Nhận thưởng · '+ready.t.title,ready.t.required?'Mục tiêu chính tuyến đã đạt. Nhận thưởng trước khi tiếp tục.':'Mục tiêu tùy chọn đã đạt. Nhận tài nguyên đã kiếm được trước khi tiếp tục.','claimD07Task',{questId:ready.t.id},{...chapterInfo(entry),reward:ready.t.reward.resources,label:'Nhận thưởng'});
+  if(ready)return make('Nhận thưởng · '+ready.t.title,ready.t.required?'Mục tiêu chính tuyến đã đạt. Nhận thưởng trước khi tiếp tục.':'Mục tiêu tùy chọn đã đạt. Nhận tài nguyên đã kiếm được trước khi tiếp tục.','claimD07Task',{questId:ready.t.id},{...chapterInfo(entry),reward:ready.t.reward.resources,reason:full(ready.t)?'Kho chưa đủ chỗ; thưởng được bảo lưu.':'',label:full(ready.t)?'Bảo lưu thưởng':'Nhận thưởng'});
  }
  if(current){
   const row=current.rows.find(({t,q})=>t.required&&!q.done),info=chapterInfo(current);
   if(row){
    const o=row.q.objectives.find(o=>o.current<o.goal);
    const name=BUILDINGS.find(b=>b.id===o.id)?.name||TECHNOLOGIES.find(t=>t.id===o.id)?.name||o.label;
+   if(o.kind==='building'){const g=building(o.id);return {...g,...info,objective:o,description:row.t.title+' · '+g.description};}
+   if(o.kind==='technology'){
+    const q=quoteResearch(s,o.id),busy=!!s.queues.research,ready=q.requirementSatisfied&&!q.maxed&&canAfford(s,q.cost)&&!busy;
+    if(ready)return make(row.t.title,'Nghiên cứu '+name+' · '+formatNumber(o.current)+'/'+formatNumber(o.goal),'research',{techId:o.id},{...info,objective:o,cost:q.cost,label:'Nghiên cứu ngay'});
+    return make(row.t.title,'Nghiên cứu '+name+' · '+formatNumber(o.current)+'/'+formatNumber(o.goal),'view-tech',{}, {...info,objective:o,cost:q.cost,reason:busy?'Đang nghiên cứu; xem hàng đợi.':q.unmetRequirements?.join(' · ')||'Kiểm tra tài nguyên.',label:'Mở khoa kỹ'});
+   }
    const view=o.kind==='building'?'city':o.kind==='technology'?'tech':o.kind==='highestOwnedHeroLevel'?'heroes':({trainingCompleted:'army',squadAssigned:'heroes',heroRecruited:'heroes',eligibleGearEquipped:'heroes',gearEnhanceSucceeded:'heroes',heroAscended:'heroes',landScoutSettled:'world',landRaidWon:'world',landCaptureSettled:'world',garrisonSettled:'world',armyDispatchSettled:'world',namedCitySiegeWon:'world',secondaryCityFounded:'world',convoyDelivered:'world',allianceJoined:'city',marketTradeSettled:'market',mountainFloorWon:'pve',towerFloorWon:'pve',buzhouFloorWon:'pve',advancedBossWon:'pve',bossWon:'pve'}[o.event]||'quests');
    const labels={city:'Mở thành trì',tech:'Mở khoa kỹ',heroes:'Mở thần tiên',army:'Mở binh doanh',world:'Mở thế giới',market:'Mở thị trường',pve:'Mở thử thách',quests:'Mở nhiệm vụ'};
    return make(row.t.title,'Mục tiêu: '+name+' · '+formatNumber(Math.min(o.current,o.goal))+'/'+formatNumber(o.goal)+'.','view-'+view,{}, {...info,label:labels[view],objective:o});
@@ -1439,7 +1445,9 @@ export function questPendingSummary(s){
   let any=false;for(const id of r.pendingItems){const left=expected.get(id)||0;if(left<=0)continue;expected.set(id,left-1);items[id]=(items[id]||0)+1;any=true;}
   if(any)claims++;
  }
- return {resources,items,claims};
+ const claimableResources=Object.fromEntries(Object.entries(resources).map(([k,n])=>[k,Math.min(n,Math.max(0,Math.floor(storageCapacity(s,k)-s.resources[k]))) ]).filter(([,n])=>n>0));
+ const canReceive=Object.keys(claimableResources).length>0||Object.keys(items).some(id=>bagFits(s,[id]));
+ return {resources,items,claims,claimableResources,canReceive};
 }
 function claimD07Pending(s){
  let received=0;
@@ -3106,7 +3114,9 @@ function doActionCore(state, action, now, prepared=false) {
       break;
     }
     case 'heal': {
-      const q=tickTreatment(s,TROOPS,now,{maxCount:Math.max(1,Math.floor(Number(action.count)||9999999))});
+      const limit=Math.max(1,Math.floor(Number(action.count)||9999999)),preview=quoteTreatmentAdmission(s,TROOPS,now,limit);
+      if(!preview.count&&!treatmentSummary(s).admitted)throw Error(preview.reason);
+      const q=tickTreatment(s,TROOPS,now,{maxCount:limit});
       if(!q.admitted&&!treatmentSummary(s).admitted)throw Error('Chưa thể tiếp nhận: kiểm tra Hồi Xuân Đường, sức chứa và tài nguyên.');
       note(s,'Hồi Xuân Đường · '+q.admitted+' quân đang điều trị.');break;
     }
