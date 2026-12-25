@@ -9,21 +9,42 @@ import {suggestFarmMountain} from '../src/farm-experience.js';
 import {TERRITORY_HOME,territoryFind,validateTerritoryOrder,territorySite,territoryAt} from '../src/territory-r5.js';
 import {militaryPreview} from '../src/world-command.js';
 if(process.env.DACKY_WORLD_COMMAND_SCOPE==='territory-warning'){
- // Same prepared-ownership admission as the existing territory-r5 NPC warning test.
- // No fabricated threat: advance the real engine past the protection interval.
- const {landReach}=await import('../src/d06-geography.js');
- const {D06_LAND_ROWS}=await import('../src/d06-world.js');
- const {TROOPS}=await import('../src/catalog.js');
- const T=1700000000000,day=86400000;
- let s=createNewGame('QA cảnh báo lãnh thổ',T);s.levels.citadel=8;
- const unit=TROOPS.find(t=>String(t.mobileSourceId)==='1000').id;
- const sites=[...landReach(s,TERRITORY_HOME,territorySite).keys()].map(id=>territoryAt(id%512,id>>9,s)).filter(n=>n?.territoryGenerated&&!n.specialMountain&&!n.landmarkReserved&&n.level>0&&n.mapTerrain!=='water'&&(D06_LAND_ROWS[n.level-1]?.minCitadel||1)<=s.levels.citadel);
- const n=sites[0];assert.ok(n,'No eligible prepared land');
- s.world.territory[n.id]={owned:true,scouted:true,ownerVersion:1,garrison:{[unit]:1000},terrain:n.mapTerrain,level:n.level,guardCount:n.enemy.formation[0].count,supplyFood:1000};
- s=advance(s,T+6*day).state;assert.equal(s.world.territoryThreat,null);
- s=advance(s,T+7*day+6*3600000).state;
- assert.equal(s.world.territoryThreat?.nodeId,n.id,'No actual engine warning');
+ // Prepared QA account past protection; current G02 city inventories remain
+ // exactly those created by the engine. Select a legal target using the real
+ // reserve quote before asking advance() to emit a warning. Never insert a threat.
+ const {G02_SOURCE,quoteG02Reserve,g02Conservation}=await import('../src/g02-factions.js');
+ const T=Date.now(),day=86400000;
+ let s=createNewGame('QA cảnh báo lãnh thổ',T-8*day);
+ s.levels.citadel=8;s.lastTickAt=T;s.world.territoryNextThreatAt=T+1000;
+ s.world.g02.nextAt=T+6*3600000;
+ s=migrateSave(s,T);
+ const bySource=new Map(G02_SOURCE.map(c=>[c.id,c]));
+ const cities=Object.values(s.world.g02.cities);
+ let n=null,admission=null;
+ outer:for(const city of cities){
+  const origin=bySource.get(String(city.sourceId));if(!origin)continue;
+  for(const radius of [1,2,3,5,8]){
+   for(const [dx,dy] of [[radius,0],[-radius,0],[0,radius],[0,-radius],[radius,radius],[-radius,-radius]]){
+    const site=territoryAt(origin.x+dx,origin.y+dy,s);
+    if(!site?.territoryGenerated||site.specialMountain||site.landmarkReserved||site.mapTerrain==='water'||!site.level)continue;
+    const target={x:site.mapCol,y:site.mapRow};
+    const nearest=cities.filter(c=>!s.world.captures.includes(c.id)).sort((a,b)=>{const x=bySource.get(String(a.sourceId)),y=bySource.get(String(b.sourceId));return Math.hypot(x.x-target.x,x.y-target.y)-Math.hypot(y.x-target.x,y.y-target.y)||a.id.localeCompare(b.id);}).slice(0,6);
+    for(const c of nearest){const quote=quoteG02Reserve(s,c,target,s.world.territoryEpoch,T+1000);if(!quote)continue;n=site;admission={city:c.id,count:Object.values(quote.force).reduce((a,b)=>a+b,0),food:quote.food,duration:quote.duration};break outer;}
+   }
+  }
+ }
+ assert.ok(n&&admission,'No current G02 city can legally reserve troops and food for warning; inspect source economy rather than synthesize threat');
+ // A disposable, already-owned undefended land, as an admission fixture only.
+ // The warning itself, NPC troop/food debit, route, ETA and conservation are native.
+ s.world.territory[n.id]={owned:true,scouted:true,ownerVersion:1,garrison:{},terrain:n.mapTerrain,level:n.level,guardCount:n.enemy.formation[0].count,supplyFood:1000};
+ assert.equal(s.world.territoryThreat,null);
+ assert.ok(g02Conservation(s).balanced);
+ s=advance(s,T+1000).state;
+ assert.equal(s.world.territoryThreat?.nodeId,n.id,'No actual engine warning after valid G02 reserve quote');
+ assert.equal(s.world.territoryThreat.g02Origin,admission.city);
  assert.ok(s.world.territoryThreat.finishAt>s.lastTickAt);
+ assert.ok(g02Conservation(s).balanced,'Native NPC ledger conservation');
+ console.log('G02 WARNING ADMISSION '+JSON.stringify(admission));
  await mkdir('qa/world-command-evidence',{recursive:true});
  await writeFile('qa/world-command-evidence/fixture.json',JSON.stringify({state:s,target:n.id,coords:[n.mapCol,n.mapRow],name:n.name,threat:s.world.territoryThreat,fixture:'Prepared owned land, actual NPC warning after protection'}));
  console.log('TERRITORY WARNING FIXTURE '+JSON.stringify({node:n.id,coords:[n.mapCol,n.mapRow],threat:s.world.territoryThreat}));

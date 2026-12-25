@@ -227,6 +227,8 @@ if(process.argv.includes('--runtime-first')){
  process.exit(0);
 }
 
+const fourOnly=process.argv.includes('--four-only'),familiesOnly=process.argv.includes('--families-only');
+if(!fourOnly&&!familiesOnly){
 const now=original.lastTickAt+1000,idx=buildSourceIndex(MOBILE_SOURCE_DATABASE);
 let prep=migrateSave(original,now);
 const ids=prep.heroes.filter(h=>HEROES.find(d=>d.id===h.id)?.mobileSourceId).slice(0,2).map(h=>h.id);
@@ -301,6 +303,8 @@ assert.ok(selected,'No comparable real multi-squad battle with two casts, switch
 console.log('COMBAT EXPERIENCE REAL FIXTURE '+JSON.stringify(selected));
 
 
+}
+if(!familiesOnly){
 // Exact reproduced legal encounter, four source artifacts equipped via the real action.
 // The separate 300-MP case proves that insufficient MP is disabled in the deck,
 // and the engine also rejects the second cast if a raw command reaches it.
@@ -318,7 +322,8 @@ for(const mana of [700,300]){
  s=doAction(s,{type:'march',nodeId:node.id,troops:sent,combatMode:'squad'},fixed);s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
  const initial=inspectManualBattle(s).initialSides;assert.equal(initial[0].mana,mana);assert.deepEqual(initial[0].squadStacks[0],initial[1].squadStacks[0]);
  const q=quoteBattleArtifacts(s.heroes.find(x=>x.id==='hero-01'),initial[0]);assert.deepEqual(q.map(x=>x.id),fourIds);assert.deepEqual(q.map(x=>x.cost),[200,250,120,90]);assert.ok(q.every(x=>x.eligible));
- const next=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:fourIds[0],artifactId2:fourIds[1]},s.lastTickAt);
+ const order=s.queues.march;
+ const next=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:fourIds[0],artifactId2:fourIds[1],armyId:order.armyId,armyVersion:order.version},s.lastTickAt);
  const events=inspectManualBattle(next).result.rounds[0].events.filter(e=>e.side===0&&['artifactCast','artifactRejected'].includes(e.type));
  assert.equal(events[0].manaCost,200);
  if(mana===300){assert.equal(events[1].type,'artifactRejected');assert.equal(events[1].reason,'MANA');}
@@ -328,6 +333,8 @@ for(const mana of [700,300]){
 }
 
 
+}
+if(!fourOnly){
 // CI16 acceptance follow-up: real receipts for all five existing visual families.
 // IDs were exercised locally against the exact CI16 offline Engine, not fabricated events.
 const visualCases={seal:'5117',recovery:'5004',guard:'5010',strike:'5005',boost:'5007'},visualReports={};
@@ -351,7 +358,8 @@ for(const [family,aid] of Object.entries(visualCases)){
  s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
  const initial=inspectManualBattle(s).initialSides,quote=quoteBattleArtifacts(s.heroes[0],initial[0]).find(x=>x.id===aid);
  assert.ok(quote?.eligible&&quote.cost<=initial[0].mana,'Unavailable artifact '+aid);
- const next=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:aid,artifactId2:null},s.lastTickAt);
+ const order=s.queues.march;
+ const next=doAction(s,{type:'battleCommand',round:1,stance:'balanced',artifactId:aid,artifactId2:null,armyId:order.armyId,armyVersion:order.version},s.lastTickAt);
  const round=inspectManualBattle(next)?.result?.rounds?.[0];
  const event=round?.events.find(e=>e.type==='artifactCast'&&e.side===0&&String(e.artifactId)===aid);
  assert.ok(event&&event.manaCost===quote.cost,'Missing genuine cast receipt '+aid);
@@ -360,3 +368,5 @@ for(const [family,aid] of Object.entries(visualCases)){
 }
 await writeFile('qa/playtest/visual-family-reports.json',JSON.stringify(visualReports));
 console.log('FIVE REAL VFX RECEIPTS '+JSON.stringify(Object.fromEntries(Object.entries(visualReports).map(([k,v])=>[k,{id:v.id,name:v.name,mp:v.event.manaCost,seq:v.event.seq}]))));
+
+}

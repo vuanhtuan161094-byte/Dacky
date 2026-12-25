@@ -118,3 +118,6 @@ CI474 earned policy reached day720, level46, zero Buzhou clears. New policy uses
 
 ## Combat/world remaining scope
 CI480 left untouched. Existing runner scope for actual Boss Live/Replay and native territory warning selection only, no source/product/Save/master changes; candidate evidence pending. Other combat and encounter coverage remains open. 126/138.
+
+## CI481 partial acceptance
+Boss Live/Replay PASS, two real rounds, loss, preserved manual receipt, five PNG and real video. Territory warning fixture failed before browser. Select valid G02 reservation using native quote and conservation; separately run existing four-equipped/five-family scopes without rerunning Boss or progression. No product source changes. Remaining checklist 126/138 until full evidence.

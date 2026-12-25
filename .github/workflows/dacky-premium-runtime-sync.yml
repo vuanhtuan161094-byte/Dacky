@@ -923,7 +923,7 @@ jobs:
           DACKY_WORLD_COMMAND_SCOPE=territory-warning node qa/world-command-fixture.mjs
           DACKY_WORLD_COMMAND_SCOPE=territory-warning python qa/world-command-chromium.py
       - name: Existing Combat Experience Boss Live and Replay only
-        if: ${{ !cancelled() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) }}
+        if: ${{ !cancelled() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !contains(github.event.head_commit.message, '[combat-effects]') }}
         run: |
           set -euo pipefail
           python -m playwright install ffmpeg
@@ -935,6 +935,28 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           python qa/combat-experience-chromium.py --runtime-first --boss-only
+      - name: Existing four-equipped and five-family combat scopes
+        if: ${{ !cancelled() && (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && contains(github.event.head_commit.message, '[combat-effects]') }}
+        run: |
+          set -euo pipefail
+          python -m playwright install ffmpeg
+          python -m py_compile qa/combat-experience-chromium.py
+          node --check qa/combat-experience-fixture.mjs
+          mkdir -p qa/combat-experience
+          node qa/playtest-fixtures.mjs
+          npm run serve > /tmp/dacky-combat-effects-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          rc=0
+          for scope in four-only families-only; do
+            if node qa/combat-experience-fixture.mjs --"$scope" 2>&1 | tee "qa/combat-experience/$scope-fixture.log"; then
+              python qa/combat-experience-chromium.py --"$scope" || rc=1
+            else
+              rc=1
+            fi
+          done
+          exit "$rc"
       - name: Preserve scoped AMD-R2 browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -947,6 +969,12 @@ jobs:
             DackyMobile/qa/combat-experience/fixture-preparation.log
             DackyMobile/qa/combat-experience/14-boss-*.png
             DackyMobile/qa/combat-experience/14-boss-*.webm
+            DackyMobile/qa/combat-experience/four-acceptance.json
+            DackyMobile/qa/combat-experience/families-acceptance.json
+            DackyMobile/qa/combat-experience/*-only-fixture.log
+            DackyMobile/qa/combat-experience/06-four-equipped-*.png
+            DackyMobile/qa/combat-experience/vfx-*.png
+            DackyMobile/qa/combat-experience/vfx-*.gif
             DackyMobile/qa/world-command-evidence/14*-amd-*.png
             DackyMobile/qa/world-command-evidence/15*-amd-*.png
             DackyMobile/qa/hero-progression-r2-evidence/24-*.png
