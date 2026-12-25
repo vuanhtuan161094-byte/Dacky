@@ -12,7 +12,9 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import * as E from '../src/engine.js';
 import {ITEMS,HEROES,TROOPS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
 import {createProductCombat,PRODUCT_POLICY} from '../src/combat/product-v13.js';
-import {equipmentSlot} from '../src/gameplay-p15.js';
+import {equipmentSlot,mountEligibilityReason,sourceGearGemRule} from '../src/gameplay-p15.js';
+import {potentialAvailable} from '../src/hero-rules-d01.js';
+import {pveAssaultProgress,pveLock} from '../src/pve-campaign.js';
 import {sourceEquipmentSets,sourceSetEffects,spearCargoMultiplier} from '../src/e02-equipment-plan.js';
 import {armyCarry} from '../src/g03-armies.js';
 import {getPveEncounter} from '../src/pve-campaign.js';
@@ -53,6 +55,105 @@ for(let k=0;k<heroIds.length;k++)for(const id of sets[k]){
 }
 const t=troop('1050');s.army[t.id]=1800000;s.resources.food=1000000;s=E.migrateSave(s,fixtureAt);
 const base=structuredClone(s),rows=[],inputs={};
+if(process.argv.includes('--max-endgame')){
+ // Owner-requested ceiling benchmark; separate prepared account, never earned progression.
+ // Keep existing E05 force and rules; equip by current source and actual admission.
+ let max=structuredClone(base);
+ const gearSlots=['helmet','armor','belt','boots','gloves','weapon','relic','relic2','mount'];
+ const prep=[];
+ for(const id of heroIds){
+  const h=max.heroes.find(x=>x.id===id);
+  h.talentRank=5;h.specialtyXp=7500;h.skillLevel=10;h.affinity=100;
+  const avail=potentialAvailable(h);
+  if(avail>0)seedPreparedPotential(h,{strategy:(h.potential?.strategy||0)+avail});
+ }
+ max=E.migrateSave(max,fixtureAt);
+ const statScore=x=>(d04Gear(x.mobileSourceId)?.sourceStats||[]).reduce((n,z)=>n+Math.max(0,Number(z.value)||0),0);
+ for(const id of heroIds){
+  const def=HEROES.find(x=>x.id===id);const chosen=[];
+  for(const slot of gearSlots){
+   const h=max.heroes.find(x=>x.id===id);
+   const choices=ITEMS.filter(x=>x.mobileEquipmentSlot&&equipmentSlot(x)===slot&&d04Gear(x.mobileSourceId)&&!d08Item(x.mobileSourceId)?.hold&&(!x.mobileRequiredLevel||x.mobileRequiredLevel<=h.level)&&(!x.mobileOccupation||x.mobileOccupation==='Mọi nghề'||x.mobileOccupation===def.mobileOccupation)&&!mountEligibilityReason(x,h))
+    .sort((x,y)=>d04Gear(y.mobileSourceId).sourceLevel-d04Gear(x.mobileSourceId).sourceLevel||statScore(y)-statScore(x)||x.id.localeCompare(y.id));
+   const item=choices[0];if(!item){chosen.push({slot,unavailable:true});continue;}
+   if(h.equipment[slot]!==item.id){max.items.push(item.id);max=action(max,'equip',{heroId:id,itemId:item.id,slot});}
+   const g=d04Gear(item.mobileSourceId),hero=max.heroes.find(x=>x.id===id);
+   assert.equal(hero.equipment[slot],item.id);
+   hero.gearEnhancements[item.id]={rank:g.local.enhancementCap,stars:g.local.starCap,gems:[],pity:{}};
+   chosen.push({slot,id:item.id,sourceId:item.mobileSourceId,name:item.name,level:g.sourceLevel,rank:g.local.enhancementCap,stars:g.local.starCap,gems:[]});
+  }
+  prep.push({id,name:def.name,gear:chosen});
+ }
+ // Fill available gem sockets using existing quote and transaction, never fabricate gem effects.
+ const gems=ITEMS.map(item=>({item,rule:sourceGearGemRule(item)})).filter(x=>x.rule&&!d08Item(x.item.mobileSourceId)?.hold)
+  .sort((a,b)=>(Number(b.rule.ratio??b.rule.value??b.rule.amount??0)||0)-(Number(a.rule.ratio??a.rule.value??a.rule.amount??0)||0)||String(b.item.mobileSourceId).localeCompare(String(a.item.mobileSourceId),undefined,{numeric:true}));
+ // The stock is an explicit QA-only grant. No changes to real economy.
+ max.resources.gold=1000000;
+ for(const row of prep)for(const gear of row.gear.filter(x=>x.id)){
+  const old=max.heroes.find(h=>h.id===row.id).gearEnhancements[gear.id];
+  for(let k=0;k<3;k++){
+   let selected=null;
+   for(const x of gems){
+    if((max.heroes.find(h=>h.id===row.id).gearEnhancements[gear.id].gems||[]).includes(x.item.id))continue;
+    max.items.push(x.item.id);
+    const q=E.quoteGearGemSocket(max,row.id,gear.id,x.item.id);
+    if(q?.available){selected=x.item;break;}
+    max.items.splice(max.items.lastIndexOf(x.item.id),1);
+   }
+   if(!selected)break;
+   max=action(max,'socketGearGem',{heroId:row.id,itemId:gear.id,gemId:selected.id});
+  }
+  gear.gems=[...(max.heroes.find(h=>h.id===row.id).gearEnhancements[gear.id].gems||[])];
+ }
+ max=E.migrateSave(max,fixtureAt);
+ for(const row of prep){
+  const h=max.heroes.find(x=>x.id===row.id);
+  assert.equal(h.level,300);
+  for(const g of row.gear.filter(x=>x.id)){const up=h.gearEnhancements[g.id];assert.equal(up.rank,g.rank);assert.equal(up.stars,g.stars);assert.deepEqual(up.gems,g.gems);}
+  row.commander=service.commander(h,max);row.level=h.level;row.potential=h.potential;
+ }
+ const battles=[],errors=[];
+ const sum=o=>Object.values(o||{}).reduce((n,x)=>n+x,0);
+ function fight(state,node){
+  const before=state.army[t.id]||0,count=E.quoteDispatchTroops(state,'capital',order,t.id);
+  if(!count)throw Error('No legal force');
+  state=action(state,'march',{nodeId:node.id,commanderIds:order,troops:{[t.id]:count},combatMode:'squad-auto'});
+  const q=state.queues.march,id=q.battleId;
+  state=E.advance(state,Math.ceil(q.finishAt)).state;
+  const report=state.reports.find(x=>x.combatBattleId===id);
+  if(!report)throw Error('No settled report: '+node.id);
+  const dead=sum(report.dead),wounded=sum(report.wounded),remaining=state.queues.march?.returnPayload?.remaining?.[t.id]||0;
+  assert.equal(dead+wounded+remaining,count);
+  const row={node:node.id,target:node.name,battleId:id,win:report.victory,rounds:report.rounds.length,sent:count,enemy:report.enemyPower,dead,wounded,remaining,enemyCasualties:report.enemyCasualties,fame:report.fame,assault:report.assault,loot:report.localLoot??null};
+  if(state.queues.march?.phase==='RETURNING')state=E.advance(state,Math.ceil(state.queues.march.finishAt)).state;
+  assert.ok(!state.queues.march);
+  row.reserveBefore=before;row.reserveAfter=state.army[t.id]||0;
+  battles.push(row);
+  console.log('MAX BATTLE '+JSON.stringify(row));
+  return {state,row};
+ }
+ // Fresh copies for each Boss to compare at identical force; no fabricated victory.
+ for(const n of [1,5,10,15,20,25]){
+  try{fight(structuredClone(max),getPveEncounter('advanced:'+n));}catch(err){errors.push({target:'advanced:'+n,error:String(err.message||err)});}
+ }
+ // Real successive 19 Buzhou sorties, no restoration or injected troops between fights.
+ let run=structuredClone(max),stopped=null;
+ for(let gate=1;gate<=5&&!stopped;gate++){
+  const node=getPveEncounter('buzhou:'+gate),total=pveAssaultProgress(run,node).waveCount;
+  for(let wave=0;wave<total;wave++){
+   try{
+    if((run.gameplay.v4?.buzhou?.entries||0)>=6)run=E.advance(run,(Math.floor(run.lastTickAt/86400000)+1)*86400000+1).state;
+    const lock=pveLock(run,node,E.unlockedChapter(run));if(lock)throw Error(lock);
+    const result=fight(run,node);run=result.state;
+    if(!result.row.win){stopped={gate,wave:wave+1,reason:'Actual defeat'};break;}
+   }catch(err){stopped={gate,wave:wave+1,reason:String(err.message||err)};break;}
+  }
+ }
+ const proof={head:process.env.GITHUB_SHA||'local',fixture:'Prepared max level, highest compatible item level per slot, max rank/stars by item, compatible gems selected by quote; not an optimized build or earned progression; E05 reserve and troop type retained',troop:{id:t.id,name:t.name,source:t.mobileSourceId},initialReserve:max.army[t.id],roster:prep,initialStock:{...max.resources},battles,errors,buzhou:{stopped,wins:battles.filter(x=>x.node.startsWith('buzhou:')&&x.win).length,clears:run.world.buzhouFloor,remainingReserve:run.army[t.id]||0}};
+ await mkdir('qa/g01-evidence',{recursive:true});await writeFile('qa/g01-evidence/e05-max-endgame.json',JSON.stringify(proof,null,2));
+ console.log('MAX ENDGAME '+JSON.stringify({battles:battles.length,wins:battles.filter(x=>x.win).length,errors,buzhou:proof.buzhou}));
+ process.exit(0);
+}
 function dispatch(n){
  let state=structuredClone(base);const node=getPveEncounter('advanced:'+n);
  state.d08Runtime.g01Loot={version:'G01_LOCAL_V1',daily:{day:-1,mountain:0,boss:0,nodes:{}},first:{[node.id]:'prepared-prior-clear'},receipts:{},boundBag:{},boundEquipped:{}};

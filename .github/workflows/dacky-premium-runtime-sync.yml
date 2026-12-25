@@ -54,7 +54,7 @@ jobs:
       - name: Verify exact checkout Harness without network or game rebuild
         run: sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" node .agents/harness/selftest.mjs
   chromium:
-    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) }}
+    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -981,4 +981,31 @@ jobs:
             DackyMobile/qa/hero-progression-r2-evidence/24-viewport.json
             DackyMobile/qa/hero-progression-r2-evidence/chromium.json
             DackyMobile/dist/offline.sha256
+          if-no-files-found: warn
+
+  max-endgame:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: DackyMobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Owner requested max gear actual combat benchmark
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node qa/e05-product-closure.mjs --max-endgame
+      - name: Preserve actual max-endgame receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-max-endgame-${{ github.sha }}
+          path: DackyMobile/qa/g01-evidence/e05-max-endgame.json
           if-no-files-found: warn

@@ -120,3 +120,6 @@ CI480 left untouched. Existing runner scope for actual Boss Live/Replay and nati
 
 ## CI481 partial acceptance
 Boss Live/Replay PASS, two real rounds, loss, preserved manual receipt, five PNG and real video. Territory warning fixture failed before browser. Select valid G02 reservation using native quote and conservation; separately run existing four-equipped/five-family scopes without rerunning Boss or progression. No product source changes. Remaining checklist 126/138 until full evidence.
+
+### Owner max-level / max-gear combat benchmark
+Prepared six level-300 heroes, highest compatible source item per slot, exact item-specific max forge/stars and compatible gems via existing socket quote. Existing E05 native Engine runner, six Boss milestones and 19 consecutive Buzhou sorties without replenishment between sorties. Same E05 troop type and reserve; test-only prepared resources. Not an optimized build, not an earned campaign. No production/Save/master/coefficient changes. 11.06 already accepted in predecessor balance-review checkpoint, 127/138 unchanged. Pending actual result.
