@@ -659,6 +659,7 @@ jobs:
             DackyMobile/qa/g00-evidence/chromium.json
             DackyMobile/qa/g00-evidence/*.png
             DackyMobile/qa/g01-evidence/e04-playtest.json
+            DackyMobile/qa/g01-evidence/e05-buzhou-closure.json
       - name: G00 fresh account through first battle and chapter II
         if: steps.scope.outputs.mode == 'full'
         run: |

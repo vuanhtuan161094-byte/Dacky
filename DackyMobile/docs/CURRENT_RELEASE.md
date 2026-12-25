@@ -178,3 +178,7 @@ Owner requested rebuilding the entire Thần tiên screen after CI365 visual rev
 
 ## CI465 remaining gameplay checkpoint
 Exact 4d3bd52bb06102005d66a64f9ad2d9ae94f1127f, run 51673148855 PASS. Actual G00 file:// fresh campaign return receipt, no network or companions. Candidate HTML 128596558 bytes, SHA256 a2c49b3716a6549d39091e3a18798ce27ab2864105a395f2e47bdd55daba46c3 per Chromium receipt. Six scoped checklist closures (120/138); no commercial release. No main merge. Do not distribute candidate as final.
+
+
+## CI466 final gameplay checkpoint
+Exact f5ce2181110da1e64907f34e7e249a335fe81858, run 51694266401 PASS, actual defended named-city capture/return receipt. 121/138 scoped functional rows. Final commercial ONE HTML remains HOLD; no main merge. E05 sequential Buzhou and R2 auto/new campaign candidate pending runtime.

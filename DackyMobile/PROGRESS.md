@@ -6,16 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "4d3bd52bb06102005d66a64f9ad2d9ae94f1127f",
-  "scope": "CI465 A–F remaining gameplay closure; six accepted with exact evidence; 18 open",
-  "nextAction": "Inspect new contested siege ownership receipt, then remaining earned progression, auto start/stop and consumer policy. No duplicate visual phase.",
+  "baseHead": "f5ce2181110da1e64907f34e7e249a335fe81858",
+  "scope": "CI466 contested siege accepted; E05 actual sequential Buzhou and targeted auto/new campaign candidate",
+  "nextAction": "Read exact E05 wave and R2 receipts. Resolve actual blockers only; preserve locked Engine and art. Continue earned mid/endgame, consumer policy and remaining evidence.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51673148855",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51568379793",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51694266401",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51673148855"
   ],
   "blockers": [
-    "120/138 scoped. Exact remaining rows in checklist. Tech18/19 owner effect decision, earned mid/endgame, remaining combat interaction evidence, branch dependency review; final HTML HOLD."
+    "121/138 scoped. 17 open including full Buzhou, auto, historical EXP/fame display, two unconfirmed technology consumers, continuous earned campaign and historical dependencies. Final HTML HOLD."
   ]
 }
 ```

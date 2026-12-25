@@ -92,3 +92,77 @@ assert.equal(g01BoundEquipment(state,h.id,equipmentSlot(def),item.itemId),true);
 state=E.migrateSave(JSON.parse(JSON.stringify(state)),state.lastTickAt);assert.equal(state.version,4);assert.ok(state.d08Runtime.g01Loot.receipts[id]);
 const result={status:'PASS',fixture:'prepared, not earned',rows,actual:{boss:25,rounds:report.rounds.length,item,save:state.version,equipped:true}};
 console.log('E05 PRODUCT CLOSURE '+JSON.stringify(result));await mkdir('qa/g01-evidence',{recursive:true});await writeFile('qa/g01-evidence/e05-product-closure.json',JSON.stringify(result,null,2));
+
+/* Release D: actual successive Buzhou waves on one existing E05 prepared account.
+ * No generated victories, no new grants or replenishment between sorties.
+ * Only advance scheduled jobs, and wait until the next actual daily boundary
+ * if the established six-entry policy is exhausted.
+ */
+{
+ const {pveAssaultProgress,pveLock}=await import('../src/pve-campaign.js');
+ const {g03Ledger,g03Orders}=await import('../src/g03-ledger.js');
+ const {r2BattleReward}=await import('../src/hero-progression-r2.js');
+ const {itemBuff}=await import('../src/gameplay-p15.js');
+ const waveRows=[],attempts=[];
+ let run=structuredClone(base),stopped=null;
+ const DAY=86400000;
+ const initial={stock:run.army[t.id],food:run.resources.food,fame:run.fame};
+ for(let gate=1;gate<=5&&!stopped;gate++){
+  const node=getPveEncounter('buzhou:'+gate);
+  assert.ok(node);
+  const total=pveAssaultProgress(run,node).waveCount;
+  for(let j=0;j<total&&!stopped;j++){
+   const p=pveAssaultProgress(run,node);
+   assert.equal(p.waveIndex,j);
+   if((run.gameplay.v4?.buzhou?.entries||0)>=6)run=E.advance(run,(Math.floor(run.lastTickAt/DAY)+1)*DAY+1).state;
+   const lock=pveLock(run,node,E.unlockedChapter(run));
+   if(lock){stopped={gate,wave:j+1,reason:lock};break;}
+   const count=Math.min(E.marchTroopCapacity(run,t.id),run.army[t.id]||0);
+   if(count<=0){stopped={gate,wave:j+1,reason:'No ready troops in existing reserve'};break;}
+   const before={fame:run.fame,resources:{...run.resources},items:run.items.length,heroes:run.heroes.map(h=>({id:h.id,level:h.level,xp:h.xp||0,skill:h.combatSkillPoints||0}))};
+   let dispatched;
+   try{
+    dispatched=action(run,'march',{nodeId:node.id,troopId:t.id,count,combatMode:'squad-auto',commanderIds:order});
+   }catch(err){stopped={gate,wave:j+1,reason:String(err.message||err),count};break;}
+   const q=dispatched.queues.march,bid=q.battleId;
+   assert.equal(q.pveAssault.waveIndex,j);
+   assert.equal(q.pveAssault.waveCount,total);
+   assert.equal(q.pveAssault.formation.reduce((n,x)=>n+x.count,0),p.sortieSize);
+   run=E.advance(dispatched,Math.ceil(q.finishAt)).state;
+   const report=run.reports.find(x=>x.combatBattleId===bid);
+   if(!report){stopped={gate,wave:j+1,reason:'No settled battle report',battleId:bid,phase:run.queues.march?.phase};break;}
+   assert.equal(report.assault.wave,j+1);
+   assert.equal(report.assault.totalWaves,total);
+   assert.equal(report.assault.sortieVictory,report.victory);
+   const final=report.victory&&j+1===total;
+   const dead=report.dead?.[t.id]||0,wounded=report.wounded?.[t.id]||0,remaining=run.queues.march?.returnPayload?.remaining?.[t.id]||0;
+   assert.equal(dead+wounded+remaining,count,'Buzhou wave soldier conservation');
+   assert.equal(pveAssaultProgress(run,node).waveIndex,j+Number(report.victory));
+   assert.equal(!!run.world.pveWins[node.id],final);
+   if(!final){assert.deepEqual(report.loot,{});assert.equal(report.localLoot,undefined);}
+   const fame=run.fame-before.fame;
+   assert.equal(fame,report.victory?10+node.chapter*3:0,'Exact fame settlement');
+   const reward=r2BattleReward(node,report.victory,itemBuff(dispatched,'heroXp',Math.ceil(q.finishAt)));
+   const heroDeltas=before.heroes.map(h=>{const a=run.heroes.find(x=>x.id===h.id);return {id:h.id,beforeLevel:h.level,afterLevel:a.level,beforeXP:h.xp,afterXP:a.xp||0,skillDelta:(a.combatSkillPoints||0)-h.skill};});
+   assert.ok(heroDeltas.some(h=>h.skillDelta===reward.skill),'An engaged commander earns actual skill reward');
+   assert.ok(heroDeltas.every(h=>h.skillDelta===0||h.skillDelta===reward.skill));
+   const floorReceipts=run.d08Runtime.events.filter(e=>e.event==='buzhouFloorWon'&&e.floor===gate);
+   assert.equal(floorReceipts.length,final?1:0);
+   if(run.queues.march?.phase==='RETURNING')run=E.advance(run,Math.ceil(run.queues.march.finishAt)).state;
+   assert.ok(!g03Orders(run).length,'Return before next sortie');
+   run=E.migrateSave(JSON.parse(JSON.stringify(run)),run.lastTickAt);
+   assert.equal(run.version,4);
+   assert.equal(run.combatReceipts.filter(x=>x===bid).length,1);
+   assert.ok(Object.values(g03Ledger(run).receipts).some(x=>x.battleId===bid));
+   const row={gate,wave:j+1,total,count,enemy:p.sortieSize,battleId:bid,win:report.victory,rounds:report.rounds.length,dead,wounded,remaining,fame,heroDeltas,gateReward:final?report.localLoot??null:null,returned:true};
+   waveRows.push(row);
+   if(!report.victory){stopped={gate,wave:j+1,reason:'Real defeat; no troop/HP reset',battleId:bid};break;}
+  }
+ }
+ const clears=waveRows.filter(x=>x.win&&x.wave===x.total).length,wins=waveRows.filter(x=>x.win).length;
+ const proof={head:process.env.GITHUB_SHA||'local',status:!stopped&&clears===5&&wins===19?'PASS':'INCOMPLETE',fixture:'Existing E05 prepared legal equipment, full reserve and six commanders at initial setup only; no earned campaign claim',initial,remaining:{stock:run.army[t.id]||0,food:run.resources.food,fame:run.fame},clears,wins,attempted:waveRows.length,stopped,waves:waveRows};
+ await writeFile('qa/g01-evidence/e05-buzhou-closure.json',JSON.stringify(proof,null,2));
+ console.log('E05 BUZHOU CLOSURE '+JSON.stringify({status:proof.status,clears,wins,attempted:waveRows.length,stopped,remaining:proof.remaining,waves:waveRows.map(({gate,wave,count,win,dead,wounded,fame})=>({gate,wave,count,win,dead,wounded,fame}))}));
+ // Genuine inability to clear a prepared gate is evidence, not a fabricated pass.
+ // Invariant assertions above still fail the CI when a real conservation or reward bug occurs.
+}

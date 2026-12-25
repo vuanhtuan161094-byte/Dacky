@@ -24,6 +24,13 @@ import {trainingSites,unlockedChapter,storageCapacity} from '../src/engine.js';
 import {TERRITORY_HOME,territoryFind,territoryShrines,territoryView,validateTerritoryOrder} from '../src/territory-r5.js';
 import {map02Layout} from '../src/map02-renderer.js';
 const t=Date.UTC(2026,11,10,0),s=createNewGame('QA Hero R2',t);
+if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[endgame-final]')){
+ s.levels.citadel=8;s.levels.granary=8;s.heroes[0].level=40;s.heroes[0].highestLevel=40;s.heroes[0].assigned=true;s.heroes[0].combatVitality=null;s.heroes[0].combatMana=null;
+ s.resources.food=5000;s.resources.gold=5000;s.world.towerFloor=0;
+ mkdirSync('qa/hero-progression-r2-evidence',{recursive:true});
+ writeFileSync('qa/hero-progression-r2-evidence/fixture.json',JSON.stringify(migrateSave(s,t)));
+ process.exit(0);
+}
 if(process.env.DACKY_PLAYER_SCOPE==='11.01'&&execFileSync('git',['log','-1','--format=%B'],{encoding:'utf8'}).includes('[library22]')){
  const {BUILDINGS,TECHNOLOGIES}=await import('../src/catalog.js');
  const {D08_COUNTS}=await import('../src/d08-runtime-data.js');

@@ -1,6 +1,6 @@
 # DACKY — PLAYER ACCEPTANCE CHECKLIST (RESET 2026-12-16)
 
-Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 120/138 scoped functional rows accepted through CI465; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
+Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 121/138 scoped functional rows accepted through CI466; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
 
 ## Execution rule
 One row at a time, in order. Inspect the existing source game evidence and latest explicit owner decision; reproduce the actual click on a real offline build; capture BEFORE; correct only the defect; capture AFTER (video for animation, countdown and battle); compare actual engine/save deltas. A fixture is allowed for isolated late-game reachability only and must be identified; not a substitute for a fresh account journey. No new design phase, no parallel UI, no Codex Cloud, no main merge. Keep one canonical DB, one automatic CI, Save v4 and Web only. Do not open a new screen until the previous screen's rows are accepted or the owner explicitly permits a dependency skip. Use the existing workflow, no new test infrastructure or repeated CI just for screenshots. No status inflation.
@@ -176,7 +176,7 @@ Source entry: `combat/product-v13.js, army-battle.js, battle-session-v10.js`.
 - [x] 15.02 — 25×25 cặp tương khắc: đối chiếu bảng nguồn và kiểm tra consumer; test thật từng nhóm.
 - [x] 15.03 — 19 hiệu ứng mới: siegeAttack, cityDefense, shieldPetrify và 8906; xác nhận tác dụng, giới hạn, MP, UI. **Scoped ACCEPTED:** CI463 exact 18 OFFLINE_BALANCE_V1 milestones actual native HP/wall/petrify effects; 8906 exact 250 MP, suppression timing, low MP and inactive policy rejection, UI quote. Inherit CI448/452 real combat receipts; functional scope, not exhaustive effect art.
 - [ ] 15.04 — Đổi tướng, hết quân/HP/MP, hồi phục, hiệu ứng chặn/hủy, ma trận, pháp bảo, kỹ năng.
-- [ ] 15.05 — Công thành: HP tường, phá thành, thắng/thua, đồn trú, chiếm đóng/thu hồi.
+- [x] 15.05 — Công thành: HP tường, phá thành, thắng/thua, đồn trú, chiếm đóng/thu hồi. **Scoped ACCEPTED CI466**: node-001 defended battle, legal 15000 force, 17 rounds, 12 wall hits; native timed occupation, garrison, city creation, return, conservation and reload exactly once. Prior CI452 siege replay and G03 siege-loss/ownership evidence retained.
 - [ ] 15.06 — Kết quả: quân sống/chết/thương, vật phẩm, EXP, danh vọng, tài nguyên; không thưởng khi thua nếu luật không cho.
 - [x] 15.07 — Đọc chiến báo khớp từng sự kiện; không sửa combat chỉ vì VFX sai. **Scoped functional ACCEPTED:** CI452 51503286587 / 5729e4eb: five actual settled reports, 60 rounds, 533 event rows, Replay read-only equality, 15 runtime captures. Not a blanket rules/art acceptance.
 
@@ -733,3 +733,8 @@ Run 51673148855, game SHA 4d3bd52bb06102005d66a64f9ad2d9ae94f1127f, runtime arti
 | 24.05 | Final ONE HTML HOLD. |
 
 No Engine, store, Save, locked masters, formulas or art changes. Native G03 additional receipt is a prepared legal encounter, not earned progression. Do not count pending candidate as PASS.
+
+### CI466 final gameplay delta
+Exact game SHA f5ce2181110da1e64907f34e7e249a335fe81858, run 51694266401 PASS. RELEASE_CONTESTED_SIEGE: node-001, five defenders, 15000 legal dispatch, 17 rounds, 12 wall hits, actual garrison and return, Save4. Accept 15.05; 121/138, 17 remaining. No owner art acceptance inferred.
+
+Reuse E05 actual equipped level-300 prepared roster (not earned) for sequential real Buzhou battles. Do not seed wave clears or replenish stock between sorties. Report reached waves, actual losses, reasons and final receipt; no all-gates claim if stopped. Existing E05 boss25 victory/gear equip and G01 loss/loot preserved. Add focused R2 tower auto actual start/receipt/stop/reload and new-campaign cancel/confirm/archive test, without rerunning library/viewport/G00. EXP/fame verification uses existing reward function and state deltas only; historic report absence remains, no new saved field or guessed reward. 18.02 warning remains: tech18 legacy-only and tech19 unverified, no formula changes. 24.02 continuous earned account not established; 24.04 no source deletion or branch changes. Final offline HTML HOLD.
