@@ -186,3 +186,7 @@ Exact f5ce2181110da1e64907f34e7e249a335fe81858, run 51694266401 PASS, actual def
 
 ## CI467 product checkpoint
 Exact e5377da47b9f3f9d1d5f0c4dc88682092ea0440e, CI51695573729 PASS. E05 5/5 gates, 19/19 actual successive wins, +646 fame, no troop injection between waves. Prepared endgame, not earned. Tower auto start/stop/reload and new-campaign archive equality PASS. 123/138 scoped. Product fixes pending runtime; reuse existing earned-route runner. Final ONE HTML HOLD. No main merge.
+
+
+## Owner B consumer/settlement candidate
+Explicit owner-authorized delta from c1346599047e29f235e1754d509a0f5abaed380f: source 41/42 personal defense and MP costs, optional actual per-hero growth/fame receipts and repeat tower correction. All other asset, Save v4 and formula locks retained. No migration fabrication, no main merge, final HTML HOLD pending exact runtime and checklist.

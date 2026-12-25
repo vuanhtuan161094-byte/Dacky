@@ -6,15 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "e5377da47b9f3f9d1d5f0c4dc88682092ea0440e",
-  "scope": "CI467 19/19 Buzhou and safe new campaign accepted; contextual threat and auto stop race product corrections",
-  "nextAction": "Read current earned-route and confirm remaining exact product gates; no duplicate QA, no art overhaul",
+  "baseHead": "c1346599047e29f235e1754d509a0f5abaed380f",
+  "scope": "Owner B exact source 41/42 consumer and additive actual growth receipts",
+  "nextAction": "Inspect CI468 earned route and exact B source regression results; only close supported rows",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51695573729",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51694266401"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51696595440",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51695573729"
   ],
   "blockers": [
-    "123/138 scoped; 15 remain. Actual Mountain auto interaction, unverified tech18/19 policy, missing historical EXP/fame report, representative combat coverage, current earned route, branch dependency review, final HTML HOLD."
+    "123/138 scoped until exact new evidence; 18.02 and 15.06 candidate; 15 open. No final HTML."
   ]
 }
 ```

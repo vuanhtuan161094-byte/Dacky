@@ -5,7 +5,10 @@ export function artifactManaCost(artifact,policy={},commander=null){
  if(!artifact)return null;
  const exact=policy.artifactManaOverrides?.[String(artifact.id)],base=policy.nativeHp&&policy.offlineBalanceV1===true&&String(artifact.id)==='8906'?250:artifact.manaCost??(Number.isSafeInteger(exact)&&exact>=0?exact:policy.unknownManaCost??null);
  const paid=base!==null&&policy.nativeHp&&policy.professionModel==='restore-v1'&&commander?.profession?.artifactManaFactor===.5?Math.ceil(base*.5):base;
- return policy.nativeHp&&artifact.status==='MAPPED'?paidSignatureCost(commander,artifact.id,paid):paid;
+ const afterTalent=policy.nativeHp&&artifact.status==='MAPPED'?paidSignatureCost(commander,artifact.id,paid):paid;
+ // Apply source ID42 to the already payable MP after locked profession/talent discounts.
+ const pct=policy.nativeHp&&artifact.status==='MAPPED'?Math.max(0,Math.min(60,Math.floor(Number(commander?.researchManaDiscountPct)||0))):0;
+ return afterTalent==null||!pct?afterTalent:Math.ceil(afterTalent*(100-pct)/100);
 }
 export function createArmyArtifactEngine(){
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -44,7 +47,8 @@ export function createArmyArtifactEngine(){
    let reason=!eligible.ok?eligible.reason:!u.equippedArtifactIds.includes(u.artifactId)?'NOT_EQUIPPED':item.status!=='MAPPED'?'UNMAPPED':cost===null?'UNKNOWN_MANA_COST':u.mana<cost?'MANA':null;
    if(reason){event('artifactRejected',i,{artifactId:u.artifactId,reason});return null}
    if(item.ops.some(o=>o.kind==='convert')&&!opts.enableSimulatedConversion){event('artifactRejected',i,{artifactId:item.id,reason:'CONVERSION_POLICY_REQUIRED'});return null}
-   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,...(cost!==baseCost?{baseManaCost:baseCost,...(sides[i].profession?.artifactManaFactor===.5?{professionDiscount:'THIEN_QUAN_50'}:{}),...(cost!==(sides[i].profession?.artifactManaFactor===.5?Math.ceil(baseCost*.5):baseCost)?{talentDiscount:'HERO_V2_SIGNATURE'}:{})}:{}),manaEvidence:opts.nativeHp&&opts.offlineBalanceV1===true&&item.id==='8906'?'OFFLINE_BALANCE_V1':item.manaCost!=null?'VERIFIED_MOBILE':Object.hasOwn(opts.artifactManaOverrides??{},item.id)?'D04_OWNER_LOCK_LOCAL_COST':'SIMULATED',evidence:item.evidence});return item;
+   const beforeResearch=artifactManaCost(item,opts,{...sides[i],researchManaDiscountPct:0});
+   u.mana-=cost;event('artifactCast',i,{artifactId:item.id,name:item.name,manaCost:cost,...(cost!==baseCost?{baseManaCost:baseCost,...(sides[i].profession?.artifactManaFactor===.5?{professionDiscount:'THIEN_QUAN_50'}:{}),...(beforeResearch!==(sides[i].profession?.artifactManaFactor===.5?Math.ceil(baseCost*.5):baseCost)?{talentDiscount:'HERO_V2_SIGNATURE'}:{}),...(cost!==beforeResearch?{researchManaDiscountPct:sides[i].researchManaDiscountPct,researchManaSaved:beforeResearch-cost}:{})}:{}),manaEvidence:opts.nativeHp&&opts.offlineBalanceV1===true&&item.id==='8906'?'OFFLINE_BALANCE_V1':item.manaCost!=null?'VERIFIED_MOBILE':Object.hasOwn(opts.artifactManaOverrides??{},item.id)?'D04_OWNER_LOCK_LOCAL_COST':'SIMULATED',evidence:item.evidence});return item;
   });
   // Simultaneous cancellation phase: both spells spend mana; mutually cancelling artifacts both lose their effects.
   const canceled=plans.map((p,i)=>Boolean(p&&plans[1-i]?.ops.some(o=>o.kind==='cancelArtifact')));

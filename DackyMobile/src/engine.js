@@ -2165,7 +2165,7 @@ function runFreeTower(s,a,now){
  const report=next.reports[0];
  if(report?.combatBattleId!==battleId)throw Error('MIL_R7_TOWER_RECEIPT');
  if(target.replay){
-  next.fame=fame;const expected={gold:Math.floor(target.row[8]*MIL_R7.towerResourceRate),food:Math.floor(target.row[9]*MIL_R7.towerResourceRate)},delivered={};
+  next.fame=fame;report.fame=0;const expected={gold:Math.floor(target.row[8]*MIL_R7.towerResourceRate),food:Math.floor(target.row[9]*MIL_R7.towerResourceRate)},delivered={};
   for(const [k,n] of Object.entries(expected)){const grant=result.battle.victory?Math.min(n,Math.max(0,storageCapacity(next,k)-before[k])):0;next.resources[k]=before[k]+grant;delivered[k]=grant;}
   report.loot=delivered;report.towerFarm={floor:target.floor,expected,delivered,firstClear:false,commanderIds:ids};
   report.target='Phong Thần Tháp · Farm tầng '+target.floor;
@@ -2178,7 +2178,7 @@ export function previewPracticeDuel(s,ids,seed=Date.now()){
  if(!Array.isArray(ids)||ids.length!==2||ids[0]===ids[1])throw Error('Chọn hai thần tiên khác nhau');
  const heroes=ids.map(id=>s.heroes.find(h=>h.id===id));
  if(heroes.some(h=>!towerHeroReady(s,h)))throw Error('Chọn hai thần tiên rảnh và còn thể lực tại thành');
- const fighters=heroes.map(h=>{const c=combat().commander(h,s),stats=combat().heroStats(h,s);return {id:h.id,stats,hp:stats.maxHp,mana:stats.maxMana,heroMechanicsRevision:c.heroMechanicsRevision,divineLevel:c.divineLevel,occupation:c.occupation,duelGemTraits:c.duelGemTraits};});
+ const fighters=heroes.map(h=>{const c=combat().commander(h,s),stats=combat().heroStats(h,s);return {id:h.id,stats,hp:stats.maxHp,mana:stats.maxMana,heroMechanicsRevision:c.heroMechanicsRevision,divineLevel:c.divineLevel,occupation:c.occupation,duelGemTraits:c.duelGemTraits,researchManaDiscountPct:c.researchManaDiscountPct};});
  const battle=combat().runtime.duel({fighters,seed:Number(seed)>>>0,maxRounds:12,enableManaBurst:true});
  return {ids,winner:battle.winner,rounds:battle.rounds,events:battle.events,fighters:battle.fighters.map(h=>({id:h.id,hp:h.hp,mana:h.mana,maxHp:h.stats.maxHp,maxMana:h.stats.maxMana}))};
 }

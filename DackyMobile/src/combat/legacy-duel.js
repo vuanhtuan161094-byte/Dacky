@@ -50,7 +50,7 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
    if(o.kind==='reactionChance')reactions[o.reaction]+=o.ratio;
    if(o.kind==='revive')revive=o;
   }
-  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,heroMechanicsRevision:a.heroMechanicsRevision,divineLevel:Math.min(20,Number(a.divineLevel)||0),occupation:a.occupation,revive,revived:false,skip:0,guard:0,spellSealed:!!a.spellSealed,spellAbsorbed:!!a.spellAbsorbed,lifeSteal:a.duelGemTraits?.lifeSteal||0};
+  return {id:a.id,stats,hp:clamp(Number.isFinite(a.hp)?a.hp:stats.maxHp,0,stats.maxHp),mana:clamp(Number.isFinite(a.mana)?a.mana:stats.maxMana,0,stats.maxMana),passives:passiveIds,reactions,heroMechanicsRevision:a.heroMechanicsRevision,divineLevel:Math.min(20,Number(a.divineLevel)||0),occupation:a.occupation,researchManaDiscountPct:Math.max(0,Math.min(60,Math.floor(Number(a.researchManaDiscountPct)||0))),revive,revived:false,skip:0,guard:0,spellSealed:!!a.spellSealed,spellAbsorbed:!!a.spellAbsorbed,lifeSteal:a.duelGemTraits?.lifeSteal||0};
  });
  const hit=(i,j,n,magic=false,react=true,normal=false)=>{
   const a=f[i],b=f[j];if(a.hp<=0||b.hp<=0)return 0;
@@ -74,6 +74,9 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
   if(counter&&b.hp>0&&a.hp>0){log('counter',j);hit(j,i,b.stats.attack*counter,false,false)}
   return actual;
  };
+ // Fixed-MP spells consume the discounted amount. Mana Burst converts a
+ // fraction of current mana directly into damage; keep that conversion unchanged.
+ const spellCost=(a,s)=>s.id===1?Math.ceil(a.mana*.6):Math.ceil(s.mana*(100-a.researchManaDiscountPct)/100);
  const heal=(i,n)=>{const a=f[i],v=Math.min(a.stats.maxHp-a.hp,Math.max(0,n));a.hp+=v;log('heal',i,{amount:v})};
  for(round=1;round<=maxRounds&&f.every(a=>a.hp>0);round++){
   const start=events.length;
@@ -81,10 +84,10 @@ export function resolveLegacyDuel({fighters,seed=1,maxRounds=6,activeSkillIds=[2
   const order=[0,1].sort((a,b)=>f[b].stats.speed-f[a].stats.speed||a-b);
   for(const i of order){const a=f[i],j=1-i,b=f[j];if(a.hp<=0||b.hp<=0)continue;
    if(a.skip){a.skip--;log('skip',i);continue}
-   const available=[...new Set(enableManaBurst?[...activeSkillIds,1]:activeSkillIds)].map(compileLegacyDuel).filter(s=>s?.kind===1&&s.status==='MAPPED'&&a.mana>0&&s.mana<=a.mana&&(s.id!==1||(enableManaBurst&&a.mana>=Math.max(1,a.stats.maxMana*.6))));
-   const score=s=>s.id===1?(a.hp/a.stats.maxHp<.35?1.2:.1):s.ops.reduce((n,o)=>n+(o.kind==='heal'?(1-a.hp/a.stats.maxHp)*3:o.kind==='manaDrain'?(1-a.mana/Math.max(1,a.stats.maxMana))*2:o.kind==='nextGuard'?(1-a.hp/a.stats.maxHp)*1.5:o.kind==='nextSkip'?.7:o.ratio||.5),0)-s.mana/Math.max(1,a.stats.maxMana)*.2;
+   const available=[...new Set(enableManaBurst?[...activeSkillIds,1]:activeSkillIds)].map(compileLegacyDuel).filter(s=>s?.kind===1&&s.status==='MAPPED'&&a.mana>0&&(s.id===1?s.mana:spellCost(a,s))<=a.mana&&(s.id!==1||(enableManaBurst&&a.mana>=Math.max(1,a.stats.maxMana*.6))));
+   const score=s=>s.id===1?(a.hp/a.stats.maxHp<.35?1.2:.1):s.ops.reduce((n,o)=>n+(o.kind==='heal'?(1-a.hp/a.stats.maxHp)*3:o.kind==='manaDrain'?(1-a.mana/Math.max(1,a.stats.maxMana))*2:o.kind==='nextGuard'?(1-a.hp/a.stats.maxHp)*1.5:o.kind==='nextSkip'?.7:o.ratio||.5),0)-spellCost(a,s)/Math.max(1,a.stats.maxMana)*.2;
    const s=available.sort((a,b)=>score(b)-score(a)||a.id-b.id)[0];
-   if(!a.spellSealed&&s&&score(s)>.25){const cost=s.id===1?Math.ceil(a.mana*.6):s.mana;a.mana-=cost;log('cast',i,{skillId:s.id,name:s.id===1?'Bộc phát pháp lực':s.name,mana:cost,evidence:'MIXED'});
+   if(!a.spellSealed&&s&&score(s)>.25){const cost=spellCost(a,s);a.mana-=cost;log('cast',i,{skillId:s.id,name:s.id===1?'Bộc phát pháp lực':s.name,mana:cost,...(s.id!==1&&cost!==s.mana?{baseMana:s.mana,researchManaDiscountPct:a.researchManaDiscountPct,researchManaSaved:s.mana-cost}:{}),evidence:'MIXED'});
     if(a.spellAbsorbed){a.spellAbsorbed=false;log('spellAbsorbed',i,{skillId:s.id});continue;}
     for(const o of s.ops){
      if(o.kind==='manaBurst')hit(i,j,cost*o.ratio,true);
