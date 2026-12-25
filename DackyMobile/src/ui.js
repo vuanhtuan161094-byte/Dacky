@@ -2960,9 +2960,18 @@ function fidelityBattlefield({sides,opening=sides,playback={},events=[],wall=nul
   const stacks=(counts(row)||[]).map(t=>({troop:troopFor(t.id||t.unitId),count:Math.floor(number(t.count))})).filter(t=>t.troop&&t.count>0);
   const allocation=allocateFigures(stacks,crowd);
   return stacks.map(({troop,count},k)=>{
-   const master=battleTroopMaster(troop);
-   const role=master.includes('/siege.')?'siege':(master.includes('/archer.')||master.includes('/mystic.'))?'ranged':master.includes('/cavalry.')?'cavalry':master.includes('/shield.')?'shield':'melee';
-   const frame=state=>troopFrame(troop.mobileSourceId,state)||hdTroopFrame(master,state,side);
+   // NPC art aliases are presentation-only. Preserve real troop ID/name/count;
+   // reuse approved factory-r2 art when legacy NPC has no canonical Mobile sprite.
+   const source=String(troop.mobileSourceId??String(troop.id).match(/^legacy-npc-(?:r5-)?(\d+)$/)?.[1]??'');
+   const exact=TROOPS.find(t=>String(t.mobileSourceId)===source);
+   const label=[troop.parityFamily,troop.name,troop.role].filter(Boolean).join(' ').toLowerCase();
+   const family=/công thành|siege|ballista/.test(label)?'siege':/kỵ|cavalry|chiến xa/.test(label)?'cavalry':/cung|tiễn|xạ|archer|đạo binh|mystic|thuật sĩ/.test(label)?'ranged':/đao|kiếm|thuẫn|khiên|shield|hộ vệ/.test(label)?'shield':(/^\d{4}$/.test(source)?({'1':'shield','2':'ranged','3':'cavalry'}[source.at(-1)]||'melee'):'melee');
+   const alias=({melee:'1050',shield:'1051',ranged:'1052',cavalry:'1053'})[family];
+   const artId=troopFrame(source,'stand')?source:side===1?alias:null;
+   const visualTroop=exact||TROOPS.find(t=>String(t.mobileSourceId)===artId)||troop;
+   const master=battleTroopMaster(visualTroop);
+   const role=family==='siege'?'siege':exact?(master.includes('/siege.')?'siege':(master.includes('/archer.')||master.includes('/mystic.'))?'ranged':master.includes('/cavalry.')?'cavalry':master.includes('/shield.')?'shield':'melee'):family;
+   const frame=state=>troopFrame(artId,state)||hdTroopFrame(master,state,side);
    return {id:troop.id,name:troop.name,count,n:allocation[k],role,idle:frame('stand'),run:frame('run'),attack:frame('attack'),hit:frame('injured1')};
   });
  });

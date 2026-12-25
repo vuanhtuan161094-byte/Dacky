@@ -58,15 +58,16 @@ function formationSlots(states){
 function layout(model,w,h,slots){
  // Common logical scale; additional Replay height does not enlarge the actors.
  const scale=Math.min(w/1280,h/420),W=w/scale,H=h/scale,units=[],labels=[];
- const pitch=112,laneCenter=H*.61;
+ // Owner-approved larger soldiers, equal mirrored slots and unchanged ground pivots.
+ const pitch=132,lanePitch=112,laneCenter=H*.64;
  for(let side=0;side<2;side++){
   const dir=side===0?1:-1,figures=slots[side];
   for(const {s,ordinal,slot} of figures){
    const row=slot%3,depth=Math.floor(slot/3),key=slot+side*911;
    // Exact mirrored slots; no stagger, no per-lane resize.
    const x=W*.5-dir*(128+depth*pitch);
-   const y=laneCenter+(row-1)*pitch;
-   const height=s.role==='siege'?94:s.role==='cavalry'?100:94;
+   const y=laneCenter+(row-1)*lanePitch;
+   const height=s.role==='siege'?128:s.role==='cavalry'?140:132;
    const line=s.role==='ranged'||s.role==='siege'?1:0;
    // If a front-rank casualty leaves a gap, the next actual survivor becomes
    // the contact rank for that lane without teleporting into the old slot.
