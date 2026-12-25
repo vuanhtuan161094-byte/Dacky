@@ -14,7 +14,7 @@ test('march adapter uses already debited troops, atomic settlement and save relo
  const base=migrateSave(s,t),before=JSON.stringify(base),count=quoteDispatchTroops(base,'capital',[hero],id);
  assert.equal(count,1000);
  let run=doAction(base,{type:'march',nodeId:node.id,commanderIds:[hero],troops:{[id]:count},combatMode:'squad'},t);
- assert.equal(JSON.stringify(base),before);assert.equal(run.army[id],0);
+ assert.equal(JSON.stringify(base),before);assert.equal(run.army[id]??0,0); // G03 sparse reserve omits zero-count keys.
  const order=run.queues.march,bid=order.battleId;
  assert.throws(()=>service.finishMarch(run,{now:order.finishAt-1}),/NOT_ARRIVED/);
  run=advance(run,Math.ceil(order.finishAt)).state;

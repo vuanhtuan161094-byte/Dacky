@@ -200,3 +200,7 @@ Exact 7dad39f2e608dd8e395ff97da50637250d1bd45d run 51697462232 technical PASS; o
 Exact a1d48a513c6f7fe3ba53a0b89e97aa20730562b2, run 51698685544 failed in old direct-write march adapter test before battle; source ID41/42 assertions passed. No earned route output. Existing G03-native fixture replaces obsolete direct queue assignment only. Preserve all product blobs, Save v4, assets and branch. No final distribution. 123/138 scoped.
 
 Release scope correction: select the existing `[commercial-close]` workflow path for the repaired G03 test and earned 720-day runner. `[release-closure]` selects the already accepted G00 Chromium route and is not the requested gate. No source/test changes in this scope-only commit.
+
+
+## CI472 consolidated evidence
+Exact 40eded2e6b043c12ff0383fcd55a0c64b922d65b, CI51699567401. Accept 18.02 scoped after all 19 current consumer traces and direct source ID41/42 PASS. 124/138; 14 remaining. Existing selected test compared absent sparse reserve key against zero; corrected assertion only, no production/Save/asset/workflow edits. Growth and earned-route evidence not reached. Final ONE HTML HOLD; no main merge.

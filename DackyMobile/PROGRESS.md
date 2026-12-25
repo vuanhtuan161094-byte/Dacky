@@ -6,14 +6,15 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "a1d48a513c6f7fe3ba53a0b89e97aa20730562b2",
-  "scope": "CI470 source 41/42 selected assertions pass; old march fixture incompatible with G03 getter; correct existing fixture only",
-  "nextAction": "Read native growth receipt and 720-day runner result; no duplicate QA or new harness; commercial release HOLD",
+  "baseHead": "40eded2e6b043c12ff0383fcd55a0c64b922d65b",
+  "scope": "CI472 evidence consolidation: all 19 technology consumers traced; source IDs 41/42 pass; scoped 18.02 accepted",
+  "nextAction": "Inspect corrected existing G03 growth test and earned route; no new QA or art scope",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51698685544"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51699567401",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51529401039"
   ],
   "blockers": [
-    "123/138 scoped; 15 open. Growth fixture failed before combat, route not executed. No new production changes or final release."
+    "124/138 scoped; 14 open. CI472 sparse reserve assertion failed before battle; no 720-day output. No final release."
   ]
 }
 ```
