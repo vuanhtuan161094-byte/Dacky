@@ -220,7 +220,7 @@ function run(policy){
  };
  const startTraining=day=>{
    if(policy.id==='endgame'&&state.population<=civilianReserve())return;
-   const canTrain=q=>!q.locked&&affordable(q.cost)&&(policy.id!=='endgame'||(state.population-q.populationCost>=civilianReserve()&&state.resources.gold-(q.cost.gold||0)>=Math.min(state.resources.gold,12000)));
+   const canTrain=q=>!q.locked&&affordable(q.cost)&&(policy.id!=='endgame'||(state.population-q.populationCost>=civilianReserve()&&state.resources.gold-(q.cost.gold||0)>=Math.min(12000,Math.floor(state.resources.gold*.40))));
    const starter=sourceTroops.find(t=>String(t.mobileSourceId)==='1000');
    const order=day<15&&starter?[starter,...troopOrder.filter(t=>t!==starter).slice(0,4)]:troopOrder;
    const queuedTroops=new Set();
