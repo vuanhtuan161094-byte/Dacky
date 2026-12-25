@@ -164,7 +164,7 @@ export function newPlayerGuide(s){
   }
  }
  if(done(2)&&!claimed(2)&&!starterFull(2))return claim(2);
- if(s.levels.citadel<3){const g=building('citadel');return {...g,title:'Chương II · Củng cố Tử Vi Thành',description:'Dùng tài nguyên viện trợ để nâng thành cấp 3. '+g.description};}
+ if(s.levels.citadel<3){const g=building('citadel'),objective=d07TaskQuote(s,D07_CHAPTERS[1].tasks[0]).objectives[0];return {...g,complete:true,chapterLabel:'Chương 2 · Thanh Khâu huyết chiến',objective,title:'Chương II · Củng cố Tử Vi Thành',description:'Dùng tài nguyên viện trợ để nâng thành cấp 3. '+g.description};}
  // Continue the real D07 guide beyond the six starter objectives. No change
  // to quest eligibility, rewards, unlock conditions or automatic settlement.
  const open=[];

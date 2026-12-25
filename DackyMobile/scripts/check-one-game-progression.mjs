@@ -192,12 +192,15 @@ function run(policy){
  };
  const startBuild=()=>{
    if(allConstructionQueues(state).length)return;
+   const o=guideObjective(),q=o?.kind==='building'?quoteBuilding(state,o.id):null;
+   // Required capital upgrades outrank extra production sites. Save earned resources for an affordable gate.
+   if(q&&!q.maxed&&!q.locked){if(affordable(q.cost))act('upgrade',{buildingId:o.id});return;}
    const order=[...endgameEconomyNeeds(),...buildingOrder()];
    const id=order.filter((x,i,a)=>a.indexOf(x)===i).find(id=>{const q=quoteBuilding(state,id);return !q.maxed&&!q.locked&&q.requirementStatus!=='LOCKED'&&affordable(q.cost);});
    if(id)act('upgrade',{buildingId:id});
  };
  const addTrainingSite=()=>{
-   if(policy.id!=='endgame'||trainingSites(state).length>=policy.trainingSiteTarget||allConstructionQueues(state).length)return;
+   if(policy.id!=='endgame'||trainingSites(state).length>=policy.trainingSiteTarget||allConstructionQueues(state).length||guideObjective()?.kind==='building')return;
    const site=cityPlotIds('inner').find(id=>{
      if(cityPlotRecord(state,id))return false;
      const quote=quoteCityPlot(state,id,'barracks');return quote&&!quote.locked&&!quote.maxed&&quote.requirementStatus!=='LOCKED'&&!quote.landLocked&&affordable(quote.cost);
@@ -205,7 +208,7 @@ function run(policy){
    if(site)act('upgradePlot',{buildingId:'barracks',plotId:site});
  };
  const addFoodSite=()=>{
-   if(policy.id!=='endgame'||trainingSites(state).length<3||allConstructionQueues(state).length||productionPerHour(state).food>=foodUpkeepPerHour(state)*1.75)return;
+   if(policy.id!=='endgame'||trainingSites(state).length<3||allConstructionQueues(state).length||guideObjective()?.kind==='building'||productionPerHour(state).food>=foodUpkeepPerHour(state)*1.75)return;
    const site=cityPlotIds('outer').find(id=>{
      if(cityPlotRecord(state,id))return false;
      const quote=quoteCityPlot(state,id,'farm');return quote&&!quote.locked&&!quote.maxed&&!quote.landLocked&&quote.requirementStatus!=='LOCKED'&&affordable(quote.cost);
@@ -299,7 +302,9 @@ function run(policy){
  // realm. Let this policy finish three legal quotes per day so cheap troop
  // queues cannot starve the real high-tier technology prerequisites.
  const balanceForTraining=()=>{for(let trade=0;trade<3;trade++)if(!balanceForTrainingOnce())break;};
- const guideObjective=()=>newPlayerGuide(state).objective;
+ const guideObjective=()=>{const g=newPlayerGuide(state);if(g.objective)return g.objective;
+   if(g.action==='upgrade')return {kind:'building',id:g.data.buildingId};
+   for(let i=1;i<D07_CHAPTERS.length;i++){if(!d07ChapterOpen(state,i))break;for(const task of D07_CHAPTERS[i].tasks.filter(t=>t.required)){const o=d07TaskQuote(state,task).objectives.find(o=>o.current<o.goal);if(o)return o;}}return null;};
  const chooseArmy=()=>{
    const candidates=sortedHeroes().filter(h=>ready(h)&&!Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,deploymentCapacity(state));
    const commanders=candidates.map(h=>h.id);
@@ -347,7 +352,7 @@ function run(policy){
  const march=day=>{
    if(g03Orders(state).length)return;
    const chapter=unlockedChapter(state),army=chooseArmy(),o=guideObjective();
-   if(!army||army.count<18)return;
+   if(!army||army.count<18||o?.kind==='building'||o?.kind==='technology')return;
    const enemyCount=n=>(n.enemy?.formation||[]).reduce((a,b)=>a+b.count,0);
    const legal=n=>!pveLock(state,n,chapter);
    if(o?.event==='landRaidWon'||o?.event==='landCaptureSettled'){
