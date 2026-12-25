@@ -42,6 +42,36 @@ const heroIds=['hero-01','hero-02','hero-04','hero-05','hero-14','hero-16'];
 const order=['hero-02','hero-04','hero-01','hero-14','hero-05','hero-16'];
 let seq=0;
 const action=(s,type,data={})=>E.doAction(s,{type,...data,commandId:'e05-'+type+'-'+(++seq)},s.lastTickAt);
+if(process.argv.includes('--npc-parity')){
+ const {readFile}=await import('node:fs/promises'),{createNpcParityService}=await import('../src/combat/npc-build-parity.js');
+ const design=JSON.parse(await readFile('docs/BOSS_BUZHOU_STAT_LOADOUT_R3_20261225.json','utf8')),registry=JSON.parse(await readFile('docs/BOSS_BUZHOU_NPC_BUILD_PARITY_R4_20261225.json','utf8'));
+ const parity=createNpcParityService(registry,{storageCapacity:E.storageCapacity});
+ const all=[...design.bosses.map(x=>({key:x.id,...x})),...design.waves.map(x=>({key:'buzhou:'+x.gate+':'+x.wave,...x}))];
+ const compiled=[],errors=[];
+ for(const enc of all){const map=registry.encounters.find(x=>x.key===enc.key),band=design.bands.find(x=>x.key===enc.band),builds=[];
+  for(const s of enc.squads){try{const b=parity.compile(s,map.squads.find(x=>x.slot===s.slot),design.gearProfiles[s.gearProfile],band);builds.push(b);}catch(e){errors.push({encounter:enc.key,slot:s.slot,name:s.name,error:String(e.message||e)});}}
+  compiled.push({key:enc.key,builds});
+ }
+ const bs=compiled.flatMap(x=>x.builds),summary={expected:173,compiled:bs.length,errors:errors.length,gear:bs.reduce((n,b)=>n+b.gear.length,0),gems:bs.reduce((n,b)=>n+b.gear.reduce((v,g)=>v+g.gems.length,0),0),artifacts:bs.reduce((n,b)=>n+b.artifacts.length,0),underFour:bs.filter(b=>b.artifacts.length!==4).length,overCapR3:bs.filter(b=>b.overage>0).length,requestedWeight:bs.reduce((n,b)=>n+b.requestedWeight,0),legalTrialWeight:bs.reduce((n,b)=>n+b.legalWeight,0),gearReplacements:bs.flatMap(b=>b.notes).filter(n=>n.kind==='gearReplacement').length,gemRejections:bs.flatMap(b=>b.notes).filter(n=>n.kind==='gemRejected').length};
+ const battles=[];
+ // Native E05 preview, not earned player account and not production settlement.
+ // Use Boss25 projected builds as fixed reference, with actual trainable D08 troops and legal weighted cap.
+ const ref=compiled.find(x=>x.key==='advanced:25')?.builds;
+ if(ref?.length===6){
+  const ids=['1041','1040','1043','1041','1042','1042'];
+  const groups=ref.map((b,i)=>{const u=TROOPS.find(t=>String(t.mobileSourceId)===ids[i]);assert.ok(u,'Reference troop '+ids[i]);const pop=d08Troop(ids[i]).population;return [{id:u.id,count:Math.max(1,Math.floor(b.legalWeight/pop))}];});
+  for(const key of ['advanced:25','buzhou:5:9']){try{const enc=compiled.find(x=>x.key===key);assert.equal(enc.builds.length,all.find(x=>x.key===key).squads.length);
+   const input={battleId:'npc-parity-preview:'+key,seed:20261225,sides:[parity.side(ref,groups,'preview-player'),parity.side(enc.builds)],policy:PRODUCT_POLICY};
+   const result=parity.runtime.army(input);battles.push({key,input,result});console.log('NPC PARITY BATTLE '+JSON.stringify({key,winner:result.winner,rounds:result.rounds.length,settlement:result.settlement}));
+  }catch(e){errors.push({encounter:key,error:String(e.message||e),phase:'native-preview'});}}
+ }
+ await mkdir('qa/g01-evidence',{recursive:true});
+ const receipt={status:errors.length||bs.length!==173?'INCOMPLETE':'COMPILED',scope:'Isolated R3/R4 native preview; no production deployment, no reward/Save mutation; trial capped count not balance approval',summary,errors,compiled,battles};
+ await writeFile('qa/g01-evidence/e05-npc-parity.json',JSON.stringify(receipt));
+ console.log('NPC PARITY SUMMARY '+JSON.stringify({status:receipt.status,summary,errors:errors.slice(0,15),battles:battles.length}));
+ process.exit(errors.length||bs.length!==173?1:0);
+}
+
 const fixtureAt=process.argv.includes('--combat-studio')?Date.now():start+95; // initialize the actual internal clock, not just lastTickAt
 let s=E.createNewGame('E05 prepared endgame',fixtureAt);
 Object.assign(s.levels,{citadel:30,manor:20,granary:30,storehouse:30,foundry:30});
