@@ -862,20 +862,20 @@ jobs:
         with:
           node-version: '24'
       - name: Download existing earned checkpoint
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.earned_resume_run != '' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.earned_resume_run != '') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[earned-resume-90]')) }}
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.earned_resume_run }}
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.earned_resume_run || '51770664440' }}
           pattern: dacky-earned-progression-*
           merge-multiple: true
           path: DackyMobile/qa/resume-source/qa/product-completion
       - name: Verify earned checkpoint and continuation bounds
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.earned_resume_run != '' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.earned_resume_run != '') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[earned-resume-90]')) }}
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN: ${{ inputs.earned_resume_run }}
-          END_DAY: ${{ inputs.earned_resume_end_day }}
+          SOURCE_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.earned_resume_run || '51770664440' }}
+          END_DAY: ${{ github.event_name == 'workflow_dispatch' && inputs.earned_resume_end_day || '120' }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$END_DAY" =~ ^[0-9]+$ ]]
@@ -884,7 +884,14 @@ jobs:
           cd qa/resume-source
           meta=qa/product-completion/release-earned-route-meta.txt
           grep -Fx "HEAD=$source_sha" "$meta"
-          grep -E '^[a-f0-9]{64}  qa/product-completion/earned-checkpoint\.json
+          awk '$2=="qa/product-completion/earned-checkpoint.json" && length($1)==64 {print}' "$meta" | sha256sum --check -
+          cp=qa/product-completion/earned-checkpoint.json
+          day="$(node -e 'const c=require("./"+process.argv[1]);if(c.policy!=="endgame"||!Number.isSafeInteger(c.day)||c.day<1||c.state?.lastTickAt!==c.now)throw Error("Invalid earned checkpoint");console.log(c.day)' "$cp")"
+          (( END_DAY > day && END_DAY <= day + 90 ))
+          printf 'DACKY_EARNED_RESUME=%s\nDACKY_RESUME_DAYS=%s\n' "$PWD/$cp" "$END_DAY" >> "$GITHUB_ENV"
+          printf 'SOURCE_RUN=%s HEAD=%s checkpoint_day=%s end_day=%s\n' "$SOURCE_RUN" "$source_sha" "$day" "$END_DAY"
+      - name: Run existing earned progression policy
+        timeout-minutes: 170
         env:
           DACKY_ENDGAME_ONLY: '1'
           DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
