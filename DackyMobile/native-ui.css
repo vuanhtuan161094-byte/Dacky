@@ -7773,3 +7773,53 @@ body.native-ui #scene[data-native-view="library"] .compact06-library-empty{flex:
 .release-land-status[data-land-status="blocked"]{color:#b1b5b2}
 .release-map-inbound{position:absolute;transform:translate(-50%,-115%);z-index:45;pointer-events:auto;white-space:nowrap;padding:3px 6px;border:1px solid #edb29a;background:#56332e;color:#ffe4c9;border-radius:3px;font-size:12px;line-height:16px;cursor:pointer}
 .release-map-inbound span{display:inline-block;font-weight:bold;padding:0 4px;border:1px solid #edb29a;margin-right:2px}
+
+/* Tiên Sơn: task-first workspace. Existing artwork, controls and runtime hooks retained. */
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace{display:grid;gap:8px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-heading{min-height:78px;padding:8px 12px!important;margin:0;justify-content:flex-start;gap:10px;background:radial-gradient(ellipse at 8% 85%,#415a42,#1b3237 68%)!important}
+body.native-ui #scene[data-native-view="pve"] .ts26-heading .map11-shrine-portrait{width:92px;height:70px;object-fit:contain;flex:none}
+body.native-ui #scene[data-native-view="pve"] .ts26-heading>div>b{font-size:21px;line-height:1.2}
+body.native-ui #scene[data-native-view="pve"] .ts26-heading .ts26-kicker{letter-spacing:.5px;color:#dac995;font-size:10px;font-weight:700}
+body.native-ui #scene[data-native-view="pve"] .ts26-heading .ts26-map-actions{flex:0 0 auto;display:flex;align-items:center}
+body.native-ui #scene[data-native-view="pve"] .ts26-location{display:flex;align-items:end;gap:8px;padding:6px 9px;background:#192e36;border:1px solid #536d67;border-radius:6px;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .farm-location-select{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(140px,.85fr);align-items:center;gap:7px;flex:1;margin:0;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;width:100%;min-width:0;padding:0;background:none;border:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-mountain-search input{min-width:0;width:100%;height:30px}
+body.native-ui #scene[data-native-view="pve"] .ts26-location .native-search-count{grid-column:1/-1;font-size:10px}
+body.native-ui #scene[data-native-view="pve"] .ts26-location #elfland-source-select{width:100%;min-width:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-budget{grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-budget .farm-metric{min-height:34px;background:#20363c;border-color:#536d67}
+body.native-ui #scene[data-native-view="pve"] .ts26-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,32%);gap:10px;align-items:start}
+body.native-ui #scene[data-native-view="pve"] .ts26-manual,body.native-ui #scene[data-native-view="pve"] .ts26-control{min-width:0;display:grid;gap:7px;align-content:start}
+body.native-ui #scene[data-native-view="pve"] .ts26-control{padding-left:10px;border-left:1px solid #667c6c80}
+body.native-ui #scene[data-native-view="pve"] .ts26-section-head{padding:5px 0;border-bottom:1px solid #84917866;display:flex;align-items:center;justify-content:space-between}
+body.native-ui #scene[data-native-view="pve"] .ts26-section-head>div{display:grid;gap:2px}
+body.native-ui #scene[data-native-view="pve"] .ts26-section-head b{font-size:16px;color:#f1dba7}
+body.native-ui #scene[data-native-view="pve"] .ts26-section-head small,body.native-ui #scene[data-native-view="pve"] .ts26-loot-note{font-size:11px;color:#b9c9c7}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .farm-mountain-filters{margin:0;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .inventory-grid.farm-floor-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:7px;margin:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .inventory-grid.farm-floor-grid .farm-floor-card{grid-template-rows:auto auto auto minmax(25px,auto) auto;padding:7px;gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .map11-floor-art{height:58px;gap:5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-workspace .map11-floor-art>img{width:48px;height:48px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control [data-amd-panel]{margin:0;padding:8px;background:#22363d;border:1px solid #677970;border-radius:6px}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-group{display:grid;gap:6px;padding:8px 0;border-top:1px solid #7e8d792f}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-group>b{font-size:12px;color:#e7d1a0}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-group .field-row{margin:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-fields>label{display:grid;gap:3px;min-width:0;font-size:11px}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-fields>label:has(#amd-mode),body.native-ui #scene[data-native-view="pve"] .ts26-config-fields>label:has(#amd-replenish){grid-column:1/-1}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-fields>label:has(#amd-replenish){display:flex;align-items:center;gap:5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-fields .input{width:100%;min-width:0;min-height:28px;font-size:12px}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-actions{display:grid;grid-template-columns:1fr;gap:5px}
+body.native-ui #scene[data-native-view="pve"] .ts26-config-actions [data-action="amdMountainToggle"]{grid-row:1;min-height:32px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control [data-amd-status]{display:block;margin-top:6px;line-height:1.35}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-dashboard{margin:0;gap:5px;padding:7px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-session-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-order-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-roster{grid-template-columns:minmax(0,1fr);max-height:160px}
+body.native-ui #scene[data-native-view="pve"] .ts26-control .amd-roster .farm-hero-card{grid-template-columns:39px minmax(0,1fr)}
+body.native-ui #scene[data-native-view="pve"] .ts26-running .amd-dashboard{order:1}
+body.native-ui #scene[data-native-view="pve"] .ts26-running .ts26-section-head{order:0}
+body.native-ui #scene[data-native-view="pve"] .ts26-running [data-amd-panel]{order:2}
+body.native-ui #scene[data-native-view="pve"] .ts26-running .farm-mountain-last{order:3}
+@media(max-width:1000px){body.native-ui #scene[data-native-view="pve"] .ts26-columns{grid-template-columns:minmax(0,1fr)}body.native-ui #scene[data-native-view="pve"] .ts26-control{padding:0;border:0}body.native-ui #scene[data-native-view="pve"] .ts26-location .farm-location-select{grid-template-columns:minmax(0,1fr)}body.native-ui #scene[data-native-view="pve"] .ts26-workspace .ts26-budget{grid-template-columns:repeat(2,minmax(0,1fr))}}
