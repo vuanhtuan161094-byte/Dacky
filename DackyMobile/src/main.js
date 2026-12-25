@@ -882,7 +882,9 @@ function growthParty(auto=false){
  if(pool.length!==cfg.ids?.length)return [];
  return pool.slice(0,deploymentCapacity(game)).map(h=>h.id);
 }
+let farmStartGeneration=0;
 function restoreFarmUi(){
+ farmStartGeneration++;
  uiState.amd=freshMountainUi();uiState.fg=freshGrowthUi();
  const c=farmConfig(game,'tower'),m=farmConfig(game,'mountain');
  if(c.ids?.length)Object.assign(uiState.fg,{hero:c.hero,mode:c.mode,floor:c.floor,rotate:c.rotate,hp:c.hp,mp:c.mp});
@@ -904,14 +906,16 @@ function mountainStatus(text,stop=false){
  f.status=text;if(stop)f.running=false;
  if(changed&&activeView==='pve')renderCurrent();else updateFarmStop();
 }
-function stopAllFarm(){growthStatus('Đã dừng auto.',true);mountainStatus('Đã dừng · quân đang đi vẫn hồi thành bình thường.',true);}
+function stopAllFarm(){farmStartGeneration++;growthStatus('Đã dừng auto.',true);mountainStatus('Đã dừng · quân đang đi vẫn hồi thành bình thường.',true);}
 async function startTowerAuto(){
  const fg=readGrowthUi();if(fg.running)return growthStatus('Đã dừng auto.',true);
  const entry=freeTowerEntry(game,Date.now());if(!entry.unlocked||!entry.remaining)return showToast('Tháp chưa mở hoặc hết lượt ngày.','warning');
  if(fg.mode==='repeat'&&!farmTowerQuote(game,fg.floor,true))return showToast('Chọn tầng đã vượt hợp lệ.','warning');
  const ids=growthParty();if(!ids.length)return showToast('Chọn thần tiên rảnh.','warning');
  if(uiState.amd.running&&ids.some(id=>farmConfig(game,'mountain').ids?.includes(id)))return showToast('Thần tiên đã được chọn cho auto Tiên Sơn.','warning');
+ const generation=farmStartGeneration;
  if(!await perform('farmConfigure',{scope:'tower',config:{ids,hero:fg.hero,mode:fg.mode,floor:fg.floor,rotate:fg.rotate,hp:fg.hp,mp:fg.mp},_freeGrowthAuto:true}))return;
+ if(generation!==farmStartGeneration||uiState.fg!==fg)return;
  fg.running=true;fg.nextAt=0;fg.cursor=0;growthStatus('Auto tháp · giới hạn 10 lượt/ngày, HP/MP thực tế.');
 }
 async function tickFreeGrowth(now){
@@ -955,7 +959,9 @@ async function startMountainAuto(sourceId){
  if(uiState.fg.running&&ids.some(id=>farmConfig(game,'tower').ids?.includes(id)))return showToast('Thần tiên đã được chọn cho auto tháp.','warning');
  const value=(id,d)=>document.getElementById(id)?.value??d;
  const config={ids,squads,sourceId:Number(sourceId),mode:value('amd-mode','smart'),teamSize:Number(value('amd-team-size',1)),hp:Number(value('amd-hp',80)),mp:Number(value('amd-mp',60)),resetBudget:Number(value('amd-resets',0)),foodReserve:Number(value('amd-food',20)),replenish:!!document.getElementById('amd-replenish')?.checked};
+ const generation=farmStartGeneration;
  if(!await perform('farmConfigure',{scope:'mountain',config,_freeGrowthAuto:true}))return;
+ if(generation!==farmStartGeneration||uiState.amd!==f)return;
  Object.assign(f,{running:true,panelOpen:true,draft:null,nextAt:0,cursor:0,orders:{},deaths:0,baseline:Object.values(squads).reduce((n,q)=>n+q.count,0)});
  mountainStatus('Auto Tiên Sơn · sử dụng quân đã phối, ưu tiên mục tiêu hợp lệ.');
 }

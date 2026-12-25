@@ -182,3 +182,7 @@ Exact 4d3bd52bb06102005d66a64f9ad2d9ae94f1127f, run 51673148855 PASS. Actual G00
 
 ## CI466 final gameplay checkpoint
 Exact f5ce2181110da1e64907f34e7e249a335fe81858, run 51694266401 PASS, actual defended named-city capture/return receipt. 121/138 scoped functional rows. Final commercial ONE HTML remains HOLD; no main merge. E05 sequential Buzhou and R2 auto/new campaign candidate pending runtime.
+
+
+## CI467 product checkpoint
+Exact e5377da47b9f3f9d1d5f0c4dc88682092ea0440e, CI51695573729 PASS. E05 5/5 gates, 19/19 actual successive wins, +646 fame, no troop injection between waves. Prepared endgame, not earned. Tower auto start/stop/reload and new-campaign archive equality PASS. 123/138 scoped. Product fixes pending runtime; reuse existing earned-route runner. Final ONE HTML HOLD. No main merge.

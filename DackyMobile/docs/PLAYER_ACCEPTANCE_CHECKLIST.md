@@ -1,6 +1,6 @@
 # DACKY — PLAYER ACCEPTANCE CHECKLIST (RESET 2026-12-16)
 
-Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 121/138 scoped functional rows accepted through CI466; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
+Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 123/138 scoped functional rows accepted through CI467; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
 
 ## Execution rule
 One row at a time, in order. Inspect the existing source game evidence and latest explicit owner decision; reproduce the actual click on a real offline build; capture BEFORE; correct only the defect; capture AFTER (video for animation, countdown and battle); compare actual engine/save deltas. A fixture is allowed for isolated late-game reachability only and must be identified; not a substitute for a fresh account journey. No new design phase, no parallel UI, no Codex Cloud, no main merge. Keep one canonical DB, one automatic CI, Save v4 and Web only. Do not open a new screen until the previous screen's rows are accepted or the owner explicitly permits a dependency skip. Use the existing workflow, no new test infrastructure or repeated CI just for screenshots. No status inflation.
@@ -194,7 +194,7 @@ Source entry: `pveScreen, D07, g01-pve-reward.js`.
 
 - [x] 17.01 — Tiên Sơn: chọn địa điểm/tầng, đội hình, lượt ngày, reset, điều kiện, thưởng lần đầu/lặp.
 - [x] 17.02 — Phong Thần Tháp: từng tầng có HP/MP nối tiếp, lượt, phần thưởng, dừng và nhận đúng.
-- [ ] 17.03 — Bất Chu Sơn: 19 đợt/cửa, tuyến, điều kiện, phần thưởng và giới hạn.
+- [x] 17.03 — Bất Chu Sơn: 19 đợt/cửa, tuyến, điều kiện, phần thưởng và giới hạn. **Scoped ACCEPTED CI467:** actual continuous prepared E05 account won 19/19 waves across all five gates, actual ownership of gate progression, final reward eligibility, troop conservation and return/save receipts; initial reserve 1800000, final 1675857, fame +646. No intermediate stock injection. Earlier CI456 source/UI admission and quota evidence retained; not earned level-1-to-endgame proof.
 - [ ] 17.04 — Boss/chiến dịch/5 bãi nâng cao/27 cứ điểm theo dữ liệu hiệu lực; từng loại mở khóa và thắng/thua.
 - [ ] 17.05 — Auto farm và luyện công: tự chọn chỉ trong chế độ auto do người chơi bật; bật/tắt, giới hạn, không mất tài nguyên.
 - [x] 17.06 — Loot G01: nguồn ID, xác suất local rõ trong registry, giới hạn, túi đầy, claim đúng một lần.
@@ -245,7 +245,7 @@ Source entry: `settingsScreen, store.js`.
 
 - [x] 23.01 — Âm thanh/VFX/chuyển động, tùy chỉnh HUD, tên, lưu tự động; bật/tắt có tác dụng. **Scoped ACCEPTED:** CI463 real sound/mixer, effects/motion, HUD reset, autosave-off and manual rename/save checks.
 - [x] 23.02 — Xuất/import save, reload, offline, lỗi lưu và phục hồi, bảo toàn Save v4 cũ.
-- [ ] 23.03 — Không quảng cáo online, không nút không hoạt động; thao tác nguy hiểm có xác nhận.
+- [x] 23.03 — Không quảng cáo online, không nút không hoạt động; thao tác nguy hiểm có xác nhận. **Scoped ACCEPTED CI467:** new-campaign cancellation, actual confirmation and full same-clock archive equality; CI464 import cancel/confirm and offline settings, CI465 retired online/legacy actions blocked. No claim of exhaustive every-button UI coverage.
 
 ## 24 — Cân bằng / nghiệm thu cuối
 Source entry: `actual runtime, one automatic CI, dist/offline.html`.
@@ -738,3 +738,6 @@ No Engine, store, Save, locked masters, formulas or art changes. Native G03 addi
 Exact game SHA f5ce2181110da1e64907f34e7e249a335fe81858, run 51694266401 PASS. RELEASE_CONTESTED_SIEGE: node-001, five defenders, 15000 legal dispatch, 17 rounds, 12 wall hits, actual garrison and return, Save4. Accept 15.05; 121/138, 17 remaining. No owner art acceptance inferred.
 
 Reuse E05 actual equipped level-300 prepared roster (not earned) for sequential real Buzhou battles. Do not seed wave clears or replenish stock between sorties. Report reached waves, actual losses, reasons and final receipt; no all-gates claim if stopped. Existing E05 boss25 victory/gear equip and G01 loss/loot preserved. Add focused R2 tower auto actual start/receipt/stop/reload and new-campaign cancel/confirm/archive test, without rerunning library/viewport/G00. EXP/fame verification uses existing reward function and state deltas only; historic report absence remains, no new saved field or guessed reward. 18.02 warning remains: tech18 legacy-only and tech19 unverified, no formula changes. 24.02 continuous earned account not established; 24.04 no source deletion or branch changes. Final offline HTML HOLD.
+
+### CI467 product closure
+Exact e5377da47b9f3f9d1d5f0c4dc88682092ea0440e, run 51695573729, artifact 17812624490. Accept 17.03 and 23.03 scoped (123/138; 15 remain). Tower auto actual receipt, stop and reload (used 0→1→1), 17.05 still open for actual Mountain opt-in/dispatch/stop, not conflated. 17.04 remains for representative campaign/strongpoint categories. Existing E05 boss25 real loot Cấn Ngọc Quyết 106 equipped; Buzhou fame 646, level300 skill receipts but no below-cap XP level-up evidence. No new reward, formula or saved report field. Existing 720-day earned-route historical JSON has chapter4 day30, chapter8 day90, campaign complete day180, 3 Buzhou gates day360/day720; old max hero level40. Reuse existing runner at current SHA; historical data not exact current evidence. Product edits: actual contextual territory state and enemy arrival marker; guard pending auto startup against global stop or campaign replacement. No new harness/test implementation, Engine/Save/master/coefficients unchanged. No main merge. Final HTML HOLD.\n

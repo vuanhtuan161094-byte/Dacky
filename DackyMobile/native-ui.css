@@ -7760,3 +7760,16 @@ body.native-ui #scene[data-native-view="library"] .lib22-panel .compact06-librar
 body.native-ui #scene[data-native-view="library"] .lib22-panel .compact06-library-records>.p10-record-rail{min-height:0!important;overflow:auto!important}
 body.native-ui #scene[data-native-view="library"] .lib22-pager{flex:none!important;display:flex!important;align-items:center;justify-content:space-between;margin:0!important;padding:4px 7px!important;min-height:30px!important;gap:6px}
 body.native-ui #scene[data-native-view="library"] .compact06-library-empty{flex:none!important;min-height:100px!important}
+
+/* Release closure: contextual status only; retain map art, geometry and hit targets. */
+.release-land-status{display:flex;align-items:center;gap:6px;min-height:24px;padding:4px 6px;font-size:12px;color:#e0d9c2}
+.release-land-status i{width:8px;height:8px;border:1px solid currentColor;border-radius:50%;flex:none}
+.release-land-status small{margin-left:auto}
+.release-land-status[data-land-status="own"]{color:#9acba6}
+.release-land-status[data-land-status="ready"]{color:#d8c18c}
+.release-land-status[data-land-status="moving"]{color:#a8cfdd}
+.release-land-status[data-land-status="recovery"]{color:#d8b47d}
+.release-land-status[data-land-status="threat"]{color:#f0a28b}
+.release-land-status[data-land-status="blocked"]{color:#b1b5b2}
+.release-map-inbound{position:absolute;transform:translate(-50%,-115%);z-index:45;pointer-events:auto;white-space:nowrap;padding:3px 6px;border:1px solid #edb29a;background:#56332e;color:#ffe4c9;border-radius:3px;font-size:12px;line-height:16px;cursor:pointer}
+.release-map-inbound span{display:inline-block;font-weight:bold;padding:0 4px;border:1px solid #edb29a;margin-right:2px}
