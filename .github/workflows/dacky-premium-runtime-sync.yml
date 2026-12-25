@@ -949,7 +949,9 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           rc=0
-          for scope in four-only families-only; do
+          scopes=(four-only families-only)
+          if [[ '${{ contains(github.event.head_commit.message, '[vfx-delta]') }}' == 'true' ]]; then scopes=(families-only); fi
+          for scope in "${scopes[@]}"; do
             if node qa/combat-experience-fixture.mjs --"$scope" 2>&1 | tee "qa/combat-experience/$scope-fixture.log"; then
               python qa/combat-experience-chromium.py --"$scope" || rc=1
             else

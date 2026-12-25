@@ -188,7 +188,7 @@ export function paintEnergyFx(ctx,step,W,H){
  const g=setup();if(!g||g.gl.isContextLost())return null;
  const {gl,canvas,u}=g,p=Math.max(0,Math.min(.999999,step.elapsed/step.duration));
  const profile=cue.profile;
- gl.uniform1f(u.uPhase,p);gl.uniform1f(u.uKind,profile?5:KINDS[cue.name]);gl.uniform1f(u.uSeed,(Number(step.signature)||Number(cue.artifactId)||17)%101/13);gl.uniform1f(u.uPower,1);
+ gl.uniform1f(u.uPhase,p);gl.uniform1f(u.uKind,profile?5:KINDS[cue.name]);gl.uniform1f(u.uSeed,(Number(step.signature)||Number(cue.artifactId)||17)%101/13);gl.uniform1f(u.uPower,profile?(step.atlasPrimary?.56:.80):1);
  if(profile){
   const pal=PALETTES[profile.palette]||PALETTES.gold;
   gl.uniform1f(u.uForm,ARTIFACT_FORMS.indexOf(profile.form));gl.uniform1f(u.uCount,profile.count);
@@ -196,10 +196,10 @@ export function paintEnergyFx(ctx,step,W,H){
   gl.uniform3fv(u.uPigment,pal[0]);gl.uniform3fv(u.uEdge,pal[1]);gl.uniform3fv(u.uWhite,pal[2]);
  }
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
- const size=Math.min(W*.28,H*.70)*cue.scale,x=step.anchor?.x??W*(cue.side===0?.31:.69),y=step.anchor?step.anchor.y-46:H*(cue.cast?.49:.61);
+ const size=(profile?Math.min(W*.19,H*.45)*(step.atlasPrimary?.76:1):Math.min(W*.28,H*.70))*cue.scale,x=step.anchor?.x??W*(cue.side===0?.31:.69),y=step.anchor?step.anchor.y-46:H*(cue.cast?.49:.61);
  const dw=size,dh=size;
  ctx.save();ctx.translate(x,y);if(cue.flip)ctx.scale(-1,1);
  ctx.globalCompositeOperation='source-over';ctx.drawImage(canvas,0,0,CELL,CELL,-dw/2,-dh/2,dw,dh);
- ctx.globalCompositeOperation='lighter';ctx.globalAlpha=profile?.mode==='guard'?.66:.76;ctx.drawImage(canvas,CELL,0,CELL,CELL,-dw/2,-dh/2,dw,dh);
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=profile?(step.atlasPrimary?.45:.62):.76;ctx.drawImage(canvas,CELL,0,CELL,CELL,-dw/2,-dh/2,dw,dh);
  ctx.restore();return cue.name;
 }

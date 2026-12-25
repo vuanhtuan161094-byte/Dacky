@@ -544,16 +544,18 @@ function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const rangedContact=!!(strike&&aim?.line&&!wall);
  // Physical attacks use a single localized material response. Only true casts
  // use the energy shader. Preserve a compact stone atlas for a real wall hit.
- const energy=fx&&!strike?paintEnergyFx(ctx,fx,W,H):null;
- const premium=energy||(fx&&(!strike||wall||(!rangedContact&&aim?.s.role==='melee'))?paintPremiumFx(ctx,fx,images,W,H):null);
+ // Native atlas motion is the primary layer, with a compact artifact-form signature.
+ const atlas=fx&&(!strike||wall||(!rangedContact&&aim?.s.role==='melee'))?paintPremiumFx(ctx,fx,images,W,H):null;
+ const energy=fx&&!strike?paintEnergyFx(ctx,{...fx,atlasPrimary:!!atlas},W,H):null;
+ const premium=atlas||energy;
  if(fx&&strike&&anchor&&Number(frame.event.amount)>0)
   paintContactMaterial(ctx,anchor.x,anchor.y-46,after,aim?.s.role,wall,Number(frame.event.seq)||0);
- if(fx&&!strike)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);
+ if(fx&&!strike&&!atlas)paintFactoryLayer(ctx,fx,images,W,H,aim?.s.role);
  if(canvas.dataset.contactFx!==(fx&&strike?(wall?'wall-stone':rangedContact?'projectile-impact':aim?.s.role==='cavalry'?'charge-impact':'weapon-impact'):''))
   canvas.dataset.contactFx=fx&&strike?(wall?'wall-stone':rangedContact?'projectile-impact':aim?.s.role==='cavalry'?'charge-impact':'weapon-impact'):'';
  if(canvas.dataset.energyFx!==(energy||''))canvas.dataset.energyFx=energy||'';
  if(canvas.dataset.premiumFx!==(premium||''))canvas.dataset.premiumFx=premium||'';
- const premiumFrame=energy?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.999999)*32)):premium?String(premiumFrameIndex(fx,premium)):'';
+ const premiumFrame=atlas?String(premiumFrameIndex(fx,atlas)):energy?String(Math.floor(clamp(frame.elapsed/frame.duration,0,.999999)*32)):'';
  if(canvas.dataset.premiumFrame!==premiumFrame)canvas.dataset.premiumFrame=premiumFrame;
  if(canvas.dataset.licensedFx!=='')canvas.dataset.licensedFx='';
  if(field&&field.dataset.artistVfx!==(premium?'1':'0'))field.dataset.artistVfx=premium?'1':'0';
