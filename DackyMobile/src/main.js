@@ -38,7 +38,7 @@ import { constructionSpeedQuote, constructionCancelQuote, allConstructionQueues,
 import { BUILDINGS, QUESTS, HEROES, WORLD_NODES, TROOPS, LEGACY_ELFLAND_LOCATIONS, ITEMS } from './catalog.js';
 import {questDestination,guideQuestObjective} from './quest-navigation.js';
 import {D07_TASKS} from './d07-runtime.js';
-import {getMountainBattles,getEndgameBattles,pveLock} from './pve-campaign.js';
+import {getMountainBattles,getEndgameBattles,pveLock,mountainQuestTarget} from './pve-campaign.js';
 import {TERRITORY_HOME,territoryAt,territorySite,territoryFind,territoryView,validateTerritoryOrder,territoryShrines,questLandTarget} from './territory-r5.js';
 import {MAP02_WORLD,MAP02_KIND_NAMES,map02Layout,map02PickCell,MAP02_TILES,map02NodeArt,map02CityArt} from './map02-renderer.js';
 const map02Nodes=map02Layout(WORLD_NODES);
@@ -406,12 +406,8 @@ function openQuestDestination(o){
    if(focus==='mountain'){
      const min=Math.max(1,Number(o.minTargetLevel)||1),chapter=unlockedChapter(game);
      const possible=LEGACY_ELFLAND_LOCATIONS.filter(l=>Number(l.FloorNum)>=min).sort((a,b)=>a.ElflandLevel-b.ElflandLevel);
-     for(const location of possible){
-       const rows=getMountainBattles(location.ElflandID),target=rows.find(n=>Number(n.id.split(':')[2])>=min&&!pveLock(game,n,chapter));
-       // Choose the lowest actual formation power among eligible locations;
-       // source location order alone is not an estimate of battle difficulty.
-       if(target&&(!mountainNode||target.power<mountainNode.power)){mountainNode=target;uiState.elflandSourceID=location.ElflandID;}
-     }
+     const route=mountainQuestTarget(game,min,chapter);
+     if(route){mountainNode=route.node;uiState.elflandSourceID=route.locationId;if(route.prerequisite)showToast('Vượt tầng tiên quyết trước khi tới tầng '+min+'.');}
      if(!mountainNode&&possible.length){const location=possible[0];uiState.elflandSourceID=location.ElflandID;mountainNode=getMountainBattles(location.ElflandID).find(n=>Number(n.id.split(':')[2])>=min);}
      selector=mountainNode?'[data-action="pveMarch"][data-node="'+CSS.escape(mountainNode.id)+'"]':'#elfland-source-select';
    }

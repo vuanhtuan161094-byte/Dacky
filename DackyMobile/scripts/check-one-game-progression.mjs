@@ -12,7 +12,7 @@ import {g03Orders,g03Busy,g03Station} from '../src/g03-ledger.js';
 import {freeTowerEntry,towerHeroReady} from '../src/mil-r7.js';
 import {TERRITORY_HOME,territoryAt,territorySite,validateTerritoryOrder,questLandTarget} from '../src/territory-r5.js';
 import {g01PendingRewards} from '../src/g01-pve-reward.js';
-import {getEndgameBattles,getMountainBattles,pveAssaultProgress,pveLock} from '../src/pve-campaign.js';
+import {getEndgameBattles,getMountainBattles,pveAssaultProgress,pveLock,mountainQuestTarget} from '../src/pve-campaign.js';
 import {LEGACY_ELFLAND_LOCATIONS} from '../src/legacy-elfland-catalog.js';
 import {worldOffer} from '../src/simulated-world.js';
 import {capitalPopulationCapacity} from '../src/d05-runtime.js';
@@ -204,6 +204,7 @@ function run(policy){
    // Required capital upgrades outrank extra production sites. Save earned resources for an affordable gate.
    if(q&&!q.maxed&&!q.locked){
     const support=constructionSupport(state,q);
+    if(support?.kind==='technology'){const sq=quoteResearch(state,support.id);if(!state.queues.research&&sq.requirementSatisfied&&!sq.maxed&&affordable(sq.cost))act('research',{techId:support.id});return;}
     if(support){const sq=quoteBuilding(state,support.id);if(sq&&!sq.locked&&!sq.maxed&&affordable(sq.cost)){act('upgrade',{buildingId:support.id});return;}}
     if(affordable(q.cost)){act('upgrade',{buildingId:o.id});return;}
     // A warehouse or production bottleneck must not freeze all infrastructure.
@@ -381,7 +382,7 @@ function run(policy){
      return;
    }
    if(o?.event==='mountainFloorWon'){
-     const target=mountainBattles.find(n=>legal(n)&&Number(n.id.split(':').at(-1))>=Number(o.minTargetLevel||1)&&enemyCount(n)<=army.count*.8&&!state.world.pveWins?.[n.id]);
+     const target=mountainQuestTarget(state,o.minTargetLevel||1,chapter,{maxDefenders:army.count*.8})?.node;
      if(target){dispatch(target,army);return;}
      return;
    }
