@@ -879,7 +879,7 @@ jobs:
 
   # Reuse the existing AMD-R2 browser assertions only; independent of long route.
   mountain-auto:
-    if: ${{ ((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) }}
+    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:

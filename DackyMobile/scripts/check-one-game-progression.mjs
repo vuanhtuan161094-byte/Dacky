@@ -1,6 +1,16 @@
-import {advance,allConstructionQueues,armyCount,armyPower,cityPlotIds,cityPlotRecord,createNewGame,doAction,foodUpkeepPerHour,marchTroopCapacity,migrateSave,outerLandCapacity,productionPerHour,quoteBuilding,quoteCityPlot,quoteGearStar,quoteItemSale,quoteResearch,quoteTraining,storageCapacity,trainingQueue,trainingSites,unlockedChapter} from '../src/engine.js';
+import {newPlayerGuide,quoteHeroRecruitment,quoteHeroCultivation,quoteCityTrade,quoteDispatchTroops,quotePotentialDraft,advance,allConstructionQueues,armyCount,armyPower,cityPlotIds,cityPlotRecord,createNewGame,doAction,foodUpkeepPerHour,marchTroopCapacity,migrateSave,outerLandCapacity,productionPerHour,quoteBuilding,quoteCityPlot,quoteGearStar,quoteItemSale,quoteResearch,quoteTraining,storageCapacity,trainingQueue,trainingSites,unlockedChapter} from '../src/engine.js';
 import {BUILDINGS,HEROES,ITEMS,TECHNOLOGIES,TROOPS,WORLD_NODES} from '../src/catalog.js';
-import {gameplayQuestList,questQuote,itemBuff,itemUseRule} from '../src/gameplay-p15.js';
+import {gameplayQuestList,itemBuff,itemUseRule} from '../src/gameplay-p15.js';
+import {D07_CHAPTERS,d07TaskQuote,d07ChapterOpen} from '../src/d07-runtime.js';
+import {D07_CYCLES,d07CycleQuote} from '../src/d07-flex-runtime.js';
+import {deploymentCapacity,rosterCapacity,potentialAvailable} from '../src/hero-rules-d01.js';
+import {heroCultivating} from '../src/hero-progression-r2.js';
+import {heroV2Active} from '../src/hero-v2-runtime.js';
+import {officialPromotionQuote} from '../src/official-rank.js';
+import {g03Orders,g03Busy,g03Station} from '../src/g03-ledger.js';
+import {freeTowerEntry,towerHeroReady} from '../src/mil-r7.js';
+import {TERRITORY_HOME,territoryAt,territorySite,validateTerritoryOrder} from '../src/territory-r5.js';
+import {g01PendingRewards} from '../src/g01-pve-reward.js';
 import {getEndgameBattles,getMountainBattles,pveAssaultProgress,pveLock} from '../src/pve-campaign.js';
 import {LEGACY_ELFLAND_LOCATIONS} from '../src/legacy-elfland-catalog.js';
 import {worldOffer} from '../src/simulated-world.js';
@@ -20,7 +30,7 @@ const endgameBattles=getEndgameBattles();
 const failures={};
 function run(policy){
  let state=createNewGame('Triều Ca',start),now=start;const attempted={},troopTypes=new Set(),recruited=new Set(),equipped=new Set(),battleMix={mixed:0,single:0},history=[];
- const localFailures={};let questCursor=0,itemsSold=0;const buffsUsed=[];const fail=(kind,error)=>{const k=kind+': '+String(error?.message||error);localFailures[k]=(localFailures[k]||0)+1;failures[k]=(failures[k]||0)+1;};
+ const localFailures={};let itemsSold=0,roomStarts=0,roomHours=0,d07Claims=0,cycleClaims=0,potentialSpent=0;const buffsUsed=[];const fail=(kind,error)=>{const k=kind+': '+String(error?.message||error);localFailures[k]=(localFailures[k]||0)+1;failures[k]=(failures[k]||0)+1;};
  const act=(type,data={})=>{try{state=doAction(state,{type,...data},now);return true;}catch(error){fail(type,error);return false;}};
  const affordable=cost=>Object.entries(cost||{}).every(([key,value])=>(state.resources[key]||0)>=value);
  const affordableHealCount=injured=>{
@@ -77,20 +87,56 @@ function run(policy){
    }
    const laneRank={front:0,mid:1,rear:2,siege:3};return (laneRank[a.lane]??1)-(laneRank[b.lane]??1)||a.id.localeCompare(b.id);
  });
+ const idle=h=>!!h&&!g03Busy(state,h.id)&&!heroCultivating(state,h.id)&&g03Station(state,h.id)==='capital'&&!Object.values(state.d08Runtime?.governors||{}).includes(h.id);
+ const ready=h=>idle(h)&&h.combatVitality!==0;
+ const sortedHeroes=()=>state.heroes.slice().sort((a,b)=>b.level-a.level||a.id.localeCompare(b.id));
  const recruitNext=()=>{
-   const capacity=Math.min(60,3+(state.levels.manor||0)*2);
-   if(state.heroes.length>=Math.min(capacity,policy.heroTarget))return;
-   const occupations=new Set(state.heroes.map(h=>HEROES.find(x=>x.id===h.id)?.mobileOccupation).filter(Boolean));
-   const unowned=sourceHeroes.filter(h=>!state.heroes.some(x=>x.id===h.id)).sort((a,b)=>Number(occupations.has(a.mobileOccupation))-Number(occupations.has(b.mobileOccupation))||({天:0,地:1,人:2}[a.mobileQuality]??3)-({天:0,地:1,人:2}[b.mobileQuality]??3));
-   const candidate=unowned[0];if(candidate&&state.levels.altar>0&&state.levels.manor>0&&state.resources.gold>=220+candidate.wisdom*2&&state.resources.jade>=(candidate.quality==='Thiên'?2:1)&&act('recruit',{heroId:candidate.id}))recruited.add(candidate.id);
+   if(state.heroes.length>=Math.min(rosterCapacity(state),policy.heroTarget)||!state.levels.altar||!state.levels.manor)return;
+   const occupations=new Set(state.heroes.map(h=>HEROES.find(x=>x.id===h.id)?.mobileOccupation));
+   const unowned=sourceHeroes.filter(h=>!state.heroes.some(x=>x.id===h.id)).sort((a,b)=>Number(occupations.has(a.mobileOccupation))-Number(occupations.has(b.mobileOccupation))||({天:0,地:1,人:2}[a.mobileQuality]??3)-({天:0,地:1,人:2}[b.mobileQuality]??3)||a.id.localeCompare(b.id));
+   // Check the starter companion first, then only candidates actually offered.
+   const starter=unowned.find(h=>h.id==='hero-02');
+   const options=starter?[starter,...unowned.filter(h=>h!==starter)]:unowned;
+   for(const h of options){const q=quoteHeroRecruitment(state,h,now);if(q.available){if(act('recruit',{heroId:h.id}))recruited.add(h.id);break;}}
  };
  const assignOpenSlots=()=>{
-   let active=state.heroes.filter(h=>h.assigned).length;
-   for(const h of state.heroes.filter(h=>!h.assigned).sort((a,b)=>(b.level-a.level)))if(active<3){if(act('assignHero',{heroId:h.id}))active++;}
+   if(g03Orders(state).length)return;
+   const wanted=new Set(sortedHeroes().filter(ready).slice(0,deploymentCapacity(state)).map(h=>h.id));
+   for(const h of state.heroes.filter(h=>h.assigned&&!wanted.has(h.id)))act('assignHero',{heroId:h.id});
+   for(const id of wanted)if(!state.heroes.find(h=>h.id===id)?.assigned)act('assignHero',{heroId:id});
+ };
+ const developHeroes=()=>{
+   if(g03Orders(state).length)return;
+   for(const h of sortedHeroes().filter(idle)){
+     if(Object.values(h.sourceSquad||{}).some(n=>n>0))for(const id of Object.keys(h.sourceSquad))act('setSourceTroops',{heroId:h.id,troopId:id,count:0});
+     const current=state.heroes.find(x=>x.id===h.id);
+     if(!heroV2Active(current))continue;
+     const points=potentialAvailable(current);if(points>0){
+       const p=Math.floor(points*.45),v=Math.floor(points*.25),arc=Math.floor(points*.2);
+       const draft={strategy:p,vitality:v,arcane:arc,spirit:points-p-v-arc};
+       try{const q=quotePotentialDraft(state,h.id,draft);if(act('allocatePotential',{heroId:h.id,draft,quoteRevision:q.revision}))potentialSpent+=points;}catch(e){/* Invalid draft is not a submitted action. */}
+     }
+   }
+ };
+ const cultivate=()=>{
+   if(g03Orders(state).length)return;
+   // March first when needed; the best available hero then uses real empty room
+   // capacity. Rotate idle heroes without a fake level or resource grant.
+   for(const h of sortedHeroes().filter(idle)){
+     if(h.level>=300||Object.values(h.sourceSquad||{}).some(n=>n>0))continue;
+     const wasAssigned=h.assigned;
+     if(wasAssigned&&!act('assignHero',{heroId:h.id}))continue;
+     let choice=null;
+     for(const hours of [12,6,2]){const q=quoteHeroCultivation(state,h.id,hours,now);if(q.available&&q.xp>0){choice=q;break;}}
+     if(!choice){if(wasAssigned)act('assignHero',{heroId:h.id});continue;}
+     if(act('startCultivation',{heroId:h.id,hours:choice.hours})){roomStarts++;roomHours+=choice.hours;}
+     else if(wasAssigned)act('assignHero',{heroId:h.id});
+     // Re-read quote next iteration; each room is admitted by the actual Engine.
+   }
  };
  const gearOne=()=>{
    const ownedGear=state.items.map(id=>ITEMS.find(x=>x.id===id)).filter(x=>x&&x.type!=='vật phẩm');
-   for(const h of state.heroes.filter(x=>x.assigned)){
+   for(const h of sortedHeroes().filter(h=>h.assigned&&idle(h))){
      const occupied=new Set(Object.values(h.equipment||{}).filter(Boolean));
      for(const itemId of occupied){const star=quoteGearStar(state,h.id,itemId);if(star?.available&&act('starUpGear',{heroId:h.id,itemId}))return;}
      const item=ownedGear.find(x=>!occupied.has(x.id)&&!equipped.has(x.id)&&(x.mobileRequiredLevel||0)<=h.level&&(!x.mobileOccupation||x.mobileOccupation==='Mọi nghề'||x.mobileOccupation===HEROES.find(def=>def.id===h.id)?.mobileOccupation));
@@ -116,10 +162,13 @@ function run(policy){
      }
      if(!item||!act('sellItem',{itemId:item.id}))break;itemsSold++;
    }
-   for(let i=0;i<8&&allQuests.length;i++){
-     const q=allQuests[questCursor];questCursor=(questCursor+1)%allQuests.length;
-     const quote=questQuote(state,q.id,productionPerHour);if(quote?.ready&&!quote.claimed)act('claimSourceQuest',{questId:q.id});
+   for(let i=0;i<D07_CHAPTERS.length;i++){
+     if(!d07ChapterOpen(state,i))break;
+     for(const task of D07_CHAPTERS[i].tasks){const q=d07TaskQuote(state,task);if(q.done&&!q.claimed&&act('claimD07Task',{questId:task.id}))d07Claims++;}
    }
+   for(const row of D07_CYCLES){const q=d07CycleQuote(state,row,now);if(q.ready&&!q.claimed&&act('claimD07Cycle',{questId:row.id}))cycleClaims++;}
+   if(Object.values(state.d08Runtime?.questClaims||{}).some(q=>Object.keys(q.pendingResources||{}).length)||Object.values(state.d08Runtime?.cycleClaims||{}).some(q=>q.pendingItems?.length))act('claimD07Pending');
+   for(const row of g01PendingRewards(state).slice(0,4))act('claimG01Reward',{battleId:row.battleId});
    for(let i=0;i<state.items.length;i++){
      const item=ITEMS.find(x=>x.id===state.items[i]);if(item?.type==='vật phẩm'&&(item.useEffect||itemUseRule(item))){
        const rule=item.useEffect||itemUseRule(item);if(rule?.kind==='resource'&&state.resources[rule.resource]<1500){act('useItem',{itemId:item.id,index:i});break;}
@@ -170,7 +219,8 @@ function run(policy){
    if(id)act('research',{techId:id});
  };
  const startTraining=day=>{
-   const order=day<15?troopOrder.slice(0,5):troopOrder;
+   const starter=sourceTroops.find(t=>String(t.mobileSourceId)==='1000');
+   const order=day<15&&starter?[starter,...troopOrder.filter(t=>t!==starter).slice(0,4)]:troopOrder;
    const queuedTroops=new Set();
    const laneCount=lane=>sourceTroops.filter(t=>t.lane===lane).reduce((n,t)=>n+(state.army[t.id]||0),0);
    const laneTarget=policy.id==='endgame'?Math.ceil(policy.trainTarget/2):policy.trainTarget;
@@ -193,11 +243,9 @@ function run(policy){
  const balanceForTrainingOnce=()=>{
    if(policy.id!=='endgame')return false;
    const reserve={food:1000,timber:1000,stone:1000,iron:1000,gold:12000};
-   const resourceRate={food:1,timber:1.15,stone:1.3,iron:1.55,gold:2.2,jade:16};
    let to=null,goal=0;
-   const nextOffice=(state.gameplay.official||0)+1;
-   const officeGold=nextOffice*100,officeFame=nextOffice*nextOffice*100;
-   if(nextOffice<=19&&state.fame>=officeFame&&state.resources.gold<officeGold){to='gold';goal=officeGold+500;}
+   const office=officialPromotionQuote(state,ITEMS);
+   if(!office.maxed&&state.fame>=office.fame&&state.resources.gold<office.gold){to='gold';goal=office.gold;}
    // Reserve resources for real source progression gates before growing the
    // army further. This is a player trade policy: every exchange still goes
    // through quote/runtime rules and never injects resources.
@@ -228,15 +276,19 @@ function run(policy){
    if(!to&&state.resources.iron<5000){to='iron';goal=5000;}
    if(!to&&state.resources.gold<12000){to='gold';goal=12000;}
    if(!to)return false;
-   const fee=Math.max(.02,.22-(state.levels.caravan||0)*.012-(state.levels.embassy||0)*.006-(state.world.guildLevel||0)*.005);
    const deficit=Math.max(0,goal-state.resources[to]);
-   for(const from of ['gold','stone','timber','food','iron','jade']){
+   if(!deficit)return false;
+   for(const from of ['gold','stone','timber','food','iron']){
      if(from===to)continue;
      const surplus=Math.floor(state.resources[from]-(reserve[from]||0));
-     const wanted=Math.ceil(deficit*resourceRate[to]/(resourceRate[from]*(1-fee)));
-     const amount=Math.min(50000,surplus,Math.max(100,wanted));
-     if(amount<100)continue;
-     if(act('trade',{from,to,amount}))return true;
+     if(surplus<1)continue;
+     const cap=quoteCityTrade(state,'capital',from,to,1,now,true);
+     let high=Math.min(surplus,cap.max);if(high<1)continue;
+     const maxQuote=quoteCityTrade(state,'capital',from,to,high,now);if(!maxQuote.ready)continue;
+     let low=1;
+     if(maxQuote.received>=deficit)while(low<high){const mid=Math.floor((low+high)/2),q=quoteCityTrade(state,'capital',from,to,mid,now);if(q.ready&&q.received>=deficit)high=mid;else low=mid+1;}
+     const q=quoteCityTrade(state,'capital',from,to,high,now);
+     if(q.ready&&act('trade',{from,to,amount:high}))return true;
    }
    return false;
  };
@@ -244,76 +296,127 @@ function run(policy){
  // realm. Let this policy finish three legal quotes per day so cheap troop
  // queues cannot starve the real high-tier technology prerequisites.
  const balanceForTraining=()=>{for(let trade=0;trade<3;trade++)if(!balanceForTrainingOnce())break;};
+ const guideObjective=()=>newPlayerGuide(state).objective;
  const chooseArmy=()=>{
-   const counts=Object.entries(state.army).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
-   const cap=marchTroopCapacity(state);let left=cap;const selected={};
-   for(const [id,total] of counts){if(!left)break;const n=Math.min(left,total,Math.max(8,Math.floor(cap/(counts.length>1?Math.min(3,counts.length):1))));if(n>0){selected[id]=n;left-=n;}}
-   return selected;
+   const candidates=sortedHeroes().filter(h=>ready(h)&&!Object.values(h.sourceSquad||{}).some(n=>n>0)).slice(0,deploymentCapacity(state));
+   const commanders=candidates.map(h=>h.id);
+   let best=null;
+   for(const [id,total] of Object.entries(state.army).filter(([,n])=>n>0)){
+     const count=quoteDispatchTroops(state,'capital',commanders,id);
+     const troop=sourceTroops.find(t=>t.id===id);
+     if(!count||!troop)continue;
+     const score=count*(troop.attack+troop.defense+10);
+     if(!best||score>best.score)best={id,count,commanders,score};
+   }
+   return best;
+ };
+ const dispatch=(node,army,extra={})=>{
+   if(!node||!army||army.count<1)return false;
+   if(act('march',{nodeId:node.id,commanderIds:army.commanders,troops:{[army.id]:army.count},combatMode:'squad-auto',...extra})){
+     attempted[node.id]=(attempted[node.id]||0)+1;battleMix.single++;return true;
+   }
+   return false;
+ };
+ const settleOrders=()=>{
+   for(const order of g03Orders(state)){
+     if(order.phase==='OCCUPYING'){
+       const unit=Object.entries(order.returnPayload?.remaining||{}).find(([,n])=>n>0);
+       if(unit)act('confirmOccupation',{armyId:order.armyId,armyVersion:order.version,troopId:unit[0],count:1});
+       else act('cancelOccupation',{armyId:order.armyId,armyVersion:order.version});
+     }else if(order.arrivedAt&&order.phase!=='RETURNING')act('battleAuto',{armyId:order.armyId,armyVersion:order.version});
+   }
+ };
+ const followStarterGuide=()=>{
+   if(d07ChapterOpen(state,1))return false;
+   if(g03Orders(state).length)return true;
+   for(let step=0;step<12;step++){
+     const g=newPlayerGuide(state);
+     if(d07ChapterOpen(state,1))return false;
+     if(!g.action||g.blocked||g.action.startsWith('view-'))break;
+     const data={...g.data};
+     if(g.action==='march')data.combatMode='squad-auto';
+     if(!act(g.action,data))break;
+     if(g.action==='march'||g.action==='upgrade'||g.action==='train')break;
+   }
+   return !d07ChapterOpen(state,1);
+ };
+ const landTarget=(minLevel,mode,army)=>{
+   // Examine actual map cells, never create/modify a site or defender.
+   const candidates=[];
+   const consider=n=>{if(n?.kind!=='Dã địa'||n.level<minLevel||(n.enemy?.formation||[]).reduce((x,y)=>x+y.count,0)>army.count*.7)return;
+     try{validateTerritoryOrder(state,n.id,mode,now,unlockedChapter(state));candidates.push(n);}catch(e){/* inaccessible target */}};
+   for(let radius=1;radius<=12&&!candidates.length;radius++){
+     for(let dx=-radius;dx<=radius;dx++)for(const dy of [-radius,radius])consider(territoryAt(TERRITORY_HOME.col+dx,TERRITORY_HOME.row+dy,state));
+     for(let dy=-radius+1;dy<radius;dy++)for(const dx of [-radius,radius])consider(territoryAt(TERRITORY_HOME.col+dx,TERRITORY_HOME.row+dy,state));
+   }
+   if(!candidates.length&&mode==='raid')for(let y=8;y<512;y+=16)for(let x=8;x<512;x+=16)consider(territoryAt(x,y,state));
+   return candidates.sort((a,b)=>a.level-b.level||Math.hypot(a.mapCol-TERRITORY_HOME.col,a.mapRow-TERRITORY_HOME.row)-Math.hypot(b.mapCol-TERRITORY_HOME.col,b.mapRow-TERRITORY_HOME.row))[0];
  };
  const march=day=>{
-   const cadence=policy.id==='endgame'&&state.world.campaignComplete?1:policy.marchEvery;
-   if(state.queues.march||day%cadence!==0)return;
-   const chapter=unlockedChapter(state),army=chooseArmy(),total=Object.values(army).reduce((n,x)=>n+x,0);if(total<18)return;
-   let node=null;
-   const fields=WORLD_NODES.filter(x=>x.kind==='Dã địa'&&x.chapter<=chapter&&!state.world.captures.includes(x.id)&&!attempted[x.id]);
-   const cities=WORLD_NODES.filter(x=>x.kind==='Danh thành'&&x.chapter<=chapter&&!state.world.captures.includes(x.id)&&!attempted[x.id]);
-   if(chapter>=8&&state.stats.victories>=20&&state.stats.citiesCaptured>=7&&!state.world.campaignComplete)node=WORLD_NODES.find(x=>x.isBoss);
-   else if(state.world.campaignComplete&&policy.id==='endgame'){
-     const nextFloor=(state.world.buzhouFloor||0)+1,candidate=endgameBattles.find(x=>x.id===`buzhou:${nextFloor}`),minimum={1:20000,2:35000,3:55000,4:25000,5:100000}[nextFloor]||Infinity;
-     const resumedAssault=!!candidate&&pveAssaultProgress(state,candidate,marchTroopCapacity(state))?.cleared>0;
-     if(candidate&&total<minimum&&!resumedAssault)return;
-     // Preserve the source entry bands for doors 1–3. On door 4, regroup to a
-     // 50k sortie force instead of spending soldiers on tiny waves; door 5
-     // keeps its 100k source entry band. These are policy choices, not NPC edits.
-     const sortieTarget=nextFloor===4?Math.max(minimum,Math.min(50_000,marchTroopCapacity(state))):minimum;
-     if(candidate&&total<sortieTarget)return;
-     if(candidate&&(total>=minimum||resumedAssault)&&!pveLock(state,candidate,chapter))node=candidate;
-     else if(candidate&&resumedAssault)return;
-     else if(!candidate)node=endgameBattles.find(x=>!attempted[x.id]&&!pveLock(state,x,chapter)&&x.enemy.formation.reduce((n,r)=>n+r.count,0)<=total*1.5);
+   if(g03Orders(state).length)return;
+   const chapter=unlockedChapter(state),army=chooseArmy(),o=guideObjective();
+   if(!army||army.count<18)return;
+   const enemyCount=n=>(n.enemy?.formation||[]).reduce((a,b)=>a+b.count,0);
+   const legal=n=>!pveLock(state,n,chapter);
+   if(o?.event==='landRaidWon'||o?.event==='landCaptureSettled'){
+     const mode=o.event==='landCaptureSettled'?'capture':'raid',n=landTarget(o.minTargetLevel||1,mode,army);
+     if(n){dispatch(n,army,{territoryOrder:mode});return;}
    }
-   else if(state.world.campaignComplete)node=endgameBattles.find(x=>!attempted[x.id]&&!pveLock(state,x,chapter)&&x.enemy.formation.reduce((n,r)=>n+r.count,0)<=total*1.5);
-   else if(!state.stats.victories)node=WORLD_NODES.find(x=>x.id==='node-011');
-   else if(state.stats.citiesCaptured<7&&day%3===0)node=cities[0]||fields[0];
-   else node=fields.find(x=>x.chapter===chapter)||fields[0]||cities[0];
-   if(!node&&chapter>=8&&state.stats.victories>=20&&state.stats.citiesCaptured>=7&&!state.world.campaignComplete)node=WORLD_NODES.find(x=>x.isBoss);
-   if(node){battleMix[Object.keys(army).length>1?'mixed':'single']++;if(act('march',{nodeId:node.id,troops:army,combatMode:'auto'}))attempted[node.id]=(attempted[node.id]||0)+1;return;}
-   const mountain=mountainBattles.find(x=>!attempted[x.id]&&!pveLock(state,x,chapter)&&x.enemy.formation.reduce((n,r)=>n+r.count,0)<=total*.65);
-   if(mountain){battleMix[Object.keys(army).length>1?'mixed':'single']++;if(act('march',{nodeId:mountain.id,troops:army,combatMode:'auto'}))attempted[mountain.id]=1;return;}
-   const boss=endgameBattles.find(x=>x.kind==='Bất Chu'&&!attempted[x.id]&&!pveLock(state,x,chapter)&&x.enemy.formation.reduce((n,r)=>n+r.count,0)<=total*1.5);
-   if(boss){battleMix[Object.keys(army).length>1?'mixed':'single']++;if(act('march',{nodeId:boss.id,troops:army,combatMode:'auto'}))attempted[boss.id]=1;}
+   if(o?.event==='mountainFloorWon'){
+     const target=mountainBattles.find(n=>legal(n)&&Number(n.level)>=Number(o.minTargetLevel||1)&&enemyCount(n)<=army.count*.8&&!state.world.pveWins?.[n.id]);
+     if(target){dispatch(target,army);return;}
+   }
+   if(o?.event==='armyDispatchSettled'&&army.commanders.length>=2){
+     const n=landTarget(1,'raid',army);if(n){dispatch(n,army,{territoryOrder:'raid'});return;}
+   }
+   const nextFloor=(state.world.buzhouFloor||0)+1;
+   const gate=endgameBattles.find(n=>n.id===`buzhou:${nextFloor}`);
+   if(gate&&state.world.campaignComplete&&legal(gate)){
+     const wave=pveAssaultProgress(state,gate);const defenders=wave?.sortieSize||enemyCount(gate);
+     if(defenders>0&&army.count>=Math.max(18,defenders*.85)){dispatch(gate,army);return;}
+   }
+   const boss=WORLD_NODES.find(n=>n.isBoss);
+   if(!state.world.campaignComplete&&chapter>=8&&state.stats.victories>=20&&d07ChapterOpen(state,7)&&boss&&enemyCount(boss)<=army.count*1.1){dispatch(boss,army);return;}
+   const nextBoss=endgameBattles.find(n=>!n.buzhouFloor&&legal(n)&&!state.world.pveWins?.[n.id]&&enemyCount(n)>0&&enemyCount(n)<=army.count*.85);
+   if(nextBoss&&chapter>=8){dispatch(nextBoss,army);return;}
+   const mountain=mountainBattles.find(n=>legal(n)&&enemyCount(n)>0&&enemyCount(n)<=army.count*.65&&!state.world.pveWins?.[n.id]);
+   if(mountain){dispatch(mountain,army);return;}
+   const land=landTarget(1,'raid',army);if(land)dispatch(land,army,{territoryOrder:'raid'});
+ };
+ const tower=()=>{
+   if(g03Orders(state).length)return;
+   const q=freeTowerEntry(state,now),ids=sortedHeroes().filter(h=>towerHeroReady(state,h)).slice(0,deploymentCapacity(state)).map(h=>h.id);
+   if(q.unlocked&&q.remaining>0&&ids.length)act('duel',{mode:'tower',commanderIds:ids});
  };
  const promoteOfficials=()=>{
-   // Use the regular city action and its fame/gold costs. This opens source
-   // building gates that permit upper research and troop tiers; the previous
-   // policy left the account stuck at level 20 because it never promoted.
-   while((state.gameplay.official||0)<19){
-     const rank=(state.gameplay.official||0)+1;
-     if(state.fame<rank*rank*100||state.resources.gold<rank*100)break;
-     if(!act('officialPromote'))break;
-   }
+   for(let n=0;n<19;n++){const q=officialPromotionQuote(state,ITEMS);if(!q.available||!act('officialPromote'))break;}
  };
  for(let day=1;day<=Math.max(...days);day++){
    // Preserve three legal eight-hour clock advances (the engine caps offline
    // production at eight hours), while making one deliberate strategy choice
    // per day instead of repeating every catalog scan three times.
-   for(let slot=0;slot<3;slot++){now+=8*hour;state=advance(state,now).state;}
+   for(let slot=0;slot<3;slot++){now+=8*hour;state=advance(state,now).state;settleOrders();}
    const daily=worldOffer(state,now,'daily');if(daily.available&&affordable(daily.cost))act('dailyReward');
    const field=worldOffer(state,now,'field');if(state.world.storyStage>=3&&field.available&&affordable(field.cost))act('fieldEvent');
    if(policy.id==='endgame'&&state.morale>45){const tax=state.resources.gold<12_000?'heavy':'balanced';if(state.taxPolicy!==tax)act('setTaxPolicy',{policy:tax});}
    recruitNext();assignOpenSlots();
-   if(day%2===0)for(const h of state.heroes.filter(x=>x.assigned))if(state.resources.food>=65*h.level&&state.resources.gold>=85*h.level)act('trainHero',{heroId:h.id});
-   questSweep();activateAvailableBuffs();if(day%14===0)act('duel',{mode:'tower'});
-   balanceForTraining();promoteOfficials();addTrainingSite();addFoodSite();startBuild();startResearch();gearOne();startTraining(day);
+   const starter=followStarterGuide();
+   questSweep();activateAvailableBuffs();balanceForTraining();promoteOfficials();
+   if(!starter)developHeroes();
+   const objective=guideObjective();
+   if(objective?.kind==='building'&&!allConstructionQueues(state).length){const q=quoteBuilding(state,objective.id);if(!q.maxed&&!q.locked&&affordable(q.cost))act('upgrade',{buildingId:objective.id});}
+   if(objective?.kind==='technology'&&!state.queues.research){const q=quoteResearch(state,objective.id);if(!q.maxed&&q.requirementSatisfied&&affordable(q.cost))act('research',{techId:objective.id});}
+   addTrainingSite();addFoodSite();startBuild();startResearch();gearOne();startTraining(day);
    const wounded=Object.values(state.wounded).reduce((n,v)=>n+v,0),healCount=affordableHealCount(wounded);if(healCount>0)act('heal',{count:healCount});
-   march(day);
+   if(!starter){tower();march(day);cultivate();}
    if(days.includes(day)){
      state=migrateSave(JSON.parse(JSON.stringify(state)),now);
      const research=Object.values(state.technologies).reduce((a,b)=>a+b,0),eligible=TECHNOLOGIES.filter(t=>{const q=quoteResearch(state,t.id);return !q.maxed&&q.requirementSatisfied;}).length;
      const affordableResearch=TECHNOLOGIES.filter(t=>{const q=quoteResearch(state,t.id);return !q.maxed&&q.requirementSatisfied&&affordable(q.cost);}).length;
-     const techRows=TECHNOLOGIES.map(t=>{const q=quoteResearch(state,t.id);return {id:t.id,level:state.technologies[t.id],maxed:q.maxed,status:q.requirementStatus,unmet:q.unmetRequirements,shortfall:Object.entries(q.cost).filter(([k,n])=>state.resources[k]<n).map(([k,n])=>[k,n,state.resources[k]])};});const troopUnlocks=sourceTroops.map(t=>{const q=quoteTraining(state,t.id,1);return {id:t.id,locked:q.locked,unmet:q.unmetRequirements};});const pendingMarch=state.queues.march, marchingRoster=pendingMarch?.troops||{}, marchingArmy=Object.values(marchingRoster).reduce((n,x)=>n+x,0),pendingTraining=[...(state.queues.training?[{id:'primary',...state.queues.training}]:[]),...Object.entries(state.queues.extraTraining||{}).map(([id,q])=>({id,...q}))];history.push({day,chapter:unlockedChapter(state),official:state.gameplay.official,fame:state.fame,population:Math.floor(state.population),populationCapacity:state.levels.housing*1400+state.levels.citadel*700+Math.max(0,state.cities.length-1)*350+180,foodUpkeepPerDay:Math.round(foodUpkeepPerHour(state)*24),foodProductionPerDay:Math.round(productionPerHour(state).food*24),buildings:state.stats.upgrades,research,researchMax:570,researchEligible:eligible,researchAffordable:affordableResearch,researchRows:techRows,researchBuildings:Object.fromEntries(['government','manor','altar','academy','farm','grove','mine','foundryfield','barracks','training','skirmisher','stable','caravan','storehouse','market','granary','housing'].map(id=>[id,state.levels[id]])),resources:state.resources,troopUnlocks,trained:state.stats.troopsTrained,trainedTypes:troopTypes.size,trainingSites:trainingSites(state).length,pendingTraining:pendingTraining.map(({id,troopId,count,finishAt})=>({id,troopId,count,finishInHours:Math.max(0,Math.round((finishAt-now)/hour))})),tradeCount:state.stats.tradeCount,armyLanes:Object.fromEntries(['front','mid','rear','siege'].map(lane=>[lane,sourceTroops.filter(t=>t.lane===lane).reduce((n,t)=>n+(state.army[t.id]||0),0)])),armyTypes:Object.keys(state.army).length,armyRoster:Object.fromEntries(Object.entries(state.army).filter(([,n])=>n>0)),readyArmy:armyCount(state),marchingArmy,marchingNode:pendingMarch?.nodeId||null,marchingRoster,armyCommitted:armyCount(state)+marchingArmy,woundedArmy:Object.values(state.wounded).reduce((n,x)=>n+x,0),marchCapacity:marchTroopCapacity(state),armyPower:armyPower(state),heroes:state.heroes.length,activeHeroes:state.heroes.filter(h=>h.assigned).length,maxHeroLevel:Math.max(...state.heroes.map(h=>h.level)),recruits:state.stats.heroesRecruited,itemsEquipped:state.stats.itemsEquipped,sourceArtifacts:state.items.map(id=>ITEMS.find(item=>item.id===id)).filter(item=>item?.mobileSourceId&&item.type==='pháp bảo').map(item=>({id:item.id,name:item.name,source:item.mobileSourceId})),uniqueGear:equipped.size,battles:state.stats.battles,wins:state.stats.victories,cities:state.stats.citiesCaptured,tower:state.world.towerFloor,buzhou:state.world.buzhouFloor,pveWins:Object.keys(state.world.pveWins).length,assaults:{'buzhou:4':state.gameplay.endgameAssaults?.['buzhou:4']?{total:state.gameplay.endgameAssaults['buzhou:4'].total,remaining:Object.values(state.gameplay.endgameAssaults['buzhou:4'].remaining||{}).reduce((n,x)=>n+x,0)}:null,'buzhou:5':state.gameplay.endgameAssaults?.['buzhou:5']?{total:state.gameplay.endgameAssaults['buzhou:5'].total,remaining:Object.values(state.gameplay.endgameAssaults['buzhou:5'].remaining||{}).reduce((n,x)=>n+x,0)}:null},sourceQuests:state.gameplay.questClaims.length,campaignComplete:state.world.campaignComplete,lastBattle:(state.reports||[]).find(r=>r.type==='army')?((r=>({target:r.target,victory:r.victory,ownPower:r.ownPower,enemyPower:r.enemyPower,dead:r.dead,wounded:r.wounded,troopsSent:r.troopsSent,enemyEquipmentSourceIds:r.enemyEquipmentSourceIds,assault:r.assault}))(state.reports.find(r=>r.type==='army'))):null,itemsInBag:state.items.length,itemsSold,buffsUsed:buffsUsed.length,receipts:state.combatReceipts.length,mixedMarches:battleMix.mixed});
+     const techRows=TECHNOLOGIES.map(t=>{const q=quoteResearch(state,t.id);return {id:t.id,level:state.technologies[t.id],maxed:q.maxed,status:q.requirementStatus,unmet:q.unmetRequirements,shortfall:Object.entries(q.cost).filter(([k,n])=>state.resources[k]<n).map(([k,n])=>[k,n,state.resources[k]])};});const troopUnlocks=sourceTroops.map(t=>{const q=quoteTraining(state,t.id,1);return {id:t.id,locked:q.locked,unmet:q.unmetRequirements};});const pendingMarch=state.queues.march, marchingRoster=pendingMarch?.troops||{}, marchingArmy=Object.values(marchingRoster).reduce((n,x)=>n+x,0),pendingTraining=[...(state.queues.training?[{id:'primary',...state.queues.training}]:[]),...Object.entries(state.queues.extraTraining||{}).map(([id,q])=>({id,...q}))];history.push({day,chapter:unlockedChapter(state),official:state.gameplay.official,fame:state.fame,population:Math.floor(state.population),populationCapacity:state.levels.housing*1400+state.levels.citadel*700+Math.max(0,state.cities.length-1)*350+180,foodUpkeepPerDay:Math.round(foodUpkeepPerHour(state)*24),foodProductionPerDay:Math.round(productionPerHour(state).food*24),buildings:state.stats.upgrades,research,researchMax:570,researchEligible:eligible,researchAffordable:affordableResearch,researchRows:techRows,researchBuildings:Object.fromEntries(['government','manor','altar','academy','farm','grove','mine','foundryfield','barracks','training','skirmisher','stable','caravan','storehouse','market','granary','housing'].map(id=>[id,state.levels[id]])),resources:state.resources,troopUnlocks,trained:state.stats.troopsTrained,trainedTypes:troopTypes.size,trainingSites:trainingSites(state).length,pendingTraining:pendingTraining.map(({id,troopId,count,finishAt})=>({id,troopId,count,finishInHours:Math.max(0,Math.round((finishAt-now)/hour))})),tradeCount:state.stats.tradeCount,armyLanes:Object.fromEntries(['front','mid','rear','siege'].map(lane=>[lane,sourceTroops.filter(t=>t.lane===lane).reduce((n,t)=>n+(state.army[t.id]||0),0)])),armyTypes:Object.keys(state.army).length,armyRoster:Object.fromEntries(Object.entries(state.army).filter(([,n])=>n>0)),readyArmy:armyCount(state),marchingArmy,marchingNode:pendingMarch?.nodeId||null,marchingRoster,armyCommitted:armyCount(state)+marchingArmy,woundedArmy:Object.values(state.wounded).reduce((n,x)=>n+x,0),marchCapacity:marchTroopCapacity(state),armyPower:armyPower(state),heroes:state.heroes.length,activeHeroes:state.heroes.filter(h=>h.assigned).length,maxHeroLevel:Math.max(...state.heroes.map(h=>h.level)),recruits:state.stats.heroesRecruited,itemsEquipped:state.stats.itemsEquipped,sourceArtifacts:state.items.map(id=>ITEMS.find(item=>item.id===id)).filter(item=>item?.mobileSourceId&&item.type==='pháp bảo').map(item=>({id:item.id,name:item.name,source:item.mobileSourceId})),uniqueGear:equipped.size,battles:state.stats.battles,wins:state.stats.victories,cities:state.stats.citiesCaptured,tower:state.world.towerFloor,buzhou:state.world.buzhouFloor,pveWins:Object.keys(state.world.pveWins).length,assaults:{'buzhou:4':state.gameplay.endgameAssaults?.['buzhou:4']?{total:state.gameplay.endgameAssaults['buzhou:4'].total,remaining:Object.values(state.gameplay.endgameAssaults['buzhou:4'].remaining||{}).reduce((n,x)=>n+x,0)}:null,'buzhou:5':state.gameplay.endgameAssaults?.['buzhou:5']?{total:state.gameplay.endgameAssaults['buzhou:5'].total,remaining:Object.values(state.gameplay.endgameAssaults['buzhou:5'].remaining||{}).reduce((n,x)=>n+x,0)}:null},sourceQuests:Object.keys(state.d08Runtime?.questClaims||{}).length,d07Claims,cycleClaims,roomStarts,roomHours,potentialSpent,campaignComplete:state.world.campaignComplete,lastBattle:(state.reports||[]).find(r=>r.type==='army')?((r=>({target:r.target,victory:r.victory,ownPower:r.ownPower,enemyPower:r.enemyPower,dead:r.dead,wounded:r.wounded,troopsSent:r.troopsSent,enemyEquipmentSourceIds:r.enemyEquipmentSourceIds,assault:r.assault}))(state.reports.find(r=>r.type==='army'))):null,itemsInBag:state.items.length,itemsSold,buffsUsed:buffsUsed.length,receipts:state.combatReceipts.length,mixedMarches:battleMix.mixed});
    }
  }
- return {strategy:policy.id,history,attempted,failures:localFailures,troopTypes:[...troopTypes],recruited:[...recruited],mixedBattles:battleMix,itemsSold,buffsUsed};
+ return {strategy:policy.id,history,attempted,failures:localFailures,troopTypes:[...troopTypes],recruited:[...recruited],mixedBattles:battleMix,itemsSold,buffsUsed,roomStarts,roomHours,d07Claims,cycleClaims,potentialSpent};
 }
 const results=policies.map(run);
 console.log(JSON.stringify({milestones:days,strategies:results,failures,limits:{sourceTroops:sourceTroops.length,mobileHeroes:sourceHeroes.length,sourceTechnologies:570,quests:allQuests.length}},null,2));
