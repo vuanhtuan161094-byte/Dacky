@@ -853,7 +853,8 @@ jobs:
         timeout-minutes: 170
         env:
           DACKY_ENDGAME_ONLY: '1'
-          DACKY_ENDGAME_DAYS: ${{ contains(github.event.head_commit.message, '[journey-route]') && '1,7,30,60' || contains(github.event.head_commit.message, '[short-route]') && '1,7,30' || '1,7,30,90,180,270,360,450,540,630,720' }}
+          DACKY_EARNED_CHECKPOINT: qa/product-completion/earned-checkpoint.json
+          DACKY_ENDGAME_DAYS: ${{ contains(github.event.head_commit.message, '[midgame-route]') && '1,7,30,60,90' || contains(github.event.head_commit.message, '[journey-route]') && '1,7,30,60' || contains(github.event.head_commit.message, '[short-route]') && '1,7,30' || '1,7,30,90,180,270,360,450,540,630,720' }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -865,7 +866,7 @@ jobs:
           # Artifact integrity only. Do not infer balance success from a completed process.
           node --input-type=module -e 'import {readFileSync} from "node:fs";const j=JSON.parse(readFileSync(process.argv[1],"utf8"));const expected=process.env.DACKY_ENDGAME_DAYS.split(",").map(Number);const h=j.strategies?.find(s=>s.strategy==="endgame")?.history; if(JSON.stringify(j.milestones)!==JSON.stringify(expected)||!h||JSON.stringify(h.map(x=>x.day))!==JSON.stringify(expected))throw Error("Incomplete earned route");' "$out.tmp"
           mv "$out.tmp" "$out"
-          sha256sum "$out" >> qa/product-completion/release-earned-route-meta.txt
+          sha256sum "$out" "$DACKY_EARNED_CHECKPOINT" >> qa/product-completion/release-earned-route-meta.txt
           cat qa/product-completion/release-earned-route-meta.txt
       - name: Preserve earned progression evidence
         if: always()
@@ -875,6 +876,7 @@ jobs:
           path: |
             DackyMobile/qa/product-completion/release-earned-route.json
             DackyMobile/qa/product-completion/release-earned-route-meta.txt
+            DackyMobile/qa/product-completion/earned-checkpoint.json
           if-no-files-found: warn
 
   # Reuse the existing AMD-R2 browser assertions only; independent of long route.

@@ -37,6 +37,7 @@ export function questDestination(o){
  return row?{view:row[0],focus:row[1],label:row[2]}:null;
 }
 export function guideQuestObjective(g){
+ if(g?.supportObjective)return g.supportObjective;
  if(g?.objective)return g.objective;
  const d=g?.data||{};
  const events={train:'trainingCompleted',equip:'eligibleGearEquipped',setSourceTroops:'squadAssigned',recruit:'heroRecruited',territoryScout:'landScoutSettled',march:'landRaidWon'};

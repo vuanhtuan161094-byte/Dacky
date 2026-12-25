@@ -106,8 +106,12 @@ export function newPlayerGuide(s){
   const name=BUILDINGS.find(b=>b.id===id)?.name||id,q=quoteBuilding(s,id);
   const jobs=allConstructionQueues(s).filter(({queue})=>!queue.cityId);
   if(jobs.some(({queue})=>queue.buildingId===id))return make('Đang xây '+name,'Chờ hoàn thành công trình. Chỉ dẫn tự chuyển sang mục tiêu kế tiếp.',null,{}, {wait:true});
+  const support=constructionSupport(s,q);
+  if(support){const sq=quoteBuilding(s,support.id),n=BUILDINGS.find(b=>b.id===support.id)?.name||support.id;
+   const target={kind:'building',id:support.id};const pending=jobs.some(({queue})=>queue.buildingId===support.id);
+   return make('Chuẩn bị '+n+' cho '+name,support.reason,pending?null:'view-city',{}, {wait:pending,supportObjective:target,cost:sq?.cost,reason:pending?'Đang nâng công trình hỗ trợ.':support.reason,label:'Mở '+n});}
   const blocked=q.locked||q.maxed||!canAfford(s,q.cost)||jobs.length>=constructionQueueCapacity(s);
-  return make('Xây / nâng '+name,id==='citadel'?'Tăng cấp thành để mở rộng khoa kỹ và lãnh thổ.':'Tạo nền kinh tế và điều kiện cho mục tiêu chính tuyến.', 'upgrade',{buildingId:id},{cost:q.cost,blocked,reason:blocked?'Kiểm tra điều kiện, tài nguyên hoặc hàng đợi xây dựng.':'',label:'Xây / nâng ngay'});
+  return make('Xây / nâng '+name,id==='citadel'?'Tăng cấp thành để mở rộng khoa kỹ và lãnh thổ.':'Tạo nền kinh tế và điều kiện cho mục tiêu chính tuyến.', 'upgrade',{buildingId:id},{cost:q.cost,blocked,reason:blocked?(q.requirementText||Object.entries(q.cost).filter(([k,v])=>(s.resources[k]||0)<v).map(([k,v])=>k+' thiếu '+formatNumber(Math.ceil(v-(s.resources[k]||0)))).join(' · ')||'Đang bận thợ xây.'):'',label:'Xây / nâng ngay'});
  };
  const claim=i=>{
   const t=g00Task(i),full=Object.entries(t.reward.resources||{}).some(([k,v])=>(s.resources[k]||0)+v>storageCapacity(s,k));
@@ -1081,6 +1085,15 @@ export function quoteBuilding(state, buildingId, currentLevel=undefined) {
  return {level,cost:row?buildingPolicyCost(state,row.cost):{},seconds:(row?.seconds||0)/governorQueueFactor(state,'capital','construction'),maxed,locked:maxed||req.status==='LOCKED'||landLocked,cityLocked:false,landLocked,maxLevelEvidence:'D08_FINAL',sourceMaxLevel:b.sourceMaxLevel??null,costEvidence:'D08_FINAL',requirementText:[...req.unmet,...req.requiredItems.map(x=>'Bản Vẽ Xây Dựng × '+x.count)].join(' · '),requirementStatus:req.status,unmetRequirements:req.unmet,unknownRequirements:[],requiredItems:req.requiredItems};
 }
 
+// Native quote-derived support, no changes to the actual cost or storage rule.
+export function constructionSupport(s,q){
+ if(!q||q.maxed||!q.cost)return null;
+ const shortage=Object.entries(q.cost).filter(([k,v])=>v>storageCapacity(s,k));
+ for(const [k,v] of shortage){const id=k==='food'?'granary':'storehouse',sq=quoteBuilding(s,id);
+  if(sq&&!sq.maxed&&!sq.locked&&Object.entries(sq.cost).every(([r,n])=>n<=storageCapacity(s,r)))return {id,resource:k,required:v,capacity:storageCapacity(s,k),reason:'Cần sức chứa '+formatNumber(v)+' '+({food:'lương',timber:'gỗ',stone:'đá',iron:'sắt',gold:'vàng'}[k]||k)+'; hiện có '+formatNumber(storageCapacity(s,k))+'. Nâng kho trước.'};}
+ if(shortage.length){const [k,v]=shortage[0],rq=quoteResearch(s,'tech-06');if(rq&&!rq.maxed&&rq.requirementSatisfied)return {id:'storehouse',resource:k,required:v,capacity:storageCapacity(s,k),reason:'Sức chứa chưa đủ. Kiểm tra kho hoặc khoa kỹ sức chứa.'};}
+ return null;
+}
 export function quoteCityUpgrade(state, cityId) {
   const city=(state.cities||[]).find(row=>row.id===cityId&&!row.isCapital);
   if(!city)return null;
@@ -1308,7 +1321,8 @@ export function quoteArtifactPurchase(state,itemId){
   const vipDiscount=memberDiscountRate(state,item);
   const cost={gold:Math.max(150,Math.round((180+(item.tier||1)*130+(item.mobileRequiredLevel||1)*15)*(qualityRate[item.mobileQuality]||1)*discount*(1-vipDiscount)))};
   if((item.mobileQuality==='Cam'||item.mobileQuality==='Đỏ')&&item.tier>=7)cost.jade=1;
-  return {itemId:item.id,cost,available:!owned&&levelGate&&bagFits(state,[item.id])&&canAfford(state,cost),levelGate,evidence:'SIMULATED_SOURCE_ARTIFACT_MARKET_PRICE',discountEvidence:vipDiscount?'SIMULATED_20_PERCENT_MEMBER_RATE':null};
+  const room=bagFits(state,[item.id]),funds=canAfford(state,cost);
+  return {itemId:item.id,cost,available:!owned&&levelGate&&room&&funds,reason:owned?'Đã sở hữu':!levelGate?'Cần thần tiên cấp '+(item.mobileRequiredLevel||1):!room?'Túi đồ đã đầy':!funds?'Chưa đủ tài nguyên':'',levelGate,evidence:'SIMULATED_SOURCE_ARTIFACT_MARKET_PRICE',discountEvidence:vipDiscount?'SIMULATED_20_PERCENT_MEMBER_RATE':null};
 }
 
 export function quoteItemSale(state,itemId){
