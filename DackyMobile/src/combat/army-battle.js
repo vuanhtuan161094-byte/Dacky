@@ -102,7 +102,9 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
   if(nativeRound())return total&&enemyTotal&&attack>0?Math.max(1,attack*100/(100+defense)*cfg.damageScale*(.9+random()*.2)):0;
   return total&&enemyTotal?Math.min(enemyTotal,Math.max(cfg.enableBalanceV12&&attack>0?1:0,Math.floor(attack/(Math.max(1,avgLife*(1+clamp(other.armyLife??0,0,1)))+defense)*cfg.damageScale*(.9+random()*.2)))):0;
  };
+ const presentationSides=()=>army.map((s,i)=>({heroId:s.heroId,activeMatrix:s.activeMatrix??null,instanceId:advanced?rosters[i][active[i]].instanceId:s.instanceId,troops:sum(s.stacks),mana:s.mana,vitality:s.vitality,maxMana:s.maxMana,maxVitality:s.maxVitality,level:s.level,equippedArtifactIds:[...(s.equippedArtifactIds||[])],stacks:s.stacks.map(t=>({id:t.id,count:t.count,partialDamage:t.partialDamage??0})),switchLocked:s.switchLocked,...(squadMode?{squads:squadView(groups[i],rosters[i],active[i]),activeSquadId:rosters[i][active[i]].instanceId,totalTroops:total(i)}:{})}));
  for(let round=1;round<=cfg.maxRounds&&(squadMode?rosters.every((r,i)=>r.some((_,j)=>viable(i,j))):army.every(s=>sum(s.stacks)>0));round++){
+  const initialSides=squadMode?presentationSides():null;
   const switched=[false,false],roundEvents=[],log=(type,side,data={})=>roundEvents.push({round,type,side,...data});
   if(advanced)for(let i=0;i<2;i++){
    const s=army[i],candidateRoster=squadMode?rosters[i].map((c,j)=>viable(i,j)?c:{...c,vitality:0}):rosters[i];
@@ -356,7 +358,7 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
   if(squadMode)for(let i=0;i<2;i++)groups[i][active[i]]=army[i].stacks;
   const prior=roundEvents.filter(e=>['commanderSwitch','switchRejected'].includes(e.type)),after=roundEvents.filter(e=>!prior.includes(e));
   const ev=(nativeRound()?roundEvents:[...prior,...settled.events.filter(e=>e.type!=='strikeLoss'),...after.filter(e=>e.type!=='commanderFatigue'),...settled.events.filter(e=>e.type==='strikeLoss'),...after.filter(e=>e.type==='commanderFatigue')]).map((e,j)=>({...e,seq:events.length+j+1,...(squadMode&&(e.side===0||e.side===1)?{sideSquadId:rosters[e.side][active[e.side]].instanceId,opposingSquadId:rosters[1-e.side][active[1-e.side]].instanceId}:{})}));events.push(...ev);
-  rounds.push({round,incoming,...(nativeRound()?{hpIncoming}:{}),tactical,passives,stances,wall:wall?{...wall}:null,events:ev,sides:army.map(s=>({heroId:s.heroId,activeMatrix:s.activeMatrix??null,instanceId:advanced?rosters[army.indexOf(s)][active[army.indexOf(s)]].instanceId:s.instanceId,troops:sum(s.stacks),mana:s.mana,vitality:s.vitality,stacks:s.stacks.map(t=>({id:t.id,count:t.count,partialDamage:t.partialDamage??0})),switchLocked:s.switchLocked,...(squadMode?{squads:squadView(groups[army.indexOf(s)],rosters[army.indexOf(s)],active[army.indexOf(s)]),activeSquadId:rosters[army.indexOf(s)][active[army.indexOf(s)]].instanceId,totalTroops:total(army.indexOf(s))}:{})}))});
+  rounds.push({round,incoming,...(nativeRound()?{hpIncoming}:{}),tactical,passives,stances,wall:wall?{...wall}:null,events:ev,...(initialSides?{initialSides}:{}),sides:presentationSides()});
   if(retreated!==null)break;
  }
  const ratios=army.map((s,i)=>total(i)/Math.max(1,initial[i]));

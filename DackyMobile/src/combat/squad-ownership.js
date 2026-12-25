@@ -23,7 +23,7 @@ export function validateSquadAllocation(stacks,groups,rosterSize){
  return groups;
 }
 export function squadView(groups,roster,active){
- return groups.map((stacks,i)=>({id:String(roster[i].instanceId),heroId:roster[i].heroId,instanceId:roster[i].instanceId,mana:roster[i].mana,vitality:roster[i].vitality,troops:stacks.reduce((n,t)=>n+t.count,0),stacks:stacks.map(({id,count})=>({id,count})),status:!roster[i].vitality||!stacks.some(t=>t.count>0)?'defeated':i===active?'active':'reserve',evidence:'SIMULATED'}));
+ return groups.map((stacks,i)=>({id:String(roster[i].instanceId),heroId:roster[i].heroId,instanceId:roster[i].instanceId,level:roster[i].level,maxMana:roster[i].maxMana,maxVitality:roster[i].maxVitality,equippedArtifactIds:[...(roster[i].equippedArtifactIds||[])],mana:roster[i].mana,vitality:roster[i].vitality,troops:stacks.reduce((n,t)=>n+t.count,0),stacks:stacks.map(({id,count})=>({id,count})),status:!roster[i].vitality||!stacks.some(t=>t.count>0)?'defeated':i===active?'active':'reserve',evidence:'SIMULATED'}));
 }
 
  // Weighted allocation with cap; the original equal allocator is retained for unconfigured saves.

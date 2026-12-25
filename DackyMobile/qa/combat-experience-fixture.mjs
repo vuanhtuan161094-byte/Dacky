@@ -308,19 +308,19 @@ console.log('COMBAT EXPERIENCE REAL FIXTURE '+JSON.stringify(selected));
 // fixed node-013 mixed roster could not fit into two homogeneous squads.
 function legalArtifactMarch(s,at,equal=false){
  const party=['hero-01','hero-02'];
- const candidates=WORLD_NODES.filter(n=>!n.isBoss&&!['Danh thành','Thành trì NPC'].includes(n.kind)&&n.enemy?.formation?.length&&n.enemy.formation.every(t=>t.unitId===n.enemy.formation[0].unitId&&TROOPS.some(u=>u.id===t.unitId))).sort((a,b)=>Number(b.id==='node-013')-Number(a.id==='node-013')||a.chapter-b.chapter);
+ const candidates=WORLD_NODES.filter(n=>!n.isBoss&&!['Danh thành','Thành trì NPC'].includes(n.kind)&&n.enemy?.formation?.length&&n.enemy.formation.every(t=>TROOPS.some(u=>u.id===t.unitId))).sort((a,b)=>Number(b.id==='node-013')-Number(a.id==='node-013')||a.chapter-b.chapter);
  const attempts=[];
  for(const node of candidates){
   try{
-   let trial=structuredClone(s);const unit=node.enemy.formation[0].unitId,target=node.enemy.formation.reduce((v,t)=>v+t.count,0);
+   let trial=structuredClone(s);const knownNames=new Set(Object.values(buildSourceIndex(MOBILE_SOURCE_DATABASE).heroes).map(x=>x.name)),plan=planNpcSquads(node.enemy.formation,knownNames,node.enemy.commander??node.enemy.formation[0]?.commander);const unit=plan[0].unitId,target=plan[0].count;
    trial.army[unit]=target*2;
    const cap=quoteDispatchTroops(trial,'capital',party,unit);
-   if(cap<2)continue;
-   const count=Math.min(cap,target*2);if(equal&&count!==target*2)continue;
+   if(cap<2){attempts.push({id:node.id,reason:'quote below 2',cap});continue;}
+   const count=Math.min(cap,target*2);if(equal&&count!==target*2){attempts.push({id:node.id,reason:'quote below comparable count',cap,count,target});continue;}
    trial=doAction(trial,{type:'march',nodeId:node.id,originCityId:'capital',commanderIds:party,troops:{[unit]:count},combatMode:'squad'},at);
    trial=advance(trial,Math.ceil(trial.queues.march.finishAt)).state;
    const initial=inspectManualBattle(trial)?.initialSides;if(!initial)continue;
-   if(equal&&JSON.stringify(initial[0].squadStacks[0])!==JSON.stringify(initial[1].squadStacks[0]))continue;
+   if(equal&&JSON.stringify(initial[0].squadStacks[0])!==JSON.stringify(initial[1].squadStacks[0])){attempts.push({id:node.id,reason:'unequal active squad',own:initial[0].squadStacks[0],enemy:initial[1].squadStacks[0]});continue;}
    return {state:trial,node};
   }catch(e){attempts.push({id:node.id,error:String(e.message||e)});}
  }

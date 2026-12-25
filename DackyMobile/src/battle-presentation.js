@@ -153,7 +153,7 @@ function switchSquad(row,id){
  if(!q)return false;
  for(const other of row.squads)if(other.status==='active')other.status='reserve';
  Object.assign(row,{activeSquadId:id,instanceId:id,heroId:q.heroId,name:q.name,
-  stacks:q.stacks,troops:q.troops,mana:q.mana,vitality:q.vitality,maxMana:q.maxMana,maxVitality:q.maxVitality});
+  stacks:q.stacks,troops:q.troops,mana:q.mana,vitality:q.vitality,maxMana:q.maxMana,maxVitality:q.maxVitality,level:q.level,equippedArtifactIds:q.equippedArtifactIds});
  syncSquad(row);
  return true;
 }
