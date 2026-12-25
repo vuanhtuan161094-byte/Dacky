@@ -204,3 +204,7 @@ Release scope correction: select the existing `[commercial-close]` workflow path
 
 ## CI472 consolidated evidence
 Exact 40eded2e6b043c12ff0383fcd55a0c64b922d65b, CI51699567401. Accept 18.02 scoped after all 19 current consumer traces and direct source ID41/42 PASS. 124/138; 14 remaining. Existing selected test compared absent sparse reserve key against zero; corrected assertion only, no production/Save/asset/workflow edits. Growth and earned-route evidence not reached. Final ONE HTML HOLD; no main merge.
+
+
+## CI473 commercial release decision
+Product SHA 2193099e36dd1f34f61fad96ccbe7cacbeac7886, CI51700790828 CANCELLED (not overall PASS). Actual G03 focused growth settlement PASS: XP 5000, fame 13, skill 600, one dead, zero wounded, returned, Save4; consumer 41/42 PASS. G01 reward eligibility and E05 19/19,+646 fame retained. 15.06 scoped ACCEPTED, 125/138. Artifact 17816068778 SHA256 305f22293a9dc5da17ee290e20c809e04fda3ed41c129d275152a8e416cd56a9 contains zero-byte earned-route JSON; 25-minute job budget insufficient in this run. No game balance conclusion. Documentation-only update, skip redundant CI; do not distribute final ONE HTML or merge main. Remaining 13 in canonical checklist.
