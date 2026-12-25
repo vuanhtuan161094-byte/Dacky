@@ -10,7 +10,7 @@ function seedPreparedPotential(h,points){
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import * as E from '../src/engine.js';
-import {ITEMS,HEROES,TROOPS,MOBILE_SOURCE_DATABASE} from '../src/catalog.js';
+import {ITEMS,HEROES,TROOPS,MOBILE_SOURCE_DATABASE,TECHNOLOGIES} from '../src/catalog.js';
 import {createProductCombat,PRODUCT_POLICY} from '../src/combat/product-v13.js';
 import {equipmentSlot,mountEligibilityReason,sourceGearGemRule} from '../src/gameplay-p15.js';
 import {potentialAvailable} from '../src/hero-rules-d01.js';
@@ -147,7 +147,11 @@ if(process.argv.includes('--max-endgame')){
   for(const g of row.gear.filter(x=>x.id)){const up=h.gearEnhancements[g.id];assert.equal(up.rank,g.rank);assert.equal(up.stars,g.stars);assert.deepEqual(up.gems,g.gems);}
   row.commander=service.commander(h,max);row.level=h.level;row.potential=h.potential;
  }
- if(process.argv.includes('--combat-studio')){
+ if(process.argv.includes('--max-vs-npc')){
+  for(const tech of TECHNOLOGIES)max.technologies[tech.id]=tech.maxLevel;
+  max=E.migrateSave(max,fixtureAt);
+ }
+ if(process.argv.includes('--combat-studio')||process.argv.includes('--max-vs-npc')){
   // Owner audition: same CI483 prepared gear, legal spell equipment and homogeneous squads.
   max.profile.name='Endgame · cấp 300';
   max.settings.effects=true;max.settings.reducedMotion=false;max.settings.autosave=true;
@@ -169,6 +173,40 @@ if(process.argv.includes('--max-endgame')){
     row.artifacts.push({slot,id:String(item.mobileSourceId),name:item.name});
    }
    assert.equal(row.artifacts.length,4,'Four compatible artifacts '+row.id);
+  }
+  if(process.argv.includes('--max-vs-npc')){
+   const {readFile}=await import('node:fs/promises'),{createNpcParityService}=await import('../src/combat/npc-build-parity.js');
+   const design=JSON.parse(await readFile('docs/BOSS_BUZHOU_STAT_LOADOUT_R3_20261225.json','utf8')),registry=JSON.parse(await readFile('docs/BOSS_BUZHOU_NPC_BUILD_PARITY_R4_20261225.json','utf8'));
+   const parity=createNpcParityService(registry,{storageCapacity:E.storageCapacity});
+   // CI483 reference: six original commanders, max legal gear, fixed full spear force.
+   // Read account-side modifiers directly from the existing marchInput adapter.
+   max.morale=100;
+   const party=order.map(id=>max.heroes.find(h=>h.id===id)),caps=party.map(h=>leadership(h,HEROES,max,service.heroStats(h,max)).value);
+   const pop=d08Troop('1050').population,groups=caps.map(cap=>[{id:t.id,count:Math.floor(cap/pop)}]),sent=groups.flat().reduce((n,g)=>n+g.count,0);
+   max.army[t.id]=sent;
+   for(const h of party){h.combatMana=null;h.combatVitality=null;}
+   const baseInput=service.marchInput(max,{nodeId:'advanced:25',commanderIds:order,troops:{[t.id]:sent},squadMode:true,squadAllocation:groups,sourceOwned:true,seed:20261225,battleId:'max-vs-npc-reference'}).input;
+   const own=baseInput.sides[0],roster=[own,...own.reserves];
+   for(let i=0;i<party.length;i++){const h=party[i],c=roster[i];assert.equal(h.level,300);assert.equal(h.ascensionCount,5);assert.equal(h.rebirths,5);assert.equal(h.divineLevel,20);assert.equal(h.talentRank,5);assert.equal(h.specialtyXp,7500);assert.equal(c.equippedArtifactIds.length,4);assert.equal(h.heroMechanicsRevision,2);
+    c.artifactCopyIds=Object.fromEntries(c.equippedArtifactIds.map(id=>[id,c.artifactCopyIds?.[id]??'prepared-max:'+c.instanceId+':'+id]));
+   }
+   assert.ok(TECHNOLOGIES.every(x=>max.technologies[x.id]===x.maxLevel),'Technology cap mismatch');
+   const account={caps,sent,pop,technologies:max.technologies,morale:max.morale,roster:party.map((h,i)=>({id:h.id,name:HEROES.find(x=>x.id===h.id).name,level:h.level,ascension:h.ascensionCount,rebirths:h.rebirths,divine:h.divineLevel,talent:h.talentRank,specialty:h.specialtyXp,gear:prep.find(x=>x.id===h.id).gear,artifacts:roster[i].equippedArtifactIds,potential:h.potential,stats:roster[i].finalStats})),armyAttack:own.armyAttack,armyDefense:own.armyDefense,armyLife:own.armyLife};
+   const all=[...design.bosses.map(x=>({key:x.id,...x})),...design.waves.map(x=>({key:'buzhou:'+x.gate+':'+x.wave,...x}))],results=[],errors=[];
+   const sum=x=>Object.values(x??{}).reduce((n,v)=>n+v,0);
+   for(const enc of all){try{
+    const map=registry.encounters.find(x=>x.key===enc.key),band=design.bands.find(x=>x.key===enc.band),builds=enc.squads.map(s=>parity.compile(s,map.squads.find(x=>x.slot===s.slot),design.gearProfiles[s.gearProfile],band));
+    // Independent equal-force trials, deliberately no new campaign progression or reward mutation.
+    const input={battleId:'max-vs-npc:'+enc.key,seed:20261225,sides:[structuredClone(own),parity.side(builds)],policy:baseInput.policy};
+    const result=parity.runtime.army(input),p=result.settlement[0],npc=result.settlement[1],events=result.events??[],enemy=builds.reduce((n,b)=>n+b.legalCount,0);
+    const row={key:enc.key,win:result.winner===0,rounds:result.rounds.length,sent,enemy,enemyWeight:builds.reduce((n,b)=>n+b.legalWeight,0),dead:sum(p.dead),wounded:sum(p.wounded),remaining:sum(p.remaining),enemyDead:sum(npc.dead),enemyWounded:sum(npc.wounded),enemyRemaining:sum(npc.remaining),casts:[0,1].map(i=>events.filter(e=>e.type==='cast'&&e.side===i).length),termination:result.termination};
+    assert.equal(row.dead+row.wounded+row.remaining,sent);assert.equal(row.enemyDead+row.enemyWounded+row.enemyRemaining,enemy);
+    results.push(row);if(['advanced:5','advanced:10','advanced:15','advanced:20','advanced:25','buzhou:5:8','buzhou:5:9'].includes(enc.key))row.native={input,result};
+   }catch(e){errors.push({key:enc.key,error:String(e.message||e)});}}
+   const summary=results.map(({native,...row})=>row);
+   await mkdir('qa/g01-evidence',{recursive:true});await writeFile('qa/g01-evidence/e05-max-vs-npc.json',JSON.stringify({status:errors.length||results.length!==44?'INCOMPLETE':'COMPLETE',scope:'44 independent native equal-force trials; prepared CI483 build, R4-P1 capped NPC, no gameplay cutover, no rewards or campaign settlement',account,summary,results,errors}));
+   console.log('MAX VS NPC '+JSON.stringify({account:{caps,sent,technologies:account.technologies,gear:account.roster.reduce((n,h)=>n+h.gear.length,0),gems:account.roster.reduce((n,h)=>n+h.gear.reduce((v,g)=>v+g.gems.length,0),0),artifacts:account.roster.reduce((n,h)=>n+h.artifacts.length,0)},summary,errors}));
+   process.exit(errors.length||results.length!==44?1:0);
   }
   // Strongest available distinct families, including prior benchmark's spear.
   const candidates=TROOPS.filter(u=>u.mobileSourceId&&d08Troop(u.mobileSourceId)).sort((a,b)=>(b.attack+b.defense)-(a.attack+a.defense));
