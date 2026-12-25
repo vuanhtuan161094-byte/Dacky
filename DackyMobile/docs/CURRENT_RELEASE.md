@@ -174,3 +174,7 @@ Owner requested rebuilding the entire Thần tiên screen after CI365 visual rev
 - The owner explicitly requests a full Thần tiên UI/UX reconstruction. Use five vertical workspaces (Hồ sơ, Tu luyện, Trang bị, Chiến kỹ, Quân đội) rather than a horizontal strip of 11 destinations. Preserve all 11 existing destinations and four cultivation states, all gameplay formulas, Save v4, source identity mappings and approved art.
 - Add contextual, keyboard-pinnable native tooltips, a read-only skill dossier with actual skill data/diagram/current effects, and a read-only artifact dossier with the actual evolution branches. Reuse the existing dialog and tooltip engines. No generic fake skill VFX, no new workflow, no gameplay/economy changes and no merge main.
 - CI368 baseline run `50736400734` currently fails before screenshot capture at the potential recommendation click. The updated runner captures a pre-click frame and reports the actual hit-test element so the blocker can be resolved rather than hidden.
+
+
+## CI465 remaining gameplay checkpoint
+Exact 4d3bd52bb06102005d66a64f9ad2d9ae94f1127f, run 51673148855 PASS. Actual G00 file:// fresh campaign return receipt, no network or companions. Candidate HTML 128596558 bytes, SHA256 a2c49b3716a6549d39091e3a18798ce27ab2864105a395f2e47bdd55daba46c3 per Chromium receipt. Six scoped checklist closures (120/138); no commercial release. No main merge. Do not distribute candidate as final.

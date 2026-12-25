@@ -6,16 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "fe1a89f7a4fff23b7255bb2bca6e25df6a5c9d45",
-  "scope": "A–F total release closure; CI464 accepted 3 rows, focused remaining B/E/earned return candidates",
-  "nextAction": "Inspect exact CI for new B/E tests and first-army-return receipt; close only evidenced rows and continue remaining gameplay gaps in existing checklist.",
+  "baseHead": "4d3bd52bb06102005d66a64f9ad2d9ae94f1127f",
+  "scope": "CI465 A–F remaining gameplay closure; six accepted with exact evidence; 18 open",
+  "nextAction": "Inspect new contested siege ownership receipt, then remaining earned progression, auto start/stop and consumer policy. No duplicate visual phase.",
   "evidence": [
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51673148855",
     "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51568379793",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51507904862"
   ],
   "blockers": [
-    "114/138 scoped, 24 open. Save full payload, counter consumer and two-resolution main screens accepted. Still missing earned full mid/endgame, siege capture, legacy/route UI and historical dependency reconciliation. ONE HTML final HOLD."
+    "120/138 scoped. Exact remaining rows in checklist. Tech18/19 owner effect decision, earned mid/endgame, remaining combat interaction evidence, branch dependency review; final HTML HOLD."
   ]
 }
 ```

@@ -217,3 +217,58 @@ assert.deepEqual(oldRestore.events.filter(x=>x.type==='artifactCast'&&x.side===0
 assert.equal(restoredFresh.version,4);
 await writeFile('qa/g03-evidence/three-attribute-restoration.json',JSON.stringify({status:'PASS',head:process.env.GITHUB_SHA||'local',model:PRODUCT_POLICY.professionModel,capRows,casts:restoreCasts,save:4},null,2));
 console.log('G03_THREE_ATTRIBUTE_RESTORATION '+JSON.stringify({capRows,casts:restoreCasts}));
+
+{
+
+ // Release C: one real defended named-city victory -> garrison -> ownership -> return.
+ // Prepared legal force, no invented siege outcome, no changes to Engine or policy.
+ const siegeAttempts=[];
+ let siegeReceipt=null;
+ for(const n of [...cities].sort((a,b)=>Number(a.mobileWallLevel)-Number(b.mobileWallLevel))){
+  let s=make('Release contested siege fixture');
+  const defenders=sum(s.world.g02.cities[n.id]?.army);
+  if(!defenders)continue;
+  try{
+   const {quoteDispatchTroops}=await import('../src/engine.js');
+   const count=quoteDispatchTroops(s,'capital',[HEROES[0].id],unit);
+   assert.ok(count>0);
+   const initial=s.army[unit];
+   s=doAction(s,{type:'march',nodeId:n.id,commanderIds:[HEROES[0].id],troops:{[unit]:count},combatMode:'squad'},t);
+   const q=s.queues.march,bid=q.battleId;
+   s=advance(s,Math.ceil(q.finishAt)).state;
+   if(s.queues.march?.arrivedAt)s=command(s,s.queues.march,'battleAuto');
+   const report=s.reports.find(x=>x.combatBattleId===bid);
+   if(!report?.victory||s.queues.march?.phase!=='OCCUPYING'||!report.rounds?.some(x=>x.events?.some(e=>e.type==='wallHit'))){
+    siegeAttempts.push({node:n.id,defenders,victory:report?.victory??null,phase:s.queues.march?.phase,reason:'No contested winning siege and occupation'});continue;
+   }
+   const reserve=s.queues.march.returnPayload.remaining[unit]||0;
+   assert.ok(reserve>0);
+   assert.notEqual(g02Owner(s,n.id),'self');
+   s=command(s,s.queues.march,'confirmOccupation',{troopId:unit,count:1});
+   const due=s.queues.march.finishAt;
+   s=reload(s);s=advance(s,due).state;
+   assert.equal(g02Owner(s,n.id),'self');assert.ok(s.world.captures.includes(n.id));
+   assert.equal(s.world.territory[n.id].garrison[unit],1);
+   assert.equal(s.cities.filter(c=>c.nodeId===n.id).length,1);
+   assert.equal(s.reports.find(r=>r.combatBattleId===bid).occupationStatus,'OWNED');
+   assert.equal(s.queues.march.phase,'RETURNING');
+   s=reload(s);s=advance(s,s.queues.march.finishAt).state;
+   assert.ok(!s.queues.march);assert.ok(g02Conservation(s).balanced);
+   assert.equal(s.reports.filter(r=>r.combatBattleId===bid).length,1);
+   assert.equal(s.army[unit]+(s.wounded[unit]||0)+(report.dead?.[unit]||0)+(s.d08Runtime.treatment?.dead||0)+1,initial);
+   const events=s.d08Runtime.events||[];
+   assert.ok(events.some(e=>e.event==='namedCitySiegeWon'&&String(e.target)===String(n.mobileCityId)));
+   assert.ok(events.some(e=>e.event==='secondaryCityFounded'&&e.target===n.id));
+   const snapshot=JSON.stringify({captures:s.world.captures,army:s.army,city:s.cities.find(c=>c.nodeId===n.id),receipts:g03Ledger(s).receipts});
+   s=advance(reload(s),s.lastTickAt).state;
+   assert.equal(JSON.stringify({captures:s.world.captures,army:s.army,city:s.cities.find(c=>c.nodeId===n.id),receipts:g03Ledger(s).receipts}),snapshot);
+   siegeReceipt={status:'PASS',node:n.id,defenders,count,battleId:bid,rounds:report.rounds.length,wallHits:report.rounds.flatMap(x=>x.events).filter(e=>e.type==='wallHit').length,garrison:1,returnReceipt:true,save:s.version,fixture:'Prepared level40 stock; actual defended encounter and legal dispatch, not earned campaign'};
+   break;
+  }catch(e){siegeAttempts.push({node:n.id,defenders,error:String(e.message||e)});}
+ }
+ const proof={head:process.env.GITHUB_SHA||'local',status:siegeReceipt?'PASS':'INCOMPLETE',receipt:siegeReceipt,attempts:siegeAttempts};
+ await writeFile('qa/g03-evidence/release-contested-siege.json',JSON.stringify(proof,null,2));
+ console.log('RELEASE_CONTESTED_SIEGE '+JSON.stringify(proof));
+ assert.ok(siegeReceipt,'No fully conserved contested siege settlement; release gate remains open');
+
+}

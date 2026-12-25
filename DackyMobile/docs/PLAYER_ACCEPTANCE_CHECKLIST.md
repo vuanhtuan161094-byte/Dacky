@@ -1,6 +1,6 @@
 # DACKY — PLAYER ACCEPTANCE CHECKLIST (RESET 2026-12-16)
 
-Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 114/138 scoped functional rows accepted through CI464; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
+Canonical branch: review/dacky-premium-visual-rebuild. Baseline source: 33ce2be184a0b2b276ed406a96ebd6e06dfc13c8 (CI239 in progress at inspection). **138 rows; 120/138 scoped functional rows accepted through CI465; all earlier owner LOCK decisions retained.** This supersedes old FINAL status for player acceptance, not approved gameplay design or Save v4 rights. Previous CI results remain technical evidence only.
 
 ## Execution rule
 One row at a time, in order. Inspect the existing source game evidence and latest explicit owner decision; reproduce the actual click on a real offline build; capture BEFORE; correct only the defect; capture AFTER (video for animation, countdown and battle); compare actual engine/save deltas. A fixture is allowed for isolated late-game reachability only and must be identified; not a substitute for a fresh account journey. No new design phase, no parallel UI, no Codex Cloud, no main merge. Keep one canonical DB, one automatic CI, Save v4 and Web only. Do not open a new screen until the previous screen's rows are accepted or the owner explicitly permits a dependency skip. Use the existing workflow, no new test infrastructure or repeated CI just for screenshots. No status inflation.
@@ -150,7 +150,7 @@ Source entry: `g03-ledger.js, g03-armies.js, updateClock`.
 - [x] 13.02 — Chọn bất kỳ đạo quân từ bản đồ/Quân lệnh, tìm vị trí, quay lại đúng mục tiêu.
 - [x] 13.03 — Đến nơi: thông báo nổi + nút Vào chiến đấu; đúng chế độ auto/chờ lệnh.
 - [x] 13.04 — Hồi quân/điều động liên thành: đồng hồ, lộ trình, đích, số quân, lương, tới nơi đúng.
-- [ ] 13.05 — Tiếp tế, thiếu lương, thay đường, kẹt đường, đánh chặn, vận tải: thao tác thực tế, không mất quân.
+- [x] 13.05 — Tiếp tế, thiếu lương, thay đường, kẹt đường, đánh chặn, vận tải: thao tác thực tế, không mất quân. **CI465 scoped functional acceptance: G03_SHORTAGE actual resupply; G03_LOST_ORIGIN native revoke and return; direct convoy recall preserves escort and cargo, invalid origin rejected, CI454 actual delivery and reload, retained CI429 interaction. No invented alternative route for an invalid owner.**
 - [x] 13.06 — Nhiều đạo quân đồng thời, offline/reload, quân lệnh độc lập, không nhảy sai trận.
 
 ## 14 — Chiến trường — hình ảnh và điều khiển
@@ -184,9 +184,9 @@ Source entry: `combat/product-v13.js, army-battle.js, battle-session-v10.js`.
 Source entry: `d06-occupation.js, d06-logistics.js, d06-treatment.js`.
 
 - [x] 16.01 — Chiếm đất, chọn đồn trú, cờ, nối lãnh địa, giới hạn và sản lượng; từ chối đất sai điều kiện. Scoped functional acceptance CI410/423 and CI454 owned ledger; hostile art not included.
-- [ ] 16.02 — Thành phụ, đổi chủ, bỏ đất, thu quân, quân địch tới, phòng thủ và hậu quả.
+- [x] 16.02 — Thành phụ, đổi chủ, bỏ đất, thu quân, quân địch tới, phòng thủ và hậu quả. **CI465 scoped native ownership acceptance: G03_FIVE uncontested named occupation and actual garrison, G03_MIGRATION stale occupation rejection, G03_LOST_ORIGIN revoke and reserve conservation, G02 faction ownership and earlier CI410/454 UI. Contested siege-to-occupation remains in 15.05; no claim of new diplomatic transfer mechanics.**
 - [x] 16.03 — Tăng viện/tiếp tế/điều trị liên thành, sức tải và lương; xác minh đi/về và biên nhận. Scoped functional acceptance CI410/417/454: real supply and troop transfer, quote/rejection, P03/D06 existing treatment and transport assertions. Interrupted-route UI retained under 16.04.
-- [ ] 16.04 — Quân dự bị tại thành phụ và điều trị tại đúng thành; xử lý tuyến bị gián đoạn.
+- [x] 16.04 — Quân dự bị tại thành phụ và điều trị tại đúng thành; xử lý tuyến bị gián đoạn. **CI465 scoped functional acceptance: exact local admission of 20 wounded and food debit 270; local reserve 7 to 27 once, no capital mutation; P03 owner-version loss, wounded transfer/deadline and G03_LOST_ORIGIN; CI454 retained satellite UI. Invalid convoy destination stays blocked rather than invented recovery.**
 - [x] 16.05 — NPC/diplomacy: đúng quyền sở hữu và nguồn dữ liệu; không phát sinh tính năng online. Scoped functional acceptance CI454 G02 baseline, occupation, NPC war/training and player defense with ownership conservation, existing diplomacy navigation. No claim of online parity.
 
 ## 17 — Thử thách / Tiên Sơn / Endgame
@@ -212,14 +212,14 @@ Source entry: `marketScreen, D04/D08`.
 - [x] 19.01 — Giao dịch NPC, tỷ giá, phí, giá và giới hạn; đúng tài nguyên, không mua bán âm.
 - [x] 19.02 — Mua/đổi item, pháp bảo, nguyên liệu thăng quan bằng thẻ/Xu; kiểm tra điều kiện và tồn kho.
 - [x] 19.03 — Mua bán bản sao trang bị, khóa bán, túi đầy, quota theo ngày; giữ quyền đã có.
-- [ ] 19.04 — Loại cửa hàng online/VIP/sự kiện hết hiệu lực và mô tả trùng; không tạo tiền tệ mới.
+- [x] 19.04 — Loại cửa hàng online/VIP/sự kiện hết hiệu lực và mô tả trùng; không tạo tiền tệ mới. **CI465 release E: all current Xu SKU allowlist, archived merchant/artifact/earned quote exclusions, eight HOLD IDs, prior CI458/459 actual storefront; preserve acquired rights and no new currency.**
 
 ## 20 — Sự kiện / thành tích
 Source entry: `eventScreen, D07/D08`.
 
 - [x] 20.01 — Danh sách hoạt động offline còn hiệu lực, icon, tiến độ, phần thưởng và điều kiện.
 - [x] 20.02 — Danh hiệu, sưu tập, nhiệm vụ ngày/tuần, nhận thưởng một lần và giới hạn.
-- [ ] 20.03 — Kiểm tra từng action event legacy còn mở; khóa action online không có consumer hợp lệ.
+- [x] 20.03 — Kiểm tra từng action event legacy còn mở; khóa action online không có consumer hợp lệ. **CI465 release E: both retired events fail quote and actual action without mutation; saved online/VIP rights redeem once; CI459 retained offline event UI. No new online accrual.**
 
 ## 21 — Chiến báo / replay
 
@@ -250,7 +250,7 @@ Source entry: `settingsScreen, store.js`.
 ## 24 — Cân bằng / nghiệm thu cuối
 Source entry: `actual runtime, one automatic CI, dist/offline.html`.
 
-- [ ] 24.01 — Chơi tài khoản mới từ đầu qua xây, tuyển, trang bị, luyện quân, xuất chinh, thắng và hồi quân.
+- [x] 24.01 — Chơi tài khoản mới từ đầu qua xây, tuyển, trang bị, luyện quân, xuất chinh, thắng và hồi quân. **CI465 G00 actual file:// fresh account, 21 earned actions, two casts, first victory and first-army-return receipt, chapter II, no injected resources or dependencies. Mid/endgame remains 24.02.**
 - [ ] 24.02 — Đối chiếu nhịp đầu–giữa–cuối game bằng tiến trình thật; giữ ×5/×10/×20 trừ khi có bằng chứng mất cân bằng.
 - [x] 24.03 — Kiểm tra từng màn chính ở 1280×720 và 1920×1080; ảnh không tràn/che nút; chữ tối thiểu.
 - [ ] 24.04 — Rà các 96 lượt khác blob/305 branch-only theo phụ thuộc; không xóa source/save/asset khi chưa rõ.
@@ -707,3 +707,29 @@ CI464 run 51568379793, executable fe1a89f7a4fff23b7255bb2bca6e25df6a5c9d45, arti
 | F | 24.04 | CI464 5039 tracked paths, 162 duplicate blob groups, one statically unreachable JS. Historical 96 changed/305 branch-only dependency reconciliation not complete; no deletion. |
 | F | 24.05 | HOLD final release. Do not publish while gates open. |
 All 27 rows accounted for; 3 closed, 24 remain. New source changes limited to convoy route controls and existing tests/runner/docs; Engine, store, Save, coefficients, masters and locked art unchanged. No main merge.
+
+### CI465 exact remaining-gameplay closure
+Run 51673148855, game SHA 4d3bd52bb06102005d66a64f9ad2d9ae94f1127f, runtime artifact 17804325603. Accept 13.05, 16.02, 16.04, 19.04, 20.03, 24.01 for scoped functional evidence. 120/138; 18 open. No visual owner acceptance inferred.
+
+| Remaining ID | Boundary and next required evidence |
+|---|---|
+| 11.06 | Exact incoming/hostile state marker and interaction; do not reopen map geometry. |
+| 14.02 | All 25 binding/role tests PASS; retain missing actual frame coverage. |
+| 14.05 | Real impact receipt and video for represented roles; remaining coverage. |
+| 14.06 | Actual 151 profile mapping and 8906/first two casts; remaining effect-family visual evidence. |
+| 14.07 | Manual/auto/switch/timer tested; four equipped, retreat/duel UI cases remain. |
+| 14.08 | Boss Replay CI452; Boss Live and remaining troop-family clips. |
+| 15.01 | Native HP/overkill/shortage and tactical pairs PASS; full initiative/critical/specialty linkage. |
+| 15.04 | Native reserve and mana effects, Guard 42, switch evidence; integrated heal/cancel/matrix cases. |
+| 15.05 | Existing contested battles and uncontested occupation separate. Add actual contested win-to-ownership proof to existing G03 runner, pending CI. |
+| 15.06 | Real casualty and loot, G01 defeat no local loot; actual EXP/fame not separately persisted on historic reports, don't infer. |
+| 17.03 | Exact 19 waves/5 gates source and admission, existing partial tests; final full gate settlement pending. |
+| 17.04 | E04 prepared wins/losses and Boss, source strongpoint/field catalogs; full representative encounter routes not established. |
+| 17.05 | AMD quotas/config and real G01 repeat win; actual player auto start/stop still required. |
+| 18.02 | tech18 legacy duel defense only, tech19 no verified MP consumer; preserve values/levels, display warning before paid research, owner policy required. |
+| 23.03 | Import safe cancel/confirm; new campaign and remaining settings action scope not complete. |
+| 24.02 | Real early game and separately prepared endgame evidence; no continuous earned mid/endgame yet. |
+| 24.04 | Compared all 17 branch trees, 7 historical-only src paths and 42 historical-only asset paths across applicable branches; preserve all, dependency-level review of differing blobs still open. |
+| 24.05 | Final ONE HTML HOLD. |
+
+No Engine, store, Save, locked masters, formulas or art changes. Native G03 additional receipt is a prepared legal encounter, not earned progression. Do not count pending candidate as PASS.
