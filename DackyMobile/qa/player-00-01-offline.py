@@ -1800,6 +1800,8 @@ def premium_concept_competition(page, result):
     modal=page.locator(".native-modal[open]"); modal.wait_for(timeout=30000);modal.locator("[data-dialog-confirm]").click()
     page.locator(".city174-stage").wait_for(timeout=60000)
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
+    # The actual passive import notice must expire before comparing chrome.
+    page.wait_for_timeout(4500)
     report=next(r for r in state["reports"] if r["id"]==115)
     need(report["targetKind"]=="Tiên Sơn" and len(report["rounds"])==48,"Recorded comparison fight mismatch")
     # Same selected hero, same city/bag native data; no generated save grants.
@@ -1818,23 +1820,29 @@ def premium_concept_competition(page, result):
         page.screenshot(path=str(OUT/(theme+"-"+scene+".png")),timeout=30000)
         metrics=page.evaluate("""sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""",selector)
         records.append({"concept":theme,"scene":scene,**metrics})
+        (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
     for theme in ("imperial","celestial","obsidian"):
         page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t",theme)
         view("city");shot(theme,"01-city",".city174-stage")
         view("heroes")
-        stats=page.locator('[data-live-hero-tab="stats"]')
-        if stats.count() and stats.first.is_visible():stats.first.click()
+        stats=page.locator('[data-hero-workspace-entry="stats"]')
+        if stats.count() and stats.first.get_attribute("aria-expanded")!="true":stats.first.click()
         shot(theme,"02-hero",".hero-dossier")
-        gear=page.locator('[data-live-hero-tab="gear"]')
-        gear.first.click(timeout=20000)
+        gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
+        if gear_group.get_attribute("aria-expanded")!="true":gear_group.click(timeout=20000)
+        gear=page.locator('[data-live-hero-tab="gear"]:visible')
+        if gear.count() and gear.first.get_attribute("aria-pressed")!="true":gear.first.click(timeout=20000)
         shot(theme,"03-gear",".p02-gear-grid")
         view("inventory");shot(theme,"04-bag",".r3-inventory")
         view("reports")
         button=page.locator('[data-action="battleReplay"][data-report="115"]')
         # The existing reports view may hide cards behind a filter; never change report content.
         if not button.is_visible():
-            search=page.locator('.native-r3-report-tools input[type="search"]')
-            if search.count():search.fill(report["target"])
+            choice=page.locator('[data-p10-report-choice="115"]')
+            if not choice.is_visible():
+                search=page.locator('.native-r3-report-tools input[type="search"]')
+                if search.count():search.fill(report["target"])
+            if choice.is_visible():choice.click(timeout=20000)
         button.click(timeout=20000)
         replay=page.locator(".replay-theater");replay.wait_for(state="visible",timeout=30000)
         play=replay.locator("[data-replay-play]")

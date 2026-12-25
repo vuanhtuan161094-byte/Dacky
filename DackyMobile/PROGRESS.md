@@ -171,3 +171,6 @@ CI51772538166 PASS artifact17843211940, exact earned day127 checkpoint SHA256 92
 
 ### Premium visual concept competition R1
 CI51813209105 PASS exact baseline, 128663389 bytes SHA256 9bda475de9124763b425b508896ccd3e3be4d17d19f5bac4bafb12fa0a19164e; day127 actual 100 reports and all 13 property keys equal, large legacy import 7646268 B -> compact 3113516 B. Owner reopens UI/UX/HUD/VFX visual concept exploration only. Three isolated concepts, shared exact baseline binary and earned checkpoint; see docs/PREMIUM_VISUAL_CONCEPT_COMPETITION.md. No default product presentation changed, no new balance/QA matrix/harness. CI screenshots pending.
+
+### Concept R1 inspection and R2 correction
+CI51815761164 actual isolated offline source/hash verified, 2 screenshots imperial city/hero, no browser errors; blocked at hidden gear subtab (native accordion requires group click). Inspected both images: top menu useful but old jade hero panels visibly mixed with red lacquer; R2 overrides exact native surface boundary, preserves portrait and equipment art; opens original workspace entry and selects actual report choice. Passive import notice expires before capture. No game source/default or mechanics changed. Retry only the incomplete concept scope.

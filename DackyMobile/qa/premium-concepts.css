@@ -98,3 +98,30 @@ html[data-dacky-concept="obsidian"] body.native-ui .hero-command-atelier .hero-p
 html[data-dacky-concept="obsidian"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-rows:minmax(78px,1fr)!important;gap:4px!important}
 html[data-dacky-concept="obsidian"] body.native-ui .battle-screen-shell .battle-header-tools [data-replay-round]{border-left:5px solid var(--pc-hot)!important;letter-spacing:.06em!important}
 html[data-dacky-concept="obsidian"] body.native-ui :is(.r3-bag-tile,.p02-gear-cell,.hero-equipment-slot){border-top:2px solid var(--pc-line)!important}
+
+/* R2: actual R1 hero capture exposed old jade panels winning the cascade.
+   Resolve at the existing surface boundary, not by recoloring master pixels. */
+html[data-dacky-concept] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] :is(.hero-command-atelier,.hero-sanctuary-screen,.hero-atelier,.hero01-studio,.hero01-nav-groups,.hero01-nav-group,.hero-title-row,.hero-card-info,.p02-hero-footer,.hero01-identity-facts,.g08-command-metrics,.hero-dossier,.hero-portrait-stage){
+ background:var(--pc-frame)!important;color:var(--pc-ink)!important;border-color:var(--pc-line)!important;border-radius:var(--pc-radius)!important
+}
+html[data-dacky-concept] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-command-atelier .hero-dossier>.hero-card-info{background:var(--pc-frame)!important;border:1px solid var(--pc-line)!important;border-radius:var(--pc-radius)!important}
+html[data-dacky-concept] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] :is(.hero01-group-title,.hero01-group-entry,.hero01-direct-tab,.hero-roster-control,.hero01-status,.hero-equipment-slot,.hero01-loadout .p02-gear-cell,.g08-command-metrics>span,.hero01-identity-facts>span,.hero01-identity-facts>strong){
+ background:var(--pc-button)!important;color:var(--pc-ink)!important;border:1px solid var(--pc-line)!important;border-radius:var(--pc-radius)!important
+}
+html[data-dacky-concept] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] :is(.hero01-group-entry[aria-expanded="true"],.hero01-direct-tab[aria-pressed="true"]){
+ background:var(--pc-active)!important;color:#18171b!important;border-color:var(--pc-hot)!important
+}
+html[data-dacky-concept] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait{
+ border:1px solid var(--pc-line)!important;border-radius:var(--pc-radius)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pc-hot) 24%,transparent)!important
+}
+html[data-dacky-concept] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-name{color:var(--pc-hot)!important;font-size:26px!important}
+html[data-dacky-concept] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier :is(.hero-equipment-dock>.hero-equipment-slot,.p02-gear-cell,.hero01-identity-avatar){border-color:var(--pc-line)!important;background-color:var(--pc-base)!important}
+html[data-dacky-concept] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio :is(.r3-bag-layout,.r3-bag-list,.inv05-command,.r3-bag-filters,.ux170-bag-content,.r3-bag-tabs,.p03-capacity){
+ background:var(--pc-frame)!important;color:var(--pc-ink)!important;border-color:var(--pc-line)!important;border-radius:var(--pc-radius)!important
+}
+html[data-dacky-concept] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid>.r3-bag-tile{background:var(--pc-frame)!important;border-color:var(--pc-line)!important;border-radius:var(--pc-radius)!important}
+html[data-dacky-concept="imperial"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-nav-group{border-left:3px double var(--pc-line)!important}
+html[data-dacky-concept="celestial"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-equipment-slot{border-radius:50%!important}
+html[data-dacky-concept="obsidian"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry{border-left:4px solid var(--pc-line)!important}
+html[data-dacky-concept] body.native-ui #scene :is(.button,.city174-dock button):not(:disabled){color:var(--pc-ink)!important}
+html[data-dacky-concept] body.native-ui #scene :is(.button.active,.art06-zone-tabs button[aria-pressed="true"]):not(:disabled){color:#18171b!important}
