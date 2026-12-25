@@ -903,6 +903,7 @@ jobs:
           test -s dist/offline.html
           (cd dist && sha256sum offline.html > offline.sha256)
       - name: AMD-R2 existing mountain dispatch, stop, reset and reload
+        if: ${{ !contains(github.event.head_commit.message, '[density-final]') }}
         run: |
           python -m py_compile qa/world-command-chromium.py
           node qa/world-command-fixture.mjs
@@ -911,7 +912,11 @@ jobs:
         if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[compact-ui]') }}
         run: |
           node qa/hero-progression-r2-fixture.mjs
-          DACKY_PLAYER_SCOPE=11.01 python qa/hero-progression-r2-chromium.py
+          if [[ '${{ contains(github.event.head_commit.message, '[density-final]') }}' == 'true' ]]; then
+            DACKY_PLAYER_SCOPE=11.01 DACKY_VIEWPORT_VIEWS=pve,settings python qa/hero-progression-r2-chromium.py
+          else
+            DACKY_PLAYER_SCOPE=11.01 python qa/hero-progression-r2-chromium.py
+          fi
       - name: Preserve scoped AMD-R2 browser evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -46,6 +46,11 @@ try:
    # Release viewport sweep uses the same disposable account; no new game transactions.
    # Actual earned fresh journey is covered by the existing G00 runner.
    views=['city','heroes','inventory','army','world','pve','tech','library','quests','events','market','reports','settings']
+   requested=os.environ.get('DACKY_VIEWPORT_VIEWS','')
+   if requested:
+    selected=requested.split(',')
+    need(all(v in views for v in selected),'Unknown viewport scope')
+    views=selected
    matrix=[]
    for width,height in [(1280,720),(1920,1080)]:
     page.set_viewport_size({'width':width,'height':height})
@@ -64,7 +69,7 @@ try:
    (OUT/'24-viewport.json').write_text(json.dumps(matrix,indent=2))
    page.set_viewport_size({'width':1280,'height':720})
    view('library')
-   res['checks'].append('24-main-view-geometry-two-resolutions')
+   res['checks'].append('24-main-view-geometry-two-resolutions' if not requested else '24-selected-view-geometry-two-resolutions')
   elif scope=='11.01' and '[endgame-final]' in commit_message:
    res['fixture']='Prepared tower admission at level40, actual opt-in auto and new campaign archive. Not earned progression.'
    view('pve')

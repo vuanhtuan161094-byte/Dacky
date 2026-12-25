@@ -8042,3 +8042,38 @@ body.native-ui #scene[data-native-view="settings"] .ux171-save-action{justify-co
  body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions .p10-setting{align-items:center}
  body.native-ui #scene[data-native-view="settings"] .ux170-settings-actions .ux171-save-action{align-self:end;justify-self:start}
 }
+
+/* UX30: only remaining observed density blockers. Bound the settings surface
+   as a whole, so the legacy parchment cannot show outside the compact body. */
+body.native-ui #scene[data-native-view="settings"] .native-deck-page>.panel:has(>.ux170-settings-actions){
+ width:min(100%,1120px);max-width:100%;min-width:0;box-sizing:border-box;
+ background:#202d41!important;background-image:none!important;align-self:start;
+}
+body.native-ui #scene[data-native-view="settings"] .native-deck-page>.panel>.ux170-settings-actions{
+ width:100%;max-width:none;box-sizing:border-box;
+}
+/* Destination selector only, not the battle, encounter or mountain panels. */
+body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-metrics{
+ display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:4px 10px;
+}
+body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-metrics .farm-metric{
+ flex:0 1 auto;display:flex;align-items:center;gap:5px;
+ min-height:0;padding:3px 5px;border:0;background:transparent;
+}
+body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-metrics .farm-metric>span{
+ display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;
+}
+body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-metrics .farm-metric .farm-icon{
+ width:20px;height:20px;object-fit:contain;
+}
+@media(min-width:1000px) and (max-height:800px){
+ body.native-ui #scene.compact06[data-native-view="pve"] .ch17-overview .ch17-choice-grid{gap:6px}
+ body.native-ui #scene.compact06[data-native-view="pve"] .ch17-overview .ch17-choice.activity-card{
+  padding:0!important;gap:0!important;min-height:0!important;
+ }
+ body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-landscape{height:78px;flex:0 0 78px}
+ body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-landscape>div{padding:4px 8px}
+ body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-choice-body{padding:5px 8px;gap:4px}
+ body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-choice-body>.button.block{min-height:32px;padding-block:4px}
+ body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-reward-link{padding:4px 7px;margin-top:5px}
+}
