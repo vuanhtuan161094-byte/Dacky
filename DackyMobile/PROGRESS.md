@@ -6,15 +6,16 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "7b3692d60388d2456f18697c5604d804b2cfa642",
-  "scope": "Independent execution budget for unchanged 720-day runner and selected existing AMD-R2 mountain browser assertions",
-  "nextAction": "Inspect exact earned-route JSON, current AMD-R2 receipt and remaining inherited evidence. Do not infer completion from job start.",
+  "baseHead": "12e14eb35fe23bcf13c7f163684d9634a9974536",
+  "scope": "CI474 auto mountain accepted; 720-day route completed but existing policy does not achieve endgame; historical combat evidence reconciled",
+  "nextAction": "Review earned player action policy against current legal actions; preserve gameplay. Resolve remaining actual evidence gaps without repeated full CI or new harness.",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51700790828",
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/49611013677"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51705453671",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51497282129",
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51503286587"
   ],
   "blockers": [
-    "125/138 scoped, 13 open; earned route and current mountain runtime not yet verified; commercial ONE HTML HOLD."
+    "126/138 scoped; 12 open. Day720 incomplete campaign and zero Buzhou; obsolete runner policy confounds balance. Remaining visual/functional coverage and branch dependency reconciliation. Final HTML HOLD."
   ]
 }
 ```
