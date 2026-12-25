@@ -198,3 +198,5 @@ Exact 7dad39f2e608dd8e395ff97da50637250d1bd45d run 51697462232 technical PASS; o
 
 ## CI470 release gate
 Exact a1d48a513c6f7fe3ba53a0b89e97aa20730562b2, run 51698685544 failed in old direct-write march adapter test before battle; source ID41/42 assertions passed. No earned route output. Existing G03-native fixture replaces obsolete direct queue assignment only. Preserve all product blobs, Save v4, assets and branch. No final distribution. 123/138 scoped.
+
+Release scope correction: select the existing `[commercial-close]` workflow path for the repaired G03 test and earned 720-day runner. `[release-closure]` selects the already accepted G00 Chromium route and is not the requested gate. No source/test changes in this scope-only commit.
