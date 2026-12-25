@@ -81,7 +81,8 @@ export function resolveArmyBattle({index,troops,sides,seed=1,policy={},siege=nul
  const nextGuard=new Map();
  const status=i=>{const key=stateKey(i);if(!persistent.has(key))persistent.set(key,{attack:0,guard:0,seal:false});return persistent.get(key);};
  const multiplier=(side,t,stat)=>cfg.exactD02?specialtyMultiplier(side,troops[t.id])*troopTalentFactor(side,combatTroopFamily(troops[t.id]),stat):1;
- const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'};return (cfg.exactD02&&!troops[t.id]?.npcParity?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];};
+ const tier=Number(sides[1].endlessTier??0);if(!Number.isSafeInteger(tier)||tier<0||tier>Math.floor((Number.MAX_SAFE_INTEGER/1e9-1)*10))throw Error('INVALID_ENDLESS_TIER');
+ const baseStat=(t,key)=>{const m={attack:'Công',defense:'Thủ',life:'Máu',speed:'Tốc'},base=(cfg.exactD02&&!troops[t.id]?.npcParity?d08Troop(troops[t.id]?.mobileSourceId)?.stats?.[m[key]]:null)??t[key];return tier&&key!=='speed'&&String(t.id).startsWith('legacy-npc-r5-')?base*(1+tier/10):base;};
  const speed=side=>{const v=side.stacks.filter(t=>t.count>0).map(t=>baseStat(t,'speed')*multiplier(side,t));return v.length?Math.min(...v):0;};
  // Versioned snapshots store final command ratios; soft-v1 and strong-v2 consume them unchanged.
  const commandRatio=(value,knee)=>{

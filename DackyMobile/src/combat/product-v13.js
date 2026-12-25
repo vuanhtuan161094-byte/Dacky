@@ -1,3 +1,6 @@
+import {nativeR5Side} from './endgame-native-r5.js';
+import {R5_REVISION,recordEndlessWin} from './endgame-r6.js';
+import {getLegacyPveEncounter} from '../pve-campaign.js';
 import {r2BattleReward} from '../hero-progression-r2.js';
 import {heroV2Active,heroV2Row,heroV2Talent} from '../hero-v2-runtime.js';
 import {naturalAttributes} from '../hero-mechanics-v2.js';
@@ -191,13 +194,14 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
  function assigned(state){const out=state.heroes.filter(h=>h.assigned&&h.combatVitality!==0).slice(0,deploymentCapacity(state));if(!out.length)throw Error('No assigned commander');return out}
  function ensureNew(state,id){if(typeof id!=='string'||!id)throw Error('Missing battle ID');if((state.combatReceipts??[]).includes(id))throw Error('ALREADY_SETTLED');}
  function marchInput(state,q){
-  const node=territoryCombatNode(state,q)??WORLD_NODES.find(n=>n.id===q.nodeId)??getPveEncounter(q.nodeId);if(!node)throw Error('UNKNOWN_NODE');
+  const node=territoryCombatNode(state,q)??WORLD_NODES.find(n=>n.id===q.nodeId)??(q.endgameRevision===R5_REVISION?getPveEncounter(q.nodeId):getLegacyPveEncounter(q.nodeId));if(!node)throw Error('UNKNOWN_NODE');
   if(q.battleInput)return {node,input:readManualBattle(q)};
   const stacks=Object.entries(q.troops??{}).map(([id,count])=>{if(!rt.troops[id])throw Error('UNKNOWN_TROOP');return {id,count:integer(count,'troop count',1)}});
   if(!stacks.length)throw Error('EMPTY_MARCH');
+  const r5=q.endgameRevision===R5_REVISION?nativeR5Side(node.id,q.pveAssault?.waveIndex??0):null;
   const e=new Map();const override=state.gameplay?.strategic?.npc?.[node.id]?.troops;
   const sourceFormation=WORLD_NODES.find(x=>x.id===node.id)?.enemy?.formation??node.enemy?.formation??[];
-  const formation=q.pveAssault?.formation?.length?q.pveAssault.formation:override?npcSourceFormation(sourceFormation,override):node.enemy?.formation??[];for(const r of formation){if(!rt.troops[r.unitId])throw Error('UNKNOWN_NPC_TROOP');const count=integer(r.count,'NPC troops',1);e.set(r.unitId,(e.get(r.unitId)??0)+count)}
+  const formation=r5?r5.squadStacks.flatMap(g=>g.map(t=>({unitId:t.id,count:t.count}))):q.pveAssault?.formation?.length?q.pveAssault.formation:override?npcSourceFormation(sourceFormation,override):node.enemy?.formation??[];for(const r of formation){if(!rt.troops[r.unitId])throw Error('UNKNOWN_NPC_TROOP');const count=integer(r.count,'NPC troops',1);e.set(r.unitId,(e.get(r.unitId)??0)+count)}
   if(!e.size)throw Error('EMPTY_NPC');
   const party=q.commanderIds?q.commanderIds.map(id=>{const h=state.heroes.find(x=>x.id===id);if(!h)throw Error('COMMANDER_MISSING');return h}):assigned(state);
   const [a,...reserves]=party.map(h=>commander(h,state));
@@ -213,6 +217,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   let ownSquads,enemySquads,enemyReserves=[];
   if(q.squadMode===true){
    ownSquads=q.squadAllocation?validateSquadAllocation(stacks,q.squadAllocation,party.length):q.squadCap?distributeWeightedSquads(stacks,[a,...reserves],party.map(h=>h.squadWeight||50),q.squadCap):distributeSquads(stacks,[a,...reserves]);
+   if(r5){enemy=r5;enemyReserves=r5.reserves;enemySquads=r5.squadStacks;}else{
    const knownNames=new Set(heroes.map(h=>h.name)),plan=planNpcSquads(formation,knownNames,primaryName);
    const roster=plan.map((slot,i)=>{
     // Unresolved NPCs reuse the encounter's existing baseline stat profile,
@@ -228,6 +233,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    });
    enemy=roster[0];enemyReserves=roster.slice(1);
    enemySquads=validateSquadAllocation(enemyStacks,plan.map(x=>[{id:x.unitId,count:x.count}]),roster.length);
+   }
   }
   enemy.commandAttack=Math.max(0,enemy.commandAttack*(1-battleBuff('enemyArtifactPowerReduction')));
   if(battleBuff('enemyArtifactBlock'))enemy.equippedArtifactIds=[];
@@ -274,7 +280,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
    if(q.territoryOrder&&(q.territoryOrder==='raid'||node.territoryGenerated)){
      // Territory actions do not unlock campaign chapters by farming generated cells.
    }else if (node.pveEncounter) {
-     s.world.pveWins = {...s.world.pveWins, [node.id]: true};
+     if(node.endlessKind){recordEndlessWin(s,node.id);}else s.world.pveWins = {...s.world.pveWins, [node.id]: true};
      if(node.buzhouFloor)s.world.buzhouFloor=Math.max(s.world.buzhouFloor??0,node.buzhouFloor);
    } else if(node.kind==='Danh thành'){/* Ownership is settled only by the timed occupation ledger. */}
    else {if(s.gameplay&&node.kind==='Dã địa')s.gameplay.fieldRank=Math.max(s.gameplay.fieldRank??0,node.level??1);chapter.fieldWins++;s.world.storyStage=Math.max(s.world.storyStage,node.chapter*3);}
@@ -291,7 +297,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   }
   const itemDrop=null; // D06/D04: no unbound random gear grant.
   const enemySettlement=battle.settlement?.[1],enemyCasualties=Object.fromEntries(Object.keys(enemySettlement?.dead||{}).map(id=>[id,(enemySettlement.dead[id]||0)+(enemySettlement.wounded?.[id]||0)]).filter(([,count])=>count>0));
-  s.morale=clamp(s.morale+(battle.victory?2:-5),0,100);receipt(s,input.battleId);report(s,{type:'army',...growthReceipt(s,state.fame,growth),target:node.name,targetKind:node.kind,victory:battle.victory,rounds:battle.rounds.map(r=>({...r,ownDamage:r.incoming[1],enemyDamage:r.incoming[0],...(r.hpIncoming?{ownHpDamage:r.hpIncoming[1],enemyHpDamage:r.hpIncoming[0]}:{}),ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='artifactCast').map(e=>e.name)})),ownPower:Object.values(q.troops).reduce((n,v)=>n+v,0),enemyPower:input.sides[1].stacks.reduce((n,t)=>n+t.count,0),enemyCommander:input.sides[1].name||rt.index.heroes[input.sides[1].heroId].name,enemyFormation:input.sides[1].stacks.map(t=>({unitId:t.id,count:t.count})),enemyCasualties,bossLoadout:node.bossLoadout?{...node.bossLoadout,localGrowthLevels:input.sides[1].bossGrowthLevels??0}:null,enemyEquipmentSourceIds:input.sides[1].equipmentSourceIds??[],enemyCommandBonuses:{attack:input.sides[1].commandAttack??0,defense:input.sides[1].commandDefense??0},enemyLoadoutEvidence:input.sides[1].loadoutEvidence??'SIMULATED',battleCommands:q.battleCommands??commands??[],battleItems:consumedBattleBuffs,eventEffects:input.eventEffects??null,events:battle.events,dead:settlement.dead,wounded:settlement.wounded,loot,itemDrop,capturedHero,troopsSent:{...q.troops},combatBattleId:input.battleId,...(q.territoryOrder?{territoryOrder:q.territoryOrder,territoryId:node.id}:{}),evidence:'SIMULATED'},now);note(s,node.name+(battle.victory?' · Thắng trận':' · Rút lui'));return {state:s,battle,loot};
+  s.morale=clamp(s.morale+(battle.victory?2:-5),0,100);receipt(s,input.battleId);report(s,{type:'army',...growthReceipt(s,state.fame,growth),target:node.name,targetKind:node.kind,victory:battle.victory,rounds:battle.rounds.map(r=>({...r,ownDamage:r.incoming[1],enemyDamage:r.incoming[0],...(r.hpIncoming?{ownHpDamage:r.hpIncoming[1],enemyHpDamage:r.hpIncoming[0]}:{}),ownMorale:s.morale,activeSkills:r.events.filter(e=>e.type==='artifactCast').map(e=>e.name)})),ownPower:Object.values(q.troops).reduce((n,v)=>n+v,0),enemyPower:input.sides[1].stacks.reduce((n,t)=>n+t.count,0),enemyCommander:input.sides[1].name||rt.index.heroes[input.sides[1].heroId].name,enemyFormation:input.sides[1].stacks.map(t=>({unitId:t.id,count:t.count})),enemyCasualties,bossLoadout:node.bossLoadout?{...node.bossLoadout,localGrowthLevels:input.sides[1].bossGrowthLevels??0}:null,enemyEquipmentSourceIds:input.sides[1].equipmentSourceIds??[],enemyCommandBonuses:{attack:input.sides[1].commandAttack??0,defense:input.sides[1].commandDefense??0},enemyLoadoutEvidence:input.sides[1].loadoutEvidence??'SIMULATED',...(node.endlessKind?{endless:{kind:node.endlessKind,tier:node.endlessTier,scale:node.endlessScale,record:s.world.endlessProgress?.[node.endlessKind]??0}}:{}),battleCommands:q.battleCommands??commands??[],battleItems:consumedBattleBuffs,eventEffects:input.eventEffects??null,events:battle.events,dead:settlement.dead,wounded:settlement.wounded,loot,itemDrop,capturedHero,troopsSent:{...q.troops},combatBattleId:input.battleId,...(q.territoryOrder?{territoryOrder:q.territoryOrder,territoryId:node.id}:{}),evidence:'SIMULATED'},now);note(s,node.name+(battle.victory?' · Thắng trận':' · Rút lui'));return {state:s,battle,loot};
  }
  function quoteDuel(state,mode,mountainId){
   if(!['mountain','tower','buzhou'].includes(mode))throw Error('UNKNOWN_MODE');

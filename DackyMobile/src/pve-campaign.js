@@ -1,3 +1,4 @@
+import {r5Formation,r5TroopRows,r5Spec,endlessTier,endlessNext,endlessUnlocked,endlessProgress,endlessReward} from './combat/endgame-r6.js';
 import {farmAdmission} from './auto-farm-policy.js';
 import {D06_MOUNTAIN_FORMATIONS,D06_STRONG_FORMATIONS,D06_BUZHOU_WAVES,D06_LOOT_AUDIT} from './d06-encounter-data.js';
 import { LEGACY_ELFLAND_FLOORS, LEGACY_ELFLAND_FORMATIONS, LEGACY_ELFLAND_LOCATIONS, LEGACY_ELFLAND_REWARD_RULES } from './legacy-elfland-catalog.js';
@@ -9,10 +10,11 @@ import { ITEMS } from './catalog.js';
 const legacyId = id => `legacy-npc-${id}`;
 const mountainDesign=new Map(D06_MOUNTAIN_FORMATIONS.map(x=>[x.id,x])),strongDesign=new Map(D06_STRONG_FORMATIONS.map(x=>[Number(x.id),x]));
 const auditedLoot=new Map(D06_LOOT_AUDIT.filter(x=>x[0]==='legacy-mountain').map(x=>[x[1],x]));
-export const PVE_TROOPS = [
+const LEGACY_RUNTIME_PVE_TROOPS = [
   ...LEGACY_PVE_TROOPS.filter(row => row.life > 0).map(row => ({...row, id: legacyId(row.id)})),
   {id: legacyId(1051), name:'Quân hộ vệ', life:40, attack:32, defense:22, speed:100, population:2, evidence:'SIMULATED'}
 ];
+export const PVE_TROOPS=[...LEGACY_RUNTIME_PVE_TROOPS,...r5TroopRows(LEGACY_RUNTIME_PVE_TROOPS)];
 const troopById = new Map(PVE_TROOPS.map(row => [row.id, row]));
 const encounters = new Map();
 const locationFloors = new Map();
@@ -95,17 +97,25 @@ function add(id, name, kind, level, formation, row, previousId = null, simulated
   return node;
 }
 
-export function getPveEncounter(id) {
+export function getLegacyPveEncounter(id) {
   if (!encounters.size) buildEncounters();
   return encounters.get(id);
 }
+const withR5=node=>{const f=r5Formation(node.id);if(!f)return node;return {...node,enemy:{...node.enemy,formation:f},r5Level:r5Spec(node.id).row.level,power:f.reduce((n,t)=>n+t.count*troopById.get(t.unitId).attack,0),formationEvidence:'R5_MEASURED_NATIVE'};};
+export function getPveEncounter(id) {
+ const legacy=getLegacyPveEncounter(id);if(legacy)return withR5(legacy);
+ const x=endlessTier(id);if(!x)return undefined;
+ const base=getLegacyPveEncounter(x.kind==='boss'?'advanced:25':'buzhou:5'),formation=r5Formation(id);
+ return {...base,id,name:(x.kind==='boss'?'Đại trận vô hạn':'Bất Chu vô hạn')+' · Bậc '+x.tier,kind:x.kind==='boss'?'Boss':'Bất Chu',buzhouFloor:undefined,previousId:null,level:150,chapter:8,enemy:{formation},power:formation.reduce((n,t)=>n+t.count*troopById.get(t.unitId).attack,0),r5Level:300,endlessKind:x.kind,endlessTier:x.tier,endlessScale:x.scale,endlessReward:endlessReward(x.tier),lootRuleCandidates:[],bossLoadout:undefined,formationEvidence:'R6_NATIVE_TIER'};
+}
+export function getEndlessBattles(state){return ['boss','buzhou'].map(k=>endlessNext(state,k)).filter(Boolean).map(getPveEncounter);}
 export function getMountainBattles(id) {
   if (!encounters.size) buildEncounters();
   return locationFloors.get(Number(id)) || [];
 }
 export function getEndgameBattles() {
   if (!encounters.size) buildEncounters();
-  return [...encounters.values()].filter(row => row.kind !== 'Tiên Sơn');
+  return [...encounters.values()].filter(row => row.kind !== 'Tiên Sơn').map(withR5);
 }
 
 const formationCounts=formation=>formation.reduce((out,row)=>{out[row.unitId]=(out[row.unitId]||0)+Math.max(0,Number(row.count)||0);return out;},{});
@@ -127,8 +137,9 @@ export function pveAssaultProgress(state,node,maxForce=0){
  if(!node?.buzhouFloor)return null;
  const rows=D06_BUZHOU_WAVES.filter(w=>w.floor===node.buzhouFloor),index=Math.min(rows.length,Math.max(0,Math.floor(Number(state.d08Runtime?.buzhouWaves?.[node.id])||0))),sum=w=>w.defenders.reduce((n,x)=>n+x.n,0);
  const total=rows.reduce((n,w)=>n+sum(w),0),cleared=rows.slice(0,index).reduce((n,w)=>n+sum(w),0),current=d06BuzhouWave(node.buzhouFloor,index);
- const wave=current?Object.entries(formationCounts(current.formation)).map(([unitId,count])=>({unitId,count})):[];
- return {nodeId:node.id,total,cleared,remaining:total-cleared,sortiesRemaining:rows.length-index,sortieSize:wave.reduce((n,x)=>n+x.count,0),wave,remainingByTroop:formationCounts(rows.slice(index).flatMap(w=>w.defenders.map(x=>({unitId:legacyId(x.id),count:x.n})))),waveIndex:index,waveCount:rows.length,formation:current?.formation||[]};
+ const formations=rows.map((_,i)=>r5Formation(node.id,i)??d06BuzhouWave(node.buzhouFloor,i).formation),formation=formations[index]??[],counts=formations.map(f=>f.reduce((n,t)=>n+t.count,0));
+ const wave=Object.entries(formationCounts(formation)).map(([unitId,count])=>({unitId,count}));
+ return {nodeId:node.id,total:counts.reduce((a,b)=>a+b,0),cleared:counts.slice(0,index).reduce((a,b)=>a+b,0),remaining:counts.slice(index).reduce((a,b)=>a+b,0),sortiesRemaining:rows.length-index,sortieSize:wave.reduce((n,x)=>n+x.count,0),wave,remainingByTroop:formationCounts(formations.slice(index).flat()),waveIndex:index,waveCount:rows.length,formation};
 }
 function buildEncounters() {
   for (const location of LEGACY_ELFLAND_LOCATIONS) {
@@ -186,6 +197,7 @@ export function pveSameDayCleared(state,node,now=state.lastTickAt){
 }
 export const isMountainEncounter=node=>!!node?.id?.startsWith('elfland:');
 export function pveLock(state, node, chapter) {
+  if(node.endlessKind){if(!endlessUnlocked(state,node.endlessKind))return 'Cần vượt tuyến gốc';if(node.endlessTier!==endlessProgress(state,node.endlessKind)+1)return 'Chỉ mở bậc kế tiếp';if(chapter<8)return 'Cần mở chương 8';return '';}
   if(node.buzhouFloor&&state.world.pveWins?.[node.id])return 'Đã vượt cửa Bất Chu Sơn';
   if(node.buzhouFloor&&state.gameplay?.endgameAssaults?.[node.id]&&!state.d08Runtime?.buzhouWaves?.[node.id])return 'Tiến trình công thành legacy đang bảo lưu, chưa ánh xạ đợt nguồn';
   // AMD-R2: mountain admission has a separate finite account budget.

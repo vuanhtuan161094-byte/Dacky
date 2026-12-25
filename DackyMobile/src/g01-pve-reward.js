@@ -1,3 +1,4 @@
+import {endlessProgress,endlessReward} from './combat/endgame-r6.js';
 import {bagFits,copiesOf} from './inventory-d04.js';
 // LOCAL G01 reward settlement only. No changes to combat, encounter or source loot.
 import {G01_POLICY as P} from './g01-pve-reward-data.js';
@@ -18,7 +19,7 @@ const dayOf=now=>Math.floor(now/86400000);
 const own=(o,k)=>Object.hasOwn(o,k);
 const count=(s,id)=>s.items.filter(x=>x===id).length;
 const gearItem=id=>{const i=byId.get(id);return !!i&&gearIds.has(String(i.mobileSourceId));};
-const category=node=>node?.id?.startsWith('elfland:')?'mountain':node?.id?.startsWith('advanced:')?'boss':node?.buzhouFloor?'buzhou':null;
+const category=node=>node?.endlessKind??(node?.id?.startsWith('elfland:')?'mountain':node?.id?.startsWith('advanced:')?'boss':node?.buzhouFloor?'buzhou':null);
 // E01 local endgame targeting: only prefer candidates already in the legal G01
 // quality/level/occupation pool. Never join Legacy equipment IDs to Mobile IDs.
 const E01_SLOTS=[
@@ -108,7 +109,7 @@ export function g01RewardContext(s,node,commanderIds,allocation=null){
   if(!h||!def||h.combatVitality===0||allocation&&!(allocation[i]||[]).some(t=>Number(t.count)>0))return null;
   return {id,level:Math.max(1,int(h.level)),occupation:def.mobileOccupation||null,...(kind==='mountain'?{dropBonus:actualHuntSetBonus(h)}:{}),...(h.deified?{deified:true}:{}),...(h.ascended||h.ascensionCount>0?{ascended:true}:{})};
  }).filter(Boolean);
- return {version:P.version,nodeId:node.id,kind,difficulty,population,party,...(kind==='boss'?{endgameRoute:bossEndgameRoute(s,node)}:{})};
+ return {version:P.version,nodeId:node.id,kind,difficulty,population,party,...(node.endlessTier?{endlessTier:node.endlessTier}:{}),...(kind==='boss'?{endgameRoute:bossEndgameRoute(s,node)}:{})};
 }
 // E03 local repeat-Boss gear only. Original encounter, first clear, artifact
 // and material tiers remain untouched; use already-earned distinct clears.
@@ -132,7 +133,7 @@ function pendingCounts(r){let ordinary=0,buzhou=0;for(const x of Object.values(r
 export function g01RewardBudget(s,now=s.lastTickAt){const d=dailyView(s,now),pending=pendingCounts(readLedger(s));return {day:d.day,mountain:Math.max(0,P.daily.mountain-int(d.mountain)),boss:Math.max(0,P.daily.boss-int(d.boss)),pending};}
 export function g01LootPreview(s,node,commanderIds,now=s.lastTickAt){
  const ctx=g01RewardContext(s,node,commanderIds);if(!ctx)return null;const L=levelFor(ctx),r=readLedger(s),b=g01RewardBudget(s,now),first=!own(r.first,node.id);
- const gate=P.buzhou.find(x=>x.gate===node.buzhouFloor),tier=tierFor(Math.max(1,L));
+ const gate=P.buzhou.find(x=>x.gate===(node.buzhouFloor??(node.endlessKind==='buzhou'?5:null))),tier=tierFor(Math.max(1,L));
  return {kind:ctx.kind,level:L,difficulty:ctx.difficulty,population:ctx.population,first,remaining:ctx.kind==='buzhou'?null:b[ctx.kind],pendingFull:ctx.kind==='buzhou'?b.pending.buzhou>=P.pendingBuzhou:b.pending.ordinary>=P.pendingOrdinary,alreadyToday:own(dailyView(s,now).nodes||{},node.id),category:gate?null:g01CategoryWeights(ctx.kind,first,ctx.party),quality:gate?effectiveGateQuality(gate.quality,tier.quality):tier.quality,focus:endgameRewardFocus(node),endgameRoute:ctx.endgameRoute??null,endgameBand:endgameGearBand(ctx,first),gateBonus:gate?gate.bonus.map(([id,qty])=>itemRow(id,qty)):[]};
 }
 function rng(key){let x=2166136261;for(const c of key){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0;}x=x||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
@@ -176,10 +177,11 @@ function selectReward(s,ctx,battleId,first,buzhouGate){
  return {level:L,difficulty:ctx.difficulty,population:ctx.population,party:ctx.party,first,category:cat,resolvedCategory:chosen,categoryWeights,qualityWeights:actualQualityWeights,qualityIndex,items,...(gearBand?{endgameBand:gearBand,gearLevel:gearBand.max}:{}),...(focus?{focus:focus.id}:{})};
 }
 function deliver(s,rec,now){
- const r=ledger(s),need=rec.items.reduce((n,x)=>n+x.qty,0);
- if(!rec.items.every(validRow))throw Error('G01 vật phẩm đang bảo lưu vì định nghĩa không hợp lệ');
- if(!bagFits(s,rec.items.flatMap(x=>copiesOf(x.itemId,x.qty))))throw Error('Túi đồ chưa đủ '+need+' chỗ trống; phần thưởng được giữ nguyên');
- for(const x of rec.items){for(let n=0;n<x.qty;n++)s.items.push(x.itemId);if(x.bound)r.boundBag[x.itemId]=int(r.boundBag[x.itemId])+x.qty;}
+ const r=ledger(s),baseItems=rec.endlessBaseDelivered?[]:rec.items,need=baseItems.reduce((n,x)=>n+x.qty,0);
+ if(!baseItems.every(validRow))throw Error('G01 vật phẩm đang bảo lưu vì định nghĩa không hợp lệ');
+ if(!bagFits(s,baseItems.flatMap(x=>copiesOf(x.itemId,x.qty))))throw Error('Túi đồ chưa đủ '+need+' chỗ trống; phần thưởng được giữ nguyên');
+ for(const x of baseItems){for(let n=0;n<x.qty;n++)s.items.push(x.itemId);if(x.bound)r.boundBag[x.itemId]=int(r.boundBag[x.itemId])+x.qty;}
+ if(rec.endlessTier){rec.endlessBaseDelivered=true;const x=rec.endlessBonus;if(!validRow(x)||x.sourceId!=='95603'||!Number.isSafeInteger(rec.endlessRemaining)||rec.endlessRemaining<0||rec.endlessRemaining>endlessReward(rec.endlessTier).qty)throw Error('INVALID_ENDLESS_REWARD');let n=Math.min(64,rec.endlessRemaining);while(n&&!bagFits(s,copiesOf(x.itemId,n)))n=Math.floor(n/2);if(n){s.items.push(...copiesOf(x.itemId,n));rec.endlessRemaining-=n;}rec.status=rec.endlessRemaining?'PENDING':'DELIVERED';if(!rec.endlessRemaining)rec.claimedAt=now;return;}
  rec.status=need?'DELIVERED':'NONE';rec.claimedAt=now;
 }
 // Called exclusively by finishProductMarch AFTER an actual completed victorious
@@ -188,7 +190,7 @@ export function settleLocalPveLoot(s,node,q,battle,now){
  const kind=category(node),ctx=q?.g01RewardContext,id=q?.battleId;
  if(!kind||!battle?.victory||!id||!ctx||ctx.version!==P.version||ctx.nodeId!==node.id||ctx.kind!==kind)return null;
  if(!s.combatReceipts?.includes(id)||s.reports?.[0]?.combatBattleId!==id||s.reports[0].victory!==true)return null;
- if(kind==='buzhou'&&(!s.world.pveWins?.[node.id]||s.world.buzhouFloor<node.buzhouFloor))return null;
+ if(node.endlessKind){if(ctx.endlessTier!==node.endlessTier||endlessProgress(s,node.endlessKind)!==node.endlessTier)return null;}else if(kind==='buzhou'&&(!s.world.pveWins?.[node.id]||s.world.buzhouFloor<node.buzhouFloor))return null;
  const r=ledger(s);if(own(r.receipts,id))return r.receipts[id];
  // Exclude commanders who never actually entered the fight. Use dispatch
  // levels rather than XP earned by this victory or the account roster maximum.
@@ -206,9 +208,9 @@ export function settleLocalPveLoot(s,node,q,battle,now){
   if(r.daily[kind]>=P.daily[kind])return skip('DAILY_LIMIT');
   if(own(r.daily.nodes,node.id))return skip('NODE_DAILY_LIMIT');
  }
- const reward=selectReward(s,{...ctx,party},id,first,node.buzhouFloor);
+ const reward=selectReward(s,{...ctx,party},id,first,node.buzhouFloor??(node.endlessKind==='buzhou'?5:null));
  if(!reward)return skip('NO_ELIGIBLE_PARTY');
- const rec={version:P.version,battleId:id,nodeId:node.id,kind,at:now,day,status:'PENDING',...reward};
+ const rec={version:P.version,battleId:id,nodeId:node.id,kind,at:now,day,status:'PENDING',...reward,...(node.endlessTier?{endlessTier:node.endlessTier,endlessBonus:itemRow(endlessReward(node.endlessTier).sourceId,1),endlessRemaining:endlessReward(node.endlessTier).qty,endlessTotal:endlessReward(node.endlessTier).qty}: {})};
  r.receipts[id]=rec;r.first[node.id]??=id;
  if(kind!=='buzhou'){r.daily[kind]++;r.daily.nodes[node.id]=id;}
  const need=rec.items.reduce((n,x)=>n+x.qty,0);if(bagFits(s,rec.items.flatMap(x=>copiesOf(x.itemId,x.qty))))deliver(s,rec,now);

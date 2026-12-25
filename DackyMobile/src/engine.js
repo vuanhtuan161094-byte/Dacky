@@ -1,3 +1,4 @@
+import {R5_REVISION,r5Spec,endlessProgress,endlessKey} from './combat/endgame-r6.js';
 import {normalizeFarm,farmDebitStart,farmGrantReset,farmSettleWin,farmResetSource,farmSaveConfig} from './auto-farm-policy.js';
 import {normalizeR2,heroCultivating,r2RoomQuote,r2StartRoom,r2FinishRoom,r2TickRooms,r2RefineQuote,r2Refine,r2FieldReward,r2StrongholdContribution,r2ExchangeQuote,r2Exchange,r2ClaimPending,R2_INGREDIENTS} from './hero-progression-r2.js';
 import {playerMarchDuration} from './production-policy.js';
@@ -8,7 +9,7 @@ import {g03Ledger,g03Orders,g03Slots,g03Busy,g03Target,g03Station,g03Selected,g0
 import {g03ValidateDispatch,g03Scope,g03Begin,g03Consume,g03Freeze,g03Recall,g03OriginLost,g03TargetChanged,g03CancelStaleOccupation,g03Finish,g03SettleCargo,g03Due,g03Redeploy,g03SettleRedeploy,armyCitySite,armyOwnerVersion} from './g03-armies.js';
 import {normalizeG02,tickG02,g02PlayerBattle,g02BeforeSpell,g02AfterSpell,g02Empty,g02Site} from './g02-factions.js';
 import {sourceFirstSpell} from './combat/strategic-v6.js';
-import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
+import {normalizeLocalPveLoot,g01UnboundBagCount,moveG01BindingOnEquip,g01RewardContext,g01RewardBudget,settleLocalPveLoot,claimLocalPveLoot,grantBoundG01Gear} from './g01-pve-reward.js';
 import {governanceEffect,setGovernance,synergy,buildingPolicyCost,cityRoleQuote,normalizedCityRole,governorCity,assignGovernor,normalizeGovernors,settleSalary,salaryRate,governorBonus,governorEligible,localEffect,governorProductionFactor,governorQueueFactor,GOV_R3_EFFECTIVE_AT} from './d05-governance.js';
 import {d06Route} from './d06-world.js';
 import {stageMarchReturn,settleMarchReturn,settleReturnCargo} from './d06-return.js';
@@ -500,6 +501,7 @@ export function migrateSave(input, now = Date.now()) {
   s.world.storyStage=clamp(Number(s.world.storyStage)||0,0,24);
   s.world.towerFloor=clamp(Number(s.world.towerFloor)||0,0,TOWER_FLOORS);
   s.world.buzhouFloor=clamp(Number(s.world.buzhouFloor)||0,0,BUZHOU_FLOORS);
+  s.world.endlessProgress={boss:endlessProgress(s,'boss'),buzhou:endlessProgress(s,'buzhou')};
   s.world.pveWins = Object.fromEntries(Object.entries(s.world.pveWins || {}).filter(([id, won]) => won === true && getPveEncounter(id)));
   s.world.pveLastClearDay=Object.fromEntries(Object.entries(s.world.pveLastClearDay||{}).filter(([id,day])=>getPveEncounter(id)&&Number.isSafeInteger(day)));
   s.world.campaignComplete=Boolean(s.world.campaignComplete);
@@ -2966,6 +2968,7 @@ function doActionCore(state, action, now, prepared=false) {
       if (!node) throw new Error('Không tìm thấy mục tiêu trên bản đồ.');
       if(s.settings.combatV13&&node.kind==='Danh thành'&&order!=='raid'&&!s.world.captures.includes(node.id)&&(!node.mobileCityId||namedCityCount(s)>=namedCityCap(s)||!Number.isInteger(Number(node.mobileWallLevel??node.wallLevel))||Number(node.mobileWallLevel??node.wallLevel)<1))throw Error('Danh thành HOLD hoặc hết hạn mức chiếm đóng D06');
       const lock = node.pveEncounter ? pveLock(s, node, unlockedChapter(s)) : '';
+      if(node.endlessKind){const budget=g01RewardBudget(s,now);if(node.endlessKind==='boss'&&(!budget.boss||budget.pending.ordinary>=100)||node.endlessKind==='buzhou'&&budget.pending.buzhou>=5)throw Error('Hết lượt thưởng hoặc kho thưởng bảo lưu đầy');}
       if (lock) throw new Error(lock);
       if(node.isBoss&&!s.world.campaignComplete){
         if(s.settings.combatV13){if(s.stats.victories<20||!d07ChapterOpen(s,7))throw Error('Cần ít nhất 20 trận thắng và mở chương 8 D07 để mở quyết chiến Triều Ca.');}
@@ -2974,7 +2977,7 @@ function doActionCore(state, action, now, prepared=false) {
       if(node.chapter>unlockedChapter(s))throw new Error(`Cần chiến thắng tại dã địa hoặc Tiên Sơn ở chương ${unlockedChapter(s)} để mở chương ${node.chapter}.`);
       let sourceEvent=null;if(action.sourceEvent){const {kind,index}=action.sourceEvent;if(!eventAvailable(s,kind,index,WORLD_NODES)||eventTargets(WORLD_NODES,kind)[index]?.id!==node.id)throw Error('Mục tiêu sự kiện không hợp lệ');sourceEvent={kind,index,period:kind==='war'?s.gameplay.v4.war.day:s.gameplay.v4.stronghold.week};}
       const plan=action.sourceOwned===true?sourcePlan(s):null;
-      let sourceRoute=null;if(plan&&node.buzhouFloor){const b=s.gameplay.v4.buzhou;if(b.entries>=6)throw Error('Hết sáu lượt Bất Chu Sơn hôm nay');if(b.entries>0)debit(s,{jade:20});b.entries++;sourceRoute=b.route;}
+      let sourceRoute=null;if((plan&&node.buzhouFloor)||node.endlessKind==='buzhou'){const b=s.gameplay.v4.buzhou;if(b.entries>=6)throw Error('Hết sáu lượt Bất Chu Sơn hôm nay');if(b.entries>0)debit(s,{jade:20});b.entries++;sourceRoute=b.route;}
       if(plan){if(!s.settings.combatV13||!plan.ids.length)throw Error('Cần phối binh và đưa thần tiên vào đội hình');releaseForMarch(s,plan);}
       const troops = {};
       if(plan)Object.assign(troops,plan.total);
@@ -3014,7 +3017,7 @@ function doActionCore(state, action, now, prepared=false) {
       if(allocation?.some((group,i)=>group.length>1||group.reduce((n,t)=>n+t.count*populationCost(TROOPS.find(u=>u.id===t.id)).value,0)>caps[i]))throw Error('Đội quân vượt thống suất D02');
       const leadLimit=plan?count:marchTroopCapacity(s,Object.keys(troops).length===1?Object.keys(troops)[0]:null);
       if(count>leadLimit)throw new Error(`Đội quân vượt giới hạn lĩnh binh ${leadLimit.toLocaleString('vi-VN')}; nâng Lĩnh binh thuật hoặc phân công thêm thần tiên.`);
-      let pveAssault=null;
+      let pveAssault=null;const endgameRevision=r5Spec(node.id)?R5_REVISION:null;
       if(s.settings.combatV13){
         if(node.isBoss&&s.world.campaignComplete)throw new Error('Đã hoàn thành trận quyết chiến.');
         if(s.world.captures.includes(node.id))throw new Error('Danh thành đã thuộc quyền quản lý.');
@@ -3023,7 +3026,7 @@ function doActionCore(state, action, now, prepared=false) {
           pveAssault={waveIndex:progress.waveIndex,waveCount:progress.waveCount,formation:progress.formation};
         }
         if(g02Empty(s,node.id)&&order==='raid')throw Error('Thành trống quân thủ: hãy chiếm đóng thay vì cướp bóc.');
-        if(!g02Empty(s,node.id))combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(allocation?{commanderIds:dispatchHeroes.map(h=>h.id),squadMode:true,squadAllocation:allocation}:{})});
+        if(!g02Empty(s,node.id))combat().marchInput(s,{nodeId:node.id,troops,startAt:now,seed:1,...(endgameRevision?{endgameRevision}:{}),...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(allocation?{commanderIds:dispatchHeroes.map(h=>h.id),squadMode:true,squadAllocation:allocation}:{})});
       }
       for(const [id,n] of Object.entries(troops)){s.army[id]-=n;if(!s.army[id])delete s.army[id];}
       const averageSpeed=Object.entries(troops).reduce((sum,[id,n])=>sum+(TROOPS.find(t=>t.id===id)?.speed||0)*n,0)/count;
@@ -3041,7 +3044,7 @@ function doActionCore(state, action, now, prepared=false) {
       const routeSeconds=route&&slowest?Math.max(1,Math.ceil(route.weightedEdges*60*100/slowest/Math.max(.1,1+professionSpeed+(s.settings.combatV13?(cityEffects(s,now).marchSpeed??0):0)+Math.min(.75,plan?0:mountGemSpeed)+(d08Level('technology','tech-16',s.technologies['tech-16']||0)?.effects?.effectPct||0)/100))):null;
       const seed=Object.entries(troops).reduce((value,[id,n])=>value^n^Number(id.slice(-2)),(now^node.power)>>>0);
       if(action.combatMode!==undefined&&!['auto','manual','squad','squad-auto'].includes(action.combatMode))throw new Error('Không nhận diện được chế độ giao chiến.');
-      s.queues.march = { nodeId: node.id, troops, startAt: now, finishAt: now + playerMarchDuration(routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),...(routeSeconds!==null&&plan?{routePolicy:P03_ROUTE_POLICY}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
+      s.queues.march = { nodeId: node.id, troops, ...(endgameRevision?{endgameRevision}:{}), startAt: now, finishAt: now + playerMarchDuration(routeSeconds===null?Math.max(2000, (order?3+territoryDistance(node)*1.3:7+node.chapter*1.7)*1000 / marchSpeed):routeSeconds*1000), ...(route?{route}:{}),...(routeSeconds!==null&&plan?{routePolicy:P03_ROUTE_POLICY}:{}),seed:seed>>>0,...(order?{territoryOrder:order}:{}),...(pveAssault?{pveAssault}:{}),...(sourceEvent?{sourceEvent}:{}),...(sourceRoute?{sourceRoute}:{}) };
       if(s.settings.combatV13){s.queues.march.combatV13=true;s.queues.march.combatMode=['manual','squad'].includes(action.combatMode)?'manual':'auto';s.queues.march.squadMode=true;s.queues.march.battleCommands=[];s.queues.march.battleId='march:'+s.profile.createdAt+':'+(++s.combatSequence);s.queues.march.commanderIds=dispatchHeroes.map(h=>h.id);s.queues.march.squadAllocation=allocation;if(plan){s.queues.march.sourceOwned=true;}if(s.queues.march.squadMode&&!g02Empty(s,node.id)){const p=combat().marchInput(s,s.queues.march).input;s.queues.march.squadAllocation=p.sides[0].squadStacks;s.gameplay.r4.lastSquads={...s.gameplay.r4.lastSquads,...Object.fromEntries(s.queues.march.commanderIds.map((id,i)=>[id,Object.fromEntries((p.sides[0].squadStacks[i]||[]).map(t=>[t.id,t.count]))]))};}}
       if(s.settings.combatV13&&node.pveEncounter){const q=s.queues.march,ctx=g01RewardContext(s,node,q.commanderIds,q.squadMode?q.squadAllocation:null);if(ctx)q.g01RewardContext=ctx;}
       note(s, `Đội quân rời thành hướng ${node.name}.`);
