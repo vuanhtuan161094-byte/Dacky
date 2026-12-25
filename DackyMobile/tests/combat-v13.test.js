@@ -1,21 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame,storageCapacity,migrateSave } from '../src/engine.js';
+import { createNewGame,storageCapacity,migrateSave,doAction,advance,quoteDispatchTroops } from '../src/engine.js';
 import { createProductCombat, PRODUCT_POLICY } from '../src/combat/product-v13.js';
 import { artifactManaCost } from '../src/combat/army-artifacts.js';
 import { experienceForLevel } from '../src/simulated-world.js';
-import { WORLD_NODES,IMMORTAL_MOUNTAINS,TOWER_FLOORS,BUZHOU_FLOORS } from '../src/catalog.js';
+import { WORLD_NODES,IMMORTAL_MOUNTAINS,TOWER_FLOORS,BUZHOU_FLOORS,TROOPS } from '../src/catalog.js';
+import {g03Orders,g03Ledger} from '../src/g03-ledger.js';
 const service=createProductCombat({storageCapacity});
 test('march adapter uses already debited troops, atomic settlement and save reload',()=>{
- const s=createNewGame('test',1000),id=Object.keys(s.army)[0],node=WORLD_NODES.find(n=>n.kind==='Dã địa');
- s.army[id]=0;s.queues.march={nodeId:node.id,troops:{[id]:18},startAt:1000,finishAt:2000,seed:17,battleId:'m1'};
- const before=JSON.stringify(s);assert.throws(()=>service.finishMarch(s,{now:1500}),/NOT_ARRIVED/);
- const r=service.finishMarch(s,{now:2000});assert.equal(JSON.stringify(s),before);assert.equal(r.state.queues.march,null);assert.equal(r.state.army[id]+r.state.wounded[id]+r.battle.dead[id],18);assert.equal(r.state.stats.battles,1);assert.ok(r.state.combatReceipts.includes('m1'));
- const receipt=r.state.reports[0];assert.equal(receipt.fame,r.state.fame-s.fame);
+ const t=Date.UTC(2026,11,7),s=createNewGame('test',t),id=TROOPS.find(x=>x.mobileSourceId==='1000').id,node=WORLD_NODES.find(n=>n.chapter===1&&n.kind!=='Danh thành'&&!n.isBoss&&n.enemy?.formation?.length),hero=s.heroes[0].id;
+ // Prepared level40 stock, same legal G03 dispatch as the existing G03 final runner.
+ s.levels.citadel=30;s.levels.granary=30;s.resources.food=1000000;s.resources.gold=1000000;s.army[id]=1000;s.heroes[0].level=40;s.heroes[0].xp=0;s.world.g02.nextAt=t+7*86400000;
+ const base=migrateSave(s,t),before=JSON.stringify(base),count=quoteDispatchTroops(base,'capital',[hero],id);
+ assert.equal(count,1000);
+ let run=doAction(base,{type:'march',nodeId:node.id,commanderIds:[hero],troops:{[id]:count},combatMode:'squad'},t);
+ assert.equal(JSON.stringify(base),before);assert.equal(run.army[id],0);
+ const order=run.queues.march,bid=order.battleId;
+ assert.throws(()=>service.finishMarch(run,{now:order.finishAt-1}),/NOT_ARRIVED/);
+ run=advance(run,Math.ceil(order.finishAt)).state;
+ const q=run.queues.march;assert.ok(q.arrivedAt);
+ const pre=JSON.stringify(run),prior=run;
+ run=doAction(run,{type:'battleAuto',armyId:q.armyId,armyVersion:q.version},run.lastTickAt);
+ assert.equal(JSON.stringify(prior),pre);
+ const receipt=run.reports.find(r=>r.combatBattleId===bid);assert.ok(receipt);
+ assert.equal(run.stats.battles,prior.stats.battles+1);assert.equal(run.combatReceipts.filter(x=>x===bid).length,1);
+ assert.equal(receipt.fame,run.fame-prior.fame);
+ assert.ok(receipt.heroGrowth.length>0,'engaged commander must have a growth receipt');
+ assert.ok(receipt.heroXp>0,'below-cap commander must receive EXP');
  assert.equal(receipt.heroXp,receipt.heroGrowth.reduce((n,row)=>n+row.xp,0));
- for(const row of receipt.heroGrowth){const before=s.heroes.find(h=>h.id===row.heroId),after=r.state.heroes.find(h=>h.id===row.heroId);let earned=after.xp-(before.xp||0);for(let lv=before.level;lv<after.level;lv++)earned+=experienceForLevel(lv);assert.equal(row.xp,earned);}
- assert.throws(()=>service.finishMarch(r.state,{now:2000}),/NO_PENDING/);
- const loaded=migrateSave(JSON.parse(JSON.stringify(r.state)),2000);assert.ok(loaded.combatReceipts.includes('m1'));
+ for(const row of receipt.heroGrowth){const before=prior.heroes.find(h=>h.id===row.heroId),after=run.heroes.find(h=>h.id===row.heroId);let earned=(after.xp||0)-(before.xp||0);for(let lv=before.level;lv<after.level;lv++)earned+=experienceForLevel(lv);assert.equal(row.xp,earned);assert.equal(row.skillPoints,(after.combatSkillPoints||0)-(before.combatSkillPoints||0));}
+ const settled=run.queues.march,dead=receipt.dead?.[id]||0,wounded=receipt.wounded?.[id]||0;
+ assert.equal((settled.returnPayload.remaining[id]||0)+dead+wounded,count);
+ assert.throws(()=>doAction(run,{type:'battleAuto',armyId:q.armyId,armyVersion:q.version},run.lastTickAt));
+ if(settled.phase==='OCCUPYING')run=doAction(run,{type:'cancelOccupation',armyId:settled.armyId,armyVersion:settled.version},run.lastTickAt);
+ for(let i=0;i<24&&g03Orders(run).length;i++)run=advance(run,Math.max(run.lastTickAt,...g03Orders(run).map(x=>x.finishAt))).state;
+ assert.equal(g03Orders(run).length,0);
+ const loaded=migrateSave(JSON.parse(JSON.stringify(run)),run.lastTickAt);
+ assert.equal(loaded.version,4);assert.equal(loaded.combatReceipts.filter(x=>x===bid).length,1);
+ assert.equal(loaded.reports.filter(x=>x.combatBattleId===bid).length,1);
+ assert.deepEqual(loaded.reports.find(x=>x.combatBattleId===bid).heroGrowth,receipt.heroGrowth);
+ assert.ok(Object.values(g03Ledger(loaded).receipts).some(x=>x.battleId===bid));
+ console.log('RELEASE_GROWTH_RECEIPT '+JSON.stringify({battleId:bid,victory:receipt.victory,xp:receipt.heroXp,fame:receipt.fame,heroGrowth:receipt.heroGrowth,dead,wounded,returned:true,save:loaded.version}));
 });
 test('army report records opponent casualties from the settled battle state',()=>{
  const s=createNewGame('test',1000),id=Object.keys(s.army)[0];

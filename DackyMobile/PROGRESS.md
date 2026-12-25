@@ -6,14 +6,14 @@ See [CURRENT_RELEASE](docs/CURRENT_RELEASE.md) for exact-SHA build evidence and 
 ```json
 {
   "schema": 1,
-  "baseHead": "7dad39f2e608dd8e395ff97da50637250d1bd45d",
-  "scope": "CI469 accepted technical build; exact consumer tests and earned route omitted; per-mode auto stop correction",
-  "nextAction": "Inspect exact existing V13 assertions and 720-day route; no duplicate viewport or battle art runs",
+  "baseHead": "a1d48a513c6f7fe3ba53a0b89e97aa20730562b2",
+  "scope": "CI470 source 41/42 selected assertions pass; old march fixture incompatible with G03 getter; correct existing fixture only",
+  "nextAction": "Read native growth receipt and 720-day runner result; no duplicate QA or new harness; commercial release HOLD",
   "evidence": [
-    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51697462232"
+    "https://github.com/vuanhtuan161094-byte/Dacky/actions/runs/51698685544"
   ],
   "blockers": [
-    "123/138 scoped; 15 remain. No false acceptance; Mountain actual opt-in and missing integrated combat evidence remain. Final release HOLD."
+    "123/138 scoped; 15 open. Growth fixture failed before combat, route not executed. No new production changes or final release."
   ]
 }
 ```

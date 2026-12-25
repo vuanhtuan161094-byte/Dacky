@@ -194,3 +194,7 @@ Explicit owner-authorized delta from c1346599047e29f235e1754d509a0f5abaed380f: s
 
 ## CI469 commercial checkpoint
 Exact 7dad39f2e608dd8e395ff97da50637250d1bd45d run 51697462232 technical PASS; offline HTML artifact 17813997105 is candidate only. Existing E05 and siege evidence preserved. Focused consumer/growth test and earned route omitted by scope, no final release. Per-mode auto stop source fix is pending exact runtime. No change to Save v4, Engine or frozen assets in this delta. No merge main.
+
+
+## CI470 release gate
+Exact a1d48a513c6f7fe3ba53a0b89e97aa20730562b2, run 51698685544 failed in old direct-write march adapter test before battle; source ID41/42 assertions passed. No earned route output. Existing G03-native fixture replaces obsolete direct queue assignment only. Preserve all product blobs, Save v4, assets and branch. No final distribution. 123/138 scoped.
