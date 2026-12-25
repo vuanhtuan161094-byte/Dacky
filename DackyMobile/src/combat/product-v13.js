@@ -198,7 +198,7 @@ export function createProductCombat({storageCapacity, runtime=null}={}){
   if(q.battleInput)return {node,input:readManualBattle(q)};
   const stacks=Object.entries(q.troops??{}).map(([id,count])=>{if(!rt.troops[id])throw Error('UNKNOWN_TROOP');return {id,count:integer(count,'troop count',1)}});
   if(!stacks.length)throw Error('EMPTY_MARCH');
-  const r5=q.endgameRevision===R5_REVISION?nativeR5Side(node.id,q.pveAssault?.waveIndex??0):null;
+  const r5=q.endgameRevision===R5_REVISION?nativeR5Side(node.id,q.pveAssault?.waveIndex??0,{createProductCombat,PRODUCT_POLICY}):null;
   const e=new Map();const override=state.gameplay?.strategic?.npc?.[node.id]?.troops;
   const sourceFormation=WORLD_NODES.find(x=>x.id===node.id)?.enemy?.formation??node.enemy?.formation??[];
   const formation=r5?r5.squadStacks.flatMap(g=>g.map(t=>({unitId:t.id,count:t.count}))):q.pveAssault?.formation?.length?q.pveAssault.formation:override?npcSourceFormation(sourceFormation,override):node.enemy?.formation??[];for(const r of formation){if(!rt.troops[r.unitId])throw Error('UNKNOWN_NPC_TROOP');const count=integer(r.count,'NPC troops',1);e.set(r.unitId,(e.get(r.unitId)??0)+count)}

@@ -304,6 +304,28 @@ console.log('COMBAT EXPERIENCE REAL FIXTURE '+JSON.stringify(selected));
 
 
 }
+// Reproduce the two-commanders fixture on a legal one-family target. The old
+// fixed node-013 mixed roster could not fit into two homogeneous squads.
+function legalArtifactMarch(s,at,equal=false){
+ const party=['hero-01','hero-02'];
+ const candidates=WORLD_NODES.filter(n=>!n.isBoss&&!['Danh thành','Thành trì NPC'].includes(n.kind)&&n.enemy?.formation?.length&&n.enemy.formation.every(t=>t.unitId===n.enemy.formation[0].unitId&&TROOPS.some(u=>u.id===t.unitId))).sort((a,b)=>Number(b.id==='node-013')-Number(a.id==='node-013')||a.chapter-b.chapter);
+ const attempts=[];
+ for(const node of candidates){
+  try{
+   let trial=structuredClone(s);const unit=node.enemy.formation[0].unitId,target=node.enemy.formation.reduce((v,t)=>v+t.count,0);
+   trial.army[unit]=target*2;
+   const cap=quoteDispatchTroops(trial,'capital',party,unit);
+   if(cap<2)continue;
+   const count=Math.min(cap,target*2);if(equal&&count!==target*2)continue;
+   trial=doAction(trial,{type:'march',nodeId:node.id,originCityId:'capital',commanderIds:party,troops:{[unit]:count},combatMode:'squad'},at);
+   trial=advance(trial,Math.ceil(trial.queues.march.finishAt)).state;
+   const initial=inspectManualBattle(trial)?.initialSides;if(!initial)continue;
+   if(equal&&JSON.stringify(initial[0].squadStacks[0])!==JSON.stringify(initial[1].squadStacks[0]))continue;
+   return {state:trial,node};
+  }catch(e){attempts.push({id:node.id,error:String(e.message||e)});}
+ }
+ throw Error('No legal artifact fixture '+JSON.stringify(attempts.slice(0,8)));
+}
 if(!familiesOnly){
 // Exact reproduced legal encounter, four source artifacts equipped via the real action.
 // The separate 300-MP case proves that insufficient MP is disabled in the deck,
@@ -316,10 +338,8 @@ for(const mana of [700,300]){
  const second=HEROES.find(x=>x.id==='hero-02');assert.ok(second);
  s.heroes.push({id:second.id,level:40,assigned:true,xp:0,equipment:{},skillLevel:1,affinity:0});
  for(let i=0;i<fourIds.length;i++){const item=ITEMS.find(x=>String(x.mobileSourceId)===fourIds[i]);assert.ok(item);s.items.push(item.id);s=doAction(s,{type:'equip',heroId:h.id,itemId:item.id,slot:ARTIFACT_SLOTS[i]},fixed);}
- const node=WORLD_NODES.find(x=>x.id==='node-013'),sent=Object.fromEntries(node.enemy.formation.map(t=>[t.unitId,t.count*2]));
- for(const [id,count] of Object.entries(sent))s.army[id]=count;
  s.settings.autosave=true;s.settings.effects=true;s.settings.reducedMotion=false;
- s=doAction(s,{type:'march',nodeId:node.id,troops:sent,combatMode:'squad'},fixed);s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+ s=legalArtifactMarch(s,fixed,true).state;
  const initial=inspectManualBattle(s).initialSides;assert.equal(initial[0].mana,mana);assert.deepEqual(initial[0].squadStacks[0],initial[1].squadStacks[0]);
  const q=quoteBattleArtifacts(s.heroes.find(x=>x.id==='hero-01'),initial[0]);assert.deepEqual(q.map(x=>x.id),fourIds);assert.deepEqual(q.map(x=>x.cost),[200,250,120,90]);assert.ok(q.every(x=>x.eligible));
  const order=s.queues.march;
@@ -350,12 +370,8 @@ for(const [family,aid] of Object.entries(visualCases)){
  s.items.push(item.id);s=doAction(s,{type:'equip',heroId:h.id,itemId:item.id,slot:ARTIFACT_SLOTS[0]},time);
  const c=heroCombatDetails(s.heroes[0],s).commander;
  s.heroes[0].combatMana=c.maxMana;s.heroes[0].combatVitality=c.maxVitality;
- const node=WORLD_NODES.find(x=>x.id==='node-013');
- const sent=Object.fromEntries(node.enemy.formation.map(t=>[t.unitId,t.count*2]));
- for(const [id,count] of Object.entries(sent))s.army[id]=count;
  s.settings.autosave=false;s.settings.effects=true;s.settings.reducedMotion=false;
- s=doAction(s,{type:'march',nodeId:node.id,troops:sent,combatMode:'squad'},time);
- s=advance(s,Math.ceil(s.queues.march.finishAt)).state;
+ const chosen=legalArtifactMarch(s,time,false),node=chosen.node;s=chosen.state;
  const initial=inspectManualBattle(s).initialSides,quote=quoteBattleArtifacts(s.heroes[0],initial[0]).find(x=>x.id===aid);
  assert.ok(quote?.eligible&&quote.cost<=initial[0].mana,'Unavailable artifact '+aid);
  const order=s.queues.march;

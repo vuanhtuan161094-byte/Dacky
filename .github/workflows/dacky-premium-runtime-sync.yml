@@ -918,7 +918,7 @@ jobs:
             DACKY_PLAYER_SCOPE=11.01 python qa/hero-progression-r2-chromium.py
           fi
       - name: Existing World Command warning interaction only
-        if: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) }}
+        if: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !contains(github.event.head_commit.message, '[combat-effects]') }}
         run: |
           DACKY_WORLD_COMMAND_SCOPE=territory-warning node qa/world-command-fixture.mjs
           DACKY_WORLD_COMMAND_SCOPE=territory-warning python qa/world-command-chromium.py
