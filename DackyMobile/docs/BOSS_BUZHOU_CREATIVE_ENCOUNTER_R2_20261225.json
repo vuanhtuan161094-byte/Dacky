@@ -1,0 +1,2622 @@
+{
+  "schema": "DESIGN_ONLY_R2",
+  "base": "ee9d540f113cbe006da6bf82f6f7677a7a1736a8",
+  "status": "CANDIDATE_OWNER_NOT_LOCKED",
+  "numericPolicy": "No new approved counts, levels, gear ranks, coefficients, rates or gates. null requires separate approval.",
+  "bosses": [
+    {
+      "id": "advanced:1",
+      "region": "Thiên Đình Đại Trận",
+      "rank": 1,
+      "legacy": {
+        "name": "Điền Tiểu Tiên",
+        "unitId": 1103,
+        "count": 300000
+      },
+      "primary": {
+        "heroId": "hoang-phi-ho",
+        "name": "Hoàng Phi Hổ",
+        "unitId": 1030
+      },
+      "support": [],
+      "artifacts": [
+        {
+          "id": "5061",
+          "name": "Thần Oanh Kim Nhãn",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 120
+        },
+        {
+          "id": "5008",
+          "name": "Ấn Hình Thiên",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        },
+        {
+          "id": "5009",
+          "name": "Gương Âm Dương",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        },
+        {
+          "id": "5004",
+          "name": "Hồ Lô Vàng",
+          "sourceRequirement": "Mọi nghề · cấp 20",
+          "sourceMP": 120
+        }
+      ],
+      "concept": "Tiên phong phá trận",
+      "playerDecision": "Đọc tốc độ và tương khắc; chọn đội vừa đủ thống suất thay vì dồn quân.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:2",
+      "region": "Thiên Đình Đại Trận",
+      "rank": 2,
+      "legacy": {
+        "name": "Thái Tiểu Tiên",
+        "unitId": 1102,
+        "count": 480000
+      },
+      "primary": {
+        "heroId": "ngao-binh",
+        "name": "Ngao Bính",
+        "unitId": 1033
+      },
+      "support": [],
+      "artifacts": [
+        {
+          "id": "5002",
+          "name": "Gương Lạc Phách",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5003",
+          "name": "Phù Ấn Thái Cực",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5009",
+          "name": "Gương Âm Dương",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        },
+        {
+          "id": "5004",
+          "name": "Hồ Lô Vàng",
+          "sourceRequirement": "Mọi nghề · cấp 20",
+          "sourceMP": 120
+        }
+      ],
+      "concept": "Long kỵ tập kích",
+      "playerDecision": "Chọn quân chống kỵ theo ma trận thật; không đánh giá bằng đầu quân.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:3",
+      "region": "Thiên Đình Đại Trận",
+      "rank": 3,
+      "legacy": {
+        "name": "Biện Đại Tiên",
+        "unitId": 1102,
+        "count": 600000
+      },
+      "primary": {
+        "heroId": "na-tra",
+        "name": "Na Tra",
+        "unitId": 1033
+      },
+      "support": [
+        {
+          "heroId": "hoang-phi-ho",
+          "name": "Hoàng Phi Hổ",
+          "unitId": 1030
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5047",
+          "name": "Bánh Xe Phong Hỏa",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5100",
+          "name": "Bánh Xe Thanh Loan Hỏa Phượng",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 150
+        },
+        {
+          "id": "5008",
+          "name": "Ấn Hình Thiên",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        },
+        {
+          "id": "5004",
+          "name": "Hồ Lô Vàng",
+          "sourceRequirement": "Mọi nghề · cấp 20",
+          "sourceMP": 120
+        }
+      ],
+      "concept": "Phong hỏa song quân",
+      "playerDecision": "Giữ tiểu đội dự bị phù hợp khi đối thủ chuyển chỉ huy; cân nhắc giảm công.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:4",
+      "region": "Thiên Đình Đại Trận",
+      "rank": 4,
+      "legacy": {
+        "name": "Tiễn Đại Tiên",
+        "unitId": 1102,
+        "count": 600000
+      },
+      "primary": {
+        "heroId": "ly-tinh",
+        "name": "Lý Tịnh",
+        "unitId": 1031
+      },
+      "support": [
+        {
+          "heroId": "ngao-binh",
+          "name": "Ngao Bính",
+          "unitId": 1033
+        },
+        {
+          "heroId": "na-tra",
+          "name": "Na Tra",
+          "unitId": 1032
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5050",
+          "name": "Bảo Tháp Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 180
+        },
+        {
+          "id": "5003",
+          "name": "Phù Ấn Thái Cực",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5009",
+          "name": "Gương Âm Dương",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        },
+        {
+          "id": "5004",
+          "name": "Hồ Lô Vàng",
+          "sourceRequirement": "Mọi nghề · cấp 20",
+          "sourceMP": 120
+        }
+      ],
+      "concept": "Thiên vương tam trận",
+      "playerDecision": "Phá thủ, quản MP và chuẩn bị cho kỵ/cung dự bị; không có khiên bất tử.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:5",
+      "region": "Thiên Đình Đại Trận",
+      "rank": 5,
+      "legacy": {
+        "name": "Lý Thượng Tiên",
+        "unitId": 1103,
+        "count": 630000
+      },
+      "primary": {
+        "heroId": "dien-tieu-tien",
+        "name": "Điền Tiểu Tiên",
+        "unitId": 1043
+      },
+      "support": [
+        {
+          "heroId": "hoang-phi-ho",
+          "name": "Hoàng Phi Hổ",
+          "unitId": 1040
+        },
+        {
+          "heroId": "na-tra",
+          "name": "Na Tra",
+          "unitId": 1042
+        },
+        {
+          "heroId": "ly-tinh",
+          "name": "Lý Tịnh",
+          "unitId": 1041
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5040",
+          "name": "Đôi Cánh Phong Lôi",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 150
+        },
+        {
+          "id": "5034",
+          "name": "Dây Khổn Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5031",
+          "name": "Thần Chử Giá Trì",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5033",
+          "name": "Phù Ấn Hộ Tang",
+          "sourceRequirement": "Mọi nghề · cấp 40",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Thiên Đình trấn quan",
+      "playerDecision": "Giải quyết lần lượt bốn loại quân, tối ưu thương vong thay vì chỉ thắng.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:6",
+      "region": "Bắc Phương Bảo Tháp",
+      "rank": 1,
+      "legacy": {
+        "name": "Thái Tiểu Tiên",
+        "unitId": 1042,
+        "count": 550000
+      },
+      "primary": {
+        "heroId": "thach-co-nuong-nuong",
+        "name": "Thạch Cơ Nương Nương",
+        "unitId": 1031
+      },
+      "support": [],
+      "artifacts": [
+        {
+          "id": "5003",
+          "name": "Phù Ấn Thái Cực",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5009",
+          "name": "Gương Âm Dương",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        },
+        {
+          "id": "5004",
+          "name": "Hồ Lô Vàng",
+          "sourceRequirement": "Mọi nghề · cấp 20",
+          "sourceMP": 120
+        },
+        {
+          "id": "5008",
+          "name": "Ấn Hình Thiên",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        }
+      ],
+      "concept": "Thạch giáp",
+      "playerDecision": "Đọc phòng thủ và dùng pháp bảo giảm thủ khi có lợi.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:7",
+      "region": "Bắc Phương Bảo Tháp",
+      "rank": 2,
+      "legacy": {
+        "name": "Điền Tiểu Tiên",
+        "unitId": 1043,
+        "count": 450000
+      },
+      "primary": {
+        "heroId": "trinh-luan",
+        "name": "Trịnh Luân",
+        "unitId": 1040
+      },
+      "support": [
+        {
+          "heroId": "thach-co-nuong-nuong",
+          "name": "Thạch Cơ Nương Nương",
+          "unitId": 1031
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5003",
+          "name": "Phù Ấn Thái Cực",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5031",
+          "name": "Thần Chử Giá Trì",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5033",
+          "name": "Phù Ấn Hộ Tang",
+          "sourceRequirement": "Mọi nghề · cấp 40",
+          "sourceMP": 150
+        },
+        {
+          "id": "5008",
+          "name": "Ấn Hình Thiên",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 30
+        }
+      ],
+      "concept": "Hừ trận",
+      "playerDecision": "Giảm hao tổn khi gặp hai nhóm thương/thuẫn; chọn thời điểm đổi tướng.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:8",
+      "region": "Bắc Phương Bảo Tháp",
+      "rank": 3,
+      "legacy": {
+        "name": "Biện Đại Tiên",
+        "unitId": 1072,
+        "count": 600000
+      },
+      "primary": {
+        "heroId": "tran-ky",
+        "name": "Trần Kỳ",
+        "unitId": 1041
+      },
+      "support": [
+        {
+          "heroId": "trinh-luan",
+          "name": "Trịnh Luân",
+          "unitId": 1040
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5035",
+          "name": "Trúc Lục Căn Thanh Tịnh",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5032",
+          "name": "Kim Liên Thập Nhị Phẩm",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5033",
+          "name": "Phù Ấn Hộ Tang",
+          "sourceRequirement": "Mọi nghề · cấp 40",
+          "sourceMP": 150
+        },
+        {
+          "id": "5031",
+          "name": "Thần Chử Giá Trì",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        }
+      ],
+      "concept": "Hà trận",
+      "playerDecision": "Chuẩn bị đối phó giảm công và phòng thủ, không ép đấu pháp cá nhân.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:9",
+      "region": "Bắc Phương Bảo Tháp",
+      "rank": 4,
+      "legacy": {
+        "name": "Tiễn Đại Tiên",
+        "unitId": 1072,
+        "count": 800000
+      },
+      "primary": {
+        "heroId": "long-cat-cong-chua",
+        "name": "Long Cát Công Chúa",
+        "unitId": 1042
+      },
+      "support": [
+        {
+          "heroId": "thach-co-nuong-nuong",
+          "name": "Thạch Cơ Nương Nương",
+          "unitId": 1041
+        },
+        {
+          "heroId": "tran-ky",
+          "name": "Trần Kỳ",
+          "unitId": 1040
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "8735",
+          "name": "Kiếm Nhị Long",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 200
+        },
+        {
+          "id": "5035",
+          "name": "Trúc Lục Căn Thanh Tịnh",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5033",
+          "name": "Phù Ấn Hộ Tang",
+          "sourceRequirement": "Mọi nghề · cấp 40",
+          "sourceMP": 150
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Nhị long phản kích",
+      "playerDecision": "Tránh dồn MP vào đội đang yếu thế, cân nhắc sát thương thường.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:10",
+      "region": "Bắc Phương Bảo Tháp",
+      "rank": 5,
+      "legacy": {
+        "name": "Lý Thượng Tiên",
+        "unitId": 1073,
+        "count": 830000
+      },
+      "primary": {
+        "heroId": "thai-tieu-tien",
+        "name": "Thái Tiểu Tiên",
+        "unitId": 1041
+      },
+      "support": [
+        {
+          "heroId": "trinh-luan",
+          "name": "Trịnh Luân",
+          "unitId": 1040
+        },
+        {
+          "heroId": "tran-ky",
+          "name": "Trần Kỳ",
+          "unitId": 1042
+        },
+        {
+          "heroId": "long-cat-cong-chua",
+          "name": "Long Cát Công Chúa",
+          "unitId": 1043
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5062",
+          "name": "Kim Đấu Hỗn Nguyên",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 300
+        },
+        {
+          "id": "5102",
+          "name": "Nhẫn Cường Giả",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 200
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        },
+        {
+          "id": "5037",
+          "name": "Bánh Xe Ngũ Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Bắc phương bất động",
+      "playerDecision": "Bóc phòng hộ, quản nguồn quân và theo dõi hồi quân hữu hạn.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:11",
+      "region": "Nam Phương Bảo Tháp",
+      "rank": 1,
+      "legacy": {
+        "name": "Điền Tiểu Tiên",
+        "unitId": 1043,
+        "count": 450000
+      },
+      "primary": {
+        "heroId": "hoang-thien-hoa",
+        "name": "Hoàng Thiên Hóa",
+        "unitId": 1040
+      },
+      "support": [],
+      "artifacts": [
+        {
+          "id": "5034",
+          "name": "Dây Khổn Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5037",
+          "name": "Bánh Xe Ngũ Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5003",
+          "name": "Phù Ấn Thái Cực",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5033",
+          "name": "Phù Ấn Hộ Tang",
+          "sourceRequirement": "Mọi nghề · cấp 40",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Phá giáp tiên phong",
+      "playerDecision": "Tăng hiệu quả đội quân gặp thủ cao; giữ lực lượng cho hiệp kế.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:12",
+      "region": "Nam Phương Bảo Tháp",
+      "rank": 2,
+      "legacy": {
+        "name": "Thái Tiểu Tiên",
+        "unitId": 1042,
+        "count": 550000
+      },
+      "primary": {
+        "heroId": "loi-chan-tu",
+        "name": "Lôi Chấn Tử",
+        "unitId": 1043
+      },
+      "support": [
+        {
+          "heroId": "hoang-thien-hoa",
+          "name": "Hoàng Thiên Hóa",
+          "unitId": 1040
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5041",
+          "name": "Gậy Vàng Lôi Thần",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 150
+        },
+        {
+          "id": "5040",
+          "name": "Đôi Cánh Phong Lôi",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 150
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5033",
+          "name": "Phù Ấn Hộ Tang",
+          "sourceRequirement": "Mọi nghề · cấp 40",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Phong lôi cường công",
+      "playerDecision": "Dùng khắc chế và thứ tự hành động, không có sát thương sét giả.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:13",
+      "region": "Nam Phương Bảo Tháp",
+      "rank": 3,
+      "legacy": {
+        "name": "Biện Đại Tiên",
+        "unitId": 1072,
+        "count": 600000
+      },
+      "primary": {
+        "heroId": "dang-thien-ngoc",
+        "name": "Đặng Thiền Ngọc",
+        "unitId": 1042
+      },
+      "support": [
+        {
+          "heroId": "hoang-thien-hoa",
+          "name": "Hoàng Thiên Hóa",
+          "unitId": 1040
+        },
+        {
+          "heroId": "loi-chan-tu",
+          "name": "Lôi Chấn Tử",
+          "unitId": 1043
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "8824",
+          "name": "Ngũ Quang Thạch",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 200
+        },
+        {
+          "id": "5034",
+          "name": "Dây Khổn Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5037",
+          "name": "Bánh Xe Ngũ Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5035",
+          "name": "Trúc Lục Căn Thanh Tịnh",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Ngũ quang áp chế",
+      "playerDecision": "Đánh thường và đổi tướng khi pháp bảo bị khóa nếu consumer cho phép.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:14",
+      "region": "Nam Phương Bảo Tháp",
+      "rank": 4,
+      "legacy": {
+        "name": "Tiễn Đại Tiên",
+        "unitId": 1072,
+        "count": 800000
+      },
+      "primary": {
+        "heroId": "hoa-linh-thanh-mau",
+        "name": "Hỏa Linh Thánh Mẫu",
+        "unitId": 1072
+      },
+      "support": [
+        {
+          "heroId": "loi-chan-tu",
+          "name": "Lôi Chấn Tử",
+          "unitId": 1043
+        },
+        {
+          "heroId": "dang-thien-ngoc",
+          "name": "Đặng Thiền Ngọc",
+          "unitId": 1042
+        },
+        {
+          "heroId": "hoang-thien-hoa",
+          "name": "Hoàng Thiên Hóa",
+          "unitId": 1041
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5042",
+          "name": "Cung Hỏa Thần Chúc Dung",
+          "sourceRequirement": "Mọi nghề · cấp 70",
+          "sourceMP": 150
+        },
+        {
+          "id": "5037",
+          "name": "Bánh Xe Ngũ Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        }
+      ],
+      "concept": "Hỏa lực liên quân",
+      "playerDecision": "Đối phó công kích cao và đội kế tiếp, không phải sát thương vùng tự chế.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:15",
+      "region": "Nam Phương Bảo Tháp",
+      "rank": 5,
+      "legacy": {
+        "name": "Lý Thượng Tiên",
+        "unitId": 1073,
+        "count": 830000
+      },
+      "primary": {
+        "heroId": "bien-dai-tien",
+        "name": "Biện Đại Tiên",
+        "unitId": 1072
+      },
+      "support": [
+        {
+          "heroId": "hoang-thien-hoa",
+          "name": "Hoàng Thiên Hóa",
+          "unitId": 1070
+        },
+        {
+          "heroId": "loi-chan-tu",
+          "name": "Lôi Chấn Tử",
+          "unitId": 1073
+        },
+        {
+          "heroId": "dang-thien-ngoc",
+          "name": "Đặng Thiền Ngọc",
+          "unitId": 1071
+        },
+        {
+          "heroId": "hoa-linh-thanh-mau",
+          "name": "Hỏa Linh Thánh Mẫu",
+          "unitId": 1042
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5043",
+          "name": "Kiếm Diệt Sát Thiên Địa",
+          "sourceRequirement": "Mọi nghề · cấp 70",
+          "sourceMP": 150
+        },
+        {
+          "id": "5110",
+          "name": "Kéo Kim Giao",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 250
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        },
+        {
+          "id": "5102",
+          "name": "Nhẫn Cường Giả",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 200
+        }
+      ],
+      "concept": "Nam phương công phạt",
+      "playerDecision": "Cân nhắc công/thủ từng hiệp và bảo toàn tướng chủ lực.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:16",
+      "region": "Tây Phương Bảo Tháp",
+      "rank": 1,
+      "legacy": {
+        "name": "Điền Tiểu Tiên",
+        "unitId": 1043,
+        "count": 450000
+      },
+      "primary": {
+        "heroId": "tho-hanh-ton",
+        "name": "Thổ Hành Tôn",
+        "unitId": 1040
+      },
+      "support": [],
+      "artifacts": [
+        {
+          "id": "8825",
+          "name": "Dây Khổn Tiên",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": null
+        },
+        {
+          "id": "5032",
+          "name": "Kim Liên Thập Nhị Phẩm",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5031",
+          "name": "Thần Chử Giá Trì",
+          "sourceRequirement": "Mọi nghề · cấp 30",
+          "sourceMP": 90
+        },
+        {
+          "id": "5004",
+          "name": "Hồ Lô Vàng",
+          "sourceRequirement": "Mọi nghề · cấp 20",
+          "sourceMP": 120
+        }
+      ],
+      "concept": "Khổn tiên giải pháp",
+      "playerDecision": "Nếu Dây Khổn Tiên được mapped/MP hợp lệ, chọn thời điểm thi triển; nếu không dùng bộ phổ thông.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:17",
+      "region": "Tây Phương Bảo Tháp",
+      "rank": 2,
+      "legacy": {
+        "name": "Thái Tiểu Tiên",
+        "unitId": 1042,
+        "count": 550000
+      },
+      "primary": {
+        "heroId": "bich-tieu-tien-tu",
+        "name": "Bích Tiêu Tiên Tử",
+        "unitId": 1042
+      },
+      "support": [
+        {
+          "heroId": "tho-hanh-ton",
+          "name": "Thổ Hành Tôn",
+          "unitId": 1040
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5052",
+          "name": "Phan Bàn Cổ",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 300
+        },
+        {
+          "id": "5037",
+          "name": "Bánh Xe Ngũ Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5033",
+          "name": "Phù Ấn Hộ Tang",
+          "sourceRequirement": "Mọi nghề · cấp 40",
+          "sourceMP": 150
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Phản pháp khai trận",
+      "playerDecision": "Dùng đòn thường khi đối thủ có nguy cơ hấp thu.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:18",
+      "region": "Tây Phương Bảo Tháp",
+      "rank": 3,
+      "legacy": {
+        "name": "Biện Đại Tiên",
+        "unitId": 1072,
+        "count": 600000
+      },
+      "primary": {
+        "heroId": "quynh-tieu-tien-tu",
+        "name": "Quỳnh Tiêu Tiên Tử",
+        "unitId": 1073
+      },
+      "support": [
+        {
+          "heroId": "bich-tieu-tien-tu",
+          "name": "Bích Tiêu Tiên Tử",
+          "unitId": 1042
+        },
+        {
+          "heroId": "tho-hanh-ton",
+          "name": "Thổ Hành Tôn",
+          "unitId": 1041
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5110",
+          "name": "Kéo Kim Giao",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 250
+        },
+        {
+          "id": "5035",
+          "name": "Trúc Lục Căn Thanh Tịnh",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        }
+      ],
+      "concept": "Hợp kích tam tiêu",
+      "playerDecision": "Chọn đội khắc chế kỵ và giữ MP cho lượt đổi chỉ huy.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:19",
+      "region": "Tây Phương Bảo Tháp",
+      "rank": 4,
+      "legacy": {
+        "name": "Tiễn Đại Tiên",
+        "unitId": 1072,
+        "count": 800000
+      },
+      "primary": {
+        "heroId": "van-tieu-tien-tu",
+        "name": "Vân Tiêu Tiên Tử",
+        "unitId": 1071
+      },
+      "support": [
+        {
+          "heroId": "bich-tieu-tien-tu",
+          "name": "Bích Tiêu Tiên Tử",
+          "unitId": 1072
+        },
+        {
+          "heroId": "quynh-tieu-tien-tu",
+          "name": "Quỳnh Tiêu Tiên Tử",
+          "unitId": 1073
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5062",
+          "name": "Kim Đấu Hỗn Nguyên",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 300
+        },
+        {
+          "id": "5110",
+          "name": "Kéo Kim Giao",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 250
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Kim đấu hỗn nguyên",
+      "playerDecision": "Đọc sự kiện hấp thu thật; không hứa miễn nhiễm hay buộc đốt pháp bảo.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:20",
+      "region": "Tây Phương Bảo Tháp",
+      "rank": 5,
+      "legacy": {
+        "name": "Lý Thượng Tiên",
+        "unitId": 1073,
+        "count": 830000
+      },
+      "primary": {
+        "heroId": "legacy:tien-dai-tien",
+        "name": "Tiễn Đại Tiên",
+        "unitId": 1072
+      },
+      "support": [
+        {
+          "heroId": "tho-hanh-ton",
+          "name": "Thổ Hành Tôn",
+          "unitId": 1070
+        },
+        {
+          "heroId": "bich-tieu-tien-tu",
+          "name": "Bích Tiêu Tiên Tử",
+          "unitId": 1071
+        },
+        {
+          "heroId": "quynh-tieu-tien-tu",
+          "name": "Quỳnh Tiêu Tiên Tử",
+          "unitId": 1073
+        },
+        {
+          "heroId": "van-tieu-tien-tu",
+          "name": "Vân Tiêu Tiên Tử",
+          "unitId": 1042
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "8909",
+          "name": "Thiên Mệnh Ngũ Hành",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 200
+        },
+        {
+          "id": "5052",
+          "name": "Phan Bàn Cổ",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 300
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        },
+        {
+          "id": "5043",
+          "name": "Kiếm Diệt Sát Thiên Địa",
+          "sourceRequirement": "Mọi nghề · cấp 70",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Tây phương phản pháp",
+      "playerDecision": "Tách chi phí MP và hiệu quả thi triển; không tự ghép tên Tiền Đại Tiên.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:21",
+      "region": "Đông Phương Bảo Tháp",
+      "rank": 1,
+      "legacy": {
+        "name": "Điền Tiểu Tiên",
+        "unitId": 1043,
+        "count": 450000
+      },
+      "primary": {
+        "heroId": "khuong-tu-nha",
+        "name": "Khương Tử Nha",
+        "unitId": 1070
+      },
+      "support": [
+        {
+          "heroId": "duong-tien",
+          "name": "Dương Tiễn",
+          "unitId": 1073
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "6553",
+          "name": "Đả Thần Tiên",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 200
+        },
+        {
+          "id": "5037",
+          "name": "Bánh Xe Ngũ Long",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5102",
+          "name": "Nhẫn Cường Giả",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 200
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Đả thần điều binh",
+      "playerDecision": "Đối phó hồi quân và quân dự bị bằng tổ hợp hợp pháp.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:22",
+      "region": "Đông Phương Bảo Tháp",
+      "rank": 2,
+      "legacy": {
+        "name": "Thái Tiểu Tiên",
+        "unitId": 1042,
+        "count": 550000
+      },
+      "primary": {
+        "heroId": "duong-tien",
+        "name": "Dương Tiễn",
+        "unitId": 1073
+      },
+      "support": [
+        {
+          "heroId": "khuong-tu-nha",
+          "name": "Khương Tử Nha",
+          "unitId": 1070
+        },
+        {
+          "heroId": "trieu-cong-minh",
+          "name": "Triệu Công Minh",
+          "unitId": 1072
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "5058",
+          "name": "Đao Tam Tiêm Lưỡng Nhận",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 120
+        },
+        {
+          "id": "5112",
+          "name": "Hao Thiên Khuyển",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 400
+        },
+        {
+          "id": "5035",
+          "name": "Trúc Lục Căn Thanh Tịnh",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        }
+      ],
+      "concept": "Tam tiêm phá quân",
+      "playerDecision": "Đọc điều kiện đông gấp đôi nếu thật sự kích hoạt; không chọn quân theo đầu người.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:23",
+      "region": "Đông Phương Bảo Tháp",
+      "rank": 3,
+      "legacy": {
+        "name": "Biện Đại Tiên",
+        "unitId": 1072,
+        "count": 600000
+      },
+      "primary": {
+        "heroId": "trieu-cong-minh",
+        "name": "Triệu Công Minh",
+        "unitId": 1071
+      },
+      "support": [
+        {
+          "heroId": "khuong-tu-nha",
+          "name": "Khương Tử Nha",
+          "unitId": 1070
+        },
+        {
+          "heroId": "duong-tien",
+          "name": "Dương Tiễn",
+          "unitId": 1073
+        },
+        {
+          "heroId": "khong-tuyen",
+          "name": "Khổng Tuyên",
+          "unitId": 1072
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "8821",
+          "name": "Roi Tử Kim",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 250
+        },
+        {
+          "id": "8822",
+          "name": "Định Hải Thần Châu",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 250
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        },
+        {
+          "id": "5036",
+          "name": "Chuông Lạc Hồn",
+          "sourceRequirement": "Mọi nghề · cấp 50",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Định hải hợp bảo",
+      "playerDecision": "Đọc bonus cặp pháp bảo chỉ nếu cả hai được trang bị hợp lệ và consumer thực thi.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:24",
+      "region": "Đông Phương Bảo Tháp",
+      "rank": 4,
+      "legacy": {
+        "name": "Tiễn Đại Tiên",
+        "unitId": 1072,
+        "count": 800000
+      },
+      "primary": {
+        "heroId": "khong-tuyen",
+        "name": "Khổng Tuyên",
+        "unitId": 1102
+      },
+      "support": [
+        {
+          "heroId": "duong-tien",
+          "name": "Dương Tiễn",
+          "unitId": 1073
+        },
+        {
+          "heroId": "trieu-cong-minh",
+          "name": "Triệu Công Minh",
+          "unitId": 1071
+        },
+        {
+          "heroId": "khuong-tu-nha",
+          "name": "Khương Tử Nha",
+          "unitId": 1070
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "8901",
+          "name": "Thần Quang Ngũ Sắc",
+          "sourceRequirement": "Mọi nghề · cấp 10",
+          "sourceMP": 300
+        },
+        {
+          "id": "5043",
+          "name": "Kiếm Diệt Sát Thiên Địa",
+          "sourceRequirement": "Mọi nghề · cấp 70",
+          "sourceMP": 150
+        },
+        {
+          "id": "5102",
+          "name": "Nhẫn Cường Giả",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 200
+        },
+        {
+          "id": "5039",
+          "name": "Dây Phục Yêu",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 240
+        }
+      ],
+      "concept": "Ngũ sắc thần quang",
+      "playerDecision": "Phân bổ MP và nhịp công khi gặp hủy pháp bảo, không có miễn nhiễm đặc biệt.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "id": "advanced:25",
+      "region": "Đông Phương Bảo Tháp",
+      "rank": 5,
+      "legacy": {
+        "name": "Lý Thượng Tiên",
+        "unitId": 1073,
+        "count": 830000
+      },
+      "primary": {
+        "heroId": "ly-thuong-tien",
+        "name": "Lý Thượng Tiên",
+        "unitId": 1101
+      },
+      "support": [
+        {
+          "heroId": "khuong-tu-nha",
+          "name": "Khương Tử Nha",
+          "unitId": 1070
+        },
+        {
+          "heroId": "duong-tien",
+          "name": "Dương Tiễn",
+          "unitId": 1103
+        },
+        {
+          "heroId": "trieu-cong-minh",
+          "name": "Triệu Công Minh",
+          "unitId": 1071
+        },
+        {
+          "heroId": "khong-tuyen",
+          "name": "Khổng Tuyên",
+          "unitId": 1102
+        },
+        {
+          "heroId": "van-tieu-tien-tu",
+          "name": "Vân Tiêu Tiên Tử",
+          "unitId": 1072
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "8909",
+          "name": "Thiên Mệnh Ngũ Hành",
+          "sourceRequirement": "Mọi nghề · cấp 1",
+          "sourceMP": 200
+        },
+        {
+          "id": "5102",
+          "name": "Nhẫn Cường Giả",
+          "sourceRequirement": "Mọi nghề · cấp 60",
+          "sourceMP": 200
+        },
+        {
+          "id": "5101",
+          "name": "Thương Bá Vương Hoàng Long",
+          "sourceRequirement": "Mọi nghề · cấp 90",
+          "sourceMP": 400
+        },
+        {
+          "id": "5043",
+          "name": "Kiếm Diệt Sát Thiên Địa",
+          "sourceRequirement": "Mọi nghề · cấp 70",
+          "sourceMP": 150
+        }
+      ],
+      "concept": "Ngũ phương đại nguyên soái",
+      "playerDecision": "Sáu đạo quân tuần tự, đủ bốn họ quân; phối tướng, MP, khắc chế và sức bền tổng hợp.",
+      "quantity": null,
+      "level": null,
+      "gear": null,
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    }
+  ],
+  "waves": [
+    {
+      "gate": 1,
+      "wave": 1,
+      "title": "Nhập Sơn",
+      "concept": "Đọc lần lượt thương, thuẫn, cung",
+      "source": "LOCAL_CANDIDATE_NO_ORIGINAL_NAMED_FORMATION",
+      "squads": [
+        {
+          "heroId": "vu-cat",
+          "name": "Vũ Cát",
+          "unitId": 1030,
+          "quantity": null
+        },
+        {
+          "heroId": "duong-sam",
+          "name": "Dương Sâm",
+          "unitId": 1031,
+          "quantity": null
+        },
+        {
+          "heroId": "vuong-ma",
+          "name": "Vương Ma",
+          "unitId": 1032,
+          "quantity": null
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 2,
+      "wave": 1,
+      "title": "Phá Trận",
+      "concept": "Phối đủ họ quân, điều chỉnh dự bị",
+      "source": "LOCAL_CANDIDATE_NO_ORIGINAL_NAMED_FORMATION",
+      "squads": [
+        {
+          "heroId": "ly-hung-ba",
+          "name": "Lý Hưng Bá",
+          "unitId": 1033,
+          "quantity": null
+        },
+        {
+          "heroId": "trinh-luan",
+          "name": "Trịnh Luân",
+          "unitId": 1030,
+          "quantity": null
+        },
+        {
+          "heroId": "cau-thu-tien",
+          "name": "Cầu Thủ Tiên",
+          "unitId": 1032,
+          "quantity": null
+        },
+        {
+          "heroId": "tong-di-nhan",
+          "name": "Tống Dị Nhân",
+          "unitId": 1031,
+          "quantity": null
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 3,
+      "wave": 1,
+      "title": "Đấu Pháp",
+      "concept": "MP, pháp bảo và thay tướng",
+      "source": "LOCAL_CANDIDATE_NO_ORIGINAL_NAMED_FORMATION",
+      "squads": [
+        {
+          "heroId": "than-cong-bao",
+          "name": "Thân Công Báo",
+          "unitId": 1042,
+          "quantity": null
+        },
+        {
+          "heroId": "vien-hong",
+          "name": "Viên Hồng",
+          "unitId": 1043,
+          "quantity": null
+        },
+        {
+          "heroId": "tu-hang-dao-nhan",
+          "name": "Từ Hàng Đạo Nhân",
+          "unitId": 1041,
+          "quantity": null
+        },
+        {
+          "heroId": "cao-ke-nang",
+          "name": "Cao Kế Năng",
+          "unitId": 1040,
+          "quantity": null
+        },
+        {
+          "heroId": "kim-quang-tien",
+          "name": "Kim Quang Tiên",
+          "unitId": 1042,
+          "quantity": null
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 4,
+      "wave": 1,
+      "title": "Thiên môn khai trận",
+      "concept": "Hỗn hợp bốn họ quân",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 1,
+          "name": "Mục Kiền Liên",
+          "heroId": "muc-kien-lien",
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 2,
+          "name": "A Nan Đà",
+          "heroId": "a-nan-da",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 3,
+          "name": "Ưu Ba Ly",
+          "heroId": "uu-ba-ly",
+          "legacyUnitId": 1041,
+          "legacyQuantity": 100000,
+          "unitId": 1041,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 4,
+          "name": "Triệt Thính",
+          "heroId": "triet-thinh",
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 6,
+          "name": "A Na Luật",
+          "heroId": "a-na-luat",
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 82,
+          "name": "Phạm Hưởng",
+          "heroId": "pham-huong",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 4,
+      "wave": 2,
+      "title": "Vạn tiễn",
+      "concept": "Hỏa lực cung, chuẩn bị quân đối phó",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 7,
+          "name": "Đại Già Diệp",
+          "heroId": null,
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 8,
+          "name": "Phú Lâu Na",
+          "heroId": "phu-lau-na",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 9,
+          "name": "Triệt Thị",
+          "heroId": "triet-thi",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 11,
+          "name": "Già Chiên Duyên",
+          "heroId": null,
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 12,
+          "name": "La Hầu La",
+          "heroId": "la-hau-la",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 13,
+          "name": "Tu Bồ Đề",
+          "heroId": "tu-bo-de",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 4,
+      "wave": 3,
+      "title": "Thiết bích",
+      "concept": "Ba đạo thuẫn, hai thương, một cung; phá thủ",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 14,
+          "name": "Biến Thị",
+          "heroId": "bien-thi",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1041,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 16,
+          "name": "Mỹ Âm",
+          "heroId": "my-am",
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 17,
+          "name": "Phạm Âm",
+          "heroId": "pham-am",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1041,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 18,
+          "name": "Thiên Cổ",
+          "heroId": "thien-co",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 19,
+          "name": "Vũ Sư",
+          "heroId": "vu-su",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1041,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 21,
+          "name": "Thán Diệu",
+          "heroId": "than-dieu",
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 4,
+      "wave": 4,
+      "title": "Long kỵ liên trận",
+      "concept": "Sáu kỵ, ưu tiên khắc chế và chi phí thống suất",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 5,
+          "name": "Man Hoang Giáp Sĩ",
+          "heroId": "man-hoang-giap-si",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 10,
+          "name": "Man Hoang Chân Nhân",
+          "heroId": "man-hoang-chan-nhan",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 15,
+          "name": "Man Hoang Đạo Sĩ",
+          "heroId": "man-hoang-dao-si",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 20,
+          "name": "Cao Kế Năng",
+          "heroId": "cao-ke-nang",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 25,
+          "name": "Ngao Thuận",
+          "heroId": "ngao-thuan",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 81,
+          "name": "Ngao Quang",
+          "heroId": "ngao-quang",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 4,
+      "wave": 5,
+      "title": "Thiên âm phản pháp",
+      "concept": "Cung, phản pháp dự kiến trên chỉ huy có ánh xạ",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 22,
+          "name": "Thán Mỹ",
+          "heroId": "than-my",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 23,
+          "name": "Ma Diệu",
+          "heroId": "ma-dieu",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1041,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 24,
+          "name": "Ứng Long",
+          "heroId": "ung-long",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 76,
+          "name": "Nhân Âm",
+          "heroId": "nhan-am",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 77,
+          "name": "Lôi Âm",
+          "heroId": "loi-am",
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 78,
+          "name": "Sư Tử",
+          "heroId": "su-tu",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 4,
+      "wave": 6,
+      "title": "Hậu quân tiếp chiến",
+      "concept": "Quân hỗn hợp; quản lý quân dự bị",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 79,
+          "name": "Diệu Thán",
+          "heroId": "dieu-than",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 80,
+          "name": "Ngao Khâm",
+          "heroId": "ngao-kham",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 83,
+          "name": "Phật Nô",
+          "heroId": "phat-no",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1041,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 86,
+          "name": "Tụng Đức",
+          "heroId": "tung-duc",
+          "legacyUnitId": 1040,
+          "legacyQuantity": 150000,
+          "unitId": 1040,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 87,
+          "name": "Nghiễm Mục",
+          "heroId": null,
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 88,
+          "name": "Diệu Nhãn",
+          "heroId": "dieu-nhan",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 4,
+      "wave": 7,
+      "title": "Tứ trấn thiên môn",
+      "concept": "Bốn trấn thủ, quân phòng thủ và công kích",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 84,
+          "name": "Côn Bằng",
+          "heroId": "con-bang",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1041,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 85,
+          "name": "Thái Nhất",
+          "heroId": "thai-nhat",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 50000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 89,
+          "name": "Đế Tuấn",
+          "heroId": "de-tuan",
+          "legacyUnitId": 1042,
+          "legacyQuantity": 75000,
+          "unitId": 1042,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 90,
+          "name": "Vi Hộ",
+          "heroId": "vi-ho",
+          "legacyUnitId": 1043,
+          "legacyQuantity": 100000,
+          "unitId": 1043,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 1,
+      "title": "U minh tiền quân",
+      "concept": "Phối hợp thương, cung, thuẫn, kỵ",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 26,
+          "name": "Biện Thành Vương Tất",
+          "heroId": "bien-thanh-vuong-tat",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 250000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 27,
+          "name": "Thái Sơn Vương Đổng",
+          "heroId": "thai-son-vuong-dong",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 28,
+          "name": "Đô Thị Vương Hoàn",
+          "heroId": null,
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 29,
+          "name": "Bình Đẳng Vương Lục",
+          "heroId": "binh-dang-vuong-luc",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1071,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 30,
+          "name": "Chuyển Luân Vương Tiết",
+          "heroId": "chuyen-luan-vuong-tiet",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 150000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 31,
+          "name": "Xá Lợi Phật",
+          "heroId": null,
+          "legacyUnitId": 1050,
+          "legacyQuantity": 250000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 2,
+      "title": "Thiên giới phá trận",
+      "concept": "Đội hình nhiều thương, khắc chế theo thứ tự thực",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 32,
+          "name": "Thái Hoàng Hoàng Tằng",
+          "heroId": null,
+          "legacyUnitId": 1052,
+          "legacyQuantity": 150000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 33,
+          "name": "Xích Minh Hòa Dương",
+          "heroId": "xich-minh-hoa-duong",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 150000,
+          "unitId": 1071,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 34,
+          "name": "Nguyên Tái Khổng Thăng",
+          "heroId": "nguyen-tai-khong-thang",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 300000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 35,
+          "name": "Hạo Đình Tiêu Độ",
+          "heroId": "hao-dinh-tieu-do",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 180000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 36,
+          "name": "Huyền Thai Bình Dục",
+          "heroId": "huyen-thai-binh-duc",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 300000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 37,
+          "name": "Thanh Minh Hà Đồng",
+          "heroId": "thanh-minh-ha-dong",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 160000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 3,
+      "title": "Tứ xạ song kỵ",
+      "concept": "Bốn cung, hai kỵ; tránh giữ một loại quân duy nhất",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 39,
+          "name": "Ngao Nhuận",
+          "heroId": "ngao-nhuan",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 40,
+          "name": "Đái Lễ",
+          "heroId": "dai-le",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 42,
+          "name": "Tần Nghiễm Vương Tương",
+          "heroId": null,
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 43,
+          "name": "Sở Giang Vương Lịch",
+          "heroId": "so-giang-vuong-lich",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 44,
+          "name": "Tống Đế Vương Dư",
+          "heroId": "tong-de-vuong-du",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 150000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 45,
+          "name": "Ngũ Quan Vương Lữ",
+          "heroId": "ngu-quan-vuong-lu",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 150000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 4,
+      "title": "Ngọc Hư trấn pháp",
+      "concept": "Đổi chỉ huy, quản MP; không giả miễn nhiễm",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 46,
+          "name": "Diêm La Thiên Tử Bao",
+          "heroId": "diem-la-thien-tu-bao",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 250000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 47,
+          "name": "Ngọc Đỉnh Chân Nhân",
+          "heroId": "ngoc-dinh-chan-nhan",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 48,
+          "name": "Văn Thù Quảng Pháp Thiên Tôn",
+          "heroId": "van-thu-quang-phap-thien-ton",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1071,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 49,
+          "name": "Phổ Hiền Chân Nhân",
+          "heroId": "pho-hien-chan-nhan",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 150000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 50,
+          "name": "Thái Ất Chân Nhân",
+          "heroId": "thai-at-chan-nhan",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 150000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 51,
+          "name": "Thanh Hư Đạo Đức Chân Quân",
+          "heroId": "thanh-hu-dao-duc-chan-quan",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 5,
+      "title": "Liên quân chiến xa",
+      "concept": "Ba cung, ba kỵ",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 52,
+          "name": "Kim Tra",
+          "heroId": "kim-tra",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 200000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 53,
+          "name": "Mộc Tra",
+          "heroId": "moc-tra",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 160000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 54,
+          "name": "Xích Tinh Tử",
+          "heroId": "xich-tinh-tu",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 55,
+          "name": "Quảng Thành Tử",
+          "heroId": "quang-thanh-tu",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 150000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 74,
+          "name": "Thái Thích Ngọc Long",
+          "heroId": "thai-thich-ngoc-long",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 200000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 75,
+          "name": "Thái Hư Vô Thượng",
+          "heroId": "thai-hu-vo-thuong",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 250000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 6,
+      "title": "Tiên môn hộ trận",
+      "concept": "Phòng hộ, cung và một thương giữ sức bền",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 56,
+          "name": "Cụ Lưu Tôn",
+          "heroId": "cu-luu-ton",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 57,
+          "name": "Từ Hàng Đạo Nhân",
+          "heroId": "tu-hang-dao-nhan",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1071,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 58,
+          "name": "Đạo Hành Thiên Tôn",
+          "heroId": null,
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 59,
+          "name": "Linh Bảo Đại Pháp Sư",
+          "heroId": "linh-bao-dai-phap-su",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 160000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 38,
+          "name": "Đại Minh Ngọc Hoàn",
+          "heroId": "dai-minh-ngoc-hoan",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 200000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 41,
+          "name": "Hoàng Long Chân Nhân",
+          "heroId": "hoang-long-chan-nhan",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 250000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 7,
+      "title": "Tổ vu phá quân",
+      "concept": "Đổi các họ quân, hỏa lực và kỵ",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 60,
+          "name": "Nhục Thu",
+          "heroId": "nhuc-thu",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 61,
+          "name": "Cú Mang",
+          "heroId": null,
+          "legacyUnitId": 1052,
+          "legacyQuantity": 180000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 62,
+          "name": "Cộng Công",
+          "heroId": "cong-cong",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 180000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 63,
+          "name": "Chúc Dung",
+          "heroId": "chuc-dung",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 64,
+          "name": "Thiên Hạo",
+          "heroId": "thien-hao",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 180000,
+          "unitId": 1071,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 65,
+          "name": "Huyền Minh",
+          "heroId": "huyen-minh",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 250000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 8,
+      "title": "Hỗn nguyên đại trận",
+      "concept": "Đủ họ quân, bài tổng hợp trước cửa cuối",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 66,
+          "name": "Cường Lương",
+          "heroId": "cuong-luong",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 180000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 67,
+          "name": "Hấp Tư",
+          "heroId": "hap-tu",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 250000,
+          "unitId": 1071,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 69,
+          "name": "Chúc Cửu Âm",
+          "heroId": "chuc-cuu-am",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 250000,
+          "unitId": 1050,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 70,
+          "name": "Xa Bỉ Thi",
+          "heroId": null,
+          "legacyUnitId": 1053,
+          "legacyQuantity": 150000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "SOURCE_LABEL_UNRESOLVED"
+        },
+        {
+          "sourceRow": 72,
+          "name": "Thái Cực Bình Dục",
+          "heroId": "thai-cuc-binh-duc",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 200000,
+          "unitId": 1052,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 73,
+          "name": "Long Biến Phạm Độ",
+          "heroId": "long-bien-pham-do",
+          "legacyUnitId": 1052,
+          "legacyQuantity": 160000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    },
+    {
+      "gate": 5,
+      "wave": 9,
+      "title": "Đế Giang – Hậu Thổ",
+      "concept": "Hai trấn thủ cuối, một kỵ một thuẫn; không mặc định mạnh hơn nhờ quân số",
+      "source": "LEGACY_IDENTITY_LOCAL_RECOMPOSITION",
+      "squads": [
+        {
+          "sourceRow": 68,
+          "name": "Đế Giang",
+          "heroId": "de-giang",
+          "legacyUnitId": 1050,
+          "legacyQuantity": 250000,
+          "unitId": 1053,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        },
+        {
+          "sourceRow": 71,
+          "name": "Hậu Thổ",
+          "heroId": "hau-tho",
+          "legacyUnitId": 1053,
+          "legacyQuantity": 160000,
+          "unitId": 1071,
+          "quantity": null,
+          "identityStatus": "EXACT_MOBILE_NAME_CANDIDATE"
+        }
+      ],
+      "status": "DESIGN_CANDIDATE_NOT_RUNTIME"
+    }
+  ]
+}
