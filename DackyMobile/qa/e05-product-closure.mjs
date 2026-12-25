@@ -199,7 +199,7 @@ if(process.argv.includes('--max-endgame')){
     // Independent equal-force trials, deliberately no new campaign progression or reward mutation.
     const input={battleId:'max-vs-npc:'+enc.key,seed:20261225,sides:[structuredClone(own),parity.side(builds)],policy:baseInput.policy};
     const result=parity.runtime.army(input),p=result.settlement[0],npc=result.settlement[1],events=result.events??[],enemy=builds.reduce((n,b)=>n+b.legalCount,0);
-    const row={key:enc.key,win:result.winner===0,rounds:result.rounds.length,sent,enemy,enemyWeight:builds.reduce((n,b)=>n+b.legalWeight,0),dead:sum(p.dead),wounded:sum(p.wounded),remaining:sum(p.remaining),enemyDead:sum(npc.dead),enemyWounded:sum(npc.wounded),enemyRemaining:sum(npc.remaining),casts:[0,1].map(i=>events.filter(e=>e.type==='cast'&&e.side===i).length),termination:result.termination};
+    const row={key:enc.key,win:result.winner===0,rounds:result.rounds.length,sent,enemy,enemyWeight:builds.reduce((n,b)=>n+b.legalWeight,0),dead:sum(p.dead),wounded:sum(p.wounded),remaining:sum(p.remaining),enemyDead:sum(npc.dead),enemyWounded:sum(npc.wounded),enemyRemaining:sum(npc.remaining),casts:[0,1].map(i=>events.filter(e=>e.type==='artifactCast'&&e.side===i).length),termination:result.termination};
     assert.equal(row.dead+row.wounded+row.remaining,sent);assert.equal(row.enemyDead+row.enemyWounded+row.enemyRemaining,enemy);
     results.push(row);if(['advanced:5','advanced:10','advanced:15','advanced:20','advanced:25','buzhou:5:8','buzhou:5:9'].includes(enc.key))row.native={input,result};
    }catch(e){errors.push({key:enc.key,error:String(e.message||e)});}}
