@@ -1808,6 +1808,7 @@ def premium_concept_competition(page, result):
     baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
     records=[]
+    event_only=os.getenv("DACKY_CONCEPT_EVENT_ONLY")=="1"
     def view(name):
         nav=page.locator('#primary-nav [data-view="'+name+'"]')
         nav.click(timeout=20000)
@@ -1823,17 +1824,18 @@ def premium_concept_competition(page, result):
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
     for theme in ("imperial","celestial","obsidian"):
         page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t",theme)
-        view("city");shot(theme,"01-city",".city174-stage")
-        view("heroes")
-        stats=page.locator('[data-hero-workspace-entry="stats"]')
-        if stats.count() and stats.first.get_attribute("aria-expanded")!="true":stats.first.click()
-        shot(theme,"02-hero",".hero-dossier")
-        gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
-        if gear_group.get_attribute("aria-expanded")!="true":gear_group.click(timeout=20000)
-        gear=page.locator('[data-live-hero-tab="gear"]:visible')
-        if gear.count() and gear.first.get_attribute("aria-pressed")!="true":gear.first.click(timeout=20000)
-        shot(theme,"03-gear",".p02-gear-grid")
-        view("inventory");shot(theme,"04-bag",".r3-inventory")
+        if not event_only:
+            view("city");shot(theme,"01-city",".city174-stage")
+            view("heroes")
+            stats=page.locator('[data-hero-workspace-entry="stats"]')
+            if stats.count() and stats.first.get_attribute("aria-expanded")!="true":stats.first.click()
+            shot(theme,"02-hero",".hero-dossier")
+            gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
+            if gear_group.get_attribute("aria-expanded")!="true":gear_group.click(timeout=20000)
+            gear=page.locator('[data-live-hero-tab="gear"]:visible')
+            if gear.count() and gear.first.get_attribute("aria-pressed")!="true":gear.first.click(timeout=20000)
+            shot(theme,"03-gear",".p02-gear-grid")
+            view("inventory");shot(theme,"04-bag",".r3-inventory")
         view("reports")
         button=page.locator('[data-action="battleReplay"][data-report="115"]')
         # The existing reports view may hide cards behind a filter; never change report content.
@@ -1852,15 +1854,30 @@ def premium_concept_competition(page, result):
             replay.locator("[data-replay-next]").click()
         if "Tạm dừng" in play.inner_text():play.click()
         scrub=replay.locator(".combat-scrub")
-        scrub.evaluate("el=>{el.value=String(Math.floor(Number(el.max)*.45));el.dispatchEvent(new Event('input',{bubbles:true}));}")
-        shot(theme,"05-combat",".replay-theater")
+        if event_only:
+            # Exact source event #13, Ấn Liệt Ôn. Native battleTimeline:
+            # initiative 340 + artifact 1250 + modifier 340 + 500ms into cast.
+            cast=next(e for e in report["rounds"][1]["events"] if e.get("seq")==13)
+            need(cast["type"]=="artifactCast" and str(cast["artifactId"])=="5005","Recorded cast mismatch")
+            # Small UI feedback component consumes actual native timeline metadata.
+            # No generated combat event; no manipulation of sprites/canvas/state.
+            page.evaluate("""events=>{const theater=document.querySelector('.replay-theater'),field=theater.querySelector('.p5-premium-field'),header=theater.querySelector('.battle-header');const cue=document.createElement('div');cue.className='pc-cast-cue';cue.dataset.active='0';cue.innerHTML='<i class="pc-cast-ornament" aria-hidden="true"></i><span><small class="pc-cast-label"></small><b class="pc-cast-name"></b></span><strong class="pc-cast-mp"></strong>';header.append(cue);const bySeq=new Map(events.filter(e=>e.type==='artifactCast').map(e=>[String(e.seq),e]));let last='';function sync(){const e=bySeq.get(field.dataset.timelineSeq),valid=e&&String(e.artifactId)===field.dataset.visualArtifact,key=valid?String(e.seq):'';if(key===last)return;last=key;cue.dataset.active=key?'1':'0';if(!valid)return;cue.dataset.seq=key;cue.dataset.artifact=String(e.artifactId);cue.querySelector('.pc-cast-label').textContent=e.side===0?'QUÂN TA · PHÁP BẢO':'QUÂN ĐỊCH · PHÁP BẢO';cue.querySelector('.pc-cast-name').textContent=e.name||('#'+e.artifactId);cue.querySelector('.pc-cast-mp').textContent=Number.isFinite(e.manaCost)?'−'+e.manaCost+' MP':'';}new MutationObserver(sync).observe(field,{attributes:true,attributeFilter:['data-timeline-seq','data-visual-artifact']});sync();}""",report["rounds"][1]["events"])
+            scrub.evaluate("el=>{el.value='2430';el.dispatchEvent(new Event('input',{bubbles:true}));}")
+            page.wait_for_function("document.querySelector('.replay-theater .p5-premium-field')?.dataset.timelineSeq==='13'&&document.querySelector('.pc-cast-cue')?.dataset.active==='1'&&document.querySelector('.pc-cast-cue')?.dataset.artifact==='5005'",timeout=15000)
+            shot(theme,"06-cast-event",".replay-theater")
+            records[-1]["cueText"]=replay.locator(".pc-cast-cue").inner_text()
+            records[-1]["sampleMs"]=2430
+            need("Ấn Liệt Ôn" in records[-1]["cueText"] and "57 MP" in records[-1]["cueText"],"Wrong event data")
+        else:
+            scrub.evaluate("el=>{el.value=String(Math.floor(Number(el.max)*.45));el.dispatchEvent(new Event('input',{bubbles:true}));}")
+            shot(theme,"05-combat",".replay-theater")
         records[-1].update(replayRound=replay.locator("[data-replay-round]").get_attribute("data-replay-round"),reportId=report["id"],field=replay.locator(".p5-premium-field").evaluate("el=>({phase:el.dataset.contactPhase,artifact:el.dataset.visualArtifact,timeline:el.dataset.timelineSeq})"))
         replay.locator("[data-replay-close]").click()
         # Check exact persisted property after each concept, without advancing simulation.
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==15,"Missing comparison views")
+    need(len(records)==(3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
     result["conceptCompetition"]={"status":"PASS","sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")

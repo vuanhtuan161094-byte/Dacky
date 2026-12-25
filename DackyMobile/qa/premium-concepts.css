@@ -125,3 +125,34 @@ html[data-dacky-concept="celestial"] body.native-ui.p4-paper-mode #scene[data-na
 html[data-dacky-concept="obsidian"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry{border-left:4px solid var(--pc-line)!important}
 html[data-dacky-concept] body.native-ui #scene :is(.button,.city174-dock button):not(:disabled){color:var(--pc-ink)!important}
 html[data-dacky-concept] body.native-ui #scene :is(.button.active,.art06-zone-tabs button[aria-pressed="true"]):not(:disabled){color:#18171b!important}
+
+/* R3 event-specific HUD VFX only. World render and original artifact effect unchanged. */
+html[data-dacky-concept] body.native-ui .battle-screen-shell .fidelity-roster{
+ background:var(--pc-frame)!important;border:1px solid var(--pc-line)!important;border-radius:var(--pc-radius)!important;box-shadow:0 3px 14px #0006!important;color:var(--pc-ink)!important
+}
+html[data-dacky-concept] body.native-ui .battle-screen-shell .fidelity-roster.ally{border-left:3px solid #9bdbc4!important}
+html[data-dacky-concept] body.native-ui .battle-screen-shell .fidelity-roster.enemy{border-right:3px solid #d5a093!important}
+html[data-dacky-concept] body.native-ui .battle-screen-shell .fidelity-roster .fidelity-side-title{background:var(--pc-metal)!important;color:var(--pc-ink)!important}
+html[data-dacky-concept] body.native-ui .battle-screen-shell .combat-squad-chip{background:var(--pc-frame)!important;border-color:var(--pc-line)!important;border-radius:var(--pc-radius)!important}
+html[data-dacky-concept] body.native-ui .battle-screen-shell .pc-cast-cue{
+ position:absolute!important;z-index:12;left:50%;top:4px;transform:translateX(-50%);height:42px;width:320px;max-width:31vw;display:flex;gap:9px;align-items:center;padding:3px 12px;border:1px solid var(--pc-hot);border-radius:var(--pc-radius);background:var(--pc-frame);box-shadow:0 0 16px color-mix(in srgb,var(--pc-hot) 22%,transparent);pointer-events:none;overflow:hidden;isolation:isolate
+}
+html[data-dacky-concept] .pc-cast-cue[data-active="0"]{visibility:hidden!important;opacity:0}
+html[data-dacky-concept] .pc-cast-cue span{flex:1;min-width:0;display:grid;gap:1px;position:relative}
+html[data-dacky-concept] .pc-cast-cue small{font-size:9px;line-height:1.1;letter-spacing:.12em;color:var(--pc-muted)}
+html[data-dacky-concept] .pc-cast-cue b{font-size:15px;line-height:1.15;color:var(--pc-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-dacky-concept] .pc-cast-cue strong{font-variant-numeric:tabular-nums;font-size:13px;color:#f4d7ad;white-space:nowrap}
+html[data-dacky-concept] .pc-cast-ornament{display:block;width:32px;height:32px;flex:0 0 32px;background:var(--pc-motif) center/contain no-repeat}
+html[data-dacky-concept="imperial"] .pc-cast-cue{border:3px double #efcc86!important;background:linear-gradient(90deg,#652e22,#291819 48%,#49221c)!important}
+html[data-dacky-concept="imperial"] .pc-cast-ornament{border:1px solid #f0ca88;background-color:#6e2924;box-shadow:inset 0 0 0 3px #3b211c}
+html[data-dacky-concept="imperial"] .pc-cast-cue[data-active="1"] .pc-cast-ornament{animation:pc-seal-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pc-seal-in{0%{transform:scale(1.8) rotate(-12deg);opacity:.15}65%{transform:scale(.92) rotate(0);opacity:1}100%{transform:scale(1)}}
+html[data-dacky-concept="celestial"] .pc-cast-cue{border-radius:32px!important;background:radial-gradient(ellipse at 14% 50%,#91d8bf66,transparent 55%),linear-gradient(100deg,#285e66,#153940)!important}
+html[data-dacky-concept="celestial"] .pc-cast-ornament{border:1px solid #d5ead0;border-radius:50%;box-shadow:0 0 8px #aeead2,inset 0 0 9px #b5efd266}
+html[data-dacky-concept="celestial"] .pc-cast-cue[data-active="1"]::before{content:"";position:absolute;z-index:-1;left:0;top:-75%;width:90px;height:105px;border:2px solid #d0ffdf;border-radius:50%;animation:pc-jade-wave 1.2s ease-out both}
+@keyframes pc-jade-wave{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.8);opacity:0}}
+html[data-dacky-concept="obsidian"] .pc-cast-cue{border-left:5px solid #dfb579!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));background:linear-gradient(135deg,#35293d,#141822 75%)!important}
+html[data-dacky-concept="obsidian"] .pc-cast-ornament{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background-color:#796176}
+html[data-dacky-concept="obsidian"] .pc-cast-cue[data-active="1"]::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 35%,#d8b5867a 49%,transparent 61%);animation:pc-edge-sweep .55s ease-out both}
+@keyframes pc-edge-sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){html[data-dacky-concept] .pc-cast-cue *,html[data-dacky-concept] .pc-cast-cue::before{animation:none!important}}
