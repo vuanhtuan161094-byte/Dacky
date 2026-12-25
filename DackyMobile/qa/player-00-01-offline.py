@@ -1786,6 +1786,77 @@ def earned_release_candidate(page, result):
     result["earnedRelease"]={"status":"PASS","sourceDay":cp["day"],"legacyBytes":len(legacy),"exportBytes":len(raw),"reports":len(payload["reports"]),"equalKeys":list(keys),"sourceSha256":digest(cp_path)}
     capture(page,path=str(OUT/"release-earned-save.png"))
 
+def premium_concept_competition(page, result):
+    """One real earned Save; 3 isolated UI presentations; same report/round/scrub."""
+    from datetime import datetime, timezone
+    cp_path=Path(os.environ["DACKY_RELEASE_CHECKPOINT"])
+    cp=json.loads(cp_path.read_text(encoding="utf-8")); state=cp["state"]
+    need(cp["day"]==127 and state["version"]==4 and state["lastTickAt"]==cp["now"],"Incorrect comparison source")
+    page.clock.set_fixed_time(datetime.fromtimestamp(cp["now"]/1000,timezone.utc))
+    page.locator('form[data-form="new-game"]').wait_for(state="visible",timeout=60000)
+    page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'",timeout=30000)
+    blob=json.dumps({"format":"dacky-mobile-save","version":1,"save":state},ensure_ascii=False).encode()
+    page.locator("#import-file").set_input_files({"name":"earned-day127.json","mimeType":"application/json","buffer":blob})
+    modal=page.locator(".native-modal[open]"); modal.wait_for(timeout=30000);modal.locator("[data-dialog-confirm]").click()
+    page.locator(".city174-stage").wait_for(timeout=60000)
+    page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
+    report=next(r for r in state["reports"] if r["id"]==115)
+    need(report["targetKind"]=="Tiên Sơn" and len(report["rounds"])==48,"Recorded comparison fight mismatch")
+    # Same selected hero, same city/bag native data; no generated save grants.
+    baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+    keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
+    records=[]
+    def view(name):
+        nav=page.locator('#primary-nav [data-view="'+name+'"]')
+        nav.click(timeout=20000)
+        page.wait_for_timeout(400)
+        page.evaluate("document.fonts.ready")
+    def shot(theme,scene,selector):
+        page.locator(selector).first.wait_for(state="visible",timeout=25000)
+        page.wait_for_timeout(350)
+        page.evaluate("document.fonts.ready")
+        page.screenshot(path=str(OUT/(theme+"-"+scene+".png")),timeout=30000)
+        metrics=page.evaluate("""sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""",selector)
+        records.append({"concept":theme,"scene":scene,**metrics})
+    for theme in ("imperial","celestial","obsidian"):
+        page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t",theme)
+        view("city");shot(theme,"01-city",".city174-stage")
+        view("heroes")
+        stats=page.locator('[data-live-hero-tab="stats"]')
+        if stats.count() and stats.first.is_visible():stats.first.click()
+        shot(theme,"02-hero",".hero-dossier")
+        gear=page.locator('[data-live-hero-tab="gear"]')
+        gear.first.click(timeout=20000)
+        shot(theme,"03-gear",".p02-gear-grid")
+        view("inventory");shot(theme,"04-bag",".r3-inventory")
+        view("reports")
+        button=page.locator('[data-action="battleReplay"][data-report="115"]')
+        # The existing reports view may hide cards behind a filter; never change report content.
+        if not button.is_visible():
+            search=page.locator('.native-r3-report-tools input[type="search"]')
+            if search.count():search.fill(report["target"])
+        button.click(timeout=20000)
+        replay=page.locator(".replay-theater");replay.wait_for(state="visible",timeout=30000)
+        play=replay.locator("[data-replay-play]")
+        if "Tạm dừng" in play.inner_text():play.click()
+        # Select round 2, containing actual artifact events, and seek same relative time.
+        while int(replay.locator("[data-replay-round]").get_attribute("data-replay-round"))<2:
+            replay.locator("[data-replay-next]").click()
+        if "Tạm dừng" in play.inner_text():play.click()
+        scrub=replay.locator(".combat-scrub")
+        scrub.evaluate("el=>{el.value=String(Math.floor(Number(el.max)*.45));el.dispatchEvent(new Event('input',{bubbles:true}));}")
+        shot(theme,"05-combat",".replay-theater")
+        records[-1].update(replayRound=replay.locator("[data-replay-round]").get_attribute("data-replay-round"),reportId=report["id"],field=replay.locator(".p5-premium-field").evaluate("el=>({phase:el.dataset.contactPhase,artifact:el.dataset.visualArtifact,timeline:el.dataset.timelineSeq})"))
+        replay.locator("[data-replay-close]").click()
+        # Check exact persisted property after each concept, without advancing simulation.
+        after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
+        (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
+    need(len(records)==15,"Missing comparison views")
+    need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
+    result["conceptCompetition"]={"status":"PASS","sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
+    (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
+
 try:
     result["interfaces"] = [name for _, name in socket.if_nameindex()]
     result["routes"] = Path("/proc/net/route").read_text().splitlines()
@@ -1831,7 +1902,11 @@ try:
                     if msg.type == "error" else None)
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=90000)
-                if os.getenv('DACKY_PLAYER_SCOPE') == 'release-candidate':
+                if os.getenv('DACKY_PLAYER_SCOPE') == 'concept-competition':
+                    result['scope']='concept-competition'
+                    premium_concept_competition(page,result)
+                    result['status']='PASS'
+                elif os.getenv('DACKY_PLAYER_SCOPE') == 'release-candidate':
                     result['scope']='release-candidate-earned-save'
                     earned_release_candidate(page,result)
                     result['status']='PASS'
@@ -2000,7 +2075,10 @@ except Exception as exc:
 finally:
     (OUT / "00.01-receipt.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print("PLAYER 00.01 " + json.dumps(result, ensure_ascii=False))
-if os.getenv('DACKY_PLAYER_SCOPE') == 'release-candidate':
+if os.getenv('DACKY_PLAYER_SCOPE') == 'concept-competition':
+    if result['status'] != 'PASS' or result.get('conceptCompetition',{}).get('status') != 'PASS':
+        raise SystemExit(1)
+elif os.getenv('DACKY_PLAYER_SCOPE') == 'release-candidate':
     if result['status'] != 'PASS' or result.get('earnedRelease',{}).get('status') != 'PASS':
         raise SystemExit(1)
 elif os.getenv('DACKY_PLAYER_SCOPE') == 'gs01':

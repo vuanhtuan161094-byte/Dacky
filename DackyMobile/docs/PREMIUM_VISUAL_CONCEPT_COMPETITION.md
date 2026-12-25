@@ -1,0 +1,10 @@
+# Dacky — Premium Visual Concept Competition R1
+Status: isolated candidates only. No default theme selected. Runtime evidence pending.
+Source: CI51813209105, 716a24521a24e24d7a044680de5e23d14ecfd21d, artifact17858394818, HTML SHA256 9bda475de9124763b425b508896ccd3e3be4d17d19f5bac4bafb12fa0a19164e. Day127 earned checkpoint artifact17843211940 SHA256 927608742f3a6c0a82552db75f315250e2799eef3bba5341a544ee14ee7322ae. Exact same report #115, round 2, scrub 45%, fixed clock.
+## Three hypotheses
+- Imperial / Hoàng triều: top category bar, square lacquer, double-metal border, administrative reading priority, 39:61 portrait/stat layout.
+- Celestial / Tiên giới: floating jade HUD/dock, cloud ornaments, rounded glass panels, portrait-first 53:47, circular equipment wells.
+- Obsidian / Huyền thương: left command rail, faceted dark-metal instruments, compact item grid, 42:58 dossier, hard-edge battle header.
+Shared semantic roles: unchanged real values, selected/disabled/focus/alert states, actual native item icons, existing interaction and tooltip, actual battlefield and event-driven VFX; UI receipt frame keyed to existing artifact/reward display, no invented combat effect or changed gameplay. No external assets: original small vector motifs embedded in isolated stylesheet. Native gameplay canvas untouched.
+## Evaluation
+15 PNG target (3 x city/hero/gear/bag/combat), same 1280x720 and actual Save, property equality after every concept. Compare actual screenshots: beauty/identity 30%, information hierarchy/readability 25%, density and gameplay focus 20%, consistency across surfaces 15%, reuse/maintenance 10%. No score before viewing. Check original data/controls, no clipping, no field obstruction. UI concept is not yet full product design system; separate live combat and reward animation acceptance after concept selection. Preview sheet deliberately not imported by game build; only the existing isolated browser runner loads it. No new harness, no source master/gameplay/Save edits, no release/merge. Local Chromium denied file and localhost; CI network-isolated browser is authoritative.

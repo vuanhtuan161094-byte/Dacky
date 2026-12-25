@@ -63,7 +63,7 @@ jobs:
       - name: Verify exact checkout Harness without network or game rebuild
         run: sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" node .agents/harness/selftest.mjs
   chromium:
-    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]')) && !contains(github.event.head_commit.message, '[release-candidate-pack]') }}
+    if: ${{ (github.event_name != 'push' || !contains(github.event.head_commit.message, '[harness-only]')) && !((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[max-endgame]')) && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -923,7 +923,7 @@ jobs:
 
   # Reuse the existing AMD-R2 browser assertions only; independent of long route.
   mountain-auto:
-    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-candidate-pack]')) }}
+    if: ${{ (((github.event_name == 'push' && contains(github.event.head_commit.message, '[progression-remaining]')) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'progression-remaining')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mountain-ux]'))) && !contains(github.event.head_commit.message, '[intelligent-player]') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[combat-world-remaining]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-candidate-pack]')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[concept-competition]')) }}
     permissions:
       contents: read
       actions: read
@@ -944,13 +944,23 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright fonttools
       - name: Build existing offline product for AMD-R2
+        if: ${{ !contains(github.event.head_commit.message, '[concept-competition]') }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm run build
           test -s dist/offline.html
           (cd dist && sha256sum offline.html > offline.sha256)
-      - name: Acquire verified day127 earned Save for candidate only
-        if: ${{ contains(github.event.head_commit.message, '[release-candidate-pack]') }}
+      - name: Reuse exact verified release candidate for visual competition
+        if: ${{ contains(github.event.head_commit.message, '[concept-competition]') }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '51813209105'
+          pattern: dacky-offline-candidate-716a24521a24e24d7a044680de5e23d14ecfd21d
+          path: DackyMobile/dist
+          merge-multiple: true
+      - name: Acquire verified day127 earned Save for candidate or concept only
+        if: ${{ contains(github.event.head_commit.message, '[release-candidate-pack]') || contains(github.event.head_commit.message, '[concept-competition]') }}
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -958,6 +968,22 @@ jobs:
           pattern: dacky-earned-progression-7a3191460805d3e8bc75df5be9fa52f00fddfc6f
           path: DackyMobile/qa/release-source
           merge-multiple: true
+      - name: Existing isolated browser runner — concept competition
+        if: ${{ contains(github.event.head_commit.message, '[concept-competition]') }}
+        run: |
+          set -euo pipefail
+          printf '%s  offline.html\n' '9bda475de9124763b425b508896ccd3e3be4d17d19f5bac4bafb12fa0a19164e' > dist/offline.sha256
+          (cd dist && sha256sum --check offline.sha256)
+          printf '%s  %s\n' '927608742f3a6c0a82552db75f315250e2799eef3bba5341a544ee14ee7322ae' qa/release-source/earned-checkpoint.json | sha256sum --check -
+          python -m py_compile qa/player-00-01-offline.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_PLAYER_SCOPE=concept-competition DACKY_RELEASE_CHECKPOINT="$PWD/qa/release-source/earned-checkpoint.json" "$(command -v python)" qa/player-00-01-offline.py
+      - name: Preserve comparative runtime evidence only
+        if: ${{ always() && contains(github.event.head_commit.message, '[concept-competition]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-concept-competition-${{ github.sha }}
+          path: DackyMobile/qa/player-00-01-evidence
+          if-no-files-found: warn
       - name: Existing file-only acceptance runner against earned Save
         if: ${{ contains(github.event.head_commit.message, '[release-candidate-pack]') }}
         run: |
@@ -983,7 +1009,7 @@ jobs:
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
       - name: AMD-R2 existing mountain dispatch, stop, reset and reload
-        if: ${{ !contains(github.event.head_commit.message, '[density-final]') && !contains(github.event.head_commit.message, '[combat-world-remaining]') && !contains(github.event.head_commit.message, '[release-candidate-pack]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[density-final]') && !contains(github.event.head_commit.message, '[combat-world-remaining]') && !contains(github.event.head_commit.message, '[release-candidate-pack]') && !contains(github.event.head_commit.message, '[concept-competition]') }}
         run: |
           python -m py_compile qa/world-command-chromium.py
           node qa/world-command-fixture.mjs
