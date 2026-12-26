@@ -218,6 +218,96 @@
         "path": "component-kit/icon-equipment.webp",
         "crc32": "2334c964"
       }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/button-hover.webp",
+      "sha": "1d8beee9b0f579e98cab54a227fd9aeb38feaca0",
+      "bytes": 48800,
+      "crc32": "cd149351",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/button-hover.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/button-normal.webp",
+      "sha": "e913d909c9a50ab8f46fca4ab24fa9e52d0dc19c",
+      "bytes": 45198,
+      "crc32": "313dcc7c",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/button-normal.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-weapon.webp",
+      "sha": "f59649ef69946285b2ca5583edf31590787d4279",
+      "bytes": 49328,
+      "crc32": "51f3d7c6",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/icon-weapon.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/tab-active.webp",
+      "sha": "39bc4ff130f923d70ac4a46758a5e52818cf8eac",
+      "bytes": 36336,
+      "crc32": "e8095b62",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/tab-active.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-jade.webp",
+      "sha": "38c2dd7ed8e58999084f3386b953a1c3f0cbef3a",
+      "bytes": 66584,
+      "crc32": "5d9db28a",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/icon-jade.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/tab-idle.webp",
+      "sha": "bc43f0212f30b7f9743120402c116ea06cd0b11c",
+      "bytes": 29068,
+      "crc32": "3e32e8d7",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/tab-idle.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-grain.webp",
+      "sha": "2c5d5f469e8df3fc40c1d954ad8cb581350e7703",
+      "bytes": 69262,
+      "crc32": "31700fc8",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/icon-grain.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/button-disabled.webp",
+      "sha": "7ae580592dca19e2f032c552df90050aa9352cc1",
+      "bytes": 40606,
+      "crc32": "258c7a8f",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/button-disabled.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/button-pressed.webp",
+      "sha": "8dc0fb3dd831d83114a11d30cf5e21c54ff298a7",
+      "bytes": 42218,
+      "crc32": "cbfb985a",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/button-pressed.webp"
+      }
     }
   ],
   "activeBindings": {
@@ -412,10 +502,25 @@
       "nativeButtons": "25/25",
       "scope": "font, art-state, fixed-size specimen and native binding; hero footer consumer narrow label fixed in MC03 delta",
       "visualReviewed": true
+    },
+    "paletteRevision": {
+      "status": "candidate",
+      "reason": "replace inconsistent pale CJ17 primary with existing Ngoc An lacquer, retain MC01 typography and MC02 slice/fit architecture",
+      "primary": "Ngoc An four states",
+      "slice": [
+        28,
+        65,
+        28,
+        65
+      ],
+      "displayBorder": [
+        7,
+        16
+      ]
     }
   },
   "windowFrame": {
-    "status": "seam-and-cascade-correction-awaiting-runtime",
+    "status": "technical-PASS-visual-harmonization-candidate",
     "sources": [
       {
         "path": "DackyMobile/assets/master-art-kit/ngoc-an/material-jade.webp",
@@ -532,6 +637,11 @@
       "specimen": "nonrepeat PASS at 3 viewports; small specimen stretched by flex, fix align-items",
       "nav": "FAIL legacy multi-layer background",
       "remaining": "hero and inventory not reached; runner now collects native issues without first-error stop"
+    },
+    "technicalReceipt": {
+      "run": 51915353711,
+      "artifact": 17898329325,
+      "sha256": "a89d4a88172224f42511f083a9124cb879b26d72cd7ab0dfbe3b0e559fb255cc"
     }
   },
   "preview": {
@@ -540,5 +650,19 @@
     "fast": "master-art-kit + master-art-preview commit marker",
     "cache": "verified native HTML + checksum + source signature; non-master source changes invalidate",
     "acceptance": "preview never counts as native LOCK"
+  },
+  "mc04to06": {
+    "status": "cached-preview-candidate",
+    "palette": "Ngoc An deep jade / lacquer red / antique gold",
+    "tabs": "9-slice green idle / red selected, native hover, pressed, disabled",
+    "icons": "retain original native CG; 4 targeted existing icon mappings",
+    "hud": "six flexible cells, dark unified strip, original values and tips, no pale capsules",
+    "scope": "city / hero / inventory, 1024/1280/1920",
+    "cacheBase": {
+      "head": "60f34d72fbaafe0efe3dc58fbb5382ff533e1136",
+      "run": 51915353711,
+      "key": "dacky-master-preview-v1-Linux-e25841ab833175ea844294f44889813d76514a91d99e12f628684a36404013e7"
+    },
+    "noRollout": true
   }
 }

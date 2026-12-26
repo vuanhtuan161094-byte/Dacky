@@ -1802,7 +1802,7 @@ def premium_concept_competition(page, result):
     modal=page.locator(".native-modal[open]"); modal.wait_for(timeout=30000);modal.locator("[data-dialog-confirm]").click()
     page.locator(".city174-stage").wait_for(timeout=60000)
     if os.getenv("DACKY_MASTER_ART_KIT")=="1":
-        # MC03 only. One existing browser session; fast preview replaces only the master stylesheet.
+        # MC04-06. One existing browser session; fast preview replaces only the master stylesheet.
         page.evaluate("document.documentElement.dataset.masterArtKit='jade'")
         page.wait_for_timeout(300)
         preview=os.getenv("DACKY_MASTER_PREVIEW")=="1"
@@ -1812,7 +1812,7 @@ def premium_concept_competition(page, result):
             preview_base=json.loads(Path("dist/master-preview-base.json").read_text(encoding="utf-8"))
             need(preview_base["sha256"]==digest(source),"Preview base checksum mismatch")
             need(page.locator("#dacky-master-art-style").count()==1,"Preview base lacks isolated master stylesheet")
-            page.screenshot(path=str(OUT/"mc03-before-city.png"),timeout=30000)
+            page.screenshot(path=str(OUT/"mc04-06-before-city.png"),timeout=30000)
             raw=Path("commercial-ui.css").read_text(encoding="utf-8")
             marker="/* Shared native Art Kit."
             need(raw.count(marker)==1,"Master stylesheet boundary ambiguous")
@@ -1832,74 +1832,78 @@ def premium_concept_competition(page, result):
             result["previewBase"]={**preview_base,"assetReads":len(image_cache),"nativeAcceptance":False}
         else:
             need(page.locator("#dacky-master-art-style").count()==1,"Native master stylesheet missing")
+        # MC04 -> MC05 -> MC06, one Chromium session, no replay of locked MC01-03 suites.
         baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
         records=[]
-        frame_failures=[]
+        issues=[]
         def save_receipt(status="IN_PROGRESS"):
-            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"frameFailures":frame_failures,"masterArtKit":True,"componentScope":"MC03","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"priorMasterLock":{"run":51912870874,"artifact":17898457217,"head":"9eacf638b20103df87894882628281e023f60084"},"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
-        def frame_info(loc):
-            return loc.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {sourceEmbedded:s.borderImageSource.includes('data:image/'),centerEmbedded:s.backgroundImage.includes('data:image/'),separate:s.borderImageSource!==s.backgroundImage,slice:s.borderImageSlice,width:s.borderImageWidth,repeat:s.borderImageRepeat,backgroundSize:s.backgroundSize,backgroundRepeat:s.backgroundRepeat,w:r.width,h:r.height,x:r.x,y:r.y,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}}""")
-        def frame_check(loc,name):
-            v=frame_info(loc)
-            need(v["sourceEmbedded"] and v["centerEmbedded"] and v["separate"] and "fill" not in v["slice"] and v["backgroundRepeat"]=="no-repeat" and v["backgroundSize"]=="cover","Frame must use single cropped material and nine-slice "+name+" "+json.dumps(v))
-            need(v["w"]>0 and v["h"]>0,"Frame has no geometry "+name)
-            return v
-        page.evaluate("""()=>{const n=document.createElement('section');n.id='mc03-specimen';n.style.cssText='position:fixed;inset:54px 12px 64px;z-index:9999;background:#10292e;padding:14px;overflow:auto;color:#f4e8ce;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;align-content:start';for(const [name,w,h,cls] of [['small',180,120,'city174-dock city-control-studio'],['wide',420,150,'r3-bag-list'],['tall',240,280,'r3-bag-detail'],['large',620,280,'r3-bag-list']]){const p=document.createElement('div');p.className=cls;p.dataset.mc03=name;p.style.cssText='width:'+w+'px;min-height:'+h+'px;height:auto;max-width:100%;padding:14px;position:relative;box-sizing:border-box;display:block;overflow-wrap:anywhere';p.innerHTML='<b>Khung '+name+'</b><p style="margin:6px 0;line-height:1.3">Thần tiên · 300.000</p><small style="display:block;line-height:1.35">Góc giữ nguyên, nền độc lập.</small>';n.append(p)}document.querySelector('#scene').append(n)}""")
-        specimen=page.locator("#mc03-specimen")
-        for width,height in ((1280,720),(1920,1080),(1024,768)):
-            page.set_viewport_size({"width":width,"height":height})
-            page.wait_for_timeout(150)
-            r={"viewport":[width,height],"frames":{}}
-            for name in ("small","wide","tall","large"):
-                loc=specimen.locator('[data-mc03="'+name+'"]')
-                v=frame_check(loc,name)
-                fit=loc.evaluate("""el=>{const r=el.getBoundingClientRect();return [...el.children].every(n=>{const q=n.getBoundingClientRect();return q.x>=r.x+5&&q.right<=r.right-5&&q.y>=r.y+5&&q.bottom<=r.bottom-5})}""")
-                need(fit,"Text outside frame "+name+" "+str(width))
-                if name=="small":need(120<=v["h"]<=180,"Small frame was stretched by specimen flex layout "+str(v["h"]))
-                r["frames"][name]={**v,"contentInside":fit}
-            records.append(r)
-            # Capture the changed component region, not repeated full game chrome.
-            specimen.screenshot(path=str(OUT/("mc03-specimen-"+str(width)+"x"+str(height)+".png")),timeout=30000)
+            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"componentScope":"MC04-MC06","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"issues":issues,"priorFrameRun":51915353711,"priorFrameArtifact":17898329325,"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
+        def check(condition,label):
+            if not condition:issues.append(label)
+        def tab_state(loc):
+            return loc.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {label:el.innerText,source:s.borderImageSource,background:s.backgroundImage,slice:s.borderImageSlice,filter:s.filter,color:s.color,disabled:el.disabled,selected:el.getAttribute('aria-pressed')||el.getAttribute('aria-selected')||'',w:r.width,h:r.height}}""")
+        def compact(v):return {**v,"source":hashlib.sha256(v["source"].encode()).hexdigest(),"background":v["background"][:32]}
+        # Actual native city tabs, with real hover/press. Use a temporary disabled specimen only, no game command.
+        zone=page.locator(".art06-zone-tabs").first
+        zone.wait_for(state="visible",timeout=20000)
+        idle=zone.locator('button[data-zone]:not([aria-pressed="true"])').first
+        chosen=zone.locator('button[aria-pressed="true"]').first
+        page.mouse.move(0,0)
+        n=tab_state(idle);a=tab_state(chosen)
+        check("data:image/" in n["source"] and "fill" in n["slice"] and n["source"]!=a["source"],"MC04 native idle/selected artwork")
+        zone.screenshot(path=str(OUT/"mc04-tab-idle-selected.png"))
+        idle.hover();h=tab_state(idle)
+        zone.screenshot(path=str(OUT/"mc04-tab-hover.png"))
+        page.mouse.down();p=tab_state(idle)
+        zone.screenshot(path=str(OUT/"mc04-tab-pressed.png"))
+        page.mouse.move(0,0);page.mouse.up()
+        check(n["filter"]!=h["filter"] and h["filter"]!=p["filter"],"MC04 distinct native hover/pressed")
+        zone.evaluate("""el=>{const b=el.querySelector('button').cloneNode(true);b.removeAttribute('data-action');b.removeAttribute('data-zone');b.removeAttribute('aria-pressed');b.removeAttribute('data-native-tip');b.removeAttribute('data-view');b.disabled=true;b.textContent='Chưa mở';b.id='mc04-disabled-sample';el.append(b)}""")
+        disabled=page.locator("#mc04-disabled-sample")
+        d=tab_state(disabled)
+        zone.screenshot(path=str(OUT/"mc04-tab-disabled.png"))
+        disabled.evaluate("el=>el.remove()")
+        check(d["disabled"] and d["source"]!=n["source"],"MC04 disabled artwork")
+        records.append({"component":"MC04","states":list(map(compact,(n,a,h,p,d)))})
+        save_receipt()
+        # MC05 real icon consumers. Original 13 menu IDs and six resource identities must survive.
+        def icon_info():
+            return page.evaluate("""()=>[...document.querySelectorAll('#primary-nav .nav-item,#resource-strip .resource-pill')].map(el=>{const i=el.querySelector('img'),r=i?.getBoundingClientRect();let s=i?getComputedStyle(i):null;return {key:el.dataset.view||el.dataset.resourceKey,label:el.innerText,icon:i?.dataset.premiumIcon,embedded:!!i&&(i.src.startsWith('data:')||s.content.includes('data:image/')),replacement:s?.content.includes('data:image/')||false,loaded:!!i&&i.complete&&i.naturalWidth>0,fit:s?.objectFit,w:r?.width,h:r?.height}})""")
+        icons=icon_info()
+        check(len(icons)==19 and len({x["key"] for x in icons})==19 and all(x["loaded"] and x["embedded"] and x["w"]>0 and x["h"]>0 for x in icons),"MC05 incomplete native icons")
+        records.append({"component":"MC05","icons":icons})
+        page.locator("#primary-nav").screenshot(path=str(OUT/"mc05-menu-icons.png"))
+        save_receipt()
+        # MC06 real resource text, tooltip and layout across three viewports.
+        def hud_info():
+            return page.evaluate("""()=>{const strip=document.querySelector('#resource-strip'),top=document.querySelector('.topbar'),sr=strip.getBoundingClientRect(),tr=top.getBoundingClientRect();const cells=[...strip.children].map(el=>{let r=el.getBoundingClientRect(),v=el.querySelector('.resource-value'),n=el.querySelector('.resource-name'),a=v.getBoundingClientRect(),b=n.getBoundingClientRect();return {key:el.dataset.resourceKey,value:v.innerText,name:n.innerText,tip:el.dataset.nativeTip,background:getComputedStyle(el).backgroundImage,inside:r.x>=sr.x-1&&r.right<=sr.right+1,textInside:a.x>=r.x-1&&a.right<=r.right+1&&b.x>=r.x-1&&b.right<=r.right+1&&v.scrollWidth<=v.clientWidth+2&&n.scrollWidth<=n.clientWidth+2,visible:r.width>0&&a.height>0&&b.height>0}});return {cells,stripWidth:sr.width,topWidth:tr.width,viewport:innerWidth,topInside:[...top.children].filter(n=>getComputedStyle(n).display!=='none').every(n=>{let r=n.getBoundingClientRect();return r.left>=tr.left-1&&r.right<=tr.right+1})}}""")
+        for w,h in ((1280,720),(1920,1080),(1024,768)):
+            page.set_viewport_size({"width":w,"height":h})
+            page.wait_for_timeout(120)
+            v=hud_info()
+            page.locator(".topbar").screenshot(path=str(OUT/("mc06-hud-"+str(w)+"x"+str(h)+".png")))
+            check(len(v["cells"])==6 and v["topInside"] and all(c["inside"] and c["textInside"] and c["visible"] and c["background"]=="none" for c in v["cells"]),"MC06 resource fit "+str(w)+" "+json.dumps(v,ensure_ascii=False))
+            records.append({"component":"MC06","viewport":[w,h],**v})
             save_receipt()
         page.set_viewport_size({"width":1280,"height":720})
-        specimen.evaluate("el=>el.remove()")
-        def go(name):page.locator('#primary-nav [data-view="'+name+'"]').click(timeout=20000)
-        def shot(name,selector):
-            loc=page.locator(selector).first
-            loc.wait_for(state="visible",timeout=25000)
-            page.wait_for_timeout(200)
-            page.screenshot(path=str(OUT/("mc03-native-"+name+".png")),timeout=30000)
-            try:
-                v=frame_check(loc,name)
-                records.append({"screen":name,"frame":v,"status":"PASS"})
-            except AssertionError as exc:
-                frame_failures.append(name+": "+str(exc))
-                records.append({"screen":name,"frame":frame_info(loc),"status":"FAIL"})
+        page.mouse.move(0,0)
+        page.screenshot(path=str(OUT/"mc04-06-after-city.png"),timeout=30000)
+        # Show actual native downstream consumers, no whole-game regression.
+        for name,sel in (("heroes",".hero-dossier"),("inventory",".r3-inventory")):
+            page.locator('#primary-nav [data-view="'+name+'"]').click(timeout=20000)
+            page.locator(sel).first.wait_for(state="visible",timeout=20000)
+            page.screenshot(path=str(OUT/("mc04-06-after-"+name+".png")),timeout=30000)
+            active=page.locator('#primary-nav [aria-current="page"]').first.get_attribute("data-view")
+            check(active==name,"Native nav state "+name)
+            records.append({"screen":name,"active":active})
             save_receipt()
-        shot("city",".city174-dock.city-control-studio")
-        for name,selector in (("topbar",".app-frame>.topbar"),("nav","#primary-nav")):
-            loc=page.locator(selector).first
-            try:records.append({"shell":name,"frame":frame_check(loc,name),"status":"PASS"})
-            except AssertionError as exc:
-                frame_failures.append(name+": "+str(exc))
-                records.append({"shell":name,"frame":frame_info(loc),"status":"FAIL"})
-            save_receipt()
-        go("heroes");shot("hero",".hero-dossier>.hero-card-info")
-        cta=page.locator('.hero-context-actions>[data-action="assignHero"]').first
-        if cta.count() and cta.is_visible():
-            fit=cta.evaluate("""el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,scrollW:el.scrollWidth,clientW:el.clientWidth,scrollH:el.scrollHeight,clientH:el.clientHeight,label:el.innerText}}""")
-            records.append({"nativeFooter":fit});save_receipt()
-            if not(fit["w"]>=110 and fit["h"]<=64 and fit["scrollW"]<=fit["clientW"]+2 and fit["scrollH"]<=fit["clientH"]+2):
-                frame_failures.append("Hero footer action still squeezed "+json.dumps(fit,ensure_ascii=False))
-        go("inventory");shot("inventory",".r3-bag-list")
-        save_receipt()
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
-        need(all(after.get(k)==baseline.get(k) for k in keys),"Frame presentation changed saved property")
-        need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native frame dependencies/errors")
-        if frame_failures:save_receipt("FAIL")
-        need(not frame_failures,"MC03 collected native issues: "+" | ".join(frame_failures))
-        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC03","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"equalKeys":list(keys),"priorMasterLock":{"run":51912870874,"artifact":17898457217},"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_NATIVE_BUILD" if preview else "HOLD_RUNTIME_REVIEW"}
+        check(all(after.get(k)==baseline.get(k) for k in keys),"Component presentation changed saved property")
+        check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native dependency errors")
+        save_receipt("FAIL" if issues else "PASS")
+        need(not issues,"MC04-06 collected issues: "+" | ".join(issues))
+        result["conceptCompetition"]={"status":"PASS","componentScope":"MC04-MC06","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"equalKeys":list(keys),"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_NATIVE_BUILD" if preview else "HOLD_RUNTIME_REVIEW"}
         (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
         return
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
