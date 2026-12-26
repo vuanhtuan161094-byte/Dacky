@@ -1803,6 +1803,7 @@ def premium_concept_competition(page, result):
     premium=os.getenv("DACKY_TIEN_GIOI_PREMIUM")=="1"
     layout=premium and os.getenv("DACKY_TIEN_GIOI_R4")=="1"
     layout_delta=layout and os.getenv("DACKY_TIEN_GIOI_R4_DELTA")=="1"
+    full_review=layout and os.getenv("DACKY_TIEN_GIOI_R5")=="1"
     raster=premium and (layout or os.getenv("DACKY_TIEN_GIOI_R3")=="1")
     commercial=premium and (raster or os.getenv("DACKY_TIEN_GIOI_R2")=="1")
     if premium:
@@ -1867,7 +1868,7 @@ def premium_concept_competition(page, result):
         metrics=page.locator(selector).first.evaluate("""el=>{const r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""")
         records.append({"concept":theme,"scene":scene,**metrics})
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    phases=[("celestial-r4","r3")] if layout else [("celestial-r3","r3")] if raster else [("celestial-r11","r11"),("celestial-r2","r2")] if commercial else [(t,"normal") for t in (("celestial",) if premium else ("imperial","celestial","obsidian"))]
+    phases=[("celestial-r5","r3")] if full_review else [("celestial-r4","r3")] if layout else [("celestial-r3","r3")] if raster else [("celestial-r11","r11"),("celestial-r2","r2")] if commercial else [(t,"normal") for t in (("celestial",) if premium else ("imperial","celestial","obsidian"))]
     for theme,phase in phases:
         page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t","celestial" if commercial else theme)
         if commercial:
@@ -1879,6 +1880,9 @@ def premium_concept_competition(page, result):
                     page.add_style_tag(content=raster_sheet)
                     page.evaluate("document.documentElement.dataset.tienGioiArt='r3'")
                     if layout:page.evaluate("document.documentElement.dataset.tienGioiLayout='r4'")
+                    if full_review:
+                        page.add_style_tag(content=(library/"r5-beauty.css").read_text(encoding="utf-8"))
+                        page.evaluate("document.documentElement.dataset.tienGioiR5='1'")
         if hud_only:
             view("heroes")
             gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
@@ -1916,6 +1920,33 @@ def premium_concept_competition(page, result):
                 operation.locator("summary").click()
                 need(operation.get_attribute("open") is not None,"Native disclosure did not open")
                 operation.locator("summary").click()
+            if full_review:
+                for name in ("enhance","star","socket","repair"):
+                    op=page.locator('.native-forge-actions>[data-forge-operation="'+name+'"]').first
+                    if op.get_attribute("open") is None:op.locator("summary").click()
+                    op.locator("summary").scroll_into_view_if_needed()
+                    shot(theme,"forge-"+name,'.native-forge-actions>[data-forge-operation="'+name+'"][open]')
+                    records[-1]["content"]=op.inner_text()
+                    if op.get_attribute("open") is not None:op.locator("summary").click()
+                for group,tabs in (("stats",("stats","titles")),("growth",("growth","refinement","path","potential")),("gear",("artifacts",)),("skills",("skills","matrix")),("formation",("formation","specialty"))):
+                    entry=page.locator('[data-hero-workspace-entry="'+group+'"]').first
+                    if entry.get_attribute("aria-expanded")!="true":entry.click()
+                    for tab in tabs:
+                        control=page.locator('[data-live-hero-tab="'+tab+'"]:visible,[data-hero-v2-sub="'+tab+'"]:visible').first
+                        control.click()
+                        shot(theme,"workspace-"+tab,".hero-dossier")
+                        records[-1]["content"]=page.locator(".hero-dossier").first.inner_text()
+                        if tab=="stats":
+                            for detail in (".hero-personal-stat-disclosure",".hero-overview-growth",".native-r7-input-details"):
+                                d=page.locator(detail).first
+                                if d.get_attribute("open") is None:d.locator("summary").click()
+                                d.locator("summary").scroll_into_view_if_needed()
+                                shot(theme,"expanded-"+detail[1:],detail)
+                                records[-1]["content"]=d.inner_text()
+                                if d.get_attribute("open") is not None:d.locator("summary").click()
+                gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
+                if gear_group.get_attribute("aria-expanded")!="true":gear_group.click()
+                page.locator('[data-live-hero-tab="gear"]:visible').first.click()
             if layout_delta:
                 after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
                 need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property")
@@ -1976,7 +2007,7 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==(2 if layout_delta else 7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
+    need(len(records)==(25 if full_review else 2 if layout_delta else 7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
     result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"rasterR3":raster,"layoutR4":layout,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")

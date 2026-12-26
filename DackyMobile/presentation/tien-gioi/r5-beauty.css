@@ -1,0 +1,10 @@
+/* R5: quiet workspace depth, native information remains accessible. */
+html[data-tien-gioi-r5="1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-command-atelier{background:radial-gradient(ellipse at 38% 30%,#567f7650,transparent 58%),linear-gradient(125deg,#112e3a,#214650 55%,#112b38)!important}
+html[data-tien-gioi-r5="1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-card-info{background:linear-gradient(105deg,#173d4760,#0f2938d9)!important;min-height:0!important;overflow-y:auto!important;scrollbar-width:thin}
+html[data-tien-gioi-r5="1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-command-overview{background:radial-gradient(ellipse at 10% 0,#699c8650,transparent 75%)!important;border:0!important;border-bottom:1px solid #c8c69b55!important;padding:7px 4px!important}
+html[data-tien-gioi-r5="1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .native-stat-dossier{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-tien-gioi-r5="1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .native-forge-item{background:radial-gradient(ellipse at 17% 47%,#a7d3ac38,transparent 40%),linear-gradient(90deg,#315e6260,transparent)!important}
+html[data-tien-gioi-r5="1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .native-forge-actions>.inv09-forge-operation{background:transparent!important;border:0!important;border-bottom:1px solid #b5ccae55!important}
+html[data-tien-gioi-r5="1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .native-forge-actions>.inv09-forge-operation[open]{background:#173d49!important}
+html[data-tien-gioi-r5="1"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{background:radial-gradient(ellipse at 50% 20%,#547c7333,transparent 70%)!important}
+html[data-tien-gioi-r5="1"] body.native-ui .gear-action-dialog{max-height:calc(100dvh - 48px)!important;overflow-y:auto!important}
