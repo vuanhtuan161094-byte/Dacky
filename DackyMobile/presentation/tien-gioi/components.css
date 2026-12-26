@@ -90,3 +90,18 @@ html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="check"]{--tg-icon:url("asset:
 html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="shield"]{--tg-icon:url("asset:icon-shield.svg")}
 html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="energy"]{--tg-icon:url("asset:icon-energy.svg")}
 @media(prefers-reduced-motion:reduce){html[data-tien-gioi="r1"] .pc-cast-cue *,html[data-tien-gioi="r1"] .gvs-reward-toast{animation:none!important}}
+
+/* R1.1: direct inspection of R1 found native compact combat hid the real meters.
+   Restore both native meters in one low-profile row; no new values or battle math. */
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .fidelity-roster{width:280px!important;max-width:26%!important;gap:1px!important;padding:4px 6px!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .fidelity-roster>.native-battle-vitals{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin:1px 0!important;padding:0!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .native-battle-vitals>.p5-vital{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;margin:0!important;padding:0!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .native-battle-vitals>.p5-vital>:is(img,svg,.premium-icon){display:none!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .native-battle-vitals .p5-vital-numbers{font-size:10px!important;gap:3px!important;line-height:1.1!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .native-battle-vitals .p5-vital-numbers :is(b,strong){font-size:10px!important;white-space:nowrap!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .native-battle-vitals .p5-vital-track{height:8px!important;box-shadow:none!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .combat-squad-chip{height:38px!important;width:38px!important;min-height:38px!important;min-width:38px!important;max-width:38px!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-r1 .fidelity-roster .combat-squad-rail{margin:1px 0 0!important}
+html[data-tien-gioi="r1"] body.native-ui #hero-gear-action-dialog{background:var(--tg-glass)!important;border:1px solid var(--tg-edge)!important;border-image:url("asset:jade-frame.svg") 24 / 14px stretch!important;border-radius:4px!important;color:var(--tg-ink)!important}
+html[data-tien-gioi="r1"] body.native-ui #hero-gear-action-dialog :is(h2,h3,h4){color:var(--tg-gold)!important}
+html[data-tien-gioi="r1"] body.native-ui #hero-gear-action-dialog button:not(:disabled){background:var(--pc-button)!important;border-image:url("asset:action.svg") 12 / 6px stretch!important;border-radius:3px!important;color:var(--tg-ink)!important}

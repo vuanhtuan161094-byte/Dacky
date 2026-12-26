@@ -1822,14 +1822,15 @@ def premium_concept_competition(page, result):
     keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
     records=[]
     event_only=os.getenv("DACKY_CONCEPT_EVENT_ONLY")=="1"
+    hud_only=premium and os.getenv("DACKY_TIEN_GIOI_HUD_ONLY")=="1"
     def view(name):
         nav=page.locator('#primary-nav [data-view="'+name+'"]')
         nav.click(timeout=20000)
         page.wait_for_timeout(400)
         page.evaluate("document.fonts.ready")
-    def shot(theme,scene,selector):
+    def shot(theme,scene,selector,keep_hover=False):
         page.locator(selector).first.wait_for(state="visible",timeout=25000)
-        if premium:page.mouse.move(2,2)
+        if premium and not keep_hover:page.mouse.move(2,2)
         page.wait_for_timeout(350)
         page.evaluate("document.fonts.ready")
         page.screenshot(path=str(OUT/(theme+"-"+scene+".png")),timeout=30000)
@@ -1838,7 +1839,22 @@ def premium_concept_competition(page, result):
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
     for theme in (("celestial",) if premium else ("imperial","celestial","obsidian")):
         page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t",theme)
-        if premium or not event_only:
+        if hud_only:
+            view("heroes")
+            gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
+            if gear_group.get_attribute("aria-expanded")!="true":gear_group.click(timeout=20000)
+            cell=page.locator('[data-hero-gear-slot="weapon"]:visible').first
+            cell.hover(timeout=15000)
+            tip=page.locator(".native-tooltip:visible,.gear-tooltip:visible").first
+            tip.wait_for(timeout=15000)
+            shot(theme,"07-tooltip",".native-tooltip:visible,.gear-tooltip:visible",keep_hover=True)
+            cell.click(timeout=15000)
+            dialog=page.locator("#hero-gear-action-dialog[open]")
+            dialog.wait_for(timeout=15000)
+            shot(theme,"08-modal","#hero-gear-action-dialog[open]")
+            page.keyboard.press("Escape")
+            dialog.wait_for(state="hidden",timeout=10000)
+        elif premium or not event_only:
             view("city");shot(theme,"01-city",".city174-stage")
             view("heroes")
             stats=page.locator('[data-hero-workspace-entry="stats"]')
@@ -1878,7 +1894,11 @@ def premium_concept_competition(page, result):
             page.evaluate("""events=>{const theater=document.querySelector('.replay-theater'),field=theater.querySelector('.p5-premium-field'),header=theater.querySelector('.battle-header');const cue=document.createElement('div');cue.className='pc-cast-cue';cue.dataset.active='0';cue.innerHTML='<i class="pc-cast-ornament" aria-hidden="true"></i><span><small class="pc-cast-label"></small><b class="pc-cast-name"></b></span><strong class="pc-cast-mp"></strong>';header.append(cue);const bySeq=new Map(events.filter(e=>e.type==='artifactCast').map(e=>[String(e.seq),e]));let last='';function sync(){const e=bySeq.get(field.dataset.timelineSeq),valid=e&&String(e.artifactId)===field.dataset.visualArtifact,key=valid?String(e.seq):'';if(key===last)return;last=key;cue.dataset.active=key?'1':'0';if(!valid)return;cue.dataset.seq=key;cue.dataset.artifact=String(e.artifactId);cue.querySelector('.pc-cast-label').textContent=e.side===0?'QUÂN TA · PHÁP BẢO':'QUÂN ĐỊCH · PHÁP BẢO';cue.querySelector('.pc-cast-name').textContent=e.name||('#'+e.artifactId);cue.querySelector('.pc-cast-mp').textContent=Number.isFinite(e.manaCost)?'−'+e.manaCost+' MP':'';}new MutationObserver(sync).observe(field,{attributes:true,attributeFilter:['data-timeline-seq','data-visual-artifact']});sync();}""",report["rounds"][1]["events"])
             scrub.evaluate("el=>{el.value='2430';el.dispatchEvent(new Event('input',{bubbles:true}));}")
             page.wait_for_function("document.querySelector('.replay-theater .p5-premium-field')?.dataset.timelineSeq==='13'&&document.querySelector('.pc-cast-cue')?.dataset.active==='1'&&document.querySelector('.pc-cast-cue')?.dataset.artifact==='5005'",timeout=15000)
-            shot(theme,"06-cast-event",".replay-theater")
+            if hud_only:
+                need(replay.locator(".fidelity-roster.ally>.native-battle-vitals").is_visible() and replay.locator(".fidelity-roster.enemy>.native-battle-vitals").is_visible(),"Missing native active HP/MP")
+            shot(theme,"09-cast-hud" if hud_only else "06-cast-event",".replay-theater")
+            if hud_only:
+                records[-1]["vitals"]=replay.locator(".fidelity-roster>.native-battle-vitals").all_inner_texts()
             records[-1]["cueText"]=replay.locator(".pc-cast-cue").inner_text()
             records[-1]["sampleMs"]=2430
             need("Ấn Liệt Ôn" in records[-1]["cueText"] and "57 MP" in records[-1]["cueText"],"Wrong event data")
@@ -1891,7 +1911,7 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==(5 if premium else 3 if event_only else 15),"Missing comparison views")
+    need(len(records)==(3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
     result["conceptCompetition"]={"status":"PASS","premium":premium,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
