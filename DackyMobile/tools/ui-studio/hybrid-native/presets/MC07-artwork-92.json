@@ -1,0 +1,11 @@
+{
+  "schema": "dacky-ui-studio/1",
+  "head": "c8e800ae0735679a0aca078757fa43f9e6b9e42c",
+  "values": {
+    ".h01-slot-art>img": {
+      "max-width": "92%",
+      "max-height": "92%",
+      "object-fit": "contain"
+    }
+  }
+}

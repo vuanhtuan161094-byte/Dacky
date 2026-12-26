@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "method": "local Chromium File input/document.write; direct file URL restricted",
+  "nativeHead": "c8e800ae0735679a0aca078757fa43f9e6b9e42c",
+  "nativeSha256": "944d06a75fdce28bf4f4b889c3e7c7df72eccd7c8b5eea01869b1792928b0672",
+  "studioSha256": "44653b2bbf724cfebfcfa929bab5080fe5898801947f060758906f8ed7d130a4",
+  "bootSeconds": 18.85,
+  "isolatedIndexedDB": true,
+  "heroSlots": 9,
+  "artBefore": "78%",
+  "artAfter": "92%",
+  "abCompare": true,
+  "liveColor": true,
+  "viewport1024": true,
+  "presetRoundtrip": true,
+  "cssExport": true,
+  "nativeItemDialog": true,
+  "pageErrors": [],
+  "limitations": "Direct file URL not tested; MC07 artwork preset candidate only. No automatic production rollout."
+}
