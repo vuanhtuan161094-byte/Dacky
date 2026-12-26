@@ -1,0 +1,5 @@
+/* Tiên giới design authority; opt-in until owner approval. */
+html[data-dacky-concept="celestial"][data-tien-gioi="r1"]{
+ --tg-base:#0c202a;--tg-panel:#17333d;--tg-raised:#244752;--tg-glass:linear-gradient(138deg,#2a5358f2,#18353feb 55%,#122b37f7);--tg-ink:#f0f4e5;--tg-muted:#bdcfc8;--tg-gold:#e4d3a6;--tg-edge:#a0bbac;--tg-focus:#f6e4a7;--tg-hp:#e16d68;--tg-mp:#5fb9ee;--tg-positive:#a2d7b5;--tg-warning:#f0c17d;--tg-loss:#e7a29a;--tg-radius:4px;--tg-space:6px;--tg-control:30px;--tg-motion:180ms;
+ --pc-base:var(--tg-base);--pc-ink:var(--tg-ink);--pc-muted:var(--tg-muted);--pc-surface:var(--tg-panel);--pc-raised:var(--tg-raised);--pc-line:var(--tg-edge);--pc-hot:var(--tg-gold);--pc-radius:var(--tg-radius);--pc-frame:var(--tg-glass);--pc-metal:linear-gradient(110deg,#173b45,#102c37 64%,#24434b);--pc-button:linear-gradient(#365e61,#213e47);--pc-active:linear-gradient(#e6eed7,#a6c9b7);--pc-shadow:0 4px 12px #05141b70;
+}

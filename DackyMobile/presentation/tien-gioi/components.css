@@ -1,0 +1,92 @@
+/* Reusable Tiên giới component surfaces. Asset URLs resolved by the isolated
+   existing preview runner; no renderer or default product changes. */
+html[data-tien-gioi="r1"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .app-frame>.topbar,
+html[data-tien-gioi="r1"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock{
+ background:var(--pc-metal)!important;border:1px solid var(--tg-edge)!important;border-image:url("asset:command-strip.svg") 15 / 9px stretch!important;border-radius:4px!important;
+}
+html[data-tien-gioi="r1"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) .app-frame>.topbar{margin:3px 8px 0!important;height:51px!important;padding:5px 12px!important}
+html[data-tien-gioi="r1"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav.game-dock{margin:2px 14px 4px!important;width:calc(100% - 28px)!important;height:61px!important;gap:3px!important;padding:4px 9px!important}
+html[data-tien-gioi="r1"] body.native-ui #resource-strip .resource-pill{background:#102a34e8!important;border:1px solid #8eb3a26b!important;border-radius:3px!important}
+html[data-tien-gioi="r1"] body.native-ui #resource-strip .resource-value{font-size:15px!important;color:var(--tg-ink)!important}
+html[data-tien-gioi="r1"] body.native-ui #primary-nav .nav-label{font-size:11px!important;letter-spacing:.015em}
+html[data-tien-gioi="r1"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) #primary-nav .nav-item[aria-current="page"]{background:var(--tg-glass)!important;border-image:url("asset:jade-frame.svg") 24 / 10px stretch!important;box-shadow:inset 0 -2px var(--tg-gold)!important;border-radius:3px!important}
+html[data-tien-gioi="r1"] body.native-ui #scene .city-tcr01.commercial-city .city174-dock.city-control-studio,
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-command-atelier .hero-dossier>.hero-card-info,
+html[data-tien-gioi="r1"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-list,
+html[data-tien-gioi="r1"] body.native-ui .native-modal,
+html[data-tien-gioi="r1"] body.native-ui .gear-action-dialog{
+ background:var(--tg-glass)!important;border:1px solid var(--tg-edge)!important;border-image:url("asset:jade-frame.svg") 24 / 13px stretch!important;border-radius:4px!important;box-shadow:0 4px 15px #07182080!important
+}
+html[data-tien-gioi="r1"] body.native-ui #scene .city-tcr01.commercial-city .city174-dock.city-control-studio{
+ margin:4px!important;padding:12px!important;background:url("asset:cloud-crest.svg") top 4px center/120px 27px no-repeat,var(--tg-glass)!important
+}
+html[data-tien-gioi="r1"] body.native-ui .city174-dock :is(h2,h3,h4){color:var(--tg-gold)!important}
+html[data-tien-gioi="r1"] body.native-ui #scene :is(.button,.native-deck-tab,.live-hero-tab,.r3-bag-filters button,.art06-zone-tabs button,.city174-dock button),html[data-tien-gioi="r1"] body.native-ui .battle-theater .button{
+ background:var(--pc-button)!important;border:1px solid var(--tg-edge)!important;border-image:url("asset:action.svg") 12 / 6px stretch!important;border-radius:3px!important;color:var(--tg-ink)!important
+}
+html[data-tien-gioi="r1"] body.native-ui #scene :is(.button.active,[aria-selected="true"].native-deck-tab,[aria-pressed="true"].live-hero-tab,.r3-bag-filters button[aria-pressed="true"],.art06-zone-tabs button[aria-pressed="true"]){
+ background:var(--pc-active)!important;border-image:url("asset:action-selected.svg") 12 / 6px stretch!important;color:#183238!important
+}
+html[data-tien-gioi="r1"] body.native-ui #scene button:disabled{opacity:.46!important}
+html[data-tien-gioi="r1"] body.native-ui :is(button,input,select,summary):focus-visible{outline:2px solid var(--tg-focus)!important;outline-offset:1px!important}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-command-atelier .hero-portrait-stage>.hero-card.hero-dossier[data-hero01-mode="overview"]{grid-template-columns:minmax(0,47%) minmax(0,1fr)!important;gap:8px!important}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] :is(.hero01-nav-groups,.hero01-nav-group,.hero-portrait-stage){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry{
+ border:1px solid #72988c77!important;border-left:3px solid #749b90!important;border-radius:3px!important;background:#18353e!important;padding:5px 7px!important;color:var(--tg-ink)!important
+}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry[aria-expanded="true"]{
+ background:linear-gradient(100deg,#d7e8d2,#9cc2b2)!important;border-image:url("asset:action-selected.svg") 12 / 6px stretch!important;color:#163237!important
+}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-direct-tab:not(.active){background:#112a34!important;border:0!important;border-left:2px solid #7da69b66!important;border-radius:1px!important;color:var(--tg-muted)!important}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-direct-tab.active{background:#365c5d!important;color:#fff0c8!important;border:0!important;border-left:3px solid var(--tg-gold)!important;border-radius:1px!important}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-name{font-size:27px!important;line-height:1.12!important;color:var(--tg-gold)!important;text-shadow:0 2px #10232d}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero01-identity-avatar{border-radius:50%!important;border:1px solid var(--tg-gold)!important}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait{border-image:url("asset:jade-frame.svg") 24 / 15px stretch!important;border-radius:4px!important;background-color:#112833!important}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-equipment-slot{
+ border-radius:4px!important;background:url("asset:relic-well.svg") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important
+}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier :is(.p02-gear-cell,.hero01-loadout .p02-gear-cell){
+ background:linear-gradient(145deg,#274951,#142d38)!important;border:1px solid #91ad9a!important;border-image:url("asset:jade-frame.svg") 24 / 8px stretch!important;border-radius:3px!important
+}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .h01-loadout-art{
+ background:url("asset:relic-well.svg") center/100% 100% no-repeat!important;border-radius:4px!important
+}
+html[data-tien-gioi="r1"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier :is(.g08-command-metrics>span,.hero01-identity-facts>span,.hero01-identity-facts>strong){
+ background:#102a35!important;border:0!important;border-bottom:1px solid #96b9a780!important;border-radius:2px!important
+}
+html[data-tien-gioi="r1"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{gap:7px!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html[data-tien-gioi="r1"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid>.r3-bag-tile{background:#142e39!important;border:1px solid #829e9280!important;border-radius:3px!important;box-shadow:none!important}
+html[data-tien-gioi="r1"] body.native-ui .r3-bag-tile .inv05-art-well{background:url("asset:relic-well.svg") center/contain no-repeat!important;border-radius:4px!important}
+html[data-tien-gioi="r1"] body.native-ui :is(.native-tooltip,.gear-tooltip){background:#102a35f8!important;border:1px solid var(--tg-gold)!important;border-image:url("asset:jade-frame.svg") 24 / 10px stretch!important;border-radius:4px!important;color:var(--tg-ink)!important;box-shadow:0 8px 24px #020c13b3!important;font-size:12px!important;line-height:1.45!important}
+html[data-tien-gioi="r1"] body.native-ui .gear-tooltip .gear-tip-header{border-bottom:1px solid #b6c5a280!important;padding-bottom:6px!important}
+html[data-tien-gioi="r1"] body.native-ui :is(.native-modal,.gear-action-dialog) :is(h2,h3,h4){color:var(--tg-gold)!important}
+html[data-tien-gioi="r1"] body.native-ui .p5-vital-track{background:url("asset:vital-track.svg") center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;height:9px!important;padding:1px 4px!important}
+html[data-tien-gioi="r1"] body.native-ui .p5-vital[data-vital="hp"] .p5-vital-track>span{background:linear-gradient(#ff9a82,#bb4b4d)!important;border-radius:1px!important}
+html[data-tien-gioi="r1"] body.native-ui .p5-vital[data-vital="mp"] .p5-vital-track>span{background:linear-gradient(#a6e5fc,#468fb9)!important;border-radius:1px!important}
+html[data-tien-gioi="r1"] body.native-ui .p5-vital-numbers{font-variant-numeric:tabular-nums}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .battle-header{
+ background:var(--pc-metal)!important;border:1px solid var(--tg-edge)!important;border-image:url("asset:command-strip.svg") 15 / 8px stretch!important
+}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .fidelity-roster{background:linear-gradient(150deg,#173844eb,#102b36f5)!important;border-image:url("asset:jade-frame.svg") 24 / 9px stretch!important;border-radius:3px!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .fidelity-roster.ally .fidelity-side-title{border-left:3px solid var(--tg-positive)!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .fidelity-roster.enemy .fidelity-side-title{border-right:3px solid var(--tg-loss)!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .combat-squad-chip{border-radius:3px!important;background:#102c36!important;border:1px solid #98b3a07d!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .combat-squad-chip[data-status="active"]{border:1px solid var(--tg-gold)!important;box-shadow:0 0 5px #d8e8b15c!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .battle-header-tools [data-replay-round]{border-radius:3px!important;background:var(--tg-panel)!important;border-image:url("asset:action.svg") 12 / 6px stretch!important;box-shadow:none!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .replay-controls{background:var(--pc-metal)!important;border-image:url("asset:command-strip.svg") 15 / 7px stretch!important}
+html[data-tien-gioi="r1"] body.native-ui .battle-screen-shell .pc-cast-cue{border-radius:4px!important;border-image:url("asset:jade-frame.svg") 24 / 10px stretch!important;background:linear-gradient(110deg,#32655d,#193740)!important}
+html[data-tien-gioi="r1"] body.native-ui .pc-cast-cue .pc-cast-ornament{background:url("asset:ling-seal.svg") center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+html[data-tien-gioi="r1"] body.native-ui .gvs-reward-toast{border-image:url("asset:jade-frame.svg") 24 / 10px stretch!important;background:var(--tg-glass)!important}
+html[data-tien-gioi="r1"] body.native-ui .gvs-reward-seal{background:url("asset:ling-seal.svg") center/contain no-repeat!important}
+html[data-tien-gioi="r1"] .tg-icon::before{content:"";display:inline-block;vertical-align:middle;width:14px;height:14px;flex:0 0 14px;margin-right:5px;background:var(--tg-icon) center/contain no-repeat}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="info"]{--tg-icon:url("asset:icon-info.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="close"]{--tg-icon:url("asset:icon-close.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="next"]{--tg-icon:url("asset:icon-next.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="back"]{--tg-icon:url("asset:icon-back.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="play"]{--tg-icon:url("asset:icon-play.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="pause"]{--tg-icon:url("asset:icon-pause.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="filter"]{--tg-icon:url("asset:icon-filter.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="check"]{--tg-icon:url("asset:icon-check.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="shield"]{--tg-icon:url("asset:icon-shield.svg")}
+html[data-tien-gioi="r1"] .tg-icon[data-tg-symbol="energy"]{--tg-icon:url("asset:icon-energy.svg")}
+@media(prefers-reduced-motion:reduce){html[data-tien-gioi="r1"] .pc-cast-cue *,html[data-tien-gioi="r1"] .gvs-reward-toast{animation:none!important}}

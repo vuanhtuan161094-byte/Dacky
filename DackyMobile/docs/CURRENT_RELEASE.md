@@ -1,7 +1,7 @@
 # Dacky — CURRENT RELEASE / single entry
 
 ## Final candidate preparation — 2026-12-25
-Earned route stopped at day127 (CI51772538166); Combat/troop art/R6 practical LOCK. Current candidate fixes large Save export/import and exact quest routing; 129/138 formal checklist, no commercial release yet. Candidate file:// verification pending.
+Earned route stopped at day127 (CI51772538166); Combat/troop art/R6 practical LOCK. Current candidate fixes large Save export/import and exact quest routing; 129/138 formal checklist, no commercial release yet. CI51813209105 PASS: exact large Save roundtrip and standalone offline candidate artifact17858394818. New presentation exploration is isolated; product binary remains 716a2452.
 
 Updated 2026-12-20 ICT. ONE GAME · Web Desktop · Save v4. Development reopened; final owner acceptance pending.
 

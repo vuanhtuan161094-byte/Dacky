@@ -1800,6 +1800,19 @@ def premium_concept_competition(page, result):
     modal=page.locator(".native-modal[open]"); modal.wait_for(timeout=30000);modal.locator("[data-dialog-confirm]").click()
     page.locator(".city174-stage").wait_for(timeout=60000)
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
+    premium=os.getenv("DACKY_TIEN_GIOI_PREMIUM")=="1"
+    if premium:
+        import base64,re
+        library=Path("presentation/tien-gioi")
+        def asset_url(match):
+            file=library/"assets"/match.group(1)
+            return "data:image/svg+xml;base64,"+base64.b64encode(file.read_bytes()).decode("ascii")
+        sheet=(library/"tokens.css").read_text(encoding="utf-8")+"\n"+(library/"components.css").read_text(encoding="utf-8")
+        sheet=re.sub(r"asset:([a-z0-9-]+\.svg)",asset_url,sheet)
+        page.add_style_tag(content=sheet)
+        page.evaluate("document.documentElement.dataset.tienGioi='r1'")
+        page.add_script_tag(content=(library/"components.js").read_text(encoding="utf-8"))
+        page.evaluate("window.TienGioiPresentation.mount()")
     # The actual passive import notice must expire before comparing chrome.
     page.wait_for_timeout(4500)
     report=next(r for r in state["reports"] if r["id"]==115)
@@ -1816,15 +1829,16 @@ def premium_concept_competition(page, result):
         page.evaluate("document.fonts.ready")
     def shot(theme,scene,selector):
         page.locator(selector).first.wait_for(state="visible",timeout=25000)
+        if premium:page.mouse.move(2,2)
         page.wait_for_timeout(350)
         page.evaluate("document.fonts.ready")
         page.screenshot(path=str(OUT/(theme+"-"+scene+".png")),timeout=30000)
         metrics=page.evaluate("""sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""",selector)
         records.append({"concept":theme,"scene":scene,**metrics})
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    for theme in ("imperial","celestial","obsidian"):
+    for theme in (("celestial",) if premium else ("imperial","celestial","obsidian")):
         page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t",theme)
-        if not event_only:
+        if premium or not event_only:
             view("city");shot(theme,"01-city",".city174-stage")
             view("heroes")
             stats=page.locator('[data-hero-workspace-entry="stats"]')
@@ -1854,7 +1868,7 @@ def premium_concept_competition(page, result):
             replay.locator("[data-replay-next]").click()
         if "Tạm dừng" in play.inner_text():play.click()
         scrub=replay.locator(".combat-scrub")
-        if event_only:
+        if premium or event_only:
             # Exact source event #13, Ấn Liệt Ôn. Native battleTimeline:
             # initiative 340 + artifact 1250 + modifier 340 + 500ms into cast.
             cast=next(e for e in report["rounds"][1]["events"] if e.get("seq")==13)
@@ -1877,9 +1891,9 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==(3 if event_only else 15),"Missing comparison views")
+    need(len(records)==(5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
-    result["conceptCompetition"]={"status":"PASS","sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
+    result["conceptCompetition"]={"status":"PASS","premium":premium,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
 
 try:

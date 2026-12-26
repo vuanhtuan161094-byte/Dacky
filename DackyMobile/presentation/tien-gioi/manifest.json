@@ -1,0 +1,47 @@
+{
+  "id": "tien-gioi",
+  "version": "r1",
+  "status": "owner-candidate",
+  "base": "716a24521a24e24d7a044680de5e23d14ecfd21d",
+  "assetLicense": "Original procedural vector artwork authored for Dacky; no third party art added",
+  "assets": [
+    "assets/jade-frame.svg",
+    "assets/command-strip.svg",
+    "assets/action.svg",
+    "assets/action-selected.svg",
+    "assets/relic-well.svg",
+    "assets/vital-track.svg",
+    "assets/ling-seal.svg",
+    "assets/cloud-crest.svg",
+    "assets/icon-info.svg",
+    "assets/icon-close.svg",
+    "assets/icon-next.svg",
+    "assets/icon-back.svg",
+    "assets/icon-play.svg",
+    "assets/icon-pause.svg",
+    "assets/icon-filter.svg",
+    "assets/icon-check.svg",
+    "assets/icon-shield.svg",
+    "assets/icon-energy.svg"
+  ],
+  "components": [
+    "command bar",
+    "navigation",
+    "panel",
+    "action",
+    "item well",
+    "tooltip",
+    "modal",
+    "vital",
+    "cast cue",
+    "native receipt",
+    "semantic icon"
+  ],
+  "rules": [
+    "no change to action IDs",
+    "no gameplay write",
+    "no new combat effect",
+    "no default import until approved",
+    "preserve portraits and item art"
+  ]
+}
