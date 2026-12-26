@@ -95,3 +95,19 @@ html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell .fidelity-r
 html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell .fidelity-roster.enemy{border-right:2px solid #df9b90!important}
 html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell .pc-cast-cue{border-image:none!important;background:linear-gradient(110deg,#366b67,#153c48)!important;border:1px solid #c8d7b38c!important;box-shadow:none!important}
 html[data-tien-gioi-layout="r4"] body.native-ui :is(.native-tooltip,.gear-tooltip,#hero-gear-action-dialog){border-image:none!important;border:1px solid #d1c397a1!important;background:linear-gradient(145deg,#183d48f7,#0c2636fa)!important}
+
+/* R4.1 actual screenshot correction: grid tracks own their full height;
+   keep overview EXP in the first view without clipping other disclosures. */
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid{grid-template-rows:repeat(3,76px)!important;grid-auto-rows:76px!important;gap:3px 9px!important;height:234px!important;min-height:234px!important;max-height:none!important;align-items:stretch!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell{grid-template-rows:51px 22px!important;height:76px!important;min-height:76px!important;max-height:76px!important;padding:1px 3px!important;align-self:stretch!important;outline:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-art{width:51px!important;height:51px!important;max-height:51px!important;padding:4px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-copy{height:22px!important;line-height:10px!important;gap:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-copy :is(small,b){font-size:10px!important;line-height:11px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell[data-gear-tip]{border:0!important;outline:0!important;box-shadow:none!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell[data-hero-gear-state="equipped"]>.h01-loadout-art{outline:1px solid var(--gear-color,#c6d8b4)!important;outline-offset:1px}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier[data-hero01-mode="overview"] .hero-card-info{padding:6px 10px!important;gap:3px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier[data-hero01-mode="overview"] .hero-title-row{padding:2px 3px 5px!important;min-height:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier [data-live-hero-panel="stats"]{gap:3px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier [data-live-hero-panel="stats"] details{padding:0!important;margin:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier [data-live-hero-panel="stats"] details>summary{min-height:24px!important;padding:4px 0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-stat-exp{margin:3px 0!important;padding:3px 5px!important;gap:2px!important}

@@ -1802,6 +1802,7 @@ def premium_concept_competition(page, result):
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
     premium=os.getenv("DACKY_TIEN_GIOI_PREMIUM")=="1"
     layout=premium and os.getenv("DACKY_TIEN_GIOI_R4")=="1"
+    layout_delta=layout and os.getenv("DACKY_TIEN_GIOI_R4_DELTA")=="1"
     raster=premium and (layout or os.getenv("DACKY_TIEN_GIOI_R3")=="1")
     commercial=premium and (raster or os.getenv("DACKY_TIEN_GIOI_R2")=="1")
     if premium:
@@ -1894,7 +1895,7 @@ def premium_concept_competition(page, result):
             page.keyboard.press("Escape")
             dialog.wait_for(state="hidden",timeout=10000)
         elif premium or not event_only:
-            view("city");shot(theme,"01-city",".city174-stage")
+            if not layout_delta:view("city");shot(theme,"01-city",".city174-stage")
             view("heroes")
             stats=page.locator('[data-hero-workspace-entry="stats"]')
             if stats.count() and stats.first.get_attribute("aria-expanded")!="true":stats.first.click()
@@ -1906,12 +1907,19 @@ def premium_concept_competition(page, result):
             shot(theme,"03-gear",".p02-gear-grid")
             if layout:
                 geometry=page.locator(".p02-gear-grid").first.evaluate("""el=>({slots:el.querySelectorAll(".p02-gear-cell").length,cols:getComputedStyle(el).gridTemplateColumns,well:el.querySelector(".h01-loadout-art").getBoundingClientRect().width,operations:document.querySelectorAll(".native-forge-actions>.inv09-forge-operation").length,selectedArt:document.querySelector(".native-forge-item>img")?.getBoundingClientRect().width})""")
-                need(geometry["slots"]==9 and geometry["operations"]==4 and geometry["well"]>=55 and geometry["selectedArt"]>=110,"R4 native treasury layout not applied")
+                need(geometry["slots"]==9 and geometry["operations"]==4 and geometry["well"]>=50 and geometry["selectedArt"]>=110,"R4 native treasury layout not applied")
                 records[-1]["treasuryGeometry"]=geometry
+                if layout_delta:
+                    overlap=page.locator(".p02-gear-grid").first.evaluate("""el=>{const cells=[...el.querySelectorAll(".p02-gear-cell")].map(n=>n.getBoundingClientRect());return cells.slice(0,6).some((r,i)=>r.bottom>cells[i+3].top+1)}""")
+                    need(not overlap,"Overlapping treasury rows")
                 operation=page.locator(".native-forge-actions>[data-forge-operation=\"enhance\"]")
                 operation.locator("summary").click()
                 need(operation.get_attribute("open") is not None,"Native disclosure did not open")
                 operation.locator("summary").click()
+            if layout_delta:
+                after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+                need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property")
+                continue
             if commercial:
                 cell=page.locator('[data-hero-gear-slot="weapon"]:visible').first
                 cell.hover(timeout=15000)
@@ -1968,7 +1976,7 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==(7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
+    need(len(records)==(2 if layout_delta else 7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
     result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"rasterR3":raster,"layoutR4":layout,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
