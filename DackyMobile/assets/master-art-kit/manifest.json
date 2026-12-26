@@ -652,7 +652,7 @@
     "acceptance": "preview never counts as native LOCK"
   },
   "mc04to06": {
-    "status": "cached-preview-candidate",
+    "status": "preview-PASS-native-delta-awaiting",
     "palette": "Ngoc An deep jade / lacquer red / antique gold",
     "tabs": "9-slice green idle / red selected, native hover, pressed, disabled",
     "icons": "retain original native CG; 4 targeted existing icon mappings",
@@ -663,6 +663,19 @@
       "run": 51915353711,
       "key": "dacky-master-preview-v1-Linux-e25841ab833175ea844294f44889813d76514a91d99e12f628684a36404013e7"
     },
-    "noRollout": true
+    "noRollout": true,
+    "previewReceipt": {
+      "run": 51916997901,
+      "artifact": 17899572407,
+      "sha256": "78f4a82581db40f81d18ddac49b2ee37f7eab2bffd069ed42c2093fbf460ec4d",
+      "mode": "cached-preview",
+      "cacheRestored": true,
+      "fullBuildSkipped": true,
+      "tabs": "5 states PASS",
+      "icons": "19/19 loaded embedded",
+      "hud": "6/6 across 3 viewports",
+      "visualReview": "city, hero, bag and 1024 HUD inspected; bag header tabs and tiny search action need visual delta",
+      "saveEqualKeys": 13
+    }
   }
 }

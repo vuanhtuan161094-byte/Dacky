@@ -1844,29 +1844,54 @@ def premium_concept_competition(page, result):
         def tab_state(loc):
             return loc.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {label:el.innerText,source:s.borderImageSource,background:s.backgroundImage,slice:s.borderImageSlice,filter:s.filter,color:s.color,disabled:el.disabled,selected:el.getAttribute('aria-pressed')||el.getAttribute('aria-selected')||'',w:r.width,h:r.height}}""")
         def compact(v):return {**v,"source":hashlib.sha256(v["source"].encode()).hexdigest(),"background":v["background"][:32]}
-        # Actual native city tabs, with real hover/press. Use a temporary disabled specimen only, no game command.
-        zone=page.locator(".art06-zone-tabs").first
-        zone.wait_for(state="visible",timeout=20000)
-        idle=zone.locator('button[data-zone]:not([aria-pressed="true"])').first
-        chosen=zone.locator('button[aria-pressed="true"]').first
-        page.mouse.move(0,0)
-        n=tab_state(idle);a=tab_state(chosen)
-        check("data:image/" in n["source"] and "fill" in n["slice"] and n["source"]!=a["source"],"MC04 native idle/selected artwork")
-        zone.screenshot(path=str(OUT/"mc04-tab-idle-selected.png"))
-        idle.hover();h=tab_state(idle)
-        zone.screenshot(path=str(OUT/"mc04-tab-hover.png"))
-        page.mouse.down();p=tab_state(idle)
-        zone.screenshot(path=str(OUT/"mc04-tab-pressed.png"))
-        page.mouse.move(0,0);page.mouse.up()
-        check(n["filter"]!=h["filter"] and h["filter"]!=p["filter"],"MC04 distinct native hover/pressed")
-        zone.evaluate("""el=>{const b=el.querySelector('button').cloneNode(true);b.removeAttribute('data-action');b.removeAttribute('data-zone');b.removeAttribute('aria-pressed');b.removeAttribute('data-native-tip');b.removeAttribute('data-view');b.disabled=true;b.textContent='Chưa mở';b.id='mc04-disabled-sample';el.append(b)}""")
-        disabled=page.locator("#mc04-disabled-sample")
-        d=tab_state(disabled)
-        zone.screenshot(path=str(OUT/"mc04-tab-disabled.png"))
-        disabled.evaluate("el=>el.remove()")
-        check(d["disabled"] and d["source"]!=n["source"],"MC04 disabled artwork")
-        records.append({"component":"MC04","states":list(map(compact,(n,a,h,p,d)))})
-        save_receipt()
+        if preview:
+            # Actual native city tabs, with real hover/press. Use a temporary disabled specimen only, no game command.
+            zone=page.locator(".art06-zone-tabs").first
+            zone.wait_for(state="visible",timeout=20000)
+            idle=zone.locator('button[data-zone]:not([aria-pressed="true"])').first
+            chosen=zone.locator('button[aria-pressed="true"]').first
+            page.mouse.move(0,0)
+            n=tab_state(idle);a=tab_state(chosen)
+            check("data:image/" in n["source"] and "fill" in n["slice"] and n["source"]!=a["source"],"MC04 native idle/selected artwork")
+            zone.screenshot(path=str(OUT/"mc04-tab-idle-selected.png"))
+            idle.hover();h=tab_state(idle)
+            zone.screenshot(path=str(OUT/"mc04-tab-hover.png"))
+            page.mouse.down();p=tab_state(idle)
+            zone.screenshot(path=str(OUT/"mc04-tab-pressed.png"))
+            page.mouse.move(0,0);page.mouse.up()
+            check(n["filter"]!=h["filter"] and h["filter"]!=p["filter"],"MC04 distinct native hover/pressed")
+            zone.evaluate("""el=>{const b=el.querySelector('button').cloneNode(true);b.removeAttribute('data-action');b.removeAttribute('data-zone');b.removeAttribute('aria-pressed');b.removeAttribute('data-native-tip');b.removeAttribute('data-view');b.disabled=true;b.textContent='Chưa mở';b.id='mc04-disabled-sample';el.append(b)}""")
+            disabled=page.locator("#mc04-disabled-sample")
+            d=tab_state(disabled)
+            zone.screenshot(path=str(OUT/"mc04-tab-disabled.png"))
+            disabled.evaluate("el=>el.remove()")
+            check(d["disabled"] and d["source"]!=n["source"],"MC04 disabled artwork")
+            records.append({"component":"MC04","states":list(map(compact,(n,a,h,p,d)))})
+            save_receipt()
+        else:
+            # Reuse prior five tab-state images. Native acceptance checks actual packaged tab art and newly changed primary state family.
+            zone=page.locator(".art06-zone-tabs").first
+            zone.wait_for(state="visible",timeout=20000)
+            n=tab_state(zone.locator('button[data-zone]:not([aria-pressed="true"])').first)
+            a=tab_state(zone.locator('button[aria-pressed="true"]').first)
+            check("data:image/" in n["source"] and "fill" in n["slice"] and n["source"]!=a["source"],"Native packaged tab palette")
+            records.append({"component":"MC04","packagedStates":list(map(compact,(n,a))),"priorPreviewRun":51916997901})
+            action=page.locator('.city174-dock button.button:not(.ghost):not(.danger):not(:disabled)').first
+            action.wait_for(state="visible",timeout=20000)
+            page.mouse.move(0,0);normal=tab_state(action)
+            action.screenshot(path=str(OUT/"mc02-palette-normal.png"))
+            action.hover();hover=tab_state(action)
+            action.screenshot(path=str(OUT/"mc02-palette-hover.png"))
+            page.mouse.down();pressed=tab_state(action)
+            action.screenshot(path=str(OUT/"mc02-palette-pressed.png"))
+            page.mouse.move(0,0);page.mouse.up()
+            action.evaluate("""el=>{const b=el.cloneNode(true);for(const k of [...b.attributes])if(k.name.startsWith('data-')||k.name==='id')b.removeAttribute(k.name);b.disabled=true;b.id='mc02-palette-disabled';el.after(b)}""")
+            dloc=page.locator("#mc02-palette-disabled")
+            disabled=tab_state(dloc);dloc.screenshot(path=str(OUT/"mc02-palette-disabled.png"))
+            dloc.evaluate("el=>el.remove()")
+            check(all("data:image/" in v["source"] and "fill" in v["slice"] for v in (normal,hover,pressed,disabled)) and len({v["source"] for v in (normal,hover,pressed,disabled)})==4,"New lacquer button state artwork")
+            records.append({"component":"MC02-palette","states":list(map(compact,(normal,hover,pressed,disabled)))})
+            save_receipt()
         # MC05 real icon consumers. Original 13 menu IDs and six resource identities must survive.
         def icon_info():
             return page.evaluate("""()=>[...document.querySelectorAll('#primary-nav .nav-item,#resource-strip .resource-pill')].map(el=>{const i=el.querySelector('img'),r=i?.getBoundingClientRect();let s=i?getComputedStyle(i):null;return {key:el.dataset.view||el.dataset.resourceKey,label:el.innerText,icon:i?.dataset.premiumIcon,embedded:!!i&&(i.src.startsWith('data:')||s.content.includes('data:image/')),replacement:s?.content.includes('data:image/')||false,loaded:!!i&&i.complete&&i.naturalWidth>0,fit:s?.objectFit,w:r?.width,h:r?.height}})""")
@@ -1878,7 +1903,7 @@ def premium_concept_competition(page, result):
         # MC06 real resource text, tooltip and layout across three viewports.
         def hud_info():
             return page.evaluate("""()=>{const strip=document.querySelector('#resource-strip'),top=document.querySelector('.topbar'),sr=strip.getBoundingClientRect(),tr=top.getBoundingClientRect();const cells=[...strip.children].map(el=>{let r=el.getBoundingClientRect(),v=el.querySelector('.resource-value'),n=el.querySelector('.resource-name'),a=v.getBoundingClientRect(),b=n.getBoundingClientRect();return {key:el.dataset.resourceKey,value:v.innerText,name:n.innerText,tip:el.dataset.nativeTip,background:getComputedStyle(el).backgroundImage,inside:r.x>=sr.x-1&&r.right<=sr.right+1,textInside:a.x>=r.x-1&&a.right<=r.right+1&&b.x>=r.x-1&&b.right<=r.right+1&&v.scrollWidth<=v.clientWidth+2&&n.scrollWidth<=n.clientWidth+2,visible:r.width>0&&a.height>0&&b.height>0}});return {cells,stripWidth:sr.width,topWidth:tr.width,viewport:innerWidth,topInside:[...top.children].filter(n=>getComputedStyle(n).display!=='none').every(n=>{let r=n.getBoundingClientRect();return r.left>=tr.left-1&&r.right<=tr.right+1})}}""")
-        for w,h in ((1280,720),(1920,1080),(1024,768)):
+        for w,h in (((1280,720),(1920,1080),(1024,768)) if preview else ((1024,768),)):
             page.set_viewport_size({"width":w,"height":h})
             page.wait_for_timeout(120)
             v=hud_info()
@@ -1897,6 +1922,11 @@ def premium_concept_competition(page, result):
             active=page.locator('#primary-nav [aria-current="page"]').first.get_attribute("data-view")
             check(active==name,"Native nav state "+name)
             records.append({"screen":name,"active":active})
+            if name=="inventory":
+                tabs=page.locator(".r3-inventory [data-bag-tab]")
+                v=[tab_state(tabs.nth(i)) for i in range(tabs.count())]
+                check(len(v)==4 and all("data:image/" in t["source"] and "fill" in t["slice"] for t in v) and len({t["source"] for t in v})>=2,"MC04 inventory header mapping")
+                records.append({"inventoryTabs":list(map(compact,v))})
             save_receipt()
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         check(all(after.get(k)==baseline.get(k) for k in keys),"Component presentation changed saved property")
