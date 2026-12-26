@@ -1801,7 +1801,8 @@ def premium_concept_competition(page, result):
     page.locator(".city174-stage").wait_for(timeout=60000)
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
     premium=os.getenv("DACKY_TIEN_GIOI_PREMIUM")=="1"
-    commercial=premium and os.getenv("DACKY_TIEN_GIOI_R2")=="1"
+    raster=premium and os.getenv("DACKY_TIEN_GIOI_R3")=="1"
+    commercial=premium and (raster or os.getenv("DACKY_TIEN_GIOI_R2")=="1")
     if premium:
         import base64,re
         library=Path("presentation/tien-gioi")
@@ -1818,6 +1819,23 @@ def premium_concept_competition(page, result):
             commercial_sheet=re.sub(r"asset:([a-z0-9-]+\.svg)",asset_url,raw+"\n"+(library/"r2-art.css").read_text(encoding="utf-8"))
         sheet=re.sub(r"asset:([a-z0-9-]+\.svg)",asset_url,sheet)
         page.add_style_tag(content=sheet)
+        if raster:
+            import io,runpy,shutil
+            from PIL import Image
+            atlas_dir=library/"atlas-r3"
+            receipt=runpy.run_path(str(atlas_dir/"bake.py"))["bake"](atlas_dir)
+            atlas=Image.open(atlas_dir/"tien-gioi-r3.png").convert("RGBA")
+            need(digest(atlas_dir/"tien-gioi-r3.png")==receipt["sha256"],"Raster checksum mismatch")
+            sprites={}
+            for name,q in receipt["sprites"].items():
+                crop=atlas.crop((q["x"],q["y"],q["x"]+q["w"],q["y"]+q["h"]))
+                need(crop.getbbox() is not None,"Empty raster sprite "+name)
+                buf=io.BytesIO();crop.save(buf,format="PNG",optimize=True)
+                sprites[name]="data:image/png;base64,"+base64.b64encode(buf.getvalue()).decode("ascii")
+            raster_sheet=re.sub(r"raster:([a-z0-9-]+)",lambda m:sprites[m.group(1)],(library/"r3-art.css").read_text(encoding="utf-8"))
+            shutil.copyfile(atlas_dir/"tien-gioi-r3.png",OUT/"r3-atlas.png")
+            shutil.copyfile(atlas_dir/"atlas.json",OUT/"r3-atlas.json")
+            result["rasterAtlas"]=receipt
         page.evaluate("document.documentElement.dataset.tienGioi='r1'")
         page.add_script_tag(content=(library/"components.js").read_text(encoding="utf-8"))
         page.evaluate("window.TienGioiPresentation.mount()")
@@ -1845,14 +1863,17 @@ def premium_concept_competition(page, result):
         metrics=page.locator(selector).first.evaluate("""el=>{const r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""")
         records.append({"concept":theme,"scene":scene,**metrics})
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    phases=[("celestial-r11","r11"),("celestial-r2","r2")] if commercial else [(t,"normal") for t in (("celestial",) if premium else ("imperial","celestial","obsidian"))]
+    phases=[("celestial-r3","r3")] if raster else [("celestial-r11","r11"),("celestial-r2","r2")] if commercial else [(t,"normal") for t in (("celestial",) if premium else ("imperial","celestial","obsidian"))]
     for theme,phase in phases:
         page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t","celestial" if commercial else theme)
         if commercial:
             hud_only=phase=="r11"
-            if phase=="r2":
+            if phase in ("r2","r3"):
                 page.add_style_tag(content=commercial_sheet)
                 page.evaluate("document.documentElement.dataset.tienGioiArt='r2'")
+                if raster:
+                    page.add_style_tag(content=raster_sheet)
+                    page.evaluate("document.documentElement.dataset.tienGioiArt='r3'")
         if hud_only:
             view("heroes")
             gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
@@ -1935,9 +1956,9 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==(10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
+    need(len(records)==(7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
-    result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
+    result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"rasterR3":raster,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
 
 try:

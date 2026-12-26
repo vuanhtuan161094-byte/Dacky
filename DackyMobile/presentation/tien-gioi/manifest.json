@@ -67,5 +67,13 @@
     "propertyGroups": 13,
     "r11": "PASS",
     "visual": "candidate-not-lock"
+  },
+  "r3": {
+    "status": "raster-preview-pending",
+    "source": "atlas-r3/bake.py",
+    "atlas": "atlas-r3/tien-gioi-r3.png (generated)",
+    "style": "r3-art.css",
+    "spriteCount": 13,
+    "previousReceipt": 17884603981
   }
 }

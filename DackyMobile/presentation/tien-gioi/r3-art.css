@@ -1,0 +1,49 @@
+/* R3 texture layer, opt-in only. Raster assets cropped from verified atlas. */
+html[data-tien-gioi-art="r3"]{
+ --tg-ink:#f2f5e7;--tg-muted:#c6ddd1;--tg-gold:#f0dbad;--tg-edge:#95b9a9;
+ --tg-glass:linear-gradient(135deg,#254f58e8,#112e3be8);--pc-metal:linear-gradient(110deg,#254e57,#12303d);--pc-button:linear-gradient(#427674,#203f4c);--pc-active:linear-gradient(#e4f2d6,#a6ccb4);
+}
+html[data-tien-gioi-art="r3"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) :is(.app-frame>.topbar,#primary-nav.game-dock){
+ background:linear-gradient(#10293630,#10293652),url("raster:material") center/420px 280px!important;border-image:url("raster:chrome") 30 / 9px stretch!important
+}
+html[data-tien-gioi-art="r3"] body.native-ui #scene .city-tcr01.commercial-city .city174-dock.city-control-studio{
+ background:linear-gradient(#112c3a36,#0d273580),url("raster:material") center/cover!important;border-image:url("raster:frame") 54 / 14px stretch!important;padding-top:12px!important
+}
+html[data-tien-gioi-art="r3"] body.native-ui #scene .city174-dock h2,
+html[data-tien-gioi-art="r3"] body.native-ui #scene .city174-dock h3{position:relative;color:#f4e4b8!important}
+html[data-tien-gioi-art="r3"] body.native-ui #scene .city174-dock h2::after,
+html[data-tien-gioi-art="r3"] body.native-ui #scene .city174-dock h3::after{content:"";display:inline-block;vertical-align:middle;width:52px;height:16px;margin-left:7px;background:url("raster:crest") center/contain no-repeat;pointer-events:none}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-command-atelier .hero-dossier>.hero-card-info,
+html[data-tien-gioi-art="r3"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-list{
+ background:linear-gradient(#0c263460,#0c2634a0),url("raster:material") center/cover!important;border-image:url("raster:frame") 54 / 14px stretch!important
+}
+html[data-tien-gioi-art="r3"] body.native-ui #scene :is(.button,.native-deck-tab,.live-hero-tab,.r3-bag-filters button,.art06-zone-tabs button,.city174-dock button),html[data-tien-gioi-art="r3"] body.native-ui .battle-theater .button{
+ background:url("raster:button") center/100% 100% no-repeat!important;border:1px solid #a8bd9e80!important;border-image:none!important;color:var(--tg-ink)!important
+}
+html[data-tien-gioi-art="r3"] body.native-ui #scene :is(.button.active,[aria-selected="true"].native-deck-tab,[aria-pressed="true"].live-hero-tab,.r3-bag-filters button[aria-pressed="true"],.art06-zone-tabs button[aria-pressed="true"]){
+ background:url("raster:button-selected") center/100% 100% no-repeat!important;color:#15303a!important
+}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry{
+ background:linear-gradient(90deg,#173d49aa,#102b38cc),url("raster:material") center/cover!important;border:0!important;border-bottom:1px solid #a2c3ad70!important;border-left:2px solid #a0c9b3!important;border-radius:2px!important
+}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry[aria-expanded="true"]{background:url("raster:button-selected") center/100% 100% no-repeat!important;color:#17323c!important}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-name{font-size:27px!important;font-weight:700!important;color:#f5e7bc!important;letter-spacing:0;text-shadow:0 2px 3px #071b28}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait{border-image:url("raster:frame") 54 / 16px stretch!important}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-equipment-slot{background:url("raster:relic") center/100% 100% no-repeat!important;border:0!important}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier :is(.p02-gear-cell,.hero01-loadout .p02-gear-cell){
+ background:linear-gradient(110deg,#22465280,#102d3cb0),url("raster:material") center/cover!important;border-image:url("raster:frame") 54 / 8px stretch!important;border-radius:3px!important
+}
+html[data-tien-gioi-art="r3"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .h01-loadout-art,
+html[data-tien-gioi-art="r3"] body.native-ui .r3-bag-tile .inv05-art-well{background:url("raster:relic") center/contain no-repeat!important}
+html[data-tien-gioi-art="r3"] body.native-ui #scene[data-native-view="heroes"] .hero-dossier .h01-function-help{color:#c5ddd0!important;border-bottom:1px solid #d0bd8945!important}
+html[data-tien-gioi-art="r3"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid>.r3-bag-tile{background:linear-gradient(130deg,#21495355,#102b3899),url("raster:material") center/cover!important;border:1px solid #88b1a166!important}
+html[data-tien-gioi-art="r3"] body.native-ui :is(.native-tooltip,.gear-tooltip){background:linear-gradient(#102b39d0,#0c2735e6),url("raster:material") center/cover!important;border-image:url("raster:tooltip") 54 / 11px stretch!important}
+html[data-tien-gioi-art="r3"] body.native-ui :is(.native-modal,.gear-action-dialog,#hero-gear-action-dialog){background:linear-gradient(#122d3b88,#122d3bc0),url("raster:material") center/cover!important;border-image:url("raster:modal") 64 / 15px stretch!important}
+html[data-tien-gioi-art="r3"] body.native-ui #hero-gear-action-dialog button:not(:disabled){background:url("raster:button") center/100% 100% no-repeat!important;border-image:none!important}
+html[data-tien-gioi-art="r3"] body.native-ui .battle-screen-shell :is(.battle-header,.replay-controls){border-image:url("raster:chrome") 30 / 8px stretch!important;background:linear-gradient(#0d2b3c50,#0e2b3b80),url("raster:material") center/420px 280px!important}
+html[data-tien-gioi-art="r3"] body.native-ui .battle-screen-shell .fidelity-roster{border-image:url("raster:frame") 54 / 8px stretch!important;background:linear-gradient(145deg,#1b414de8,#102d3bf5)!important}
+html[data-tien-gioi-art="r3"] body.native-ui .p5-vital-track{background:url("raster:vital") center/100% 100% no-repeat!important}
+html[data-tien-gioi-art="r3"] body.native-ui .battle-screen-shell .pc-cast-cue{background:url("raster:cast") center/100% 100% no-repeat!important;border-image:none!important;border:1px solid #c1d6b0!important}
+html[data-tien-gioi-art="r3"] body.native-ui :is(.pc-cast-ornament,.gvs-reward-seal){background:url("raster:seal") center/contain no-repeat!important}
+html[data-tien-gioi-art="r3"] body.native-ui .gvs-reward-toast{border-image:url("raster:modal") 64 / 12px stretch!important;background:var(--tg-glass)!important}
+html[data-tien-gioi-art="r3"] body.native-ui .tg-icon::before{background-image:var(--tg-icon),url("raster:icon-crest");background-size:12px 12px,16px 16px;width:16px;height:16px;flex-basis:16px}
