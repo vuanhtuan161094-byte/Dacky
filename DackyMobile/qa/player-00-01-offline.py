@@ -1804,6 +1804,8 @@ def premium_concept_competition(page, result):
     layout=premium and os.getenv("DACKY_TIEN_GIOI_R4")=="1"
     layout_delta=layout and os.getenv("DACKY_TIEN_GIOI_R4_DELTA")=="1"
     full_review=layout and os.getenv("DACKY_TIEN_GIOI_R5")=="1"
+    information_delta=full_review and layout_delta
+    information=[]
     raster=premium and (layout or os.getenv("DACKY_TIEN_GIOI_R3")=="1")
     commercial=premium and (raster or os.getenv("DACKY_TIEN_GIOI_R2")=="1")
     if premium:
@@ -1868,7 +1870,44 @@ def premium_concept_competition(page, result):
         metrics=page.locator(selector).first.evaluate("""el=>{const r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""")
         records.append({"concept":theme,"scene":scene,**metrics})
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    phases=[("celestial-r5","r3")] if full_review else [("celestial-r4","r3")] if layout else [("celestial-r3","r3")] if raster else [("celestial-r11","r11"),("celestial-r2","r2")] if commercial else [(t,"normal") for t in (("celestial",) if premium else ("imperial","celestial","obsidian"))]
+    def information_snapshot(locator, name):
+        # Text is recorded together with native disabled states and actual scroll geometry.
+        # Never execute a gameplay command or infer a missing quote.
+        info=locator.evaluate("""el=>({text:el.innerText,buttons:[...el.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>({label:b.innerText||b.getAttribute('aria-label')||'',disabled:b.disabled,tip:b.getAttribute('data-native-tip')||b.title||''})),tips:[...el.querySelectorAll('[data-native-tip]')].filter(n=>n.getClientRects().length).map(n=>n.getAttribute('data-native-tip')),scroll:[el,...el.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)).map(n=>({className:String(n.className),client:n.clientHeight,height:n.scrollHeight,top:n.scrollTop}))})""")
+        information.append({"name":name,**info})
+        return info
+    def information_disclosures(theme, tab, root):
+        details=root.locator("details")
+        # Native click only. Parents remain open while inspecting nested disclosures.
+        for i in range(details.count()):
+            d=details.nth(i); summary=d.locator("summary").first
+            if not summary.count() or not summary.is_visible():continue
+            if d.get_attribute("open") is None:summary.click(timeout=15000)
+            if d.get_attribute("open") is None:
+                information.append({"name":tab+"-disclosure-"+str(i),"status":"HOLD","reason":"native summary did not stay open"})
+                continue
+            d.evaluate("el=>el.setAttribute('data-r5-inspect-current','1')")
+            info=information_snapshot(d,tab+"-disclosure-"+str(i))
+            # Capture the bottom of expanded content rather than the already-captured summary.
+            d.evaluate("""el=>{const last=[...el.querySelectorAll('*')].filter(n=>n.getClientRects().length&&n.textContent.trim()).pop()||el;last.scrollIntoView({block:'end',inline:'nearest'});}""")
+            shot(theme,"info-"+tab+"-"+str(i),"[data-r5-inspect-current]")
+            records[-1]["content"]=info["text"]
+            d.evaluate("el=>el.removeAttribute('data-r5-inspect-current')")
+    def information_scroll(theme,tab,root):
+        panel=root.locator(".hero-card-info").first
+        if not panel.count():return
+        geometry=panel.evaluate("el=>({client:el.clientHeight,height:el.scrollHeight,top:el.scrollTop})")
+        if geometry["height"]<=geometry["client"]+2:return
+        panel.evaluate("el=>el.scrollTop=0")
+        rect=panel.bounding_box()
+        page.mouse.move(rect["x"]+rect["width"]/2,rect["y"]+rect["height"]/2)
+        page.mouse.wheel(0,geometry["height"]+100)
+        page.wait_for_timeout(250)
+        after=panel.evaluate("el=>({client:el.clientHeight,height:el.scrollHeight,top:el.scrollTop})")
+        information.append({"name":tab+"-scroll","before":geometry,"after":after,"status":"PASS" if after["top"]>0 else "HOLD"})
+        shot(theme,"scroll-"+tab,".hero-dossier")
+        panel.evaluate("el=>el.scrollTop=0")
+    phases=[("celestial-r5-information","r3")] if information_delta else [("celestial-r5","r3")] if full_review else [("celestial-r4","r3")] if layout else [("celestial-r3","r3")] if raster else [("celestial-r11","r11"),("celestial-r2","r2")] if commercial else [(t,"normal") for t in (("celestial",) if premium else ("imperial","celestial","obsidian"))]
     for theme,phase in phases:
         page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t","celestial" if commercial else theme)
         if commercial:
@@ -1883,7 +1922,56 @@ def premium_concept_competition(page, result):
                     if full_review:
                         page.add_style_tag(content=(library/"r5-beauty.css").read_text(encoding="utf-8"))
                         page.evaluate("document.documentElement.dataset.tienGioiR5='1'")
-        if hud_only:
+        if information_delta:
+            # CI51890716937 already owns all 25 R5 overview captures.
+            # This delta inspects only additional native information and altered scroll layout.
+            view("city")
+            page.locator('.city174-map-tools [data-action="cityDirectory"]').click()
+            page.locator('.city174-building-tile[data-building="farm"]').click()
+            city=page.locator(".art01-inspector:visible").first
+            city.wait_for(timeout=15000)
+            shot(theme,"city-inspector",".art01-inspector:visible")
+            records[-1]["content"]=information_snapshot(city,"city-farm")["text"]
+            information_disclosures(theme,"city",city)
+            city.locator('[data-action="cityClose"]').click()
+            view("heroes")
+            for group,tabs in (("stats",("stats","titles")),("growth",("growth","refinement","path","potential")),("gear",("gear","artifacts")),("skills",("skills","matrix")),("formation",("formation","specialty"))):
+                entry=page.locator('[data-hero-workspace-entry="'+group+'"]').first
+                if entry.get_attribute("aria-expanded")!="true":entry.click(timeout=20000)
+                for tab in tabs:
+                    control=page.locator('[data-live-hero-tab="'+tab+'"]:visible,[data-hero-v2-sub="'+tab+'"]:visible').first
+                    control.click(timeout=20000)
+                    root=page.locator(".hero-dossier").first
+                    root.wait_for(timeout=15000)
+                    information_snapshot(root,"workspace-"+tab)
+                    if tab=="titles":
+                        shot(theme,"titles-compact",".hero-dossier")
+                    information_disclosures(theme,tab,root)
+                    information_scroll(theme,tab,root)
+                    if tab=="skills":
+                        skill=root.locator("[data-h01-open-skill]:visible").first
+                        if skill.count():
+                            skill.click(timeout=15000)
+                            dialog=page.locator("dialog[open]:visible").last
+                            dialog.wait_for(timeout=15000)
+                            shot(theme,"skill-profile","dialog[open]:visible")
+                            information_snapshot(dialog,"skill-profile")
+                            page.keyboard.press("Escape")
+                            dialog.wait_for(state="hidden",timeout=10000)
+            view("inventory")
+            for item in page.locator("[data-bag-item]:visible").all():
+                item_id=item.get_attribute("data-bag-item")
+                if not item_id:continue
+                tile=page.locator('[data-bag-item="'+item_id+'"]:visible').first
+                if not tile.count():continue
+                tile.click(timeout=15000)
+                bag=page.locator(".r3-bag-detail:visible").first
+                bag.wait_for(timeout=15000)
+                shot(theme,"bag-"+item_id,".r3-bag-detail:visible")
+                records[-1]["content"]=information_snapshot(bag,"bag-"+item_id)["text"]
+                information_disclosures(theme,"bag-"+item_id,bag)
+                bag.locator("[data-bag-close]").click()
+        elif hud_only:
             view("heroes")
             gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
             if gear_group.get_attribute("aria-expanded")!="true":gear_group.click(timeout=20000)
@@ -1992,7 +2080,24 @@ def premium_concept_competition(page, result):
             page.wait_for_function("document.querySelector('.replay-theater .p5-premium-field')?.dataset.timelineSeq==='13'&&document.querySelector('.pc-cast-cue')?.dataset.active==='1'&&document.querySelector('.pc-cast-cue')?.dataset.artifact==='5005'",timeout=15000)
             if hud_only or commercial:
                 need(replay.locator(".fidelity-roster.ally>.native-battle-vitals").is_visible() and replay.locator(".fidelity-roster.enemy>.native-battle-vitals").is_visible(),"Missing native active HP/MP")
-            shot(theme,"09-cast-hud" if hud_only else "06-cast-event",".replay-theater")
+            if information_delta:
+                for side in ("ally","enemy"):
+                    roster=replay.locator(".fidelity-roster."+side)
+                    details=roster.locator(".r10-roster-details")
+                    details.locator("summary").click(timeout=15000)
+                    need(details.get_attribute("open") is not None,"Missing roster disclosure "+side)
+                    shot(theme,"combat-"+side+"-inspector",".fidelity-roster."+side+" .r10-roster-details[open]")
+                    records[-1]["content"]=information_snapshot(details,"combat-"+side)["text"]
+                    chip=roster.locator("[data-squad-inspect]:visible").first
+                    if chip.count():
+                        chip.hover(timeout=10000)
+                        tip=page.locator(".native-tooltip:visible,.gear-tooltip:visible").first
+                        if tip.count():
+                            shot(theme,"combat-"+side+"-tooltip",".native-tooltip:visible,.gear-tooltip:visible",keep_hover=True)
+                            information_snapshot(tip,"combat-"+side+"-tooltip")
+                    if details.get_attribute("open") is not None:details.locator("summary").click()
+            else:
+                shot(theme,"09-cast-hud" if hud_only else "06-cast-event",".replay-theater")
             if hud_only or commercial:
                 records[-1]["vitals"]=replay.locator(".fidelity-roster>.native-battle-vitals").all_inner_texts()
             records[-1]["cueText"]=replay.locator(".pc-cast-cue").inner_text()
@@ -2007,9 +2112,17 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==(25 if full_review else 2 if layout_delta else 7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
+    if information_delta:
+        expected={"workspace-"+tab for tab in ("stats","titles","growth","refinement","path","potential","gear","artifacts","skills","matrix","formation","specialty")}
+        need(expected.issubset({x["name"] for x in information}),"Missing R5 information workspace")
+        need({"city-farm","combat-ally","combat-enemy"}.issubset({x["name"] for x in information}),"Missing information inspector")
+        need(any(x["name"].startswith("bag-") for x in information),"Missing bag information")
+    else:
+        need(len(records)==(25 if full_review else 2 if layout_delta else 7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
     result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"rasterR3":raster,"layoutR4":layout,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
+    if information_delta:
+        result["conceptCompetition"]["informationDelta"]={"baselineRun":51890716937,"baselineArtifact":17889846406,"records":information,"acceptance":"HOLD_PENDING_HUMAN_VISUAL_AND_FULL_DATA","readOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
 
 try:
