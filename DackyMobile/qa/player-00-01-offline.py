@@ -1802,31 +1802,63 @@ def premium_concept_competition(page, result):
     modal=page.locator(".native-modal[open]"); modal.wait_for(timeout=30000);modal.locator("[data-dialog-confirm]").click()
     page.locator(".city174-stage").wait_for(timeout=60000)
     if os.getenv("DACKY_MASTER_ART_KIT")=="1":
-        # MC03 only. Existing native offline runner, inherited locked MC01/02 evidence.
+        # MC03 only. One existing browser session; fast preview replaces only the master stylesheet.
         page.evaluate("document.documentElement.dataset.masterArtKit='jade'")
-        page.wait_for_timeout(600)
+        page.wait_for_timeout(300)
+        preview=os.getenv("DACKY_MASTER_PREVIEW")=="1"
+        preview_base=None
+        if preview:
+            import base64,re
+            preview_base=json.loads(Path("dist/master-preview-base.json").read_text(encoding="utf-8"))
+            need(preview_base["sha256"]==digest(source),"Preview base checksum mismatch")
+            need(page.locator("#dacky-master-art-style").count()==1,"Preview base lacks isolated master stylesheet")
+            page.screenshot(path=str(OUT/"mc03-before-city.png"),timeout=30000)
+            raw=Path("commercial-ui.css").read_text(encoding="utf-8")
+            marker="/* Shared native Art Kit."
+            need(raw.count(marker)==1,"Master stylesheet boundary ambiguous")
+            sheet=raw[raw.index(marker):]
+            image_cache={}
+            def inline_master(match):
+                relative=match.group(1)
+                need(relative.startswith(("assets/master-art-kit/","assets/fonts/")) and ".." not in Path(relative).parts,"Unexpected master asset "+relative)
+                if relative not in image_cache:
+                    p=Path(relative)
+                    mime={".png":"image/png",".webp":"image/webp",".ttf":"font/ttf",".svg":"image/svg+xml",".jpg":"image/jpeg"}[p.suffix.lower()]
+                    image_cache[relative]="url('data:"+mime+";base64,"+base64.b64encode(p.read_bytes()).decode("ascii")+"')"
+                return image_cache[relative]
+            sheet=re.sub(r"""url\(['"]?\./(assets/[^)'"\s]+)['"]?\)""",inline_master,sheet)
+            page.locator("#dacky-master-art-style").evaluate("(el,sheet)=>el.textContent=sheet",sheet)
+            page.evaluate("document.fonts.ready")
+            result["previewBase"]={**preview_base,"assetReads":len(image_cache),"nativeAcceptance":False}
+        else:
+            need(page.locator("#dacky-master-art-style").count()==1,"Native master stylesheet missing")
         baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
         records=[]
         def save_receipt(status="IN_PROGRESS"):
-            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"masterArtKit":True,"componentScope":"MC03","records":records,"priorMasterLock":{"run":51912870874,"artifact":17898457217,"head":"9eacf638b20103df87894882628281e023f60084"},"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
+            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"masterArtKit":True,"componentScope":"MC03","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"priorMasterLock":{"run":51912870874,"artifact":17898457217,"head":"9eacf638b20103df87894882628281e023f60084"},"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
         def frame_info(loc):
             return loc.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {sourceEmbedded:s.borderImageSource.includes('data:image/'),centerEmbedded:s.backgroundImage.includes('data:image/'),separate:s.borderImageSource!==s.backgroundImage,slice:s.borderImageSlice,width:s.borderImageWidth,repeat:s.borderImageRepeat,backgroundSize:s.backgroundSize,backgroundRepeat:s.backgroundRepeat,w:r.width,h:r.height,x:r.x,y:r.y,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}}""")
         def frame_check(loc,name):
             v=frame_info(loc)
-            need(v["sourceEmbedded"] and v["centerEmbedded"] and v["separate"] and "fill" not in v["slice"] and v["backgroundRepeat"]=="repeat" and v["backgroundSize"]=="190px 140px","Frame must use separate tiled material and nine-slice "+name+" "+json.dumps(v))
+            need(v["sourceEmbedded"] and v["centerEmbedded"] and v["separate"] and "fill" not in v["slice"] and v["backgroundRepeat"]=="no-repeat" and v["backgroundSize"]=="cover","Frame must use single cropped material and nine-slice "+name+" "+json.dumps(v))
             need(v["w"]>0 and v["h"]>0,"Frame has no geometry "+name)
             return v
-        page.evaluate("""()=>{const n=document.createElement('section');n.id='mc03-specimen';n.style.cssText='position:fixed;inset:54px 12px 64px;z-index:9999;background:#10292e;padding:14px;overflow:auto;color:#f4e8ce;display:flex;flex-wrap:wrap;gap:14px;align-content:start';for(const [name,w,h,cls] of [['small',180,120,'city174-dock city-control-studio'],['wide',420,150,'r3-bag-list'],['tall',240,280,'r3-bag-detail'],['large',620,280,'r3-bag-list']]){const p=document.createElement('div');p.className=cls;p.dataset.mc03=name;p.style.cssText='width:'+w+'px;height:'+h+'px;max-width:100%;padding:18px;position:relative;box-sizing:border-box;display:block';p.innerHTML='<b>Khung '+name+'</b><p>Thần tiên · 300.000</p><small>Góc giữ nguyên, nền độc lập.</small>';n.append(p)}document.querySelector('#scene').append(n)}""")
+        page.evaluate("""()=>{const n=document.createElement('section');n.id='mc03-specimen';n.style.cssText='position:fixed;inset:54px 12px 64px;z-index:9999;background:#10292e;padding:14px;overflow:auto;color:#f4e8ce;display:flex;flex-wrap:wrap;gap:14px;align-content:start';for(const [name,w,h,cls] of [['small',180,120,'city174-dock city-control-studio'],['wide',420,150,'r3-bag-list'],['tall',240,280,'r3-bag-detail'],['large',620,280,'r3-bag-list']]){const p=document.createElement('div');p.className=cls;p.dataset.mc03=name;p.style.cssText='width:'+w+'px;min-height:'+h+'px;height:auto;max-width:100%;padding:14px;position:relative;box-sizing:border-box;display:block;overflow-wrap:anywhere';p.innerHTML='<b>Khung '+name+'</b><p style="margin:6px 0;line-height:1.3">Thần tiên · 300.000</p><small style="display:block;line-height:1.35">Góc giữ nguyên, nền độc lập.</small>';n.append(p)}document.querySelector('#scene').append(n)}""")
         specimen=page.locator("#mc03-specimen")
         for width,height in ((1280,720),(1920,1080),(1024,768)):
             page.set_viewport_size({"width":width,"height":height})
             page.wait_for_timeout(150)
             r={"viewport":[width,height],"frames":{}}
             for name in ("small","wide","tall","large"):
-                r["frames"][name]=frame_check(specimen.locator('[data-mc03="'+name+'"]'),name)
+                loc=specimen.locator('[data-mc03="'+name+'"]')
+                v=frame_check(loc,name)
+                fit=loc.evaluate("""el=>{const r=el.getBoundingClientRect();return [...el.children].every(n=>{const q=n.getBoundingClientRect();return q.x>=r.x+5&&q.right<=r.right-5&&q.y>=r.y+5&&q.bottom<=r.bottom-5})}""")
+                need(fit,"Text outside frame "+name+" "+str(width))
+                r["frames"][name]={**v,"contentInside":fit}
             records.append(r)
-            page.screenshot(path=str(OUT/("mc03-specimen-"+str(width)+"x"+str(height)+".png")),timeout=30000)
+            # Capture the changed component region, not repeated full game chrome.
+            specimen.screenshot(path=str(OUT/("mc03-specimen-"+str(width)+"x"+str(height)+".png")),timeout=30000)
             save_receipt()
         page.set_viewport_size({"width":1280,"height":720})
         specimen.evaluate("el=>el.remove()")
@@ -1835,8 +1867,8 @@ def premium_concept_competition(page, result):
             loc=page.locator(selector).first
             loc.wait_for(state="visible",timeout=25000)
             page.wait_for_timeout(200)
-            v=frame_check(loc,name)
             page.screenshot(path=str(OUT/("mc03-native-"+name+".png")),timeout=30000)
+            v=frame_check(loc,name)
             records.append({"screen":name,"frame":v})
             save_receipt()
         shot("city",".city174-dock.city-control-studio")
@@ -1851,7 +1883,7 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Frame presentation changed saved property")
         need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native frame dependencies/errors")
-        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC03","records":records,"equalKeys":list(keys),"priorMasterLock":{"run":51912870874,"artifact":17898457217},"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_RUNTIME_REVIEW"}
+        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC03","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"equalKeys":list(keys),"priorMasterLock":{"run":51912870874,"artifact":17898457217},"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_NATIVE_BUILD" if preview else "HOLD_RUNTIME_REVIEW"}
         (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
         return
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))

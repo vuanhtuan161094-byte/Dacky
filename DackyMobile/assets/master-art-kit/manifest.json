@@ -415,7 +415,7 @@
     }
   },
   "windowFrame": {
-    "status": "candidate-awaiting-runtime",
+    "status": "seam-and-cascade-correction-awaiting-runtime",
     "sources": [
       {
         "path": "DackyMobile/assets/master-art-kit/ngoc-an/material-jade.webp",
@@ -493,10 +493,9 @@
     },
     "center": {
       "asset": "material-jade.webp",
-      "tile": [
-        190,
-        140
-      ]
+      "fit": "cover",
+      "repeat": "no-repeat",
+      "reason": "original texture not seamless"
     },
     "scope": [
       "topbar",
@@ -513,6 +512,24 @@
       "HUD internals",
       "other native window consumers",
       "ornate crest"
-    ]
+    ],
+    "review": {
+      "run": 51913876628,
+      "artifact": 17898222717,
+      "sha256": "1d8aad51567601dd94b57d3cd83eb308638e3b982fbe826ea6413ccb84122ee8",
+      "issues": [
+        "visible tile seams",
+        "small specimen overflow",
+        "legacy city background override"
+      ],
+      "deferred": "MC06 narrow viewport resource HUD"
+    }
+  },
+  "preview": {
+    "status": "implemented-not-yet-benchmarked",
+    "native": "normal master-art-kit build",
+    "fast": "master-art-kit + master-art-preview commit marker",
+    "cache": "verified native HTML + checksum + source signature; non-master source changes invalidate",
+    "acceptance": "preview never counts as native LOCK"
   }
 }

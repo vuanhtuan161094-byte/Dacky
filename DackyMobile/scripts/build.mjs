@@ -321,7 +321,12 @@ const embeddedSourceAssetMap=`(()=>{const table=${embeddedSourceAssetTable},look
 html = html.replace(/^\s*<link rel="manifest" href="\.\/manifest\.webmanifest">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/native-ui\.css">\n/m,'');
 html = html.replace(/^\s*<link rel="stylesheet" href="\.\/commercial-ui\.css">\n/m,'');
-html = html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>\n${css}\n</style>`);
+// Keep the opt-in master layer separately replaceable for fast offline design preview.
+const masterMarker='/* Shared native Art Kit.';
+const masterOffset=css.indexOf(masterMarker);
+const nativeStyles=masterOffset<0?css:css.slice(0,masterOffset);
+const masterStyles=masterOffset<0?'':css.slice(masterOffset);
+html = html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>\n${nativeStyles}\n</style>${masterOffset<0?'':`<style id="dacky-master-art-style">\n${masterStyles}\n</style>`}`);
 // CI57 measured: two catalog constants repeat the same two already embedded
 // map image URLs 96 times. Keep the exact string values, but reference the
 // asset table that is installed before the bundle executes. Restrict the

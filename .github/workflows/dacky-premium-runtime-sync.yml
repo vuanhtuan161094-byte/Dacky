@@ -943,8 +943,49 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright fonttools
+      - name: Master preview input signature
+        if: ${{ contains(github.event.head_commit.message, '[master-art-kit]') }}
+        id: master-preview-key
+        run: |
+          python - <<'PY'
+          import hashlib, os, subprocess
+          from pathlib import Path
+          raw = Path("commercial-ui.css").read_bytes()
+          marker = b"/* Shared native Art Kit."
+          assert raw.count(marker) == 1
+          h = hashlib.sha256(raw.split(marker,1)[0])
+          # Only master CSS/assets and this runner/docs may change in fast preview.
+          for entry in subprocess.check_output(["git","ls-files","-s","-z","--","."]).split(b"\0"):
+              if not entry: continue
+              name = entry.split(b"\t",1)[1].removeprefix(b"DackyMobile/")
+              if name in (b"commercial-ui.css",b"PROGRESS.md",b"qa/player-00-01-offline.py") or name.startswith(b"assets/master-art-kit/"): continue
+              h.update(entry+b"\0")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("signature="+h.hexdigest()+"\n")
+          PY
+      - name: Locate verified native master preview base
+        if: ${{ contains(github.event.head_commit.message, '[master-art-kit]') }}
+        id: master-preview-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            DackyMobile/dist/offline.html
+            DackyMobile/dist/offline.sha256
+            DackyMobile/dist/master-preview-base.json
+          key: dacky-master-preview-v1-${{ runner.os }}-${{ steps.master-preview-key.outputs.signature }}
+          lookup-only: ${{ !contains(github.event.head_commit.message, '[master-art-preview]') }}
+      - name: Verify cached HTML for preview only
+        if: ${{ contains(github.event.head_commit.message, '[master-art-preview]') }}
+        run: |
+          test "${{ steps.master-preview-cache.outputs.cache-hit }}" = true || { echo "No verified matching native base; use one native build instead."; exit 1; }
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          x=json.loads(Path("dist/master-preview-base.json").read_text())
+          assert x["signature"]=="${{ steps.master-preview-key.outputs.signature }}"
+          PY
+          (cd dist && sha256sum --check offline.sha256)
       - name: Build existing offline product for AMD-R2
-        if: ${{ !contains(github.event.head_commit.message, '[concept-competition]') || contains(github.event.head_commit.message, '[master-art-kit]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[concept-competition]') || (contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]')) }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm run build
@@ -979,7 +1020,7 @@ jobs:
           printf '%s  %s\n' '927608742f3a6c0a82552db75f315250e2799eef3bba5341a544ee14ee7322ae' qa/release-source/earned-checkpoint.json | sha256sum --check -
           python -m py_compile qa/player-00-01-offline.py
           run_concept() {
-            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_MASTER_ART_KIT="${{ contains(github.event.head_commit.message, '[master-art-kit]') && '1' || '0' }}" DACKY_R5_ART_SELECTED="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-selected]') && '1' || '0' }}" DACKY_R5_ART_COMPETITION="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-competition]') && '1' || '0' }}" DACKY_R5_CASE="${DACKY_R5_CASE:-}" DACKY_R5_PREPARED="${DACKY_R5_PREPARED:-}" DACKY_PLAYER_SCOPE=concept-competition DACKY_TIEN_GIOI_R5="${{ contains(github.event.head_commit.message, '[tien-gioi-r5]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4_DELTA="${{ contains(github.event.head_commit.message, '[tien-gioi-r4-delta]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4="${{ contains(github.event.head_commit.message, '[tien-gioi-r4]') && '1' || '0' }}" DACKY_TIEN_GIOI_R3="${{ contains(github.event.head_commit.message, '[tien-gioi-r3]') && '1' || '0' }}" DACKY_TIEN_GIOI_R2="${{ contains(github.event.head_commit.message, '[tien-gioi-r2]') && '1' || '0' }}" DACKY_TIEN_GIOI_HUD_ONLY="${{ contains(github.event.head_commit.message, '[tien-gioi-hud]') && '1' || '0' }}" DACKY_TIEN_GIOI_PREMIUM="${{ contains(github.event.head_commit.message, '[tien-gioi-premium]') && '1' || '0' }}" DACKY_CONCEPT_EVENT_ONLY="${{ contains(github.event.head_commit.message, '[concept-vfx]') && '1' || '0' }}" DACKY_RELEASE_CHECKPOINT="$PWD/qa/release-source/earned-checkpoint.json" "$(command -v python)" qa/player-00-01-offline.py
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_MASTER_PREVIEW="${{ contains(github.event.head_commit.message, '[master-art-preview]') && '1' || '0' }}" DACKY_MASTER_ART_KIT="${{ contains(github.event.head_commit.message, '[master-art-kit]') && '1' || '0' }}" DACKY_R5_ART_SELECTED="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-selected]') && '1' || '0' }}" DACKY_R5_ART_COMPETITION="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-competition]') && '1' || '0' }}" DACKY_R5_CASE="${DACKY_R5_CASE:-}" DACKY_R5_PREPARED="${DACKY_R5_PREPARED:-}" DACKY_PLAYER_SCOPE=concept-competition DACKY_TIEN_GIOI_R5="${{ contains(github.event.head_commit.message, '[tien-gioi-r5]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4_DELTA="${{ contains(github.event.head_commit.message, '[tien-gioi-r4-delta]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4="${{ contains(github.event.head_commit.message, '[tien-gioi-r4]') && '1' || '0' }}" DACKY_TIEN_GIOI_R3="${{ contains(github.event.head_commit.message, '[tien-gioi-r3]') && '1' || '0' }}" DACKY_TIEN_GIOI_R2="${{ contains(github.event.head_commit.message, '[tien-gioi-r2]') && '1' || '0' }}" DACKY_TIEN_GIOI_HUD_ONLY="${{ contains(github.event.head_commit.message, '[tien-gioi-hud]') && '1' || '0' }}" DACKY_TIEN_GIOI_PREMIUM="${{ contains(github.event.head_commit.message, '[tien-gioi-premium]') && '1' || '0' }}" DACKY_CONCEPT_EVENT_ONLY="${{ contains(github.event.head_commit.message, '[concept-vfx]') && '1' || '0' }}" DACKY_RELEASE_CHECKPOINT="$PWD/qa/release-source/earned-checkpoint.json" "$(command -v python)" qa/player-00-01-offline.py
           }
           if [[ "${{ contains(github.event.head_commit.message, '[tien-gioi-r5-data]') }}" == "true" ]]; then
             # Three scoped independent evidence cases, without replaying prior transactions.
@@ -999,6 +1040,24 @@ jobs:
           else
             run_concept
           fi
+      - name: Record verified native master preview base
+        if: ${{ success() && contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]') && steps.master-preview-cache.outputs.cache-hit != 'true' }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          sha=Path("dist/offline.sha256").read_text().split()[0]
+          Path("dist/master-preview-base.json").write_text(json.dumps({"nativeHead":os.environ["GITHUB_SHA"],"run":os.environ["GITHUB_RUN_ID"],"signature":"${{ steps.master-preview-key.outputs.signature }}","sha256":sha,"scope":"native-build-browser-pass"}))
+          PY
+      - name: Cache verified native HTML once for matching source
+        if: ${{ success() && contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]') && steps.master-preview-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            DackyMobile/dist/offline.html
+            DackyMobile/dist/offline.sha256
+            DackyMobile/dist/master-preview-base.json
+          key: dacky-master-preview-v1-${{ runner.os }}-${{ steps.master-preview-key.outputs.signature }}
       - name: Preserve comparative runtime evidence only
         if: ${{ always() && contains(github.event.head_commit.message, '[concept-competition]') }}
         uses: actions/upload-artifact@v4
