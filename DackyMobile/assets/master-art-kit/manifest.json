@@ -259,7 +259,7 @@
       "MC01 Typography",
       "MC02 Button"
     ],
-    "status": "candidate-awaiting-runtime",
+    "status": "fit-correction-awaiting-native",
     "fontMaster": {
       "copy": "Be Vietnam Pro 400/600/700",
       "display": "Viaoda Libre 400",
@@ -305,7 +305,13 @@
           120
         ]
       },
-      "note": "Original art, 9-slice border-image fill, no whole-image stretching. Icon-only controls retain native identity."
+      "note": "Original art, 9-slice border-image fill, no whole-image stretching. Icon-only controls retain native identity.",
+      "sizing": {
+        "fontCssPx": 12,
+        "paddingInlineCssPx": 8,
+        "paddingBlockCssPx": 2,
+        "viewportIndependent": true
+      }
     },
     "sources": [
       {
@@ -368,6 +374,16 @@
         "sha": "53fe7b0164925b28396a32961bc00ffc6937291b",
         "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-COMBAT-DISABLED-COMPOSITE.png"
       }
-    ]
+    ],
+    "priorReceipt": {
+      "run": 51912308304,
+      "artifact": 17897089194,
+      "sha256": "294081dac0dc4b141ce95ec4bbaf934c1cf21e8302d3058bb0318b8a349f7980",
+      "font": "PASS",
+      "states": "PASS 4x4",
+      "fit1280": "PASS",
+      "fit1920": "FAIL primary96",
+      "native": "not reached"
+    }
   }
 }

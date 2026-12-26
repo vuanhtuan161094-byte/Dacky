@@ -1834,20 +1834,15 @@ def premium_concept_competition(page, result):
                     loc=specimen.locator('[data-mc-test="'+family+'-'+str(w)+'"]')
                     v=state_of(loc)
                     need("data:image/" in v["source"] and "fill" in v["slice"] and v["background"]=="none","9-slice not active "+family)
-                    need(v["scrollWidth"]<=v["clientWidth"]+2 and v["scrollHeight"]<=v["clientHeight"]+2,"Button text clips "+family+str(w)+str(width))
-                if width==1280:
-                    loc=specimen.locator('[data-mc-test="'+family+'-160"]')
-                    page.mouse.move(0,0)
-                    normal=state_of(loc)
-                    loc.hover()
-                    hover=state_of(loc)
-                    page.mouse.down()
-                    pressed=state_of(loc)
-                    page.mouse.up()
-                    page.mouse.move(0,0)
-                    disabled=state_of(specimen.locator('[data-mc-test="'+family+'-disabled"]'))
-                    need(len({normal["source"],hover["source"],pressed["source"],disabled["source"]})==4,"Distinct states missing "+family)
-                    records.append({"family":family,"states":list(map(compact,(normal,hover,pressed,disabled)))})
+                    need(v["scrollWidth"]<=v["clientWidth"]+2 and v["scrollHeight"]<=v["clientHeight"]+2,"Button text clips "+family+str(w)+str(width)+" "+json.dumps(compact(v),ensure_ascii=False))
+                    records.append({"viewport":[width,height],"family":family,"widthCase":w,"fit":compact(v)})
+                # State assets unchanged: CI51912308304 proved all four mouse states for each family.
+                # Only recheck fit, including the previously omitted disabled label.
+                loc=specimen.locator('[data-mc-test="'+family+'-disabled"]')
+                v=state_of(loc)
+                need(v["disabled"] and "data:image/" in v["source"] and "fill" in v["slice"],"Disabled style missing "+family)
+                need(v["scrollWidth"]<=v["clientWidth"]+2 and v["scrollHeight"]<=v["clientHeight"]+2,"Disabled label clips "+family+str(width))
+                records.append({"viewport":[width,height],"family":family,"disabled":compact(v)})
             page.screenshot(path=str(OUT/("mc-specimen-"+str(width)+"x"+str(height)+".png")),timeout=30000)
             records.append({"viewport":[width,height],"specimen":"PASS"})
             save_receipt()
@@ -1871,7 +1866,7 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Components changed saved property")
         need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native component dependencies/errors")
-        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC01-MC02","records":records,"equalKeys":list(keys),"fontGlyphCoverage":True,"fontsLoaded":font_result,"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_RUNTIME_REVIEW"}
+        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC01-MC02","records":records,"equalKeys":list(keys),"fontGlyphCoverage":True,"fontsLoaded":font_result,"sourceSha256":digest(cp_path),"priorStateEvidence":{"run":51912308304,"artifact":17897089194,"status":"4 families x 4 states PASS at 1280x720; source art unchanged"},"noRollout":True,"visual":"HOLD_RUNTIME_REVIEW"}
         (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
         return
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
