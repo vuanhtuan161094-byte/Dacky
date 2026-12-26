@@ -1835,8 +1835,9 @@ def premium_concept_competition(page, result):
         baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
         records=[]
+        frame_failures=[]
         def save_receipt(status="IN_PROGRESS"):
-            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"masterArtKit":True,"componentScope":"MC03","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"priorMasterLock":{"run":51912870874,"artifact":17898457217,"head":"9eacf638b20103df87894882628281e023f60084"},"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
+            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"frameFailures":frame_failures,"masterArtKit":True,"componentScope":"MC03","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"priorMasterLock":{"run":51912870874,"artifact":17898457217,"head":"9eacf638b20103df87894882628281e023f60084"},"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
         def frame_info(loc):
             return loc.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {sourceEmbedded:s.borderImageSource.includes('data:image/'),centerEmbedded:s.backgroundImage.includes('data:image/'),separate:s.borderImageSource!==s.backgroundImage,slice:s.borderImageSlice,width:s.borderImageWidth,repeat:s.borderImageRepeat,backgroundSize:s.backgroundSize,backgroundRepeat:s.backgroundRepeat,w:r.width,h:r.height,x:r.x,y:r.y,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}}""")
         def frame_check(loc,name):
@@ -1844,7 +1845,7 @@ def premium_concept_competition(page, result):
             need(v["sourceEmbedded"] and v["centerEmbedded"] and v["separate"] and "fill" not in v["slice"] and v["backgroundRepeat"]=="no-repeat" and v["backgroundSize"]=="cover","Frame must use single cropped material and nine-slice "+name+" "+json.dumps(v))
             need(v["w"]>0 and v["h"]>0,"Frame has no geometry "+name)
             return v
-        page.evaluate("""()=>{const n=document.createElement('section');n.id='mc03-specimen';n.style.cssText='position:fixed;inset:54px 12px 64px;z-index:9999;background:#10292e;padding:14px;overflow:auto;color:#f4e8ce;display:flex;flex-wrap:wrap;gap:14px;align-content:start';for(const [name,w,h,cls] of [['small',180,120,'city174-dock city-control-studio'],['wide',420,150,'r3-bag-list'],['tall',240,280,'r3-bag-detail'],['large',620,280,'r3-bag-list']]){const p=document.createElement('div');p.className=cls;p.dataset.mc03=name;p.style.cssText='width:'+w+'px;min-height:'+h+'px;height:auto;max-width:100%;padding:14px;position:relative;box-sizing:border-box;display:block;overflow-wrap:anywhere';p.innerHTML='<b>Khung '+name+'</b><p style="margin:6px 0;line-height:1.3">Thần tiên · 300.000</p><small style="display:block;line-height:1.35">Góc giữ nguyên, nền độc lập.</small>';n.append(p)}document.querySelector('#scene').append(n)}""")
+        page.evaluate("""()=>{const n=document.createElement('section');n.id='mc03-specimen';n.style.cssText='position:fixed;inset:54px 12px 64px;z-index:9999;background:#10292e;padding:14px;overflow:auto;color:#f4e8ce;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;align-content:start';for(const [name,w,h,cls] of [['small',180,120,'city174-dock city-control-studio'],['wide',420,150,'r3-bag-list'],['tall',240,280,'r3-bag-detail'],['large',620,280,'r3-bag-list']]){const p=document.createElement('div');p.className=cls;p.dataset.mc03=name;p.style.cssText='width:'+w+'px;min-height:'+h+'px;height:auto;max-width:100%;padding:14px;position:relative;box-sizing:border-box;display:block;overflow-wrap:anywhere';p.innerHTML='<b>Khung '+name+'</b><p style="margin:6px 0;line-height:1.3">Thần tiên · 300.000</p><small style="display:block;line-height:1.35">Góc giữ nguyên, nền độc lập.</small>';n.append(p)}document.querySelector('#scene').append(n)}""")
         specimen=page.locator("#mc03-specimen")
         for width,height in ((1280,720),(1920,1080),(1024,768)):
             page.set_viewport_size({"width":width,"height":height})
@@ -1855,6 +1856,7 @@ def premium_concept_competition(page, result):
                 v=frame_check(loc,name)
                 fit=loc.evaluate("""el=>{const r=el.getBoundingClientRect();return [...el.children].every(n=>{const q=n.getBoundingClientRect();return q.x>=r.x+5&&q.right<=r.right-5&&q.y>=r.y+5&&q.bottom<=r.bottom-5})}""")
                 need(fit,"Text outside frame "+name+" "+str(width))
+                if name=="small":need(120<=v["h"]<=180,"Small frame was stretched by specimen flex layout "+str(v["h"]))
                 r["frames"][name]={**v,"contentInside":fit}
             records.append(r)
             # Capture the changed component region, not repeated full game chrome.
@@ -1868,21 +1870,35 @@ def premium_concept_competition(page, result):
             loc.wait_for(state="visible",timeout=25000)
             page.wait_for_timeout(200)
             page.screenshot(path=str(OUT/("mc03-native-"+name+".png")),timeout=30000)
-            v=frame_check(loc,name)
-            records.append({"screen":name,"frame":v})
+            try:
+                v=frame_check(loc,name)
+                records.append({"screen":name,"frame":v,"status":"PASS"})
+            except AssertionError as exc:
+                frame_failures.append(name+": "+str(exc))
+                records.append({"screen":name,"frame":frame_info(loc),"status":"FAIL"})
             save_receipt()
         shot("city",".city174-dock.city-control-studio")
-        records.append({"shellTop":frame_check(page.locator(".app-frame>.topbar"),"topbar"),"shellNav":frame_check(page.locator("#primary-nav"),"nav")})
+        for name,selector in (("topbar",".app-frame>.topbar"),("nav","#primary-nav")):
+            loc=page.locator(selector).first
+            try:records.append({"shell":name,"frame":frame_check(loc,name),"status":"PASS"})
+            except AssertionError as exc:
+                frame_failures.append(name+": "+str(exc))
+                records.append({"shell":name,"frame":frame_info(loc),"status":"FAIL"})
+            save_receipt()
         go("heroes");shot("hero",".hero-dossier>.hero-card-info")
         cta=page.locator('.hero-context-actions>[data-action="assignHero"]').first
         if cta.count() and cta.is_visible():
             fit=cta.evaluate("""el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,scrollW:el.scrollWidth,clientW:el.clientWidth,scrollH:el.scrollHeight,clientH:el.clientHeight,label:el.innerText}}""")
             records.append({"nativeFooter":fit});save_receipt()
-            need(fit["w"]>=110 and fit["h"]<=64 and fit["scrollW"]<=fit["clientW"]+2 and fit["scrollH"]<=fit["clientH"]+2,"Hero footer action still squeezed "+json.dumps(fit,ensure_ascii=False))
+            if not(fit["w"]>=110 and fit["h"]<=64 and fit["scrollW"]<=fit["clientW"]+2 and fit["scrollH"]<=fit["clientH"]+2):
+                frame_failures.append("Hero footer action still squeezed "+json.dumps(fit,ensure_ascii=False))
         go("inventory");shot("inventory",".r3-bag-list")
+        save_receipt()
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Frame presentation changed saved property")
         need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native frame dependencies/errors")
+        if frame_failures:save_receipt("FAIL")
+        need(not frame_failures,"MC03 collected native issues: "+" | ".join(frame_failures))
         result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC03","mode":"cached-preview" if preview else "native-build","previewBase":preview_base,"records":records,"equalKeys":list(keys),"priorMasterLock":{"run":51912870874,"artifact":17898457217},"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_NATIVE_BUILD" if preview else "HOLD_RUNTIME_REVIEW"}
         (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
         return

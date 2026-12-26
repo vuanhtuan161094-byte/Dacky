@@ -523,6 +523,15 @@
         "legacy city background override"
       ],
       "deferred": "MC06 narrow viewport resource HUD"
+    },
+    "nativeDelta": {
+      "run": 51914999333,
+      "artifact": 17899525830,
+      "sha256": "731b1d268a9561ec9bf39687180ffa929d1aa11e39fddec92d1271fb2c0475d3",
+      "city": "PASS frame, image visually inspected",
+      "specimen": "nonrepeat PASS at 3 viewports; small specimen stretched by flex, fix align-items",
+      "nav": "FAIL legacy multi-layer background",
+      "remaining": "hero and inventory not reached; runner now collects native issues without first-error stop"
     }
   },
   "preview": {
