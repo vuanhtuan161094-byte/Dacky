@@ -780,5 +780,28 @@
     "authority": "native data-item-tier/rank/stars/gems; rank label derived directly from native attributes, other details unchanged",
     "scope": "max hero nine equipment, artifacts four, populated bag",
     "noRollout": true
+  },
+  "mc10": {
+    "status": "Studio-visual-sample-PASS; native all-consumer acceptance pending",
+    "base": "0f37b1af72c7df6e84df119130c6d97c4cc324fe",
+    "master": "Ngoc An shared dark recessed track, red HP, blue MP, gold HL/construction, jade advancement, violet where native meter kind",
+    "visualTests": {
+      "heroViewports": [
+        "1280x720",
+        "1024x768",
+        "1920x1080"
+      ],
+      "states": [
+        "full",
+        "mixed HP42 MP19 HL0",
+        "empty"
+      ],
+      "checks": 27,
+      "saveEqual": true,
+      "narrowAligned": true,
+      "genericSpecimens": 8,
+      "notes": "Studio cached native; visual-only values, sandbox timers paused during depletion. Generic bars rendered as component specimens, not all native consumers individually visited. No build or CI."
+    },
+    "legacyTextureOverridesRemoved": 2
   }
 }
