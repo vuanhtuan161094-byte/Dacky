@@ -89,5 +89,20 @@
       "propertyGroups": 13,
       "art": "not-lock"
     }
+  },
+  "r4": {
+    "status": "layout-preview-pending",
+    "style": "r4-layout.css",
+    "baseReceipt": 17884849922,
+    "reuse": "28 SVG and 13 R3 raster sprites; no new atlas",
+    "scope": [
+      "city",
+      "hero",
+      "gear",
+      "inventory",
+      "combat",
+      "tooltip",
+      "modal"
+    ]
   }
 }

@@ -1,0 +1,97 @@
+/* R4: hierarchy and native workspace geometry. R3 atlas remains authoritative.
+   No change to native action ids, state, art, battle canvas or mechanics. */
+html[data-tien-gioi-layout="r4"]{--tg-gold:#e8d9ad;--tg-edge:#779e99;--tg-muted:#c1d9d0;--tg-ink:#edf3e8;--r4-paper:#183640;--r4-line:#acc7ad45;--r4-space:10px}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene .city-tcr01.commercial-city .city174-dock.city-control-studio{
+ background:linear-gradient(165deg,#244a56ad,#0d2739e6),url("raster:material") center/cover!important;border-image:url("raster:frame") 54 / 8px stretch!important;padding:12px 10px!important;display:flex!important;flex-direction:column!important;gap:9px!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene .city174-dock :is(h2,h3)::after{width:39px!important;height:12px!important;opacity:.7}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene .city174-dock :is(h2,h3){font-size:18px!important;letter-spacing:.03em;color:#f3e6c5!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene .city174-dock button{background:linear-gradient(145deg,#355c63a8,#112d3bd9)!important;border:1px solid #a6c5b16b!important;box-shadow:none!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene .city174-dock button:hover{border-color:#ead9b2!important;background:#345962!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene .city174-dock button img{object-fit:contain!important;filter:none!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene .city174-dock button[data-view="pve"]{background:url("raster:button-selected") center/100% 100% no-repeat!important;color:#16323b!important}
+/* Global chrome becomes quiet, navigation still uses all original pictograms. */
+html[data-tien-gioi-layout="r4"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) :is(.app-frame>.topbar,#primary-nav.game-dock){
+ border-image:none!important;border:1px solid #a6bc9e80!important;background:linear-gradient(110deg,#132f3eeb,#244c55e8,#12303c)!important;box-shadow:none!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui #resource-strip .resource-pill{background:#0b26334d!important;border:0!important;border-left:1px solid var(--r4-line)!important;border-radius:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #primary-nav .nav-item[aria-current="page"]{border-image:none!important;border:0!important;background:radial-gradient(ellipse at 50% 100%,#719d9270,transparent 72%)!important;box-shadow:inset 0 -2px #dac699!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #primary-nav .nav-item{border-radius:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-command-atelier .hero-portrait-stage>.hero-card.hero-dossier[data-hero01-mode="overview"]{
+ grid-template-columns:minmax(0,54%) minmax(0,1fr)!important;gap:12px!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier[data-hero01-mode="overview"]>.p4-hero-portrait{
+ border:0!important;border-image:none!important;background:radial-gradient(ellipse at 52% 38%,#537b7c40,transparent 65%),#102b38!important;box-shadow:none!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-card-info{
+ background:linear-gradient(150deg,#24495280,#102b38cf),url("raster:material") center/cover!important;border:0!important;border-image:none!important;border-left:1px solid var(--r4-line)!important;box-shadow:none!important;padding:10px 12px!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-title-row{
+ background:transparent!important;border:0!important;border-bottom:1px solid #d2c29860!important;box-shadow:none!important;padding:3px 4px 9px!important;gap:8px!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-name{font-size:30px!important;line-height:1.1!important;color:#f4e9cd!important;font-weight:700!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-subtitle{font-size:12px!important;color:#c4dfd2!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .h01-function-help{border:0!important;background:transparent!important;color:#d4d9ba!important;padding:2px 0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier [data-live-hero-panel="stats"] details{
+ border:0!important;border-bottom:1px solid var(--r4-line)!important;background:transparent!important;border-radius:0!important;padding:4px 0!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier :is(.g08-command-metrics>span,.hero01-identity-facts>span,.hero01-identity-facts>strong){background:transparent!important;border:0!important;border-bottom:1px solid var(--r4-line)!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry{
+ background:transparent!important;border:0!important;border-bottom:1px solid var(--r4-line)!important;border-left:2px solid transparent!important;box-shadow:none!important;min-height:40px!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry[aria-expanded="true"]{
+ background:linear-gradient(90deg,#b6d4bd,#709f99)!important;color:#17343b!important;border-left:3px solid #e8d8ad!important;border-image:none!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-equipment-slot{background:url("raster:relic") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .p02-hero-footer{background:#17384580!important;border:0!important;border-top:1px solid var(--r4-line)!important}
+/* Treasury: distinct large visual wells, native button itself remains clickable.
+   3x3 slots and the selected native forge item, then collapsible operations. */
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .hero01-gear-workspace{
+ grid-template-columns:minmax(0,45%) minmax(0,1fr)!important;gap:15px!important;align-items:start!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-summary{padding:0!important;background:transparent!important;border:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-summary h4{
+ font-size:14px!important;color:#e8d8b4!important;margin:2px 0 7px!important;border-bottom:1px solid var(--r4-line)!important;padding-bottom:5px!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px 9px!important;justify-items:stretch!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell{
+ display:grid!important;grid-template-columns:1fr!important;grid-template-rows:58px 28px!important;place-items:center!important;align-content:center!important;gap:0!important;width:100%!important;min-width:0!important;max-width:none!important;height:90px!important;min-height:90px!important;max-height:none!important;padding:2px 3px!important;position:relative!important;overflow:hidden!important;background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-art{
+ position:relative!important;inset:auto!important;grid-column:1!important;grid-row:1!important;width:58px!important;height:58px!important;max-height:58px!important;display:grid!important;place-items:center!important;padding:5px!important;background:url("raster:relic") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;overflow:visible!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-art img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-copy{
+ display:flex!important;flex-direction:column!important;align-items:center!important;grid-row:2!important;grid-column:1!important;position:static!important;inset:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;text-align:center!important;gap:1px!important;line-height:12px!important;overflow:hidden!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-copy small{font-size:10px!important;color:#b8d3c9!important;line-height:11px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell>.h01-loadout-copy b{font-size:11px!important;line-height:12px!important;white-space:nowrap!important;max-width:100%!important;text-overflow:ellipsis!important;overflow:hidden!important;color:#e5d8b5!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell[data-hero-gear-state="empty"]>.h01-loadout-art{opacity:.57}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell[data-hero-gear-state="equipped"]>.h01-loadout-art{filter:drop-shadow(0 0 5px #d5e2a84a)}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell:hover>.h01-loadout-art,
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .p02-gear-grid>.p02-gear-cell:focus-visible>.h01-loadout-art{outline:1px solid #e9d7a3;outline-offset:2px}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .hero01-forge{border-left:1px solid var(--r4-line)!important;padding-left:13px!important;min-width:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .gear-upgrade-list{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-workshop{background:transparent!important;border:0!important;padding:4px 0!important;box-shadow:none!important;gap:10px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-item{
+ width:100%!important;max-width:none!important;grid-template-columns:132px minmax(0,1fr)!important;gap:14px!important;min-height:136px!important;padding:7px!important;align-items:center!important;background:radial-gradient(ellipse at 70px 60%,#93c4b34d,transparent 50%),linear-gradient(100deg,#1c41506b,transparent)!important;border:0!important;border-bottom:1px solid #c8b98c70!important;border-image:none!important;box-shadow:none!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-item>img{
+ width:126px!important;height:126px!important;max-width:100%!important;max-height:126px!important;object-fit:contain!important;padding:13px!important;background:url("raster:relic") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important
+}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-item h4{font-size:20px!important;line-height:1.15!important;color:#f2e3b9!important;margin:5px 0!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-facts{gap:6px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:100%!important;align-items:start!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-actions>.inv09-forge-operation{grid-column:auto!important;min-width:0!important;border:0!important;border-bottom:1px solid var(--r4-line)!important;background:#102d3a66!important;border-radius:2px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .native-forge-actions>.inv09-forge-operation[open]{grid-column:1/-1!important;background:#163845!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .inv09-forge-operation>summary{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;padding:9px 7px!important;font-size:12px!important;min-height:48px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .inv09-forge-operation>summary::before{display:none!important}
+html[data-tien-gioi-layout="r4"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-studio .inv09-forge-operation>summary b{font-size:12px!important;color:#e9ddba!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid>.r3-bag-tile{background:transparent!important;border:0!important;border-bottom:1px solid var(--r4-line)!important;box-shadow:none!important}
+html[data-tien-gioi-layout="r4"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-grid{gap:10px!important}
+html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell :is(.battle-header,.replay-controls){border-image:none!important;border:1px solid #93b3a16b!important;background:linear-gradient(100deg,#102b38,#224853,#102c39)!important}
+html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell .fidelity-roster{border-image:none!important;border:1px solid #96b6a16b!important;background:#102e3be8!important}
+html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell .fidelity-roster.ally{border-left:2px solid #a0d6ba!important}
+html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell .fidelity-roster.enemy{border-right:2px solid #df9b90!important}
+html[data-tien-gioi-layout="r4"] body.native-ui .battle-screen-shell .pc-cast-cue{border-image:none!important;background:linear-gradient(110deg,#366b67,#153c48)!important;border:1px solid #c8d7b38c!important;box-shadow:none!important}
+html[data-tien-gioi-layout="r4"] body.native-ui :is(.native-tooltip,.gear-tooltip,#hero-gear-action-dialog){border-image:none!important;border:1px solid #d1c397a1!important;background:linear-gradient(145deg,#183d48f7,#0c2636fa)!important}
