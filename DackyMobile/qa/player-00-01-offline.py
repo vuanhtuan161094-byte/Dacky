@@ -1925,7 +1925,7 @@ def premium_concept_competition(page, result):
                     page.evaluate("document.documentElement.dataset.tienGioiArt='r3'")
                     if layout:page.evaluate("document.documentElement.dataset.tienGioiLayout='r4'")
                     if full_review:
-                        page.add_style_tag(content=(library/"r5-beauty.css").read_text(encoding="utf-8"))
+                        page.add_style_tag(content=re.sub(r"raster:([a-z0-9-]+)",lambda m:sprites[m.group(1)],(library/"r5-beauty.css").read_text(encoding="utf-8")))
                         page.evaluate("document.documentElement.dataset.tienGioiR5='1'")
         if information_delta and data_case=="combat":
             # Existing delta already captured earned hero, city and bag information.
@@ -1948,7 +1948,11 @@ def premium_concept_competition(page, result):
                     if op.get_attribute("open") is not None:op.locator("summary").click()
             view("heroes")
             if data_case=="max":
-                page.locator('[data-select-hero="hero-01"]:visible').first.click()
+                # Default dossier already selects hero-01; the roster popover is closed.
+                dossier=page.locator(".hero-dossier").first
+                dossier.wait_for(state="visible",timeout=15000)
+                need(dossier.get_attribute("data-p02-hero")=="hero-01","Unexpected default max hero")
+                information_snapshot(dossier,"max-initial-hero")
                 for group,tabs in (("stats",("stats","titles")),("growth",("growth","refinement","path","potential")),("gear",("gear","artifacts")),("skills",("skills","matrix")),("formation",("formation","specialty"))):
                     for tab in tabs:
                         root=hero_tab(group,tab)
@@ -1956,9 +1960,21 @@ def premium_concept_competition(page, result):
                         information_snapshot(root,"workspace-"+tab)
                         if tab=="gear":
                             need(root.locator('.p02-gear-grid [data-hero-gear-state="equipped"]').count()==9,"Max gear display incomplete")
+                            # New full-data cap visuals only; prior available forge case is accepted.
                             forge_review(root)
                         if tab=="artifacts":
                             need(root.locator('[data-h01-artifact-state="equipped"]').count()==4,"Max artifact display incomplete")
+                        # Capture new max-specific expanded states without re-running transactions.
+                        detail=root.locator("details:visible")
+                        for k in range(detail.count()):
+                            d=detail.nth(k)
+                            summary=d.locator("summary").first
+                            if not summary.count() or not summary.is_visible():continue
+                            if d.get_attribute("open") is None:summary.click(timeout=15000)
+                            if d.get_attribute("open") is not None:
+                                information_snapshot(d,"max-"+tab+"-expanded-"+str(k))
+                        if tab in ("path","specialty","stats","potential","skills","artifacts"):
+                            shot(theme,"max-expanded-"+tab,".hero-dossier")
                         # Inspect actual scroll containers, not an assumed outer wrapper.
                         scrolls=root.evaluate("""el=>[el,...el.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)).map(n=>({className:String(n.className),client:n.clientHeight,height:n.scrollHeight}))""")
                         if scrolls:

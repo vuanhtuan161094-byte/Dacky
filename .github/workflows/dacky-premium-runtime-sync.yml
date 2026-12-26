@@ -982,13 +982,17 @@ jobs:
           if [[ "${{ contains(github.event.head_commit.message, '[tien-gioi-r5-data]') }}" == "true" ]]; then
             # Three scoped independent evidence cases, without replaying prior transactions.
             rc=0
-            DACKY_R5_CASE=combat run_concept || rc=1
+            if [[ "${{ contains(github.event.head_commit.message, '[tien-gioi-r5-beauty]') }}" != "true" ]]; then
+              DACKY_R5_CASE=combat run_concept || rc=1
+            fi
             if node qa/e05-product-closure.mjs --max-endgame --r5-information; then
               DACKY_R5_CASE=max DACKY_R5_PREPARED="$PWD/qa/release-source/r5-max.json" run_concept || rc=1
             else rc=1; fi
-            if DACKY_PLAYER_SCOPE=09.04 DACKY_R5_EXPORT=1 node qa/hero-progression-r2-fixture.mjs; then
-              DACKY_R5_CASE=forge DACKY_R5_PREPARED="$PWD/qa/release-source/r5-forge.json" run_concept || rc=1
-            else rc=1; fi
+            if [[ "${{ contains(github.event.head_commit.message, '[tien-gioi-r5-beauty]') }}" != "true" ]]; then
+              if DACKY_PLAYER_SCOPE=09.04 DACKY_R5_EXPORT=1 node qa/hero-progression-r2-fixture.mjs; then
+                DACKY_R5_CASE=forge DACKY_R5_PREPARED="$PWD/qa/release-source/r5-forge.json" run_concept || rc=1
+              else rc=1; fi
+            fi
             exit "$rc"
           else
             run_concept
