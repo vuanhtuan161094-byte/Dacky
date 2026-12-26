@@ -1801,6 +1801,7 @@ def premium_concept_competition(page, result):
     page.locator(".city174-stage").wait_for(timeout=60000)
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
     premium=os.getenv("DACKY_TIEN_GIOI_PREMIUM")=="1"
+    commercial=premium and os.getenv("DACKY_TIEN_GIOI_R2")=="1"
     if premium:
         import base64,re
         library=Path("presentation/tien-gioi")
@@ -1808,6 +1809,13 @@ def premium_concept_competition(page, result):
             file=library/"assets"/match.group(1)
             return "data:image/svg+xml;base64,"+base64.b64encode(file.read_bytes()).decode("ascii")
         sheet=(library/"tokens.css").read_text(encoding="utf-8")+"\n"+(library/"components.css").read_text(encoding="utf-8")
+        if commercial:
+            import xml.etree.ElementTree as ET
+            for art in (library/"assets").glob("r2-*.svg"):ET.parse(art)
+            raw=sheet
+            for name in ("jade-frame","command-strip","action","action-selected","relic-well","vital-track","ling-seal","cloud-crest"):
+                raw=raw.replace("asset:"+name+".svg","asset:r2-"+name+".svg")
+            commercial_sheet=re.sub(r"asset:([a-z0-9-]+\.svg)",asset_url,raw+"\n"+(library/"r2-art.css").read_text(encoding="utf-8"))
         sheet=re.sub(r"asset:([a-z0-9-]+\.svg)",asset_url,sheet)
         page.add_style_tag(content=sheet)
         page.evaluate("document.documentElement.dataset.tienGioi='r1'")
@@ -1834,11 +1842,17 @@ def premium_concept_competition(page, result):
         page.wait_for_timeout(350)
         page.evaluate("document.fonts.ready")
         page.screenshot(path=str(OUT/(theme+"-"+scene+".png")),timeout=30000)
-        metrics=page.evaluate("""sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""",selector)
+        metrics=page.locator(selector).first.evaluate("""el=>{const r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""")
         records.append({"concept":theme,"scene":scene,**metrics})
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    for theme in (("celestial",) if premium else ("imperial","celestial","obsidian")):
-        page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t",theme)
+    phases=[("celestial-r11","r11"),("celestial-r2","r2")] if commercial else [(t,"normal") for t in (("celestial",) if premium else ("imperial","celestial","obsidian"))]
+    for theme,phase in phases:
+        page.evaluate("(t)=>document.documentElement.dataset.dackyConcept=t","celestial" if commercial else theme)
+        if commercial:
+            hud_only=phase=="r11"
+            if phase=="r2":
+                page.add_style_tag(content=commercial_sheet)
+                page.evaluate("document.documentElement.dataset.tienGioiArt='r2'")
         if hud_only:
             view("heroes")
             gear_group=page.locator('[data-hero-workspace-entry="gear"]').first
@@ -1865,6 +1879,16 @@ def premium_concept_competition(page, result):
             gear=page.locator('[data-live-hero-tab="gear"]:visible')
             if gear.count() and gear.first.get_attribute("aria-pressed")!="true":gear.first.click(timeout=20000)
             shot(theme,"03-gear",".p02-gear-grid")
+            if commercial:
+                cell=page.locator('[data-hero-gear-slot="weapon"]:visible').first
+                cell.hover(timeout=15000)
+                shot(theme,"07-tooltip",".native-tooltip:visible,.gear-tooltip:visible",keep_hover=True)
+                cell.click(timeout=15000)
+                dialog=page.locator("#hero-gear-action-dialog[open]")
+                dialog.wait_for(timeout=15000)
+                shot(theme,"08-modal","#hero-gear-action-dialog[open]")
+                page.keyboard.press("Escape")
+                dialog.wait_for(state="hidden",timeout=10000)
             view("inventory");shot(theme,"04-bag",".r3-inventory")
         view("reports")
         button=page.locator('[data-action="battleReplay"][data-report="115"]')
@@ -1894,10 +1918,10 @@ def premium_concept_competition(page, result):
             page.evaluate("""events=>{const theater=document.querySelector('.replay-theater'),field=theater.querySelector('.p5-premium-field'),header=theater.querySelector('.battle-header');const cue=document.createElement('div');cue.className='pc-cast-cue';cue.dataset.active='0';cue.innerHTML='<i class="pc-cast-ornament" aria-hidden="true"></i><span><small class="pc-cast-label"></small><b class="pc-cast-name"></b></span><strong class="pc-cast-mp"></strong>';header.append(cue);const bySeq=new Map(events.filter(e=>e.type==='artifactCast').map(e=>[String(e.seq),e]));let last='';function sync(){const e=bySeq.get(field.dataset.timelineSeq),valid=e&&String(e.artifactId)===field.dataset.visualArtifact,key=valid?String(e.seq):'';if(key===last)return;last=key;cue.dataset.active=key?'1':'0';if(!valid)return;cue.dataset.seq=key;cue.dataset.artifact=String(e.artifactId);cue.querySelector('.pc-cast-label').textContent=e.side===0?'QUÂN TA · PHÁP BẢO':'QUÂN ĐỊCH · PHÁP BẢO';cue.querySelector('.pc-cast-name').textContent=e.name||('#'+e.artifactId);cue.querySelector('.pc-cast-mp').textContent=Number.isFinite(e.manaCost)?'−'+e.manaCost+' MP':'';}new MutationObserver(sync).observe(field,{attributes:true,attributeFilter:['data-timeline-seq','data-visual-artifact']});sync();}""",report["rounds"][1]["events"])
             scrub.evaluate("el=>{el.value='2430';el.dispatchEvent(new Event('input',{bubbles:true}));}")
             page.wait_for_function("document.querySelector('.replay-theater .p5-premium-field')?.dataset.timelineSeq==='13'&&document.querySelector('.pc-cast-cue')?.dataset.active==='1'&&document.querySelector('.pc-cast-cue')?.dataset.artifact==='5005'",timeout=15000)
-            if hud_only:
+            if hud_only or commercial:
                 need(replay.locator(".fidelity-roster.ally>.native-battle-vitals").is_visible() and replay.locator(".fidelity-roster.enemy>.native-battle-vitals").is_visible(),"Missing native active HP/MP")
             shot(theme,"09-cast-hud" if hud_only else "06-cast-event",".replay-theater")
-            if hud_only:
+            if hud_only or commercial:
                 records[-1]["vitals"]=replay.locator(".fidelity-roster>.native-battle-vitals").all_inner_texts()
             records[-1]["cueText"]=replay.locator(".pc-cast-cue").inner_text()
             records[-1]["sampleMs"]=2430
@@ -1911,9 +1935,9 @@ def premium_concept_competition(page, result):
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
-    need(len(records)==(3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
+    need(len(records)==(10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
-    result["conceptCompetition"]={"status":"PASS","premium":premium,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
+    result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
 
 try:

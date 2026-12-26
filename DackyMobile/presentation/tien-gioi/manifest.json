@@ -1,9 +1,9 @@
 {
   "id": "tien-gioi",
-  "version": "r1",
-  "status": "owner-candidate",
+  "version": "r2",
+  "status": "owner-candidate-runtime-pending",
   "base": "716a24521a24e24d7a044680de5e23d14ecfd21d",
-  "assetLicense": "Original procedural vector artwork authored for Dacky; no third party art added",
+  "assetLicense": "Original authored SVG material artwork, no third-party art added; existing native font and art retained",
   "assets": [
     "assets/jade-frame.svg",
     "assets/command-strip.svg",
@@ -43,5 +43,19 @@
     "no new combat effect",
     "no default import until approved",
     "preserve portraits and item art"
-  ]
+  ],
+  "previous": "r1 and r1.1 preserved",
+  "r2Assets": [
+    "assets/r2-jade-frame.svg",
+    "assets/r2-command-strip.svg",
+    "assets/r2-action.svg",
+    "assets/r2-action-selected.svg",
+    "assets/r2-relic-well.svg",
+    "assets/r2-vital-track.svg",
+    "assets/r2-ling-seal.svg",
+    "assets/r2-cloud-crest.svg",
+    "assets/r2-jade-material.svg",
+    "assets/r2-icon-crest.svg"
+  ],
+  "r2Style": "r2-art.css"
 }

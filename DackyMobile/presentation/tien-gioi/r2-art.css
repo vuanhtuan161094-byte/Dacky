@@ -1,0 +1,32 @@
+/* Original R2 material layer. Same native controls, new painted surfaces. */
+html[data-tien-gioi-art="r2"]{
+ --tg-glass:linear-gradient(135deg,#244a52ec,#132f3cf2 68%,#173944ef);--tg-gold:#f0dfb1;--tg-edge:#a5c5b0;--tg-muted:#c2d9d0;--tg-ink:#f3f5e8;
+ --pc-metal:linear-gradient(110deg,#244c56,#12303c 60%,#30585d);--pc-button:linear-gradient(180deg,#477679,#284b55 26%,#16343f 85%,#325b61);--pc-active:linear-gradient(#eff5da,#acd4bd 80%,#86b4a7);
+}
+html[data-tien-gioi-art="r2"] body.native-ui.hud-ready:not(.startup-mode):not(.battle-mode) :is(.app-frame>.topbar,#primary-nav.game-dock){
+ background:linear-gradient(#0f2c38aa,#0f2c38bb),url("asset:r2-jade-material.svg") center/420px 280px,var(--pc-metal)!important;
+}
+html[data-tien-gioi-art="r2"] body.native-ui #scene .city-tcr01.commercial-city .city174-dock.city-control-studio{
+ background:url("asset:r2-cloud-crest.svg") top 3px center/148px 33px no-repeat,linear-gradient(#142e3bb0,#142e3bb0),url("asset:r2-jade-material.svg") center/cover!important;padding-top:15px!important
+}
+html[data-tien-gioi-art="r2"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-command-atelier .hero-dossier>.hero-card-info,
+html[data-tien-gioi-art="r2"] body.native-ui #scene[data-native-view="inventory"] .inventory05-studio .r3-bag-list,
+html[data-tien-gioi-art="r2"] body.native-ui #hero-gear-action-dialog{
+ background:linear-gradient(#102b39a8,#102b39d9),url("asset:r2-jade-material.svg") center/cover!important
+}
+html[data-tien-gioi-art="r2"] body.native-ui :is(.native-tooltip,.gear-tooltip){background:linear-gradient(#102b39e0,#0e2634f2),url("asset:r2-jade-material.svg") center/cover!important}
+html[data-tien-gioi-art="r2"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry{background:linear-gradient(105deg,#234a52,#122d3b)!important;border-left:2px solid #b1d5c1!important}
+html[data-tien-gioi-art="r2"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero01-group-entry[aria-expanded="true"]{background:var(--pc-active)!important;color:#183238!important}
+html[data-tien-gioi-art="r2"] body.native-ui.p4-paper-mode #scene[data-native-view="heroes"] .hero-dossier .hero-name{letter-spacing:.005em;font-weight:700!important;color:#f3e8c4!important;text-shadow:0 1px 3px #061923}
+html[data-tien-gioi-art="r2"] body.native-ui #scene :is(.panel-title,.hero-title-row,.inv05-command) {color:var(--tg-gold)!important}
+html[data-tien-gioi-art="r2"] body.native-ui #scene :is(.hero-title-row,.inv05-command) b{letter-spacing:.015em}
+html[data-tien-gioi-art="r2"] body.native-ui #resource-strip .resource-value{color:#f5f5df!important;font-variant-numeric:tabular-nums!important}
+html[data-tien-gioi-art="r2"] body.native-ui .tg-icon::before{background-image:var(--tg-icon),url("asset:r2-icon-crest.svg");background-size:12px 12px,16px 16px;width:16px;height:16px;flex-basis:16px}
+html[data-tien-gioi-art="r2"] body.native-ui #scene :is(.p02-gear-cell,.r3-bag-tile){box-shadow:inset 0 1px 0 #deefd321!important}
+html[data-tien-gioi-art="r2"] body.native-ui #scene .p02-gear-cell{background:linear-gradient(135deg,#28505b,#102c38)!important}
+html[data-tien-gioi-art="r2"] body.native-ui .battle-screen-shell .fidelity-roster{background:linear-gradient(145deg,#193e49f2,#102c38f5)!important}
+html[data-tien-gioi-art="r2"] body.native-ui .battle-screen-shell .pc-cast-cue{background:linear-gradient(110deg,#427c72,#183844)!important;box-shadow:0 0 12px #b7e0c530!important}
+html[data-tien-gioi-art="r2"] body.native-ui .battle-screen-shell .pc-cast-cue .pc-cast-name{color:#f5edcd!important;font-weight:700}
+html[data-tien-gioi-art="r2"] body.native-ui .p5-vital[data-vital="hp"] .p5-vital-track>span{background:linear-gradient(#f9b099,#d66e64 45%,#9e434f)!important}
+html[data-tien-gioi-art="r2"] body.native-ui .p5-vital[data-vital="mp"] .p5-vital-track>span{background:linear-gradient(#d1f6ff,#70badf 45%,#376e9b)!important}
+@media(prefers-reduced-motion:reduce){html[data-tien-gioi-art="r2"] .pc-cast-cue::before{animation:none!important}}
