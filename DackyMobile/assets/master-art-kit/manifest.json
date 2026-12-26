@@ -1,0 +1,257 @@
+{
+  "schema": "dacky.master-art-kit/1",
+  "status": "native-opt-in-candidate",
+  "assets": [
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/button_normal.png",
+      "sha": "5d28359fd69e42c5b8b9ebdfcbb81584470a148b",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/button_normal.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/button_hover.png",
+      "sha": "031683f27ad2ca94f876e6de5604ecb59db8df89",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/button_hover.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/button_pressed.png",
+      "sha": "8cc79e57c872dbda4255a27cd965a3d2123abb0e",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/button_pressed.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/button_disabled.png",
+      "sha": "e93c9ab9e3268945735ab01594402259912c848b",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/button_disabled.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/tab_normal.png",
+      "sha": "b89dc710b3b0125d47748bcfa92342d96e3b0853",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/tab_normal.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/tab_selected.png",
+      "sha": "570ecdafb559c4cfb33e3bc2c2f293b9cae6bafa",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/tab_selected.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/hud_metric.png",
+      "sha": "cd253372cc95f0fef6b2dfad56d5d540efa9a51b",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/hud_metric.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/portrait_frame.png",
+      "sha": "1e214c4791ae456a5f5e65df91f08f00cc4e36c7",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/portrait_frame.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/item_slot.png",
+      "sha": "b3bfe1e82c55d35337b2957581533172baf1e45e",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj17/item_slot.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/panel_jade.png",
+      "sha": "b870f1a9b0cdca898ed3c55c095286d5a1c6de3f",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj16/panel_jade.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/panel_ivory.png",
+      "sha": "925b927949e3a84d18550ba2f45d9a21de0d75d3",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj16/panel_ivory.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/tooltip.png",
+      "sha": "c76f5c7d96138869de0b1d03e60f89757c04c382",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj16/tooltip.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/jade/frame_body.png",
+      "sha": "348a0a8535f6a357bc83e0bc1cb91440900531d2",
+      "source": {
+        "repo": "vuanhtuan161094-byte/TongMonBaDao",
+        "commit": "5e893f42a9e06d7c7db90d11f7e36af43e87c93d",
+        "path": "godot/art/uiux/celestial_jade_cj16/frame_body.png"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-book.webp",
+      "sha": "c77bfb9dac18526de95241cd936bf35d9d7b923e",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-book.webp",
+        "crc32": "c1f1c3f9"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-campaign.webp",
+      "sha": "b9f344c53b3cfa60771245f9cc8de1371a7ce636",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-campaign.webp",
+        "crc32": "d3a91038"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-formation.webp",
+      "sha": "05d507401881c65269fe55c56a6be660686000c0",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-formation.webp",
+        "crc32": "bfe7be96"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/progress-jade-texture.webp",
+      "sha": "6cf781e82a38394bb303d5716c035d733723d5d3",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/progress-jade-texture.webp",
+        "crc32": "ab8c4f47"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/progress-empty-texture.webp",
+      "sha": "c7e6defe3d6ebc25ed426c4859275b3c6de73bd3",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/progress-empty-texture.webp",
+        "crc32": "1f513d94"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-quest.webp",
+      "sha": "32987682c546723916b9658458cc438cc1f819b2",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-quest.webp",
+        "crc32": "8a8d8aae"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-troop.webp",
+      "sha": "a20cbe9ed5fdc19d9e0c837eb0e21071d9cd450e",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-troop.webp",
+        "crc32": "20c5229e"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-forge.webp",
+      "sha": "86965c16723228100b64f38f56e1f0c5f62983cd",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-forge.webp",
+        "crc32": "e7c1263e"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-palace.webp",
+      "sha": "7bc99b5455950393663d72781dadad8ea7967a59",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-palace.webp",
+        "crc32": "fb1ffcc4"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/icon-equipment.webp",
+      "sha": "da091bfc9b340ff96a11acd7b280057a5b5cd3bb",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "zipSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "path": "component-kit/icon-equipment.webp",
+        "crc32": "2334c964"
+      }
+    }
+  ],
+  "activeBindings": {
+    "button": [
+      "normal",
+      "hover",
+      "pressed",
+      "disabled"
+    ],
+    "tab": [
+      "normal",
+      "selected"
+    ],
+    "hud": "hud_metric",
+    "slot": "item_slot",
+    "panel": "panel_jade",
+    "tooltip": "tooltip",
+    "icons": {
+      "city": "icon-palace",
+      "army": "icon-troop",
+      "quests": "icon-quest",
+      "formation": "icon-formation",
+      "forge": "icon-forge",
+      "world": "icon-campaign",
+      "inventory": "icon-equipment"
+    },
+    "progress": [
+      "progress-jade-texture",
+      "progress-empty-texture"
+    ]
+  },
+  "notes": [
+    "Byte-preserved project sources; no resampling.",
+    "Source provenance only; commercial publication rights not independently verified.",
+    "Original Dacky assets remain intact. Unbound candidates: panel_ivory, frame_body, portrait_frame, icon-book."
+  ]
+}

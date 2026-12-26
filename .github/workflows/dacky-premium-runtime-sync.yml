@@ -944,14 +944,14 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright fonttools
       - name: Build existing offline product for AMD-R2
-        if: ${{ !contains(github.event.head_commit.message, '[concept-competition]') }}
+        if: ${{ !contains(github.event.head_commit.message, '[concept-competition]') || contains(github.event.head_commit.message, '[master-art-kit]') }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           npm run build
           test -s dist/offline.html
           (cd dist && sha256sum offline.html > offline.sha256)
       - name: Reuse exact verified release candidate for visual competition
-        if: ${{ contains(github.event.head_commit.message, '[concept-competition]') }}
+        if: ${{ contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[master-art-kit]') }}
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -972,12 +972,14 @@ jobs:
         if: ${{ contains(github.event.head_commit.message, '[concept-competition]') }}
         run: |
           set -euo pipefail
-          printf '%s  offline.html\n' '9bda475de9124763b425b508896ccd3e3be4d17d19f5bac4bafb12fa0a19164e' > dist/offline.sha256
+          if [[ "${{ contains(github.event.head_commit.message, '[master-art-kit]') }}" != "true" ]]; then
+            printf '%s  offline.html\n' '9bda475de9124763b425b508896ccd3e3be4d17d19f5bac4bafb12fa0a19164e' > dist/offline.sha256
+          fi
           (cd dist && sha256sum --check offline.sha256)
           printf '%s  %s\n' '927608742f3a6c0a82552db75f315250e2799eef3bba5341a544ee14ee7322ae' qa/release-source/earned-checkpoint.json | sha256sum --check -
           python -m py_compile qa/player-00-01-offline.py
           run_concept() {
-            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_R5_ART_SELECTED="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-selected]') && '1' || '0' }}" DACKY_R5_ART_COMPETITION="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-competition]') && '1' || '0' }}" DACKY_R5_CASE="${DACKY_R5_CASE:-}" DACKY_R5_PREPARED="${DACKY_R5_PREPARED:-}" DACKY_PLAYER_SCOPE=concept-competition DACKY_TIEN_GIOI_R5="${{ contains(github.event.head_commit.message, '[tien-gioi-r5]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4_DELTA="${{ contains(github.event.head_commit.message, '[tien-gioi-r4-delta]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4="${{ contains(github.event.head_commit.message, '[tien-gioi-r4]') && '1' || '0' }}" DACKY_TIEN_GIOI_R3="${{ contains(github.event.head_commit.message, '[tien-gioi-r3]') && '1' || '0' }}" DACKY_TIEN_GIOI_R2="${{ contains(github.event.head_commit.message, '[tien-gioi-r2]') && '1' || '0' }}" DACKY_TIEN_GIOI_HUD_ONLY="${{ contains(github.event.head_commit.message, '[tien-gioi-hud]') && '1' || '0' }}" DACKY_TIEN_GIOI_PREMIUM="${{ contains(github.event.head_commit.message, '[tien-gioi-premium]') && '1' || '0' }}" DACKY_CONCEPT_EVENT_ONLY="${{ contains(github.event.head_commit.message, '[concept-vfx]') && '1' || '0' }}" DACKY_RELEASE_CHECKPOINT="$PWD/qa/release-source/earned-checkpoint.json" "$(command -v python)" qa/player-00-01-offline.py
+            sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" DACKY_MASTER_ART_KIT="${{ contains(github.event.head_commit.message, '[master-art-kit]') && '1' || '0' }}" DACKY_R5_ART_SELECTED="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-selected]') && '1' || '0' }}" DACKY_R5_ART_COMPETITION="${{ contains(github.event.head_commit.message, '[tien-gioi-r5-competition]') && '1' || '0' }}" DACKY_R5_CASE="${DACKY_R5_CASE:-}" DACKY_R5_PREPARED="${DACKY_R5_PREPARED:-}" DACKY_PLAYER_SCOPE=concept-competition DACKY_TIEN_GIOI_R5="${{ contains(github.event.head_commit.message, '[tien-gioi-r5]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4_DELTA="${{ contains(github.event.head_commit.message, '[tien-gioi-r4-delta]') && '1' || '0' }}" DACKY_TIEN_GIOI_R4="${{ contains(github.event.head_commit.message, '[tien-gioi-r4]') && '1' || '0' }}" DACKY_TIEN_GIOI_R3="${{ contains(github.event.head_commit.message, '[tien-gioi-r3]') && '1' || '0' }}" DACKY_TIEN_GIOI_R2="${{ contains(github.event.head_commit.message, '[tien-gioi-r2]') && '1' || '0' }}" DACKY_TIEN_GIOI_HUD_ONLY="${{ contains(github.event.head_commit.message, '[tien-gioi-hud]') && '1' || '0' }}" DACKY_TIEN_GIOI_PREMIUM="${{ contains(github.event.head_commit.message, '[tien-gioi-premium]') && '1' || '0' }}" DACKY_CONCEPT_EVENT_ONLY="${{ contains(github.event.head_commit.message, '[concept-vfx]') && '1' || '0' }}" DACKY_RELEASE_CHECKPOINT="$PWD/qa/release-source/earned-checkpoint.json" "$(command -v python)" qa/player-00-01-offline.py
           }
           if [[ "${{ contains(github.event.head_commit.message, '[tien-gioi-r5-data]') }}" == "true" ]]; then
             # Three scoped independent evidence cases, without replaying prior transactions.

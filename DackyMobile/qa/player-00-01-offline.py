@@ -1801,6 +1801,46 @@ def premium_concept_competition(page, result):
     page.locator("#import-file").set_input_files({"name":"earned-day127.json","mimeType":"application/json","buffer":blob})
     modal=page.locator(".native-modal[open]"); modal.wait_for(timeout=30000);modal.locator("[data-dialog-confirm]").click()
     page.locator(".city174-stage").wait_for(timeout=60000)
+    if os.getenv("DACKY_MASTER_ART_KIT")=="1":
+        # New native offline product, not injected CSS. Same existing earned Save.
+        page.evaluate("document.documentElement.dataset.masterArtKit='jade'")
+        page.wait_for_timeout(4000)
+        baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
+        records=[]
+        def kit_shot(name,selector,battle=False):
+            page.locator(selector).first.wait_for(state="visible",timeout=25000)
+            page.wait_for_timeout(300)
+            page.evaluate("document.fonts.ready")
+            page.screenshot(path=str(OUT/("master-kit-"+name+".png")),timeout=30000)
+            info=page.evaluate("""()=>{const h=document.querySelector('#resource-strip .resource-pill'),n=document.querySelector('#primary-nav .nav-item[aria-current="page"]');const art=x=>x?getComputedStyle(x).backgroundImage:'';return {active:document.documentElement.dataset.masterArtKit,embeddedHud:art(h).includes('data:image/'),embeddedNav:art(n).includes('data:image/'),visibleControls:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.disabled).length}}""")
+            need(info["active"]=="jade" and (battle or (info["embeddedHud"] and info["embeddedNav"])),"Native art kit not resolved "+name)
+            records.append({"screen":name,**info})
+            (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","records":records},ensure_ascii=False,indent=2),encoding="utf-8")
+        def go(name):page.locator('#primary-nav [data-view="'+name+'"]').click(timeout=20000)
+        kit_shot("city",".city174-stage")
+        go("heroes");kit_shot("hero",".hero-dossier")
+        entry=page.locator('[data-hero-workspace-entry="gear"]').first
+        if entry.get_attribute("aria-expanded")!="true":entry.click()
+        page.locator('[data-live-hero-tab="gear"]:visible').first.click()
+        kit_shot("gear",".p02-gear-grid")
+        go("inventory");kit_shot("inventory",".r3-inventory")
+        go("reports");kit_shot("reports","#scene")
+        button=page.locator('[data-action="battleReplay"][data-report="115"]')
+        if not button.is_visible():
+            choice=page.locator('[data-p10-report-choice="115"]')
+            if not choice.is_visible():
+                search=page.locator('.native-r3-report-tools input[type="search"]')
+                if search.count():search.fill(next(r for r in state["reports"] if r["id"]==115)["target"])
+            if choice.is_visible():choice.click(timeout=20000)
+        button.click(timeout=20000)
+        kit_shot("combat",".replay-theater",True)
+        after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        need(all(after.get(k)==baseline.get(k) for k in keys),"Art kit changed saved property")
+        need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native art kit dependencies/errors")
+        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"records":records,"equalKeys":list(keys),"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_RUNTIME_REVIEW"}
+        (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
+        return
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
     premium=os.getenv("DACKY_TIEN_GIOI_PREMIUM")=="1"
     layout=premium and os.getenv("DACKY_TIEN_GIOI_R4")=="1"
