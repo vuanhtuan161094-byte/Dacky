@@ -805,12 +805,21 @@
     "legacyTextureOverridesRemoved": 2
   },
   "mc08to09": {
-    "status": "candidate",
+    "status": "sampled-Studio-PASS-full-native-HOLD",
     "base": "266d6f2c8374ff40e645fc3a76e3818afa4d7e6a",
     "master": "Ngoc An small/wide 9-slice frames, solid dark jade, source artwork and native tooltip groups",
     "scope": "shared tooltip and existing dialog families",
     "placement": "existing native clamp retained",
     "nativeData": "no JS or Save changes",
-    "preview": "existing Studio cached Max Data; acceptance pending"
+    "preview": "existing Studio cached Max Data; acceptance pending",
+    "receipt": {
+      "method": "existing Studio native Max Data, inject CSS candidate; synthetic pointerover on actual native owner; no build",
+      "gear": "Khăn Đầu Linh Tôn +20, 10 stars, text identical, bounded at 1280x720 and 1024x768",
+      "generic": "actual Hướng dẫn Thuộc tính native tooltip bounded",
+      "bag": "Bạch Ngọc Kiếm native dialog, text identical, bounded at 1024x768",
+      "saveEqual": true,
+      "errors": [],
+      "limitations": "Not all skill/artifact/confirm/long scroll consumers tested; no packaged native acceptance. Local preview uses earlier packaged Studio plus exact 6301-byte MC08/09 CSS delta."
+    }
   }
 }
