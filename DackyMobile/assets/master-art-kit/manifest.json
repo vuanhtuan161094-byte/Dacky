@@ -829,5 +829,43 @@
       "errors": [],
       "limitations": "Confirmation and genuinely overflowing long tooltip not yet verified in first closure receipt; no native rebuild or CI."
     }
+  },
+  "mc11to12": {
+    "status": "sampled-Studio-PASS-native-package-HOLD",
+    "base": "0056e676cf1a9ef482b501e9477cee75fef10227",
+    "preset": "tools/ui-studio/hybrid-native/presets/MC11-12-composition.css",
+    "gitBlob": "300c71be8d32f018ded4a42e365f21ac185ac127",
+    "sha256": "2c21a29cc88a7d2117dd63948a7ae8e36f373a9072ae561b2a39d0810a0ef95b",
+    "sources": [
+      "assets/hero-ritual-r3/cultivation.webp",
+      "assets/hero-ritual-r3/refinement.webp",
+      "assets/hero-ritual-r3/summoning.webp",
+      "assets/commercial-ui-r1/portal.webp"
+    ],
+    "scope": "hero overview, gear, artifacts and bag; shared hero composition also affects other hero workspaces, not accepted in this batch",
+    "receipt": {
+      "nativeBase": "c8e800ae0735679a0aca078757fa43f9e6b9e42c",
+      "mode": "cached Studio; relevant MC10 vitality overlay same on both A/B; MC08/09 popup deltas not replayed",
+      "viewports": [
+        "1280x720",
+        "1024x768"
+      ],
+      "screens": [
+        "hero",
+        "gear",
+        "artifact",
+        "bag"
+      ],
+      "pairs": 8,
+      "images": 16,
+      "textEqual": 8,
+      "actionsEqual": 8,
+      "saveEqual": true,
+      "pageErrors": [],
+      "gearSlots": 9,
+      "artifactSlots": 4,
+      "bagPage": 24
+    },
+    "decisions": "Preserve opaque portrait background; rejected extra scenic layer behind it; compact task footer and artifact header; fixed 1024 bag rows. Existing art only, city unaffected. Full commercial Beauty LOCK withheld, native package and other hero workspaces not tested."
   }
 }
