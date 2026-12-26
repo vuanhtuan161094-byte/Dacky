@@ -69,11 +69,25 @@
     "visual": "candidate-not-lock"
   },
   "r3": {
-    "status": "raster-preview-pending",
+    "status": "runtime-pass-art-review",
     "source": "atlas-r3/bake.py",
     "atlas": "atlas-r3/tien-gioi-r3.png (generated)",
     "style": "r3-art.css",
     "spriteCount": 13,
-    "previousReceipt": 17884603981
+    "previousReceipt": 17884603981,
+    "receipt": {
+      "commit": "874a2a490eba60683b0afb125d18fd7797d73c2c",
+      "run": 51881200674,
+      "artifact": 17884849922,
+      "atlasSha256": "a5fc53bb8b2defbb490b0ff90378480bd273b516ebe03b99d1139de91725f0a3",
+      "atlasBytes": 497772,
+      "size": [
+        1536,
+        1088
+      ],
+      "screens": 7,
+      "propertyGroups": 13,
+      "art": "not-lock"
+    }
   }
 }
