@@ -326,6 +326,11 @@ if(forgeFixture){
  x.boundaries={maxed:quoteGearEnhancement(capped,hero.id,x.gear)?.maxed===true,missingMaterial:quoteGearEnhancement(shortage,hero.id,x.gear)?.available===false,starBeforeRank5:!beforeStar?.available};
  if(!Object.values(x.boundaries).every(Boolean))throw Error('Forge source boundary mismatch');
  writeFileSync('qa/hero-progression-r2-evidence/09.04-fixture.json',JSON.stringify(x));
+ if(process.env.DACKY_R5_EXPORT==='1'){
+  // Existing native quote fixture, rank 4 and after actual +5 oracle action.
+  mkdirSync('qa/release-source',{recursive:true});
+  writeFileSync('qa/release-source/r5-forge.json',JSON.stringify({case:'forge',now:after.lastTickAt,state:after,audit:{hero:hero.id,gear:x.gear,enhance:quoteGearEnhancement(after,hero.id,x.gear),star,socket,repairDurability:after.heroes[0].combatDurability?.[x.gear],boundaries:x.boundaries},provenance:'Existing 09.04 verified prepared fixture; actual +5 oracle, no player mutation'}));
+ }
 }
 if(useFixture){
  const counts=items=>Object.fromEntries([...new Set(items)].map(id=>[id,items.filter(x=>x===id).length]));

@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-OUT = Path("qa/player-00-01-evidence")
+OUT = Path("qa/player-00-01-evidence") / os.getenv("DACKY_R5_CASE","")
 OUT.mkdir(parents=True, exist_ok=True)
 source = Path("dist/offline.html").resolve()
 result = {"head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
@@ -1789,9 +1789,11 @@ def earned_release_candidate(page, result):
 def premium_concept_competition(page, result):
     """One real earned Save; 3 isolated UI presentations; same report/round/scrub."""
     from datetime import datetime, timezone
-    cp_path=Path(os.environ["DACKY_RELEASE_CHECKPOINT"])
+    data_case=os.getenv("DACKY_R5_CASE","")
+    prepared=data_case in ("max","forge")
+    cp_path=Path(os.environ["DACKY_R5_PREPARED"] if prepared else os.environ["DACKY_RELEASE_CHECKPOINT"])
     cp=json.loads(cp_path.read_text(encoding="utf-8")); state=cp["state"]
-    need(cp["day"]==127 and state["version"]==4 and state["lastTickAt"]==cp["now"],"Incorrect comparison source")
+    need(state["version"]==4 and state["lastTickAt"]==cp["now"] and (cp.get("case")==data_case if prepared else cp["day"]==127),"Incorrect comparison source")
     page.clock.set_fixed_time(datetime.fromtimestamp(cp["now"]/1000,timezone.utc))
     page.locator('form[data-form="new-game"]').wait_for(state="visible",timeout=60000)
     page.wait_for_function("document.documentElement.dataset.offlineBoot === 'loaded'",timeout=30000)
@@ -1848,8 +1850,10 @@ def premium_concept_competition(page, result):
         page.evaluate("window.TienGioiPresentation.mount()")
     # The actual passive import notice must expire before comparing chrome.
     page.wait_for_timeout(4500)
-    report=next(r for r in state["reports"] if r["id"]==115)
-    need(report["targetKind"]=="Tiên Sơn" and len(report["rounds"])==48,"Recorded comparison fight mismatch")
+    report=None if prepared else next(r for r in state["reports"] if r["id"]==115)
+    if not prepared:need(report["targetKind"]=="Tiên Sơn" and len(report["rounds"])==48,"Recorded comparison fight mismatch")
+    source_day=cp.get("day")
+    report_id=None if prepared else 115
     # Same selected hero, same city/bag native data; no generated save grants.
     baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
     keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
@@ -1868,13 +1872,14 @@ def premium_concept_competition(page, result):
         page.evaluate("document.fonts.ready")
         page.screenshot(path=str(OUT/(theme+"-"+scene+".png")),timeout=30000)
         metrics=page.locator(selector).first.evaluate("""el=>{const r=el.getBoundingClientRect(),nav=document.querySelector('#primary-nav').getBoundingClientRect(),btn=[...document.querySelectorAll('#scene button, .replay-theater button')].filter(x=>x.getClientRects().length&&!x.disabled);return {viewport:[innerWidth,innerHeight],scene:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],nav:[Math.round(nav.x),Math.round(nav.y),Math.round(nav.width),Math.round(nav.height)],visibleControls:btn.length,resourceValues:[...document.querySelectorAll('#resource-strip .resource-value')].map(n=>n.textContent),heroName:document.querySelector('.hero-name')?.textContent||null,decodedVisibleImages:[...el.querySelectorAll('img')].filter(x=>x.getClientRects().length&&x.complete&&x.naturalWidth>0).length}}""")
-        records.append({"concept":theme,"scene":scene,**metrics})
+        records.append({"concept":theme,**metrics,"sceneBounds":metrics["scene"],"scene":scene})
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
     def information_snapshot(locator, name):
         # Text is recorded together with native disabled states and actual scroll geometry.
         # Never execute a gameplay command or infer a missing quote.
         info=locator.evaluate("""el=>({text:el.innerText,buttons:[...el.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>({label:b.innerText||b.getAttribute('aria-label')||'',disabled:b.disabled,tip:b.getAttribute('data-native-tip')||b.title||''})),tips:[...el.querySelectorAll('[data-native-tip]')].filter(n=>n.getClientRects().length).map(n=>n.getAttribute('data-native-tip')),scroll:[el,...el.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)).map(n=>({className:String(n.className),client:n.clientHeight,height:n.scrollHeight,top:n.scrollTop}))})""")
         information.append({"name":name,**info})
+        (OUT/"information-partial.json").write_text(json.dumps({"case":data_case,"audit":cp.get("audit"),"records":information},ensure_ascii=False,indent=2),encoding="utf-8")
         return info
     def information_disclosures(theme, tab, root):
         details=root.locator("details")
@@ -1922,7 +1927,69 @@ def premium_concept_competition(page, result):
                     if full_review:
                         page.add_style_tag(content=(library/"r5-beauty.css").read_text(encoding="utf-8"))
                         page.evaluate("document.documentElement.dataset.tienGioiR5='1'")
-        if information_delta:
+        if information_delta and data_case=="combat":
+            # Existing delta already captured earned hero, city and bag information.
+            # Resume only the missing replay inspector via its visible squad controls.
+            pass
+        elif information_delta and prepared:
+            def hero_tab(group,tab):
+                entry=page.locator('[data-hero-workspace-entry="'+group+'"]').first
+                if entry.get_attribute("aria-expanded")!="true":entry.click(timeout=20000)
+                page.locator('[data-live-hero-tab="'+tab+'"]:visible,[data-hero-v2-sub="'+tab+'"]:visible').first.click(timeout=20000)
+                return page.locator(".hero-dossier").first
+            def forge_review(root):
+                for name in ("enhance","star","socket","repair"):
+                    op=root.locator('.native-forge-actions>[data-forge-operation="'+name+'"]').first
+                    if op.get_attribute("open") is None:op.locator("summary").click(timeout=15000)
+                    op.locator("summary").scroll_into_view_if_needed()
+                    shot(theme,data_case+"-forge-"+name,'.native-forge-actions>[data-forge-operation="'+name+'"][open]')
+                    info=information_snapshot(op,data_case+"-forge-"+name)
+                    records[-1]["content"]=info["text"]
+                    if op.get_attribute("open") is not None:op.locator("summary").click()
+            view("heroes")
+            if data_case=="max":
+                page.locator('[data-select-hero="hero-01"]:visible').first.click()
+                for group,tabs in (("stats",("stats","titles")),("growth",("growth","refinement","path","potential")),("gear",("gear","artifacts")),("skills",("skills","matrix")),("formation",("formation","specialty"))):
+                    for tab in tabs:
+                        root=hero_tab(group,tab)
+                        shot(theme,"max-"+tab,".hero-dossier")
+                        information_snapshot(root,"workspace-"+tab)
+                        if tab=="gear":
+                            need(root.locator('.p02-gear-grid [data-hero-gear-state="equipped"]').count()==9,"Max gear display incomplete")
+                            forge_review(root)
+                        if tab=="artifacts":
+                            need(root.locator('[data-h01-artifact-state="equipped"]').count()==4,"Max artifact display incomplete")
+                        # Inspect actual scroll containers, not an assumed outer wrapper.
+                        scrolls=root.evaluate("""el=>[el,...el.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY)).map(n=>({className:String(n.className),client:n.clientHeight,height:n.scrollHeight}))""")
+                        if scrolls:
+                            moved=root.evaluate("""el=>{const nodes=[el,...el.querySelectorAll('*')].filter(n=>n.clientHeight>0&&n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(getComputedStyle(n).overflowY));return nodes.map(n=>{n.scrollTop=n.scrollHeight;return {className:String(n.className),top:n.scrollTop,client:n.clientHeight,height:n.scrollHeight}})}""")
+                            shot(theme,"max-scroll-"+tab,".hero-dossier")
+                            information.append({"name":tab+"-scroll","before":scrolls,"after":moved})
+                    # Native tab navigation resets panel; no gameplay action.
+                view("city");shot(theme,"max-city",".city174-stage")
+                information_snapshot(page.locator(".city174-stage").first,"max-city")
+                view("inventory");shot(theme,"max-bag",".r3-inventory")
+                information_snapshot(page.locator(".r3-inventory").first,"max-bag")
+                filters=page.locator("[data-bag-filter]:visible").evaluate_all("els=>els.map(e=>e.dataset.bagFilter)")
+                for group in filters:
+                    if group=="all":continue
+                    page.locator('[data-bag-filter="'+group+'"]:visible').first.click()
+                    tile=page.locator("[data-bag-item]:visible").first
+                    if not tile.count():continue
+                    tile.click(timeout=15000)
+                    bag=page.locator(".r3-bag-detail:visible").first
+                    bag.wait_for(timeout=15000)
+                    shot(theme,"max-bag-"+group,".r3-bag-detail:visible")
+                    information_snapshot(bag,"max-bag-"+group)
+                    bag.locator("[data-bag-close]").click()
+            else:
+                root=hero_tab("gear","gear")
+                shot(theme,"forge-selected",".hero-dossier")
+                forge_review(root)
+            after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+            need(all(after.get(k)==baseline.get(k) for k in keys),"Prepared preview changed persisted property")
+            continue
+        elif information_delta:
             # CI51890716937 already owns all 25 R5 overview captures.
             # This delta inspects only additional native information and altered scroll layout.
             view("city")
@@ -2084,18 +2151,19 @@ def premium_concept_competition(page, result):
                 for side in ("ally","enemy"):
                     roster=replay.locator(".fidelity-roster."+side)
                     details=roster.locator(".r10-roster-details")
-                    details.locator("summary").click(timeout=15000)
+                    chip=roster.locator("[data-squad-inspect]:visible").first
+                    chip.wait_for(timeout=15000)
+                    chip.hover(timeout=10000)
+                    tip=page.locator(".native-tooltip:visible,.gear-tooltip:visible").first
+                    if tip.count():
+                        shot(theme,"combat-"+side+"-tooltip",".native-tooltip:visible,.gear-tooltip:visible",keep_hover=True)
+                        information_snapshot(tip,"combat-"+side+"-tooltip")
+                    chip.click(timeout=15000)
+                    details.wait_for(state="visible",timeout=15000)
                     need(details.get_attribute("open") is not None,"Missing roster disclosure "+side)
                     shot(theme,"combat-"+side+"-inspector",".fidelity-roster."+side+" .r10-roster-details[open]")
                     records[-1]["content"]=information_snapshot(details,"combat-"+side)["text"]
-                    chip=roster.locator("[data-squad-inspect]:visible").first
-                    if chip.count():
-                        chip.hover(timeout=10000)
-                        tip=page.locator(".native-tooltip:visible,.gear-tooltip:visible").first
-                        if tip.count():
-                            shot(theme,"combat-"+side+"-tooltip",".native-tooltip:visible,.gear-tooltip:visible",keep_hover=True)
-                            information_snapshot(tip,"combat-"+side+"-tooltip")
-                    if details.get_attribute("open") is not None:details.locator("summary").click()
+                    if details.locator("summary").is_visible():details.locator("summary").click()
             else:
                 shot(theme,"09-cast-hud" if hud_only else "06-cast-event",".replay-theater")
             if hud_only or commercial:
@@ -2113,16 +2181,24 @@ def premium_concept_competition(page, result):
         need(all(after.get(k)==baseline.get(k) for k in keys),"Preview changed earned property "+theme)
         (OUT/"concept-receipt.json").write_text(json.dumps({"status":"IN_PROGRESS","sourceDay":127,"reportId":115,"records":records},ensure_ascii=False,indent=2),encoding="utf-8")
     if information_delta:
+        names={x["name"] for x in information}
         expected={"workspace-"+tab for tab in ("stats","titles","growth","refinement","path","potential","gear","artifacts","skills","matrix","formation","specialty")}
-        need(expected.issubset({x["name"] for x in information}),"Missing R5 information workspace")
-        need({"city-farm","combat-ally","combat-enemy"}.issubset({x["name"] for x in information}),"Missing information inspector")
-        need(any(x["name"].startswith("bag-") for x in information),"Missing bag information")
+        if data_case=="combat":
+            need({"combat-ally","combat-enemy"}.issubset(names),"Missing combat inspector")
+        elif data_case=="max":
+            need(expected.issubset(names) and {"max-city","max-bag"}.issubset(names),"Missing full-data workspace")
+        elif data_case=="forge":
+            need({"forge-forge-"+k for k in ("enhance","star","socket","repair")}.issubset(names),"Missing forge operations")
+        else:
+            need(expected.issubset(names),"Missing R5 information workspace")
+            need({"city-farm","combat-ally","combat-enemy"}.issubset(names),"Missing information inspector")
+            need(any(x.startswith("bag-") for x in names),"Missing bag information")
     else:
         need(len(records)==(25 if full_review else 2 if layout_delta else 7 if raster else 10 if commercial else 3 if hud_only else 5 if premium else 3 if event_only else 15),"Missing comparison views")
     need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Browser errors or external dependencies")
-    result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"rasterR3":raster,"layoutR4":layout,"sourceDay":127,"sourceSha256":digest(cp_path),"reportId":115,"records":records,"equalKeys":list(keys),"designOnly":True}
+    result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"rasterR3":raster,"layoutR4":layout,"sourceDay":source_day,"sourceSha256":digest(cp_path),"reportId":report_id,"records":records,"equalKeys":list(keys),"designOnly":True,"case":data_case,"preparedAudit":cp.get("audit"),"provenance":cp.get("provenance","earned day127")}
     if information_delta:
-        result["conceptCompetition"]["informationDelta"]={"baselineRun":51890716937,"baselineArtifact":17889846406,"records":information,"acceptance":"HOLD_PENDING_HUMAN_VISUAL_AND_FULL_DATA","readOnly":True}
+        result["conceptCompetition"]["informationDelta"]={"baselineRun":51890716937,"baselineArtifact":17889846406,"deltaArtifact":17888899634,"records":information,"acceptance":"HOLD_PENDING_HUMAN_VISUAL_AND_FULL_DATA","readOnly":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
 
 try:

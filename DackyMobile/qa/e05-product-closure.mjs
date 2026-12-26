@@ -25,6 +25,7 @@ import {armyCarry} from '../src/g03-armies.js';
 import {getPveEncounter} from '../src/pve-campaign.js';
 import {d04Gear} from '../src/d04-runtime.js';
 import {d08Item} from '../src/d08-content-runtime.js';
+import {inventorySlots} from '../src/inventory-d04.js';
 import {g01BoundEquipment,g01BoundBagCount,g01RewardBudget} from '../src/g01-pve-reward.js';
 const start=1796832000000,service=createProductCombat({storageCapacity:E.storageCapacity}),rt=service.runtime;
 const bySource=id=>ITEMS.find(x=>String(x.mobileSourceId)===String(id)&&x.mobileEquipmentSlot);
@@ -147,11 +148,11 @@ if(process.argv.includes('--max-endgame')){
   for(const g of row.gear.filter(x=>x.id)){const up=h.gearEnhancements[g.id];assert.equal(up.rank,g.rank);assert.equal(up.stars,g.stars);assert.deepEqual(up.gems,g.gems);}
   row.commander=service.commander(h,max);row.level=h.level;row.potential=h.potential;
  }
- if(process.argv.includes('--max-vs-npc')||process.argv.includes('--infinite-settlement')){
+ if(process.argv.includes('--max-vs-npc')||process.argv.includes('--infinite-settlement')||process.argv.includes('--r5-information')){
   for(const tech of TECHNOLOGIES)max.technologies[tech.id]=tech.maxLevel;
   max=E.migrateSave(max,fixtureAt);
  }
- if(process.argv.includes('--combat-studio')||process.argv.includes('--max-vs-npc')||process.argv.includes('--infinite-settlement')){
+ if(process.argv.includes('--combat-studio')||process.argv.includes('--max-vs-npc')||process.argv.includes('--infinite-settlement')||process.argv.includes('--r5-information')){
   // Owner audition: same CI483 prepared gear, legal spell equipment and homogeneous squads.
   max.profile.name='Endgame · cấp 300';
   max.settings.effects=true;max.settings.reducedMotion=false;max.settings.autosave=true;
@@ -173,6 +174,23 @@ if(process.argv.includes('--max-endgame')){
     row.artifacts.push({slot,id:String(item.mobileSourceId),name:item.name});
    }
    assert.equal(row.artifacts.length,4,'Four compatible artifacts '+row.id);
+  }
+  if(process.argv.includes('--r5-information')){
+   // Same existing ceiling builder, no combat replay or settlement. Additional
+   // bag entries are explicitly QA-only source-catalog fixtures, not earned rewards.
+   const stock=ITEMS.filter(x=>x.mobileSourceId&&x.name&&x.mobileImage&&!d08Item(x.mobileSourceId)?.hold);
+   const groups=new Map();
+   for(const x of stock){const key=x.type;const a=groups.get(key)||[];if(a.length<12)a.push(x);groups.set(key,a);}
+   for(const x of [...groups.values()].flat())if(inventorySlots(max)<480)max.items.push(x.id);
+   for(const x of stock.slice(0,80))if(inventorySlots(max)<480&&!max.items.includes(x.id))max.items.push(x.id);
+   max=E.migrateSave(max,fixtureAt);
+   const audit={heroes:heroIds.map(id=>{const h=max.heroes.find(x=>x.id===id);return {id,level:h.level,gear:gearSlots.filter(k=>h.equipment?.[k]).length,artifacts:ARTIFACT_SLOTS.filter(k=>h.equipment?.[k]).length,gems:gearSlots.reduce((n,k)=>n+(h.gearEnhancements?.[h.equipment?.[k]]?.gems?.length||0),0)}}),bagSlots:inventorySlots(max),bagDistinct:new Set(max.items).size,resources:max.resources,army:max.army,technology:Object.keys(max.technologies).length};
+   assert.ok(audit.heroes.every(h=>h.level===300&&h.gear===9&&h.artifacts===4),'R5 full-data fixture incomplete');
+   assert.ok(audit.bagDistinct>=60&&audit.bagSlots<=500,'R5 bag fixture bounds');
+   await mkdir('qa/release-source',{recursive:true});
+   await writeFile('qa/release-source/r5-max.json',JSON.stringify({case:'max',now:max.lastTickAt,state:max,audit,provenance:'Existing E05 CI483 prepared ceiling builder; catalog bag stock QA-only; not earned progression'}));
+   console.log('R5 MAX DATA '+JSON.stringify(audit));
+   process.exit(0);
   }
   if(process.argv.includes('--infinite-settlement')){
    const {R5_REVISION}=await import('../src/combat/endgame-r6.js');
