@@ -805,7 +805,7 @@
     "legacyTextureOverridesRemoved": 2
   },
   "mc08to09": {
-    "status": "sampled-Studio-PASS-full-native-HOLD",
+    "status": "closure-sampled-Studio-PASS-full-native-HOLD",
     "base": "266d6f2c8374ff40e645fc3a76e3818afa4d7e6a",
     "master": "Ngoc An small/wide 9-slice frames, solid dark jade, source artwork and native tooltip groups",
     "scope": "shared tooltip and existing dialog families",
@@ -820,6 +820,14 @@
       "saveEqual": true,
       "errors": [],
       "limitations": "Not all skill/artifact/confirm/long scroll consumers tested; no packaged native acceptance. Local preview uses earlier packaged Studio plus exact 6301-byte MC08/09 CSS delta."
+    },
+    "closure": {
+      "base": "2d15ddf2a55d55e9b3fbf1f7b97647fbfd5d841f",
+      "scope": "inner artifact and skill inspector panels, native confirmation action, pinned tooltip",
+      "samples": "Linh Chuy Chien Than action dialog collapsed and expanded, Truy kich skill inspector and pinned artifact tooltip at 1280/1024; text equal and bounds pass on recorded samples",
+      "saveEqual": true,
+      "errors": [],
+      "limitations": "Confirmation and genuinely overflowing long tooltip not yet verified in first closure receipt; no native rebuild or CI."
     }
   }
 }
