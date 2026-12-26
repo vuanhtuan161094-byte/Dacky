@@ -272,12 +272,12 @@ if(actionPaths.size!==24)throw Error('Incomplete formation strip batch');
 console.log('CB06 R2 verified 24 native formation strips.');
 console.log('CB06: six shared masters and six directional strips verified.');
 // Fonts must be literal URLs in @font-face, not CSS custom-property references.
-for(const font of ['BeVietnamPro-Regular.ttf','BeVietnamPro-Bold.ttf']){
+for(const font of ['BeVietnamPro-Regular.ttf','BeVietnamPro-Bold.ttf','BeVietnamPro-SemiBold.ttf','ViaodaLibre-Regular.ttf']){
  const relative='./assets/fonts/'+font;
  if(!css.includes(relative))throw Error('Missing bundled font reference '+font);
  css=css.replaceAll(relative,await dataUrl('fonts/'+font));
 }
-const fontLicense=await readFile(path.join(root,'assets/fonts/OFL.txt'),'utf8');
+const fontLicense=(await Promise.all(['OFL.txt','OFL-viaodalibre.txt'].map(n=>readFile(path.join(root,'assets/fonts',n),'utf8')))).join('\n\n');
 html=html.replace('</head>',()=>'<script type="text/plain" id="bundled-font-license">'+fontLicense.replaceAll('</script>','<\\/script>')+'</script>\n</head>');
 // Preserve every relative CSS image; the old early replacement erased non-inline URLs.
 const cssAssets=new Map([...inlineImages.map(([name,url])=>['./assets/'+name,url]),...sourceAssetUrls]);

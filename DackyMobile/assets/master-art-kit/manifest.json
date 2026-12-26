@@ -253,5 +253,121 @@
     "Byte-preserved project sources; no resampling.",
     "Source provenance only; commercial publication rights not independently verified.",
     "Original Dacky assets remain intact. Unbound candidates: panel_ivory, frame_body, portrait_frame, icon-book."
-  ]
+  ],
+  "componentProduction": {
+    "scope": [
+      "MC01 Typography",
+      "MC02 Button"
+    ],
+    "status": "candidate-awaiting-runtime",
+    "fontMaster": {
+      "copy": "Be Vietnam Pro 400/600/700",
+      "display": "Viaoda Libre 400",
+      "numbers": "tabular-nums",
+      "sourceRepo": "vuanhtuan161094-byte/ngoalong",
+      "sourceCommit": "17467b1d1d32ddd90f712452e7178313ad0e8762",
+      "license": "OFL"
+    },
+    "buttonMaster": {
+      "primary": "CJ17 original",
+      "secondary": "Dark Ink",
+      "danger": "Dark Ink",
+      "combat": "Dark Ink",
+      "states": [
+        "normal",
+        "hover",
+        "pressed",
+        "disabled"
+      ],
+      "slices": {
+        "primary": [
+          14,
+          35,
+          14,
+          35
+        ],
+        "secondary": [
+          36,
+          120,
+          36,
+          120
+        ],
+        "danger": [
+          36,
+          120,
+          36,
+          120
+        ],
+        "combat": [
+          36,
+          120,
+          36,
+          120
+        ]
+      },
+      "note": "Original art, 9-slice border-image fill, no whole-image stretching. Icon-only controls retain native identity."
+    },
+    "sources": [
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/secondary-normal.png",
+        "sha": "b251158746d5dd65e09f75cfc73f2dc831303cbf",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-SECONDARY-NORMAL-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/secondary-hover.png",
+        "sha": "b105ca2c909fb187c09fab7cf56b4a636af1fb7a",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-SECONDARY-HOVER-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/secondary-pressed.png",
+        "sha": "6468d3726d05d689518674fc5e0767dbfa63bf00",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-SECONDARY-PRESSED-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/secondary-disabled.png",
+        "sha": "96faf0e1e9d0522c399690f7f27f3846354a9d6f",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-SECONDARY-DISABLED-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/danger-normal.png",
+        "sha": "cbf14ed4982697c0d0ed0155b68d2448e568ba8d",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-DANGER-NORMAL-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/danger-hover.png",
+        "sha": "3b3141b54f09dae1051021f73d711cca9b2575f8",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-DANGER-HOVER-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/danger-pressed.png",
+        "sha": "c36b1a72df1a63f3e10fb6038d1b2adaa1f7fcbf",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-DANGER-PRESSED-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/danger-disabled.png",
+        "sha": "5643d724be44f3a6117aa131518f9366a922e91a",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-DANGER-DISABLED-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/combat-normal.png",
+        "sha": "9a8f162efc6fc46d7f132306f4b00d9003d24835",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-COMBAT-NORMAL-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/combat-hover.png",
+        "sha": "a71d65c2ca9c53ff3e9260ce3018975374294b0b",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-COMBAT-HOVER-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/combat-pressed.png",
+        "sha": "59f6f1113a6108e40c20c9b073dbc1c7131c8d46",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-COMBAT-PRESSED-COMPOSITE.png"
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/buttons/combat-disabled.png",
+        "sha": "53fe7b0164925b28396a32961bc00ffc6937291b",
+        "source": "DackyMobile/docs/art-production/dark-ink-ui-kit/output/button/BTN-COMBAT-DISABLED-COMPOSITE.png"
+      }
+    ]
+  }
 }
