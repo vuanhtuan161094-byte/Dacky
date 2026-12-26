@@ -1807,7 +1807,9 @@ def premium_concept_competition(page, result):
     layout_delta=layout and os.getenv("DACKY_TIEN_GIOI_R4_DELTA")=="1"
     full_review=layout and os.getenv("DACKY_TIEN_GIOI_R5")=="1"
     information_delta=full_review and layout_delta
+    art_competition=information_delta and data_case=="max" and os.getenv("DACKY_R5_ART_COMPETITION")=="1"
     information=[]
+    art_comparison=[]
     raster=premium and (layout or os.getenv("DACKY_TIEN_GIOI_R3")=="1")
     commercial=premium and (raster or os.getenv("DACKY_TIEN_GIOI_R2")=="1")
     if premium:
@@ -1947,7 +1949,46 @@ def premium_concept_competition(page, result):
                     records[-1]["content"]=info["text"]
                     if op.get_attribute("open") is not None:op.locator("summary").click()
             view("heroes")
-            if data_case=="max":
+            if art_competition:
+                # Compare only the three selected galleries on the same deterministic Max Data.
+                need(digest(cp_path)=="d2eb27bc7960c3185e88c63b3cc30036cd7423fe15881977e0cdcc232d34c01b","Competition source differs from CI51893168777")
+                need(page.locator(".hero-dossier").first.get_attribute("data-p02-hero")=="hero-01","Unexpected competition hero")
+                def semantics(root):
+                    return root.evaluate("""el=>({text:el.textContent.replace(/\\s+/g,' ').trim(),controls:[...el.querySelectorAll('button,input,select,summary')].map(n=>({tag:n.tagName,label:n.textContent.replace(/\\s+/g,' ').trim(),action:n.dataset.action||'',disabled:!!n.disabled,aria:n.getAttribute('aria-label')||'',tip:n.getAttribute('data-native-tip')||'',shown:!!n.getClientRects().length})),tips:[...el.querySelectorAll('[data-native-tip]')].map(n=>n.dataset.nativeTip),choices:[...el.querySelectorAll('.h01-ga-choice')].map(n=>({label:n.textContent.trim(),pressed:n.getAttribute('aria-pressed')}))})""")
+                for group,tab in (("stats","titles"),("skills","skills"),("skills","matrix")):
+                    page.evaluate("delete document.documentElement.dataset.r5Competition")
+                    root=hero_tab(group,tab)
+                    gallery=root.locator('[data-h01-gallery="'+tab+'"]').first
+                    gallery.wait_for(state="visible",timeout=15000)
+                    first=gallery.locator(".h01-ga-choice:visible").first
+                    if first.get_attribute("aria-pressed")!="true":first.click()
+                    oracle=semantics(root)
+                    for variant in ("a","b"):
+                        page.evaluate("(v)=>document.documentElement.dataset.r5Competition=v",variant)
+                        page.evaluate("""()=>document.querySelectorAll('.hero-dossier *').forEach(n=>{if(n.scrollTop)n.scrollTop=0;})""")
+                        shot("r5-art-"+variant,tab,".hero-dossier")
+                        current=semantics(root)
+                        need(current==oracle,"Native information changed "+variant+" "+tab)
+                        geometry=gallery.evaluate("""el=>{const rect=n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};const stage=el.querySelector('.h01-ga-stage'),rail=el.querySelector('.h01-ga-rail');return {stage:rect(stage),rail:rect(rail),columns:getComputedStyle(el).gridTemplateColumns,areas:getComputedStyle(el).gridTemplateAreas,choices:[...rail.querySelectorAll('.h01-ga-choice')].map(rect)}}""")
+                        need(geometry["stage"]["w"]>0 and geometry["rail"]["w"]>0,"Gallery geometry empty")
+                        if variant=="a":need(geometry["stage"]["x"]<geometry["rail"]["x"],"A stage not left of rail")
+                        else:need(geometry["stage"]["y"]>=geometry["rail"]["y"]+geometry["rail"]["h"]-2,"B stage overlaps rail")
+                        records[-1]["galleryGeometry"]=geometry
+                        records[-1]["nativeSemanticsEqual"]=True
+                        information_snapshot(root,"competition-"+variant+"-"+tab)
+                        art_comparison.append({"variant":variant,"workspace":tab,"semanticParity":True,"geometry":geometry})
+                    # One native selection change, no player transaction; verify both alternatives retain access.
+                    last=gallery.locator(".h01-ga-choice:visible").last
+                    last.click(timeout=15000)
+                    need(last.get_attribute("aria-pressed")=="true","Gallery choice did not select "+tab)
+                    alternate=semantics(root)
+                    need(alternate["choices"]!=oracle["choices"],"Choice content unchanged "+tab)
+                    for variant in ("a","b"):
+                        page.evaluate("(v)=>document.documentElement.dataset.r5Competition=v",variant)
+                        need(semantics(root)==alternate,"Alternate choice information changed "+variant+" "+tab)
+                    first.click(timeout=15000)
+                page.evaluate("delete document.documentElement.dataset.r5Competition")
+            elif data_case=="max":
                 # Default dossier already selects hero-01; the roster popover is closed.
                 dossier=page.locator(".hero-dossier").first
                 dossier.wait_for(state="visible",timeout=15000)
@@ -2201,6 +2242,9 @@ def premium_concept_competition(page, result):
         expected={"workspace-"+tab for tab in ("stats","titles","growth","refinement","path","potential","gear","artifacts","skills","matrix","formation","specialty")}
         if data_case=="combat":
             need({"combat-ally","combat-enemy"}.issubset(names),"Missing combat inspector")
+        elif art_competition:
+            need(len(art_comparison)==6 and len(records)==6,"Incomplete art competition")
+            need({"competition-"+v+"-"+t for v in ("a","b") for t in ("titles","skills","matrix")}.issubset(names),"Missing competition receipt")
         elif data_case=="max":
             need(expected.issubset(names) and {"max-city","max-bag"}.issubset(names),"Missing full-data workspace")
         elif data_case=="forge":
@@ -2215,6 +2259,8 @@ def premium_concept_competition(page, result):
     result["conceptCompetition"]={"status":"PASS","premium":premium,"commercialR2":commercial,"rasterR3":raster,"layoutR4":layout,"sourceDay":source_day,"sourceSha256":digest(cp_path),"reportId":report_id,"records":records,"equalKeys":list(keys),"designOnly":True,"case":data_case,"preparedAudit":cp.get("audit"),"provenance":cp.get("provenance","earned day127")}
     if information_delta:
         result["conceptCompetition"]["informationDelta"]={"baselineRun":51890716937,"baselineArtifact":17889846406,"deltaArtifact":17888899634,"records":information,"acceptance":"HOLD_PENDING_HUMAN_VISUAL_AND_FULL_DATA","readOnly":True}
+    if art_competition:
+        result["conceptCompetition"]["artComparison"]={"baselineRun":51893168777,"baselineArtifact":17889934500,"sameSourceSha256":digest(cp_path),"variants":["a","b"],"comparisons":art_comparison,"winner":None,"acceptance":"HOLD_VISUAL_REVIEW","noRollout":True}
     (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
 
 try:
