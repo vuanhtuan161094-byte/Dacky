@@ -308,6 +308,46 @@
         "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
         "path": "component-kit/button-pressed.webp"
       }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-chamfer.webp",
+      "sha": "4bbc55156599321354bb2f78913d27eba4347496",
+      "bytes": 21558,
+      "crc32": "fb885cdb",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/slot-chamfer.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-laurel.webp",
+      "sha": "d0048db3631e5e9dd505c543a102b90b0b5bbfe0",
+      "bytes": 28870,
+      "crc32": "96c9a93d",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/slot-laurel.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-simple.webp",
+      "sha": "92cb616b3a75e002d9419d71f85fab996dc51f62",
+      "bytes": 22226,
+      "crc32": "1ec140b4",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/slot-simple.webp"
+      }
+    },
+    {
+      "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-rare.webp",
+      "sha": "0732cb6ea8a8b2b765cbe4677941c5d988252534",
+      "bytes": 24898,
+      "crc32": "85357a42",
+      "source": {
+        "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "path": "component-kit/slot-rare.webp"
+      }
     }
   ],
   "activeBindings": {
@@ -652,7 +692,7 @@
     "acceptance": "preview never counts as native LOCK"
   },
   "mc04to06": {
-    "status": "preview-PASS-native-delta-awaiting",
+    "status": "LOCK-native-sampled",
     "palette": "Ngoc An deep jade / lacquer red / antique gold",
     "tabs": "9-slice green idle / red selected, native hover, pressed, disabled",
     "icons": "retain original native CG; 4 targeted existing icon mappings",
@@ -676,6 +716,69 @@
       "hud": "6/6 across 3 viewports",
       "visualReview": "city, hero, bag and 1024 HUD inspected; bag header tabs and tiny search action need visual delta",
       "saveEqualKeys": 13
+    },
+    "nativeReceipt": {
+      "head": "f9c4f66b47e4784c205c2a22ff733c240b1db1ef",
+      "run": 51917479761,
+      "artifact": 17899632998,
+      "sha256": "f912210434fa012cf8bcd0baded00a2a50ff3bb410c8459000024a3c787b9c53",
+      "visualReviewed": true,
+      "scope": "native city, hero, inventory, 19 icons, 1024 HUD, native primary states; prior preview three viewports"
     }
+  },
+  "mc07": {
+    "status": "candidate-cached-preview",
+    "sources": [
+      {
+        "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-chamfer.webp",
+        "sha": "4bbc55156599321354bb2f78913d27eba4347496",
+        "bytes": 21558,
+        "crc32": "fb885cdb",
+        "source": {
+          "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+          "path": "component-kit/slot-chamfer.webp"
+        }
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-laurel.webp",
+        "sha": "d0048db3631e5e9dd505c543a102b90b0b5bbfe0",
+        "bytes": 28870,
+        "crc32": "96c9a93d",
+        "source": {
+          "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+          "path": "component-kit/slot-laurel.webp"
+        }
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-simple.webp",
+        "sha": "92cb616b3a75e002d9419d71f85fab996dc51f62",
+        "bytes": 22226,
+        "crc32": "1ec140b4",
+        "source": {
+          "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+          "path": "component-kit/slot-simple.webp"
+        }
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/ngoc-an/slot-rare.webp",
+        "sha": "0732cb6ea8a8b2b765cbe4677941c5d988252534",
+        "bytes": 24898,
+        "crc32": "85357a42",
+        "source": {
+          "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+          "path": "component-kit/slot-rare.webp"
+        }
+      }
+    ],
+    "tierMapping": {
+      "1": "simple",
+      "2-3": "chamfer",
+      "4-6": "rare",
+      "7-8": "laurel"
+    },
+    "palette": "Ngoc An, existing gear-color tier tokens, original item art",
+    "authority": "native data-item-tier/rank/stars/gems; rank label derived directly from native attributes, other details unchanged",
+    "scope": "max hero nine equipment, artifacts four, populated bag",
+    "noRollout": true
   }
 }
