@@ -1887,6 +1887,8 @@ def premium_concept_competition(page, result):
         first.click();page.wait_for_timeout(200);shot("bag-selected")
         records.append({"screen":"bag-selected","id":first.get_attribute("data-bag-item")})
         receipt()
+        close=page.locator(".r3-bag-detail[open] [data-bag-close]")
+        if close.count():close.click(timeout=5000)
         # Non-mutating filter navigation: one populated equipment category if present.
         filters=page.locator("[data-bag-filter]:visible")
         gearfilter=filters.filter(has_text="Trang bị").first

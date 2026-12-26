@@ -1009,8 +1009,53 @@ jobs:
           pattern: dacky-earned-progression-7a3191460805d3e8bc75df5be9fa52f00fddfc6f
           path: DackyMobile/qa/release-source
           merge-multiple: true
+      - name: Package transferred Studio with native Max Data
+        if: ${{ contains(github.event.head_commit.message, '[studio-transfer]') }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check offline.sha256)
+          node qa/e05-product-closure.mjs --max-endgame --r5-information
+          python scripts/build-ui-studio.py
+      - name: Check native Studio and live edit
+        if: ${{ contains(github.event.head_commit.message, '[studio-transfer]') }}
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import json
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--disable-dev-shm-usage"])
+              page=b.new_page(viewport={"width":1600,"height":950})
+              errors=[]; page.on("pageerror",lambda e:errors.append(str(e)))
+              page.goto(Path("dist/Dacky-UI-Studio.html").resolve().as_uri(),wait_until="domcontentloaded",timeout=120000)
+              page.wait_for_function("window.__DACKY_STUDIO_READY__===true",timeout=120000)
+              page.locator('[data-module="6"]').click()
+              page.wait_for_function("!!DackyStudio.getNative().querySelector('.hero-equipment-slot')",timeout=30000)
+              page.locator("#target").select_option(".hero-equipment-slot")
+              page.locator("#color").fill("#ffdd99")
+              page.wait_for_function("DackyStudio.css().includes('#ffdd99')")
+              assert page.evaluate("DackyStudio.getNative().defaultView.getComputedStyle(DackyStudio.getNative().querySelector('.hero-equipment-slot')).color")== "rgb(255, 221, 153)"
+              assert page.evaluate("DackyStudio.getNative().defaultView.__DACKY_STUDIO_ISOLATED__")
+              page.locator("#size").select_option("1024x768")
+              assert page.evaluate("DackyStudio.getNative().defaultView.innerWidth")==1024
+              page.locator("#size").select_option("1280x720")
+              page.screenshot(path="dist/studio-preview.png")
+              Path("dist/studio-receipt.json").write_text(json.dumps({"status":"PASS","nativeBoot":True,"liveCss":True,"isolated":True,"viewport":True,"errors":errors},indent=2))
+              b.close()
+          PY
+      - name: Deliver offline Studio
+        if: ${{ always() && contains(github.event.head_commit.message, '[studio-transfer]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-professional-ui-studio-${{ github.sha }}
+          path: |
+            DackyMobile/dist/Dacky-UI-Studio.html
+            DackyMobile/dist/studio-preview.png
+            DackyMobile/dist/studio-receipt.json
+          if-no-files-found: warn
+          compression-level: 0
       - name: Existing isolated browser runner — concept competition
-        if: ${{ contains(github.event.head_commit.message, '[concept-competition]') }}
+        if: ${{ contains(github.event.head_commit.message, '[concept-competition]') && !contains(github.event.head_commit.message, '[studio-transfer]') }}
         run: |
           set -euo pipefail
           if [[ "${{ contains(github.event.head_commit.message, '[master-art-kit]') }}" != "true" ]]; then
@@ -1041,7 +1086,7 @@ jobs:
             run_concept
           fi
       - name: Record verified native master preview base
-        if: ${{ success() && contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]') && steps.master-preview-cache.outputs.cache-hit != 'true' }}
+        if: ${{ success() && contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]') && !contains(github.event.head_commit.message, '[studio-transfer]') && steps.master-preview-cache.outputs.cache-hit != 'true' }}
         run: |
           python - <<'PY'
           import json, os
@@ -1050,7 +1095,7 @@ jobs:
           Path("dist/master-preview-base.json").write_text(json.dumps({"nativeHead":os.environ["GITHUB_SHA"],"run":os.environ["GITHUB_RUN_ID"],"signature":"${{ steps.master-preview-key.outputs.signature }}","sha256":sha,"scope":"native-build-browser-pass"}))
           PY
       - name: Cache verified native HTML once for matching source
-        if: ${{ success() && contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]') && steps.master-preview-cache.outputs.cache-hit != 'true' }}
+        if: ${{ success() && contains(github.event.head_commit.message, '[master-art-kit]') && !contains(github.event.head_commit.message, '[master-art-preview]') && !contains(github.event.head_commit.message, '[studio-transfer]') && steps.master-preview-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: |
