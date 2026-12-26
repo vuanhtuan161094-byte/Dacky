@@ -259,7 +259,7 @@
       "MC01 Typography",
       "MC02 Button"
     ],
-    "status": "fit-correction-awaiting-native",
+    "status": "MC01-MC02-master-LOCK-sampled",
     "fontMaster": {
       "copy": "Be Vietnam Pro 400/600/700",
       "display": "Viaoda Libre 400",
@@ -384,6 +384,135 @@
       "fit1280": "PASS",
       "fit1920": "FAIL primary96",
       "native": "not reached"
+    },
+    "lockReceipt": {
+      "head": "9eacf638b20103df87894882628281e023f60084",
+      "run": 51912870874,
+      "artifact": 17898457217,
+      "sha256": "4c8d65ba352963f50b8fbaf33835ad9f3a71788b8406f3116c5e852acaf2352d",
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          1024,
+          768
+        ]
+      ],
+      "fitCases": [
+        96,
+        160,
+        280
+      ],
+      "nativeButtons": "25/25",
+      "scope": "font, art-state, fixed-size specimen and native binding; hero footer consumer narrow label fixed in MC03 delta",
+      "visualReviewed": true
     }
+  },
+  "windowFrame": {
+    "status": "candidate-awaiting-runtime",
+    "sources": [
+      {
+        "path": "DackyMobile/assets/master-art-kit/ngoc-an/material-jade.webp",
+        "sha": "31b14517eef3d42003f07666cb29dc01b8e74dc4",
+        "bytes": 22510,
+        "crc32": "4f4a850b",
+        "size": [
+          190,
+          140
+        ],
+        "source": {
+          "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+          "path": "component-kit/material-jade.webp"
+        }
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/ngoc-an/panel-small.webp",
+        "sha": "756f93cbc40ffd0d0099e4c984cce120d4b3193e",
+        "bytes": 49344,
+        "crc32": "e73f3fd3",
+        "size": [
+          292,
+          184
+        ],
+        "source": {
+          "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+          "path": "component-kit/panel-small.webp"
+        }
+      },
+      {
+        "path": "DackyMobile/assets/master-art-kit/ngoc-an/panel-wide.webp",
+        "sha": "d7630f25264c982b2695035e1833f1ddea4b6be9",
+        "bytes": 77188,
+        "crc32": "7cd23831",
+        "size": [
+          440,
+          186
+        ],
+        "source": {
+          "driveFile": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+          "path": "component-kit/panel-wide.webp"
+        }
+      }
+    ],
+    "wide": {
+      "slice": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "displayBorderPx": 10,
+      "fill": false
+    },
+    "small": {
+      "slice": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "displayBorderPx": 10,
+      "fill": false
+    },
+    "shell": {
+      "source": "CJ16 panel_jade.png",
+      "slice": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "displayBorderPx": 7,
+      "fill": false
+    },
+    "center": {
+      "asset": "material-jade.webp",
+      "tile": [
+        190,
+        140
+      ]
+    },
+    "scope": [
+      "topbar",
+      "navigation dock",
+      "city control",
+      "hero card",
+      "bag list/detail",
+      "modal frame"
+    ],
+    "deferred": [
+      "tooltip",
+      "popup content",
+      "tab",
+      "HUD internals",
+      "other native window consumers",
+      "ornate crest"
+    ]
   }
 }

@@ -1802,71 +1802,56 @@ def premium_concept_competition(page, result):
     modal=page.locator(".native-modal[open]"); modal.wait_for(timeout=30000);modal.locator("[data-dialog-confirm]").click()
     page.locator(".city174-stage").wait_for(timeout=60000)
     if os.getenv("DACKY_MASTER_ART_KIT")=="1":
-        # MC01/02 only: real packaged styles, same existing Save, native scenes and temporary read-only specimen.
+        # MC03 only. Existing native offline runner, inherited locked MC01/02 evidence.
         page.evaluate("document.documentElement.dataset.masterArtKit='jade'")
-        page.wait_for_timeout(1000)
+        page.wait_for_timeout(600)
         baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
         keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
         records=[]
-        # The fonts are embedded by the existing offline build; require Vietnamese glyphs in all four masters.
-        from fontTools.ttLib import TTFont
-        from pathlib import Path as FontPath
-        required=set(map(ord,"Thần tiên, Khương Tử Nha, Cường hóa, Ấn Liệt Ôn, Đắc Kỷ 0123456789%"))
-        for filename in ("BeVietnamPro-Regular.ttf","BeVietnamPro-SemiBold.ttf","BeVietnamPro-Bold.ttf","ViaodaLibre-Regular.ttf"):
-            with TTFont(FontPath("assets/fonts")/filename) as ft:
-                need(required.issubset(ft.getBestCmap()),"Font glyph coverage "+filename)
-        font_result=page.evaluate("""async()=>{const sample='Khương Tử Nha · Cường hóa 300.000';const f=await Promise.all([document.fonts.load('400 22px "Dacky Viaoda Libre"',sample),document.fonts.load('600 14px "Dacky Be Vietnam Pro"',sample)]);return f.map(a=>a.some(x=>x.status==='loaded'))}""")
-        need(all(font_result),"Packaged fonts not loaded")
         def save_receipt(status="IN_PROGRESS"):
-            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"masterArtKit":True,"componentScope":"MC01-MC02","records":records,"fontGlyphCoverage":True,"fontsLoaded":font_result,"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
-        def state_of(loc):
-            return loc.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {source:s.borderImageSource,background:s.backgroundImage,slice:s.borderImageSlice,width:s.borderImageWidth,font:s.fontFamily,w:r.width,h:r.height,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,color:s.color,disabled:el.disabled,label:el.innerText}}""")
-        def compact(v):
-            return {**v,"source":v["source"][:32],"background":v["background"][:32]}
-        # Specimen is temporary DOM using actual native classes and packaged CSS; no fake game transaction.
-        page.evaluate("""()=>{let n=document.createElement('section');n.id='mc-specimen';n.style.cssText='position:fixed;z-index:9999;inset:52px 12px 66px;background:#16333c;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px;color:#f4e3c0';n.innerHTML='<h1 style="font:400 30px var(--mc-display);margin:0">Khương Tử Nha · Thần tiên</h1><p style="font:600 15px var(--mc-copy);margin:0;font-variant-numeric:tabular-nums">Thống suất 300.000 · Công quân +6.233,61% · 0123456789</p>';for(const [key,cls] of [['primary',''],['secondary','ghost'],['danger','danger'],['combat','mc-combat']]){let row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap';let label=document.createElement('b');label.style.width='90px';label.textContent=key;row.append(label);for(const [w,t,h] of [[96,'Xác nhận',32],[160,'Cường hóa trang bị',42],[280,'Xem điều kiện và chi phí luyện hóa',48]]){let b=document.createElement('button');b.type='button';b.className='button '+cls;b.dataset.mcTest=key+'-'+w;b.style.cssText='width:'+w+'px;height:'+h+'px;flex:none';b.textContent=t;row.append(b)}let b=document.createElement('button');b.type='button';b.className='button '+cls;b.disabled=true;b.dataset.mcTest=key+'-disabled';b.style.cssText='width:128px;height:36px;flex:none';b.textContent='Chưa đủ điều kiện';row.append(b);n.append(row)}let i=document.createElement('button');i.className='icon-button';i.setAttribute('aria-label','Đóng');i.style.cssText='width:34px;height:34px';i.textContent='×';n.append(i);document.querySelector('#scene').append(n)}""")
-        specimen=page.locator("#mc-specimen")
+            (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"masterArtKit":True,"componentScope":"MC03","records":records,"priorMasterLock":{"run":51912870874,"artifact":17898457217,"head":"9eacf638b20103df87894882628281e023f60084"},"sourceSha256":digest(cp_path)},ensure_ascii=False,indent=2),encoding="utf-8")
+        def frame_info(loc):
+            return loc.evaluate("""el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {sourceEmbedded:s.borderImageSource.includes('data:image/'),centerEmbedded:s.backgroundImage.includes('data:image/'),separate:s.borderImageSource!==s.backgroundImage,slice:s.borderImageSlice,width:s.borderImageWidth,repeat:s.borderImageRepeat,backgroundSize:s.backgroundSize,backgroundRepeat:s.backgroundRepeat,w:r.width,h:r.height,x:r.x,y:r.y,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}}""")
+        def frame_check(loc,name):
+            v=frame_info(loc)
+            need(v["sourceEmbedded"] and v["centerEmbedded"] and v["separate"] and "fill" not in v["slice"] and v["backgroundRepeat"]=="repeat" and v["backgroundSize"]=="190px 140px","Frame must use separate tiled material and nine-slice "+name+" "+json.dumps(v))
+            need(v["w"]>0 and v["h"]>0,"Frame has no geometry "+name)
+            return v
+        page.evaluate("""()=>{const n=document.createElement('section');n.id='mc03-specimen';n.style.cssText='position:fixed;inset:54px 12px 64px;z-index:9999;background:#10292e;padding:14px;overflow:auto;color:#f4e8ce;display:flex;flex-wrap:wrap;gap:14px;align-content:start';for(const [name,w,h,cls] of [['small',180,120,'city174-dock city-control-studio'],['wide',420,150,'r3-bag-list'],['tall',240,280,'r3-bag-detail'],['large',620,280,'r3-bag-list']]){const p=document.createElement('div');p.className=cls;p.dataset.mc03=name;p.style.cssText='width:'+w+'px;height:'+h+'px;max-width:100%;padding:18px;position:relative;box-sizing:border-box;display:block';p.innerHTML='<b>Khung '+name+'</b><p>Thần tiên · 300.000</p><small>Góc giữ nguyên, nền độc lập.</small>';n.append(p)}document.querySelector('#scene').append(n)}""")
+        specimen=page.locator("#mc03-specimen")
         for width,height in ((1280,720),(1920,1080),(1024,768)):
             page.set_viewport_size({"width":width,"height":height})
-            page.wait_for_timeout(200)
-            for family in ("primary","secondary","danger","combat"):
-                for w in (96,160,280):
-                    loc=specimen.locator('[data-mc-test="'+family+'-'+str(w)+'"]')
-                    v=state_of(loc)
-                    need("data:image/" in v["source"] and "fill" in v["slice"] and v["background"]=="none","9-slice not active "+family)
-                    need(v["scrollWidth"]<=v["clientWidth"]+2 and v["scrollHeight"]<=v["clientHeight"]+2,"Button text clips "+family+str(w)+str(width)+" "+json.dumps(compact(v),ensure_ascii=False))
-                    records.append({"viewport":[width,height],"family":family,"widthCase":w,"fit":compact(v)})
-                # State assets unchanged: CI51912308304 proved all four mouse states for each family.
-                # Only recheck fit, including the previously omitted disabled label.
-                loc=specimen.locator('[data-mc-test="'+family+'-disabled"]')
-                v=state_of(loc)
-                need(v["disabled"] and "data:image/" in v["source"] and "fill" in v["slice"],"Disabled style missing "+family)
-                need(v["scrollWidth"]<=v["clientWidth"]+2 and v["scrollHeight"]<=v["clientHeight"]+2,"Disabled label clips "+family+str(width))
-                records.append({"viewport":[width,height],"family":family,"disabled":compact(v)})
-            page.screenshot(path=str(OUT/("mc-specimen-"+str(width)+"x"+str(height)+".png")),timeout=30000)
-            records.append({"viewport":[width,height],"specimen":"PASS"})
+            page.wait_for_timeout(150)
+            r={"viewport":[width,height],"frames":{}}
+            for name in ("small","wide","tall","large"):
+                r["frames"][name]=frame_check(specimen.locator('[data-mc03="'+name+'"]'),name)
+            records.append(r)
+            page.screenshot(path=str(OUT/("mc03-specimen-"+str(width)+"x"+str(height)+".png")),timeout=30000)
             save_receipt()
         page.set_viewport_size({"width":1280,"height":720})
         specimen.evaluate("el=>el.remove()")
         def go(name):page.locator('#primary-nav [data-view="'+name+'"]').click(timeout=20000)
-        def native_shot(name,selector):
-            page.locator(selector).first.wait_for(state="visible",timeout=25000)
-            page.wait_for_timeout(250)
-            info=page.evaluate("""()=>{const buttons=[...document.querySelectorAll('#scene button.button,#scene button[data-dialog-confirm],.topbar button.hud-open,.topbar button.ops-trigger')].filter(b=>b.getClientRects().length&&!b.matches('.icon-button,.native-deck-tab,.live-hero-tab'));return {total:buttons.length,sliced:buttons.filter(b=>getComputedStyle(b).borderImageSource.includes('data:image/')&&getComputedStyle(b).borderImageSlice.includes('fill')).length,labels:buttons.slice(0,12).map(b=>({label:b.innerText,source:getComputedStyle(b).borderImageSource.slice(0,26),font:getComputedStyle(b).fontFamily}))}}""")
-            page.screenshot(path=str(OUT/("mc-native-"+name+".png")),timeout=30000)
-            records.append({"screen":name,**info})
+        def shot(name,selector):
+            loc=page.locator(selector).first
+            loc.wait_for(state="visible",timeout=25000)
+            page.wait_for_timeout(200)
+            v=frame_check(loc,name)
+            page.screenshot(path=str(OUT/("mc03-native-"+name+".png")),timeout=30000)
+            records.append({"screen":name,"frame":v})
             save_receipt()
-            need(info["total"]>0 and info["sliced"]>0,"Native button mapping missing "+name)
-        native_shot("city",".city174-stage")
-        go("heroes");native_shot("heroes",".hero-dossier")
-        entry=page.locator('[data-hero-workspace-entry="gear"]').first
-        if entry.get_attribute("aria-expanded")!="true":entry.click()
-        page.locator('[data-live-hero-tab="gear"]:visible').first.click()
-        native_shot("gear",".p02-gear-grid")
+        shot("city",".city174-dock.city-control-studio")
+        records.append({"shellTop":frame_check(page.locator(".app-frame>.topbar"),"topbar"),"shellNav":frame_check(page.locator("#primary-nav"),"nav")})
+        go("heroes");shot("hero",".hero-dossier>.hero-card-info")
+        cta=page.locator('.hero-context-actions>[data-action="assignHero"]').first
+        if cta.count() and cta.is_visible():
+            fit=cta.evaluate("""el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,scrollW:el.scrollWidth,clientW:el.clientWidth,scrollH:el.scrollHeight,clientH:el.clientHeight,label:el.innerText}}""")
+            records.append({"nativeFooter":fit});save_receipt()
+            need(fit["w"]>=110 and fit["h"]<=64 and fit["scrollW"]<=fit["clientW"]+2 and fit["scrollH"]<=fit["clientH"]+2,"Hero footer action still squeezed "+json.dumps(fit,ensure_ascii=False))
+        go("inventory");shot("inventory",".r3-bag-list")
         after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
-        need(all(after.get(k)==baseline.get(k) for k in keys),"Components changed saved property")
-        need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native component dependencies/errors")
-        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC01-MC02","records":records,"equalKeys":list(keys),"fontGlyphCoverage":True,"fontsLoaded":font_result,"sourceSha256":digest(cp_path),"priorStateEvidence":{"run":51912308304,"artifact":17897089194,"status":"4 families x 4 states PASS at 1280x720; source art unchanged"},"noRollout":True,"visual":"HOLD_RUNTIME_REVIEW"}
+        need(all(after.get(k)==baseline.get(k) for k in keys),"Frame presentation changed saved property")
+        need(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Native frame dependencies/errors")
+        result["conceptCompetition"]={"status":"PASS","masterArtKit":True,"componentScope":"MC03","records":records,"equalKeys":list(keys),"priorMasterLock":{"run":51912870874,"artifact":17898457217},"sourceSha256":digest(cp_path),"noRollout":True,"visual":"HOLD_RUNTIME_REVIEW"}
         (OUT/"concept-receipt.json").write_text(json.dumps(result["conceptCompetition"],ensure_ascii=False,indent=2),encoding="utf-8")
         return
     page.add_style_tag(content=Path("qa/premium-concepts.css").read_text(encoding="utf-8"))
