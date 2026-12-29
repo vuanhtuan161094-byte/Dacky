@@ -932,5 +932,39 @@
       "pageErrors": [],
       "limitations": "Supplemental test toggled and restored isolated game setting; serialized Save bytes differed. Actual forge transaction/atlas playback, complete current HEAD packaging and 1024px motion samples untested. No full MC13 LOCK."
     }
+  },
+  "totalNativeArt": {
+    "status": "native-candidate-sampled-functional-PASS-commercial-beauty-HOLD",
+    "nativeHead": "7a6e176fd08d7c6cedfa0076a1c2e9b8041049cb",
+    "run": 52576135415,
+    "artifact": 18166918786,
+    "htmlSha256": "534bc68d5b77bfcc1b0d18eacbf8ba54d73be4e980d80dfbc6bb46b277784077",
+    "bytes": 131505334,
+    "activation": "Jade attribute in delivered candidate only; no default rollout",
+    "evidence": {
+      "maxRun": 52576135415,
+      "maxArtifact": 18168825702,
+      "max": "PASS; read-only 13 save groups equal, six HUD resources fit, representative hero/gear/artifact/bag/tooltip/popup; 1024 overview label was wrong in first run",
+      "deltaRun": 52577297787,
+      "deltaArtifact": 18168426469,
+      "deltaHead": "36f3232424a00494cfed08b1f72134afa145a945",
+      "delta": "PASS; reused exact original HTML, no rebuild; actual 1024 overview, actual sandbox rank 4 to 5, native cue success and decoded atlas frame 8",
+      "offlineErrors": 0
+    },
+    "visualReview": {
+      "status": "HOLD",
+      "issues": [
+        "1024 hero command metrics long values clip/overflow",
+        "gear workshop composition sparse with remaining content below visible fold; scroll not fully verified",
+        "some residual blue inner panels and plain legacy buttons",
+        "art direction more coherent but not commercial premium"
+      ],
+      "scope": "actual captured representative screens only; not full game exhaustive review"
+    },
+    "buildCount": 1,
+    "qaRuns": 2,
+    "noGameplayChanges": true,
+    "noSaveSchemaChanges": true,
+    "noMainMerge": true
   }
 }
