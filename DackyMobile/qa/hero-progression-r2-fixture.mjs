@@ -329,7 +329,8 @@ if(forgeFixture){
  if(process.env.DACKY_R5_EXPORT==='1'){
   // Existing native quote fixture, rank 4 and after actual +5 oracle action.
   mkdirSync('qa/release-source',{recursive:true});
-  writeFileSync('qa/release-source/r5-forge.json',JSON.stringify({case:'forge',now:after.lastTickAt,state:after,audit:{hero:hero.id,gear:x.gear,enhance:quoteGearEnhancement(after,hero.id,x.gear),star,socket,repairDurability:after.heroes[0].combatDurability?.[x.gear],boundaries:x.boundaries},provenance:'Existing 09.04 verified prepared fixture; actual +5 oracle, no player mutation'}));
+  const reviewState=process.env.DACKY_TOTAL_NATIVE_ART==='1'?out:after;
+  writeFileSync('qa/release-source/r5-forge.json',JSON.stringify({case:'forge',now:reviewState.lastTickAt,state:reviewState,audit:{hero:hero.id,gear:x.gear,enhance:quoteGearEnhancement(after,hero.id,x.gear),star,socket,repairDurability:after.heroes[0].combatDurability?.[x.gear],boundaries:x.boundaries},provenance:'Existing 09.04 verified prepared fixture; actual +5 oracle, no player mutation'}));
  }
 }
 if(useFixture){

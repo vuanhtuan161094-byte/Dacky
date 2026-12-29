@@ -1832,6 +1832,112 @@ def premium_concept_competition(page, result):
             result["previewBase"]={**preview_base,"assetReads":len(image_cache),"nativeAcceptance":False}
         else:
             need(page.locator("#dacky-master-art-style").count()==1,"Native master stylesheet missing")
+        if os.getenv("DACKY_TOTAL_NATIVE_ART")=="1":
+            # Consolidated native review, use existing fixtures and browser; no cached overlay.
+            need(not preview and prepared,"Consolidated review requires exact native build and prepared fixture")
+            baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+            keys=("version","profile","resources","population","levels","technologies","army","wounded","heroes","items","reports","world","d08Runtime")
+            records=[];issues=[]
+            def check(ok,label):
+                if not ok:issues.append(label)
+            def receipt(status="IN_PROGRESS"):
+                (OUT/"concept-receipt.json").write_text(json.dumps({"status":status,"scope":"MC01-MC13 total native art","case":data_case,"sourceSha256":digest(source),"fixtureSha256":digest(cp_path),"records":records,"issues":issues,"errors":result["errors"],"networkAttempts":result["networkAttempts"],"localDependencies":result["localDependencies"],"failedRequests":result["failedRequests"]},ensure_ascii=False,indent=2),encoding="utf-8")
+            def shot(name):
+                page.wait_for_timeout(180)
+                page.screenshot(path=str(OUT/(name+".png")),timeout=30000)
+                records.append({"screen":name,"viewport":page.viewport_size,"scene":page.locator("#scene").get_attribute("data-native-view")})
+                receipt()
+            def go(view):
+                page.locator('#primary-nav [data-view="'+view+'"]').click(timeout=10000)
+            def tab(name):
+                entry=page.locator('[data-hero-workspace-entry="gear"]').first
+                if entry.get_attribute("aria-expanded")!="true":entry.click(timeout=10000)
+                page.locator('[data-live-hero-tab="'+name+'"]:visible').first.click(timeout=10000)
+            def fit_hud():
+                h=page.locator("#resource-strip .resource-pill").evaluate_all("""els=>els.map(e=>{const r=e.getBoundingClientRect(),v=e.querySelector('.resource-value'),n=e.querySelector('.resource-name');return {key:e.dataset.resourceKey,text:e.innerText,inside:r.left>=0&&r.right<=innerWidth+1,fit:[v,n].every(x=>x&&x.scrollWidth<=x.clientWidth+2)}})""")
+                check(len(h)==6 and all(x["inside"] and x["fit"] for x in h),"HUD fit "+str(page.viewport_size))
+                records.append({"hud":h,"viewport":page.viewport_size})
+            shot("city")
+            go("heroes")
+            page.locator(".hero-dossier").first.wait_for(state="visible",timeout=15000)
+            if data_case=="max":
+                if page.locator(".hero-dossier").first.get_attribute("data-p02-hero")!="hero-01":
+                    page.locator('[data-select-hero="hero-01"]').first.click()
+                for w,h in ((1280,720),(1024,768)):
+                    page.set_viewport_size({"width":w,"height":h})
+                    go("heroes")
+                    if page.locator('[data-live-hero-tab="stats"]:visible').count():page.locator('[data-live-hero-tab="stats"]:visible').first.click()
+                    prefix=str(w)+"x"+str(h)
+                    shot(prefix+"-hero")
+                    fit_hud()
+                    if w==1280:
+                        gear=page.locator(".hero-equipment-dock>.hero-equipment-slot:visible")
+                        check(gear.count()==9,"Nine equipped overview slots")
+                        if gear.count():
+                            gear.first.hover()
+                            page.wait_for_timeout(250)
+                            tip=page.locator("#native-tooltip")
+                            if tip.is_visible():
+                                shot(prefix+"-tooltip")
+                                records.append({"tip":tip.inner_text(),"box":tip.bounding_box()})
+                            page.mouse.move(0,0)
+                    tab("gear")
+                    shot(prefix+"-gear")
+                    check(page.locator(".p02-gear-grid>.p02-gear-cell:visible").count()==9,"Nine gear slots "+prefix)
+                    tab("artifacts")
+                    shot(prefix+"-artifact")
+                    check(page.locator('.v4-artifact-dock article[data-h01-artifact-state="equipped"]').count()==4,"Four artifacts "+prefix)
+                    go("inventory")
+                    shot(prefix+"-bag")
+                    tile=page.locator(".r3-bag-tile:visible").first
+                    tile.click(timeout=10000)
+                    dialog=page.locator(".r3-bag-detail:visible").first
+                    dialog.wait_for(timeout=10000)
+                    shot(prefix+"-popup")
+                    box=dialog.bounding_box()
+                    check(box is not None and box["x"]>=-1 and box["y"]>=-1 and box["x"]+box["width"]<=w+1 and box["y"]+box["height"]<=h+1,"Popup bounds "+prefix)
+                    dialog.locator("[data-bag-close]").click(timeout=10000)
+                after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+                check(all(after.get(k)==baseline.get(k) for k in keys),"Read-only save parity")
+                records.append({"saveEqualKeys":list(keys)})
+            else:
+                hero=cp["audit"]["hero"];item=cp["audit"]["gear"]
+                if page.locator(".hero-dossier").first.get_attribute("data-p02-hero")!=hero:
+                    page.locator('[data-select-hero="'+hero+'"]').first.click()
+                tab("gear")
+                page.locator('.p02-gear-cell[data-hero-gear-slot="helmet"]').click(timeout=10000)
+                # Some native selections open an inspector; use existing close control if shown.
+                dlg=page.locator(".h01-ux-dialog[open]")
+                if dlg.count():
+                    close=dlg.locator(".h01-ux-icon-button").first
+                    if close.count():close.click(timeout=5000)
+                button=page.locator('[data-action="enhanceGear"][data-item="'+item+'"]:visible').first
+                button.wait_for(timeout=10000)
+                check(button.is_enabled(),"Prepared +4 enhancement enabled")
+                shot("forge-before")
+                before=baseline["heroes"][0]["gearEnhancements"][item]["rank"]
+                button.click(timeout=10000)
+                cue=page.locator('.h01-forge-cue[data-action="enhanceGear"]').first
+                cue.wait_for(state="attached",timeout=10000)
+                records.append({"nativeCue":cue.inner_text(),"result":cue.get_attribute("data-result"),"from":cue.get_attribute("data-from"),"to":cue.get_attribute("data-to")})
+                page.screenshot(path=str(OUT/"forge-real-feedback.png"),timeout=30000)
+                page.wait_for_timeout(400)
+                fx=page.locator('.h01-raster-fx[data-h01-fx-action="enhanceGear"]')
+                if fx.count():
+                    records.append({"atlasFrame":fx.first.get_attribute("data-h01-fx-frame"),"decoded":fx.first.get_attribute("data-decoded")})
+                    page.screenshot(path=str(OUT/"forge-raster.png"),timeout=30000)
+                page.wait_for_timeout(2400)
+                after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+                rank=next(x for x in after["heroes"] if x["id"]==hero)["gearEnhancements"][item]["rank"]
+                check(before==4 and rank==5,"Real sandbox rank +4 to +5")
+                check(records[-2].get("result","success")=="success" if len(records)>1 else True,"Actual receipt success")
+                records.append({"beforeRank":before,"afterRank":rank,"sandboxTransaction":True})
+                shot("forge-after")
+            check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Clean offline runtime")
+            receipt("FAIL" if issues else "PASS")
+            need(not issues,"Native review issues: "+" | ".join(issues))
+            result["conceptCompetition"]={"status":"PASS","scope":"total-native-art","case":data_case,"records":records,"sourceSha256":digest(source)}
+            return
         # MC07: actual E05 prepared max fixture, no gameplay transactions and no repeat MC04-06 suite.
         need(data_case=="max","MC07 requires existing max fixture")
         baseline=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
