@@ -1857,19 +1857,25 @@ def premium_concept_competition(page, result):
                 h=page.locator("#resource-strip .resource-pill").evaluate_all("""els=>els.map(e=>{const r=e.getBoundingClientRect(),v=e.querySelector('.resource-value'),n=e.querySelector('.resource-name');return {key:e.dataset.resourceKey,text:e.innerText,inside:r.left>=0&&r.right<=innerWidth+1,fit:[v,n].every(x=>x&&x.scrollWidth<=x.clientWidth+2)}})""")
                 check(len(h)==6 and all(x["inside"] and x["fit"] for x in h),"HUD fit "+str(page.viewport_size))
                 records.append({"hud":h,"viewport":page.viewport_size})
-            shot("city")
+            reuse=os.getenv("DACKY_TOTAL_NATIVE_REUSE")=="1"
+            if reuse:need(digest(source)=="534bc68d5b77bfcc1b0d18eacbf8ba54d73be4e980d80dfbc6bb46b277784077","Exact native artifact required")
+            if not reuse:shot("city")
             go("heroes")
             page.locator(".hero-dossier").first.wait_for(state="visible",timeout=15000)
             if data_case=="max":
                 if page.locator(".hero-dossier").first.get_attribute("data-p02-hero")!="hero-01":
                     page.locator('[data-select-hero="hero-01"]').first.click()
-                for w,h in ((1280,720),(1024,768)):
+                for w,h in (((1024,768),) if reuse else ((1280,720),(1024,768))):
                     page.set_viewport_size({"width":w,"height":h})
                     go("heroes")
-                    if page.locator('[data-live-hero-tab="stats"]:visible').count():page.locator('[data-live-hero-tab="stats"]:visible').first.click()
+                    entry=page.locator('[data-hero-workspace-entry="stats"]').first
+                    if entry.get_attribute("aria-expanded")!="true":entry.click(timeout=10000)
+                    page.locator('[data-live-hero-tab="stats"]:visible').first.click()
+                    need(page.locator('.hero-dossier[data-hero01-mode="overview"]').count()==1,"Actual overview required")
                     prefix=str(w)+"x"+str(h)
                     shot(prefix+"-hero")
                     fit_hud()
+                    if reuse:continue
                     if w==1280:
                         gear=page.locator(".hero-equipment-dock>.hero-equipment-slot:visible")
                         check(gear.count()==9,"Nine equipped overview slots")
@@ -1905,12 +1911,12 @@ def premium_concept_competition(page, result):
                 if page.locator(".hero-dossier").first.get_attribute("data-p02-hero")!=hero:
                     page.locator('[data-select-hero="'+hero+'"]').first.click()
                 tab("gear")
-                page.locator('.p02-gear-cell[data-hero-gear-slot="helmet"]').click(timeout=10000)
-                # Some native selections open an inspector; use existing close control if shown.
-                dlg=page.locator(".h01-ux-dialog[open]")
-                if dlg.count():
-                    close=dlg.locator(".h01-ux-icon-button").first
-                    if close.count():close.click(timeout=5000)
+                # The one equipped helmet is already the forge selection in this fixture.
+                # Do not open the gear inspector. Expand the actual native enhancement disclosure.
+                header=page.locator('.native-forge-item[data-item-id="'+item+'"]')
+                header.wait_for(timeout=10000)
+                op=page.locator('.native-forge-workshop details[data-forge-operation="enhance"]').first
+                if op.get_attribute("open") is None:op.locator("summary").click(timeout=10000)
                 button=page.locator('[data-action="enhanceGear"][data-item="'+item+'"]:visible').first
                 button.wait_for(timeout=10000)
                 check(button.is_enabled(),"Prepared +4 enhancement enabled")
@@ -1930,7 +1936,7 @@ def premium_concept_competition(page, result):
                 after=page.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
                 rank=next(x for x in after["heroes"] if x["id"]==hero)["gearEnhancements"][item]["rank"]
                 check(before==4 and rank==5,"Real sandbox rank +4 to +5")
-                check(records[-2].get("result","success")=="success" if len(records)>1 else True,"Actual receipt success")
+                check(any(x.get("result")=="success" and x.get("from")=="4" and x.get("to")=="5" for x in records),"Actual receipt success +4 to +5")
                 records.append({"beforeRank":before,"afterRank":rank,"sandboxTransaction":True})
                 shot("forge-after")
             check(not result["errors"] and not result["networkAttempts"] and not result["localDependencies"] and not result["failedRequests"],"Clean offline runtime")
