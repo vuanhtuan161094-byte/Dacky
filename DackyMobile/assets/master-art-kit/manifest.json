@@ -869,7 +869,7 @@
     "decisions": "Preserve opaque portrait background; rejected extra scenic layer behind it; compact task footer and artifact header; fixed 1024 bag rows. Existing art only, city unaffected. Full commercial Beauty LOCK withheld, native package and other hero workspaces not tested."
   },
   "mc13": {
-    "status": "candidate-Studio-validation-pending",
+    "status": "sampled-Studio-PASS-native-package-and-forge-transaction-HOLD",
     "base": "c747d61cc21158cffb9235f14695bbafd1260a07",
     "preset": "tools/ui-studio/hybrid-native/presets/MC13-motion.css",
     "sources": [
@@ -888,6 +888,49 @@
     "authority": "Existing native receipt and navigation handlers; original raster frames and timings retained; no optimistic success, no new assets or game logic",
     "reducedMotion": "Existing class and OS preference suppress new motion; retain receipt text",
     "scope": "UI presentation; no combat renderer modification",
-    "noRollout": true
+    "noRollout": true,
+    "receipt": {
+      "method": "cached native Studio c8e800ae, MC11/12 overlay on both variants; previous MC08/09 MC10 overlays not fully replayed",
+      "cssSha256": "323beda22d7e6ddfea731266daf329efc30568c5f52c4b631dcdea410c61b77e",
+      "presetBlob": "1c2332ab3a86c8a037647b542d20cb9d77c6903c",
+      "viewport": "1280x720",
+      "nativePopup": {
+        "before": "none",
+        "after": "160ms",
+        "geometryEqual": true,
+        "textEqual": true
+      },
+      "nativeNavigation": {
+        "view": "heroes",
+        "accentCount": 1
+      },
+      "physicalPointer": {
+        "rareTier5": {
+          "durationMs": 420,
+          "iterations": 1,
+          "display": "block"
+        },
+        "button": {
+          "active": true,
+          "transitionMs": 110
+        }
+      },
+      "forgeSpecimens": {
+        "successMs": 520,
+        "unchangedFrameAnimation": "none",
+        "labelMs": 180,
+        "pointerEvents": "none",
+        "actualTransaction": false
+      },
+      "reducedMotion": {
+        "os": "none",
+        "gameSetting": "none",
+        "settingRestored": true
+      },
+      "primarySaveEqual": true,
+      "supplementalSaveByteEqual": false,
+      "pageErrors": [],
+      "limitations": "Supplemental test toggled and restored isolated game setting; serialized Save bytes differed. Actual forge transaction/atlas playback, complete current HEAD packaging and 1024px motion samples untested. No full MC13 LOCK."
+    }
   }
 }
