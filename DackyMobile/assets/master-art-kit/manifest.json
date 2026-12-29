@@ -867,5 +867,27 @@
       "bagPage": 24
     },
     "decisions": "Preserve opaque portrait background; rejected extra scenic layer behind it; compact task footer and artifact header; fixed 1024 bag rows. Existing art only, city unaffected. Full commercial Beauty LOCK withheld, native package and other hero workspaces not tested."
+  },
+  "mc13": {
+    "status": "candidate-Studio-validation-pending",
+    "base": "c747d61cc21158cffb9235f14695bbafd1260a07",
+    "preset": "tools/ui-studio/hybrid-native/presets/MC13-motion.css",
+    "sources": [
+      "src/visual-studio.js",
+      "src/hero-ui-fx.js",
+      "src/main.js:h01GearCue"
+    ],
+    "motion": {
+      "buttonMs": 110,
+      "popupMs": 160,
+      "receiptMs": 180,
+      "rareHoverMs": 420,
+      "successFrameMs": 520,
+      "forgeRasterOpacity": 0.72
+    },
+    "authority": "Existing native receipt and navigation handlers; original raster frames and timings retained; no optimistic success, no new assets or game logic",
+    "reducedMotion": "Existing class and OS preference suppress new motion; retain receipt text",
+    "scope": "UI presentation; no combat renderer modification",
+    "noRollout": true
   }
 }
