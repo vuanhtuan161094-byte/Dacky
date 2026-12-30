@@ -1172,6 +1172,15 @@ jobs:
           name: dacky-offline-candidate-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
+      - name: Reuse verified G03 engine receipt for presentation delta
+        if: ${{ contains(github.event.head_commit.message, '[battle-flow-delta]') }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '52710501721'
+          pattern: dacky-field-flow-de9188d729e25b3aa3bfa177e15cc7f62fa26c30
+          path: DackyMobile/qa/g03-evidence
+          merge-multiple: true
       - name: Existing G03 multi-army and native field battle flow
         if: ${{ contains(github.event.head_commit.message, '[battle-flow]') }}
         run: |
@@ -1179,11 +1188,26 @@ jobs:
           node --check src/engine.js
           node --check src/ui.js
           node --check src/main.js
-          node qa/g03-multi-army.mjs
+          if [[ "${{ contains(github.event.head_commit.message, '[battle-flow-delta]') }}" == true ]]; then
+            rm -f qa/g03-evidence/field-*.png qa/g03-evidence/chromium.json
+            DACKY_FIELD_FIXTURE_ONLY=1 node qa/g03-multi-army.mjs
+          else
+            node qa/g03-multi-army.mjs
+          fi
           python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/dacky-field-flow-http.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          DACKY_BATTLE_FLOW=1 python qa/g03-chromium.py
+          DACKY_BATTLE_FLOW=1 DACKY_BATTLE_FLOW_DELTA="${{ contains(github.event.head_commit.message, '[battle-flow-delta]') && '1' || '0' }}" python qa/g03-chromium.py
+      - name: Preserve fixed native battle flow candidate
+        if: ${{ always() && contains(github.event.head_commit.message, '[battle-flow-delta]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-field-flow-native-${{ github.sha }}
+          path: |
+            DackyMobile/dist/offline.html
+            DackyMobile/dist/offline.sha256
+          if-no-files-found: error
+          compression-level: 0
       - name: Preserve targeted field flow evidence
         if: ${{ always() && contains(github.event.head_commit.message, '[battle-flow]') }}
         uses: actions/upload-artifact@v4

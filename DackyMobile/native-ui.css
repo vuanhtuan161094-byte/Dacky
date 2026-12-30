@@ -8077,3 +8077,8 @@ body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-metrics .farm
  body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-choice-body>.button.block{min-height:32px;padding-block:4px}
  body.native-ui #scene[data-native-view="pve"] .ch17-overview .ch17-reward-link{padding:4px 7px;margin-top:5px}
 }
+
+/* Native arrival notices: keep army, target, preparation and countdown legible. */
+body.native-ui #battle-notice .march13-arrival .battle-notice-line{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+body.native-ui #battle-notice .march13-arrival .battle-notice-line>[data-g03-eta]{display:inline-block;color:#f2d694;margin-left:4px;font-variant-numeric:tabular-nums}
+body.native-ui .ops-center [data-ops-completed]{border-left-color:#d5b477}

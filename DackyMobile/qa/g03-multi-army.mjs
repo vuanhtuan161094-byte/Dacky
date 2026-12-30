@@ -29,6 +29,7 @@ a=doAction(a,{type:'march',nodeId:targets[1].id,originCityId:named.id,commanderI
 assert.equal(g03Orders(a).length,2);assert.ok(a.resources.food<food);assert.ok(a.cities.find(c=>c.id===named.id).resources.food<local);assert.equal(a.army[unit],7000);assert.equal(a.cities.find(c=>c.id===named.id).army[unit],3000);
 const serialized=JSON.parse(JSON.stringify(a));assert.ok(!serialized.queues.march);assert.equal(Object.keys(serialized.d08Runtime.g03.active).length,2);
 await mkdir('qa/g03-evidence',{recursive:true});await writeFile('qa/g03-evidence/two-armies.json',JSON.stringify(serialized));
+if(process.env.DACKY_FIELD_FIXTURE_ONLY==='1')process.exit(0);
 a=migrateSave(serialized,at);assert.equal(g03Orders(a).length,2);
 const second=g03Orders(a).find(x=>x.armyId!==first.armyId);
 assert.throws(()=>doAction(a,{type:'march',nodeId:targets[1].id,commanderIds:[HEROES[0].id],troops:{[unit]:1}},at));

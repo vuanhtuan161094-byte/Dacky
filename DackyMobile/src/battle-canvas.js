@@ -284,7 +284,7 @@ function paintFactoryLayer(ctx,step,images,W,H,role){
   stage.dataset.orderPlaying=value;
   if(deck){deck.inert=locked;deck.setAttribute('aria-busy',String(locked));}
   const title=stage.querySelector('[data-live-round]');
-  if(title)title.textContent='CHIẾN TRƯỜNG · HIỆP '+(locked?title.dataset.playRound:title.dataset.nextRound);
+  if(title)title.textContent=stage.dataset.autoField==='PREPARING'?'CHUẨN BỊ GIAO CHIẾN':'CHIẾN TRƯỜNG · HIỆP '+(locked?title.dataset.playRound:title.dataset.nextRound);
  }
 function paint(canvas,ctx,fullModel,images,scene,elapsed){
  const frame=battleTimelineFrame(fullModel.timeline,elapsed);

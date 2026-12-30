@@ -1410,6 +1410,7 @@ document.body.addEventListener('click', async event => {
       if(target&&!target.hidden){acknowledgeBattleNotices(game,report.id);target.scrollIntoView({block:'nearest'});}return;
     }
     case 'battleReplay': {
+      if(uiState.opsOpen){uiState.opsOpen=false;renderOperations(game,false,uiState.opsTab);}
       unlockCombatAudio();
       const report = game.reports.find(row => String(row.id) === button.dataset.report);
       if (report){acknowledgeBattleNotices(game,report.id);showBattleReplay(report, game.settings.effects && !game.settings.reducedMotion);}

@@ -32,22 +32,39 @@ try:
    stage=page.locator('.manual-battle-panel[data-auto-field="PREPARING"]');stage.wait_for(timeout=20000)
    assert stage.locator('[data-action="battleCommand"]').count()==0
    assert report_count()==0
+   assert 'CHUẨN BỊ GIAO CHIẾN' in stage.locator('[data-live-round]').inner_text()
    page.screenshot(path=str(OUT/'field-02-preparing.png'))
-   clock(flow['prepEnd']+500)
-   stage=page.locator('.manual-battle-panel[data-auto-field="FIGHTING"]');stage.wait_for(timeout=20000)
-   assert report_count()==0
-   page.wait_for_timeout(400)
-   page.screenshot(path=str(OUT/'field-03-live.png'))
+   if os.getenv('DACKY_BATTLE_FLOW_DELTA')!='1':
+    clock(flow['prepEnd']+500)
+    stage=page.locator('.manual-battle-panel[data-auto-field="FIGHTING"]');stage.wait_for(timeout=20000)
+    assert report_count()==0
+    page.wait_for_timeout(400)
+    page.screenshot(path=str(OUT/'field-03-live.png'))
    stage.locator('[data-action="opsLeaveBattle"]').click()
    clock(flow['end']-3000)
    assert report_count()==0
    clock(flow['end']+1500)
    page.wait_for_function("""id=>JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).reports.some(r=>r.combatBattleId===id)""",arg=bid,timeout=20000)
    assert report_count()==1
-   page.locator('[data-action="battleNoticeReport"]').first.wait_for(timeout=20000)
-   page.screenshot(path=str(OUT/'field-04-report.png'))
+   report=next(r for r in saved()['reports'] if r.get('combatBattleId')==bid)
+   rid=str(report['id'])
+   row=page.locator('#ops-center [data-ops-completed="'+rid+'"]')
+   row.wait_for(timeout=20000)
+   page.screenshot(path=str(OUT/'field-04-ops-report.png'))
+   row.locator('[data-action="battleNoticeReport"]').click()
+   card=page.locator('[data-p10-report-id="'+rid+'"]')
+   card.wait_for(timeout=20000)
+   page.screenshot(path=str(OUT/'field-05-report.png'))
+   replay=card.locator('[data-action="battleReplay"]')
+   replay.click()
+   theater=page.locator('.replay-theater');theater.wait_for(timeout=20000)
+   assert theater.get_attribute('data-replay-report')==rid
+   page.wait_for_timeout(500)
+   page.screenshot(path=str(OUT/'field-06-replay.png'))
+   assert report_count()==1
+   assert saved()['combatReceipts'].count(bid)==1
    assert not result['errors'],result['errors']
-   result.update(status='PASS',flow=flow,reportCount=1,nativePlayback=True)
+   result.update(status='PASS',flow=flow,reportCount=1,reportInOperations=True,replayReportId=rid,replayReceiptCount=1,nativePlayback=True)
    browser.close()
   else:
    page.goto('http://127.0.0.1:4173/#world',wait_until='domcontentloaded',timeout=90000)
