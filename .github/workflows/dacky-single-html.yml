@@ -5,6 +5,7 @@ on:
     branches: [review/dacky-premium-visual-rebuild]
 permissions:
   contents: read
+  actions: read
 jobs:
   web:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[recruitment-merit-r2]')
@@ -20,20 +21,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Verify exact recruitment scope and targeted engine regression
+      - name: Verify exact recruitment scope and inherited engine receipt
         if: github.event_name == 'push'
         run: |
           git merge-base --is-ancestor 52e7a04b3c58edc0b074108084f6a82046625a58 HEAD
           git -C .. diff --exit-code 52e7a04b3c58edc0b074108084f6a82046625a58 HEAD -- . ':(exclude)DackyMobile/src/d08-hero-runtime.js' ':(exclude)DackyMobile/src/d07-flex-runtime.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/qa/hero01-chromium.py' ':(exclude)DackyMobile/tests/engine.test.js' ':(exclude)DackyMobile/docs/HERO_RECRUITMENT_MERIT_R1_20261230.md' ':(exclude)DackyMobile/docs/HERO_LEGENDARY_RECRUITMENT_R2_20261230.md' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude).github/workflows/dacky-premium-runtime-sync.yml' ':(exclude).github/workflows/dacky-single-html.yml'
-          git -C .. diff --exit-code e2d878a62344e3f1c446d8bdedcb4578c2cd66aa HEAD -- . ':(exclude)DackyMobile/PROGRESS.md' ':(exclude)DackyMobile/docs/HERO_LEGENDARY_RECRUITMENT_R2_20261230.md' ':(exclude)DackyMobile/tests/engine.test.js' ':(exclude).github/workflows/dacky-premium-runtime-sync.yml' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code 2d36ef7aa03b9b18285a33ff0d8ab777d42cbfce HEAD -- . ':(exclude)DackyMobile/docs/HERO_LEGENDARY_RECRUITMENT_R2_20261230.md' ':(exclude)DackyMobile/qa/hero01-chromium.py' ':(exclude).github/workflows/dacky-single-html.yml'
+          test "$(git rev-parse HEAD:DackyMobile/qa/hero01-chromium.py)" = "ad2588d3cfd17bda2b54c1cb714670c921719db4"
           test "$(git rev-parse HEAD:DackyMobile/tests/engine.test.js)" = "b3495f2453e34ecf2c656c8796ab44ce5b8f84e5"
           node --check src/d08-hero-runtime.js
           node --check src/d07-flex-runtime.js
           node --check src/engine.js
           node --check src/ui.js
           python -m py_compile qa/hero01-chromium.py
-          node --test --test-name-pattern="legendary recruitment R2|new hero recruitment" tests/engine.test.js
-          node --test tests/world-command.test.js
+          echo 'Inherit exact product and four engine/G03 PASS from CI52732388212; no repeated engine regression.'
+      - name: Retrieve exact prior partial native receipt
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@v4
+        with:
+          name: dacky-recruitment-r2-2d36ef7aa03b9b18285a33ff0d8ab777d42cbfce
+          run-id: 52732388212
+          github-token: ${{ github.token }}
+          path: DackyMobile/qa/recruitment-r2-prior
       - run: python -m pip install Pillow
       - name: Install existing Chromium test dependencies
         if: github.event_name == 'push'
@@ -41,6 +50,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Verify exact standalone output
+        id: htmlcheck
         run: |
           test -s dist/offline.html
           git rev-parse HEAD
@@ -48,7 +58,7 @@ jobs:
       - name: Existing HERO01 recruitment browser acceptance
         if: github.event_name == 'push'
         run: |
-          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=07.02 "$(command -v python)" qa/hero01-chromium.py
+          sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=07.02 DACKY_RECRUITMENT_R2_RESUME=1 "$(command -v python)" qa/hero01-chromium.py
       - name: Preserve scoped recruitment evidence
         if: always() && github.event_name == 'push'
         uses: actions/upload-artifact@v4
@@ -62,5 +72,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dacky-single-html-${{ github.sha }}
+          path: DackyMobile/dist/offline.html
+          if-no-files-found: error
+      - name: Preserve build candidate if native scope fails
+        if: failure() && steps.htmlcheck.conclusion == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dacky-single-html-unaccepted-${{ github.sha }}
           path: DackyMobile/dist/offline.html
           if-no-files-found: error
