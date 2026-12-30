@@ -275,7 +275,11 @@ function normalizeMobileOpeningQuantity(opening){
 }
 export const ITEMS = Object.freeze([
   ...adaptedItemRows.map(item => {
-    if(item.mobileSourceId)return {...item,bonus:0,bonusEvidence:'SIMULATED',mobileOpening:normalizeMobileOpeningQuantity(item.mobileOpening)};
+    if(item.mobileSourceId){
+      // Exact source description overrides the generic chest inference.
+      const fixedFood=String(item.mobileSourceId)==='6315'&&item.fieldEvidence?.mobileDescription==='VERIFIED_MOBILE'&&item.fieldProvenance?.mobileSourceId?.sourceTable==='vat-pham';
+      return {...item,bonus:0,bonusEvidence:'SIMULATED',mobileOpening:normalizeMobileOpeningQuantity(item.mobileOpening),...(fixedFood?{useEffect:{kind:'resourcePackFixed',resources:{food:10_000_000},evidence:'VERIFIED_MOBILE',sourceId:'6315',sourceTable:'vat-pham',sourceField:'Description'}}:{})};
+    }
     const e=item.useEffect,resourceNames={food:'lương thực',gold:'vàng',jade:'linh ngọc',timber:'gỗ',stone:'đá',iron:'đồng'};
     if(item.type==='vật phẩm'&&e)return {...item,effect:e.kind==='resource'?'+'+e.amount+' '+resourceNames[e.resource]:e.kind==='heroXp'?'+'+e.amount+' EXP mỗi thần tiên đang sở hữu':e.kind==='morale'?'+'+e.amount+' dân tâm':item.effect};
     if(item.type==='pháp bảo'){const stat=item.effect.includes('phòng thủ')?'defense':'attack';return {...item,localPassiveStat:stat,effect:'Nội tại: +'+item.bonus+' '+(stat==='defense'?'phòng thủ':'công kích')+' cơ sở · không thi triển'};}

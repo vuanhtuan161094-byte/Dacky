@@ -794,7 +794,15 @@ console.log(JSON.stringify({low,max:prepared(),profiles:Object.fromEntries(ids.m
         p.wait_for_timeout(1800)
         return ctx,p
     def outer(p):
-        p.locator('[data-zone="outer"]').click()
+        p.locator('.art06-zone-tabs [data-zone="palace"]').click()
+        p.locator('[data-city-palace]').wait_for()
+        need(p.locator('.city-palace-zone').count()==3,'palace zone navigation')
+        capture(p,path=str(OUT/'practical-palace.png'),animations='disabled')
+        report['checks'].append('palace overview three zones')
+        p.locator('.city-palace-zone[data-zone="inner2"]').click()
+        need(p.locator('[data-zone-purpose]').is_visible() and 'Nội thành II' in p.locator('[data-zone-purpose]').inner_text(),'inner II purpose')
+        capture(p,path=str(OUT/'practical-inner2.png'),animations='disabled')
+        p.locator('.art06-zone-tabs [data-zone="outer"]').click()
         toggle=p.locator('.city-queue-toggle[data-hud-key="cityQueue"]')
         if toggle.get_attribute("aria-pressed")=="true":toggle.click()
     def select(p,site):
@@ -925,7 +933,7 @@ def practical_building_resume(page,result):
         capture(p,path=str(OUT/'practical-wood.png'),animations='disabled')
         report['checks'].append('actual wood click without manual queue collapse; current/next output')
         p.locator('[data-action="cityClose"]').click()
-        p.locator('[data-zone="inner"]').click()
+        p.locator('.art06-zone-tabs [data-zone="inner"]').click()
         p.locator('.city-extra-plot[data-plot="i1"]').click(timeout=20000)
         panel=p.locator('.art10-plot-inspector:visible')
         benefit=panel.locator('[data-building-benefit="housing"]')
@@ -940,6 +948,31 @@ def practical_building_resume(page,result):
         need(after['version']==4 and after['resources']['timber']<before['resources']['timber'],'paid actual housing order')
         capture(p,path=str(OUT/'practical-housing-paid.png'),animations='disabled')
         report['checks'].append('actual paid housing order; Save v4')
+        report['status']='PASS'
+    finally:
+        ctx.close()
+    # Separate fresh save: guide navigation must not debit or submit construction.
+    ctx=page.context.browser.new_context(viewport={"width":1280,"height":720},service_workers="block",offline=True)
+    try:
+        ctx.add_init_script("if(!localStorage.getItem('dacky-mobile-save-v1'))localStorage.setItem('dacky-mobile-save-v1',"+json.dumps(json.dumps(fixture['guideSave'],ensure_ascii=False))+");")
+        p=ctx.new_page()
+        p.on("pageerror",lambda e:result["errors"].append(str(e)))
+        ctx.on("request",lambda req:result["networkAttempts"].append({"url":safe_url(req.url)}) if urlsplit(req.url).scheme in ("http","https","ws","wss","ftp") else None)
+        p.clock.set_fixed_time(datetime.fromtimestamp(fixture['now']/1000,tz=timezone.utc))
+        p.goto(page.url.split("#")[0]+"#city",wait_until="domcontentloaded",timeout=90000)
+        guide=p.locator('.city174-dock [data-action="cityGuide"][data-g00-action="upgrade"]')
+        guide.wait_for(timeout=20000)
+        before=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        guide.click()
+        panel=p.locator('.art01-inspector:visible')
+        panel.wait_for(timeout=20000)
+        after=p.evaluate("JSON.parse(localStorage.getItem('dacky-mobile-save-v1'))")
+        need(before['resources']==after['resources'] and before['queues']==after['queues'],'construction guide navigation is read-only')
+        need(panel.locator('[data-building-benefit="'+fixture['guideTarget']+'"]').is_visible(),'exact guide building benefits')
+        action=panel.locator('[data-action="upgradePlot"][data-building="'+fixture['guideTarget']+'"],[data-action="upgrade"][data-building="'+fixture['guideTarget']+'"]')
+        need(action.count()==1 and 'Xác nhận' in action.inner_text(),'explicit paid confirmation')
+        capture(p,path=str(OUT/'practical-guide.png'),animations='disabled')
+        report['checks'].append('fresh guide opens exact building without debit or queue')
         report['status']='PASS'
     finally:
         ctx.close()

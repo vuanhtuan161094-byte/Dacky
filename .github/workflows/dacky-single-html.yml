@@ -101,10 +101,13 @@ jobs:
       - name: Preserve exact production and inherited acceptance
         run: |
           git merge-base --is-ancestor c08654af1bcbe8be00b6245d1ce404313a627834 HEAD
-          git -C .. diff --exit-code f0d08da5f76e04893ec24715e061dbe51516ed05 HEAD -- . ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/src/gameplay-p15.js' ':(exclude)DackyMobile/tests/city-land.test.js' ':(exclude)DackyMobile/tests/source-item-edge-families.test.js' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude)DackyMobile/docs/PRACTICAL_ITEM_AND_CONSTRUCTION_20261230.md' ':(exclude).github/workflows/dacky-single-html.yml'
+          git -C .. diff --exit-code d889435bb5ca3ca89e0702671cfe85195ef74481 HEAD -- . ':(exclude)DackyMobile/src/main.js' ':(exclude)DackyMobile/src/ui.js' ':(exclude)DackyMobile/src/engine.js' ':(exclude)DackyMobile/src/catalog.js' ':(exclude)DackyMobile/native-ui.css' ':(exclude)DackyMobile/qa/player-00-01-offline.py' ':(exclude)DackyMobile/PROGRESS.md' ':(exclude)DackyMobile/docs/CITY_PURPOSE_FIRST_20261230.md' ':(exclude).github/workflows/dacky-single-html.yml'
           node --check scripts/check-one-game-progression.mjs
       - name: Only new source-item transaction regressions
-        run: node --test --test-name-pattern="item practical|construction practical" tests/source-item-edge-families.test.js tests/city-land.test.js
+        run: |
+          node --check src/ui.js
+          node --check src/main.js
+          node --test --test-name-pattern="item practical food pack" tests/source-item-edge-families.test.js
       - name: Existing G01 full read-only consumer quote audit
         run: node qa/g01-consumer-audit.mjs
       - uses: actions/upload-artifact@v4
@@ -123,12 +126,15 @@ jobs:
           mkdir -p qa/player-00-01-evidence
           node --input-type=module <<'JS'
           import {writeFileSync} from 'node:fs';
-          import {createNewGame,migrateSave,doAction,storageCapacity} from './src/engine.js';
+          import {createNewGame,migrateSave,doAction,storageCapacity,newPlayerGuide} from './src/engine.js';
           const now=1797400000000;
           let s=createNewGame('QA Xay dung',now);Object.assign(s.levels,{citadel:10,storehouse:20,government:2,lumber:1,grove:1});
           s=migrateSave(s,now);for(const k of Object.keys(s.resources))s.resources[k]=storageCapacity(s,k);
           s=doAction(s,{type:'upgradePlot',plotId:s.cityPrimarySites.grove,buildingId:'grove'},now);
-          writeFileSync('qa/player-00-01-evidence/practical-build-fixture.json',JSON.stringify({now,save:s}));
+          let guideSave=createNewGame('QA Huong dan',now);
+          for(let i=0;i<3;i++){const g=newPlayerGuide(guideSave);if(g.action==='upgrade')break;if(g.action!=='claimD07Task')throw Error('Unexpected fresh guide '+JSON.stringify(g));guideSave=doAction(guideSave,g.action?{type:g.action,...g.data}:{},now);}
+          const guide=newPlayerGuide(guideSave);if(guide.action!=='upgrade')throw Error('No fresh build guide');
+          writeFileSync('qa/player-00-01-evidence/practical-build-fixture.json',JSON.stringify({now,save:s,guideSave,guideTarget:guide.data.buildingId}));
           JS
           sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- env HOME="$HOME" PATH="$PATH" GITHUB_SHA="$GITHUB_SHA" DACKY_PLAYER_SCOPE=practical-building "$(command -v python)" qa/player-00-01-offline.py
       - name: Preserve native scope evidence

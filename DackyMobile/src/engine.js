@@ -114,7 +114,7 @@ export function newPlayerGuide(s){
    const target={kind:'building',id:support.id};const pending=jobs.some(({queue})=>queue.buildingId===support.id);
    return make('Chuẩn bị '+n+' cho '+name,support.reason,pending?null:'view-city',{}, {wait:pending,supportObjective:target,cost:sq?.cost,reason:pending?'Đang nâng công trình hỗ trợ.':support.reason,label:'Mở '+n});}
   const blocked=q.locked||q.maxed||!canAfford(s,q.cost)||jobs.length>=constructionQueueCapacity(s);
-  return make('Xây / nâng '+name,id==='citadel'?'Tăng cấp thành để mở rộng khoa kỹ và lãnh thổ.':'Tạo nền kinh tế và điều kiện cho mục tiêu chính tuyến.', 'upgrade',{buildingId:id},{cost:q.cost,blocked,reason:blocked?(q.requirementText||Object.entries(q.cost).filter(([k,v])=>(s.resources[k]||0)<v).map(([k,v])=>k+' thiếu '+formatNumber(Math.ceil(v-(s.resources[k]||0)))).join(' · ')||'Đang bận thợ xây.'):'',label:'Xây / nâng ngay'});
+  return make('Xây / nâng '+name,id==='citadel'?'Tăng cấp thành để mở rộng khoa kỹ và lãnh thổ.':'Tạo nền kinh tế và điều kiện cho mục tiêu chính tuyến.', 'upgrade',{buildingId:id},{cost:q.cost,blocked,reason:blocked?(q.requirementText||Object.entries(q.cost).filter(([k,v])=>(s.resources[k]||0)<v).map(([k,v])=>k+' thiếu '+formatNumber(Math.ceil(v-(s.resources[k]||0)))).join(' · ')||'Đang bận thợ xây.'):'',label:'Xem công trình',buildTargetLevel:q.level});
  };
  const claim=i=>{
   const t=g00Task(i),full=Object.entries(t.reward.resources||{}).some(([k,v])=>(s.resources[k]||0)+v>storageCapacity(s,k));

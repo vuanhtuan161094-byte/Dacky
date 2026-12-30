@@ -296,3 +296,6 @@ Inherit G01 PASS CI52735794112/artifact18235230828. 2036 identities, 534 gear, 1
 
 ### 2026-12-30 — Practical item + construction candidate
 Inherit CI52775936001 PASS 495 quotes. Owner reports wood/house issues. Fix obstructing default queue HUD, first-primary pending quote parity and first-fold purpose/live wood and house capacity. Seven exact royal keys plus 6315 bounded source pack; resource-specific storage correction. Focused new engine and existing native player runner; pending acceptance. No balance, source, artwork or Save version change. See docs/PRACTICAL_ITEM_AND_CONSTRUCTION_20261230.md.
+
+### 2026-12-30 — Palace and purpose-first city UX candidate
+CI52779852678 wood/housing and seven royal key transactions PASS; food quote failed due to generic chest inference. Exact source food override at catalog. User requests palace, inner I/II and outer orientation plus construction quest navigation before paid command. Existing cityGuide upgrade now routes to inspector; purpose, target, explicit confirmation, no auto debit. Palace overview and area purpose, retain all art and source/economy/Save. New scoped browser acceptance pending.

@@ -8087,3 +8087,20 @@ body.native-ui .ops-center [data-ops-completed]{border-left-color:#d5b477}
 body.native-ui .city-build-benefit{display:grid;gap:3px;line-height:1.3;color:inherit;white-space:normal;overflow-wrap:anywhere;margin:5px 0}
 body.native-ui .city-build-benefit b,body.native-ui .city-build-benefit span{font-size:inherit}
 body.native-ui .city-build-benefit span{display:block}
+
+/* City purpose-first navigation. Existing terrain and building masters stay intact. */
+body.native-ui .city-tcr01 .city-guide-purpose{display:grid;gap:3px;padding:7px 9px;margin:5px 0;border-left:2px solid #d3ba80;background:#1b292b;color:#f0e4cc;line-height:1.35;white-space:normal}
+body.native-ui .city-tcr01 .city-guide-purpose span,body.native-ui .city-tcr01 .city-guide-purpose small{font-size:12px;color:#e6d9b9}
+body.native-ui .city-tcr01 .city-r1-choice[data-quest-recommended="true"]{outline:2px solid #d9c18a;outline-offset:-2px}
+body.native-ui .city-tcr01 .city-zone-purpose{position:absolute;top:7px;left:50%;transform:translateX(-50%);z-index:9;max-width:65%;padding:5px 10px;border:1px solid #b39a6270;background:#131c21e8;color:#f2e4c3;font-size:12px;line-height:1.3;pointer-events:none;text-align:center}
+body.native-ui .city-tcr01 .city-palace-overview{height:100%;min-height:0;overflow:auto;padding:42px 18px 14px;display:grid;align-content:start;gap:12px;background:linear-gradient(145deg,#1e3033,#121b23);color:#f1e4ca}
+body.native-ui .city-tcr01 .city-palace-hero{display:grid;grid-template-columns:minmax(110px,36%) minmax(0,1fr);gap:14px;align-items:center;padding:12px;border:1px solid #a78c5377;background:#10182080}
+body.native-ui .city-tcr01 .city-palace-hero img{width:100%;max-height:175px;object-fit:contain}
+body.native-ui .city-tcr01 .city-palace-hero h2{margin:5px 0;font-size:20px;color:#f0d49b}
+body.native-ui .city-tcr01 .city-palace-hero p{font-size:12px;line-height:1.45;margin:4px 0 10px}
+body.native-ui .city-tcr01 .city-palace-facts,body.native-ui .city-tcr01 .city-palace-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.native-ui .city-tcr01 .city-palace-facts>div,body.native-ui .city-tcr01 .city-palace-zone{display:grid;gap:6px;padding:10px;border:1px solid #9c875b80;background:#202c32;color:#f2e5c9;text-align:left;min-width:0;white-space:normal}
+body.native-ui .city-tcr01 .city-palace-zone b{color:#f1d69e;font-size:15px}
+body.native-ui .city-tcr01 .city-palace-zone span{font-size:12px;line-height:1.4}
+body.native-ui .city-tcr01 .city-palace-zone small{color:#c5d0b9}
+@media(max-width:740px){body.native-ui .city-tcr01 .city-palace-zones{grid-template-columns:1fr}body.native-ui .city-tcr01 .city-palace-overview{padding-inline:8px}body.native-ui .city-tcr01 .city-palace-hero{grid-template-columns:90px minmax(0,1fr)}}

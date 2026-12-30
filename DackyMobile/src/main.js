@@ -370,8 +370,10 @@ function openQuestDestination(o){
      if(!BUILDINGS.some(b=>b.id===id))return;
      const site=cityPrimarySite(game,id),zone=cityPlotZone(site)||(CITY_OUTER_IDS.includes(id)?'outer':'inner');
      uiState.cityZone=zone;uiState.cityInnerPage=cityInnerPage(site);uiState.cityResetCamera=true;
-     uiState.cityPlotId=site&&cityPlotRecord(game,site)?.buildingId===id?site:null;
-     uiState.cityBuildingId=uiState.cityPlotId?null:id;
+     // Quest navigation only selects a site and exposes the paid action.
+     uiState.cityQuestBuilding={id,goal:Number(o.goal??o.need)||null};
+     uiState.cityPlotId=site||null;
+     uiState.cityBuildingId=site?null:id;
      selector='.art01-inspector';
    }else{uiState.cityPlotId=null;uiState.cityBuildingId=null;}
  }else if(view==='heroes'){
@@ -1296,12 +1298,12 @@ document.body.addEventListener('click', async event => {
     case 'mapZoomOut': {const v=document.querySelector('[data-world-map]'),z=Number(uiState.mapZoom)||.85;if(v)uiState.mapZoom=Math.max(Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height),z/(z<.4?1.65:1.2));applyWorldCamera(v);return;}
     case 'mapOverview':{const v=document.querySelector('[data-world-map]');if(v){uiState.mapZoom=Math.min(v.clientWidth/MAP02_WORLD.width,v.clientHeight/MAP02_WORLD.height);uiState.mapCenterX=MAP02_WORLD.width/2;uiState.mapCenterY=MAP02_WORLD.height/2;applyWorldCamera(v);}return;}
     case 'mapReset':{const n=(uiState.mapTile&&territoryAt(uiState.mapTile.col,uiState.mapTile.row,game))||map02Nodes.find(n=>n.id===uiState.nodeId)||map02Nodes[0];uiState.mapZoom=.85;uiState.mapCenterX=n.mapX;uiState.mapCenterY=n.mapY;applyWorldCamera(document.querySelector('[data-world-map]'));return;}
-    case 'cityPlotSelect': {const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;const page=cityInnerPage(id);if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
-    case 'citySelect': uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCitySelection();return;
-    case 'cityZone': {closeCityManagement();const zone=button.dataset.zone==='outer'?'outer':'inner',page=button.dataset.zone==='inner2'?2:1;if((uiState.cityZone||'inner')===zone&&(zone==='outer'||(uiState.cityInnerPage||1)===page))return;uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();studioAccent(document.querySelector('.art06-zone-tabs [aria-pressed="true"]'));studioZoneAtmosphere();return;}
+    case 'cityPlotSelect': {uiState.cityQuestBuilding=null;const id=button.dataset.plot,zone=cityPlotZone(id);if(!zone)return;const page=cityInnerPage(id);if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}uiState.cityBuildingId=null;uiState.cityPlotId=id;uiState.cityDirectoryOpen=false;renderCitySelection();return;}
+    case 'citySelect': uiState.cityQuestBuilding=null;uiState.cityPlotId=null;uiState.cityBuildingId=button.dataset.building;uiState.cityDirectoryOpen=false;renderCitySelection();return;
+    case 'cityZone': {closeCityManagement();const zone=button.dataset.zone==='palace'?'palace':button.dataset.zone==='outer'?'outer':'inner',page=button.dataset.zone==='inner2'?2:1;if((uiState.cityZone||'inner')===zone&&(zone==='outer'||(uiState.cityInnerPage||1)===page))return;uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityQuestBuilding=null;uiState.cityBuildingId=null;uiState.cityPlotId=null;uiState.cityDirectoryOpen=false;uiState.cityResetCamera=true;renderCurrent();studioAccent(document.querySelector('.art06-zone-tabs [aria-pressed="true"]'));studioZoneAtmosphere();return;}
     case 'cityLocate': {
-      closeCityManagement();
-      const id=button.dataset.building,site=cityPrimarySite(game,id),zone=CITY_OUTER_IDS.includes(id)?'outer':'inner',page=cityInnerPage(site);
+      uiState.cityQuestBuilding=null;closeCityManagement();
+      const id=button.dataset.building,site=cityPrimarySite(game,id),zone=cityPlotZone(site)||(CITY_OUTER_IDS.includes(id)?'outer':'inner'),page=cityInnerPage(site);
       if((uiState.cityZone||'inner')!==zone||(zone==='inner'&&(uiState.cityInnerPage||1)!==page)){uiState.cityZone=zone;if(zone==='inner')uiState.cityInnerPage=page;uiState.cityResetCamera=true;}
       const occupied=Boolean(site&&game.levels[id]>0);
       uiState.cityPlotId=occupied?site:null;uiState.cityBuildingId=occupied?null:id;uiState.cityDirectoryOpen=false;renderCitySelection();
@@ -1329,6 +1331,7 @@ document.body.addEventListener('click', async event => {
     case 'cityDirectory': closeCityManagement();uiState.cityDirectoryOpen=!uiState.cityDirectoryOpen;uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;
     case 'cityGuide': {
       const guide=newPlayerGuide(game);
+      if(guide.action==='upgrade'){return openQuestDestination({...guideQuestObjective(guide),kind:'building',id:guide.data.buildingId,goal:guide.objective?.goal??guide.buildTargetLevel});}
       if(!guide.action||guide.blocked){showToast(guide.reason||'Đang chờ tác vụ hoàn thành.','warning');return;}
       if(guide.action.startsWith('view-')){const objective=guideQuestObjective(guide);if(objective)return openQuestDestination(objective);setView(guide.action.slice(5));return;}
       if(guide.target){
@@ -1341,7 +1344,7 @@ document.body.addEventListener('click', async event => {
       if(guide.action==='march')uiState.battleSuppressed=false;
       return perform(guide.action,guide.data,button);
     }
-    case 'cityClose': uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;
+    case 'cityClose': uiState.cityQuestBuilding=null;uiState.cityBuildingId=null;uiState.cityPlotId=null;renderCitySelection();return;
     case 'cityLabels': {const board=document.querySelector('.city-ux-r1');if(!board)return;uiState.cityLabelsAll=board.dataset.cityLabels!=='all';board.dataset.cityLabels=uiState.cityLabelsAll?'all':'compact';button.setAttribute('aria-pressed',String(uiState.cityLabelsAll));return;}
     case 'cityZoom': closeCityManagement();uiState.cityOverview=!uiState.cityOverview;renderCurrent();{const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
     case 'cityCenter': {const camera=document.querySelector('.art01-camera');if(camera){camera.scrollLeft=(camera.scrollWidth-camera.clientWidth)/2;camera.scrollTop=(camera.scrollHeight-camera.clientHeight)/2;}}return;
