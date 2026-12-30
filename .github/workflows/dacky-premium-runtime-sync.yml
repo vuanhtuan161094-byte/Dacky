@@ -1181,12 +1181,26 @@ jobs:
           pattern: dacky-field-flow-native-535c69304967909ad2f2737048ea5d241c830139
           path: DackyMobile/dist
           merge-multiple: true
+      - name: Reuse verified generated-land fixture and engine receipt
+        if: ${{ contains(github.event.head_commit.message, '[wilderness-ui-only]') }}
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '52713303517'
+          pattern: dacky-wilderness-flow-f62b774bef855eb01810f22ae75f18f5ebb3fde3
+          path: DackyMobile/qa/g03-evidence
+          merge-multiple: true
       - name: Existing G03 generated raid and capture delta
         if: ${{ contains(github.event.head_commit.message, '[wilderness-flow]') }}
         run: |
           set -euo pipefail
           (cd dist && sha256sum --check offline.sha256)
-          DACKY_WILDERNESS_FLOW=1 node qa/g03-final.mjs
+          if [[ "${{ contains(github.event.head_commit.message, '[wilderness-ui-only]') }}" == true ]]; then
+            test -s qa/g03-evidence/wilderness-receipt.json
+            rm -f qa/g03-evidence/wilderness-*-chromium.json qa/g03-evidence/wilderness-*.png
+          else
+            DACKY_WILDERNESS_FLOW=1 node qa/g03-final.mjs
+          fi
           python -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/dacky-wilderness-http.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT

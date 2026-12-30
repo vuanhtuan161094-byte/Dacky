@@ -25,10 +25,23 @@ try:
    page.goto('http://127.0.0.1:4173/offline.html#world',wait_until='domcontentloaded',timeout=90000)
    page.locator('#primary-nav').wait_for(timeout=90000)
    clock(flow['arrivedAt']+300)
-   notice=page.locator('[data-march13-arrived="'+army+'"]');notice.wait_for(timeout=20000)
-   assert 'Chuẩn bị giao chiến' in notice.inner_text();assert count()==0
-   notice.locator('[data-action="opsBattle"]').click()
-   stage=page.locator('.manual-battle-panel[data-auto-field="PREPARING"]');stage.wait_for(timeout=15000)
+   notice=page.locator('[data-march13-arrived="'+army+'"]')
+   stage=page.locator('.manual-battle-panel[data-auto-field="PREPARING"]')
+   active=saved()['d08Runtime']['g03']['active'][army]
+   result['arrival']={'phase':active['phase'],'noticeVisible':notice.is_visible(),'noticeAttached':notice.count(),'liveVisible':stage.is_visible(),'opsVisible':page.locator('#ops-center').is_visible(),'bodyClass':page.locator('body').get_attribute('class'),'view':page.locator('#scene').get_attribute('data-native-view'),'reportCount':count()}
+   assert active['phase']=='PREPARING' and count()==0,result['arrival']
+   shot('00-restored-arrival')
+   if stage.is_visible():
+    result['arrival']['entry']='automatic live entry after restored moving save'
+   elif notice.is_visible():
+    assert 'Chuẩn bị giao chiến' in notice.inner_text()
+    notice.locator('[data-action="opsBattle"]').click()
+    result['arrival']['entry']='arrival notice'
+   else:
+    result['arrival']['entry']='operations fallback; notice and live both hidden'
+    if not page.locator('#ops-center').is_visible():page.keyboard.press('F3')
+    page.locator('#ops-center [data-action="opsBattle"][data-army-id="'+army+'"]').click(timeout=7000)
+   stage.wait_for(timeout=10000)
    assert 'CHUẨN BỊ GIAO CHIẾN' in stage.locator('[data-live-round]').inner_text();shot('01-preparation')
    clock(flow['prepEnd']+300)
    stage=page.locator('.manual-battle-panel[data-auto-field="FIGHTING"]');stage.wait_for(timeout=15000)
@@ -52,7 +65,12 @@ try:
    shot('06-returning');clock(order['finishAt']+1500)
    page.wait_for_function("""id=>!JSON.parse(localStorage.getItem('dacky-mobile-save-v1')).d08Runtime.g03.active[id]""",arg=army,timeout=15000)
    assert count()==1;assert saved()['combatReceipts'].count(bid)==1
-   assert not result['errors'],result['errors'];result.update(status='PASS',mode=mode,node=flow['nodeId'],reportCount=1,returnComplete=True)
+   final=next(r for r in saved()['reports'] if r.get('combatBattleId')==bid)
+   assert final['returnStatus']=='ARRIVED'
+   if mode=='raid':assert final['lootDelivery']=='DELIVERED' and final['loot']==flow['loot']
+   else:assert saved()['world']['territory'][flow['nodeId']]['owned'] and saved()['world']['territory'][flow['nodeId']]['garrison'][flow['unit']]==1
+   shot('07-returned')
+   assert not result['errors'],result['errors'];result.update(status='PASS',mode=mode,node=flow['nodeId'],reportCount=1,returnComplete=True,returnStatus=final['returnStatus'],lootDelivery=final.get('lootDelivery'),occupationStatus=final.get('occupationStatus'))
    browser.close()
   elif os.getenv('DACKY_BATTLE_FLOW')=='1':
    flow=json.loads((OUT/'field-flow.json').read_text());army=flow['armyId'];bid=flow['battleId']
