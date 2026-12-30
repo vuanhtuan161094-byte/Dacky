@@ -28,6 +28,9 @@ if(process.env.DACKY_WILDERNESS_FLOW==='1'){
   const candidates=[...reach.keys()].map(id=>territoryAt(id%512,id>>9,s)).filter(n=>n?.territoryGenerated&&n.kind==='Dã địa'&&n.level>=1&&!n.landmarkReserved&&n.mapTerrain!=='water').sort((a,b)=>a.level-b.level||a.id.localeCompare(b.id));
   const valid=n=>{try{return !!validateTerritoryOrder(s,n.id,mode,t,1);}catch{return false;}};
   const site=mode==='raid'&&valid(territorySite('land-59-280',s))?territorySite('land-59-280',s):candidates.find(valid);assert.ok(site?.territoryGenerated);
+  // Existing fixture overfills capital food/gold; leave capacity for a real raid receipt.
+  for(const k of Object.keys(s.resources))if(k!=='jade')s.resources[k]=Math.min(s.resources[k],Math.floor(Math.min(storageCapacity(s,k),storageCapacity(s))/10));
+  const resource=territoryView(s,site).resource;console.log('G03_WILDERNESS_CAPACITY '+JSON.stringify({mode,node:site.id,resource,stock:s.resources[resource],cap:storageCapacity(s),siteStock:territoryView(s,site).stock}));
   s=doAction(s,{type:'territoryScout',nodeId:site.id},t);
   s=doAction(s,{type:'march',nodeId:site.id,territoryOrder:mode,commanderIds:[HEROES[0].id],troops:{[unit]:1000},combatMode:'squad-auto'},t);
   const first=s.queues.march,id=first.armyId,bid=first.battleId,arrival=first.finishAt,stock=territoryView(s,site).stock;
@@ -45,7 +48,7 @@ if(process.env.DACKY_WILDERNESS_FLOW==='1'){
   const settled=s.queues.march;assert.equal(owned(s),false);
   const record={mode,nodeId:site.id,terrain:site.mapTerrain,level:site.level,armyId:id,battleId:bid,arrivedAt:arrival,prepEnd,durations,end,reportId:report.id,loot:report.loot,unit,initialStock:stock,afterStock:territoryView(s,territorySite(site.id,s)).stock,settledPhase:settled.phase};
   if(mode==='raid'){
-   assert.equal(settled.phase,'RETURNING');assert.ok(sum(report.loot)>0);assert.deepEqual(settled.returnPayload.cargo,report.loot);assert.equal(report.lootDelivery,'IN_TRANSIT');record.returnAt=settled.finishAt;
+   assert.equal(settled.phase,'RETURNING');assert.ok(sum(report.loot)>0,JSON.stringify({loot:report.loot,resources:s.resources,capacity:storageCapacity(s),stock,site:site.id,terrain:site.mapTerrain,remaining:settled.returnPayload}));assert.deepEqual(settled.returnPayload.cargo,report.loot);assert.equal(report.lootDelivery,'IN_TRANSIT');record.returnAt=settled.finishAt;
   }else{
    assert.equal(settled.phase,'OCCUPYING');assert.equal(settled.occupation.status,'SELECT_GARRISON');assert.equal(sum(report.loot),0);
    s=command(s,settled,'confirmOccupation',{troopId:unit,count:1});record.occupationEnd=s.queues.march.finishAt;assert.equal(owned(s),false);
